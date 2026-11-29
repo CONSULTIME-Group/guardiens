@@ -6,7 +6,16 @@ import NotFound from "@/pages/NotFound";
 import { MarkdownBody } from "@/components/MarkdownBody";
 import { supabase } from "@/integrations/supabase/client";
 import { slugify } from "@/lib/normalize";
-import { CITIES } from "@/data/cities";
+import { useAuth } from "@/contexts/AuthContext";
+import { useShellMode } from "@/components/layout/useShellMode";
+import { trackEvent } from "@/lib/analytics";
+import {
+  buildBreedH1,
+  buildBreedMetaDescription,
+  capitalizeBreed,
+  stripMarkdownH1,
+  toIsoDate,
+} from "@/lib/breedPageModel";
 import { buildOgImageUrl } from "@/lib/ogImage";
 import { buildBreedTitle } from "@/lib/seoTitle";
 import ShareLink from "@/components/share/ShareLink";
@@ -31,6 +40,7 @@ interface BreedProfile {
   image_credit: string | null;
   image_alt: string | null;
   rich_content: string | null;
+  generated_at?: string | null;
 }
 
 // Libellés d'espèces : module unique src/lib/petLabels.ts (enum pet_species).
@@ -48,6 +58,8 @@ const BreedPage = () => {
   const [notFound, setNotFound] = useState(false);
   const [redirectTo, setRedirectTo] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const { user, activeRole } = useAuth();
+  const shellMode = useShellMode();
 
   useLayoutEffect(() => {
     let active = true;
@@ -123,15 +135,18 @@ const BreedPage = () => {
 
   // Valeur inconnue : terme générique français, jamais la valeur brute DB.
   const speciesLabel = petSpeciesLabelLower(breed.species) ?? "animal";
-  const breedCap = breed.breed.charAt(0).toUpperCase() + breed.breed.slice(1);
+  const breedCap = capitalizeBreed(breed.breed);
   const title = buildBreedTitle(breedCap);
-  const description =
-    (breed.sitter_tips || breed.temperament || "")
-      .slice(0, 155)
-      .replace(/\s+/g, " ")
-      .trim() ||
-    `Tout pour bien garder un ${speciesLabel} ${breedCap} : tempérament, besoins, conseils gardien.`;
+  const description = buildBreedMetaDescription(breedCap);
   const canonical = `https://guardiens.fr/races/${slug}`;
+  const generatedAt = toIsoDate(breed.generated_at);
+
+  // Appel à l'action (lot RACE1) : même aiguillage que MidJourneyCta.
+  const isMember = shellMode === "app";
+  const memberIsOwner = (user?.role === "both" ? activeRole : user?.role) === "owner";
+  const ownerTarget = isMember && memberIsOwner ? "/sits/create" : "/inscription?role=owner";
+  const sitterTarget = isMember ? "/search" : "/inscription?role=sitter";
+  const ctaMeta = { location: "breed_page", breed: slug };
 
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -141,8 +156,15 @@ const BreedPage = () => {
     url: canonical,
     inLanguage: "fr-FR",
     about: { "@type": "Thing", name: breedCap },
+    author: { "@id": "https://guardiens.fr/#organization" },
     publisher: { "@id": "https://guardiens.fr/#organization" },
+    mainEntityOfPage: canonical,
   };
+  if (breed.image_url) jsonLd.image = breed.image_url;
+  if (generatedAt) {
+    jsonLd.datePublished = generatedAt;
+    jsonLd.dateModified = generatedAt;
+  }
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -196,7 +218,7 @@ const BreedPage = () => {
             Guide de garde · {speciesLabel}
           </p>
           <h1 className="font-heading text-2xl md:text-4xl font-bold text-foreground mb-3">
-            Garder un {breedCap} à domicile
+            {buildBreedH1(breedCap)}
           </h1>
           {extractDifficultyLevel(breed.difficulty_level) && (
             <span
@@ -234,7 +256,7 @@ const BreedPage = () => {
 
         {breed.rich_content && breed.rich_content.trim().length > 200 ? (
           <article className="prose prose-lg prose-neutral max-w-none prose-headings:font-heading prose-headings:text-foreground prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-lg prose-h3:mt-6 prose-h3:mb-2 prose-p:text-foreground/85 prose-p:leading-relaxed prose-li:text-foreground/85 prose-strong:text-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline">
-            <MarkdownBody>{breed.rich_content}</MarkdownBody>
+            <MarkdownBody>{stripMarkdownH1(breed.rich_content)}</MarkdownBody>
           </article>
         ) : (
           <article className="prose prose-neutral max-w-none">
@@ -250,29 +272,41 @@ const BreedPage = () => {
         )}
 
         <section className="mt-12 pt-8 border-t border-border">
-          <h2 className="font-heading text-2xl font-semibold text-foreground mb-4">
-            Trouver un gardien pour votre {breedCap}
+          <h2 className="font-heading text-2xl font-semibold text-foreground mb-3">
+            Faire garder votre animal près de chez vous
           </h2>
-          <p className="text-muted-foreground mb-4">
-            Le réseau Guardiens s'étend dans toute la France. Voici quelques secteurs où des gardiens sont déjà actifs :
+          <p className="text-muted-foreground mb-6">
+            Publiez une annonce de garde : les gardiens à proximité la reçoivent et vous proposent leur aide. Vous échangez avec eux, puis vous choisissez. Guardiens est gratuit.
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {CITIES.map((c) => (
-              <Link
-                key={c.slug}
-                to={`/house-sitting/${c.slug}`}
-                className="text-primary hover:underline font-medium text-sm"
-              >
-                Garde à {c.name}
-              </Link>
-            ))}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 mb-6">
             <Link
-              to="/annonces"
-              className="text-primary hover:underline font-medium text-sm"
+              to={ownerTarget}
+              onClick={() => trackEvent("cta_proprio_clicked", { metadata: ctaMeta })}
+              className="inline-flex items-center justify-center min-h-[44px] rounded-full px-8 py-3 bg-primary text-primary-foreground text-sm font-semibold hover:brightness-95 transition-all"
             >
-              Toutes les annonces
+              Publier une annonce de garde
+            </Link>
+            <Link
+              to={sitterTarget}
+              onClick={() => trackEvent("cta_sitter_clicked", { metadata: ctaMeta })}
+              className="inline-flex items-center min-h-[44px] text-sm font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground/60 transition-colors"
+            >
+              Je veux garder des animaux
             </Link>
           </div>
+          <p className="text-sm text-muted-foreground">
+            <Link to="/house-sitting" className="text-primary hover:underline font-medium">
+              La garde ville par ville
+            </Link>
+            <span className="mx-2" aria-hidden="true">·</span>
+            <Link to="/annonces" className="text-primary hover:underline font-medium">
+              Toutes les annonces
+            </Link>
+            <span className="mx-2" aria-hidden="true">·</span>
+            <Link to="/races" className="text-primary hover:underline font-medium">
+              Toutes les fiches de race
+            </Link>
+          </p>
         </section>
       </div>
     </>
