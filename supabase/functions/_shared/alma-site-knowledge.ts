@@ -205,6 +205,15 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
     opener: "Les associations qui cherchent des bras sont réunies dans Les associations.",
   },
   {
+    key: "ressources",
+    path: "/ressources",
+    label: "Modèles à télécharger",
+    purpose: "Modèles Word à remplir et PDF à imprimer, sans inscription : accord de garde, livret de la maison, fiche santé de l'animal, checklist de départ, carnet du gardien, affichette d'entraide, charte de chantier et feuilles de score de jeux, chacun relié au guide qui l'explique.",
+    audience: "all",
+    triggers: ["modele", "modèle", "telecharger", "télécharger", "imprimer", "feuille de score", "accord de garde a imprimer", "livret maison"],
+    opener: "Les modèles à remplir et à imprimer sont réunis dans Modèles à télécharger.",
+  },
+  {
     key: "urgence",
     path: "/gardien-urgence",
     label: "Gardien d'urgence",
