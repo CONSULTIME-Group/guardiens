@@ -173,7 +173,9 @@ function replaceDocumentTitle(html, value) {
 
 function replaceNoscriptHero(html, { title, description }) {
   // Cible le premier <noscript> du document (celui de la home).
-  const re = /(<noscript>[\s\S]*?<h1>)([\s\S]*?)(<\/h1>\s*<p>)([\s\S]*?)(<\/p>[\s\S]*?<\/noscript>)/i;
+  // Titre en <p><strong>, jamais en <h1> (lot NOS1) : Prerender sert ce bloc
+  // sur toutes les pages, un <h1> y ferait un second titre partout.
+  const re = /(<noscript>[\s\S]*?<p><strong>)([\s\S]*?)(<\/strong><\/p>\s*<p>)([\s\S]*?)(<\/p>[\s\S]*?<\/noscript>)/i;
   if (!re.test(html)) return { html, replaced: false };
   return {
     html: html.replace(re, `$1${textEncode(title)}$3${textEncode(description)}$5`),
