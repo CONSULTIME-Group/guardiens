@@ -57,7 +57,9 @@ describe("VIT3 : trois annonces à la une", () => {
     expect(listings).toContain('data-testid="menu-home-featured"');
     expect(listings).toContain("Mettre à la une de la home (${HOME_FEATURED_MAX} au plus)");
     expect(listings).toContain('data-testid="listing-home-featured"');
-    expect(listings.match(/data-testid="listing-home-featured"/g)).toHaveLength(2);
+    // Lot ANN-7 : une seule pastille, posée sur la vignette commune à la ligne et à la carte.
+    expect(listings.match(/data-testid="listing-home-featured"/g)).toHaveLength(1);
+    expect(listings.slice(listings.indexOf("const coverThumb"), listings.indexOf("const rowPlan"))).toContain('data-testid="listing-home-featured"');
     const sits = read("src/pages/admin/AdminSitsManagement.tsx");
     expect(sits).toContain("useHomeFeatured()");
     expect(sits).not.toMatch(/featuredSitId\b/);

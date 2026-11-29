@@ -20,7 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Eye, EyeOff, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star } from "lucide-react";
+import { Eye, EyeOff, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star, Users, CalendarClock } from "lucide-react";
 import { useHomeFeatured } from "@/hooks/useHomeFeatured";
 import { HOME_FEATURED_MAX } from "@/lib/homeFeatured";
 import { listingLiveUrl } from "@/lib/admin/listingRowLinks";
@@ -36,6 +36,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
@@ -47,12 +50,13 @@ import ListingProximityCard from "@/components/admin/ListingProximityCard";
 import { OwnerAbsenceBadge } from "@/components/admin/OwnerAbsenceBadge";
 import ListingCoverPickerDialog from "@/components/admin/ListingCoverPickerDialog";
 import { getCountryName } from "@/lib/countries";
-import { avatarImageUrl } from "@/lib/storageImage";
+import { avatarImageUrl, storageImageUrl } from "@/lib/storageImage";
 import { resolveSitStatusBadge, type SitStatusBadgeVariant } from "@/lib/sitStatus";
 import { unpublishReasonAdminLabel } from "@/lib/unpublishReason";
 import { calendarDate } from "@/lib/calendarDate";
 import { isListingToStaff } from "@/lib/admin/listingToStaff";
-import { compareUrgency, listingUrgency, matchesCounter, URGENCY_COUNTERS, type Urgency, type UrgencyInput } from "@/lib/admin/listingUrgency";
+import { compareUrgency, isOwnerAbsentWaiting, listingUrgency, matchesCounter, URGENCY_COUNTERS, urgencyChipShown, urgencyDisplayTone, type Urgency, type UrgencyInput } from "@/lib/admin/listingUrgency";
+import { titleDatesMismatch } from "@/lib/admin/listingTitleDates";
 import { memberMessageDrafts, type MemberDraftTopic } from "@/lib/admin/memberMessageDrafts";
 import { isPastDay } from "@/lib/calendarDate";
 import { isListingStartedWaiting } from "@/lib/admin/listingStartedWaiting";
@@ -345,7 +349,7 @@ const AdminListings = () => {
   const urgencyInput = (l: any): UrgencyInput | null => {
     const st = stats[l.id];
     if (!st || !waiting) return null;
-    return { ...l, activeApplications: st.applications, waiting: waiting[l.id]?.count ?? 0, oldestWaitingAt: waiting[l.id]?.oldest ?? null };
+    return { ...l, activeApplications: st.applications, waiting: waiting[l.id]?.count ?? 0, oldestWaitingAt: waiting[l.id]?.oldest ?? null, ownerLastSeenAt: l.owner?.last_seen_at ?? null };
   };
   const urgencyOf = (l: any): Urgency | null => {
     const input = urgencyInput(l);
@@ -523,7 +527,11 @@ const AdminListings = () => {
       if (draftFocus === "published" && !draftFollowups?.get(l.id)?.ownerHasPublished) return false;
       if (draftFocus === "resume" && (past || !draftFollowups?.has(l.id) || draftFollowups.get(l.id)!.ownerHasPublished)) return false;
     }
-    if (search && !l.title?.toLowerCase().includes(search.toLowerCase()) && !l.owner?.first_name?.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      const hay = [l.title, l.owner?.first_name, l.owner?.last_name, listingCity(l).city].filter(Boolean).join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     if (filterCity && filterCity !== "all_cities" && listingCity(l).city !== filterCity) return false;
     if (filterStatus === "ready" && !focusSitId && !focusOwnerId && !isReady(l)) return false;
     if (filterStatus === "to_staff" && !focusSitId && !focusOwnerId) {
@@ -535,7 +543,7 @@ const AdminListings = () => {
       if (!isListingToStaff({ ...l, activeApplications: stats[l.id].applications })) return false;
     }
     // Lot ANN-1 : compteurs en tête de page, mêmes règles que les phrases du jour.
-    if ((filterStatus === "waiting_long" || filterStatus === "departure_soon") && !focusSitId && !focusOwnerId) {
+    if ((filterStatus === "waiting_long" || filterStatus === "departure_soon" || filterStatus === "owner_absent_waiting") && !focusSitId && !focusOwnerId) {
       const input = urgencyInput(l);
       if (!input || !matchesCounter(filterStatus, listingUrgency(input), input)) return false;
     }
@@ -554,7 +562,7 @@ const AdminListings = () => {
 
   // Lot ANN-1 : les annonces en ligne se rangent par urgence (rang, départ, attente).
   const urgencyReady = !!waiting && statsReady && !statsError;
-  const PUBLISHED_SCOPE = ["published", "waiting_long", "departure_soon", "to_staff", "awaiting_reply", "started_waiting"];
+  const PUBLISHED_SCOPE = ["published", "waiting_long", "departure_soon", "to_staff", "awaiting_reply", "started_waiting", "owner_absent_waiting"];
   const inPublishedScope = PUBLISHED_SCOPE.includes(filterStatus);
   // Lot ANN-6 : le tri se choisit sur tous les filtres ; l'urgence reste réservée aux annonces en ligne.
   const sortScope = sortScopeOf(filterStatus, inPublishedScope);
@@ -566,7 +574,7 @@ const AdminListings = () => {
       filtered.sort((a, b) => compareListings(sortKey, a, b));
     }
   }
-  const counterCounts = inPublishedScope && urgencyReady && !focusSitId && !focusOwnerId
+  const counterCounts = inPublishedScope && urgencyReady && !loading && !loadError && !focusSitId && !focusOwnerId
     ? (filterStatus === "published"
       ? Object.fromEntries(URGENCY_COUNTERS.map((c) => [c.filter, listings.filter((l) => { const i = urgencyInput(l); return !!i && matchesCounter(c.filter, listingUrgency(i), i); }).length]))
       : null)
@@ -620,6 +628,22 @@ const AdminListings = () => {
       },
     });
   };
+  /** Lot ANN-7 : titre et dates disent deux périodes, le message demande la bonne. */
+  const writeOwnerDates = (listing: any) => {
+    const gap = titleDatesMismatch(listing.title, listing.start_date, listing.end_date);
+    const first = (listing.owner?.first_name ?? "").trim();
+    const ownerName = `${listing.owner?.first_name || ""} ${listing.owner?.last_name || ""}`.trim();
+    const city = listingCity(listing).city || null;
+    const datesLabel = listing.start_date ? `du ${frDayOf(listing.start_date)}${listing.end_date ? ` au ${frDayOf(listing.end_date)}` : ""}` : null;
+    setWriteTarget({
+      userId: listing.user_id,
+      userName: first || ownerName || "le propriétaire",
+      sitId: listing.id,
+      channel: "message",
+      drafts: memberMessageDrafts("owner_dates", { name: first, city, titleMonth: gap?.titleMonth ?? null, datesLabel }),
+      context: { lines: [`${listing.title || "Annonce sans titre"}${city ? `, ${city}` : ""}.`, gap ? `${gap.label}.` : ""].filter(Boolean) },
+    });
+  };
   /** Lot ANN-2 : écrire à un candidat qui attend, depuis la fenêtre des candidatures. */
   const writeCandidate = (listing: any, c: { sitterId: string; firstName: string }) => {
     const u = urgencyOf(listing);
@@ -644,10 +668,84 @@ const AdminListings = () => {
    */
   const broadcastShown = (listing: any, urg: Urgency | null, st: Stats | undefined) =>
     listing.status === "published" && (urg?.gesture === "broadcast" || filterStatus === "to_staff" || !!focusSitId || (!!st && !statsError && isListingToStaff({ ...listing, activeApplications: st.applications })));
+  /** Lot ANN-7 : rouge pour un départ sous 7 jours ou une garde commencée, repère court sans redite. */
+  const toneClass = (u: Urgency) => {
+    const t = urgencyDisplayTone(u);
+    return t === "urgent" ? "text-destructive" : t === "late" ? "text-secondary" : t === "good" ? "text-primary" : "text-foreground";
+  };
+  const urgencyBlock = (u: Urgency, testId: string, size: "sm" | "base") => {
+    const chip = urgencyChipShown(u);
+    return (
+      <div data-testid={testId} data-key={u.key}>
+        <p className={`${size === "base" ? "text-[15px]" : "text-sm"} font-semibold leading-snug ${toneClass(u)}`}>{u.phrase}</p>
+        {chip && <p className="text-[11px] text-muted-foreground mt-0.5" data-testid="urgency-chip">{chip}</p>}
+      </div>
+    );
+  };
+  /**
+   * Lot ANN-7 : la photo de couverture se voit dans la liste. Un toucher ouvre
+   * le choix de couverture ; une couverture absente ou qui montre un animal
+   * le dit en clair, et la pastille « À la une » se pose sur la photo.
+   */
+  const coverThumb = (listing: any, variant: "row" | "card") => {
+    const card = variant === "card";
+    const coverUrl = (listing.cover_photo_url as string | null) || null;
+    const animal = !!coverUrl && animalPhotoUrls.has(coverUrl);
+    const featured = homeFeaturedIds.has(listing.id);
+    const size = card ? { width: 720, height: 405 } : { width: 192, height: 136 };
+    const frame = card ? "w-full aspect-[16/9] rounded-xl" : "w-24 h-[68px] rounded-lg";
+    return (
+      <div className={card ? "relative" : "relative w-24"}>
+        <button
+          type="button"
+          onClick={() => setCoverListing(listing)}
+          aria-label={`Photo de couverture de « ${listing.title || "Sans titre"} »`}
+          title="Changer la photo de couverture"
+          data-testid={card ? "card-cover-thumb" : "row-cover-thumb"}
+          className={`block overflow-hidden ${frame} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+        >
+          {coverUrl ? (
+            <img
+              src={storageImageUrl(coverUrl, size)}
+              alt=""
+              loading="lazy"
+              className={`h-full w-full object-cover ${card ? "rounded-xl" : "rounded-lg"} ${animal ? "border-2 border-warning" : ""}`}
+            />
+          ) : (
+            <span className={`flex h-full w-full items-center justify-center border-2 border-dashed border-warning bg-warning/10 text-center text-[11px] leading-tight text-foreground ${card ? "rounded-xl text-sm" : "rounded-lg px-1"}`}>
+              Pas de couverture
+            </span>
+          )}
+        </button>
+        {featured && (
+          <Badge className={`pointer-events-none absolute left-1.5 top-1.5 px-1.5 py-0 text-[10px] ${card ? "text-xs" : ""}`} data-testid="listing-home-featured">À la une</Badge>
+        )}
+        {animal && (
+          <span className={`${card ? "absolute bottom-2 left-2 rounded-full bg-background/95 px-2 py-0.5 text-xs" : "mt-1 block text-[11px]"} text-foreground`} data-testid="cover-animal-warning">
+            Couverture : un animal
+          </span>
+        )}
+      </div>
+    );
+  };
+  /**
+   * Lot ANN-7 (29/11/2026) : le geste tient compte de ce que la page sait.
+   * Titre et dates en désaccord : demander la bonne période avant de diffuser.
+   * Propriétaire absent depuis plus de 14 jours avec des candidats qui
+   * attendent : prévenir les candidats, écrire au propriétaire passe en second.
+   */
+  const rowPlan = (listing: any, urg: Urgency | null) => {
+    const datesGap = listing.status === "published" ? titleDatesMismatch(listing.title, listing.start_date, listing.end_date) : null;
+    const input = urg ? urgencyInput(listing) : null;
+    const notifyCount = !datesGap && input && isOwnerAbsentWaiting(input) ? Number(input.waiting) || 0 : 0;
+    return { datesGap, notifyCount };
+  };
   const rowActions = (listing: any, urg: Urgency | null, st: Stats | undefined, liveUrl: string | null, isAdminHidden: boolean, ownerFirst: string, variant: "row" | "card") => {
     const card = variant === "card";
-    const writePrimary = urg?.gesture === "write_owner";
+    const { datesGap, notifyCount } = rowPlan(listing, urg);
+    const writePrimary = urg?.gesture === "write_owner" && !datesGap && notifyCount === 0;
     const big = card ? "min-h-11 rounded-full flex-1 basis-40" : "";
+    const quiet = card ? "min-h-11" : "";
     return (
       <div className={card ? "flex flex-wrap items-center gap-2" : "flex flex-wrap justify-end items-center gap-1"}>
         {isReady(listing) && (
@@ -655,25 +753,34 @@ const AdminListings = () => {
             <Send className="h-4 w-4 mr-1" /> Publier à sa place
           </Button>
         )}
-        {broadcastShown(listing, urg, st) && (
-          <Button size="sm" className={big} onClick={() => setProximityListing(listing)} data-testid="row-broadcast">
-            <Send className="h-4 w-4 mr-1" /> Diffuser l'annonce
+        {datesGap && (
+          <Button size="sm" className={big} disabled={!listing.user_id} onClick={() => writeOwnerDates(listing)} data-testid="row-ask-dates">
+            <CalendarClock className="h-4 w-4 mr-1" /> Demander les bonnes dates
           </Button>
         )}
-        <Button
-          variant={writePrimary ? "default" : card ? "outline" : "ghost"}
-          size="sm"
-          className={big}
-          disabled={!listing.user_id}
-          onClick={() => writeOwner(listing)}
-          data-testid="row-write-owner"
-        >
-          <Mail className="h-4 w-4 mr-1" /> {ownerFirst ? `Écrire à ${ownerFirst.split(" ")[0]}` : "Écrire"}
-        </Button>
-        {card && (<>
-          <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => setCoverListing(listing)} aria-label="Photo de couverture" title="Photo de couverture" data-testid="row-cover-picker">
-            <ImageIcon className="h-4 w-4" />
+        {notifyCount > 0 && (
+          <Button size="sm" className={big} onClick={() => openDrill(listing, "applications")} data-testid="row-notify-candidates">
+            <Users className="h-4 w-4 mr-1" /> {notifyCount > 1 ? `Prévenir les ${notifyCount} candidats` : "Prévenir le candidat"}
           </Button>
+        )}
+        {broadcastShown(listing, urg, st) && (
+          <Button variant={datesGap ? "ghost" : "default"} size="sm" className={datesGap ? quiet : big} onClick={() => setProximityListing(listing)} data-testid="row-broadcast">
+            <Send className="h-4 w-4 mr-1" /> {datesGap ? "Diffuser quand même" : "Diffuser l'annonce"}
+          </Button>
+        )}
+        {!datesGap && (
+          <Button
+            variant={writePrimary ? "default" : card && notifyCount === 0 ? "outline" : "ghost"}
+            size="sm"
+            className={writePrimary || (card && notifyCount === 0) ? big : quiet}
+            disabled={!listing.user_id}
+            onClick={() => writeOwner(listing)}
+            data-testid="row-write-owner"
+          >
+            <Mail className="h-4 w-4 mr-1" /> {ownerFirst ? `Écrire à ${ownerFirst.split(" ")[0]}` : "Écrire"}
+          </Button>
+        )}
+        {card && (<>
           {liveUrl ? (
             <Button variant="ghost" size="icon" className="h-11 w-11" asChild>
               <a href={liveUrl} target="_blank" rel="noopener noreferrer" aria-label="Voir la version en ligne" title="Voir la version en ligne" data-testid="row-live-link">
@@ -717,24 +824,31 @@ const AdminListings = () => {
             <DropdownMenuItem disabled data-testid="menu-live-link"><ExternalLink className="h-4 w-4 mr-2" /> Annonce pas en ligne</DropdownMenuItem>
           )}
         </>)}
-        {listing.status === "published" && (
+        {listing.status === "published" && !broadcastShown(listing, urg, st) && (
+          <DropdownMenuItem onSelect={() => setProximityListing(listing)}><Send className="h-4 w-4 mr-2" /> Diffuser aux gardiens du coin</DropdownMenuItem>
+        )}
+        {listing.status === "published" && (<>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="text-xs text-muted-foreground">Home</DropdownMenuLabel>
           <DropdownMenuItem onSelect={() => { void toggleHomeFeatured(listing.id); }} data-testid="menu-home-featured">
             <Star className={`h-4 w-4 mr-2 ${homeFeaturedIds.has(listing.id) ? "fill-primary text-primary" : ""}`} />
             {homeFeaturedIds.has(listing.id) ? "Retirer de la une de la home" : `Mettre à la une de la home (${HOME_FEATURED_MAX} au plus)`}
           </DropdownMenuItem>
-        )}
-        {listing.status === "published" && !broadcastShown(listing, urg, st) && (
-          <DropdownMenuItem onSelect={() => setProximityListing(listing)}><Send className="h-4 w-4 mr-2" /> Diffuser aux gardiens du coin</DropdownMenuItem>
-        )}
+        </>)}
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-xs text-muted-foreground">Partager</DropdownMenuLabel>
-        <DropdownMenuItem onSelect={() => handleCopyLink(listing)}><Link2 className="h-4 w-4 mr-2" /> Copier le lien</DropdownMenuItem>
-        {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-          <DropdownMenuItem onSelect={() => handleNativeShare(listing)}><Share2 className="h-4 w-4 mr-2" /> Partage rapide</DropdownMenuItem>
-        )}
-        <DropdownMenuItem onSelect={() => handleShareTo(listing, "facebook")}><Share2 className="h-4 w-4 mr-2" /> Facebook</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => handleShareTo(listing, "whatsapp")}><Share2 className="h-4 w-4 mr-2" /> WhatsApp</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => handleShareTo(listing, "email")}><Mail className="h-4 w-4 mr-2" /> E-mail</DropdownMenuItem>
+        {/* Lot ANN-7 : le partage passe dans un sous-menu, le menu tient sans défiler. */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="min-h-9"><Share2 className="h-4 w-4 mr-2" /><span>Partager</span></DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="w-52">
+            <DropdownMenuItem onSelect={() => handleCopyLink(listing)}><Link2 className="h-4 w-4 mr-2" /> Copier le lien</DropdownMenuItem>
+            {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+              <DropdownMenuItem onSelect={() => handleNativeShare(listing)}><Share2 className="h-4 w-4 mr-2" /> Partage rapide</DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={() => handleShareTo(listing, "facebook")}><Share2 className="h-4 w-4 mr-2" /> Facebook</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => handleShareTo(listing, "whatsapp")}><Share2 className="h-4 w-4 mr-2" /> WhatsApp</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => handleShareTo(listing, "email")}><Mail className="h-4 w-4 mr-2" /> E-mail</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         {(isAdminHidden || canHideListing(listing.status) || canDeleteListing(listing.status)) && (<>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-xs text-muted-foreground">Modérer</DropdownMenuLabel>
@@ -840,19 +954,18 @@ const AdminListings = () => {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Annonces" description="Vie de la publication : visibilité, trafic et candidatures." />
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 -mt-3">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            Le suivi après acceptation (gardes confirmées, terminées ou annulées) se trouve dans l'onglet{' '}
-            <button
-              onClick={() => navigate('/admin/sits-management')}
-              className="font-medium text-foreground underline hover:text-primary transition-colors"
-            >
-              Gardes
-            </button>.
-          </p>
-        </div>
+      <AdminPageHeader title="Annonces" />
+      {/* Lot ANN-7 : une seule ligne avant les compteurs. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 -mt-3">
+        <p className="text-sm text-muted-foreground">
+          Gardes confirmées, terminées ou annulées dans{' '}
+          <button
+            onClick={() => navigate('/admin/sits-management')}
+            className="font-medium text-foreground underline hover:text-primary transition-colors"
+          >
+            Gardes
+          </button>.
+        </p>
         <Button variant="outline" size="sm" onClick={handleExportCsv} disabled={filtered.length === 0}>
           <Download className="h-4 w-4 mr-2" />
           Exporter CSV
@@ -865,7 +978,10 @@ const AdminListings = () => {
           {URGENCY_COUNTERS.map((c) => {
             const n = shownCounts?.[c.filter];
             const on = filterStatus === c.filter;
-            const hot = (c.filter === "waiting_long" || c.filter === "departure_soon" || c.filter === "started_waiting") && (n ?? 0) > 0;
+            // Lot ANN-7 : « Garde commencée » ne prend une place que lorsqu'elle compte une annonce.
+            if (c.filter === "started_waiting" && !on && !n) return null;
+            const red = (c.filter === "departure_soon" || c.filter === "started_waiting") && (n ?? 0) > 0;
+            const brown = (c.filter === "waiting_long" || c.filter === "owner_absent_waiting") && (n ?? 0) > 0;
             return (
               <button
                 key={c.filter}
@@ -874,7 +990,7 @@ const AdminListings = () => {
                 onClick={() => selectFilter(c.filter)}
                 className={`min-h-11 rounded-2xl border bg-card p-4 text-left transition-colors hover:border-primary ${on ? "border-primary ring-1 ring-primary" : "border-border"}`}
               >
-                <span className={`block font-heading text-3xl font-bold ${hot ? "text-destructive" : "text-foreground"}`}>{n === undefined ? "·" : n}</span>
+                <span className={`block font-heading text-3xl font-bold ${red ? "text-destructive" : brown ? "text-secondary" : "text-foreground"}`}>{n === undefined ? "·" : n}</span>
                 <span className="mt-0.5 block text-sm text-foreground">{c.label}</span>
               </button>
             );
@@ -929,7 +1045,7 @@ const AdminListings = () => {
       <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Rechercher titre ou proprio…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+          <Input placeholder="Titre, propriétaire ou ville" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
         <Select value={filterStatus} onValueChange={(v) => {
           setFilterStatus(v as ListingFilter);
@@ -985,20 +1101,21 @@ const AdminListings = () => {
             const urg = urgencyOf(listing);
             const ownerFirst = (listing.owner?.first_name ?? "").trim();
             const dates = `${listing.start_date ? format(calendarDate(listing.start_date), "d MMM", { locale: fr }) : "·"} au ${listing.end_date ? format(calendarDate(listing.end_date), "d MMM yy", { locale: fr }) : "·"}`;
+            const { datesGap } = rowPlan(listing, urg);
             return (
-              <article key={listing.id} className="rounded-2xl border bg-card p-4 space-y-3" data-testid="listing-card">
+              <article key={listing.id} className="rounded-2xl border bg-card overflow-hidden" data-testid="listing-card">
+                <div className="p-2.5 pb-0">{coverThumb(listing, "card")}</div>
+                <div className="p-4 pt-3 space-y-3">
                 <div className="min-w-0">
                   <p className="font-medium leading-snug line-clamp-2">{listing.title || "Sans titre"}</p>
                   <p className="text-xs text-muted-foreground mt-1">{ownerName || "Propriétaire non renseigné"} · {city.city || "·"} · {dates}</p>
-                  {isNewListing(listing, newSince) && <Badge className="mt-1 px-1.5 py-0 text-[10px]">Nouvelle</Badge>}
-                  {homeFeaturedIds.has(listing.id) && <Badge variant="secondary" className="mt-1 ml-1 px-1.5 py-0 text-[10px]" data-testid="listing-home-featured">À la une</Badge>}
-                </div>
-                {urg ? (
-                  <div data-testid="card-urgency" data-key={urg.key}>
-                    <p className={`text-sm font-semibold ${urg.tone === "urgent" ? "text-destructive" : urg.tone === "late" ? "text-secondary" : urg.tone === "good" ? "text-primary" : "text-foreground"}`}>{urg.phrase}</p>
-                    {urg.chip && <p className="text-[11px] text-muted-foreground mt-0.5">{urg.chip}</p>}
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    {isNewListing(listing, newSince) && <Badge className="px-1.5 py-0 text-[10px]">Nouvelle</Badge>}
+                    <OwnerAbsenceBadge lastSeenAt={listing.owner?.last_seen_at} />
+                    {datesGap && <Badge variant="destructive" className="px-1.5 py-0 text-[11px] font-medium" data-testid="card-dates-warn">{datesGap.label}</Badge>}
                   </div>
-                ) : (
+                </div>
+                {urg ? urgencyBlock(urg, "card-urgency", "base") : (
                   <div><Badge variant={sit.tone}>{sit.label}</Badge>{sit.detail && <p className="text-[11px] text-muted-foreground mt-0.5">{sit.detail}</p>}</div>
                 )}
                 <div className="flex gap-4 text-sm tabular-nums">
@@ -1011,19 +1128,21 @@ const AdminListings = () => {
                   <span className="min-h-11 inline-flex items-center"><span className="font-semibold">{st ? st.views : "·"}</span>&nbsp;<span className="text-muted-foreground">vues</span></span>
                 </div>
                 {rowActions(listing, urg, st, listingLiveUrl(listing), isAdminHidden, ownerFirst, "card")}
+                </div>
               </article>
             );
           })}
         </div>
       ) : (
       <div className="rounded-lg border bg-card overflow-x-auto">
-        <Table className="table-fixed min-w-[1080px]">
+        <Table className="table-fixed min-w-[1180px]">
           <colgroup>
-            <col className="w-[26%]" /><col className="w-[15%]" /><col className="w-[17%]" />
+            <col className="w-[112px]" /><col className="w-[24%]" /><col className="w-[14%]" /><col className="w-[18%]" />
             <col className="w-[8%]" /><col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[340px]" />
           </colgroup>
           <TableHeader>
             <TableRow>
+              <TableHead>Photo</TableHead>
               <TableHead>Annonce</TableHead>
               <TableHead>Lieu et dates</TableHead>
               <TableHead>Situation</TableHead>
@@ -1035,45 +1154,36 @@ const AdminListings = () => {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Chargement…</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">Chargement…</TableCell></TableRow>
             ) : loadError ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-destructive">Indisponible</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="text-center py-8 text-destructive">Indisponible</TableCell></TableRow>
             ) : countUnknown ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">{statsError ? "Indisponible, candidatures non lues" : "Chargement des candidatures…"}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">{statsError ? "Indisponible, candidatures non lues" : "Chargement des candidatures…"}</TableCell></TableRow>
             ) : filterStatus === "ready" && !focusSitId && !focusOwnerId && (draftCtxError || !draftCtx) ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">{draftCtxError ? "Indisponible, contexte du brouillon non lu" : "Lecture des informations du brouillon…"}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">{draftCtxError ? "Indisponible, contexte du brouillon non lu" : "Lecture des informations du brouillon…"}</TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Aucune annonce</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">Aucune annonce</TableCell></TableRow>
             ) : paginated.map((listing) => {
               const sit = sitSituation(listing);
               const st = stats[listing.id];
               const city = listingCity(listing);
               const isAdminHidden = listing.status === "cancelled" && !!listing.hidden_by;
-              const coverUrl = (listing as any).cover_photo_url as string | null;
-              const coverNotPlace = !coverUrl || animalPhotoUrls.has(coverUrl);
               const ownerName = `${listing.owner?.first_name || ""} ${listing.owner?.last_name || ""}`.trim();
               const liveUrl = listingLiveUrl(listing);
               const urg = urgencyOf(listing);
+              const { datesGap } = rowPlan(listing, urg);
               const ownerFirst = (listing.owner?.first_name ?? "").trim();
               return (
                 <TableRow key={listing.id}>
+                  <TableCell className="align-top">{coverThumb(listing, "row")}</TableCell>
                   <TableCell className="min-w-0">
-                    <div className="flex items-center gap-2 min-w-0">
-                      {coverNotPlace && (
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-warning"
-                          title={coverUrl ? "Couverture montrant un animal" : "Aucune couverture définie"}
-                          aria-label={coverUrl ? "Couverture montrant un animal" : "Aucune couverture définie"}
-                        />
-                      )}
-                      <span className="font-medium line-clamp-2">{listing.title || "Sans titre"}</span>
-                    </div>
+                    <span className="font-medium line-clamp-2">{listing.title || "Sans titre"}</span>
                     <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted-foreground">
                       {listing.owner?.avatar_url && <img src={avatarImageUrl(listing.owner.avatar_url, 24)} alt="" className="w-4 h-4 rounded-full object-cover" />}
                       <span className="truncate">{ownerName || "Propriétaire non renseigné"}</span>
                     </div>
                     <OwnerAbsenceBadge lastSeenAt={listing.owner?.last_seen_at} className="mt-1" />
-                    {homeFeaturedIds.has(listing.id) && <Badge variant="secondary" className="mt-1 px-1.5 py-0 text-[10px]" data-testid="listing-home-featured">À la une</Badge>}
+                    {datesGap && <Badge variant="destructive" className="mt-1 px-1.5 py-0 text-[11px] font-medium" data-testid="row-dates-warn">{datesGap.label}</Badge>}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -1106,12 +1216,7 @@ const AdminListings = () => {
                     )}
                   </TableCell>
                   <TableCell>
-                    {urg ? (
-                      <div data-testid="row-urgency" data-key={urg.key}>
-                        <p className={`text-sm font-semibold ${urg.tone === "urgent" ? "text-destructive" : urg.tone === "late" ? "text-secondary" : urg.tone === "good" ? "text-primary" : "text-foreground"}`}>{urg.phrase}</p>
-                        {urg.chip && <p className="text-[11px] text-muted-foreground mt-0.5">{urg.chip}</p>}
-                      </div>
-                    ) : (<>
+                    {urg ? urgencyBlock(urg, "row-urgency", "sm") : (<>
                     <Badge variant={sit.tone}>{sit.label}</Badge>
                     {sit.detail && <p className="text-[11px] text-muted-foreground mt-0.5">{sit.detail}</p>}
                     </>)}
