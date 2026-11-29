@@ -357,6 +357,9 @@ const NEVER_PRERENDER_PREFIXES = [
   '/dev',
   '/planche-badges',
   '/test-accord',
+  // Lot W9 (29/11/2026) : /search est en noindex (SearchPage) et Prerender la refaisait
+  // chaque semaine sur deux appareils. La recherche indexable est /annonces.
+  '/search',
 ];
 
 const BOT_AGENTS = [
