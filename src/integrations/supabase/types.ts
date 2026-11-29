@@ -13514,27 +13514,6 @@ export type Database = {
         }
         Relationships: []
       }
-      google_review_prompts: {
-        Row: {
-          acted_at: string | null
-          action: string | null
-          shown_at: string
-          user_id: string
-        }
-        Insert: {
-          acted_at?: string | null
-          action?: string | null
-          shown_at?: string
-          user_id: string
-        }
-        Update: {
-          acted_at?: string | null
-          action?: string | null
-          shown_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       guide_osm_requests: {
         Row: {
           city_guide_id: string
@@ -22305,6 +22284,13 @@ export type Database = {
       home_cover_score: {
         Args: { s: Database["public"]["Tables"]["sits"]["Row"] }
         Returns: number
+      }
+      home_covers_to_score: {
+        Args: { p_limit?: number }
+        Returns: {
+          photo_url: string
+          user_id: string
+        }[]
       }
       home_members_nearby: {
         Args: { p_lat: number; p_lng: number }
