@@ -85,7 +85,7 @@ export const ALMA_PAGE_LABELS: Record<string, string> = {
   "/races": "Les fiches de race",
   "/races/:slug": "Fiche de race",
   "/faq": "La FAQ",
-  "/devenir-home-sitter": "Devenir gardien",
+  "/devenir-home-sitter": "Devenir home sitter",
   "/gardiennage-maison-quebec": "Gardiennage de maison au Québec",
   "/observatoire-garde-animaux": "L'observatoire de la garde d'animaux",
   "/mon-abonnement": "Mon accès",

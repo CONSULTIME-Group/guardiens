@@ -597,7 +597,7 @@ export default function AlmaTips() {
               </div>
               <p className="mt-4 text-sm text-muted-foreground">
                 Vous voulez garder des animaux ?{" "}
-                <Link to="/devenir-home-sitter" className="text-primary hover:underline font-medium">
+                <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="text-primary hover:underline font-medium">
                   Devenez gardien
                 </Link>
               </p>

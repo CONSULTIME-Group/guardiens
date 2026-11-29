@@ -16,13 +16,10 @@ import { isGateAlwaysOpenPath } from "@/lib/onboardingGateRules";
 import { ensureOwnerSpace, needsOwnerSpace } from "@/lib/ownerSpace";
 
 describe("X2, liens réparés", () => {
-  it("DevenirHomeSitter mène à l'inscription gardien et aux annonces", () => {
-    const src = readFileSync("src/pages/DevenirHomeSitter.tsx", "utf8");
-    expect(src).toContain('<Link to="/inscription?role=sitter">');
-    expect(src).toContain('<Link to="/annonces">');
-    expect(src).not.toContain('to="/auth?role=sitter"');
-    expect(src).not.toContain('to="/gardes"');
-    expect(src).not.toContain("phase de lancement");
+  it("/devenir-home-sitter redirige vers l'article (lot DHS1)", () => {
+    const app = readFileSync("src/App.tsx", "utf8");
+    expect(app).toContain('<Route path="/devenir-home-sitter" element={<RedirectDevenirHomeSitter />} />');
+    expect(app).not.toContain('to="/auth?role=sitter"');
   });
   it("les anciens liens diffusés sont redirigés", () => {
     const app = readFileSync("src/App.tsx", "utf8");

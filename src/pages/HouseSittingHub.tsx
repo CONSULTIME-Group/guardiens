@@ -100,7 +100,7 @@ const HouseSittingHub = () => {
             <Link to="/annonces" className="text-primary hover:underline">
               Toutes les annonces de garde
             </Link>
-            <Link to="/devenir-home-sitter" className="text-primary hover:underline">
+            <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="text-primary hover:underline">
               Devenir home-sitter
             </Link>
             <Link to="/gardiennage-maison-quebec" className="text-primary hover:underline">

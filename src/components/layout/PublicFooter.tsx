@@ -180,7 +180,7 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
             <h3 className={heading}>{t("footer.sections.guardiens")}</h3>
             <ul className="space-y-0">
               <li><Link to="/a-propos" className={linkCls}>{t("footer.links.about")}</Link></li>
-              <li><Link to="/devenir-home-sitter" className={linkCls}>{t("footer.links.become_home_sitter")}</Link></li>
+              <li><Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className={linkCls}>{t("footer.links.become_home_sitter")}</Link></li>
               <li><Link to="/gardien-urgence" className={linkCls}>{t("footer.links.emergency_sitter")}</Link></li>
               <li><Link to="/associations" className={linkCls}>{t("footer.links.associations")}</Link></li>
               <li><Link to="/contact" className={linkCls}>{t("footer.links.contact")}</Link></li>

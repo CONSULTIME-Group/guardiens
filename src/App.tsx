@@ -207,7 +207,6 @@ const AdminDepartments = lazy(() => import("./pages/admin/AdminDepartments"), "A
 const AdminBreeds = lazy(() => import("./pages/admin/AdminBreeds"), "AdminBreeds");
 const AdminLongTailArticles = lazy(() => import("./pages/admin/AdminLongTailArticles"), "AdminLongTailArticles");
 const Parrainage = lazy(() => import("./pages/Parrainage"), "Parrainage");
-const DevenirHomeSitter = lazy(() => import("./pages/DevenirHomeSitter"), "DevenirHomeSitter");
 const GardiennageQuebec = lazy(() => import("./pages/GardiennageQuebec"), "GardiennageQuebec");
 const AlmaTips = lazy(() => import("./pages/AlmaTips"), "AlmaTips");
 const AlmaEvolution = lazy(() => import("./pages/AlmaEvolution"), "AlmaEvolution");
@@ -398,6 +397,23 @@ const RedirectEntraide = () => {
       browserTarget={`/petites-missions${location.search}${location.hash}`}
       title="Entraide et sorties près de chez vous"
       description="L'entraide et les sorties de Guardiens se trouvent sur la page Entraide & sorties."
+    />
+  );
+};
+
+// Lot DHS1 (29/11/2026) : /devenir-home-sitter doublait l'article « Devenir home sitter
+// en France » sur la même requête (GSC du 24/11 : 325 impressions en position 68,7 contre
+// 1 863 en 40,9 pour l'article). 301 déclaré à Prerender vers l'article, paramètres
+// gardés pour le navigateur seulement.
+const DEVENIR_HOME_SITTER_ARTICLE = "/actualites/comment-devenir-home-sitter-france-guide-debutant";
+const RedirectDevenirHomeSitter = () => {
+  const location = useLocation();
+  return (
+    <LegacyProjetRedirect
+      target={DEVENIR_HOME_SITTER_ARTICLE}
+      browserTarget={`${DEVENIR_HOME_SITTER_ARTICLE}${location.search}${location.hash}`}
+      title="Devenir home sitter en France"
+      description="Le guide pour devenir home sitter se trouve dans le journal de Guardiens."
     />
   );
 };
@@ -729,7 +745,7 @@ const AppRoutes = () => {
       {/* Compatibilité: les emails déjà envoyés contiennent /preferences-email (chemin inversé). */}
       <Route path="/preferences-email" element={<Navigate to="/email-preferences" replace />} />
       <Route path="/parrainage" element={<ParrainageRoute />} />
-      <Route path="/devenir-home-sitter" element={<DevenirHomeSitter />} />
+      <Route path="/devenir-home-sitter" element={<RedirectDevenirHomeSitter />} />
       <Route path="*" element={<NotFound />} />
 
     </Routes>
