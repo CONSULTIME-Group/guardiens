@@ -41,3 +41,11 @@ export const breedGuideFor = (species: string, breed: string): BreedGuide | null
   BREED_GUIDES[`${species}|${breed.trim().toLowerCase()}`] ?? null;
 
 export const breedGuideHref = (g: BreedGuide): string => `${BREED_GUIDES_DIR}/${g.file}`;
+
+/** Lot RACE8 : liste pour la page /ressources (nom affiché, espèce, race). */
+export const breedGuideList = (): { key: string; species: string; breed: string; name: string; guide: BreedGuide }[] =>
+  Object.entries(BREED_GUIDES).map(([key, guide]) => {
+    const [species, breed] = key.split("|");
+    const bare = guide.label.replace(/^du /, "");
+    return { key, species, breed, name: bare.charAt(0).toUpperCase() + bare.slice(1), guide };
+  });
