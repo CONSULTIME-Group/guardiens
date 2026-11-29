@@ -4,21 +4,28 @@ import { resolve } from "node:path";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Ressources from "@/pages/Ressources";
-import { RESSOURCES, RESSOURCE_UNIVERS, ressourcesJsonLd } from "@/data/ressources";
+import { ALL_RESSOURCES, RESSOURCES, RESSOURCE_UNIVERS, ressourcesJsonLd, visibleRessources } from "@/data/ressources";
 
 const DIR = resolve(process.cwd(), "public/telechargements");
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 
 describe("RES6, catalogue des ressources", () => {
   it("chaque ressource pointe vers un fichier présent", () => {
-    for (const r of RESSOURCES) expect(existsSync(resolve(DIR, r.file)), r.file).toBe(true);
+    for (const r of ALL_RESSOURCES) expect(existsSync(resolve(DIR, r.file)), r.file).toBe(true);
   });
 
-  it("chaque fichier publié figure au catalogue, sauf ceux dont la fiche attend sa date", () => {
-    const pending = new Set(["aide-de-jeu-poker-guardiens.pdf", "feuille-score-skyjo-guardiens.pdf"]);
-    const listed = new Set(RESSOURCES.map((r) => r.file));
-    const missing = readdirSync(DIR).filter((f) => !listed.has(f) && !pending.has(f));
-    expect(missing).toEqual([]);
+  it("chaque fichier publié figure au catalogue", () => {
+    const listed = new Set(ALL_RESSOURCES.map((r) => r.file));
+    expect(readdirSync(DIR).filter((f) => !listed.has(f))).toEqual([]);
+  });
+
+  it("une ressource attend le jour de publication de sa fiche (jour de Paris)", () => {
+    const has = (day: string, file: string) => visibleRessources(day).some((r) => r.file === file);
+    expect(has("2026-12-01", "aide-de-jeu-poker-guardiens.pdf")).toBe(false);
+    expect(has("2026-12-02", "aide-de-jeu-poker-guardiens.pdf")).toBe(true);
+    expect(has("2026-12-02", "feuille-score-skyjo-guardiens.pdf")).toBe(false);
+    expect(has("2026-12-03", "feuille-score-skyjo-guardiens.pdf")).toBe(true);
+    expect(visibleRessources("2026-11-29")).toHaveLength(11);
   });
 
   it("chaque univers a au moins une ressource et les formats suivent l'extension", () => {
@@ -36,7 +43,7 @@ describe("RES6, catalogue des ressources", () => {
   });
 
   it("aucun tiret long dans les textes", () => {
-    const text = JSON.stringify({ RESSOURCES, RESSOURCE_UNIVERS });
+    const text = JSON.stringify({ ALL_RESSOURCES, RESSOURCE_UNIVERS });
     expect(text).not.toMatch(/[–—]/);
   });
 });
