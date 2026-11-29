@@ -19,6 +19,7 @@ import {
   toIsoDate,
 } from "@/lib/breedPageModel";
 import { breedSeoOverride } from "@/data/breedSeo";
+import { breedGuideFor, breedGuideHref } from "@/data/breedGuides";
 import { buildFaqSchema, parseFaqFromMarkdown } from "@/lib/parseFaq";
 import { TITLE_SUFFIX } from "@/lib/seoTitle";
 import {
@@ -193,6 +194,31 @@ const BreedPage = () => {
     </aside>
   );
 
+  // Lot RACE7 : guide pratique en PDF (conseils, fiche propriétaire, fiche gardien).
+  const guide = breedGuideFor(breed.species, breed.breed);
+  const guideBlock = guide ? (
+    <aside
+      data-testid="breed-guide-download"
+      className="mt-10 rounded-xl border border-border bg-card p-5 sm:flex sm:items-center sm:justify-between sm:gap-6"
+    >
+      <div className="mb-3 sm:mb-0">
+        <p className="font-heading text-lg font-semibold text-foreground">Le guide {guide.label}, à imprimer</p>
+        <p className="text-sm text-foreground/80">
+          4 pages : conseils pour l'adopter, le nourrir et le soigner, une fiche propriétaire à remplir et une fiche gardien avec carnet de bord.
+        </p>
+      </div>
+      <a
+        href={breedGuideHref(guide)}
+        download
+        data-download-file={guide.file}
+        onClick={() => trackEvent("download_clicked", { source: "breed_page", metadata: { file: guide.file, breed: slug } })}
+        className="inline-flex shrink-0 items-center justify-center min-h-[44px] rounded-full px-6 py-2.5 border border-primary text-primary text-sm font-semibold hover:bg-primary/5 transition-all"
+      >
+        Télécharger le guide (PDF)
+      </a>
+    </aside>
+  ) : null;
+
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -206,6 +232,15 @@ const BreedPage = () => {
     mainEntityOfPage: canonical,
   };
   if (breed.image_url) jsonLd.image = breed.image_url;
+  if (guide) {
+    jsonLd.associatedMedia = {
+      "@type": "DigitalDocument",
+      name: `Guide ${guide.label}`,
+      encodingFormat: "application/pdf",
+      contentUrl: `https://guardiens.fr${breedGuideHref(guide)}`,
+      isAccessibleForFree: true,
+    };
+  }
   if (generatedAt) {
     jsonLd.datePublished = generatedAt;
     jsonLd.dateModified = generatedAt;
@@ -327,6 +362,8 @@ const BreedPage = () => {
             ))}
           </article>
         )}
+
+        {guideBlock}
 
         <section data-testid="breed-related" className="mt-12 pt-8 border-t border-border">
           <h2 className="font-heading text-2xl font-semibold text-foreground mb-4">

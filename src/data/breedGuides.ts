@@ -1,0 +1,43 @@
+/**
+ * Lot RACE7 (29/11/2026) : guides pratiques par race, en PDF de 4 pages.
+ *
+ * Pages 1 et 2 : conseils au propriétaire (adopter, éduquer ou vivre avec,
+ * sortir, nourrir, soigner, urgences, absences). Page 3 : fiche propriétaire
+ * à remplir. Page 4 : fiche gardien avec carnet de bord.
+ * Fichiers dans public/guides-races/ (hors du catalogue /ressources, qui
+ * liste public/telechargements/). Sources officielles d'abord :
+ * Service-public.fr, I-CAD, ministère de l'Agriculture, standards FCI, LOOF.
+ * Liste fermée : une race entre ici quand sa fiche est réécrite (RACE2,
+ * RACE3, RACE5) et son guide généré.
+ */
+
+export interface BreedGuide {
+  file: string;
+  /** Libellé court pour le bouton (« du golden », « du lapin »). */
+  label: string;
+}
+
+export const BREED_GUIDES: Record<string, BreedGuide> = {
+  "dog|golden retriever": { file: "guide-golden-retriever-guardiens.pdf", label: "du golden retriever" },
+  "dog|labrador retriever": { file: "guide-labrador-retriever-guardiens.pdf", label: "du labrador" },
+  "dog|cavalier king charles": { file: "guide-cavalier-king-charles-guardiens.pdf", label: "du cavalier king charles" },
+  "dog|border collie": { file: "guide-border-collie-guardiens.pdf", label: "du border collie" },
+  "dog|berger belge malinois": { file: "guide-berger-belge-malinois-guardiens.pdf", label: "du malinois" },
+  "dog|whippet": { file: "guide-whippet-guardiens.pdf", label: "du whippet" },
+  "dog|berger créole": { file: "guide-berger-creole-guardiens.pdf", label: "du berger créole" },
+  "dog|bouvier bernois": { file: "guide-bouvier-bernois-guardiens.pdf", label: "du bouvier bernois" },
+  "dog|chihuahua": { file: "guide-chihuahua-guardiens.pdf", label: "du chihuahua" },
+  "dog|spitz japonais": { file: "guide-spitz-japonais-guardiens.pdf", label: "du spitz japonais" },
+  "cat|bengal": { file: "guide-bengal-guardiens.pdf", label: "du bengal" },
+  "cat|maine coon": { file: "guide-maine-coon-guardiens.pdf", label: "du maine coon" },
+  "cat|siamois": { file: "guide-siamois-guardiens.pdf", label: "du siamois" },
+  "rodent|rat": { file: "guide-rat-guardiens.pdf", label: "du rat domestique" },
+  "nac|lapin": { file: "guide-lapin-guardiens.pdf", label: "du lapin" },
+};
+
+export const BREED_GUIDES_DIR = "/guides-races";
+
+export const breedGuideFor = (species: string, breed: string): BreedGuide | null =>
+  BREED_GUIDES[`${species}|${breed.trim().toLowerCase()}`] ?? null;
+
+export const breedGuideHref = (g: BreedGuide): string => `${BREED_GUIDES_DIR}/${g.file}`;
