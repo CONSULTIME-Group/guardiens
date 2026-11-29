@@ -91,7 +91,10 @@ Une garde adaptée aux besoins.
     expect(container.querySelector("h2#definition")).toBeNull();
     // Rendu historique (celui de la production actuelle) : ancre #faq présente.
     expect(container.querySelector('a#faq')).not.toBeNull();
-    expect(container.querySelector(".article-faq-heading")?.textContent).toBe("Foire aux questions");
+    // Lot ART3 : le H2 « Questions fréquentes » du markdown suffit, plus de second titre.
+    expect(container.querySelector(".article-faq-heading")).toBeNull();
+    const faqHeadings = Array.from(container.querySelectorAll("h2")).filter((h) => /questions|foire/i.test(h.textContent ?? ""));
+    expect(faqHeadings).toHaveLength(1);
   });
 
   it("diagnostic : conseils prudents, sans garantie, au clavier", () => {
