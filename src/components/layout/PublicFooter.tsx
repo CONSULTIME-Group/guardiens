@@ -167,6 +167,8 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
             <h3 className={heading}>{t("footer.sections.resources")}</h3>
             <ul className="space-y-0">
               <li><Link to="/actualites" className={linkCls}>{t("footer.links.articles")}</Link></li>
+              {/* Lot RES6 (29/11/2026) : bibliothèque des modèles à télécharger. */}
+              <li><Link to="/ressources" className={linkCls}>{t("footer.links.downloads")}</Link></li>
               <li><Link to="/actualites/c-est-quoi-le-house-sitting" className={linkCls}>{t("footer.links.what_is_house_sitting")}</Link></li>
               <li><Link to="/actualites/voyager-gratuitement-france-house-sitting" className={linkCls}>{t("footer.links.house_sitting_guide")}</Link></li>
               <li><Link to="/faq" className={linkCls}>{t("footer.links.faq")}</Link></li>

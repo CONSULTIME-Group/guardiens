@@ -31,6 +31,7 @@ Guardiens est gratuit : vous accédez à l'ensemble des fonctionnalités, et vou
 - [House-sitting par ville](/house-sitting): Pages ville dédiées au house-sitting et à la garde d'animaux, de maison et de jardin, 169 villes couvertes.
 - [House-sitting par département](/departement): Pages département, chacune recense villes couvertes, gardiens inscrits et guides locaux, 70 départements couverts.
 - [Annonces de garde](/annonces): Toutes les annonces de garde à domicile, partout en France.
+- [Modèles gratuits à télécharger](/ressources): Accord de garde, livret de la maison, fiche santé de l'animal, carnet du gardien, affichette d'entraide, charte de chantier participatif et feuilles de score de jeux, en Word et en PDF, gratuits et sans inscription.
 - [Associations à soutenir](/associations): Refuges pour animaux, chantiers participatifs, nature, jardins partagés, solidarité et randonnées, présentés par l'équipe Guardiens, avec leurs besoins du moment et leur page de dons.
 - [Races d'animaux](/races): Guides de garde par race (chiens, chats, NAC, équidés), conseils gardien.
 - [Contact](/contact): Nous écrire.

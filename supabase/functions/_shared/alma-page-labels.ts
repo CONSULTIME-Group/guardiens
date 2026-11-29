@@ -57,6 +57,7 @@ export const ALMA_PAGE_LABELS: Record<string, string> = {
   "/projets/:slug": "Fiche d'un projet",
   "/associations": "Les associations",
   "/associations/:slug": "Fiche d'une association",
+  "/ressources": "Modèles à télécharger",
   "/gardien-urgence": "Gardien d'urgence",
   "/house-guide/:propertyId": "Guide de la maison",
   "/review/:sitId": "Laisser un avis",

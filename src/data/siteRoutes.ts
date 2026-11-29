@@ -370,6 +370,14 @@ export const staticRoutes: SiteRoute[] = [
  changeFreq: "weekly",
  },
  {
+ path: "/ressources",
+ title: "Modèles gratuits à télécharger : garde, entraide, jeux | Guardiens",
+ metaDescription: "Accord de garde, livret de la maison, fiche animal, carnet du gardien, affichette d'entraide, charte de chantier et feuilles de score : des modèles Word et PDF gratuits, sans inscription.",
+ h1: "Modèles et documents gratuits à télécharger",
+ sitemapPriority: "0.7",
+ changeFreq: "weekly",
+ },
+ {
  path: "/a-propos",
  title: "À propos, notre histoire et nos valeurs | Guardiens",
  metaDescription: "Découvrez l'histoire de Guardiens, notre vision du house-sitting de proximité, nos engagements de confiance et l'équipe derrière la plateforme.",

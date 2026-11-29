@@ -146,6 +146,7 @@ const Privacy = lazy(() => import("./pages/Privacy"), "Privacy");
 const AdminArticles = lazy(() => import("./pages/AdminArticles"), "AdminArticles");
 const OnboardingAffinity = lazy(() => import("./pages/OnboardingAffinity"), "OnboardingAffinity");
 const AssociationsListing = lazy(() => import("./pages/AssociationsListing"), "AssociationsListing");
+const Ressources = lazy(() => import("./pages/Ressources"), "Ressources");
 const ProjetsListing = lazy(() => import("./pages/ProjetsListing"), "ProjetsListing");
 const ProjetDetail = lazy(() => import("./pages/ProjetDetail"), "ProjetDetail");
 const CreateProjet = lazy(() => import("./pages/CreateProjet"), "CreateProjet");
@@ -619,6 +620,7 @@ const AppRoutes = () => {
 
       <Route path="/projets/:slug" element={<PublicShellRoute><ProjetDetail /></PublicShellRoute>} />
       <Route path="/associations" element={<PublicShellRoute><AssociationsListing /></PublicShellRoute>} />
+      <Route path="/ressources" element={<PublicShellRoute><Ressources /></PublicShellRoute>} />
       <Route path="/associations/:slug" element={<PublicShellRoute><AssociationDetail /></PublicShellRoute>} />
       <Route element={<AdminLayout />}>
         <Route path="/admin/build-info" element={<BuildInfo />} />
