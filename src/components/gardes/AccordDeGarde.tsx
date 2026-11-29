@@ -363,6 +363,9 @@ export default function AccordDeGarde({ garde, role = "proprio", onClose }: Acco
  <p className="text-sm mt-3" data-testid="accord-assurance-gardien">
  {g} vérifie avant la garde que sa responsabilité civile est active : c'est elle qui répond des dommages causés par {g} au logement ou à d'autres personnes. Elle figure dans la plupart des contrats d'assurance habitation, et l'assureur en fournit une attestation sur demande. Sans responsabilité civile, {g} en souscrit une avant le départ.
  </p>
+ <p className="text-sm mt-3" data-testid="accord-assurance-deja">
+ Ces garanties figurent déjà dans la plupart des contrats d'assurance habitation : un message à son assureur suffit pour les confirmer, chacun de son côté.
+ </p>
  <p className="text-sm mt-3">
  Si un animal causait un dommage à une tierce personne pendant la garde, c'est l'assurance habitation de {p} qui a vocation à intervenir, pas la responsabilité de {g}. Un point à vérifier avec son assureur avant de partir.
  </p>

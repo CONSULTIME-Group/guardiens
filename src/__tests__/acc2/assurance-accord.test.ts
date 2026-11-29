@@ -17,6 +17,10 @@ describe("ACC2, l'assurance dans l'accord de garde", () => {
     expect(src).toContain("Sans responsabilité civile, {g} en souscrit une avant le départ.");
   });
 
+  it("les garanties existent déjà dans l'assurance habitation de chacun", () => {
+    expect(src).toContain("Ces garanties figurent déjà dans la plupart des contrats d'assurance habitation : un message à son assureur suffit pour les confirmer, chacun de son côté.");
+  });
+
   it("l'ancienne phrase sur les sinistres liés au bâtiment est retirée", () => {
     expect(src).not.toContain("sinistres liés au bâtiment");
   });
