@@ -2,6 +2,10 @@
  * Lot GR1 (29/11/2026, demande de Jérémie) : après la connexion, un pop-up
  * invite chaque membre, une seule fois par compte, à laisser un avis Google.
  *
+ * Lot GR1b (29/11/2026) : texte et mise en page plus chaleureux (aquarelle,
+ * étoiles, mot des fondateurs) ; un nouveau compte le voit à sa première
+ * reconnexion, jamais lors de la visite de son inscription.
+ *
  * Règle Google : l'invitation va à tous les membres, sans tri par
  * satisfaction (un tri serait de la sélection d'avis). Le suivi « déjà vu »
  * est en base (table google_review_prompts), donc valable sur tous les
@@ -13,14 +17,18 @@ export { GOOGLE_REVIEW_URL };
 
 export const GOOGLE_REVIEW_POPUP_TITLE = "Guardiens est gratuit";
 export const GOOGLE_REVIEW_POPUP_BODY =
-  "Un mot de votre part sur Google nous aide à faire connaître Guardiens près de chez vous.";
+  "Mais il a besoin de vous pour se faire connaître et faire grandir le réseau. Un simple avis Google nous aide beaucoup.";
 export const GOOGLE_REVIEW_POPUP_CTA = "Laisser un avis Google";
 export const GOOGLE_REVIEW_POPUP_LATER = "Plus tard";
+export const GOOGLE_REVIEW_POPUP_THANKS = "Merci à vous";
+export const GOOGLE_REVIEW_POPUP_SIGNATURE = "Jérémie et Elisa, fondateurs de Guardiens";
 
-/** Ancienneté minimale du compte avant la première invitation (jours). */
-export const GOOGLE_REVIEW_POPUP_MIN_ACCOUNT_DAYS = 2;
 /** Délai après l'affichage de la page avant d'ouvrir le pop-up (ms). */
 export const GOOGLE_REVIEW_POPUP_DELAY_MS = 4000;
+/** Une connexion qui suit l'inscription d'au moins ce délai est une reconnexion. */
+export const RECONNECT_GAP_MS = 30 * 60 * 1000;
+/** Session restée ouverte depuis l'inscription : retour un autre jour. */
+export const RETURN_VISIT_MS = 24 * 60 * 60 * 1000;
 
 /** Pages où le pop-up ne s'ouvre jamais (tunnels, arrivée, messagerie, avis). */
 const QUIET_ROUTE =
@@ -30,10 +38,18 @@ export function isQuietRouteForGoogleReview(pathname: string): boolean {
   return QUIET_ROUTE.test(pathname);
 }
 
-/** Compte assez ancien pour que l'invitation ait du sens. */
-export function isAccountOldEnough(createdAt: string | null | undefined, now: Date = new Date()): boolean {
-  if (!createdAt) return false;
-  const t = Date.parse(createdAt);
-  if (Number.isNaN(t)) return false;
-  return now.getTime() - t >= GOOGLE_REVIEW_POPUP_MIN_ACCOUNT_DAYS * 24 * 60 * 60 * 1000;
+/**
+ * Le membre revient : il s'est reconnecté après son inscription, ou son
+ * compte a plus d'un jour (session restée ouverte). La visite de
+ * l'inscription n'est jamais concernée.
+ */
+export function isReturningMember(
+  account: { createdAt?: string | null; lastSignInAt?: string | null } | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  const created = account?.createdAt ? Date.parse(account.createdAt) : NaN;
+  if (Number.isNaN(created)) return false;
+  if (now.getTime() - created >= RETURN_VISIT_MS) return true;
+  const lastSignIn = account?.lastSignInAt ? Date.parse(account.lastSignInAt) : NaN;
+  return !Number.isNaN(lastSignIn) && lastSignIn - created >= RECONNECT_GAP_MS;
 }
