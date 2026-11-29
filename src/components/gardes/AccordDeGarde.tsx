@@ -356,8 +356,15 @@ export default function AccordDeGarde({ garde, role = "proprio", onClose }: Acco
  {/* Assurance */}
  <div>
  <p className="font-semibold text-sm mb-2">L'assurance</p>
- <p className="text-sm">
- Le logement de {p} est couvert par son assurance habitation pour les sinistres liés au bâtiment. {g} vérifie que sa responsabilité civile personnelle est active avant la garde. En cas de doute, un appel à son assureur avant le départ règle la question.
+ {/* Lot ACC2 (29/11/2026) : démarches d'assurance de la fiche Service Public F21509. */}
+ <p className="text-sm" data-testid="accord-assurance-proprio">
+ Avant la garde, {p} prévient son assureur habitation de la présence de {g} et des dates de la garde, et vérifie que son contrat comprend une clause de villégiature. Si {p} est locataire du logement, {p} obtient aussi l'accord écrit de son bailleur.
+ </p>
+ <p className="text-sm mt-3" data-testid="accord-assurance-gardien">
+ {g} vérifie avant la garde que sa responsabilité civile est active : c'est elle qui répond des dommages causés par {g} au logement ou à d'autres personnes. Elle figure dans la plupart des contrats d'assurance habitation, et l'assureur en fournit une attestation sur demande. Sans responsabilité civile, {g} en souscrit une avant le départ.
+ </p>
+ <p className="text-sm mt-3" data-testid="accord-assurance-deja">
+ Ces garanties figurent déjà dans la plupart des contrats d'assurance habitation : un message à son assureur suffit pour les confirmer, chacun de son côté.
  </p>
  <p className="text-sm mt-3">
  Si un animal causait un dommage à une tierce personne pendant la garde, c'est l'assurance habitation de {p} qui a vocation à intervenir, pas la responsabilité de {g}. Un point à vérifier avec son assureur avant de partir.
