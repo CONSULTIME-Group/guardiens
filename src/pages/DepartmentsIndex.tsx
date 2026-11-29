@@ -91,7 +91,7 @@ const DepartmentsIndex = () => {
             <Link to="/guides" className="text-primary hover:underline">
               Tous les guides locaux
             </Link>
-            <Link to="/devenir-home-sitter" className="text-primary hover:underline">
+            <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="text-primary hover:underline">
               Devenir home-sitter
             </Link>
           </div>

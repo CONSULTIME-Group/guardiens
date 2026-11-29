@@ -482,12 +482,13 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
   },
   {
     key: "devenir_gardien",
+    // Lot DHS1 : l'adresse redirige en 301 vers l'article « Devenir home sitter en France ».
     path: "/devenir-home-sitter",
-    label: "Devenir gardien",
-    purpose: "Ce que fait un gardien, comment se passe une garde et comment commencer.",
+    label: "Devenir home sitter",
+    purpose: "Les 6 étapes pour devenir gardien, l'échange logement contre garde, l'assurance et la première garde.",
     audience: "sitter",
     triggers: ["devenir gardien", "home sitter", "comment commencer"],
-    opener: "Le parcours de gardien est expliqué sur la page Devenir gardien.",
+    opener: "Les étapes pour devenir gardien sont réunies dans le guide Devenir home sitter en France.",
   },
   {
     key: "gardiennage_quebec",

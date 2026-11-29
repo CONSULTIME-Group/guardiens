@@ -163,14 +163,6 @@ export const staticRoutes: SiteRoute[] = [
  changeFreq: "weekly",
  },
  {
- path: "/devenir-home-sitter",
- title: "Devenir home-sitter, guide complet | Guardiens",
- metaDescription: "Comment devenir home-sitter en France : créer votre profil, décrocher vos premières gardes, gagner la confiance des propriétaires. Guide pratique.",
- h1: "Devenir home-sitter, guide complet",
- sitemapPriority: "0.8",
- changeFreq: "monthly",
- },
- {
  path: "/actualites",
  title: "Articles | Guardiens",
  metaDescription: "Conseils house-sitting, guides pratiques, témoignages et actualités de la communauté Guardiens. Tout pour bien préparer une garde.",
