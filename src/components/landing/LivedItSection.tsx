@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getHomeSocialProof, hasEnoughHomeSocialProof } from "@/lib/homeSocialProof";
+import { displayName, proofExcerpt } from "@/lib/socialProofDisplay";
 
 const formatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
 
@@ -18,8 +19,8 @@ export function LivedItSection() {
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {data.map((item, index) => (
             <article key={`${item.proof_type}-${item.happened_at}-${index}`} className="rounded-lg border border-border bg-card p-6">
-              <p className="font-heading text-lg leading-relaxed text-foreground">« {item.proof_text} »</p>
-              <p className="mt-5 text-sm font-semibold text-foreground">{item.first_name}{item.city ? `, ${item.city}` : ""}</p>
+              <p className="font-heading text-lg leading-relaxed text-foreground">« {proofExcerpt(item.proof_text)} »</p>
+              <p className="mt-5 text-sm font-semibold text-foreground">{displayName(item.first_name)}{item.city ? `, ${displayName(item.city)}` : ""}</p>
               <time className="mt-1 block text-xs text-muted-foreground" dateTime={item.happened_at}>{formatter.format(new Date(item.happened_at))}</time>
             </article>
           ))}
