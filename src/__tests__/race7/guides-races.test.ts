@@ -50,3 +50,15 @@ describe("RACE7, guides pratiques par race", () => {
     expect(worker).toMatch(/IGNORED_EXTENSIONS = \/\\\.\([^)]*\|pdf\|/);
   });
 });
+
+describe("RACE8, guides par race sur /ressources", () => {
+  it("la page /ressources liste chaque guide avec la fiche et le PDF", async () => {
+    const { breedGuideList } = await import("@/data/breedGuides");
+    const list = breedGuideList();
+    expect(list).toHaveLength(Object.keys(BREED_GUIDES).length);
+    expect(list.find((g) => g.key === "dog|golden retriever")?.name).toBe("Golden retriever");
+    const src = readFileSync("src/pages/Ressources.tsx", "utf8");
+    expect(src).toContain('data-testid="ressources-guides-races"');
+    expect(src).toContain("breedGuideHref(g.guide)");
+  });
+});

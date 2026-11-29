@@ -11,6 +11,8 @@ import {
   type Ressource,
   type RessourceUnivers,
 } from "@/data/ressources";
+import { breedGuideHref, breedGuideList } from "@/data/breedGuides";
+import { breedFicheHref } from "@/data/breedLinks";
 
 /**
  * Lot RES6 (29/11/2026) : bibliothèque des modèles et documents à télécharger.
@@ -143,6 +145,51 @@ export default function Ressources() {
             </ul>
           </section>
         ))}
+
+        {!active && (
+          <section className="mb-10" aria-labelledby="guides-races" data-testid="ressources-guides-races">
+            <h2 id="guides-races" className="font-heading text-xl font-bold md:text-2xl">
+              Guides par race
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground md:text-base">
+              Un PDF de 4 pages par race : des conseils pour l'adopter, le nourrir et le soigner, une fiche propriétaire
+              à remplir et une fiche gardien avec carnet de bord.
+            </p>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {breedGuideList().map((g) => (
+                <li
+                  key={g.key}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3"
+                  data-testid="guide-race-item"
+                >
+                  <Link
+                    to={breedFicheHref({ species: g.species, breed: g.breed })}
+                    className="min-w-0 truncate text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                  >
+                    {g.name}
+                  </Link>
+                  <a
+                    href={breedGuideHref(g.guide)}
+                    download
+                    data-download-file={g.guide.file}
+                    aria-label={`Télécharger le guide ${g.guide.label}`}
+                    onClick={() =>
+                      trackEvent("download_clicked", { source: "ressources", metadata: { file: g.guide.file, univers: "races" } })
+                    }
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-primary px-4 text-sm font-semibold text-primary hover:bg-primary/5"
+                  >
+                    PDF
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm">
+              <Link to="/races" className="font-medium text-primary underline-offset-4 hover:underline">
+                Toutes les fiches de race
+              </Link>
+            </p>
+          </section>
+        )}
 
         <section className="rounded-2xl bg-primary/5 p-5 md:p-6">
           <h2 className="font-heading text-lg font-bold md:text-xl">Pour la suite, sur Guardiens</h2>
