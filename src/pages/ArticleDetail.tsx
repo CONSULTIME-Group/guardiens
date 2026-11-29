@@ -461,6 +461,20 @@ export default function ArticleDetail() {
  useEffect(() => {
    if (!article) return;
    const handler = (e: Event) => {
+     // Lot ART2 : un clic sur une carte de téléchargement est compté à part.
+     const download = (e.target as HTMLElement | null)?.closest?.(
+       "a[data-download-file]"
+     ) as HTMLAnchorElement | null;
+     if (download) {
+       trackEvent("download_clicked", {
+         source: `article:${article.slug}`,
+         metadata: {
+           article_slug: article.slug,
+           file: download.getAttribute("data-download-file"),
+         },
+       });
+       return;
+     }
      const target = (e.target as HTMLElement | null)?.closest?.(
        "a[data-article-cta='true']"
      ) as HTMLAnchorElement | null;

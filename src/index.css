@@ -858,6 +858,96 @@
     }
   }
 
+  /* Lot ART2 (29/11/2026) : lisibilité du gabarit des articles.
+     Cartes de téléchargement (directive :::telechargement, src/lib/articleDownloads.ts),
+     tableaux clé et valeur sans bande d'en-tête vide, étapes numérotées
+     en pastilles, bandeau de section sans vide au-dessus du titre. */
+  .article-rich-content .article-download-block {
+    @apply my-8 p-4 sm:p-5 rounded-2xl;
+    background: hsl(var(--primary) / 0.05);
+    border: 1px solid hsl(var(--primary) / 0.18);
+  }
+  .article-rich-content .article-download-label {
+    @apply mb-3 text-xs font-semibold uppercase tracking-wide;
+    color: hsl(var(--primary));
+  }
+  .article-rich-content a.article-download-item {
+    @apply flex items-center gap-3 sm:gap-4 p-3 sm:p-4 mb-2 rounded-xl;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    color: hsl(var(--foreground));
+    text-decoration: none;
+    min-height: 44px;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .article-rich-content a.article-download-item:hover {
+    text-decoration: none;
+    border-color: hsl(var(--primary) / 0.5);
+    box-shadow: 0 2px 10px hsl(var(--foreground) / 0.06);
+  }
+  .article-rich-content a.article-download-item:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  .article-rich-content .article-download-badge {
+    @apply shrink-0 flex items-center justify-center w-12 h-12 rounded-lg text-xs font-bold;
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+  }
+  .article-rich-content .article-download-text {
+    @apply flex-1 min-w-0 flex flex-col;
+  }
+  .article-rich-content .article-download-title {
+    @apply font-semibold leading-snug;
+    font-size: 1rem;
+  }
+  .article-rich-content .article-download-meta {
+    @apply mt-0.5 text-sm leading-snug;
+    color: hsl(var(--muted-foreground));
+  }
+  .article-rich-content .article-download-cta {
+    @apply hidden sm:inline-flex shrink-0 items-center px-4 py-2 rounded-full text-sm font-semibold;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .article-rich-content .article-download-note {
+    @apply mt-3 mb-0 text-sm leading-relaxed;
+    color: hsl(var(--foreground) / 0.75);
+  }
+
+  .article-rich-content table.article-table-keyvalue td:first-child {
+    @apply font-semibold;
+    color: hsl(var(--foreground));
+    white-space: nowrap;
+    width: 1%;
+  }
+  .article-rich-content table.article-table-keyvalue tr:first-child td {
+    border-top: 2px solid hsl(var(--border));
+  }
+  .article-rich-content .article-table-scroll > table.article-table-keyvalue {
+    min-width: 0;
+  }
+
+  .article-rich-content ol {
+    counter-reset: art-step;
+  }
+  .article-rich-content ol > li {
+    @apply relative pl-10;
+    list-style: none;
+    counter-increment: art-step;
+  }
+  .article-rich-content ol > li::before {
+    content: counter(art-step);
+    @apply absolute left-0 top-[0.2em] flex items-center justify-center w-7 h-7 rounded-full text-sm font-semibold;
+    line-height: 1;
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+  }
+
+  .article-rich-content .article-banded-section > h2:first-child {
+    @apply mt-0;
+  }
+
   /* ───────────────────────── Notebook card (vignettes en spirale) ─────────────────────────
      Effet "carnet" pour les vignettes hero : ombre douce projetée, légère rotation
      possible, et bord droit *déchiré* via un mask SVG (silhouette irrégulière).

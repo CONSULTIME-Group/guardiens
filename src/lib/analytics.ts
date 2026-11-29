@@ -106,6 +106,7 @@ export type EventType =
   | "affinity_onboarding_abandoned"    // Unmount sans complétion (last_step_index, last_step_name, duration_seconds)
   | "first_action"                // Première vraie action (metadata.kind)
   | "cta_click"
+  | "download_clicked"
   | "cta_proprio_clicked"
   | "cta_sitter_clicked"
   | "active_role_switched"              // Lot NAV-V1 : passage d'un espace à l'autre (from, to, source)

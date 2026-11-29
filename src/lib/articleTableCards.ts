@@ -39,3 +39,20 @@ export function labelTableForCards(table: string): { html: string; cards: boolea
   );
   return { html, cards: true };
 }
+
+/**
+ * Lot ART2 (29/11/2026) : un tableau clé et valeur s'écrit en Markdown avec un
+ * en-tête vide (« | | | »), seule façon d'avoir un tableau sans titres de
+ * colonnes. L'en-tête vide rendait une bande grise sans texte : il est retiré
+ * et le tableau porte la classe article-table-keyvalue (première colonne en
+ * libellé).
+ */
+export function dropEmptyTableHead(table: string): string {
+  const thead = table.match(/<thead[\s\S]*?<\/thead>/i);
+  if (!thead) return table;
+  const cells = [...thead[0].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map((m) => textOf(m[1]));
+  if (!cells.length || cells.some((c) => c.length > 0)) return table;
+  return table
+    .replace(thead[0], "")
+    .replace(/<table\b([^>]*)>/i, (_m, attrs: string) => `<table${attrs} class="article-table-keyvalue">`);
+}
