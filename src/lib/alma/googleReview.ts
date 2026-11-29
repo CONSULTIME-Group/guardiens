@@ -38,7 +38,7 @@ export const GOOGLE_REVIEW_NOTIFICATION = {
   body: "Vous faites vivre Guardiens près de chez vous. Ce serait super d'aider la communauté à grandir : donnez votre avis sur Google, tout simplement.",
 } as const;
 
-export type GoogleReviewSource = "alma_panel" | "notification_bell" | "notification_page";
+export type GoogleReviewSource = "alma_panel" | "notification_bell" | "notification_page" | "popup" | "review_thanks";
 
 export function googleReviewDoneKey(userId: string): string {
   return `alma_google_review_shown:${userId}`;

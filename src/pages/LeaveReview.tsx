@@ -504,7 +504,12 @@ const LeaveReview = () => {
               soutenir la communauté.
             </p>
             <Button asChild variant="outline" className="w-full">
-              <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">
+              <a
+                href={GOOGLE_REVIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => { void trackEvent("google_review_link_clicked", { metadata: { source: "review_thanks" } }); }}
+              >
                 Laisser un avis Google
               </a>
             </Button>
