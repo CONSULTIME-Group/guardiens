@@ -1,7 +1,8 @@
 -- Lot GR1 : pop-up « avis Google » affiché une seule fois par compte.
 -- Une ligne par membre : posée à l'affichage, complétée par l'action choisie.
+-- Lot GR1b : sans clé étrangère vers auth.users (interdite par la plateforme).
 CREATE TABLE IF NOT EXISTS public.google_review_prompts (
-  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_id uuid PRIMARY KEY,
   shown_at timestamptz NOT NULL DEFAULT now(),
   action text CHECK (action IN ('review', 'later')),
   acted_at timestamptz

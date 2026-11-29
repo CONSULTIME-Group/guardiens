@@ -1,6 +1,7 @@
 /**
- * Lot GR1 (29/11/2026) : pop-up « Guardiens est gratuit, laissez-nous un avis
- * Google », affiché une seule fois par compte après la connexion.
+ * Lots GR1 et GR1b (29/11/2026) : pop-up « Guardiens est gratuit », invitation
+ * à laisser un avis Google, affiché une seule fois par compte, à partir de la
+ * première reconnexion.
  *
  * « Une seule fois » est garanti par la base : la ligne google_review_prompts
  * (clé = membre) est posée AVANT l'affichage ; si l'insertion échoue (ligne
@@ -15,16 +16,28 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { openGoogleReview } from "@/lib/alma/googleReview";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   GOOGLE_REVIEW_POPUP_BODY,
   GOOGLE_REVIEW_POPUP_CTA,
   GOOGLE_REVIEW_POPUP_DELAY_MS,
   GOOGLE_REVIEW_POPUP_LATER,
+  GOOGLE_REVIEW_POPUP_SIGNATURE,
+  GOOGLE_REVIEW_POPUP_THANKS,
   GOOGLE_REVIEW_POPUP_TITLE,
-  isAccountOldEnough,
   isQuietRouteForGoogleReview,
+  isReturningMember,
 } from "@/lib/googleReviewPopup";
+
+const illustration = new URL("../../assets/aquarelles/merci-bouquet-260.webp", import.meta.url).href;
+
+function Star() {
+  return (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#C99A4B">
+      <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" />
+    </svg>
+  );
+}
 
 export function GoogleReviewPopup({ paused }: { paused: boolean }) {
   const { user } = useAuth();
@@ -42,6 +55,15 @@ export function GoogleReviewPopup({ paused }: { paused: boolean }) {
     const timer = window.setTimeout(() => {
       void (async () => {
         if (cancelled || document.visibilityState !== "visible") return;
+        // Visite de l'inscription : jamais. Le contrôle vaut pour tout l'onglet.
+        const { data: sessionData } = await supabase.auth.getSession();
+        const authUser = sessionData?.session?.user;
+        if (cancelled) return;
+        if (!authUser || authUser.id !== userId
+          || !isReturningMember({ createdAt: authUser.created_at, lastSignInAt: authUser.last_sign_in_at })) {
+          checkedRef.current = userId;
+          return;
+        }
         const { data: seen, error: seenError } = await supabase
           .from("google_review_prompts")
           .select("user_id")
@@ -49,9 +71,6 @@ export function GoogleReviewPopup({ paused }: { paused: boolean }) {
           .maybeSingle();
         if (cancelled || seenError) return;
         if (seen) { checkedRef.current = userId; return; }
-        const { data: profile } = await supabase.from("profiles").select("created_at").eq("id", userId).maybeSingle();
-        if (cancelled) return;
-        if (!isAccountOldEnough(profile?.created_at)) { checkedRef.current = userId; return; }
         // Ligne posée avant l'affichage : garantit une seule apparition par compte.
         const { error: insertError } = await supabase.from("google_review_prompts").insert({ user_id: userId });
         if (cancelled || insertError) return;
@@ -93,15 +112,26 @@ export function GoogleReviewPopup({ paused }: { paused: boolean }) {
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onLater(); }}>
-      <DialogContent className="max-w-md" data-testid="google-review-popup">
-        <DialogHeader>
-          <DialogTitle className="font-heading">{GOOGLE_REVIEW_POPUP_TITLE}</DialogTitle>
-          <DialogDescription>{GOOGLE_REVIEW_POPUP_BODY}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="ghost" onClick={onLater}>{GOOGLE_REVIEW_POPUP_LATER}</Button>
-          <Button onClick={onReview}>{GOOGLE_REVIEW_POPUP_CTA}</Button>
-        </DialogFooter>
+      <DialogContent
+        data-testid="google-review-popup"
+        className="max-w-[440px] gap-4 border-0 px-6 pb-7 pt-7 shadow-2xl sm:rounded-3xl sm:px-8 sm:pb-6 sm:pt-8 max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:rounded-t-3xl"
+      >
+        <img src={illustration} alt="" width={120} height={184} className="mx-auto h-[160px] w-auto sm:h-[184px]" />
+        <div className="space-y-2.5 text-center">
+          <DialogTitle className="font-heading text-[26px] leading-tight sm:text-[28px]">{GOOGLE_REVIEW_POPUP_TITLE}</DialogTitle>
+          <DialogDescription className="text-base leading-relaxed text-foreground/80">{GOOGLE_REVIEW_POPUP_BODY}</DialogDescription>
+        </div>
+        <div className="flex justify-center gap-1.5" aria-hidden="true">
+          <Star /><Star /><Star /><Star /><Star />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Button onClick={onReview} className="h-12 text-base shadow-lg shadow-primary/25">{GOOGLE_REVIEW_POPUP_CTA}</Button>
+          <Button variant="ghost" onClick={onLater} className="h-11 text-muted-foreground">{GOOGLE_REVIEW_POPUP_LATER}</Button>
+        </div>
+        <div className="border-t border-border pt-3.5 text-center">
+          <p className="font-heading text-[17px] italic">{GOOGLE_REVIEW_POPUP_THANKS}</p>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{GOOGLE_REVIEW_POPUP_SIGNATURE}</p>
+        </div>
       </DialogContent>
     </Dialog>
   );
