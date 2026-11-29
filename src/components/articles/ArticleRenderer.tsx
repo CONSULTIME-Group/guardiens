@@ -2339,14 +2339,26 @@ function transformFactBoxes(content: string): string {
 }
 
 /** Transform :::faq ... ::: blocks into visual Q/A HTML */
+/**
+ * Lot ART3 (29/11/2026) : un bloc :::faq placé juste sous un titre H2 de questions
+ * (« ## Questions fréquentes… », ancre #faq) a déjà son titre ; l'intitulé
+ * « Foire aux questions » s'y ajoutait et la page portait deux H2 de suite.
+ */
+export function faqBlockHasOwnHeading(before: string): boolean {
+  const lines = before.split("\n").map((l) => l.trim()).filter(Boolean);
+  const last = lines[lines.length - 1] ?? "";
+  return /^##\s/.test(last) && (/id=["']faq["']/i.test(last) || /questions?|faq|foire/i.test(last));
+}
+
 function transformFaqBlocks(content: string, omitHeading = false): string {
   return content.replace(
     /:::faq\s*\n([\s\S]*?):::/g,
-    (_, inner: string) => {
+    (_match: string, inner: string, offset: number) => {
       const lines = inner.split("\n");
       // Guides ciblés : le titre FAQ est le H2 #faq du markdown, on ne
       // rajoute pas l'intitulé par défaut (un seul titre FAQ).
-      let html = omitHeading
+      const skipHeading = omitHeading || faqBlockHasOwnHeading(content.slice(0, offset));
+      let html = skipHeading
         ? '<div class="article-faq-block">'
         : '<div class="article-faq-block"><h2 class="article-faq-heading">Foire aux questions</h2>';
       let currentQ = "";
