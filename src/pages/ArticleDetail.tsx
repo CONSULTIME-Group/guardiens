@@ -359,6 +359,13 @@ export default function ArticleDetail() {
       if (cancelled) return;
       if (redirectError) throw redirectError;
       if (!red?.slug_to || visited.has(red.slug_to)) break;
+      // Lot RACE3 : une cible en chemin absolu (ex. /races/dog-berger-allemand)
+      // sort de /actualites, comme pour les pages villes et départements.
+      if (red.slug_to.startsWith("/")) {
+        const absolute = red.slug_to;
+        commit(() => setCanonicalRedirect(absolute));
+        return;
+      }
       current = red.slug_to;
       visited.add(current);
     }
