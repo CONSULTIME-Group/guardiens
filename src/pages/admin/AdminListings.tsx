@@ -20,7 +20,9 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Eye, EyeOff, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound } from "lucide-react";
+import { Eye, EyeOff, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star } from "lucide-react";
+import { useHomeFeatured } from "@/hooks/useHomeFeatured";
+import { HOME_FEATURED_MAX } from "@/lib/homeFeatured";
 import { listingLiveUrl } from "@/lib/admin/listingRowLinks";
 import { buildCsv, downloadCsv } from "@/lib/admin/csv";
 import { ErrorState } from "@/components/admin/ui";
@@ -75,6 +77,8 @@ type Stats = {
 };
 
 const AdminListings = () => {
+  // Lot VIT3b : annonces à la une de la home, trois au plus, depuis le menu « … ».
+  const { featuredIds: homeFeaturedIds, toggleHomeFeatured } = useHomeFeatured();
   const [writeTarget, setWriteTarget] = useState<WriteToMemberTarget | null>(null);
   const navigate = useNavigate();
   const [listings, setListings] = useState<any[]>([]);
@@ -713,6 +717,12 @@ const AdminListings = () => {
             <DropdownMenuItem disabled data-testid="menu-live-link"><ExternalLink className="h-4 w-4 mr-2" /> Annonce pas en ligne</DropdownMenuItem>
           )}
         </>)}
+        {listing.status === "published" && (
+          <DropdownMenuItem onSelect={() => { void toggleHomeFeatured(listing.id); }} data-testid="menu-home-featured">
+            <Star className={`h-4 w-4 mr-2 ${homeFeaturedIds.has(listing.id) ? "fill-primary text-primary" : ""}`} />
+            {homeFeaturedIds.has(listing.id) ? "Retirer de la une de la home" : `Mettre à la une de la home (${HOME_FEATURED_MAX} au plus)`}
+          </DropdownMenuItem>
+        )}
         {listing.status === "published" && !broadcastShown(listing, urg, st) && (
           <DropdownMenuItem onSelect={() => setProximityListing(listing)}><Send className="h-4 w-4 mr-2" /> Diffuser aux gardiens du coin</DropdownMenuItem>
         )}
@@ -981,6 +991,7 @@ const AdminListings = () => {
                   <p className="font-medium leading-snug line-clamp-2">{listing.title || "Sans titre"}</p>
                   <p className="text-xs text-muted-foreground mt-1">{ownerName || "Propriétaire non renseigné"} · {city.city || "·"} · {dates}</p>
                   {isNewListing(listing, newSince) && <Badge className="mt-1 px-1.5 py-0 text-[10px]">Nouvelle</Badge>}
+                  {homeFeaturedIds.has(listing.id) && <Badge variant="secondary" className="mt-1 ml-1 px-1.5 py-0 text-[10px]" data-testid="listing-home-featured">À la une</Badge>}
                 </div>
                 {urg ? (
                   <div data-testid="card-urgency" data-key={urg.key}>
@@ -1062,6 +1073,7 @@ const AdminListings = () => {
                       <span className="truncate">{ownerName || "Propriétaire non renseigné"}</span>
                     </div>
                     <OwnerAbsenceBadge lastSeenAt={listing.owner?.last_seen_at} className="mt-1" />
+                    {homeFeaturedIds.has(listing.id) && <Badge variant="secondary" className="mt-1 px-1.5 py-0 text-[10px]" data-testid="listing-home-featured">À la une</Badge>}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
