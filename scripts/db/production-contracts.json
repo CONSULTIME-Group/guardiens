@@ -1302,7 +1302,7 @@
         },
         {
           "name": "tache_horaire",
-          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'score-home-covers' AND schedule = '23 * * * *' AND active AND command LIKE '%\"mode\":\"covers\"%') AS ok"
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'score-home-covers' AND schedule = '23 5 * * *' AND active AND command LIKE '%\"mode\":\"covers\"%') AS ok"
         },
         {
           "name": "six_au_plus",

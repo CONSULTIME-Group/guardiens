@@ -38,8 +38,8 @@ describe("VIT5 : notes des couvertures", () => {
     expect(sql).toContain("least(coalesce(p_limit, 6), 6)");
   });
 
-  it("tâche horaire hors des minutes multiples de 5", () => {
-    expect(sql).toContain("cron.schedule('score-home-covers', '23 * * * *'");
+  it("tâche quotidienne hors des minutes multiples de 5 (décision de Jérémie)", () => {
+    expect(sql).toContain("cron.schedule('score-home-covers', '23 5 * * *'");
     expect(sql).toContain(`'{"mode":"covers"}'::jsonb`);
     const contracts = JSON.parse(read("scripts/db/production-contracts.json"));
     expect(contracts.contracts.some((c: { migration: string }) => c.migration === "0189_vit5_notes_couvertures.sql")).toBe(true);

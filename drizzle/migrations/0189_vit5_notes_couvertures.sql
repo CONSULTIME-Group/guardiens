@@ -35,15 +35,16 @@ COMMENT ON FUNCTION public.home_covers_to_score(integer) IS
 REVOKE ALL ON FUNCTION public.home_covers_to_score(integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.home_covers_to_score(integer) TO service_role;
 
--- Toutes les heures à la minute 23 (règle REL1b et JOURN2 : jamais une minute
--- multiple de 5). La fonction écrit une ligne cron_run_log par passage
--- (withCronRunLog, edge_name analyze-photo-quality).
+-- Une fois par jour à 5 h 23 UTC (6 h 23 l'hiver à Paris, décision de
+-- Jérémie du 29/11 : un passage quotidien suffit ; règle REL1b et JOURN2 :
+-- jamais une minute multiple de 5). La fonction écrit une ligne cron_run_log
+-- par passage (withCronRunLog, edge_name analyze-photo-quality).
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'score-home-covers') THEN
     PERFORM cron.unschedule('score-home-covers');
   END IF;
-  PERFORM cron.schedule('score-home-covers', '23 * * * *', $cmd$
+  PERFORM cron.schedule('score-home-covers', '23 5 * * *', $cmd$
 SELECT net.http_post(
   url := 'https://erhccyqevdyevpyctsjj.supabase.co/functions/v1/analyze-photo-quality',
   headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'supabase_service_role_key' LIMIT 1)),
