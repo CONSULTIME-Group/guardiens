@@ -472,7 +472,7 @@ export const staticRoutes: SiteRoute[] = [
  {
   path: "/races",
   title: "Races d'animaux : guides de garde à domicile | Guardiens",
-  metaDescription: "Conseils de garde par race : tempérament, besoins, recommandations pour gardiens. Chiens, chats, NAC, équidés. Guides rédigés à partir de gardes réelles.",
+  metaDescription: "Garder un chien, un chat, un cheval ou des poules selon sa race : tempérament, besoins, santé et conseils pratiques pour gardiens et propriétaires.",
   h1: "Guides de garde par race",
   sitemapPriority: "0.8",
   changeFreq: "weekly",
