@@ -8,6 +8,8 @@
  * publié rejoint cette liste (verrou src/__tests__/res6/).
  */
 
+import { parisTodayIso } from "@/lib/sitSearchRules";
+
 export type RessourceUnivers = "garde-proprietaires" | "garde-gardiens" | "entraide" | "chantiers" | "jeux";
 
 export interface Ressource {
@@ -21,6 +23,8 @@ export interface Ressource {
   /** Slug de l'article d'accueil (/actualites/<slug>). */
   articleSlug: string;
   articleTitle: string;
+  /** Jour de Paris (AAAA-MM-JJ) à partir duquel la ressource s'affiche : celui de la publication de sa fiche. */
+  availableFrom?: string;
 }
 
 export const RESSOURCE_UNIVERS: { key: RessourceUnivers; label: string; intro: string }[] = [
@@ -51,7 +55,7 @@ export const RESSOURCE_UNIVERS: { key: RessourceUnivers; label: string; intro: s
   },
 ];
 
-export const RESSOURCES: Ressource[] = [
+export const ALL_RESSOURCES: Ressource[] = [
   {
     file: "livret-maison-guardiens.docx",
     title: "Livret « Ma maison, mode d'emploi »",
@@ -85,7 +89,7 @@ export const RESSOURCES: Ressource[] = [
   {
     file: "accord-de-garde-guardiens.docx",
     title: "Accord de garde",
-    description: "Le texte de l'accord proposé sur Guardiens, avec des cases à remplir et la place pour deux signatures.",
+    description: "Le texte de l'accord proposé sur Guardiens, à remplir et à signer : une trace datée de vos dates, consignes et frais convenus, qui explique aussi la présence du gardien dans le logement.",
     format: "Word",
     pages: 3,
     univers: "garde-proprietaires",
@@ -115,7 +119,7 @@ export const RESSOURCES: Ressource[] = [
   {
     file: "charte-chantier-guardiens.docx",
     title: "Charte de chantier participatif",
-    description: "Le projet, les engagements du porteur, qui couvre quoi en cas d'accident, les tâches et les signatures.",
+    description: "Le projet, les engagements du porteur, qui couvre quoi en cas d'accident et les tâches. Signée par chacun, elle montre que les règles et les tâches exclues étaient connues de tous.",
     format: "Word",
     pages: 2,
     univers: "chantiers",
@@ -153,6 +157,28 @@ export const RESSOURCES: Ressource[] = [
     articleTitle: "Règles du rami",
   },
   {
+    file: "aide-de-jeu-poker-guardiens.pdf",
+    title: "Aide de jeu du poker",
+    description: "L'ordre des mains, les jetons pour un tapis de 1 500, dix niveaux de blinds et le suivi des joueurs, avec les règles au dos.",
+    format: "PDF",
+    pages: 2,
+    univers: "jeux",
+    articleSlug: "regles-poker-feuille-de-score",
+    articleTitle: "Règles du poker",
+    availableFrom: "2026-12-02",
+  },
+  {
+    file: "feuille-score-skyjo-guardiens.pdf",
+    title: "Feuille de score du Skyjo",
+    description: "8 joueurs, 18 manches, partie en 100 points, avec les règles au dos.",
+    format: "PDF",
+    pages: 2,
+    univers: "jeux",
+    articleSlug: "regles-skyjo-feuille-de-score",
+    articleTitle: "Règles du Skyjo",
+    availableFrom: "2026-12-03",
+  },
+  {
     file: "grille-yams-guardiens.pdf",
     title: "Grille de yams",
     description: "6 joueurs sur une grille, avec les règles et le barème au dos.",
@@ -164,6 +190,13 @@ export const RESSOURCES: Ressource[] = [
   },
 ];
 
+/** Ressources visibles un jour donné (une ressource attend la publication de sa fiche). */
+export function visibleRessources(today: string = parisTodayIso()): Ressource[] {
+  return ALL_RESSOURCES.filter((r) => !r.availableFrom || r.availableFrom <= today);
+}
+
+export const RESSOURCES: Ressource[] = visibleRessources();
+
 const MIME: Record<Ressource["format"], string> = {
   PDF: "application/pdf",
   Word: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -173,7 +206,7 @@ export function ressourceHref(r: Ressource): string {
   return `/telechargements/${r.file}`;
 }
 
-export function ressourcesJsonLd(siteUrl: string): object[] {
+export function ressourcesJsonLd(siteUrl: string, list: Ressource[] = visibleRessources()): object[] {
   return [
     {
       "@context": "https://schema.org",
@@ -183,8 +216,8 @@ export function ressourcesJsonLd(siteUrl: string): object[] {
       inLanguage: "fr-FR",
       mainEntity: {
         "@type": "ItemList",
-        numberOfItems: RESSOURCES.length,
-        itemListElement: RESSOURCES.map((r, i) => ({
+        numberOfItems: list.length,
+        itemListElement: list.map((r, i) => ({
           "@type": "ListItem",
           position: i + 1,
           item: {

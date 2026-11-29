@@ -4,7 +4,7 @@ import PageMeta from "@/components/PageMeta";
 import { SITE_URL } from "@/lib/seo";
 import { trackEvent } from "@/lib/analytics";
 import {
-  RESSOURCES,
+  visibleRessources,
   RESSOURCE_UNIVERS,
   ressourceHref,
   ressourcesJsonLd,
@@ -72,13 +72,14 @@ export default function Ressources() {
   const raw = params.get("univers");
   const active = RESSOURCE_UNIVERS.some((u) => u.key === raw) ? (raw as RessourceUnivers) : null;
 
+  const list = useMemo(() => visibleRessources(), []);
   const sections = useMemo(
     () =>
       RESSOURCE_UNIVERS.filter((u) => !active || u.key === active).map((u) => ({
         ...u,
-        items: RESSOURCES.filter((r) => r.univers === u.key),
+        items: list.filter((r) => r.univers === u.key),
       })),
-    [active],
+    [active, list],
   );
 
   const choose = (key: RessourceUnivers | null) => {
@@ -95,7 +96,7 @@ export default function Ressources() {
         description={META_DESCRIPTION}
         path="/ressources"
         canonical={`${SITE_URL}/ressources`}
-        jsonLd={ressourcesJsonLd(SITE_URL)}
+        jsonLd={ressourcesJsonLd(SITE_URL, list)}
       />
 
       <div className="container mx-auto max-w-5xl min-w-0 px-4 py-6 md:py-10">
