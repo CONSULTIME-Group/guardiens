@@ -169,9 +169,12 @@ describe("llms.txt décrit l'entraide actuelle", () => {
     expect(block).toBeTruthy();
     const slugs = [...block!.matchAll(/\(\/petites-missions\/([a-z-]+)\)/g)].map((m) => m[1]);
     expect(block).toBe(entraideCitiesLlmsBlock(new Set(slugs)));
-    // État de la base au 25/10/2026 (besoins visibles déposés sur 90 jours, rayon 30 km).
-    expect(slugs).toEqual(["lyon", "marseille", "paris", "annecy", "montpellier", "grenoble", "bordeaux"]);
-    expect(block).toContain("autour d'Annecy");
+    // Le build régénère ce bloc depuis la base (generate-sitemap.mjs) : la liste des villes suit les
+    // besoins déposés et change d'un jour à l'autre. Le test vérifie la forme, jamais une liste figée
+    // (la liste du 25/10/2026 a bloqué toutes les publications le 29/11/2026, lot FIXB1).
+    expect(slugs.length).toBeGreaterThan(0);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) expect(block).toContain(`(/petites-missions/${slug})`);
   });
 
   it("aucun tiret cadratin ni demi-cadratin dans les fichiers du lot", () => {
