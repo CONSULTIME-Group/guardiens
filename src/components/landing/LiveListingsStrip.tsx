@@ -41,6 +41,8 @@ interface HomeListing {
   invitation?: boolean;
   /** Épinglée « à la une » par un admin : première carte de la vitrine nationale. */
   featured?: boolean;
+  /** Lot VIT4 : note de la photo de couverture (0 à 100), null sans relevé. */
+  coverScore?: number | null;
   /** Lieu affiché : commune puis département, ou pays hors de France (lot H2). */
   place?: string;
 }
@@ -72,12 +74,26 @@ const NEED_TARGET = 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Score de vitrine d'une garde, sans ville saisie.
+ * Lot VIT4 (29/11/2026) : points de la photo de couverture, selon sa note IA
+ * (owner_gallery_insights lue par home_cover_score, +10 quand elle montre la
+ * maison). 3 à partir de 80, 2 à partir de 70, 1 à partir de 60, 0 en dessous ;
+ * une couverture sans note compte 1, neutre.
+ */
+export const coverBeautyPoints = (coverScore: number | null | undefined) => {
+  if (typeof coverScore !== "number") return 1;
+  if (coverScore >= 80) return 3;
+  if (coverScore >= 70) return 2;
+  if (coverScore >= 60) return 1;
+  return 0;
+};
+
+/**
+ * Score de vitrine d'une garde, sans ville saisie (lot VIT4, sur 7).
+ * Belle photo : 0 à 3 (coverBeautyPoints).
  * Photos : 0 sans photo, 1 pour une ou deux, 2 à partir de trois.
  * Fraîcheur : 2 sous 14 jours, 1 sous 30 jours, 0 au delà.
- * Destination : 2 pour une garde hors de France métropolitaine (autre pays,
- * ou outre-mer d'après le code du département : la Polynésie porte le pays
- * « FR » en base), qui fait voyager la home.
+ * La destination (autre pays ou outre-mer) ne compte plus dans le score :
+ * elle départage deux gardes à égalité (isDestination, rankShowcaseGuards).
  */
 export const showcaseScore = (listing: HomeListing, now: number = Date.now()) => {
   const photos = listing.photoCount ?? (listing.photo ? 1 : 0);
@@ -85,10 +101,14 @@ export const showcaseScore = (listing: HomeListing, now: number = Date.now()) =>
   const created = listing.createdAt ? Date.parse(listing.createdAt) : NaN;
   const ageDays = Number.isNaN(created) ? Infinity : (now - created) / DAY_MS;
   const freshness = ageDays <= 14 ? 2 : ageDays <= 30 ? 1 : 0;
+  return coverBeautyPoints(listing.coverScore) + photoScore + freshness;
+};
+
+/** Garde hors de France métropolitaine (autre pays, ou outre-mer d'après le code du département : la Polynésie porte le pays « FR » en base). */
+export const isDestination = (listing: HomeListing) => {
   const country = (listing.country ?? "FR").toUpperCase();
   const overseas = /^9[78]/.test(String(listing.departementCode ?? "").trim());
-  const destination = country !== "FR" || overseas ? 2 : 0;
-  return photoScore + freshness + destination;
+  return country !== "FR" || overseas;
 };
 
 const byCreatedDesc = (a: HomeListing, b: HomeListing) =>
@@ -108,13 +128,13 @@ const onePerOwner = (listings: HomeListing[]) => {
 const photosOf = (l: HomeListing) => l.photoCount ?? (l.photo ? 1 : 0);
 
 /**
- * Vitrine nationale : score décroissant, puis l'annonce la mieux illustrée,
- * puis la plus récente (lot VIT1 : à score égal, douze photos passent devant
- * une seule).
+ * Vitrine nationale : annonces épinglées d'abord (VIT3), puis score
+ * décroissant (VIT4), puis une destination lointaine à score égal, puis
+ * l'annonce la mieux illustrée, puis la plus récente.
  */
 export const rankShowcaseGuards = (guards: HomeListing[], now: number = Date.now()) =>
   onePerOwner(
-    [...guards].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || showcaseScore(b, now) - showcaseScore(a, now) || photosOf(b) - photosOf(a) || byCreatedDesc(a, b)),
+    [...guards].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || showcaseScore(b, now) - showcaseScore(a, now) || Number(isDestination(b)) - Number(isDestination(a)) || photosOf(b) - photosOf(a) || byCreatedDesc(a, b)),
   );
 
 const distanceFrom = (origin: HomeOrigin | null, lat: number | null, lng: number | null) =>
@@ -281,6 +301,7 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
       country: sit.country,
       departementCode: sit.departement_code,
       featured: sit.home_featured,
+      coverScore: sit.cover_score,
       ownerId: sit.user_id,
       href: `/annonces/${sit.slug || sit.id}`,
       latitude: sit.owner?.latitude ?? null,
