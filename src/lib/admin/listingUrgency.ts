@@ -10,9 +10,12 @@
 import { calendarDate } from "@/lib/calendarDate";
 import { isListingToStaff } from "./listingToStaff";
 import { isListingStartedWaiting } from "./listingStartedWaiting";
+import { ownerAbsentDays } from "./ownerAbsence";
 
 export const WAITING_LONG_DAYS = 7;
 export const DEPARTURE_SOON_DAYS = 14;
+/** Lot ANN-7 : le rouge est réservé à une garde commencée ou à un départ sous 7 jours. */
+export const URGENT_DEPARTURE_DAYS = 7;
 
 export type UrgencyKey = "started" | "departure_soon" | "waiting_long" | "no_application" | "ok";
 export type UrgencyGesture = "write_owner" | "broadcast" | "none";
@@ -28,6 +31,8 @@ export interface UrgencyInput {
   /** Candidatures qui attendent une réponse : envoyée, vue, en discussion. */
   waiting: number | null | undefined;
   oldestWaitingAt?: string | null;
+  /** Lot ANN-7 : dernière visite du propriétaire (profiles.last_seen_at). */
+  ownerLastSeenAt?: string | null;
 }
 
 export interface Urgency {
@@ -117,6 +122,7 @@ export const URGENCY_COUNTERS = [
   { filter: "waiting_long", label: `Candidats en attente depuis plus de ${WAITING_LONG_DAYS} jours` },
   { filter: "departure_soon", label: `Départ sous ${DEPARTURE_SOON_DAYS} jours, gardien à confirmer` },
   { filter: "to_staff", label: "Aucune candidature après 48 heures" },
+  { filter: "owner_absent_waiting", label: "Propriétaire absent, candidats à prévenir" },
   { filter: "started_waiting", label: "Garde commencée, annonce encore en ligne" },
 ] as const;
 
@@ -129,6 +135,34 @@ export function matchesCounter(filter: string, u: Urgency | null, input: Urgency
     case "departure_soon": return u.key === "departure_soon";
     case "to_staff": return isListingToStaff(input, now);
     case "started_waiting": return u.key === "started";
+    case "owner_absent_waiting": return isOwnerAbsentWaiting(input, now);
     default: return false;
   }
+}
+
+/**
+ * Lot ANN-7 : des candidats attendent et le propriétaire ne vient plus
+ * (dernière visite au-delà de 14 jours, règle de ownerAbsence). Le geste
+ * utile est alors de prévenir les candidats, pas d'écrire au propriétaire.
+ */
+export function isOwnerAbsentWaiting(input: UrgencyInput, now: Date = new Date()): boolean {
+  return (Number(input.waiting) || 0) > 0 && ownerAbsentDays(input.ownerLastSeenAt, now.getTime()) !== null;
+}
+
+/**
+ * Lot ANN-7 : couleur affichée de la phrase. Rouge pour une garde commencée
+ * ou un départ sous 7 jours ; un départ entre 8 et 14 jours passe en brun,
+ * comme une longue attente. Le rang et les compteurs ne changent pas.
+ */
+export function urgencyDisplayTone(u: Urgency): UrgencyTone {
+  if (u.key === "started") return "urgent";
+  if (u.key === "departure_soon") return u.daysToStart !== null && u.daysToStart <= URGENT_DEPARTURE_DAYS ? "urgent" : "late";
+  return u.tone;
+}
+
+/** Lot ANN-7 : le repère court ne s'affiche que s'il ajoute une information à la phrase. */
+export function urgencyChipShown(u: Urgency): string | null {
+  const chip = u.chip.trim();
+  if (!chip) return null;
+  return u.phrase.toLowerCase().includes(chip.toLowerCase()) ? null : chip;
 }

@@ -70,7 +70,7 @@ describe("ANN-1 : une phrase et un geste par annonce", () => {
   it("compteurs : mêmes règles que les phrases", () => {
     const all = [SIROS, MONTCARET, LICQ, QUEBEC, LONGVIC, VULBAS, SANTENY];
     const count = (f: string) => all.filter((l) => matchesCounter(f, listingUrgency(l, NOW), l, NOW)).length;
-    expect(URGENCY_COUNTERS.map((c) => c.filter)).toEqual(["published", "waiting_long", "departure_soon", "to_staff", "started_waiting"]);
+    expect(URGENCY_COUNTERS.map((c) => c.filter)).toEqual(["published", "waiting_long", "departure_soon", "to_staff", "owner_absent_waiting", "started_waiting"]);
     expect(count("published")).toBe(7);
     expect(count("waiting_long")).toBe(2);
     expect(count("departure_soon")).toBe(2);
