@@ -69,13 +69,13 @@ describe("vitrine nationale de la home", () => {
     expect(ranked[0].id).toBe("recente");
   });
 
-  it("met en avant une destination lointaine récente (Québec, Polynésie)", () => {
+  it("lot VIT4 : une destination lointaine départage deux gardes à score égal, sans passer devant une garde mieux notée", () => {
     const ranked = rankShowcaseGuards([
       listing("lyon", "garde", 0, { photoCount: 3, createdAt: daysAgo(1) }),
       listing("quebec", "garde", 0, { photoCount: 4, createdAt: daysAgo(4), country: "CA" }),
       listing("tahiti", "garde", 0, { photoCount: 2, createdAt: daysAgo(12), country: "PF" }),
     ], NOW);
-    expect(ranked.map((l) => l.id)).toEqual(["quebec", "tahiti", "lyon"]);
+    expect(ranked.map((l) => l.id)).toEqual(["quebec", "lyon", "tahiti"]);
   });
 
   it("ne montre qu'une annonce par membre", () => {
@@ -87,9 +87,10 @@ describe("vitrine nationale de la home", () => {
     expect(ranked.map((l) => l.id)).toEqual(["aiko-1", "autre"]);
   });
 
-  it("score : photos, fraîcheur et destination", () => {
-    expect(showcaseScore(listing("a", "garde", 0, { photoCount: 0, photo: null, createdAt: daysAgo(90) }), NOW)).toBe(0);
-    expect(showcaseScore(listing("b", "garde", 0, { photoCount: 5, createdAt: daysAgo(3), country: "PF" }), NOW)).toBe(6);
+  it("score (lot VIT4) : photo de couverture, photos et fraîcheur, la destination hors du score", () => {
+    expect(showcaseScore(listing("a", "garde", 0, { photoCount: 0, photo: null, createdAt: daysAgo(90) }), NOW)).toBe(1);
+    expect(showcaseScore(listing("b", "garde", 0, { photoCount: 5, createdAt: daysAgo(3), country: "PF" }), NOW)).toBe(5);
+    expect(showcaseScore(listing("c", "garde", 0, { photoCount: 5, createdAt: daysAgo(3), coverScore: 84 }), NOW)).toBe(7);
   });
 });
 
@@ -111,10 +112,12 @@ describe("vitrine de la home, lot VIT1", () => {
     expect(ranked[0].id).toBe("douze-photos");
   });
 
-  it("donne le bonus de destination à l'outre-mer rangé sous le pays FR (Papeete, 987)", () => {
+  it("l'outre-mer rangé sous le pays FR (Papeete, 987) départage à score égal (lot VIT4)", () => {
     const base = { photoCount: 1, createdAt: daysAgo(3) };
-    expect(showcaseScore(listing("papeete", "garde", 0, { ...base, departementCode: "987" }), NOW))
-      .toBe(showcaseScore(listing("lyon", "garde", 0, { ...base, departementCode: "69" }), NOW) + 2);
+    const papeete = listing("papeete", "garde", 0, { ...base, departementCode: "987" });
+    const lyon = listing("lyon", "garde", 0, { ...base, departementCode: "69" });
+    expect(showcaseScore(papeete, NOW)).toBe(showcaseScore(lyon, NOW));
+    expect(rankShowcaseGuards([lyon, papeete], NOW).map((l) => l.id)).toEqual(["papeete", "lyon"]);
   });
 
   it("montre un coup de main hors animaux avant une garde de chat", () => {

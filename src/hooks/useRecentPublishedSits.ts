@@ -31,6 +31,8 @@ export interface RecentPublishedSit {
   photo_count: number;
   /** Épinglée « à la une » par un admin (lot VIT2, table home_featured_sit). */
   home_featured: boolean;
+  /** Note de la photo de couverture, 0 à 100, null sans relevé (lot VIT4, champ calculé home_cover_score). */
+  cover_score: number | null;
 }
 
 export function useRecentPublishedSits() {
@@ -45,7 +47,7 @@ export function useRecentPublishedSits() {
           // Photos du logement embarquées dans la même lecture (clé
           // sits_property_id_fkey), lisibles par un visiteur via la règle
           // « Properties are readable via active sits ». Aucune lecture en plus.
-          "id, slug, title, city, country, departement_code, start_date, end_date, daily_routine, created_at, user_id, property_id, cover_photo_url, is_urgent, property:properties(photos), featured:home_featured_sit(featured_at)"
+          "id, slug, title, city, country, departement_code, start_date, end_date, daily_routine, created_at, user_id, property_id, cover_photo_url, is_urgent, property:properties(photos), featured:home_featured_sit(featured_at), cover_score:home_cover_score"
         )
         .eq("status", "published")
         .eq("accepting_applications", true)
@@ -58,7 +60,7 @@ export function useRecentPublishedSits() {
         return [];
       }
       const sits = (data ?? []) as unknown as Array<
-        Omit<RecentPublishedSit, "owner" | "photo_count" | "home_featured"> & { property?: { photos: string[] | null } | null; featured?: { featured_at: string } | { featured_at: string }[] | null }
+        Omit<RecentPublishedSit, "owner" | "photo_count" | "home_featured" | "cover_score"> & { cover_score?: number | null } & { property?: { photos: string[] | null } | null; featured?: { featured_at: string } | { featured_at: string }[] | null }
       >;
       // Coordonnées approchées via la vue publique (lisible par un visiteur),
       // uniquement pour le tri par distance. Un échec laisse la liste intacte.
@@ -82,6 +84,7 @@ export function useRecentPublishedSits() {
       return sits.map(({ property, featured, ...s }) => ({
         ...s,
         home_featured: Array.isArray(featured) ? featured.length > 0 : Boolean(featured),
+        cover_score: typeof s.cover_score === "number" ? s.cover_score : null,
         owner: coords.get(s.user_id) ?? null,
         photo_count: Math.max(
           (property?.photos ?? []).filter(Boolean).length,

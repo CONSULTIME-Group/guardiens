@@ -1265,6 +1265,28 @@
           "sql": "SELECT count(*) <= 3 AS ok FROM public.home_featured_sit"
         }
       ]
+    },
+    {
+      "migration": "0188_vit4_note_couverture.sql",
+      "description": "Note de la photo de couverture lue par la vitrine de la home, entier seul, gardes publiées seulement",
+      "checks": [
+        {
+          "name": "fonction_presente",
+          "sql": "SELECT position('vit4_note_couverture' IN pg_get_functiondef('public.home_cover_score(public.sits)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "lisible_par_les_visiteurs",
+          "sql": "SELECT has_function_privilege('anon', 'public.home_cover_score(public.sits)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "releves_fermes_aux_visiteurs",
+          "sql": "SELECT NOT has_table_privilege('anon', 'public.owner_gallery_insights', 'SELECT') OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'owner_gallery_insights' AND 'anon' = ANY(roles)) AS ok"
+        },
+        {
+          "name": "brouillon_sans_note",
+          "sql": "SELECT count(*) = 0 AS ok FROM public.sits s WHERE s.status <> 'published' AND public.home_cover_score(s) IS NOT NULL"
+        }
+      ]
     }
   ]
 }
