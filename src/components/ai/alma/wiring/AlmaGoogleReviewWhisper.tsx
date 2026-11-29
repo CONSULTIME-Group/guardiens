@@ -52,6 +52,13 @@ export function AlmaGoogleReviewWhisper() {
         .eq("type", GOOGLE_REVIEW_NOTIFICATION_TYPE)
         .limit(1);
       if (cancelled || error || !data || data.length === 0 || queuedRef.current) return;
+      // Lot GR1 : le pop-up « avis Google » vu, Alma ne redemande pas.
+      const { data: popupSeen } = await supabase
+        .from("google_review_prompts")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (cancelled || popupSeen || queuedRef.current) return;
       queuedRef.current = true;
       queueWhisper(
         buildGoogleReviewWhisper({

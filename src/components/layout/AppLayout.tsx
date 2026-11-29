@@ -21,6 +21,7 @@ import { useChromeVisibility } from "./ChromeVisibility";
 import AppTopBar from "./AppTopBar";
 // Lot P1 : chargés après l'affichage, jamais au premier écran.
 const InstallAppWelcome = lazy(() => import("@/components/settings/InstallAppWelcome"));
+const GoogleReviewPopup = lazy(() => import("@/components/reviews/GoogleReviewPopup"));
 import { afterIdle } from "@/lib/alma/weatherCache";
 import { prefetchMemberSearch } from "@/lib/bootSchedule";
 
@@ -151,6 +152,7 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
         <Suspense fallback={null}>
           <AlmaDock />
           <AlmaGoogleReviewWhisper />
+          <GoogleReviewPopup paused={!!showOnboarding} />
         </Suspense>
       )}
       {/* DuplicateAccountGuard mont\u00e9 globalement dans App.tsx */}

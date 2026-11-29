@@ -13514,6 +13514,27 @@ export type Database = {
         }
         Relationships: []
       }
+      google_review_prompts: {
+        Row: {
+          acted_at: string | null
+          action: string | null
+          shown_at: string
+          user_id: string
+        }
+        Insert: {
+          acted_at?: string | null
+          action?: string | null
+          shown_at?: string
+          user_id: string
+        }
+        Update: {
+          acted_at?: string | null
+          action?: string | null
+          shown_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       guide_osm_requests: {
         Row: {
           city_guide_id: string
