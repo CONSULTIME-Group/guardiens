@@ -1225,6 +1225,20 @@
           "sql": "SELECT (SELECT schedule FROM cron.job WHERE jobname = 'purge-cron-run-details') = '*/2 * * * *' AND (SELECT schedule FROM cron.job WHERE jobname = 'retry-missing-geocoding') = '*/10 * * * *' AS ok"
         }
       ]
+    },
+    {
+      "migration": "0116_sec2_trigger_execute_lockdown.sql",
+      "description": "Lot SEC2 du 26/11/2026, écrit par l'outil de migration Lovable : aucune fonction de déclencheur SECURITY DEFINER du schéma public n'est exécutable par anon ; has_role reste ouverte aux visiteurs (risque accepté le 26/11)",
+      "checks": [
+        {
+          "name": "declencheurs_fermes_aux_visiteurs",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.prosecdef AND p.prorettype = 'trigger'::regtype AND has_function_privilege('anon', p.oid, 'EXECUTE')) AS ok"
+        },
+        {
+          "name": "has_role_ouverte",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'has_role' AND has_function_privilege('anon', p.oid, 'EXECUTE')) AS ok"
+        }
+      ]
     }
   ]
 }
