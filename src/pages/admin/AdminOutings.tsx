@@ -228,6 +228,7 @@ export default function AdminOutings() {
           </section>
           </details>
 
+          {!launching && (
           <section aria-label="Liste des sorties" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-base font-semibold">
@@ -315,6 +316,7 @@ export default function AdminOutings() {
               </ul>
             )}
           </section>
+          )}
         </>
       )}
     </div>

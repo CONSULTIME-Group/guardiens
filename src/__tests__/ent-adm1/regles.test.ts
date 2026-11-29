@@ -125,3 +125,12 @@ describe("ENT-ADM1, page Sorties", () => {
     expect(cityDisplay("aix-en-provence")).toBe("Aix-en-Provence");
   });
 });
+
+describe("ENT-ADM1b, finitions vues en ligne", () => {
+  it("auteur absent dit « Auteur », seulement sur un besoin ouvert ; pas de liste vide sous l'écran de lancement", () => {
+    const page = readFileSync("src/pages/admin/AdminSmallMissions.tsx", "utf8");
+    expect(page.match(/who="author"/g)).toHaveLength(2);
+    expect(page).toContain('(m.status === "open" || m.status === "in_progress") && <OwnerAbsenceBadge');
+    expect(readFileSync("src/pages/admin/AdminOutings.tsx", "utf8")).toContain("{!launching && (");
+  });
+});

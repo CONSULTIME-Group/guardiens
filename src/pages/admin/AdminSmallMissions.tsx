@@ -1011,7 +1011,7 @@ const AdminSmallMissions = () => {
                       <p className="text-xs text-muted-foreground">
                         {m.poster?.first_name || "Membre"} · {m.city || "Lieu à préciser"} · {missionDateLine(m)}
                       </p>
-                      <OwnerAbsenceBadge lastSeenAt={m.poster?.last_seen_at} className="mt-1" />
+                      {(m.status === "open" || m.status === "in_progress") && <OwnerAbsenceBadge lastSeenAt={m.poster?.last_seen_at} className="mt-1" who="author" />}
                     </div>
                     {renderMenu(m, f.blocked)}
                   </div>
@@ -1076,7 +1076,7 @@ const AdminSmallMissions = () => {
                       <span>{categoryLabels[m.category] || missionCategoryLabel(m.category)}</span>
                       {kindBadge(f.kind)}
                     </div>
-                    <OwnerAbsenceBadge lastSeenAt={m.poster?.last_seen_at} className="mt-1" />
+                    {(m.status === "open" || m.status === "in_progress") && <OwnerAbsenceBadge lastSeenAt={m.poster?.last_seen_at} className="mt-1" who="author" />}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground min-w-0">
                     <div className="truncate">{m.city || "·"}</div>

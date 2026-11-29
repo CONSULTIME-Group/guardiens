@@ -12,12 +12,14 @@ interface BadgeProps {
   lastSeenAt: string | null | undefined;
   now?: number;
   className?: string;
+  /** Lot ENT-ADM1 : « Auteur » sur l'entraide, « Propriétaire » par défaut. */
+  who?: "owner" | "author";
 }
 
-export const OwnerAbsenceBadge = ({ lastSeenAt, now, className }: BadgeProps) => {
+export const OwnerAbsenceBadge = ({ lastSeenAt, now, className, who = "owner" }: BadgeProps) => {
   const days = ownerAbsentDays(lastSeenAt, now);
   if (days === null) return null;
-  const label = ownerAbsenceLabel(days);
+  const label = who === "author" ? ownerAbsenceLabel(days).replace(/^Propriétaire/, "Auteur") : ownerAbsenceLabel(days);
   return (
     <span
       data-testid="owner-absence-badge"
