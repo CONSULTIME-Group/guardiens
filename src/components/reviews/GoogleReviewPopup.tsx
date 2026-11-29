@@ -88,10 +88,12 @@ export function GoogleReviewPopup({ paused }: { paused: boolean }) {
 
   const record = (action: "review" | "later") => {
     if (!userId) return;
+    // Une requête Supabase ne part qu'une fois attendue : on l'exécute vraiment.
     void supabase
       .from("google_review_prompts")
       .update({ action, acted_at: new Date().toISOString() })
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .then(() => undefined, () => undefined);
   };
 
   const onReview = () => {

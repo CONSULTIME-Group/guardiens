@@ -36,7 +36,8 @@ vi.mock("@/integrations/supabase/client", () => ({
         }),
       }),
       insert: async () => { state.inserts += 1; return { error: state.insertError }; },
-      update: (v: unknown) => ({ eq: async () => { state.updates.push(v); return { error: null }; } }),
+      // Constructeur paresseux comme le vrai client : rien ne part sans then.
+      update: (v: unknown) => ({ eq: () => ({ then: (ok: (r: unknown) => unknown) => { state.updates.push(v); return Promise.resolve(ok({ error: null })); } }) }),
     }),
   },
 }));
