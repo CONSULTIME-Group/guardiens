@@ -22281,6 +22281,10 @@ export type Database = {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number }
         Returns: number
       }
+      home_cover_score: {
+        Args: { s: Database["public"]["Tables"]["sits"]["Row"] }
+        Returns: number
+      }
       home_members_nearby: {
         Args: { p_lat: number; p_lng: number }
         Returns: number
