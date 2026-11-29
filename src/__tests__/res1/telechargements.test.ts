@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 // liées par les articles du journal (table articles, lien Markdown).
 const DIR = "public/telechargements";
 const EXPECTED = [
+  "accord-de-garde-guardiens.docx",
   "checklist-depart-guardiens.pdf",
   "fiche-animal-guardiens.docx",
   "grille-yams-guardiens.pdf",
