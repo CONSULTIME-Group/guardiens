@@ -7,12 +7,14 @@ import { describe, expect, it } from "vitest";
 const DIR = "public/telechargements";
 const EXPECTED = [
   "accord-de-garde-guardiens.docx",
+  "aide-de-jeu-poker-guardiens.pdf",
   "affichette-entraide-guardiens.pdf",
   "carnet-gardien-guardiens.docx",
   "charte-chantier-guardiens.docx",
   "checklist-depart-guardiens.pdf",
   "feuille-marque-belote-guardiens.pdf",
   "feuille-score-rami-guardiens.pdf",
+  "feuille-score-skyjo-guardiens.pdf",
   "feuille-score-uno-guardiens.pdf",
   "fiche-animal-guardiens.docx",
   "grille-yams-guardiens.pdf",
