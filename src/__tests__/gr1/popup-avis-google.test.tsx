@@ -9,6 +9,7 @@ import {
   GOOGLE_REVIEW_POPUP_TITLE,
   GOOGLE_REVIEW_POPUP_SIGNATURE,
   GOOGLE_REVIEW_POPUP_THANKS,
+  isLaterReminderDue,
   isQuietRouteForGoogleReview,
   isReturningMember,
 } from "@/lib/googleReviewPopup";
@@ -16,7 +17,7 @@ import { GOOGLE_REVIEW_URL } from "@/lib/constants";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-const state = { seen: false, insertError: null as unknown, created: "2026-01-01T00:00:00Z", lastSignIn: "2026-01-01T00:00:00Z" as string | null, inserts: 0, updates: [] as unknown[] };
+const state = { seen: false, row: null as null | { action: string | null; shown_at: string; acted_at: string | null }, claimRows: 1, claims: [] as unknown[], insertError: null as unknown, created: "2026-01-01T00:00:00Z", lastSignIn: "2026-01-01T00:00:00Z" as string | null, inserts: 0, updates: [] as unknown[] };
 const track = vi.fn();
 const openMock = vi.fn();
 
@@ -31,13 +32,20 @@ vi.mock("@/integrations/supabase/client", () => ({
         eq: () => ({
           maybeSingle: async () =>
             table === "google_review_prompts"
-              ? { data: state.seen ? { user_id: "u1" } : null, error: null }
+              ? { data: state.row ? { user_id: "u1", ...state.row } : state.seen ? { user_id: "u1", action: null, shown_at: "2026-11-01T00:00:00Z", acted_at: null } : null, error: null }
               : { data: { created_at: state.created }, error: null },
         }),
       }),
       insert: async () => { state.inserts += 1; return { error: state.insertError }; },
       // Constructeur paresseux comme le vrai client : rien ne part sans then.
-      update: (v: unknown) => ({ eq: () => ({ then: (ok: (r: unknown) => unknown) => { state.updates.push(v); return Promise.resolve(ok({ error: null })); } }) }),
+      update: (v: unknown) => {
+        const chain = {
+          eq: () => chain,
+          select: async () => { state.claims.push(v); return { data: Array.from({ length: state.claimRows }, () => ({ user_id: "u1" })), error: null }; },
+          then: (ok: (r: unknown) => unknown) => { state.updates.push(v); return Promise.resolve(ok({ error: null })); },
+        };
+        return chain;
+      },
     }),
   },
 }));
@@ -50,7 +58,7 @@ const mount = (paused = false, path = "/dashboard") =>
   render(<MemoryRouter initialEntries={[path]}><GoogleReviewPopup paused={paused} /></MemoryRouter>);
 
 beforeEach(() => {
-  state.seen = false; state.insertError = null; state.created = "2026-01-01T00:00:00Z"; state.lastSignIn = "2026-01-01T00:00:00Z"; state.inserts = 0; state.updates = [];
+  state.seen = false; state.row = null; state.claimRows = 1; state.claims = []; state.insertError = null; state.created = "2026-01-01T00:00:00Z"; state.lastSignIn = "2026-01-01T00:00:00Z"; state.inserts = 0; state.updates = [];
   track.mockClear(); openMock.mockClear();
 });
 
@@ -87,7 +95,7 @@ describe("lot GR1, pop-up avis Google", () => {
     mount();
     expect(await screen.findByText(GOOGLE_REVIEW_POPUP_TITLE)).toBeTruthy();
     expect(state.inserts).toBe(1);
-    expect(track).toHaveBeenCalledWith("google_review_popup_shown");
+    expect(track).toHaveBeenCalledWith("google_review_popup_shown", { metadata: { reminder: false } });
   });
 
   it("jamais deux fois : ligne déjà posée, ou insertion refusée", async () => {
@@ -125,7 +133,7 @@ describe("lot GR1, pop-up avis Google", () => {
     fireEvent.click(await screen.findByText(GOOGLE_REVIEW_POPUP_LATER));
     expect(openMock).not.toHaveBeenCalled();
     await waitFor(() => expect(state.updates[0]).toMatchObject({ action: "later" }));
-    expect(track).toHaveBeenCalledWith("google_review_popup_dismissed");
+    expect(track).toHaveBeenCalledWith("google_review_popup_dismissed", { metadata: { reminder: false } });
   });
 
   it("branchement : monté dans AppLayout, Alma s'efface devant le pop-up, bouton de remerciement mesuré, migration présente", () => {
@@ -136,5 +144,43 @@ describe("lot GR1, pop-up avis Google", () => {
     expect(mig).toContain("ENABLE ROW LEVEL SECURITY");
     expect(mig).toContain("auth.uid() = user_id");
     expect(mig).not.toContain("REFERENCES auth.users");
+  });
+});
+
+describe("lot GR1c, rappel 15 jours après « Plus tard »", () => {
+  const now = new Date("2026-12-20T12:00:00Z");
+  it("règle du rappel", () => {
+    expect(isLaterReminderDue({ action: "later", shown_at: "2026-11-30T10:00:00Z", acted_at: "2026-11-30T10:00:05Z" }, now)).toBe(true);
+    // moins de 15 jours
+    expect(isLaterReminderDue({ action: "later", shown_at: "2026-12-10T10:00:00Z", acted_at: "2026-12-10T10:00:05Z" }, now)).toBe(false);
+    // déjà rappelé : affichage postérieur à la réponse
+    expect(isLaterReminderDue({ action: "later", shown_at: "2026-12-16T10:00:00Z", acted_at: "2026-11-30T10:00:05Z" }, now)).toBe(false);
+    // avis donné, ou aucune réponse enregistrée
+    expect(isLaterReminderDue({ action: "review", shown_at: "2026-11-30T10:00:00Z", acted_at: "2026-11-30T10:00:05Z" }, now)).toBe(false);
+    expect(isLaterReminderDue({ action: null, shown_at: "2026-11-30T10:00:00Z", acted_at: null }, now)).toBe(false);
+  });
+
+  it("revient une fois : ligne réservée avant l'affichage, mesuré comme rappel", async () => {
+    state.row = { action: "later", shown_at: "2026-01-01T00:00:00Z", acted_at: "2026-01-01T00:00:05Z" };
+    mount();
+    expect(await screen.findByText(GOOGLE_REVIEW_POPUP_TITLE)).toBeTruthy();
+    expect(state.inserts).toBe(0);
+    expect(state.claims).toHaveLength(1);
+    expect(track).toHaveBeenCalledWith("google_review_popup_shown", { metadata: { reminder: true } });
+  });
+
+  it("second « Plus tard » : acted_at inchangé, donc plus de rappel", async () => {
+    state.row = { action: "later", shown_at: "2026-01-01T00:00:00Z", acted_at: "2026-01-01T00:00:05Z" };
+    mount();
+    fireEvent.click(await screen.findByText(GOOGLE_REVIEW_POPUP_LATER));
+    await waitFor(() => expect(state.updates[0]).toEqual({ action: "later" }));
+  });
+
+  it("autre appareil plus rapide : pas d'affichage", async () => {
+    state.row = { action: "later", shown_at: "2026-01-01T00:00:00Z", acted_at: "2026-01-01T00:00:05Z" };
+    state.claimRows = 0;
+    mount();
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(screen.queryByText(GOOGLE_REVIEW_POPUP_TITLE)).toBeNull();
   });
 });
