@@ -320,10 +320,10 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
               </div>
             ))}
           </div>
-          <div className="mt-8 flex flex-wrap gap-5 text-sm font-semibold text-primary">
-            <Link to="/annonces" className="hover:underline">Voir les gardes</Link>
-            <Link to="/petites-missions" className="hover:underline">Voir les coups de main</Link>
-            <Link to="/sorties" className="hover:underline">Voir les sorties</Link>
+          <div className="mt-6 flex flex-wrap gap-x-5 text-sm font-semibold text-primary">
+            <Link to="/annonces" className="inline-flex min-h-11 items-center hover:underline">Voir les gardes</Link>
+            <Link to="/petites-missions" className="inline-flex min-h-11 items-center hover:underline">Voir les coups de main</Link>
+            <Link to="/sorties" className="inline-flex min-h-11 items-center hover:underline">Voir les sorties</Link>
           </div>
         </div>
       </section>
@@ -361,10 +361,10 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
             })}
           </div>
         ) : <p className="mt-5 text-muted-foreground">Les prochaines annonces apparaîtront ici dès leur publication.</p>}
-        <div className="mt-8 flex flex-wrap gap-5 text-sm font-semibold text-primary">
-          <Link to="/annonces" className="hover:underline">Voir les gardes</Link>
-          <Link to="/petites-missions" className="hover:underline">Voir les coups de main</Link>
-            <Link to="/sorties" className="hover:underline">Voir les sorties</Link>
+        <div className="mt-6 flex flex-wrap gap-x-5 text-sm font-semibold text-primary">
+          <Link to="/annonces" className="inline-flex min-h-11 items-center hover:underline">Voir les gardes</Link>
+          <Link to="/petites-missions" className="inline-flex min-h-11 items-center hover:underline">Voir les coups de main</Link>
+            <Link to="/sorties" className="inline-flex min-h-11 items-center hover:underline">Voir les sorties</Link>
         </div>
       </div>
     </section>
