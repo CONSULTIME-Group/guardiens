@@ -368,6 +368,15 @@ export default function News() {
           <p className="text-muted-foreground text-base md:text-lg">
             {t("news.subtitle")}
           </p>
+          {/* Lot RES7 (29/11/2026) : la bibliothèque des modèles, là où sont les lecteurs. */}
+          <Link
+            to="/ressources"
+            data-testid="news-ressources-link"
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Modèles à télécharger : accord de garde, livret de la maison, feuilles de score
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </header>
 
         {/* Search bar */}

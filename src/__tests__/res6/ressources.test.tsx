@@ -69,5 +69,6 @@ describe("RES6, page /ressources", () => {
     expect(read("src/data/siteRoutes.ts")).toContain('path: "/ressources",');
     expect(read("src/components/layout/PublicFooter.tsx")).toContain('to="/ressources"');
     expect(read("public/llms.txt")).toContain("](/ressources)");
+    expect(read("src/pages/News.tsx")).toContain('data-testid="news-ressources-link"');
   });
 });
