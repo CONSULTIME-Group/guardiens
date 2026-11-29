@@ -45,6 +45,12 @@ describe("ABOUT1, page À propos", () => {
     expect(card).toContain('to="/a-propos#affinite"');
   });
 
+  it("la phrase du seuil ne double pas « de » (criteriaPhrase porte déjà « de »)", () => {
+    const src = readFileSync(SRC, "utf8");
+    expect(src).toContain("à partir {criteriaPhrase}");
+    expect(src).not.toContain("à partir de {criteriaPhrase}");
+  });
+
   it("la page finit sur deux gestes", () => {
     const src = readFileSync(SRC, "utf8");
     expect(src).toContain('navigate("/sits/create")');

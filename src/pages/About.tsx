@@ -109,7 +109,7 @@ const About = () => {
             Le score rapproche l'expérience du gardien et la maison : les animaux d'abord (c'est ce qui pèse le plus dans une garde réussie), puis leurs besoins particuliers (médicaments, animal senior), la présence attendue pendant la garde, le rythme de vie, les langues, les centres d'intérêt et l'ambiance.
           </p>
           <p>
-            Chaque gardien reçoit son score et tous restent visibles : le propriétaire voit le détail et choisit. Le chiffre s'affiche à partir de {criteriaPhrase}, et dès {thresholds.minScorePercent} % Alma recommande le gardien. Les alertes respectent ce que le gardien a indiqué (allergie, espèces, enfants ou animaux présents dans la maison).
+            Chaque gardien reçoit son score et tous restent visibles : le propriétaire voit le détail et choisit. Le chiffre s'affiche à partir {criteriaPhrase}, et dès {thresholds.minScorePercent} % Alma recommande le gardien. Les alertes respectent ce que le gardien a indiqué (allergie, espèces, enfants ou animaux présents dans la maison).
           </p>
           <p className="text-sm text-foreground/60 italic">
             La règle est publique : vous voyez le détail, vous décidez.
