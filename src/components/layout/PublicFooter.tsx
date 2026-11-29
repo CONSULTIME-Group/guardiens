@@ -169,6 +169,8 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
               <li><Link to="/actualites" className={linkCls}>{t("footer.links.articles")}</Link></li>
               {/* Lot RES6 (29/11/2026) : bibliothèque des modèles à télécharger. */}
               <li><Link to="/ressources" className={linkCls}>{t("footer.links.downloads")}</Link></li>
+              {/* Lot RACE6 (29/11/2026) : fiches de race, seul lien visiteur vers /races. */}
+              <li><Link to="/races" className={linkCls}>{t("footer.links.breeds")}</Link></li>
               <li><Link to="/actualites/c-est-quoi-le-house-sitting" className={linkCls}>{t("footer.links.what_is_house_sitting")}</Link></li>
               <li><Link to="/actualites/voyager-gratuitement-france-house-sitting" className={linkCls}>{t("footer.links.house_sitting_guide")}</Link></li>
               <li><Link to="/faq" className={linkCls}>{t("footer.links.faq")}</Link></li>

@@ -13,9 +13,16 @@ import {
   buildBreedH1,
   buildBreedMetaDescription,
   capitalizeBreed,
+  splitBeforeMistakes,
   stripMarkdownH1,
   toIsoDate,
 } from "@/lib/breedPageModel";
+import {
+  articleForBreed,
+  breedFicheHref,
+  siblingBreeds,
+  speciesArticlesFor,
+} from "@/data/breedLinks";
 import { buildOgImageUrl } from "@/lib/ogImage";
 import { buildBreedTitle } from "@/lib/seoTitle";
 import ShareLink from "@/components/share/ShareLink";
@@ -47,7 +54,7 @@ interface BreedProfile {
 import { petSpeciesLabelLower } from "@/lib/petLabels";
 import { liveMergedBreedTarget } from "@/lib/breedFicheMerges";
 import { TypographicFallback } from "@/components/breeds/BreedCardImage";
-import { LEVEL_BADGE_CLASS, extractDifficultyLevel } from "@/lib/breedsListingModel";
+import { LEVEL_BADGE_CLASS, extractDifficultyLevel, visibleBreeds } from "@/lib/breedsListingModel";
 
 const SPECIES_PREFIXES = ["dog", "cat", "bird", "rodent", "farm_animal", "horse", "nac"];
 
@@ -58,12 +65,14 @@ const BreedPage = () => {
   const [notFound, setNotFound] = useState(false);
   const [redirectTo, setRedirectTo] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [siblings, setSiblings] = useState<BreedProfile[]>([]);
   const { user, activeRole } = useAuth();
   const shellMode = useShellMode();
 
   useLayoutEffect(() => {
     let active = true;
     setBreed(null);
+    setSiblings([]);
     setNotFound(false);
     setRedirectTo(null);
     setLoadFailed(false);
@@ -96,6 +105,9 @@ const BreedPage = () => {
             setRedirectTo(`/races/${match.species.toLowerCase()}-${slugify(target)}`);
           } else {
             setBreed(match);
+            // Lot RACE6 : fiches voisines de la même espèce, lues dans la
+            // même réponse (aucune lecture en plus), fiches fusionnées exclues.
+            setSiblings(siblingBreeds(visibleBreeds(data as BreedProfile[]), match.breed, 6));
           }
         }
         setLoading(false);
@@ -147,6 +159,30 @@ const BreedPage = () => {
   const ownerTarget = isMember && memberIsOwner ? "/sits/create" : "/inscription?role=owner";
   const sitterTarget = isMember ? "/search" : "/inscription?role=sitter";
   const ctaMeta = { location: "breed_page", breed: slug };
+  const pairedArticle = articleForBreed(breed.species, breed.breed);
+  const speciesArticles = speciesArticlesFor(breed.species, pairedArticle?.slug).slice(0, 3);
+  const richBody = breed.rich_content && breed.rich_content.trim().length > 200
+    ? stripMarkdownH1(breed.rich_content)
+    : null;
+  const richParts = richBody ? splitBeforeMistakes(richBody) : null;
+  const proseClass = "prose prose-lg prose-neutral max-w-none prose-headings:font-heading prose-headings:text-foreground prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-lg prose-h3:mt-6 prose-h3:mb-2 prose-p:text-foreground/85 prose-p:leading-relaxed prose-li:text-foreground/85 prose-strong:text-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline";
+  const inlineCta = (
+    <aside
+      data-testid="breed-inline-cta"
+      className="my-10 rounded-xl border border-primary/20 bg-primary/5 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6"
+    >
+      <p className="text-foreground font-medium mb-3 sm:mb-0">
+        Vous partez bientôt ? Les gardiens à proximité reçoivent votre annonce et vous proposent leur aide.
+      </p>
+      <Link
+        to={ownerTarget}
+        onClick={() => trackEvent("cta_proprio_clicked", { metadata: { ...ctaMeta, place: "inline" } })}
+        className="inline-flex shrink-0 items-center justify-center min-h-[44px] rounded-full px-6 py-2.5 bg-primary text-primary-foreground text-sm font-semibold hover:brightness-95 transition-all"
+      >
+        Publier une annonce de garde
+      </Link>
+    </aside>
+  );
 
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -254,10 +290,22 @@ const BreedPage = () => {
           </div>
         )}
 
-        {breed.rich_content && breed.rich_content.trim().length > 200 ? (
-          <article className="prose prose-lg prose-neutral max-w-none prose-headings:font-heading prose-headings:text-foreground prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-lg prose-h3:mt-6 prose-h3:mb-2 prose-p:text-foreground/85 prose-p:leading-relaxed prose-li:text-foreground/85 prose-strong:text-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline">
-            <MarkdownBody>{stripMarkdownH1(breed.rich_content)}</MarkdownBody>
-          </article>
+        {richBody ? (
+          richParts ? (
+            <>
+              <article className={proseClass}>
+                <MarkdownBody>{richParts[0]}</MarkdownBody>
+              </article>
+              {inlineCta}
+              <article className={proseClass}>
+                <MarkdownBody>{richParts[1]}</MarkdownBody>
+              </article>
+            </>
+          ) : (
+            <article className={proseClass}>
+              <MarkdownBody>{richBody}</MarkdownBody>
+            </article>
+          )
         ) : (
           <article className="prose prose-neutral max-w-none">
             {sections.map((s) => (
@@ -270,6 +318,48 @@ const BreedPage = () => {
             ))}
           </article>
         )}
+
+        <section data-testid="breed-related" className="mt-12 pt-8 border-t border-border">
+          <h2 className="font-heading text-2xl font-semibold text-foreground mb-4">
+            Pour aller plus loin
+          </h2>
+          {(pairedArticle || speciesArticles.length > 0) && (
+            <ul className="space-y-2 mb-6">
+              {pairedArticle && (
+                <li>
+                  <Link to={`/actualites/${pairedArticle.slug}`} className="text-primary font-medium hover:underline">
+                    {pairedArticle.title}
+                  </Link>
+                </li>
+              )}
+              {speciesArticles.map((a) => (
+                <li key={a.slug}>
+                  <Link to={`/actualites/${a.slug}`} className="text-primary hover:underline">
+                    {a.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {siblings.length > 0 && (
+            <>
+              <h3 className="font-heading text-lg font-semibold text-foreground mb-3">
+                Autres fiches de race
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {siblings.map((b) => (
+                  <Link
+                    key={b.breed}
+                    to={breedFicheHref(b)}
+                    className="inline-flex items-center min-h-[44px] rounded-full border border-border bg-card px-4 text-sm text-foreground hover:border-primary/60 hover:text-primary transition-colors"
+                  >
+                    {b.breed.charAt(0).toUpperCase() + b.breed.slice(1)}
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
 
         <section className="mt-12 pt-8 border-t border-border">
           <h2 className="font-heading text-2xl font-semibold text-foreground mb-3">

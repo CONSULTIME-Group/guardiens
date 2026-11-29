@@ -1,4 +1,5 @@
 import PublicLoadError from "@/components/seo/ErrorPage";
+import ArticleBreedFiches from "@/components/breeds/ArticleBreedFiches";
 import FoundersLetterActions from "@/components/news/FoundersLetterActions";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
 import LegacyProjetRedirect from "@/components/seo/LegacyProjetRedirect";
@@ -774,6 +775,9 @@ export default function ArticleDetail() {
  </div>
  </div>
  )}
+
+ {/* Lot RACE6 : fiches de race liées à l'article. */}
+ <ArticleBreedFiches slug={article.slug} />
 
  {/* Cross-links to city pages */}
  {(cityGuideSlug || cityPageSlug) && (
