@@ -39,7 +39,6 @@ const PUBLIC_FILES = [
   "src/pages/ArticleInventaire.tsx",
   "src/pages/PublicSitDetail.tsx",
   "src/pages/DemoSitDetail.tsx",
-  "src/pages/DevenirHomeSitter.tsx",
   "src/pages/Observatoire.tsx",
   "src/pages/CreateSit.tsx",
   "src/components/landing/ConfianceSection.tsx",

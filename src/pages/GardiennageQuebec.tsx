@@ -190,7 +190,7 @@ export default function GardiennageQuebec() {
             <p className="font-semibold text-foreground mb-2">À lire ensuite</p>
             <ul className="space-y-1">
               <li><Link to={CANADA_LISTINGS} className="underline">Annonces de garde au Canada</Link></li>
-              <li><Link to="/devenir-home-sitter" className="underline">Devenir gardien, le guide</Link></li>
+              <li><Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="underline">Devenir gardien, le guide</Link></li>
               <li><Link to="/guides" className="underline">Tous les guides locaux</Link></li>
               <li><Link to="/faq" className="underline">FAQ complète</Link></li>
             </ul>

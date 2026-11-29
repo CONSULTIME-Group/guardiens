@@ -275,7 +275,7 @@ export default function PublicListings() {
               </p>
             </div>
             <Link
-              to="/devenir-home-sitter"
+              to="/actualites/comment-devenir-home-sitter-france-guide-debutant"
               className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full bg-primary text-primary-foreground px-8 py-3.5 text-sm font-semibold tracking-wide hover:bg-primary/90 transition-all"
             >
               {t("public_listings.become_sitter_cta")} <span aria-hidden>→</span>

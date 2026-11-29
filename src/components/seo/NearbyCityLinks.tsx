@@ -56,7 +56,7 @@ const NearbyCityLinks = ({ department, currentSlug }: Props) => {
         <Link to="/departement" className="text-primary hover:underline">
           Index des départements
         </Link>
-        <Link to="/devenir-home-sitter" className="text-primary hover:underline">
+        <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="text-primary hover:underline">
           Devenir home-sitter
         </Link>
       </div>

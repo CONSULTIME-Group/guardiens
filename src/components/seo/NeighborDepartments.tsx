@@ -58,7 +58,7 @@ const NeighborDepartments = ({ department }: Props) => {
         <Link to="/house-sitting" className="text-primary hover:underline">
           Index des villes
         </Link>
-        <Link to="/devenir-home-sitter" className="text-primary hover:underline">
+        <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="text-primary hover:underline">
           Devenir home-sitter
         </Link>
       </div>
