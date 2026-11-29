@@ -1239,6 +1239,32 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'has_role' AND has_function_privilege('anon', p.oid, 'EXECUTE')) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0187_vit3_trois_a_la_une.sql",
+      "description": "Trois annonces à la une de la home au plus, épingles périmées retirées avant de compter",
+      "checks": [
+        {
+          "name": "fonction_trois_a_la_une",
+          "sql": "SELECT position('vit3_trois_a_la_une' IN pg_get_functiondef('public.admin_set_home_featured(uuid, boolean)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "repere_vit2_conserve",
+          "sql": "SELECT position('vit2_a_la_une' IN pg_get_functiondef('public.admin_set_home_featured(uuid, boolean)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "plus_de_retrait_des_autres_epingles",
+          "sql": "SELECT position('sit_id <> p_sit' IN pg_get_functiondef('public.admin_set_home_featured(uuid, boolean)'::regprocedure)) = 0 AS ok"
+        },
+        {
+          "name": "fonction_fermee_aux_visiteurs",
+          "sql": "SELECT NOT has_function_privilege('anon', 'public.admin_set_home_featured(uuid, boolean)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "au_plus_trois_epingles",
+          "sql": "SELECT count(*) <= 3 AS ok FROM public.home_featured_sit"
+        }
+      ]
     }
   ]
 }
