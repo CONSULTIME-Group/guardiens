@@ -81,7 +81,9 @@ interface DirtyAcknowledgement {
 
 
 interface RecacheResult { ok: boolean; status: number | null; detail: string; deferred?: boolean; duplicate?: boolean }
-type Recacher = (url: string) => Promise<RecacheResult>;
+/** Lot RCM2 : copie visée chez Prerender, téléphone par défaut. */
+type RecacheDevice = "mobile" | "desktop";
+type Recacher = (url: string, device?: RecacheDevice) => Promise<RecacheResult>;
 
 /**
  * Lot RCM1 (16/11/2026) : Prerender garde une copie par appareil, et un
@@ -94,17 +96,30 @@ type Recacher = (url: string) => Promise<RecacheResult>;
  */
 const RECACHE_ADAPTIVE_TYPE = "mobile";
 
-function recacheBody(url: string, token: string) {
-  return { prerenderToken: token, url, adaptiveType: RECACHE_ADAPTIVE_TYPE };
+/**
+ * Lot RCM2 (29/11/2026) : la copie ordinateur est celle que lisent GPTBot,
+ * ClaudeBot, PerplexityBot et Googlebot ordinateur. Pour les pages de la file
+ * seo_url_outbox et le passage des pages statiques, une page de
+ * STATIC_SEO_URLS rendue en téléphone l'est aussi en ordinateur, au plus une
+ * fois par 24 heures (recacheDesktop). Toute autre adresse (villes, guides,
+ * départements, articles, fiches, annonces) reste en téléphone seul.
+ */
+const RECACHE_DESKTOP_TYPE = "desktop";
+/** Lot RCM2 : intervalle minimal entre deux rendus ordinateur d'une page statique. */
+const DESKTOP_MIN_RENDER_INTERVAL_HOURS = 24;
+const STATIC_URL_SET: ReadonlySet<string> = new Set(STATIC_SEO_URLS);
+
+function recacheBody(url: string, token: string, device: RecacheDevice = RECACHE_ADAPTIVE_TYPE) {
+  return { prerenderToken: token, url, adaptiveType: device };
 }
 
-async function requestRecache(url: string, token: string): Promise<RecacheResult> {
+async function requestRecache(url: string, token: string, device: RecacheDevice = RECACHE_ADAPTIVE_TYPE): Promise<RecacheResult> {
   try {
     const r = await fetch("https://api.prerender.io/recache", {
       method: "POST",
       signal: AbortSignal.timeout(20_000),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(recacheBody(url, token)),
+      body: JSON.stringify(recacheBody(url, token, device)),
     });
     const text = (await r.text()).slice(0, 500);
     return { ok: r.ok, status: r.status, detail: text };
@@ -382,12 +397,12 @@ Deno.serve(async (req) => {
     let runtimeDeferred = 0;
     const deadline = Date.now() + 100_000;
     let budgetExhausted = false;
-    const recache: Recacher = async (input) => {
+    const recache: Recacher = async (input, device = RECACHE_ADAPTIVE_TYPE) => {
       const url = new URL(input);
       if (url.origin !== SITE || url.search || url.hash || url.username || url.password) {
         throw new Error("Recache URL outside the public site");
       }
-      const key = url.href;
+      const key = device === RECACHE_ADAPTIVE_TYPE ? url.href : `${device} ${url.href}`;
       const cached = responses.get(key);
       if (cached) return { ...cached, duplicate: true };
       if (Date.now() >= deadline) {
@@ -403,9 +418,40 @@ Deno.serve(async (req) => {
         monthlyDeferred += 1;
         return { ok: false, status: null, detail: "Monthly budget deferred", deferred: true };
       }
-      const result = await requestRecache(key, PRERENDER_TOKEN);
+      const result = await requestRecache(url.href, PRERENDER_TOKEN, device);
       responses.set(key, result);
       return result;
+    };
+
+    // Lot RCM2 : copie ordinateur des pages statiques (STATIC_SEO_URLS :
+    // accueil, hubs, À propos…), après un recache téléphone réussi, au plus une
+    // fois par DESKTOP_MIN_RENDER_INTERVAL_HOURS et par page (14 pages, 420
+    // rendus par mois au plus). Les autres adresses de la file restent en
+    // téléphone seul. Un échec ne remet pas la page en file ; une lecture du
+    // journal en échec suspend la copie ordinateur pour ce passage.
+    const desktopMetrics = { desktop_recached: 0, desktop_failed: 0, desktop_deferred: 0, desktop_skipped_recent: 0 };
+    const desktopRecent = new Set<string>();
+    let desktopReadable = true;
+    {
+      const { data: deskRows, error: deskErr } = await sb
+        .from("prerender_recache_log")
+        .select("url")
+        .in("url", [...STATIC_SEO_URLS])
+        .eq("ok", true)
+        .like("source", "%:desktop")
+        .gte("created_at", new Date(Date.now() - DESKTOP_MIN_RENDER_INTERVAL_HOURS * 3_600_000).toISOString())
+        .limit(1000);
+      if (deskErr) { desktopReadable = false; console.warn("[consume-seo-dirty] journal ordinateur non lu", deskErr.message); }
+      for (const r of (deskRows ?? []) as Array<{ url: string }>) desktopRecent.add(r.url);
+    }
+    const recacheDesktop = async (url: string, source: string) => {
+      if (!desktopReadable || !STATIC_URL_SET.has(url)) return;
+      if (desktopRecent.has(url)) { desktopMetrics.desktop_skipped_recent += 1; return; }
+      const desk = await recache(url, RECACHE_DESKTOP_TYPE);
+      if (desk.deferred) { desktopMetrics.desktop_deferred += 1; return; }
+      if (desk.ok) { desktopMetrics.desktop_recached += 1; desktopRecent.add(url); } else desktopMetrics.desktop_failed += 1;
+      if (!desk.duplicate) logRows.push({ article_id: null, url, ok: desk.ok,
+        status_code: desk.status, detail: desk.detail, source: `${source}:desktop` });
     };
 
     const { data, error } = await sb
@@ -472,6 +518,7 @@ Deno.serve(async (req) => {
       else { urlsFailed += 1; outboxMetrics.outbox_failed += 1; outboxRetries.push(row); }
       if (!res.duplicate) logRows.push({ article_id: null, url, ok: res.ok,
         status_code: res.status, detail: res.detail, source: "consume-seo-dirty:outbox" });
+      if (res.ok) await recacheDesktop(url, "consume-seo-dirty:outbox");
     }
 
     // Priorité 1 à 3 : pages villes, guides, départements. Elles passent avant
@@ -573,6 +620,7 @@ Deno.serve(async (req) => {
             article_id: null, url, status_code: res.status, ok: res.ok,
             detail: res.detail, source: STATIC_LOG_SOURCE,
           });
+          if (res.ok) await recacheDesktop(url, STATIC_LOG_SOURCE);
           console.log(`[consume-seo-dirty] ${url} -> ${res.status ?? "network_error"}`);
         }
       }
@@ -640,6 +688,7 @@ Deno.serve(async (req) => {
       ...sitterMetrics,
       ...staticMetrics,
       ...outboxMetrics,
+      ...desktopMetrics,
       monthly_deferred: monthlyDeferred,
       runtime_deferred: runtimeDeferred,
       requests_attempted: responses.size,
