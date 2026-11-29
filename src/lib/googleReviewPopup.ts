@@ -6,6 +6,9 @@
  * étoiles, mot des fondateurs) ; un nouveau compte le voit à sa première
  * reconnexion, jamais lors de la visite de son inscription.
  *
+ * Lot GR1c (29/11/2026) : un membre qui répond « Plus tard » (ou ferme le
+ * pop-up) le revoit une seule fois, 15 jours plus tard.
+ *
  * Règle Google : l'invitation va à tous les membres, sans tri par
  * satisfaction (un tri serait de la sélection d'avis). Le suivi « déjà vu »
  * est en base (table google_review_prompts), donc valable sur tous les
@@ -52,4 +55,25 @@ export function isReturningMember(
   if (now.getTime() - created >= RETURN_VISIT_MS) return true;
   const lastSignIn = account?.lastSignInAt ? Date.parse(account.lastSignInAt) : NaN;
   return !Number.isNaN(lastSignIn) && lastSignIn - created >= RECONNECT_GAP_MS;
+}
+
+/** « Plus tard » : le pop-up revient une seule fois après ce délai. */
+export const LATER_REMINDER_MS = 15 * 24 * 60 * 60 * 1000;
+
+/**
+ * Rappel dû : le membre a répondu « Plus tard » il y a au moins 15 jours, et
+ * le pop-up ne lui a pas été remontré depuis (dernier affichage antérieur à
+ * sa réponse). Au rappel, seul shown_at avance ; un second « Plus tard »
+ * laisse acted_at inchangé, donc shown_at reste postérieur et il n'y a pas
+ * de troisième affichage.
+ */
+export function isLaterReminderDue(
+  row: { action?: string | null; shown_at?: string | null; acted_at?: string | null } | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!row || row.action !== "later" || !row.acted_at || !row.shown_at) return false;
+  const acted = Date.parse(row.acted_at);
+  const shown = Date.parse(row.shown_at);
+  if (Number.isNaN(acted) || Number.isNaN(shown)) return false;
+  return shown < acted && now.getTime() - acted >= LATER_REMINDER_MS;
 }

@@ -1,7 +1,8 @@
 /**
- * Lots GR1 et GR1b (29/11/2026) : pop-up « Guardiens est gratuit », invitation
+ * Lots GR1, GR1b et GR1c (29/11/2026) : pop-up « Guardiens est gratuit », invitation
  * à laisser un avis Google, affiché une seule fois par compte, à partir de la
- * première reconnexion.
+ * première reconnexion. Après « Plus tard », il revient une seule fois,
+ * 15 jours plus tard (lot GR1c).
  *
  * « Une seule fois » est garanti par la base : la ligne google_review_prompts
  * (clé = membre) est posée AVANT l'affichage ; si l'insertion échoue (ligne
@@ -25,6 +26,7 @@ import {
   GOOGLE_REVIEW_POPUP_SIGNATURE,
   GOOGLE_REVIEW_POPUP_THANKS,
   GOOGLE_REVIEW_POPUP_TITLE,
+  isLaterReminderDue,
   isQuietRouteForGoogleReview,
   isReturningMember,
 } from "@/lib/googleReviewPopup";
@@ -46,6 +48,7 @@ export function GoogleReviewPopup({ paused }: { paused: boolean }) {
   const [open, setOpen] = useState(false);
   const checkedRef = useRef<string | null>(null);
   const actedRef = useRef(false);
+  const reminderRef = useRef(false);
 
   const eligibleNow = !!userId && !paused && !isQuietRouteForGoogleReview(pathname);
 
@@ -66,18 +69,34 @@ export function GoogleReviewPopup({ paused }: { paused: boolean }) {
         }
         const { data: seen, error: seenError } = await supabase
           .from("google_review_prompts")
-          .select("user_id")
+          .select("user_id, action, shown_at, acted_at")
           .eq("user_id", userId)
           .maybeSingle();
         if (cancelled || seenError) return;
-        if (seen) { checkedRef.current = userId; return; }
-        // Ligne posée avant l'affichage : garantit une seule apparition par compte.
-        const { error: insertError } = await supabase.from("google_review_prompts").insert({ user_id: userId });
-        if (cancelled || insertError) return;
+        let reminder = false;
+        if (seen) {
+          if (!isLaterReminderDue(seen)) { checkedRef.current = userId; return; }
+          // Rappel à 15 jours : n'avance shown_at que si la ligne n'a pas bougé
+          // (un autre appareil ne peut donc pas l'afficher aussi).
+          const { data: claimed, error: claimError } = await supabase
+            .from("google_review_prompts")
+            .update({ shown_at: new Date().toISOString() })
+            .eq("user_id", userId)
+            .eq("action", "later")
+            .eq("shown_at", seen.shown_at)
+            .select("user_id");
+          if (cancelled || claimError || !claimed || claimed.length !== 1) { checkedRef.current = userId; return; }
+          reminder = true;
+        } else {
+          // Ligne posée avant l'affichage : garantit une seule apparition par compte.
+          const { error: insertError } = await supabase.from("google_review_prompts").insert({ user_id: userId });
+          if (cancelled || insertError) return;
+        }
+        reminderRef.current = reminder;
         checkedRef.current = userId;
         actedRef.current = false;
         setOpen(true);
-        void trackEvent("google_review_popup_shown");
+        void trackEvent("google_review_popup_shown", { metadata: { reminder } });
       })();
     }, GOOGLE_REVIEW_POPUP_DELAY_MS);
     return () => {
@@ -88,10 +107,14 @@ export function GoogleReviewPopup({ paused }: { paused: boolean }) {
 
   const record = (action: "review" | "later") => {
     if (!userId) return;
-    // Une requête Supabase ne part qu'une fois attendue : on l'exécute vraiment.
+    // Second « Plus tard » (rappel) : acted_at reste celui du premier, ce qui
+    // clôt les rappels. Une requête Supabase ne part qu'une fois attendue.
+    const patch = action === "later" && reminderRef.current
+      ? { action }
+      : { action, acted_at: new Date().toISOString() };
     void supabase
       .from("google_review_prompts")
-      .update({ action, acted_at: new Date().toISOString() })
+      .update(patch)
       .eq("user_id", userId)
       .then(() => undefined, () => undefined);
   };
@@ -107,7 +130,7 @@ export function GoogleReviewPopup({ paused }: { paused: boolean }) {
     if (!actedRef.current) {
       actedRef.current = true;
       record("later");
-      void trackEvent("google_review_popup_dismissed");
+      void trackEvent("google_review_popup_dismissed", { metadata: { reminder: reminderRef.current } });
     }
     setOpen(false);
   };
