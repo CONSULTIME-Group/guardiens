@@ -14,7 +14,9 @@ export const BackButton = ({ inline = false }: BackButtonProps) => {
 
   // Pas de bouton retour sur les destinations primaires de la bottom nav,
   // qui sont des hubs accessibles en 1 tap et portent leur propre navigation.
+  // Lot HOME9 : la home ("/") est une page d'accueil, sans page précédente à proposer.
   const PRIMARY_HUBS = [
+    "/",
     "/dashboard",
     "/messages",
     "/sits",
