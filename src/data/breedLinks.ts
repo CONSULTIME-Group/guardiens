@@ -108,6 +108,15 @@ export const RACE3_MERGED_ARTICLES: ReadonlySet<string> = new Set([
   "berger-allemand-guide-race",
   "berger-australien-guide-race",
   "persan-guide-race",
+  // Phase B : fiche réécrite avec le meilleur de l'article, puis 301.
+  "bengal-guide-race",
+  "golden-retriever-guide-race-complet",
+  "cavalier-king-charles-guide-race",
+  "maine-coon-guide-race",
+  "border-collie-guide-race-complet",
+  "malinois-guide-race-complet",
+  "labrador-retriever-guide-race",
+  "siamois-guide-race",
 ]);
 
 /** Article du journal sur la même race qu'une fiche, ou null. */

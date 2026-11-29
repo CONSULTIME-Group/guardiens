@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { breedSeoOverride } from "@/data/breedSeo";
 import { BREED_ARTICLE_PAIRS, RACE3_MERGED_ARTICLES, articleForBreed, speciesArticlesFor } from "@/data/breedLinks";
 
 // Lot RACE3 : un article fusionné dans sa fiche n'est plus proposé par la
@@ -14,12 +15,23 @@ describe("RACE3, articles fusionnés dans leur fiche", () => {
     expect(articleForBreed("dog", "berger allemand")).toBeNull();
     expect(articleForBreed("dog", "berger australien")).toBeNull();
     expect(articleForBreed("cat", "persan")).toBeNull();
-    expect(articleForBreed("cat", "bengal")?.slug).toBe("bengal-guide-race");
+    expect(articleForBreed("cat", "bengal")).toBeNull();
+    // Le bouledogue français garde son article (intention « chaleur »).
+    expect(articleForBreed("dog", "bouledogue français")?.slug).toBe("bouledogue-francais-guide-race-complet");
   });
 
   it("aucun article fusionné dans les listes par espèce", () => {
     for (const sp of ["dog", "cat", "horse", "farm_animal"]) {
       for (const a of speciesArticlesFor(sp)) expect(RACE3_MERGED_ARTICLES.has(a.slug)).toBe(false);
+    }
+  });
+
+  it("phase B : 11 articles fusionnés, chacun avec un title de fiche réécrite", () => {
+    expect(RACE3_MERGED_ARTICLES.size).toBe(11);
+    for (const p of BREED_ARTICLE_PAIRS) {
+      if (RACE3_MERGED_ARTICLES.has(p.article.slug) && !["berger allemand", "berger australien", "persan"].includes(p.breed)) {
+        expect(breedSeoOverride(p.species, p.breed)).toBeTruthy();
+      }
     }
   });
 

@@ -61,6 +61,55 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     description:
       "Chihuahua : le plus petit chien du standard FCI, de 1 à 3 kg. Caractère vif, santé, espérance de vie et conseils pour le faire garder chez vous.",
   },
+  // Lot RACE3 phase B (29/11/2026) : fiches réécrites, article du journal fusionné en 301.
+  "dog|golden retriever": {
+    title: "Golden retriever : caractère et espérance de vie",
+    h1: "Golden retriever : caractère, espérance de vie et garde",
+    description:
+      "Golden retriever : chien doux et sociable qui vit 13,2 ans en médiane. Taille, caractère, santé, eau et chaleur, conseils pour le faire garder chez vous.",
+  },
+  "dog|labrador retriever": {
+    title: "Labrador : caractère, espérance de vie et garde",
+    h1: "Labrador : caractère, espérance de vie et garde",
+    description:
+      "Labrador retriever : bon caractère, très gourmand, 13,1 ans de vie en médiane. Taille, santé, ration et conseils pour le faire garder chez vous.",
+  },
+  "dog|cavalier king charles": {
+    title: "Cavalier king charles : caractère et santé",
+    h1: "Cavalier king charles : caractère, santé et garde",
+    description:
+      "Cavalier king charles : petit épagneul affectueux, 11,8 ans de vie en médiane. Poids, cœur, syringomyélie et conseils pour le faire garder chez vous.",
+  },
+  "dog|border collie": {
+    title: "Border collie : caractère, taille et garde",
+    h1: "Border collie : caractère, espérance de vie et garde",
+    description:
+      "Border collie : chien de berger vif et attentif, 13,1 ans de vie en médiane. Taille, activité, poursuite et conseils pour le faire garder chez vous.",
+  },
+  "dog|berger belge malinois": {
+    title: "Malinois : caractère, taille et garde",
+    h1: "Berger belge malinois : caractère, taille et garde",
+    description:
+      "Malinois, berger belge à poil court : chien de travail vif, 62 cm pour un mâle, 12 ans de vie en médiane. Caractère et conseils pour le faire garder.",
+  },
+  "cat|bengal": {
+    title: "Chat bengal : caractère, santé et garde",
+    h1: "Bengal : caractère, espérance de vie et garde",
+    description:
+      "Chat bengal : actif, curieux et joueur. Origine, caractère, espérance de vie, jeux et conseils pour le faire garder chez vous pendant vos absences.",
+  },
+  "cat|maine coon": {
+    title: "Maine coon : caractère, santé et garde",
+    h1: "Maine coon : caractère, santé et garde",
+    description:
+      "Maine coon : grand chat calme et sociable à poil mi-long. Caractère, pelage, cœur, espérance de vie et conseils pour le faire garder chez vous.",
+  },
+  "cat|siamois": {
+    title: "Siamois : caractère, miaulements et garde",
+    h1: "Siamois : caractère, miaulements et garde",
+    description:
+      "Chat siamois : bavard, sociable, 11,7 ans d'espérance de vie à la naissance. Caractère, miaulements et conseils pour le faire garder chez vous.",
+  },
 };
 
 export const breedSeoOverride = (species: string, breed: string): BreedSeoOverride | null =>
