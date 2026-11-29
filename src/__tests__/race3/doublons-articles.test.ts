@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { BREED_ARTICLE_PAIRS, RACE3_MERGED_ARTICLES, articleForBreed, speciesArticlesFor } from "@/data/breedLinks";
+
+// Lot RACE3 : un article fusionné dans sa fiche n'est plus proposé par la
+// fiche, et une cible en chemin absolu sort de /actualites.
+describe("RACE3, articles fusionnés dans leur fiche", () => {
+  it("chaque article fusionné correspond à une paire connue", () => {
+    const slugs = new Set(BREED_ARTICLE_PAIRS.map((p) => p.article.slug));
+    for (const s of RACE3_MERGED_ARTICLES) expect(slugs.has(s)).toBe(true);
+  });
+
+  it("la fiche ne renvoie plus vers son article fusionné", () => {
+    expect(articleForBreed("dog", "berger allemand")).toBeNull();
+    expect(articleForBreed("dog", "berger australien")).toBeNull();
+    expect(articleForBreed("cat", "persan")).toBeNull();
+    expect(articleForBreed("cat", "bengal")?.slug).toBe("bengal-guide-race");
+  });
+
+  it("aucun article fusionné dans les listes par espèce", () => {
+    for (const sp of ["dog", "cat", "horse", "farm_animal"]) {
+      for (const a of speciesArticlesFor(sp)) expect(RACE3_MERGED_ARTICLES.has(a.slug)).toBe(false);
+    }
+  });
+
+  it("ArticleDetail suit une cible en chemin absolu", () => {
+    const src = readFileSync("src/pages/ArticleDetail.tsx", "utf8");
+    expect(src).toContain('if (red.slug_to.startsWith("/")) {');
+    expect(src).toContain("commit(() => setCanonicalRedirect(absolute));");
+  });
+});

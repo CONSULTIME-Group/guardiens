@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   BREED_ARTICLE_PAIRS,
+  RACE3_MERGED_ARTICLES,
   articleForBreed,
   breedFicheHref,
   fichesForArticle,
@@ -16,7 +17,8 @@ describe("RACE6 : maillage des fiches de race", () => {
   it("chaque fiche liée a son article et chaque article sa fiche, dans les deux sens", () => {
     expect(BREED_ARTICLE_PAIRS).toHaveLength(12);
     for (const p of BREED_ARTICLE_PAIRS) {
-      expect(articleForBreed(p.species, p.breed)?.slug).toBe(p.article.slug);
+      // Lot RACE3 : un article fusionné dans sa fiche n'est plus proposé.
+      if (!RACE3_MERGED_ARTICLES.has(p.article.slug)) expect(articleForBreed(p.species, p.breed)?.slug).toBe(p.article.slug);
       expect(fichesForArticle(p.article.slug)[0]).toEqual({ species: p.species, breed: p.breed });
     }
   });

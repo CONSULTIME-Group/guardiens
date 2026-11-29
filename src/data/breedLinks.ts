@@ -99,9 +99,22 @@ const key = (species: string, breed: string) => `${species}|${breed.trim().toLow
 export const breedFicheHref = (ref: BreedRef): string =>
   buildBreedEditorialHref(ref.species, ref.breed);
 
+/**
+ * Lot RACE3 : articles fusionnés dans leur fiche (301 en base, table redirects,
+ * cible /races/...). La fiche ne renvoie plus vers eux : le lien ferait une
+ * boucle vers elle-même. La paire reste listée pour l'historique.
+ */
+export const RACE3_MERGED_ARTICLES: ReadonlySet<string> = new Set([
+  "berger-allemand-guide-race",
+  "berger-australien-guide-race",
+  "persan-guide-race",
+]);
+
 /** Article du journal sur la même race qu'une fiche, ou null. */
-export const articleForBreed = (species: string, breed: string): ArticleRef | null =>
-  BREED_ARTICLE_PAIRS.find((p) => key(p.species, p.breed) === key(species, breed))?.article ?? null;
+export const articleForBreed = (species: string, breed: string): ArticleRef | null => {
+  const article = BREED_ARTICLE_PAIRS.find((p) => key(p.species, p.breed) === key(species, breed))?.article;
+  return article && !RACE3_MERGED_ARTICLES.has(article.slug) ? article : null;
+};
 
 /** Fiches de race liées à un article du journal, sans doublon, dans l'ordre. */
 export const fichesForArticle = (slug: string): BreedRef[] => {
