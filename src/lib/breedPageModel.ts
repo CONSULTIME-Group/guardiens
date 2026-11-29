@@ -51,3 +51,14 @@ export const toIsoDate = (value: string | null | undefined): string | null => {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 };
+
+/**
+ * Lot RACE6 : coupe le corps de la fiche juste avant « Erreurs classiques à
+ * éviter », pour y glisser l'appel à publier après les conseils pratiques.
+ * Rend null quand le titre manque : l'appel reste alors seulement en bas.
+ */
+export const splitBeforeMistakes = (markdown: string): [string, string] | null => {
+  const m = /\n##[ \t]+Erreurs classiques/i.exec(markdown);
+  if (!m || m.index < 200) return null;
+  return [markdown.slice(0, m.index), markdown.slice(m.index + 1)];
+};
