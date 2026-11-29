@@ -1,5 +1,6 @@
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import { HOME_FEATURED_MAX, isFeaturedLimitError } from "@/lib/homeFeatured";
+import { HOME_FEATURED_MAX } from "@/lib/homeFeatured";
+import { useHomeFeatured } from "@/hooks/useHomeFeatured";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { createSeqGuard } from "@/lib/admin/requestSeq";
@@ -56,32 +57,8 @@ const AdminSitsManagement = () => {
   const [noteModal, setNoteModal] = useState<{ open: boolean; id: string; note: string }>({ open: false, id: "", note: "" });
   const [forceCompleteModal, setForceCompleteModal] = useState<{ open: boolean; sit: any | null }>({ open: false, sit: null });
   const [forcingComplete, setForcingComplete] = useState(false);
-  // Lots VIT2 et VIT3 : gardes épinglées en tête de la vitrine de la home,
-  // trois au plus (HOME_FEATURED_MAX, même règle que admin_set_home_featured).
-  const [featuredSitIds, setFeaturedSitIds] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    void (supabase as any).from("home_featured_sit").select("sit_id").limit(HOME_FEATURED_MAX + 1).then(({ data }: { data: { sit_id: string }[] | null }) => {
-      setFeaturedSitIds(new Set((data ?? []).map((row) => row.sit_id)));
-    });
-  }, []);
-  const toggleHomeFeatured = async (sitId: string) => {
-    const next = !featuredSitIds.has(sitId);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any).rpc("admin_set_home_featured", { p_sit: sitId, p_on: next });
-    if (error) {
-      toast.error(isFeaturedLimitError(error)
-        ? `${HOME_FEATURED_MAX} annonces sont déjà à la une. Retirez-en une pour épingler celle-ci.`
-        : "L'épingle a échoué. Réessayez dans un instant.");
-      return;
-    }
-    setFeaturedSitIds((current) => {
-      const updated = new Set(current);
-      if (next) updated.add(sitId); else updated.delete(sitId);
-      return updated;
-    });
-    toast.success(next ? "Annonce à la une de la home." : "Annonce retirée de la une.");
-  };
+  // Lots VIT2, VIT3 et VIT3b : annonces à la une de la home (hook partagé avec la page Annonces).
+  const { featuredIds: featuredSitIds, toggleHomeFeatured } = useHomeFeatured();
 
   // Sheet state
   const [selectedSit, setSelectedSit] = useState<any | null>(null);

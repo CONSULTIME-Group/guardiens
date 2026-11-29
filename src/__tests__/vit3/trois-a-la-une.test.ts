@@ -43,12 +43,24 @@ describe("VIT3 : trois annonces à la une", () => {
     expect(result.slice(0, 3).map((l) => l.id).sort()).toEqual(["epinglee-a", "epinglee-b", "epinglee-c"]);
   });
 
-  it("l'écran admin suit plusieurs épingles et explique le plafond", () => {
-    const src = read("src/pages/admin/AdminSitsManagement.tsx");
+  it("le hook partagé suit plusieurs épingles et explique le plafond", () => {
+    const src = read("src/hooks/useHomeFeatured.ts");
     expect(src).toContain("useState<Set<string>>");
     expect(src).toContain("isFeaturedLimitError(error)");
     expect(src).toContain("annonces sont déjà à la une. Retirez-en une pour épingler celle-ci.");
-    expect(src).not.toMatch(/featuredSitId\b/);
+    expect(src).toContain('rpc("admin_set_home_featured"');
+  });
+
+  it("VIT3b : le geste vit dans le menu de la page Annonces, là où sont les annonces publiées", () => {
+    const listings = read("src/pages/admin/AdminListings.tsx");
+    expect(listings).toContain("useHomeFeatured()");
+    expect(listings).toContain('data-testid="menu-home-featured"');
+    expect(listings).toContain("Mettre à la une de la home (${HOME_FEATURED_MAX} au plus)");
+    expect(listings).toContain('data-testid="listing-home-featured"');
+    expect(listings.match(/data-testid="listing-home-featured"/g)).toHaveLength(2);
+    const sits = read("src/pages/admin/AdminSitsManagement.tsx");
+    expect(sits).toContain("useHomeFeatured()");
+    expect(sits).not.toMatch(/featuredSitId\b/);
   });
 
   it("le contrat de production de la migration 0187 existe", () => {
