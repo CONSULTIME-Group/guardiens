@@ -32,7 +32,7 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     title: "Rat domestique : caractère, soins et garde",
     h1: "Rat domestique : caractère, soins et garde",
     description:
-      "Rat domestique : animal sociable qui vit en groupe, environ 2 à 3 ans. Caractère, soins quotidiens et conseils pour le faire garder pendant vos absences.",
+      "Rat domestique : animal sociable qui vit en groupe, deux ans et demi en moyenne. Caractère, soins quotidiens et conseils pour le faire garder pendant vos absences.",
   },
   "dog|bouvier bernois": {
     title: "Bouvier bernois : caractère, santé et garde",
@@ -47,7 +47,7 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     title: "Lapin de compagnie : caractère, soins et garde",
     h1: "Lapin de compagnie : caractère, soins et garde",
     description:
-      "Lapin de compagnie : herbivore sociable qui vit au moins à deux, de 5 à 12 ans. Caractère, alimentation, soins et conseils pour le faire garder.",
+      "Lapin de compagnie : herbivore sociable qui vit au moins à deux, 8 à 12 ans en moyenne. Caractère, alimentation, soins et conseils pour le faire garder.",
   },
   "dog|spitz japonais": {
     title: "Spitz japonais : caractère, taille et garde",
