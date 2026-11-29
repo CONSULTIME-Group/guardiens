@@ -27,7 +27,7 @@ import {
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Search, Archive, Trash2, Eye, RotateCcw, Mail, AlertTriangle, ArrowUpDown, Download, Send, MoreHorizontal, UserRound } from "lucide-react";
+import { Search, Archive, Trash2, Eye, RotateCcw, Mail, AlertTriangle, ArrowUpDown, Download, Send, MoreHorizontal, UserRound, CheckCircle2, Home, Users, PenLine } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ErrorState } from "@/components/admin/ui";
 import { UrlFilterNotice } from "@/components/admin/UrlFilterNotice";
@@ -43,6 +43,23 @@ import ProximityCampaignCard from "@/components/admin/mass-email/ProximityCampai
 import { avatarImageUrl } from "@/lib/storageImage";
 import { useAuth } from "@/contexts/AuthContext";
 import { isNewMission, readNewsVisitSince } from "@/hooks/useAdminNews";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
+import { memberMessageDrafts, type MemberDraftTopic } from "@/lib/admin/memberMessageDrafts";
+import { OwnerAbsenceBadge } from "@/components/admin/OwnerAbsenceBadge";
+import {
+  missionKind,
+  missionUrgency,
+  compareMissionUrgency,
+  missionGesture,
+  matchesMissionCounter,
+  MISSION_COUNTERS,
+  MISSION_KIND_LABEL,
+  MISSION_GESTURE_LABEL,
+  type MissionCounter,
+  type MissionGesture,
+  type MissionTone,
+} from "@/lib/admin/missionUrgency";
 
 // Audit du 10/10/2026 : situation humaine, clôtures équipe et automatiques distinguées.
 function resolveStatusBadge(m: any) {
@@ -63,7 +80,26 @@ const VIEWS_HINT = "Vues uniques (hors auteur, 1 par session)";
 // Detect money mentions, symbol/word boundary based, lower false positives
 const moneyPattern = /(\d+\s*€|€\s*\d+|\beuros?\b|\brémunér|\brémuner|\bremuner|\bsalaire\b|\btarif\b|\bpayer\b|\bpaiement\b|\bcash\b|\bespèces?\b)/i;
 
-type SortKey = "created_at" | "view_count" | "response_count";
+type SortKey = "urgency" | "created_at" | "view_count" | "response_count";
+
+/** Lot ENT-ADM1 : diffusion de l'entraide plafonnée à 30 km (15 km de préférence). */
+const ENTRAIDE_MAX_RADIUS_KM = 30;
+const ENTRAIDE_FIRST_RADIUS_KM = 15;
+
+const TONE_CLASS: Record<MissionTone, string> = {
+  urgent: "text-destructive",
+  late: "text-warning",
+  normal: "text-muted-foreground",
+  good: "text-success",
+};
+
+/** Sujet du texte proposé quand l'admin écrit à l'auteur. */
+function authorDraftTopic(kind: ReturnType<typeof missionKind>, responses: number | null): MemberDraftTopic | null {
+  if (kind === "home_sit") return "mission_to_sit";
+  if (kind === "helper_offer") return "helper_offer";
+  if (responses === 0) return "mission_no_answer";
+  return null;
+}
 
 /** Indicateurs des projets participatifs, calculés par `admin_projet_kpis`. */
 type ProjetKpis = {
@@ -95,7 +131,14 @@ const AdminSmallMissions = () => {
   const tab: "entraide" | "projets" = searchParams.get("tab") === "projets" ? "projets" : "entraide";
   const [filterCategory, setFilterCategory] = useState(() => (tab === "projets" ? "projet" : "all"));
   const [filterPeriod, setFilterPeriod] = useState("all");
-  const [sortBy, setSortBy] = useState<SortKey>("created_at");
+  const [sortBy, setSortBy] = useState<SortKey>(() => (tab === "projets" ? "created_at" : "urgency"));
+  const [counterFilter, setCounterFilter] = useState<MissionCounter | null>(null);
+  const [writeTarget, setWriteTarget] = useState<WriteToMemberTarget | null>(null);
+  const [closeMission, setCloseMission] = useState<any | null>(null);
+  const [closing, setClosing] = useState(false);
+  const [responderPick, setResponderPick] = useState<{ mission: any; people: { id: string; name: string }[] } | null>(null);
+  const [respondersByMission, setRespondersByMission] = useState<Record<string, string[]>>({});
+  const isMobile = useIsMobile();
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -104,7 +147,7 @@ const AdminSmallMissions = () => {
   const [missionsTruncated, setMissionsTruncated] = useState(false);
   const [archiveId, setArchiveId] = useState<string | null>(null);
   const [restoreId, setRestoreId] = useState<string | null>(null);
-  const [proximityMission, setProximityMission] = useState<{ id: string; title: string } | null>(null);
+  const [proximityMission, setProximityMission] = useState<{ id: string; title: string; relaunch?: boolean; projet?: boolean } | null>(null);
   const [contactMission, setContactMission] = useState<any | null>(null);
   const [contactReason, setContactReason] = useState("");
   const [contactSending, setContactSending] = useState(false);
@@ -195,7 +238,7 @@ const AdminSmallMissions = () => {
     const buildQuery = () => {
       let query = supabase
         .from("small_missions")
-        .select("*, poster:profiles!small_missions_user_id_fkey(first_name, last_name, avatar_url)");
+        .select("*, poster:profiles!small_missions_user_id_fkey(first_name, last_name, avatar_url, last_seen_at)");
 
       if (MISSION_STATUSES.includes(filterStatus)) query = query.eq("status", filterStatus as any);
       // L'onglet borne toujours la catégorie, la catégorie choisie s'ajoute.
@@ -213,7 +256,7 @@ const AdminSmallMissions = () => {
       }
 
       const ascending = sortDir === "asc";
-      if (sortBy === "response_count" || sortBy === "created_at") {
+      if (sortBy === "response_count" || sortBy === "created_at" || sortBy === "urgency") {
         query = query.order("created_at", { ascending: sortBy === "created_at" ? ascending : false });
       } else {
         query = query.order(sortBy, { ascending }).order("created_at", { ascending: false });
@@ -238,7 +281,7 @@ const AdminSmallMissions = () => {
   }, [filterStatus, filterCategory, filterPeriod, sortBy, sortDir, tab]);
 
   useEffect(() => { fetchMissions(); }, [fetchMissions]);
-  useEffect(() => { setPage(0); }, [filterStatus, filterCategory, filterPeriod, search]);
+  useEffect(() => { setPage(0); }, [filterStatus, filterCategory, filterPeriod, search, counterFilter]);
 
   // Fetch response counts pour l'ensemble des missions chargées.
   // .in() est chunké par lots de 200 ids pour rester sous les limites de PostgREST.
@@ -246,6 +289,7 @@ const AdminSmallMissions = () => {
     setResponseCountsReady(false);
     setResponseError(null);
     setResponseCounts({});
+    setRespondersByMission({});
     if (loadError) return;
     if (!missions.length) {
       setResponseCounts({});
@@ -256,6 +300,7 @@ const AdminSmallMissions = () => {
     (async () => {
       const ids = missions.map(m => m.id);
       const counts: Record<string, number> = {};
+      const responders: Record<string, string[]> = {};
       for (let i = 0; i < ids.length; i += RESPONSE_CHUNK) {
         const chunk = ids.slice(i, i + RESPONSE_CHUNK);
         let data: any[];
@@ -263,7 +308,7 @@ const AdminSmallMissions = () => {
           // Lecture paginée exhaustive, ordre stable : jamais plafonnée à 1 000 lignes.
           ({ rows: data } = await fetchAllRows<any>((from, to) => supabase
             .from("small_mission_responses")
-            .select("id, mission_id")
+            .select("id, mission_id, responder_id, status")
             .in("mission_id", chunk)
             .order("id", { ascending: true })
             .range(from, to)));
@@ -273,10 +318,15 @@ const AdminSmallMissions = () => {
         }
         data.forEach((r: any) => {
           counts[r.mission_id] = (counts[r.mission_id] || 0) + 1;
+          // Lot ENT-ADM1 : les personnes qui attendent encore une réponse de l'auteur.
+          if (r.responder_id && (r.status === "pending" || r.status === "accepted")) {
+            (responders[r.mission_id] ||= []).push(r.responder_id);
+          }
         });
       }
       if (!cancelled) {
         setResponseCounts(counts);
+        setRespondersByMission(responders);
         setResponseCountsReady(true);
       }
     })();
@@ -298,14 +348,25 @@ const AdminSmallMissions = () => {
       // Sans compteurs fiables, on n'affirme pas qu'une mission est sans réponse.
       list = responseCountsReady && !responseError ? list.filter((m) => !responseCounts[m.id]) : [];
     }
+    if (counterFilter) {
+      // Sans compteurs de réponses fiables, un filtre qui les lit reste vide.
+      const ready = responseCountsReady && !responseError;
+      list = list.filter((m) => matchesMissionCounter(counterFilter, m, ready ? responseCounts[m.id] || 0 : null, m.poster?.last_seen_at));
+    }
     if (sortBy === "response_count") {
       list = [...list].sort((a, b) => {
         const d = (responseCounts[b.id] || 0) - (responseCounts[a.id] || 0);
         return sortDir === "asc" ? -d : d;
       });
     }
+    if (sortBy === "urgency") {
+      // Lot ENT-ADM1 : les besoins ouverts d'abord, du plus pressé au moins pressé.
+      const ready = responseCountsReady && !responseError;
+      const urg = new Map(list.map((m) => [m.id, missionUrgency(m, ready ? responseCounts[m.id] || 0 : null)]));
+      list = [...list].sort((a, b) => compareMissionUrgency(urg.get(a.id) ?? null, urg.get(b.id) ?? null));
+    }
     return list;
-  }, [missions, search, sortBy, sortDir, responseCounts, filterStatus, responseCountsReady, responseError, focusMissionId]);
+  }, [missions, search, sortBy, sortDir, responseCounts, filterStatus, responseCountsReady, responseError, focusMissionId, counterFilter]);
 
   const paginated = useMemo(() => filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), [filtered, page]);
 
@@ -400,6 +461,71 @@ const AdminSmallMissions = () => {
     fetchMissions();
   };
 
+  /** Lot ENT-ADM1 : l'équipe clôt un besoin resté ouvert (close_reason manual_admin). */
+  const handleClose = async () => {
+    if (!closeMission) return;
+    const id = closeMission.id;
+    setClosing(true);
+    const { error } = await supabase
+      .from("small_missions")
+      .update({ status: "completed" as any, close_reason: "manual_admin", closed_at: new Date().toISOString() } as any)
+      .eq("id", id);
+    setClosing(false);
+    if (error) {
+      toast.error(`Clôture impossible : ${error.message}`);
+      return;
+    }
+    const logged = await logAdminAction("small_mission_close", id);
+    if (logged) toast.success("Besoin clos");
+    else toast.warning("Besoin clos, journal à compléter.");
+    setCloseMission(null);
+    fetchMissions();
+  };
+
+  /** Écrire à l'auteur, avec le texte prêt quand la situation en appelle un. */
+  const writeToAuthor = (m: any, topic: MemberDraftTopic | null) => {
+    if (!m.user_id) return;
+    const name = m.poster?.first_name || "";
+    const drafts = topic ? memberMessageDrafts(topic, { name, city: m.city, missionTitle: m.title }) : undefined;
+    setWriteTarget({
+      userId: m.user_id,
+      userName: `${m.poster?.first_name || ""} ${m.poster?.last_name || ""}`.trim() || "l'auteur",
+      drafts,
+      context: { lines: [`Besoin : « ${m.title} »${m.city ? `, ${m.city}` : ""}.`], link: { label: "Voir la publication", to: `/petites-missions/${m.slug || m.id}` } },
+    });
+  };
+
+  /** Lot ENT-ADM1 : auteur absent, la personne qui a répondu reçoit un mot. */
+  const openResponders = async (m: any) => {
+    const ids = respondersByMission[m.id] || [];
+    if (!ids.length) return;
+    const { data, error } = await supabase.from("profiles").select("id, first_name, last_name").in("id", ids);
+    if (error) {
+      reportAdminReadError("Entraide : personnes qui ont répondu", error);
+      toast.error("Lecture des personnes qui ont répondu impossible");
+      return;
+    }
+    const byId = new Map((data || []).map((p: any) => [p.id, p]));
+    setResponderPick({
+      mission: m,
+      people: ids.map((id) => {
+        const p: any = byId.get(id);
+        return { id, name: `${p?.first_name || ""} ${p?.last_name || ""}`.trim() || "Membre" };
+      }),
+    });
+  };
+
+  const writeToResponder = (m: any, person: { id: string; name: string }) => {
+    const first = person.name.split(" ")[0];
+    setResponderPick(null);
+    setWriteTarget({
+      userId: person.id,
+      userName: person.name,
+      drafts: memberMessageDrafts("responder_author_away", { name: first, ownerName: m.poster?.first_name, missionTitle: m.title }),
+      context: { lines: [`A répondu à « ${m.title} ».`, "Auteur absent depuis plus de 14 jours."], link: { label: "Voir la publication", to: `/petites-missions/${m.slug || m.id}` } },
+    });
+  };
+
   const handleDelete = async () => {
     if (!deleteId) return;
     setDeleting(true);
@@ -477,6 +603,132 @@ const AdminSmallMissions = () => {
   };
   const anyError = !!(loadError || responseError || notifiedError);
   const kpiValue = (v: number | null) => (v === null ? (anyError ? "Indisponible" : "…") : v.toLocaleString("fr-FR"));
+
+  // Lot ENT-ADM1 : compteurs cliquables, lus une fois la liste et les réponses lues.
+  const countersReady = listOk && responseCountsReady && !responseError;
+  const counterValues: Record<MissionCounter, number | null> = Object.fromEntries(
+    MISSION_COUNTERS.map((c) => [
+      c.filter,
+      countersReady ? missions.filter((m) => matchesMissionCounter(c.filter, m, responseCounts[m.id] || 0, m.poster?.last_seen_at)).length : null,
+    ]),
+  ) as Record<MissionCounter, number | null>;
+
+  const rowFacts = (m: any) => {
+    const notified = notifiedCounts ? notifiedCounts[m.id] || 0 : null;
+    const blocked = proximityBlockReason(m);
+    const responses = responseError || !responseCountsReady ? null : responseCounts[m.id] || 0;
+    const kind = missionKind(m);
+    const urgency = missionUrgency(m, responses);
+    const gesture: MissionGesture = missionGesture({ kind, status: m.status, responses, notified, blocked: !!blocked, authorLastSeenAt: m.poster?.last_seen_at });
+    const waiting = (respondersByMission[m.id] || []).length;
+    return { notified, blocked, responses, kind, urgency, gesture, waiting, isProjet: m.category === "projet" };
+  };
+
+  const openBroadcast = (m: any, relaunch = false) =>
+    setProximityMission({ id: m.id, title: m.title, relaunch, projet: m.category === "projet" });
+
+  /** Le geste conseillé de la ligne, puis le geste d'écriture en second. */
+  const renderGesture = (m: any, f: ReturnType<typeof rowFacts>) => {
+    const { notified, blocked, gesture } = f;
+    const writeTopic = authorDraftTopic(f.kind, f.responses);
+    const first = m.poster?.first_name?.trim();
+    const writeLabel = first ? `Écrire à ${first}` : "Écrire à l'auteur";
+    return (
+      <>
+        {m.status === "open" && notified === 0 && !blocked && gesture === "broadcast" ? (
+          <Button size="sm" onClick={() => setProximityMission({ id: m.id, title: m.title, projet: m.category === "projet" })} data-testid="row-broadcast-mission">
+            <Send className="h-4 w-4 mr-1" /> {MISSION_GESTURE_LABEL.broadcast}
+          </Button>
+        ) : gesture === "rebroadcast" ? (
+          <Button size="sm" onClick={() => openBroadcast(m, true)} data-testid="row-rebroadcast-mission">
+            <Send className="h-4 w-4 mr-1" /> {MISSION_GESTURE_LABEL.rebroadcast}
+          </Button>
+        ) : gesture === "propose_sit" ? (
+          <Button size="sm" onClick={() => writeToAuthor(m, "mission_to_sit")} data-testid="row-propose-sit">
+            <Home className="h-4 w-4 mr-1" /> {MISSION_GESTURE_LABEL.propose_sit}
+          </Button>
+        ) : gesture === "show_sits" ? (
+          <Button size="sm" onClick={() => writeToAuthor(m, "helper_offer")} data-testid="row-show-sits">
+            <Home className="h-4 w-4 mr-1" /> {MISSION_GESTURE_LABEL.show_sits}
+          </Button>
+        ) : gesture === "notify_responders" ? (
+          <Button size="sm" onClick={() => openResponders(m)} data-testid="row-notify-responders">
+            <Users className="h-4 w-4 mr-1" /> {f.waiting > 1 ? `Prévenir les ${f.waiting} personnes qui ont répondu` : "Prévenir la personne qui a répondu"}
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => navigate(`/petites-missions/${(m as any).slug || m.id}`)} data-testid="row-view-mission">
+            <Eye className="h-4 w-4 mr-1" /> Voir
+          </Button>
+        )}
+        {m.user_id && gesture !== "propose_sit" && gesture !== "show_sits" && (
+          <Button variant="ghost" size="sm" onClick={() => writeToAuthor(m, writeTopic)} data-testid="row-write-author">
+            <PenLine className="h-4 w-4 mr-1" /> {writeLabel}
+          </Button>
+        )}
+      </>
+    );
+  };
+
+  const renderMenu = (m: any, blocked: string | null | undefined) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Autres actions" title="Autres actions" className="h-11 w-11 md:h-9 md:w-9">
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuItem onSelect={() => navigate(`/petites-missions/${(m as any).slug || m.id}`)}><Eye className="h-4 w-4 mr-2" /> Voir la publication</DropdownMenuItem>
+        {m.user_id && (
+          <DropdownMenuItem onSelect={() => navigate(`/admin/users?user=${m.user_id}`)}><UserRound className="h-4 w-4 mr-2" /> Fiche de l'auteur</DropdownMenuItem>
+        )}
+        <DropdownMenuItem disabled={!!blocked} onSelect={() => { if (!blocked) openBroadcast(m, (notifiedCounts?.[m.id] || 0) > 0); }}>
+          <Send className="h-4 w-4 mr-2" />
+          <span className="flex flex-col">
+            <span>Envoyer aux inscrits à proximité</span>
+            {blocked && <span className="text-[11px] text-muted-foreground">{blocked}</span>}
+          </span>
+        </DropdownMenuItem>
+        {m.user_id && (
+          <DropdownMenuItem onSelect={() => openContact(m)}><Mail className="h-4 w-4 mr-2" /> Message dans sa messagerie Guardiens</DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator />
+        {(m.status === "open" || m.status === "in_progress") && (
+          <DropdownMenuItem onSelect={() => setCloseMission(m)} data-testid="menu-close-mission"><CheckCircle2 className="h-4 w-4 mr-2" /> Clore le besoin</DropdownMenuItem>
+        )}
+        {m.status !== "cancelled" ? (
+          <DropdownMenuItem onSelect={() => setArchiveId(m.id)}><Archive className="h-4 w-4 mr-2" /> Masquer la mission</DropdownMenuItem>
+        ) : m.hidden_by ? (
+          <DropdownMenuItem onSelect={() => setRestoreId(m.id)}><RotateCcw className="h-4 w-4 mr-2" /> Restaurer la mission</DropdownMenuItem>
+        ) : null}
+        <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleteId(m.id)}>
+          <Trash2 className="h-4 w-4 mr-2" /> Supprimer la mission
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  /** Ce qu'est le besoin, en badge : seule une vraie garde se dit « C'est une garde ». */
+  const kindBadge = (kind: ReturnType<typeof missionKind>) =>
+    kind === "help" ? null : (
+      <Badge
+        variant={kind === "home_sit" || kind === "helper_offer" ? "default" : "secondary"}
+        className="px-1.5 py-0 text-[10px]"
+        data-testid="mission-kind-badge"
+      >
+        {MISSION_KIND_LABEL[kind]}
+      </Badge>
+    );
+
+  const urgencyLine = (m: any, f: ReturnType<typeof rowFacts>, testid: string) => {
+    if (f.urgency) return <p className={`text-xs font-medium ${TONE_CLASS[f.urgency.tone]}`} data-testid={testid}>{f.urgency.phrase}</p>;
+    const status = resolveStatusBadge(m);
+    return (
+      <>
+        <Badge variant={status.variant}>{status.label}</Badge>
+        {status.detail && <p className="text-[11px] text-muted-foreground mt-0.5">{status.detail}</p>}
+      </>
+    );
+  };
 
   const projetFilled = projetKpis && projetKpis.closed_count > 0
     ? Math.round((projetKpis.closed_filled / projetKpis.closed_count) * 100)
@@ -619,28 +871,52 @@ const AdminSmallMissions = () => {
         </div>
       )}
 
-      {/* KPIs entraide, sur les publications affichées */}
+      {/* Lot ENT-ADM1 : quatre compteurs qui filtrent, puis les chiffres de la liste repliés. */}
       {tab === "entraide" && (
       <div className="space-y-2">
-        <p className="text-xs text-muted-foreground">Chiffres calculés sur les {filtered.length} publications affichées (filtres et période en cours).</p>
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-          {[
-            { label: "Publications affichées", value: kpiValue(shownKpis.total) },
-            { label: "Ouvertes", value: kpiValue(shownKpis.open) },
-            { label: "Réponses reçues", value: kpiValue(shownKpis.responses) },
-            { label: "Ouverts sans réponse", value: kpiValue(shownKpis.noResponse) },
-            { label: "Personnes notifiées (somme par publication)", value: kpiValue(shownKpis.notified) },
-            { label: "Sans envoi réussi enregistré", value: kpiValue(shownKpis.zeroReach) },
-          ].map((k) => (
-            <Card key={k.label}><CardContent className="p-4">
-              <p className="text-xs text-muted-foreground">{k.label}</p>
-              <p className="text-2xl font-bold tabular-nums">{k.value}</p>
-            </CardContent></Card>
-          ))}
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3" data-testid="mission-counters">
+          {MISSION_COUNTERS.map((c) => {
+            const v = counterValues[c.filter];
+            const active = counterFilter === c.filter;
+            return (
+              <button
+                key={c.filter}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setCounterFilter(active ? null : c.filter)}
+                className={`text-left rounded-lg border p-3 min-h-11 transition-colors ${active ? "border-primary bg-primary/5" : "bg-card hover:bg-accent"}`}
+                data-testid={`mission-counter-${c.filter}`}
+              >
+                <p className="text-2xl font-bold tabular-nums">{v === null ? (anyError ? "Indisponible" : "…") : v}</p>
+                <p className="text-xs text-muted-foreground">{c.label}</p>
+              </button>
+            );
+          })}
         </div>
+        {counterFilter && (
+          <p className="text-xs text-muted-foreground">
+            Filtré : {MISSION_COUNTERS.find((c) => c.filter === counterFilter)?.label}.{" "}
+            <button type="button" className="text-primary hover:underline" onClick={() => setCounterFilter(null)}>Tout afficher</button>
+          </p>
+        )}
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">Périmètre de « Notifiés »</summary>
-          <p className="mt-1">{NOTIFIED_SCOPE} {listOk ? shownKpis.views.toLocaleString("fr-FR") : "Indisponible :"} vues uniques au total sur ces publications.</p>
+          <summary className="cursor-pointer">Chiffres des {filtered.length} publications affichées</summary>
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mt-2">
+            {[
+              { label: "Publications affichées", value: kpiValue(shownKpis.total) },
+              { label: "Ouvertes", value: kpiValue(shownKpis.open) },
+              { label: "Réponses reçues", value: kpiValue(shownKpis.responses) },
+              { label: "Ouverts sans réponse", value: kpiValue(shownKpis.noResponse) },
+              { label: "Personnes notifiées (somme par publication)", value: kpiValue(shownKpis.notified) },
+              { label: "Sans envoi réussi enregistré", value: kpiValue(shownKpis.zeroReach) },
+            ].map((k) => (
+              <Card key={k.label}><CardContent className="p-4">
+                <p className="text-xs text-muted-foreground">{k.label}</p>
+                <p className="text-2xl font-bold tabular-nums text-foreground">{k.value}</p>
+              </CardContent></Card>
+            ))}
+          </div>
+          <p className="mt-2">{NOTIFIED_SCOPE} {listOk ? shownKpis.views.toLocaleString("fr-FR") : "Indisponible :"} vues uniques au total sur ces publications.</p>
         </details>
       </div>
       )}
@@ -712,11 +988,49 @@ const AdminSmallMissions = () => {
         </p>
       )}
 
+      {isMobile ? (
+        <div className="space-y-3" data-testid="mission-cards">
+          {loading ? (
+            <p className="text-center py-8 text-muted-foreground">Chargement…</p>
+          ) : loadError ? (
+            <p className="text-center py-8 text-destructive">Indisponible</p>
+          ) : filtered.length === 0 ? (
+            <p className="text-center py-8 text-muted-foreground">Aucune mission</p>
+          ) : paginated.map((m) => {
+            const f = rowFacts(m);
+            return (
+              <Card key={m.id} data-testid="mission-card">
+                <CardContent className="p-4 space-y-2">
+                  <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                        {kindBadge(f.kind)}
+                        {isNewMission(m, newSince) && <Badge className="px-1.5 py-0 text-[10px]">Nouveau</Badge>}
+                      </div>
+                      <p className="font-medium line-clamp-2">{m.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {m.poster?.first_name || "Membre"} · {m.city || "Lieu à préciser"} · {missionDateLine(m)}
+                      </p>
+                      <OwnerAbsenceBadge lastSeenAt={m.poster?.last_seen_at} className="mt-1" />
+                    </div>
+                    {renderMenu(m, f.blocked)}
+                  </div>
+                  {urgencyLine(m, f, "card-urgency")}
+                  <p className="text-[11px] text-muted-foreground tabular-nums">
+                    {f.notified === null ? "Prévenus : lecture en cours" : `${f.notified} prévenus`} · {f.responses === null ? "réponses en lecture" : `${f.responses} ${f.responses > 1 ? "réponses" : "réponse"}`}
+                  </p>
+                  <div className="flex flex-wrap gap-2 [&>button]:min-h-11">{renderGesture(m, f)}</div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
       <div className="rounded-lg border bg-card overflow-x-auto">
-        <Table className="table-fixed min-w-[900px]">
+        <Table className="table-fixed min-w-[1040px]">
           <colgroup>
-            <col className="w-[30%]" /><col className="w-[19%]" /><col className="w-[19%]" />
-            <col className="w-[8%]" /><col className="w-[8%]" /><col className="w-[260px]" />
+            <col className="w-[28%]" /><col className="w-[17%]" /><col className="w-[21%]" />
+            <col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[330px]" />
           </colgroup>
           <TableHeader>
             <TableRow>
@@ -746,10 +1060,8 @@ const AdminSmallMissions = () => {
             ) : filtered.length === 0 ? (
               <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Aucune mission</TableCell></TableRow>
             ) : paginated.map((m) => {
-              const status = resolveStatusBadge(m);
+              const f = rowFacts(m);
               const isSuspect = moneyPattern.test(m.description || "") || moneyPattern.test(m.exchange_offer || "");
-                            const notified = notifiedCounts ? notifiedCounts[m.id] || 0 : null;
-              const blocked = proximityBlockReason(m);
               return (
                 <TableRow key={m.id} className={isSuspect ? "bg-warning-soft/50" : ""}>
                   <TableCell className="min-w-0">
@@ -757,12 +1069,14 @@ const AdminSmallMissions = () => {
                       {isSuspect && <AlertTriangle className="h-3 w-3 text-warning inline mr-1" />}
                       {m.title}
                     </div>
-                    <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-muted-foreground">
                       {m.poster?.avatar_url && <img src={avatarImageUrl(m.poster.avatar_url, 20)} className="w-4 h-4 rounded-full object-cover" alt="" />}
                       <span className="truncate">{m.poster?.first_name} {m.poster?.last_name}</span>
                       <span>·</span>
                       <span>{categoryLabels[m.category] || missionCategoryLabel(m.category)}</span>
+                      {kindBadge(f.kind)}
                     </div>
+                    <OwnerAbsenceBadge lastSeenAt={m.poster?.last_seen_at} className="mt-1" />
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground min-w-0">
                     <div className="truncate">{m.city || "·"}</div>
@@ -774,55 +1088,13 @@ const AdminSmallMissions = () => {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <Badge variant={status.variant}>{status.label}</Badge>
-                    {status.detail && <p className="text-[11px] text-muted-foreground mt-0.5">{status.detail}</p>}
-                  </TableCell>
-                  <TableCell className="text-sm font-medium tabular-nums">{notified === null ? "·" : notified}</TableCell>
+                  <TableCell>{urgencyLine(m, f, "row-urgency")}</TableCell>
+                  <TableCell className="text-sm font-medium tabular-nums">{f.notified === null ? "·" : f.notified}</TableCell>
                   <TableCell className="text-sm font-medium tabular-nums">{responseError ? "Indisponible" : !responseCountsReady ? "·" : responseCounts[m.id] || 0}</TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end items-center gap-1 whitespace-nowrap">
-                      {m.status === "open" && notified === 0 && !blocked ? (
-                        <Button size="sm" onClick={() => setProximityMission({ id: m.id, title: m.title })} data-testid="row-broadcast-mission">
-                          <Send className="h-4 w-4 mr-1" /> Diffuser
-                        </Button>
-                      ) : (
-                        <Button variant="outline" size="sm" onClick={() => navigate(`/petites-missions/${(m as any).slug || m.id}`)} data-testid="row-view-mission">
-                          <Eye className="h-4 w-4 mr-1" /> Voir
-                        </Button>
-                      )}
-                      <Button variant="ghost" size="sm" onClick={() => openContact(m)}>
-                        <Mail className="h-4 w-4 mr-1" /> Contacter
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label="Autres actions" title="Autres actions">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-64">
-                          <DropdownMenuItem onSelect={() => navigate(`/petites-missions/${(m as any).slug || m.id}`)}><Eye className="h-4 w-4 mr-2" /> Voir la publication</DropdownMenuItem>
-                          {m.user_id && (
-                            <DropdownMenuItem onSelect={() => navigate(`/admin/users?user=${m.user_id}`)}><UserRound className="h-4 w-4 mr-2" /> Fiche de l'auteur</DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem disabled={!!blocked} onSelect={() => { if (!blocked) setProximityMission({ id: m.id, title: m.title }); }}>
-                            <Send className="h-4 w-4 mr-2" />
-                            <span className="flex flex-col">
-                              <span>Envoyer aux inscrits à proximité</span>
-                              {blocked && <span className="text-[11px] text-muted-foreground">{blocked}</span>}
-                            </span>
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          {m.status !== "cancelled" ? (
-                            <DropdownMenuItem onSelect={() => setArchiveId(m.id)}><Archive className="h-4 w-4 mr-2" /> Masquer la mission</DropdownMenuItem>
-                          ) : m.hidden_by ? (
-                            <DropdownMenuItem onSelect={() => setRestoreId(m.id)}><RotateCcw className="h-4 w-4 mr-2" /> Restaurer la mission</DropdownMenuItem>
-                          ) : null}
-                          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleteId(m.id)}>
-                            <Trash2 className="h-4 w-4 mr-2" /> Supprimer la mission
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                    <div className="flex justify-end items-center gap-1 flex-wrap">
+                      {renderGesture(m, f)}
+                      {renderMenu(m, f.blocked)}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -831,6 +1103,7 @@ const AdminSmallMissions = () => {
           </TableBody>
         </Table>
       </div>
+      )}
 
       {/* Pagination */}
       <div className="flex items-center justify-between gap-3">
@@ -862,6 +1135,40 @@ const AdminSmallMissions = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!closeMission} onOpenChange={(open) => { if (!open && !closing) setCloseMission(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Clore « {closeMission?.title} » ?</DialogTitle></DialogHeader>
+          <DialogDescription>
+            Le besoin passe en « Clôturée par l'équipe » et quitte les listes du site. Les personnes qui avaient répondu reçoivent une notification « Ce besoin est clos ».
+          </DialogDescription>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCloseMission(null)} disabled={closing}>Garder ouvert</Button>
+            <Button onClick={handleClose} disabled={closing} data-testid="confirm-close-mission">{closing ? "Clôture…" : "Clore le besoin"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!responderPick} onOpenChange={(open) => { if (!open) setResponderPick(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Prévenir qui a répondu</DialogTitle></DialogHeader>
+          <DialogDescription>
+            {responderPick?.mission.poster?.first_name || "L'auteur"} est absent depuis plus de 14 jours. Chaque personne reçoit un texte prêt, à relire avant l'envoi.
+          </DialogDescription>
+          <ul className="space-y-2">
+            {responderPick?.people.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-2">
+                <span className="text-sm">{p.name}</span>
+                <Button size="sm" onClick={() => writeToResponder(responderPick.mission, p)} data-testid="write-responder">
+                  <PenLine className="h-4 w-4 mr-1" /> Écrire à {p.name.split(" ")[0]}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
+
+      <WriteToMemberDialog target={writeTarget} onClose={() => setWriteTarget(null)} />
 
       <Dialog open={!!restoreId} onOpenChange={() => setRestoreId(null)}>
         <DialogContent>
@@ -908,15 +1215,21 @@ const AdminSmallMissions = () => {
           <DialogHeader>
             <DialogTitle>Envoyer aux inscrits à proximité</DialogTitle>
             <DialogDescription>
-              Mission : <strong>{proximityMission?.title}</strong>. Rayon pré-rempli à 15 km.
-              Vérifiez l'aperçu, puis confirmez explicitement pour envoyer. Aucun envoi automatique.
+              Mission : <strong>{proximityMission?.title}</strong>.{" "}
+              {proximityMission?.projet
+                ? "Rayon pré-rempli à 15 km."
+                : proximityMission?.relaunch
+                  ? `Relance à ${ENTRAIDE_MAX_RADIUS_KM} km, le plafond de l'entraide : seules les personnes encore jamais prévenues reçoivent le besoin.`
+                  : `Rayon pré-rempli à ${ENTRAIDE_FIRST_RADIUS_KM} km, ${ENTRAIDE_MAX_RADIUS_KM} km au plus pour l'entraide.`}{" "}
+              Vérifiez l'aperçu, puis confirmez pour envoyer.
             </DialogDescription>
           </DialogHeader>
           {proximityMission && (
             <ProximityCampaignCard
               key={proximityMission.id}
               initialMissionId={proximityMission.id}
-              initialRadiusKm={15}
+              initialRadiusKm={proximityMission.relaunch && !proximityMission.projet ? ENTRAIDE_MAX_RADIUS_KM : ENTRAIDE_FIRST_RADIUS_KM}
+              maxRadiusKm={proximityMission.projet ? 500 : ENTRAIDE_MAX_RADIUS_KM}
               autoPreview
               hideHeader
             />

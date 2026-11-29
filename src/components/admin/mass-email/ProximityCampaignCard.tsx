@@ -65,6 +65,8 @@ interface ProximityCampaignCardProps {
   autoPreview?: boolean;
   /** Masque l'en-tête de la carte (utile quand on l'affiche déjà dans un Dialog). */
   hideHeader?: boolean;
+  /** Lot ENT-ADM1 : plafond du rayon (30 km pour l'entraide depuis la page Entraide). */
+  maxRadiusKm?: number;
 }
 
 const ProximityCampaignCard = ({
@@ -72,9 +74,10 @@ const ProximityCampaignCard = ({
   initialRadiusKm,
   autoPreview = false,
   hideHeader = false,
+  maxRadiusKm = 500,
 }: ProximityCampaignCardProps = {}) => {
   const [missionId, setMissionId] = useState(initialMissionId ?? DEFAULT_MISSION_ID);
-  const [radiusKm, setRadiusKm] = useState<number>(initialRadiusKm ?? DEFAULT_RADIUS);
+  const [radiusKm, setRadiusKm] = useState<number>(Math.min(initialRadiusKm ?? DEFAULT_RADIUS, maxRadiusKm));
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [preview, setPreview] = useState<PreviewData | null>(null);
@@ -216,10 +219,10 @@ const ProximityCampaignCard = ({
               id="prox-radius"
               type="number"
               min={1}
-              max={500}
+              max={maxRadiusKm}
               value={radiusKm}
               onChange={(e) => {
-                setRadiusKm(Math.max(1, Math.min(500, Number(e.target.value) || 50)));
+                setRadiusKm(Math.max(1, Math.min(maxRadiusKm, Number(e.target.value) || Math.min(50, maxRadiusKm))));
                 invalidatePreview();
               }}
             />
