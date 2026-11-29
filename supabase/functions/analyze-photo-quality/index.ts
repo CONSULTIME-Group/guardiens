@@ -9,6 +9,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { toHomePhotoInsight } from "../_shared/home-photo-insight.ts";
+import { isServiceRoleCall, withCronRunLog } from "../_shared/cron-run-log.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -153,11 +154,76 @@ async function persistInsight(admin: any, userId: string, r: Scored): Promise<vo
   }
 }
 
-Deno.serve(async (req) => {
+/**
+ * Lot VIT5 (29/11/2026) : note des couvertures des gardes ouvertes, lue par la
+ * vitrine de la home (home_cover_score, lot VIT4). Une couverture prise parmi
+ * les photos des animaux, ou choisie par l'admin, ne passe par aucune analyse
+ * du site : la tâche horaire score-home-covers appelle cette fonction avec la
+ * clé de service et { mode: "covers" }. Candidates lues par
+ * public.home_covers_to_score (6 au plus par passage). Une analyse impossible
+ * laisse une ligne sans note (issues analyse_impossible), reprise après 7 jours.
+ */
+const COVERS_PER_RUN = 6;
+
+// deno-lint-ignore no-explicit-any
+async function scoreHomeCovers(admin: any, apiKey: string): Promise<Response> {
+  const json = (payload: unknown, status = 200) =>
+    new Response(JSON.stringify(payload), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  const { data, error } = await admin.rpc("home_covers_to_score", { p_limit: COVERS_PER_RUN });
+  if (error) return json({ error: `home_covers_to_score : ${error.message}` }, 500);
+  const rows = (Array.isArray(data) ? data : []) as Array<{ user_id: string; photo_url: string }>;
+  let saved = 0;
+  let unscored = 0;
+  for (const row of rows) {
+    let result: Scored | null = null;
+    try {
+      result = await analyzeOne(row.photo_url, apiKey);
+    } catch (e) {
+      if (e instanceof Response && (e.status === 429 || e.status === 402)) {
+        return json({ error: e.status === 429 ? "AI_RATE_LIMITED" : "AI_OUT_OF_CREDITS", candidates: rows.length, saved }, e.status);
+      }
+    }
+    const insight = result ? toHomePhotoInsight(row.user_id, result) : null;
+    const line = insight ?? {
+      photo_url: row.photo_url,
+      user_id: row.user_id,
+      subject: "autre",
+      shows_home: false,
+      issues: ["analyse_impossible"],
+      score: null,
+    };
+    const { error: upsertError } = await admin
+      .from("owner_gallery_insights")
+      .upsert({ ...line, analyzed_at: new Date().toISOString() }, { onConflict: "photo_url" });
+    if (upsertError) return json({ error: `owner_gallery_insights : ${upsertError.message}`, candidates: rows.length, saved }, 500);
+    if (insight) saved += 1;
+    else unscored += 1;
+  }
+  return json({ candidates: rows.length, saved, unscored });
+}
+
+Deno.serve(withCronRunLog("analyze-photo-quality", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const body = await req.json().catch(() => ({}));
+
+    if (body?.mode === "covers") {
+      if (!isServiceRoleCall(req)) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const key = Deno.env.get("LOVABLE_API_KEY");
+      const url = Deno.env.get("SUPABASE_URL");
+      const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (!key || !url || !service) throw new Error("configuration absente");
+      const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+      return await scoreHomeCovers(admin, key);
+    }
     const single: string | undefined = body.imageUrl;
     const many: string[] | undefined = Array.isArray(body.imageUrls) ? body.imageUrls : undefined;
 
@@ -291,4 +357,4 @@ Deno.serve(async (req) => {
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   }
-});
+}));

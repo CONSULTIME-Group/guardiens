@@ -1287,6 +1287,28 @@
           "sql": "SELECT count(*) = 0 AS ok FROM public.sits s WHERE s.status <> 'published' AND public.home_cover_score(s) IS NOT NULL"
         }
       ]
+    },
+    {
+      "migration": "0189_vit5_notes_couvertures.sql",
+      "description": "Couvertures des gardes ouvertes notées par une tâche horaire, liste fermée aux membres",
+      "checks": [
+        {
+          "name": "fonction_presente",
+          "sql": "SELECT position('vit5_notes_couvertures' IN pg_get_functiondef('public.home_covers_to_score(integer)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "fermee_aux_membres",
+          "sql": "SELECT NOT has_function_privilege('anon', 'public.home_covers_to_score(integer)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.home_covers_to_score(integer)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "tache_horaire",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'score-home-covers' AND schedule = '23 * * * *' AND active AND command LIKE '%\"mode\":\"covers\"%') AS ok"
+        },
+        {
+          "name": "six_au_plus",
+          "sql": "SELECT (SELECT count(*) FROM public.home_covers_to_score(50)) <= 6 AS ok"
+        }
+      ]
     }
   ]
 }
