@@ -110,6 +110,67 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     description:
       "Chat siamois : bavard, sociable, 11,7 ans d'espérance de vie à la naissance. Caractère, miaulements et conseils pour le faire garder chez vous.",
   },
+  // Lot RACE9 (30/11/2026) : lot A, dix chiens, chiffres FCI et Dogs Trust 2024.
+  "dog|berger allemand": {
+    title: "Berger allemand : caractère et espérance de vie",
+    h1: "Berger allemand : caractère, espérance de vie et garde",
+    description:
+      "Berger allemand : 11,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|berger australien": {
+    title: "Berger australien : caractère et garde",
+    h1: "Berger australien : caractère, espérance de vie et garde",
+    description:
+      "Berger australien : 13,7 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|beagle": {
+    title: "Beagle : caractère, espérance de vie et garde",
+    h1: "Beagle : caractère, espérance de vie et garde",
+    description:
+      "Beagle : 12,5 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|bouledogue français": {
+    title: "Bouledogue français : caractère et garde",
+    h1: "Bouledogue français : caractère, espérance de vie et garde",
+    description:
+      "Bouledogue français : 9,8 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|bouledogue anglais": {
+    title: "Bouledogue anglais : caractère et garde",
+    h1: "Bouledogue anglais : caractère, espérance de vie et garde",
+    description:
+      "Bouledogue anglais : 9,8 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|boxer": {
+    title: "Boxer : caractère, espérance de vie et garde",
+    h1: "Boxer : caractère, espérance de vie et garde",
+    description:
+      "Boxer : 11,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|caniche": {
+    title: "Caniche : caractère, espérance de vie et garde",
+    h1: "Caniche : caractère, espérance de vie et garde",
+    description:
+      "Caniche : 14,0 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|carlin": {
+    title: "Carlin : caractère, espérance de vie et garde",
+    h1: "Carlin : caractère, espérance de vie et garde",
+    description:
+      "Carlin : 11,6 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|husky sibérien": {
+    title: "Husky sibérien : caractère et espérance de vie",
+    h1: "Husky sibérien : caractère, espérance de vie et garde",
+    description:
+      "Husky sibérien : 11,9 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|rottweiler": {
+    title: "Rottweiler : caractère et espérance de vie",
+    h1: "Rottweiler : caractère, espérance de vie et garde",
+    description:
+      "Rottweiler : 10,6 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
 };
 
 export const breedSeoOverride = (species: string, breed: string): BreedSeoOverride | null =>

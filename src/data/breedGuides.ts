@@ -32,7 +32,17 @@ export const BREED_GUIDES: Record<string, BreedGuide> = {
   "cat|maine coon": { file: "guide-maine-coon-guardiens.pdf", label: "du maine coon" },
   "cat|siamois": { file: "guide-siamois-guardiens.pdf", label: "du siamois" },
   "rodent|rat": { file: "guide-rat-guardiens.pdf", label: "du rat domestique" },
-  "nac|lapin": { file: "guide-lapin-guardiens.pdf", label: "du lapin" },
+  "nac|lapin": { file: "guide-lapin-guardiens.pdf", label: "du lapin" },  // Lot RACE9 (30/11/2026) : lot A.
+  "dog|berger allemand": { file: "guide-berger-allemand-guardiens.pdf", label: "du berger allemand" },
+  "dog|berger australien": { file: "guide-berger-australien-guardiens.pdf", label: "du berger australien" },
+  "dog|beagle": { file: "guide-beagle-guardiens.pdf", label: "du beagle" },
+  "dog|bouledogue français": { file: "guide-bouledogue-francais-guardiens.pdf", label: "du bouledogue français" },
+  "dog|bouledogue anglais": { file: "guide-bouledogue-anglais-guardiens.pdf", label: "du bouledogue anglais" },
+  "dog|boxer": { file: "guide-boxer-guardiens.pdf", label: "du boxer" },
+  "dog|caniche": { file: "guide-caniche-guardiens.pdf", label: "du caniche" },
+  "dog|carlin": { file: "guide-carlin-guardiens.pdf", label: "du carlin" },
+  "dog|husky sibérien": { file: "guide-husky-siberien-guardiens.pdf", label: "du husky" },
+  "dog|rottweiler": { file: "guide-rottweiler-guardiens.pdf", label: "du rottweiler" },
 };
 
 export const BREED_GUIDES_DIR = "/guides-races";
