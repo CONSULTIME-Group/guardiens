@@ -27,6 +27,9 @@ import {
 } from "@/lib/admin/outingsAdmin";
 import { OUTING_CATEGORIES, outingDateLabel } from "@/lib/outings";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/admin/fetchAllRows";
+import { ACTIVE_CITY_WINDOW_DAYS, OUTING_ALERT_NOTE, outingAlertLine, topActiveCities } from "@/lib/admin/outingLaunch";
 
 const QUERY_KEY = ["admin-outings-overview"];
 
@@ -86,6 +89,53 @@ export default function AdminOutings() {
 
   const c = data?.counters;
   const fill = c ? adminFillRate(c) : null;
+  const launching = !!c && c.published_total === 0;
+
+  // Lot ENT-ADM1 : sans sortie publiée, les villes où les membres sont le plus actifs.
+  const cities = useQuery({
+    queryKey: ["admin-outings-active-cities"],
+    enabled: launching,
+    staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const since = new Date(Date.now() - ACTIVE_CITY_WINDOW_DAYS * 86_400_000).toISOString();
+      try {
+        const { rows } = await fetchAllRows<{ city: string | null }>((from, to) =>
+          supabase.from("profiles").select("id, city").gte("last_seen_at", since).order("id", { ascending: true }).range(from, to) as any,
+        );
+        return topActiveCities(rows, 5);
+      } catch (error) {
+        reportAdminReadError("Sorties : villes actives", error);
+        throw error;
+      }
+    },
+  });
+
+  const settings = c && (
+    <>
+      <section aria-label="État des drapeaux" className="flex flex-wrap gap-2">
+        {ADMIN_OUTING_FLAGS.map((f) => {
+          const on = c.flags[f.key] === true;
+          return (
+            <span
+              key={f.key}
+              data-testid={`flag-${f.key}`}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-medium",
+                on ? "bg-pastel-sage text-pastel-sage-ink" : "bg-muted text-muted-foreground",
+              )}
+            >
+              {f.label} : {on ? "allumé" : "éteint"}
+            </span>
+          );
+        })}
+      </section>
+      <section aria-label="Alerte sorties" className="rounded-xl border border-border bg-card p-4 space-y-1" data-testid="outing-alert-block">
+        <h2 className="font-heading text-base font-semibold">Alerte sorties</h2>
+        <p className="text-sm">{outingAlertLine(c.alerts_stopped)}</p>
+        <p className="text-xs text-muted-foreground">{OUTING_ALERT_NOTE}</p>
+      </section>
+    </>
+  );
 
   return (
     <div className="space-y-6">
@@ -100,25 +150,40 @@ export default function AdminOutings() {
         <ErrorState onRetry={() => refetch()} />
       ) : (
         <>
-          <section aria-label="État des drapeaux" className="flex flex-wrap gap-2">
-            {ADMIN_OUTING_FLAGS.map((f) => {
-              const on = c.flags[f.key] === true;
-              return (
-                <span
-                  key={f.key}
-                  data-testid={`flag-${f.key}`}
-                  className={cn(
-                    "rounded-full px-3 py-1 text-xs font-medium",
-                    on ? "bg-pastel-sage text-pastel-sage-ink" : "bg-muted text-muted-foreground",
-                  )}
-                >
-                  {f.label} : {on ? "allumé" : "éteint"}
-                </span>
-              );
-            })}
-          </section>
+          {launching ? (
+            <section aria-label="Lancer les sorties" className="rounded-xl border border-primary/30 bg-pastel-sage/30 p-5 space-y-3" data-testid="outing-launch">
+              <h2 className="font-heading text-lg font-semibold">La rubrique attend sa première sortie</h2>
+              <p className="text-sm">
+                Une première sortie montre l'exemple : une balade, une soirée jeux, un atelier au jardin. Les membres du rayon la reçoivent par l'alerte sorties.
+              </p>
+              {cities.isLoading ? (
+                <p className="text-sm text-muted-foreground">Lecture des villes…</p>
+              ) : cities.isError ? (
+                <p className="text-sm text-muted-foreground">Villes indisponibles pour le moment.</p>
+              ) : (cities.data?.length ?? 0) > 0 ? (
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Villes où les membres sont le plus actifs ce mois-ci (ville du profil)</p>
+                  <ul className="flex flex-wrap gap-2" data-testid="outing-launch-cities">
+                    {cities.data!.map((city) => (
+                      <li key={city.city} className="rounded-full bg-card border border-border px-3 py-1 text-sm">
+                        {city.city} <span className="tabular-nums text-muted-foreground">· {city.members} {city.members > 1 ? "membres" : "membre"}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              <Button asChild className="min-h-11">
+                <Link to="/sorties/proposer" data-testid="outing-launch-cta">Proposer la première sortie</Link>
+              </Button>
+            </section>
+          ) : (
+            settings
+          )}
 
-          <section aria-label="Pilotage" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <details open={!launching} className="space-y-3 [&>summary]:cursor-pointer" data-testid="outing-pilotage">
+          <summary className="text-sm font-medium text-muted-foreground">{launching ? "Réglages et chiffres de pilotage" : "Chiffres de pilotage"}</summary>
+          {launching && settings}
+          <section aria-label="Pilotage" className="grid grid-cols-2 gap-3 lg:grid-cols-4 mt-3">
             <KpiTile
               label="Sorties publiées"
               value={c.published_total}
@@ -137,7 +202,7 @@ export default function AdminOutings() {
             <KpiTile
               label="Alertes posées"
               value={c.alerts_sent}
-              hint={`${c.alerts_sent_7d} sur 7 jours, ${c.alerts_stopped} ${c.alerts_stopped > 1 ? "membres ont arrêté" : "membre a arrêté"} l'alerte`}
+              hint={`${c.alerts_sent_7d} sur 7 jours`}
             />
             <KpiTile label="À venir, ouvertes" value={c.upcoming_open} />
             <KpiTile label="Annulées" value={c.cancelled} hint={`${c.left_total} places libérées par des inscrits`} />
@@ -161,6 +226,7 @@ export default function AdminOutings() {
               ))}
             </dl>
           </section>
+          </details>
 
           <section aria-label="Liste des sorties" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

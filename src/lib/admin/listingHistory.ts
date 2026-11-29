@@ -34,6 +34,7 @@ const ADMIN_ACTION_LABELS: Record<string, { kind: string; label: string }> = {
   mark_garde_completed: { kind: "complete", label: "Marquée terminée par l'équipe" },
   small_mission_hide: { kind: "hide", label: "Masquage par l'équipe" },
   small_mission_restore: { kind: "restore", label: "Restauration par l'équipe" },
+  small_mission_close: { kind: "complete", label: "Clôture par l'équipe" },
   release_projet: { kind: "release", label: "Diffusion validée par l'équipe" },
 };
 

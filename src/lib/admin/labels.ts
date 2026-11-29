@@ -261,6 +261,7 @@ export const AUDIT_ACTION_LABELS: Dict = {
   send_message: "Message envoyé",
   unblock_email: "Déblocage d'adresse",
   small_mission_hide: "Masquage d'une demande d'entraide",
+  small_mission_close: "Clôture d'une demande d'entraide par l'équipe",
   small_mission_delete: "Suppression d'une demande d'entraide",
   hide_duplicate_mission: "Masquage d'un doublon d'entraide",
   gdpr_account_erasure: "Effacement de compte (RGPD)",

@@ -14,7 +14,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "responder_author_away";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -41,6 +41,8 @@ export interface MemberDraftContext {
   /** Lot ANN-7 : mois nommé dans le titre (« mars ») et dates saisies (« du 6 au 19 décembre »). */
   titleMonth?: string | null;
   datesLabel?: string | null;
+  /** Lot ENT-ADM1 : titre du besoin d'entraide. */
+  missionTitle?: string | null;
 }
 
 const hello = (name?: string | null) => (name?.trim() ? `Bonjour ${name.trim()},` : "Bonjour,");
@@ -389,6 +391,150 @@ const ownerDates = (c: MemberDraftContext): MemberDraft[] => {
   ];
 };
 
+/** Lot ENT-ADM1 : besoin « quelqu'un s'installe chez moi » : c'est une garde, le membre publie lui-même. */
+const titled = (t?: string | null) => (t?.trim() ? ` « ${clean(t).slice(0, 80)} »` : "");
+const missionToSit = (c: MemberDraftContext): MemberDraft[] => {
+  const where = inCity(c.city);
+  const t = titled(c.missionTitle);
+  return [
+    {
+      subject: `Votre demande${where}`,
+      body: join([
+        hello(c.name),
+        `Merci pour votre demande${t}. Vous cherchez quelqu'un qui s'installe chez vous pendant votre absence : sur Guardiens, c'est une garde, et elle a sa propre annonce.`,
+        "Une annonce de garde part par email aux gardiens proches de chez vous, qui candidatent directement. Vous choisissez ensuite la personne qui vous convient, et la rencontre se décide entre vous.",
+        `Vous pouvez la publier depuis « Publier une annonce » : votre texte se reprend en un instant. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Une annonce de garde pour votre départ",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. J'ai lu votre demande${t}${where}.`,
+        "Comme quelqu'un s'installe chez vous, une annonce de garde vous servira mieux : elle arrive chez les gardiens du coin, ceux qui cherchent justement ce type de séjour.",
+        "Elle se publie depuis votre espace, en reprenant votre texte et vos dates.",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Votre garde, en annonce dédiée",
+      body: join([
+        hello(c.name),
+        `Votre demande${t} ressemble à une garde : quelqu'un vient vivre chez vous et s'occupe de vos animaux.`,
+        `Les annonces de garde reçoivent des candidatures de gardiens proches de chez vous, avec leur profil et leurs avis. Publiez la vôtre depuis « Publier une annonce », je reste disponible si vous avez une question. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
+/** Lot ENT-ADM1 : une personne qui cherche des gardes, publiée comme un besoin. */
+const helperOffer = (c: MemberDraftContext): MemberDraft[] => {
+  const near = c.city?.trim() ? ` autour de ${c.city.trim()}` : " près de chez vous";
+  return [
+    {
+      subject: "Les gardes près de chez vous",
+      body: join([
+        hello(c.name),
+        "Merci pour votre message : vous proposez de garder des animaux, et c'est une belle envie pour la communauté.",
+        `Les gardes ouvertes${near} se trouvent dans « Annonces » : vous y candidatez directement, et les propriétaires voient votre profil. Une alerte email vous prévient aussi des nouvelles gardes de votre secteur.`,
+        `Un profil gardien complet, avec une photo et quelques mots sur vous, aide beaucoup les propriétaires à choisir. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Votre place est côté gardiens",
+      body: join([
+        hello(c.name),
+        "Je suis Jérémie, l'un des deux fondateurs de Guardiens. Votre publication propose votre aide pour des gardes : c'est le rôle de gardien, qui a sa propre page.",
+        `Dans « Annonces », vous trouvez les gardes ouvertes${near} et vous candidatez en un clic. Votre profil gardien se règle depuis votre espace.`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Trouver des gardes sur Guardiens",
+      body: join([
+        hello(c.name),
+        `Bonne nouvelle : des propriétaires cherchent des gardiens${near}. Les gardes ouvertes sont dans « Annonces », triées par distance.`,
+        `Candidater depuis l'annonce met votre profil sous les yeux du propriétaire, c'est le chemin le plus direct. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
+/** Lot ENT-ADM1 : besoin resté sans réponse, l'auteur peut le rendre plus parlant. */
+const missionNoAnswer = (c: MemberDraftContext): MemberDraft[] => {
+  const t = titled(c.missionTitle);
+  return [
+    {
+      subject: "Votre demande d'entraide",
+      body: join([
+        hello(c.name),
+        `Votre demande${t} est en ligne et les membres de votre coin l'ont reçue.`,
+        "Quelques détails aident souvent : le moment qui vous arrange, ce que vous proposez en retour si vous le souhaitez, une photo. La demande se modifie depuis sa fiche.",
+        `De notre côté, nous la relançons auprès des membres du coin. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Des nouvelles de votre demande",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Je suis de près votre demande${t}.`,
+        "Un mot de plus sur le moment ou le lieu aide les personnes du coin à se proposer, et nous la relançons auprès des membres proches de chez vous.",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Votre coup de main, relancé",
+      body: join([
+        hello(c.name),
+        `Petit point sur votre demande${t} : nous la relançons auprès des membres du coin.`,
+        `Si vos dates ou votre besoin ont changé, mettez la fiche à jour, elle repart avec les bonnes informations. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
+/** Lot ENT-ADM1 : à une personne qui a répondu, quand l'auteur ne revient plus. */
+const responderAuthorAway = (c: MemberDraftContext): MemberDraft[] => {
+  const author = c.ownerName?.trim() ? c.ownerName.trim() : "l'auteur de la demande";
+  const t = titled(c.missionTitle);
+  return [
+    {
+      subject: "Votre réponse à une demande d'entraide",
+      body: join([
+        hello(c.name),
+        `Vous avez proposé votre aide pour la demande${t}. Merci pour ce beau geste.`,
+        `Nous avons écrit à ${author} de notre côté. La réponse lui revient, et nous restons à vos côtés en attendant.`,
+        "D'autres demandes près de chez vous attendent un coup de main : elles sont dans « Entraide & sorties ».",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Des nouvelles de votre proposition",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Votre proposition pour la demande${t} attend toujours la réponse de ${author}.`,
+        "Nous lui avons écrit, et je tenais à vous tenir au courant.",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Merci pour votre patience",
+      body: join([
+        hello(c.name),
+        `Merci d'avoir répondu à la demande${t}.`,
+        `${cap1(author)} prend le temps de revenir sur Guardiens. Nous lui avons écrit, et la suite se décide entre vous. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
 const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[]> = {
   alma_help: almaHelp,
   alma_churn: almaChurn,
@@ -399,6 +545,10 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   owner_started: ownerStarted,
   candidate_started: candidateStarted,
   owner_dates: ownerDates,
+  mission_to_sit: missionToSit,
+  helper_offer: helperOffer,
+  mission_no_answer: missionNoAnswer,
+  responder_author_away: responderAuthorAway,
 };
 
 /** Les trois versions d'un sujet, la première proposée à l'ouverture. */
