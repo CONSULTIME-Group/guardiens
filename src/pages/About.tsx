@@ -71,58 +71,58 @@ const About = () => {
 
           <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Le retour d'Argentine</h2>
           <p>
-            En 2021, nous sommes rentrés d'Argentine. Le Covid n'était pas terminé, les visas étaient compliqués à obtenir, Elisa ne pouvait tout simplement <strong className="text-foreground">pas travailler</strong> en attendant notre mariage et la régularisation de sa situation.
+            En 2021, nous rentrons d'Argentine. Le Covid se prolonge, les visas prennent du temps, et Elisa attend notre mariage et la régularisation de sa situation pour travailler. Elle a du temps, et elle adore les animaux.
           </p>
           <p>
-            Il fallait pourtant s'occuper. Et Elisa adorait les animaux. Ça a commencé par des <strong className="text-foreground">promenades de chiens</strong> dans le quartier. Une personne du quartier qui part au travail, une autre qui se remet d'une opération. Du bouche-à-oreille, rien de plus.
+            Elle commence par des <strong className="text-foreground">promenades de chiens</strong> dans le quartier : une personne qui part au travail, une autre qui se remet d'une opération. Le bouche-à-oreille fait le reste.
           </p>
 
           <blockquote className="border-l-4 border-primary bg-primary/5 rounded-r-lg py-3 px-5 not-italic text-foreground/80">
             « Au début, c'était juste rendre service. Promener le chien d'une personne du quartier le matin. Puis elle en a parlé à une amie, qui en a parlé à sa sœur… », Elisa
           </blockquote>
 
-          <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Des promenades au house-sitting</h2>
+          <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Du quartier à toute la France</h2>
           <p>
-            Très vite, les demandes se sont multipliées. Plus seulement des promenades, mais des <strong className="text-foreground">gardes à la maison</strong>. Puis on a commencé à recevoir des animaux chez nous. Et un jour, une propriétaire nous a proposé de garder ses animaux <strong className="text-foreground">chez elle</strong>, pendant ses vacances.
+            Les demandes se multiplient : des <strong className="text-foreground">gardes à la maison</strong>, puis des animaux accueillis chez nous. Un jour, une propriétaire nous propose de garder ses animaux <strong className="text-foreground">chez elle</strong>, pendant ses vacances. C'est notre premier house-sitting, et nous adorons.
           </p>
           <p>
-            C'était notre premier house-sitting. On a adoré.
-          </p>
-          <p>
-            À partir de là, tout s'est enchaîné. D'abord dans le <strong className="text-foreground">département</strong>, puis dans toute la <strong className="text-foreground">région</strong>, puis sur <strong className="text-foreground">toute la France</strong>, chalets en montagne, maisons en bord de mer, fermes avec des poules et des chèvres, pavillons de banlieue avec des labradors trop affectueux.
+            Ensuite, tout s'enchaîne : le <strong className="text-foreground">département</strong>, la <strong className="text-foreground">région</strong>, puis <strong className="text-foreground">la France entière</strong>, avec des chalets en montagne, des maisons en bord de mer, des fermes pleines de poules et de chèvres, des pavillons de banlieue et des labradors très affectueux.
           </p>
 
           <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Aujourd'hui</h2>
           <p>
-            Pour différentes raisons, on n'est plus aussi mobiles qu'avant. Mais chaque semaine, on <strong className="text-foreground">reçoit des animaux chez nous</strong>. C'est devenu un mode de vie, et surtout une communauté informelle qui fonctionne sur un seul principe : la confiance de quartier.
+            Nous bougeons moins qu'avant, et nous <strong className="text-foreground">recevons des animaux chez nous</strong> chaque semaine. C'est devenu un mode de vie, et surtout une communauté informelle qui repose sur un principe : la confiance entre gens du coin.
           </p>
 
           <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Pourquoi Guardiens</h2>
           <p>
-            Le problème, c'est que cette communauté restait invisible. Les plateformes internationales mettent en relation des gens qui ne se connaissent pas, à des centaines de kilomètres. Guardiens est né d'une frustration simple : permettre aux gens du coin de se faire confiance et de s'entraider, comme Elisa le fait depuis 2021.
-          </p>
-          <p>
-            Pas une marketplace anonyme. Un <strong className="text-foreground">réseau local de confiance</strong>, basé à Lyon et ouvert à toute la France.
+            Cette communauté restait invisible. Guardiens est né d'un souhait simple : que les gens du coin puissent se faire confiance et s'entraider, comme Elisa le fait depuis 2021. C'est un <strong className="text-foreground">réseau local de confiance</strong>, basé à Lyon et ouvert à toute la France.
           </p>
 
           <PressQuote className="my-2" />
 
-          <h2 id="affinite" className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4 scroll-mt-24">Le score d'affinité</h2>
+          <h2 id="affinite" className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4 scroll-mt-24">Le score d'affinité, né de notre expérience</h2>
           <p>
-            À chaque candidature, un score d'affinité est calculé automatiquement entre le propriétaire et le gardien. Il repose sur <strong className="text-foreground">plusieurs critères pondérés, propres à chaque couple</strong>, selon leur poids dans une garde réussie.
+            Nos gardes nous ont appris l'essentiel : une garde réussie tient à la bonne rencontre entre un gardien et une maison, ses animaux, son rythme. C'est de là que vient le score d'affinité : à chaque candidature, Guardiens le calcule entre le propriétaire et le gardien, et publie ici comment.
           </p>
-          <ul className="list-disc pl-6 space-y-2">
-            <li><strong className="text-foreground">Animaux (poids 3 à 12 selon l'espèce)</strong> : les espèces déclarées par le propriétaire recoupent l'expérience du gardien, avec un poids croissant selon l'engagement demandé (chien, chat, cheval, animal de ferme).</li>
-            <li><strong className="text-foreground">Besoins particuliers des animaux (poids 1)</strong> : médicaments, senior ou handicap ne pèsent que si le gardien déclare la compétence associée.</li>
-            <li><strong className="text-foreground">Présence pendant la garde (poids 2)</strong> : le rythme du gardien correspond à ce que la maison attend (télétravail, sorties, présence continue).</li>
-            <li><strong className="text-foreground">Rythme de vie, langues, intérêts, profil idéal, ambiance (poids 1 chacun)</strong> : les critères d'entente au quotidien.</li>
-          </ul>
           <p>
-            On trie par pertinence, on n'élimine jamais : le score est calculé pour chaque gardien, et le chiffre s'affiche dès qu'il est fiable ({criteriaPhrase}). Seules les alertes et recommandations proactives respectent ce que le gardien a explicitement refusé (allergie, espèce refusée, enfants ou animaux non acceptés par la maison). Un seuil de mise en avant ({thresholds.minScorePercent} % actuellement) décide des recommandations d'Alma, sans jamais masquer personne.
+            Le score rapproche l'expérience du gardien et la maison : les animaux d'abord (c'est ce qui pèse le plus dans une garde réussie), puis leurs besoins particuliers (médicaments, animal senior), la présence attendue pendant la garde, le rythme de vie, les langues, les centres d'intérêt et l'ambiance.
+          </p>
+          <p>
+            Chaque gardien reçoit son score et tous restent visibles : le propriétaire voit le détail et choisit. Le chiffre s'affiche à partir de {criteriaPhrase}, et dès {thresholds.minScorePercent} % Alma recommande le gardien. Les alertes respectent ce que le gardien a indiqué (allergie, espèces, enfants ou animaux présents dans la maison).
           </p>
           <p className="text-sm text-foreground/60 italic">
-            La règle est publique : elle n'est ni un classement caché, ni un tri commercial. Vous voyez le détail, vous décidez.
+            La règle est publique : vous voyez le détail, vous décidez.
           </p>
+
+          <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Rejoindre Guardiens</h2>
+          <p>
+            Guardiens est gratuit. Publiez votre garde, ou devenez gardien près de chez vous.
+          </p>
+          <div className="flex flex-wrap gap-3 not-prose">
+            <Button onClick={() => navigate("/sits/create")}>Publier une annonce</Button>
+            <Button variant="outline" onClick={() => navigate("/inscription")}>Devenir gardien</Button>
+          </div>
         </div>
       </main>
       <PublicFooter />
