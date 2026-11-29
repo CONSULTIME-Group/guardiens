@@ -13,10 +13,14 @@ import {
   buildBreedH1,
   buildBreedMetaDescription,
   capitalizeBreed,
+  renderFaqBlocks,
   splitBeforeMistakes,
   stripMarkdownH1,
   toIsoDate,
 } from "@/lib/breedPageModel";
+import { breedSeoOverride } from "@/data/breedSeo";
+import { buildFaqSchema, parseFaqFromMarkdown } from "@/lib/parseFaq";
+import { TITLE_SUFFIX } from "@/lib/seoTitle";
 import {
   articleForBreed,
   breedFicheHref,
@@ -148,8 +152,10 @@ const BreedPage = () => {
   // Valeur inconnue : terme générique français, jamais la valeur brute DB.
   const speciesLabel = petSpeciesLabelLower(breed.species) ?? "animal";
   const breedCap = capitalizeBreed(breed.breed);
-  const title = buildBreedTitle(breedCap);
-  const description = buildBreedMetaDescription(breedCap);
+  const seo = breedSeoOverride(breed.species, breed.breed);
+  const title = seo ? `${seo.title}${TITLE_SUFFIX}` : buildBreedTitle(breedCap);
+  const description = seo?.description ?? buildBreedMetaDescription(breedCap);
+  const h1 = seo?.h1 ?? buildBreedH1(breedCap);
   const canonical = `https://guardiens.fr/races/${slug}`;
   const generatedAt = toIsoDate(breed.generated_at);
 
@@ -164,7 +170,10 @@ const BreedPage = () => {
   const richBody = breed.rich_content && breed.rich_content.trim().length > 200
     ? stripMarkdownH1(breed.rich_content)
     : null;
-  const richParts = richBody ? splitBeforeMistakes(richBody) : null;
+  const faqItems = richBody ? parseFaqFromMarkdown(richBody) : [];
+  const faqSchema = buildFaqSchema(faqItems);
+  const richParts = richBody ? splitBeforeMistakes(renderFaqBlocks(richBody)) : null;
+  const richRendered = richBody ? renderFaqBlocks(richBody) : null;
   const proseClass = "prose prose-lg prose-neutral max-w-none prose-headings:font-heading prose-headings:text-foreground prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-lg prose-h3:mt-6 prose-h3:mb-2 prose-p:text-foreground/85 prose-p:leading-relaxed prose-li:text-foreground/85 prose-strong:text-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline";
   const inlineCta = (
     <aside
@@ -237,7 +246,7 @@ const BreedPage = () => {
         canonical={canonical}
         image={ogImage}
         type="article"
-        jsonLd={[withOrganizationGraph(jsonLd), breadcrumb]}
+        jsonLd={faqSchema ? [withOrganizationGraph(jsonLd), breadcrumb, faqSchema] : [withOrganizationGraph(jsonLd), breadcrumb]}
       />
 
       <div className="min-w-0 max-w-3xl mx-auto px-4 py-8 md:py-12">
@@ -254,7 +263,7 @@ const BreedPage = () => {
             Guide de garde · {speciesLabel}
           </p>
           <h1 className="font-heading text-2xl md:text-4xl font-bold text-foreground mb-3">
-            {buildBreedH1(breedCap)}
+            {h1}
           </h1>
           {extractDifficultyLevel(breed.difficulty_level) && (
             <span
@@ -303,7 +312,7 @@ const BreedPage = () => {
             </>
           ) : (
             <article className={proseClass}>
-              <MarkdownBody>{richBody}</MarkdownBody>
+              <MarkdownBody>{richRendered ?? ""}</MarkdownBody>
             </article>
           )
         ) : (
