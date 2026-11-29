@@ -82,11 +82,11 @@ describe("Annonces : la colonne Messages", () => {
     expect(cell).toContain('statsError ? "Indisponible" : "·"');
   });
 
-  it("le tableau compte sept colonnes partout", () => {
+  it("le tableau compte huit colonnes partout (lot ANN-7 : colonne Photo)", () => {
     const heads = LISTINGS.slice(LISTINGS.indexOf("<TableHeader>"), LISTINGS.indexOf("</TableHeader>")).match(/<TableHead[ >]/g) ?? [];
-    expect(heads).toHaveLength(7);
-    expect(LISTINGS).not.toContain("colSpan={6}");
-    expect((LISTINGS.match(/colSpan=\{7\}/g) ?? []).length).toBe(5);
+    expect(heads).toHaveLength(8);
+    expect(LISTINGS).not.toContain("colSpan={7}");
+    expect((LISTINGS.match(/colSpan=\{8\}/g) ?? []).length).toBe(5);
   });
 });
 

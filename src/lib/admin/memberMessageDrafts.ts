@@ -14,7 +14,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -38,6 +38,9 @@ export interface MemberDraftContext {
   startedOn?: string | null;
   /** Prénom du propriétaire, pour écrire à un candidat. */
   ownerName?: string | null;
+  /** Lot ANN-7 : mois nommé dans le titre (« mars ») et dates saisies (« du 6 au 19 décembre »). */
+  titleMonth?: string | null;
+  datesLabel?: string | null;
 }
 
 const hello = (name?: string | null) => (name?.trim() ? `Bonjour ${name.trim()},` : "Bonjour,");
@@ -349,6 +352,43 @@ const candidateStarted = (c: MemberDraftContext): MemberDraft[] => {
 };
 const cap1 = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Lot ANN-7 : le titre et les dates de l'annonce disent deux périodes différentes. */
+const ownerDates = (c: MemberDraftContext): MemberDraft[] => {
+  const where = inCity(c.city);
+  const titled = c.titleMonth?.trim() ? `parle de ${c.titleMonth.trim()}` : "parle d'une autre période";
+  const dates = c.datesLabel?.trim() ? `, ${c.datesLabel.trim()}` : "";
+  return [
+    {
+      subject: `Les dates de votre garde${where}`,
+      body: join([
+        hello(c.name),
+        `Votre annonce de garde${where} est en ligne. Son titre ${titled}, et les dates enregistrées sont celles du calendrier${dates}.`,
+        "Pouvez-vous me confirmer la bonne période ? Les gardiens proches de chez vous reçoivent l'annonce avec ces dates, et des dates justes leur permettent de vous répondre au bon moment.",
+        `Vous pouvez corriger les dates depuis votre annonce, en un instant. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Une question sur votre annonce",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. En relisant votre annonce${where}, j'ai vu que son titre ${titled} alors que le calendrier indique d'autres dates${dates}.`,
+        "Laquelle des deux périodes est la bonne ? Je préfère vous poser la question avant que l'annonce parte aux gardiens du coin.",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Votre garde, quelle période ?",
+      body: join([
+        hello(c.name),
+        `Merci pour votre annonce${where}. Une petite vérification : le titre ${titled}, et les dates saisies${dates ? ` sont${dates.slice(1)}` : " en indiquent une autre"}.`,
+        `Une correction des dates depuis l'annonce suffit, ou une réponse ici avec la bonne période. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
 const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[]> = {
   alma_help: almaHelp,
   alma_churn: almaChurn,
@@ -358,6 +398,7 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   owner_waiting: ownerWaiting,
   owner_started: ownerStarted,
   candidate_started: candidateStarted,
+  owner_dates: ownerDates,
 };
 
 /** Les trois versions d'un sujet, la première proposée à l'ouverture. */

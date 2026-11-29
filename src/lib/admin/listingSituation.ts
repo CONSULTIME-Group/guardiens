@@ -155,7 +155,7 @@ export function listingCity(l: { city?: string | null; owner?: { city?: string |
 
 /** Filtres de la page Annonces. Les anciens identifiants restent valides. */
 export const LISTING_FILTERS = [
-  "published", "recent", "waiting_long", "departure_soon", "to_staff", "awaiting_reply", "started_waiting", "ready", "preparing", "withdrawn", "draft", "closed", "hidden", "cancelled_only", "cancelled", "no_draft", "all",
+  "published", "recent", "waiting_long", "departure_soon", "to_staff", "awaiting_reply", "started_waiting", "owner_absent_waiting", "ready", "preparing", "withdrawn", "draft", "closed", "hidden", "cancelled_only", "cancelled", "no_draft", "all",
 ] as const;
 export type ListingFilter = typeof LISTING_FILTERS[number];
 
@@ -167,6 +167,7 @@ export const LISTING_FILTER_LABELS: Record<ListingFilter, string> = {
   departure_soon: "Départ sous 14 jours, gardien à confirmer",
   awaiting_reply: "Candidatures sans réponse, garde à venir",
   started_waiting: "Commencées, candidats en attente",
+  owner_absent_waiting: "Propriétaire absent, candidats à prévenir",
   ready: "Brouillons prêts à publier",
   preparing: "En préparation",
   withdrawn: "Retirées par le propriétaire",
@@ -206,7 +207,8 @@ export function listingFilterScope(f: ListingFilter): ListingQueryScope {
     case "awaiting_reply":
     case "waiting_long":
     case "departure_soon":
-    case "started_waiting": return { status: "published" };
+    case "started_waiting":
+    case "owner_absent_waiting": return { status: "published" };
     case "recent": return { publishedSinceDays: 7 };
     // Lot ADM3 : brouillons jamais retirés ; la complétude est jugée ensuite (draftReadiness).
     case "ready":
