@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
-import { labelTableForCards } from "@/lib/articleTableCards";
+import { transformDownloadBlocks } from "@/lib/articleDownloads";
+import { dropEmptyTableHead, labelTableForCards } from "@/lib/articleTableCards";
 import { Search, TreePine, Users, CheckCircle2, Lightbulb, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
@@ -2493,7 +2494,8 @@ function stripLeadingH1(md: string): string {
 function wrapTables(html: string): string {
   return html.replace(
     /<table[\s\S]*?<\/table>/g,
-    (table) => {
+    (raw) => {
+      const table = dropEmptyTableHead(raw);
       const { html: labelled, cards } = labelTableForCards(table);
       return `<div class="article-table-scroll${cards ? " article-table-cards" : ""}" role="region" tabindex="0">${labelled}</div>`;
     },
@@ -2507,7 +2509,7 @@ export default function ArticleRenderer({ content, userRole, slug, placeholderVa
   const interpolated = interpolatePlaceholders(content, placeholderValues ?? {});
   const withoutH1 = stripLeadingH1(interpolated);
   const preprocessed = transformFaqBlocks(
-    transformFactBoxes(withoutH1),
+    transformFactBoxes(transformDownloadBlocks(withoutH1)),
     PROJECT_GUIDE_ARTICLE_SLUGS.has(slug ?? "") || RESOURCE_GUIDE_ARTICLE_SLUGS.has(slug ?? "") || MIXED_GUIDE_ARTICLE_SLUGS.has(slug ?? "") || ENTRAIDE_GUIDE_ARTICLE_SLUGS.has(slug ?? "") || slug === "c-est-quoi-le-house-sitting" ||
       slug === CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG ||
       slug === REACTIVE_DOG_OWNER_ARTICLE_SLUG || slug === HAUTE_SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG ||
