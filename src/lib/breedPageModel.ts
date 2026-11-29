@@ -58,7 +58,27 @@ export const toIsoDate = (value: string | null | undefined): string | null => {
  * Rend null quand le titre manque : l'appel reste alors seulement en bas.
  */
 export const splitBeforeMistakes = (markdown: string): [string, string] | null => {
-  const m = /\n##[ \t]+Erreurs classiques/i.exec(markdown);
+  // Lot RACE2 : les fiches réécrites n'ont plus « Erreurs classiques » ;
+  // l'appel se place alors avant la FAQ.
+  const m =
+    /\n##[ \t]+Erreurs classiques/i.exec(markdown) ??
+    /\n##[ \t]+Questions fréquentes/i.exec(markdown);
   if (!m || m.index < 200) return null;
   return [markdown.slice(0, m.index), markdown.slice(m.index + 1)];
 };
+
+/**
+ * Lot RACE2 : un bloc « :::faq … ::: » s'affiche en questions lisibles
+ * (titres de niveau 3), même format que les articles du journal ; le
+ * JSON-LD FAQPage se lit sur le texte brut par parseFaqFromMarkdown.
+ */
+export const renderFaqBlocks = (markdown: string): string =>
+  markdown.replace(/:::faq[^\n]*\n([\s\S]*?):::/g, (_all, body: string) =>
+    body
+      .split("\n")
+      .map((line) => {
+        const q = line.trim().match(/^\*\*(.+?)\*\*\s*$/);
+        return q ? `### ${q[1].trim()}` : line;
+      })
+      .join("\n"),
+  );
