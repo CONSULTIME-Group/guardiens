@@ -9,6 +9,7 @@ const EXPECTED = [
   "accord-de-garde-guardiens.docx",
   "affichette-entraide-guardiens.pdf",
   "carnet-gardien-guardiens.docx",
+  "charte-chantier-guardiens.docx",
   "checklist-depart-guardiens.pdf",
   "fiche-animal-guardiens.docx",
   "grille-yams-guardiens.pdf",
