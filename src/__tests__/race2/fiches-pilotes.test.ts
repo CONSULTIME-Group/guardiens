@@ -7,7 +7,7 @@ import { TITLE_MAX, TITLE_SUFFIX } from "@/lib/seoTitle";
 
 describe("RACE2 : fiches pilotes", () => {
   it("fiches réécrites (5 pilotes RACE2, 2 créées RACE5), title sous 60 signes, description sous 155, ponctuation de la charte", () => {
-    expect(Object.keys(BREED_SEO_OVERRIDES)).toHaveLength(34);
+    expect(Object.keys(BREED_SEO_OVERRIDES)).toHaveLength(54);
     for (const o of Object.values(BREED_SEO_OVERRIDES)) {
       expect((o.title + TITLE_SUFFIX).length).toBeLessThanOrEqual(TITLE_MAX);
       expect(o.description.length).toBeLessThanOrEqual(155);

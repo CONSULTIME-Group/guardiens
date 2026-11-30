@@ -7,7 +7,7 @@ import data_all as D
 SRC_PDSA_HEAT = "PDSA, premiers gestes en cas de coup de chaleur"
 def art(s):
     c = s["court"]
-    return ("l'", "de l'") if c[0].lower() in "aeiouyâàéèêîôû" else ("le ", "du ")
+    return ("l'", "de l'") if c[0].lower() in "aeiouâàéèêîôû" else ("le ", "du ")
 
 def fiche_md(s):
     LE, DE = art(s)
@@ -103,7 +103,7 @@ def build_all():
         D.BREEDS[slug], D.GUIDES[slug] = b, g
         build_guide(slug)
         md = fiche_md(s)
-        sql.append(f"update breed_profiles set rich_content = $q${md}$q$, generated_at = now() where species = 'dog' and breed = '{s['key']}';")
+        sql.append(f"update breed_profiles set rich_content = $q${md}$q$, generated_at = now() where species = 'dog' and breed = '{s["key"].replace(chr(39), chr(39)*2)}';")
         t, h, d = seo(s)
         ts_seo.append(f'  "dog|{s["key"]}": {{\n    title: {json.dumps(t, ensure_ascii=False)},\n    h1: {json.dumps(h, ensure_ascii=False)},\n    description:\n      {json.dumps(d, ensure_ascii=False)},\n  }},')
         ts_guides.append(f'  "dog|{s["key"]}": {{ file: "guide-{slug}-guardiens.pdf", label: "{art(s)[1]}{s["court"]}" }},')

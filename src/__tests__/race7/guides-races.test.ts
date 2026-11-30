@@ -31,7 +31,7 @@ describe("RACE7, guides pratiques par race", () => {
     const g = breedGuideFor("dog", "Golden Retriever");
     expect(g?.file).toBe("guide-golden-retriever-guardiens.pdf");
     expect(breedGuideHref(g!)).toBe("/guides-races/guide-golden-retriever-guardiens.pdf");
-    expect(breedGuideFor("dog", "cane corso")).toBeNull();
+    expect(breedGuideFor("cat", "abyssin")).toBeNull();
   });
 
   it("la fiche de race propose le téléchargement et le déclare en JSON-LD", () => {
