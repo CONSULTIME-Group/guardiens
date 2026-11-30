@@ -91,6 +91,12 @@ export const BREED_GUIDES: Record<string, BreedGuide> = {
   "cat|scottish fold": { file: "guide-scottish-fold-guardiens.pdf", label: "du scottish fold" },
   "cat|sphynx": { file: "guide-sphynx-guardiens.pdf", label: "du sphynx" },
   "cat|turc de van": { file: "guide-turc-de-van-guardiens.pdf", label: "du turc de Van" },
+  "horse|mérens": { file: "guide-merens-guardiens.pdf", label: "du Mérens" },
+  "horse|âne du cotentin": { file: "guide-ane-du-cotentin-guardiens.pdf", label: "de l'âne du Cotentin" },
+  "horse|appaloosa": { file: "guide-appaloosa-guardiens.pdf", label: "de l'appaloosa" },
+  "farm_animal|poules marans": { file: "guide-poules-marans-guardiens.pdf", label: "de la marans" },
+  "farm_animal|poule pondeuse": { file: "guide-poule-pondeuse-guardiens.pdf", label: "de la poule pondeuse" },
+  "bird|gris du gabon": { file: "guide-gris-du-gabon-guardiens.pdf", label: "du gris du Gabon" },
 };
 
 export const BREED_GUIDES_DIR = "/guides-races";
