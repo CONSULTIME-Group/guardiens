@@ -113,6 +113,9 @@ const PRODUCT: ReadonlyArray<string> = [
   'owner-no-sit-j3',
   'owner-no-sit-j21',
   'reactivation-d30',
+  'reactivation-d60',
+  'discover-entraide',
+  'discover-sorties',
   'sitter-encourage-candidature',
   // Rappel avant chaque periode de vacances scolaires
   'seasonal-nurture',
