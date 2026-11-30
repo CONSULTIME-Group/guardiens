@@ -171,6 +171,61 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     description:
       "Rottweiler : 10,6 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
   },
+  // Lot RACE9 (30/11/2026) : lot B, dix chiens, chiffres FCI et Dogs Trust 2024.
+  "dog|akita inu": {
+    title: "Akita inu : caractère, espérance de vie et garde",
+    h1: "Akita inu : caractère, espérance de vie et garde",
+    description:
+      "Akita inu : 11,4 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|american staffordshire terrier": {
+    title: "American Staffordshire terrier : caractère",
+    h1: "American Staffordshire terrier : caractère, espérance de vie et garde",
+    description:
+      "American Staffordshire terrier : 12,5 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|basset hound": {
+    title: "Basset hound : caractère et espérance de vie",
+    h1: "Basset hound : caractère, espérance de vie et garde",
+    description:
+      "Basset hound : 12,5 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|beauceron": {
+    title: "Beauceron : caractère, espérance de vie et garde",
+    h1: "Beauceron : caractère, espérance de vie et garde",
+    description:
+      "Beauceron : caractère, taille selon le standard FCI, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|berger belge tervueren": {
+    title: "Berger belge tervueren : caractère et garde",
+    h1: "Berger belge tervueren : caractère, espérance de vie et garde",
+    description:
+      "Berger belge tervueren : 13,8 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|berger de l'atlas": {
+    title: "Berger de l'Atlas (aïdi) : caractère et garde",
+    h1: "Berger de l'Atlas (aïdi) : caractère, espérance de vie et garde",
+    description:
+      "Berger de l'Atlas (aïdi) : caractère, taille selon le standard FCI, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|berger hollandais": {
+    title: "Berger hollandais : caractère et garde",
+    h1: "Berger hollandais : caractère, espérance de vie et garde",
+    description:
+      "Berger hollandais : caractère, taille selon le standard FCI, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|berger roumain": {
+    title: "Berger roumain : caractère et espérance de vie",
+    h1: "Berger roumain : caractère, espérance de vie et garde",
+    description:
+      "Berger roumain : caractère, taille selon le standard FCI, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|bichon frisé": {
+    title: "Bichon frisé : caractère et espérance de vie",
+    h1: "Bichon frisé : caractère, espérance de vie et garde",
+    description:
+      "Bichon frisé : 12,5 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
 };
 
 export const breedSeoOverride = (species: string, breed: string): BreedSeoOverride | null =>
