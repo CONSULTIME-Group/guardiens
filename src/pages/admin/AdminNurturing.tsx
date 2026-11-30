@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { isNurturingFailure, nurturingOutcome, nurturingReasonLabel } from "@/lib/admin/nurturingOutcome";
 import { formatOpenRate, openRatePct } from "@/lib/admin/openRate";
 import { reportAdminReadError, UNAVAILABLE_LABEL } from "@/lib/admin/readError";
+import { actedOnSend, creditGoalExits, distinctNotSent, pct, type JourneyOutcome } from "@/lib/admin/nurturingActions";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -205,6 +207,11 @@ const AdminNurturing = () => {
   const [engagementError, setEngagementError] = useState(false);
   const [delivered, setDelivered] = useState<Set<string>>(new Set());
   const [recipientsDialog, setRecipientsDialog] = useState<{ key: string; label: string } | null>(null);
+  // Lot NUR2 : parcours actifs comptés sur toute la base, quelle que soit leur date de début.
+  const [activeBySeq, setActiveBySeq] = useState<Map<string, number> | null>(null);
+  // Lot NUR2 : issue des parcours qui ont reçu un email sur la période (objectif atteint après l'email).
+  const [journeyOutcomes, setJourneyOutcomes] = useState<JourneyOutcome[]>([]);
+  const [emailPreview, setEmailPreview] = useState<{ template: string; html: string; subject: string; loading: boolean } | null>(null);
   const sinceIso = useMemo(() => new Date(Date.now() - RANGE_HOURS[range] * 3600_000).toISOString(), [range]);
 
   const fetchData = async () => {
@@ -313,6 +320,44 @@ const AdminNurturing = () => {
       setDelivered(new Set());
     }
 
+    // Lot NUR2 : tous les parcours actifs, sans filtre de date (avant : seuls
+    // ceux démarrés dans la fenêtre, 38 affichés pour 323 le 30/11/2026).
+    try {
+      const rows = await fetchAllRows<{ sequence_key: string }>((from, to) =>
+        supabase
+          .from("user_journeys")
+          .select("id, sequence_key")
+          .eq("status", "active")
+          .order("id", { ascending: true })
+          .range(from, to),
+      );
+      const m = new Map<string, number>();
+      for (const r of rows.rows) m.set(r.sequence_key, (m.get(r.sequence_key) ?? 0) + 1);
+      setActiveBySeq(m);
+    } catch (e) {
+      reportAdminReadError("Nurturing : parcours actifs", e);
+      setActiveBySeq(null);
+    }
+
+    // Lot NUR2 : issue des parcours qui ont reçu un email sur la période.
+    {
+      const sentJourneyIds = Array.from(
+        new Set(((logsRes.data ?? []) as LogRow[]).filter((l) => l.sent).map((l) => l.journey_id)),
+      );
+      const outcomes: JourneyOutcome[] = [];
+      let outcomesFailed = false;
+      for (let i = 0; i < sentJourneyIds.length; i += 150) {
+        const { data, error } = await supabase
+          .from("user_journeys")
+          .select("id, status, exit_reason, completed_at")
+          .in("id", sentJourneyIds.slice(i, i + 150));
+        if (error) { outcomesFailed = true; reportAdminReadError("Nurturing : issue des parcours", error); break; }
+        outcomes.push(...((data ?? []) as JourneyOutcome[]));
+      }
+      setJourneyOutcomes(outcomesFailed ? [] : outcomes);
+      if (outcomesFailed) setEngagementError(true);
+    }
+
     // Dernier run du cron evaluate-journeys : on lit cron_run_log (populé par
     // le helper _shared/cron-run-log.ts). Fallback sur journey_step_log si le
     // helper n'a encore jamais tourné (première exécution après déploiement).
@@ -372,6 +417,17 @@ const AdminNurturing = () => {
     setLoading(false);
   };
 
+  // Lot NUR2 : l'email d'une étape se lit depuis la page (même fonction que /admin/emails-transactionnels).
+  const openEmailPreview = async (template: string) => {
+    setEmailPreview({ template, html: "", subject: "", loading: true });
+    const { data, error } = await supabase.functions.invoke("admin-preview-email", { body: { templateName: template } });
+    if (error || !data?.html) {
+      setEmailPreview({ template, html: "<p style='padding:20px;color:#999;'>Aperçu impossible pour ce gabarit.</p>", subject: "", loading: false });
+      return;
+    }
+    setEmailPreview({ template, html: data.html as string, subject: (data.subject as string) ?? "", loading: false });
+  };
+
   const runPreview = async () => {
     setPreviewing(true);
     try {
@@ -425,11 +481,14 @@ const AdminNurturing = () => {
   }, [range]);
 
   const stats = useMemo(() => {
-    const total = logs.length;
+    // Lot NUR2 : une étape bloquée par le plafond de 48 h compte une fois, pas
+    // une fois par passage horaire (553 lignes pour 14 personnes le 30/11/2026).
+    const notSent = distinctNotSent(logs);
     const sent = logs.filter((l) => l.sent).length;
-    const exited = logs.filter((l) => !l.sent && l.reason === "exit_condition_met").length;
-    const failed = logs.filter((l) => isNurturingFailure(l)).length;
-    const skipped = logs.filter((l) => nurturingOutcome(l) === "skipped").length;
+    const total = sent + notSent.length;
+    const exited = notSent.filter((l) => l.reason === "exit_condition_met").length;
+    const failed = notSent.filter((l) => isNurturingFailure(l)).length;
+    const skipped = notSent.filter((l) => nurturingOutcome(l) === "skipped").length;
     const sendable = sent + failed;
     const successRate = sendable > 0 ? Math.round((sent / sendable) * 1000) / 10 : 0;
     const failureRate = sendable > 0 ? Math.round((failed / sendable) * 1000) / 10 : 0;
@@ -447,8 +506,7 @@ const AdminNurturing = () => {
 
   const reasonBreakdown = useMemo(() => {
     const map = new Map<string, number>();
-    for (const l of logs) {
-      if (l.sent) continue;
+    for (const l of distinctNotSent(logs)) {
       const key = l.reason ?? "unknown";
       map.set(key, (map.get(key) ?? 0) + 1);
     }
@@ -508,10 +566,11 @@ const AdminNurturing = () => {
 
   const journeyStats = useMemo(() => {
     const total = journeys.length;
-    const active = journeys.filter((j) => j.status === "active").length;
-    const exited = journeys.filter((j) => j.status === "exited").length;
+    const active = activeBySeq ? Array.from(activeBySeq.values()).reduce((a, b) => a + b, 0) : null;
+    // Objectif atteint sur la période : une ligne exit_condition_met par parcours.
+    const exited = new Set(logs.filter((l) => !l.sent && l.reason === "exit_condition_met").map((l) => l.journey_id)).size;
     return { total, active, exited };
-  }, [journeys]);
+  }, [journeys, activeBySeq, logs]);
 
   const cronHealth = useMemo(() => {
     if (!lastRunAt) return { label: "Jamais exécuté", tone: "err" as const, ageMin: null as number | null };
@@ -554,6 +613,14 @@ const AdminNurturing = () => {
     return m;
   }, [engagement]);
 
+  // Lot NUR2 : action = clic sur l'email ou objectif atteint après lui.
+  const clickedMids = useMemo(() => {
+    const s = new Set<string>();
+    for (const e of engagement) if (e.event_type === "click") s.add(e.message_id);
+    return s;
+  }, [engagement]);
+  const creditedSends = useMemo(() => creditGoalExits(logs, journeyOutcomes), [logs, journeyOutcomes]);
+
   // Stats agrégées par séquence (logs + journeys + engagement)
   const sequenceMetrics = useMemo(() => {
     type M = { sent: number; delivered: number; failed: number; exited: number; activeJourneys: number; totalJourneys: number; opens: number; clicks: number; actions: number };
@@ -569,11 +636,9 @@ const AdminNurturing = () => {
         const ev = l.message_id ? eventsByMid.get(l.message_id) : undefined;
         if (ev?.open) r.opens++;
         if (ev?.click) r.clicks++;
-        // Action = clic CTA OU sortie via objectif (cf. plan)
-        if (ev?.click) r.actions++;
+        if (actedOnSend(l, clickedMids, creditedSends)) r.actions++;
       } else if (l.reason === "exit_condition_met") {
         r.exited++;
-        r.actions++; // exit goal_met compte comme action
       } else if (isNurturingFailure(l)) {
         r.failed++;
       }
@@ -582,11 +647,15 @@ const AdminNurturing = () => {
     for (const j of journeys) {
       const r = m.get(j.sequence_key) ?? def();
       r.totalJourneys++;
-      if (j.status === "active") r.activeJourneys++;
       m.set(j.sequence_key, r);
     }
+    for (const [k, n] of activeBySeq ?? []) {
+      const r = m.get(k) ?? def();
+      r.activeJourneys = n;
+      m.set(k, r);
+    }
     return m;
-  }, [logs, journeys, eventsByMid]);
+  }, [logs, journeys, eventsByMid, activeBySeq, clickedMids, creditedSends, delivered]);
 
   // Santé de la mesure d'engagement : un envoi sans message_id ne peut être
   // corrélé aux ouvertures / clics → les taux d'engagement sont sous-estimés.
@@ -624,8 +693,8 @@ const AdminNurturing = () => {
       clicks += m.clicks;
       actions += m.actions;
     }
-    const pct = (n: number) => sent > 0 ? Math.round((n / sent) * 1000) / 10 : 0;
-    return { sent, delivered: deliveredN, opens, clicks, actions, openRate: openRatePct(opens, deliveredN) ?? 0, clickRate: pct(clicks), actionRate: pct(actions) };
+    const pctOf = (n: number) => pct(n, sent);
+    return { sent, delivered: deliveredN, opens, clicks, actions, openRate: openRatePct(opens, deliveredN) ?? 0, clickRate: pctOf(clicks), actionRate: pctOf(actions) };
   }, [sequenceMetrics]);
 
   // Classement des étapes (template_name + step_order) par taux d'action
@@ -669,13 +738,10 @@ const AdminNurturing = () => {
         if (l.message_id && delivered.has(l.message_id)) r.delivered++;
         const ev = l.message_id ? eventsByMid.get(l.message_id) : undefined;
         if (ev?.open) r.opens++;
-        if (ev?.click) {
-          r.clicks++;
-          r.actions++;
-        }
+        if (ev?.click) r.clicks++;
+        if (actedOnSend(l, clickedMids, creditedSends)) r.actions++;
       } else if (l.reason === "exit_condition_met") {
         r.exited++;
-        r.actions++;
       }
       map.set(k, r);
     }
@@ -683,11 +749,10 @@ const AdminNurturing = () => {
     for (const r of arr) {
       r.openRate = openRatePct(r.opens, r.delivered) ?? 0;
       r.clickRate = r.sent > 0 ? Math.round((r.clicks / r.sent) * 1000) / 10 : 0;
-      const denom = r.sent + r.exited;
-      r.actionRate = denom > 0 ? Math.round((r.actions / denom) * 1000) / 10 : 0;
+      r.actionRate = pct(r.actions, r.sent);
     }
-    return arr.sort((a, b) => b.actionRate - a.actionRate || b.sent - a.sent);
-  }, [logs, eventsByMid, delivered]);
+    return arr.filter((r) => r.sent > 0).sort((a, b) => b.actionRate - a.actionRate || b.sent - a.sent);
+  }, [logs, eventsByMid, delivered, clickedMids, creditedSends]);
 
   // Classement des CTA cliqués (par target_url)
   type CtaStat = { url: string; clicks: number; uniqueSends: number; templates: Set<string> };
@@ -732,7 +797,7 @@ const AdminNurturing = () => {
 
   // --- Pour l'onglet Vue d'ensemble : Top 3 winners / losers ---
   // Seuil de fiabilité 10 envois ; fallback sur tous les steps quand pas assez de volume.
-  const reliableSteps = topSteps.filter((s) => s.sent + s.exited >= 10);
+  const reliableSteps = topSteps.filter((s) => s.sent >= 10);
   const winnersBase = reliableSteps.length >= 1 ? reliableSteps : topSteps.filter((s) => s.sent > 0);
   const winners = [...winnersBase].sort((a, b) => b.actionRate - a.actionRate || b.sent - a.sent).slice(0, 3);
   const losersBase = reliableSteps.length >= 1
@@ -783,7 +848,7 @@ const AdminNurturing = () => {
               <p><strong>Séquence</strong> : campagne d'emails automatiques (ex. « Onboarding Propriétaire »). Chaque séquence cible une audience et déclenche selon une règle.</p>
               <p><strong>Étape</strong> : un email donné dans une séquence, envoyé après un délai (J+1, J+3…).</p>
               <p><strong>Parcours</strong> : un utilisateur inscrit dans une séquence. Il avance d'étape en étape, ou « sort » si l'objectif est atteint.</p>
-              <p><strong>Action</strong> : un clic sur le bouton de l'email ou une sortie via objectif atteint dans les 7 jours suivants.</p>
+              <p><strong>Action</strong> : un clic sur l'email, ou l'objectif de la séquence atteint après lui (publication, candidature, retour sur le site). Le taux se calcule sur les emails partis ; un objectif atteint avant tout email compte dans « Objectif atteint », pour aucun email.</p>
               <p><strong>Évaluateur</strong> : tâche planifiée qui décide d'envoyer ou non chaque étape (toutes les heures). <strong>File</strong> : file d'attente d'envoi des emails.</p>
             </PopoverContent>
           </Popover>
@@ -858,11 +923,9 @@ const AdminNurturing = () => {
             <div className="grid gap-4 md:grid-cols-4">
               <StatCard label="Aujourd'hui, envoyés" value={today.sent} tone="ok" hint={today.sent > 0 ? "Le nurturing tourne" : "Pas encore d'envoi aujourd'hui"} />
               <StatCard label="Aujourd'hui, échecs" value={today.failed} tone={today.failed > 0 ? "err" : "ok"} />
-              <StatCard label="Parcours actifs" value={journeyStats.active} hint={`${journeyStats.total} créés sur la période`} />
-              <StatCard label="Sortis (objectif atteint)" value={journeyStats.exited} hint="Utilisateurs qui ont fait l'action attendue" />
+              <StatCard label="Parcours actifs" value={journeyStats.active ?? UNAVAILABLE_LABEL} hint={`Toutes séquences, ${journeyStats.total} nouveaux sur la période`} />
+              <StatCard label="Objectif atteint" value={journeyStats.exited} hint="Parcours terminés sur la période par l'action attendue, avec ou sans email reçu" />
             </div>
-
-            <AffinityCompletenessCard />
 
             <Card>
               <CardHeader>
@@ -878,7 +941,7 @@ const AdminNurturing = () => {
                   <StatCard
                     label="Taux d'ouverture"
                     value={engagementError ? UNAVAILABLE_LABEL : formatOpenRate(engagementStats.opens, engagementStats.delivered)}
-                    hint={`${engagementStats.opens} ouvertures (sous-estimé : Apple Mail Privacy)`}
+                    hint={`${engagementStats.opens} ouvertures, chiffre surestimé : Apple Mail ouvre les images à la réception`}
                   />
                   <StatCard
                     label="Taux de clic sur le bouton"
@@ -889,7 +952,7 @@ const AdminNurturing = () => {
                     label="Taux d'action"
                     value={engagementStats.sent > 0 ? `${engagementStats.actionRate}%` : "·"}
                     tone="ok"
-                    hint={`${engagementStats.actions} actions, clic sur le bouton d'action ou objectif atteint`}
+                    hint={`${engagementStats.actions} emails suivis d'un clic ou de l'objectif atteint`}
                   />
                 </div>
               </CardContent>
@@ -959,23 +1022,27 @@ const AdminNurturing = () => {
                   <p className="text-sm text-muted-foreground py-4 text-center">Aucune séquence configurée.</p>
                 ) : (
                   <div className="space-y-2">
-                    {sequences.map((s) => {
+                    {sequences.filter((s) => s.active).map((s) => {
                       const m = sequenceMetrics.get(s.key) ?? { sent: 0, delivered: 0, failed: 0, exited: 0, activeJourneys: 0, totalJourneys: 0, opens: 0, clicks: 0, actions: 0 };
                       return (
-                        <div key={s.key} className="flex items-center justify-between gap-3 border border-border rounded-md px-3 py-2">
+                        <div key={s.key} data-testid="nurturing-active-sequence" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border border-border rounded-md px-3 py-2">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <Badge variant={s.active ? "default" : "outline"}>{s.active ? "Active" : "Inactive"}</Badge>
                             <span className="font-medium text-sm">{labelSequence(s.key)}</span>
                             <span className="text-xs text-muted-foreground">{AUDIENCE_LABELS[s.audience] ?? adminLabel(s.audience)}</span>
                           </div>
-                          <div className="flex items-center gap-4 text-xs">
-                            <span><span className="text-muted-foreground">Actifs : </span><span className="font-semibold">{m.activeJourneys}</span></span>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                            <span><span className="text-muted-foreground">Actifs : </span><span className="font-semibold">{activeBySeq ? m.activeJourneys : UNAVAILABLE_LABEL}</span></span>
                             <span><span className="text-muted-foreground">Envoyés : </span><span className="font-semibold text-success">{m.sent}</span></span>
-                            <span><span className="text-muted-foreground">Action : </span><span className="font-semibold">{m.sent > 0 ? `${Math.round((m.actions / m.sent) * 100)}%` : "·"}</span></span>
+                            <span><span className="text-muted-foreground">Action : </span><span className="font-semibold">{m.sent > 0 ? `${pct(m.actions, m.sent)}%` : "·"}</span></span>
                           </div>
                         </div>
                       );
                     })}
+                    {sequences.some((s) => !s.active) && (
+                      <p data-testid="nurturing-stopped-sequences" className="text-xs text-muted-foreground pt-1">
+                        Séquences arrêtées : {sequences.filter((s) => !s.active).map((s) => labelSequence(s.key)).join(", ")}.
+                      </p>
+                    )}
                   </div>
                 )}
               </CardContent>
@@ -1052,7 +1119,7 @@ const AdminNurturing = () => {
                               <TableCell className="text-right text-sm">{engagementError ? UNAVAILABLE_LABEL : formatOpenRate(s.opens, s.delivered)}</TableCell>
                               <TableCell className="text-right text-sm">{s.sent > 0 ? `${s.clickRate}%` : "·"}</TableCell>
                               <TableCell className={`text-right text-sm ${tone}`}>
-                                {s.sent + s.exited > 0 ? `${s.actionRate}%` : "·"}
+                                {s.sent > 0 ? `${s.actionRate}%` : "·"}
                                 {!reliable && s.sent > 0 && (
                                   <span className="text-[9px] text-muted-foreground ml-1">(n&lt;10)</span>
                                 )}
@@ -1064,7 +1131,7 @@ const AdminNurturing = () => {
                     </Table>
                   )}
                   <p className="text-[10px] text-muted-foreground mt-2">
-                    Action = clic sur le bouton d'action ou objectif atteint. Surlignage à partir de 10 envois.
+                    Action = clic sur l'email ou objectif atteint après lui, sur les emails partis. Surlignage à partir de 10 envois.
                   </p>
                 </CardContent>
               </Card>
@@ -1124,7 +1191,7 @@ const AdminNurturing = () => {
                 {sequences.length === 0 ? (
                   <p className="text-sm text-muted-foreground py-4 text-center">Aucune séquence configurée.</p>
                 ) : (
-                  sequences.map((s) => {
+                  [...sequences].sort((a, b) => Number(b.active) - Number(a.active)).map((s) => {
                     const m = sequenceMetrics.get(s.key) ?? { sent: 0, delivered: 0, failed: 0, exited: 0, activeJourneys: 0, totalJourneys: 0, opens: 0, clicks: 0, actions: 0 };
                     const steps = stepsBySequence.get(s.key) ?? [];
                     const ruleType = s.enrollment_rule?.type ?? "·";
@@ -1160,7 +1227,7 @@ const AdminNurturing = () => {
                         <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
                           <div className="bg-muted/40 rounded px-2 py-1.5">
                             <p className="text-muted-foreground">Parcours actifs</p>
-                            <p className="font-semibold text-foreground text-base">{m.activeJourneys}</p>
+                            <p className="font-semibold text-foreground text-base">{activeBySeq ? m.activeJourneys : UNAVAILABLE_LABEL}</p>
                           </div>
                           <div className="bg-muted/40 rounded px-2 py-1.5">
                             <p className="text-muted-foreground">Nouveaux (période)</p>
@@ -1175,7 +1242,7 @@ const AdminNurturing = () => {
                             <p className={`font-semibold text-base ${m.failed > 0 ? "text-destructive" : "text-foreground"}`}>{m.failed}</p>
                           </div>
                           <div className="bg-muted/40 rounded px-2 py-1.5">
-                            <p className="text-muted-foreground">Sorties (objectif)</p>
+                            <p className="text-muted-foreground">Objectif atteint</p>
                             <p className="font-semibold text-foreground text-base">{m.exited}</p>
                           </div>
                         </div>
@@ -1191,30 +1258,34 @@ const AdminNurturing = () => {
                           <div className="bg-primary/5 border border-primary/15 rounded px-2 py-1.5">
                             <p className="text-muted-foreground">Taux de clic sur le bouton</p>
                             <p className="font-semibold text-foreground text-base">
-                              {m.sent > 0 ? `${Math.round((m.clicks / m.sent) * 100)}%` : "·"}
+                              {m.sent > 0 ? `${pct(m.clicks, m.sent)}%` : "·"}
                             </p>
                             <p className="text-[10px] text-muted-foreground">{m.clicks} / {m.sent}</p>
                           </div>
                           <div className="bg-success/10 border border-success/25 rounded px-2 py-1.5">
                             <p className="text-muted-foreground">Taux d'action</p>
                             <p className="font-semibold text-success text-base">
-                              {m.sent > 0 ? `${Math.round((m.actions / m.sent) * 100)}%` : "·"}
+                              {m.sent > 0 ? `${pct(m.actions, m.sent)}%` : "·"}
                             </p>
-                            <p className="text-[10px] text-muted-foreground">clic ou objectif</p>
+                            <p className="text-[10px] text-muted-foreground">clic ou objectif après l'email</p>
                           </div>
                         </div>
                         <div className="text-xs">
                           <p className="text-muted-foreground mb-1.5">Étapes ({steps.length}) :</p>
                           <div className="flex flex-wrap gap-1.5">
                             {steps.map((st) => (
-                              <span
+                              <button
+                                type="button"
                                 key={st.step_order}
-                                className="inline-flex items-center gap-1.5 bg-background border border-border rounded px-2 py-1"
-                                title={`Template : ${st.template_name}`}
+                                data-testid="nurturing-step-preview"
+                                onClick={() => openEmailPreview(st.template_name)}
+                                className="inline-flex min-h-9 items-center gap-1.5 bg-background border border-border rounded px-2 py-1 hover:border-primary text-left"
+                                title={`Voir l'email (${st.template_name})`}
                               >
                                 <span className="font-mono text-muted-foreground">{formatDelay(st.delay_hours)}</span>
                                 <span>{labelTemplate(st.template_name)}</span>
-                              </span>
+                                <span className="text-primary underline">Voir</span>
+                              </button>
                             ))}
                           </div>
                         </div>
@@ -1336,7 +1407,7 @@ const AdminNurturing = () => {
               <StatCard
                 label="Étapes évaluées"
                 value={stats.total}
-                hint={`Dont ${stats.exited} sorties (objectif atteint)`}
+                hint={`Dont ${stats.exited} objectifs atteints avant l'envoi`}
               />
               <StatCard
                 label="Étapes envoyées"
@@ -1348,7 +1419,7 @@ const AdminNurturing = () => {
                 label="Vrais échecs"
                 value={stats.failed}
                 tone={stats.failed > 0 ? "err" : "ok"}
-                hint={`${stats.failureRate}% des tentatives · ${stats.skipped} écarts voulus (plafond, désinscription, adresse bloquée)`}
+                hint={`${stats.failureRate}% des tentatives · ${stats.skipped} étapes écartées volontairement (plafond, désinscription, adresse bloquée), une fois par étape`}
               />
               <StatCard
                 label="Parcours créés"
@@ -1556,6 +1627,7 @@ const AdminNurturing = () => {
                 )}
               </CardContent>
             </Card>
+            <AffinityCompletenessCard />
           </TabsContent>
         </Tabs>
       )}
@@ -1569,6 +1641,21 @@ const AdminNurturing = () => {
           sinceIso={sinceIso}
         />
       )}
+
+      <Dialog open={emailPreview !== null} onOpenChange={(v) => { if (!v) setEmailPreview(null); }}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-base">{emailPreview ? labelTemplate(emailPreview.template) : ""}</DialogTitle>
+            {emailPreview?.subject && <p className="text-sm text-muted-foreground">Objet : {emailPreview.subject}</p>}
+            <p className="text-xs text-muted-foreground">Aperçu avec les données d'exemple du gabarit.</p>
+          </DialogHeader>
+          {emailPreview?.loading ? (
+            <Skeleton className="h-[500px]" />
+          ) : (
+            <iframe srcDoc={emailPreview?.html ?? ""} className="w-full h-[500px] border-0" sandbox="" title="Aperçu de l'email" />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={preview !== null} onOpenChange={(v) => { if (!v && !triggering) setPreview(null); }}>
         <AlertDialogContent>

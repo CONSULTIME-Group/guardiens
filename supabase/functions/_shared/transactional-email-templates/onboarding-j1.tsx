@@ -31,6 +31,8 @@ interface OnboardingJ1Props {
   nearbySittersLabel?: string | null
   /** top 3 gardiens compatibles (owner only) */
   topSitters?: TopSitter[]
+  /** cartes gardiens transmises par evaluate-journeys (owner-nearby.ts, lot NUR2) */
+  top_3_sitters?: TopSitter[]
 }
 
 const utm = 'utm_source=email&utm_campaign=onboarding_j1&utm_medium=lifecycle'
@@ -41,10 +43,13 @@ const OnboardingJ1Email = ({
   city,
   nearbySittersLabel,
   topSitters,
+  top_3_sitters,
 }: OnboardingJ1Props) => {
   const name = firstName || ''
   const nearbyLabel = typeof nearbySittersLabel === 'string' && nearbySittersLabel.trim() ? nearbySittersLabel.trim() : null
-  const hasSitters = Array.isArray(topSitters) && topSitters.length > 0
+  // Lot NUR2 : le parcours transmet top_3_sitters ; le bloc ne s'affichait jamais.
+  const sitters = Array.isArray(topSitters) && topSitters.length > 0 ? topSitters : (Array.isArray(top_3_sitters) ? top_3_sitters : [])
+  const hasSitters = sitters.length > 0
   const locationLabel = city ? ` près de ${city}` : ' près de chez vous'
 
   return (
@@ -63,7 +68,7 @@ const OnboardingJ1Email = ({
           {isOwner ? (
             <>
               <Text style={text}>
-                Bienvenue sur {SITE_NAME}. Vos dates, vos animaux, une photo :
+                Bienvenue sur {SITE_NAME}. Vos dates, votre logement, une photo :
                 c'est tout ce qu'il faut pour publier votre première annonce.
                 Guardiens est gratuit.
               </Text>
@@ -78,7 +83,7 @@ const OnboardingJ1Email = ({
                 <>
                   <Heading as="h2" style={h2}>Ces gardiens sont déjà là</Heading>
                   <Section style={cardsSection}>
-                    {topSitters!.slice(0, 3).map((s, i) => (
+                    {sitters.slice(0, 3).map((s, i) => (
                       <Row key={i} style={cardRow}>
                         <Column style={cardAvatarCol}>
                           {s.avatar_url ? (

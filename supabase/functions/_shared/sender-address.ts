@@ -57,11 +57,22 @@ export const FOUNDER_SIGNED_TEMPLATES: readonly string[] = [
   "sitter-encourage-candidature",
 ];
 
+/**
+ * Lot NUR2 (30/11/2026) : un email écrit et signé par Jérémie seul
+ * (« Une question de Jérémie », « je lis chaque réponse moi-même ») part à
+ * son nom. Avant : expéditeur « Guardiens ».
+ */
+export const JEREMIE_SENDER_NAME = "Jérémie, Guardiens";
+export const JEREMIE_SIGNED_TEMPLATES: readonly string[] = ["owner-no-sit-j21"];
+
 /** Nom affiché et adresse de réponse selon le gabarit. */
 export function transactionalSender(templateName: string, siteName: string, fromDomain: string): { from: string; reply_to?: string } {
   if (FOUNDER_CAMPAIGN_TEMPLATES.includes(templateName)) {
     // Nom entre guillemets : la virgule séparerait sinon deux adresses (RFC 5322).
     return { from: `"${FOUNDER_SENDER_NAME}" <noreply@${fromDomain}>`, reply_to: REPLY_TO_ADDRESS };
+  }
+  if (JEREMIE_SIGNED_TEMPLATES.includes(templateName)) {
+    return { from: `"${JEREMIE_SENDER_NAME}" <noreply@${fromDomain}>`, reply_to: REPLY_TO_ADDRESS };
   }
   if (templateName === "contact-reply") {
     return { from: `${siteName} <noreply@${fromDomain}>`, reply_to: CONTACT_REPLY_ADDRESS };
