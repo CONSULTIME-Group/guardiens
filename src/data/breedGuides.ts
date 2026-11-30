@@ -52,6 +52,16 @@ export const BREED_GUIDES: Record<string, BreedGuide> = {
   "dog|berger hollandais": { file: "guide-berger-hollandais-guardiens.pdf", label: "du berger hollandais" },
   "dog|berger roumain": { file: "guide-berger-roumain-guardiens.pdf", label: "du berger roumain" },
   "dog|bichon frisé": { file: "guide-bichon-frise-guardiens.pdf", label: "du bichon frisé" },
+  "dog|bichon maltais": { file: "guide-bichon-maltais-guardiens.pdf", label: "du bichon maltais" },
+  "dog|cane corso": { file: "guide-cane-corso-guardiens.pdf", label: "du cane corso" },
+  "dog|cocker américain": { file: "guide-cocker-americain-guardiens.pdf", label: "du cocker américain" },
+  "dog|cocker anglais": { file: "guide-cocker-anglais-guardiens.pdf", label: "du cocker anglais" },
+  "dog|dalmatien": { file: "guide-dalmatien-guardiens.pdf", label: "du dalmatien" },
+  "dog|dogue allemand": { file: "guide-dogue-allemand-guardiens.pdf", label: "du dogue allemand" },
+  "dog|épagneul breton": { file: "guide-epagneul-breton-guardiens.pdf", label: "de l'épagneul breton" },
+  "dog|jack russell": { file: "guide-jack-russell-guardiens.pdf", label: "du Jack Russell terrier" },
+  "dog|malamute d'alaska": { file: "guide-malamute-d-alaska-guardiens.pdf", label: "du malamute d'Alaska" },
+  "dog|saint-bernard": { file: "guide-saint-bernard-guardiens.pdf", label: "du saint-bernard" },
 };
 
 export const BREED_GUIDES_DIR = "/guides-races";
