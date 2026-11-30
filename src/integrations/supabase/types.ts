@@ -2576,6 +2576,96 @@ export type Database = {
         }
         Relationships: []
       }
+      _backup_articles_race3_20261129: {
+        Row: {
+          admin_notes: string | null
+          author_name: string | null
+          canonical_url: string | null
+          category: string | null
+          city: string | null
+          content: string | null
+          cover_image_url: string | null
+          cover_image_url_backup: string | null
+          created_at: string | null
+          excerpt: string | null
+          hero_image_alt: string | null
+          id: string | null
+          internal_links: Json | null
+          meta_description: string | null
+          meta_title: string | null
+          noindex: boolean | null
+          published: boolean | null
+          published_at: string | null
+          region: string | null
+          related_breed: string | null
+          related_city: string | null
+          search_tsv: unknown
+          seo_dirty_at: string | null
+          slug: string | null
+          tags: string[] | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          author_name?: string | null
+          canonical_url?: string | null
+          category?: string | null
+          city?: string | null
+          content?: string | null
+          cover_image_url?: string | null
+          cover_image_url_backup?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          hero_image_alt?: string | null
+          id?: string | null
+          internal_links?: Json | null
+          meta_description?: string | null
+          meta_title?: string | null
+          noindex?: boolean | null
+          published?: boolean | null
+          published_at?: string | null
+          region?: string | null
+          related_breed?: string | null
+          related_city?: string | null
+          search_tsv?: unknown
+          seo_dirty_at?: string | null
+          slug?: string | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          author_name?: string | null
+          canonical_url?: string | null
+          category?: string | null
+          city?: string | null
+          content?: string | null
+          cover_image_url?: string | null
+          cover_image_url_backup?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          hero_image_alt?: string | null
+          id?: string | null
+          internal_links?: Json | null
+          meta_description?: string | null
+          meta_title?: string | null
+          noindex?: boolean | null
+          published?: boolean | null
+          published_at?: string | null
+          region?: string | null
+          related_breed?: string | null
+          related_city?: string | null
+          search_tsv?: unknown
+          seo_dirty_at?: string | null
+          slug?: string | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       _backup_articles_saisons_20261017: {
         Row: {
           admin_notes: string | null
@@ -8067,6 +8157,387 @@ export type Database = {
         Relationships: []
       }
       _backup_breed_content_20260825: {
+        Row: {
+          alimentation: string | null
+          breed: string | null
+          compatibility: string | null
+          difficulty_level: string | null
+          exercise_needs: string | null
+          generated_at: string | null
+          grooming: string | null
+          health_notes: string | null
+          id: string | null
+          ideal_for: string | null
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
+          rich_content: string | null
+          sitter_tips: string | null
+          species: string | null
+          stranger_behavior: string | null
+          temperament: string | null
+        }
+        Insert: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Update: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Relationships: []
+      }
+      _backup_breed_profiles_race2_20261129: {
+        Row: {
+          alimentation: string | null
+          backed_up_at: string | null
+          breed: string | null
+          compatibility: string | null
+          difficulty_level: string | null
+          exercise_needs: string | null
+          generated_at: string | null
+          grooming: string | null
+          health_notes: string | null
+          id: string | null
+          ideal_for: string | null
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
+          rich_content: string | null
+          sitter_tips: string | null
+          species: string | null
+          stranger_behavior: string | null
+          temperament: string | null
+        }
+        Insert: {
+          alimentation?: string | null
+          backed_up_at?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Update: {
+          alimentation?: string | null
+          backed_up_at?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Relationships: []
+      }
+      _backup_breed_profiles_race3_20261129: {
+        Row: {
+          alimentation: string | null
+          breed: string | null
+          compatibility: string | null
+          difficulty_level: string | null
+          exercise_needs: string | null
+          generated_at: string | null
+          grooming: string | null
+          health_notes: string | null
+          id: string | null
+          ideal_for: string | null
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
+          rich_content: string | null
+          sitter_tips: string | null
+          species: string | null
+          stranger_behavior: string | null
+          temperament: string | null
+        }
+        Insert: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Update: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Relationships: []
+      }
+      _backup_breed_profiles_race9a_20261130: {
+        Row: {
+          alimentation: string | null
+          breed: string | null
+          compatibility: string | null
+          difficulty_level: string | null
+          exercise_needs: string | null
+          generated_at: string | null
+          grooming: string | null
+          health_notes: string | null
+          id: string | null
+          ideal_for: string | null
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
+          rich_content: string | null
+          sitter_tips: string | null
+          species: string | null
+          stranger_behavior: string | null
+          temperament: string | null
+        }
+        Insert: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Update: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Relationships: []
+      }
+      _backup_breed_profiles_race9b_20261130: {
+        Row: {
+          alimentation: string | null
+          breed: string | null
+          compatibility: string | null
+          difficulty_level: string | null
+          exercise_needs: string | null
+          generated_at: string | null
+          grooming: string | null
+          health_notes: string | null
+          id: string | null
+          ideal_for: string | null
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
+          rich_content: string | null
+          sitter_tips: string | null
+          species: string | null
+          stranger_behavior: string | null
+          temperament: string | null
+        }
+        Insert: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Update: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Relationships: []
+      }
+      _backup_breed_profiles_race9c_20261130: {
+        Row: {
+          alimentation: string | null
+          breed: string | null
+          compatibility: string | null
+          difficulty_level: string | null
+          exercise_needs: string | null
+          generated_at: string | null
+          grooming: string | null
+          health_notes: string | null
+          id: string | null
+          ideal_for: string | null
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
+          rich_content: string | null
+          sitter_tips: string | null
+          species: string | null
+          stranger_behavior: string | null
+          temperament: string | null
+        }
+        Insert: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Update: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Relationships: []
+      }
+      _backup_breed_profiles_race9d_20261130: {
         Row: {
           alimentation: string | null
           breed: string | null
@@ -22983,6 +23454,10 @@ export type Database = {
           p_member_message?: string
         }
         Returns: undefined
+      }
+      respond_sit_invitation: {
+        Args: { p_invitation_id: string; p_message?: string }
+        Returns: Json
       }
       respond_sit_proposal: {
         Args: { p_accept: boolean; p_invitation_id: string; p_message?: string }
