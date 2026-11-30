@@ -15,7 +15,7 @@ describe("RACE9 lot E : dix chats", () => {
       expect(o, b).toBeTruthy();
       expect(o.title.length, `${b} title`).toBeLessThanOrEqual(48);
       expect(o.description.length, `${b} desc`).toBeLessThanOrEqual(155);
-      expect(`${o.title}${o.h1}${o.description}`).not.toMatch(/[—–]/);
+      expect(`${o.title}${o.h1}${o.description}`).not.toMatch(/[\u2014\u2013]/);
     }
   });
 
