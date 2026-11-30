@@ -1,6 +1,4 @@
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import { HOME_FEATURED_MAX } from "@/lib/homeFeatured";
-import { useHomeFeatured } from "@/hooks/useHomeFeatured";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { createSeqGuard } from "@/lib/admin/requestSeq";
@@ -20,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { AlertTriangle, Search, Eye, XCircle, Star, StickyNote, RotateCcw, User, Calendar, MapPin, ChevronRight } from "lucide-react";
+import { AlertTriangle, Search, Eye, XCircle, Star, RotateCcw, User, Calendar, MapPin, ChevronRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { getCountryName } from "@/lib/countries";
 import { avatarImageUrl } from "@/lib/storageImage";
@@ -61,12 +59,9 @@ const AdminSitsManagement = () => {
   const [statsBySit, setStatsBySit] = useState<Record<string, { views: number; messages: number }>>({});
   const [cancelModal, setCancelModal] = useState<{ open: boolean; id: string; type: string; reason: string }>({ open: false, id: "", type: "", reason: "" });
   const [cancelling, setCancelling] = useState(false);
-  const [noteModal, setNoteModal] = useState<{ open: boolean; id: string; note: string }>({ open: false, id: "", note: "" });
   const [forceCompleteModal, setForceCompleteModal] = useState<{ open: boolean; sit: any | null }>({ open: false, sit: null });
   const [forcingComplete, setForcingComplete] = useState(false);
   const [writeTarget, setWriteTarget] = useState<WriteToMemberTarget | null>(null);
-  // Lots VIT2, VIT3 et VIT3b : annonces à la une de la home (hook partagé avec la page Annonces).
-  const { featuredIds: featuredSitIds, toggleHomeFeatured } = useHomeFeatured();
 
   // Sheet state
   const [selectedSit, setSelectedSit] = useState<any | null>(null);
@@ -188,7 +183,8 @@ const AdminSitsManagement = () => {
       userId,
       userName: first || (role === "owner" ? "le propriétaire" : "le gardien"),
       sitId: sit.id,
-      channel: "message",
+      // Email signé : seul canal qui porte le lien vers le formulaire d'avis.
+      channel: "email",
       link: { linkLabel: "Déposer mon avis", linkUrl: `https://guardiens.fr/review/${sit.id}` },
       drafts: memberMessageDrafts("review_missing", { name: first, city, otherName: role === "owner" ? sitter?.firstName : ownerFirst, reviewRole: role }),
       context: { lines: [`${sit.title || "Garde sans titre"}${city ? `, ${city}` : ""}.`, reviewFollowupLine(sit, "completed", reviews[sit.id] || { owner: false, sitter: false }) || ""].filter(Boolean) },
@@ -533,17 +529,6 @@ const AdminSitsManagement = () => {
                       <Button variant="ghost" size="icon" title="Voir le dossier" aria-label="Voir le dossier" onClick={() => openSitSheet(sit)}>
                         <Eye className="h-4 w-4" />
                       </Button>
-                      {sit._type === "sit" && sit.status === "published" && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title={featuredSitIds.has(sit.id) ? "Retirer de la une de la home" : `Mettre à la une de la home (${HOME_FEATURED_MAX} au plus)`}
-                          aria-pressed={featuredSitIds.has(sit.id)}
-                          onClick={() => toggleHomeFeatured(sit.id)}
-                        >
-                          <Star className={`h-4 w-4 ${featuredSitIds.has(sit.id) ? "fill-primary text-primary" : "text-muted-foreground"}`} />
-                        </Button>
-                      )}
                       {isOverdue && (
                         <Button variant="ghost" size="icon" title="Forcer fin" onClick={() => setForceCompleteModal({ open: true, sit })} disabled={forcingComplete && forceCompleteModal.sit?.id === sit.id}>
                           <RotateCcw className="h-4 w-4 text-primary" />
