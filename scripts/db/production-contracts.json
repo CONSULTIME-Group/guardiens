@@ -45,6 +45,20 @@
       ]
     },
     {
+      "migration": "0117_gr1b_google_review_prompts.sql",
+      "description": "La table des invitations à l'avis Google est protégée par RLS, fermée aux visiteurs et limitée à trois politiques du membre",
+      "checks": [
+        {
+          "name": "rls_et_droits",
+          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.google_review_prompts'::regclass) AND NOT has_table_privilege('anon', 'public.google_review_prompts', 'SELECT') AND has_table_privilege('authenticated', 'public.google_review_prompts', 'SELECT') AS ok"
+        },
+        {
+          "name": "trois_politiques",
+          "sql": "SELECT (SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'google_review_prompts') = 3 AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0118_meta4_ville_depuis_code_postal.sql",
       "description": "Profil Chazay-d'Azergues (69380) repris : ville écrite depuis le code postal",
       "checks": [
