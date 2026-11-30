@@ -10,8 +10,9 @@
  *    pas la France.
  *  - Hors de France : pays du lieu résolu connu et différent de "FR" (règle de
  *    /annonces/international, src/lib/intlSitSearch.ts).
- *  - Lieu de garde : profil public du propriétaire (ville, pays, département
- *    ou code postal), repli sur l'annonce seulement si ville ou pays manque.
+ *  - Lieu de garde : commune de l'annonce quand elle en nomme une autre que
+ *    le profil du propriétaire, sinon profil public du propriétaire, repli sur
+ *    l'annonce si la ville du profil manque (lot RCH11). Voir resolveSitPlace.
  */
 
 /** Codes pays servis comme France. */
@@ -64,25 +65,44 @@ export function isFranceCountry(code: string | null | undefined): boolean {
   return FRANCE_COUNTRY_CODES.includes((code ?? "").trim().toUpperCase());
 }
 
+/** Nom de commune réduit à ses lettres (accents, casse, chiffres, tirets et espaces retirés). */
+export const communeKey = (v: unknown): string =>
+  cleanPlaceText(v)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\bst\b/g, "saint")
+    .replace(/\bste\b/g, "sainte")
+    .replace(/[^a-z]/g, "");
+
 /**
- * Lieu de garde (décision Jérémie, 10/10/2026 : « la ville du proprio c'est la
- * base »). Source PRINCIPALE = profil public du propriétaire (ville + pays,
- * département ou code postal du même profil). Repli entier sur l'annonce
- * seulement si la localisation du propriétaire est incomplète (ville ou pays
- * absent). Les deux sources ne sont jamais mélangées : pas de département
- * d'annonce accolé à la ville du propriétaire, pas de pays FR déduit.
+ * Lieu de garde (lot RCH11, décision de Jérémie du 30/11/2026 : « si
+ * l'annonce dit Marlhes, c'est Marlhes » ; remplace la règle du 10/10/2026
+ * « la ville du proprio c'est la base »).
+ *  - L'annonce nomme une autre commune que le profil du propriétaire : la
+ *    commune de l'annonce, avec le pays de l'annonce (sinon celui du profil) ;
+ *    département non repris, car sits.departement_code est recopié du profil
+ *    par trg_sits_departement_code et désignerait le département du domicile.
+ *  - Même commune écrite autrement (« Vabres l'abbaye », « Brassac 82 ») ou
+ *    annonce sans ville : le profil du propriétaire (ville, pays, département
+ *    ou code postal du même profil), écrit proprement.
+ *  - Profil sans ville : repli entier sur l'annonce.
+ * Jamais de pays FR déduit d'un pays absent.
  */
 export function resolveSitPlace(s: SitPlaceInput): SitPlace {
   const o = s.owner ?? null;
   const oCity = cleanPlaceText(o?.city);
   const oCountry = cleanPlaceText(o?.country).toUpperCase() || null;
+  const sCity = cleanPlaceText(s.city);
+  const sCountry = cleanPlaceText(s.country).toUpperCase() || null;
+  if (sCity && oCity && communeKey(sCity) && communeKey(sCity) !== communeKey(oCity)) {
+    return { city: sCity, country: sCountry || oCountry, dept: null, source: "sit" };
+  }
   if (oCity) {
-    const country = oCountry || cleanPlaceText(s.country).toUpperCase() || null;
+    const country = oCountry || sCountry;
     const dept = isFranceCountry(country) ? normDept(o?.departement_code) ?? deptFromPostalStrict(o?.postal_code) : null;
     return { city: oCity, country, dept, source: "owner" };
   }
-  const sCity = cleanPlaceText(s.city);
-  const sCountry = cleanPlaceText(s.country).toUpperCase() || null;
   if (sCity || sCountry) {
     const dept = isFranceCountry(sCountry) ? normDept(s.departement_code) : null;
     return { city: sCity || null, country: sCountry, dept, source: "sit" };

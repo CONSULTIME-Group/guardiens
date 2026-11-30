@@ -30,7 +30,7 @@ const sit = (id: string, extra: any = {}) => ({
   ...extra,
 });
 const data = () => ({
-  open: [sit("a"), sit("b", { user_id: "o2" }), sit("c", { user_id: "o3", end_date: "2026-01-01" }), sit("d", { user_id: "o4" })],
+  open: [sit("a"), sit("b", { user_id: "o2" }), sit("c", { user_id: "o3", end_date: "2026-01-01" }), sit("d", { user_id: "o4", city: "Québec" })],
   closed: [{ id: "z", user_id: "o1", title: "Close", slug: "close", status: "completed", city: "Vialas", country: "FR", departement_code: "48", cover_photo_url: null }],
   owners: [owner("o1"), owner("o2", { identity_verified: false }), owner("o3"), owner("o4", { city: "Québec", country: "CA", departement_code: null, postal_code: null })],
   gallery: [], pets: [{ id: "pt", species: "cat", name: "Mina", property_id: "p-a" }, { id: "pt2", species: "cat", name: "Zou", property_id: "p-a" }],
@@ -45,7 +45,7 @@ describe("modèle du premier affichage (lot perf 4)", () => {
     expect(m.active.map((s) => s.id)).toEqual(["a", "b"]); // c passée, d au Québec (lieu du propriétaire), z terminée
     expect(m.inactiveCount).toBe(2);
     expect(m.openCount).toBe(3); // pays de l'annonce FR, ouvertes (a, b, d)
-    expect(m.citiesCount).toBe(1);
+    expect(m.citiesCount).toBe(2); // Vialas et Québec (villes des annonces ouvertes)
     expect(m.intlCount).toBe(1);
   });
 

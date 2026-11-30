@@ -15,6 +15,7 @@ import { projetMetaLine, projetNatureLabel } from "@/lib/projets";
 import { STARTED_SIT_NOTICE, isStartedOpenSit } from "@/lib/sitStarted";
 import { petSpeciesCountLabel } from "@/lib/petLabels";
 import { isNewlyPublished, publishedAgoLabel } from "@/lib/publishedAgo";
+import { parisTodayIso } from "@/lib/sitSearchRules";
 
 
 import { PawPrint, Cat, Bird } from "lucide-react";
@@ -151,9 +152,16 @@ const SearchListingCard = ({
 
   const isClickable = (isDemo || hasAccess || isPublicContext || isAuthenticated);
 
+  // Lot RCH10 : l'année s'affiche dès que la garde finit une autre année que
+  // l'année en cours (« 9 janv. → 20 janv. 2027 »).
+  const endYear = typeof item.end_date === "string" ? item.end_date.slice(0, 4) : null;
+  const yearSuffix = endYear && /^\d{4}$/.test(endYear) && endYear !== parisTodayIso().slice(0, 4) ? ` ${endYear}` : "";
   const dateLabel = !isMission && item.start_date
-    ? `${formatDate(item.start_date)} → ${formatDate(item.end_date)}`
+    ? `${formatDate(item.start_date)} → ${formatDate(item.end_date)}${yearSuffix}`
     : null;
+  const photoAlt = isMission
+    ? ""
+    : `Photo de la garde${commune ? ` à ${commune}` : ""}${item.title?.trim() ? ` : ${item.title.trim()}` : ""}`;
 
   const missionCategoryLabel: Record<string, string> = {
     garden: "Jardin",
@@ -358,9 +366,13 @@ const SearchListingCard = ({
         {coverPhoto ? (
           <img
             src={storageImageUrl(coverPhoto, { width: 880, height: 660 })}
-            alt=""
+            // Lot RCH10 : texte alternatif lu par les moteurs (/annonces est indexée).
+            alt={photoAlt}
             className={`w-full h-full object-cover transition-transform duration-[900ms] ease-out ${isClickable ? "group-hover:scale-[1.03]" : ""}`}
-            loading="lazy"
+            // Lot RCH10 : la première photo est l'élément principal de l'écran,
+            // chargée tout de suite et en priorité ; les suivantes à la demande.
+            loading={listIndex === 0 ? "eager" : "lazy"}
+            {...({ fetchpriority: listIndex === 0 ? "high" : "auto" } as any)}
             onLoad={listIndex === 0 && !isDemo ? () => markMilestone("FIRST_CARD_PHOTO") : undefined}
           />
         ) : (
@@ -447,6 +459,8 @@ const SearchListingCard = ({
                 variant="numeric"
                 trackingContext="search_listing"
                 trackingId={item.id}
+                // Lot RCH10 : zone de toucher portée à 44 px sans changer le dessin.
+                className="relative after:absolute after:-inset-x-1 after:-inset-y-3 after:content-['']"
               />
             )}
             {isOutOfZone && (

@@ -126,8 +126,8 @@ describe("A5 · périmètre aligné sur la règle du site", () => {
     expect(read("src/lib/sitSearchRules.ts")).toContain("supabase/functions/_shared/sit-place");
     expect(read("supabase/functions/_shared/alma-truth.ts")).toContain('from "./sit-place.ts"');
   });
-  it("lieu du propriétaire d'abord, comme le site", () => {
-    const row = { country: "FR", city: "Lyon", owner: { city: "Papeete", country: "PF" } };
+  it("même lieu que le site : profil du propriétaire pour une même commune (RCH11)", () => {
+    const row = { country: "FR", city: "papeete", owner: { city: "Papeete", country: "PF" } };
     expect(siteRules.isFrancePlace(row)).toBe(false);
     expect(truth.hasForeignSits([row])).toBe(true);
   });

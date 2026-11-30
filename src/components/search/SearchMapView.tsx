@@ -142,7 +142,11 @@ const SearchMapView = ({
       if (!node) return;
       const top = node.getBoundingClientRect().top;
       const available = window.innerHeight - top - bottomReserve(isMobile);
-      setMapHeight(Math.max(320, Math.round(available)));
+      // Lot RCH10 : au bureau, la vue « Liste et carte » occupe au moins les
+      // trois quarts de l'écran, même quand elle commence bas dans la page
+      // (/annonces et son en-tête éditorial).
+      const floor = isMobile ? 320 : Math.max(560, Math.round(window.innerHeight * 0.75));
+      setMapHeight(Math.max(floor, Math.round(available)));
     };
     measure();
     window.addEventListener("resize", measure);
@@ -185,9 +189,15 @@ const SearchMapView = ({
     .map((item) => getCoords(item))
     .filter((c): c is { lat: number; lng: number } => !!c);
 
+  // Lot RCH10 : le cadrage suit les repères de métropole quand il y en a au
+  // moins deux ; un repère d'outre-mer reste affiché (fond monde) sans tirer
+  // la vue sur toute la planète.
+  const isMetro = (c: { lat: number; lng: number }) => c.lat >= 41 && c.lat <= 51.5 && c.lng >= -5.5 && c.lng <= 10;
+  const metroCoords = visibleCoords.filter(isMetro);
+  const frameCoords = metroCoords.length >= 2 ? metroCoords : visibleCoords;
   let bounds: L.LatLngBoundsExpression | null = null;
-  if (visibleCoords.length >= 2) {
-    bounds = visibleCoords.map((c) => [c.lat, c.lng]) as L.LatLngBoundsExpression;
+  if (frameCoords.length >= 2) {
+    bounds = frameCoords.map((c) => [c.lat, c.lng]) as L.LatLngBoundsExpression;
   } else if (visibleCoords.length === 1 && userCoords) {
     bounds = [
       [visibleCoords[0].lat, visibleCoords[0].lng],
@@ -209,10 +219,11 @@ const SearchMapView = ({
 
   return (
     <div ref={shellRef} className="flex flex-col md:flex-row" style={{ height: mapHeight }}>
-      <div className="hidden md:block md:w-1/2 overflow-y-auto p-4 border-r border-border">
+      <div className="hidden md:block md:w-1/2 xl:w-[56%] overflow-y-auto p-4 xl:p-6 border-r border-border">
         {/* Colonne liste : les cartes gardent leur largeur de grille, sinon la
             photo s'étire sur toute la demi largeur de l'écran. */}
-        <div className="mx-auto w-full max-w-sm space-y-3">
+        {/* Lot RCH10 : deux colonnes de cartes sur grand écran (vue « Liste et carte »). */}
+        <div className="mx-auto w-full max-w-sm xl:max-w-none grid grid-cols-1 xl:grid-cols-2 gap-x-5 gap-y-6">
           {/* Lot L1 : en annonces de garde, la liste suit le même mode que les
               repères (actives ou toutes). */}
           {(tab === "sits" ? visibleResults : results).map(renderCard)}
@@ -222,7 +233,7 @@ const SearchMapView = ({
       {/* Attribution IGN en bas à droite, en petite police. Le zoom vit en
           haut à droite sur grand écran, et disparaît sur mobile où le
           pincement suffit et où le coin bas est déjà occupé. */}
-      <div className="w-full md:w-1/2 relative flex-1 min-h-0 [&_.leaflet-control-attribution]:text-[10px]">
+      <div className="w-full md:w-1/2 xl:w-[44%] relative flex-1 min-h-0 [&_.leaflet-control-attribution]:text-[10px]">
         <MapErrorBoundary>
         <MapContainer
           center={center}

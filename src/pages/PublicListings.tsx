@@ -11,6 +11,7 @@ import PublicFooter from "@/components/layout/PublicFooter";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { supabase } from "@/integrations/supabase/client";
 import { applyOpenSitFilter } from "@/lib/sitSearchRules";
+import { isSitRichEnough } from "@/lib/sitIndexability";
 import { fetchIntlOpenSits } from "@/lib/intlSitSearch";
 import { endBootListings, takeBootListingsCounts } from "@/lib/listingsPrefetch";
 import type { ShownListState } from "@/components/search/SearchSitter";
@@ -35,9 +36,38 @@ export default function PublicListings() {
   // Prérendu : « prête » seulement hors chargement. Callback stable.
   const [listState, setListState] = useState<ShownListState | null>(null);
   const onListChange = useCallback((s: ShownListState) => setListState(s), []);
-  const listReady = !!listState && listState.status !== "loading";
   const listError = listState?.status === "error";
-  const shown = listState?.status === "ready" ? listState.items : [];
+  const shownAll = listState?.status === "ready" ? listState.items : [];
+  // Lot RCH10 (30/11/2026) : l'ItemList ne cite que les fiches indexables, même
+  // règle de richesse que la fiche et le sitemap (src/lib/sitIndexability) :
+  // une fiche en noindex citée dans la liste envoyait un signal contradictoire.
+  // null = lecture en cours ; en cas d'échec, la liste reste entière.
+  const shownIdsKey = shownAll.map((s) => s.id ?? "").join(",");
+  const [rich, setRich] = useState<{ key: string; ids: Set<string> } | null>(null);
+  useEffect(() => {
+    const ids = shownAll.map((s) => s.id).filter((v): v is string => !!v);
+    if (ids.length === 0) { setRich({ key: shownIdsKey, ids: new Set() }); return; }
+    let cancelled = false;
+    (async () => {
+      let keep = new Set(ids);
+      try {
+        const { data, error } = await supabase
+          .from("sits")
+          .select("id, title, owner_message, daily_routine, specific_expectations")
+          .in("id", ids);
+        if (error) throw error;
+        keep = new Set((data || []).filter((r: any) => isSitRichEnough(r)).map((r: any) => r.id as string));
+      } catch { /* liste entière */ }
+      if (!cancelled) setRich({ key: shownIdsKey, ids: keep });
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownIdsKey]);
+  // La liste n'est prête qu'avec le tri de richesse de ces cartes-là, jamais
+  // celui d'une liste précédente (prérendu).
+  const richCurrent = rich && rich.key === shownIdsKey ? rich.ids : null;
+  const shown = richCurrent ? shownAll.filter((s) => !s.id || richCurrent.has(s.id)) : [];
+  const listReady = !!listState && listState.status !== "loading" && (listState.status === "error" || richCurrent !== null);
   // undefined = compte en cours : la pastille mobile garde sa place (aucun
   // saut de la page à son arrivée, lot perf 4).
   // Lot perf 4 : compteurs du premier affichage, s'il a eu lieu (visiteur).

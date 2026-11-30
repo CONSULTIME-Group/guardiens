@@ -8,10 +8,11 @@
  *  - Ouverte : publiée, candidatures acceptées, fin >= aujourd'hui (Europe/Paris,
  *    date de fin incluse) ou fin non renseignée.
  *  - France : country === "FR" strictement. Un pays absent n'est pas la France.
- *  - Lieu de garde : profil public du propriétaire (ville, pays, département
- *    ou code postal), repli sur l'annonce seulement si ville ou pays manque.
- *    Voir resolveSitPlace. (Historique : la première version de L1 situait
- *    sur l'annonce, requalifiée par décision produit du 10/10/2026.)
+ *  - Lieu de garde : commune de l'annonce quand elle en nomme une autre que
+ *    le profil du propriétaire, sinon profil public du propriétaire, repli sur
+ *    l'annonce si la ville du profil manque. Voir resolveSitPlace.
+ *    (Historique : annonce d'abord en L1, propriétaire d'abord du 10/10/2026
+ *    au 30/11/2026, commune de l'annonce d'abord depuis le lot RCH11.)
  *  - Rayon : uniquement les annonces dont les coordonnées approximatives de la
  *    commune sont vérifiées et à une distance <= rayon. Aucune autre inclusion.
  */

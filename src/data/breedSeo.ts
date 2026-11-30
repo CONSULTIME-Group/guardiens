@@ -348,6 +348,67 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     description:
       "Yorkshire terrier : 13,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
   },
+  // Lot RACE9 (30/11/2026) : lot E, dix chats, standards LOOF et longévité VetCompass.
+  "cat|abyssin": {
+    title: "Abyssin : caractère, espérance de vie et garde",
+    h1: "Abyssin : caractère, espérance de vie et garde",
+    description:
+      "Abyssin : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|bleu de russe": {
+    title: "Bleu russe : caractère et espérance de vie",
+    h1: "Bleu russe : caractère, espérance de vie et garde",
+    description:
+      "Bleu russe : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|bombay": {
+    title: "Bombay : caractère, espérance de vie et garde",
+    h1: "Bombay : caractère, espérance de vie et garde",
+    description:
+      "Bombay : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|british shorthair": {
+    title: "British shorthair : caractère et garde",
+    h1: "British shorthair : caractère, espérance de vie et garde",
+    description:
+      "British shorthair : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|burmese": {
+    title: "Burmese : caractère, espérance de vie et garde",
+    h1: "Burmese : caractère, espérance de vie et garde",
+    description:
+      "Burmese : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|chartreux": {
+    title: "Chartreux : caractère, espérance de vie et garde",
+    h1: "Chartreux : caractère, espérance de vie et garde",
+    description:
+      "Chartreux : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|chat des forêts norvégiennes": {
+    title: "Chat des forêts norvégiennes : fiche et garde",
+    h1: "Chat des forêts norvégiennes : caractère, espérance de vie et garde",
+    description:
+      "Chat des forêts norvégiennes : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "cat|cornish rex": {
+    title: "Cornish rex : caractère et espérance de vie",
+    h1: "Cornish rex : caractère, espérance de vie et garde",
+    description:
+      "Cornish rex : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|devon rex": {
+    title: "Devon rex : caractère, espérance de vie et garde",
+    h1: "Devon rex : caractère, espérance de vie et garde",
+    description:
+      "Devon rex : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|écaille de tortue": {
+    title: "Chat écaille de tortue : caractère et garde",
+    h1: "Chat écaille de tortue : caractère, espérance de vie et garde",
+    description:
+      "Chat écaille de tortue : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
 };
 
 export const breedSeoOverride = (species: string, breed: string): BreedSeoOverride | null =>

@@ -13,7 +13,12 @@ const owner = (extra: Record<string, unknown> = {}) => ({
 
 describe("point d'une annonce tiré du profil (lot H4)", () => {
   it("lieu du profil avec coordonnées : point du profil", () => {
-    expect(profilePlacePoint({ city: "Autre", country: "FR", owner: owner() })).toEqual({ lat: 44.33, lng: 3.91 });
+    expect(profilePlacePoint({ city: "vialas", country: "FR", owner: owner() })).toEqual({ lat: 44.33, lng: 3.91 });
+    expect(profilePlacePoint({ city: null, country: "FR", owner: owner() })).toEqual({ lat: 44.33, lng: 3.91 });
+  });
+
+  it("RCH11 : l'annonce nomme une autre commune, jamais le point du profil", () => {
+    expect(profilePlacePoint({ city: "Autre", country: "FR", owner: owner() })).toBeNull();
   });
 
   it("profil sans coordonnées : null, le géocodage prend le relais", () => {
