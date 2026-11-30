@@ -60,8 +60,9 @@ describe("VIT3 : trois annonces à la une", () => {
     // Lot ANN-7 : une seule pastille, posée sur la vignette commune à la ligne et à la carte.
     expect(listings.match(/data-testid="listing-home-featured"/g)).toHaveLength(1);
     expect(listings.slice(listings.indexOf("const coverThumb"), listings.indexOf("const rowPlan"))).toContain('data-testid="listing-home-featured"');
+    // Lot GAR1 (30/11/2026) : la page Gardes ne lit plus d'annonce publiée, l'étoile y était morte et en sort.
     const sits = read("src/pages/admin/AdminSitsManagement.tsx");
-    expect(sits).toContain("useHomeFeatured()");
+    expect(sits).not.toContain("useHomeFeatured");
     expect(sits).not.toMatch(/featuredSitId\b/);
   });
 

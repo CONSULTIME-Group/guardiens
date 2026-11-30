@@ -7,7 +7,7 @@ import data_all as D
 SRC_PDSA_HEAT = "PDSA, premiers gestes en cas de coup de chaleur"
 def art(s):
     c = s["court"]
-    return ("l'", "de l'") if c[0].lower() in "aeiouyâàéèêîôû" else ("le ", "du ")
+    return ("l'", "de l'") if c[0].lower() in "aeiouâàéèêîôû" else ("le ", "du ")
 
 def fiche_md(s):
     LE, DE = art(s)

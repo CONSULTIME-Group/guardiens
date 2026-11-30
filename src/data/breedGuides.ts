@@ -62,6 +62,16 @@ export const BREED_GUIDES: Record<string, BreedGuide> = {
   "dog|jack russell": { file: "guide-jack-russell-guardiens.pdf", label: "du Jack Russell terrier" },
   "dog|malamute d'alaska": { file: "guide-malamute-d-alaska-guardiens.pdf", label: "du malamute d'Alaska" },
   "dog|saint-bernard": { file: "guide-saint-bernard-guardiens.pdf", label: "du saint-bernard" },
+  "dog|setter anglais": { file: "guide-setter-anglais-guardiens.pdf", label: "du setter anglais" },
+  "dog|setter irlandais": { file: "guide-setter-irlandais-guardiens.pdf", label: "du setter irlandais" },
+  "dog|shiba inu": { file: "guide-shiba-inu-guardiens.pdf", label: "du shiba inu" },
+  "dog|shih tzu": { file: "guide-shih-tzu-guardiens.pdf", label: "du shih tzu" },
+  "dog|springer anglais": { file: "guide-springer-anglais-guardiens.pdf", label: "du springer anglais" },
+  "dog|staffordshire bull terrier": { file: "guide-staffordshire-bull-terrier-guardiens.pdf", label: "du staffordshire bull terrier" },
+  "dog|teckel": { file: "guide-teckel-guardiens.pdf", label: "du teckel" },
+  "dog|teckel nain": { file: "guide-teckel-nain-guardiens.pdf", label: "du teckel nain" },
+  "dog|terre-neuve": { file: "guide-terre-neuve-guardiens.pdf", label: "du terre-neuve" },
+  "dog|yorkshire terrier": { file: "guide-yorkshire-terrier-guardiens.pdf", label: "du yorkshire terrier" },
 };
 
 export const BREED_GUIDES_DIR = "/guides-races";

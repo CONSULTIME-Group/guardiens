@@ -118,8 +118,8 @@ describe("contenus", () => {
   });
 });
 
-describe("migration 0190", () => {
-  const sql = read("drizzle/migrations/0190_nur2_nurturing_juste.sql");
+describe("migration 0191", () => {
+  const sql = read("drizzle/migrations/0191_nur2_nurturing_juste.sql");
 
   it("étapes 1 et 2 sautées dès 40 %, sortie à la première candidature", () => {
     expect(sql).toContain(`skip_condition = '{"type": "profile_complete", "threshold": 40}'::jsonb`);
@@ -127,6 +127,6 @@ describe("migration 0190", () => {
     expect(sql).toContain("AND st.step_order IN (1, 2);");
     expect(sql).toContain("nur2_nurturing_juste");
     const contracts = JSON.parse(read("scripts/db/production-contracts.json"));
-    expect(contracts.contracts.some((c: { migration: string }) => c.migration === "0190_nur2_nurturing_juste.sql")).toBe(true);
+    expect(contracts.contracts.some((c: { migration: string }) => c.migration === "0191_nur2_nurturing_juste.sql")).toBe(true);
   });
 });

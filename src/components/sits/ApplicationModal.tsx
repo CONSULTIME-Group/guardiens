@@ -33,6 +33,8 @@ import { cowriteEdited, trackCowrite } from "@/lib/alma/cowrite";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
 import { detectRestrictionInText } from "@/lib/detectRestriction";
+import { isLlmRefusal } from "@/lib/detectLlmRefusal";
+import { moderateContent, describeRetainedText, RETENTION_TITLE } from "@/lib/moderation";
 import { publicFirstName } from "@/lib/displayName";
 import AffinityBadge from "@/components/matching/AffinityBadge";
 import TripsPrompt from "@/components/sits/TripsPrompt";
@@ -296,7 +298,9 @@ const ApplicationModal = ({
     // Garde-fou anti-refus IA : ne jamais envoyer un message qui ressemble à
     // une réponse d'échec du générateur (ex : "Je suis désolée, mais je ne
     // peux pas rédiger..."). Voir bug P0 du 15/07/2026.
-    const { isLlmRefusal } = await import("@/lib/detectLlmRefusal");
+    // Import statique (lot ERRFIX du 30/11) : après une publication, un import
+    // dynamique d'un fichier retiré se résolvait à vide et levait « Cannot
+    // destructure property 'isLlmRefusal' ».
     if (isLlmRefusal(message)) {
       toast({
         title: "Message à retravailler",
@@ -309,7 +313,6 @@ const ApplicationModal = ({
     // Modération pré-envoi (content_type "message" : les coordonnées sont autorisées,
     // seule une proposition de paiement direct est interceptée).
     {
-      const { moderateContent, describeRetainedText, RETENTION_TITLE } = await import("@/lib/moderation");
       const verdict = await moderateContent("message", message.trim());
       if (verdict.status === "block") {
         // Lot J2c : décision automatique, règle en cause, examen humain sur demande.
