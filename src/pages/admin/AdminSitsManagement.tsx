@@ -20,6 +20,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { AlertTriangle, Search, Eye, XCircle, Star, RotateCcw, User, Calendar, MapPin, ChevronRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { getCountryName } from "@/lib/countries";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { resolveSitStatusBadge } from "@/lib/sitStatus";
@@ -49,6 +50,7 @@ import { calendarDate } from "@/lib/calendarDate";
 
 const AdminSitsManagement = () => {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [sits, setSits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -336,6 +338,41 @@ const AdminSitsManagement = () => {
   const availableCountries = Array.from(new Set(sits.map(s => s.country || "FR").filter(Boolean))).sort();
   const intlSitsCount = sits.filter(s => !isFrenchCountry(s.country)).length;
 
+  /** Lot GAR1 : état du dossier. Une annulée dit le motif sans répéter le badge du déroulé ; une archivée dit pourquoi elle a quitté les listes. */
+  const dossierBlock = (sit: any) => {
+    const dossier = resolveSitStatusBadge(sit.status);
+    if (sit.status === "cancelled") {
+      const precise = sitSituation(sit);
+      return <p className="text-[11px] text-muted-foreground">{precise.label === "Annulée, motif non renseigné" ? "Motif et auteur non renseignés" : [precise.label, precise.detail].filter(Boolean).join(", ")}</p>;
+    }
+    return (
+      <div>
+        <Badge variant={dossier.variant}>{dossier.label}</Badge>
+        {sit.status === "archived" && <p className="text-[11px] text-muted-foreground mt-0.5">Retirée des listes 30 jours après la fin</p>}
+      </div>
+    );
+  };
+
+  /** Lot GAR1 : avis reçus et relances, ou jour de la première demande. */
+  const reviewsBlock = (sit: any) => {
+    const rev = reviews[sit.id] || { owner: false, sitter: false };
+    if (sit.phase === "cancelled") return <span className="text-muted-foreground">Sans objet, garde annulée</span>;
+    if (sit.phase === "completed") {
+      const line = reviewFollowupLine(sit, sit.phase, rev);
+      return (
+        <>
+          <div>{reviewReceivedLabel("owner", rev.owner)}</div>
+          <div>{reviewReceivedLabel("sitter", rev.sitter)}</div>
+          {line && <div className="text-muted-foreground mt-0.5">{line}</div>}
+        </>
+      );
+    }
+    return <span className="text-muted-foreground">{reviewFollowupLine(sit, sit.phase, rev) ?? "·"}</span>;
+  };
+
+  const datesLabel = (sit: any) =>
+    `${sit.start_date ? format(calendarDate(sit.start_date), "d MMM", { locale: fr }) : "·"} → ${sit.end_date ? format(calendarDate(sit.end_date), "d MMM yy", { locale: fr }) : "·"}`;
+
   const visibleApps = showAllApps ? sheetApplications : sheetApplications.slice(0, 3);
 
   return (
@@ -414,6 +451,43 @@ const AdminSitsManagement = () => {
         </Select>
       </div>
 
+      {isMobile ? (
+        /* Lot GAR1b : au téléphone, une carte par garde (le tableau faisait 1 442 px dans 320 px). */
+        <div className="space-y-3" data-testid="garde-cards">
+          {loadError ? (
+            <p role="alert" className="text-center py-8 text-destructive">{loadError}</p>
+          ) : loading ? (
+            <p className="text-center py-8 text-muted-foreground">Chargement…</p>
+          ) : filtered.length === 0 ? (
+            <p className="text-center py-8 text-muted-foreground">Aucune garde</p>
+          ) : filtered.map((sit) => {
+            const timing = getTimingStatus(sit);
+            const sitter = sitters[sit.id];
+            const city = displayName(listingCity(sit).city);
+            return (
+              <Card key={sit.id} data-testid="garde-card" className={canForceEnd(sit) ? "border-warning-border" : undefined}>
+                <CardContent className="p-4 space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant={timing.variant}>{timing.label}</Badge>
+                    <span className="text-xs text-muted-foreground">{datesLabel(sit)}</span>
+                  </div>
+                  <Link to={listingLiveUrl(sit) ?? `/sits/${sit.id}`} target="_blank" rel="noopener" className="block font-medium line-clamp-2 underline-offset-2 hover:underline">
+                    {sit.title || "Sans titre"}
+                  </Link>
+                  <p className="text-sm text-muted-foreground">
+                    {displayName(sit.owner?.first_name) || "Propriétaire"}
+                    {sitter?.id ? ` avec ${displayName(sitter.firstName || sitter.name)}` : sit.phase === "cancelled" ? ", gardien retiré" : ""}
+                    {city ? ` · ${city}` : ""}
+                  </p>
+                  {sit.status === "cancelled" && dossierBlock(sit)}
+                  <div className="text-xs">{reviewsBlock(sit)}</div>
+                  <Button variant="outline" className="w-full min-h-11" onClick={() => openSitSheet(sit)}>Voir le dossier</Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
       <div className="rounded-lg border bg-card overflow-x-auto">
         <Table>
           <TableHeader>
@@ -423,12 +497,12 @@ const AdminSitsManagement = () => {
               <TableHead>Gardien</TableHead>
               <TableHead>Ville</TableHead>
               <TableHead>Dates</TableHead>
-              <TableHead>Dernière activité</TableHead>
+              <TableHead>Activité</TableHead>
               <TableHead className="text-right whitespace-nowrap">Vues · msg</TableHead>
               <TableHead>Déroulé dans le temps</TableHead>
               <TableHead>État du dossier</TableHead>
               <TableHead>Avis</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-right sticky right-0 bg-card">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -441,7 +515,6 @@ const AdminSitsManagement = () => {
             ) : filtered.map((sit) => {
               const timing = getTimingStatus(sit);
               const sitter = sitters[sit.id];
-              const rev = reviews[sit.id] || { owner: false, sitter: false };
               const isOverdue = canForceEnd(sit);
               return (
                 <TableRow
@@ -484,47 +557,15 @@ const AdminSitsManagement = () => {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                    {sit.start_date ? format(calendarDate(sit.start_date), "d MMM", { locale: fr }) : "·"}
-                    {" → "}
-                    {sit.end_date ? format(calendarDate(sit.end_date), "d MMM yy", { locale: fr }) : "·"}
-                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{datesLabel(sit)}</TableCell>
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                     {sit.updated_at ? formatDistanceToNow(new Date(sit.updated_at), { addSuffix: true, locale: fr }) : "·"}
                   </TableCell>
                   <TableCell className="text-right text-sm font-medium tabular-nums whitespace-nowrap">{statsBySit[sit.id]?.views ?? "·"} · {statsBySit[sit.id]?.messages ?? "·"}</TableCell>
                   <TableCell><Badge variant={timing.variant}>{timing.label}</Badge></TableCell>
-                  <TableCell className="min-w-[140px]">
-                    {(() => {
-                      // Lot GAR1 : une annulée dit le motif sans répéter le badge du déroulé ;
-                      // une archivée dit pourquoi elle a quitté les listes.
-                      const dossier = resolveSitStatusBadge(sit.status);
-                      if (sit.status === "cancelled") {
-                        const precise = sitSituation(sit);
-                        return <p className="text-[11px] text-muted-foreground">{precise.label === "Annulée, motif non renseigné" ? "Motif et auteur non renseignés" : [precise.label, precise.detail].filter(Boolean).join(", ")}</p>;
-                      }
-                      return (
-                        <div>
-                          <Badge variant={dossier.variant}>{dossier.label}</Badge>
-                          {sit.status === "archived" && <p className="text-[11px] text-muted-foreground mt-0.5">Retirée des listes 30 jours après la fin</p>}
-                        </div>
-                      );
-                    })()}
-                  </TableCell>
-                  <TableCell className="text-xs min-w-[160px]" data-testid="garde-reviews-cell">
-                    {sit.phase === "cancelled" ? (
-                      <span className="text-muted-foreground">Sans objet, garde annulée</span>
-                    ) : sit.phase === "completed" ? (
-                      <>
-                        <div>{reviewReceivedLabel("owner", rev.owner)}</div>
-                        <div>{reviewReceivedLabel("sitter", rev.sitter)}</div>
-                        {reviewFollowupLine(sit, sit.phase, rev) && <div className="text-muted-foreground mt-0.5">{reviewFollowupLine(sit, sit.phase, rev)}</div>}
-                      </>
-                    ) : (
-                      <span className="text-muted-foreground">{reviewFollowupLine(sit, sit.phase, rev) ?? "·"}</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell>{dossierBlock(sit)}</TableCell>
+                  <TableCell className="text-xs max-w-[200px]" data-testid="garde-reviews-cell">{reviewsBlock(sit)}</TableCell>
+                  <TableCell className="text-right sticky right-0 bg-card">
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" title="Voir le dossier" aria-label="Voir le dossier" onClick={() => openSitSheet(sit)}>
                         <Eye className="h-4 w-4" />
@@ -547,6 +588,7 @@ const AdminSitsManagement = () => {
           </TableBody>
         </Table>
       </div>
+      )}
 
       {/* Cancel modal */}
       <Dialog open={cancelModal.open} onOpenChange={(o) => !o && setCancelModal({ open: false, id: "", type: "", reason: "" })}>
