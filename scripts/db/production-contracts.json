@@ -1391,6 +1391,24 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM public.nurturing_steps st JOIN public.nurturing_sequences s ON s.id = st.sequence_id WHERE s.key = 'reactivation-d30' AND st.step_order = 2 AND st.template_name = 'reactivation-d60') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0194_sec3_fonctions_visiteurs.sql",
+      "description": "Lot SEC3 du 30/11/2026 : quatre fonctions SECURITY DEFINER sans usage visiteur fermées à anon et PUBLIC, ouvertes à authenticated et service_role",
+      "checks": [
+        {
+          "name": "fermees_aux_visiteurs",
+          "sql": "SELECT bool_and(NOT has_function_privilege('anon', f, 'EXECUTE')) AS ok FROM (VALUES ('public.count_mission_notification_audience(double precision,double precision,integer,text)'::regprocedure), ('public.search_alma_knowledge(text,integer)'::regprocedure), ('public.get_sitter_country_map()'::regprocedure), ('public.mutual_aid_radius_km(uuid,numeric,numeric)'::regprocedure)) AS t(f)"
+        },
+        {
+          "name": "ouvertes_aux_membres_et_au_service",
+          "sql": "SELECT bool_and(has_function_privilege('authenticated', f, 'EXECUTE') AND has_function_privilege('service_role', f, 'EXECUTE')) AS ok FROM (VALUES ('public.count_mission_notification_audience(double precision,double precision,integer,text)'::regprocedure), ('public.search_alma_knowledge(text,integer)'::regprocedure), ('public.get_sitter_country_map()'::regprocedure), ('public.mutual_aid_radius_km(uuid,numeric,numeric)'::regprocedure)) AS t(f)"
+        },
+        {
+          "name": "sans_droit_public",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p, aclexplode(p.proacl) a WHERE p.oid IN ('public.count_mission_notification_audience(double precision,double precision,integer,text)'::regprocedure, 'public.search_alma_knowledge(text,integer)'::regprocedure, 'public.get_sitter_country_map()'::regprocedure, 'public.mutual_aid_radius_km(uuid,numeric,numeric)'::regprocedure) AND a.grantee = 0 AND a.privilege_type = 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
