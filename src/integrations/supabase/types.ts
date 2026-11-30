@@ -8726,6 +8726,69 @@ export type Database = {
         }
         Relationships: []
       }
+      _backup_breed_profiles_race9g_20261130: {
+        Row: {
+          alimentation: string | null
+          breed: string | null
+          compatibility: string | null
+          difficulty_level: string | null
+          exercise_needs: string | null
+          generated_at: string | null
+          grooming: string | null
+          health_notes: string | null
+          id: string | null
+          ideal_for: string | null
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
+          rich_content: string | null
+          sitter_tips: string | null
+          species: string | null
+          stranger_behavior: string | null
+          temperament: string | null
+        }
+        Insert: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Update: {
+          alimentation?: string | null
+          breed?: string | null
+          compatibility?: string | null
+          difficulty_level?: string | null
+          exercise_needs?: string | null
+          generated_at?: string | null
+          grooming?: string | null
+          health_notes?: string | null
+          id?: string | null
+          ideal_for?: string | null
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          rich_content?: string | null
+          sitter_tips?: string | null
+          species?: string | null
+          stranger_behavior?: string | null
+          temperament?: string | null
+        }
+        Relationships: []
+      }
       _backup_claim_outcome_rpc_20260919: {
         Row: {
           acl: unknown[] | null
