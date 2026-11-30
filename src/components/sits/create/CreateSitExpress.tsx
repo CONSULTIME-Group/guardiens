@@ -49,6 +49,9 @@ export interface CreateSitExpressProps {
   publishing: boolean;
   onPublish: () => void;
   onBack: () => void;
+  /** Bascule vers le formulaire détaillé, après enregistrement silencieux. */
+  stepsHref: string;
+  onSwitchToSteps: () => void;
   /** Verdict de modération sous chaque champ texte (même rendu que le formulaire classique). */
   moderationNotice?: (key: "title" | "absenceReason" | "sitterExpectations") => ReactNode;
   /** Annonce publiée à venir : bandeau et lien vers elle. */
@@ -205,7 +208,18 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
           <Button type="button" variant={p.publishedSitId ? "outline" : "default"} className="h-[50px] w-full rounded-full text-[16px]" disabled={p.blocking.length > 0 || p.publishing} onClick={p.onPublish}>
             {p.publishing ? "Publication en cours…" : p.publishedSitId ? "Publier une autre annonce" : "Publier mon annonce"}
           </Button>
-          <p className="mt-2 text-center text-[13px] text-muted-foreground">Publier est gratuit. Les gardiens vous écrivent, et c'est vous qui choisissez.</p>
+          <a
+            href={p.stepsHref}
+            data-testid="express-switch-to-steps"
+            className="mt-1 flex min-h-11 w-full items-center justify-center text-center text-[13px] text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            onClick={(event) => {
+              event.preventDefault();
+              p.onSwitchToSteps();
+            }}
+          >
+            Je préfère remplir mon annonce en détail
+          </a>
+          <p className="mt-1 text-center text-[13px] text-muted-foreground">Publier est gratuit. Les gardiens vous écrivent, et c'est vous qui choisissez.</p>
         </div>
       </footer>
     </div>

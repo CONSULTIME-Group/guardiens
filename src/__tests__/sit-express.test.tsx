@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { render, screen, fireEvent } from "@testing-library/react";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
@@ -18,10 +19,17 @@ const rex = { name: "Rex", species: "cat" };
 const nala = { name: "Nala", species: "horse" };
 
 describe("entrée express", () => {
-  it("lit express et la période, repli plus_tard", () => {
-    expect(readExpressParams(new URLSearchParams("express=1&periode=noel"))).toEqual({ express: true, period: "noel" });
+  it("express par défaut, avec byDefault pour mesurer l'entrée ordinaire", () => {
+    expect(readExpressParams(new URLSearchParams(""))).toEqual({ express: true, period: "plus_tard", byDefault: true });
+    expect(readExpressParams(new URLSearchParams("express=1&periode=noel"))).toEqual({ express: true, period: "noel", byDefault: false });
     expect(readExpressParams(new URLSearchParams("express=1&periode=xx")).period).toBe("plus_tard");
-    expect(readExpressParams(new URLSearchParams("")).express).toBe(false);
+  });
+  it("formulaire détaillé sur choix explicite, republication ou reprise", () => {
+    for (const query of ["express=0", "from=annonce-1", "mode=copy", "draftId=brouillon-1", "resume=brouillon-1"]) {
+      expect(readExpressParams(new URLSearchParams(query)).express).toBe(false);
+    }
+    expect(readExpressParams(new URLSearchParams("express=0")).byDefault).toBe(true);
+    expect(readExpressParams(new URLSearchParams("express=1&from=annonce-1")).express).toBe(false);
   });
   it("actif avec logement, inactif sans logement (écran de prérequis d'abord)", () => {
     expect(isExpressActive({ requested: true, hasProperty: true, showSetup: false, loading: false })).toBe(true);
@@ -84,7 +92,8 @@ const props = (o: Partial<CreateSitExpressProps> = {}): CreateSitExpressProps =>
   pets: [mila], photoUrl: null, uploading: false, onPhotoFile: vi.fn(),
   startDate: NOEL_DATE_PRESETS[0].start, endDate: NOEL_DATE_PRESETS[0].end, onDates: vi.fn(), dateError: null,
   flexibleDates: false, onFlexibleDates: vi.fn(), title: "t", onTitle: vi.fn(), absenceReason: "a", onAbsenceReason: vi.fn(),
-  sitterExpectations: "s", onSitterExpectations: vi.fn(), blocking: [], publishing: false, onPublish: vi.fn(), onBack: vi.fn(), ...o,
+  sitterExpectations: "s", onSitterExpectations: vi.fn(), blocking: [], publishing: false, onPublish: vi.fn(), onBack: vi.fn(),
+  stepsHref: "/sits/create?express=0", onSwitchToSteps: vi.fn(), ...o,
 });
 
 describe("écran express", () => {
@@ -124,6 +133,22 @@ describe("écran express", () => {
     expect(screen.getByTestId("express-blockers").textContent).toContain("Une photo de chez vous");
     rerender(<CreateSitExpress {...props()} />);
     expect(screen.getByText("Publier mon annonce").closest("button")!.disabled).toBe(false);
+  });
+  it("lien discret vers le formulaire détaillé, avec enregistrement délégué", () => {
+    const onSwitchToSteps = vi.fn();
+    render(<CreateSitExpress {...props({ onSwitchToSteps, stepsHref: "/sits/create?express=0&periode=noel" })} />);
+    const link = screen.getByRole("link", { name: "Je préfère remplir mon annonce en détail" });
+    expect(link.getAttribute("href")).toBe("/sits/create?express=0&periode=noel");
+    expect(link.className).toContain("min-h-11");
+    expect(link.className).toContain("underline");
+    fireEvent.click(link);
+    expect(onSwitchToSteps).toHaveBeenCalledTimes(1);
+  });
+  it("mesure l'origine par défaut et la bascule dans CreateSit", () => {
+    const source = readFileSync("src/pages/CreateSit.tsx", "utf8");
+    expect(source.match(/by_default: expressParams\.byDefault/g)).toHaveLength(2);
+    expect(source).toContain('trackEvent("sits_express_switch_to_steps"');
+    expect(source).toContain("void saveDraft({ silent: true }).finally(() => navigate(expressStepsHref))");
   });
   it("textes fixes, aucun tiret long", () => {
     render(<CreateSitExpress {...props()} />);

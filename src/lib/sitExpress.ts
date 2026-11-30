@@ -8,11 +8,14 @@ import { MAX_TITLE_LENGTH } from "@/lib/sitPublishRules";
 
 export interface ExpressPet { name?: string | null; species?: string | null }
 
-/** Période express lue dans l'URL, ou null si express n'est pas demandé. */
-export function readExpressParams(params: URLSearchParams): { express: boolean; period: DeparturePeriod } {
-  const express = params.get("express") === "1";
+/** Express par défaut, sauf sortie explicite, republication ou reprise d'un brouillon. */
+export function readExpressParams(params: URLSearchParams): { express: boolean; period: DeparturePeriod; byDefault: boolean } {
+  const explicitlyRequested = params.get("express") === "1";
+  const detailedFlow = params.get("express") === "0"
+    || ["from", "mode", "draftId", "resume"].some((key) => params.has(key));
+  const express = !detailedFlow;
   const p = params.get("periode");
-  return { express, period: isDeparturePeriod(p) ? p : "plus_tard" };
+  return { express, period: isDeparturePeriod(p) ? p : "plus_tard", byDefault: !explicitlyRequested };
 }
 
 /** Express actif seulement pour un logement décrit, après l'écran de prérequis. */

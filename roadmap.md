@@ -1,5 +1,9 @@
 # Roadmap
 
+## Lot EXP1, express par défaut (30/11/2026)
+- [x] Express actif par défaut avec logement, exceptions et lien vers le formulaire détaillé.
+- [ ] Métadonnées `by_default`, événement de bascule, tests ciblés, types et garde globale.
+
 ## Suivi inscription propriétaire Google Ads (31/10/2026)
 - [x] Déclencher après confirmation du compte et résolution du rôle Propriétaire, pas au formulaire non confirmé.
 - [x] 31 tests ciblés et test:guard (7 809 tests) réussis ; choix Propriétaire vers formulaire vérifié. Confirmation réelle et réception Google non testées, aucun compte ni email créé.

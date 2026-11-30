@@ -457,6 +457,7 @@ export type EventType =
   | "sits_express_dates_picked"                 // Dates choisies en express (period, method preset ou autres)
   | "sits_express_text_edited"                  // Texte proposé modifié en express (period)
   | "sits_express_published"                    // Annonce publiée depuis le parcours express (period)
+  | "sits_express_switch_to_steps"              // Bascule de l'express vers le formulaire détaillé (period)
   | "application_submitted"                     // Candidature envoyée (source, used_alma_draft, message_length)
   | "application_sent_unedited_draft"           // Candidature envoyée avec brouillon Alma non modifié (sit_id)
   // Vague 14, tracking des sections vedettes des dashboards ---------------

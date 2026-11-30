@@ -477,9 +477,12 @@ const CreateSit = () => {
   const draftIdParam = searchParams.get("draftId") || searchParams.get("resume");
   // Lot A3 : origine lue à l'ouverture, gardée même si l'adresse change ensuite.
   const publishViaRef = useRef(readPublishVia(searchParams));
-  // Parcours express (lot N5) : sans express=1, rien ne change.
+  // Lot EXP1 : express par défaut, sauf sortie explicite ou reprise existante.
   const expressParams = readExpressParams(searchParams);
   const expressActiveRef = useRef(false);
+  const expressStepsParams = new URLSearchParams(searchParams);
+  expressStepsParams.set("express", "0");
+  const expressStepsHref = `${location.pathname}?${expressStepsParams.toString()}`;
 
   const [currentStep, setCurrentStep] = useState(0);
   // Lot PREF1 : étape affichée, lue par le nettoyage de l'effet d'analytics.
@@ -2105,7 +2108,10 @@ const CreateSit = () => {
       } catch {}
       if (localDraftKey) clearFormDraft(localDraftKey);
       if (expressActiveRef.current) {
-        void trackEvent("sits_express_published", { source: "/sits/create", metadata: { period: expressParams.period, sit_id: sitId } });
+        void trackEvent("sits_express_published", {
+          source: "/sits/create",
+          metadata: { period: expressParams.period, sit_id: sitId, by_default: expressParams.byDefault },
+        });
       }
       // Lot L5 : l'accueil relit les annonces et la question de départ.
       invalidateMySits(user.id);
@@ -2415,7 +2421,10 @@ const CreateSit = () => {
   useEffect(() => {
     if (!expressActive || expressPrefilledRef.current) return;
     expressPrefilledRef.current = true;
-    void trackEvent("sits_express_seen", { source: "/sits/create", metadata: { period: expressParams.period, sit_id: draftId } });
+    void trackEvent("sits_express_seen", {
+      source: "/sits/create",
+      metadata: { period: expressParams.period, sit_id: draftId, by_default: expressParams.byDefault },
+    });
     // Textes proposés seulement sur les champs vides ou trop courts : un
     // brouillon repris garde ce que le propriétaire a déjà écrit.
     const merged = mergeExpressTexts(
@@ -2661,6 +2670,14 @@ const CreateSit = () => {
           publishing={publishing}
           onPublish={() => { void handlePublish(); }}
           onBack={() => { markExit("save_and_exit"); void saveDraft({ silent: true }).finally(() => navigate("/dashboard")); }}
+          stepsHref={expressStepsHref}
+          onSwitchToSteps={() => {
+            void trackEvent("sits_express_switch_to_steps", {
+              source: "/sits/create",
+              metadata: { period: expressParams.period, sit_id: draftId },
+            });
+            void saveDraft({ silent: true }).finally(() => navigate(expressStepsHref));
+          }}
           moderationNotice={(key) => <FieldModerationNotice fieldKey={key} />}
           publishedSitId={upcomingPublishedSitId}
         />
