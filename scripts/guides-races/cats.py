@@ -98,7 +98,7 @@ def seo(s):
     return t, h1, d
 
 
-BAN = re.compile(r"(—|–|\bsans\b|\bjamais\b|\bne\b|\bn'|\bpas\b|\bplutôt\b|\baucun|\bnon\b|\bni\b|\bnul)", re.I)
+BAN = re.compile(r"(\u2014|\u2013|\bsans\b|\bjamais\b|\bne\b|\bn'|\bpas\b|\bplutôt\b|\baucun|\bnon\b|\bni\b|\bnul)", re.I)
 def lint(txt, label):
     bad = [m.group(0) for m in BAN.finditer(txt)]
     if bad: print("LINT", label, sorted(set(bad)))
