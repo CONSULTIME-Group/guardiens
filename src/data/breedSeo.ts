@@ -226,6 +226,67 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     description:
       "Bichon frisé : 12,5 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
   },
+  // Lot RACE9 (30/11/2026) : lot C, dix chiens, chiffres FCI et Dogs Trust 2024.
+  "dog|bichon maltais": {
+    title: "Bichon maltais : caractère et espérance de vie",
+    h1: "Bichon maltais : caractère, espérance de vie et garde",
+    description:
+      "Bichon maltais : 13,1 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|cane corso": {
+    title: "Cane corso : caractère et espérance de vie",
+    h1: "Cane corso : caractère, espérance de vie et garde",
+    description:
+      "Cane corso : 8,1 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|cocker américain": {
+    title: "Cocker américain : caractère et espérance de vie",
+    h1: "Cocker américain : caractère, espérance de vie et garde",
+    description:
+      "Cocker américain : 13,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|cocker anglais": {
+    title: "Cocker anglais : caractère et espérance de vie",
+    h1: "Cocker anglais : caractère, espérance de vie et garde",
+    description:
+      "Cocker anglais : 13,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|dalmatien": {
+    title: "Dalmatien : caractère, espérance de vie et garde",
+    h1: "Dalmatien : caractère, espérance de vie et garde",
+    description:
+      "Dalmatien : 13,2 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|dogue allemand": {
+    title: "Dogue allemand : caractère et espérance de vie",
+    h1: "Dogue allemand : caractère, espérance de vie et garde",
+    description:
+      "Dogue allemand : 10,6 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|épagneul breton": {
+    title: "Épagneul breton : caractère et espérance de vie",
+    h1: "Épagneul breton : caractère, espérance de vie et garde",
+    description:
+      "Épagneul breton : 11,1 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|jack russell": {
+    title: "Jack Russell terrier : caractère et garde",
+    h1: "Jack Russell terrier : caractère, espérance de vie et garde",
+    description:
+      "Jack Russell terrier : 13,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|malamute d'alaska": {
+    title: "Malamute d'Alaska : caractère et garde",
+    h1: "Malamute d'Alaska : caractère, espérance de vie et garde",
+    description:
+      "Malamute d'Alaska : 11,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|saint-bernard": {
+    title: "Saint-bernard : caractère et espérance de vie",
+    h1: "Saint-bernard : caractère, espérance de vie et garde",
+    description:
+      "Saint-bernard : 9,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
 };
 
 export const breedSeoOverride = (species: string, breed: string): BreedSeoOverride | null =>
