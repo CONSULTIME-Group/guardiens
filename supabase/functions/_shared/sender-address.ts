@@ -37,6 +37,10 @@ export const FOUNDER_CAMPAIGN_TEMPLATES: readonly string[] = [
   "owner-noel-v3-relance",
   "owner-departure-question",
   "lettre-membres-novembre",
+  // Lot NUR3 : emails signés « Elisa et Jérémie », réponse lue par les fondateurs.
+  "discover-entraide",
+  "discover-sorties",
+  "reactivation-d60",
 ];
 export const FOUNDER_SENDER_NAME = "Elisa et Jérémie, Guardiens";
 

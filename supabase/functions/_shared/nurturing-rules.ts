@@ -59,6 +59,7 @@ export const SEQUENCE_PRIORITY: Record<string, number> = {
   'complete-affinity-sitter': 40,
   'helper-to-guard': 50,
   'discover-mutual-aid': 60,
+  'entraide-sorties': 60,
   'referral-boost-monthly': 70,
   'reactivation-d30': 80,
 }

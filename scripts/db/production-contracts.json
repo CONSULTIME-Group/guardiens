@@ -1369,6 +1369,28 @@
           "sql": "SELECT prosecdef AS ok FROM pg_proc WHERE oid = 'public.respond_sit_invitation(uuid,text)'::regprocedure"
         }
       ]
+    },
+    {
+      "migration": "0193_nur3_entraide_sorties_j60.sql",
+      "description": "Séquence Entraide et sorties (J+21, J+35, sortie sur activité locale) et réactivation J+60",
+      "checks": [
+        {
+          "name": "sequence_reperee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.nurturing_sequences WHERE key = 'entraide-sorties' AND active AND description LIKE '%nur3_entraide_sorties_j60%') AS ok"
+        },
+        {
+          "name": "deux_etapes",
+          "sql": "SELECT (SELECT count(*) FROM public.nurturing_steps st JOIN public.nurturing_sequences s ON s.id = st.sequence_id WHERE s.key = 'entraide-sorties' AND st.exit_condition->>'type' = 'has_local_activity' AND ((st.step_order = 1 AND st.template_name = 'discover-entraide' AND st.delay_hours = 504) OR (st.step_order = 2 AND st.template_name = 'discover-sorties' AND st.delay_hours = 840))) = 2 AS ok"
+        },
+        {
+          "name": "ancienne_decouverte_arretee",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.nurturing_sequences WHERE key = 'discover-mutual-aid' AND active) AS ok"
+        },
+        {
+          "name": "reactivation_j60",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.nurturing_steps st JOIN public.nurturing_sequences s ON s.id = st.sequence_id WHERE s.key = 'reactivation-d30' AND st.step_order = 2 AND st.template_name = 'reactivation-d60') AS ok"
+        }
+      ]
     }
   ]
 }

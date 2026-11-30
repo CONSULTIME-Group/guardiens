@@ -47,6 +47,9 @@ import { template as conseilsPublicationAnnonce } from './conseils-publication-a
 import { template as relancePieceIdentite } from './relance-piece-identite.tsx'
 import { template as availabilityNudge } from './availability-nudge.tsx'
 import { template as reactivationD30 } from './reactivation-d30.tsx'
+import { template as reactivationD60 } from './reactivation-d60.tsx'
+import { template as discoverEntraide } from './discover-entraide.tsx'
+import { template as discoverSorties } from './discover-sorties.tsx'
 import { template as sitterEncourageCandidature } from './sitter-encourage-candidature.tsx'
 import { template as discoverMutualAid1 } from './discover-mutual-aid-1.tsx'
 import { template as discoverMutualAid2 } from './discover-mutual-aid-2.tsx'
@@ -171,6 +174,9 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'relance-piece-identite': relancePieceIdentite,
   'availability-nudge': availabilityNudge,
   'reactivation-d30': reactivationD30,
+  'reactivation-d60': reactivationD60,
+  'discover-entraide': discoverEntraide,
+  'discover-sorties': discoverSorties,
   'sitter-encourage-candidature': sitterEncourageCandidature,
   'discover-mutual-aid-1': discoverMutualAid1,
   'discover-mutual-aid-2': discoverMutualAid2,

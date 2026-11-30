@@ -61,12 +61,14 @@ describe("B3, réactivation en deux versions", () => {
     expect(tpl).toContain("<NearbySitsBlock sits={nearbySits} />");
     expect(tpl).not.toContain("attendent encore une bonne âme");
     expect(tpl).not.toContain("Republier votre annonce si vous cherchez un gardien");
-    expect(ej).toMatch(/template === 'reactivation-d30' && !isOwnerRecipient[\s\S]{0,400}nearbyData = nearbySitsTemplateData\(nearby\.sits\)/);
+    // Lot NUR3 : le J+60 (reactivation-d60) suit la même règle (REACTIVATION_TEMPLATES).
+    expect(ej).toContain("const REACTIVATION_TEMPLATES = new Set(['reactivation-d30', 'reactivation-d60'])");
+    expect(ej).toMatch(/REACTIVATION_TEMPLATES\.has\(template\) && !isOwnerRecipient[\s\S]{0,400}nearbyData = nearbySitsTemplateData\(nearby\.sits\)/);
   });
   it("propriétaire : prochaine absence, gardiens à proximité réels, bouton vers /sits/create", () => {
     expect(tpl).toContain("if (isOwner)");
     expect(tpl).toContain("`${SITE_URL}/sits/create`");
-    expect(ej).toContain("((template === 'onboarding-j1' || template === 'reactivation-d30') && isOwnerRecipient)");
+    expect(ej).toContain("((template === 'onboarding-j1' || REACTIVATION_TEMPLATES.has(template)) && isOwnerRecipient)");
   });
   it("objets : question avec son point, distance réelle sinon phrase sans chiffre", async () => {
     // Le gabarit importe des modules npm: de Deno, l'objet est relu dans le source.
