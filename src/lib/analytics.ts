@@ -374,6 +374,8 @@ export type EventType =
   | "sit_proposal_accepted"                     // Lot I2 : oui du gardien
   | "sit_proposal_declined"                     // Lot I2 : non du gardien
   | "sit_proposal_question"                     // Lot I2 : question posée au propriétaire
+  | "sit_invitation_decline_opened"             // Lot INV1 : fenêtre « Indisponible à ces dates » ouverte (source banner ou email)
+  | "sit_invitation_declined"                   // Lot INV1 : réponse envoyée au propriétaire (sit_id, invitation_id, edited)
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
   | "alma_empty_search_bubble_seen"             // Bulle empty search affichée (restrictive_filter, radius, zone_mode)
   | "alma_empty_search_action_clicked"          // Action empty search cliquée (action_id, restrictive_filter?, zone_mode, is_visitor)

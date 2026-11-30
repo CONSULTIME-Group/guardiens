@@ -73,11 +73,18 @@ const SitInvitationEmail = ({
           <Button style={button} href={`${SITE_URL}/sits/${sitId}`}>
             Voir l'annonce
           </Button>
+          {/* Lot INV1 : la réponse « Indisponible à ces dates » s'ouvre sur la fiche. */}
+          <Text style={secondaryLine}>
+            <Button style={secondaryButton} href={`${SITE_URL}/sits/${sitId}?invitation=decliner`}>
+              Indisponible à ces dates
+            </Button>
+          </Text>
         </Section>
 
         <Text style={muted}>
-          Vous pouvez accepter en candidatant directement depuis la fiche de l'annonce, ou
-          ignorer ce message si cette garde ne vous correspond pas.
+          La garde vous tente ? Vous candidatez depuis la fiche de l'annonce. Les dates tombent
+          mal ? Le second bouton ouvre votre réponse, prête à envoyer :{' '}
+          {ownerFirstName || 'le propriétaire'} la reçoit dans sa messagerie.
         </Text>
 
         <Hr style={hr} />
@@ -171,6 +178,18 @@ const button = {
   display: 'inline-block',
 }
 const muted = { color: '#888277', fontSize: '13px', lineHeight: '20px', marginTop: '20px' }
+const secondaryLine = { margin: '14px 0 0' }
+const secondaryButton = {
+  backgroundColor: '#ffffff',
+  color: '#5A3A1A',
+  border: '1px solid #94683F',
+  padding: '11px 24px',
+  borderRadius: '8px',
+  fontSize: '15px',
+  fontWeight: '600' as const,
+  textDecoration: 'none',
+  display: 'inline-block',
+}
 const hr = { borderColor: '#E9E4DD', margin: '20px 0' }
 
 export const template: TemplateEntry = {

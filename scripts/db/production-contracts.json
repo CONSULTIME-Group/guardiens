@@ -1351,6 +1351,24 @@
           "sql": "SELECT (SELECT count(*) FROM public.nurturing_steps st JOIN public.nurturing_sequences s ON s.id = st.sequence_id WHERE s.key = 'onboarding-sitter' AND st.step_order IN (1, 2) AND st.skip_condition->>'type' = 'profile_complete' AND (st.skip_condition->>'threshold')::int = 40) = 2 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0192_inv1_decliner_invitation.sql",
+      "description": "Un gardien invité à candidater répond « Indisponible à ces dates » : mot dans la conversation de la garde, invitation déclinée",
+      "checks": [
+        {
+          "name": "fonction_presente",
+          "sql": "SELECT position('inv1_decliner_invitation' IN pg_get_functiondef('public.respond_sit_invitation(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "fermee_aux_visiteurs",
+          "sql": "SELECT NOT has_function_privilege('anon', 'public.respond_sit_invitation(uuid,text)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.respond_sit_invitation(uuid,text)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "securite_definer",
+          "sql": "SELECT prosecdef AS ok FROM pg_proc WHERE oid = 'public.respond_sit_invitation(uuid,text)'::regprocedure"
+        }
+      ]
     }
   ]
 }

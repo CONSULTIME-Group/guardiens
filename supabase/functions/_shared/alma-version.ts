@@ -3,4 +3,4 @@
  * d'alma_conversations (classification.version). À changer à chaque retouche
  * d'un module alma-* : la ligne en base prouve la version servie en production.
  */
-export const ALMA_VERSION = "2026-11-29.dhs1";
+export const ALMA_VERSION = "2026-11-30.inv1";
