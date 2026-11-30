@@ -148,6 +148,8 @@ interface ViewedSit {
   description: string | null;
   viewer: ViewerState;
   conversationId: string | null;
+  /** Lot INV1 : invitation à candidater encore ouverte pour cette personne. */
+  invitationOpen: boolean;
 }
 
 /**
@@ -163,13 +165,14 @@ async function loadViewedSit(admin: any, ref: string, userId: string, activeRole
   // Lot A1 (audit du 14/10/2026) : une annonce non publiée d'un autre membre
   // reste hors du contexte, sauf candidature ou conversation de la personne.
   const linkedOnly = sit.status !== "published";
-  const [ownerRes, petsRes, appRes, convRes] = await Promise.all([
+  const [ownerRes, petsRes, appRes, convRes, invRes] = await Promise.all([
     admin.from("profiles").select("city, postal_code").eq("id", sit.user_id).maybeSingle(),
     sit.property_id
       ? admin.from("pets").select("name, species, breed, age").eq("property_id", sit.property_id).limit(30)
       : Promise.resolve({ data: [] }),
     admin.from("applications").select("id, status").eq("sit_id", sit.id).eq("sitter_id", userId).limit(1),
     admin.from("conversations").select("id").eq("sit_id", sit.id).eq("sitter_id", userId).limit(1),
+    admin.from("sit_invitations").select("status").eq("sit_id", sit.id).eq("sitter_id", userId).eq("kind", "invite").limit(1),
   ]);
   const owner = (ownerRes?.data ?? {}) as { city?: string | null; postal_code?: string | null };
   const commune = sitCommune({ sitCity: sit.city, ownerCity: owner.city });
@@ -208,6 +211,7 @@ async function loadViewedSit(admin: any, ref: string, userId: string, activeRole
     },
     viewer,
     conversationId,
+    invitationOpen: ((invRes?.data ?? []) as any[]).some((i) => i.status === "sent" || i.status === "viewed"),
   };
 }
 
@@ -972,6 +976,7 @@ Deno.serve(async (req) => {
     const next = facts && inventory
       ? computeNextAction({
           viewedSit: viewedAction ? { id: viewedOpen!.facts.id, action: viewedAction } : null,
+          viewedSitInvitationOpen: Boolean(viewedOpen?.invitationOpen),
           facts,
           inventory,
           accountRole,

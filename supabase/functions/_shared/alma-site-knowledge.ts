@@ -49,9 +49,9 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
     path: "/annonces/:id",
     aliases: ["/sits/:id", "/annonces/demo/:slug"],
     label: "Fiche d'une annonce",
-    purpose: "Détail d'une garde : logement, animaux, dates, attentes du propriétaire ; le bouton de candidature ouvre le formulaire, profil à 40 % minimum.",
+    purpose: "Détail d'une garde : logement, animaux, dates, attentes du propriétaire ; le bouton de candidature ouvre le formulaire, profil à 40 % minimum. Un gardien invité par le propriétaire lit sur la fiche le bandeau « {prénom} vous invite à candidater » : pour postuler, le bouton « Postuler pour cette garde » juste en dessous ; quand les dates tombent mal, le bouton « Indisponible à ces dates » du bandeau ouvre un mot tout prêt qui part au propriétaire dans la messagerie. L'invitation arrive en notification et par mail ; la conversation avec le propriétaire s'ouvre au premier message du gardien.",
     audience: "sitter",
-    triggers: ["je postule", "candidature", "cette garde", "cette annonce"],
+    triggers: ["je postule", "candidature", "cette garde", "cette annonce", "invitation", "invite a candidater", "m'invite", "pas disponible", "indisponible", "decliner", "refuser l'invitation", "dire non"],
     opener: "Le bouton de candidature est sur la fiche de l'annonce.",
   },
   {

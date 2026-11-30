@@ -53,6 +53,8 @@ describe("DHS1, une seule page pour devenir home sitter", () => {
     const entry = k.slice(k.indexOf('key: "devenir_gardien"'), k.indexOf('key: "gardiennage_quebec"'));
     expect(entry).toContain('path: "/devenir-home-sitter"');
     expect(entry).toContain("Devenir home sitter en France");
-    expect(readFileSync("supabase/functions/_shared/alma-version.ts", "utf8")).toContain('"2026-11-29.dhs1"');
+    // Lot INV1 : la version a avancé depuis, elle reste au moins celle du lot DHS1.
+    const version = readFileSync("supabase/functions/_shared/alma-version.ts", "utf8").match(/"(\d{4}-\d{2}-\d{2})\./)?.[1] ?? "";
+    expect(version >= "2026-11-29").toBe(true);
   });
 });

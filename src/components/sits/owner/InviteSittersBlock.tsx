@@ -8,7 +8,7 @@
  * partir de la table `sit_invitations` (hook useSitInvitations).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Search, Send, Check, MailCheck, Heart, ArrowRight, MapPin, SlidersHorizontal, ShieldCheck, ImageIcon, GraduationCap, PawPrint, X, Crosshair, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -264,6 +264,12 @@ const InviteSittersBlock = ({
   const sentCount = invitations.filter((i) => i.status === "sent" || i.status === "viewed").length;
   const appliedCount = invitations.filter((i) => i.status === "applied").length;
 
+  const navigate = useNavigate();
+  const openSitterConversation = async (sitterId: string) => {
+    const { startConversationAndNavigate } = await import("@/lib/conversation");
+    await startConversationAndNavigate({ otherUserId: sitterId, context: "sit_application", sitId }, navigate);
+  };
+
   const renderCard = (s: SitterRow) => {
     const status = invitedById.get(s.id);
     const firstName = publicFirstName(s.first_name) || "Gardien";
@@ -295,6 +301,19 @@ const InviteSittersBlock = ({
         {status === "applied" ? (
           <span className="text-xs flex items-center gap-1 text-success font-medium">
             <Check className="h-3.5 w-3.5" /> A candidaté
+          </span>
+        ) : status === "declined" ? (
+          // Lot INV1 : le gardien a répondu « Indisponible à ces dates », son mot
+          // est dans la conversation de cette garde.
+          <span className="shrink-0 flex flex-col items-end gap-0.5 text-right" data-testid="invite-status-declined">
+            <span className="text-xs font-medium text-secondary">Indisponible à ces dates</span>
+            <button
+              type="button"
+              className="min-h-11 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+              onClick={() => void openSitterConversation(s.id)}
+            >
+              Lire son mot
+            </button>
           </span>
         ) : status ? (
           <span className="text-xs flex items-center gap-1 text-muted-foreground">
