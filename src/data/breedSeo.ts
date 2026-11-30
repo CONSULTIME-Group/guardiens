@@ -464,6 +464,42 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     description:
       "Turc de Van : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
   },
+  "horse|mérens": {
+    title: "Mérens : caractère et garde",
+    h1: "Mérens : caractère, santé et garde",
+    description:
+      "Mérens : repères, santé, caractère et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "horse|âne du cotentin": {
+    title: "Âne du Cotentin : caractère et garde",
+    h1: "Âne du Cotentin : caractère, santé et garde",
+    description:
+      "Âne du Cotentin : repères, santé, caractère et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "horse|appaloosa": {
+    title: "Appaloosa : caractère et garde",
+    h1: "Appaloosa : caractère, santé et garde",
+    description:
+      "Appaloosa : repères, santé, caractère et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "farm_animal|poules marans": {
+    title: "Poule Marans : caractère et garde",
+    h1: "Poule Marans : caractère, santé et garde",
+    description:
+      "Poule Marans : repères, santé, caractère et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "farm_animal|poule pondeuse": {
+    title: "Poule pondeuse : caractère et garde",
+    h1: "Poule pondeuse : caractère, santé et garde",
+    description:
+      "Poule pondeuse : repères, santé, caractère et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "bird|gris du gabon": {
+    title: "Gris du Gabon : caractère et garde",
+    h1: "Gris du Gabon : caractère, santé et garde",
+    description:
+      "Gris du Gabon : repères, santé, caractère et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
 };
 
 export const breedSeoOverride = (species: string, breed: string): BreedSeoOverride | null =>
