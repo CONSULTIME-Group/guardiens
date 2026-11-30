@@ -33,7 +33,7 @@ Guardiens est gratuit : vous accédez à l'ensemble des fonctionnalités, et vou
 - [Annonces de garde](/annonces): Toutes les annonces de garde à domicile, partout en France.
 - [Modèles gratuits à télécharger](/ressources): Accord de garde, livret de la maison, fiche santé de l'animal, carnet du gardien, affichette d'entraide, charte de chantier participatif et feuilles de score de jeux, en Word et en PDF, gratuits et sans inscription.
 - [Associations à soutenir](/associations): Refuges pour animaux, chantiers participatifs, nature, jardins partagés, solidarité et randonnées, présentés par l'équipe Guardiens, avec leurs besoins du moment et leur page de dons.
-- [Races d'animaux](/races): Guides de garde par race (chiens, chats, NAC, équidés), conseils gardien. Guides pratiques en PDF de 4 pages pour 44 races (conseils au propriétaire, fiche propriétaire, fiche gardien), par exemple [golden retriever](/guides-races/guide-golden-retriever-guardiens.pdf).
+- [Races d'animaux](/races): Guides de garde par race (chiens, chats, NAC, équidés), conseils gardien. Guides pratiques en PDF de 4 pages pour 54 races (conseils au propriétaire, fiche propriétaire, fiche gardien), par exemple [golden retriever](/guides-races/guide-golden-retriever-guardiens.pdf).
 - [Contact](/contact): Nous écrire.
 
 ## Légal

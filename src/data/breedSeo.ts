@@ -287,6 +287,67 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     description:
       "Saint-bernard : 9,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
   },
+  // Lot RACE9 (30/11/2026) : lot D, dix chiens, chiffres FCI et Dogs Trust 2024.
+  "dog|setter anglais": {
+    title: "Setter anglais : caractère et espérance de vie",
+    h1: "Setter anglais : caractère, espérance de vie et garde",
+    description:
+      "Setter anglais : 13,1 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|setter irlandais": {
+    title: "Setter irlandais : caractère et espérance de vie",
+    h1: "Setter irlandais : caractère, espérance de vie et garde",
+    description:
+      "Setter irlandais : 12,9 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|shiba inu": {
+    title: "Shiba inu : caractère, espérance de vie et garde",
+    h1: "Shiba inu : caractère, espérance de vie et garde",
+    description:
+      "Shiba inu : 14,6 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|shih tzu": {
+    title: "Shih tzu : caractère, espérance de vie et garde",
+    h1: "Shih tzu : caractère, espérance de vie et garde",
+    description:
+      "Shih tzu : 12,8 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|springer anglais": {
+    title: "Springer anglais : caractère et espérance de vie",
+    h1: "Springer anglais : caractère, espérance de vie et garde",
+    description:
+      "Springer anglais : 13,5 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|staffordshire bull terrier": {
+    title: "Staffordshire bull terrier : caractère et garde",
+    h1: "Staffordshire bull terrier : caractère, espérance de vie et garde",
+    description:
+      "Staffordshire bull terrier : 12,0 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|teckel": {
+    title: "Teckel : caractère, espérance de vie et garde",
+    h1: "Teckel : caractère, espérance de vie et garde",
+    description:
+      "Teckel : 13,2 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|teckel nain": {
+    title: "Teckel nain : caractère et espérance de vie",
+    h1: "Teckel nain : caractère, espérance de vie et garde",
+    description:
+      "Teckel nain : 14,0 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|terre-neuve": {
+    title: "Terre-neuve : caractère et espérance de vie",
+    h1: "Terre-neuve : caractère, espérance de vie et garde",
+    description:
+      "Terre-neuve : 11,0 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
+  "dog|yorkshire terrier": {
+    title: "Yorkshire terrier : caractère et garde",
+    h1: "Yorkshire terrier : caractère, espérance de vie et garde",
+    description:
+      "Yorkshire terrier : 13,3 ans de vie en médiane. Taille selon le standard FCI, caractère, santé et conseils pour le faire garder chez vous.",
+  },
 };
 
 export const breedSeoOverride = (species: string, breed: string): BreedSeoOverride | null =>
