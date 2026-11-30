@@ -11,6 +11,14 @@ import {
   selectNearbyOpenSits,
   type OpenSitRow,
 } from '../_shared/nearby-open-sits.ts'
+import {
+  fetchOpenMissions,
+  fetchOpenOutings,
+  selectNearbyMissions,
+  selectNearbyOuting,
+  type MissionRow,
+  type OutingRow,
+} from '../_shared/local-discovery.ts'
 import { deferDecision } from '../_shared/journey-defer.ts'
 import { journeyIsOwner } from '../_shared/journey-audience.ts'
 import { communityTotals } from '../_shared/community-totals.js'
@@ -38,6 +46,11 @@ import {
 // Seuil de candidature d'un gardien (profil à 40 %, décision du 10/11/2026).
 const SITTER_APPLY_THRESHOLD = 40
 
+// Lot NUR3 : le second email de la réactivation (J+60) reçoit les mêmes
+// données que le premier (annonces proches pour un gardien, gardiens proches
+// pour un propriétaire).
+const REACTIVATION_TEMPLATES = new Set(['reactivation-d30', 'reactivation-d60'])
+
 const NEARBY_CONDITIONED_TEMPLATES = new Set([
   'sitter-encourage-candidature',
   'availability-nudge',
@@ -61,6 +74,7 @@ type ExitCondition =
   | { type: 'owner_affinity_ready' }
   | { type: 'has_mutual_aid_activity' }
   | { type: 'has_guard_activity' }
+  | { type: 'has_local_activity' }
   | Record<string, never>
 
 type EnrollmentRule =
@@ -323,6 +337,28 @@ async function runEvaluation(
     return openSitsCache
   }
 
+  // Lot NUR3 : coups de main et sorties ouverts, un chargement par passage,
+  // pour la séquence « Entraide et sorties ». Lecture en échec : l'email part
+  // dans sa variante sans carte (null mémorisé pour le passage).
+  let missionsCache: MissionRow[] | null | undefined
+  const loadMissions = async (): Promise<MissionRow[] | null> => {
+    if (missionsCache !== undefined) return missionsCache
+    try { missionsCache = await fetchOpenMissions(supabase) } catch (e) {
+      console.warn('[local-discovery] missions lookup failed', e)
+      missionsCache = null
+    }
+    return missionsCache
+  }
+  let outingsCache: OutingRow[] | null | undefined
+  const loadOutings = async (): Promise<OutingRow[] | null> => {
+    if (outingsCache !== undefined) return outingsCache
+    try { outingsCache = await fetchOpenOutings(supabase) } catch (e) {
+      console.warn('[local-discovery] outings lookup failed', e)
+      outingsCache = null
+    }
+    return outingsCache
+  }
+
   // Vivier « gardiens à proximité » des emails propriétaires (lot W0) : même
   // calcul que l'email de Noël, un seul chargement par passage.
   let sitterPoolCache: SitterRow[] | null = null
@@ -547,7 +583,7 @@ async function runEvaluation(
       // ouvertes réelles, sans report quand il n'y en a aucune (le texte se
       // passe alors des cartes). Version propriétaire enrichie plus bas.
       const isOwnerRecipient = journeyIsOwner(seq.audience, role)
-      if (template === 'reactivation-d30' && !isOwnerRecipient) {
+      if (REACTIVATION_TEMPLATES.has(template) && !isOwnerRecipient) {
         try {
           const nearby = selectNearbyOpenSits(await loadOpenSits(), {
             latitude: (profile as any).latitude ?? null,
@@ -557,6 +593,24 @@ async function runEvaluation(
         } catch (sitsErr) {
           console.warn('[reactivation] open sits lookup failed, sending without cards', sitsErr)
         }
+      }
+
+      // Lot NUR3 : séquence « Entraide et sorties ». Les cartes ne montrent
+      // que des coups de main et des sorties ouverts à moins de 30 km du
+      // membre ; sans résultat, l'email part dans sa variante sans carte.
+      let localData: Record<string, unknown> = {}
+      const memberPoint = {
+        id: j.user_id,
+        latitude: (profile as any).latitude ?? null,
+        longitude: (profile as any).longitude ?? null,
+      }
+      if (template === 'discover-entraide') {
+        const missions = await loadMissions()
+        localData = { nearbyMissions: missions ? selectNearbyMissions(missions, memberPoint, { limit: 2 }) : [] }
+      }
+      if (template === 'discover-sorties') {
+        const outings = await loadOutings()
+        localData = { nearbyOuting: outings ? selectNearbyOuting(outings, memberPoint) : null }
       }
 
       // Lot W0 : les relances owner-no-sit-* portent le nom du gabarit dans la
@@ -573,7 +627,7 @@ async function runEvaluation(
       // reprendre. Fail-open : en cas d'échec, l'email part sans ces champs.
       let ownerContext: Record<string, unknown> = {}
       if (template.startsWith('owner-no-sit-')
-        || ((template === 'onboarding-j1' || template === 'reactivation-d30') && isOwnerRecipient)) {
+        || ((template === 'onboarding-j1' || REACTIVATION_TEMPLATES.has(template)) && isOwnerRecipient)) {
         try {
           const pool = await loadSitterPool()
           const ctx = ownerNearbyContext({
@@ -637,6 +691,7 @@ async function runEvaluation(
             // contenu ou le sujet dépend du rôle ne doit jamais se tromper.
             isOwner: isOwnerRecipient,
             ...nearbyData,
+            ...localData,
             ...ownerContext,
           },
           logMetadata: { source: `journey:${j.sequence_key}:${nextStep.step_order}`, user_id: j.user_id },
@@ -1254,6 +1309,19 @@ async function checkExitCondition(
           .select('id', { count: 'exact', head: true }).eq('responder_id', userId),
       ])
       return ((posted.count ?? 0) + (responded.count ?? 0)) > 0
+    }
+    case 'has_local_activity': {
+      // Lot NUR3 : un coup de main déposé ou proposé, une sortie organisée ou
+      // rejointe. Une lecture en échec lève : l'étape ne part pas ce passage.
+      const [posted, responded, organized, joined] = await Promise.all([
+        supabase.from('small_missions').select('id', { count: 'exact', head: true }).eq('user_id', userId),
+        supabase.from('small_mission_responses').select('id', { count: 'exact', head: true }).eq('responder_id', userId),
+        supabase.from('outings').select('id', { count: 'exact', head: true }).eq('organizer_id', userId),
+        supabase.from('outing_attendees').select('outing_id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'going'),
+      ])
+      const failed = [posted, responded, organized, joined].find((r: any) => r.error)
+      if (failed) throw new Error(`has_local_activity lookup failed: ${(failed as any).error.message}`)
+      return ((posted.count ?? 0) + (responded.count ?? 0) + (organized.count ?? 0) + (joined.count ?? 0)) > 0
     }
     case 'has_guard_activity': {
       const [{ count: appCount }, { count: sitCount }] = await Promise.all([
