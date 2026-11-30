@@ -25,6 +25,8 @@ export interface WriteToMemberTarget {
   channel?: WriteChannel;
   /** Lot VE-2 : signaux fermés à l'envoi (action « member_written »). */
   signalIds?: string[];
+  /** Lot GAR1 : lien proposé à la place de celui de l'annonce (ex. « Déposer mon avis »). */
+  link?: { linkLabel: string; linkUrl: string };
 }
 
 export type WriteChannel = "message" | "email";
@@ -102,7 +104,7 @@ export const WriteToMemberDialog = ({ target, onClose, onSent }: Props) => {
       setChannel(target.channel ?? "email");
       setVersion(0);
       // Lot ADM9 : adresse de l'annonce préremplie avec son libellé, le lien part entier.
-      const link = prefilledLink(target.sitId);
+      const link = target.link ?? prefilledLink(target.sitId);
       setLinkLabel(link.linkLabel);
       setLinkUrl(link.linkUrl);
       setPreviewHtml(null);

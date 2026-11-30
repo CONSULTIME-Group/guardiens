@@ -9,12 +9,14 @@
  * Règles de contenu : ton chaleureux, phrases affirmatives, aucune promesse de
  * chercher un gardien, ponctuation sans tiret cadratin ni demi-cadratin.
  */
+import { cityAt } from "@/lib/cityGrammar";
+
 export interface MemberDraft {
   subject: string;
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "responder_author_away";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "responder_author_away" | "review_missing";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -43,6 +45,9 @@ export interface MemberDraftContext {
   datesLabel?: string | null;
   /** Lot ENT-ADM1 : titre du besoin d'entraide. */
   missionTitle?: string | null;
+  /** Lot GAR1 : prénom de l'autre partie de la garde, et rôle du destinataire. */
+  otherName?: string | null;
+  reviewRole?: "owner" | "sitter" | null;
 }
 
 const hello = (name?: string | null) => (name?.trim() ? `Bonjour ${name.trim()},` : "Bonjour,");
@@ -535,6 +540,49 @@ const responderAuthorAway = (c: MemberDraftContext): MemberDraft[] => {
   ];
 };
 
+/**
+ * Lot GAR1 : avis de garde resté à déposer après les quatre relances
+ * automatiques (J+1, J+5, J+10, J+20). Le lien de la fenêtre ouvre /review/:id.
+ */
+const reviewMissing = (c: MemberDraftContext): MemberDraft[] => {
+  const other = c.otherName?.trim() || (c.reviewRole === "sitter" ? "votre hôte" : "votre gardien");
+  const stay = c.reviewRole === "sitter" ? `votre séjour chez ${other}` : `votre garde avec ${other}`;
+  const where = c.city?.trim() ? ` ${cityAt(c.city.trim())}` : "";
+  const dates = c.datesLabel?.trim() ? ` ${c.datesLabel.trim()}` : "";
+  const went = c.reviewRole === "sitter" ? "passé" : "passée";
+  const forWho = c.reviewRole === "sitter" ? "les prochains gardiens et propriétaires" : "les prochains propriétaires";
+  return [
+    {
+      subject: "Un mot sur votre garde",
+      body: join([
+        hello(c.name),
+        `J'espère que ${stay}${where}${dates} s'est bien ${went}.`,
+        `Votre avis aide ${forWho} à se décider, et il compte beaucoup pour ${other}. Le lien ci-dessous ouvre le formulaire, deux minutes suffisent.`,
+        READ_YOU,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Votre avis après la garde",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Je reviens vers vous après ${stay}${where}.`,
+        `Votre avis apparaît sur le profil de ${other} et donne confiance à toute la communauté. Le lien ci-dessous vous y mène.`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Deux minutes pour votre avis",
+      body: join([
+        hello(c.name),
+        `Petit message après ${stay}${where}${dates} : votre avis reste à déposer, et le lien ci-dessous l'ouvre en deux minutes.`,
+        READ_YOU,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
 const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[]> = {
   alma_help: almaHelp,
   alma_churn: almaChurn,
@@ -549,6 +597,7 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   helper_offer: helperOffer,
   mission_no_answer: missionNoAnswer,
   responder_author_away: responderAuthorAway,
+  review_missing: reviewMissing,
 };
 
 /** Les trois versions d'un sujet, la première proposée à l'ouverture. */
