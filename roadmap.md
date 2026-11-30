@@ -2,7 +2,7 @@
 
 ## Lot EXP1, express par défaut (30/11/2026)
 - [x] Express actif par défaut avec logement, exceptions et lien vers le formulaire détaillé.
-- [ ] Métadonnées `by_default`, événement de bascule, tests ciblés, types et garde globale.
+- [x] Métadonnées `by_default`, événement de bascule, 39 tests ciblés, types et garde globale (10 086 tests réussis, aucun échec).
 
 ## Suivi inscription propriétaire Google Ads (31/10/2026)
 - [x] Déclencher après confirmation du compte et résolution du rôle Propriétaire, pas au formulaire non confirmé.
