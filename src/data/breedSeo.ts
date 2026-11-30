@@ -409,6 +409,61 @@ export const BREED_SEO_OVERRIDES: Record<string, BreedSeoOverride> = {
     description:
       "Chat écaille de tortue : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
   },
+  // Lot RACE9 (30/11/2026) : lot F, neuf chats, standards LOOF et longévité VetCompass.
+  "cat|européen": {
+    title: "Chat européen : caractère et espérance de vie",
+    h1: "Chat européen : caractère, espérance de vie et garde",
+    description:
+      "Chat européen : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|oriental": {
+    title: "Oriental : caractère, espérance de vie et garde",
+    h1: "Oriental : caractère, espérance de vie et garde",
+    description:
+      "Oriental : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|persan": {
+    title: "Persan : caractère, espérance de vie et garde",
+    h1: "Persan : caractère, espérance de vie et garde",
+    description:
+      "Persan : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|ragdoll": {
+    title: "Ragdoll : caractère, espérance de vie et garde",
+    h1: "Ragdoll : caractère, espérance de vie et garde",
+    description:
+      "Ragdoll : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|sacré de birmanie": {
+    title: "Sacré de Birmanie : caractère et garde",
+    h1: "Sacré de Birmanie : caractère, espérance de vie et garde",
+    description:
+      "Sacré de Birmanie : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|savannah": {
+    title: "Savannah : caractère, espérance de vie et garde",
+    h1: "Savannah : caractère, espérance de vie et garde",
+    description:
+      "Savannah : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|scottish fold": {
+    title: "Scottish Fold : caractère et espérance de vie",
+    h1: "Scottish Fold : caractère, espérance de vie et garde",
+    description:
+      "Scottish Fold : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|sphynx": {
+    title: "Sphynx : caractère, espérance de vie et garde",
+    h1: "Sphynx : caractère, espérance de vie et garde",
+    description:
+      "Sphynx : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
+  "cat|turc de van": {
+    title: "Turc de Van : caractère et espérance de vie",
+    h1: "Turc de Van : caractère, espérance de vie et garde",
+    description:
+      "Turc de Van : gabarit et pelage selon le standard LOOF, caractère, santé et conseils pour le faire garder chez vous. Guardiens est gratuit.",
+  },
 };
 
 export const breedSeoOverride = (species: string, breed: string): BreedSeoOverride | null =>
