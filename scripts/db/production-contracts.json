@@ -1333,6 +1333,24 @@
           "sql": "SELECT position('errfix_signal_argent_severite' IN pg_get_functiondef('public.flag_money_wording_on_mission()'::regprocedure)) > 0 AND pg_get_functiondef('public.flag_money_wording_on_mission()'::regprocedure) LIKE '%''money_wording_mission'', ''warning''%' AS ok"
         }
       ]
+    },
+    {
+      "migration": "0191_nur2_nurturing_juste.sql",
+      "description": "Accueil du gardien : étapes 1 et 2 sautées dès 40 %, sortie à la première candidature",
+      "checks": [
+        {
+          "name": "description_reperee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.nurturing_sequences WHERE key = 'onboarding-sitter' AND description LIKE '%nur2_nurturing_juste%') AS ok"
+        },
+        {
+          "name": "sortie_a_la_candidature",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.nurturing_steps st JOIN public.nurturing_sequences s ON s.id = st.sequence_id WHERE s.key = 'onboarding-sitter' AND st.exit_condition->>'type' IS DISTINCT FROM 'has_application') AS ok"
+        },
+        {
+          "name": "saut_a_40",
+          "sql": "SELECT (SELECT count(*) FROM public.nurturing_steps st JOIN public.nurturing_sequences s ON s.id = st.sequence_id WHERE s.key = 'onboarding-sitter' AND st.step_order IN (1, 2) AND st.skip_condition->>'type' = 'profile_complete' AND (st.skip_condition->>'threshold')::int = 40) = 2 AS ok"
+        }
+      ]
     }
   ]
 }

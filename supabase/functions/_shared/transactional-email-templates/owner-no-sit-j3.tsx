@@ -87,11 +87,11 @@ const Email = ({
 
           {label ? (
             <Text style={text}>
-              Bienvenue sur Guardiens. Autour de vous&nbsp;: {label}.{intro ? ` ${intro}` : ''}
+              Autour de vous&nbsp;: {label}.{intro ? ` ${intro}` : ''}
             </Text>
           ) : (
             <Text style={text}>
-              Bienvenue sur Guardiens. Votre première annonce se prépare depuis votre téléphone.
+              Votre première annonce se prépare depuis votre téléphone.
             </Text>
           )}
 
@@ -115,8 +115,7 @@ const Email = ({
             </Text>
           ) : null}
 
-          <Text style={sig}>Elisa et Jérémie</Text>
-
+          {/* Lot NUR2 : une seule signature, celle d'Alma (en tête et en fin). */}
           <AlmaSignoff />
           <Hr style={hr} />
           <LegalFooter
@@ -162,7 +161,6 @@ const container = { padding: '24px 28px', maxWidth: '560px', margin: '0 auto' }
 const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#2C6D50', margin: '0 0 20px' }
 const text = { fontSize: '14px', color: '#756F66', lineHeight: '1.6', margin: '0 0 16px' }
 const textSmall = { fontSize: '13px', color: '#756F66', lineHeight: '1.6', margin: '16px 0 8px' }
-const sig = { fontSize: '14px', color: '#524E47', fontStyle: 'italic' as const, margin: '20px 0 0' }
 const hr = { borderColor: '#E9E4DD', margin: '20px 0' }
 const ctaSection = { textAlign: 'center' as const, margin: '24px 0' }
 const button = {

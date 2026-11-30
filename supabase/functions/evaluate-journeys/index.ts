@@ -35,6 +35,9 @@ import {
 } from '../_shared/owner-sequence-rules.ts'
 
 // Étapes dont l'envoi est conditionné à une annonce ouverte à portée.
+// Seuil de candidature d'un gardien (profil à 40 %, décision du 10/11/2026).
+const SITTER_APPLY_THRESHOLD = 40
+
 const NEARBY_CONDITIONED_TEMPLATES = new Set([
   'sitter-encourage-candidature',
   'availability-nudge',
@@ -481,13 +484,14 @@ async function runEvaluation(
         continue
       }
 
-      if (dryRun) { stats.sent++; bumpSeq(j.sequence_key, 'sent'); continue }
-
       // Garde de fréquence globale : max 1 email de nurturing / 48h / destinataire.
       // On ne fait PAS avancer current_step : l'étape repartira au prochain run éligible.
+      // Lot NUR2 : l'aperçu (dryRun) passe par cette garde et par le report
+      // « aucune annonce proche » avant de compter un envoi, pour annoncer le
+      // nombre d'emails qui partiront vraiment.
       if (recentlyServed.has(profile.email.toLowerCase())
         || (template.startsWith('owner-no-sit-') && recentDraftReminder.has(profile.email.toLowerCase()))) {
-        await supabase.from('journey_step_log').insert({
+        if (!dryRun) await supabase.from('journey_step_log').insert({
           journey_id: j.id, step_order: nextStep.step_order,
           template_name: nextStep.template_name, sent: false, reason: 'frequency_capped',
         })
@@ -510,6 +514,11 @@ async function runEvaluation(
 
         if (nearby.sits.length === 0) {
           const decision = deferDecision(nearby.reason ?? 'no_open_sit', dueAt, Date.now())
+          if (dryRun) {
+            stats.skipped++
+            bumpSeq(j.sequence_key, 'skipped')
+            continue
+          }
 
           await supabase.from('journey_step_log').insert({
             journey_id: j.id, step_order: nextStep.step_order,
@@ -531,6 +540,8 @@ async function runEvaluation(
         }
         nearbyData = nearbySitsTemplateData(nearby.sits)
       }
+
+      if (dryRun) { stats.sent++; bumpSeq(j.sequence_key, 'sent'); continue }
 
       // Lot NUR1 bloc B : la réactivation d'un gardien montre les annonces
       // ouvertes réelles, sans report quand il n'y en a aucune (le texte se
@@ -936,6 +947,10 @@ async function enrollForSequence(
       .not('email', 'is', null)
       .eq('account_status', 'active')
       .in('role', ['sitter', 'both'])
+      // Lot NUR2 : « Votre profil de gardien est prêt » s'adresse à qui peut
+      // candidater (seuil de 40 %). Le 30/11/2026, 48 destinataires sur 139
+      // étaient sous ce seuil.
+      .gte('profile_completion', SITTER_APPLY_THRESHOLD)
     const { data } = await q.limit(500)
     const sitterIds = (data ?? []).map((c: { id: string }) => c.id)
     if (sitterIds.length === 0) return 0
