@@ -1309,6 +1309,16 @@
           "sql": "SELECT (SELECT count(*) FROM public.home_covers_to_score(50)) <= 6 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0190_errfix_signal_argent_severite.sql",
+      "description": "Le signal d'argent ambigu d'un besoin d'entraide porte une sévérité admise par la contrainte",
+      "checks": [
+        {
+          "name": "severite_admise",
+          "sql": "SELECT position('errfix_signal_argent_severite' IN pg_get_functiondef('public.flag_money_wording_on_mission()'::regprocedure)) > 0 AND pg_get_functiondef('public.flag_money_wording_on_mission()'::regprocedure) LIKE '%''money_wording_mission'', ''warning''%' AS ok"
+        }
+      ]
     }
   ]
 }
