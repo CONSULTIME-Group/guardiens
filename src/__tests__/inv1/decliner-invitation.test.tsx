@@ -247,7 +247,7 @@ describe("INV1, Alma", () => {
     const prompt = read("supabase/functions/_shared/alma-system-prompt.ts");
     expect(prompt).toContain("tu ne parles jamais d'un fil de discussion déjà ouvert avec ce propriétaire");
     expect(prompt).toContain("tu ne lui proposes plus de postuler à cette garde");
-    expect(read("supabase/functions/_shared/alma-version.ts")).toContain('"2026-11-30.inv1"');
+    expect(read("supabase/functions/_shared/alma-version.ts")).toContain('"2026-11-30.entmsg1"');
     expect(read("supabase/functions/alma-chat/index.ts")).toContain("viewedSitInvitationOpen: Boolean(viewedOpen?.invitationOpen)");
   });
 });

@@ -183,6 +183,11 @@ const MISSION_DEEP_LINK_TEMPLATES = new Set<string>([
   'mission-question-received',
   'mission-question-answered',
 ])
+// Lot ENT-MSG1 : gabarits d'entraide dont la cible est le fil ouvert par la
+// réponse (templateData.conversationId), avant la fiche du besoin.
+const MISSION_CONVERSATION_TEMPLATES = new Set<string>([
+  'mission-response-received',
+])
 // Lot E24 : la cible de ces gabarits est le bloc Questions de la fiche, par
 // ?bloc=questions (sans dièse : le lien de connexion ajoute ses jetons après
 // « # », et une ancre devant eux empêche la session de s'ouvrir).
@@ -1420,7 +1425,11 @@ Deno.serve(async (req) => {
       const missionId = typeof templateData?.missionId === 'string' && isUuid(templateData.missionId)
         ? templateData.missionId
         : null
-      const missionPath = MISSION_DEEP_LINK_TEMPLATES.has(templateName)
+      // Lot ENT-MSG1 : la réponse à un besoin ouvre un fil ; l'email de
+      // l'auteur mène à ce fil quand il est connu, à la fiche sinon.
+      const conversationFirst = MISSION_CONVERSATION_TEMPLATES.has(templateName)
+        && !!conversationId && isUuid(conversationId)
+      const missionPath = !conversationFirst && MISSION_DEEP_LINK_TEMPLATES.has(templateName)
         ? (missionId
           ? `/petites-missions/${missionId}${MISSION_QUESTION_TEMPLATES.has(templateName) ? '?bloc=questions' : ''}`
           : '/petites-missions')

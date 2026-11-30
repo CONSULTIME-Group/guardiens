@@ -16,7 +16,12 @@ import {
   responderDistanceLabel,
 } from '../mission-responders.ts'
 
-export const ResponderList = ({ responders, intro }: { responders?: unknown; intro?: string }) => {
+export const ResponderList = ({ responders, intro, chooseStyle = 'primary' }: {
+  responders?: unknown
+  intro?: string
+  /** Lot ENT-MSG1 : « secondary » quand l'email porte d'abord « Répondre à {prénom} ». */
+  chooseStyle?: 'primary' | 'secondary'
+}) => {
   const list = normalizeResponders(responders)
   if (list.length === 0) return null
   return (
@@ -45,7 +50,7 @@ export const ResponderList = ({ responders, intro }: { responders?: unknown; int
               </Text>
             )}
             <Section style={ctaSection}>
-              <Button style={button} href={chooseUrl(r.chooseToken)}>
+              <Button style={chooseStyle === 'secondary' ? buttonSecondary : button} href={chooseUrl(r.chooseToken)}>
                 {chooseLabel(r)}
               </Button>
             </Section>
@@ -85,5 +90,11 @@ const button = {
   fontWeight: '600' as const,
   textDecoration: 'none',
   display: 'inline-block',
+}
+const buttonSecondary = {
+  ...button,
+  backgroundColor: '#F8F6F1',
+  color: '#2C6D50',
+  border: '1px solid #B9D3C3',
 }
 const hint = { color: '#888277', fontSize: '13px', lineHeight: '20px', margin: '4px 0 0' }

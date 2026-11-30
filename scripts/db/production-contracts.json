@@ -1409,6 +1409,36 @@
           "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p, aclexplode(p.proacl) a WHERE p.oid IN ('public.count_mission_notification_audience(double precision,double precision,integer,text)'::regprocedure, 'public.search_alma_knowledge(text,integer)'::regprocedure, 'public.get_sitter_country_map()'::regprocedure, 'public.mutual_aid_radius_km(uuid,numeric,numeric)'::regprocedure) AND a.grantee = 0 AND a.privilege_type = 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0195_entmsg1_conversation_je_peux.sql",
+      "description": "« Je peux » ouvre la conversation avec le message de la personne qui répond ; le choix écrit une ligne neutre, jamais un message au nom de l'auteur",
+      "checks": [
+        {
+          "name": "declencheur_present",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_zz_open_mission_offer_conversation' AND tgrelid = 'public.small_mission_responses'::regclass AND NOT tgisinternal) AND position('entmsg1_conversation_je_peux' IN pg_get_functiondef('public.open_mission_offer_conversation()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "declencheur_apres_garde_fous",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.small_mission_responses'::regclass AND NOT tgisinternal AND tgname > 'trg_zz_open_mission_offer_conversation') AS ok"
+        },
+        {
+          "name": "offre_sans_double_alerte",
+          "sql": "SELECT position('entmsg1_conversation_je_peux' IN pg_get_functiondef('public.notify_new_message()'::regprocedure)) > 0 AND position('entmsg1_conversation_je_peux' IN pg_get_functiondef('public.trg_notify_new_message_email()'::regprocedure)) > 0 AND position('entmsg1_conversation_je_peux' IN pg_get_functiondef('public.push_enqueue_on_message()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "choix_sans_message_au_nom_de_l_auteur",
+          "sql": "SELECT position('entmsg1_conversation_je_peux' IN pg_get_functiondef('public.accept_mission_response(uuid,boolean)'::regprocedure)) > 0 AND position('entmsg1_conversation_je_peux' IN pg_get_functiondef('public.consume_mission_choose_token(text)'::regprocedure)) > 0 AND position('On se cale' IN pg_get_functiondef('public.consume_mission_choose_token(text)'::regprocedure)) = 0 AS ok"
+        },
+        {
+          "name": "alerte_vers_le_fil",
+          "sql": "SELECT position('entmsg1_conversation_je_peux' IN pg_get_functiondef('public.notify_new_mission_response()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "fonction_fermee",
+          "sql": "SELECT NOT has_function_privilege('anon', 'public.open_mission_offer_conversation()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.open_mission_offer_conversation()', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }

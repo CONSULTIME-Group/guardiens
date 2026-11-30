@@ -108,9 +108,24 @@ export function exchangeDateLabel(iso: string | null): string | null {
 
 /** Phrase sous la liste : le geste et ce qu'il produit, en une ligne. */
 export function chooseHint(count: number): string {
+  // Lot ENT-MSG1 : la conversation existe dès le « Je peux » ; le choix fait
+  // passer le besoin en cours.
   return count > 1
-    ? "Un clic sur « Choisir » suffit, sans vous connecter : la conversation s'ouvre aussitôt avec la personne choisie, et les autres reçoivent un merci."
-    : "Un clic suffit, sans vous connecter : la conversation s'ouvre aussitôt.";
+    ? "Un clic sur « Choisir » suffit, sans vous connecter : votre besoin passe en cours avec la personne choisie, et les autres reçoivent un merci."
+    : "Un clic suffit, sans vous connecter : votre besoin passe en cours avec cette personne.";
+}
+
+const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Lot ENT-MSG1 : bouton « Répondre à {prénom} » de l'email reçu par l'auteur.
+ * Lien profond quand il existe (send-transactional-email le fait pointer sur
+ * le fil), sinon le fil de la réponse, sinon la fiche du besoin.
+ */
+export function authorConversationUrl(conversationId: unknown, missionId: unknown, deepLinkUrl?: unknown): string {
+  if (typeof deepLinkUrl === "string" && deepLinkUrl.startsWith(`${SITE_URL}/acces?t=`)) return deepLinkUrl;
+  if (typeof conversationId === "string" && UUID_RX.test(conversationId)) return `${SITE_URL}/messages/${conversationId}`;
+  return authorMissionUrl(missionId);
 }
 
 /** Lecture des répondants en attente d'un besoin ; liste vide en cas d'échec. */

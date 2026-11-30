@@ -74,6 +74,7 @@ import { needExcerpt } from "@/lib/needExcerpt";
 import NeedPaperPanel from "@/components/entraide/NeedPaperPanel";
 import { needTitleSizeClass, needWhenLabel } from "@/lib/needVisual";
 import { notifiedLine, responsesLine, useMissionNotifiedCount, useMissionResponseCount, visibleResponseCount } from "@/lib/missionNotifiedCount";
+import { openConversationLabel, pendingResponseText } from "@/lib/missionOfferConversation";
 
 
 /** Rayon max (km) pour considérer une mission « près de chez vous ». */
@@ -595,19 +596,9 @@ const SmallMissionDetail = () => {
         return r;
       }));
 
-      // Premier message pré-écrit : la conversation démarre déjà engagée,
-      // personne n'a la page blanche à remplir.
-      if (convId) {
-        const firstName = resp.responder?.first_name || "";
-        const greeting = firstName ? `Bonjour ${firstName}, merci !` : "Bonjour, merci !";
-        supabase.from("messages").insert({
-          conversation_id: convId,
-          sender_id: user!.id,
-          content: `${greeting} On se cale quand pour « ${mission.title} » ?`,
-        }).then(({ error: msgErr }) => {
-          if (msgErr) logger.error("[handleAcceptResponse] premier message", { err: msgErr.message });
-        });
-      }
+      // Lot ENT-MSG1 : le fil existe depuis le « Je peux » et porte déjà le
+      // message de la personne choisie ; accept_mission_response y écrit une
+      // ligne neutre. Aucun message n'est écrit au nom de l'auteur.
 
       // Notifications (idempotence côté fonction edge par event_type + target).
       supabase.functions.invoke("notify-mission-event", {
@@ -1057,8 +1048,8 @@ const SmallMissionDetail = () => {
               <Clock className="h-5 w-5 text-info" />
               <p className="font-heading text-lg font-semibold">Votre « Je peux » est parti</p>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {author?.first_name || "L'auteur"} l'a reçu. Une notification vous prévient de sa réponse.
+            <p className="text-sm text-muted-foreground leading-relaxed" data-testid="my-response-pending-text">
+              {pendingResponseText(author?.first_name)}
             </p>
             {/* Lot NOTIF1 : la réponse arrive aussi sur ce téléphone. */}
             <PushMomentOffer moment="help_offered" />
@@ -1066,6 +1057,14 @@ const SmallMissionDetail = () => {
               <p className="text-sm text-foreground">Vous avez proposé le {format(parseISO(myResponse.exchange_date), "EEEE d MMMM", { locale: fr })}.</p>
             )}
             <p className="text-xs text-muted-foreground">Envoyée {timeAgoFr(myResponse.created_at)}.</p>
+            {/* Lot ENT-MSG1 : le « Je peux » a ouvert le fil avec l'auteur. */}
+            <Button
+              onClick={() => void openResponseConversation(myResponse)}
+              className="w-full rounded-full gap-2 min-h-11"
+              data-testid="my-response-open-conversation"
+            >
+              <MessageSquare className="h-4 w-4" aria-hidden="true" /> {openConversationLabel(author?.first_name)}
+            </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" size="sm" className="w-full rounded-full">
