@@ -122,7 +122,9 @@ export const logSeoSnapshot = (
     buf.unshift(entry);
     if (buf.length > BUFFER_LIMIT) buf.length = BUFFER_LIMIT;
 
-    if (entry.warnings.length > 0) {
+    // Lot GAR1 : les pages admin ne sont pas destinées aux moteurs, leurs
+    // écarts restent lisibles dans /admin/seo-debug sans remplir la console.
+    if (entry.warnings.length > 0 && !String(entry.path ?? "").startsWith("/admin")) {
       // Surface warnings in the dev console so QA notices them without
       // having to open /admin/seo-debug.
       // eslint-disable-next-line no-console

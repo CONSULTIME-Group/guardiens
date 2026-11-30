@@ -1,6 +1,4 @@
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import { HOME_FEATURED_MAX } from "@/lib/homeFeatured";
-import { useHomeFeatured } from "@/hooks/useHomeFeatured";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { createSeqGuard } from "@/lib/admin/requestSeq";
@@ -12,7 +10,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { draftHoldReasonLabel } from "@/lib/draftHoldReasons";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -21,14 +18,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { AlertTriangle, Search, Eye, XCircle, Star, StickyNote, RotateCcw, User, Calendar, MapPin, ChevronRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { AlertTriangle, Search, Eye, XCircle, Star, RotateCcw, User, Calendar, MapPin, ChevronRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { getCountryName } from "@/lib/countries";
 import { avatarImageUrl } from "@/lib/storageImage";
-import { adminSitsFilterStatuses, resolveSitStatusBadge } from "@/lib/sitStatus";
+import { resolveSitStatusBadge } from "@/lib/sitStatus";
 import { listingCity, sitSituation } from "@/lib/admin/listingSituation";
 import { APPLICATION_STATUS_LABELS } from "@/lib/admin/listingHistory";
 import { DossierHistory } from "@/components/admin/DossierDetailSheet";
+import { listingLiveUrl } from "@/lib/admin/listingRowLinks";
+import { displayName } from "@/lib/socialProofDisplay";
+import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
+import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
+import {
+  CONFIRMED_TRAIL_STATUSES, GARDE_READ_STATUSES, PHASE_LABELS, compareGardes, gardeFilterMatches, gardePhase,
+  isFrenchCountry, isGardeRow, isReviewMissingAfter14Days, reviewFollowupLine, reviewNeedsTeam, type GardePhase,
+} from "@/lib/admin/gardesScope";
 
 import {
   AlertDialog,
@@ -40,25 +45,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { calendarDate, daysFromToday, isPastDay } from "@/lib/calendarDate";
+import { calendarDate } from "@/lib/calendarDate";
 
 const AdminSitsManagement = () => {
   const navigate = useNavigate();
   const [sits, setSits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterStatus, setFilterStatus] = useState("operational");
+  const [filterStatus, setFilterStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [filterCountry, setFilterCountry] = useState<string>("all");
-  const [sitters, setSitters] = useState<Record<string, { name: string; avatar: string | null; id?: string }>>({});
+  const [sitters, setSitters] = useState<Record<string, { name: string; avatar: string | null; id?: string; firstName?: string }>>({});
   const [reviews, setReviews] = useState<Record<string, { owner: boolean; sitter: boolean }>>({});
   const [statsBySit, setStatsBySit] = useState<Record<string, { views: number; messages: number }>>({});
   const [cancelModal, setCancelModal] = useState<{ open: boolean; id: string; type: string; reason: string }>({ open: false, id: "", type: "", reason: "" });
   const [cancelling, setCancelling] = useState(false);
-  const [noteModal, setNoteModal] = useState<{ open: boolean; id: string; note: string }>({ open: false, id: "", note: "" });
   const [forceCompleteModal, setForceCompleteModal] = useState<{ open: boolean; sit: any | null }>({ open: false, sit: null });
   const [forcingComplete, setForcingComplete] = useState(false);
-  // Lots VIT2, VIT3 et VIT3b : annonces à la une de la home (hook partagé avec la page Annonces).
-  const { featuredIds: featuredSitIds, toggleHomeFeatured } = useHomeFeatured();
+  const [writeTarget, setWriteTarget] = useState<WriteToMemberTarget | null>(null);
 
   // Sheet state
   const [selectedSit, setSelectedSit] = useState<any | null>(null);
@@ -71,57 +74,63 @@ const AdminSitsManagement = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [transitionConfirm, setTransitionConfirm] = useState<"in_progress" | "completed" | null>(null);
   const sitsSeq = useRef(createSeqGuard());
+  /**
+   * Lot GAR1 : une garde est une annonce qui a eu un gardien accepté, quel que
+   * soit son statut (gardesScope.isGardeRow). Trois lectures : les annonces des
+   * cinq statuts, le gardien accepté de chacune, et l'historique des annulées
+   * et archivées (passage par « confirmée »). Le filtre se fait à l'écran.
+   */
   const fetchSits = useCallback(async () => {
     const token = sitsSeq.current.next();
     setLoading(true);
     setLoadError(null);
-    const statuses = adminSitsFilterStatuses(filterStatus);
     try {
       const { rows } = await fetchAllRows<any>((from, to) =>
         supabase
           .from("sits")
           .select("*, owner:profiles!sits_user_id_fkey(first_name, last_name, avatar_url, city)")
-          .in("status", statuses as any)
+          .in("status", GARDE_READ_STATUSES as any)
           .order("created_at", { ascending: false })
           .order("id", { ascending: true })
           .range(from, to),
       );
       if (!sitsSeq.current.isCurrent(token)) return;
-      // Un masquage d'annonce par l'équipe (hidden_by) n'est pas l'annulation d'une garde.
-      setSits(rows.filter((d) => !(d.status === "cancelled" && d.hidden_by)).map((d) => ({ ...d, _type: "sit" })));
+      const map: Record<string, { name: string; avatar: string | null; id?: string; firstName?: string }> = {};
+      const ids = rows.map((r) => r.id);
+      if (ids.length) {
+        // RPC sécurisée : ne retourne que le gardien accepté (pas les candidatures non retenues)
+        const { data, error } = await supabase.rpc("admin_get_accepted_sitters", { p_sit_ids: ids });
+        if (error) throw error;
+        (data || []).forEach((a: any) => {
+          map[a.sit_id] = { name: `${a.first_name || ""} ${a.last_name || ""}`.trim(), firstName: (a.first_name || "").trim(), avatar: a.avatar_url, id: a.sitter_id };
+        });
+      }
+      const closedIds = rows.filter((r) => r.status === "cancelled" || r.status === "archived").map((r) => r.id);
+      const confirmedTrail = new Set<string>();
+      if (closedIds.length) {
+        const { data, error } = await supabase
+          .from("sit_status_history")
+          .select("sit_id")
+          .in("sit_id", closedIds)
+          .in("new_status", CONFIRMED_TRAIL_STATUSES as any);
+        if (error) throw error;
+        (data || []).forEach((h: any) => confirmedTrail.add(h.sit_id));
+      }
+      if (!sitsSeq.current.isCurrent(token)) return;
+      const now = new Date();
+      setSitters(map);
+      setSits(rows
+        .filter((d) => isGardeRow(d, { hasSitter: !!map[d.id], wentConfirmed: confirmedTrail.has(d.id) }))
+        .map((d) => ({ ...d, _type: "sit", phase: gardePhase(d, !!map[d.id], now) })));
     } catch (e: any) {
       if (!sitsSeq.current.isCurrent(token)) return;
       console.error("[admin-sits] chargement", e);
       setLoadError(`Les gardes n'ont pas pu être chargées : ${e?.message || "erreur serveur"}.`);
     }
     setLoading(false);
-  }, [filterStatus]);
+  }, []);
 
   useEffect(() => { fetchSits(); }, [fetchSits]);
-
-  // Fetch accepted sitters
-  useEffect(() => {
-    if (!sits.length) return;
-    const fetchSitterData = async () => {
-      const map: Record<string, { name: string; avatar: string | null; id?: string }> = {};
-      const sitIds = sits.map(s => s.id);
-
-      if (sitIds.length) {
-        // RPC sécurisée : ne retourne que le gardien accepté (pas les candidatures non retenues)
-        const { data, error } = await supabase.rpc("admin_get_accepted_sitters", { p_sit_ids: sitIds });
-        if (error) console.error("admin_get_accepted_sitters:", error);
-        (data || []).forEach((a: any) => {
-          map[a.sit_id] = {
-            name: `${a.first_name || ""} ${a.last_name || ""}`.trim(),
-            avatar: a.avatar_url,
-            id: a.sitter_id,
-          };
-        });
-      }
-      setSitters(map);
-    };
-    fetchSitterData();
-  }, [sits]);
 
   // Fetch reviews
   useEffect(() => {
@@ -133,9 +142,6 @@ const AdminSitsManagement = () => {
       data?.forEach((r: any) => {
         if (!map[r.sit_id]) map[r.sit_id] = { owner: false, sitter: false };
         if (r.review_type === "garde") {
-          if (sitters[r.sit_id]?.name && r.reviewee_id) {
-            // fallback handled by reviewer/reviewee pairing below when UI loads
-          }
           if (r.reviewer_id === sits.find((s) => s.id === r.sit_id)?.user_id) map[r.sit_id].owner = true;
           else map[r.sit_id].sitter = true;
         }
@@ -158,13 +164,31 @@ const AdminSitsManagement = () => {
     });
   }, [sits]);
 
+  /** Lot GAR1 : déroulé dans le temps, lu sur la phase calculée au chargement (gardesScope.gardePhase). */
   const getTimingStatus = (sit: any) => {
-    if (sit.status === "cancelled") return { label: "Annulée", variant: "destructive" as const };
-    if (sit.status === "completed") return { label: "Terminée", variant: "secondary" as const };
-    if (!sit.start_date) return { label: "À venir", variant: "outline" as const };
-    if ((daysFromToday(sit.start_date) ?? 0) > 0) return { label: "À venir", variant: "outline" as const };
-    if (sit.end_date && isPastDay(sit.end_date)) return { label: "Dates passées", variant: "destructive" as const };
-    return { label: "En cours", variant: "default" as const };
+    const phase: GardePhase = sit.phase ?? gardePhase(sit, !!sitters[sit.id]);
+    const variant = phase === "cancelled" || phase === "overdue" ? "destructive" as const : phase === "in_progress" ? "default" as const : phase === "completed" ? "secondary" as const : "outline" as const;
+    return { label: PHASE_LABELS[phase], variant, phase };
+  };
+
+  /** Lot GAR1 : écrire à la partie dont l'avis manque, lien vers le formulaire d'avis. */
+  const writeForReview = (sit: any, role: "owner" | "sitter") => {
+    const sitter = sitters[sit.id];
+    const ownerFirst = (sit.owner?.first_name ?? "").trim();
+    const userId = role === "owner" ? sit.user_id : sitter?.id;
+    if (!userId) return;
+    const first = role === "owner" ? ownerFirst : sitter?.firstName || "";
+    const city = displayName(listingCity(sit).city) || null;
+    setWriteTarget({
+      userId,
+      userName: first || (role === "owner" ? "le propriétaire" : "le gardien"),
+      sitId: sit.id,
+      // Email signé : seul canal qui porte le lien vers le formulaire d'avis.
+      channel: "email",
+      link: { linkLabel: "Déposer mon avis", linkUrl: `https://guardiens.fr/review/${sit.id}` },
+      drafts: memberMessageDrafts("review_missing", { name: first, city, otherName: role === "owner" ? sitter?.firstName : ownerFirst, reviewRole: role }),
+      context: { lines: [`${sit.title || "Garde sans titre"}${city ? `, ${city}` : ""}.`, reviewFollowupLine(sit, "completed", reviews[sit.id] || { owner: false, sitter: false }) || ""].filter(Boolean) },
+    });
   };
 
   const forceComplete = async (sit: any) => {
@@ -295,20 +319,22 @@ const AdminSitsManagement = () => {
 
   // Alerts
   const overdueConfirmed = sits.filter((s) => isOverdueGarde(s));
-  const missingReviews14d = sits.filter(s => s.status === "completed" && s._type === "sit" && s.end_date && -(daysFromToday(s.end_date) ?? 0) >= 14 && (!reviews[s.id]?.owner || !reviews[s.id]?.sitter));
+  const missingReviews14d = sits.filter((s) => isReviewMissingAfter14Days(s, s.phase, reviews[s.id] || { owner: false, sitter: false }));
   const cancelledThisWeekCount = countCancelledThisWeek(sits);
 
   const filtered = sits.filter(s => {
-    if (filterCountry === "fr" && (s.country || "FR") !== "FR") return false;
-    if (filterCountry === "intl" && (s.country || "FR") === "FR") return false;
+    if (!gardeFilterMatches(filterStatus, s.phase)) return false;
+    // Lot GAR1 : l'outre-mer (Polynésie française, Réunion…) compte en France.
+    if (filterCountry === "fr" && !isFrenchCountry(s.country)) return false;
+    if (filterCountry === "intl" && isFrenchCountry(s.country)) return false;
     if (filterCountry !== "all" && filterCountry !== "fr" && filterCountry !== "intl" && (s.country || "FR") !== filterCountry) return false;
     if (!search) return true;
     const q = search.toLowerCase();
-    return s.title?.toLowerCase().includes(q) || s.owner?.first_name?.toLowerCase().includes(q) || s.owner?.city?.toLowerCase().includes(q) || sitters[s.id]?.name?.toLowerCase().includes(q);
-  });
+    return s.title?.toLowerCase().includes(q) || s.owner?.first_name?.toLowerCase().includes(q) || s.owner?.last_name?.toLowerCase().includes(q) || s.owner?.city?.toLowerCase().includes(q) || listingCity(s).city?.toLowerCase().includes(q) || sitters[s.id]?.name?.toLowerCase().includes(q);
+  }).sort(compareGardes);
 
   const availableCountries = Array.from(new Set(sits.map(s => s.country || "FR").filter(Boolean))).sort();
-  const intlSitsCount = sits.filter(s => (s.country || "FR") !== "FR").length;
+  const intlSitsCount = sits.filter(s => !isFrenchCountry(s.country)).length;
 
   const visibleApps = showAllApps ? sheetApplications : sheetApplications.slice(0, 3);
 
@@ -342,7 +368,8 @@ const AdminSitsManagement = () => {
             <Card className="border-warning-border bg-warning-soft">
               <CardContent className="p-3 flex items-center gap-3">
                 <Star className="h-5 w-5 text-warning shrink-0" />
-                <p className="text-sm flex-1">{missingReviews14d.length} garde{missingReviews14d.length > 1 ? "s" : ""} avec avis manquant depuis +14 jours</p>
+                <p className="text-sm flex-1">{missingReviews14d.length} garde{missingReviews14d.length > 1 ? "s" : ""} avec un avis manquant 14 jours après la fin, gardes archivées comprises</p>
+                <Button variant="outline" size="sm" data-testid="gardes-reviews-missing-show" onClick={() => setFilterStatus("completed")}>Voir les terminées</Button>
               </CardContent>
             </Card>
           )}
@@ -363,17 +390,17 @@ const AdminSitsManagement = () => {
           <Input placeholder="Rechercher…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-[220px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[200px]" aria-label="Où en est la garde"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="operational">Opérationnelles (par défaut)</SelectItem>
-            <SelectItem value="confirmed">Confirmées uniquement</SelectItem>
+            <SelectItem value="all">Toutes les gardes</SelectItem>
+            <SelectItem value="confirmed">À venir</SelectItem>
             <SelectItem value="in_progress">En cours</SelectItem>
             <SelectItem value="completed">Terminées</SelectItem>
             <SelectItem value="cancelled">Annulées</SelectItem>
           </SelectContent>
         </Select>
         <Select value={filterCountry} onValueChange={setFilterCountry}>
-          <SelectTrigger className="w-[200px]">
+          <SelectTrigger className="w-[200px]" aria-label="Pays">
             <SelectValue placeholder="Pays" />
           </SelectTrigger>
           <SelectContent>
@@ -397,8 +424,7 @@ const AdminSitsManagement = () => {
               <TableHead>Ville</TableHead>
               <TableHead>Dates</TableHead>
               <TableHead>Dernière activité</TableHead>
-              <TableHead className="text-right">Vues</TableHead>
-              <TableHead className="text-right">Messages</TableHead>
+              <TableHead className="text-right whitespace-nowrap">Vues · msg</TableHead>
               <TableHead>Déroulé dans le temps</TableHead>
               <TableHead>État du dossier</TableHead>
               <TableHead>Avis</TableHead>
@@ -407,11 +433,11 @@ const AdminSitsManagement = () => {
           </TableHeader>
           <TableBody>
             {loadError ? (
-              <TableRow><TableCell colSpan={12} role="alert" className="text-center py-8 text-destructive">{loadError}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={11} role="alert" className="text-center py-8 text-destructive">{loadError}</TableCell></TableRow>
             ) : loading ? (
-              <TableRow><TableCell colSpan={12} className="text-center py-8 text-muted-foreground">Chargement…</TableCell></TableRow>
+              <TableRow><TableCell colSpan={11} className="text-center py-8 text-muted-foreground">Chargement…</TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={12} className="text-center py-8 text-muted-foreground">Aucune garde</TableCell></TableRow>
+              <TableRow><TableCell colSpan={11} className="text-center py-8 text-muted-foreground">Aucune garde</TableCell></TableRow>
             ) : filtered.map((sit) => {
               const timing = getTimingStatus(sit);
               const sitter = sitters[sit.id];
@@ -422,34 +448,38 @@ const AdminSitsManagement = () => {
                   key={sit.id}
                   className={`transition-colors hover:bg-muted/50 ${isOverdue ? "bg-warning-soft/50" : ""}`}
                 >
-                  <TableCell className="font-medium max-w-[160px]">
-                    <span className="block truncate">{sit.title || "Sans titre"}</span>
-                    {sit.status === "draft" && sit.draft_hold_reason && (
-                      <span className="block text-xs font-normal text-muted-foreground truncate">
-                        Brouillon gardé : {draftHoldReasonLabel(sit.draft_hold_reason)}
-                        {sit.draft_hold_reason_at ? ` le ${format(new Date(sit.draft_hold_reason_at), "d MMM", { locale: fr })}` : ""}
-                      </span>
-                    )}
+                  <TableCell className="font-medium min-w-[180px] max-w-[220px]">
+                    {/* Lot GAR1 : le titre ouvre l'annonce, sur deux lignes au plus. */}
+                    <Link
+                      to={listingLiveUrl(sit) ?? `/sits/${sit.id}`}
+                      target="_blank"
+                      rel="noopener"
+                      title={sit.title || "Sans titre"}
+                      data-testid="garde-title-link"
+                      className="line-clamp-2 hover:underline underline-offset-2"
+                    >
+                      {sit.title || "Sans titre"}
+                    </Link>
                   </TableCell>
                   <TableCell className="text-sm">
-                    <div className="flex items-center gap-2">
-                      {sit.owner?.avatar_url && <img src={avatarImageUrl(sit.owner.avatar_url, 20)} className="w-5 h-5 rounded-full object-cover" />}
-                      <span>{sit.owner?.first_name} {sit.owner?.last_name}</span>
-                    </div>
+                    <Link to={`/gardiens/${sit.user_id}?tab=proprio`} target="_blank" rel="noopener" className="flex items-center gap-2 hover:underline underline-offset-2" data-testid="garde-owner-link">
+                      {sit.owner?.avatar_url && <img src={avatarImageUrl(sit.owner.avatar_url, 20)} alt="" className="w-5 h-5 rounded-full object-cover" />}
+                      <span>{displayName(`${sit.owner?.first_name ?? ""} ${sit.owner?.last_name ?? ""}`) || "·"}</span>
+                    </Link>
                   </TableCell>
                   <TableCell className="text-sm">
-                    {sitter ? (
-                      <div className="flex items-center gap-2">
-                        {sitter.avatar && <img src={avatarImageUrl(sitter.avatar, 20)} className="w-5 h-5 rounded-full object-cover" />}
-                        <span>{sitter.name}</span>
-                      </div>
-                    ) : "·"}
+                    {sitter?.id ? (
+                      <Link to={`/gardiens/${sitter.id}`} target="_blank" rel="noopener" className="flex items-center gap-2 hover:underline underline-offset-2" data-testid="garde-sitter-link">
+                        {sitter.avatar && <img src={avatarImageUrl(sitter.avatar, 20)} alt="" className="w-5 h-5 rounded-full object-cover" />}
+                        <span>{displayName(sitter.name)}</span>
+                      </Link>
+                    ) : sit.phase === "cancelled" ? <span className="text-xs text-muted-foreground">Gardien retiré</span> : "·"}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     <div className="flex items-center gap-1.5">
-                      <span>{listingCity(sit).city || "·"}</span>
+                      <span>{displayName(listingCity(sit).city) || "·"}</span>
                       {listingCity(sit).fromOwner && <span className="text-[10px]" title="Ville du profil du propriétaire">(profil)</span>}
-                      {sit.country && sit.country !== "FR" && (
+                      {sit.country && sit.country !== "FR" && !isFrenchCountry(sit.country) && (
                         <Badge variant="outline" className="text-[10px] px-1.5 py-0">{getCountryName(sit.country)}</Badge>
                       )}
                     </div>
@@ -462,49 +492,43 @@ const AdminSitsManagement = () => {
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                     {sit.updated_at ? formatDistanceToNow(new Date(sit.updated_at), { addSuffix: true, locale: fr }) : "·"}
                   </TableCell>
-                  <TableCell className="text-right text-sm font-medium tabular-nums">{statsBySit[sit.id]?.views ?? "·"}</TableCell>
-                  <TableCell className="text-right text-sm font-medium tabular-nums">{statsBySit[sit.id]?.messages ?? "·"}</TableCell>
+                  <TableCell className="text-right text-sm font-medium tabular-nums whitespace-nowrap">{statsBySit[sit.id]?.views ?? "·"} · {statsBySit[sit.id]?.messages ?? "·"}</TableCell>
                   <TableCell><Badge variant={timing.variant}>{timing.label}</Badge></TableCell>
-                  <TableCell>
+                  <TableCell className="min-w-[140px]">
                     {(() => {
+                      // Lot GAR1 : une annulée dit le motif sans répéter le badge du déroulé ;
+                      // une archivée dit pourquoi elle a quitté les listes.
                       const dossier = resolveSitStatusBadge(sit.status);
-                      const precise = sit.status === "cancelled" ? sitSituation(sit) : null;
+                      if (sit.status === "cancelled") {
+                        const precise = sitSituation(sit);
+                        return <p className="text-[11px] text-muted-foreground">{precise.label === "Annulée, motif non renseigné" ? "Motif et auteur non renseignés" : [precise.label, precise.detail].filter(Boolean).join(", ")}</p>;
+                      }
                       return (
                         <div>
                           <Badge variant={dossier.variant}>{dossier.label}</Badge>
-                          {precise && <p className="text-[11px] text-muted-foreground mt-0.5">{precise.label === "Annulée, motif non renseigné" ? "Motif et auteur non renseignés" : [precise.label, precise.detail].filter(Boolean).join(", ")}</p>}
+                          {sit.status === "archived" && <p className="text-[11px] text-muted-foreground mt-0.5">Retirée des listes 30 jours après la fin</p>}
                         </div>
                       );
                     })()}
                   </TableCell>
-                  <TableCell className="text-xs">
-                    {sit.status === "cancelled" ? (
+                  <TableCell className="text-xs min-w-[160px]" data-testid="garde-reviews-cell">
+                    {sit.phase === "cancelled" ? (
                       <span className="text-muted-foreground">Sans objet, garde annulée</span>
-                    ) : sit.status === "completed" ? (
+                    ) : sit.phase === "completed" ? (
                       <>
                         <div>{reviewReceivedLabel("owner", rev.owner)}</div>
-                        <div className="text-muted-foreground">{reviewReceivedLabel("sitter", rev.sitter)}</div>
+                        <div>{reviewReceivedLabel("sitter", rev.sitter)}</div>
+                        {reviewFollowupLine(sit, sit.phase, rev) && <div className="text-muted-foreground mt-0.5">{reviewFollowupLine(sit, sit.phase, rev)}</div>}
                       </>
                     ) : (
-                      <span className="text-muted-foreground">Après la garde</span>
+                      <span className="text-muted-foreground">{reviewFollowupLine(sit, sit.phase, rev) ?? "·"}</span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" title="Voir le dossier" onClick={() => openSitSheet(sit)}>
+                      <Button variant="ghost" size="icon" title="Voir le dossier" aria-label="Voir le dossier" onClick={() => openSitSheet(sit)}>
                         <Eye className="h-4 w-4" />
                       </Button>
-                      {sit._type === "sit" && sit.status === "published" && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title={featuredSitIds.has(sit.id) ? "Retirer de la une de la home" : `Mettre à la une de la home (${HOME_FEATURED_MAX} au plus)`}
-                          aria-pressed={featuredSitIds.has(sit.id)}
-                          onClick={() => toggleHomeFeatured(sit.id)}
-                        >
-                          <Star className={`h-4 w-4 ${featuredSitIds.has(sit.id) ? "fill-primary text-primary" : "text-muted-foreground"}`} />
-                        </Button>
-                      )}
                       {isOverdue && (
                         <Button variant="ghost" size="icon" title="Forcer fin" onClick={() => setForceCompleteModal({ open: true, sit })} disabled={forcingComplete && forceCompleteModal.sit?.id === sit.id}>
                           <RotateCcw className="h-4 w-4 text-primary" />
@@ -732,9 +756,40 @@ const AdminSitsManagement = () => {
                   </Button>
                 )}
 
-                {selectedSit.status !== "confirmed" && selectedSit.status !== "in_progress" && (
-                  <p className="text-sm text-muted-foreground text-center py-2">Cette garde ne demande aucune action.</p>
-                )}
+                {(() => {
+                  // Lot GAR1 : une garde terminée dont un avis manque garde un geste.
+                  // Les relances automatiques (J+1, J+5, J+10, J+20) passent d'abord ;
+                  // une fois toutes parties, « Écrire à … » devient le geste conseillé.
+                  if (selectedSit.status === "confirmed" || selectedSit.status === "in_progress") return null;
+                  const phase: GardePhase = selectedSit.phase ?? gardePhase(selectedSit, !!sitters[selectedSit.id]);
+                  const rev = reviews[selectedSit.id] || { owner: false, sitter: false };
+                  const missing = phase === "completed" && (!rev.owner || !rev.sitter);
+                  if (!missing) return <p className="text-sm text-muted-foreground text-center py-2">Cette garde ne demande aucune action.</p>;
+                  const team = reviewNeedsTeam(selectedSit, phase, rev);
+                  const sitter = sitters[selectedSit.id];
+                  const ownerFirst = (selectedSit.owner?.first_name ?? "").trim() || "le propriétaire";
+                  const sitterFirst = sitter?.firstName || "le gardien";
+                  return (
+                    <div className="space-y-2" data-testid="garde-reviews-actions">
+                      <p className="text-sm">
+                        {!rev.owner && !rev.sitter ? "Les deux avis restent à déposer." : !rev.owner ? `L'avis de ${ownerFirst} reste à déposer.` : `L'avis de ${sitterFirst} reste à déposer.`}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{reviewFollowupLine(selectedSit, phase, rev)}</p>
+                      <div className="flex flex-col gap-2">
+                        {!rev.owner && (
+                          <Button variant={team ? "default" : "outline"} className="w-full min-h-11" data-testid="garde-write-owner-review" onClick={() => writeForReview(selectedSit, "owner")}>
+                            Écrire à {ownerFirst}
+                          </Button>
+                        )}
+                        {!rev.sitter && sitter?.id && (
+                          <Button variant={team ? "default" : "outline"} className="w-full min-h-11" data-testid="garde-write-sitter-review" onClick={() => writeForReview(selectedSit, "sitter")}>
+                            Écrire à {sitterFirst}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           )}
@@ -780,6 +835,8 @@ const AdminSitsManagement = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <WriteToMemberDialog target={writeTarget} onClose={() => setWriteTarget(null)} />
 
       <AlertDialog open={!!transitionConfirm} onOpenChange={(v) => { if (!v) setTransitionConfirm(null); }}>
         <AlertDialogContent>

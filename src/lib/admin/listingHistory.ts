@@ -95,6 +95,18 @@ export function sitFieldEvents(s: SitFields): DossierEvent[] {
   return ev;
 }
 
+/**
+ * Lot GAR1 : passages que seules les tâches du serveur font (auto-transition-sits,
+ * auto_archive_past_sits, expiration). Sans auteur, ils se lisent « Automatique ».
+ * Relevé du 30/11/2026 : 27 expirations, 8 débuts, 7 fins et 19 archivages, tous sans auteur.
+ */
+export function isAutomaticTransition(oldStatus: string | null, newStatus: string | null): boolean {
+  if (newStatus === "expired" || newStatus === "archived") return true;
+  if (oldStatus === "confirmed" && newStatus === "in_progress") return true;
+  if (oldStatus === "in_progress" && newStatus === "completed") return true;
+  return false;
+}
+
 export function statusHistoryEvents(
   rows: Array<{ old_status: string | null; new_status: string | null; changed_at: string; changed_by: string | null; reason: string | null }>,
   ownerId?: string | null,
@@ -104,7 +116,7 @@ export function statusHistoryEvents(
     kind: r.new_status === "published" ? "publish" : r.new_status === "cancelled" ? "cancel" : r.new_status === "completed" ? "complete" : r.new_status === "in_progress" ? "in_progress" : `status:${r.new_status}`,
     label: `${sitLabel(r.old_status)} vers ${sitLabel(r.new_status)}`,
     detail: r.reason === "archived" ? ARCHIVED_REASON_LABEL : r.reason ? (unpublishReasonAdminLabel(r.reason) || r.reason) : null,
-    actor: r.changed_by ? (ownerId && r.changed_by === ownerId ? "Propriétaire" : "Compte autre que le propriétaire") : "Auteur non enregistré",
+    actor: r.changed_by ? (ownerId && r.changed_by === ownerId ? "Propriétaire" : "Compte autre que le propriétaire") : isAutomaticTransition(r.old_status, r.new_status) ? "Automatique" : "Auteur non enregistré",
     source: "status_history" as const,
   }));
 }
