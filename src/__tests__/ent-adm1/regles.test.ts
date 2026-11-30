@@ -69,7 +69,7 @@ describe("ENT-ADM1, le geste conseillé", () => {
 });
 
 describe("ENT-ADM1, textes prêts", () => {
-  const topics = ["mission_to_sit", "helper_offer", "mission_no_answer", "responder_author_away"] as const;
+  const topics = ["mission_to_sit", "helper_offer", "mission_no_answer", "mission_waiting", "mission_date_past", "responder_author_away"] as const;
   it("trois versions, sans tiret long ni tournure négative", () => {
     for (const t of topics) {
       const drafts = memberMessageDrafts(t, { name: "Valérie", city: "Bouguenais", missionTitle: "Pension pour mon chat", ownerName: "Ingrid" });
@@ -86,6 +86,15 @@ describe("ENT-ADM1, textes prêts", () => {
     const body = memberMessageDrafts("mission_to_sit", { name: "Anne" }).map((d) => d.body).join(" ");
     expect(body).toContain("Publier une annonce");
     expect(body).not.toMatch(/nous (publions|cherchons) (votre annonce|un gardien)/i);
+  });
+});
+
+describe("ENT-ADM2, texte prêt pour chaque situation", () => {
+  const page = readFileSync("src/pages/admin/AdminSmallMissions.tsx", "utf8");
+  it("« Écrire à » propose un texte quand des réponses attendent ou que la date est passée", () => {
+    expect(page).toContain('if (urgencyKey === "past") return "mission_date_past";');
+    expect(page).toContain('responses > 0) return "mission_waiting"');
+    expect(page).toContain("authorDraftTopic(f.kind, f.responses, f.urgency?.key)");
   });
 });
 

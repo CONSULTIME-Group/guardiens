@@ -16,7 +16,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "responder_author_away" | "review_missing";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "mission_date_past" | "responder_author_away" | "review_missing";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -504,6 +504,75 @@ const missionNoAnswer = (c: MemberDraftContext): MemberDraft[] => {
   ];
 };
 
+/** Lot ENT-ADM2 : des personnes ont répondu au besoin, l'auteur n'a pas encore choisi. */
+const missionWaiting = (c: MemberDraftContext): MemberDraft[] => {
+  const t = titled(c.missionTitle);
+  return [
+    {
+      subject: "Des personnes ont répondu à votre demande",
+      body: join([
+        hello(c.name),
+        `Votre demande${t} a reçu une réponse : des membres de votre coin proposent leur aide.`,
+        "Un mot de votre part les rassure, même court. Quand votre choix est fait, retenez la personne qui vous convient depuis votre messagerie, les autres sont prévenues.",
+        `Une rencontre avant le coup de main reste possible, si vous le souhaitez tous les deux. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Votre demande d'entraide avance",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Des personnes ont répondu à votre demande${t} et attendent votre retour.`,
+        "Si vous avez trouvé de l'aide ailleurs, vous pouvez clore la demande depuis sa fiche : les personnes en attente en sont prévenues.",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Un retour pour ceux qui vous ont répondu ?",
+      body: join([
+        hello(c.name),
+        `Petit point sur votre demande${t} : des membres vous ont répondu.`,
+        `Un message suffit pour dire que vous réfléchissez ou que c'est pourvu. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
+/** Lot ENT-ADM2 : la date du besoin est passée et il est resté ouvert. */
+const missionDatePast = (c: MemberDraftContext): MemberDraft[] => {
+  const t = titled(c.missionTitle);
+  return [
+    {
+      subject: "Votre demande d'entraide est-elle toujours d'actualité ?",
+      body: join([
+        hello(c.name),
+        `La date de votre demande${t} est passée et elle est encore en ligne.`,
+        "Si c'est réglé, vous pouvez la clore depuis sa fiche. Si vous avez toujours besoin d'un coup de main, indiquez de nouvelles dates : elle repart auprès des membres du coin.",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Des nouvelles de votre coup de main",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Votre demande${t} avait une date, désormais passée.`,
+        "Dites-nous si elle est pourvue : nous la clorons, ou nous la relançons avec de nouvelles dates.",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Votre demande, à mettre à jour ?",
+      body: join([
+        hello(c.name),
+        `Petit point sur votre demande${t} : sa date est passée.`,
+        `Mettez-la à jour depuis sa fiche si le besoin demeure, sinon un mot nous suffit pour la clore. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
 /** Lot ENT-ADM1 : à une personne qui a répondu, quand l'auteur ne revient plus. */
 const responderAuthorAway = (c: MemberDraftContext): MemberDraft[] => {
   const author = c.ownerName?.trim() ? c.ownerName.trim() : "l'auteur de la demande";
@@ -596,6 +665,8 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   mission_to_sit: missionToSit,
   helper_offer: helperOffer,
   mission_no_answer: missionNoAnswer,
+  mission_waiting: missionWaiting,
+  mission_date_past: missionDatePast,
   responder_author_away: responderAuthorAway,
   review_missing: reviewMissing,
 };
