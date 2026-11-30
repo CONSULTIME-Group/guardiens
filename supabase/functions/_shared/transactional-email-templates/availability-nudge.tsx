@@ -11,6 +11,8 @@ import { NearbySitsBlock, type NearbySitView } from './_nearby-sits.tsx'
 const SITE_URL = 'https://guardiens.fr'
 
 interface Props {
+  /** Prénom transmis par evaluate-journeys (lot NUR2). */
+  firstName?: string
   sitterFirstName?: string
   sitTitle?: string
   city?: string
@@ -23,9 +25,11 @@ interface Props {
 }
 
 const AvailabilityNudgeEmail = ({
-  sitterFirstName, sitTitle, city, startDate, endDate, sitId, ownerFirstName, nearbySits, primarySitUrl,
+  firstName, sitterFirstName, sitTitle, city, startDate, endDate, sitId, ownerFirstName, nearbySits, primarySitUrl,
 }: Props) => {
   const hasNearby = Array.isArray(nearbySits) && nearbySits.length > 0
+  // Lot NUR2 : le parcours envoie firstName ; le prénom ne s'affichait pas.
+  const name = (firstName || sitterFirstName || '').trim()
   const ctaHref = primarySitUrl || (sitId ? `${SITE_URL}/sits/${sitId}` : `${SITE_URL}/sits`)
   return (
     <Html lang="fr" dir="ltr">
@@ -34,15 +38,15 @@ const AvailabilityNudgeEmail = ({
       <Body style={main}>
         <Container style={container}>
           <BrandHeader />
-          <Heading style={h1}>Une garde attend sa première candidature</Heading>
+          <Heading style={h1}>Des gardes ouvertes près de chez vous</Heading>
 
           <Text style={text}>
-            Bonjour{sitterFirstName ? ` ${sitterFirstName}` : ''},
+            Bonjour{name ? ` ${name}` : ''},
           </Text>
 
           <Text style={text}>
-            Une annonce attend sa première candidature. Pour ce propriétaire, votre message peut
-            tout changer.
+            Voici les annonces ouvertes les plus proches de chez vous. Un message suffit pour vous
+            présenter au propriétaire, et votre profil fait le reste.
           </Text>
 
           {hasNearby ? <NearbySitsBlock sits={nearbySits} /> : null}
@@ -89,11 +93,13 @@ export const template: TemplateEntry = {
   subject: (d: Record<string, any>) => {
     const city = d?.city
       ?? (Array.isArray(d?.nearbySits) ? d.nearbySits[0]?.city : null)
+    // Lot NUR2 : les annonces montrées sont les plus proches, quel que soit
+    // leur nombre de candidatures ; l'objet le dit.
     return city
-      ? `Une garde à ${city} attend sa première candidature`
-      : 'Une garde attend sa première candidature'
+      ? `Une garde ouverte à ${city}, près de chez vous`
+      : 'Des gardes ouvertes près de chez vous'
   },
-  displayName: 'Garde sans candidature (alerte département)',
+  displayName: 'Gardes ouvertes près de chez vous (gardien, J+7)',
   previewData: {
     sitterFirstName: 'Camille',
     sitTitle: 'Garde de 2 chats à Lyon',

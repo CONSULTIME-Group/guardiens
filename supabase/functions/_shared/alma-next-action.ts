@@ -48,6 +48,8 @@ export interface NextActionInput {
    * action passe en tête et aucune autre annonce n'est proposée.
    */
   viewedSit?: { id: string; action: AlmaAction } | null;
+  /** Lot INV1 : la personne a une invitation à candidater ouverte sur la fiche consultée. */
+  viewedSitInvitationOpen?: boolean;
   /** Lot L3 : intention de gardien exprimée, aucune action propriétaire. */
   sitterIntent?: boolean;
   /** Lot L3 : au moins une annonce publiée hors de France existe. */
@@ -134,6 +136,8 @@ const withTitle = (path: string, title: string) => `${path}?titre=${encodeURICom
 
 /** Lot SUPPR2 : retirer, dépublier, masquer ou supprimer son annonce (texte replié, sans accents). */
 export const REMOVE_SIT_INTENT = /\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|cach\w*|enlev\w*|invisible|desactiv\w*)\b[^.?!]{0,40}\b(annonce|garde)\b|\b(annonce|garde)\b[^.?!]{0,40}\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|invisible|enlev\w*)\b|\bdepublier\b/;
+/** Lot INV1 : un gardien indisponible ou qui décline une invitation (texte replié, sans accents). */
+export const DECLINE_INVITE_INTENT = /\b(pas|plus) (dispo\w*|libre)\b|\bindisponible\b|\bdeclin\w*|\brefuser (l.?invitation|cette garde|l.?annonce)\b|\bdire non\b|\bne (veux|souhaite) pas (postuler|candidater)\b|\bsans postuler\b/;
 /** Lot SUPPR2 : verbe de retrait seul, sur la fiche de sa propre annonce. */
 const REMOVE_VERB = /\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|enlev\w*|invisible)\b/;
 /** Lot SUPPR2 : mots d'un projet à plusieurs. */
@@ -212,6 +216,19 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
       action: { label: "Retirer mon annonce", path: `/sits/${sitId}#gerer-cette-garde`, reason: "retirer_annonce" },
       chips: [],
       placement,
+    };
+  }
+
+  // Lot INV1 (30/11/2026) : sur la fiche d'une garde, un gardien qui se dit
+  // indisponible ou décline reçoit le bouton de réponse, jamais « Je postule »
+  // (le 28/11, Catherine a dit trois fois non et reçu trois fois « postuler »).
+  if (input.viewedSit && !viewedOwn && DECLINE_INVITE_INTENT.test(q)) {
+    return {
+      action: input.viewedSitInvitationOpen
+        ? { label: "Indisponible à ces dates", path: `/sits/${input.viewedSit.id}?invitation=decliner`, reason: "invitation_decliner" }
+        : null,
+      chips: [],
+      placement: input.viewedSitInvitationOpen ? placement : "none",
     };
   }
 

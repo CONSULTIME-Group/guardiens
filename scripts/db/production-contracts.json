@@ -45,6 +45,20 @@
       ]
     },
     {
+      "migration": "0117_gr1b_google_review_prompts.sql",
+      "description": "La table des invitations à l'avis Google est protégée par RLS, fermée aux visiteurs et limitée à trois politiques du membre",
+      "checks": [
+        {
+          "name": "rls_et_droits",
+          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.google_review_prompts'::regclass) AND NOT has_table_privilege('anon', 'public.google_review_prompts', 'SELECT') AND has_table_privilege('authenticated', 'public.google_review_prompts', 'SELECT') AS ok"
+        },
+        {
+          "name": "trois_politiques",
+          "sql": "SELECT (SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'google_review_prompts') = 3 AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0118_meta4_ville_depuis_code_postal.sql",
       "description": "Profil Chazay-d'Azergues (69380) repris : ville écrite depuis le code postal",
       "checks": [
@@ -1317,6 +1331,42 @@
         {
           "name": "severite_admise",
           "sql": "SELECT position('errfix_signal_argent_severite' IN pg_get_functiondef('public.flag_money_wording_on_mission()'::regprocedure)) > 0 AND pg_get_functiondef('public.flag_money_wording_on_mission()'::regprocedure) LIKE '%''money_wording_mission'', ''warning''%' AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0191_nur2_nurturing_juste.sql",
+      "description": "Accueil du gardien : étapes 1 et 2 sautées dès 40 %, sortie à la première candidature",
+      "checks": [
+        {
+          "name": "description_reperee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.nurturing_sequences WHERE key = 'onboarding-sitter' AND description LIKE '%nur2_nurturing_juste%') AS ok"
+        },
+        {
+          "name": "sortie_a_la_candidature",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.nurturing_steps st JOIN public.nurturing_sequences s ON s.id = st.sequence_id WHERE s.key = 'onboarding-sitter' AND st.exit_condition->>'type' IS DISTINCT FROM 'has_application') AS ok"
+        },
+        {
+          "name": "saut_a_40",
+          "sql": "SELECT (SELECT count(*) FROM public.nurturing_steps st JOIN public.nurturing_sequences s ON s.id = st.sequence_id WHERE s.key = 'onboarding-sitter' AND st.step_order IN (1, 2) AND st.skip_condition->>'type' = 'profile_complete' AND (st.skip_condition->>'threshold')::int = 40) = 2 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0192_inv1_decliner_invitation.sql",
+      "description": "Un gardien invité à candidater répond « Indisponible à ces dates » : mot dans la conversation de la garde, invitation déclinée",
+      "checks": [
+        {
+          "name": "fonction_presente",
+          "sql": "SELECT position('inv1_decliner_invitation' IN pg_get_functiondef('public.respond_sit_invitation(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "fermee_aux_visiteurs",
+          "sql": "SELECT NOT has_function_privilege('anon', 'public.respond_sit_invitation(uuid,text)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.respond_sit_invitation(uuid,text)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "securite_definer",
+          "sql": "SELECT prosecdef AS ok FROM pg_proc WHERE oid = 'public.respond_sit_invitation(uuid,text)'::regprocedure"
         }
       ]
     }

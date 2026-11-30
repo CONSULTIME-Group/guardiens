@@ -31,6 +31,16 @@ import AccordDeGarde from "@/components/gardes/LazyAccordDeGarde";
 import AccessGateBanner from "@/components/access/AccessGateBanner";
 import ApplicationModal from "@/components/sits/ApplicationModal";
 import ClosedApplicationCard from "@/components/sits/ClosedApplicationCard";
+import InvitationBanner from "@/components/sits/InvitationBanner";
+import {
+  DECLINE_PARAM,
+  DECLINE_PARAM_VALUE,
+  type MySitInvitation,
+  fetchMySitInvitation,
+  invitationBannerState,
+  markSitInvitationViewed,
+} from "@/lib/sitInvitation";
+import { proposalPeriod } from "@/lib/sitProposal";
 import { applyDeepLinkTarget } from "@/lib/alma/applyDeepLink";
 import PostConfirmationChecklist from "@/components/sits/PostConfirmationChecklist";
 import CancelSitModal from "@/components/sits/CancelSitModal";
@@ -202,6 +212,26 @@ const SitterSitView = ({
     setAccordLoaded(true);
   };
 
+  // Lot INV1 : invitation à candidater reçue sur cette garde (bandeau, lecture
+  // marquée vue à l'ouverture de la fiche par le gardien invité).
+  const [invitation, setInvitation] = useState<MySitInvitation | null>(null);
+  useEffect(() => {
+    if (!currentUserId || !sit.id) return;
+    let cancelled = false;
+    void fetchMySitInvitation(sit.id, currentUserId).then(async (inv) => {
+      if (cancelled || !inv) return;
+      setInvitation(inv);
+      if (inv.status === "sent") {
+        const viewedAt = await markSitInvitationViewed(inv.id);
+        if (!cancelled && viewedAt) setInvitation({ ...inv, status: "viewed", viewed_at: viewedAt });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sit.id, currentUserId]);
+  const invitationState = invitationBannerState(invitation, { sitStatus: sit.status, hasApplied });
+
   useEffect(() => {
     const showAccord = ["confirmed", "in_progress", "completed"].includes(sit.status);
     if (!showAccord || !currentUserId || !isChosenSitter) return;
@@ -357,6 +387,19 @@ const SitterSitView = ({
             {SWITCH_TO_SITTER_LABEL}
           </Button>
         </aside>
+      )}
+
+      {applySurface === "apply" && invitation && invitationState && (
+        <InvitationBanner
+          invitation={invitation}
+          state={invitationState}
+          sitId={sit.id}
+          sitPeriod={proposalPeriod(sit.start_date, sit.end_date) || null}
+          ownerFirstName={owner?.first_name}
+          ownerAvatarUrl={owner?.avatar_url}
+          autoOpen={searchParams.get(DECLINE_PARAM) === DECLINE_PARAM_VALUE}
+          onDeclined={(next) => setInvitation(next)}
+        />
       )}
 
       {applySurface === "apply" && (() => {
