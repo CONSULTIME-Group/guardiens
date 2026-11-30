@@ -45,8 +45,9 @@ describe("L2 moteur international", () => {
     expect(intlTitle(null, null, true)).toBe("Gardes dans tous les pays, France incluse");
     expect(closestSortAvailable(null)).toBe(false);
   });
-  it("lieu propriétaire prioritaire, aucun FR déduit", () => {
-    expect(resolveSitPlace({ city: "Paris", country: "FR", owner: { city: "Montréal", country: "CA" } }).country).toBe("CA");
+  it("lieu de l'annonce quand elle nomme une autre commune (RCH11), aucun FR déduit", () => {
+    expect(resolveSitPlace({ city: "Paris", country: "FR", owner: { city: "Montréal", country: "CA" } }).country).toBe("FR");
+    expect(resolveSitPlace({ city: "montreal", country: "FR", owner: { city: "Montréal", country: "CA" } }).country).toBe("CA");
     expect(resolveSitPlace({ city: "X", country: null, owner: null }).country).toBeNull();
   });
 });

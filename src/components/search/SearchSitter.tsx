@@ -1,5 +1,5 @@
 import { calendarDate, daysBetween } from "@/lib/calendarDate";
-import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment, cloneElement } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
 import { sitHasPhotos } from "@/lib/cardFacts";
@@ -131,6 +131,32 @@ const animalChipToSpecies: Record<string, string> = {
 
 
 
+/**
+ * Lot RCH4 puis RCH10 : tranche de distance d'une garde (0 : moins de 30 km,
+ * 1 : de 30 à 100 km, 2 : au-delà ou distance inconnue).
+ */
+export const distanceBandOf = (r: any): 0 | 1 | 2 => (typeof r.distance !== "number" ? 2 : r.distance < 30 ? 0 : r.distance <= 100 ? 1 : 2);
+
+/** Lot RCH10 : nombre de colonnes de la grille des gardes (sm 2, lg 3, xl 4). */
+function useGridColumns(): number {
+  const read = () => {
+    if (typeof window === "undefined" || !window.matchMedia) return 1;
+    if (window.matchMedia("(min-width: 1280px)").matches) return 4;
+    if (window.matchMedia("(min-width: 1024px)").matches) return 3;
+    if (window.matchMedia("(min-width: 640px)").matches) return 2;
+    return 1;
+  };
+  const [cols, setCols] = useState(read);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const queries = ["(min-width: 1280px)", "(min-width: 1024px)", "(min-width: 640px)"].map((q) => window.matchMedia(q));
+    const onChange = () => setCols(read());
+    queries.forEach((m) => m.addEventListener?.("change", onChange));
+    return () => queries.forEach((m) => m.removeEventListener?.("change", onChange));
+  }, []);
+  return cols;
+}
+
 type SortOption = "closest" | "recent" | "rating";
 type SearchTab = "sits" | "missions";
 type MissionSubTab = "published" | "members";
@@ -160,7 +186,7 @@ interface SearchSitterProps {
 export type ShownListState = {
   status: "loading" | "ready" | "error";
   /** Lot RCH7 : place (commune de la garde) et species (« 2 chats ») pour l'ItemList. */
-  items: { path: string; title: string | null; place?: string | null; species?: string | null }[];
+  items: { id?: string; path: string; title: string | null; place?: string | null; species?: string | null }[];
 };
 
 const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProps = {}) => {
@@ -243,6 +269,9 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
   return s === "recent" || s === "rating" || s === "closest" ? s : "closest";
  });
  const [viewMode, setViewMode] = useState<ViewMode>("list");
+ // Lot RCH10 : filtre de distance de la liste France (null : toutes).
+ const [distanceBand, setDistanceBand] = useState<0 | 1 | 2 | null>(null);
+ const gridColumns = useGridColumns();
  const [cityPostalCode, setCityPostalCode] = useState<string | null>(null);
 
  // rawResults = jeu brut rapatrié par le fetch réseau (sits enrichis, missions enrichies).
@@ -733,6 +762,15 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
    return openInRadius < NEAREST_OUTSIDE_THRESHOLD ? nearestFiltered.slice(0, NEAREST_OUTSIDE_SHOWN) : [];
    // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [nearestFiltered, results]);
+ // Lot RCH10 : tranches de distance disponibles (France entière, distances
+ // connues) ; le filtre s'applique à la liste comme à la carte.
+ const bandsAvailable = tab === "sits" && appliedZone === "france" && results.some((r: any) => !r.is_demo && typeof r.distance === "number");
+ const bandLabels = [t("search_results.band_near"), t("search_results.band_mid"), t("search_results.band_far")];
+ useEffect(() => { if (!bandsAvailable && distanceBand !== null) setDistanceBand(null); }, [bandsAvailable, distanceBand]);
+ const mapResults = useMemo(
+   () => (bandsAvailable && distanceBand !== null ? results.filter((r: any) => distanceBandOf(r) === distanceBand) : results),
+   [bandsAvailable, distanceBand, results],
+ );
  const lastListKeyRef = useRef("");
  useEffect(() => {
    if (!onShownListChange) return;
@@ -742,16 +780,16 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
    else {
      // Miroir exact de la grille rendue plus bas : disponibles plafonnées à
      // visibleCount, puis passées/attribuées ; démos exclues.
-     const real = tab === "sits" ? results.filter((r: any) => !r.is_demo) : [];
+     const real = tab === "sits" ? mapResults.filter((r: any) => !r.is_demo) : [];
      const isInactive = (r: any) => r.isAssigned || r.isCompleted || r.isPast;
      const shown = [...real.filter((r: any) => !isInactive(r)).slice(0, visibleCount), ...real.filter(isInactive)];
-     state = { status: "ready", items: shown.map((r: any) => ({ path: sitPath(r), title: r.title ?? null, place: itemListPlace(r), species: itemListSpecies(r) })) };
+     state = { status: "ready", items: shown.map((r: any) => ({ id: r.id, path: sitPath(r), title: r.title ?? null, place: itemListPlace(r), species: itemListSpecies(r) })) };
    }
    const key = state.status + JSON.stringify(state.items);
    if (key === lastListKeyRef.current) return;
    lastListKeyRef.current = key;
    onShownListChange(state);
- }, [firstSearchSettled, loading, searchError, tab, results, visibleCount, onShownListChange]);
+ }, [firstSearchSettled, loading, searchError, tab, results, mapResults, visibleCount, onShownListChange]);
 
  // Lot perf 1 : jalon FIRST_CARD (première vraie carte affichée), mesuré chez
  // les visiteurs, navigation interne comprise (src/lib/perfMarks.ts).
@@ -1823,6 +1861,35 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
   );
 
 
+ // Lot RCH10 : filtre de distance, au-dessus de la grille comme de la vue
+ // « Liste et carte » (le filtre s'applique aux deux).
+ const activeAllForBands = results.filter((r: any) => !r.is_demo && !r.isAssigned && !r.isCompleted && !r.isPast);
+ const bandFilterBar = !bandsAvailable ? null : (
+   <div className="mb-5 flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label={t("search_results.band_filter_label")} data-testid="distance-band-filter">
+     {([null, 0, 1, 2] as const).map((b) => {
+       const count = b === null ? activeAllForBands.length : activeAllForBands.filter((r: any) => distanceBandOf(r) === b).length;
+       if (b !== null && count === 0) return null;
+       const on = distanceBand === b;
+       return (
+         <button
+           key={String(b)}
+           type="button"
+           aria-pressed={on}
+           onClick={() => {
+             setDistanceBand(b);
+             setVisibleCount(12);
+             try { void trackEvent("search_distance_band_changed", { source: "search_list", metadata: { band: b, count } }); } catch { /* mesure facultative */ }
+           }}
+           className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm whitespace-nowrap transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary"}`}
+           data-testid={`distance-band-${b === null ? "all" : b}`}
+         >
+           {b === null ? t("search_results.band_all", { count }) : `${bandLabels[b]} (${count})`}
+         </button>
+       );
+     })}
+   </div>
+ );
+
  // ─── Render ───
   // Visiteurs non connectés : annonces visibles (consultation libre pour conversion).
   // Sitters connectés sans abo : overlay premium maintenu.
@@ -2062,8 +2129,10 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
     {/* Pill "Vérifié" retirée : accessible dans le sheet Filtres. La chip d'actif ci-dessous suffit. */}
 
    {/* Advanced filters pill, type de logement / environnement, désactivé hors connexion */}
+   {/* Lot RCH10 : au téléphone, « Filtres » ouvre la rangée de pastilles
+       (la fin de la rangée défile hors écran). */}
    <div
-     className={!user ? "opacity-60 pointer-events-none" : ""}
+     className={`max-sm:order-first ${!user ? "opacity-60 pointer-events-none" : ""}`}
      aria-disabled={!user}
      title={!user ? "Connectez-vous pour affiner par type de logement et environnement" : undefined}
    >
@@ -2124,7 +2193,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  <div className="flex items-center gap-2 min-w-0 flex-1">
  <span role="status" aria-live="polite" className="text-sm text-foreground/80 line-clamp-2 flex-1 min-w-0" title={countLabel}>{refreshing ? t("search_results.refreshing") : loading ? t("search_results.searching") : countLabel}</span>
  <Select value={sort} onValueChange={(v) => handleSortChange(v as SortOption)}>
- <SelectTrigger className="h-8 w-auto gap-1.5 rounded-full border-border bg-card px-3 text-xs shrink-0">
+ <SelectTrigger className="h-11 sm:h-8 w-auto gap-1.5 rounded-full border-border bg-card px-3 text-xs shrink-0">
  <span className="text-muted-foreground hidden sm:inline">{t("search_results.sort_label")}&nbsp;</span>
  <SelectValue />
  </SelectTrigger>
@@ -2140,17 +2209,21 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
   <div className="hidden sm:flex border border-border rounded-lg overflow-hidden shrink-0">
  <button
  onClick={() => setViewMode("list")}
- aria-label={t("search_results.view_grid")}
- className={`p-2 transition-colors ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
+ aria-pressed={viewMode === "list"}
+ data-testid="view-toggle-grid"
+ className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-accent"}`}
  >
- <LayoutGrid className="h-4 w-4" />
+ <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+ {t("search_results.view_grid_label")}
  </button>
  <button
  onClick={() => setViewMode("map")}
- aria-label={t("search_results.view_map")}
- className={`p-2 transition-colors ${viewMode === "map" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
+ aria-pressed={viewMode === "map"}
+ data-testid="view-toggle-split"
+ className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === "map" ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-accent"}`}
  >
- <MapIcon className="h-4 w-4" />
+ <MapIcon className="h-4 w-4" aria-hidden="true" />
+ {t("search_results.view_split_label")}
  </button>
  </div>
  </div>
@@ -2801,7 +2874,10 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
       </div>
     ) : (() => {
       // Lot RCH3 : seules les gardes ouvertes sont rendues.
-      const activeReal = results.filter((r: any) => !r.is_demo && !r.isAssigned && !r.isCompleted && !r.isPast);
+      const activeAllReal = results.filter((r: any) => !r.is_demo && !r.isAssigned && !r.isCompleted && !r.isPast);
+      // Lot RCH10 : filtre de distance appliqué avant la pagination.
+      const bandFilterOn = bandsAvailable && distanceBand !== null;
+      const activeReal = bandFilterOn ? activeAllReal.filter((r: any) => distanceBandOf(r) === distanceBand) : activeAllReal;
       const visibleActive = activeReal.slice(0, visibleCount);
       const hasMore = visibleActive.length < activeReal.length;
       const gridCls = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 lg:gap-x-8 gap-y-8 sm:gap-y-10";
@@ -2813,7 +2889,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
               {(() => {
                 // Lot RCH4 : France entière avec un point, gardes triées par
                 // distance et groupées sous trois intertitres.
-                const grouped = appliedZone === "france" && visibleActive.some((r: any) => typeof r.distance === "number");
+                const grouped = bandsAvailable;
                 // Lot RCH5 : ligne d'alerte après le premier groupe de cartes.
                 const alertLine = (
                   <AlertActionLine
@@ -2835,26 +2911,28 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
                 if (!grouped) {
                   return <><div className={gridCls}>{visibleActive.map((item) => renderCard(item, globalIdx++))}</div>{alertLine}{ownerLine}</>;
                 }
+                // Lot RCH10 (30/11/2026, décision de Jérémie) : une seule grille,
+                // sans intertitres. Les tranches de distance deviennent un filtre
+                // avec compteurs (au-dessus de la liste) ; la ligne d'alerte prend
+                // toute la largeur après la première rangée, la ligne
+                // propriétaire après la deuxième.
+                const cells: JSX.Element[] = [];
+                const shownCards = visibleActive;
                 let alertPlaced = false;
-                const band = (r: any) => (typeof r.distance !== "number" ? 2 : r.distance < 30 ? 0 : r.distance <= 100 ? 1 : 2);
-                const labels = [t("search_results.band_near"), t("search_results.band_mid"), t("search_results.band_far")];
-                return [0, 1, 2].map((b) => {
-                  const shownInBand = visibleActive.filter((r: any) => band(r) === b);
-                  if (shownInBand.length === 0) return null;
-                  const total = activeReal.filter((r: any) => band(r) === b).length;
-                  const withLine = !alertPlaced;
-                  alertPlaced = true;
-                  return (
-                    <div key={b} className="mb-8" data-testid={`distance-band-${b}`}>
-                      <h3 className="mb-4 font-heading text-base sm:text-lg font-semibold text-foreground">
-                        {labels[b]} <span className="text-muted-foreground font-normal">({total})</span>
-                      </h3>
-                      <div className={gridCls}>{shownInBand.map((item) => renderCard(item, globalIdx++))}</div>
-                      {withLine && alertLine}
-                      {withLine && ownerLine}
-                    </div>
-                  );
+                let ownerPlaced = false;
+                shownCards.forEach((item, i) => {
+                  cells.push(<Fragment key={`card-${item.id}`}>{renderCard(item, globalIdx++)}</Fragment>);
+                  if (!alertPlaced && i + 1 === gridColumns) { alertPlaced = true; cells.push(<div key="alert-cell" className="col-span-full -my-2 [&>*]:my-0">{alertLine}</div>); }
+                  if (ownerLine && !ownerPlaced && i + 1 === gridColumns * 2) { ownerPlaced = true; cells.push(<div key="owner-cell" className="col-span-full -my-2 [&>*]:my-0">{ownerLine}</div>); }
                 });
+                if (!alertPlaced) cells.push(<div key="alert-cell" className="col-span-full -my-2 [&>*]:my-0">{alertLine}</div>);
+                if (ownerLine && !ownerPlaced) cells.push(<div key="owner-cell" className="col-span-full -my-2 [&>*]:my-0">{ownerLine}</div>);
+                return (
+                  <>
+                    {bandFilterBar}
+                    <div className={gridCls} data-testid="distance-grid">{cells}</div>
+                  </>
+                );
               })()}
               {hasMore && (
                 <div className="mt-8 flex justify-center">
@@ -2910,9 +2988,11 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  searchError ? (
  <div className="p-6"><SearchErrorAlert message={searchError} onRetry={() => { void doSearch(); }} /></div>
  ) : (
+ <>
+ {bandFilterBar && <div className="px-4 sm:px-6 pt-4 [&>*]:mb-3">{bandFilterBar}</div>}
  <Suspense fallback={<div className="flex items-center justify-center h-[calc(100vh-200px)]"><p className="text-muted-foreground">{t("search_results.map_loading")}</p></div>}>
  <SearchMapView
- results={results}
+ results={mapResults}
  resultCoords={resultCoords}
  userCoords={userCoords}
  hasAccess={hasAccess}
@@ -2923,6 +3003,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  renderCard={renderCard}
  />
  </Suspense>
+ </>
  )
  )}
 

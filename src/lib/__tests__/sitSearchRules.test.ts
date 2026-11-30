@@ -28,20 +28,28 @@ describe("moteur d'annonces, règles L1", () => {
     expect(isFranceSit({ country: null })).toBe(false);
   });
 
-  it("source principale = propriétaire : Marlhes (propriétaire Saint-Étienne) cherché à Saint-Étienne", () => {
+  it("RCH11 : l'annonce dit Marlhes, c'est Marlhes (propriétaire à Saint-Étienne)", () => {
     const sit = { city: "Marlhes", country: "FR", departement_code: "42", owner: { city: "Saint-Étienne", country: "FR", postal_code: "42000", departement_code: "42" } };
-    expect(resolveSitPlace(sit)).toEqual({ city: "Saint-Étienne", country: "FR", dept: "42", source: "owner" });
-    expect(sitGeocodeKey(sit)).toEqual({ city: "Saint-Étienne", country: "FR" });
+    expect(resolveSitPlace(sit)).toEqual({ city: "Marlhes", country: "FR", dept: null, source: "sit" });
+    expect(sitGeocodeKey(sit)).toEqual({ city: "Marlhes", country: "FR" });
   });
 
-  it("A11 : annonce « Paris » d'un propriétaire lyonnais, cherchée à Lyon (69), sans lieu incohérent", () => {
+  it("RCH11 : même commune écrite autrement, la ville du profil reste (écriture propre, département du profil)", () => {
+    expect(resolveSitPlace({ city: "Vabres l'abbaye", country: "FR", departement_code: "12", owner: { city: "Vabres-l'Abbaye", country: "FR", postal_code: "12400", departement_code: "12" } }))
+      .toEqual({ city: "Vabres-l'Abbaye", country: "FR", dept: "12", source: "owner" });
+    expect(resolveSitPlace({ city: "Brassac 82", country: "FR", departement_code: "82", owner: { city: "Brassac", country: "FR", postal_code: "82190", departement_code: "82" } }).city).toBe("Brassac");
+    expect(resolveSitPlace({ city: "St Étienne", country: "FR", owner: { city: "Saint-Étienne", country: "FR", postal_code: "42000" } }).source).toBe("owner");
+  });
+
+  it("A11 puis RCH11 : annonce « Paris » d'un propriétaire lyonnais, à Paris, sans le département du domicile recopié", () => {
     const paris = { city: "Paris", country: "FR", departement_code: "69", owner: { city: "Lyon", country: "FR", postal_code: "69005", departement_code: null } };
-    expect(resolveSitPlace(paris)).toEqual({ city: "Lyon", country: "FR", dept: "69", source: "owner" });
+    expect(resolveSitPlace(paris)).toEqual({ city: "Paris", country: "FR", dept: null, source: "sit" });
   });
 
   it("département du propriétaire jamais mélangé avec celui de l'annonce", () => {
-    const p = resolveSitPlace({ city: "A", country: "FR", departement_code: "75", owner: { city: "Vienne", country: "FR", postal_code: "38200" } });
+    const p = resolveSitPlace({ city: "vienne", country: "FR", departement_code: "75", owner: { city: "Vienne", country: "FR", postal_code: "38200" } });
     expect(p.dept).toBe("38");
+    expect(resolveSitPlace({ city: "A", country: "FR", departement_code: "75", owner: { city: "Vienne", country: "FR", postal_code: "38200" } }).dept).toBeNull();
   });
 
   it("pays : lu sur le propriétaire, jamais FR déduit d'un pays absent", () => {
@@ -148,20 +156,20 @@ describe("moteur d'annonces, règles L1", () => {
 });
 
 describe("L1 microcorrectif : ville propriétaire et point géocodé vérifié", () => {
-  it("propriétaire Saint-Étienne sans pays, annonce Marlhes FR : Saint-Étienne", () => {
+  it("RCH11 : propriétaire Saint-Étienne sans pays, annonce Marlhes FR : Marlhes, pays de l'annonce", () => {
     const p = resolveSitPlace({ city: "Marlhes", country: "FR", departement_code: "42", owner: { city: "Saint-Étienne", country: null, postal_code: "42000" } });
-    expect(p).toEqual({ city: "Saint-Étienne", country: "FR", dept: "42", source: "owner" });
+    expect(p).toEqual({ city: "Marlhes", country: "FR", dept: null, source: "sit" });
   });
-  it("propriétaire sans pays ni CP, annonce Marlhes 42 : jamais le département de l'annonce", () => {
+  it("propriétaire sans pays ni CP, annonce Marlhes 42 : jamais le département recopié du profil", () => {
     const p = resolveSitPlace({ city: "Marlhes", country: "FR", departement_code: "42", owner: { city: "Saint-Étienne", country: null } });
-    expect(p.city).toBe("Saint-Étienne"); expect(p.dept).toBeNull();
+    expect(p.city).toBe("Marlhes"); expect(p.dept).toBeNull();
   });
   it("propriétaire sans pays et annonce sans pays : pas FR déduit", () => {
     expect(resolveSitPlace({ city: "X", owner: { city: "Lyon", country: null } }).country).toBeNull();
   });
-  it("propriétaire Lyon 69, annonce Paris 75 : reste Lyon", () => {
+  it("RCH11 : propriétaire Lyon 69, annonce Paris : Paris", () => {
     expect(resolveSitPlace({ city: "Paris", country: "FR", departement_code: "75", owner: { city: "Lyon", country: "FR", postal_code: "69003" } }))
-      .toEqual({ city: "Lyon", country: "FR", dept: "69", source: "owner" });
+      .toEqual({ city: "Paris", country: "FR", dept: null, source: "sit" });
   });
   it("Montreuil 93 géocodé 62 : écarté ; géocodé 93 : retenu", () => {
     const place = resolveSitPlace({ owner: { city: "Montreuil", country: "FR", postal_code: "93100" } });

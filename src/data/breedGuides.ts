@@ -72,6 +72,16 @@ export const BREED_GUIDES: Record<string, BreedGuide> = {
   "dog|teckel nain": { file: "guide-teckel-nain-guardiens.pdf", label: "du teckel nain" },
   "dog|terre-neuve": { file: "guide-terre-neuve-guardiens.pdf", label: "du terre-neuve" },
   "dog|yorkshire terrier": { file: "guide-yorkshire-terrier-guardiens.pdf", label: "du yorkshire terrier" },
+  "cat|abyssin": { file: "guide-abyssin-guardiens.pdf", label: "de l'abyssin" },
+  "cat|bleu de russe": { file: "guide-bleu-de-russe-guardiens.pdf", label: "du bleu russe" },
+  "cat|bombay": { file: "guide-bombay-guardiens.pdf", label: "du bombay" },
+  "cat|british shorthair": { file: "guide-british-shorthair-guardiens.pdf", label: "du british shorthair" },
+  "cat|burmese": { file: "guide-burmese-guardiens.pdf", label: "du burmese" },
+  "cat|chartreux": { file: "guide-chartreux-guardiens.pdf", label: "du chartreux" },
+  "cat|chat des forêts norvégiennes": { file: "guide-chat-des-forets-norvegiennes-guardiens.pdf", label: "du chat des forêts norvégiennes" },
+  "cat|cornish rex": { file: "guide-cornish-rex-guardiens.pdf", label: "du cornish rex" },
+  "cat|devon rex": { file: "guide-devon-rex-guardiens.pdf", label: "du devon rex" },
+  "cat|écaille de tortue": { file: "guide-ecaille-de-tortue-guardiens.pdf", label: "du chat écaille de tortue" },
 };
 
 export const BREED_GUIDES_DIR = "/guides-races";
