@@ -118,7 +118,7 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
     path: "/petites-missions",
     aliases: ["/petites-missions/:id", "/entraide/je-peux", "/entraide/choisir"],
     label: "Entraide près de chez vous",
-    purpose: "Les demandes de coup de main des gens du coin (besoin) et les offres de savoir-faire (offre), catégories animaux, jardin, maison, compétences, courses, trajets, compagnie ; un « je peux » suffit pour répondre, profil à 40 % minimum.",
+    purpose: "Les demandes de coup de main des gens du coin (besoin) et les offres de savoir-faire (offre), catégories animaux, jardin, maison, compétences, courses, trajets, compagnie ; un « je peux » suffit pour répondre, profil à 40 % minimum ; il ouvre une conversation avec l'auteur, qui y lit la proposition, répond, puis choisit la personne depuis la conversation, la fiche ou l'email (« Choisir {prénom} »).",
     audience: "all",
     triggers: ["entraide", "coup de main", "aider", "rendre service", "petite mission", "jardin", "potager", "courses", "marche", "trajet", "voiture", "compagnie"],
     opener: "Les coups de main demandés autour de vous sont dans L'entraide près de chez vous.",

@@ -8,6 +8,7 @@ import {
 import { toast } from "sonner";
 import { capitalizeFirstName } from "@/lib/displayName";
 import { chooseMissionResponse } from "@/lib/missionResponseDecision";
+import { chooseBannerText } from "@/lib/missionOfferConversation";
 
 /**
  * Bandeau « Choisir {prénom} » dans une conversation liée à un besoin ouvert.
@@ -62,11 +63,11 @@ export const MissionChooseBanner = ({ missionId, userId, otherUserId, otherFirst
   return (
     <div className="mx-4 mt-3 flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm text-foreground">
-        Vous échangez avec {name} au sujet de « {state.title} ». C'est {name} qui vous aide ?
+        {chooseBannerText(otherFirstName, state.title)}
       </p>
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button size="sm" className="shrink-0 rounded-full" disabled={busy}>Choisir {name}</Button>
+          <Button className="shrink-0 rounded-full min-h-11" disabled={busy}>Choisir {name}</Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>

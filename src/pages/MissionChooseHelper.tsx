@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import PageMeta from "@/components/PageMeta";
 import { capitalizeFirstName } from "@/lib/displayName";
+import { chosenText } from "@/lib/missionOfferConversation";
 
 interface Peek { valid?: boolean; reason?: string; mission_title?: string; mission_slug?: string; helper_first_name?: string }
 
@@ -14,12 +15,15 @@ const REASON_TEXT: Record<string, string> = {
   mission_closed: "Ce besoin est déjà en cours ou clos.",
 };
 
-/** Lot E17 : le choix écarte les autres réponses, qui reçoivent « Merci, c'est pourvu ». */
-export const CHOSEN_TEXT =
-  "Votre besoin passe en cours et la conversation est ouverte, avec un premier message. Les autres personnes reçoivent un merci.";
+/**
+ * Lot E17 : le choix écarte les autres réponses, qui reçoivent « Merci, c'est pourvu ».
+ * Lot ENT-MSG1 : la conversation existe depuis le « Je peux », avec la
+ * proposition de la personne choisie ; aucun message n'est écrit au nom de l'auteur.
+ */
+export const CHOSEN_TEXT = chosenText(null);
 
 export function confirmText(helper: string): string {
-  return `En confirmant, votre besoin passe en cours et la conversation s'ouvre avec ${helper}. Les autres personnes reçoivent un merci.`;
+  return `En confirmant, votre besoin passe en cours avec ${helper}. Votre conversation avec ${helper} reste dans la messagerie, et les autres personnes reçoivent un merci.`;
 }
 
 export function chooseConversationPath(conversationId: string | null | undefined): string {
@@ -62,8 +66,8 @@ export default function MissionChooseHelper() {
       ) : done?.ok ? (
         <section className="flex flex-col gap-4" aria-live="polite">
           <h1 className="font-heading text-3xl font-semibold text-foreground">C'est noté, {helper} vous aide.</h1>
-          <p className="text-muted-foreground">{CHOSEN_TEXT}</p>
-          <Button asChild className="self-start"><Link to={chooseConversationPath(done.conversationId)}>Écrire à {helper}</Link></Button>
+          <p className="text-muted-foreground">{chosenText(helper)}</p>
+          <Button asChild className="self-start min-h-11"><Link to={chooseConversationPath(done.conversationId)}>Ouvrir la conversation avec {helper}</Link></Button>
         </section>
       ) : done && !done.ok ? (
         <section className="flex flex-col gap-4" aria-live="polite">
