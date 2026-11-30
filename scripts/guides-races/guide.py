@@ -64,8 +64,9 @@ def build_guide(slug):
 
     new_page(first=True)
     # Encadré en bref
-    rows = g["bref"]
-    box_h = 16 * len(rows) + 14
+    vw = W - 2 * M - 120 - 12
+    rows = [(k, wrap(c, v, "Out", 10, vw) or [""]) for k, v in g["bref"]]
+    box_h = 16 * sum(len(ls) for _, ls in rows) + 14
     y = state["y"]
     c.setFillColor(LINE)
     c.setFillAlpha(0.18)
@@ -73,12 +74,13 @@ def build_guide(slug):
     c.setFillAlpha(1)
     c.setFillColor(INK)
     yy = y
-    for k, v in rows:
+    for k, ls in rows:
         c.setFont("OutB", 10)
         c.drawString(M + 12, yy, k)
         c.setFont("Out", 10)
-        c.drawString(M + 120, yy, v)
-        yy -= 16
+        for ln in ls:
+            c.drawString(M + 120, yy, ln)
+            yy -= 16
     state["y"] = y - box_h - 8
 
     for title, items in g["sections"]:

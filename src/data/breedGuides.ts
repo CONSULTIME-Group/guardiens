@@ -82,6 +82,15 @@ export const BREED_GUIDES: Record<string, BreedGuide> = {
   "cat|cornish rex": { file: "guide-cornish-rex-guardiens.pdf", label: "du cornish rex" },
   "cat|devon rex": { file: "guide-devon-rex-guardiens.pdf", label: "du devon rex" },
   "cat|écaille de tortue": { file: "guide-ecaille-de-tortue-guardiens.pdf", label: "du chat écaille de tortue" },
+  "cat|européen": { file: "guide-europeen-guardiens.pdf", label: "du chat européen" },
+  "cat|oriental": { file: "guide-oriental-guardiens.pdf", label: "de l'oriental" },
+  "cat|persan": { file: "guide-persan-guardiens.pdf", label: "du persan" },
+  "cat|ragdoll": { file: "guide-ragdoll-guardiens.pdf", label: "du ragdoll" },
+  "cat|sacré de birmanie": { file: "guide-sacre-de-birmanie-guardiens.pdf", label: "du sacré de Birmanie" },
+  "cat|savannah": { file: "guide-savannah-guardiens.pdf", label: "du savannah" },
+  "cat|scottish fold": { file: "guide-scottish-fold-guardiens.pdf", label: "du scottish fold" },
+  "cat|sphynx": { file: "guide-sphynx-guardiens.pdf", label: "du sphynx" },
+  "cat|turc de van": { file: "guide-turc-de-van-guardiens.pdf", label: "du turc de Van" },
 };
 
 export const BREED_GUIDES_DIR = "/guides-races";

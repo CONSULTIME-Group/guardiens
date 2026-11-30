@@ -94,10 +94,12 @@ const TONE_CLASS: Record<MissionTone, string> = {
 };
 
 /** Sujet du texte proposé quand l'admin écrit à l'auteur. */
-function authorDraftTopic(kind: ReturnType<typeof missionKind>, responses: number | null): MemberDraftTopic | null {
+function authorDraftTopic(kind: ReturnType<typeof missionKind>, responses: number | null, urgencyKey?: string): MemberDraftTopic | null {
   if (kind === "home_sit") return "mission_to_sit";
   if (kind === "helper_offer") return "helper_offer";
+  if (urgencyKey === "past") return "mission_date_past";
   if (responses === 0) return "mission_no_answer";
+  if (responses !== null && responses > 0) return "mission_waiting";
   return null;
 }
 
@@ -630,7 +632,7 @@ const AdminSmallMissions = () => {
   /** Le geste conseillé de la ligne, puis le geste d'écriture en second. */
   const renderGesture = (m: any, f: ReturnType<typeof rowFacts>) => {
     const { notified, blocked, gesture } = f;
-    const writeTopic = authorDraftTopic(f.kind, f.responses);
+    const writeTopic = authorDraftTopic(f.kind, f.responses, f.urgency?.key);
     const first = m.poster?.first_name?.trim();
     const writeLabel = first ? `Écrire à ${first}` : "Écrire à l'auteur";
     return (
