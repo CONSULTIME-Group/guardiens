@@ -43,6 +43,15 @@ export const BREED_GUIDES: Record<string, BreedGuide> = {
   "dog|carlin": { file: "guide-carlin-guardiens.pdf", label: "du carlin" },
   "dog|husky sibérien": { file: "guide-husky-siberien-guardiens.pdf", label: "du husky" },
   "dog|rottweiler": { file: "guide-rottweiler-guardiens.pdf", label: "du rottweiler" },
+  "dog|akita inu": { file: "guide-akita-inu-guardiens.pdf", label: "de l'akita inu" },
+  "dog|american staffordshire terrier": { file: "guide-american-staffordshire-terrier-guardiens.pdf", label: "de l'American Staffordshire terrier" },
+  "dog|basset hound": { file: "guide-basset-hound-guardiens.pdf", label: "du basset hound" },
+  "dog|beauceron": { file: "guide-beauceron-guardiens.pdf", label: "du beauceron" },
+  "dog|berger belge tervueren": { file: "guide-berger-belge-tervueren-guardiens.pdf", label: "du berger belge tervueren" },
+  "dog|berger de l'atlas": { file: "guide-berger-de-l-atlas-guardiens.pdf", label: "du berger de l'Atlas" },
+  "dog|berger hollandais": { file: "guide-berger-hollandais-guardiens.pdf", label: "du berger hollandais" },
+  "dog|berger roumain": { file: "guide-berger-roumain-guardiens.pdf", label: "du berger roumain" },
+  "dog|bichon frisé": { file: "guide-bichon-frise-guardiens.pdf", label: "du bichon frisé" },
 };
 
 export const BREED_GUIDES_DIR = "/guides-races";
