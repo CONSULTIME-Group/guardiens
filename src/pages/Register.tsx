@@ -25,6 +25,8 @@ import { Eye, EyeOff, MailCheck, ArrowLeft, ArrowUp } from "lucide-react";
 import { InAppBrowserBanner } from "@/components/auth/InAppBrowserBanner";
 import { AuthIllustrationPanel } from "@/components/auth/AuthIllustrationPanel";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
+import { isBreachedPassword, PASSWORD_RULE, BREACHED_PASSWORD_MESSAGE } from "@/components/auth/breachedPassword";
+import "@/components/auth/registration.css";
 import { lovable } from "@/integrations/lovable";
 import { startOAuthFlow, logOAuthStage, endOAuthFlow } from "@/lib/oauthLogger";
 import { arrivalIntentForGuardChoice, detectSignupIntent, guardBoxesFor, resolveGuardChoice, roleForSignupIntent, signupIntentBannerKey, signupIntentMatchesRole } from "@/lib/signupIntent";
@@ -147,6 +149,10 @@ const Register = () => {
   try { return sessionStorage.getItem("guardiens_signup_email") || ""; } catch { return ""; }
  });
  const [password, setPassword] = useState("");
+ const [breachedPassword, setBreachedPassword] = useState<string | null>(null);
+ const currentPassword = useRef(password);
+ currentPassword.current = password;
+ const submitBusy = useRef(false);
  const [showPassword, setShowPassword] = useState(false);
  const [isLoading, setIsLoading] = useState(false);
  const [isResending, setIsResending] = useState(false);
@@ -190,6 +196,16 @@ const Register = () => {
 
   const emailBlurredRef = useRef(false);
   const passwordBlurredRef = useRef(false);
+
+  const checkPassword = async (value: string) => {
+    const breached = breachedPassword === value || await isBreachedPassword(value);
+    if (currentPassword.current !== value) return false;
+    setBreachedPassword(breached ? value : null);
+    if (breached) {
+      trackEvent("signup_password_breached_blocked", { source: "/inscription", metadata: { step: 2 } });
+    }
+    return breached;
+  };
 
   useEffect(() => {
   const ref = searchParams.get("ref");
@@ -249,6 +265,7 @@ const Register = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
+  if (submitBusy.current) return;
   try {
     trackEvent("signup_submit_clicked", {
       source: "/inscription",
@@ -285,6 +302,15 @@ const Register = () => {
    try { trackEvent("signup_form_blocked", { source: "/inscription", metadata: { reason: "terms_not_accepted", role: selectedRole } }); } catch {}
    return;
   }
+
+ submitBusy.current = true;
+ setIsLoading(true);
+ const submittedPassword = password;
+ if (await checkPassword(submittedPassword) || currentPassword.current !== submittedPassword) {
+   submitBusy.current = false;
+   setIsLoading(false);
+   return;
+ }
 
  try {
  trackEvent("signup_form_submitted", {
@@ -405,6 +431,7 @@ const Register = () => {
  }
  }
  } finally {
+ submitBusy.current = false;
  setIsLoading(false);
  }
  };
@@ -526,7 +553,7 @@ const Register = () => {
  };
 
  return (
- <div className={cn("min-h-screen flex bg-background", v2 && "arrival-root")}>
+ <div data-registration className={cn("min-h-screen flex bg-background", v2 && "arrival-root")}>
  <Head><meta name="robots" content="noindex, follow" /></Head>
 
  <AuthIllustrationPanel
@@ -553,8 +580,8 @@ const Register = () => {
  </Link>
 
 
- <div className="flex-1 flex items-center justify-center px-6 pt-16 pb-24 md:pt-12 md:pb-12">
- <div className="w-full max-w-md">
+ <div data-registration-content className="min-w-0 flex-1 flex items-center justify-center px-6 pt-16 pb-24 md:pt-12 md:pb-12">
+ <div className={cn("w-full max-w-md", arrivalFlag.loading && "invisible")} aria-busy={arrivalFlag.loading}>
  <div className="text-center mb-4 lg:mb-8">
  <Link to="/" className="inline-block">
  <h1 className="font-heading text-2xl lg:text-4xl font-bold mb-1 lg:mb-3 hover:opacity-80 transition-opacity">
@@ -695,7 +722,7 @@ const Register = () => {
  )}
 
   {step === 1 && v2 && (
-   <Suspense fallback={null}><ArrivalC1
+   <Suspense fallback={<div className="min-h-[620px]" aria-hidden="true" />}><ArrivalC1
     owner={guardBoxes.owner}
     sitter={guardBoxes.sitter}
     loginHref={`/login${buildRedirectQuery(redirectTarget)}`}
@@ -775,7 +802,7 @@ const Register = () => {
   {step === 2 && (
   <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5 animate-in fade-in-0 slide-in-from-bottom-4 duration-300">
   {v2 && (
-   <Suspense fallback={null}><ArrivalC2Header
+   <Suspense fallback={<div className="min-h-[148px]" aria-hidden="true" />}><ArrivalC2Header
     recap={entraideIntent ? "arrival.c2.entraide_recap" : selectedRole === "owner" ? "arrival.c1.owner_title" : selectedRole === "sitter" ? "arrival.c1.sitter_title" : selectedRole === "both" ? "arrival.c2.both_recap" : (roles.find((r) => r.value === selectedRole)?.label ?? "")}
     onModify={() => setStep(1)}
    /></Suspense>
@@ -921,6 +948,7 @@ const Register = () => {
      onChange={(e) => { setPassword(e.target.value); setFormError(null); }}
       onFocus={() => { try { trackEvent("signup_form_field_focused" as any, { source: "/inscription", metadata: { field: "password" } }); } catch {} }}
       onBlur={(e) => {
+        void checkPassword(e.target.value);
         if (passwordBlurredRef.current) return;
         if (!e.target.value) return;
         passwordBlurredRef.current = true;
@@ -929,6 +957,8 @@ const Register = () => {
      required
      minLength={8}
      autoComplete="new-password"
+     aria-describedby="password-rule password-breach-status"
+     aria-invalid={breachedPassword === password || undefined}
      className="rounded-lg h-12 pr-12"
     />
     <button
@@ -942,9 +972,11 @@ const Register = () => {
     </button>
    </div>
 
-   {/* Lot INS2 : au téléphone, le champ dit déjà « Au moins 8 caractères ». */}
-   {v2 && <p className="hidden md:block text-xs text-muted-foreground" data-testid="password-hint">{t("arrival.c2.password_hint")}</p>}
-   <PasswordStrengthMeter password={password} isCommon={isObviouslyWeak(password)} />
+   <p id="password-rule" className="text-xs leading-relaxed text-muted-foreground" data-testid="password-hint">{PASSWORD_RULE}</p>
+   <div id="password-breach-status" aria-live="polite" className="min-h-5 text-sm text-destructive">
+     {breachedPassword === password && BREACHED_PASSWORD_MESSAGE}
+   </div>
+   <div className="min-h-[54px]"><PasswordStrengthMeter password={password} isCommon={isObviouslyWeak(password)} /></div>
 
    {formError && (
      <div role="alert" aria-live="polite" data-testid="signup-form-error" className="text-sm text-destructive bg-destructive/5 border border-destructive/30 rounded-md px-3 py-2 space-y-2">
@@ -988,6 +1020,7 @@ const Register = () => {
                {t("register_page.terms_reminder")}
              </button>
            )}
+           <div className="min-h-6 md:hidden">
            {step === 2 && totalInscrits !== null && totalInscrits > 0 && (
              <div data-testid="members-count-under-submit" className="md:hidden flex items-center justify-center gap-2 text-sm text-muted-foreground">
                <span className="inline-flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary/10 text-primary text-xs font-semibold tabular-nums">
@@ -996,6 +1029,7 @@ const Register = () => {
                <span>{t("register_page.members_count")}</span>
              </div>
            )}
+           </div>
   </form>
   )}
 

@@ -221,6 +221,7 @@ export type EventType =
   | "signup_page_loaded"               // Mount de la page /inscription
   | "signup_email_entered"             // 1er blur du champ email si non vide
   | "signup_password_entered"          // 1er blur du champ password si non vide
+  | "signup_password_breached_blocked" // INS3: blocked before signup, step only
   | "signup_submit_clicked"            // Clic sur submit AVANT toute validation
   // Chantier 2.3 Casse A : NBA nouveau gardien --------------------------------
   | "sitter_first_nba_seen"            // 1×/session (sits_count, avg_affinity_score)

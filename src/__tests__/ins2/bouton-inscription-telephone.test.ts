@@ -15,8 +15,8 @@ describe("INS2, étape 2 de l'inscription au téléphone", () => {
     expect(reg).toContain('className="hidden md:flex lg:hidden items-center justify-center gap-2 mb-6');
     expect(reg.indexOf('t("register_page.submit")')).toBeLessThan(reg.indexOf('members-count-under-submit'));
   });
-  it("la phrase « 8 caractères au moins » reste au-delà de 768 px, le champ la dit déjà au téléphone", () => {
-    expect(reg).toContain('className="hidden md:block text-xs text-muted-foreground" data-testid="password-hint"');
+  it("INS3 rend la règle permanente sous le champ à toutes les largeurs", () => {
+    expect(reg).toContain('data-testid="password-hint">{PASSWORD_RULE}</p>');
   });
   it("les espacements du formulaire se resserrent au téléphone seulement", () => {
     expect(reg).toContain('className="space-y-4 md:space-y-5 animate-in');

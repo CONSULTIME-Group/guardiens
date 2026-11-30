@@ -1,0 +1,15 @@
+/* INS3: keep the form anchored while the arrival flag and content load. */
+@media (max-width: 767px) {
+  [data-registration] [data-registration-content] {
+    align-items: flex-start;
+    margin-bottom: var(--cookie-banner-h, 0px);
+  }
+}
+
+/* The existing compact cookie text and three equal controls stay unchanged. */
+@media (max-width: 767px) and (max-height: 799px) {
+  body:has([data-registration]) [data-testid="cookie-banner"][data-compact="true"] > div {
+    gap: 0.375rem;
+    padding: 0.5rem;
+  }
+}

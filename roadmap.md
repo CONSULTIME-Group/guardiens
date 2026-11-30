@@ -1,5 +1,9 @@
 # Roadmap
 
+## Lot INS3, inscription au téléphone (30/11/2026)
+- [x] Contrôle des fuites avant envoi, règle fixe et réserves du formulaire, sans modification serveur.
+- [x] 44 tests ciblés et 10 096 tests globaux réussis, boutons touchables à 360 x 740 et 390 x 844, CLS ralenti 0,003, CSP autorise l'API (réponse réelle 200). Envoi testé avec serveur simulé, aucun compte ni email créé. Build automatique vert, aucun tsc manuel lancé.
+
 ## Lot EXP1, express par défaut (30/11/2026)
 - [x] Express actif par défaut avec logement, exceptions et lien vers le formulaire détaillé.
 - [x] Métadonnées `by_default`, événement de bascule, 39 tests ciblés, types et garde globale (10 086 tests réussis, aucun échec).
