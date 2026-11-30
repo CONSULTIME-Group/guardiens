@@ -5,7 +5,6 @@ import re, sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import data_all as D
 
-U = "—"
 SERVICE_CC = ("Service-public.fr, avoir un chien ou un chat : règles et certificat d'engagement", "https://www.service-public.gouv.fr/particuliers/vosdroits/F31855")
 IFCE = ("IFCE, identification des équidés et fichier SIRE (Infochevaux)", "https://infochevaux.ifce.fr/")
 REDWINGS = ("Redwings, la colique du cheval", "https://redwings.org.uk/news-and-features/colic")
@@ -310,7 +309,7 @@ def seo(s):
     if len(d) > 155: d = f"{nom} : repères, santé, caractère et conseils pour le faire garder chez vous."
     return t, h1, d
 
-BAN = re.compile(r"(—|–|\bsans\b|\bjamais\b|\bne\b|\bn'|\bpas\b|\bplutôt\b|\baucun|\bnon\b|\bni\b|\bnul)", re.I)
+BAN = re.compile(r"(\u2014|\u2013|\bsans\b|\bjamais\b|\bne\b|\bn'|\bpas\b|\bplutôt\b|\baucun|\bnon\b|\bni\b|\bnul)", re.I)
 def lint(txt, label):
     bad = [m.group(0) for m in BAN.finditer(txt)]
     if bad: print("LINT", label, sorted(set(bad)))
