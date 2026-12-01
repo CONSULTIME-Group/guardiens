@@ -43,7 +43,6 @@ import {
   PRESENCE_EXPECTED_OPTIONS,
   presenceExpectedLabel,
   IDEAL_SITTER_SCORED_OPTIONS,
-  IDEAL_SITTER_DESCRIPTIVE_OPTIONS,
   LIFE_PACE_OPTIONS,
   INTEREST_OPTIONS,
   LANGUAGE_OPTIONS,
@@ -535,19 +534,6 @@ const OnboardingAffinity = () => {
                     selected={preferredSitterTypes}
                     onChange={setPreferredSitterTypes}
                     ariaLabelledBy="lbl-preferred-sitter"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label id="lbl-preferred-sitter-situation">Situation recherchée</Label>
-                  <p className="text-xs text-muted-foreground">
-                    Affiché sur votre fiche pour que les gardiens se reconnaissent, sans effet sur le score d'affinité.
-                  </p>
-                  <ChipSelect
-                    options={IDEAL_SITTER_DESCRIPTIVE_OPTIONS}
-                    selected={preferredSitterTypes}
-                    onChange={setPreferredSitterTypes}
-                    ariaLabelledBy="lbl-preferred-sitter-situation"
                   />
                 </div>
 
