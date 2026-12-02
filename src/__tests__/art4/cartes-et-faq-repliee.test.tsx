@@ -8,7 +8,7 @@ const md = `## Les mains
 
 :::cartes
 Quinte flush royale | A♠ K♠ Q♠ J♠ 10♠ | Dix à l'as, même couleur
-Paire | 8h 8d ? | Deux cartes de même rang
+Paire | 8h 8d ~A♣ ~6♦ ? | Deux cartes de même rang | 62
 :::
 
 ## Questions fréquentes
@@ -35,6 +35,7 @@ describe("ART4 : cartes et FAQ repliée", () => {
     expect(parseCard("A♠")?.label).toBe("as de pique");
     expect(parseCard("10h")?.suit?.red).toBe(true);
     expect(parseCard("?")?.hidden).toBe(true);
+    expect(parseCard("~6♣")?.dim).toBe(true);
     expect(parseCard("Z♠")).toBeNull();
   });
 
@@ -48,7 +49,10 @@ describe("ART4 : cartes et FAQ repliée", () => {
     const hands = container.querySelectorAll(".article-cards-hand");
     expect(hands).toHaveLength(2);
     expect(hands[0].getAttribute("aria-label")).toBe("as de pique, roi de pique, dame de pique, valet de pique, dix de pique");
-    expect(container.querySelectorAll(".article-card")).toHaveLength(8);
+    expect(container.querySelectorAll(".article-card")).toHaveLength(10);
+    expect(container.querySelectorAll(".article-card-dim")).toHaveLength(2);
+    expect(container.querySelectorAll(".article-cards-bar")).toHaveLength(1);
+    expect(container.querySelectorAll("svg.article-card-svg")).toHaveLength(10);
     expect(container.querySelectorAll(".article-card-hidden")).toHaveLength(1);
   });
 

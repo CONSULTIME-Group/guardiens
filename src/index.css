@@ -735,7 +735,7 @@
   }
 
   .article-cards-text {
-    @apply flex flex-col gap-0.5 min-w-0;
+    @apply flex flex-col gap-0.5 min-w-0 flex-1;
   }
 
   .article-cards-title {
@@ -753,46 +753,66 @@
   }
 
   .article-card {
-    @apply inline-flex flex-col items-center justify-center rounded-md border font-semibold leading-none select-none;
-    width: 2.5rem;
-    height: 3.5rem;
-    background: #fff;
-    border-color: #cfc9bd;
+    display: inline-block;
+    width: 3.1rem;
     color: #1f1d1a;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
   }
 
   .article-card-red {
-    color: #b3261e;
+    color: #c0281f;
   }
 
-  .article-card-rank {
-    font-size: 1.05rem;
+  .article-card-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: currentColor;
   }
 
-  .article-card-suit {
-    font-size: 1.15rem;
-    margin-top: 0.15rem;
+  .article-card-bg {
+    fill: #fffdf8;
+    stroke: #c9c2b3;
+    stroke-width: 1;
   }
 
-  .article-card-hidden {
-    background: repeating-linear-gradient(45deg, hsl(var(--primary)) 0 4px, hsl(var(--primary) / 0.75) 4px 8px);
-    border-color: hsl(var(--primary));
+  .article-card-frame {
+    stroke: currentColor;
+    opacity: 0.55;
   }
 
-  .article-faq-answer {
-    @apply text-sm leading-relaxed;
-    color: hsl(var(--muted-foreground));
+  .article-card-back {
+    fill: hsl(var(--primary));
+    stroke: #fffdf8;
+    stroke-width: 2;
   }
 
-  .article-faq-answer p {
-    @apply mb-2;
+  .article-card-dim {
+    opacity: 0.38;
+    filter: grayscale(0.4);
   }
 
-  .article-faq-answer p:last-child {
-    @apply mb-0;
+  .article-cards-bar {
+    display: block;
+    width: 100%;
+    max-width: 16rem;
+    height: 0.5rem;
+    margin-top: 0.35rem;
   }
 
+  .article-cards-bar-track {
+    fill: hsl(var(--border));
+  }
+
+  .article-cards-bar-fill {
+    fill: hsl(var(--primary));
+  }
+
+  @media (min-width: 640px) {
+    .article-card {
+      width: 3.6rem;
+    }
+  }
 
   .article-cta-end {
     @apply mt-12;
