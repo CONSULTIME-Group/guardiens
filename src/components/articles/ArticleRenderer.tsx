@@ -3,6 +3,7 @@ import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { transformDownloadBlocks } from "@/lib/articleDownloads";
+import { transformCardBlocks } from "@/lib/articleCards";
 import { dropEmptyTableHead, labelTableForCards } from "@/lib/articleTableCards";
 import { Search, TreePine, Users, CheckCircle2, Lightbulb, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -2367,7 +2368,9 @@ function transformFaqBlocks(content: string, omitHeading = false): string {
       const flush = () => {
         if (currentQ && currentA.length) {
           const answer = marked.parse(currentA.join("\n").trim(), { async: false }) as string;
-          html += `<div class="article-faq-item"><h3 class="article-faq-question">${currentQ}</h3><div class="article-faq-answer">${answer}</div></div>`;
+          // Lot ART4 (02/12/2026) : questions repliées par défaut, le titre reste un h3
+          // dans le résumé et la réponse reste dans le HTML servi aux robots.
+          html += `<details class="article-faq-item"><summary class="article-faq-summary"><h3 class="article-faq-question">${currentQ}</h3></summary><div class="article-faq-answer">${answer}</div></details>`;
         }
         currentQ = "";
         currentA = [];
@@ -2521,7 +2524,7 @@ export default function ArticleRenderer({ content, userRole, slug, placeholderVa
   const interpolated = interpolatePlaceholders(content, placeholderValues ?? {});
   const withoutH1 = stripLeadingH1(interpolated);
   const preprocessed = transformFaqBlocks(
-    transformFactBoxes(transformDownloadBlocks(withoutH1)),
+    transformFactBoxes(transformCardBlocks(transformDownloadBlocks(withoutH1))),
     PROJECT_GUIDE_ARTICLE_SLUGS.has(slug ?? "") || RESOURCE_GUIDE_ARTICLE_SLUGS.has(slug ?? "") || MIXED_GUIDE_ARTICLE_SLUGS.has(slug ?? "") || ENTRAIDE_GUIDE_ARTICLE_SLUGS.has(slug ?? "") || slug === "c-est-quoi-le-house-sitting" ||
       slug === CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG ||
       slug === REACTIVE_DOG_OWNER_ARTICLE_SLUG || slug === HAUTE_SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG ||
