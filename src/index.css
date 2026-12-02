@@ -690,9 +690,94 @@
     @apply border-b-0 pb-0;
   }
 
+  .article-faq-summary {
+    @apply flex items-center justify-between gap-4 cursor-pointer min-h-11;
+    list-style: none;
+  }
+
+  .article-faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .article-faq-summary::after {
+    content: "+";
+    @apply text-xl font-semibold shrink-0;
+    color: hsl(var(--primary));
+  }
+
+  .article-faq-item[open] > .article-faq-summary::after {
+    content: "\2212";
+  }
+
+  .article-faq-item[open] > .article-faq-summary {
+    @apply mb-2;
+  }
+
   .article-faq-question {
-    @apply text-base font-semibold mb-2;
+    @apply text-base font-semibold m-0;
     color: hsl(var(--foreground));
+  }
+
+  /* Lot ART4 : cartes à jouer des articles (directive :::cartes) */
+  .article-cards {
+    @apply my-8 rounded-xl border;
+    border-color: hsl(var(--border));
+    background: hsl(var(--muted) / 0.3);
+  }
+
+  .article-cards-row {
+    @apply flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .article-cards-row:last-child {
+    border-bottom: 0;
+  }
+
+  .article-cards-text {
+    @apply flex flex-col gap-0.5 min-w-0;
+  }
+
+  .article-cards-title {
+    @apply text-base font-semibold;
+    color: hsl(var(--foreground));
+  }
+
+  .article-cards-note {
+    @apply text-sm;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .article-cards-hand {
+    @apply flex flex-wrap gap-1.5 shrink-0;
+  }
+
+  .article-card {
+    @apply inline-flex flex-col items-center justify-center rounded-md border font-semibold leading-none select-none;
+    width: 2.5rem;
+    height: 3.5rem;
+    background: #fff;
+    border-color: #cfc9bd;
+    color: #1f1d1a;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  .article-card-red {
+    color: #b3261e;
+  }
+
+  .article-card-rank {
+    font-size: 1.05rem;
+  }
+
+  .article-card-suit {
+    font-size: 1.15rem;
+    margin-top: 0.15rem;
+  }
+
+  .article-card-hidden {
+    background: repeating-linear-gradient(45deg, hsl(var(--primary)) 0 4px, hsl(var(--primary) / 0.75) 4px 8px);
+    border-color: hsl(var(--primary));
   }
 
   .article-faq-answer {
