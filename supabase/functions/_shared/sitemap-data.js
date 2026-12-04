@@ -82,18 +82,24 @@ export async function collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWi
 
   const [articles, seoCity, guides, depts, breeds, profiles, sits, associations, entraideMissions, projetMissions] = await Promise.all([
     fetchOrCache(
-      "articles", cache,
+      // Lot LM2 : clé versionnée, les entrées gardées en cache sans date de
+      // contenu sont relues.
+      "articles_v2", cache,
       // Sonde composite (date + nombre) : sur une requête filtrée, la sortie
       // d'une ligne (dépublication, bascule de statut) ne change pas la date
       // max des lignes restantes. Sans le compteur, le cache resservait des
       // URL dépubliées (mesuré le 24/08/2026 sur les pages villes).
       () => maxUpdatedAtWithCount("articles", "updated_at", q => q.eq("published", true)),
-      () => readAll("articles", "articles", "id, slug, category, canonical_url, updated_at, published_at", "id", q => q.eq("published", true).or("noindex.is.null,noindex.eq.false")),
+      () => readAll("articles", "articles", "id, slug, category, canonical_url, updated_at, published_at, content_updated_at", "id", q => q.eq("published", true).or("noindex.is.null,noindex.eq.false")),
       // Lot P5 (14/10/2026) : une URL dont la canonique pointe ailleurs
       // n'entre pas au sitemap (4 articles d'entraide consolidés).
       rows => rows.filter(a => !excludedSlugs.has(a.slug) && isSelfCanonicalArticle(a)).map(a => ({
         loc: `/actualites/${a.slug}`,
-        lastmod: NO_RELIABLE_LASTMOD,
+        // Lot LM2 (04/12/2026) : content_updated_at avance seulement quand le
+        // texte, les metas, l'image, les liens ou l'etat d'indexation changent
+        // (migration 0196), jamais sur une remise en file Prerender. Vide :
+        // lastmod omis.
+        lastmod: normalizeLastmod(a.content_updated_at, today),
         changefreq: "monthly",
         priority: PRIORITY_MAP[a.category] || "0.7",
       }))
