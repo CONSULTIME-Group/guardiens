@@ -475,10 +475,29 @@ const ParrainageRoute = () => {
 };
 
 
+// Lot SEO-NI1 (04/12/2026, audit claude/audit-non-indexees-04-decembre-2026.md) :
+// /blog et /articles redirigeaient côté client seulement, Prerender servait 200 avec une
+// canonique vers /actualites. 301 déclaré à Prerender, même mécanisme que les autres
+// anciennes adresses.
 const NavigateBlogSlug = () => {
   const { slug } = useParams();
-  return <Navigate to={`/actualites/${slug}`} replace />;
+  const target = `/actualites/${slug}`;
+  return (
+    <LegacyProjetRedirect
+      target={target}
+      title="Article du journal"
+      description="Cet article se trouve dans le journal de Guardiens."
+    />
+  );
 };
+
+const RedirectActualitesIndex = () => (
+  <LegacyProjetRedirect
+    target="/actualites"
+    title="Le journal Guardiens"
+    description="Les articles de Guardiens se trouvent dans le journal."
+  />
+);
 
 // Route héritée au singulier : redirection client pour les personnes,
 // redirection permanente déclarée aux crawlers via Prerender.
@@ -554,9 +573,9 @@ const AppRoutes = () => {
       <Route path="/actualites/inventaire-guardiens-france" element={<PublicShellRoute><ArticleInventaire /></PublicShellRoute>} />
       <Route path="/actualites/:slug" element={<PublicShellRoute><ArticleDetail /></PublicShellRoute>} />
       <Route path="/auteurs/:slug" element={<AuthorPage />} />
-      <Route path="/articles" element={<Navigate to="/actualites" replace />} />
+      <Route path="/articles" element={<RedirectActualitesIndex />} />
       <Route path="/articles/:slug" element={<NavigateBlogSlug />} />
-      <Route path="/blog" element={<Navigate to="/actualites" replace />} />
+      <Route path="/blog" element={<RedirectActualitesIndex />} />
       <Route path="/blog/:slug" element={<NavigateBlogSlug />} />
 
       {/* Legacy footer/marketing redirects — évite les 404 issus d'anciens liens indexés */}
