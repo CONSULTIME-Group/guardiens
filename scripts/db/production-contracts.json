@@ -1439,6 +1439,24 @@
           "sql": "SELECT NOT has_function_privilege('anon', 'public.open_mission_offer_conversation()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.open_mission_offer_conversation()', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0196_lm2_date_contenu_articles.sql",
+      "description": "Date de dernier changement de contenu des articles, source du lastmod du sitemap",
+      "checks": [
+        {
+          "name": "colonne_date_contenu",
+          "sql": "SELECT count(*) = 1 AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'articles' AND column_name = 'content_updated_at' AND data_type = 'timestamp with time zone'"
+        },
+        {
+          "name": "fonction_date_contenu",
+          "sql": "SELECT position('lm2_date_contenu_articles' IN pg_get_functiondef('public.trg_article_content_date()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "declencheur_date_contenu",
+          "sql": "SELECT count(*) = 1 AS ok FROM pg_trigger WHERE tgname = 'zz_articles_content_date' AND tgrelid = 'public.articles'::regclass AND NOT tgisinternal"
+        }
+      ]
     }
   ]
 }
