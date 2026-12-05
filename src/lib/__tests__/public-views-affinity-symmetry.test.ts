@@ -63,8 +63,9 @@ function viewColumns(view: string): string[] {
   const r = typesTs.indexOf("Row: {", i);
   if (r < 0) throw new Error(`Row de ${view} introuvable`);
   // La section Row se termine au premier bloc suivant (Insert, Update,
-  // Relationships ou la fermeture de la vue), selon la forme générée.
-  const stops = ["Insert:", "Update:", "Relationships:"]
+  // ComputedFields, Relationships ou la fermeture de la vue), selon la forme
+  // générée (ComputedFields apparaît avec les types régénérés du 04/12/2026).
+  const stops = ["Insert:", "Update:", "ComputedFields:", "Relationships:"]
     .map((s) => typesTs.indexOf(s, r))
     .filter((x) => x > r);
   const end = Math.min(...stops);

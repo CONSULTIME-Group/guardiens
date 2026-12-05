@@ -32,7 +32,11 @@ export const DECLINE_LABEL = "Indisponible à ces dates";
 export const DECLINE_PARAM = "invitation";
 export const DECLINE_PARAM_VALUE = "decliner";
 
-const rpc = supabase.rpc as unknown as (
+// Lot INV2 (05/12/2026) : l'appel reste lié au client. Détaché
+// (« const rpc = supabase.rpc »), il levait « Cannot read properties of
+// undefined (reading 'rest') » avant tout envoi : 8 ouvertures, 0 déclin,
+// aucune requête partie, donc aucune trace.
+const rpc = supabase.rpc.bind(supabase) as unknown as (
   fn: string,
   args: Record<string, unknown>,
 ) => Promise<{ data: unknown; error: { message: string } | null }>;
@@ -99,6 +103,12 @@ export function invitationQuote(message: string | null | undefined): string {
 export function defaultDeclineMessage(ownerFirstName?: string | null): string {
   const name = (ownerFirstName ?? "").trim();
   return `Bonjour${name ? ` ${name}` : ""}, merci pour votre invitation. Ces dates tombent mal pour moi, au plaisir pour une prochaine garde.`;
+}
+
+/** Motif d'un échec, sans donnée personnelle (120 signes au plus). */
+export function invitationFailureReason(error: unknown): string {
+  const raw = String((error as { message?: string } | null)?.message ?? error ?? "unknown");
+  return raw.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, "<id>").replace(/\s+/g, " ").trim().slice(0, 120);
 }
 
 export function invitationErrorMessage(error: unknown): string {

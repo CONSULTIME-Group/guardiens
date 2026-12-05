@@ -40,6 +40,16 @@ export function countPropertyPhotos(photos: unknown): number {
   return propertyPhotoUrls(photos).length;
 }
 
+/**
+ * Lot PHOTO3 (05/12/2026, conseil du 03/12, décision 2) : une annonce express
+ * qui porte déjà une photo se publie sans la fenêtre de recommandation.
+ * Relevé du 03/12 : fenêtre montrée à 4 membres qui publiaient au téléphone,
+ * 2 n'ont pas publié, dont un qui venait d'ajouter sa photo dans l'express.
+ */
+export function expressHasPhoto(express: boolean, photoUrl: string | null | undefined): boolean {
+  return express && typeof photoUrl === "string" && photoUrl.trim() !== "";
+}
+
 export function shouldPromptPublishPhotos(photoCount: number): boolean {
   return photoCount < PUBLISH_PHOTO_PROMPT_THRESHOLD;
 }

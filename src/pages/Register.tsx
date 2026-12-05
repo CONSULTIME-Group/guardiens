@@ -25,7 +25,7 @@ import { Eye, EyeOff, MailCheck, ArrowLeft, ArrowUp } from "lucide-react";
 import { InAppBrowserBanner } from "@/components/auth/InAppBrowserBanner";
 import { AuthIllustrationPanel } from "@/components/auth/AuthIllustrationPanel";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
-import { isBreachedPassword, PASSWORD_RULE, BREACHED_PASSWORD_MESSAGE } from "@/components/auth/breachedPassword";
+import { isBreachedPassword, PASSWORD_RULE, PASSWORD_RULE_SHORT, BREACHED_PASSWORD_MESSAGE } from "@/components/auth/breachedPassword";
 import "@/components/auth/registration.css";
 import { lovable } from "@/integrations/lovable";
 import { startOAuthFlow, logOAuthStage, endOAuthFlow } from "@/lib/oauthLogger";
@@ -582,7 +582,7 @@ const Register = () => {
 
  <div data-registration-content className="min-w-0 flex-1 flex items-center justify-center px-6 pt-16 pb-24 md:pt-12 md:pb-12">
  <div className={cn("w-full max-w-md", arrivalFlag.loading && "invisible")} aria-busy={arrivalFlag.loading}>
- <div className="text-center mb-4 lg:mb-8">
+ <div className="text-center mb-2 md:mb-4 lg:mb-8">
  <Link to="/" className="inline-block">
  <h1 className="font-heading text-2xl lg:text-4xl font-bold mb-1 lg:mb-3 hover:opacity-80 transition-opacity">
  <span className="text-primary">g</span>uardiens
@@ -972,11 +972,11 @@ const Register = () => {
     </button>
    </div>
 
-   <p id="password-rule" className="text-xs leading-relaxed text-muted-foreground" data-testid="password-hint">{PASSWORD_RULE}</p>
-   <div id="password-breach-status" aria-live="polite" className="min-h-5 text-sm text-destructive">
+   <p id="password-rule" className="text-xs leading-relaxed text-muted-foreground" data-testid="password-hint"><span className="md:hidden" data-testid="password-hint-short">{PASSWORD_RULE_SHORT}</span><span className="hidden md:inline">{PASSWORD_RULE}</span></p>
+   <div id="password-breach-status" aria-live="polite" className="min-h-0 md:min-h-5 text-sm text-destructive">
      {breachedPassword === password && BREACHED_PASSWORD_MESSAGE}
    </div>
-   <div className="min-h-[54px]"><PasswordStrengthMeter password={password} isCommon={isObviouslyWeak(password)} /></div>
+   <div className={password ? "min-h-[54px]" : "min-h-0 md:min-h-[54px]"} data-testid="password-meter-slot"><PasswordStrengthMeter password={password} isCommon={isObviouslyWeak(password)} /></div>
 
    {formError && (
      <div role="alert" aria-live="polite" data-testid="signup-form-error" className="text-sm text-destructive bg-destructive/5 border border-destructive/30 rounded-md px-3 py-2 space-y-2">

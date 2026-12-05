@@ -1457,6 +1457,28 @@
           "sql": "SELECT count(*) = 1 AS ok FROM pg_trigger WHERE tgname = 'zz_articles_content_date' AND tgrelid = 'public.articles'::regclass AND NOT tgisinternal"
         }
       ]
+    },
+    {
+      "migration": "0197_seo2_releve_lundi.sql",
+      "description": "Lot SEO2 du 05/12/2026 : relevé Search Console chaque lundi (seo-gsc-weekly) et has_accepted_application fermée aux visiteurs",
+      "checks": [
+        {
+          "name": "tache_du_lundi",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'seo-gsc-weekly' AND schedule = '17 4 * * 1' AND active AND command LIKE '%fetch-seo-data?refresh=true%' AND command LIKE '%supabase_service_role_key%') AS ok"
+        },
+        {
+          "name": "fermee_aux_visiteurs",
+          "sql": "SELECT NOT has_function_privilege('anon', 'public.has_accepted_application(uuid,uuid)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "ouverte_aux_membres_et_au_service",
+          "sql": "SELECT has_function_privilege('authenticated', 'public.has_accepted_application(uuid,uuid)', 'EXECUTE') AND has_function_privilege('service_role', 'public.has_accepted_application(uuid,uuid)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "sans_droit_public",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p, aclexplode(p.proacl) a WHERE p.oid = 'public.has_accepted_application(uuid,uuid)'::regprocedure AND a.grantee = 0 AND a.privilege_type = 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }

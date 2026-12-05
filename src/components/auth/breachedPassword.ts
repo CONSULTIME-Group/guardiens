@@ -1,3 +1,5 @@
+/** Lot INS4 (05/12/2026) : la règle tient sur une ligne au téléphone (360 px et plus). */
+export const PASSWORD_RULE_SHORT = "8 caractères au moins, propre à Guardiens.";
 export const PASSWORD_RULE = "8 caractères au moins. Les mots de passe déjà apparus dans une fuite de données sont refusés : choisissez-en un que vous n'utilisez nulle part ailleurs.";
 export const BREACHED_PASSWORD_MESSAGE = "Ce mot de passe figure dans une fuite connue, choisissez-en un autre.";
 

@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
 import {
   getAuthorBySlug,
-  buildAuthorNameFilter,
+  buildAuthorOrFilter,
 } from "@/data/authors";
 
 interface ArticleRow {
@@ -39,10 +39,7 @@ export default function AuthorPage() {
       return;
     }
     const fetchArticles = async () => {
-      const variants = buildAuthorNameFilter(author);
-      const orFilter = variants
-        .map((v) => `author_name.eq.${v.replace(/,/g, "\\,")}`)
-        .join(",");
+      const orFilter = buildAuthorOrFilter(author);
       const { data } = await supabase
         .from("articles")
         .select("slug, title, excerpt, category, cover_image_url, published_at, author_name")
