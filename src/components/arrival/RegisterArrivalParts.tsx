@@ -94,13 +94,15 @@ export function ArrivalC2Header({ recap, onModify }: { recap: string; onModify: 
     // Lot INS2 (24/11/2026, conseil du 23/11, décision 3) : au téléphone, le
     // surtitre se retire et le titre se resserre pour que « Créer mon compte »
     // passe au-dessus du bandeau cookies (805 px avant, sous 700 px visé à 390 × 844).
+    // Lot INS4 (05/12/2026) : rappel du rôle resserré au téléphone (le lien
+    // « Modifier » garde sa cible de 44 px).
     <div className="space-y-3 md:space-y-4" data-testid="arrival-c2">
       <p className="text-center text-sm text-muted-foreground">{t("arrival.c2.header")}</p>
       <div className="space-y-3">
         <div className="hidden md:block" data-testid="arrival-c2-eyebrow"><Eyebrow>{t("arrival.c2.eyebrow")}</Eyebrow></div>
         <h2 className="text-2xl md:text-3xl font-semibold">{t("arrival.c2.title")}</h2>
       </div>
-      <div className="flex items-center justify-between rounded-xl bg-card px-4 py-3">
+      <div className="flex items-center justify-between rounded-xl bg-card px-4 py-1 md:py-3" data-testid="arrival-c2-recap">
         <span className="font-medium">{recapLabel}</span>
         <button type="button" onClick={onModify} className="arrival-link text-sm">{t("arrival.c2.modify")}</button>
       </div>

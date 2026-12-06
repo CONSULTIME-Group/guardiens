@@ -92,3 +92,19 @@ export function resolveAuthors(authorName: string | null | undefined): Author[] 
 export function buildAuthorNameFilter(author: Author): string[] {
   return [...author.authorNameVariants, ...COSIGNED_AUTHOR_VARIANTS];
 }
+
+/**
+ * Lot AUT1 (05/12/2026) : filtre PostgREST `or` des articles d'un auteur.
+ * Chaque valeur est mise entre guillemets (seules « \\ » et « " » s'y échappent),
+ * car « Elisa & Jérémie, fondateurs de Guardiens » porte une virgule : échappée
+ * par une barre oblique, elle rendait 400 (PGRST100) et la page « Aucun article ».
+ */
+export function quotePostgrestValue(value: string): string {
+  return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+export function buildAuthorOrFilter(author: Author): string {
+  return buildAuthorNameFilter(author)
+    .map((v) => `author_name.eq.${quotePostgrestValue(v)}`)
+    .join(",");
+}
