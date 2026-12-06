@@ -1,4 +1,3 @@
-import { safeIsoDate, isValidIsoDate, sitDateError, formatIsoDateFr } from "@/lib/safeIsoDate";
 import { presenceExpectedLabel } from "@/lib/profileMatchingOptions";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { invalidateMySits } from "@/lib/dashboardShared";
@@ -49,7 +48,7 @@ import { HOUSING_NOTICE_TEXT, entryMissing, firstNameFromAccount, isFirstNameUsa
 import CreateSitExpress from "@/components/sits/create/CreateSitExpress";
 import SitCreateWelcome from "@/components/sits/create/SitCreateWelcome";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
-import { readExpressParams, isExpressActive, proposeExpressTexts, mergeExpressTexts, firstValidPreset } from "@/lib/sitExpress";
+import { readExpressParams, isExpressActive, proposeExpressTexts, mergeExpressTexts, firstValidPreset, isIsoDay } from "@/lib/sitExpress";
 import { computeReadiness } from "@/lib/ownerDeparture";
 import { photoUploadErrorMessage, uploadOwnerGalleryPhoto } from "@/lib/uploadOwnerGalleryPhoto";
 import type { InlineHousingResult } from "@/components/sits/create/InlineHousingBlock";
@@ -372,11 +371,11 @@ const DateField = ({
 }) => {
   const isMobile = useIsMobile();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const shortLabel = formatIsoDateFr(value, { day: "2-digit", month: "short", year: "numeric" });
-  const longLabel = formatIsoDateFr(value, { day: "2-digit", month: "long", year: "numeric" });
-  const displayValue = shortLabel ?? "JJ/MM/AAAA";
-  const ariaLabel = longLabel
-    ? `Date de ${label.toLowerCase()} : ${longLabel}`
+  const displayValue = value
+    ? new Date(value + "T12:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" })
+    : "JJ/MM/AAAA";
+  const ariaLabel = value
+    ? `Date de ${label.toLowerCase()} : ${new Date(value + "T12:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })}`
     : `Date de ${label.toLowerCase()}, non renseignée`;
 
   return (
@@ -914,8 +913,8 @@ const CreateSit = () => {
   }, [user]);
   const applyLocalDraft = useCallback((d: SitLocalDraft) => {
     setTitle(d.title ?? "");
-    setStartDate(safeIsoDate(d.startDate));
-    setEndDate(safeIsoDate(d.endDate));
+    setStartDate(d.startDate ?? "");
+    setEndDate(d.endDate ?? "");
     setFlexibleDates(!!d.flexibleDates);
     setFlexibleNotes(d.flexibleNotes ?? "");
     setAbsenceReason(d.absenceReason ?? "");
@@ -1193,8 +1192,8 @@ const CreateSit = () => {
           // de choix à la sortie ne la concerne pas.
           setSitPublishedAt((d as any).published_at ?? null);
           setTitle(d.title || "");
-          setStartDate(safeIsoDate(cleanStart));
-          setEndDate(safeIsoDate(cleanEnd));
+          setStartDate(cleanStart);
+          setEndDate(cleanEnd);
           setFlexibleDates(d.flexible_dates || !!(d as any).flexibility_notes);
           setFlexibleNotes((d as any).flexibility_notes || "");
           // Restauration fidèle si les deux sous-champs bruts existent en base
@@ -1452,8 +1451,8 @@ const CreateSit = () => {
     // Anti-brouillon fantôme : ne pas créer de brouillon vide en base.
     // Si aucun draft existant ET aucun champ utilisateur rempli, on n'écrit rien.
     const today = localTodayIso();
-    const safeStart = isValidIsoDate(startDate) && startDate >= today ? startDate : null;
-    const safeEnd = isValidIsoDate(endDate) && endDate >= today && (!safeStart || endDate >= safeStart) ? endDate : null;
+    const safeStart = startDate && startDate >= today ? startDate : null;
+    const safeEnd = endDate && endDate >= today && (!safeStart || endDate >= safeStart) ? endDate : null;
     const hasAnyContent = !!(
       title.trim() || safeStart || safeEnd || flexibleDates || flexibleNotes.trim()
       || specificExpectations.trim() || openTo.length > 0 || isUrgent
@@ -1566,7 +1565,15 @@ const CreateSit = () => {
   };
 
   const today = localTodayIso();
-  const dateError = sitDateError(startDate, endDate, today);
+  // Lot DATE3 : une date illisible (année à 5 chiffres saisie dans Firefox)
+  // s'affiche en erreur de champ, jamais en écran d'erreur global.
+  const dateError = (startDate && !isIsoDay(startDate)) || (endDate && !isIsoDay(endDate))
+    ? "Date invalide, vérifiez le jour, le mois et l'année."
+    : startDate && endDate && startDate >= endDate
+    ? "La date de fin doit être après la date de début."
+    : startDate && startDate < today
+    ? "La date de début ne peut pas être dans le passé."
+    : null;
 
   const reasonValid = absenceReason.trim().length >= MIN_SUB_DESCRIPTION;
   const expectationsValid = sitterExpectations.trim().length >= MIN_SUB_DESCRIPTION;
@@ -1830,8 +1837,8 @@ const CreateSit = () => {
 
   // Lot P1 : alerte douce, jamais bloquante, quand les dates recoupent une
   // annonce en ligne du propriétaire. Comparaison par dates, jamais par titre.
-  const overlappingLiveSit = isValidIsoDate(startDate)
-    ? liveSits.find((s) => s.id !== draftId && periodsOverlap(startDate, isValidIsoDate(endDate) ? endDate : startDate, s.start_date, s.end_date)) ?? null
+  const overlappingLiveSit = startDate
+    ? liveSits.find((s) => s.id !== draftId && periodsOverlap(startDate, endDate || startDate, s.start_date, s.end_date)) ?? null
     : null;
   const overlapKey = `${startDate}|${endDate}`;
   const [overlapAckKey, setOverlapAckKey] = useState<string | null>(null);

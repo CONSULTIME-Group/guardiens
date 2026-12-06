@@ -16,7 +16,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { cn } from "@/lib/utils";
 import { daysBetween } from "@/lib/calendarDate";
 import { storyDate } from "@/lib/dashboardStory";
-import { nextDay, validPresets, type DatePreset } from "@/lib/sitExpress";
+import { isIsoDay, nextDay, validPresets, type DatePreset } from "@/lib/sitExpress";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
 
 export type DatesMethod = "preset" | "autres";
@@ -31,7 +31,8 @@ export function expressDatesPhrase(start: string, end: string): string | null {
 }
 
 /** Dates acceptables : début à partir d'aujourd'hui, fin après le début. */
-export const datesValid = (start: string, end: string, today: string) => !!start && !!end && start >= today && end > start;
+export const datesValid = (start: string, end: string, today: string) =>
+  isIsoDay(start) && isIsoDay(end) && start >= today && end > start;
 
 interface Props {
   period: DeparturePeriod;
@@ -54,7 +55,7 @@ const DateFields = ({
     </div>
     <div>
       <Label htmlFor={`${idPrefix}-end`} className="mb-1 block text-[14px] text-foreground/80">Fin</Label>
-      <Input id={`${idPrefix}-end`} type="date" min={start ? nextDay(start) : today} value={end} className="h-12 text-base" onChange={(e) => onEnd(e.target.value)} />
+      <Input id={`${idPrefix}-end`} type="date" min={isIsoDay(start) ? nextDay(start) : today} value={end} className="h-12 text-base" onChange={(e) => onEnd(e.target.value)} />
     </div>
   </div>
 );
