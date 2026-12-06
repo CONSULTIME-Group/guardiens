@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -30,6 +30,8 @@ export const COOKIE_BANNER_TEXT = {
   compactBody: "Nous mesurons l'audience et nos publicités, seulement avec votre accord.",
   compactMore: "En savoir plus",
   regionLabel: "Cookies",
+  // Lot INS4 (05/12/2026) : bandeau replié sur l'inscription au téléphone.
+  folded: "Cookies : votre choix",
 } as const;
 
 export { COOKIE_BANNER_HEIGHT_VAR, COOKIE_BANNER_HEIGHT_EVENT };
@@ -38,6 +40,34 @@ function setBannerHeight(root: HTMLElement, value: string) {
   if (root.style.getPropertyValue(COOKIE_BANNER_HEIGHT_VAR) === value) return;
   root.style.setProperty(COOKIE_BANNER_HEIGHT_VAR, value);
   window.dispatchEvent(new Event(COOKIE_BANNER_HEIGHT_EVENT));
+}
+
+/**
+ * Lot INS4 (05/12/2026, conseil du 03/12, décision 1) : sur ces pages, au
+ * téléphone, le bandeau s'ouvre replié en une pastille en haut à droite, pour
+ * laisser « Créer mon compte » visible. Rien n'est chargé tant qu'aucun choix
+ * n'est fait ; un toucher sur la pastille ouvre le bandeau complet.
+ */
+export const FOLDED_BANNER_PATHS = ["/inscription"] as const;
+const NARROW_QUERY = "(max-width: 767px)";
+
+export function shouldFoldBanner(pathname: string, narrow: boolean): boolean {
+  return narrow && (FOLDED_BANNER_PATHS as readonly string[]).includes(pathname);
+}
+
+function useNarrowViewport(): boolean {
+  const [narrow, setNarrow] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(NARROW_QUERY).matches : false,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia(NARROW_QUERY);
+    const onChange = () => setNarrow(mq.matches);
+    onChange();
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+  return narrow;
 }
 
 /** Trois boutons de même poids : 44 px, même contour, texte sur une ligne à 360 px. */
@@ -55,6 +85,10 @@ export function CookieConsentBanner() {
   const [ads, setAds] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const bannerRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const narrow = useNarrowViewport();
+  const [unfolded, setUnfolded] = useState(false);
+  const folded = !customizing && !unfolded && shouldFoldBanner(pathname, narrow);
 
   useLayoutEffect(() => {
     if (typeof document === "undefined") return;
@@ -76,7 +110,7 @@ export function CookieConsentBanner() {
       window.removeEventListener("resize", apply);
       setBannerHeight(root, "0px");
     };
-  }, [open, customizing]);
+  }, [open, customizing, folded]);
 
   useEffect(() => {
     setOpen(shouldShowBanner());
@@ -106,6 +140,29 @@ export function CookieConsentBanner() {
   // bandeau tient en une phrase et trois boutons de même poids sur une ligne.
   // Mesure du 12/11 à 390 x 844 : l'ancien bandeau faisait 344 px (41 % de
   // l'écran) et recouvrait le bouton « Continuer » de l'inscription.
+  // Lot INS4 : pastille fixée en haut à droite, hors du bas de l'écran ; la
+  // hauteur du bandeau reste à 0 (aucune réserve en bas de page).
+  if (folded) {
+    return (
+      <section
+        role="region"
+        aria-label={t.regionLabel}
+        data-testid="cookie-banner-folded"
+        className="fixed right-3 top-[calc(env(safe-area-inset-top)+1rem)] z-[1300] animate-fade-in"
+      >
+        <Button
+          variant="outline"
+          className="h-11 rounded-full bg-card px-4 text-[13px] font-medium shadow-md"
+          aria-expanded={false}
+          onClick={() => setUnfolded(true)}
+          data-testid="cookie-banner-unfold"
+        >
+          {t.folded}
+        </Button>
+      </section>
+    );
+  }
+
   if (!customizing) {
     return (
       <section

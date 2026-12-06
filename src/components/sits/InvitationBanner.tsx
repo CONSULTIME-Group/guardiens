@@ -23,6 +23,7 @@ import {
   type MySitInvitation,
   defaultDeclineMessage,
   invitationErrorMessage,
+  invitationFailureReason,
   respondSitInvitation,
   invitationQuote,
   respondedDayLabel,
@@ -88,6 +89,10 @@ const InvitationBanner = ({
       onDeclined({ ...invitation, status: "declined", responded_at: now, viewed_at: invitation.viewed_at ?? now }, res.conversation_id);
     } catch (e) {
       setError(invitationErrorMessage(e));
+      // Lot INV2 : un échec laisse une trace, même quand aucune requête n'est partie.
+      trackEvent("sit_invitation_decline_failed", {
+        metadata: { sit_id: sitId, invitation_id: invitation.id, reason: invitationFailureReason(e) },
+      });
     } finally {
       setBusy(false);
     }

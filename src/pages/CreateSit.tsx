@@ -101,6 +101,7 @@ import PublishPhotoPromptDialog from "@/components/sits/owner/PublishPhotoPrompt
 import { analyzeHomePhoto, loadHomePhotoGap, type HomePhotoGap } from "@/lib/homePhotos";
 import {
   countPropertyPhotos,
+  expressHasPhoto,
   shouldPromptPublishPhotos,
   propertyPhotoUrls,
   withUploadedPhoto,
@@ -1928,7 +1929,9 @@ const CreateSit = () => {
     // Recommandation de photos, jamais bloquante, sur toutes les façons de
     // publier, express compris (lot PHOTO1) : moins de trois photos, ou trois
     // photos dont aucune analysée ne montre le logement.
-    if (!photoPromptConfirmedRef.current && user) {
+    // Lot PHOTO3 : l'express qui porte déjà une photo publie directement.
+    const expressPhoto = coverPhotoUrl || ownerPhotos[0] || property?.photos?.[0] || null;
+    if (!photoPromptConfirmedRef.current && user && !expressHasPhoto(expressActiveRef.current, expressPhoto)) {
       const gap = shouldPromptPublishPhotos(propertyPhotoCount)
         ? (propertyPhotoCount === 0 ? "no_photo" : "few")
         : await loadHomePhotoGap(user.id, propertyPhotoUrls(property?.photos));
