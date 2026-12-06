@@ -157,8 +157,24 @@ export const NOEL_DATE_PRESETS: DatePreset[] = [
 export const validPresets = (today: string) => NOEL_DATE_PRESETS.filter((p) => p.start >= today);
 export const firstValidPreset = (today: string) => validPresets(today)[0] ?? null;
 
-/** Date du lendemain au format AAAA-MM-JJ. */
+/**
+ * Lot DATE3 (06/12/2026) : jour complet et réel au format AAAA-MM-JJ.
+ * Firefox laisse saisir une année à 5 chiffres dans un champ date
+ * (« 20266-12-20 ») : la valeur n'est alors pas un jour lisible.
+ */
+export function isIsoDay(value: string | null | undefined): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * Date du lendemain au format AAAA-MM-JJ, chaîne vide si la date n'est pas un
+ * jour lisible. Lot DATE3 : avant, toISOString levait « invalid date » (Firefox)
+ * pendant le rendu et faisait tomber toute la page de création d'annonce.
+ */
 export function nextDay(date: string): string {
+  if (!isIsoDay(date)) return "";
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
