@@ -48,7 +48,7 @@ import { HOUSING_NOTICE_TEXT, entryMissing, firstNameFromAccount, isFirstNameUsa
 import CreateSitExpress from "@/components/sits/create/CreateSitExpress";
 import SitCreateWelcome from "@/components/sits/create/SitCreateWelcome";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
-import { readExpressParams, isExpressActive, proposeExpressTexts, mergeExpressTexts, firstValidPreset } from "@/lib/sitExpress";
+import { readExpressParams, isExpressActive, proposeExpressTexts, mergeExpressTexts, firstValidPreset, isIsoDay } from "@/lib/sitExpress";
 import { computeReadiness } from "@/lib/ownerDeparture";
 import { photoUploadErrorMessage, uploadOwnerGalleryPhoto } from "@/lib/uploadOwnerGalleryPhoto";
 import type { InlineHousingResult } from "@/components/sits/create/InlineHousingBlock";
@@ -1565,7 +1565,11 @@ const CreateSit = () => {
   };
 
   const today = localTodayIso();
-  const dateError = startDate && endDate && startDate >= endDate
+  // Lot DATE3 : une date illisible (année à 5 chiffres saisie dans Firefox)
+  // s'affiche en erreur de champ, jamais en écran d'erreur global.
+  const dateError = (startDate && !isIsoDay(startDate)) || (endDate && !isIsoDay(endDate))
+    ? "Date invalide, vérifiez le jour, le mois et l'année."
+    : startDate && endDate && startDate >= endDate
     ? "La date de fin doit être après la date de début."
     : startDate && startDate < today
     ? "La date de début ne peut pas être dans le passé."
