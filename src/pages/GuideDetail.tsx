@@ -21,6 +21,7 @@ import { GUIDE_OVERRIDES, COMMERCIAL_CATEGORIES, COMMERCIAL_DESCRIPTION } from "
 import { visibleGuidePlaces, directionsUrl, googlePlaceUrl } from "@/lib/guidePlaces";
 import { nearestGuides, guidePlaceName, guideFacts, type MeshGuide } from "@/lib/guideMesh";
 import HouseSittingGuideInsert from "@/components/city/HouseSittingGuideInsert";
+import GuideOwnerBlock from "@/components/guides/GuideOwnerBlock";
 
 // Carte chargée uniquement quand l'utilisateur s'en approche (lazy + IntersectionObserver)
 // pour préserver le LCP et limiter le poids JS initial.
@@ -526,6 +527,9 @@ const GuideDetail = () => {
             )}
           </div>
         )}
+
+        {/* Lot GFMT1 : bloc propriétaire des guides refondus, au premier tiers. */}
+        {override && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
 
         <div className="max-w-5xl mx-auto px-4 pt-6">
 

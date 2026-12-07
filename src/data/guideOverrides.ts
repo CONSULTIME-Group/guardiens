@@ -1,6 +1,9 @@
 /**
- * Guides locaux refondus (lots SEO du 01/10/2026), liste fermée : lyon, annecy,
- * rennes, clermont-ferrand.
+ * Guides locaux refondus, liste fermée : lyon, annecy, rennes, clermont-ferrand
+ * (lots SEO du 01/10/2026), puis nice, toulon, rouen, saint-etienne, villeurbanne,
+ * pau, quimper, valence, colmar, thonon-les-bains (lot GFMT1, 07/12/2026, groupe
+ * test ; témoins inchangés : aix-les-bains, roanne, echirolles, carpentras,
+ * romans-sur-isere, saint-chamond, bourg-en-bresse, annemasse, frejus, begles).
  *
  * Les lignes de city_guides et city_guide_places restent intactes en base.
  * Ce fichier ne fait que deux choses pour ces guides :
@@ -183,6 +186,383 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
       "29f7ed5a-ab47-4651-af58-b188b6e37db5": { description: "Hors de la ville. Sur le périmètre Chaîne des Puys et faille de Limagne, le chien est tenu en laisse ; certains secteurs, comme le puy de Combegrasse, lui sont interdits.", tips: "Vérifiez l'affichage au départ de chaque sentier.", dogs_welcome: true, leash_required: true },
       "0b143663-61fd-43b2-8524-c68f3376851d": C, "e04b3a80-c3de-4771-a67d-c51b6f5dcc2d": C, "05cb6b30-af60-4778-b51c-e7c1c88f904a": C, "f36c1d2f-ee58-41e9-9c81-42cca3794b7a": C,
       "4c5fc130-fbc9-4211-97b2-ce514242a5f5": C, "c4a82b3e-4336-4f98-8b51-9dc9cd185a66": C, "e3867a03-aabb-4010-9e26-f44fddb29e11": C,
+    },
+  },
+
+  // Lot GFMT1 (07/12/2026) : groupe test de dix grandes villes, règles officielles sourcées.
+  nice: {
+    metaTitle: "Où promener son chien à Nice : parcs à chiens, plages, règles",
+    metaDescription: "14 parcs à chiens où le lâcher, 2 plages ouvertes toute l'année, laisse dans les parcs, tram et bus : les règles pour sortir avec un chien à Nice, sourcées.",
+    h1: "Où promener son chien à Nice : parcs à chiens, plages et règles",
+    intro: "À Nice, le chien se promène en laisse sur la voie publique et dans les parcs et jardins de la Ville, hors jardins d'enfants et parcs spéciaux. Il court librement dans les 14 aires d'ébats municipales, comme le jardin Joseph Pisano au Mont-Boron. Deux plages l'accueillent toute l'année : La Lanterne et Lenval, sur la Promenade des Anglais.",
+    idealFor: "Utile pour un gardien qui découvre Nice ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui sur la voie publique en zone urbaine et dans les parcs et jardins de la Ville. Le chien peut être lâché dans les aires d'ébats et les canisites municipaux.",
+    leashRuleSource: "Ville de Nice",
+    sources: [
+      { label: "Avoir un chien en ville, Ville de Nice", url: "https://www.nice.fr/avoir-un-chien-en-ville/" },
+      { label: "Parcs et promenades pet friendly, Office de tourisme Nice Côte d'Azur", url: "https://www.explorenicecotedazur.com/sejourner/votre-sejour-pet-friendly/parcs-et-promenades-pet-friendly/" },
+    ],
+    keyPoints: [
+      "Aires d'ébats ouvertes jour et nuit : jardin Paul Scoffier, batterie du Cimetière russe, avenue de la Pastorelle, jardin Joseph Kessel, Saint-Lambert, jardin Joseph Pisano, Cessole (123 boulevard de Cessole).",
+      "Sept autres aires, dont le parc Carol de Roumanie, le parc du Ray et la villa Ratti, ouvrent de 8 h 30 à 18 h d'octobre à mars, et jusqu'à 20 h d'avril à septembre.",
+      "Plages ouvertes aux chiens toute l'année : La Lanterne (400 Promenade des Anglais, derrière le port de Carras) et Lenval (n° 137 à 147 de la Promenade).",
+      "Dans les parcs, y compris le monastère de Cimiez, la villa Masséna, le jardin botanique et le parc Phoenix, chien en laisse ; pelouses, massifs, bassins et aires de jeux lui sont fermés.",
+      "Tram : tous les chiens voyagent gratuitement, en laisse et muselés. Bus : petits chiens seulement, gratuitement, dans un panier ou un sac de transport.",
+      "Déjections ramassées sur tout le domaine public ; sacs gratuits aux distributeurs, notamment à l'entrée des aires d'ébats.",
+    ],
+    places: {
+      "39635954-fa97-4ac9-b457-55741b6637b8": {
+        description: "Aire d'ébats municipale de 191 m², 236 boulevard du Mont-Boron, ouverte 7 jours sur 7 et 24 heures sur 24.",
+        tips: "Le chien court librement dans l'enclos ; sacs disponibles au distributeur de l'entrée.",
+        dogs_welcome: true,
+        leash_required: false,
+      },
+      "2493ef31-aec6-4a4f-96e8-739ff5c5c559": {
+        description: "Jardin de la Ville. Chiens admis en laisse, comme dans tous les parcs et jardins municipaux, en dehors des pelouses, massifs et aires de jeux.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: true,
+      },
+      "52531027-4f8c-40c7-bc8d-cfe8ab412bc4": {
+        description: "Square de la Ville. Chiens admis en laisse, comme dans tous les parcs et jardins municipaux, en dehors des pelouses, massifs et aires de jeux.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: true,
+      },
+      "7190da65-5b10-4d62-9700-3db4e0ea5705": {
+        description: "Jardin de la Ville, 40 boulevard de Cessole. Chiens admis en laisse ; l'aire d'ébats de Cessole se trouve plus haut, au 123 du boulevard.",
+        tips: "Pour une course sans laisse, rejoignez l'aire d'ébats du 123 boulevard de Cessole.",
+        dogs_welcome: true,
+        leash_required: true,
+      },
+      "d4d80aa8-49b4-4fde-8970-1b0f3582af10": {
+        description: "Square de la Ville. Chiens admis en laisse, comme dans tous les parcs et jardins municipaux, en dehors des pelouses, massifs et aires de jeux.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: true,
+      },
+      "164c2c9c-b703-49b6-b947-b866d5016479": C, "73b1a011-3c99-44e5-b2d4-a31b2b885b43": C, "af1de9fa-612f-4263-b65a-5bc5883a5fbf": C, "5f0130ab-83df-4246-be7a-b38f266d3bfb": C,
+      "a502a05d-7222-480c-9abd-cff935b9de95": C, "badc052c-2c78-4552-b566-842f171c08a3": C,
+    },
+  },
+
+  toulon: {
+    metaTitle: "Où promener son chien à Toulon : parcs à chiens, plage, règles",
+    metaDescription: "Laisse sur toute la commune, 30 canisites dont 15 caniparcs, caniplage de Pipady, sentier des douaniers l'hiver : les règles à Toulon, sourcées.",
+    h1: "Où promener son chien à Toulon : parcs à chiens, plage et règles",
+    intro: "À Toulon, la laisse est obligatoire sur toute la commune. Le chien court ou se baigne librement dans les 30 canisites de la Ville, dont 15 caniparcs clos, comme le parc des Lices et son parcours canin. Depuis juillet 2026, la caniplage de Pipady, à droite de la Tour Royale, réserve 2 000 m² de bord de mer aux chiens.",
+    idealFor: "Utile pour un gardien qui découvre Toulon ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui sur l'ensemble de la commune. Dans les canisites et caniparcs, le chien peut courir ou se baigner sans laisse.",
+    leashRuleSource: "Ville de Toulon",
+    sources: [
+      { label: "Toulon, ville amie des chiens : lieux dédiés aux chiens, Ville de Toulon", url: "https://toulon.fr/sites/default/files/2025-11/Lieux%20d%C3%A9di%C3%A9s%20aux%20chiens.pdf" },
+      { label: "Inauguration de la caniplage de Pipady, communiqué du 30 juillet 2026, Ville de Toulon", url: "https://toulon.fr/sites/default/files/2026-07/Communiqu%C3%A9-Presse-Inauguration-Caniplage-28072026.pdf" },
+    ],
+    keyPoints: [
+      "Espaces canins listés par la Ville : parc des Lices (zone d'agility), jardin Alexandre-Ier, square Kennedy, parc des Cèdres, parc de la Florane, jardin de Claret, parc des plages du Mourillon, entre autres.",
+      "Caniplage de Pipady : 2 000 m² clos sur un bras de mer à droite de la Tour Royale, signalés depuis la plage surveillée.",
+      "Sentier des douaniers et chemin de la Mitre : chiens admis en laisse du 1er octobre au 30 avril.",
+      "Massif du Faron : chiens admis, téléphérique gratuit pour eux.",
+      "Bus et bateaux Mistral : petits chiens gratuits en panier ; grands chiens en laisse, muselés, avec un titre payant ; chiens de 1re catégorie interdits.",
+      "Déjections ramassées partout, caniparcs compris : 340 distributeurs de sacs, contravention de 135 € en cas d'oubli.",
+    ],
+    places: {
+      "b84c94c8-a4fb-423f-ab4a-e4194a7264ac": C, "47df9d3f-3f51-4d59-90db-6adee6f79742": C, "a1b7b950-b0af-478b-8a0b-05415cb1466e": C,
+    },
+  },
+
+  rouen: {
+    metaTitle: "Où promener son chien à Rouen : parcs à chiens, jardins, règles",
+    metaDescription: "Laisse dans les parcs, caniparcs de l'île Lacroix, de Verrazane et de Saint-Ouen, Jardin des Plantes fermé aux chiens : les règles à Rouen, sourcées.",
+    h1: "Où promener son chien à Rouen : parcs à chiens, jardins et règles",
+    intro: "À Rouen, les chiens entrent en laisse dans les parcs et jardins de la Ville, sauf six sites protégés, dont le Jardin des Plantes et le parc Grammont. Pour courir librement, la Ville a ouvert des caniparcs en accès libre et gratuit : île Lacroix, jardin Jean-de-Verrazane au pied de l'avenue Pasteur, et en centre-ville au pied de l'abbatiale Saint-Ouen.",
+    idealFor: "Utile pour un gardien qui découvre Rouen ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui dans les parcs et jardins de la Ville. Dans les caniparcs, le chien court sans laisse.",
+    leashRuleSource: "Ville de Rouen",
+    sources: [
+      { label: "Cinq parcs canins vont être aménagés dans la ville, communiqué du 9 avril 2024, Ville de Rouen", url: "https://rouen.fr/sites/default/files/communique/cinq_parcs_canins_vont_etre_amenages_dans_la_ville.pdf" },
+      { label: "Rouen Magazine, hors-série bilan 2025, Ville de Rouen", url: "https://rouen.fr/sites/default/files/legacy/rm-hs-bilan-2025-web1.pdf" },
+      { label: "Livret Les animaux en ville, Ville de Rouen", url: "https://rouen.fr/sites/default/files/2026-05/livret-animaux-ville_web1.pdf" },
+    ],
+    keyPoints: [
+      "Caniparcs en accès libre : île Lacroix (avenue Jacques-Chastellain), jardin Jean-de-Verrazane (au pied de l'avenue Pasteur), centre-ville au pied de l'abbatiale Saint-Ouen.",
+      "Jardin des Plantes et parc Grammont : chiens exclus, ces deux jardins portant le label écojardin. La Ville compte six sites protégés fermés aux chiens.",
+      "Parcs et espaces verts : chien tenu en laisse, pour la sécurité de tous les promeneurs.",
+      "Déjections à ramasser partout et tout le temps : contravention de 68 € au minimum ; distributeurs de sacs sur le domaine public.",
+      "Transports en commun : conditions d'accès des chiens à vérifier auprès du réseau Astuce avant le trajet.",
+    ],
+    places: {
+      "bbac7784-1e95-4885-b4fc-5434298deefe": C, "32972de6-49d8-4b55-9f1d-f1f00780e248": C, "10b59313-3f55-4b8a-8fc3-81c043e7cfb0": C,
+      "1e4ea60f-dda9-4d5d-a7e0-6ac8b7c07d70": C, "354c8c3b-5c58-43fe-9d0c-055e2c7db55e": C, "f95c6a50-0863-47d2-a08c-78b3c7f1a362": C,
+    },
+  },
+
+  "saint-etienne": {
+    metaTitle: "Où promener son chien à Saint-Étienne : laisse, bus, tram",
+    metaDescription: "Laisse contrôlée par la police municipale, 215 distributeurs de sacs, chiens dans les bus et trams STAS : les règles à Saint-Étienne, sourcées.",
+    h1: "Où promener son chien à Saint-Étienne : laisse, parcs et transports",
+    intro: "À Saint-Étienne, la police municipale verbalise les chiens non tenus en laisse et les déjections laissées sur le trottoir ; 215 distributeurs de sacs canins équipent la ville. La Ville ne publie pas de règle parc par parc : à l'entrée de chaque parc, l'affichage fait foi. Dans les bus et trams STAS, le chien voyage muselé et tenu en laisse.",
+    idealFor: "Utile pour un gardien qui découvre Saint-Étienne ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui sur la voie publique : la police municipale verbalise les chiens non tenus en laisse. Dans les parcs, suivez l'affichage à l'entrée.",
+    leashRuleSource: "Ville de Saint-Étienne, Guide du civisme",
+    sources: [
+      { label: "Guide du civisme, Ville de Saint-Étienne (2019)", url: "https://www.saint-etienne.fr/sites/default/files/media/downloads/guide_web.pdf" },
+      { label: "Règles de transport : animaux dans le bus et le tram, réseau STAS", url: "https://www.reseau-stas.fr/en/questions/12?pageId=165" },
+    ],
+    keyPoints: [
+      "Laisse : la police municipale verbalise les chiens non tenus en laisse sur la voie publique.",
+      "Déjections laissées dans la rue ou sur le trottoir : jusqu'à 180 € d'amende ; 215 distributeurs de sacs canins dans la ville.",
+      "Bus et tram STAS : chien muselé et tenu en laisse par un adulte, jamais sur un siège ; petits animaux en panier fermé ; titre de transport pour l'animal, sauf en panier ou chien guide.",
+      "STAS : chiens de 1re catégorie interdits, et l'accès reste à l'appréciation du personnel.",
+      "Parcs et bois de la ville : règles à lire sur l'affichage à l'entrée de chaque site.",
+    ],
+    places: {
+      "cb316418-0f3c-4f19-b8dc-e89b8b92163d": C, "3030a4ee-f0f4-45e9-9cfb-dd42b9e3f5c4": C, "13edf654-3498-49a8-afeb-f924a76b845c": C, "0659a1f8-0402-443c-8a33-c1ee61d146ff": C,
+      "926f877c-7c5c-4ba8-bb97-df6ce9e7cb22": C, "68827904-980d-4c54-a5e2-efac5dbdb19a": C,
+    },
+  },
+
+  villeurbanne: {
+    metaTitle: "Où promener son chien à Villeurbanne : Feyssine, TCL, règles",
+    metaDescription: "Parc de la Feyssine en laisse, parcs canins de Parilly tout proches, chiens dans le métro et le tram TCL : les règles à Villeurbanne, sourcées.",
+    h1: "Où promener son chien à Villeurbanne : Feyssine, Parilly et règles",
+    intro: "À Villeurbanne, le parc de la Feyssine, entre le campus de la Doua et le Rhône, accueille les chiens tenus en laisse. La Ville ne publie pas de règle parc par parc : ailleurs, l'affichage à l'entrée fait foi. Tout près, le parc de Parilly offre deux parcs canins. Sur le réseau TCL, les petits chiens voyagent en panier, les grands avec une attestation, en laisse et muselés.",
+    idealFor: "Utile pour un gardien qui découvre Villeurbanne ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui au parc de la Feyssine et au parc de Parilly, hors parcs canins. Pour les autres parcs de Villeurbanne, suivez l'affichage à l'entrée.",
+    leashRuleSource: "ONLYLYON Tourisme et Métropole de Lyon",
+    sources: [
+      { label: "Lyon with a dog, ONLYLYON Tourisme", url: "https://en.visiterlyon.com/practical-lyon/good-tips/lyon-with-a-dog" },
+      { label: "Les chiens au parc de Parilly, Métropole de Lyon", url: "https://www.grandlyon.com/fileadmin/user_upload/media/pdf/environnement/parcs/20230502_parcparilly_chien.pdf" },
+      { label: "Règlement des transports, réseau TCL (novembre 2025)", url: "https://www.tcl.fr/sites/default/files/2025-11/REGLEMENT_TCL_v251107.pdf" },
+    ],
+    keyPoints: [
+      "Parc de la Feyssine : chiens admis en laisse, entre le campus de la Doua et les rives du Rhône.",
+      "Parc de Parilly (Bron et Vénissieux) : tout le parc accueille les chiens en laisse, avec deux parcs canins, avenue Charles-de-Gaulle côté Vénissieux et au parc Alpestre côté Bron.",
+      "À Parilly, aires de jeux et plaine des sports sont réservées aux promeneurs sans chien ; déjections à ramasser.",
+      "Réseau TCL : chien de moins de 6 kg dans un panier, un sac ou une cage fermés ; au-delà, attestation valant titre de transport, laisse et muselière obligatoires ; chiens classés dangereux exclus.",
+      "Parcs et squares de Villeurbanne : règles à lire sur l'affichage à l'entrée.",
+    ],
+    places: {
+      "c26fd358-0d30-4d68-8382-900061d7cc65": C, "a693abb2-c8bf-4be6-a613-9369e71b74b1": C, "0e1c1141-d6bd-4aff-b9b5-c9354d12ada1": C, "4dc0f51b-ddf2-4b9d-8de9-29f16151057b": C,
+      "e99a0cf8-c0c4-45e8-b041-28573956c7bc": C,
+    },
+  },
+
+  pau: {
+    metaTitle: "Où promener son chien à Pau : laisse, lacs et balades",
+    metaDescription: "Laisse en ville et dans les parcs, stade d'eaux-vives, lacs de Laroin et des Carolins, bus Idelis : les règles pour sortir avec un chien à Pau, sourcées.",
+    h1: "Où promener son chien à Pau : laisse, lacs et règles locales",
+    intro: "À Pau, l'Office de tourisme demande de tenir le chien en laisse en ville et dans les parcs. Pour le détacher, il cite le stade d'eaux-vives, en restant attentif aux vélos, puis le lac de Laroin, le lac des Carolins, la forêt de Bastard et un petit bois près de la plaine des sports de Lons. L'affichage sur place fait foi.",
+    idealFor: "Utile pour un gardien qui découvre Pau ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui, en ville et dans les parcs de Pau. L'Office de tourisme cite le stade d'eaux-vives et quatre espaces naturels autour de Pau où le chien peut courir librement, sous la surveillance de son maître.",
+    leashRuleSource: "Pau Pyrénées Tourisme",
+    sources: [
+      { label: "À Pau avec son chien, Pau Pyrénées Tourisme", url: "https://www.tourismepau.com/a-voir-a-faire/pau-selon-mes-envies/a-pau-avec-son-chien/" },
+      { label: "Règlement public d'usage Idelis et Libertis, article 8.1 Animaux, Pau Béarn Pyrénées Mobilités", url: "https://www.idelis.fr/fileadmin/Fichiers_client/RPU/RPU2019_definitif_approuve_2023_janvier_2025_IDELISMEGUIDE.pdf" },
+    ],
+    keyPoints: [
+      "Laisse obligatoire en ville et dans les parcs de Pau, selon l'Office de tourisme.",
+      "Pour détacher le chien : le stade d'eaux-vives (voie verte cyclable juste à côté), le lac de Laroin, le lac des Carolins, la forêt de Bastard et le petit bois près de la plaine des sports de Lons.",
+      "Bus Idelis : animaux interdits, sauf chiens guides ou d'assistance et petits animaux transportés gratuitement dans un panier, un sac ou une cage fermés.",
+      "Funiculaire : chiens admis. Petit train : chien admis s'il tient sur les genoux. Halles de Pau : chiens interdits à l'intérieur.",
+      "Gave de Pau : baignade trop dangereuse à cause des courants. Fontaines pour chiens près du funiculaire et au pied du kiosque du parc Beaumont.",
+    ],
+    places: {
+      "0a1852c1-3648-4df2-af08-6878969034ee": {
+        description: "Voie verte en ville, partagée avec les cyclistes. Chien tenu en laisse, comme partout en ville à Pau.",
+        tips: "Laisse courte au passage des vélos.",
+        leash_required: true,
+      },
+      "1333812d-596f-4830-9627-a6e3b20d7423": {
+        description: "Voie verte en ville, partagée avec les cyclistes. Chien tenu en laisse, comme partout en ville à Pau.",
+        tips: "Laisse courte au passage des vélos.",
+        leash_required: true,
+      },
+      "0be9dd2a-d020-40b2-9627-824f781b0dd3": {
+        description: "Sentier en ville, au nord-est du centre. Chien tenu en laisse, comme partout en ville à Pau.",
+        tips: "L'affichage au départ du sentier fait foi.",
+        leash_required: true,
+      },
+      "0516c58c-9a61-4d36-a680-5050425e0f99": C, "3b52a21b-9298-412c-9802-d683dfbfc676": C, "2279834e-b13f-4594-99d3-bb6e8d9672e5": C, "a12161d2-0698-4c4b-9cb5-f4574d0e5493": C,
+      "94be7b5f-e87f-4113-8eea-337b0a3d7bf9": C, "f7d38b67-70d5-4102-a838-c8066447f9a2": C, "be0dbc19-6492-4ecb-bb82-4b3fa459cd57": C,
+      "e85ba277-1036-45d6-9e2c-5e61d91d3260": C, "94083268-8e91-4344-97b3-91fcddbfcc99": C, "6e58e4c9-6ea7-4bc5-9b5d-25ae27491876": C,
+    },
+  },
+
+  quimper: {
+    metaTitle: "Où promener son chien à Quimper : laisse, coins à chiens",
+    metaDescription: "Laisse obligatoire, canisites du centre-ville, sachets gratuits, ramassage : les règles pour promener un chien à Quimper, avec l'arrêté municipal cité.",
+    h1: "Où promener son chien à Quimper : laisse, coins à chiens et règles",
+    intro: "À Quimper, la laisse est obligatoire en ville : un arrêté municipal l'impose sur la voie publique et dans les lieux publics. Pour les besoins du chien, la Ville a installé des canisites, petits enclos sablés avec sachets gratuits, notamment au jardin du Théâtre, près de l'Office de tourisme et au square de l'Odet. Le ramassage des déjections reste obligatoire.",
+    idealFor: "Utile pour un gardien qui découvre Quimper ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui. Les chiens sont tenus en laisse sur la voie publique et dans les lieux publics de Quimper ; les chiens de 1re et 2e catégories portent en plus une muselière.",
+    leashRuleSource: "Ville de Quimper, arrêté n° 6.24.386 DPTP",
+    sources: [
+      { label: "Chiens, chats, Ville de Quimper", url: "https://www.quimper.bzh/703-chiens-chats.htm" },
+      { label: "Arrêté n° 6.24.386 DPTP sur les animaux et l'espace public, Ville de Quimper", url: "https://www.quimper.bzh/cms_viewFile.php?idtf=55018&path=Arrete-chiens-laisse.pdf" },
+    ],
+    keyPoints: [
+      "Chien en laisse sur la voie publique et dans les lieux publics ; muselière en plus pour les chiens de 1re et 2e catégories.",
+      "Canisites, enclos sablés de 15 à 20 m² nettoyés chaque jour : près de l'Office de tourisme, jardin du boulevard Dupleix, jardin du Théâtre, rue Vis près du parking de La Tour d'Auvergne, square de l'Odet (Cap Horn), rue Amiral Ronarc'h, près du théâtre de Cornouaille.",
+      "Sachets biodégradables gratuits à l'entrée des canisites, et en libre-service place des Acadiens et place du Stivel.",
+      "Ramassage immédiat des déjections, y compris dans les canisites.",
+      "Un chien hors de portée de voix ou à plus de 100 mètres de son maître est en divagation : il peut être conduit en fourrière.",
+    ],
+    places: {
+      "a725f7f1-d410-4535-b3e7-f74cb6bddb33": {
+        description: "Jardin du centre-ville équipé d'un canisite de la Ville, enclos sablé réservé aux besoins des chiens. Laisse obligatoire, comme dans tous les lieux publics de Quimper.",
+        tips: "Sachets gratuits à l'entrée du canisite.",
+        dogs_welcome: true,
+        leash_required: true,
+      },
+      "654d432d-a19e-44ce-901b-3c57c09a32b3": {
+        description: "Promenade sur le mont Frugy, au-dessus du centre-ville. Laisse obligatoire, comme dans tous les lieux publics de Quimper.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: true,
+      },
+      "24d9d0f0-1549-4c28-b2af-2c9d891c16ed": {
+        description: "Promenade le long du Steïr. Laisse obligatoire, comme dans tous les lieux publics de Quimper.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: true,
+      },
+      "c09a188a-b4ad-49de-9c7f-cd95dc36de11": {
+        description: "Voie verte partagée avec les cyclistes, au départ de Quimper. Laisse obligatoire sur la commune.",
+        tips: "Laisse courte au passage des vélos.",
+        leash_required: true,
+      },
+      "b047d840-c267-46ff-8038-e7faf183b23f": C, "c7c074d1-35ed-463f-8de1-7d19c62994ef": C, "07c88394-c731-4c81-b0bf-07d80a3662cc": C,
+      "ce08c4e0-5357-4f2d-8369-450e3fdb8d18": C,
+      "424a55a6-66d2-4565-a160-cf57b00a7df2": C, "38fe76ad-5102-4eba-a036-d82c055de6ff": C, "6987cafb-d10d-48fe-aed1-3e4b7b8a3b4a": C,
+    },
+  },
+
+  valence: {
+    metaTitle: "Où promener son chien à Valence : parcs, canaux, règles",
+    metaDescription: "Parc Jouvet, balade des canaux de l'Épervière, caniparc de Bourg-lès-Valence, sacs gratuits : les repères pour promener un chien à Valence, sourcés.",
+    h1: "Où promener son chien à Valence : parcs, canaux et règles",
+    intro: "À Valence, la règle de laisse parc par parc n'est pas publiée par la Ville : l'affichage à l'entrée fait foi, et en ville le règlement sanitaire départemental prévoit en général la laisse. L'Office de tourisme indique que le parc Jouvet et la balade des canaux de l'Épervière accueillent les animaux. Le caniparc le plus proche se trouve à Bourg-lès-Valence, quai Maurice Barjon.",
+    idealFor: "Utile pour un gardien qui découvre Valence ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "En ville, le règlement sanitaire départemental prévoit en général la laisse sur la voie publique. Dans les parcs de Valence, l'affichage à l'entrée fait foi : la Ville ne publie pas de règle parc par parc.",
+    leashRuleSource: "Service-Public.fr, affichage sur place",
+    sources: [
+      { label: "Le parc Jouvet, Valence Romans Tourisme", url: "https://www.valence-romans-tourisme.com/en/catalog/detail/le-parc-jouvet-150032/" },
+      { label: "Balade Les canaux de l'Épervière, Valence Romans Tourisme", url: "https://www.valence-romans-tourisme.com/en/catalog/detail/balade-les-canaux-de-l-eperviere-5604471/" },
+      { label: "Guide de la propreté (juin 2022), Ville de Valence", url: "https://valence.fr/app/uploads/2023/06/guide-Proprete-mai-2022-BDEF.pdf" },
+      { label: "Caniparc du vieux bourg, Ville de Bourg-lès-Valence", url: "https://www.bourg-les-valence.fr/un-caniparc-experimental-copy/" },
+      { label: "Peut-on promener son chien sans laisse ?, Service-Public.fr", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F35062" },
+    ],
+    keyPoints: [
+      "Parc Jouvet : animaux acceptés selon Valence Romans Tourisme, ouvert tous les jours avec des horaires saisonniers.",
+      "Balade des canaux de l'Épervière : boucle au départ de l'Office de tourisme, par quatre parcs de la ville jusqu'au port de plaisance, retour par la ViaRhôna ; animaux acceptés.",
+      "Caniparc à Bourg-lès-Valence : quai Maurice Barjon, au vieux bourg, entre le city stade et le centre musical ; sacs et poubelle sur place.",
+      "Ramassage : sacs gratuits dans les 228 distributeurs canins de la ville ; un oubli coûte 435 € (135 € d'amende et 300 € de frais d'intervention).",
+    ],
+    places: {
+      "a560d3d2-f1e0-4e6c-875b-295f3098a735": {
+        description: "Parc du centre de Valence. Les règles pour les chiens figurent sur le panneau d'entrée.",
+        tips: "Prévoyez un sac : distributeurs gratuits dans toute la ville.",
+        leash_required: null,
+      },
+      "1b9c81bf-1903-4a5a-a49f-7f43641d1812": {
+        description: "Parc du centre de Valence. Les règles pour les chiens figurent sur le panneau d'entrée.",
+        tips: "Prévoyez un sac : distributeurs gratuits dans toute la ville.",
+        leash_required: null,
+      },
+      "6b7ce8af-fd9f-4342-bf14-1ff9856a6fe6": {
+        description: "Promenade le long des canaux de Valence. Pour une boucle ouverte aux animaux, l'Office de tourisme propose la balade des canaux de l'Épervière.",
+        tips: "Suivez l'affichage sur place.",
+        leash_required: null,
+      },
+      "820a81d9-ccb2-44d7-a1f9-f294235f30fb": C, "02c4996f-041d-4322-8a36-5e661c82b792": C, "1e2815da-13ed-4014-9401-37c15c144871": C,
+      "6d0cb4b5-99ed-4a74-8bf4-da817f6f9149": C, "0a0fcc60-a188-40e6-8b97-1f45c807e34a": C, "c4c0e8b0-a7d8-49ac-ad48-bc0f2302c9e3": C,
+      "5acf843c-c2a1-4088-ad28-3ccdccc77643": C, "3c2d3eec-fb0c-499e-9630-d7af718ee21f": C, "fccd1e74-4c7e-45ca-9faa-a339b27b5cdb": C,
+    },
+  },
+
+  colmar: {
+    metaTitle: "Où promener son chien à Colmar : laisse, coins à chiens",
+    metaDescription: "Laisse obligatoire, 62 canisites, canipoches gratuites, cimetière interdit, bus TRACE : les règles pour promener un chien à Colmar, avec leurs sources.",
+    h1: "Où promener son chien à Colmar : laisse, coins à chiens et règles",
+    intro: "À Colmar, un arrêté municipal impose de tenir les chiens en laisse et de ramasser aussitôt leurs déjections. La Ville recense 62 canisites et distribue gratuitement des canipoches. L'Office de tourisme signale des espaces verts clos et des parcs ouverts, avec points d'eau, où le chien évolue sous la surveillance de son maître. Le cimetière communal est interdit aux chiens.",
+    idealFor: "Utile pour un gardien qui découvre Colmar ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui. L'arrêté municipal n° 2007-86 interdit de laisser circuler un chien sans laisse à Colmar et impose le ramassage immédiat des déjections.",
+    leashRuleSource: "Ville de Colmar, arrêté n° 2007-86",
+    sources: [
+      { label: "Arrêté n° 2007-86 du 16 janvier 2007, Ville de Colmar", url: "https://www.colmar.fr/sites/colmar.fr/files/vivre/avis_-_arretes/arrete-divagation-animaux-160107.pdf" },
+      { label: "Le Toutourisme, Office de tourisme de Colmar", url: "https://www.tourisme-colmar.com/fr/pratique/sur-ce-site/toutourisme" },
+      { label: "Emplacements des canisites à Colmar, Ville de Colmar sur data.gouv.fr", url: "https://data.gouv.fr/en/datasets/fr-246800726-1803-3" },
+    ],
+    keyPoints: [
+      "Laisse obligatoire et ramassage immédiat des déjections (arrêté n° 2007-86).",
+      "Cimetière communal : chiens interdits, même tenus en laisse.",
+      "62 canisites recensés par la Ville et distributeurs de canipoches gratuites ; l'Office de tourisme en publie la carte.",
+      "Bus TRACE : petits chiens en sac ou en panier et chiens guides. Petit train vert : petits chiens en panier et chiens d'assistance ; city train blanc selon la taille du chien et la place.",
+      "Château du Hohlandsbourg : chiens admis en laisse, sauf dans l'espace muséographique.",
+    ],
+    places: {
+      "28c4de20-18fe-4bb4-ac46-fdcf2cd02326": {
+        description: "Parc du centre de Colmar. Laisse obligatoire, comme partout dans la commune ; règles du parc affichées à l'entrée.",
+        tips: "Canipoches gratuites dans les distributeurs de la Ville.",
+        leash_required: true,
+      },
+      "49c1d429-8959-4b83-96ef-02932169f2e4": {
+        description: "Square du centre de Colmar. Laisse obligatoire, comme partout dans la commune ; règles du square affichées à l'entrée.",
+        tips: "Canipoches gratuites dans les distributeurs de la Ville.",
+        leash_required: true,
+      },
+      "f724d36d-4e30-4830-bc59-47d79a5fcbde": {
+        description: "Square à l'ouest du centre de Colmar. Laisse obligatoire, comme partout dans la commune ; règles du square affichées à l'entrée.",
+        tips: "Canipoches gratuites dans les distributeurs de la Ville.",
+        leash_required: true,
+      },
+      "228991eb-75e0-4f25-a461-389cbc0bd7d4": {
+        description: "Chemin de halage à l'est du centre. Laisse obligatoire, comme partout dans la commune.",
+        tips: "Emportez une gourde : l'eau potable manque sur certains parcours.",
+        leash_required: true,
+      },
+      "b1397e3f-4734-4ed2-9005-b266c4cb36a1": C, "90a77983-f360-4be4-abed-d3292103b61b": C, "3a9b880d-8995-4b51-ba0d-289a6ddd13a5": C,
+    },
+  },
+
+  "thonon-les-bains": {
+    metaTitle: "Où promener son chien à Thonon-les-Bains : lac, règles",
+    metaDescription: "Plage de la Pinède et arboretum de Ripaille interdits, delta de la Dranse fermé aux chiens, laisse en ville : les repères pour promener un chien à Thonon.",
+    h1: "Où promener son chien à Thonon-les-Bains : lac, parcs et règles",
+    intro: "À Thonon-les-Bains, la règle de laisse parc par parc n'est pas publiée par la Ville : l'affichage fait foi, et en ville le règlement sanitaire départemental prévoit en général la laisse. Au bord du lac, la plage de la Pinède et l'arboretum de Ripaille sont interdits aux chiens, comme la réserve naturelle du delta de la Dranse, même en laisse.",
+    idealFor: "Utile pour un gardien qui découvre Thonon-les-Bains ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "En ville, le règlement sanitaire départemental prévoit en général la laisse sur la voie publique. Dans les parcs de Thonon-les-Bains, l'affichage à l'entrée fait foi : la Ville ne publie pas de règle parc par parc.",
+    leashRuleSource: "Service-Public.fr, affichage sur place",
+    sources: [
+      { label: "Plage de la Pinède, Haute-Savoie Mont Blanc Tourisme", url: "https://hautesavoiemontblanc-tourisme.com/offres/plage-de-la-pinede-thonon-les-bains-fr-5833787/" },
+      { label: "Arboretum de Ripaille, Haute-Savoie Mont Blanc Tourisme", url: "https://hautesavoiemontblanc-tourisme.com/offres/arboretum-de-ripaille-thonon-les-bains-fr-5887597/" },
+      { label: "Réserve naturelle du delta de la Dranse, Asters CEN Haute-Savoie", url: "https://www.cen-haute-savoie.org/wp-content/uploads/2025/11/depliant-delta-de-la-dranse.pdf" },
+      { label: "Peut-on promener son chien sans laisse ?, Service-Public.fr", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F35062" },
+    ],
+    keyPoints: [
+      "Plage de la Pinède (domaine de Ripaille) : animaux non acceptés.",
+      "Arboretum de Ripaille : interdit aux chiens, même tenus en laisse.",
+      "Réserve naturelle du delta de la Dranse, à Publier : chiens interdits, même tenus en laisse.",
+      "En forêt, du 15 avril au 30 juin : chien en laisse hors des allées forestières (règle nationale).",
+      "Parcs et jardins de la ville : règles à lire à l'entrée de chaque parc.",
+    ],
+    places: {
+      "c70c9b2b-ea2a-4ebf-ad1c-f332336a08f7": {
+        description: "Parc du centre-ville. Les règles pour les chiens figurent à l'entrée du parc.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "79635c0b-fa02-40e9-99a1-c85571d4d862": {
+        description: "Parc du centre-ville. Les règles pour les chiens figurent à l'entrée du parc.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "49e454de-2eea-4eea-a728-89b8d70e58bc": {
+        description: "Sentier au bord du lac, à l'ouest du centre. Les plages du secteur ont leurs propres règles, affichées sur place.",
+        tips: "Gardez le chien près de vous : sentier partagé avec les promeneurs.",
+        leash_required: null,
+      },
+      "a5e4d608-b1dd-43cd-aa78-e0fd5ecda4af": C, "beaf95cf-ed8e-4b37-8930-5f4b9c530b69": C,
+      "c38bb720-3f41-4cb3-8c92-e8d516d8fb86": C, "1083e620-d47b-4890-979c-fd644eedf388": C, "00b3d8fe-e08b-47a8-aab5-15e2dd627232": C,
     },
   },
 };
