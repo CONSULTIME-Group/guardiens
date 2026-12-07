@@ -1081,7 +1081,12 @@ export function homonymSlug(slug: string, center: GuideCenter, postalCode: strin
 // ---------------------------------------------------------------------------
 
 /** Guides refondus à la main (src/data/guideOverrides.ts) : leur texte n'est jamais réécrit. */
-export const CURATED_SLUGS = ["lyon", "annecy", "rennes", "clermont-ferrand"] as const;
+export const CURATED_SLUGS = [
+  "lyon", "annecy", "rennes", "clermont-ferrand",
+  // Lot GFMT1 (07/12/2026), groupe test.
+  "nice", "toulon", "rouen", "saint-etienne", "villeurbanne",
+  "pau", "quimper", "valence", "colmar", "thonon-les-bains",
+] as const;
 
 const KEPT_TAGS = [
   "name", "dog", "distance", "phone", "contact:phone", "emergency", "leisure", "amenity", "shop",

@@ -1,5 +1,6 @@
 /** Lot GUIDE1 : générateur du guide de la maison, lecture côté gardien, nettoyage (migration 0184). */
 import { describe, it, expect } from "vitest";
+import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
 import { readFileSync } from "node:fs";
 import { withoutUnfilledPlaceholders } from "@/lib/accordDeGarde";
 import { uploadFailureMetadata } from "@/lib/uploadFailure";
@@ -77,8 +78,9 @@ describe("GUIDE1, migration 0184", () => {
   it("un lieu n'est supprimé que sauvegardé, la sélection retenue à la main reste", () => {
     expect(sql).toMatch(/DELETE FROM public\.city_guide_places p\s+USING cible c/);
     expect(sql).toContain("EXISTS (SELECT 1 FROM sauvegarde s WHERE s.id = p.id)");
-    const overrides = read("src/data/guideOverrides.ts");
-    const ids = [...new Set(overrides.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g) ?? [])];
+    // Sélection retenue à la main au 22/11/2026 : les quatre guides refondus d'alors
+    // (le lot GFMT1 du 07/12/2026 en ajoute dix, dont les lieux ont survécu à 0184).
+    const ids = [...new Set(["lyon", "annecy", "rennes", "clermont-ferrand"].flatMap((s) => Object.keys(GUIDE_OVERRIDES[s].places)))];
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) expect(sql).toContain(`'${id}'`);
   });
