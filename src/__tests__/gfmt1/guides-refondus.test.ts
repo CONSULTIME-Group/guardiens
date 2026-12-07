@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
 import { PUBLISH_VIA_VALUES, readPublishVia } from "@/lib/formPrefill";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
-import { guideOwnerTitle } from "@/components/guides/GuideOwnerBlock";
+import { guideOwnerTitle } from "@/lib/guideOwner";
 
 // Lot GFMT1 (07/12/2026) : dix guides de grandes villes refondus (groupe test),
 // bloc propriétaire sous « À retenir », témoins laissés au gabarit d'origine.

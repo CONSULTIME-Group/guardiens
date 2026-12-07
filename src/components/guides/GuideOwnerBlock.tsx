@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { trackEvent } from "@/lib/analytics";
 import { cityAt } from "@/lib/cityGrammar";
-import { pilotProofLine } from "@/data/cityPilotV2";
+import { guideOwnerTitle } from "@/lib/guideOwner";
 
 /**
  * Lot GFMT1 (07/12/2026) : bloc propriétaire des guides de ville refondus,
@@ -18,9 +18,7 @@ import { pilotProofLine } from "@/data/cityPilotV2";
  * visiteur), via=guide mesuré à la publication.
  */
 
-export function guideOwnerTitle(city: string, residents: number, nearby: number): string {
-  return pilotProofLine(city, residents, nearby) ?? `Publiez votre garde ${cityAt(city)}`;
-}
+type SeoCounts = { sitter_count: number | null; nearby_sitter_count: number | null };
 
 interface Props {
   slug: string;
@@ -29,17 +27,18 @@ interface Props {
 
 const GuideOwnerBlock = ({ slug, city }: Props) => {
   const { user } = useAuth();
-  const { data: counts } = useQuery<{ sitter_count: number | null; nearby_sitter_count: number | null } | null>({
+  const { data: counts } = useQuery<SeoCounts | null>({
     queryKey: ["guide-owner-counts", slug],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const { data } = await supabase
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .from("seo_city_pages" as any)
         .select("sitter_count, nearby_sitter_count")
         .eq("slug", slug)
         .eq("published", true)
         .maybeSingle();
-      return (data as any) ?? null;
+      return (data as unknown as SeoCounts | null) ?? null;
     },
   });
 
