@@ -10,6 +10,7 @@ import SitterDashboard from "@/components/dashboard/SitterDashboard";
 
 const InstallAppCard = lazy(() => import("@/components/dashboard/shared/InstallAppCard"), "InstallAppCard");
 const PushResubscribeCard = lazy(() => import("@/components/dashboard/shared/PushResubscribeCard"), "PushResubscribeCard");
+const VisibilityNoticeCard = lazy(() => import("@/components/dashboard/shared/VisibilityNoticeCard"), "VisibilityNoticeCard");
 import { DashboardErrorBoundary } from "@/components/dashboard/DashboardErrorBoundary";
 import { trackEvent } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
@@ -184,6 +185,7 @@ const Dashboard = () => {
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <Suspense fallback={null}><InstallAppCard /></Suspense>
       <Suspense fallback={null}><PushResubscribeCard role={activeRole} /></Suspense>
+      <Suspense fallback={null}><VisibilityNoticeCard /></Suspense>
 
       <div
         key={displayedRole}
