@@ -16,6 +16,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import type { MyGrade } from "@/lib/keysGrades";
+import type { MyQuests } from "@/lib/keysQuests";
 
 export const KEYS_FLAG = "keys_enabled";
 
@@ -119,4 +120,27 @@ export function useGradeSetting() {
     },
   });
   return { showGrade: data ?? true, loading: isLoading, setShowGrade: mutation.mutateAsync, saving: mutation.isPending };
+}
+
+/**
+ * Lot CLE3 : quêtes de la semaine du membre connecté (keys_my_quests). L'appel
+ * attribue les trois quêtes de la semaine si le lundi ne l'a pas fait, et
+ * coche celles dont le geste est déjà fait.
+ */
+export function useMyQuests(): { quests: MyQuests | null; loading: boolean } {
+  const { user } = useAuth();
+  const { enabled } = useKeysEnabled();
+  const { data, isLoading } = useQuery({
+    queryKey: ["keys-my-quests", user?.id],
+    enabled: enabled && !!user?.id,
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("keys_my_quests");
+      if (error || !data || typeof data !== "object") return null;
+      const q = data as MyQuests;
+      return Array.isArray(q.quests) ? q : null;
+    },
+  });
+  return { quests: enabled ? data ?? null : null, loading: enabled && isLoading };
 }

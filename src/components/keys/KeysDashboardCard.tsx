@@ -9,7 +9,8 @@
  */
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useKeysEnabled, useMyGrade } from "@/hooks/useKeysGrades";
+import { useKeysEnabled, useMyGrade, useMyQuests } from "@/hooks/useKeysGrades";
+import { hasQuests } from "@/lib/keysQuests";
 import {
   GRADES_PAGE_PATH,
   gradeDef,
@@ -27,6 +28,8 @@ export default function KeysDashboardCard({ role }: { role: "owner" | "sitter" }
   const { enabled } = useKeysEnabled();
   const { user } = useAuth();
   const { grade } = useMyGrade();
+  // Lot CLE3 : les quêtes de la semaine remplacent « Votre prochain geste ».
+  const { quests } = useMyQuests();
   if (!enabled || !grade || !user) return null;
 
   const level = Math.max(1, Math.min(6, grade.level || 1));
@@ -118,6 +121,7 @@ export default function KeysDashboardCard({ role }: { role: "owner" | "sitter" }
         </div>
       )}
 
+      {!hasQuests(quests) && (
       <div className="mt-[14px] rounded-[14px] bg-[#F6EFE6] px-[14px] py-[12px]">
         <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#8A5D3B]">Votre prochain geste</p>
         <Link
@@ -129,6 +133,7 @@ export default function KeysDashboardCard({ role }: { role: "owner" | "sitter" }
           <span className="ml-1.5 font-semibold text-primary">(+{gesture.points} points)</span>
         </Link>
       </div>
+      )}
 
       <Link
         to={GRADES_PAGE_PATH}
