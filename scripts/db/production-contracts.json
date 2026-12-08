@@ -1911,6 +1911,20 @@
           "sql": "SELECT NOT has_function_privilege('authenticated', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0126_cle3d_releves.sql",
+      "description": "Copie Lovable de 0209_cle3d_releves.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "cinq_releves",
+          "sql": "SELECT pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE ALL (ARRAY['%WHEN ''repondre_candidats''%', '%WHEN ''inviter_gardiens''%', '%WHEN ''guide_maison''%', '%WHEN ''laisser_avis''%', '%WHEN ''mener_coup_de_main''%']) AS ok"
+        },
+        {
+          "name": "releve_ferme",
+          "sql": "SELECT NOT has_function_privilege('authenticated', 'public.keys_quest_profile_done(uuid, text, date)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_quest_profile_done(uuid, text, date)', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
