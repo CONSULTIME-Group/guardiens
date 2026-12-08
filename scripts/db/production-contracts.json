@@ -1743,6 +1743,20 @@
           "sql": "SELECT NOT has_table_privilege('anon', 'public.keys_grade_stats', 'SELECT') AND NOT has_function_privilege('anon', 'public.keys_my_grade()', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0122_cle2_grades_visiteurs.sql",
+      "description": "Copie Lovable de 0205_cle2_grades_visiteurs.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "seuils_lisibles_par_visiteur",
+          "sql": "SELECT has_function_privilege('anon', 'public.keys_grade_level(integer, integer, integer, boolean, integer, boolean)', 'EXECUTE') AND has_table_privilege('anon', 'public.member_grades_public', 'SELECT') AS ok"
+        },
+        {
+          "name": "statistiques_toujours_fermees",
+          "sql": "SELECT NOT has_table_privilege('anon', 'public.keys_grade_stats', 'SELECT') AND NOT has_function_privilege('anon', 'public.keys_my_grade()', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
