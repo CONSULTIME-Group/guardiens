@@ -1951,6 +1951,32 @@
           "sql": "SELECT (SELECT count(*) FROM public.keys_quests WHERE code IN ('repondre_question', 'poser_question') AND famille = 'questions' AND points = 10 AND active) = 2 AND pg_get_functiondef('public.keys_quest_candidates(uuid, date)'::regprocedure) LIKE '%repondre_question%' AND pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE ALL (ARRAY['%WHEN ''poser_question''%', '%WHEN ''repondre_question''%']) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0127_qdc1_questions_du_coin.sql",
+      "description": "Copie Lovable de 0210_qdc1_questions_du_coin.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "precisions_facultatives",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'community_questions_body_check' AND conrelid = 'public.community_questions'::regclass AND pg_get_constraintdef(oid) LIKE '%char_length(body) <= 4000%' AND pg_get_constraintdef(oid) NOT LIKE '%>=%') AS ok"
+        },
+        {
+          "name": "lieu_du_profil",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_community_questions_aa_fill_place' AND tgrelid = 'public.community_questions'::regclass AND NOT tgisinternal) AND NOT has_function_privilege('authenticated', 'public.community_questions_fill_place()', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "signalement",
+          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.community_reports'::regclass) AND has_function_privilege('authenticated', 'public.report_community_item(text, uuid, text)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.report_community_item(text, uuid, text)', 'EXECUTE') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'community_reports' AND (g.grantee = 'anon' OR (g.grantee = 'authenticated' AND g.privilege_type <> 'SELECT'))) AND pg_get_functiondef('public.report_community_item(text, uuid, text)'::regprocedure) LIKE '%qdc1_questions_du_coin%' AS ok"
+        },
+        {
+          "name": "recherche_lecteur",
+          "sql": "SELECT NOT p.prosecdef AND has_function_privilege('anon', 'public.search_community_questions(text, integer)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.search_community_questions(text, integer)', 'EXECUTE') AS ok FROM pg_proc p WHERE p.oid = 'public.search_community_questions(text, integer)'::regprocedure"
+        },
+        {
+          "name": "deux_quetes",
+          "sql": "SELECT (SELECT count(*) FROM public.keys_quests WHERE code IN ('repondre_question', 'poser_question') AND famille = 'questions' AND points = 10 AND active) = 2 AND pg_get_functiondef('public.keys_quest_candidates(uuid, date)'::regprocedure) LIKE '%repondre_question%' AND pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE ALL (ARRAY['%WHEN ''poser_question''%', '%WHEN ''repondre_question''%']) AS ok"
+        }
+      ]
     }
   ]
 }
