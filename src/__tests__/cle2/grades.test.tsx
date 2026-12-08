@@ -108,6 +108,12 @@ describe("CLE2, base", () => {
     expect(SQL).toContain("CREATE TABLE IF NOT EXISTS public.keys_member_settings");
     expect(SQL).toContain("FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid())");
   });
+  it("un visiteur peut lire la vue publique (fonctions de la vue exécutables par anon)", () => {
+    const fix = readFileSync("drizzle/migrations/0205_cle2_grades_visiteurs.sql", "utf8");
+    expect(fix).toContain("GRANT EXECUTE ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean) TO anon;");
+    const grants = fix.split("\n").filter((l) => /^\s*GRANT/i.test(l));
+    expect(grants).toHaveLength(1);
+  });
   it("le rattrapage compte ses lignes par différence", () => {
     expect(SQL).toContain("v_lines_before bigint := (SELECT count(*) FROM public.keys_ledger l WHERE l.origin = p_origin);");
     expect(SQL).toContain("'lines', (SELECT count(*) FROM public.keys_ledger l WHERE l.origin = p_origin) - v_lines_before,");
