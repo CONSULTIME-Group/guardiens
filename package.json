@@ -29,6 +29,7 @@
     "test:sql:p1": "node scripts/test-p1-publication-proprietaire.mjs",
     "test:sql:rel1": "node scripts/test-rel1-relances.mjs",
     "test:sql:d4": "node scripts/test-d4-mouvement-accueil.mjs",
+    "test:sql:cle3": "node scripts/test-cle3-points.mjs",
     "test:sql:d7": "node scripts/test-d7-zone-alerte.mjs && node scripts/test-alr1-diffusion-position.mjs",
     "test:sql:src1": "node scripts/test-src1-source-inscription.mjs",
     "test:sql:trf2": "node scripts/test-trf2-leads.mjs",

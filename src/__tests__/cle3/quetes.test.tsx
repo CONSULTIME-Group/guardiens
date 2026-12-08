@@ -281,3 +281,33 @@ describe("CLE3b, attribution", () => {
     for (const stmt of fix.match(/\b(DELETE FROM|UPDATE) [^;]+;/g) ?? []) expect(stmt).toMatch(/WHERE/);
   });
 });
+
+describe("CLE3d, relevés et branchements des points", () => {
+  const fix = readFileSync("drizzle/migrations/0209_cle3d_releves.sql", "utf8");
+  it("chaque quête dont le geste peut se faire sans ligne au registre a son relevé", () => {
+    for (const code of ["repondre_candidats", "inviter_gardiens", "guide_maison", "laisser_avis", "mener_coup_de_main"]) {
+      expect(fix, code).toContain(`WHEN '${code}' THEN`);
+    }
+  });
+  it("chaque quête du catalogue finit par le registre avec un geste existant, ou par un relevé", () => {
+    const actions = readFileSync("drizzle/migrations/0203_cle1_registre.sql", "utf8");
+    const releves = fnBody("keys_quest_profile_done") + fix;
+    const block = SQL.slice(SQL.indexOf("INSERT INTO public.keys_quests"), SQL.indexOf("ON CONFLICT (code) DO NOTHING"));
+    for (const line of block.split("\n").filter((l) => l.trim().startsWith("('"))) {
+      const code = line.match(/^\s*\('([a-z_0-9]+)'/)![1];
+      const acts = [...(line.match(/ARRAY\[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z_0-9]+)'/g)].map((m) => m[1]);
+      for (const a of acts) expect(actions, `${code} → ${a}`).toContain(`'${a}'`);
+      if (acts.length === 0 || ["candidature", "entraide_publiee", "annonce_publiee", "premiere_annonce", "reponse_72h", "invitations_3", "guide_maison", "parrainage"].some((a) => acts.includes(a))) {
+        if (code !== "parrainage") expect(releves, `relevé ${code}`).toContain(`WHEN '${code}'`);
+      }
+    }
+  });
+  it("la chaîne des points tourne sur Postgres local en CI", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    expect(pkg.scripts["test:sql:cle3"]).toBe("node scripts/test-cle3-points.mjs");
+    const ci = readFileSync(".github/workflows/test-guard.yml", "utf8");
+    expect(ci).toContain("npm run test:sql:cle3");
+    expect(ci).toContain("node scripts/test-no-unbounded-dml.mjs");
+  });
+});
+
