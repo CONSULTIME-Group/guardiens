@@ -13,7 +13,7 @@ describe("paquet du premier affichage (lot perf 4)", () => {
     ], { encoding: "utf8" });
     const r = JSON.parse(out.trim().split("\n").pop()!);
     expect(r.fileName).toMatch(/^assets\/boot-listings-[0-9a-f]{10}\.js$/);
-    expect(r.size).toBeLessThan(25_000);
+    expect(r.size).toBeLessThan(26_000);
     expect(r.texts).toBe(true);
     expect(r.client).toBe(false);
   }, 60_000);

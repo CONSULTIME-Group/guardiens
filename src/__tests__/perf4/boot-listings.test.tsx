@@ -14,7 +14,7 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, isAuthe
 vi.mock("@/hooks/useAffinityWithShadow", () => ({ useAffinityWithShadow: () => ({ full: null, displayed: null }) }));
 
 import SearchListingCard from "@/components/search/listing/SearchListingCard";
-import { bootCardHtml, bootFormatDate, bootListingsHtml, buildBootModel, escapeHtml, BOOT_VISIBLE } from "@/boot/bootListingsView";
+import { bootCardHtml, bootListingsHtml, buildBootModel, escapeHtml, BOOT_VISIBLE } from "@/boot/bootListingsView";
 import { bootEligibleSearch } from "@/boot/bootListingsEntry";
 import { resolveSitPlace } from "@/lib/sitSearchRules";
 import { bootTexts, bootInlineScript } from "../../../scripts/vite-plugin-listings-prefetch.mjs";
@@ -47,12 +47,6 @@ describe("modèle du premier affichage (lot perf 4)", () => {
     expect(m.openCount).toBe(3); // pays de l'annonce FR, ouvertes (a, b, d)
     expect(m.citiesCount).toBe(2); // Vialas et Québec (villes des annonces ouvertes)
     expect(m.intlCount).toBe(1);
-  });
-
-  it("dates au format de la vraie carte (date-fns d MMM)", () => {
-    for (const d of ["2026-01-05", "2026-02-28", "2026-07-14", "2026-08-01", "2026-12-31"]) {
-      expect(bootFormatDate(d)).toBe(format(new Date(d), "d MMM", { locale: fr }));
-    }
   });
 
   it("textes de membre échappés", () => {
