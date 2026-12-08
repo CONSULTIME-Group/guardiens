@@ -39,6 +39,20 @@ describe("ES-HOME, familles de l'accueil", () => {
     expect(JSON.stringify(families)).not.toMatch(/[—–]/);
   });
 
+  it("sorties : une liste d'exemples variée (08/12/2026)", () => {
+    const text = fr.landing.families.sorties_text;
+    for (const word of ["belote", "échecs", "foot", "pétanque", "randonnée"]) expect(text).toContain(word);
+  });
+
+  it("chiffre et boutons alignés d'une carte à l'autre (08/12/2026)", () => {
+    const src = read("src/components/landing/HomeFamilies.tsx");
+    // Le chiffre vit dans le pied calé en bas, sur une ligne de hauteur fixe.
+    const foot = src.indexOf('className="mt-auto');
+    expect(foot).toBeGreaterThan(-1);
+    expect(src.indexOf("home-family-count-")).toBeGreaterThan(foot);
+    expect(src).toContain("md:h-7");
+  });
+
   it("l'accueil rend le bloc et ne rend plus « Comment ça marche »", () => {
     const landing = read("src/pages/Landing.tsx");
     expect(landing).toContain("<HomeFamilies />");
