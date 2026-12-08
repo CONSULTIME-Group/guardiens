@@ -269,3 +269,12 @@ describe("CLE3, place fixe", () => {
     expect(src).toContain("{!hasQuests(quests) && (");
   });
 });
+
+describe("CLE3b, attribution", () => {
+  it("aucun DELETE ni UPDATE sans WHERE (safeupdate de Supabase), version 0208", () => {
+    const fix = readFileSync("drizzle/migrations/0208_cle3b_attribution.sql", "utf8");
+    expect(fix).toContain("DELETE FROM keys_tmp_candidates WHERE true;");
+    expect(fix).toContain("REVOKE ALL ON FUNCTION public.keys_assign_quests(uuid, date) FROM PUBLIC, anon, authenticated;");
+    for (const stmt of fix.match(/\b(DELETE FROM|UPDATE) [^;]+;/g) ?? []) expect(stmt).toMatch(/WHERE/);
+  });
+});
