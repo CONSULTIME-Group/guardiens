@@ -862,6 +862,13 @@
       "when": 1796747098353,
       "tag": "0122_cle2_grades_visiteurs",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1796748325745,
+      "tag": "0123_cle2_semaines_actives",
+      "breakpoints": true
     }
   ]
 }

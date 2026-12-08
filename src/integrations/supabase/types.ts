@@ -21171,6 +21171,7 @@ export type Database = {
       }
       keys_grade_stats: {
         Row: {
+          active_weeks: number | null
           facts: number | null
           families: number | null
           level: number | null
@@ -24087,6 +24088,7 @@ export type Database = {
           p_points: number
           p_published: boolean
           p_returning: boolean
+          p_weeks: number
         }
         Returns: {
           level: number
