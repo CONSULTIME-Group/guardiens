@@ -1779,6 +1779,28 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'keys_grade_stats' AND column_name = 'active_weeks') AND pg_get_functiondef('public.keys_my_grade()'::regprocedure) LIKE '%active_weeks%' AS ok"
         }
       ]
+    },
+    {
+      "migration": "0123_cle2_semaines_actives.sql",
+      "description": "Copie Lovable de 0206_cle2_semaines_actives.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "quatre_semaines_actives",
+          "sql": "SELECT (SELECT level FROM public.keys_grade_level(250, 0, 0, false, 0, false, 3)) = 2 AND (SELECT level FROM public.keys_grade_level(250, 0, 0, false, 0, false, 4)) = 3 AS ok"
+        },
+        {
+          "name": "ancienne_fonction_retiree",
+          "sql": "SELECT to_regprocedure('public.keys_grade_level(integer, integer, integer, boolean, integer, boolean)') IS NULL AS ok"
+        },
+        {
+          "name": "seuils_lisibles_par_visiteur",
+          "sql": "SELECT has_function_privilege('anon', 'public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer)', 'EXECUTE') AND has_table_privilege('anon', 'public.member_grades_public', 'SELECT') AS ok"
+        },
+        {
+          "name": "semaines_dans_les_statistiques",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'keys_grade_stats' AND column_name = 'active_weeks') AND pg_get_functiondef('public.keys_my_grade()'::regprocedure) LIKE '%active_weeks%' AS ok"
+        }
+      ]
     }
   ]
 }
