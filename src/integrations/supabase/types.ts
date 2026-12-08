@@ -1137,6 +1137,100 @@ export type Database = {
         }
         Relationships: []
       }
+      _backup_article_vacances_hiver_20261208: {
+        Row: {
+          admin_notes: string | null
+          author_name: string | null
+          canonical_url: string | null
+          category: string | null
+          city: string | null
+          content: string | null
+          content_updated_at: string | null
+          cover_image_url: string | null
+          cover_image_url_backup: string | null
+          created_at: string | null
+          excerpt: string | null
+          hero_image_alt: string | null
+          id: string | null
+          internal_links: Json | null
+          meta_description: string | null
+          meta_title: string | null
+          noindex: boolean | null
+          published: boolean | null
+          published_at: string | null
+          region: string | null
+          related_breed: string | null
+          related_city: string | null
+          search_tsv: unknown
+          seo_dirty_at: string | null
+          slug: string | null
+          tags: string[] | null
+          title: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          author_name?: string | null
+          canonical_url?: string | null
+          category?: string | null
+          city?: string | null
+          content?: string | null
+          content_updated_at?: string | null
+          cover_image_url?: string | null
+          cover_image_url_backup?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          hero_image_alt?: string | null
+          id?: string | null
+          internal_links?: Json | null
+          meta_description?: string | null
+          meta_title?: string | null
+          noindex?: boolean | null
+          published?: boolean | null
+          published_at?: string | null
+          region?: string | null
+          related_breed?: string | null
+          related_city?: string | null
+          search_tsv?: unknown
+          seo_dirty_at?: string | null
+          slug?: string | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          author_name?: string | null
+          canonical_url?: string | null
+          category?: string | null
+          city?: string | null
+          content?: string | null
+          content_updated_at?: string | null
+          cover_image_url?: string | null
+          cover_image_url_backup?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          hero_image_alt?: string | null
+          id?: string | null
+          internal_links?: Json | null
+          meta_description?: string | null
+          meta_title?: string | null
+          noindex?: boolean | null
+          published?: boolean | null
+          published_at?: string | null
+          region?: string | null
+          related_breed?: string | null
+          related_city?: string | null
+          search_tsv?: unknown
+          seo_dirty_at?: string | null
+          slug?: string | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       _backup_articles_a5_20261014: {
         Row: {
           content: string | null
@@ -15285,6 +15379,135 @@ export type Database = {
           },
         ]
       }
+      keys_actions: {
+        Row: {
+          active: boolean
+          cap_count: number | null
+          cap_period: string | null
+          code: string
+          confirme_par: string
+          famille: string
+          is_fact: boolean
+          libelle: string
+          points: number
+          points_max: number | null
+          points_min: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          cap_count?: number | null
+          cap_period?: string | null
+          code: string
+          confirme_par: string
+          famille: string
+          is_fact?: boolean
+          libelle: string
+          points: number
+          points_max?: number | null
+          points_min?: number | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          cap_count?: number | null
+          cap_period?: string | null
+          code?: string
+          confirme_par?: string
+          famille?: string
+          is_fact?: boolean
+          libelle?: string
+          points?: number
+          points_max?: number | null
+          points_min?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      keys_excluded_users: {
+        Row: {
+          created_at: string
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      keys_ledger: {
+        Row: {
+          action_code: string
+          created_at: string
+          created_by: string | null
+          group_id: string | null
+          id: string
+          occurred_at: string
+          origin: string
+          points: number
+          reason: string | null
+          reverses_id: string | null
+          source_id: string
+          source_table: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_code: string
+          created_at?: string
+          created_by?: string | null
+          group_id?: string | null
+          id?: string
+          occurred_at: string
+          origin: string
+          points: number
+          reason?: string | null
+          reverses_id?: string | null
+          source_id: string
+          source_table: string
+          user_id: string
+        }
+        Update: {
+          action_code?: string
+          created_at?: string
+          created_by?: string | null
+          group_id?: string | null
+          id?: string
+          occurred_at?: string
+          origin?: string
+          points?: number
+          reason?: string | null
+          reverses_id?: string | null
+          source_id?: string
+          source_table?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keys_ledger_action_code_fkey"
+            columns: ["action_code"]
+            isOneToOne: false
+            referencedRelation: "keys_actions"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "keys_ledger_reverses_id_fkey"
+            columns: ["reverses_id"]
+            isOneToOne: false
+            referencedRelation: "keys_ledger"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legal_acceptances: {
         Row: {
           accepted_at: string
@@ -20927,6 +21150,16 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      member_keys: {
+        Row: {
+          confirmed_facts: number | null
+          last_event_at: string | null
+          points: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       member_owner_profiles: {
         Row: {
           competences: string[] | null
@@ -23733,6 +23966,88 @@ export type Database = {
       issue_application_action_token: {
         Args: { p_action: string; p_application_id: string }
         Returns: string
+      }
+      keys_application_answered: {
+        Args: {
+          p_answered_at: string
+          p_app: string
+          p_created_at: string
+          p_origin?: string
+          p_sit: string
+          p_sitter: string
+        }
+        Returns: number
+      }
+      keys_award: {
+        Args: {
+          p_action: string
+          p_group_id?: string
+          p_occurred_at?: string
+          p_origin?: string
+          p_points?: number
+          p_source_id: string
+          p_source_table: string
+          p_user: string
+        }
+        Returns: number
+      }
+      keys_backfill: {
+        Args: { p_origin?: string; p_since?: string }
+        Returns: Json
+      }
+      keys_daily: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_is_excluded: { Args: { p_user: string }; Returns: boolean }
+      keys_log_error: {
+        Args: {
+          p_context?: Json
+          p_message: string
+          p_severity?: string
+          p_state: string
+          p_where: string
+        }
+        Returns: undefined
+      }
+      keys_mission_completed: {
+        Args: {
+          p_at: string
+          p_author: string
+          p_mission: string
+          p_origin?: string
+        }
+        Returns: number
+      }
+      keys_review_published: {
+        Args: {
+          p_at: string
+          p_origin?: string
+          p_review: string
+          p_reviewee: string
+          p_reviewer: string
+          p_sit: string
+        }
+        Returns: number
+      }
+      keys_revoke: {
+        Args: { p_ledger_id: string; p_reason: string }
+        Returns: string
+      }
+      keys_sit_completed: {
+        Args: {
+          p_at: string
+          p_origin?: string
+          p_owner: string
+          p_sit: string
+        }
+        Returns: number
+      }
+      keys_sit_published: {
+        Args: {
+          p_at: string
+          p_origin?: string
+          p_owner: string
+          p_sit: string
+        }
+        Returns: number
       }
       lift_my_unsubscribe: {
         Args: Record<PropertyKey, never>
