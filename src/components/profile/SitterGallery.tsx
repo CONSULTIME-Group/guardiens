@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Plus, Trash2, Camera, X, CheckCircle2, Star, UploadCloud, Loader2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
-import { compressGalleryFile } from "@/lib/compressImage";
+import { compressGalleryFile, UNREADABLE_PHOTO_MESSAGE } from "@/lib/compressImage";
 import { storageImageUrl } from "@/lib/storageImage";
 import { galleryPhotoAlt } from "@/lib/galleryPhotoAlt";
 import { trackEvent } from "@/lib/analytics";
@@ -168,10 +168,12 @@ const SitterGallery = () => {
           ext: f.fileName.split(".").pop()?.toLowerCase() || "unknown",
           size_kb: src ? Math.round(src.size / 1024) : 0,
           // Lot FIX2 : motif de l'échec, sans nom de fichier ni donnée personnelle.
-          reason: (f.message || "unknown").replace(/[^\p{L}\p{N} .,:_-]/gu, "").slice(0, 120),
+          reason: f.message === UNREADABLE_PHOTO_MESSAGE ? "file_unreadable" : (f.message || "unknown").replace(/[^\p{L}\p{N} .,:_-]/gu, "").slice(0, 120),
         },
       });
-      toast.error(`${f.fileName} : ${t("upload.photo_failed")}`);
+      // Lot PHOTO5 : un lot illisible donne un seul message, celui qui dit quoi faire.
+      if (f.message === UNREADABLE_PHOTO_MESSAGE) toast.error(UNREADABLE_PHOTO_MESSAGE, { id: "gallery-photo-unreadable" });
+      else toast.error(`${f.fileName} : ${t("upload.photo_failed")}`);
     }
   };
 
@@ -286,7 +288,7 @@ const SitterGallery = () => {
                         {tile.state === "error" && (
                           <p className="flex items-center gap-1.5 text-xs text-destructive">
                             <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                            Envoi impossible pour {tile.fileName}. Réessayez dans un instant.
+                            {tile.message === UNREADABLE_PHOTO_MESSAGE ? UNREADABLE_PHOTO_MESSAGE : "Envoi impossible pour " + tile.fileName + ". Réessayez dans un instant."}
                           </p>
                         )}
                         {tile.state === "skipped" && (

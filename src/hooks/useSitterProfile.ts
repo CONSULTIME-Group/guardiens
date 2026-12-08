@@ -6,6 +6,8 @@ import { useToast } from "@/hooks/use-toast";
 import { logger } from "@/lib/logger";
 import { validateAvatarFile } from "@/lib/validateAvatarFile";
 import { compressAvatarFile } from "@/lib/compressImage";
+import { trackEvent } from "@/lib/analytics";
+import { uploadFailureMetadata, photoFailureMessage, type UploadFailureStage } from "@/lib/uploadFailure";
 import { normalizeTravelZones } from "@/lib/travelZones";
 
 export interface SitterProfileData {
@@ -439,10 +441,20 @@ export function useSitterProfile() {
 
   const uploadAvatar = useCallback(async (file: File): Promise<string | null> => {
     if (!user) return null;
+    // Lot PHOTO5 : chaque échec de la photo de profil laisse une trace (avant ce lot, refus et échecs d'envoi étaient muets).
+    const traceFailure = (stage: UploadFailureStage, error: unknown) => {
+      void trackEvent("avatar_upload_failed", {
+        metadata: { ...uploadFailureMetadata(file, stage, error), surface: "sitter_profile" },
+      });
+    };
+    void trackEvent("avatar_file_selected", {
+      metadata: { ext: file.name.split(".").pop()?.toLowerCase() || "unknown", size_kb: Math.round(file.size / 1024), surface: "sitter_profile" },
+    });
 
     // 1) Validation client (type + poids) alignée sur le bucket `avatars`.
     const check = validateAvatarFile(file);
     if (check.ok === false) {
+      traceFailure("validate", check.reason);
       toast({ variant: "destructive", title: "Photo refusée", description: check.reason });
       return null;
     }
@@ -453,7 +465,8 @@ export function useSitterProfile() {
       toUpload = await compressAvatarFile(file);
     } catch (err) {
       logger.error("Sitter avatar compression failed", { error: String(err) });
-      toast({ variant: "destructive", title: "Erreur", description: "Impossible de traiter cette image." });
+      traceFailure("compress", err);
+      toast({ variant: "destructive", title: "Photo de profil", description: photoFailureMessage(err, "Impossible de traiter cette image.") });
       return null;
     }
 
@@ -463,6 +476,7 @@ export function useSitterProfile() {
       .from("avatars")
       .upload(path, toUpload, { upsert: false, contentType: toUpload.type });
     if (error) {
+      traceFailure("upload", error);
       toast({ variant: "destructive", title: "Erreur", description: "Impossible de télécharger la photo." });
       return null;
     }
@@ -476,6 +490,7 @@ export function useSitterProfile() {
 
     if (updateError) {
       logger.error("Failed to persist sitter avatar", { error: String(updateError) });
+      traceFailure("persist", updateError);
       toast({ variant: "destructive", title: "Erreur", description: "Photo envoyée mais non sauvegardée." });
       return null;
     }

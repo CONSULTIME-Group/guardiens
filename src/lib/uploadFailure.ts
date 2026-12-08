@@ -4,10 +4,12 @@
  * Avant ce lot, les événements d'échec ne portaient que l'extension et la
  * taille : 37 échecs de photo d'expérience sur 30 jours sans cause lisible.
  */
-export type UploadFailureStage = "compress" | "upload";
+/** Lot PHOTO5 : étapes read (fichier illisible), validate (refus avant envoi) et persist (écriture du profil). */
+export type UploadFailureStage = "read" | "validate" | "compress" | "upload" | "persist";
 
 /** Message nettoyé : lettres, chiffres et ponctuation simple, 120 signes, sans nom de fichier. */
 export function uploadFailureReason(error: unknown): string {
+  if (error instanceof Error && error.name === "FileUnreadableError") return "file_unreadable";
   const raw =
     error && typeof error === "object" && "message" in error
       ? String((error as { message?: unknown }).message ?? "")
@@ -24,4 +26,9 @@ export function uploadFailureMetadata(file: File, stage: UploadFailureStage, err
     stage,
     reason: uploadFailureReason(error),
   };
+}
+
+/** Lot PHOTO5 : message membre, le texte dédié pour une photo illisible, sinon le texte habituel. */
+export function photoFailureMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.name === "FileUnreadableError" ? error.message : fallback;
 }
