@@ -9,15 +9,16 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { applyOpenSitFilter } from "@/lib/sitSearchRules";
+import { applyOpenPublicSitFilter, PUBLIC_OPEN_SITS } from "@/lib/publicOpenSits";
 
 export function useInternationalSitsCount() {
   const { data, isLoading } = useQuery({
     queryKey: ["international-sits-count"],
     staleTime: 10 * 60 * 1000,
     queryFn: async (): Promise<{ count: number }> => {
-      const { count } = await applyOpenSitFilter(
-        supabase.from("sits").select("id", { count: "exact", head: true }),
+      // Lot RGPD2 : vue publique, même règle d'annonce ouverte.
+      const { count } = await applyOpenPublicSitFilter(
+        supabase.from(PUBLIC_OPEN_SITS as any).select("id", { count: "exact", head: true }) as any,
       )
         .not("country", "is", null)
         .neq("country", "FR");

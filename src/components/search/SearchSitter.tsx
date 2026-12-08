@@ -105,6 +105,7 @@ import { isRadiusDeclared } from "@/lib/searchRadius";
 import { itemListPlace, itemListSpecies } from "@/lib/itemListFacts";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { settleComplements, reportComplementFailures } from "@/lib/complementReads";
+import { PUBLIC_OPEN_SITS, VISITOR_OPEN_SIT_COLUMNS } from "@/lib/publicOpenSits";
 import { applyOpenSitFilter, checkGeocodedPoint, communeDeptFromCoords, pointUsable, fetchAllPages, fetchInChunks, isEndedSit, isFrancePlace, isOpenSit, isPastSit, isWithinRadius, parisTodayIso, resolveSitPlace, sitGeocodeKey, sitGeocodeKeyString } from "@/lib/sitSearchRules";
 import { sanitizeBioForCard } from "@/lib/sanitizeBio";
 import { useSubscriptionAccess } from "@/hooks/useSubscriptionAccess";
@@ -1253,7 +1254,19 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
     // Lot L1 : plus de plafond de 500. Lecture paginée stable (created_at puis id),
     // pages de 1 000 jusqu'à la dernière page incomplète. Les compteurs sont
     // calculés sur ce jeu complet, avec les mêmes règles que la liste.
+    // Lot RGPD2 (08/12/2026) : un visiteur lit la vue publique (période à la
+    // place des dates exactes, mêmes noms de colonnes) ; un membre connecté
+    // garde la table et les dates exactes.
+    const visitorRead = !user;
     const openPage = (from: number, to: number) => {
+      if (visitorRead) {
+        let v = (supabase.from(PUBLIC_OPEN_SITS as any) as any)
+          .select(VISITOR_OPEN_SIT_COLUMNS)
+          .eq("status", "published");
+        if (startDate) v = v.gte("period_end", startDate);
+        if (endDate) v = v.lte("period_start", endDate);
+        return v.order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to) as any;
+      }
       let q = supabase
         .from("sits")
         // Projection explicite, pas d'étoile (modération et champs longs exclus).

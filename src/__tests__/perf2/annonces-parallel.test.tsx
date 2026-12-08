@@ -53,8 +53,8 @@ vi.mock("@/integrations/supabase/client", () => ({
         get: (_t, key: string) => {
           if (["insert", "update", "delete", "upsert"].includes(key)) return () => { throw new Error("Écriture interdite"); };
           if (key === "then") return (ok: any, fail: any) => {
-            const data = table === "sits" && !head ? sits : table === "public_profiles" ? owners : [];
-            return Promise.resolve({ data, count: table === "sits" ? sits.length : 0, error: null }).then(ok, fail);
+            const data = (table === "sits" || table === "public_open_sits") && !head ? sits : table === "public_profiles" ? owners : [];
+            return Promise.resolve({ data, count: (table === "sits" || table === "public_open_sits") ? sits.length : 0, error: null }).then(ok, fail);
           };
           return (...args: unknown[]) => {
             if (key === "select") head = !!(args[1] as any)?.head;

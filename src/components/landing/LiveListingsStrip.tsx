@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useRecentPublishedSits } from "@/hooks/useRecentPublishedSits";
+import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { haversineDistance } from "@/lib/geocode";
 import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 import type { HomeOrigin } from "@/components/landing/HomeProximitySearch";
@@ -362,7 +363,9 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
             {listings.map((listing) => {
               const start = formatDate(listing.date);
               const end = formatDate(listing.endDate);
-              const meta = listing.dateLabel ?? [start && end ? `${start} au ${end}` : start, listing.distance !== null ? `${Math.round(listing.distance)} km` : null].filter(Boolean).join(" · ");
+              // Lot RGPD2 : une garde lue dans la vue publique se dit en période, jamais en dates exactes.
+              const when = listing.kind === "garde" ? publicSitPeriod(listing.date, listing.endDate) : start && end ? `${start} au ${end}` : start;
+              const meta = listing.dateLabel ?? [when, listing.distance !== null ? `${Math.round(listing.distance)} km` : null].filter(Boolean).join(" · ");
               const title = cleanListingTitle(listing.title) || LISTING_KIND_LABEL[listing.kind];
               const photo = listing.kind === "sortie" ? null : listing.photo;
               return (

@@ -50,7 +50,8 @@ describe("lectures", () => {
   const page = readFileSync(resolve(process.cwd(), "src/pages/PublicSitDetail.tsx"), "utf8");
 
   it("règle unique des annonces ouvertes", () => {
-    expect(src).toMatch(/applyOpenSitFilter\(/);
+    // Lot RGPD2 : même règle, lue sur la vue publique.
+    expect(src).toMatch(/applyOpenPublicSitFilter\(/);
   });
   it("département et région filtrés côté serveur", () => {
     expect(src).toMatch(/\.eq\("departement_code", dept\)/);

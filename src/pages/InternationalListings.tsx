@@ -4,6 +4,7 @@
 // (lieu du propriétaire, repli annonce, jamais de FR déduit). Toute la
 // recherche vit dans l'adresse (copier, recharger, retour arrière).
 import { useEffect, useMemo, useRef, useState } from "react";
+import { publicSitPeriod } from "@/lib/publicOpenSits";
 import MapErrorBoundary from "@/components/shared/MapErrorBoundary";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Head from "@/components/seo/Head";
@@ -100,7 +101,7 @@ function IntlMap({ points, country, center }: { points: MapPoint[]; country: str
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 export default function InternationalListings() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [all, setAll] = useState<IntlSit[] | null>(null);
   const [loadError, setLoadError] = useState<null | "error" | "truncated">(null);
@@ -152,13 +153,9 @@ export default function InternationalListings() {
     setParams(next); // entrée d'historique : le retour arrière restaure la recherche
   };
 
-  const locale = ({ fr: "fr-FR", en: "en-GB" } as Record<string, string>)[i18n.language] || "fr-FR";
-  const formatPeriod = (s?: string | null, e?: string | null) => {
-    if (!s && !e) return t("intl_listings.flexible_dates");
-    const fmt = (d: string) => new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
-    if (s && e) return `${fmt(s)} → ${fmt(e)}`;
-    return fmt((s || e) as string);
-  };
+  // Lot RGPD2 : annonces lues dans la vue publique (fetchIntlOpenSits), dites en période.
+  const formatPeriod = (s?: string | null, e?: string | null) =>
+    publicSitPeriod(s, e) ?? t("intl_listings.flexible_dates");
 
   // Lecture unique du jeu complet (pages de 1 000), espèces incluses.
   useEffect(() => {

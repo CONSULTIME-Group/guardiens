@@ -60,12 +60,12 @@ function useFamilyCounts(target: React.RefObject<HTMLElement>): FamilyCounts {
   useEffect(() => {
     if (!visible) return;
     let active = true;
-    const today = new Date().toISOString().slice(0, 10);
     const now = new Date().toISOString();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
     void Promise.all([
-      supabase.from("sits").select("id", { count: "exact", head: true }).eq("status", "published").or(`end_date.gte.${today},end_date.is.null`),
+      // Lot RGPD2 : vue publique (annonces publiées), fin lue sur la vraie date.
+      db.from("public_open_sits").select("id", { count: "exact", head: true }).eq("has_ended", false),
       db.from("public_small_missions").select("id", { count: "exact", head: true }).eq("status", "open").eq("mission_type", "besoin").neq("category", "projet"),
       db.from("public_outings").select("id", { count: "exact", head: true }).eq("status", "open").gt("starts_at", now),
     ]).then(([sits, needs, outings]) => {

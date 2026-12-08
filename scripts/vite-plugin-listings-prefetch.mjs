@@ -24,10 +24,12 @@ export const PREFETCH_PAGE = 1000;
 
 /** Lectures de loadSitBase pour un visiteur sans dates (mêmes colonnes, filtres et ordres). */
 export const LISTINGS_PREFETCH_SPEC = {
+  // Lot RGPD2 (08/12/2026) : vue publique, période à la place des dates exactes
+  // (même lecture que loadSitBase pour un visiteur, VISITOR_OPEN_SIT_COLUMNS).
   open: {
-    table: "sits",
-    select: "id, user_id, property_id, title, slug, status, city, country, departement_code, start_date, end_date, created_at, published_at, unpublished_at, environments, is_urgent, cover_photo_url, accepting_applications, max_applications, property:properties!sits_property_id_fkey(type, environment, photos, cover_photo_url)",
-    query: "or=(status.eq.published)&order=created_at.desc,id.asc",
+    table: "public_open_sits",
+    select: "id, user_id, property_id, title, slug, status, city, country, departement_code, start_date:period_start, end_date:period_end, created_at, published_at, unpublished_at, environments, is_urgent, cover_photo_url, accepting_applications, max_applications, property",
+    query: "status=eq.published&order=created_at.desc,id.asc",
   },
   closed: {
     table: "public_closed_sits",

@@ -46,11 +46,11 @@ vi.mock("@/integrations/supabase/client", () => ({
         get: (_t, key: string) => {
           if (["insert", "update", "delete", "upsert"].includes(key)) return () => { throw new Error("Écriture interdite"); };
           if (key === "then") return (ok: any, fail: any) => {
-            const isSitList = table === "sits" && !q.head;
+            const isSitList = (table === "sits" || table === "public_open_sits") && !q.head;
             if (isSitList && String(q.calls[0]?.args[0]).includes("slug")) sitReads.push(q);
             const p = isSitList && failing
               ? Promise.reject(new Error("Lecture indisponible"))
-              : Promise.resolve({ data: isSitList ? fixture : [], count: table === "sits" ? fixture.length : 0, error: null });
+              : Promise.resolve({ data: isSitList ? fixture : [], count: (table === "sits" || table === "public_open_sits") ? fixture.length : 0, error: null });
             return p.then(ok, fail);
           };
           return (...args: unknown[]) => {

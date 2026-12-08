@@ -45,6 +45,7 @@ describe("RCH3 · annonces fermées et indexation", () => {
   it("les annonces passées de /annonces sont bornées à 90 jours", () => {
     const src = read("src/components/listings/PastListingsSection.tsx");
     expect(src).toContain("const MAX_AGE_DAYS = 90;");
-    expect(src).toContain('.gte("end_date", sinceIso)');
+    // Lot RGPD2 : vue publique, borne lue sur la fin de période.
+    expect(src).toContain('.gte("period_end", sinceIso)');
   });
 });

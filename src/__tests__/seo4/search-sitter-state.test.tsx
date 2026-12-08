@@ -47,8 +47,8 @@ const mount = (onChange: (state: ShownListState) => void) => {
 
 beforeEach(() => {
   read = (q) => Promise.resolve({
-    data: q.table === "sits" && !q.head ? fixture : [],
-    count: q.table === "sits" ? fixture.length : 0,
+    data: (q.table === "sits" || q.table === "public_open_sits") && !q.head ? fixture : [],
+    count: (q.table === "sits" || q.table === "public_open_sits") ? fixture.length : 0,
     error: null,
   });
 });
@@ -69,7 +69,7 @@ describe("état produit par le vrai SearchSitter public", () => {
   it("une promesse rejetée retire le chargement et transmet une erreur distincte du vide", async () => {
     const rejecters: ((error: Error) => void)[] = [];
     let unavailable = false;
-    read = (q) => q.table === "sits" && !q.head
+    read = (q) => (q.table === "sits" || q.table === "public_open_sits") && !q.head
       ? (unavailable
         ? Promise.reject(new Error("Lecture indisponible"))
         : new Promise((_resolve, fail) => { rejecters.push(fail); }))

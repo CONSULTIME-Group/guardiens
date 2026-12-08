@@ -6,6 +6,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { applyOpenPublicSitFilter, PERIOD_AS_DATES, PUBLIC_OPEN_SITS } from "@/lib/publicOpenSits";
 
 export interface RecentPublishedSit {
   id: string;
@@ -40,18 +41,17 @@ export function useRecentPublishedSits() {
     queryKey: ["recent-published-sits"],
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<RecentPublishedSit[]> => {
-      const todayIso = new Date().toISOString().slice(0, 10);
-      const { data, error } = await supabase
-        .from("sits")
-        .select(
-          // Photos du logement embarquées dans la même lecture (clé
-          // sits_property_id_fkey), lisibles par un visiteur via la règle
-          // « Properties are readable via active sits ». Aucune lecture en plus.
-          "id, slug, title, city, country, departement_code, start_date, end_date, daily_routine, created_at, user_id, property_id, cover_photo_url, is_urgent, property:properties(photos), featured:home_featured_sit(featured_at), cover_score:home_cover_score"
-        )
-        .eq("status", "published")
+      // Lot RGPD2 (08/12/2026) : vue publique, période à la place des dates
+      // exactes (vitrine lue par les visiteurs et par Prerender). Photos du
+      // logement, épingle et note de couverture portées par la vue.
+      const { data, error } = await applyOpenPublicSitFilter(
+        supabase
+          .from(PUBLIC_OPEN_SITS as any)
+          .select(
+            `id, slug, title, city, country, departement_code, ${PERIOD_AS_DATES}, daily_routine, created_at, user_id, property_id, cover_photo_url, is_urgent, property, featured_at, cover_score`
+          ) as any,
+      )
         .eq("accepting_applications", true)
-        .or(`end_date.is.null,end_date.gte.${todayIso}`)
         .order("created_at", { ascending: false })
         .limit(40);
 
@@ -60,7 +60,7 @@ export function useRecentPublishedSits() {
         return [];
       }
       const sits = (data ?? []) as unknown as Array<
-        Omit<RecentPublishedSit, "owner" | "photo_count" | "home_featured" | "cover_score"> & { cover_score?: number | null } & { property?: { photos: string[] | null } | null; featured?: { featured_at: string } | { featured_at: string }[] | null }
+        Omit<RecentPublishedSit, "owner" | "photo_count" | "home_featured" | "cover_score"> & { cover_score?: number | null } & { property?: { photos: string[] | null } | null; featured_at?: string | null }
       >;
       // Coordonnées approchées via la vue publique (lisible par un visiteur),
       // uniquement pour le tri par distance. Un échec laisse la liste intacte.
@@ -81,9 +81,9 @@ export function useRecentPublishedSits() {
           /* tri par distance indisponible, annonces conservées */
         }
       }
-      return sits.map(({ property, featured, ...s }) => ({
+      return sits.map(({ property, featured_at, ...s }) => ({
         ...s,
-        home_featured: Array.isArray(featured) ? featured.length > 0 : Boolean(featured),
+        home_featured: Boolean(featured_at),
         cover_score: typeof s.cover_score === "number" ? s.cover_score : null,
         owner: coords.get(s.user_id) ?? null,
         photo_count: Math.max(

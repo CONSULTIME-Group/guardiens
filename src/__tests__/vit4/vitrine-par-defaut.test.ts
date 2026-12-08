@@ -47,7 +47,9 @@ describe("VIT4 : vitrine par défaut", () => {
 
   it("la note est lue dans la même requête que les gardes, par le champ calculé home_cover_score", () => {
     const hook = read("src/hooks/useRecentPublishedSits.ts");
-    expect(hook).toContain("cover_score:home_cover_score");
+    // Lot RGPD2 : la vue publique porte la note (public.home_cover_score(s) dans 0211).
+    expect(hook).toContain("cover_score");
+    expect(read("drizzle/migrations/0211_rgpd2_lecture_publique_annonces.sql")).toContain("public.home_cover_score(s) AS cover_score");
     const sql = read("drizzle/migrations/0188_vit4_note_couverture.sql");
     expect(sql).toContain("vit4_note_couverture");
     expect(sql).toContain("s.status = 'published'");
