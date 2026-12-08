@@ -1835,6 +1835,40 @@
           "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.keys_measure_snapshots'::regclass) AND NOT has_table_privilege('authenticated', 'public.keys_measure_snapshots', 'SELECT') AND pg_get_functiondef('public.keys_measure_snapshot(text)'::regprocedure) LIKE '%admin only%' AS ok"
         }
       ]
+    },
+    {
+      "migration": "0124_cle3_quetes.sql",
+      "description": "Copie Lovable de 0207_cle3_quetes.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "catalogue_33_quetes",
+          "sql": "SELECT (SELECT count(*) FROM public.keys_quests WHERE active) = 33 AND (SELECT min(points) >= 10 AND max(points) <= 30 FROM public.keys_quests) AND EXISTS (SELECT 1 FROM public.keys_quests WHERE code = 'lancer' AND role = 'all' AND points = 20) AS ok"
+        },
+        {
+          "name": "quetes_du_membre_seulement",
+          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.keys_member_quests'::regclass) AND has_table_privilege('authenticated', 'public.keys_member_quests', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'keys_member_quests' AND (g.grantee = 'anon' OR (g.grantee = 'authenticated' AND g.privilege_type <> 'SELECT'))) AS ok"
+        },
+        {
+          "name": "fonctions_fermees",
+          "sql": "SELECT has_function_privilege('authenticated', 'public.keys_my_quests()', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_my_quests()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_complete_quest(uuid)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_candidates(uuid, date)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "fin_par_le_registre",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_ledger_quest' AND tgrelid = 'public.keys_ledger'::regclass AND NOT tgisinternal) AS ok"
+        },
+        {
+          "name": "taches_lundi_et_nuit",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'keys-assign-week' AND schedule = '17 4 * * 1' AND command LIKE '%run_logged_cron%') AND EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'keys-quests-daily' AND command LIKE '%run_logged_cron%') AS ok"
+        },
+        {
+          "name": "semaine_de_paris",
+          "sql": "SELECT public.keys_week_start('2026-12-13 23:30:00+00'::timestamptz) = DATE '2026-12-14' AND public.keys_week_start('2026-12-13 22:30:00+00'::timestamptz) = DATE '2026-12-07' AS ok"
+        },
+        {
+          "name": "mesure_reservee_admin",
+          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.keys_measure_snapshots'::regclass) AND NOT has_table_privilege('authenticated', 'public.keys_measure_snapshots', 'SELECT') AND pg_get_functiondef('public.keys_measure_snapshot(text)'::regprocedure) LIKE '%admin only%' AS ok"
+        }
+      ]
     }
   ]
 }
