@@ -54,6 +54,44 @@ export class ImageDecodeError extends Error {
   }
 }
 
+/**
+ * Lot PHOTO5 (08/12/2026) : photo que le téléphone refuse de lire (photo
+ * restée dans un cloud, accès retiré entre le choix et la lecture).
+ * FileReader échouait en une dizaine de millisecondes avec « object
+ * ProgressEvent » ; createImageBitmap et heic2any relisent les mêmes octets.
+ * Une lecture d'essai des premiers octets le repère tout de suite, sans second
+ * essai inutile, avec un message qui dit quoi faire.
+ */
+export const UNREADABLE_PHOTO_MESSAGE =
+  "Pour envoyer cette photo, enregistrez-la d'abord sur votre téléphone (option Télécharger de votre application photos), puis choisissez-la depuis la Galerie.";
+
+export class FileUnreadableError extends Error {
+  constructor() {
+    super(UNREADABLE_PHOTO_MESSAGE);
+    this.name = "FileUnreadableError";
+  }
+}
+
+/** Lecture d'essai des 16 premiers octets : si elle échoue, aucun décodeur ne lira la suite. */
+export async function assertReadable(file: Blob): Promise<void> {
+  if (file.size === 0) throw new FileUnreadableError();
+  try {
+    const part = file.slice(0, 16);
+    if (typeof part.arrayBuffer === "function") {
+      await part.arrayBuffer();
+      return;
+    }
+    await new Promise<void>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve();
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(part);
+    });
+  } catch {
+    throw new FileUnreadableError();
+  }
+}
+
 function loadImageFromDataUrl(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -141,6 +179,8 @@ export async function compressImageFile(
   maxWidthOrHeight = 1200,
   startQuality = 0.8
 ): Promise<File> {
+  // Lot PHOTO5 : un fichier que le téléphone refuse de lire échoue ici, vite.
+  await assertReadable(file);
   // Convertit HEIC/HEIF iPhone en JPG avant toute manipulation canvas.
   file = await convertHeicIfNeeded(file);
 
@@ -208,6 +248,12 @@ export async function compressAvatarFile(file: File): Promise<File> {
   try {
     return await compressImageFile(file, 5, AVATAR_MAX_DIMENSION);
   } catch (firstError) {
+    if (firstError instanceof FileUnreadableError) {
+      void trackEvent("avatar_compression_failed", {
+        metadata: uploadFailureMetadata(file, "read", firstError),
+      });
+      throw firstError;
+    }
     try {
       return await compressImageFile(file, 1, 512, 0.6);
     } catch (secondError) {
@@ -241,6 +287,7 @@ export async function compressGalleryFile(file: File): Promise<File> {
   try {
     return await compressImageFile(file, 5, GALLERY_MAX_DIMENSION);
   } catch (firstError) {
+    if (firstError instanceof FileUnreadableError) throw firstError;
     try {
       return await compressImageFile(file, 2, GALLERY_FALLBACK_DIMENSION, 0.6);
     } catch {
@@ -262,6 +309,7 @@ export async function compressMessagePhotoFile(file: File): Promise<File> {
   try {
     return await compressImageFile(file, 5, MESSAGE_PHOTO_MAX_DIMENSION);
   } catch (firstError) {
+    if (firstError instanceof FileUnreadableError) throw firstError;
     try {
       return await compressImageFile(file, 1, MESSAGE_PHOTO_FALLBACK_DIMENSION, 0.6);
     } catch {
@@ -285,6 +333,7 @@ export async function compressArticleCoverFile(file: File): Promise<File> {
   try {
     return await compressImageFile(file, 5, ARTICLE_COVER_MAX_DIMENSION);
   } catch (firstError) {
+    if (firstError instanceof FileUnreadableError) throw firstError;
     try {
       return await compressImageFile(file, 2, ARTICLE_COVER_FALLBACK_DIMENSION, 0.6);
     } catch {

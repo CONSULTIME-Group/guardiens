@@ -1,0 +1,42 @@
+/** Lot PHOTO5 (08/12/2026) : photo illisible sur le téléphone, message utile et échecs tracés. */
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { assertReadable, compressGalleryFile, FileUnreadableError, UNREADABLE_PHOTO_MESSAGE } from "@/lib/compressImage";
+import { photoFailureMessage, uploadFailureReason } from "@/lib/uploadFailure";
+
+function unreadableFile(): File {
+  const file = new File([new Uint8Array(32)], "photo.jpg", { type: "image/jpeg" });
+  Object.defineProperty(file, "slice", {
+    value: () => ({ arrayBuffer: () => Promise.reject(new Error("NotReadableError")) }),
+  });
+  return file;
+}
+
+describe("PHOTO5, photo illisible", () => {
+  it("assertReadable rejette un fichier vide ou illisible", async () => {
+    await expect(assertReadable(new File([], "vide.jpg", { type: "image/jpeg" }))).rejects.toBeInstanceOf(FileUnreadableError);
+    await expect(assertReadable(unreadableFile())).rejects.toBeInstanceOf(FileUnreadableError);
+  });
+  it("assertReadable laisse passer un fichier lisible", async () => {
+    await expect(assertReadable(new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "a.jpg", { type: "image/jpeg" }))).resolves.toBeUndefined();
+  });
+  it("la galerie échoue vite avec le message qui dit quoi faire", async () => {
+    await expect(compressGalleryFile(unreadableFile())).rejects.toThrow(UNREADABLE_PHOTO_MESSAGE);
+  });
+  it("le motif journalisé est file_unreadable et le message membre est le texte dédié", () => {
+    expect(uploadFailureReason(new FileUnreadableError())).toBe("file_unreadable");
+    expect(photoFailureMessage(new FileUnreadableError(), "texte habituel")).toBe(UNREADABLE_PHOTO_MESSAGE);
+    expect(photoFailureMessage(new Error("autre"), "texte habituel")).toBe("texte habituel");
+  });
+  it("la photo de profil trace chaque étape d'échec", () => {
+    const src = readFileSync("src/hooks/useSitterProfile.ts", "utf8");
+    for (const stage of ["validate", "compress", "upload", "persist"]) expect(src).toContain(`traceFailure("${stage}"`);
+    expect(src).toContain("avatar_file_selected");
+    expect(readFileSync("src/components/profile/StepIdentity.tsx", "utf8")).toContain("avatar_picker_opened");
+  });
+  it("la galerie donne un seul message pour un lot illisible", () => {
+    const src = readFileSync("src/components/profile/SitterGallery.tsx", "utf8");
+    expect(src).toContain('id: "gallery-photo-unreadable"');
+    expect(src).toContain('"file_unreadable"');
+  });
+});
