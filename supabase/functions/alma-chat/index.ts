@@ -35,10 +35,10 @@ import {
   type AlmaClassification,
 } from "../_shared/alma-classify.ts";
 import { normalizeContactMessage } from "../_shared/normalize-contact-message.ts";
-import { formatKnowledge, selectKnowledge } from "../_shared/alma-site-knowledge.ts";
+import { foldText, formatKnowledge, selectKnowledge } from "../_shared/alma-site-knowledge.ts";
 import { isMoodLineTruthful, loadVerifiedFacts, moodTruthFromFacts } from "../_shared/alma-facts.ts";
 import { formatInventory, inventoryItemOfSit, loadAlmaInventory } from "../_shared/alma-inventory.ts";
-import { almaResponseAction, almaResponseChips, applyDraftToAction, computeNextAction, formatActionDirective, isAnimalEmergency } from "../_shared/alma-next-action.ts";
+import { almaResponseAction, almaResponseChips, applyDraftToAction, computeNextAction, DECLINE_INVITE_INTENT, formatActionDirective, isAnimalEmergency } from "../_shared/alma-next-action.ts";
 import { isChildCareRequest } from "../_shared/mission-child-care.ts";
 import { ALMA_VERSION } from "../_shared/alma-version.ts";
 import {
@@ -611,7 +611,10 @@ Deno.serve(async (req) => {
       }
     }
     const viewedOpen = viewed && viewed.facts.open ? viewed : null;
-    const ownerQuestionByPattern = Boolean(viewed) && !locked && detectAddressedToOwner(message);
+    // Lot INV3 (08/12/2026) : un gardien invité qui se dit indisponible répond à l'invitation ;
+    // ni « question au propriétaire » ni « Postuler », l'action reste « Indisponible à ces dates ».
+    const declinesInvite = Boolean(viewedOpen?.invitationOpen) && DECLINE_INVITE_INTENT.test(foldText(message));
+    const ownerQuestionByPattern = Boolean(viewed) && !locked && !declinesInvite && detectAddressedToOwner(message);
     const aboutAlma = asksAboutAlma(message);
     // Une question au « vous » sur une fiche n'ouvre jamais le carnet personnel.
     if (viewed && register === "perso" && !aboutAlma) register = "reassurance";
@@ -1159,7 +1162,7 @@ Deno.serve(async (req) => {
       }));
     }
     const merged = mergeClassification(extracted.classification, intent);
-    const addressedToOwner = Boolean(viewed) && (ownerQuestionByPattern || merged.addressed_to_owner === true);
+    const addressedToOwner = Boolean(viewed) && !declinesInvite && (ownerQuestionByPattern || merged.addressed_to_owner === true);
     // Lot L4 : une question au propriétaire repérée par le modèle seul est
     // contrôlée sur les mêmes faits verrouillés.
     if (!locked && addressedToOwner && viewed) locked = ownerBriefFor(viewed);
@@ -1171,7 +1174,7 @@ Deno.serve(async (req) => {
     } as AlmaClassification;
     const drafted = applyDraftToAction(
       normalizeAlmaOutput(extracted.answer),
-      locked?.action ?? next?.action ?? viewedAction ?? null,
+      locked?.action ?? next?.action ?? (declinesInvite ? null : viewedAction) ?? null,
       locked?.action ? lockedChips : next?.chips ?? [],
     );
     // Lot J4 : mots proscrits reformulés, anecdote déplacée après l'information.
@@ -1314,7 +1317,7 @@ Deno.serve(async (req) => {
     // Lot J3 : l'action principale reste toujours celle du moteur. En
     // frustration, bug ou départ, « Écrire à Jérémie et Elisa » s'affiche en
     // lien secondaire (human_contact), jamais à la place de l'action.
-    const action = locked?.action ?? (viewedAction && (addressedToOwner || !drafted.action) ? viewedAction : drafted.action);
+    const action = locked?.action ?? (declinesInvite ? drafted.action : viewedAction && (addressedToOwner || !drafted.action) ? viewedAction : drafted.action);
     const chips = drafted.chips;
     const conversationId = await logConversation({
       user_id: userId,
