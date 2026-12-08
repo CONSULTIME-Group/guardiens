@@ -55,6 +55,7 @@ import {
   DEFAULT_ALERT_RADIUS_KM,
   defaultZonesFor,
 } from "../_shared/default-alert-zone.ts";
+import { loadDepartementNames, placeLabel } from "../_shared/place-label.ts";
 
 
 const corsHeaders = {
@@ -264,7 +265,7 @@ Deno.serve(async (req) => {
     const since = new Date(Date.now() - PUBLISH_LOOKBACK_MINUTES * 60_000).toISOString();
     const { data: sits, error: sitsErr } = await supabase
       .from("sits")
-      .select("id, title, city, start_date, end_date, status, user_id, property_id, cover_photo_url, published_at")
+      .select("id, title, city, departement_code, country, start_date, end_date, status, user_id, property_id, cover_photo_url, published_at")
       .eq("status", PUBLISHED_STATUS)
       .gte("published_at", since)
       .order("published_at", { ascending: true });
@@ -289,7 +290,7 @@ Deno.serve(async (req) => {
     if (retrySitIds.length > 0) {
       const { data: retrySits, error: retryErr } = await supabase
         .from("sits")
-        .select("id, title, city, start_date, end_date, status, user_id, property_id, cover_photo_url, published_at")
+        .select("id, title, city, departement_code, country, start_date, end_date, status, user_id, property_id, cover_photo_url, published_at")
         .eq("status", PUBLISHED_STATUS)
         .in("id", retrySitIds);
       if (retryErr) errors.push(`retry sits: ${retryErr.message}`);
@@ -298,6 +299,7 @@ Deno.serve(async (req) => {
     const allSits = [...((sits ?? []) as any[]), ...retrySitRows];
 
     metrics.sits_considered = allSits.length;
+    const departementNames = allSits.length > 0 ? await loadDepartementNames(supabase) : null;
 
     // Zones d'alerte actives portant sur les gardes, chargees une fois.
     // Lot LECT1 : lecture par pages, avant que la table dépasse 1 000 zones.
@@ -410,6 +412,7 @@ Deno.serve(async (req) => {
       // Lot Q1 : garde lointaine (propriétaire loin de la France, ou gardien à plus de 200 km).
       const ownerFar = isOwnerFarFromFrance((owner as any).latitude, (owner as any).longitude);
       const listingCity = String(sit.city || (owner as any).city || "").trim();
+      const listingPlace = placeLabel({ city: listingCity, departementCode: (sit as any).departement_code ?? null, postalCode: (owner as any).postal_code ?? null, country: (sit as any).country ?? null }, departementNames) || listingCity;
 
       // Animaux et photo, pour un email qui dit quelque chose.
       let coverPhotoUrl: string | null = (sit.cover_photo_url || "").trim() || null;
@@ -777,7 +780,7 @@ Deno.serve(async (req) => {
               sitterFirstName: toTitleCase(t.first_name) || undefined,
               ownerFirstName: ownerFirstName || undefined,
               sitTitle: sit.title || undefined,
-              city: listingCity || undefined,
+              city: listingPlace || undefined,
               distanceKm: isFarForRecipient(t.distance_km ?? null, ownerFar) ? undefined : (t.distance_km ?? undefined),
               farAway: isFarForRecipient(t.distance_km ?? null, ownerFar),
               startDate: formatDateFr(sit.start_date) || undefined,

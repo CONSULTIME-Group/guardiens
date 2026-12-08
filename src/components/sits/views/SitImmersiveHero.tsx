@@ -6,6 +6,7 @@
  * tout en conservant le reste du contenu immersif après.
  */
 import { slugify } from "@/lib/normalize";
+import { homeListingArea } from "@/lib/homeListingPlace";
 import SitHero from "./tabs/SitHero";
 import { speciesLabel } from "./tabs/sitMeta";
 
@@ -49,9 +50,15 @@ const SitImmersiveHero = ({
   // Lot L1 : libellé partagé (src/lib/sitLocation.ts), jamais vide.
   const realCity = (owner?.city || "").trim();
   const cityName = realCity || owner?.location_label || "";
-  const department: string | undefined = realCity
-    ? owner?.department || (owner?.postal_code ? String(owner.postal_code).slice(0, 2) : undefined)
-    : undefined;
+  const area = realCity
+    ? homeListingArea({
+        departementCode: sit?.departement_code ?? owner?.departement_code ?? null,
+        postalCode: owner?.postal_code ?? null,
+        country: sit?.country || owner?.country || null,
+      })
+    : null;
+  const department: string | undefined =
+    area && !realCity.toLocaleLowerCase("fr").includes(area.toLocaleLowerCase("fr")) ? area : undefined;
 
   return (
     <SitHero

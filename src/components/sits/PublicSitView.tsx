@@ -11,6 +11,7 @@ import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import VerifiedBadge from "@/components/profile/VerifiedBadge";
 import { publicFirstName } from "@/lib/displayName";
 import { sanitizeUserTitle } from "@/lib/sanitizeTitle";
+import { homeListingArea } from "@/lib/homeListingPlace";
 import ApproximateLocationMap from "@/components/shared/LazyApproximateLocationMap";
 import SitHero from "@/components/sits/views/tabs/SitHero";
 import AffinitySection from "@/components/matching/AffinitySection";
@@ -40,6 +41,8 @@ interface SitLike {
   city?: string | null;
   environments?: string[] | null;
   flexible_dates?: boolean | null;
+  departement_code?: string | null;
+  country?: string | null;
 }
 
 interface OwnerLike {
@@ -53,6 +56,8 @@ interface OwnerLike {
   identity_verified?: boolean | null;
   is_founder?: boolean | null;
   completed_sits_count?: number | null;
+  departement_code?: string | null;
+  country?: string | null;
 }
 
 interface PropertyLike {
@@ -176,6 +181,16 @@ const PublicSitView = ({
     .filter((p) => !!p.photo_url)
     .map((p) => ({ url: p.photo_url as string, name: p.name, species: petSpeciesLabel(p.species) ?? "Animal" }));
   const cityLabel = sit.city || owner?.city || owner?.location_label || "France";
+  const placeCity = (sit.city || owner?.city || "").trim();
+  const placeArea = placeCity
+    ? homeListingArea({
+        departementCode: sit.departement_code ?? owner?.departement_code ?? null,
+        postalCode: owner?.postal_code ?? null,
+        country: sit.country || owner?.country || null,
+      })
+    : null;
+  const placeAreaShown =
+    placeArea && !placeCity.toLocaleLowerCase("fr").includes(placeArea.toLocaleLowerCase("fr")) ? placeArea : null;
   const redirect = `/annonces/${sit.slug || sit.id}`;
   const title = sit.title ? sanitizeUserTitle(sit.title) : t("sit_detail.fallback_title", { city: cityLabel });
   const description = property?.description || "";
@@ -230,7 +245,7 @@ const PublicSitView = ({
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-foreground/30" />
-                  <span>{cityLabel}</span>
+                  <span>{cityLabel}{placeAreaShown ? ` · ${placeAreaShown}` : ""}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-foreground/30" />
@@ -252,6 +267,7 @@ const PublicSitView = ({
                   photos={photos}
                   petPhotos={petPhotos}
                   cityName={owner?.city || undefined}
+                  department={owner?.city ? placeAreaShown ?? undefined : undefined}
                 />
                 {hiddenPhotosCount > 0 && (
                   <p className="mt-2 text-sm text-muted-foreground">
