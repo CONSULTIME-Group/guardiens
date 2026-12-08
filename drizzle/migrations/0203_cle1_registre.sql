@@ -828,6 +828,7 @@ REVOKE ALL ON public.keys_actions, public.keys_ledger, public.keys_excluded_user
 GRANT SELECT, UPDATE ON public.keys_actions TO authenticated;
 GRANT SELECT ON public.keys_ledger TO authenticated;
 GRANT SELECT, INSERT, DELETE ON public.keys_excluded_users TO authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.member_keys FROM anon, authenticated;
 GRANT SELECT ON public.member_keys TO authenticated;
 GRANT ALL ON public.keys_actions, public.keys_ledger, public.keys_excluded_users, public.member_keys TO service_role;
 
