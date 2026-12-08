@@ -16,7 +16,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "mission_date_past" | "responder_author_away" | "review_missing";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "mission_date_past" | "responder_author_away" | "review_missing" | "draft_waiting";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -652,6 +652,47 @@ const reviewMissing = (c: MemberDraftContext): MemberDraft[] => {
   ];
 };
 
+/**
+ * Lot DRAFT3 (08/12/2026) : un brouillon d'annonce que la relance automatique
+ * ne touche plus (relances déjà parties, propriétaire sans visite depuis
+ * 30 jours). Le lien ouvre le brouillon (« Reprendre mon annonce »).
+ */
+const draftWaiting = (c: MemberDraftContext): MemberDraft[] => {
+  const starts = c.startsWhen ? ` Votre départ approche (${c.startsWhen}) : les gardiens du coin aiment avoir un peu de temps pour se proposer.` : "";
+  const LINK = "Le lien ci-dessous rouvre votre annonce là où vous l'avez laissée.";
+  return [
+    {
+      subject: `Votre annonce${inCity(c.city)} vous attend`,
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Votre annonce${inCity(c.city)} est restée en brouillon, et je voulais simplement vous le dire.${starts}`,
+        `${LINK} Quelques minutes suffisent pour la vérifier et la publier.`,
+        READ_YOU,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Un mot sur votre brouillon",
+      body: join([
+        hello(c.name),
+        `Votre annonce de garde${inCity(c.city)} est commencée, il lui reste peu pour partir.${starts}`,
+        "Une fois publiée, elle part aux gardiens du coin, qui vous écrivent directement. Vous gardez la main sur chaque échange, et la rencontre avant la garde reste facultative.",
+        `${LINK} ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Vos projets ont peut-être changé",
+      body: join([
+        hello(c.name),
+        `Votre annonce${inCity(c.city)} attend en brouillon. Si votre projet tient toujours, le lien ci-dessous vous permet de la terminer en quelques minutes.`,
+        "Si vos plans ont changé, une réponse en un mot me suffit, et je classe le brouillon.",
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
 const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[]> = {
   alma_help: almaHelp,
   alma_churn: almaChurn,
@@ -669,6 +710,7 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   mission_date_past: missionDatePast,
   responder_author_away: responderAuthorAway,
   review_missing: reviewMissing,
+  draft_waiting: draftWaiting,
 };
 
 /** Les trois versions d'un sujet, la première proposée à l'ouverture. */
