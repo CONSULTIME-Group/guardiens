@@ -1883,6 +1883,34 @@
           "sql": "SELECT NOT has_function_privilege('authenticated', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0209_cle3d_releves.sql",
+      "description": "Relevés des quêtes : réponse aux candidats après 72 h, invitations, guide de la maison, avis, coup de main terminé",
+      "checks": [
+        {
+          "name": "cinq_releves",
+          "sql": "SELECT pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE ALL (ARRAY['%WHEN ''repondre_candidats''%', '%WHEN ''inviter_gardiens''%', '%WHEN ''guide_maison''%', '%WHEN ''laisser_avis''%', '%WHEN ''mener_coup_de_main''%']) AS ok"
+        },
+        {
+          "name": "releve_ferme",
+          "sql": "SELECT NOT has_function_privilege('authenticated', 'public.keys_quest_profile_done(uuid, text, date)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_quest_profile_done(uuid, text, date)', 'EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0125_cle3b_attribution.sql",
+      "description": "Copie Lovable de 0208_cle3b_attribution.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "vidage_avec_where",
+          "sql": "SELECT pg_get_functiondef('public.keys_assign_quests(uuid, date)'::regprocedure) LIKE '%keys_tmp_candidates WHERE true%' AS ok"
+        },
+        {
+          "name": "attribution_fermee",
+          "sql": "SELECT NOT has_function_privilege('authenticated', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
