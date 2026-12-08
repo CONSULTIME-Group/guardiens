@@ -2,7 +2,8 @@
  * Lot CLE2 (08/12/2026) : les six grades du jeu « Les clés ».
  *
  * Source : cadre final claude/jardin/cadre-final-les-cles-08-decembre-2026.md,
- * section 3. Les seuils vivent en base (public.keys_grade_level, migration
+ * section 3, et lot CLE2c (Figure du quartier gardien : 200 points sur au moins
+ * 4 semaines actives, migration 0206). Les seuils vivent en base (public.keys_grade_level, migration
  * 0204) ; GRADE_THRESHOLDS en est le miroir pour afficher le prochain palier,
  * verrouillé par src/__tests__/cle2/ (le test relit la migration).
  *
@@ -45,7 +46,7 @@ export const GRADES: readonly GradeDef[] = [
 export const GRADE_THRESHOLDS = {
   sitter: {
     2: { points: 50 },
-    3: { points: 200 },
+    3: { points: 200, weeks: 4 },
     4: { points: 600, facts: 3 },
     5: { points: 1500, facts: 10 },
     6: { points: 3000, facts: 25, families: 3 },
@@ -132,6 +133,8 @@ export interface MyGrade {
   published: boolean;
   owner_sits: number;
   returning_sitter: boolean;
+  /** Semaines de Paris avec au moins une ligne au registre (lot CLE2c). */
+  active_weeks?: number;
   commune: string | null;
   show_grade: boolean;
 }
@@ -158,9 +161,12 @@ export function nextGrade(g: MyGrade): NextGrade | null {
   const level = Math.max(1, Math.min(6, g.level || 1));
   if (level >= 6) return null;
   const target = (level + 1) as 2 | 3 | 4 | 5 | 6;
-  const s = GRADE_THRESHOLDS.sitter[target] as { points: number; facts?: number; families?: number };
+  const s = GRADE_THRESHOLDS.sitter[target] as { points: number; facts?: number; families?: number; weeks?: number };
   const o = GRADE_THRESHOLDS.owner[target] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
-  const sitterExtra = s.facts && g.facts < s.facts
+  const weeks = g.active_weeks ?? 0;
+  const sitterExtra = s.weeks && weeks < s.weeks
+    ? `${s.weeks - weeks} semaine${s.weeks - weeks > 1 ? "s" : ""} active${s.weeks - weeks > 1 ? "s" : ""} de plus`
+    : s.facts && g.facts < s.facts
     ? `${s.facts - g.facts} fait${s.facts - g.facts > 1 ? "s" : ""} confirmé${s.facts - g.facts > 1 ? "s" : ""} de plus`
     : s.families && g.families < s.families ? "des faits dans les trois familles : garde, entraide, sorties" : null;
   const ownerExtra = o.published && !g.published

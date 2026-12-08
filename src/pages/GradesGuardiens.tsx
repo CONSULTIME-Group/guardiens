@@ -33,7 +33,7 @@ const TAGS: Record<number, { label: string; confirmed: boolean }> = {
 
 export const GRADE_SEUILS: Array<{ grade: string; sitter: string; owner: string }> = [
   { grade: "Visage connu", sitter: "50 points", owner: "50 points" },
-  { grade: "Figure du quartier", sitter: "200 points", owner: "120 points et une annonce publiée" },
+  { grade: "Figure du quartier", sitter: "200 points, sur au moins 4 semaines actives", owner: "120 points et une annonce publiée" },
   { grade: "Pilier", sitter: "600 points et 3 faits confirmés", owner: "250 points et 2 gardes avec avis" },
   { grade: "Légende", sitter: "1 500 points et 10 faits confirmés", owner: "500 points et 5 gardes avec avis, dont un gardien revenu" },
   { grade: "Maire de cœur", sitter: "3 000 points et 25 faits confirmés, dans les trois familles", owner: "1 000 points et 10 gardes avec avis" },
