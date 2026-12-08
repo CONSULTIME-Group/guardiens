@@ -13269,7 +13269,7 @@ export type Database = {
           accepted_answer_id?: string | null
           answers_count?: number
           author_id: string
-          body: string
+          body?: string
           category: Database["public"]["Enums"]["community_question_category"]
           city?: string | null
           created_at?: string
@@ -13314,6 +13314,70 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "community_answers"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_reports: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          item_type: string
+          reason: string | null
+          reporter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          item_type: string
+          reason?: string | null
+          reporter_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          item_type?: string
+          reason?: string | null
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "community_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
           },
         ]
       }
@@ -24951,6 +25015,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      report_community_item: {
+        Args: { p_id: string; p_reason?: string; p_type: string }
+        Returns: Json
+      }
       report_contact_details_attempt: {
         Args: { _context: string; _excerpt: string; _kinds: string[] }
         Returns: undefined
@@ -25014,6 +25082,22 @@ export type Database = {
           source: string
           title: string
           url: string
+        }[]
+      }
+      search_community_questions: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          answers_count: number
+          author_id: string
+          body: string
+          category: string
+          city: string
+          created_at: string
+          helpful_count: number
+          id: string
+          is_pinned: boolean
+          status: string
+          title: string
         }[]
       }
       search_sitter_country_counts: {
