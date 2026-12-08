@@ -15851,6 +15851,7 @@ export type Database = {
           id: string
           message_email_delay: string
           profile_visibility: string
+          profile_visibility_seen_at: string | null
           show_last_seen: boolean
           updated_at: string
           user_id: string
@@ -15866,6 +15867,7 @@ export type Database = {
           id?: string
           message_email_delay?: string
           profile_visibility?: string
+          profile_visibility_seen_at?: string | null
           show_last_seen?: boolean
           updated_at?: string
           user_id: string
@@ -15880,6 +15882,7 @@ export type Database = {
           id?: string
           message_email_delay?: string
           profile_visibility?: string
+          profile_visibility_seen_at?: string | null
           show_last_seen?: boolean
           updated_at?: string
           user_id?: string
@@ -23246,6 +23249,8 @@ export type Database = {
           cover_photo_url: string
           daily_routine: string
           dates_hidden: boolean
+          dates_members_only: boolean
+          duration_days: number
           end_date: string
           environments: string[]
           flexibility_notes: string
@@ -23254,6 +23259,7 @@ export type Database = {
           max_applications: number
           open_to: string[]
           owner_message: string
+          period_label: string
           property_id: string
           published_at: string
           slug: string
