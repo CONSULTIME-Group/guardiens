@@ -1479,6 +1479,20 @@
           "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p, aclexplode(p.proacl) a WHERE p.oid = 'public.has_accepted_application(uuid,uuid)'::regprocedure AND a.grantee = 0 AND a.privilege_type = 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0199_susp1_candidature_rapide.sql",
+      "description": "Lot SUSP1 du 08/12/2026 : la candidature dans les 2 heures après l'inscription n'est plus signalée comme compte suspect",
+      "checks": [
+        {
+          "name": "tache_retiree",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'nudge-suspicious-accounts') AS ok"
+        },
+        {
+          "name": "aucun_signal_candidature_rapide_ouvert",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.admin_signals WHERE signal_type = 'suspicious_account' AND metadata->>'signal' = 'fast_apply' AND resolved_at IS NULL) AS ok"
+        }
+      ]
     }
   ]
 }
