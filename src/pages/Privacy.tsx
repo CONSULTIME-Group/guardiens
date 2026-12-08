@@ -14,7 +14,7 @@ const Privacy = () => {
 
       <main id="main-content" className="px-6 md:px-12 py-16 max-w-3xl mx-auto">
         <h1 className="font-heading text-3xl md:text-4xl font-bold mb-2">Politique de confidentialité</h1>
-        <p className="text-sm text-muted-foreground mb-8">Version 6, dernière mise à jour : 16 octobre 2026</p>
+        <p className="text-sm text-muted-foreground mb-8">Version 7, dernière mise à jour : 8 décembre 2026</p>
 
         <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
           <p>
@@ -52,6 +52,21 @@ const Privacy = () => {
           </ul>
           <p>
             Les annonces, les candidatures, les propositions d'aide, les messages et les biographies font l'objet d'un contrôle automatisé, dont certains outils fondés sur l'intelligence artificielle, destiné à repérer les contenus contraires aux conditions d'utilisation. Une personne de l'équipe peut revoir toute décision issue de ces outils, d'office ou à la demande de la personne concernée. Base légale : intérêt légitime.
+          </p>
+
+          <h2 id="visibilite" className="font-heading text-xl font-bold text-foreground pt-4">3 bis. Ce qui est visible publiquement</h2>
+          <p>
+            Sur Guardiens, votre profil sert à vous faire connaître de vos voisins. Certaines informations sont donc visibles par tous, y compris les visiteurs non inscrits et les moteurs de recherche, tant que votre réglage de visibilité le permet :
+          </p>
+          <ul className="list-disc pl-6 space-y-1">
+            <li><strong className="text-foreground">Votre profil</strong> : votre prénom, votre photo de profil si vous en avez ajouté une, votre ville, votre présentation, vos avis et vos badges.</li>
+            <li><strong className="text-foreground">Vos annonces de garde</strong> : votre prénom, votre photo, la commune, la période de la garde (par exemple « fin décembre »), une présentation de votre logement avec sa photo principale, et vos animaux. Les dates exactes et les autres photos du logement sont réservées aux membres connectés.</li>
+          </ul>
+          <p>
+            <strong className="text-foreground">Ne sont jamais publics</strong> : votre nom de famille, votre adresse email, votre adresse exacte (partagée seulement avec le gardien choisi), votre date de naissance et vos documents d'identité, conservés dans un espace privé.
+          </p>
+          <p>
+            <strong className="text-foreground">Vous gardez la main</strong> : la photo est facultative, vous pouvez modifier ou retirer à tout moment vos informations, et le réglage « Visibilité de mon profil » de vos <a href="/settings?section=privacy" className="text-primary hover:underline">paramètres</a> réserve votre profil aux membres connectés, ce qui le retire des moteurs de recherche. Le retrait des résultats de recherche peut prendre quelques semaines, selon les moteurs. Vous pouvez aussi supprimer votre compte. Pour exercer vos droits d'accès, de rectification, d'opposition ou d'effacement : <a href="mailto:contact@guardiens.fr" className="text-primary hover:underline">contact@guardiens.fr</a>.
           </p>
 
           <h2 className="font-heading text-xl font-bold text-foreground pt-4">4. Finalités et bases légales (art. 6 RGPD)</h2>

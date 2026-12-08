@@ -166,7 +166,12 @@ const PublicSitView = ({
   const [openPet, setOpenPet] = useState<PetLike | null>(null);
   const { t } = useTranslation();
   const { sitter: viewerSitter } = useViewerSitterForAffinity();
-  const photos: string[] = (property?.photos || []).filter(Boolean);
+  const allPhotos: string[] = (property?.photos || []).filter(Boolean);
+  // Lot RGPD1 : un visiteur non connecté voit la photo principale du logement ;
+  // les autres photos (intérieur) sont réservées aux membres connectés.
+  const visitorPhotosOnly = !isAuthenticated && !!(sit as any).dates_members_only;
+  const photos: string[] = visitorPhotosOnly ? allPhotos.slice(0, 1) : allPhotos;
+  const hiddenPhotosCount = allPhotos.length - photos.length;
   const petPhotos = pets
     .filter((p) => !!p.photo_url)
     .map((p) => ({ url: p.photo_url as string, name: p.name, species: petSpeciesLabel(p.species) ?? "Animal" }));
@@ -248,6 +253,13 @@ const PublicSitView = ({
                   petPhotos={petPhotos}
                   cityName={owner?.city || undefined}
                 />
+                {hiddenPhotosCount > 0 && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {hiddenPhotosCount === 1 ? "1 autre photo du logement" : `${hiddenPhotosCount} autres photos du logement`}
+                    {" "}visible{hiddenPhotosCount > 1 ? "s" : ""} par les membres connectés.{" "}
+                    <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-primary hover:underline">Se connecter</Link>
+                  </p>
+                )}
               </div>
             )}
 
@@ -616,6 +628,12 @@ const PublicSitView = ({
                     {t("sit_detail.dates")}
                   </p>
                   <p className="text-base font-semibold text-foreground">{naturalDateLabel}</p>
+                  {!isAuthenticated && (sit as any).dates_members_only && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Dates exactes visibles une fois connecté.{" "}
+                      <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-primary hover:underline">Se connecter</Link>
+                    </p>
+                  )}
                   {sit.flexible_dates && (
                     <p className="text-xs text-muted-foreground mt-1">{t("sit_detail.flexible_dates")}</p>
                   )}

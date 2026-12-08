@@ -16,6 +16,7 @@ import { STARTED_SIT_NOTICE, isStartedOpenSit } from "@/lib/sitStarted";
 import { petSpeciesCountLabel } from "@/lib/petLabels";
 import { isNewlyPublished, publishedAgoLabel } from "@/lib/publishedAgo";
 import { parisTodayIso } from "@/lib/sitSearchRules";
+import { visitorPeriodFromDates } from "@/lib/sitPeriod";
 
 
 import { PawPrint, Cat, Bird } from "lucide-react";
@@ -156,8 +157,11 @@ const SearchListingCard = ({
   // l'année en cours (« 9 janv. → 20 janv. 2027 »).
   const endYear = typeof item.end_date === "string" ? item.end_date.slice(0, 4) : null;
   const yearSuffix = endYear && /^\d{4}$/.test(endYear) && endYear !== parisTodayIso().slice(0, 4) ? ` ${endYear}` : "";
+  // Lot RGPD1 : un visiteur non connecté voit la période, jamais les dates exactes.
   const dateLabel = !isMission && item.start_date
-    ? `${formatDate(item.start_date)} → ${formatDate(item.end_date)}${yearSuffix}`
+    ? (isAuthenticated
+      ? `${formatDate(item.start_date)} → ${formatDate(item.end_date)}${yearSuffix}`
+      : visitorPeriodFromDates(item.start_date, item.end_date))
     : null;
   const photoAlt = isMission
     ? ""

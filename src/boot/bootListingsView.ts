@@ -25,6 +25,7 @@ import { petSpeciesCountLabel } from "@/lib/petLabels";
 import { isNewlyPublished, publishedAgoLabel } from "@/lib/publishedAgo";
 import type { ListingsPrefetch } from "@/lib/listingsPrefetch";
 import { publishedThisWeekCount } from "@/lib/listingsWeek";
+import { visitorPeriodFromDates } from "@/lib/sitPeriod";
 
 export interface BootTexts {
   h1: string;
@@ -56,15 +57,6 @@ export const escapeHtml = (s: unknown): string =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
 const plural = (n: number, one: string, other: string) => (n === 1 ? one : other).replace(/\{\{count\}\}/g, String(n));
-
-/** Même rendu que date-fns format(d, "d MMM", { locale: fr }). */
-const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-export const bootFormatDate = (d: string | null | undefined): string => {
-  if (!d) return "";
-  const x = new Date(d);
-  if (isNaN(x.getTime())) return "";
-  return `${x.getDate()} ${MONTHS[x.getMonth()]}`;
-};
 
 const ICON_ATTRS = 'xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 const ICONS: Record<string, string> = {
@@ -144,7 +136,8 @@ export function bootCardHtml(item: any, listIndex: number, today: string): strin
   const petGroups: Record<string, number> = {};
   (item.pets || []).forEach((p: any) => { petGroups[p.species] = (petGroups[p.species] || 0) + 1; });
   const petEntries = Object.entries(petGroups).slice(0, 3);
-  const dateLabel = item.start_date ? `${bootFormatDate(item.start_date)} → ${bootFormatDate(item.end_date)}` : null;
+  // Lot RGPD1 : le premier affichage sert les visiteurs : la période, jamais les dates exactes.
+  const dateLabel = item.start_date ? visitorPeriodFromDates(item.start_date, item.end_date) : null;
   const started = isStartedOpenSit(item, today);
   const title = escapeHtml(item.title || "Sans titre");
 

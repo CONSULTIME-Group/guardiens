@@ -30,6 +30,9 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   { document: "privacy", version: "6", publishedOn: "2026-10-16", effectiveOn: "2026-10-16", requiresReaccept: false },
   // Lot CGU10 (14/11/2026) : article 7 bis Sorties, préavis de 30 jours (article 15.2).
   { document: "cgu", version: "10", publishedOn: "2026-11-14", effectiveOn: "2026-12-14", requiresReaccept: true },
+  // Lot RGPD1 (08/12/2026) : article 3 bis « Ce qui est visible publiquement »,
+  // information et protection renforcée (dates exactes réservées aux membres), effet immédiat.
+  { document: "privacy", version: "7", publishedOn: "2026-12-08", effectiveOn: "2026-12-08", requiresReaccept: false },
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */
