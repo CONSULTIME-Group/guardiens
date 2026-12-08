@@ -234,6 +234,9 @@ describe("CLE3, bloc « Vos quêtes de la semaine »", () => {
     expect(done.getAttribute("data-status")).toBe("done");
     expect(within(done).getByTestId("keys-quest-points").textContent).toBe("+10 points gagnés");
     expect(within(done).queryByTestId("keys-quest-cta")).toBeNull();
+    expect(done.querySelector("p")!.className).toContain("line-through");
+    expect(screen.getByTestId("keys-quest-repondre_besoin").className).toContain("bg-[#F3F8F4]");
+    expect(screen.getByRole("button", { name: "Comment fonctionnent les quêtes" })).toBeTruthy();
     const ctas = screen.getAllByTestId("keys-quest-cta");
     expect(ctas.map((a) => a.getAttribute("href"))).toEqual(["/petites-missions/m1", "/profile?section=galerie"]);
     expect(ctas[0].className).toContain("bg-primary");
