@@ -1869,6 +1869,20 @@
           "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.keys_measure_snapshots'::regclass) AND NOT has_table_privilege('authenticated', 'public.keys_measure_snapshots', 'SELECT') AND pg_get_functiondef('public.keys_measure_snapshot(text)'::regprocedure) LIKE '%admin only%' AS ok"
         }
       ]
+    },
+    {
+      "migration": "0208_cle3b_attribution.sql",
+      "description": "Attribution des quêtes : vidage de la table temporaire avec WHERE true (safeupdate de Supabase)",
+      "checks": [
+        {
+          "name": "vidage_avec_where",
+          "sql": "SELECT pg_get_functiondef('public.keys_assign_quests(uuid, date)'::regprocedure) LIKE '%keys_tmp_candidates WHERE true%' AS ok"
+        },
+        {
+          "name": "attribution_fermee",
+          "sql": "SELECT NOT has_function_privilege('authenticated', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_assign_quests(uuid, date)', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
