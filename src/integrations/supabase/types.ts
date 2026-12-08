@@ -15508,6 +15508,117 @@ export type Database = {
           },
         ]
       }
+      keys_measure_snapshots: {
+        Row: {
+          denominator: number
+          id: string
+          indicator: string
+          label: string
+          numerator: number
+          taken_at: string
+          value: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          denominator: number
+          id?: string
+          indicator: string
+          label: string
+          numerator: number
+          taken_at?: string
+          value?: never
+        }
+        Update: {
+          denominator?: number
+          id?: string
+          indicator?: string
+          label?: string
+          numerator?: number
+          taken_at?: string
+          value?: never
+        }
+        Relationships: []
+      }
+      keys_member_quests: {
+        Row: {
+          context: NonNullable<Json>
+          created_at: string
+          done_at: string | null
+          id: string
+          quest_code: string
+          rank: number
+          status: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          context?: NonNullable<Json>
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          quest_code: string
+          rank: number
+          status?: string
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          context?: NonNullable<Json>
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          quest_code?: string
+          rank?: number
+          status?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keys_member_quests_quest_code_fkey"
+            columns: ["quest_code"]
+            isOneToOne: false
+            referencedRelation: "keys_quests"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "keys_member_quests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "keys_member_quests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_quests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_quests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_quests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       keys_member_settings: {
         Row: {
           show_grade: boolean
@@ -15565,6 +15676,61 @@ export type Database = {
             referencedColumns: ["profil_id"]
           },
         ]
+      }
+      keys_quests: {
+        Row: {
+          active: boolean
+          code: string
+          completion_actions: string[]
+          completion_kind: string
+          cta_href: string
+          cta_label: string
+          famille: string
+          points: number
+          priority: number
+          role: string
+          season_end: string | null
+          season_start: string | null
+          title: string
+          updated_at: string
+          why: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          completion_actions?: string[]
+          completion_kind: string
+          cta_href: string
+          cta_label: string
+          famille: string
+          points: number
+          priority: number
+          role: string
+          season_end?: string | null
+          season_start?: string | null
+          title: string
+          updated_at?: string
+          why: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          completion_actions?: string[]
+          completion_kind?: string
+          cta_href?: string
+          cta_label?: string
+          famille?: string
+          points?: number
+          priority?: number
+          role?: string
+          season_end?: string | null
+          season_start?: string | null
+          title?: string
+          updated_at?: string
+          why?: string
+        }
+        Relationships: []
       }
       legal_acceptances: {
         Row: {
@@ -24062,6 +24228,11 @@ export type Database = {
         }
         Returns: number
       }
+      keys_assign_quests: {
+        Args: { p_user: string; p_week?: string }
+        Returns: number
+      }
+      keys_assign_week: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_award: {
         Args: {
           p_action: string
@@ -24078,6 +24249,14 @@ export type Database = {
       keys_backfill: {
         Args: { p_origin?: string; p_since?: string }
         Returns: Json
+      }
+      keys_check_quests: {
+        Args: { p_user: string; p_week?: string }
+        Returns: number
+      }
+      keys_complete_quest: {
+        Args: { p_member_quest: string }
+        Returns: boolean
       }
       keys_daily: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_grade_level: {
@@ -24107,6 +24286,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      keys_measure_snapshot: { Args: { p_label: string }; Returns: Json }
       keys_mission_completed: {
         Args: {
           p_at: string
@@ -24117,6 +24297,20 @@ export type Database = {
         Returns: number
       }
       keys_my_grade: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_my_quests: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_quest_candidates: {
+        Args: { p_user: string; p_week: string }
+        Returns: {
+          code: string
+          context: Json
+          priority: number
+        }[]
+      }
+      keys_quest_profile_done: {
+        Args: { p_code: string; p_user: string; p_week: string }
+        Returns: boolean
+      }
+      keys_quests_daily: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_review_published: {
         Args: {
           p_at: string
@@ -24150,6 +24344,7 @@ export type Database = {
         }
         Returns: number
       }
+      keys_week_start: { Args: { p_at?: string }; Returns: string }
       lift_my_unsubscribe: {
         Args: Record<PropertyKey, never>
         Returns: boolean
