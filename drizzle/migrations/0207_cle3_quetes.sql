@@ -388,6 +388,11 @@ DECLARE
   v_n integer;
   r record;
 BEGIN
+  -- Drapeau fermé : aucune attribution (les points d'une quête jamais vue
+  -- fausseraient les grades). La recette admin passe par keys_my_quests.
+  IF NOT coalesce((SELECT f.enabled FROM public.feature_flags f WHERE f.key = 'keys_enabled'), false) THEN
+    RETURN jsonb_build_object('week', v_week, 'skipped', 'keys_enabled_off');
+  END IF;
   FOR r IN SELECT p.id FROM public.profiles p
            WHERE p.account_status = 'active'
              AND p.last_seen_at > now() - interval '180 days'
@@ -624,6 +629,11 @@ DECLARE
   v_w date;
 BEGIN
   IF v_user IS NULL THEN
+    RETURN NULL;
+  END IF;
+  -- Drapeau fermé : quêtes réservées à la recette admin.
+  IF NOT coalesce((SELECT f.enabled FROM public.feature_flags f WHERE f.key = 'keys_enabled'), false)
+     AND NOT public.has_role(v_user, 'admin') THEN
     RETURN NULL;
   END IF;
   BEGIN

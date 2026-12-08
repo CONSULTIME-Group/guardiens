@@ -157,6 +157,11 @@ describe("CLE3, base", () => {
     expect(SQL.match(/run_logged_cron\('keys-/g)).toHaveLength(2);
   });
 
+  it("drapeau fermé : aucune attribution du lundi, quêtes réservées à la recette admin", () => {
+    expect(fnBody("keys_assign_week")).toContain("RETURN jsonb_build_object('week', v_week, 'skipped', 'keys_enabled_off');");
+    expect(fnBody("keys_my_quests")).toContain("AND NOT public.has_role(v_user, 'admin') THEN");
+  });
+
   it("semaine de Paris : lundi", () => {
     expect(fnBody("keys_week_start")).toContain("date_trunc('week', p_at AT TIME ZONE 'Europe/Paris')::date");
   });
