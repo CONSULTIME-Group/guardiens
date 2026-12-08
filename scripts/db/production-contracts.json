@@ -1537,6 +1537,20 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM public.legal_document_versions WHERE document = 'privacy' AND version = '7' AND requires_reaccept = false) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0202_loc1_portee_recapitulatif.sql",
+      "description": "Lot LOC1 du 08/12/2026 : la file du récapitulatif quotidien garde les gardiens à 200 km au plus, les alertes restent servies à toute distance",
+      "checks": [
+        {
+          "name": "file_bornee_a_200_km",
+          "sql": "SELECT position('loc1_portee_recapitulatif' IN pg_get_functiondef('public.notify_sitters_for_sit(uuid)'::regprocedure)) > 0 AND position('r.distance_km <= c_queue_max_km' IN pg_get_functiondef('public.notify_sitters_for_sit(uuid)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "alertes_toujours_prioritaires",
+          "sql": "SELECT position('WHERE r.alert_priority OR (r.rn <= c_rank_cap' IN pg_get_functiondef('public.notify_sitters_for_sit(uuid)'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

@@ -21,6 +21,7 @@ import { avatarImageUrl, storageImageUrl } from "@/lib/storageImage";
 import BreedEditorialLink from "@/components/breeds/BreedEditorialLink";
 import ReviewDatesText from "@/components/reviews/ReviewDatesText";
 import { petSpeciesLabel, petActivityLabel, petWalkLabel, petAloneLabel } from "@/lib/petLabels";
+import { homeListingArea } from "@/lib/homeListingPlace";
 
 interface SitLike {
   slug?: string | null;
@@ -38,6 +39,9 @@ interface SitLike {
   specific_expectations?: string | null;
   owner_message?: string | null;
   city?: string | null;
+  /** Lot LOC1 : département et pays de l'annonce, quand la lecture les porte. */
+  departement_code?: string | null;
+  country?: string | null;
   environments?: string[] | null;
   flexible_dates?: boolean | null;
 }
@@ -47,6 +51,8 @@ interface OwnerLike {
   avatar_url?: string | null;
   city?: string | null;
   postal_code?: string | null;
+  departement_code?: string | null;
+  country?: string | null;
   /** Lot L1 : libellé de localisation partagé, jamais vide. */
   location_label?: string | null;
   bio?: string | null;
@@ -176,6 +182,18 @@ const PublicSitView = ({
     .filter((p) => !!p.photo_url)
     .map((p) => ({ url: p.photo_url as string, name: p.name, species: petSpeciesLabel(p.species) ?? "Animal" }));
   const cityLabel = sit.city || owner?.city || owner?.location_label || "France";
+  // Lot LOC1 : commune puis département ou territoire (« Pirae · Polynésie
+  // française », « Hennebont · Morbihan »).
+  const placeCity = (sit.city || owner?.city || "").trim();
+  const placeArea = placeCity
+    ? homeListingArea({
+        departementCode: sit.departement_code ?? owner?.departement_code ?? null,
+        postalCode: owner?.postal_code ?? null,
+        country: sit.country || owner?.country || null,
+      })
+    : null;
+  const placeAreaShown =
+    placeArea && !placeCity.toLocaleLowerCase("fr").includes(placeArea.toLocaleLowerCase("fr")) ? placeArea : null;
   const redirect = `/annonces/${sit.slug || sit.id}`;
   const title = sit.title ? sanitizeUserTitle(sit.title) : t("sit_detail.fallback_title", { city: cityLabel });
   const description = property?.description || "";
@@ -230,7 +248,7 @@ const PublicSitView = ({
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-foreground/30" />
-                  <span>{cityLabel}</span>
+                  <span>{cityLabel}{placeAreaShown ? ` · ${placeAreaShown}` : ""}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-foreground/30" />
@@ -252,6 +270,7 @@ const PublicSitView = ({
                   photos={photos}
                   petPhotos={petPhotos}
                   cityName={owner?.city || undefined}
+                  department={owner?.city ? placeAreaShown ?? undefined : undefined}
                 />
                 {hiddenPhotosCount > 0 && (
                   <p className="mt-2 text-sm text-muted-foreground">
