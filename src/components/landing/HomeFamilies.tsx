@@ -102,16 +102,23 @@ export function HomeFamilies() {
                   <h3 className="font-heading text-lg md:text-xl font-semibold text-foreground">{t(`landing.families.${family.key}_title`)}</h3>
                 </div>
                 <p className="font-body text-sm md:text-[15px] leading-relaxed text-muted-foreground">{t(`landing.families.${family.key}_text`)}</p>
-                {line && (
-                  <p className="font-body text-sm text-foreground" data-testid={`home-family-count-${family.key}`}>
-                    {/^\d/.test(line) ? <><b className="font-heading text-lg font-bold text-primary">{line.split(" ")[0]}</b>{line.slice(line.indexOf(" "))}</> : line}
-                  </p>
-                )}
-                <div className="mt-auto flex flex-col items-stretch gap-1 pt-1">
+                {/* Chiffre, bouton et lien forment le pied de la carte, calé en bas :
+                    les trois chiffres et les trois boutons restent sur la même ligne
+                    quelle que soit la longueur du texte. Ligne de 28 px fixe, chiffre
+                    ou phrase, et place gardée à l'ordinateur si la lecture échoue. */}
+                <div className="mt-auto flex flex-col items-stretch gap-3 pt-1">
+                  {line ? (
+                    <p className="min-h-7 font-body text-sm leading-7 text-foreground md:h-7" data-testid={`home-family-count-${family.key}`}>
+                      {/^\d/.test(line) ? <><b className="font-heading text-lg font-bold leading-7 text-primary">{line.split(" ")[0]}</b>{line.slice(line.indexOf(" "))}</> : line}
+                    </p>
+                  ) : (
+                    <span aria-hidden="true" className="hidden h-7 md:block" />
+                  )}
+                  <div className="flex flex-col items-stretch gap-1">
                   <Link
                     to={homeCtaTarget(family.action, isAuthenticated)}
                     onClick={() => void trackEvent(family.event, { metadata: { location: "home_families" } })}
-                    className={family.primary ? HOME_BTN_PRIMARY : HOME_BTN_SECONDARY}
+                    className={family.primary ? `${HOME_BTN_PRIMARY} border border-transparent` : HOME_BTN_SECONDARY}
                   >
                     {t(`landing.families.${family.key}_cta`)}
                   </Link>
@@ -122,6 +129,7 @@ export function HomeFamilies() {
                   >
                     {t(`landing.families.${family.key}_list`)}
                   </Link>
+                  </div>
                 </div>
               </article>
             </li>
