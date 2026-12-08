@@ -1995,6 +1995,24 @@
           "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.public_open_sits v JOIN public.sits s ON s.id = v.id WHERE v.period_start IS NOT NULL AND (v.period_start < s.start_date OR v.period_start - s.start_date > 30 OR date_trunc('month', v.period_start) <> date_trunc('month', s.start_date))) AND obj_description('public.public_open_sits'::regclass, 'pg_class') LIKE 'rgpd2_lecture_publique%' AS ok"
         }
       ]
+    },
+    {
+      "migration": "0128_rgpd2_lecture_publique_annonces.sql",
+      "description": "Copie Lovable de 0211_rgpd2_lecture_publique_annonces.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "vue_sans_dates",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_views WHERE schemaname = 'public' AND viewname = 'public_open_sits') AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_open_sits' AND column_name IN ('start_date', 'end_date')) AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_open_sits' AND column_name = 'has_ended') AS ok"
+        },
+        {
+          "name": "vue_lecture_seule",
+          "sql": "SELECT has_table_privilege('anon', 'public.public_open_sits', 'SELECT') AND has_table_privilege('authenticated', 'public.public_open_sits', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'public_open_sits' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AS ok"
+        },
+        {
+          "name": "periode_dans_la_tranche",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.public_open_sits v JOIN public.sits s ON s.id = v.id WHERE v.period_start IS NOT NULL AND (v.period_start < s.start_date OR v.period_start - s.start_date > 30 OR date_trunc('month', v.period_start) <> date_trunc('month', s.start_date))) AND obj_description('public.public_open_sits'::regclass, 'pg_class') LIKE 'rgpd2_lecture_publique%' AS ok"
+        }
+      ]
     }
   ]
 }
