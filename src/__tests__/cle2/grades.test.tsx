@@ -22,20 +22,21 @@ import { GradeLine, GradeShort } from "@/components/keys/GradeInfo";
 import { GRADES_FAQ, gradesJsonLd } from "@/pages/GradesGuardiens";
 
 const SQL = readFileSync("drizzle/migrations/0204_cle2_grades.sql", "utf8");
+const SQL_WEEKS = readFileSync("drizzle/migrations/0206_cle2_semaines_actives.sql", "utf8");
 const grade = (over: Partial<MyGrade>): MyGrade => ({
   level: 1, sitter_level: 1, owner_level: 1, points: 0, facts: 0, families: 0,
   published: false, owner_sits: 0, returning_sitter: false, commune: null, show_grade: true, ...over,
 });
 
 describe("CLE2, seuils", () => {
-  it("les seuils du site sont ceux de keys_grade_level", () => {
-    const fn = SQL.slice(SQL.indexOf("FUNCTION public.keys_grade_level"), SQL.indexOf("$function$;", SQL.indexOf("FUNCTION public.keys_grade_level")));
+  it("les seuils du site sont ceux de keys_grade_level (version 0206)", () => {
+    const fn = SQL_WEEKS.slice(SQL_WEEKS.indexOf("FUNCTION public.keys_grade_level"), SQL_WEEKS.indexOf("$function$;", SQL_WEEKS.indexOf("FUNCTION public.keys_grade_level")));
     const [sitterCase, ownerCase] = fn.split("END AS sl");
     const s = GRADE_THRESHOLDS.sitter;
     expect(sitterCase).toContain(`p_points >= ${s[6].points} AND p_facts >= ${s[6].facts} AND p_families >= ${s[6].families} THEN 6`);
     expect(sitterCase).toContain(`p_points >= ${s[5].points} AND p_facts >= ${s[5].facts} THEN 5`);
     expect(sitterCase).toContain(`p_points >= ${s[4].points} AND p_facts >= ${s[4].facts} THEN 4`);
-    expect(sitterCase).toContain(`p_points >= ${s[3].points} THEN 3`);
+    expect(sitterCase).toContain(`p_points >= ${s[3].points} AND p_weeks >= ${s[3].weeks} THEN 3`);
     expect(sitterCase).toContain(`p_points >= ${s[2].points} THEN 2`);
     const o = GRADE_THRESHOLDS.owner;
     expect(ownerCase).toContain(`p_points >= ${o[6].points} AND p_owner_sits >= ${o[6].ownerSits} THEN 6`);
@@ -51,6 +52,15 @@ describe("CLE2, seuils", () => {
     expect(SQL).toContain("v.moderation_hidden_at IS NULL");
   });
 
+  it("Figure du quartier gardien : 4 semaines actives (lot CLE2c)", () => {
+    const n = nextGrade(grade({ level: 2, points: 230, active_weeks: 2 }))!;
+    expect(n.level).toBe(3);
+    expect(n.pointsLeft).toBe(0);
+    expect(n.extra).toBe("2 semaines actives de plus");
+    expect(SQL_WEEKS).toContain("GRANT EXECUTE ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) TO anon, authenticated;");
+    expect(SQL_WEEKS).toContain("DROP FUNCTION IF EXISTS public.keys_grade_level(integer, integer, integer, boolean, integer, boolean);");
+    expect(SQL_WEEKS).toMatch(/b\.active_weeks\) g;/);
+  });
   it("palier suivant : niveau 4 demande les faits confirmés", () => {
     const n = nextGrade(grade({ level: 3, points: 650, facts: 1 }))!;
     expect(n.level).toBe(4);
