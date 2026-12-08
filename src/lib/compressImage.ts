@@ -21,18 +21,80 @@ function supportsWebp(): boolean {
   }
 }
 
-function loadImage(file: File): Promise<HTMLImageElement> {
+/**
+ * Lecture des premiers octets : certains Android (Samsung en « photos haute
+ * efficacité ») livrent un HEIF étiqueté image/jpeg et nommé .jpg. Chrome
+ * Android ne le décode pas : l'image échouait avec un « [object Event] »
+ * sans explication (lot PHOTO4, 07/12/2026, 11 échecs de selfie d'affilée).
+ */
+export async function sniffHeif(file: Blob): Promise<boolean> {
+  try {
+    const part = file.slice(0, 16);
+    const buffer: ArrayBuffer = typeof part.arrayBuffer === "function"
+      ? await part.arrayBuffer()
+      : await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as ArrayBuffer);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsArrayBuffer(part);
+        });
+    const head = new Uint8Array(buffer);
+    const text = String.fromCharCode(...head.slice(4, 12));
+    return /^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1|avif)/.test(text);
+  } catch {
+    return false;
+  }
+}
+
+/** Erreur de décodage lisible, au lieu de l'objet Event brut. */
+export class ImageDecodeError extends Error {
+  constructor(message = "Cette image n'a pas pu être lue par votre navigateur.") {
+    super(message);
+    this.name = "ImageDecodeError";
+  }
+}
+
+function loadImageFromDataUrl(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = reject;
+      img.onerror = () => reject(new ImageDecodeError());
       img.src = reader.result as string;
     };
-    reader.onerror = reject;
+    reader.onerror = () => reject(new ImageDecodeError("Le fichier n'a pas pu être lu sur cet appareil."));
     reader.readAsDataURL(file);
   });
+}
+
+type Drawable = HTMLImageElement | ImageBitmap;
+
+/**
+ * Décodage en trois essais : balise img, puis createImageBitmap, puis
+ * conversion HEIF si les premiers octets l'annoncent malgré le type affiché.
+ */
+async function loadImage(file: File): Promise<Drawable> {
+  try {
+    return await loadImageFromDataUrl(file);
+  } catch (firstError) {
+    if (typeof createImageBitmap === "function") {
+      try {
+        return await createImageBitmap(file);
+      } catch {
+        // essai suivant
+      }
+    }
+    if (await sniffHeif(file)) {
+      const { default: heic2any } = await import("heic2any");
+      const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+      const blob = Array.isArray(converted) ? converted[0] : converted;
+      return await loadImageFromDataUrl(
+        new File([blob as Blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }),
+      );
+    }
+    throw firstError;
+  }
 }
 
 function canvasToBlob(
@@ -88,7 +150,8 @@ export async function compressImageFile(
   const img = await loadImage(file);
 
   // Calculate new dimensions (preserve ratio)
-  let { width, height } = img;
+  let width = img.width;
+  let height = img.height;
   if (width > maxWidthOrHeight || height > maxWidthOrHeight) {
     if (width >= height) {
       height = Math.round((height * maxWidthOrHeight) / width);
