@@ -1611,6 +1611,40 @@
           "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.keys_ledger l WHERE l.reverses_id IS NULL AND (EXISTS (SELECT 1 FROM public.keys_excluded_users e WHERE e.user_id = l.user_id) OR EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = l.user_id AND r.role::text IN ('admin', 'moderator')))) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0118_fermer_sauvegardes_races.sql",
+      "description": "Copie Lovable du 08/12/2026 (registre Lovable, reprise par la fusion de lovable-sync) : sauvegardes des fiches de race et d'articles fermées aux visiteurs et aux membres",
+      "checks": [
+        {
+          "name": "sauvegardes_sous_rls_et_fermees",
+          "sql": "SELECT coalesce(bool_and(c.relrowsecurity AND NOT has_table_privilege('anon', c.oid, 'SELECT') AND NOT has_table_privilege('authenticated', c.oid, 'SELECT')), true) AS ok FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relname IN ('_backup_breed_profiles_race9a_20261130', '_backup_breed_profiles_race9b_20261130', '_backup_breed_profiles_race9c_20261130', '_backup_breed_profiles_race9d_20261130', '_backup_breed_profiles_race9e_20261130', '_backup_breed_profiles_race9f_20261130', '_backup_articles_race3_20261129', '_backup_breed_profiles_race3_20261129')"
+        }
+      ]
+    },
+    {
+      "migration": "0119_lien1_lien_autre_compte.sql",
+      "description": "Copie Lovable de 0201_lien1_lien_autre_compte.sql (registre Lovable, reprise par la fusion de lovable-sync le 08/12/2026) : mêmes contrôles que l'original",
+      "checks": [
+        {
+          "name": "autre_compte_avant_consomme",
+          "sql": "SELECT position('IF p_caller IS NOT NULL AND p_caller <> r.user_id THEN' IN d) > 0 AND position('IF p_caller IS NOT NULL AND p_caller <> r.user_id THEN' IN d) < position('IF r.consumed_at IS NOT NULL THEN' IN d) AS ok FROM (SELECT pg_get_functiondef('public.consume_email_deep_link(text, uuid)'::regprocedure) AS d) f"
+        }
+      ]
+    },
+    {
+      "migration": "0120_loc1_portee_recapitulatif.sql",
+      "description": "Copie Lovable de 0202_loc1_portee_recapitulatif.sql (registre Lovable, reprise par la fusion de lovable-sync le 08/12/2026) : mêmes contrôles que l'original",
+      "checks": [
+        {
+          "name": "file_bornee_a_200_km",
+          "sql": "SELECT position('loc1_portee_recapitulatif' IN pg_get_functiondef('public.notify_sitters_for_sit(uuid)'::regprocedure)) > 0 AND position('r.distance_km <= c_queue_max_km' IN pg_get_functiondef('public.notify_sitters_for_sit(uuid)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "alertes_toujours_prioritaires",
+          "sql": "SELECT position('WHERE r.alert_priority OR (r.rn <= c_rank_cap' IN pg_get_functiondef('public.notify_sitters_for_sit(uuid)'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

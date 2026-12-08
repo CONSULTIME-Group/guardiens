@@ -827,6 +827,27 @@
       "when": 1795978621278,
       "tag": "0117_gr1b_google_review_prompts",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1796726155400,
+      "tag": "0118_fermer_sauvegardes_races",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1796726448986,
+      "tag": "0119_lien1_lien_autre_compte",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1796726635376,
+      "tag": "0120_loc1_portee_recapitulatif",
+      "breakpoints": true
     }
   ]
 }
