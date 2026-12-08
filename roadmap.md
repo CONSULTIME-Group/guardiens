@@ -134,3 +134,5 @@ Tâches encore actives :
 - Reste : GO de Jérémie pour publier le site et déployer la fonction.
 
 - [ ] Fiche publique : feuille unique ~1024px, bande identité compacte, contenu pleine largeur, rail en zone secondaire, observer CTA corrigé (sans publier)
+- Correctif « invalid date » sur /sits/create (fait)
+- Audit GA4 : plan correctif en attente de validation

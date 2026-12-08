@@ -6,6 +6,7 @@ import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
+import { roundDistanceKm } from '../place-label.ts'
 import { farSubject, isFarForRecipient } from '../far-listing.ts'
 import { roundDistanceKm } from '../place-label.ts'
 
