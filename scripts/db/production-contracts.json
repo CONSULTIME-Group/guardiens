@@ -1561,6 +1561,56 @@
           "sql": "SELECT position('WHERE r.alert_priority OR (r.rn <= c_rank_cap' IN pg_get_functiondef('public.notify_sitters_for_sit(uuid)'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0203_cle1_registre.sql",
+      "description": "Lot CLE1 du 08/12/2026 : registre des points du jeu « Les clés », barème, attribution plafonnée, déclencheurs, rattrapage, tâche quotidienne, drapeau fermé, points lisibles du membre seul",
+      "checks": [
+        {
+          "name": "tables_sous_rls",
+          "sql": "SELECT count(*) = 3 AS ok FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relname IN ('keys_actions', 'keys_ledger', 'keys_excluded_users') AND c.relrowsecurity"
+        },
+        {
+          "name": "bareme_complet",
+          "sql": "SELECT count(*) = 23 AS ok FROM public.keys_actions"
+        },
+        {
+          "name": "points_fermes_aux_visiteurs",
+          "sql": "SELECT NOT has_table_privilege('anon', 'public.keys_ledger', 'SELECT') AND NOT has_table_privilege('anon', 'public.member_keys', 'SELECT') AND NOT has_table_privilege('anon', 'public.keys_actions', 'SELECT') AND has_table_privilege('authenticated', 'public.member_keys', 'SELECT') AS ok"
+        },
+        {
+          "name": "vue_au_droit_du_lecteur",
+          "sql": "SELECT coalesce((SELECT 'security_invoker=true' = ANY (c.reloptions) FROM pg_class c WHERE c.oid = 'public.member_keys'::regclass), false) AS ok"
+        },
+        {
+          "name": "fonctions_fermees",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname LIKE 'keys\\_%' AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR (p.proname <> 'keys_revoke' AND has_function_privilege('authenticated', p.oid, 'EXECUTE')))) AS ok"
+        },
+        {
+          "name": "declencheurs_poses",
+          "sql": "SELECT count(*) = 10 AS ok FROM pg_trigger WHERE tgname LIKE 'trg\\_keys\\_%' AND NOT tgisinternal"
+        },
+        {
+          "name": "erreur_rattrapee",
+          "sql": "SELECT position('cle1_registre' IN pg_get_functiondef('public.keys_on_sit()'::regprocedure)) > 0 AND position('EXCEPTION WHEN OTHERS' IN pg_get_functiondef('public.keys_on_sit()'::regprocedure)) > 0 AND position('keys_log_error' IN pg_get_functiondef('public.keys_on_application()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "drapeau_present",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'keys_enabled') AS ok"
+        },
+        {
+          "name": "tache_quotidienne",
+          "sql": "SELECT coalesce((SELECT split_part(schedule, ' ', 1)::int % 5 <> 0 AND position('run_logged_cron(''keys-daily''' IN command) > 0 FROM cron.job WHERE jobname = 'keys-daily'), false) AS ok"
+        },
+        {
+          "name": "rattrapage_fait",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.keys_ledger WHERE origin = 'backfill') AS ok"
+        },
+        {
+          "name": "equipe_sans_ligne",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.keys_ledger l WHERE l.reverses_id IS NULL AND (EXISTS (SELECT 1 FROM public.keys_excluded_users e WHERE e.user_id = l.user_id) OR EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = l.user_id AND r.role::text IN ('admin', 'moderator')))) AS ok"
+        }
+      ]
     }
   ]
 }
