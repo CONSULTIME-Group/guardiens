@@ -47,6 +47,7 @@ import PresenceBadge from "@/components/messages/PresenceBadge";
 import OwnerToSitterAffinity from "@/components/matching/OwnerToSitterAffinity";
 import OwnerAffinityBanner from "@/components/matching/OwnerAffinityBanner";
 import SitterResultCard from "@/components/search/SitterResultCard";
+import { usePublicGrades } from "@/hooks/useKeysGrades";
 import { ratingSummary } from "@/lib/cardFacts";
 import { responsivenessLabel } from "@/components/profile/ResponsivenessBadge";
 import { sitterCardLine } from "@/lib/sitterDistinctLine";
@@ -830,6 +831,8 @@ const SearchOwner = () => {
   const activeSort: SortOption = baseSort === "closest" && !city ? "experience" : baseSort;
   const hasActiveFilters = vehicled || availableOnly || verifiedOnly || emergencyOnly || animalTypes.length > 0 || minSits !== "all" || minRating !== "all";
   const hasAnyRating = results.some((s: any) => s.avgRating !== null);
+  // Lot CLE2 : grades publics des cartes affichées, en une lecture ; l'ordre ne change pas.
+  const shownGrades = usePublicGrades(results.slice(0, visibleCount).map((s: any) => s.user_id));
 
   // Zone helpers
   const isFranceSearch = selectedCountry === "FR";
@@ -1713,6 +1716,7 @@ const SearchOwner = () => {
                     duplicateName={nameCounts[(publicFirstName(s.profile?.first_name) || "Gardien").toLowerCase()] > 1}
                     city={city}
                     canInvite={!!myOpenSit}
+                    gradeLevel={shownGrades[s.user_id]?.level ?? null}
                   />
                 ));
               })()}

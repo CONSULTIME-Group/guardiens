@@ -43,6 +43,7 @@ import { pickRepublishSource } from "@/lib/ownerRepublish";
 import RailReadingsCard from "./shared/RailReadingsCard";
 import ReassuranceRailCard from "./shared/ReassuranceRailCard";
 import DashboardRail from "./shared/DashboardRail";
+import KeysDashboardCard from "@/components/keys/KeysDashboardCard";
 import { useRailReadings } from "@/hooks/useRailReadings";
 import { useProfileCompletionMissing } from "@/hooks/useProfileCompletionMissing";
 import { ownerNextStep, remainingTouchesPhrase } from "@/lib/dashboardNextStep";
@@ -437,6 +438,7 @@ const OwnerDashboard = () => {
         />
         </DashboardBlock>
       )}
+      <DashboardBlock block="keys" space="owner" layout={blockLayout}><KeysDashboardCard role="owner" /></DashboardBlock>
       <DashboardBlock block="alma" space="owner" layout={blockLayout}>
       <AlmaRailWhisper
         variant="owner"

@@ -106,6 +106,7 @@ import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { trackEvent } from "@/lib/analytics";
 import ProposeSitDialog from "@/components/sits/owner/ProposeSitDialog";
 import { groupSitterSkills } from "@/lib/sitterSkillGroups";
+import { usePublicGrade } from "@/hooks/useKeysGrades";
 import { declaredHelpOffer, hasEntraideFacet, entraideOfferBandText, lastVisitLabel } from "@/lib/profileSignals";
 import {
   meetingPreferenceLabel,
@@ -248,6 +249,8 @@ export default function PublicSitterProfile() {
   const { data: reputation } = useProfileReputation(id);
   const { data: userBadges } = useUserBadges(id);
   const heroWeights = useHeroWeights();
+  // Lot CLE2 : grade public (niveau 2 et plus), drapeau keys_enabled.
+  const publicGrade = usePublicGrade(id);
 
   const [loading, setLoading] = useState(true);
   const [resolvedProfileId, setResolvedProfileId] = useState<string | undefined>(undefined);
@@ -1685,6 +1688,7 @@ export default function PublicSitterProfile() {
             reviewCount={heroCount}
             statutGardien={isSitterFacet ? (reputation?.statut_gardien ?? null) : null}
             identityVerified={!!profile?.identity_verified}
+            grade={publicGrade}
             hasActiveSubscription={isSitterFacet && hasActiveSubscription}
             emergencyActive={isSitterFacet && emergencyActive}
             cta={heroCta}

@@ -1,4 +1,5 @@
 import { storageImageUrl } from "@/lib/storageImage";
+import { GradeShort } from "@/components/keys/GradeInfo";
 
 /**
  * Carte gardien, vague 42, refonte visuelle "carnet".
@@ -40,6 +41,8 @@ import { responsivenessLabel } from "@/components/profile/ResponsivenessBadge";
 import { SPOTS } from "@/components/profile/skillSpots";
 
 interface SitterResultCardProps {
+  /** Lot CLE2 : niveau public du grade (2 et plus), lu par la liste. */
+  gradeLevel?: number | null;
   sitter: any;
   photos: string[];
   affinity: AffinityResult | null;
@@ -58,6 +61,7 @@ const SitterResultCard = ({
   duplicateName,
   city,
   canInvite = false,
+  gradeLevel = null,
 }: SitterResultCardProps) => {
   const [photoIdx, setPhotoIdx] = useState(0);
   const { user } = useAuth();
@@ -206,6 +210,7 @@ const SitterResultCard = ({
           <span className="font-heading text-[18px] leading-tight font-semibold text-foreground">
             {firstName}
           </span>
+          <GradeShort level={gradeLevel} />
           {duplicateName && profile?.city && (
             <span className="text-xs font-normal text-muted-foreground">
               · {profile.city}

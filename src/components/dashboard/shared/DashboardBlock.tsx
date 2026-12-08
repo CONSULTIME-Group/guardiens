@@ -48,6 +48,7 @@ export const DASHBOARD_BLOCKS = [
   "priority",
   "access_gate",
   "emergency",
+  "keys",
 ] as const;
 export type DashboardBlockId = (typeof DASHBOARD_BLOCKS)[number];
 
