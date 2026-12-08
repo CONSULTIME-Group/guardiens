@@ -261,7 +261,7 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
       source: "settings",
       metadata: { kind: "selfie", mime: file.type || "unknown", size_kb: Math.round(file.size / 1024) },
     });
-    const validationError = validateFile(file, 5);
+    const validationError = validateFile(file, 25);
     if (validationError) {
       toast.error(validationError);
       void trackEvent("identity_upload_failed", {
@@ -433,7 +433,7 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
             </p>
             <p className="text-xs text-muted-foreground">
               {documentUrl
-                ? "Prenez un selfie pour confirmer que la pièce vous appartient. Formats : JPG, PNG, WebP (HEIC converti automatiquement) · Max 5 Mo"
+                ? "Prenez un selfie pour confirmer que la pièce vous appartient. Formats : JPG, PNG, WebP (HEIC converti automatiquement)"
                 : "Envoyez d'abord votre pièce d'identité (étape 1) pour débloquer le selfie."}
             </p>
             {selfiePreview && (
