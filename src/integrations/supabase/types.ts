@@ -16133,6 +16133,7 @@ export type Database = {
           id: string
           message_email_delay: string
           profile_visibility: string
+          profile_visibility_seen_at: string | null
           show_last_seen: boolean
           updated_at: string
           user_id: string
@@ -16148,6 +16149,7 @@ export type Database = {
           id?: string
           message_email_delay?: string
           profile_visibility?: string
+          profile_visibility_seen_at?: string | null
           show_last_seen?: boolean
           updated_at?: string
           user_id: string
@@ -16162,6 +16164,7 @@ export type Database = {
           id?: string
           message_email_delay?: string
           profile_visibility?: string
+          profile_visibility_seen_at?: string | null
           show_last_seen?: boolean
           updated_at?: string
           user_id?: string
@@ -23528,6 +23531,8 @@ export type Database = {
           cover_photo_url: string
           daily_routine: string
           dates_hidden: boolean
+          dates_members_only: boolean
+          duration_days: number
           end_date: string
           environments: string[]
           flexibility_notes: string
@@ -23536,6 +23541,7 @@ export type Database = {
           max_applications: number
           open_to: string[]
           owner_message: string
+          period_label: string
           property_id: string
           published_at: string
           slug: string
@@ -24039,6 +24045,10 @@ export type Database = {
       profile_departement_code: {
         Args: { p_country: string; p_postal: string }
         Returns: string
+      }
+      profile_visible_to_viewer: {
+        Args: { _subject: string; _visibility: string }
+        Returns: boolean
       }
       public_profile_reviews: {
         Args: { p_user_id: string }
