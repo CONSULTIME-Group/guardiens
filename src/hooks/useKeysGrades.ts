@@ -93,10 +93,11 @@ export function useMyGrade(): { grade: MyGrade | null; loading: boolean } {
 
 export function useGradeSetting() {
   const { user } = useAuth();
+  const { enabled } = useKeysEnabled();
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({
     queryKey: ["keys-grade-setting", user?.id],
-    enabled: !!user?.id,
+    enabled: enabled && !!user?.id,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const { data } = await db.from("keys_member_settings").select("show_grade").eq("user_id", user!.id).maybeSingle();
