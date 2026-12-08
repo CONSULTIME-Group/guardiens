@@ -38,6 +38,9 @@ import { format, differenceInDays, parseISO, formatDistanceToNow } from "date-fn
 import { fr } from "date-fns/locale";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { avatarImageUrl } from "@/lib/storageImage";
+import { usePublicGrades } from "@/hooks/useKeysGrades";
+import { GradeEmblem } from "@/components/keys/GradeInfo";
+import { gradeTitle, isPublicLevel } from "@/lib/keysGrades";
 import emptyApplications from "@/assets/aquarelles/accueil-rencontre-440.webp";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
 
@@ -86,6 +89,8 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
   const [declineCustom, setDeclineCustom] = useState(false);
   const [declinedOpen, setDeclinedOpen] = useState(true);
   const [sortMode, setSortMode] = useState<"affinity" | "rating" | "recent">("affinity");
+  // Lot CLE2 : grade public des candidats, affiché à côté (l'ordre reste celui choisi).
+  const sitterGrades = usePublicGrades(applications.map((a: any) => a.sitter_id));
   const navigate = useNavigate();
   // Lot L6 : mots aimables partagés avec la page d'une candidature.
   const declineTemplates = KIND_DECLINE_MESSAGES;
@@ -408,6 +413,11 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
                   )}
                 </TrustHaloAvatar>
                 <ProAvatarBadge status={sitter?.pro_status} size="sm" />
+                {isPublicLevel(sitterGrades[app.sitter_id]?.level) && (
+                  <span className="pointer-events-none absolute -bottom-1 -right-1.5" data-testid="application-grade-badge">
+                    <GradeEmblem level={sitterGrades[app.sitter_id].level} city={sitterGrades[app.sitter_id].commune} size={26} />
+                  </span>
+                )}
               </>
             );
             return isMemberLinkable(sitter) ? (
@@ -437,6 +447,11 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
                 <span className="text-xs text-muted-foreground font-normal">· {receivedLabel}</span>
               )}
             </div>
+            {isPublicLevel(sitterGrades[app.sitter_id]?.level) && (
+              <p className="text-sm font-semibold text-primary mt-0.5" data-testid="application-grade-title">
+                {gradeTitle(sitterGrades[app.sitter_id].level, sitterGrades[app.sitter_id].commune)}
+              </p>
+            )}
             {(sitter?.pro_status === "declared" || sitter?.pro_status === "verified") &&
               specialtyLabel(sitter?.pro_specialty) && (
                 <p className="text-sm text-muted-foreground mt-0.5">

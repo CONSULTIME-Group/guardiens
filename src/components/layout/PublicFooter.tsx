@@ -9,6 +9,13 @@ import { LE_PROGRES_LOGO } from "@/assets/pressLogos";
 import { MISSIONS_CITY_INDEX } from "@/data/missionsCityIndex";
 import { SOCIAL_LINKS } from "@/data/socialLinks";
 import { SocialIcon } from "@/components/share/SocialIcon";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
+
+function GradesFooterLink({ className }: { className: string }) {
+  const flag = useFeatureFlag("keys_enabled");
+  if (flag.enabled !== true) return null;
+  return <li><Link to="/grades" className={className}>Les grades Guardiens</Link></li>;
+}
 
 export interface FooterLocalContext {
   /** Nom du département de la page consultée, par exemple « Var ». */
@@ -171,6 +178,8 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
               <li><Link to="/ressources" className={linkCls}>{t("footer.links.downloads")}</Link></li>
               {/* Lot RACE6 (29/11/2026) : fiches de race, seul lien visiteur vers /races. */}
               <li><Link to="/races" className={linkCls}>{t("footer.links.breeds")}</Link></li>
+              {/* Lot CLE2 (08/12/2026) : page publique des grades, liée à l'ouverture du jeu. */}
+              <GradesFooterLink className={linkCls} />
               <li><Link to="/actualites/c-est-quoi-le-house-sitting" className={linkCls}>{t("footer.links.what_is_house_sitting")}</Link></li>
               <li><Link to="/actualites/voyager-gratuitement-france-house-sitting" className={linkCls}>{t("footer.links.house_sitting_guide")}</Link></li>
               <li><Link to="/faq" className={linkCls}>{t("footer.links.faq")}</Link></li>

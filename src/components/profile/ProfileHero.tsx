@@ -17,6 +17,7 @@ import StatutGardienBadge from "@/components/profile/StatutGardienBadge";
 import FavoriteButton from "@/components/shared/FavoriteButton";
 import ResponsivenessBadge from "@/components/profile/ResponsivenessBadge";
 import IdentityVerifiedMark from "@/components/profile/IdentityVerifiedMark";
+import { GradeBadgeOnPhoto, GradeLine } from "@/components/keys/GradeInfo";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { lastVisitLabel } from "@/lib/profileSignals";
@@ -65,6 +66,8 @@ export interface ProfileHeroProps {
    * toujours entière, sans recadrage ni agrandissement.
    */
   open?: boolean;
+  /** Lot CLE2 : grade public du membre (niveau 2 et plus), drapeau keys_enabled. */
+  grade?: { level: number; commune: string | null } | null;
 }
 
 /** Faits de la ligne secondaire, purs et testables. */
@@ -209,6 +212,7 @@ const ProfileHero = (p: ProfileHeroProps) => {
           ? "profile-hero-identity relative min-w-0 flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8"
           : "profile-hero-identity relative min-w-0 md:w-[360px] md:shrink-0"}>
           <div className="flex items-start gap-4 min-w-0">
+            <span className="relative shrink-0">
             <Button
               variant="ghost"
               type="button"
@@ -232,6 +236,8 @@ const ProfileHero = (p: ProfileHeroProps) => {
                 </span>
               )}
             </Button>
+            <GradeBadgeOnPhoto level={p.grade?.level} city={p.grade?.commune} />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs uppercase text-secondary font-body font-semibold">{eyebrow}</p>
               <div className="mt-0.5 flex flex-wrap items-center gap-1 min-w-0">
@@ -245,6 +251,7 @@ const ProfileHero = (p: ProfileHeroProps) => {
                   <FavoriteButton targetType="sitter" targetId={p.id} size="md" />
                 )}
               </div>
+              <GradeLine level={p.grade?.level} city={p.grade?.commune} firstName={p.firstName} />
               {place && <p className="mt-1 text-[15px] text-foreground font-body" data-hero-place>{place}</p>}
               {facts.length > 0 && !v2 && (
                 <p className="mt-1 text-[13.5px] text-muted-foreground font-body">{facts.join(" · ")}</p>

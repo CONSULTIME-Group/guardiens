@@ -18,6 +18,8 @@ import { canShowAffinityPercent, AFFINITY_AFTER_PUBLISH_LINE } from "@/lib/affin
 import { sitterDistinctLines, type DistinctSitterInput } from "@/lib/sitterDistinctLine";
 import { formatCityLabel } from "@/lib/cityLabel";
 import { avatarImageUrl } from "@/lib/storageImage";
+import { usePublicGrades } from "@/hooks/useKeysGrades";
+import { GradeShort } from "@/components/keys/GradeInfo";
 import DashEyebrow from "./DashEyebrow";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNearbyOwnerSitters } from "@/hooks/useNearbyOwnerSitters";
@@ -68,6 +70,8 @@ export default function OwnerNearbySitters() {
   const { data: nearby } = useNearbyOwnerSitters(user?.id);
   const ids = topSitters.map((s) => s.id);
   const { data: details } = useDistinctDetails(ids, user?.id);
+  // Lot CLE2 : titre court du grade à côté du nom ; l'ordre reste celui de l'affinité.
+  const grades = usePublicGrades(ids);
 
   if (isLoading) return <div aria-hidden="true" className="min-h-[320px]" />;
 
@@ -106,6 +110,7 @@ export default function OwnerNearbySitters() {
                     {s.first_name ?? "Gardien"}
                     {place && <span className="font-normal text-muted-foreground"> · {place}</span>}
                   </p>
+                  <GradeShort level={grades[s.id]?.level} className="mt-[2px]" />
                   {lines[i] && <p className="text-muted-foreground text-[13px] leading-snug mt-[2px]">{lines[i]}</p>}
                 </div>
                 {showPercent && (

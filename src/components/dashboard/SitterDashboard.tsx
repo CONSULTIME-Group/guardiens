@@ -48,6 +48,7 @@ import NextStepRailCard from "./shared/NextStepRailCard";
 import RailReadingsCard from "./shared/RailReadingsCard";
 import ReassuranceRailCard from "./shared/ReassuranceRailCard";
 import DashboardRail from "./shared/DashboardRail";
+import KeysDashboardCard from "@/components/keys/KeysDashboardCard";
 import { useRailReadings } from "@/hooks/useRailReadings";
 import { useProfileCompletionMissing } from "@/hooks/useProfileCompletionMissing";
 import { sitterNextStep } from "@/lib/dashboardNextStep";
@@ -257,6 +258,7 @@ const SitterDashboard = () => {
   const railContent = (
     <>
       {nextStepRail && <DashboardBlock block="next_step" space="sitter" layout={blockLayout}><NextStepRailCard step={nextStepRail} /></DashboardBlock>}
+      <DashboardBlock block="keys" space="sitter" layout={blockLayout}><KeysDashboardCard role="sitter" /></DashboardBlock>
       <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
       <AlmaRailWhisper
         profileCompletion={profileCompletion ?? 0}
