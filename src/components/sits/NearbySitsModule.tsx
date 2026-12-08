@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import { sitLocationLabelLocal } from "@/lib/sitLocationLoad";
 import { getDeptsInRegion, getRegionCode } from "@/lib/regions";
 import { applyOpenSitFilter, isFranceSit } from "@/lib/sitSearchRules";
+import { applyOpenPublicSitFilter, PUBLIC_OPEN_SITS } from "@/lib/publicOpenSits";
 
 interface NearbySit {
   id: string;
@@ -81,11 +82,12 @@ const NearbySitsModule = ({
     const load = async () => {
       try {
         const base = () =>
-          // Règle unique des annonces ouvertes (lot L1), fin passée exclue.
-          applyOpenSitFilter(
+          // Règle unique des annonces ouvertes (lot L1), fin passée exclue ;
+          // vue publique (lot RGPD2), lue aussi par les visiteurs.
+          applyOpenPublicSitFilter(
             supabase
-              .from("sits")
-              .select("id, slug, title, city, country, cover_photo_url, departement_code, user_id"),
+              .from(PUBLIC_OPEN_SITS as any)
+              .select("id, slug, title, city, country, cover_photo_url, departement_code, user_id") as any,
           )
             .order("created_at", { ascending: false })
             .limit(6);

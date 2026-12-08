@@ -4,6 +4,7 @@
 // RLS : on ne lit QUE les annonces publiées (`status = 'published'`),
 // dont les dates sont dépassées. Aucun brouillon, aucune annonce annulée.
 import { useEffect, useState } from "react";
+import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { Link } from "react-router-dom";
 import { PawPrint } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,34 +23,24 @@ const LIMIT = 12;
 // Lot RCH3 : seules les gardes terminées depuis 90 jours au plus restent montrées.
 const MAX_AGE_DAYS = 90;
 
-const formatDate = (iso: string | null) => {
-  if (!iso) return "";
-  try {
-    return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
-  } catch {
-    return "";
-  }
-};
-
 export default function PastListingsSection() {
   const [items, setItems] = useState<PastSit[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const todayIso = new Date().toISOString().slice(0, 10);
       const sinceIso = new Date(Date.now() - MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
+      // Lot RGPD2 : vue publique, période à la place des dates exactes.
       const { data } = await supabase
-        .from("sits")
-        .select("id, slug, title, city, start_date, end_date, cover_photo_url")
-        .eq("status", "published")
-        .not("end_date", "is", null)
-        .lt("end_date", todayIso)
-        .gte("end_date", sinceIso)
-        .order("end_date", { ascending: false })
+        .from("public_open_sits" as any)
+        .select("id, slug, title, city, start_date:period_start, end_date:period_end, cover_photo_url")
+        .eq("has_ended", true)
+        .not("period_end", "is", null)
+        .gte("period_end", sinceIso)
+        .order("period_end", { ascending: false })
         .limit(LIMIT);
       if (cancelled) return;
-      setItems((data as PastSit[]) || []);
+      setItems((data as unknown as PastSit[]) || []);
     })();
     return () => { cancelled = true; };
   }, []);
@@ -80,11 +71,8 @@ export default function PastListingsSection() {
 
       <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
         {items.map((sit) => {
-          const dateLabel = sit.start_date && sit.end_date
-            ? `${formatDate(sit.start_date)} → ${formatDate(sit.end_date)}`
-            : sit.end_date
-            ? `Jusqu'au ${formatDate(sit.end_date)}`
-            : null;
+          // Lot RGPD2 : dates lues dans la vue publique, dites en période.
+          const dateLabel = publicSitPeriod(sit.start_date, sit.end_date);
           const to = `/annonces/${sit.slug || sit.id}`;
           return (
             <li key={sit.id}>

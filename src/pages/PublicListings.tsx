@@ -10,7 +10,7 @@ import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { supabase } from "@/integrations/supabase/client";
-import { applyOpenSitFilter } from "@/lib/sitSearchRules";
+import { applyOpenPublicSitFilter, PUBLIC_OPEN_SITS } from "@/lib/publicOpenSits";
 import { isSitRichEnough } from "@/lib/sitIndexability";
 import { fetchIntlOpenSits } from "@/lib/intlSitSearch";
 import { endBootListings, takeBootListingsCounts } from "@/lib/listingsPrefetch";
@@ -137,8 +137,9 @@ export default function PublicListings() {
     let cancelled = false;
     (async () => {
       // Lot L1 : ouvertes en France (FR strict), même population que la liste.
-      const { data, count } = await applyOpenSitFilter(
-        supabase.from("sits").select("city, published_at", { count: "exact" }),
+      // Lot RGPD2 : vue publique, même règle d'annonce ouverte.
+      const { data, count } = await applyOpenPublicSitFilter(
+        supabase.from(PUBLIC_OPEN_SITS as any).select("city, published_at", { count: "exact" }) as any,
       ).eq("country", "FR");
       if (cancelled) return;
       setOpenCount(count || 0);

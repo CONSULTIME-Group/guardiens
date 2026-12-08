@@ -18,6 +18,7 @@ import {
   type SitPlace,
 } from "@/lib/sitSearchRules";
 import { getCountryName } from "@/lib/countries";
+import { applyOpenPublicSitFilter, PERIOD_AS_DATES, PUBLIC_OPEN_SITS } from "@/lib/publicOpenSits";
 import { fromPhoton, type PlaceSuggestion } from "@/lib/sitterSearch";
 
 export interface IntlSit {
@@ -34,7 +35,7 @@ export interface IntlSit {
 }
 
 const SIT_COLS =
-  "id, slug, title, city, country, departement_code, start_date, end_date, created_at, cover_photo_url, user_id, property_id, property:properties!sits_property_id_fkey(photos, cover_photo_url)";
+  `id, slug, title, city, country, departement_code, ${PERIOD_AS_DATES}, created_at, cover_photo_url, user_id, property_id, property`;
 
 /** Lecture tronquée (plafond de pages atteint) : jamais de compteur présenté comme complet. */
 export class IntlPoolTruncatedError extends Error {
@@ -51,7 +52,8 @@ export class IntlPoolTruncatedError extends Error {
  */
 export async function fetchIntlOpenSits(opts: { withSpecies?: boolean; includeFrance?: boolean } = {}): Promise<IntlSit[]> {
   const res = await fetchAllPages<any>((from, to) =>
-    applyOpenSitFilter(supabase.from("sits").select(SIT_COLS) as any)
+    // Lot RGPD2 : vue publique, période à la place des dates exactes.
+    applyOpenPublicSitFilter(supabase.from(PUBLIC_OPEN_SITS as any).select(SIT_COLS) as any)
       .order("created_at", { ascending: false })
       .order("id", { ascending: true })
       .range(from, to) as any,

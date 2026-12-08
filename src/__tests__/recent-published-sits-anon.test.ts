@@ -9,12 +9,13 @@ let failCoords = false;
 
 vi.mock("@/integrations/supabase/client", () => {
   const sitsChain: Record<string, unknown> = {};
-  for (const m of ["select", "eq", "or", "order"]) sitsChain[m] = () => sitsChain;
+  for (const m of ["select", "eq", "or", "order", "not"]) sitsChain[m] = () => sitsChain;
   sitsChain.limit = async () => ({ data: sitsRows, error: null });
   return {
     supabase: {
       from: (table: string) => {
-        if (table === "sits") return sitsChain;
+        // Lot RGPD2 : la vitrine lit la vue publique.
+        if (table === "public_open_sits") return sitsChain;
         return {
           select: () => ({
             in: async () =>

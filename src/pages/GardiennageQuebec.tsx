@@ -13,6 +13,7 @@ import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { fetchIntlOpenSits, intlPlaceLabel } from "@/lib/intlSitSearch";
+import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { fetchSitterCountryCounts } from "@/lib/sitterSearch";
 import {
   AVE_URL,
@@ -33,8 +34,6 @@ const OWNER_SIGNUP = `/inscription?role=owner&redirect=${encodeURIComponent("/si
 const SITTER_SIGNUP = "/inscription?role=sitter";
 const CANADA_LISTINGS = "/annonces/international?pays=CA";
 
-const fmtDate = (d: string | null) =>
-  d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : null;
 
 export default function GardiennageQuebec() {
   const { data: sits = [] } = useQuery({
@@ -105,8 +104,8 @@ export default function GardiennageQuebec() {
             {sits.length > 0 ? (
               <ul>
                 {sits.map((s) => {
-                  const start = fmtDate(s.start_date);
-                  const end = fmtDate(s.end_date);
+                  // Lot RGPD2 : annonces lues dans la vue publique, dites en période.
+                  const period = publicSitPeriod(s.start_date, s.end_date);
                   return (
                     <li key={s.id}>
                       <Link to={`/annonces/${s.slug || s.id}`} className="underline">
@@ -114,7 +113,7 @@ export default function GardiennageQuebec() {
                       </Link>
                       {", "}
                       {intlPlaceLabel(s.place)}
-                      {start && end ? ` (du ${start} au ${end})` : ""}
+                      {period ? ` (${period.charAt(0).toLowerCase()}${period.slice(1)})` : ""}
                     </li>
                   );
                 })}
