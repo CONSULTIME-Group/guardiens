@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS public.keys_quests (
 );
 
 REVOKE ALL ON public.keys_quests FROM anon, authenticated;
+GRANT ALL ON public.keys_quests TO service_role;
 GRANT SELECT ON public.keys_quests TO authenticated;
 ALTER TABLE public.keys_quests ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS keys_quests_read ON public.keys_quests;
@@ -105,6 +106,7 @@ CREATE TABLE IF NOT EXISTS public.keys_member_quests (
 CREATE INDEX IF NOT EXISTS keys_member_quests_open ON public.keys_member_quests (user_id, week_start) WHERE status = 'open';
 
 REVOKE ALL ON public.keys_member_quests FROM anon, authenticated;
+GRANT ALL ON public.keys_member_quests TO service_role;
 GRANT SELECT ON public.keys_member_quests TO authenticated;
 ALTER TABLE public.keys_member_quests ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS keys_member_quests_own ON public.keys_member_quests;
@@ -680,6 +682,7 @@ CREATE TABLE IF NOT EXISTS public.keys_measure_snapshots (
   value numeric GENERATED ALWAYS AS (CASE WHEN denominator > 0 THEN round(numerator::numeric / denominator, 4) END) STORED
 );
 REVOKE ALL ON public.keys_measure_snapshots FROM anon, authenticated;
+GRANT ALL ON public.keys_measure_snapshots TO service_role;
 ALTER TABLE public.keys_measure_snapshots ENABLE ROW LEVEL SECURITY;
 
 -- Trois indicateurs, fenêtre de 12 semaines (régularité : 4 semaines).

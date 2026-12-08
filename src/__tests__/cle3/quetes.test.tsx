@@ -124,6 +124,9 @@ describe("CLE3, base", () => {
       const rls = SQL.indexOf(`ALTER TABLE public.${t} ENABLE ROW LEVEL SECURITY;`);
       expect(revoke, t).toBeGreaterThan(0);
       expect(rls, t).toBeGreaterThan(revoke);
+      const service = SQL.indexOf(`GRANT ALL ON public.${t} TO service_role;`);
+      expect(service, t).toBeGreaterThan(revoke);
+      expect(rls, t).toBeGreaterThan(service);
     }
     expect(SQL).not.toMatch(/REFERENCES auth\.users/);
   });
