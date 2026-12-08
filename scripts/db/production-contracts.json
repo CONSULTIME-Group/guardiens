@@ -1537,6 +1537,16 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM public.legal_document_versions WHERE document = 'privacy' AND version = '7' AND requires_reaccept = false) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0201_lien1_lien_autre_compte.sql",
+      "description": "Lot LIEN1 du 08/12/2026 : un lien d'email rejoué sous un autre compte reçoit other_account avant consumed",
+      "checks": [
+        {
+          "name": "autre_compte_avant_consomme",
+          "sql": "SELECT position('IF p_caller IS NOT NULL AND p_caller <> r.user_id THEN' IN d) > 0 AND position('IF p_caller IS NOT NULL AND p_caller <> r.user_id THEN' IN d) < position('IF r.consumed_at IS NOT NULL THEN' IN d) AS ok FROM (SELECT pg_get_functiondef('public.consume_email_deep_link(text, uuid)'::regprocedure) AS d) f"
+        }
+      ]
     }
   ]
 }

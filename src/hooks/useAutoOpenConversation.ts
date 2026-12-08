@@ -24,6 +24,12 @@ interface Params<C extends ConvLike> {
   /** Identifiant de conversation porte par la route /messages/:conversationId */
   routeConvId?: string | null;
   enrichConv: (raw: any, otherProfile: any) => C;
+  /**
+   * Lot LIEN1 : la conversation demandée par l'URL est introuvable pour ce
+   * compte (0 ligne sous la RLS, par exemple un lien d'email ouvert sous un
+   * autre compte du même appareil). La page le dit au lieu d'un échec muet.
+   */
+  onUnavailable?: (convId: string) => void;
 }
 
 /**
@@ -45,6 +51,7 @@ export function useAutoOpenConversation<C extends ConvLike>({
   isMobile,
   routeConvId,
   enrichConv,
+  onUnavailable,
 }: Params<C>) {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -157,9 +164,15 @@ export function useAutoOpenConversation<C extends ConvLike>({
     let cancelled = false;
     (async () => {
       try {
-        const { data: fetchedConv } = await supabase
-          .from("conversations").select("*").eq("id", convId).single();
-        if (cancelled || !fetchedConv) return;
+        // Lot LIEN1 : maybeSingle. Une conversation d'un autre compte rend
+        // 0 ligne sans erreur : on le signale à la page.
+        const { data: fetchedConv, error: fetchError } = await supabase
+          .from("conversations").select("*").eq("id", convId).maybeSingle();
+        if (cancelled) return;
+        if (!fetchedConv) {
+          if (!fetchError) onUnavailable?.(convId);
+          return;
+        }
         const otherId =
           fetchedConv.owner_id === user.id ? fetchedConv.sitter_id : fetchedConv.owner_id;
         const { data: profileData } = await supabase
