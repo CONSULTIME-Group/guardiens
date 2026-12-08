@@ -1493,6 +1493,20 @@
           "sql": "SELECT count(*) = 9 AS ok FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname = ANY(ARRAY['analytics_events','user_journeys','journey_step_log','prerender_recache_log','prerender_mark_decisions','cron_run_log','email_send_log','email_deferred_queue','indexnow_submissions']) AND reloptions @> ARRAY['autovacuum_analyze_scale_factor=0.02']"
         }
       ]
+    },
+    {
+      "migration": "0199_susp1_candidature_rapide.sql",
+      "description": "Lot SUSP1 du 08/12/2026 : la candidature dans les 2 heures après l'inscription n'est plus signalée comme compte suspect",
+      "checks": [
+        {
+          "name": "tache_retiree",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'nudge-suspicious-accounts') AS ok"
+        },
+        {
+          "name": "aucun_signal_candidature_rapide_ouvert",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.admin_signals WHERE signal_type = 'suspicious_account' AND metadata->>'signal' = 'fast_apply' AND resolved_at IS NULL) AS ok"
+        }
+      ]
     }
   ]
 }
