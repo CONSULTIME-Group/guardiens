@@ -16,10 +16,11 @@ import {
   nextQuestsLine,
   questHref,
   questWhy,
+  SERIES_TARGET,
   seriesLine,
   type MemberQuest,
 } from "@/lib/keysQuests";
-import DashEyebrow from "@/components/dashboard/owner/DashEyebrow";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 function QuestRow({ quest, primary, role }: { quest: MemberQuest; primary: boolean; role: "owner" | "sitter" }) {
   const done = quest.status === "done";
@@ -35,51 +36,49 @@ function QuestRow({ quest, primary, role }: { quest: MemberQuest; primary: boole
 
   return (
     <li
-      className="border-t border-border pt-[14px] first:border-t-0 first:pt-0"
+      className={`flex items-start gap-3 rounded-2xl border p-[14px] ${
+        primary ? "border-[#CFE1D5] bg-[#F3F8F4]" : "border-border bg-card"
+      }`}
       data-testid={`keys-quest-${quest.code}`}
       data-status={quest.status}
     >
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className={
-            done
-              ? "mt-[2px] inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-              : "mt-[2px] inline-flex h-6 w-6 shrink-0 rounded-full border-2 border-[#D9CFC1]"
-          }
-        >
-          {done && (
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className={`text-[15.5px] font-semibold leading-snug ${done ? "text-muted-foreground" : "text-foreground"}`}>
-            {quest.title}
-            {done && <span className="sr-only"> : quête faite</span>}
-          </p>
-          {!done && (
-            <p className="mt-1 text-[14px] leading-snug text-muted-foreground line-clamp-3">{questWhy(quest)}</p>
-          )}
-          <p className="mt-1.5 text-[13.5px] font-semibold text-[#8A5D3B]" data-testid="keys-quest-points">
-            +{quest.points} points{done ? " gagnés" : ""}
-          </p>
-          {href && (
-            <Link
-              to={href}
-              onClick={onClick}
-              data-testid="keys-quest-cta"
-              className={
-                primary
-                  ? "mt-2 inline-flex min-h-[44px] items-center rounded-full bg-primary px-5 text-[14.5px] font-semibold text-primary-foreground hover:bg-primary/90"
-                  : "mt-2 inline-flex min-h-[44px] items-center rounded-full border border-border px-5 text-[14.5px] font-semibold text-foreground hover:bg-muted"
-              }
-            >
-              {quest.cta_label}
-            </Link>
-          )}
-        </div>
+      <span
+        aria-hidden="true"
+        className={
+          done
+            ? "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            : "inline-flex h-7 w-7 shrink-0 rounded-full border-2 border-[#CFC4B3]"
+        }
+      >
+        {done && (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        )}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className={`text-[15.5px] font-semibold leading-snug ${done ? "text-muted-foreground line-through" : "text-foreground"}`}>
+          {quest.title}
+          {done && <span className="sr-only"> : quête faite</span>}
+        </p>
+        <p className="text-[13.5px] leading-snug text-muted-foreground line-clamp-3">{questWhy(quest)}</p>
+        <p className="text-[13px] font-bold text-[#8A5D3B]" data-testid="keys-quest-points">
+          +{quest.points} points{done ? " gagnés" : ""}
+        </p>
+        {href && (
+          <Link
+            to={href}
+            onClick={onClick}
+            data-testid="keys-quest-cta"
+            className={
+              primary
+                ? "self-start inline-flex min-h-[44px] items-center rounded-full bg-primary px-[18px] text-[14px] font-bold text-primary-foreground hover:bg-primary/90"
+                : "self-start inline-flex min-h-[44px] items-center text-[14px] font-semibold text-primary hover:underline underline-offset-4"
+            }
+          >
+            {quest.cta_label}
+          </Link>
+        )}
       </div>
     </li>
   );
@@ -97,24 +96,57 @@ export default function KeysQuestsCard({ role }: { role: "owner" | "sitter" }) {
     <section
       aria-labelledby="vos-quetes-titre"
       data-testid="keys-quests-card"
-      className="rounded-[22px] bg-card border border-border p-[22px]"
+      className="rounded-[22px] bg-card border border-border p-[18px]"
     >
-      <h2 id="vos-quetes-titre" className="sr-only">Vos quêtes de la semaine</h2>
-      <DashEyebrow>Vos quêtes de la semaine</DashEyebrow>
-      <ul className="mt-[14px] space-y-[14px]">
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="h-[2px] w-5 bg-[#8A5D3B]" />
+        <h2 id="vos-quetes-titre" className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#8A5D3B]">
+          Vos quêtes de la semaine
+        </h2>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label="Comment fonctionnent les quêtes"
+              className="-my-2.5 ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+              data-testid="keys-quests-info"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v6M12 7.5v.5" />
+              </svg>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-[300px] rounded-2xl border-0 bg-foreground p-[18px] text-background">
+            <p className="text-[14px] leading-relaxed">
+              Chaque lundi, trois quêtes choisies pour vous. Une quête se coche dès que le geste est fait, et ses points
+              comptent une fois.
+            </p>
+            <p className="mt-2 text-[14px] leading-relaxed">
+              Une semaine avec au moins une quête faite allonge votre série.
+            </p>
+          </PopoverContent>
+        </Popover>
+      </div>
+      <ol className="mt-[14px] flex flex-col gap-[10px]">
         {list.map((q) => (
           <QuestRow key={q.id} quest={q} primary={q.id === firstOpen} role={role} />
         ))}
-      </ul>
-      <div className="mt-[16px] rounded-[14px] bg-[#F6EFE6] px-[14px] py-[12px]">
+      </ol>
+      <div className="mt-[14px] flex items-center gap-[10px]">
+        <div aria-hidden="true" className="flex gap-1.5">
+          {Array.from({ length: SERIES_TARGET }, (_, i) => (
+            <span key={i} className={`h-2 w-7 rounded-full ${i < Math.min(quests.series, SERIES_TARGET) ? "bg-primary" : "bg-[#E4DACB]"}`} />
+          ))}
+        </div>
         <p className="text-[13.5px] font-semibold text-foreground" data-testid="keys-quests-series">
           {seriesLine(quests.series)}
         </p>
-        <p className="mt-0.5 text-[13.5px] leading-snug text-muted-foreground" data-testid="keys-quests-next">
-          {nextQuestsLine(quests.next_week)}
-          {allDone ? " Toutes vos quêtes de la semaine sont faites." : " Celles de la semaine restent ouvertes jusqu'à dimanche soir."}
-        </p>
       </div>
+      <p className="mt-[10px] text-[13px] leading-snug text-muted-foreground" data-testid="keys-quests-next">
+        {nextQuestsLine(quests.next_week)}
+        {allDone ? " Toutes vos quêtes de la semaine sont faites." : " Celles de la semaine restent ouvertes jusqu'à dimanche soir."}
+      </p>
     </section>
   );
 }
