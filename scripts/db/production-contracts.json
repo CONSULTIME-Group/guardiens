@@ -1479,6 +1479,20 @@
           "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_proc p, aclexplode(p.proacl) a WHERE p.oid = 'public.has_accepted_application(uuid,uuid)'::regprocedure AND a.grantee = 0 AND a.privilege_type = 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0198_vac1_autovacuum_insertion.sql",
+      "description": "Lot VAC1 du 08/12/2026 : autovacuum après 2 % d'ajouts sur les tables d'événements, contre les délais dépassés (57014)",
+      "checks": [
+        {
+          "name": "reglage_insertion",
+          "sql": "SELECT count(*) = 9 AS ok FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname = ANY(ARRAY['analytics_events','user_journeys','journey_step_log','prerender_recache_log','prerender_mark_decisions','cron_run_log','email_send_log','email_deferred_queue','indexnow_submissions']) AND reloptions @> ARRAY['autovacuum_vacuum_insert_scale_factor=0.02']"
+        },
+        {
+          "name": "reglage_analyse",
+          "sql": "SELECT count(*) = 9 AS ok FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname = ANY(ARRAY['analytics_events','user_journeys','journey_step_log','prerender_recache_log','prerender_mark_decisions','cron_run_log','email_send_log','email_deferred_queue','indexnow_submissions']) AND reloptions @> ARRAY['autovacuum_analyze_scale_factor=0.02']"
+        }
+      ]
     }
   ]
 }
