@@ -92,7 +92,7 @@ const capitalize = (s?: string | null) => {
 type ConvPill = "all" | "garde" | "mission" | "archived";
 
 const Messages = () => {
-  const { user, activeRole } = useAuth();
+  const { user, activeRole, logout } = useAuth();
   const isMobile = useIsMobile();
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -105,6 +105,16 @@ const Messages = () => {
   const location = useLocation();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConv, setActiveConv] = useState<Conversation | null>(null);
+  // Lot LIEN1 : conversation demandée par l'URL et rattachée à un autre
+  // compte (lien d'email ouvert sous un autre compte du même appareil).
+  const [unavailableConvId, setUnavailableConvId] = useState<string | null>(null);
+  useEffect(() => {
+    if (activeConv && unavailableConvId) setUnavailableConvId(null);
+  }, [activeConv, unavailableConvId]);
+  useEffect(() => {
+    if (!unavailableConvId) return;
+    void trackEvent("message_thread_unavailable", { metadata: { conversation_id: unavailableConvId } });
+  }, [unavailableConvId]);
   // Fil ouvert sur mobile : la barre basse et son bouton flottant recouvriraient
   // le champ de saisie, on les retire tant que la conversation est affichée.
   useHideBottomNav(isMobile && !!activeConv);
@@ -341,6 +351,7 @@ const Messages = () => {
     loading,
     isMobile,
     routeConvId: routeConvId ?? null,
+    onUnavailable: (convId) => setUnavailableConvId(convId),
     enrichConv: (raw, otherProfile) => ({
       ...(raw as any),
       archived_by: raw.archived_by || [],
@@ -885,6 +896,43 @@ const Messages = () => {
             </div>
           </div>
 
+      {unavailableConvId && !activeConv && (
+        <div
+          role="status"
+          data-testid="conversation-other-account"
+          className="mx-4 mt-3 rounded-xl border border-border bg-background p-4 space-y-3"
+        >
+          <h2 className="font-heading text-[16px] font-semibold leading-snug">
+            Cette conversation est rattachée à un autre compte
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Vous êtes connecté avec {user?.email || "un autre compte"}. Pour la lire, connectez-vous avec le compte qui a reçu l'email.
+          </p>
+          <div className="flex flex-col gap-2">
+            <Button
+              className="min-h-[44px]"
+              onClick={async () => {
+                const next = `/messages/${unavailableConvId}`;
+                setUnavailableConvId(null);
+                await logout();
+                navigate(`/login?redirect=${encodeURIComponent(next)}`, { replace: true });
+              }}
+            >
+              Changer de compte
+            </Button>
+            <Button
+              variant="outline"
+              className="min-h-[44px]"
+              onClick={() => {
+                setUnavailableConvId(null);
+                navigate("/messages", { replace: true });
+              }}
+            >
+              Rester sur ce compte
+            </Button>
+          </div>
+        </div>
+      )}
 
           <div
             ref={(el) => {
