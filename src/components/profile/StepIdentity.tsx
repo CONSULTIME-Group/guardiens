@@ -1,3 +1,4 @@
+import { trackEvent } from "@/lib/analytics";
 import { useState, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,7 +46,7 @@ const StepIdentity = ({ data, onChange, onUploadAvatar }: Props) => {
       <div className="flex flex-col items-center gap-3">
         <button
           type="button"
-          onClick={() => fileRef.current?.click()}
+          onClick={() => { void trackEvent("avatar_picker_opened", { metadata: { surface: "profile_identity" } }); fileRef.current?.click(); }}
           className="w-28 h-28 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden hover:border-primary transition-colors"
         >
           {data.avatar_url ? (
