@@ -352,7 +352,7 @@ export const OUTING_ALERT_COPY = {
 } as const;
 
 export const OUTING_COPY = {
-  tabs: { entraide: "Entraide", sorties: "Sorties", projets: "Chantiers" },
+  tabs: { entraide: "Entraide", sorties: "Sorties", projets: "Chantiers", questions: "Questions" },
   hubTitle: "Entraide & sorties",
   sortiesTitle: "Sorties près de chez vous",
   /** Lot ENT-MOB1 : phrase de l'onglet sous 768 px. */

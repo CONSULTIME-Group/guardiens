@@ -25,6 +25,7 @@ import { draftMissionFromPhrase } from "@/lib/alma/missionDraft";
 import { cowriteEdited, trackCowrite } from "@/lib/alma/cowrite";
 import { useQueryClient } from "@tanstack/react-query";
 import PageMeta from "@/components/PageMeta";
+import { QUESTIONS_COPY } from "@/lib/communityQuestions";
 import { useAccessLevel, MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
 import { canPublishSmallMission, shouldNudgeProfileCompletion } from "@/lib/missionPublishAccess";
 import MissionPhotoUpload from "@/components/missions/MissionPhotoUpload";
@@ -724,6 +725,12 @@ const CreateSmallMission = () => {
                   <p className="text-sm text-muted-foreground">
                     {tp("encouragement_need")}
                   </p>
+                  {/* Lot QDC1 (08/12/2026) : une question simple a sa place dans « Questions du coin ». */}
+                  {missionType === "besoin" && (
+                    <Link to="/questions?poser=1" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4" data-testid="need-form-ask-question">
+                      {QUESTIONS_COPY.fromNeedForm}
+                    </Link>
+                  )}
                 </div>
 
 

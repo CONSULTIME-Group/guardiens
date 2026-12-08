@@ -31,6 +31,7 @@ const m0203 = read('0203_cle1_registre.sql');
 const m0207 = read('0207_cle3_quetes.sql');
 const m0208 = read('0208_cle3b_attribution.sql');
 const m0209 = read('0209_cle3d_releves.sql');
+const m0210 = read('0210_qdc1_questions_du_coin.sql');
 
 await db.exec(`
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
@@ -68,6 +69,14 @@ CREATE TABLE small_mission_responses(id serial, mission_id uuid, responder_id uu
 CREATE TABLE outings(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organizer_id uuid, slug text, title text, city text, status text, category text,
   starts_at timestamptz, cancelled_at timestamptz, hidden_at timestamptz, latitude numeric, longitude numeric, created_at timestamptz DEFAULT now());
 CREATE TABLE outing_attendees(outing_id uuid, user_id uuid, status text, created_at timestamptz DEFAULT now());
+CREATE TABLE community_questions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), author_id uuid, title text, body text DEFAULT '', city text,
+  latitude double precision, longitude double precision, status text DEFAULT 'open', is_hidden boolean DEFAULT false,
+  answers_count int DEFAULT 0, reports_count int DEFAULT 0, created_at timestamptz DEFAULT now());
+CREATE TABLE community_answers(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), question_id uuid, author_id uuid, body text,
+  is_hidden boolean DEFAULT false, reports_count int DEFAULT 0, created_at timestamptz DEFAULT now());
+CREATE FUNCTION community_auto_hide_trigger() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN IF NEW.reports_count >= 3 AND NEW.is_hidden = false THEN NEW.is_hidden := true; END IF; RETURN NEW; END $$;
+CREATE TRIGGER trg_cq_auto_hide BEFORE UPDATE OF reports_count ON community_questions FOR EACH ROW EXECUTE FUNCTION community_auto_hide_trigger();
 
 CREATE TABLE public.keys_actions(code text PRIMARY KEY, points int, points_min int, points_max int, cap_count int, cap_period text, active boolean DEFAULT true);
 INSERT INTO public.keys_actions VALUES
@@ -92,6 +101,14 @@ for (const f of ['keys_week_start', 'keys_quest_candidates', 'keys_assign_quests
 await db.exec(`CREATE TRIGGER trg_keys_ledger_quest AFTER INSERT ON public.keys_ledger FOR EACH ROW EXECUTE FUNCTION public.keys_on_ledger_quest();`);
 await db.exec(fnFrom(m0208, 'keys_assign_quests'));
 await db.exec(fnFrom(m0209, 'keys_quest_profile_done'));
+// Lot QDC1 : quêtes de questions, signalement, lieu de la question.
+await db.exec(blockFrom(m0210, 'INSERT INTO public.keys_quests', 'ON CONFLICT (code) DO NOTHING;'));
+await db.exec(fnFrom(m0210, 'keys_quest_candidates'));
+await db.exec(fnFrom(m0210, 'keys_quest_profile_done'));
+await db.exec(blockFrom(m0210, 'CREATE TABLE IF NOT EXISTS public.community_reports', 'UNIQUE (item_type, item_id, reporter_id)\n);'));
+await db.exec(fnFrom(m0210, 'report_community_item'));
+await db.exec(fnFrom(m0210, 'community_questions_fill_place'));
+await db.exec(`CREATE TRIGGER trg_community_questions_aa_fill_place BEFORE INSERT ON public.community_questions FOR EACH ROW EXECUTE FUNCTION public.community_questions_fill_place();`);
 
 const one = async (sql, params) => (await db.query(sql, params)).rows[0];
 const week = (await one(`SELECT public.keys_week_start() AS w`)).w;
@@ -181,7 +198,42 @@ assert.equal(rows.filter((r) => r.priority >= 60).length, 1);
 assert.equal(rows[0].quest_code, 'profil_complet');
 ok('attribution : 3 quêtes, une à créer, rejouable sans doublon');
 
-// 8. Aucune erreur journalisée par la chaîne.
+// 8. Lot QDC1 : « Répondez à une question du coin » proposée avec la question, terminée par une réponse.
+const asker = '66666666-6666-6666-6666-666666666666';
+await db.query(`INSERT INTO profiles(id, role, city, latitude, longitude) VALUES ($1, 'owner', 'Annecy', 45.9, 6.12)`, [asker]);
+const qid = (await one(`INSERT INTO community_questions(author_id, title) VALUES ($1, 'Comment rassurer mon chat ?') RETURNING id, city`, [asker]));
+assert.equal(qid.city, 'Annecy');
+const cands = (await db.query(`SELECT code, context FROM public.keys_quest_candidates($1, $2::date)`, [sitter, W])).rows;
+const rq = cands.find((c) => c.code === 'repondre_question');
+assert.ok(rq, 'repondre_question proposée');
+assert.equal(rq.context.question_id, qid.id);
+assert.ok(cands.some((c) => c.code === 'poser_question'));
+const qAns = await quest(sitter, 'repondre_question', rq.context);
+await db.query(`SELECT public.keys_check_quests($1, $2::date)`, [sitter, W]);
+assert.equal(await status(qAns), 'open');
+await db.query(`INSERT INTO community_answers(question_id, author_id, body) VALUES ($1, $2, 'Asseyez-vous par terre, sans le toucher.')`, [qid.id, sitter]);
+const before = await paid(sitter);
+await db.query(`SELECT public.keys_check_quests($1, $2::date)`, [sitter, W]);
+assert.equal(await status(qAns), 'done');
+assert.equal((await paid(sitter)) - before, 10);
+ok('questions : ville du profil, quête proposée avec la question, terminée par une réponse, 10 points');
+
+// 9. Lot QDC1 : signalement, un par membre, masquage à 3, refus sur sa propre question.
+const as = async (u) => db.exec(`SELECT set_config('request.jwt.claim.sub', '${u}', false)`);
+await as(sitter);
+const r1 = (await one(`SELECT public.report_community_item('question', $1) AS r`, [qid.id])).r;
+const r1b = (await one(`SELECT public.report_community_item('question', $1) AS r`, [qid.id])).r;
+assert.equal(r1.already, false);
+assert.equal(r1b.already, true);
+assert.equal(r1b.count, 1);
+await as(owner); await db.query(`SELECT public.report_community_item('question', $1)`, [qid.id]);
+await as(fresh); await db.query(`SELECT public.report_community_item('question', $1)`, [qid.id]);
+assert.equal((await one(`SELECT is_hidden, reports_count FROM community_questions WHERE id = $1`, [qid.id])).is_hidden, true);
+await as(asker);
+await assert.rejects(db.query(`SELECT public.report_community_item('question', $1)`, [qid.id]), /own_item/);
+ok('signalement : un par membre, masquée au 3e, refus sur sa propre question');
+
+// 10. Aucune erreur journalisée par la chaîne.
 assert.equal(Number((await one(`SELECT count(*) AS n FROM errors WHERE where_ <> 'award_busy'`)).n), 0);
 ok('aucune erreur journalisée');
 

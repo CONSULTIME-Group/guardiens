@@ -11,6 +11,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { questionCategoryLabel } from "@/lib/communityCategories";
 import { trackEvent } from "@/lib/analytics";
+import ReportButton from "@/components/community/ReportButton";
+import { QUESTIONS_PATH, questionDescription, questionNoindex } from "@/lib/communityQuestions";
 import { toast } from "sonner";
 
 const SITE_URL = "https://guardiens.fr";
@@ -41,7 +43,7 @@ const QuestionDetail = () => {
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center">
           <p className="font-heading text-lg mb-4">Question introuvable.</p>
-          <Link to="/petites-missions"><Button variant="outline">Voir l'Entraide</Button></Link>
+          <Link to={QUESTIONS_PATH}><Button variant="outline">Voir les questions du coin</Button></Link>
         </div>
       </div>
     );
@@ -54,7 +56,7 @@ const QuestionDetail = () => {
     mainEntity: {
       "@type": "Question",
       name: question.title,
-      text: question.body,
+      text: question.body.trim() || question.title,
       answerCount: question.answers_count,
       dateCreated: question.created_at,
       ...(answers.length > 0 && {
@@ -96,17 +98,22 @@ const QuestionDetail = () => {
     <>
       <PageMeta
         title={`${question.title.slice(0, 60)}, Questions & conseils`}
-        description={question.body.slice(0, 160)}
+        description={questionDescription(question)}
         path={`/questions/${question.id}`}
+        noindex={questionNoindex(answers.length)}
       />
-      <Head>
-        <script type="application/ld+json">{JSON.stringify(qaPageSchema)}</script>
-      </Head>
+      {/* Lot QDC1 (08/12/2026) : une question sans réponse visible reste hors de Google, sans QAPage. */}
+      {answers.length > 0 && (
+        <Head>
+          <script type="application/ld+json">{JSON.stringify(qaPageSchema)}</script>
+        </Head>
+      )}
 
       <div className="min-h-screen bg-background">
         <PageBreadcrumb
           items={[
-            { label: "Entraide", href: "/petites-missions" },
+            { label: "Entraide & sorties", href: "/petites-missions" },
+            { label: "Questions", href: QUESTIONS_PATH },
             { label: question.title.slice(0, 40) + (question.title.length > 40 ? "…" : "") },
           ]}
         />
@@ -127,7 +134,12 @@ const QuestionDetail = () => {
           </div>
 
           <h1 className="font-heading text-2xl sm:text-3xl font-bold text-foreground">{question.title}</h1>
-          <p className="text-foreground/85 mt-4 whitespace-pre-line leading-relaxed">{question.body}</p>
+          {question.body.trim() && (
+            <p className="text-foreground/85 mt-4 whitespace-pre-line leading-relaxed">{question.body}</p>
+          )}
+          <div className="mt-2">
+            <ReportButton itemType="question" itemId={question.id} authorId={question.author_id} />
+          </div>
 
           {isAuthor && question.status === "open" && (
             <div className="mt-4">

@@ -183,6 +183,11 @@ export type EventType =
   | "movement_click"                  // Lot D4 : tuile cliquée (space, mode, key)
   | "dashboard_block_seen"            // Lot D5 : bloc de l'accueil vu, une fois par session (block, space, layout, above_fold, viewport_h)
   | "keys_quest_clicked"              // Lot CLE3 : bouton d'une quête de la semaine (code, rank, role)
+  | "question_posted"                 // Lot QDC1 : question publiée depuis /questions (question_id, category, with_details)
+  | "answer_posted"                   // Lot QDC1 : réponse publiée depuis /questions (question_id, is_first_answer)
+  | "questions_search"                // Lot QDC1 : recherche dans /questions (query_length, results), sans le texte cherché
+  | "question_expanded"               // Lot QDC1 : question dépliée (question_id, from_search)
+  | "community_report"                // Lot QDC1 : signalement d'une question ou d'une réponse (item_type, item_id, already)
   | "dashboard_block_clicked"         // Lot D5 : lien ou bouton d'un bloc de l'accueil (block, space, layout, kind, href sans paramètres)
   | "dashboard_alert_zone_seen"       // Lot D7 (état G3) : carte « Votre zone d'alerte » vue (zones, counts, nearest_km, full)
   | "dashboard_prepare_sheet_sent"    // Lot L9 : message de préparation envoyé (slot, meeting, edited)
