@@ -39,6 +39,7 @@ import { computeAffinityResultFull } from '../_shared/affinity/score.ts'
 import { APPLY_COMPLETION_THRESHOLD, completionMessageFor, remainingCompletionSteps } from '../_shared/completion-steps/index.ts'
 import { requireCronCaller } from '../_shared/require-cron-caller.ts'
 import { digestOpportunity } from '../_shared/missing-opportunities/index.ts'
+import { distanceLabel, loadDepartementNames, placeLabel } from '../_shared/place-label.ts'
 
 
 // La plateforme coupe actuellement ce traitement vers 150 secondes. Le
@@ -78,6 +79,9 @@ interface SitRow {
   id: string
   title: string | null
   city: string | null
+  // Lot LOC1 : lieu lisible (« Pirae, Polynésie française »).
+  departement_code: string | null
+  country: string | null
   start_date: string | null
   end_date: string | null
   cover_photo_url: string | null
@@ -227,6 +231,9 @@ Deno.serve(async (req) => {
 
     // Cache sits déjà chargées pour éviter multi requêtes
     const sitCache = new Map<string, SitRow>()
+    // Lot LOC1 : noms des départements, lus une seule fois par passage, au
+    // premier email construit.
+    let departementNames: Map<string, string> | null = null
     // Cache des inputs propriétaire du moteur unique (par owner_id).
     const ownerInputCache = new Map<string, Record<string, unknown>>()
 
@@ -421,7 +428,7 @@ Deno.serve(async (req) => {
           if (!sit) {
             const { data } = await supabase
               .from('sits')
-              .select('id, title, city, start_date, end_date, cover_photo_url, user_id, status, accepting_applications, unpublished_at, accepts_sitter_pets, accepts_sitter_children')
+              .select('id, title, city, departement_code, country, start_date, end_date, cover_photo_url, user_id, status, accepting_applications, unpublished_at, accepts_sitter_pets, accepts_sitter_children')
               .eq('id', q.sit_id)
               .maybeSingle()
             if (data) {
@@ -480,6 +487,7 @@ Deno.serve(async (req) => {
 
         // 2h. Construit les items du gabarit
         const items: any[] = []
+        if (departementNames === null) departementNames = await loadDepartementNames(supabase)
         for (const s of top3) {
           const sit = s.sit
 
@@ -511,6 +519,9 @@ Deno.serve(async (req) => {
             sitId: sit.id,
             sitTitle: sit.title,
             city: sit.city,
+            // Lot LOC1 : « Commune, Département ou territoire » et distance lisible.
+            place: placeLabel({ city: sit.city, departementCode: sit.departement_code, country: sit.country }, departementNames) || undefined,
+            distanceLabel: distanceLabel(s.row.distance_km) ?? undefined,
             ownerFirstName: ownerProfile?.first_name,
             startDate: formatFrDate(sit.start_date),
             endDate: formatFrDate(sit.end_date),

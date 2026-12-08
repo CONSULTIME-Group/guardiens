@@ -65,11 +65,20 @@ export interface HomeListingPlaceInput {
   country?: string | null;
 }
 
-export const homeListingPlace = ({ city, departementCode, postalCode, country }: HomeListingPlaceInput): string => {
-  const c = homeCityDisplay(city);
+/**
+ * Lot LOC1 (08/12/2026) : département, territoire ou pays seul, même règle que
+ * homeListingPlace (« Polynésie française » pour 98716, « Morbihan » pour 56).
+ * Sert aux fiches d'annonce (« Pirae · Polynésie française »).
+ */
+export const homeListingArea = ({ departementCode, postalCode, country }: Omit<HomeListingPlaceInput, "city">): string | null => {
   const iso = (country ?? "FR").trim().toUpperCase() || "FR";
   const code = departementCode || (iso === "FR" || iso === "PF" || iso === "NC" ? homeDepartmentCodeFromPostal(postalCode) : null);
-  const area = homeDepartmentName(code) ?? (iso !== "FR" ? countryName(iso) : null);
+  return homeDepartmentName(code) ?? (iso !== "FR" ? countryName(iso) : null);
+};
+
+export const homeListingPlace = ({ city, departementCode, postalCode, country }: HomeListingPlaceInput): string => {
+  const c = homeCityDisplay(city);
+  const area = homeListingArea({ departementCode, postalCode, country });
   if (area && c && includesName(c, area)) return c;
   return formatCityDepartement(c, area);
 };
