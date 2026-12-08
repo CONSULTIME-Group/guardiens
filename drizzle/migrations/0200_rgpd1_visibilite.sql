@@ -183,6 +183,13 @@ CREATE OR REPLACE VIEW public.sitter_profiles_affinity WITH (security_barrier = 
   WHERE ((s.user_id = auth.uid()) OR ((p.account_status = 'active'::text)
     AND public.profile_visible_to_viewer(s.user_id, np.profile_visibility)));
 
+-- Verrou SEC : les vues restent en lecture seule côté client.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.public_profiles FROM anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.public_sitter_profiles FROM anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.public_helpers FROM anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.public_owner_profiles FROM anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.sitter_profiles_affinity FROM anon, authenticated;
+
 DROP POLICY IF EXISTS "Owner gallery photos are publicly readable" ON public.owner_gallery;
 CREATE POLICY "Owner gallery photos are publicly readable" ON public.owner_gallery
   FOR SELECT TO anon, authenticated
