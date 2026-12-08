@@ -13,7 +13,8 @@ describe("paquet du premier affichage (lot perf 4)", () => {
     ], { encoding: "utf8" });
     const r = JSON.parse(out.trim().split("\n").pop()!);
     expect(r.fileName).toMatch(/^assets\/boot-listings-[0-9a-f]{10}\.js$/);
-    expect(r.size).toBeLessThan(25_000);
+    // Lot RGPD1 (08/12/2026) : +0,6 ko pour la période visiteur (src/lib/sitPeriod.ts).
+    expect(r.size).toBeLessThan(25_500);
     expect(r.texts).toBe(true);
     expect(r.client).toBe(false);
   }, 60_000);
