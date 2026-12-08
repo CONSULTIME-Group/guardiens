@@ -1507,6 +1507,16 @@
           "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.admin_signals WHERE signal_type = 'suspicious_account' AND metadata->>'signal' = 'fast_apply' AND resolved_at IS NULL) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0201_lien1_lien_autre_compte.sql",
+      "description": "Lot LIEN1 du 08/12/2026 : un lien d'email rejoué sous un autre compte reçoit other_account avant consumed",
+      "checks": [
+        {
+          "name": "autre_compte_avant_consomme",
+          "sql": "SELECT position('IF p_caller IS NOT NULL AND p_caller <> r.user_id THEN' IN d) > 0 AND position('IF p_caller IS NOT NULL AND p_caller <> r.user_id THEN' IN d) < position('IF r.consumed_at IS NOT NULL THEN' IN d) AS ok FROM (SELECT pg_get_functiondef('public.consume_email_deep_link(text, uuid)'::regprocedure) AS d) f"
+        }
+      ]
     }
   ]
 }
