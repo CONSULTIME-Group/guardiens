@@ -15508,6 +15508,64 @@ export type Database = {
           },
         ]
       }
+      keys_member_settings: {
+        Row: {
+          show_grade: boolean
+          show_stamps: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          show_grade?: boolean
+          show_stamps?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          show_grade?: boolean
+          show_stamps?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keys_member_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "keys_member_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       legal_acceptances: {
         Row: {
           accepted_at: string
@@ -21111,6 +21169,22 @@ export type Database = {
           },
         ]
       }
+      keys_grade_stats: {
+        Row: {
+          facts: number | null
+          families: number | null
+          level: number | null
+          owner_level: number | null
+          owner_sits: number | null
+          points: number | null
+          published: boolean | null
+          returning_sitter: boolean | null
+          sitter_level: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       mass_email_click_rates: {
         Row: {
           click_rate_pct: number | null
@@ -21146,6 +21220,15 @@ export type Database = {
           tracked_count: number | null
           unique_clicks: number | null
           unique_opens: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      member_grades_public: {
+        Row: {
+          commune: string | null
+          level: number | null
+          user_id: string | null
         }
         ComputedFields: never
         Relationships: []
@@ -23996,6 +24079,21 @@ export type Database = {
         Returns: Json
       }
       keys_daily: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_grade_level: {
+        Args: {
+          p_facts: number
+          p_families: number
+          p_owner_sits: number
+          p_points: number
+          p_published: boolean
+          p_returning: boolean
+        }
+        Returns: {
+          level: number
+          owner_level: number
+          sitter_level: number
+        }[]
+      }
       keys_is_excluded: { Args: { p_user: string }; Returns: boolean }
       keys_log_error: {
         Args: {
@@ -24016,6 +24114,7 @@ export type Database = {
         }
         Returns: number
       }
+      keys_my_grade: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_review_published: {
         Args: {
           p_at: string
