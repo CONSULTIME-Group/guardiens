@@ -32,10 +32,10 @@ CREATE TABLE IF NOT EXISTS public.keys_member_settings (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-ALTER TABLE public.keys_member_settings ENABLE ROW LEVEL SECURITY;
-
 REVOKE ALL ON public.keys_member_settings FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.keys_member_settings TO authenticated;
+
+ALTER TABLE public.keys_member_settings ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS keys_member_settings_select_own ON public.keys_member_settings;
 CREATE POLICY keys_member_settings_select_own ON public.keys_member_settings
