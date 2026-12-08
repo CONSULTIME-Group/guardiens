@@ -13,6 +13,7 @@ import { AlmaSignature, AlmaIntro } from './_alma-signature.tsx'
 import { AlmaSignoff } from './_alma-signoff.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
+import { distanceLabel } from '../place-label.ts'
 
 const SITE_URL = 'https://guardiens.fr'
 
@@ -20,6 +21,10 @@ interface DigestItem {
   sitId: string
   sitTitle?: string
   city?: string
+  /** Lot LOC1 : « Commune, Département ou territoire » (« Pirae, Polynésie française »). */
+  place?: string
+  /** Lot LOC1 : « à 4 km de vous », ou « Une garde pour partir loin » au-delà de 200 km. */
+  distanceLabel?: string
   ownerFirstName?: string
   startDate?: string
   endDate?: string
@@ -71,6 +76,10 @@ interface Props {
   /** Libellé du lien (« Dire comment je me déplace », …). */
   opportunityCta?: string
 }
+
+/** Lot LOC1 : distance arrondie à l'entier, « Une garde pour partir loin » au-delà de 200 km. */
+const itemDistance = (item: DigestItem): string | null =>
+  item.distanceLabel || distanceLabel(item.distanceKm)
 
 const buildCtaUrl = (sitId: string) =>
   `${SITE_URL}/annonces/${sitId}?utm_source=email&utm_campaign=sitter_daily_digest&utm_medium=daily`
@@ -134,10 +143,10 @@ const SitterDailyDigestEmail = ({ sitterFirstName, items = [], isCatchup, canApp
 
             {item.sitTitle ? <Text style={cardTitle}>{item.sitTitle}</Text> : null}
 
-            {item.city || (item.startDate && item.endDate) ? (
+            {item.place || item.city || (item.startDate && item.endDate) ? (
               <Text style={cardLine}>
-                {item.city ? <strong>{item.city}</strong> : null}
-                {item.city && item.startDate ? ' · ' : null}
+                {item.place || item.city ? <strong>{item.place || item.city}</strong> : null}
+                {(item.place || item.city) && item.startDate ? ' · ' : null}
                 {item.startDate && item.endDate ? `du ${item.startDate} au ${item.endDate}` : null}
               </Text>
             ) : null}
@@ -150,13 +159,13 @@ const SitterDailyDigestEmail = ({ sitterFirstName, items = [], isCatchup, canApp
               </Text>
             ) : null}
 
-            {typeof item.affinityScore === 'number' || typeof item.distanceKm === 'number' ? (
+            {typeof item.affinityScore === 'number' || itemDistance(item) ? (
               <Text style={cardBadge}>
                 {typeof item.affinityScore === 'number'
                   ? `Affinité ${item.affinityScore}%${item.affinityTotal ? ` · ${item.affinityTotal}/7` : ''}`
                   : ''}
-                {typeof item.affinityScore === 'number' && typeof item.distanceKm === 'number' ? ' · ' : ''}
-                {typeof item.distanceKm === 'number' ? `à ${item.distanceKm} km de vous` : ''}
+                {typeof item.affinityScore === 'number' && itemDistance(item) ? ' · ' : ''}
+                {itemDistance(item) ?? ''}
               </Text>
             ) : null}
 

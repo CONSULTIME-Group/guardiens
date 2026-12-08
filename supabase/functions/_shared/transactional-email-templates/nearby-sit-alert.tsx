@@ -7,6 +7,7 @@ import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
 import { farSubject, isFarForRecipient } from '../far-listing.ts'
+import { roundDistanceKm } from '../place-label.ts'
 
 const SITE_URL = 'https://guardiens.fr'
 
@@ -108,7 +109,7 @@ const NearbySitAlertEmail = ({
             <Text style={text}>
               Une nouvelle garde vient d'être publiée dans votre secteur
               {city ? <> à <strong>{city}</strong></> : null}
-              {typeof distanceKm === 'number' ? <> (à environ {distanceKm} km de chez vous)</> : null}.
+              {typeof distanceKm === 'number' ? <> (à environ {roundDistanceKm(distanceKm)} km de chez vous)</> : null}.
             </Text>
           )}
 
