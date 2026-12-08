@@ -49,6 +49,8 @@ interface NotifPrefs {
   email_review_prompts: boolean;
   message_email_delay: string;
   profile_visibility: string;
+  /** Lot RGPD1 : choix de visibilité vu ou modifié. */
+  profile_visibility_seen_at?: string | null;
   show_last_seen: boolean;
 }
 
@@ -991,15 +993,25 @@ const PrivacySection = ({ prefs, onSave }: any) => (
   <section>
     <SectionHeader icon={EyeOff} title="Confidentialité" description="Qui peut voir votre profil et vos informations." />
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <Label className="text-sm">Qui peut voir mon profil</Label>
-        <Select value={prefs.profile_visibility} onValueChange={(v) => onSave({ profile_visibility: v })}>
-          <SelectTrigger className="w-full sm:w-56" aria-label="Qui peut voir mon profil"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tous les utilisateurs</SelectItem>
-            <SelectItem value="verified">Utilisateurs vérifiés</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="space-y-2">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <Label className="text-sm">Visibilité de mon profil</Label>
+          <Select value={prefs.profile_visibility} onValueChange={(v) => onSave({ profile_visibility: v, profile_visibility_seen_at: new Date().toISOString() })}>
+            <SelectTrigger className="w-full sm:w-72" aria-label="Visibilité de mon profil"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Visible par tous, y compris Google</SelectItem>
+              <SelectItem value="members">Seulement les membres connectés</SelectItem>
+              <SelectItem value="verified">Seulement les membres vérifiés</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {prefs.profile_visibility === "all"
+            ? "Votre prénom, votre photo, votre ville et votre présentation sont visibles par tous, y compris les moteurs de recherche. "
+            : "Votre profil n'est plus visible des visiteurs ni des moteurs de recherche (le retrait des résultats peut prendre quelques semaines). "}
+          Votre nom, votre email et votre adresse ne sont jamais publics.{" "}
+          <a href="/confidentialite#visibilite" className="text-primary hover:underline">Ce qui est visible publiquement</a>
+        </p>
       </div>
 
       <div className="flex items-center justify-between">

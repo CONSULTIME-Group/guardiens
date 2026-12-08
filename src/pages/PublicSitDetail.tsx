@@ -52,6 +52,7 @@ import { takeSitPrefetch } from "@/lib/sitPrefetch";
 import { deptCodeFromPostal } from "@/lib/sitLocation";
 import { DEPT_NAMES } from "@/lib/departments";
 import { buildSitTitle } from "@/lib/seoTitle";
+import { publicPeriodLabel } from "@/lib/sitPeriod";
 
 type ViewerType = "anonymous" | "gardien" | "proprio" | "owner_of_sit" | "admin";
 
@@ -466,6 +467,10 @@ const PublicSitDetail = () => {
   // Le masquage des dates est décidé côté serveur (get_public_sit) : les
   // colonnes start_date et end_date arrivent nulles, elles ne transitent pas.
   const hideDates = sit.dates_hidden === true;
+  // Lot RGPD1 : un visiteur non connecté reçoit la période, jamais les dates
+  // exactes d'une annonce ouverte (get_public_sit, migration 0200).
+  const membersOnlyDates = sit.dates_members_only === true;
+  const visitorPeriod = membersOnlyDates ? publicPeriodLabel(sit.period_label, sit.duration_days) : null;
 
 
 
@@ -504,6 +509,7 @@ const PublicSitDetail = () => {
  // visiteurs : elles révéleraient les périodes d'absence du foyer.
  const naturalDateLabel = (() => {
  if (hideDates) return isPastSit ? "Garde passée" : "Dates non communiquées";
+ if (membersOnlyDates) return visitorPeriod ?? "Période communiquée aux membres";
  if (!sit.start_date || !sit.end_date) return "Dates flexibles";
  const startDay = format(calendarDate(sit.start_date), "d MMMM", { locale: fr });
  const endDay = format(calendarDate(sit.end_date), "d MMMM yyyy", { locale: fr });
@@ -548,7 +554,7 @@ const PublicSitDetail = () => {
  const endFmt = hideDates || !sit.end_date ? "" : format(calendarDate(sit.end_date), "d MMMM yyyy", { locale: fr });
  const datesShort = startFmt && endFmt
    ? `du ${startFmt} au ${endFmt}`
-   : (hideDates ? (isPastSit ? "garde passée" : "annonce close") : "dates flexibles");
+   : (hideDates ? (isPastSit ? "garde passée" : "annonce close") : (membersOnlyDates && sit.period_label ? String(sit.period_label) : "dates flexibles"));
 
 
 
@@ -568,7 +574,7 @@ const PublicSitDetail = () => {
  : "";
  const datesPart = startFmt && endFmt
    ? `Du ${startFmt} au ${endFmt}.`
-   : (hideDates ? (isPastSit ? "Garde terminée." : "Annonce close.") : "Dates flexibles.");
+   : (hideDates ? (isPastSit ? "Garde terminée." : "Annonce close.") : (visitorPeriod ? `${visitorPeriod}.` : "Dates flexibles."));
 
 
  const cityPart = ownerCity ? `${ownerCity}. ` : "";

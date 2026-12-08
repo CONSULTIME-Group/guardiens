@@ -192,6 +192,8 @@ Deno.serve(async (req) => {
         ...corsHeaders,
         "Content-Type": "image/png",
         "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+        // Lot RGPD1 : l'image de partage d'un profil n'est pas indexée.
+        "X-Robots-Tag": "noindex",
       },
     });
   } catch (err) {

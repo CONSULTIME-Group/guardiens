@@ -32,19 +32,14 @@ function truncate(s: string, n: number): string {
   return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
 }
 
-function formatDateRange(start: string | null, end: string | null): string {
-  if (!start || !end) return "Dates flexibles";
-  try {
-    const s = new Date(start);
-    const e = new Date(end);
-    const months = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-    const sameYear = s.getFullYear() === e.getFullYear();
-    const left = `${s.getDate()} ${months[s.getMonth()]}${sameYear ? "" : " " + s.getFullYear()}`;
-    const right = `${e.getDate()} ${months[e.getMonth()]} ${e.getFullYear()}`;
-    return `${left} → ${right}`;
-  } catch {
-    return "Garde planifiée";
-  }
+const PERIOD_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+/** Lot RGPD1 : « Fin décembre 2026 », même découpage que get_public_sit. */
+function periodLabel(start: string | null | undefined): string {
+  const m = start ? /^(\d{4})-(\d{2})-(\d{2})/.exec(start) : null;
+  if (!m) return "Dates à convenir";
+  const d = +m[3];
+  const part = d <= 10 ? "Début " : d <= 20 ? "Mi-" : "Fin ";
+  return `${part}${PERIOD_MONTHS[+m[2] - 1]} ${m[1]}`;
 }
 
 /** Récupère une image distante en ArrayBuffer + mime. */
@@ -327,7 +322,9 @@ Deno.serve(async (req) => {
     const layout = bgDataUri && !download ? buildCoverPhotoLayout(bgDataUri) : buildLayout({
       title: truncate(sit.title || `Garde à ${owner?.city || "France"}`, 70),
       city: owner?.city || "France",
-      dates: formatDateRange(sit.start_date, sit.end_date),
+      // Lot RGPD1 : l'image est publique (download=1 compris, sans connexion) :
+      // elle porte la période, jamais les dates exactes.
+      dates: periodLabel(sit.start_date),
       petsLine,
       ownerFirstName: owner?.first_name || "Un membre",
       bgDataUri,
