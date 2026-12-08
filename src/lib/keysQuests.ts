@@ -26,6 +26,8 @@ export interface QuestContext {
   property_id?: string;
   invitation_id?: string;
   owner_first_name?: string;
+  /** Lot QDC1 : question du coin à laquelle répondre. */
+  question_id?: string;
 }
 
 export interface MemberQuest {
@@ -136,6 +138,11 @@ export function questWhy(quest: Pick<MemberQuest, "code" | "why" | "context">): 
       if (!n) break;
       const head = n > 1 ? `${n} candidatures attendent votre réponse` : "Une candidature attend votre réponse";
       return `${head}. Une réponse sous 72 heures rassure les gardiens qui ont postulé.`;
+    }
+    case "repondre_question": {
+      const title = (ctx.title ?? "").trim();
+      if (!title) break;
+      return city ? `« ${title} », une question posée à ${city}.` : `« ${title} », une question posée près de chez vous.`;
     }
     case "repondre_besoin": {
       const title = (ctx.title ?? "").trim();

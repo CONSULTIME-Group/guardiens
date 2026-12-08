@@ -228,7 +228,7 @@ const Publier = lazy(() => import("./pages/Publier"), "Publier");
 const SortieDetail = lazy(() => import("./pages/SortieDetail"), "SortieDetail");
 const SortiesAlertes = lazy(() => import("./pages/SortiesAlertes"), "SortiesAlertes");
 const QuestionDetail = lazy(() => import("./pages/QuestionDetail"), "QuestionDetail");
-const QuestionCreate = lazy(() => import("./pages/QuestionCreate"), "QuestionCreate");
+const QuestionsHub = lazy(() => import("./pages/QuestionsHub"), "QuestionsHub");
 const AdminSubscriptions = lazy(() => import("./pages/admin/AdminSubscriptions"), "AdminSubscriptions");
 const AdminLegal = lazy(() => import("./pages/admin/AdminLegal"), "AdminLegal");
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"), "AdminSettings");
@@ -390,6 +390,15 @@ const RegisterRedirect = () => {
 // Lot ES4 (16/11/2026) : /entraide rendait une 404 aux robots (Prerender suivait la
 // redirection côté client sans code HTTP). 301 déclaré à Prerender, paramètres gardés
 // pour le navigateur seulement.
+// Lot QDC1 (08/12/2026) : poser une question se fait dans la feuille de /questions ;
+// les paramètres de l'email (utm) suivent.
+const RedirectAskQuestion = () => {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  params.set("poser", "1");
+  return <Navigate to={`/questions?${params.toString()}`} replace />;
+};
+
 const RedirectEntraide = () => {
   const location = useLocation();
   return (
@@ -632,13 +641,13 @@ const AppRoutes = () => {
       <Route path="/petites-missions/grenoble" element={<MissionsCityPage citySlug="grenoble" />} />
       <Route path="/petites-missions/bordeaux" element={<MissionsCityPage citySlug="bordeaux" />} />
       <Route path="/petites-missions/:id" element={<SmallMissionDetail />} />
-      <Route path="/questions" element={<Navigate to="/petites-missions" replace />} />
+      <Route path="/questions" element={<PublicShellRoute><QuestionsHub /></PublicShellRoute>} />
       <Route path="/sorties" element={<PublicShellRoute><Sorties /></PublicShellRoute>} />
       <Route path="/sorties/proposer" element={<ProtectedRoute><SortieCreate /></ProtectedRoute>} />
       <Route path="/publier" element={<ProtectedRoute><AppLayout><Publier /></AppLayout></ProtectedRoute>} />
       <Route path="/sorties/alertes" element={<PublicShellRoute><SortiesAlertes /></PublicShellRoute>} />
       <Route path="/sorties/:slug" element={<PublicShellRoute><SortieDetail /></PublicShellRoute>} />
-      <Route path="/questions/nouvelle" element={<ProtectedRoute><AppLayout><QuestionCreate /></AppLayout></ProtectedRoute>} />
+      <Route path="/questions/nouvelle" element={<RedirectAskQuestion />} />
       <Route path="/questions/:id" element={<PublicShellRoute><QuestionDetail /></PublicShellRoute>} />
       <Route path="/profil/:id" element={<RedirectProfil />} />
       <Route path="/proprietaires/:id" element={<RedirectProprietaire />} />

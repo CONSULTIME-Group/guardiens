@@ -270,7 +270,8 @@ describe("textes vrais", () => {
   it("« Un trajet » remplace « Nourrir le chat » ; les entrées vers /questions sont retirées", () => {
     expect(ENTRAIDE_IDEAS.map((i) => i.label)).toContain("Un trajet");
     expect(ENTRAIDE_IDEAS.map((i) => i.label)).not.toContain("Nourrir le chat");
-    expect(read("src/App.tsx")).toContain('<Route path="/questions" element={<Navigate to="/petites-missions" replace />} />');
+    // Lot QDC1 (08/12/2026) : /questions redevient une page, « Questions du coin », quatrième onglet de l'entraide.
+    expect(read("src/App.tsx")).toContain('<Route path="/questions" element={<PublicShellRoute><QuestionsHub /></PublicShellRoute>} />');
     expect(read("src/pages/CreateSmallMission.tsx")).not.toContain("/questions/nouvelle");
     expect(read("src/pages/QuestionDetail.tsx")).not.toContain("tab=questions");
   });

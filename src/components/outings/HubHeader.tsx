@@ -195,4 +195,5 @@ export const HubBody = ({ before, list, after }: { before?: ReactNode; list: Rea
 
 /** Enveloppe commune : même largeur et mêmes marges dans les trois onglets (lot ES1 : 1 152 px pour la colonne de droite). */
 export const HUB_SHELL = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
-export const HUB_TABS = "mt-3 w-full max-w-md";
+/** Lot QDC1 (08/12/2026) : quatre onglets, 512 px au plus. */
+export const HUB_TABS = "mt-3 w-full max-w-lg";
