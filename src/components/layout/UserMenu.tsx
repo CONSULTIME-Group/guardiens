@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/hooks/useAdmin";
+import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -27,6 +28,7 @@ interface UserMenuProps {
 const UserMenu = ({ compact = false, className }: UserMenuProps) => {
   const { user, activeRole, logout } = useAuth();
   const { isAdmin } = useAdmin();
+  const keys = useKeysEnabled();
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -41,6 +43,7 @@ const UserMenu = ({ compact = false, className }: UserMenuProps) => {
     publicTo: isOwnerView ? `/gardiens/${user.id}?tab=proprio` : `/gardiens/${user.id}`,
     isSitterView: effectiveRole === "sitter",
     isAdmin,
+    keysEnabled: keys.enabled,
   });
 
   return (

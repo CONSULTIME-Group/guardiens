@@ -2,6 +2,7 @@ import {
   UserCircle2,
   Eye,
   Heart,
+  KeyRound,
   Star,
   CreditCard,
   Settings,
@@ -37,14 +38,19 @@ export const buildUserMenuEntries = (opts: {
   publicTo: string;
   isSitterView: boolean;
   isAdmin: boolean;
+  /** Lot CLE4b : « Mes récompenses », drapeau keys_enabled ouvert ou compte admin. */
+  keysEnabled?: boolean;
 }): UserMenuEntry[] => {
   const entries: UserMenuEntry[] = [
     { key: "profile", label: "Mon profil", icon: UserCircle2, to: opts.profileTo },
     { key: "public", label: "Mon profil public", icon: Eye, to: opts.publicTo },
     { key: "favorites", label: "Mes favoris", icon: Heart, to: "/favoris" },
     { key: "reviews", label: "Mes avis", icon: Star, to: "/mes-avis" },
-    "separator",
   ];
+  if (opts.keysEnabled) {
+    entries.push({ key: "rewards", label: "Mes récompenses", icon: KeyRound, to: "/recompenses" });
+  }
+  entries.push("separator");
   if (opts.isSitterView) {
     entries.push({
       key: "subscription",

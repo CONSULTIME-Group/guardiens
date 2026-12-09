@@ -32,6 +32,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   favoris: "Mes favoris",
   "mes-avis": "Mes avis",
   settings: "Paramètres",
+  recompenses: "Récompenses",
   "house-guide": "Guide de la maison",
   review: "Laisser un avis",
   inscription: "Inscription",
