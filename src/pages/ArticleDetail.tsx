@@ -1,4 +1,5 @@
 import PublicLoadError from "@/components/seo/ErrorPage";
+import { NearbyWalksBlock } from "@/components/walks/GuideWalksBlock";
 import ArticleBreedFiches from "@/components/breeds/ArticleBreedFiches";
 import FoundersLetterActions from "@/components/news/FoundersLetterActions";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
@@ -811,6 +812,11 @@ export default function ArticleDetail() {
  )}
  </div>
  </div>
+ )}
+
+ {/* Lot CLE5b2b : balades des membres autour de la ville de l'article. */}
+ {cityGuideSlug && article.city && (
+ <NearbyWalksBlock guideSlug={cityGuideSlug} city={article.city} source="article" />
  )}
 
  {!isGuide && article.tags.length > 0 && (

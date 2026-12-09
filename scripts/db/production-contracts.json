@@ -1890,7 +1890,7 @@
       "checks": [
         {
           "name": "cinq_releves",
-          "sql": "SELECT pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE ALL (ARRAY['%WHEN ''repondre_candidats''%', '%WHEN ''inviter_gardiens''%', '%WHEN ''guide_maison''%', '%WHEN ''laisser_avis''%', '%WHEN ''mener_coup_de_main''%']) AS ok"
+          "sql": "SELECT pg_get_functiondef(coalesce(to_regprocedure('public.keys_quest_profile_done_base(uuid, text, date)'), 'public.keys_quest_profile_done(uuid, text, date)'::regprocedure)) LIKE ALL (ARRAY['%WHEN ''repondre_candidats''%', '%WHEN ''inviter_gardiens''%', '%WHEN ''guide_maison''%', '%WHEN ''laisser_avis''%', '%WHEN ''mener_coup_de_main''%']) AS ok"
         },
         {
           "name": "releve_ferme",
@@ -1918,7 +1918,7 @@
       "checks": [
         {
           "name": "cinq_releves",
-          "sql": "SELECT pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE ALL (ARRAY['%WHEN ''repondre_candidats''%', '%WHEN ''inviter_gardiens''%', '%WHEN ''guide_maison''%', '%WHEN ''laisser_avis''%', '%WHEN ''mener_coup_de_main''%']) AS ok"
+          "sql": "SELECT pg_get_functiondef(coalesce(to_regprocedure('public.keys_quest_profile_done_base(uuid, text, date)'), 'public.keys_quest_profile_done(uuid, text, date)'::regprocedure)) LIKE ALL (ARRAY['%WHEN ''repondre_candidats''%', '%WHEN ''inviter_gardiens''%', '%WHEN ''guide_maison''%', '%WHEN ''laisser_avis''%', '%WHEN ''mener_coup_de_main''%']) AS ok"
         },
         {
           "name": "releve_ferme",
@@ -1948,7 +1948,7 @@
         },
         {
           "name": "deux_quetes",
-          "sql": "SELECT (SELECT count(*) FROM public.keys_quests WHERE code IN ('repondre_question', 'poser_question') AND famille = 'questions' AND points = 10 AND active) = 2 AND pg_get_functiondef('public.keys_quest_candidates(uuid, date)'::regprocedure) LIKE '%repondre_question%' AND pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE ALL (ARRAY['%WHEN ''poser_question''%', '%WHEN ''repondre_question''%']) AS ok"
+          "sql": "SELECT (SELECT count(*) FROM public.keys_quests WHERE code IN ('repondre_question', 'poser_question') AND famille = 'questions' AND points = 10 AND active) = 2 AND pg_get_functiondef(coalesce(to_regprocedure('public.keys_quest_candidates_base(uuid, date)'), 'public.keys_quest_candidates(uuid, date)'::regprocedure)) LIKE '%repondre_question%' AND pg_get_functiondef(coalesce(to_regprocedure('public.keys_quest_profile_done_base(uuid, text, date)'), 'public.keys_quest_profile_done(uuid, text, date)'::regprocedure)) LIKE ALL (ARRAY['%WHEN ''poser_question''%', '%WHEN ''repondre_question''%']) AS ok"
         }
       ]
     },
@@ -1974,7 +1974,7 @@
         },
         {
           "name": "deux_quetes",
-          "sql": "SELECT (SELECT count(*) FROM public.keys_quests WHERE code IN ('repondre_question', 'poser_question') AND famille = 'questions' AND points = 10 AND active) = 2 AND pg_get_functiondef('public.keys_quest_candidates(uuid, date)'::regprocedure) LIKE '%repondre_question%' AND pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE ALL (ARRAY['%WHEN ''poser_question''%', '%WHEN ''repondre_question''%']) AS ok"
+          "sql": "SELECT (SELECT count(*) FROM public.keys_quests WHERE code IN ('repondre_question', 'poser_question') AND famille = 'questions' AND points = 10 AND active) = 2 AND pg_get_functiondef(coalesce(to_regprocedure('public.keys_quest_candidates_base(uuid, date)'), 'public.keys_quest_candidates(uuid, date)'::regprocedure)) LIKE '%repondre_question%' AND pg_get_functiondef(coalesce(to_regprocedure('public.keys_quest_profile_done_base(uuid, text, date)'), 'public.keys_quest_profile_done(uuid, text, date)'::regprocedure)) LIKE ALL (ARRAY['%WHEN ''poser_question''%', '%WHEN ''repondre_question''%']) AS ok"
         }
       ]
     },
@@ -2223,6 +2223,20 @@
         {
           "name": "balades_membres_droits",
           "sql": "SELECT has_function_privilege('anon', 'public.get_city_walks(text, integer)', 'EXECUTE') AND has_function_privilege('anon', 'public.get_public_walk(text, text)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_member(jsonb, uuid, uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_thank(uuid)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.walk_guide_for(text, double precision, double precision)', 'EXECUTE') AND NOT has_table_privilege('anon', 'public.walk_thanks', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.walk_thanks', 'SELECT') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0219_cle5b2b_balades_suite.sql",
+      "description": "Balades, suite : fiches au sitemap, carte Le carnet de balades, quête Partagez votre balade",
+      "checks": [
+        {
+          "name": "balades_suite_base",
+          "sql": "SELECT obj_description('public.public_walk_sitemap'::regclass, 'pg_class') LIKE 'cle5b2b_balades_suite%' AND (SELECT active FROM public.keys_cards WHERE code = 'carnet_de_balades') AND (SELECT count(*) FROM public.keys_quests WHERE code = 'partager_balade' AND famille = 'balades' AND points = 10 AND active) = 1 AND pg_get_functiondef('public.keys_card_conditions(uuid)'::regprocedure) LIKE '%carnet_de_balades%' AND pg_get_functiondef('public.keys_quest_candidates(uuid, date)'::regprocedure) LIKE '%partager_balade%' AND pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE '%partager_balade%' AS ok"
+        },
+        {
+          "name": "balades_suite_droits",
+          "sql": "SELECT has_table_privilege('anon', 'public.public_walk_sitemap', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'public_walk_sitemap' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND NOT has_function_privilege('authenticated', 'public.keys_card_conditions_base(uuid)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_candidates_base(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_profile_done_base(uuid, text, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_card_conditions(uuid)', 'EXECUTE') AS ok"
         }
       ]
     }

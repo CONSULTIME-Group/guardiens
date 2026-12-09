@@ -25,6 +25,23 @@ export async function readEntraideCitySlugs(readAll, today = new Date()) {
   }
 }
 
+export async function readWalkSitemap(readAll, today = new Date()) {
+  try {
+    const rows = await readAll("public_walk_sitemap", "public_walk_sitemap", "guide_slug, slug, reviewed_at", "slug");
+    console.log(`[sitemap] balades : ${rows.length} fiches indexables`);
+    return rows.filter((w) => w.guide_slug && w.slug).map((w) => ({
+      loc: `/guides/${w.guide_slug}/balades/${w.slug}`,
+      // La relecture date la dernière version publiée du texte.
+      lastmod: normalizeLastmod(w.reviewed_at, today),
+      changefreq: "monthly",
+      priority: "0.6",
+    }));
+  } catch (e) {
+    console.warn(`[sitemap] balades : vue illisible (${e?.message ?? e}), aucune fiche listée`);
+    return [];
+  }
+}
+
 const PRIORITY_MAP = {
   guide_central: "0.9",
   ville: "0.9",
@@ -355,5 +372,10 @@ export async function collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWi
     priority: "0.7",
   }));
 
-  return { articles, seoCity, guides, depts, breeds, profiles, sits, associations, entraideMissions, projetMissions, entraideCities };
+  // Lot CLE5b2b (09/12/2026) : fiches de balade indexables (300 signes et une
+  // photo, règle de get_public_walk), lues dans la vue public_walk_sitemap
+  // (migration 0219). Vue absente ou illisible : aucune fiche, le build passe.
+  const walks = await readWalkSitemap(readAll, today);
+
+  return { articles, seoCity, guides, depts, breeds, profiles, sits, associations, entraideMissions, projetMissions, entraideCities, walks };
 }
