@@ -911,6 +911,13 @@
       "when": 1796801164337,
       "tag": "0129_rgpd2_droits_visiteur_sits",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1796808223598,
+      "tag": "0130_rgpd2_note_flexibilite_membres",
+      "breakpoints": true
     }
   ]
 }
