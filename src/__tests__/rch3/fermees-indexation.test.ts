@@ -30,8 +30,10 @@ describe("RCH3 · annonces fermées et indexation", () => {
 
   it("le sitemap et la fiche publique appliquent la règle de fin", () => {
     const data = read("supabase/functions/_shared/sitemap-data.js");
-    expect(data).toContain('"id, slug, title, updated_at, end_date, owner_message');
-    expect(data).toContain("if (isSitEndDatePast(s, today)) { rejected.terminee += 1; return false; }");
+    // Lot RGPD2 : end_date fermée aux visiteurs, la fin réelle vient de public_open_sits.has_ended.
+    expect(data).toContain('"id, slug, title, updated_at, owner_message');
+    expect(data).toContain('readAll("public_open_sits", "public_open_sits", "id, has_ended", "id")');
+    expect(data).toContain("if (s.has_ended === true || isSitEndDatePast(s, today)) { rejected.terminee += 1; return false; }");
     expect(read("src/pages/PublicSitDetail.tsx")).toContain("!isSitEndDatePast(sit, parisTodayForIndex()) && isSitRichEnough(sit)");
   });
 
