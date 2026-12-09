@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { feeLabel, outingCategory, outingDateLabel, outingPath, outingPlaceLine, outingState, placesLine, type PublicOuting } from "@/lib/outings";
+import { feeLabel, outingCategory, outingTagLabel, outingDateLabel, outingPath, outingPlaceLine, outingState, placesLine, type PublicOuting } from "@/lib/outings";
 
 /** Carte d'une sortie dans une liste : gouache de la catégorie, jour, lieu, places. */
 const OutingCard = ({ outing }: { outing: PublicOuting }) => {
@@ -10,7 +10,7 @@ const OutingCard = ({ outing }: { outing: PublicOuting }) => {
       <img src={category.art} alt={category.alt} width={84} height={84} loading="lazy" className="h-[84px] w-[84px] shrink-0 object-contain" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="self-start rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-          {category.label}
+          {outingTagLabel(outing)}
         </span>
         <h3 className="text-[17px] font-semibold leading-snug">
           <Link to={outingPath(outing.slug)} className="text-foreground no-underline hover:underline after:absolute after:inset-0">
