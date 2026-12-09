@@ -2091,6 +2091,24 @@
           "sql": "SELECT has_table_privilege('anon', 'public.public_outings', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'public_outings' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0215_cle4a_cartes_timbres.sql",
+      "description": "Cartes à débloquer et timbres des communes (Les clés), lecture du membre, vues publiques en lecture seule, tâche de nuit",
+      "checks": [
+        {
+          "name": "cartes_timbres",
+          "sql": "SELECT (SELECT count(*) FROM public.keys_cards) = 27 AND (SELECT count(*) FROM public.keys_cards WHERE active) = 25 AND EXISTS (SELECT 1 FROM public.keys_actions WHERE code = 'carte_debloquee') AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_ledger_rewards' AND NOT tgisinternal) AND obj_description('public.member_stamps_public'::regclass, 'pg_class') LIKE 'cle4a_cartes%' AS ok"
+        },
+        {
+          "name": "vues_recompenses_lecture_seule",
+          "sql": "SELECT has_table_privilege('anon', 'public.member_stamps_public', 'SELECT') AND has_table_privilege('anon', 'public.member_cards_public', 'SELECT') AND has_function_privilege('anon', 'public.keys_rewards_open_for(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_refresh_rewards(uuid, text)', 'EXECUTE') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name IN ('member_stamps_public', 'member_cards_public', 'keys_member_cards', 'keys_member_stamps', 'keys_cards') AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AS ok"
+        },
+        {
+          "name": "tache_de_nuit",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'keys-rewards-daily' AND schedule = '11 4 * * *') AS ok"
+        }
+      ]
     }
   ]
 }
