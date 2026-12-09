@@ -2239,6 +2239,20 @@
           "sql": "SELECT has_table_privilege('anon', 'public.public_walk_sitemap', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'public_walk_sitemap' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND NOT has_function_privilege('authenticated', 'public.keys_card_conditions_base(uuid)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_candidates_base(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_profile_done_base(uuid, text, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_card_conditions(uuid)', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0136_cle5b2b_balades_suite.sql",
+      "description": "Copie Lovable de 0219 : Balades, suite : fiches au sitemap, carte Le carnet de balades, quête Partagez votre balade",
+      "checks": [
+        {
+          "name": "balades_suite_base",
+          "sql": "SELECT obj_description('public.public_walk_sitemap'::regclass, 'pg_class') LIKE 'cle5b2b_balades_suite%' AND (SELECT active FROM public.keys_cards WHERE code = 'carnet_de_balades') AND (SELECT count(*) FROM public.keys_quests WHERE code = 'partager_balade' AND famille = 'balades' AND points = 10 AND active) = 1 AND pg_get_functiondef('public.keys_card_conditions(uuid)'::regprocedure) LIKE '%carnet_de_balades%' AND pg_get_functiondef('public.keys_quest_candidates(uuid, date)'::regprocedure) LIKE '%partager_balade%' AND pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE '%partager_balade%' AS ok"
+        },
+        {
+          "name": "balades_suite_droits",
+          "sql": "SELECT has_table_privilege('anon', 'public.public_walk_sitemap', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'public_walk_sitemap' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND NOT has_function_privilege('authenticated', 'public.keys_card_conditions_base(uuid)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_candidates_base(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_profile_done_base(uuid, text, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_card_conditions(uuid)', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
