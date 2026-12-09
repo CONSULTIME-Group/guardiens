@@ -2295,6 +2295,20 @@
           "sql": "SELECT has_table_privilege('anon', 'public.public_coin_stats', 'SELECT') AND NOT has_table_privilege('anon', 'public.public_coin_stats', 'REFERENCES') AND NOT has_table_privilege('anon', 'public.keys_coin_stats', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.keys_coin_stats', 'SELECT') AND NOT has_function_privilege('anon', 'public.keys_coin_refresh()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_coin_refresh()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_coin_events(timestamptz)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_my_coin()', 'EXECUTE') AND has_function_privilege('authenticated', 'public.keys_my_coin()', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0138_cle6_le_coin.sql",
+      "description": "Copie Lovable de 0221 : Le coin d'un guide (15 km, 90 jours), saison et objectif de saison, timbre de saison",
+      "checks": [
+        {
+          "name": "coin_base",
+          "sql": "SELECT obj_description('public.keys_coin_refresh()'::regprocedure, 'pg_proc') LIKE 'cle6_le_coin%' AND to_regclass('public.keys_coin_stats') IS NOT NULL AND to_regclass('public.keys_member_season_stamps') IS NOT NULL AND EXISTS (SELECT 1 FROM public.keys_actions WHERE code = 'objectif_coin' AND points = 20 AND active) AND EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'keys-coin-daily' AND schedule = '51 3 * * *') AND (SELECT count(*) FROM public.keys_coin_stats) > 0 AND pg_get_functiondef('public.keys_coin_refresh()'::regprocedure) LIKE ALL (ARRAY['%<= 15%', '%greatest(3, r.before_season + 2)%', '%objectif_coin%']) AS ok"
+        },
+        {
+          "name": "coin_droits",
+          "sql": "SELECT has_table_privilege('anon', 'public.public_coin_stats', 'SELECT') AND NOT has_table_privilege('anon', 'public.public_coin_stats', 'REFERENCES') AND NOT has_table_privilege('anon', 'public.keys_coin_stats', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.keys_coin_stats', 'SELECT') AND NOT has_function_privilege('anon', 'public.keys_coin_refresh()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_coin_refresh()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_coin_events(timestamptz)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_my_coin()', 'EXECUTE') AND has_function_privilege('authenticated', 'public.keys_my_coin()', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
