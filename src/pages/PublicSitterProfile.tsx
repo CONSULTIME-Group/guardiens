@@ -107,6 +107,7 @@ import { trackEvent } from "@/lib/analytics";
 import ProposeSitDialog from "@/components/sits/owner/ProposeSitDialog";
 import { groupSitterSkills } from "@/lib/sitterSkillGroups";
 import { usePublicGrade } from "@/hooks/useKeysGrades";
+import { usePublicCards, usePublicMenagerie } from "@/hooks/useKeysRewards";
 import { declaredHelpOffer, hasEntraideFacet, entraideOfferBandText, lastVisitLabel } from "@/lib/profileSignals";
 import {
   meetingPreferenceLabel,
@@ -251,6 +252,9 @@ export default function PublicSitterProfile() {
   const heroWeights = useHeroWeights();
   // Lot CLE2 : grade public (niveau 2 et plus), drapeau keys_enabled.
   const publicGrade = usePublicGrade(id);
+  // Lots CLE4b et CLE4c : ménagerie et cartes choisies, mêmes règles de visibilité.
+  const publicMenagerie = usePublicMenagerie(id);
+  const publicCards = usePublicCards(id);
 
   const [loading, setLoading] = useState(true);
   const [resolvedProfileId, setResolvedProfileId] = useState<string | undefined>(undefined);
@@ -1689,6 +1693,8 @@ export default function PublicSitterProfile() {
             statutGardien={isSitterFacet ? (reputation?.statut_gardien ?? null) : null}
             identityVerified={!!profile?.identity_verified}
             grade={publicGrade}
+            menagerie={isSitterFacet ? publicMenagerie : null}
+            cards={publicCards}
             hasActiveSubscription={isSitterFacet && hasActiveSubscription}
             emergencyActive={isSitterFacet && emergencyActive}
             cta={heroCta}

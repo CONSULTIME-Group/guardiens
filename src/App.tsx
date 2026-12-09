@@ -148,6 +148,7 @@ const OnboardingAffinity = lazy(() => import("./pages/OnboardingAffinity"), "Onb
 const AssociationsListing = lazy(() => import("./pages/AssociationsListing"), "AssociationsListing");
 const Ressources = lazy(() => import("./pages/Ressources"), "Ressources");
 const GradesGuardiens = lazy(() => import("./pages/GradesGuardiens"), "GradesGuardiens");
+const Recompenses = lazy(() => import("./pages/Recompenses"), "Recompenses");
 const ProjetsListing = lazy(() => import("./pages/ProjetsListing"), "ProjetsListing");
 const ProjetDetail = lazy(() => import("./pages/ProjetDetail"), "ProjetDetail");
 const CreateProjet = lazy(() => import("./pages/CreateProjet"), "CreateProjet");
@@ -744,6 +745,7 @@ const AppRoutes = () => {
         <Route path="/mon-abonnement" element={<MySubscription />} />
         <Route path="/favoris" element={<Favorites />} />
         <Route path="/mon-secteur" element={<MonSecteur />} />
+        <Route path="/recompenses" element={<Recompenses />} />
       </Route>
       <Route path="/planche-badges" element={<PlancheBadges />} />
       {import.meta.env.DEV && (

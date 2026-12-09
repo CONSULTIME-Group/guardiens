@@ -1,0 +1,161 @@
+/**
+ * Lot CLE4c (09/12/2026) : la ménagerie de « Les clés ».
+ *
+ * Textes et calculs d'affichage de keys_my_menagerie() et de la vue
+ * member_menagerie_public. Les animaux d'une garde sont ceux relevés au début
+ * de la garde (sit_pet_snapshots), pas les animaux actuels du logement.
+ */
+import { communeLabel } from "@/lib/keysGrades";
+
+export interface MenagerieRecordLongest { days: number; city: string | null; names: string[] }
+export interface MenagerieRecordTribe { count: number; city: string | null; by_species: Record<string, number> | null }
+export interface MenagerieRecordFirst {
+  date: string | null;
+  city: string | null;
+  pet: { name: string | null; species: string; breed: string | null } | null;
+}
+
+export interface SitterMenagerie {
+  animals: number;
+  by_species: Record<string, number>;
+  breeds: number;
+  days: number;
+  gardes: number;
+  communes: number;
+  since: string | null;
+  longest: MenagerieRecordLongest | null;
+  tribe: MenagerieRecordTribe | null;
+  first: MenagerieRecordFirst | null;
+}
+
+export interface OwnerPet { name: string | null; species: string; sitters: number; days: number | null; gardes: number }
+
+export interface MyMenagerie {
+  sitter: SitterMenagerie | null;
+  owner: { pets: OwnerPet[] } | null;
+  show_menagerie: boolean;
+}
+
+/** Espèces au pluriel, pour les pastilles de la ménagerie. */
+export const MENAGERIE_SPECIES_PLURAL: Record<string, string> = {
+  dog: "Chiens",
+  cat: "Chats",
+  horse: "Chevaux",
+  bird: "Oiseaux",
+  rodent: "Rongeurs",
+  fish: "Poissons",
+  reptile: "Reptiles",
+  farm_animal: "Animaux de ferme",
+  nac: "NAC",
+};
+
+const SPECIES_ONE: Record<string, [string, string]> = {
+  // [singulier, pluriel], minuscules, pour les phrases.
+  dog: ["chien", "chiens"],
+  cat: ["chat", "chats"],
+  horse: ["cheval", "chevaux"],
+  bird: ["oiseau", "oiseaux"],
+  rodent: ["rongeur", "rongeurs"],
+  fish: ["poisson", "poissons"],
+  reptile: ["reptile", "reptiles"],
+  farm_animal: ["animal de ferme", "animaux de ferme"],
+  nac: ["NAC", "NAC"],
+};
+
+const NUMBERS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze"];
+
+/** Nombre écrit en lettres jusqu'à douze, en chiffres au-delà. */
+export function spelled(n: number): string {
+  if (!Number.isInteger(n) || n < 0) return String(n);
+  return n <= 12 ? NUMBERS[n] : String(n);
+}
+
+const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+export function speciesCount(species: string, n: number): string {
+  const [one, many] = SPECIES_ONE[species] ?? ["animal", "animaux"];
+  return `${spelled(n)} ${n > 1 ? many : one}`;
+}
+
+/** « 14 animaux gardés · 5 races », ligne du profil public. */
+export function menagerieProfileLine(animals: number, breeds: number): string | null {
+  if (!animals || animals < 1) return null;
+  const a = `${animals} ${animals > 1 ? "animaux gardés" : "animal gardé"}`;
+  if (!breeds || breeds < 1) return a;
+  return `${a} · ${breeds} ${breeds > 1 ? "races" : "race"}`;
+}
+
+/** Pastilles par espèce, triées par nombre. */
+export function speciesChips(by: Record<string, number> | null | undefined): Array<{ species: string; label: string; count: number }> {
+  return Object.entries(by ?? {})
+    .filter(([, n]) => typeof n === "number" && n > 0)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([species, count]) => ({ species, label: MENAGERIE_SPECIES_PLURAL[species] ?? "Autres", count }));
+}
+
+/**
+ * La phrase pour sourire : « Huit chiens pour quatre chats : vous êtes plutôt
+ * team chiens. » Seulement quand chiens et chats sont là tous les deux.
+ */
+export function teamLine(by: Record<string, number> | null | undefined): string | null {
+  const dogs = by?.dog ?? 0;
+  const cats = by?.cat ?? 0;
+  if (dogs < 1 || cats < 1) return null;
+  const head = `${cap(speciesCount("dog", dogs))} pour ${speciesCount("cat", cats)}`;
+  if (dogs > cats) return `${head} : vous êtes plutôt team chiens.`;
+  if (cats > dogs) return `${head} : vous êtes plutôt team chats.`;
+  return `${head} : un cœur partagé, à égalité parfaite.`;
+}
+
+const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+/** « depuis mars », ou « depuis mars 2025 » pour une autre année. */
+export function sinceLabel(iso: string | null | undefined, today: Date = new Date()): string | null {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return null;
+  const y = Number(iso.slice(0, 4));
+  const m = Number(iso.slice(5, 7));
+  if (!(m >= 1 && m <= 12)) return null;
+  return y === today.getFullYear() ? `depuis ${MONTHS[m - 1]}` : `depuis ${MONTHS[m - 1]} ${y}`;
+}
+
+function monthLabel(iso: string | null | undefined, today: Date): string | null {
+  const s = sinceLabel(iso, today);
+  return s ? s.replace(/^depuis /, "en ") : null;
+}
+
+function joinNames(names: string[]): string {
+  const n = names.filter(Boolean);
+  if (n.length <= 1) return n[0] ?? "";
+  return `${n.slice(0, -1).join(", ")} et ${n[n.length - 1]}`;
+}
+
+export function recordLines(m: SitterMenagerie, today: Date = new Date()): Array<{ key: string; label: string; text: string }> {
+  const out: Array<{ key: string; label: string; text: string }> = [];
+  const place = (c: string | null) => communeLabel(c) ?? c ?? "";
+  if (m.longest && m.longest.days > 0 && m.gardes > 1) {
+    const where = m.longest.city ? ` à ${place(m.longest.city)}` : "";
+    const who = m.longest.names?.length ? `, avec ${joinNames(m.longest.names)}` : "";
+    out.push({ key: "longest", label: "La plus longue", text: `${m.longest.days} ${m.longest.days > 1 ? "jours" : "jour"}${where}${who}.` });
+  }
+  if (m.tribe && m.tribe.count >= 2) {
+    const where = m.tribe.city ? ` à ${place(m.tribe.city)}` : "";
+    const parts = speciesChips(m.tribe.by_species).map((c) => speciesCount(c.species, c.count));
+    const detail = parts.length > 1 ? `, ${joinNames(parts)}` : "";
+    out.push({ key: "tribe", label: "La plus grande tribu", text: `${m.tribe.count} animaux d'un coup${where}${detail}.` });
+  }
+  if (m.first?.pet?.name) {
+    const breed = m.first.pet.breed ? ` (${m.first.pet.breed.toLowerCase()})` : "";
+    const when = monthLabel(m.first.date, today);
+    out.push({ key: "first", label: "La première", text: `${m.first.pet.name}${breed}${when ? `, ${when}` : ""}.` });
+  }
+  return out;
+}
+
+/** Pendentif côté propriétaire : « Rio a eu 3 gardiens et 47 jours de garde. » */
+export function ownerPendantLine(p: OwnerPet): string | null {
+  const name = p.name?.trim();
+  if (!name || !p.sitters || p.sitters < 1) return null;
+  const sitters = `${p.sitters} ${p.sitters > 1 ? "gardiens" : "gardien"}`;
+  const days = p.days && p.days > 0 ? ` et ${p.days} ${p.days > 1 ? "jours" : "jour"} de garde` : "";
+  return `${name} a eu ${sitters}${days}.`;
+}

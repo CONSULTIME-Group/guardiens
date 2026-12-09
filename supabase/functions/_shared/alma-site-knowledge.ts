@@ -548,6 +548,7 @@ export const ALMA_KNOWLEDGE_EXCLUDED_ROUTES: string[] = [
   "/", // accueil, Alma y est déjà
   "/publier", // lot SORT9 : écran de choix, sans contenu propre
   "/grades", // lot CLE2 : page des grades, fermée avec le jeu « Les clés », décrite à son ouverture
+  "/recompenses", // lot CLE4b : page Récompenses, fermée avec le jeu « Les clés », décrite à son ouverture
   "*", // page introuvable
   // Légal
   "/cgu", "/cgs", "/confidentialite", "/mentions-legales", "/cookies",

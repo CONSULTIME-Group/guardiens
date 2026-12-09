@@ -388,6 +388,8 @@ export type EventType =
   | "dog_walk_opened"                            // Lot CLE5b1 : formulaire « balade préférée du chien » ouvert (source)
   | "dog_walk_saved"                             // Lot CLE5b1 : balade du chien enregistrée (shared, start_from_guide)
   | "dog_walk_login_clicked"                     // Lot CLE5b1 : visiteur, « Voir le départ et les conseils de la maison »
+  | "keys_rewards_viewed"                       // Lot CLE4b : ouverture de la page Récompenses (cartes, timbres)
+  | "keys_profile_cards_set"                    // Lot CLE4b : cartes choisies pour le profil (nombre)
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
   | "alma_empty_search_bubble_seen"             // Bulle empty search affichée (restrictive_filter, radius, zone_mode)
   | "alma_empty_search_action_clicked"          // Action empty search cliquée (action_id, restrictive_filter?, zone_mode, is_visitor)

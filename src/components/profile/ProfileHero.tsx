@@ -21,6 +21,7 @@ import { GradeBadgeOnPhoto, GradeLine } from "@/components/keys/GradeInfo";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { lastVisitLabel } from "@/lib/profileSignals";
+import { menagerieProfileLine } from "@/lib/keysMenagerie";
 
 export type HeroCtaVariant =
   | { kind: "own"; label?: string }
@@ -68,6 +69,10 @@ export interface ProfileHeroProps {
   open?: boolean;
   /** Lot CLE2 : grade public du membre (niveau 2 et plus), drapeau keys_enabled. */
   grade?: { level: number; commune: string | null } | null;
+  /** Lot CLE4c : « N animaux gardés · N races » (member_menagerie_public). */
+  menagerie?: { animals: number; breeds: number } | null;
+  /** Lot CLE4b : cartes choisies par le membre, trois au plus (member_cards_public). */
+  cards?: Array<{ code: string; titre: string }>;
 }
 
 /** Faits de la ligne secondaire, purs et testables. */
@@ -97,6 +102,7 @@ const ProfileHero = (p: ProfileHeroProps) => {
   // Loire-Atlantique » comme une limite à son département.
   const placeParts = [p.city, p.departmentName].filter(Boolean).join(", ");
   const place = placeParts ? (p.city ? `Habite à ${placeParts}` : placeParts) : "";
+  const menagerieLine = p.menagerie ? menagerieProfileLine(p.menagerie.animals, p.menagerie.breeds) : null;
   const eyebrow = p.facet === "sitter"
     ? "Garde de maisons et d'animaux"
     : p.facet === "owner" ? "Fait garder sa maison" : "Entraide";
@@ -252,6 +258,16 @@ const ProfileHero = (p: ProfileHeroProps) => {
                 )}
               </div>
               <GradeLine level={p.grade?.level} city={p.grade?.commune} firstName={p.firstName} />
+              {menagerieLine && (
+                <p className="mt-1 text-[13.5px] font-semibold text-[#8A5D3B] font-body" data-testid="hero-menagerie">{menagerieLine}</p>
+              )}
+              {(p.cards?.length ?? 0) > 0 && (
+                <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Cartes choisies" data-testid="hero-cards">
+                  {p.cards!.slice(0, 3).map((c) => (
+                    <li key={c.code} className="rounded-full border border-[#E4D3BF] bg-[#F6EFE6] px-2.5 py-0.5 text-[12.5px] text-foreground">{c.titre}</li>
+                  ))}
+                </ul>
+              )}
               {place && <p className="mt-1 text-[15px] text-foreground font-body" data-hero-place>{place}</p>}
               {facts.length > 0 && !v2 && (
                 <p className="mt-1 text-[13.5px] text-muted-foreground font-body">{facts.join(" · ")}</p>

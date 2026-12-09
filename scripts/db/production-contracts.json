@@ -2169,6 +2169,20 @@
           "sql": "SELECT NOT has_table_privilege('anon', 'public.walks', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'walks' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND has_function_privilege('anon', 'public.get_property_walk(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_dog(uuid, jsonb)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_review(uuid, text, text)', 'EXECUTE') AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.walks'::regclass) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0217_cle4c_menagerie.sql",
+      "description": "Ménagerie de « Les clés » : animaux relevés au début de la garde, ménagerie du membre, ligne publique animaux et races",
+      "checks": [
+        {
+          "name": "menagerie_base",
+          "sql": "SELECT obj_description('public.sit_pet_snapshots'::regclass, 'pg_class') LIKE 'cle4c_menagerie%' AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_sit_pets' AND NOT tgisinternal) AND EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.keys_member_settings'::regclass AND attname = 'show_menagerie' AND NOT attisdropped) AS ok"
+        },
+        {
+          "name": "menagerie_droits",
+          "sql": "SELECT NOT has_table_privilege('anon', 'public.sit_pet_snapshots', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.sit_pet_snapshots', 'SELECT') AND has_table_privilege('anon', 'public.member_menagerie_public', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'member_menagerie_public' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND has_function_privilege('authenticated', 'public.keys_my_menagerie()', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_my_menagerie()', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
