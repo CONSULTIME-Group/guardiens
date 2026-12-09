@@ -21422,15 +21422,79 @@ export type Database = {
           },
         ]
       }
+      walk_thanks: {
+        Row: {
+          created_at: string
+          user_id: string
+          walk_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+          walk_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+          walk_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "walk_thanks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "walk_thanks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walk_thanks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walk_thanks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walk_thanks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "walk_thanks_walk_id_fkey"
+            columns: ["walk_id"]
+            isOneToOne: false
+            referencedRelation: "walks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       walks: {
         Row: {
           author_id: string
+          auto_flags: string[]
           body: string
           city: string
           created_at: string
           departement_code: string | null
           distance_band: string | null
           duration_min: number
+          guide_slug: string | null
           id: string
           kind: string
           leash: string
@@ -21451,18 +21515,21 @@ export type Database = {
           start_lng: number
           start_place_id: string | null
           status: string
+          thanks_count: number
           updated_at: string
           water: boolean
         }
         ComputedFields: never
         Insert: {
           author_id: string
+          auto_flags?: string[]
           body: string
           city: string
           created_at?: string
           departement_code?: string | null
           distance_band?: string | null
           duration_min: number
+          guide_slug?: string | null
           id?: string
           kind: string
           leash?: string
@@ -21483,17 +21550,20 @@ export type Database = {
           start_lng: number
           start_place_id?: string | null
           status?: string
+          thanks_count?: number
           updated_at?: string
           water?: boolean
         }
         Update: {
           author_id?: string
+          auto_flags?: string[]
           body?: string
           city?: string
           created_at?: string
           departement_code?: string | null
           distance_band?: string | null
           duration_min?: number
+          guide_slug?: string | null
           id?: string
           kind?: string
           leash?: string
@@ -21514,6 +21584,7 @@ export type Database = {
           start_lng?: number
           start_place_id?: string | null
           status?: string
+          thanks_count?: number
           updated_at?: string
           water?: boolean
         }
@@ -24604,6 +24675,10 @@ export type Database = {
         }
         Returns: Json
       }
+      get_city_walks: {
+        Args: { p_guide_slug: string; p_limit?: number }
+        Returns: Json
+      }
       get_content_stats: {
         Args: { p_city_slug?: string; p_department_slug?: string }
         Returns: Json
@@ -24818,6 +24893,10 @@ export type Database = {
           missions_entraide: number
           total_inscrits: number
         }[]
+      }
+      get_public_walk: {
+        Args: { p_guide_slug: string; p_slug: string }
+        Returns: Json
       }
       get_signup_funnel_metrics: {
         Args: { p_period_days?: number }
@@ -26073,13 +26152,23 @@ export type Database = {
       }
       valid_other_passions: { Args: { p: string[] }; Returns: boolean }
       valid_travel_zones: { Args: { z: string[] }; Returns: boolean }
+      walk_admin_queue: { Args: Record<PropertyKey, never>; Returns: Json }
       walk_clean_text: { Args: { p_text: string }; Returns: string }
+      walk_guide_for: {
+        Args: { p_city: string; p_lat: number; p_lng: number }
+        Returns: string
+      }
+      walk_my_member_walks: { Args: Record<PropertyKey, never>; Returns: Json }
       walk_review: {
         Args: { p_decision: string; p_note?: string; p_walk: string }
         Returns: Json
       }
       walk_save_dog: {
         Args: { p_property: string; p_walk: Json }
+        Returns: Json
+      }
+      walk_save_member: {
+        Args: { p_sit?: string; p_walk: Json; p_walk_id?: string }
         Returns: Json
       }
       walk_start_places: {
@@ -26093,6 +26182,7 @@ export type Database = {
           name: string
         }[]
       }
+      walk_thank: { Args: { p_walk: string }; Returns: number }
       withdraw_my_accepted_response: {
         Args: { p_mission_id: string }
         Returns: Json
