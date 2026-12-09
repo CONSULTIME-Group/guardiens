@@ -253,12 +253,24 @@ export async function collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWi
     fetchOrCache(
       "public_sits", cache,
       null, // relue à chaque build (SEO-3)
-      () => readAll("sits", "sits", "id, slug, title, updated_at, end_date, owner_message, daily_routine, specific_expectations", "id", q => q.eq("status", "published").eq("accepting_applications", true)),
+      // Lot RGPD2 (09/12/2026) : end_date est fermée aux visiteurs ; la fin
+      // réelle se lit par public_open_sits.has_ended (jour de Paris), les
+      // textes restent lus sur les colonnes ouvertes de sits. Lire end_date
+      // avec la clé publique faisait échouer le build (« permission denied
+      // for table sits ») et toute publication depuis la migration 0212.
+      async () => {
+        const [rows, open] = await Promise.all([
+          readAll("sits", "sits", "id, slug, title, updated_at, owner_message, daily_routine, specific_expectations", "id", q => q.eq("status", "published").eq("accepting_applications", true)),
+          readAll("public_open_sits", "public_open_sits", "id, has_ended", "id"),
+        ]);
+        const ended = new Map(open.map(o => [o.id, o.has_ended === true]));
+        return rows.map(s => ({ ...s, has_ended: ended.has(s.id) ? ended.get(s.id) : true }));
+      },
       rows => {
         const rejected = { titre_trop_court: 0, contenu_insuffisant: 0, terminee: 0 };
         const today = parisTodayForIndex();
         const kept = rows.filter(s => {
-          if (isSitEndDatePast(s, today)) { rejected.terminee += 1; return false; }
+          if (s.has_ended === true || isSitEndDatePast(s, today)) { rejected.terminee += 1; return false; }
           const reason = sitRichnessRejectionReason(s);
           if (reason) { rejected[reason] += 1; return false; }
           return true;
