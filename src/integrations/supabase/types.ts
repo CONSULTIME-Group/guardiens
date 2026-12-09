@@ -15833,6 +15833,7 @@ export type Database = {
       keys_member_settings: {
         Row: {
           show_grade: boolean
+          show_menagerie: boolean
           show_stamps: boolean
           updated_at: string
           user_id: string
@@ -15840,12 +15841,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           show_grade?: boolean
+          show_menagerie?: boolean
           show_stamps?: boolean
           updated_at?: string
           user_id: string
         }
         Update: {
           show_grade?: boolean
+          show_menagerie?: boolean
           show_stamps?: boolean
           updated_at?: string
           user_id?: string
@@ -20023,6 +20026,59 @@ export type Database = {
         }
         Relationships: []
       }
+      sit_pet_snapshots: {
+        Row: {
+          breed: string | null
+          captured_at: string
+          name: string | null
+          origin: string
+          pet_id: string
+          sit_id: string
+          species: string
+        }
+        ComputedFields: never
+        Insert: {
+          breed?: string | null
+          captured_at?: string
+          name?: string | null
+          origin?: string
+          pet_id: string
+          sit_id: string
+          species: string
+        }
+        Update: {
+          breed?: string | null
+          captured_at?: string
+          name?: string | null
+          origin?: string
+          pet_id?: string
+          sit_id?: string
+          species?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sit_pet_snapshots_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sit_pet_snapshots_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sit_pet_snapshots_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sit_status_history: {
         Row: {
           changed_at: string
@@ -21983,6 +22039,15 @@ export type Database = {
           confirmed_facts: number | null
           last_event_at: string | null
           points: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      member_menagerie_public: {
+        Row: {
+          animals: number | null
+          breeds: number | null
           user_id: string | null
         }
         ComputedFields: never
@@ -25019,6 +25084,7 @@ export type Database = {
         Returns: number
       }
       keys_my_grade: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_my_menagerie: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_quests: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_rewards: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_quest_best_streak: { Args: { p_user: string }; Returns: number }
@@ -25074,6 +25140,10 @@ export type Database = {
           p_owner: string
           p_sit: string
         }
+        Returns: number
+      }
+      keys_snapshot_sit_pets: {
+        Args: { p_origin?: string; p_sit: string }
         Returns: number
       }
       keys_week_start: { Args: { p_at?: string }; Returns: string }
