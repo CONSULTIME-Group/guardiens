@@ -16,7 +16,8 @@ JOIN public.city_guides g ON g.slug = w.guide_slug AND g.published
 WHERE w.status = 'publiee' AND w.slug IS NOT NULL
   AND char_length(w.body) >= 300 AND cardinality(w.photos) >= 1;
 COMMENT ON VIEW public.public_walk_sitemap IS 'cle5b2b_balades_suite : fiches de balade indexables pour le sitemap';
-REVOKE ALL ON public.public_walk_sitemap FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.public_walk_sitemap FROM PUBLIC;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.public_walk_sitemap FROM anon, authenticated;
 GRANT SELECT ON public.public_walk_sitemap TO anon, authenticated;
 GRANT ALL ON public.public_walk_sitemap TO service_role;
 

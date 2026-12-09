@@ -26,7 +26,7 @@ describe("migration 0219", () => {
   it("vue du sitemap en lecture seule, même seuil que la fiche", () => {
     expect(migration).toMatch(/char_length\(w\.body\) >= 300 AND cardinality\(w\.photos\) >= 1/);
     expect(migration).toContain("GRANT SELECT ON public.public_walk_sitemap TO anon, authenticated;");
-    expect(migration).toContain("REVOKE ALL ON public.public_walk_sitemap FROM PUBLIC, anon, authenticated;");
+    expect(migration).toContain("REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.public_walk_sitemap FROM anon, authenticated;");
   });
 
   it("aucune écriture sans WHERE", () => {
