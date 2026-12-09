@@ -23337,6 +23337,16 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      public_walk_sitemap: {
+        Row: {
+          guide_slug: string | null
+          reviewed_at: string | null
+          slug: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       seo_couverture_manquante: {
         Row: {
           code_departement: string | null
@@ -25110,6 +25120,12 @@ export type Database = {
           code: string
         }[]
       }
+      keys_card_conditions_base: {
+        Args: { p_user: string }
+        Returns: {
+          code: string
+        }[]
+      }
       keys_check_quests: {
         Args: { p_user: string; p_week?: string }
         Returns: number
@@ -25175,7 +25191,19 @@ export type Database = {
           priority: number
         }[]
       }
+      keys_quest_candidates_base: {
+        Args: { p_user: string; p_week: string }
+        Returns: {
+          code: string
+          context: Json
+          priority: number
+        }[]
+      }
       keys_quest_profile_done: {
+        Args: { p_code: string; p_user: string; p_week: string }
+        Returns: boolean
+      }
+      keys_quest_profile_done_base: {
         Args: { p_code: string; p_user: string; p_week: string }
         Returns: boolean
       }
