@@ -6,6 +6,7 @@
  * de la garde (sit_pet_snapshots), pas les animaux actuels du logement.
  */
 import { communeLabel } from "@/lib/keysGrades";
+import { REGION_NAMES } from "@/lib/regions";
 
 export interface MenagerieRecordLongest { days: number; city: string | null; names: string[] }
 export interface MenagerieRecordTribe { count: number; city: string | null; by_species: Record<string, number> | null }
@@ -158,4 +159,38 @@ export function ownerPendantLine(p: OwnerPet): string | null {
   const sitters = `${p.sitters} ${p.sitters > 1 ? "gardiens" : "gardien"}`;
   const days = p.days && p.days > 0 ? ` et ${p.days} ${p.days > 1 ? "jours" : "jour"} de garde` : "";
   return `${name} a eu ${sitters}${days}.`;
+}
+
+/** Lot CLE4b : régions des timbres (valeurs de keys_region), libellés repris de src/lib/regions.ts. */
+const STAMP_REGION_CODES: Record<string, string> = {
+  auvergne_rhone_alpes: "ARA",
+  bourgogne_franche_comte: "BFC",
+  bretagne: "BRE",
+  centre_val_de_loire: "CVL",
+  corse: "COR",
+  grand_est: "GES",
+  hauts_de_france: "HDF",
+  ile_de_france: "IDF",
+  normandie: "NOR",
+  nouvelle_aquitaine: "NAQ",
+  occitanie: "OCC",
+  pays_de_la_loire: "PDL",
+  provence_alpes_cote_d_azur: "PAC",
+  outre_mer: "DOM",
+};
+
+export const STAMP_REGION_LABELS: Record<string, string> = Object.fromEntries(
+  Object.entries(STAMP_REGION_CODES).map(([k, code]) => [k, REGION_NAMES[code]]),
+);
+
+export function stampRegionLabel(region: string | null | undefined): string {
+  return (region && STAMP_REGION_LABELS[region]) || "Autres lieux";
+}
+
+export function stampImage(region: string | null | undefined): string | null {
+  return region && STAMP_REGION_LABELS[region] ? `/cles/timbres/${region}.webp` : null;
+}
+
+export function cardImage(code: string): string {
+  return `/cles/cartes/${code}.webp`;
 }
