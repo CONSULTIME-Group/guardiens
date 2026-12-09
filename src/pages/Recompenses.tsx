@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { GRADES_PAGE_PATH } from "@/lib/keysGrades";
 import {
   cardImage,
+  groupStamps,
   stampImage,
   stampRegionLabel,
   menagerieProfileLine,
@@ -35,6 +36,7 @@ import {
   type MyMenagerie,
 } from "@/lib/keysMenagerie";
 import { trackEvent } from "@/lib/analytics";
+import FranceStampsMap from "@/components/keys/FranceStampsMap";
 
 export const PROFILE_CARDS_MAX = 3;
 const card = "rounded-[22px] bg-card border border-border p-[22px]";
@@ -237,16 +239,7 @@ export function CardsSection({ cards, onSave, saving }: { cards: RewardCard[]; o
   );
 }
 
-export function groupStamps(stamps: RewardStamp[]): Array<{ region: string; label: string; communes: string[] }> {
-  const map = new Map<string, string[]>();
-  for (const s of stamps) {
-    const r = s.region || "inconnue";
-    map.set(r, [...(map.get(r) ?? []), s.commune]);
-  }
-  return [...map.entries()]
-    .map(([region, communes]) => ({ region, label: stampRegionLabel(region), communes }))
-    .sort((a, b) => b.communes.length - a.communes.length || a.label.localeCompare(b.label, "fr"));
-}
+export { groupStamps };
 
 export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
   const settings = useRewardsSettings();
@@ -281,6 +274,11 @@ export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {stamps.length > 0 && (
+        <div className="mt-[14px]">
+          <FranceStampsMap stamps={stamps} />
         </div>
       )}
       <p className="mt-[12px] text-[13px] leading-snug text-muted-foreground">
