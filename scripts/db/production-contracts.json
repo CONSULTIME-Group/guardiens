@@ -2152,7 +2152,7 @@
         },
         {
           "name": "balades_droits",
-          "sql": "SELECT NOT has_table_privilege('anon', 'public.walks', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.walks', 'INSERT') AND NOT has_table_privilege('authenticated', 'public.walks', 'UPDATE') AND has_function_privilege('anon', 'public.get_property_walk(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_dog(uuid, jsonb)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_review(uuid, text, text)', 'EXECUTE') AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.walks'::regclass) AS ok"
+          "sql": "SELECT NOT has_table_privilege('anon', 'public.walks', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'walks' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND has_function_privilege('anon', 'public.get_property_walk(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_dog(uuid, jsonb)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_review(uuid, text, text)', 'EXECUTE') AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.walks'::regclass) AS ok"
         }
       ]
     }
