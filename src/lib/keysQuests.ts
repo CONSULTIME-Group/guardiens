@@ -28,6 +28,8 @@ export interface QuestContext {
   owner_first_name?: string;
   /** Lot QDC1 : question du coin à laquelle répondre. */
   question_id?: string;
+  /** Lot CLE5b2b : guide de la ville où partager sa balade. */
+  guide_slug?: string;
 }
 
 export interface MemberQuest {
@@ -160,6 +162,10 @@ export function questWhy(quest: Pick<MemberQuest, "code" | "why" | "context">): 
       const title = (ctx.title ?? "").trim();
       if (!title) break;
       return `« ${title} » : une fois le coup de main fait, l'auteur du besoin le marque terminé et il compte pour vous deux.`;
+    }
+    case "partager_balade": {
+      if (!city) break;
+      return `Le parcours que vous aimez faire avec un chien rejoint le guide de ${city}, après relecture.`;
     }
     case "rejoindre_sortie": {
       const title = (ctx.title ?? "").trim();

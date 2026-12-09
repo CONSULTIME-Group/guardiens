@@ -80,3 +80,39 @@ export default function GuideWalksBlock({ guideSlug, city }: { guideSlug: string
     </section>
   );
 }
+
+/**
+ * Lot CLE5b2b (09/12/2026) : les balades d'un guide sur la page
+ * /house-sitting de la commune et sous un article relié à une ville.
+ * Trois balades au plus (15 km du centre du guide, get_city_walks) ; rien
+ * tant qu'aucune balade n'est publiée (l'invitation reste propre au guide).
+ */
+export function NearbyWalksBlock({ guideSlug, city, source }: { guideSlug: string; city: string; source: "city_page" | "article" }) {
+  const { data } = useQuery({
+    queryKey: ["city-walks", guideSlug, 3],
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    queryFn: () => fetchCityWalks(guideSlug, 3),
+  });
+  const walks = data?.walks ?? [];
+  if (walks.length === 0) return null;
+  const total = data?.total ?? walks.length;
+  const onGuide = () => { try { void trackEvent("walk_block_clicked", { metadata: { source, guide: guideSlug } }); } catch { /* facultatif */ } };
+  return (
+    <section className="mt-10 border-t border-border pt-8" data-testid="nearby-walks" data-source={source}>
+      <h2 className="font-heading text-xl font-semibold text-foreground">Balades avec un chien autour de {city}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Proposées par nos membres, relues par l'équipe.</p>
+      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {walks.map((w) => <WalkCard key={`${w.guide_slug}-${w.slug}`} w={w} />)}
+      </ul>
+      <Link
+        to={`/guides/${guideSlug}`}
+        onClick={onGuide}
+        className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
+        data-testid="nearby-walks-guide"
+      >
+        {total > walks.length ? `Les ${total} balades du guide de ${city}` : `Le guide de ${city} avec son chien`}
+      </Link>
+    </section>
+  );
+}

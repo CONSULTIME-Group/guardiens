@@ -158,6 +158,59 @@ assert.equal((await one(`SELECT public.walk_thank($1) AS n`, [w1.id])).n, 2);
 assert.equal(Number((await one(`SELECT count(*) AS n FROM keys_ledger WHERE user_id = $1 AND action_code = 'merci_recu'`, [claire])).n), 2);
 ok('merci : un par membre, jamais sur sa propre balade, un point par merci');
 
+// 7. Lot CLE5b2b (migration 0219) : sitemap, carte « Le carnet de balades »,
+// quête « Partagez votre balade ». Fonctions de 0210 et 0215 remplacées par
+// des doublures, renommées en _base par la migration.
+await db.exec(`
+ALTER TABLE profiles ADD COLUMN city text, ADD COLUMN role text;
+UPDATE profiles SET city = 'Lyon', role = 'sitter' WHERE first_name = 'Claire';
+UPDATE profiles SET city = 'Lyon', role = 'owner' WHERE first_name IN ('Marc', 'Paul');
+CREATE TABLE pets(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), property_id uuid, species text);
+CREATE TABLE public.keys_cards(code text PRIMARY KEY, active boolean);
+INSERT INTO public.keys_cards VALUES ('carnet_de_balades', false), ('cle_confiee', true);
+CREATE TABLE public.keys_quests(code text PRIMARY KEY, famille text, role text, title text, why text, points int, cta_label text,
+  cta_href text, completion_kind text, completion_actions text[], priority int, season_start date, season_end date, active boolean DEFAULT true);
+CREATE FUNCTION public.keys_card_conditions(p_user uuid) RETURNS TABLE(code text) LANGUAGE sql STABLE AS $f$ SELECT 'cle_confiee'::text $f$;
+CREATE FUNCTION public.keys_quest_candidates(p_user uuid, p_week date) RETURNS TABLE (code text, priority integer, context jsonb)
+  LANGUAGE sql STABLE AS $f$ SELECT 'lancer'::text, 70, '{}'::jsonb $f$;
+CREATE FUNCTION public.keys_quest_profile_done(p_user uuid, p_code text, p_week date) RETURNS boolean LANGUAGE sql STABLE AS $f$ SELECT p_code = 'lancer' $f$;
+`);
+await db.exec(read('0219_cle5b2b_balades_suite.sql'));
+await as(admin);
+const copy = async (city, slug, extra = {}) => {
+  await db.query(`INSERT INTO walks SELECT (jsonb_populate_record(w, $2::jsonb)).* FROM walks w WHERE w.id = $1`,
+    [w1.id, JSON.stringify({ id: crypto.randomUUID(), city, slug, ...extra })]);
+};
+assert.equal(Number((await one(`SELECT count(*) AS n FROM public_walk_sitemap`)).n), 0);
+await copy('Écully', 'ecully-balade', { body: 'x'.repeat(320), photos: [photo] });
+const sm = (await db.query(`SELECT guide_slug, slug FROM public_walk_sitemap`)).rows;
+assert.deepEqual(sm, [{ guide_slug: 'lyon', slug: 'ecully-balade' }]);
+ok('sitemap : seule la fiche de 300 signes avec une photo');
+
+const cards = async (u) => (await db.query(`SELECT code FROM public.keys_card_conditions($1)`, [u])).rows.map((x) => x.code).sort();
+assert.deepEqual(await cards(claire), ['cle_confiee']);
+await copy('Caluire-et-Cuire', 'caluire-balade');
+assert.deepEqual(await cards(claire), ['carnet_de_balades', 'cle_confiee']);
+assert.equal((await one(`SELECT active FROM keys_cards WHERE code = 'carnet_de_balades'`)).active, true);
+ok('carte « Le carnet de balades » : balades publiées dans 3 communes, conditions de 0215 gardées');
+
+const week = (await one(`SELECT date_trunc('week', now() AT TIME ZONE 'Europe/Paris')::date AS w`)).w;
+const quests = async (u) => (await db.query(`SELECT code, context FROM public.keys_quest_candidates($1, $2)`, [u, week])).rows;
+assert.deepEqual((await quests(claire)).map((x) => x.code), ['lancer']);
+assert.deepEqual((await quests(marc)).map((x) => x.code), ['lancer']);
+const prop = (await one(`INSERT INTO properties(user_id) VALUES ($1) RETURNING id`, [marc])).id;
+await db.query(`INSERT INTO pets(property_id, species) VALUES ($1, 'dog')`, [prop]);
+const mq = await quests(marc);
+assert.deepEqual(mq.map((x) => x.code), ["partager_balade", "lancer"]);
+assert.deepEqual(mq[0].context, { guide_slug: 'lyon', city: 'Lyon' });
+ok('quête : membre avec un chien ou gardien, guide trouvé, aucune balade en attente (Claire en a deux)');
+
+const done = async (u, c) => (await one(`SELECT public.keys_quest_profile_done($1, $2, $3) AS d`, [u, c, week])).d;
+assert.equal(await done(marc, 'partager_balade'), false);
+assert.equal(await done(claire, 'partager_balade'), true);
+assert.equal(await done(marc, 'lancer'), true);
+ok('quête faite à l\'envoi d\'une balade dans la semaine, relevés de 0210 gardés');
+
 assert.equal((await db.query(`SELECT * FROM errors`)).rows.length, 0);
 ok('aucune erreur journalisée');
 console.log(`test-cle5b2-balades-membres OK (${passed.length} contrôles)`);
