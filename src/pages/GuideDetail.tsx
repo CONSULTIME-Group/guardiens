@@ -11,7 +11,7 @@ import PageMeta from "@/components/PageMeta";
 import { buildOgImageUrl } from "@/lib/ogImage";
 import { MapPin, TreePine, Stethoscope, Coffee, Store, Footprints, Droplets, Trees, ArrowRight, ArrowLeft, Search, Navigation, ExternalLink } from "lucide-react";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
-import GuideWalksBlock from "@/components/walks/GuideWalksBlock";
+import GuideWalksBlock, { useCityWalks, walksPending } from "@/components/walks/GuideWalksBlock";
 const guideHeaderImg = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/misc/guide-header.webp";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -192,7 +192,10 @@ const GuideDetail = () => {
 
   // Le contenu principal (entête, intro, liste des lieux) doit être dans le DOM
   // avant que Prerender ne fige la page. La carte Leaflet ne bloque pas.
-  const contentReady = !guideLoading && (!guide ? true : placesLoaded);
+  // Lot CLE5b2b : le bloc des balades (ou son invitation) entre dans la copie
+  // Prerender ; la page attend sa lecture (même clé que GuideWalksBlock).
+  const guideWalks = useCityWalks(guide?.slug, 6);
+  const contentReady = !guideLoading && (!guide ? true : placesLoaded && !walksPending(guide.slug, guideWalks));
 
   useEffect(() => {
     if (contentReady) window.prerenderReady = true;
