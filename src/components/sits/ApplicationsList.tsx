@@ -39,6 +39,8 @@ import { fr } from "date-fns/locale";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { usePublicGrades } from "@/hooks/useKeysGrades";
+import { usePublicCardsMany } from "@/hooks/useKeysRewards";
+import { cardImage } from "@/lib/keysMenagerie";
 import { GradeEmblem } from "@/components/keys/GradeInfo";
 import { gradeTitle, isPublicLevel } from "@/lib/keysGrades";
 import emptyApplications from "@/assets/aquarelles/accueil-rencontre-440.webp";
@@ -91,6 +93,8 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
   const [sortMode, setSortMode] = useState<"affinity" | "rating" | "recent">("affinity");
   // Lot CLE2 : grade public des candidats, affiché à côté (l'ordre reste celui choisi).
   const sitterGrades = usePublicGrades(applications.map((a: any) => a.sitter_id));
+  // Lot CLE4d : cartes choisies par chaque candidat, une lecture pour la liste.
+  const sitterCards = usePublicCardsMany(applications.map((a: any) => a.sitter_id));
   const navigate = useNavigate();
   // Lot L6 : mots aimables partagés avec la page d'une candidature.
   const declineTemplates = KIND_DECLINE_MESSAGES;
@@ -451,6 +455,16 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
               <p className="text-sm font-semibold text-primary mt-0.5" data-testid="application-grade-title">
                 {gradeTitle(sitterGrades[app.sitter_id].level, sitterGrades[app.sitter_id].commune)}
               </p>
+            )}
+            {(sitterCards[app.sitter_id]?.length ?? 0) > 0 && (
+              <ul className="mt-1 flex flex-wrap gap-1.5" aria-label="Cartes choisies" data-testid="application-cards">
+                {sitterCards[app.sitter_id].slice(0, 3).map((c) => (
+                  <li key={c.code} className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D3BF] bg-[#F6EFE6] py-0.5 pl-1 pr-2.5 text-[12px] text-foreground">
+                    <img src={cardImage(c.code)} alt="" loading="lazy" width={400} height={400} className="h-5 w-5 object-contain" />
+                    {c.titre}
+                  </li>
+                ))}
+              </ul>
             )}
             {(sitter?.pro_status === "declared" || sitter?.pro_status === "verified") &&
               specialtyLabel(sitter?.pro_specialty) && (

@@ -107,7 +107,8 @@ import { trackEvent } from "@/lib/analytics";
 import ProposeSitDialog from "@/components/sits/owner/ProposeSitDialog";
 import { groupSitterSkills } from "@/lib/sitterSkillGroups";
 import { usePublicGrade } from "@/hooks/useKeysGrades";
-import { usePublicCards, usePublicMenagerie } from "@/hooks/useKeysRewards";
+import { usePublicCards, usePublicMenagerie, usePublicStamps } from "@/hooks/useKeysRewards";
+import ProfileStamps from "@/components/keys/ProfileStamps";
 import { declaredHelpOffer, hasEntraideFacet, entraideOfferBandText, lastVisitLabel } from "@/lib/profileSignals";
 import {
   meetingPreferenceLabel,
@@ -255,6 +256,8 @@ export default function PublicSitterProfile() {
   // Lots CLE4b et CLE4c : ménagerie et cartes choisies, mêmes règles de visibilité.
   const publicMenagerie = usePublicMenagerie(id);
   const publicCards = usePublicCards(id);
+  // Lot CLE4d : timbres et carte de France (réglage, visibilité du profil, drapeau).
+  const publicStamps = usePublicStamps(id);
 
   const [loading, setLoading] = useState(true);
   const [resolvedProfileId, setResolvedProfileId] = useState<string | undefined>(undefined);
@@ -1999,6 +2002,8 @@ export default function PublicSitterProfile() {
               <ShowMoreBtn items={filteredReviews} showAll={showAllGardeReviews} setShowAll={setShowAllGardeReviews} />
             </section>
             )}
+
+            {publicStamps.length > 0 && <div className="order-4 lg:order-none"><ProfileStamps stamps={publicStamps} /></div>}
 
             {band && <div className="order-5 lg:order-none"><EntraideBand text={band.text} link={bandLink} /></div>}
 

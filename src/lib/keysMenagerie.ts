@@ -194,3 +194,15 @@ export function stampImage(region: string | null | undefined): string | null {
 export function cardImage(code: string): string {
   return `/cles/cartes/${code}.webp`;
 }
+
+/** Timbres groupés par région, région la plus fournie d'abord (page Récompenses, profil public). */
+export function groupStamps<T extends { commune: string; region: string | null }>(stamps: T[]): Array<{ region: string; label: string; communes: string[] }> {
+  const map = new Map<string, string[]>();
+  for (const s of stamps) {
+    const r = s.region || "inconnue";
+    map.set(r, [...(map.get(r) ?? []), s.commune]);
+  }
+  return [...map.entries()]
+    .map(([region, communes]) => ({ region, label: stampRegionLabel(region), communes }))
+    .sort((a, b) => b.communes.length - a.communes.length || a.label.localeCompare(b.label, "fr"));
+}

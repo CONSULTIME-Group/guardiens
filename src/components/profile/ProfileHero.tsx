@@ -21,7 +21,7 @@ import { GradeBadgeOnPhoto, GradeLine } from "@/components/keys/GradeInfo";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { lastVisitLabel } from "@/lib/profileSignals";
-import { menagerieProfileLine } from "@/lib/keysMenagerie";
+import { cardImage, menagerieProfileLine } from "@/lib/keysMenagerie";
 
 export type HeroCtaVariant =
   | { kind: "own"; label?: string }
@@ -264,7 +264,10 @@ const ProfileHero = (p: ProfileHeroProps) => {
               {(p.cards?.length ?? 0) > 0 && (
                 <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Cartes choisies" data-testid="hero-cards">
                   {p.cards!.slice(0, 3).map((c) => (
-                    <li key={c.code} className="rounded-full border border-[#E4D3BF] bg-[#F6EFE6] px-2.5 py-0.5 text-[12.5px] text-foreground">{c.titre}</li>
+                    <li key={c.code} className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D3BF] bg-[#F6EFE6] py-0.5 pl-1 pr-2.5 text-[12.5px] text-foreground">
+                      <img src={cardImage(c.code)} alt="" loading="lazy" width={400} height={400} className="h-6 w-6 object-contain" />
+                      {c.titre}
+                    </li>
                   ))}
                 </ul>
               )}

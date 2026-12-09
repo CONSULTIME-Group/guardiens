@@ -133,6 +133,49 @@ export function usePublicCards(id: string | null | undefined): Array<{ code: str
   return enabled && id ? data ?? [] : [];
 }
 
+/** Lot CLE4d : timbres d'un profil (member_stamps_public : réglage, visibilité du profil, drapeau ; coordonnées arrondies). */
+export interface PublicStamp { commune: string; region: string | null; lat: number | null; lng: number | null }
+
+export function usePublicStamps(id: string | null | undefined): PublicStamp[] {
+  const { enabled } = useKeysEnabled();
+  const { data } = useQuery({
+    queryKey: ["keys-public-stamps", id],
+    enabled: enabled && !!id,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await db.from("member_stamps_public").select("commune, region, latitude, longitude").eq("user_id", id).order("commune");
+      if (error || !Array.isArray(data)) return [];
+      return (data as Array<{ commune: string; region: string | null; latitude: number | null; longitude: number | null }>).map((r) => ({
+        commune: r.commune, region: r.region, lat: r.latitude == null ? null : Number(r.latitude), lng: r.longitude == null ? null : Number(r.longitude),
+      }));
+    },
+  });
+  return enabled && id ? data ?? [] : [];
+}
+
+/** Lot CLE4d : cartes choisies de plusieurs membres en une lecture (liste des candidatures). */
+export function usePublicCardsMany(ids: Array<string | null | undefined>): Record<string, Array<{ code: string; titre: string }>> {
+  const { enabled } = useKeysEnabled();
+  const key = [...new Set(ids.filter((x): x is string => !!x))].sort();
+  const { data } = useQuery({
+    queryKey: ["keys-public-cards-many", key.join(",")],
+    enabled: enabled && key.length > 0,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await db.from("member_cards_public").select("user_id, card_code, titre, position").in("user_id", key).order("position");
+      if (error || !Array.isArray(data)) return {};
+      const out: Record<string, Array<{ code: string; titre: string }>> = {};
+      for (const r of data as Array<{ user_id: string; card_code: string; titre: string }>) {
+        (out[r.user_id] ??= []).push({ code: r.card_code, titre: r.titre });
+      }
+      return out;
+    },
+  });
+  return enabled ? data ?? {} : {};
+}
+
 type RewardsSettingKey = "show_stamps" | "show_menagerie";
 
 export function useRewardsSettings() {
