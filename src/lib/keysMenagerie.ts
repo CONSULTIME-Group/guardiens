@@ -6,6 +6,7 @@
  * de la garde (sit_pet_snapshots), pas les animaux actuels du logement.
  */
 import { communeLabel } from "@/lib/keysGrades";
+import { REGION_NAMES } from "@/lib/regions";
 
 export interface MenagerieRecordLongest { days: number; city: string | null; names: string[] }
 export interface MenagerieRecordTribe { count: number; city: string | null; by_species: Record<string, number> | null }
@@ -160,23 +161,27 @@ export function ownerPendantLine(p: OwnerPet): string | null {
   return `${name} a eu ${sitters}${days}.`;
 }
 
-/** Lot CLE4b : régions des timbres (keys_region), libellés et aquarelles. */
-export const STAMP_REGION_LABELS: Record<string, string> = {
-  auvergne_rhone_alpes: "Auvergne-Rhône-Alpes",
-  bourgogne_franche_comte: "Bourgogne-Franche-Comté",
-  bretagne: "Bretagne",
-  centre_val_de_loire: "Centre-Val de Loire",
-  corse: "Corse",
-  grand_est: "Grand Est",
-  hauts_de_france: "Hauts-de-France",
-  ile_de_france: "Île-de-France",
-  normandie: "Normandie",
-  nouvelle_aquitaine: "Nouvelle-Aquitaine",
-  occitanie: "Occitanie",
-  pays_de_la_loire: "Pays de la Loire",
-  provence_alpes_cote_d_azur: "Provence-Alpes-Côte d'Azur",
-  outre_mer: "Outre-mer",
+/** Lot CLE4b : régions des timbres (valeurs de keys_region), libellés repris de src/lib/regions.ts. */
+const STAMP_REGION_CODES: Record<string, string> = {
+  auvergne_rhone_alpes: "ARA",
+  bourgogne_franche_comte: "BFC",
+  bretagne: "BRE",
+  centre_val_de_loire: "CVL",
+  corse: "COR",
+  grand_est: "GES",
+  hauts_de_france: "HDF",
+  ile_de_france: "IDF",
+  normandie: "NOR",
+  nouvelle_aquitaine: "NAQ",
+  occitanie: "OCC",
+  pays_de_la_loire: "PDL",
+  provence_alpes_cote_d_azur: "PAC",
+  outre_mer: "DOM",
 };
+
+export const STAMP_REGION_LABELS: Record<string, string> = Object.fromEntries(
+  Object.entries(STAMP_REGION_CODES).map(([k, code]) => [k, REGION_NAMES[code]]),
+);
 
 export function stampRegionLabel(region: string | null | undefined): string {
   return (region && STAMP_REGION_LABELS[region]) || "Autres lieux";
