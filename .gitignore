@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Caches de compilation TypeScript : régénérés à chaque build, ils salissaient le dépôt
+# côté Lovable et relançaient l'agent (tours payants) pour les enregistrer.
+*.tsbuildinfo
