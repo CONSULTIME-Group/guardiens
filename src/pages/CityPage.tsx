@@ -46,6 +46,8 @@ import NearbyCityLinks from "@/components/seo/NearbyCityLinks";
 import CityArticleBody from "@/components/city/CityArticleBody";
 import HouseSittingGuideInsert from "@/components/city/HouseSittingGuideInsert";
 import { NearbyWalksBlock, useCityWalks, walksPending } from "@/components/walks/GuideWalksBlock";
+import CoinCarnet from "@/components/keys/CoinCarnet";
+import { coinPending, useCoinStats } from "@/hooks/useKeysCoin";
 import StickyCTA from "@/components/seo/StickyCTA";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import { departmentIn } from "@/lib/departmentGrammar";
@@ -179,13 +181,15 @@ const CityPage = () => {
  });
  // Lot CLE5b2b : balades du coin (même lecture que NearbyWalksBlock).
  const nearbyWalks = useCityWalks(cityGuide?.slug, 3);
+ // Lot CLE6 : le coin de la commune (même lecture que le bloc).
+ const cityCoin = useCoinStats(cityGuide?.slug);
 
   // Prerender : ne figer la page pour les robots qu'une fois les variables de
   // contenu résolues, sinon le chiffre manquerait dans le contenu indexé.
   useEffect(() => {
   if (contentStatsLoading) return;
   // Lot CLE5b2b : lien du guide et balades du coin dans la copie Prerender.
-  if ((!!slug && cityGuidePending) || walksPending(cityGuide?.slug, nearbyWalks)) return;
+  if ((!!slug && cityGuidePending) || walksPending(cityGuide?.slug, nearbyWalks) || coinPending(cityGuide?.slug, cityCoin)) return;
   if (cityData || (!dbLoading && dbPage)) {
     window.prerenderReady = true;
     return;
@@ -195,7 +199,7 @@ const CityPage = () => {
   if (!dbLoading && dbPage === null && cityRedirect === null) {
     window.prerenderReady = true;
   }
-  }, [cityData, dbLoading, dbPage, contentStatsLoading, cityRedirect, slug, cityGuidePending, cityGuide?.slug, nearbyWalks]);
+  }, [cityData, dbLoading, dbPage, contentStatsLoading, cityRedirect, slug, cityGuidePending, cityGuide?.slug, nearbyWalks, cityCoin]);
 
  const stats = useCityStats(
  cityData?.departmentCode || "",
@@ -502,6 +506,13 @@ const CityPage = () => {
  </Card>
  </Link>
  </section>
+ )}
+
+ {/* Lot CLE6 : le coin de la commune, après le lien vers le guide. */}
+ {cityGuide && cityCoin.data && (
+ <div className="max-w-5xl mx-auto px-4 py-6" data-testid="city-coin">
+ <CoinCarnet stats={cityCoin.data} guideSlug={cityGuide.slug} city={cityGuide.city} variant="city" />
+ </div>
  )}
 
  {/* Lot CLE5b2b : balades des membres autour de la commune. */}

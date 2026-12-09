@@ -394,6 +394,7 @@ export type EventType =
   | "walk_shared"                               // Lot CLE5b2a : balade envoyée en relecture
   | "walk_thanked"                              // Lot CLE5b2a : « Merci pour la balade »
   | "walk_block_clicked"                        // Lot CLE5b2b : bloc balades d'une page ville ou d'un article
+  | "coin_block_clicked"                        // Lot CLE6 : bloc « Le coin » (guide, page ville, tableau de bord)
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
   | "alma_empty_search_bubble_seen"             // Bulle empty search affichée (restrictive_filter, radius, zone_mode)
   | "alma_empty_search_action_clicked"          // Action empty search cliquée (action_id, restrictive_filter?, zone_mode, is_visitor)

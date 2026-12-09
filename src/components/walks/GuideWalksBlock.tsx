@@ -61,7 +61,8 @@ export function WalkCard({ w }: { w: CityWalkCard }) {
   );
 }
 
-export default function GuideWalksBlock({ guideSlug, city }: { guideSlug: string; city: string }) {
+/** hideInvite (lot CLE6) : l'invitation du coin calme porte déjà « Partager une balade ». */
+export default function GuideWalksBlock({ guideSlug, city, hideInvite = false }: { guideSlug: string; city: string; hideInvite?: boolean }) {
   const { data, isLoading } = useCityWalks(guideSlug, 6);
   if (isLoading) return null;
   const walks = data?.walks ?? [];
@@ -69,6 +70,7 @@ export default function GuideWalksBlock({ guideSlug, city }: { guideSlug: string
   const onShare = () => { try { void trackEvent("walk_share_opened", { metadata: { source: "guide", guide: guideSlug } }); } catch { /* facultatif */ } };
 
   if (walks.length === 0) {
+    if (hideInvite) return null;
     return (
       <section className="mt-14 rounded-2xl border border-dashed border-[#CDBFAE] bg-[#FBF7F1] p-6" data-testid="guide-walks-invite">
         <h2 className="font-heading text-xl font-semibold text-foreground">La première balade de {city} peut venir de vous</h2>

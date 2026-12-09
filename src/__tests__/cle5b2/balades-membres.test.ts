@@ -94,7 +94,7 @@ describe("branchements", () => {
     expect(app).toContain('path="/guides/:slug/balades/:walkSlug"');
     expect(app).toContain('path="/balades/partager" element={<ProtectedRoute><ShareWalk /></ProtectedRoute>}');
     expect(app).toContain('path="/admin/balades"');
-    expect(read("src/pages/GuideDetail.tsx")).toContain("<GuideWalksBlock guideSlug={guide.slug} city={guide.city} />");
+    expect(read("src/pages/GuideDetail.tsx")).toContain("<GuideWalksBlock guideSlug={guide.slug} city={guide.city}");
     expect(read("src/pages/LeaveReview.tsx")).toContain('data-testid="review-share-walk"');
     expect(read("src/components/admin/AdminSidebar.tsx")).toContain('to: "/admin/balades"');
   });
