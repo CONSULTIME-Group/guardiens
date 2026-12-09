@@ -12,6 +12,9 @@ import { buildOgImageUrl } from "@/lib/ogImage";
 import { MapPin, TreePine, Stethoscope, Coffee, Store, Footprints, Droplets, Trees, ArrowRight, ArrowLeft, Search, Navigation, ExternalLink } from "lucide-react";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import GuideWalksBlock, { useCityWalks, walksPending } from "@/components/walks/GuideWalksBlock";
+import CoinCarnet from "@/components/keys/CoinCarnet";
+import { coinPending, useCoinStats } from "@/hooks/useKeysCoin";
+import { coinShown } from "@/lib/keysCoin";
 const guideHeaderImg = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/misc/guide-header.webp";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -195,7 +198,9 @@ const GuideDetail = () => {
   // Lot CLE5b2b : le bloc des balades (ou son invitation) entre dans la copie
   // Prerender ; la page attend sa lecture (même clé que GuideWalksBlock).
   const guideWalks = useCityWalks(guide?.slug, 6);
-  const contentReady = !guideLoading && (!guide ? true : placesLoaded && !walksPending(guide.slug, guideWalks));
+  // Lot CLE6 : le coin du guide, attendu aussi pour la copie servie aux robots.
+  const guideCoin = useCoinStats(guide?.slug);
+  const contentReady = !guideLoading && (!guide ? true : placesLoaded && !walksPending(guide.slug, guideWalks) && !coinPending(guide.slug, guideCoin));
 
   useEffect(() => {
     if (contentReady) window.prerenderReady = true;
@@ -638,8 +643,15 @@ const GuideDetail = () => {
             })}
           </div>
 
+          {/* Lot CLE6 : le coin de la ville (chiffres à 15 km, saison), avant les balades. */}
+          {!guideCoin.isPending && (
+            <div className="mt-14" data-testid="guide-coin">
+              <CoinCarnet stats={guideCoin.data} guideSlug={guide.slug} city={guide.city} variant="guide" />
+            </div>
+          )}
+
           {/* Lot CLE5b2a : les balades des membres autour de la ville. */}
-          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} />
+          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={!guideCoin.isPending && !coinShown(guideCoin.data)} />
 
           {/* Nearby guides */}
           {nearbyGuides.length > 0 && (

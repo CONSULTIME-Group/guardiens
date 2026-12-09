@@ -49,6 +49,7 @@ import RailReadingsCard from "./shared/RailReadingsCard";
 import ReassuranceRailCard from "./shared/ReassuranceRailCard";
 import DashboardRail from "./shared/DashboardRail";
 import KeysDashboardCard from "@/components/keys/KeysDashboardCard";
+import KeysCoinCard from "@/components/keys/KeysCoinCard";
 import KeysQuestsCard from "@/components/keys/KeysQuestsCard";
 import { useRailReadings } from "@/hooks/useRailReadings";
 import { useProfileCompletionMissing } from "@/hooks/useProfileCompletionMissing";
@@ -261,7 +262,7 @@ const SitterDashboard = () => {
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
       {isDesktopRail && <DashboardBlock block="quests" space="sitter" layout={blockLayout}><KeysQuestsCard role="sitter" /></DashboardBlock>}
       {nextStepRail && <DashboardBlock block="next_step" space="sitter" layout={blockLayout}><NextStepRailCard step={nextStepRail} /></DashboardBlock>}
-      <DashboardBlock block="keys" space="sitter" layout={blockLayout}><KeysDashboardCard role="sitter" /></DashboardBlock>
+      <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysDashboardCard role="sitter" /><KeysCoinCard /></div></DashboardBlock>
       <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
       <AlmaRailWhisper
         profileCompletion={profileCompletion ?? 0}
