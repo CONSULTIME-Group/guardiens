@@ -1,6 +1,7 @@
 // Vue publique éditoriale (Modern Minimal), annonces de garde.
 // Cible : visiteurs anonymes ET connectés (hors propriétaire de l'annonce).
 // Objectif : conversion + clarté. Pattern aligné avec PublicMissionView.
+import DogWalkBlock from "@/components/walks/DogWalkBlock";
 import { useState } from "react";
 import { useTranslation } from "@/i18n/react";
 import { Link } from "react-router-dom";
@@ -554,6 +555,12 @@ const PublicSitView = ({
                   </Dialog>
                 </section>
               )}
+
+              {/* Lot CLE5b1 : la balade préférée du chien, selon le lecteur. */}
+              <DogWalkBlock
+                propertyId={(sit as { property_id?: string | null }).property_id ?? null}
+                dogName={pets.find((p) => p.species === "dog" && p.name)?.name}
+              />
 
               {/* Routine */}
               {sit.daily_routine && (

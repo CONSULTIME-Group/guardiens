@@ -2141,6 +2141,20 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'keys-rewards-daily' AND schedule = '11 4 * * *') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0216_cle5b1_balades.sql",
+      "description": "Balades : table walks (départ seul), balade préférée du chien par logement, lecture selon le lecteur, relecture de l'équipe",
+      "checks": [
+        {
+          "name": "balades_base",
+          "sql": "SELECT obj_description('public.walks'::regclass, 'pg_class') LIKE 'cle5b1_balades%' AND EXISTS (SELECT 1 FROM public.keys_actions WHERE code = 'balade_du_chien' AND points = 10) AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'walks_une_par_logement') AS ok"
+        },
+        {
+          "name": "balades_droits",
+          "sql": "SELECT NOT has_table_privilege('anon', 'public.walks', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.walks', 'INSERT') AND NOT has_table_privilege('authenticated', 'public.walks', 'UPDATE') AND has_function_privilege('anon', 'public.get_property_walk(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_dog(uuid, jsonb)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_review(uuid, text, text)', 'EXECUTE') AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.walks'::regclass) AS ok"
+        }
+      ]
     }
   ]
 }

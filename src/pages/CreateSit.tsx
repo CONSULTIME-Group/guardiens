@@ -41,6 +41,7 @@ import {
 } from "@/lib/sitFieldModeration";
 import InlinePhotoUpload from "@/components/sits/create/InlinePhotoUpload";
 import CreateSitSetupStep from "@/components/sits/create/CreateSitSetupStep";
+import DogWalkCard from "@/components/walks/DogWalkCard";
 import InlineHousingTypeChoice from "@/components/sits/create/InlineHousingTypeChoice";
 import InlineProfilePlaceBlock from "@/components/sits/create/InlineProfilePlaceBlock";
 import { invalidateMyOnboardingStatus } from "@/lib/myProfile";
@@ -3565,6 +3566,15 @@ const CreateSit = () => {
               </div>
             )}
           </div>
+
+          {/* Lot CLE5b1 : la balade préférée du chien, attachée au logement. */}
+          {property && sitCity && pets.some((p) => p.species === "dog" && p.name) && (
+            <DogWalkCard
+              propertyId={property.id}
+              dogName={pets.find((p) => p.species === "dog" && p.name)!.name}
+              city={sitCity}
+            />
+          )}
 
           {/* Profile summaries */}
           <details className="group">

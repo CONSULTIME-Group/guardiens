@@ -73,6 +73,8 @@ jobs:
         run: npm run test:sql:cle3
       - name: Cartes et timbres, lot CLE4a (Postgres local)
         run: npm run test:sql:cle4a
+      - name: Balades et balade du chien, lot CLE5b1 (Postgres local)
+        run: npm run test:sql:cle5b1
       - name: Aucun DELETE ni UPDATE sans WHERE dans une fonction
         run: node scripts/test-no-unbounded-dml.mjs
       - name: Onglet Leads de Trafic, lot TRF2 (Postgres local)
