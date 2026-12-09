@@ -2063,6 +2063,20 @@
           "sql": "SELECT NOT has_table_privilege('anon', 'public.sits', 'SELECT') AND (SELECT count(*) FROM pg_attribute a WHERE a.attrelid = 'public.sits'::regclass AND a.attnum > 0 AND NOT a.attisdropped AND has_column_privilege('anon', 'public.sits', a.attname, 'SELECT')) = 26 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0130_rgpd2_note_flexibilite_membres.sql",
+      "description": "Copie Lovable de 0213_rgpd2_note_flexibilite_membres.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "note_membres",
+          "sql": "SELECT pg_get_functiondef('public.get_public_sit(text)'::regprocedure) LIKE '%h.hide OR h.members_only THEN NULL ELSE h.flexibility_notes%' AND has_function_privilege('anon', 'public.get_public_sit(text)', 'EXECUTE') AND NOT has_column_privilege('anon', 'public.sits', 'flexibility_notes', 'SELECT') AND col_description('public.sits'::regclass, (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.sits'::regclass AND attname = 'flexibility_notes')::int) LIKE 'rgpd2_note_flexibilite%' AS ok"
+        },
+        {
+          "name": "anon_26_colonnes",
+          "sql": "SELECT NOT has_table_privilege('anon', 'public.sits', 'SELECT') AND (SELECT count(*) FROM pg_attribute a WHERE a.attrelid = 'public.sits'::regclass AND a.attnum > 0 AND NOT a.attisdropped AND has_column_privilege('anon', 'public.sits', a.attname, 'SELECT')) = 26 AS ok"
+        }
+      ]
     }
   ]
 }
