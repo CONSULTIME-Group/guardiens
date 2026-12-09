@@ -23,6 +23,7 @@ const m0203 = read('0203_cle1_registre.sql');
 const m0215 = read('0215_cle4a_cartes_timbres.sql');
 const m0218 = read('0218_cle5b2_balades_membres.sql');
 const m0221 = read('0221_cle6_le_coin.sql');
+const m0222 = read('0222_cle6b_region_du_coin.sql');
 
 await db.exec(`
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
@@ -45,7 +46,7 @@ CREATE TABLE walks(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), author_id uuid
   start_lng double precision, reviewed_at timestamptz);
 CREATE TABLE community_questions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), author_id uuid, latitude double precision,
   longitude double precision, is_hidden boolean DEFAULT false, created_at timestamptz DEFAULT now());
-CREATE TABLE city_guides(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), city text, slug text, department text,
+CREATE TABLE city_guides(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), city text, slug text, department text, postal_code text,
   published boolean DEFAULT true, latitude double precision, longitude double precision);
 CREATE TABLE outbox(path text);
 CREATE FUNCTION public.enqueue_seo_url(p_path text) RETURNS void LANGUAGE sql AS $$ INSERT INTO outbox VALUES (p_path) $$;
@@ -67,6 +68,7 @@ CREATE UNIQUE INDEX keys_ledger_un_fait ON public.keys_ledger (action_code, user
 await db.exec(fnFrom(m0203, 'keys_award'));
 await db.exec(fnFrom(m0215, 'keys_commune_key'));
 await db.exec(fnFrom(m0215, 'keys_region'));
+await db.exec(fnFrom(m0215, 'keys_dept_from_postal'));
 await db.exec(fnFrom(m0218, 'walk_guide_for'));
 await db.exec(fnFrom(m0221, 'keys_season_start'));
 
@@ -77,8 +79,8 @@ const [ana, ben, cle, dan, eve, team] = [1, 2, 3, 4, 5, 6].map(id);
 
 // Lyon (centre 45.76, 4.835) et Villeurbanne (45.77, 4.88) se chevauchent ; Colmar loin.
 await db.exec(`
-INSERT INTO city_guides(city, slug, department, latitude, longitude) VALUES
-  ('Lyon', 'lyon', '69', 45.76, 4.835), ('Villeurbanne', 'villeurbanne', '69', 45.77, 4.88), ('Colmar', 'colmar', '68', 48.08, 7.36);
+INSERT INTO city_guides(city, slug, department, postal_code, latitude, longitude) VALUES
+  ('Lyon', 'lyon', 'Rhône', '69000', 45.76, 4.835), ('Villeurbanne', 'villeurbanne', '69', '69100', 45.77, 4.88), ('Colmar', 'colmar', 'Haut-Rhin', '68000', 48.08, 7.36);
 INSERT INTO profiles(id, first_name, city, latitude, longitude) VALUES
   ('${ana}', 'Ana', 'Lyon', 45.765, 4.84), ('${ben}', 'Ben', 'Lyon', 45.75, 4.83), ('${cle}', 'Clé', 'Lyon', 45.77, 4.85),
   ('${dan}', 'Dan', 'Colmar', 48.08, 7.36), ('${eve}', 'Ève', 'Lyon', 45.76, 4.84), ('${team}', 'Équipe', 'Lyon', 45.76, 4.835);
@@ -95,6 +97,13 @@ await db.exec(m0221
   .replace(/^(GRANT|REVOKE|ALTER TABLE|DROP POLICY|CREATE POLICY|COMMENT ON).*$/gm, '')
   .replace(/^\s+USING \(user_id = auth\.uid\(\)\);$/m, ''));
 ok('migration 0221 appliquée, premier calcul et tâche keys-coin-daily posés');
+assert.equal((await one(`SELECT region FROM public.keys_coin_stats WHERE guide_slug = 'lyon'`)).region, 'inconnue', 'département écrit en toutes lettres');
+await db.exec(m0222.replace(/^(GRANT|REVOKE|COMMENT ON).*$/gm, ''));
+assert.equal((await one(`SELECT region FROM public.keys_coin_stats WHERE guide_slug = 'lyon'`)).region, 'auvergne_rhone_alpes');
+assert.equal((await one(`SELECT region FROM public.keys_coin_stats WHERE guide_slug = 'colmar'`)).region, 'grand_est');
+await db.query(`SELECT public.keys_coin_refresh()`);
+assert.equal((await one(`SELECT region FROM public.keys_coin_stats WHERE guide_slug = 'lyon'`)).region, 'auvergne_rhone_alpes');
+ok('migration 0222 : région lue sur le code postal du guide, gardée au calcul suivant');
 
 assert.equal((await one(`SELECT schedule FROM cron.job WHERE jobname = 'keys-coin-daily'`)).schedule, '51 3 * * *');
 assert.equal(String(await one(`SELECT public.keys_season_start('2027-01-15') AS s`).then((r) => r.s.toISOString().slice(0, 10))), '2026-12-01');
@@ -144,6 +153,7 @@ const paid = (await db.query(`SELECT user_id, points FROM public.keys_ledger WHE
 assert.deepEqual(paid.map((r) => r.user_id).sort(), [ana, ben, cle, eve].sort());
 assert.ok(paid.every((r) => r.points === 20));
 assert.equal((await one(`SELECT count(*)::int AS n FROM public.keys_member_season_stamps`)).n, 4);
+assert.equal((await one(`SELECT count(*)::int AS n FROM public.keys_member_season_stamps WHERE region = 'auvergne_rhone_alpes'`)).n, 4);
 assert.equal((await one(`SELECT count(*)::int AS n FROM public.keys_ledger WHERE user_id = $1`, [team])).n, 0);
 assert.equal((await one(`SELECT season_reached FROM public.public_coin_stats WHERE guide_slug = 'lyon'`)).season_reached, true);
 ok('objectif atteint : 20 points et timbre aux 4 contributeurs, rien pour un compte exclu');

@@ -128,6 +128,8 @@ describe("branchements", () => {
     expect(guide).toContain("!coinPending(guide.slug, guideCoin)");
     expect(guide).toMatch(/<CoinCarnet[^>]*variant="guide"/);
     expect(guide.indexOf("<CoinCarnet")).toBeLessThan(guide.indexOf("<GuideWalksBlock"));
+    expect(guide).toContain("hideInvite={coinHasShare}");
+    expect(guide).toContain("(!coinShown(guideCoin.data) || keysOpen)");
     const city = read("src/pages/CityPage.tsx");
     expect(city).toContain("coinPending(cityGuide?.slug, cityCoin)");
     expect(city).toMatch(/<CoinCarnet[^>]*variant="city"/);
@@ -152,7 +154,11 @@ describe("branchements", () => {
     expect(m).toContain("REVOKE ALL ON FUNCTION public.keys_coin_refresh() FROM PUBLIC, anon, authenticated;");
     expect(m).toContain("'keys-coin-daily'");
     for (const line of m.split("\n").filter((l) => /^\s*UPDATE public\./.test(l))) expect(line).toContain("WHERE");
+    const fix = read("drizzle/migrations/0222_cle6b_region_du_coin.sql");
+    expect(fix).toContain("public.keys_region(public.keys_dept_from_postal(g.postal_code))");
+    expect(fix).toContain("UPDATE public.keys_coin_stats SET region = region WHERE true;");
     const contracts = read("scripts/db/production-contracts.json");
+    expect(contracts).toContain("0222_cle6b_region_du_coin.sql");
     expect(contracts).toContain("0221_cle6_le_coin.sql");
   });
 });

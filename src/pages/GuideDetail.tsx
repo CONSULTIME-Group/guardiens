@@ -15,6 +15,7 @@ import GuideWalksBlock, { useCityWalks, walksPending } from "@/components/walks/
 import CoinCarnet from "@/components/keys/CoinCarnet";
 import { coinPending, useCoinStats } from "@/hooks/useKeysCoin";
 import { coinShown } from "@/lib/keysCoin";
+import { useKeysEnabled } from "@/hooks/useKeysGrades";
 const guideHeaderImg = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/misc/guide-header.webp";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -200,6 +201,10 @@ const GuideDetail = () => {
   const guideWalks = useCityWalks(guide?.slug, 6);
   // Lot CLE6 : le coin du guide, attendu aussi pour la copie servie aux robots.
   const guideCoin = useCoinStats(guide?.slug);
+  const { enabled: keysOpen } = useKeysEnabled();
+  // Un seul « Partager une balade » : celui du coin quand il en porte un
+  // (invitation d'un coin calme, ou saison drapeau ouvert).
+  const coinHasShare = !guideCoin.isPending && (!coinShown(guideCoin.data) || keysOpen);
   const contentReady = !guideLoading && (!guide ? true : placesLoaded && !walksPending(guide.slug, guideWalks) && !coinPending(guide.slug, guideCoin));
 
   useEffect(() => {
@@ -651,7 +656,7 @@ const GuideDetail = () => {
           )}
 
           {/* Lot CLE5b2a : les balades des membres autour de la ville. */}
-          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={!guideCoin.isPending && !coinShown(guideCoin.data)} />
+          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={coinHasShare} />
 
           {/* Nearby guides */}
           {nearbyGuides.length > 0 && (
