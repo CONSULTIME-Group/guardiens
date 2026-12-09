@@ -17,6 +17,7 @@ import { getCityContent } from "@/data/cityContent";
 import SitQuickFacts from "./tabs/SitQuickFacts";
 import TabGarde from "./tabs/TabGarde";
 import TabAnimaux from "./tabs/TabAnimaux";
+import DogWalkBlock from "@/components/walks/DogWalkBlock";
 import TabLogement from "./tabs/TabLogement";
 import TabAttentes from "./tabs/TabAttentes";
 import SitSidebar from "./tabs/SitSidebar";
@@ -244,6 +245,10 @@ const SitImmersiveBody = ({
 
             <TabsContent value="animaux" className="space-y-5 mt-0">
               <TabAnimaux safePets={safePets} ownerName={ownerName} />
+              <DogWalkBlock
+                propertyId={sit?.property_id ?? property?.id}
+                dogName={safePets.find((p: any) => p?.species === "dog" && p?.name)?.name}
+              />
             </TabsContent>
 
             <TabsContent value="logement" className="space-y-6 mt-0">

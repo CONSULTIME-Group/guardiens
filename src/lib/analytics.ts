@@ -385,6 +385,9 @@ export type EventType =
   | "sit_invitation_decline_opened"             // Lot INV1 : fenêtre « Indisponible à ces dates » ouverte (source banner ou email)
   | "sit_invitation_declined"                   // Lot INV1 : réponse envoyée au propriétaire (sit_id, invitation_id, edited)
   | "sit_invitation_decline_failed"              // Lot INV2 : échec de l'envoi du déclin (sit_id, invitation_id, reason)
+  | "dog_walk_opened"                            // Lot CLE5b1 : formulaire « balade préférée du chien » ouvert (source)
+  | "dog_walk_saved"                             // Lot CLE5b1 : balade du chien enregistrée (shared, start_from_guide)
+  | "dog_walk_login_clicked"                     // Lot CLE5b1 : visiteur, « Voir le départ et les conseils de la maison »
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
   | "alma_empty_search_bubble_seen"             // Bulle empty search affichée (restrictive_filter, radius, zone_mode)
   | "alma_empty_search_action_clicked"          // Action empty search cliquée (action_id, restrictive_filter?, zone_mode, is_visitor)
