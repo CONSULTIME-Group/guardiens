@@ -205,7 +205,9 @@ export function walkErrorMessage(error: unknown): string {
   if (msg.includes("WALK_START_REQUIRED")) return "Choisissez le point de départ de la balade.";
   if (msg.includes("WALK_BODY_TOO_SHORT")) return "Ajoutez une ou deux phrases sur la balade.";
   if (msg.includes("WALK_NOT_OWNER")) return "Cette balade est rattachée à un autre logement.";
-  if (msg.includes("WALK_NAME_REQUIRED")) return "Donnez un nom à la balade.";
+  if (msg.includes("WALK_NAME_REQUIRED")) return "Donnez un nom à la balade, 6 caractères au moins.";
+  if (msg.includes("WALK_DETAILS_REQUIRED")) return "Indiquez la distance et le parcours de la balade.";
+  if (msg.includes("WALK_MEMBER_BODY_SHORT")) return "Décrivez la balade en deux phrases au moins : 150 caractères et 25 mots.";
   if (msg.includes("WALK_TOO_MANY_PENDING")) return "Trois de vos balades attendent déjà leur relecture. La suivante pourra partir dès qu'une sera publiée.";
   if (msg.includes("WALK_SIT_NOT_YOURS")) return "Cette garde est rattachée à un autre compte.";
   if (msg.includes("WALK_NO_GUIDE")) return "Les balades rejoignent un guide de ville à 25 km au plus du départ. Choisissez un départ plus proche d'une ville du guide.";
@@ -238,8 +240,19 @@ export async function saveDogWalk(propertyId: string, payload: ReturnType<typeof
 
 /* ---- Lot CLE5b2a (09/12/2026) : balades des membres ---------------------------- */
 
-/** Texte d'une balade de membre : 120 signes au moins (walk_save_member). */
-export const MEMBER_WALK_BODY_MIN = 120;
+/**
+ * Règles d'une balade de membre (lot CLE5b2c, 09/12/2026, migration 0220,
+ * déclencheur walks_member_rules, appliqué à l'envoi et à la publication) :
+ * nom de 6 signes, texte de 150 signes et 25 mots, distance et parcours.
+ */
+export const MEMBER_WALK_NAME_MIN = 6;
+export const MEMBER_WALK_BODY_MIN = 150;
+export const MEMBER_WALK_WORDS_MIN = 25;
+
+/** Mots d'au moins deux lettres, comme la base (regexp [[:alpha:]]{2,}). */
+export function walkWordCount(text: string): number {
+  return (text.match(/\p{L}{2,}/gu) ?? []).length;
+}
 /** Fiche indexable au-delà de ce seuil, avec une photo (get_public_walk). */
 export const WALK_INDEXABLE_BODY_MIN = 300;
 export const MEMBER_WALK_PHOTOS_MAX = 3;
@@ -253,13 +266,15 @@ export function emptyMemberWalk(): MemberWalkDraft {
   return { ...EMPTY_DOG_WALK, name: "", photos: [], shareInGuide: true };
 }
 
-export type MemberWalkError = DogWalkError | "name";
+export type MemberWalkError = DogWalkError | "name" | "distance" | "shape";
 
 export function memberWalkErrors(d: MemberWalkDraft): MemberWalkError[] {
   const errors: MemberWalkError[] = dogWalkErrors(d).filter((e) => e !== "body");
-  if (d.name.trim().length < 3) errors.push("name");
+  if (d.name.trim().length < MEMBER_WALK_NAME_MIN) errors.push("name");
+  if (!d.distanceBand) errors.push("distance");
+  if (!d.shape) errors.push("shape");
   const len = d.body.trim().length;
-  if (len < MEMBER_WALK_BODY_MIN || len > WALK_BODY_MAX) errors.push("body");
+  if (len < MEMBER_WALK_BODY_MIN || len > WALK_BODY_MAX || walkWordCount(d.body) < MEMBER_WALK_WORDS_MIN) errors.push("body");
   return errors;
 }
 

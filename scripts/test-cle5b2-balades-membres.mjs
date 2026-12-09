@@ -209,7 +209,47 @@ const done = async (u, c) => (await one(`SELECT public.keys_quest_profile_done($
 assert.equal(await done(marc, 'partager_balade'), false);
 assert.equal(await done(claire, 'partager_balade'), true);
 assert.equal(await done(marc, 'lancer'), true);
-ok('quête faite à l\'envoi d\'une balade dans la semaine, relevés de 0210 gardés');
+ok('0219 : quête faite à l\'envoi (remplacé par 0220), relevés de 0210 gardés');
+
+// 8. Lot CLE5b2c (migration 0220) : règles d'une balade de membre à l'envoi
+// et à la publication ; quête faite à la publication, même la semaine suivante.
+await db.exec(`
+INSERT INTO public.keys_actions(code, famille, libelle, points, cap_count, cap_period) VALUES ('quete_terminee', 'quetes', 'Quête terminée', 10, NULL, NULL);
+CREATE TABLE public.keys_member_quests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, week_start date, quest_code text,
+  rank smallint, status text DEFAULT 'open', context jsonb DEFAULT '{}'::jsonb, done_at timestamptz, created_at timestamptz DEFAULT now());
+`);
+await db.exec(fnFrom(read('0207_cle3_quetes.sql'), 'keys_week_start'));
+await db.exec(fnFrom(read('0207_cle3_quetes.sql'), 'keys_complete_quest'));
+await db.exec(read('0220_cle5b2c_regles_balades.sql'));
+const longBody = 'Une montée à l\'ombre par le chemin du Rosaire jusqu\'à l\'esplanade de Fourvière, puis le retour tranquille par les jardins du Rosaire. '
+  + 'Bonnes chaussures conseillées, la pente est raide au départ et la fontaine du haut permet au chien de boire.';
+await as(marc);
+await fails(`SELECT public.walk_save_member($1::jsonb, NULL)`, [walk({ name: 'Bof !', body: longBody })], 'WALK_NAME_REQUIRED');
+await fails(`SELECT public.walk_save_member($1::jsonb, NULL)`, [walk({ shape: null, body: longBody })], 'WALK_DETAILS_REQUIRED');
+await fails(`SELECT public.walk_save_member($1::jsonb, NULL)`, [walk({ body: 'a'.repeat(160) })], 'WALK_MEMBER_BODY_SHORT');
+await fails(`SELECT public.walk_save_member($1::jsonb, NULL)`, [walk()], 'WALK_MEMBER_BODY_SHORT');
+ok('envoi refusé : nom de moins de 6 signes, parcours manquant, texte de moins de 25 mots');
+
+// Une balade en relecture d'avant les règles ne se publie pas telle quelle.
+await as(admin);
+const old = (await one(`SELECT id FROM walks WHERE name = 'Deuxième balade'`)).id;
+await fails(`SELECT public.walk_review($1, 'publiee', NULL)`, [old], 'WALK_MEMBER_BODY_SHORT');
+ok('publication refusée par la base quand la balade ne passe pas les règles');
+
+// Quête de la semaine d'envoi, relecture la semaine suivante.
+await as(marc);
+const wm = (await one(`SELECT public.walk_save_member($1::jsonb, NULL) AS w`, [walk({ body: longBody })])).w;
+const lastWeek = (await one(`SELECT (public.keys_week_start() - 7) AS w`)).w;
+await db.query(`UPDATE walks SET created_at = now() - interval '7 days' WHERE id = $1`, [wm.id]);
+const mqid = (await one(`INSERT INTO keys_member_quests(user_id, week_start, quest_code, rank) VALUES ($1, $2, 'partager_balade', 3) RETURNING id`, [marc, lastWeek])).id;
+assert.equal(await done(marc, 'partager_balade'), false);
+await as(admin);
+await one(`SELECT public.walk_review($1, 'publiee', NULL)`, [wm.id]);
+assert.equal((await one(`SELECT status FROM keys_member_quests WHERE id = $1`, [mqid])).status, 'done');
+assert.equal(await done(marc, 'partager_balade'), true);
+const thanked = (await one(`SELECT public.walk_review($1, 'retiree', NULL) AS r`, [wm.id])).r;
+assert.ok(thanked);
+ok('quête faite à la publication : celle de la semaine d\'envoi se valide quand la relecture passe la semaine suivante');
 
 assert.equal((await db.query(`SELECT * FROM errors`)).rows.length, 0);
 ok('aucune erreur journalisée');

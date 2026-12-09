@@ -19,6 +19,9 @@ import { geocodeCity } from "@/lib/geocode";
 import { trackEvent } from "@/lib/analytics";
 import {
   MEMBER_WALK_BODY_MIN,
+  MEMBER_WALK_NAME_MIN,
+  MEMBER_WALK_WORDS_MIN,
+  walkWordCount,
   MEMBER_WALK_PHOTOS_MAX,
   WALK_BODY_MAX,
   WALK_DISTANCE_BANDS,
@@ -297,7 +300,7 @@ export default function ShareWalk() {
           aria-invalid={errors.includes("name")}
           data-testid="walk-name"
         />
-        {errors.includes("name") && <span className="text-sm font-normal text-destructive">Donnez un nom à la balade.</span>}
+        {errors.includes("name") && <span className="text-sm font-normal text-destructive">Donnez un nom à la balade, {MEMBER_WALK_NAME_MIN} caractères au moins.</span>}
       </label>
 
       <fieldset aria-invalid={errors.includes("duration")}>
@@ -310,22 +313,24 @@ export default function ShareWalk() {
         {errors.includes("duration") && <p className="mt-1 text-sm text-destructive">Choisissez une durée.</p>}
       </fieldset>
 
-      <fieldset>
+      <fieldset aria-invalid={errors.includes("distance")}>
         <legend className="mb-2 text-sm font-semibold">Distance, à peu près</legend>
         <div className="flex flex-wrap gap-2">
           {WALK_DISTANCE_BANDS.map((b) => (
             <Chip key={b} selected={draft.distanceBand === b} onClick={() => set({ distanceBand: draft.distanceBand === b ? null : b })}>{WALK_DISTANCE_LABELS[b]}</Chip>
           ))}
         </div>
+        {errors.includes("distance") && <p className="mt-1 text-sm text-destructive">Choisissez une distance.</p>}
       </fieldset>
 
-      <fieldset>
+      <fieldset aria-invalid={errors.includes("shape")}>
         <legend className="mb-2 text-sm font-semibold">Le parcours</legend>
         <div className="flex flex-wrap gap-2">
           {WALK_SHAPES.map((s) => (
             <Chip key={s} selected={draft.shape === s} onClick={() => set({ shape: draft.shape === s ? null : s })}>{WALK_SHAPE_LABELS[s]}</Chip>
           ))}
         </div>
+        {errors.includes("shape") && <p className="mt-1 text-sm text-destructive">Choisissez boucle ou aller-retour.</p>}
       </fieldset>
 
       <fieldset className="space-y-2">
@@ -359,9 +364,9 @@ export default function ShareWalk() {
           data-testid="walk-body"
         />
         <span className="text-xs font-normal text-muted-foreground">
-          {draft.body.trim().length} / {MEMBER_WALK_BODY_MIN} caractères au moins. Les numéros et les liens sont retirés à l'envoi.
+          {draft.body.trim().length} / {MEMBER_WALK_BODY_MIN} caractères et {walkWordCount(draft.body)} / {MEMBER_WALK_WORDS_MIN} mots au moins. Les numéros et les liens sont retirés à l'envoi.
         </span>
-        {errors.includes("body") && <span className="text-sm font-normal text-destructive">Ajoutez quelques mots ({MEMBER_WALK_BODY_MIN} caractères au moins).</span>}
+        {errors.includes("body") && <span className="text-sm font-normal text-destructive">Décrivez la balade en deux phrases au moins : {MEMBER_WALK_BODY_MIN} caractères et {MEMBER_WALK_WORDS_MIN} mots.</span>}
       </label>
 
       {user?.id && (

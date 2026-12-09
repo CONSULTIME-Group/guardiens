@@ -20,10 +20,17 @@ const read = (p: string) => readFileSync(p, "utf8");
 const sql = read("drizzle/migrations/0218_cle5b2_balades_membres.sql");
 
 describe("formulaire d'une balade de membre", () => {
-  it("demande un départ, un nom, une durée et 120 signes", () => {
-    expect(memberWalkErrors(emptyMemberWalk()).sort()).toEqual(["body", "duration", "name", "start"]);
-    const ok = { ...emptyMemberWalk(), name: "Le tour du parc", startLabel: "Parc", startLat: 45.7, startLng: 4.8, durationMin: 45 as const, body: "x".repeat(MEMBER_WALK_BODY_MIN) };
+  it("demande un départ, un nom de 6 signes, une durée, la distance, le parcours, 150 signes et 25 mots (lot CLE5b2c)", () => {
+    expect(memberWalkErrors(emptyMemberWalk()).sort()).toEqual(["body", "distance", "duration", "name", "shape", "start"]);
+    const body = "Une montée à l'ombre par le chemin du Rosaire jusqu'à l'esplanade de Fourvière, puis le retour tranquille par les jardins du Rosaire. Bonnes chaussures conseillées, la pente est raide au départ.";
+    const ok = { ...emptyMemberWalk(), name: "Le tour du parc", startLabel: "Parc", startLat: 45.7, startLng: 4.8, durationMin: 45 as const,
+      distanceBand: "2_4" as const, shape: "boucle" as const, body };
+    expect(body.length).toBeGreaterThanOrEqual(MEMBER_WALK_BODY_MIN);
     expect(memberWalkErrors(ok)).toEqual([]);
+    expect(memberWalkErrors({ ...ok, name: "Bof !" })).toEqual(["name"]);
+    expect(memberWalkErrors({ ...ok, body: "a".repeat(200) })).toEqual(["body"]);
+    expect(walkErrorMessage({ message: "WALK_MEMBER_BODY_SHORT" })).toMatch(/150 caractères et 25 mots/);
+    expect(walkErrorMessage({ message: "WALK_DETAILS_REQUIRED" })).toMatch(/distance et le parcours/);
     const p = memberWalkPayload({ ...ok, photos: ["a", "b", "c", "d"] }, "Lyon", "lyon");
     expect(p.guide_slug).toBe("lyon");
     expect(p.photos).toHaveLength(3);
