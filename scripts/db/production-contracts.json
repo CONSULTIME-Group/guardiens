@@ -2024,7 +2024,25 @@
         },
         {
           "name": "anon_par_colonne",
-          "sql": "SELECT NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.grantee = 'anon' AND g.table_schema = 'public' AND g.table_name = 'sits') AND (SELECT count(*) FROM information_schema.column_privileges c WHERE c.grantee = 'anon' AND c.table_schema = 'public' AND c.table_name = 'sits' AND c.privilege_type = 'SELECT') = 27 AS ok"
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.grantee = 'anon' AND g.table_schema = 'public' AND g.table_name = 'sits') AND NOT has_table_privilege('anon', 'public.sits', 'SELECT') AND (SELECT count(*) FROM pg_attribute a WHERE a.attrelid = 'public.sits'::regclass AND a.attnum > 0 AND NOT a.attisdropped AND has_column_privilege('anon', 'public.sits', a.attname, 'SELECT')) = 27 AS ok"
+        },
+        {
+          "name": "lectures_visiteur_gardees",
+          "sql": "SELECT has_column_privilege('anon', 'public.sits', 'id', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'user_id', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'status', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'city', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'title', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'owner_message', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'daily_routine', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'specific_expectations', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'property_id', 'SELECT') AND has_column_privilege('anon', 'public.sits', 'moderation_hidden_at', 'SELECT') AND has_column_privilege('authenticated', 'public.sits', 'start_date', 'SELECT') AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'house_guides' AND policyname = 'sitter_view_house_guide_during_sit' AND roles = ARRAY['authenticated']::name[]) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0129_rgpd2_droits_visiteur_sits.sql",
+      "description": "Copie Lovable de 0212_rgpd2_droits_visiteur_sits.sql (journal drizzle) : mêmes contrôles",
+      "checks": [
+        {
+          "name": "anon_sans_dates",
+          "sql": "SELECT NOT has_column_privilege('anon', 'public.sits', 'start_date', 'SELECT') AND NOT has_column_privilege('anon', 'public.sits', 'end_date', 'SELECT') AND NOT has_column_privilege('anon', 'public.sits', 'absence_reason', 'SELECT') AND NOT has_column_privilege('anon', 'public.sits', 'cancellation_reason', 'SELECT') AND NOT has_column_privilege('anon', 'public.sits', 'last_unpublished_reason', 'SELECT') AND NOT has_column_privilege('anon', 'public.sits', 'draft_hold_reason', 'SELECT') AND NOT has_column_privilege('anon', 'public.sits', 'moderation_hidden_by', 'SELECT') AND col_description('public.sits'::regclass, (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.sits'::regclass AND attname = 'start_date')::int) LIKE 'rgpd2_droits_visiteur%' AS ok"
+        },
+        {
+          "name": "anon_par_colonne",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.grantee = 'anon' AND g.table_schema = 'public' AND g.table_name = 'sits') AND NOT has_table_privilege('anon', 'public.sits', 'SELECT') AND (SELECT count(*) FROM pg_attribute a WHERE a.attrelid = 'public.sits'::regclass AND a.attnum > 0 AND NOT a.attisdropped AND has_column_privilege('anon', 'public.sits', a.attname, 'SELECT')) = 27 AS ok"
         },
         {
           "name": "lectures_visiteur_gardees",
