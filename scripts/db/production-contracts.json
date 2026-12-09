@@ -2155,6 +2155,20 @@
           "sql": "SELECT NOT has_table_privilege('anon', 'public.walks', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'walks' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND has_function_privilege('anon', 'public.get_property_walk(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_dog(uuid, jsonb)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_review(uuid, text, text)', 'EXECUTE') AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.walks'::regclass) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0133_cle5b1_balades.sql",
+      "description": "Copie Lovable de 0216 : Balades : table walks (départ seul), balade préférée du chien par logement, lecture selon le lecteur, relecture de l'équipe",
+      "checks": [
+        {
+          "name": "balades_base",
+          "sql": "SELECT obj_description('public.walks'::regclass, 'pg_class') LIKE 'cle5b1_balades%' AND EXISTS (SELECT 1 FROM public.keys_actions WHERE code = 'balade_du_chien' AND points = 10) AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'walks_une_par_logement') AS ok"
+        },
+        {
+          "name": "balades_droits",
+          "sql": "SELECT NOT has_table_privilege('anon', 'public.walks', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'walks' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND has_function_privilege('anon', 'public.get_property_walk(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_dog(uuid, jsonb)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_review(uuid, text, text)', 'EXECUTE') AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.walks'::regclass) AS ok"
+        }
+      ]
     }
   ]
 }
