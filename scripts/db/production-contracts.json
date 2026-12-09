@@ -2253,6 +2253,20 @@
           "sql": "SELECT has_table_privilege('anon', 'public.public_walk_sitemap', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'public_walk_sitemap' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AND NOT has_function_privilege('authenticated', 'public.keys_card_conditions_base(uuid)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_candidates_base(uuid, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_quest_profile_done_base(uuid, text, date)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_card_conditions(uuid)', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0220_cle5b2c_regles_balades.sql",
+      "description": "Règles d'une balade de membre à l'envoi et à la publication ; quête Partagez votre balade faite à la publication",
+      "checks": [
+        {
+          "name": "regles_balades",
+          "sql": "SELECT obj_description('public.walks_member_rules()'::regprocedure, 'pg_proc') LIKE 'cle5b2c_regles_balades%' AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'walks_member_rules' AND tgrelid = 'public.walks'::regclass AND NOT tgisinternal) AND pg_get_functiondef('public.walks_member_rules()'::regprocedure) LIKE ALL (ARRAY['%< 6%', '%< 150%', '%< 25%', '%WALK_DETAILS_REQUIRED%']) AS ok"
+        },
+        {
+          "name": "quete_a_la_publication",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_walk_quest' AND tgrelid = 'public.walks'::regclass AND NOT tgisinternal) AND pg_get_functiondef('public.keys_quest_profile_done(uuid, text, date)'::regprocedure) LIKE '%w.reviewed_at >=%' AND NOT has_function_privilege('authenticated', 'public.keys_walk_quest_on_publish()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.walks_member_rules()', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
