@@ -45,7 +45,7 @@ import LocalNetworkGrid from "@/components/seo/LocalNetworkGrid";
 import NearbyCityLinks from "@/components/seo/NearbyCityLinks";
 import CityArticleBody from "@/components/city/CityArticleBody";
 import HouseSittingGuideInsert from "@/components/city/HouseSittingGuideInsert";
-import { NearbyWalksBlock } from "@/components/walks/GuideWalksBlock";
+import { NearbyWalksBlock, useCityWalks, walksPending } from "@/components/walks/GuideWalksBlock";
 import StickyCTA from "@/components/seo/StickyCTA";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import { departmentIn } from "@/lib/departmentGrammar";
@@ -164,10 +164,28 @@ const CityPage = () => {
     };
   }, [dbPage, contentStats]);
 
+ const { data: cityGuide, isPending: cityGuidePending } = useQuery({
+ queryKey: ["city-guide-link", slug],
+ queryFn: async () => {
+ const { data } = await supabase
+.from("city_guides" as any)
+.select("slug, city")
+.eq("slug", slug)
+.eq("published", true)
+.maybeSingle();
+ return data as any;
+ },
+ enabled: !!slug,
+ });
+ // Lot CLE5b2b : balades du coin (même lecture que NearbyWalksBlock).
+ const nearbyWalks = useCityWalks(cityGuide?.slug, 3);
+
   // Prerender : ne figer la page pour les robots qu'une fois les variables de
   // contenu résolues, sinon le chiffre manquerait dans le contenu indexé.
   useEffect(() => {
   if (contentStatsLoading) return;
+  // Lot CLE5b2b : lien du guide et balades du coin dans la copie Prerender.
+  if ((!!slug && cityGuidePending) || walksPending(cityGuide?.slug, nearbyWalks)) return;
   if (cityData || (!dbLoading && dbPage)) {
     window.prerenderReady = true;
     return;
@@ -177,7 +195,7 @@ const CityPage = () => {
   if (!dbLoading && dbPage === null && cityRedirect === null) {
     window.prerenderReady = true;
   }
-  }, [cityData, dbLoading, dbPage, contentStatsLoading, cityRedirect]);
+  }, [cityData, dbLoading, dbPage, contentStatsLoading, cityRedirect, slug, cityGuidePending, cityGuide?.slug, nearbyWalks]);
 
  const stats = useCityStats(
  cityData?.departmentCode || "",
@@ -199,19 +217,6 @@ const CityPage = () => {
  enabled: !!dbPage?.department && !cityData,
  });
 
- const { data: cityGuide } = useQuery({
- queryKey: ["city-guide-link", slug],
- queryFn: async () => {
- const { data } = await supabase
-.from("city_guides" as any)
-.select("slug, city")
-.eq("slug", slug)
-.eq("published", true)
-.maybeSingle();
- return data as any;
- },
- enabled: !!slug,
- });
 
   const { data: relatedArticles = [] } = useQuery({
     queryKey: ["city-articles", cityData?.name || dbPage?.city],

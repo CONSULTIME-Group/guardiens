@@ -67,3 +67,11 @@ describe("blocs balades", () => {
     expect(src.slice(i)).toContain("if (walks.length === 0) return null;");
   });
 });
+
+describe("balades dans la copie Prerender", () => {
+  it("guide, page ville et article attendent la lecture des balades", () => {
+    expect(read("src/pages/GuideDetail.tsx")).toMatch(/placesLoaded && !walksPending\(guide\.slug, guideWalks\)/);
+    expect(read("src/pages/CityPage.tsx")).toMatch(/walksPending\(cityGuide\?\.slug, nearbyWalks\)\) return;/);
+    expect(read("src/pages/ArticleDetail.tsx")).toMatch(/ready=\{cityLookupDone && !contentStatsLoading && !walksPending\(cityGuideSlug, articleWalks\)\}/);
+  });
+});

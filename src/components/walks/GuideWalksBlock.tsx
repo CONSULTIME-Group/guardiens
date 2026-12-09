@@ -11,6 +11,26 @@ import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { fetchCityWalks, shareWalkPath, walkPath, walkTags, type CityWalkCard } from "@/lib/walks";
 
+/**
+ * Lecture partagée des balades d'un guide : la page l'attend avant de dire à
+ * Prerender qu'elle est prête (walksPending), pour que le bloc soit dans la
+ * copie servie aux robots.
+ */
+export function useCityWalks(guideSlug: string | null | undefined, limit: number) {
+  return useQuery({
+    queryKey: ["city-walks", guideSlug, limit],
+    enabled: !!guideSlug,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    queryFn: () => fetchCityWalks(guideSlug as string, limit),
+  });
+}
+
+/** Vrai tant que les balades d'un guide connu ne sont ni lues ni en échec. */
+export function walksPending(guideSlug: string | null | undefined, query: { isPending: boolean }): boolean {
+  return !!guideSlug && query.isPending;
+}
+
 export function WalkCard({ w }: { w: CityWalkCard }) {
   const tags = walkTags(w);
   return (
@@ -42,12 +62,7 @@ export function WalkCard({ w }: { w: CityWalkCard }) {
 }
 
 export default function GuideWalksBlock({ guideSlug, city }: { guideSlug: string; city: string }) {
-  const { data, isLoading } = useQuery({
-    queryKey: ["city-walks", guideSlug],
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    queryFn: () => fetchCityWalks(guideSlug, 6),
-  });
+  const { data, isLoading } = useCityWalks(guideSlug, 6);
   if (isLoading) return null;
   const walks = data?.walks ?? [];
   const share = shareWalkPath({ guide: guideSlug });
@@ -88,12 +103,7 @@ export default function GuideWalksBlock({ guideSlug, city }: { guideSlug: string
  * tant qu'aucune balade n'est publiée (l'invitation reste propre au guide).
  */
 export function NearbyWalksBlock({ guideSlug, city, source }: { guideSlug: string; city: string; source: "city_page" | "article" }) {
-  const { data } = useQuery({
-    queryKey: ["city-walks", guideSlug, 3],
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    queryFn: () => fetchCityWalks(guideSlug, 3),
-  });
+  const { data } = useCityWalks(guideSlug, 3);
   const walks = data?.walks ?? [];
   if (walks.length === 0) return null;
   const total = data?.total ?? walks.length;

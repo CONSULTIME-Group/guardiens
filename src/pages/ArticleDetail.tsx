@@ -1,5 +1,5 @@
 import PublicLoadError from "@/components/seo/ErrorPage";
-import { NearbyWalksBlock } from "@/components/walks/GuideWalksBlock";
+import { NearbyWalksBlock, useCityWalks, walksPending } from "@/components/walks/GuideWalksBlock";
 import ArticleBreedFiches from "@/components/breeds/ArticleBreedFiches";
 import FoundersLetterActions from "@/components/news/FoundersLetterActions";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
@@ -332,6 +332,8 @@ export default function ArticleDetail() {
   // Prerender figeait l'article avec les seules clés globales et retirait les
   // clés ville (« Aujourd'hui,  gardiens sont inscrits »).
   const [cityLookupDone, setCityLookupDone] = useState(false);
+  // Lot CLE5b2b : balades du guide de la ville, attendues avant Prerender.
+  const articleWalks = useCityWalks(cityGuideSlug, 3);
 
   // Variables dynamiques de contenu (placeholders {{...}}). Le scope ville
   // n'est demandé que si l'article est rattaché à une page ville publiée.
@@ -593,7 +595,7 @@ export default function ArticleDetail() {
     author={article.author_name}
     noindex={article.noindex === true}
     canonical={article.canonical_url || undefined}
-    ready={cityLookupDone && !contentStatsLoading}
+    ready={cityLookupDone && !contentStatsLoading && !walksPending(cityGuideSlug, articleWalks)}
     extraMeta={isGuide && article.hero_image_alt ? [
       { attr: "property", key: "og:image:alt", content: article.hero_image_alt },
       { attr: "name", key: "twitter:image:alt", content: article.hero_image_alt },
