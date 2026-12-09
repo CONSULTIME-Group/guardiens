@@ -918,6 +918,20 @@
       "when": 1796808223598,
       "tag": "0130_rgpd2_note_flexibilite_membres",
       "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1796821970360,
+      "tag": "0131_cle5a_activite_sorties",
+      "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1796822044913,
+      "tag": "0132_cle4a_cartes_timbres",
+      "breakpoints": true
     }
   ]
 }
