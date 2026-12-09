@@ -15524,6 +15524,40 @@ export type Database = {
         }
         Relationships: []
       }
+      keys_cards: {
+        Row: {
+          active: boolean
+          code: string
+          condition_text: string
+          famille: string
+          points: number
+          position: number
+          titre: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          condition_text: string
+          famille: string
+          points: number
+          position: number
+          titre: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          condition_text?: string
+          famille?: string
+          points?: number
+          position?: number
+          titre?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       keys_excluded_users: {
         Row: {
           created_at: string
@@ -15637,6 +15671,84 @@ export type Database = {
           value?: never
         }
         Relationships: []
+      }
+      keys_member_cards: {
+        Row: {
+          card_code: string
+          earned_at: string
+          origin: string
+          seen_at: string | null
+          shown_on_profile: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_code: string
+          earned_at?: string
+          origin?: string
+          seen_at?: string | null
+          shown_on_profile?: boolean
+          user_id: string
+        }
+        Update: {
+          card_code?: string
+          earned_at?: string
+          origin?: string
+          seen_at?: string | null
+          shown_on_profile?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keys_member_cards_card_code_fkey"
+            columns: ["card_code"]
+            isOneToOne: false
+            referencedRelation: "keys_cards"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_card_code_fkey"
+            columns: ["card_code"]
+            isOneToOne: false
+            referencedRelation: "member_cards_public"
+            referencedColumns: ["card_code"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
       }
       keys_member_quests: {
         Row: {
@@ -15771,6 +15883,82 @@ export type Database = {
             foreignKeyName: "keys_member_settings_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      keys_member_stamps: {
+        Row: {
+          commune: string
+          commune_key: string
+          created_at: string
+          departement_code: string | null
+          first_at: string
+          latitude: number | null
+          longitude: number | null
+          region: string
+          seen_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          commune: string
+          commune_key: string
+          created_at?: string
+          departement_code?: string | null
+          first_at: string
+          latitude?: number | null
+          longitude?: number | null
+          region: string
+          seen_at?: string | null
+          user_id: string
+        }
+        Update: {
+          commune?: string
+          commune_key?: string
+          created_at?: string
+          departement_code?: string | null
+          first_at?: string
+          latitude?: number | null
+          longitude?: number | null
+          region?: string
+          seen_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "seo_couverture_manquante"
             referencedColumns: ["profil_id"]
           },
@@ -17049,6 +17237,8 @@ export type Database = {
       }
       outings: {
         Row: {
+          activity: string | null
+          activity_note: string | null
           agenda_consent: boolean
           cancel_note: string | null
           cancelled_at: string | null
@@ -17077,6 +17267,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          activity?: string | null
+          activity_note?: string | null
           agenda_consent?: boolean
           cancel_note?: string | null
           cancelled_at?: string | null
@@ -17104,6 +17296,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          activity?: string | null
+          activity_note?: string | null
           agenda_consent?: boolean
           cancel_note?: string | null
           cancelled_at?: string | null
@@ -21567,6 +21761,53 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      member_cards_public: {
+        Row: {
+          card_code: string | null
+          famille: string | null
+          position: number | null
+          titre: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_cards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       member_grades_public: {
         Row: {
           commune: string | null
@@ -21693,6 +21934,53 @@ export type Database = {
             foreignKeyName: "owner_profiles_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      member_stamps_public: {
+        Row: {
+          commune: string | null
+          latitude: number | null
+          longitude: number | null
+          region: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "seo_couverture_manquante"
             referencedColumns: ["profil_id"]
           },
@@ -22254,6 +22542,8 @@ export type Database = {
       }
       public_outings: {
         Row: {
+          activity: string | null
+          activity_note: string | null
           cancel_note: string | null
           cancelled_at: string | null
           capacity: number | null
@@ -24508,15 +24798,23 @@ export type Database = {
         Args: { p_origin?: string; p_since?: string }
         Returns: Json
       }
+      keys_card_conditions: {
+        Args: { p_user: string }
+        Returns: {
+          code: string
+        }[]
+      }
       keys_check_quests: {
         Args: { p_user: string; p_week?: string }
         Returns: number
       }
+      keys_commune_key: { Args: { p_city: string }; Returns: string }
       keys_complete_quest: {
         Args: { p_member_quest: string }
         Returns: boolean
       }
       keys_daily: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_dept_from_postal: { Args: { p_postal: string }; Returns: string }
       keys_grade_level: {
         Args: {
           p_facts: number
@@ -24544,6 +24842,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      keys_mark_rewards_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       keys_measure_snapshot: { Args: { p_label: string }; Returns: Json }
       keys_mission_completed: {
         Args: {
@@ -24556,6 +24858,8 @@ export type Database = {
       }
       keys_my_grade: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_quests: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_my_rewards: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_quest_best_streak: { Args: { p_user: string }; Returns: number }
       keys_quest_candidates: {
         Args: { p_user: string; p_week: string }
         Returns: {
@@ -24569,6 +24873,11 @@ export type Database = {
         Returns: boolean
       }
       keys_quests_daily: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_refresh_rewards: {
+        Args: { p_origin?: string; p_user: string }
+        Returns: Json
+      }
+      keys_region: { Args: { p_dept: string }; Returns: string }
       keys_review_published: {
         Args: {
           p_at: string
@@ -24584,6 +24893,9 @@ export type Database = {
         Args: { p_ledger_id: string; p_reason: string }
         Returns: string
       }
+      keys_rewards_daily: { Args: Record<PropertyKey, never>; Returns: number }
+      keys_rewards_open_for: { Args: { p_viewer: string }; Returns: boolean }
+      keys_set_profile_cards: { Args: { p_codes: string[] }; Returns: number }
       keys_sit_completed: {
         Args: {
           p_at: string
