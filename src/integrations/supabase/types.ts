@@ -12268,6 +12268,13 @@ export type Database = {
             foreignKeyName: "applications_sit_id_fkey"
             columns: ["sit_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "applications_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -12678,6 +12685,13 @@ export type Database = {
             columns: ["sit_id"]
             isOneToOne: false
             referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "badge_attributions_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
             referencedColumns: ["id"]
           },
           {
@@ -13630,6 +13644,13 @@ export type Database = {
             columns: ["sit_id"]
             isOneToOne: false
             referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
             referencedColumns: ["id"]
           },
           {
@@ -14755,6 +14776,13 @@ export type Database = {
             foreignKeyName: "garde_accords_garde_id_fkey"
             columns: ["garde_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "garde_accords_garde_id_fkey"
+            columns: ["garde_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -15109,6 +15137,13 @@ export type Database = {
             columns: ["sit_id"]
             isOneToOne: true
             referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_featured_sit_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: true
+            referencedRelation: "public_open_sits"
             referencedColumns: ["id"]
           },
           {
@@ -17380,6 +17415,13 @@ export type Database = {
             foreignKeyName: "owner_highlights_sit_id_fkey"
             columns: ["sit_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "owner_highlights_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -17464,6 +17506,13 @@ export type Database = {
             columns: ["draft_sit_id"]
             isOneToOne: false
             referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "owner_noel_tokens_draft_sit_id_fkey"
+            columns: ["draft_sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
             referencedColumns: ["id"]
           },
           {
@@ -17685,6 +17734,13 @@ export type Database = {
             columns: ["sit_id"]
             isOneToOne: false
             referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "owner_response_pending_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
             referencedColumns: ["id"]
           },
           {
@@ -18561,6 +18617,13 @@ export type Database = {
             foreignKeyName: "push_nearby_jobs_sit_id_fkey"
             columns: ["sit_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_nearby_jobs_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -19136,6 +19199,13 @@ export type Database = {
             foreignKeyName: "reviews_sit_id_fkey"
             columns: ["sit_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -19617,6 +19687,13 @@ export type Database = {
             foreignKeyName: "sit_date_changes_sit_id_fkey"
             columns: ["sit_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sit_date_changes_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -19669,6 +19746,13 @@ export type Database = {
             columns: ["sit_id"]
             isOneToOne: false
             referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sit_invitations_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
             referencedColumns: ["id"]
           },
           {
@@ -19780,6 +19864,13 @@ export type Database = {
             columns: ["sit_id"]
             isOneToOne: false
             referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sit_status_history_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
             referencedColumns: ["id"]
           },
           {
@@ -20045,6 +20136,13 @@ export type Database = {
             foreignKeyName: "sitter_digest_queue_sit_id_fkey"
             columns: ["sit_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sitter_digest_queue_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -20132,6 +20230,13 @@ export type Database = {
             columns: ["sit_id"]
             isOneToOne: false
             referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sitter_gallery_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
             referencedColumns: ["id"]
           },
           {
@@ -21285,6 +21390,13 @@ export type Database = {
             foreignKeyName: "reviews_sit_id_fkey"
             columns: ["sit_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -21751,6 +21863,13 @@ export type Database = {
             foreignKeyName: "badge_attributions_sit_id_fkey"
             columns: ["sit_id"]
             isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "badge_attributions_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
             referencedRelation: "sits"
             referencedColumns: ["id"]
           },
@@ -22055,6 +22174,81 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "small_missions"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      public_open_sits: {
+        Row: {
+          accepting_applications: boolean | null
+          accepts_sitter_children: string | null
+          accepts_sitter_pets: string | null
+          city: string | null
+          country: string | null
+          cover_photo_url: string | null
+          cover_score: number | null
+          created_at: string | null
+          daily_routine: string | null
+          departement_code: string | null
+          environments: string[] | null
+          featured_at: string | null
+          has_ended: boolean | null
+          id: string | null
+          is_urgent: boolean | null
+          max_applications: number | null
+          period_end: string | null
+          period_start: string | null
+          property: Json | null
+          property_id: string | null
+          published_at: string | null
+          slug: string | null
+          status: string | null
+          title: string | null
+          unpublished_at: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "sits_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "sits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
           },
         ]
       }
