@@ -41,7 +41,7 @@ describe("formulaire d'une balade de membre", () => {
   it("fiche : repères et phrase des faits", () => {
     const w = { duration_min: 45, distance_band: "2_4" as const, shape: "boucle" as const, leash: "laisse" as const, water: true, shade: true,
       start_label: "chemin du Rosaire", city: "Lyon", reviewed_at: "2026-12-09T10:00:00Z" };
-    expect(walkTags(w)).toEqual(["45 min", "2 à 4 km", "Boucle", "En laisse", "Point d'eau"]);
+    expect(walkTags(w)).toEqual(["45 min", "2 à 4 km", "Boucle", "En laisse", "Point d'eau", "Ombre"]);
     expect(walkSummarySentence(w)).toBe(
       "Boucle de 2 à 4 km au départ de chemin du Rosaire, à Lyon. Comptez 45 minutes de marche, en grande partie à l'ombre. Chien en laisse sur le parcours. Point d'eau sur le chemin. Balade relue par l'équipe Guardiens en décembre 2026.",
     );

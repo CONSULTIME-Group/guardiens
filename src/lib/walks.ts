@@ -362,7 +362,7 @@ export function shareWalkPath(opts: { guide?: string | null; sit?: string | null
 }
 
 /** Repères courts d'une balade : « 45 min · 2 à 4 km · Boucle · En laisse ». */
-export function walkTags(w: Pick<CityWalkCard, "duration_min" | "distance_band" | "shape" | "leash" | "water">): string[] {
+export function walkTags(w: Pick<CityWalkCard, "duration_min" | "distance_band" | "shape" | "leash" | "water"> & { shade?: boolean }): string[] {
   const tags: string[] = [];
   const d = walkDurationLabel(w.duration_min);
   if (d) tags.push(d);
@@ -370,6 +370,7 @@ export function walkTags(w: Pick<CityWalkCard, "duration_min" | "distance_band" 
   if (w.shape) tags.push(WALK_SHAPE_LABELS[w.shape]);
   if (w.leash && w.leash !== "inconnu") tags.push(WALK_LEASH_LABELS[w.leash]);
   if (w.water) tags.push("Point d'eau");
+  if (w.shade) tags.push("Ombre");
   return tags;
 }
 
