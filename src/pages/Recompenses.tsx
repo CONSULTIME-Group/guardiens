@@ -23,6 +23,9 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { GRADES_PAGE_PATH } from "@/lib/keysGrades";
 import {
+  cardImage,
+  stampImage,
+  stampRegionLabel,
   menagerieProfileLine,
   ownerPendantLine,
   recordLines,
@@ -139,6 +142,7 @@ function CardTile({ c, selected, onToggle, disabled }: { c: RewardCard; selected
           className="flex min-h-[96px] w-full flex-col justify-between rounded-[16px] border border-dashed border-[#CDBFAE] bg-background px-[12px] py-[10px] text-left text-muted-foreground"
           data-testid={`reward-card-locked-${c.code}`}
         >
+          <img src={cardImage(c.code)} alt="" loading="lazy" width={400} height={400} className="mx-auto h-[84px] w-[84px] object-contain opacity-40 grayscale" />
           <span className="text-[14px] font-semibold">{c.titre}</span>
           {open
             ? <span className="mt-1 text-[12.5px] leading-snug text-foreground">{c.condition} +{c.points} points avec la carte.</span>
@@ -152,6 +156,7 @@ function CardTile({ c, selected, onToggle, disabled }: { c: RewardCard; selected
       className="flex min-h-[96px] flex-col justify-between rounded-[16px] border border-[#E4D3BF] bg-[#F6EFE6] px-[12px] py-[10px]"
       data-testid={`reward-card-${c.code}`}
     >
+      <img src={cardImage(c.code)} alt={c.titre} loading="lazy" width={400} height={400} className="mx-auto h-[84px] w-[84px] object-contain" />
       <div className="flex items-start justify-between gap-2">
         <span className="text-[14px] font-semibold text-foreground">{c.titre}</span>
         {c.new && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">Nouvelle</span>}
@@ -204,7 +209,7 @@ export function CardsSection({ cards, onSave, saving }: { cards: RewardCard[]; o
         </span>
       </div>
       <p className="mt-[10px] text-[14px] leading-snug text-foreground">
-        Chaque première fois devient une carte. Les cartes en pointillés restent à gagner : touchez-en une pour voir comment l'obtenir.
+        Chaque première fois devient une carte peinte. Les cartes en pointillés restent à gagner : touchez-en une pour voir comment l'obtenir.
         Choisissez jusqu'à trois cartes pour votre profil.
       </p>
       <ul className="mt-[12px] grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -232,15 +237,15 @@ export function CardsSection({ cards, onSave, saving }: { cards: RewardCard[]; o
   );
 }
 
-export function groupStamps(stamps: RewardStamp[]): Array<{ region: string; communes: string[] }> {
+export function groupStamps(stamps: RewardStamp[]): Array<{ region: string; label: string; communes: string[] }> {
   const map = new Map<string, string[]>();
   for (const s of stamps) {
-    const r = s.region || "Autres lieux";
+    const r = s.region || "inconnue";
     map.set(r, [...(map.get(r) ?? []), s.commune]);
   }
   return [...map.entries()]
-    .map(([region, communes]) => ({ region, communes }))
-    .sort((a, b) => b.communes.length - a.communes.length || a.region.localeCompare(b.region, "fr"));
+    .map(([region, communes]) => ({ region, label: stampRegionLabel(region), communes }))
+    .sort((a, b) => b.communes.length - a.communes.length || a.label.localeCompare(b.label, "fr"));
 }
 
 export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
@@ -262,13 +267,18 @@ export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
       ) : (
         <div className="mt-[10px] space-y-3">
           {groups.map((g) => (
-            <div key={g.region}>
-              <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#8A5D3B]">{g.region}</p>
+            <div key={g.region} className="flex items-start gap-3">
+              {stampImage(g.region) && (
+                <img src={stampImage(g.region)!} alt={`Timbre ${g.label}`} loading="lazy" width={400} height={400} className="h-[64px] w-[64px] shrink-0 object-contain" />
+              )}
+              <div className="min-w-0">
+              <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#8A5D3B]">{g.label}</p>
               <ul className="mt-1 flex flex-wrap gap-2">
                 {g.communes.map((c) => (
                   <li key={c} className="rounded-[10px] border border-[#E4D3BF] bg-[#FBF7F1] px-3 py-1.5 text-[13.5px] text-foreground">{c}</li>
                 ))}
               </ul>
+              </div>
             </div>
           ))}
         </div>

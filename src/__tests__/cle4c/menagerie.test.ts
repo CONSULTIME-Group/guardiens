@@ -4,7 +4,7 @@
  * garde, vue publique en lecture seule, droits), branchements du site.
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   menagerieProfileLine,
   ownerPendantLine,
@@ -83,12 +83,22 @@ describe("textes de la ménagerie", () => {
 describe("timbres regroupés par région", () => {
   it("régions les plus fournies d'abord", () => {
     const g = groupStamps([
-      { commune: "Brest", region: "Bretagne", lat: null, lng: null, new: false },
-      { commune: "Rennes", region: "Bretagne", lat: null, lng: null, new: false },
-      { commune: "Nantes", region: "Pays de la Loire", lat: null, lng: null, new: false },
+      { commune: "Brest", region: "bretagne", lat: null, lng: null, new: false },
+      { commune: "Rennes", region: "bretagne", lat: null, lng: null, new: false },
+      { commune: "Nantes", region: "pays_de_la_loire", lat: null, lng: null, new: false },
     ]);
-    expect(g[0]).toEqual({ region: "Bretagne", communes: ["Brest", "Rennes"] });
-    expect(g[1].region).toBe("Pays de la Loire");
+    expect(g[0]).toEqual({ region: "bretagne", label: "Bretagne", communes: ["Brest", "Rennes"] });
+    expect(g[1].label).toBe("Pays de la Loire");
+  });
+
+  it("une aquarelle par carte et par région de keys_region", () => {
+    const m0215 = read("drizzle/migrations/0215_cle4a_cartes_timbres.sql");
+    const codes = [...m0215.matchAll(/^\s*\('([a-z_]+)',\s+'(garder|recevoir|entraider|sortir|partager|constance)'/gm)].map((x) => x[1]);
+    expect(codes.length).toBe(27);
+    for (const c of codes) expect(existsSync(`public/cles/cartes/${c}.webp`), c).toBe(true);
+    const regions = [...m0215.matchAll(/THEN '([a-z_]+)'/g)].map((x) => x[1]).filter((r) => r !== "inconnue");
+    expect(new Set(regions).size).toBe(14);
+    for (const r of regions) expect(existsSync(`public/cles/timbres/${r}.webp`), r).toBe(true);
   });
 });
 

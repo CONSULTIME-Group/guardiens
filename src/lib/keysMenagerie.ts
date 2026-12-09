@@ -159,3 +159,33 @@ export function ownerPendantLine(p: OwnerPet): string | null {
   const days = p.days && p.days > 0 ? ` et ${p.days} ${p.days > 1 ? "jours" : "jour"} de garde` : "";
   return `${name} a eu ${sitters}${days}.`;
 }
+
+/** Lot CLE4b : régions des timbres (keys_region), libellés et aquarelles. */
+export const STAMP_REGION_LABELS: Record<string, string> = {
+  auvergne_rhone_alpes: "Auvergne-Rhône-Alpes",
+  bourgogne_franche_comte: "Bourgogne-Franche-Comté",
+  bretagne: "Bretagne",
+  centre_val_de_loire: "Centre-Val de Loire",
+  corse: "Corse",
+  grand_est: "Grand Est",
+  hauts_de_france: "Hauts-de-France",
+  ile_de_france: "Île-de-France",
+  normandie: "Normandie",
+  nouvelle_aquitaine: "Nouvelle-Aquitaine",
+  occitanie: "Occitanie",
+  pays_de_la_loire: "Pays de la Loire",
+  provence_alpes_cote_d_azur: "Provence-Alpes-Côte d'Azur",
+  outre_mer: "Outre-mer",
+};
+
+export function stampRegionLabel(region: string | null | undefined): string {
+  return (region && STAMP_REGION_LABELS[region]) || "Autres lieux";
+}
+
+export function stampImage(region: string | null | undefined): string | null {
+  return region && STAMP_REGION_LABELS[region] ? `/cles/timbres/${region}.webp` : null;
+}
+
+export function cardImage(code: string): string {
+  return `/cles/cartes/${code}.webp`;
+}
