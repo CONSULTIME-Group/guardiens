@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import FranceStampsMap from "@/components/keys/FranceStampsMap";
-import ProfileStamps from "@/components/keys/ProfileStamps";
+import ProfileStamps, { profileStampsSummary } from "@/components/keys/ProfileStamps";
 import { elsewhereLine, franceMapLabel, franceMapPoint, splitMapStamps } from "@/lib/franceMap";
 import { FRANCE_VIEWBOX } from "@/data/franceOutline";
 
@@ -55,6 +55,13 @@ describe("composants", () => {
     rerender(<ProfileStamps stamps={[{ commune: "Lyon", region: "auvergne_rhone_alpes", lat: 45.76, lng: 4.83 }]} />);
     expect(screen.getByRole("heading", { name: "Ses timbres" })).toBeTruthy();
     expect(screen.getByTestId("france-stamps-map")).toBeTruthy();
+  });
+});
+
+describe("phrase du profil", () => {
+  it("accorde la phrase au nombre de communes", () => {
+    expect(profileStampsSummary(1)).toBe("1 commune marquée par une garde, un coup de main ou une sortie.");
+    expect(profileStampsSummary(4)).toBe("4 communes marquées par des gardes, des coups de main ou des sorties.");
   });
 });
 

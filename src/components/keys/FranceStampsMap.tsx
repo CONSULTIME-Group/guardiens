@@ -22,7 +22,7 @@ export default function FranceStampsMap({ stamps, size = 300 }: { stamps: MapSta
       >
         <path d={FRANCE_PATH} fill="#EFE8DD" stroke="#C9B9A4" strokeWidth={3} strokeLinejoin="round" />
         {onMap.map((s) => (
-          <circle key={`${s.commune}-${s.x.toFixed(0)}-${s.y.toFixed(0)}`} cx={s.x} cy={s.y} r={14} fill="#2C6D50" stroke="#FFFFFF" strokeWidth={5}>
+          <circle key={`${s.commune}-${s.x.toFixed(0)}-${s.y.toFixed(0)}`} cx={s.x} cy={s.y} r={22} fill="#2C6D50" stroke="#FFFFFF" strokeWidth={7}>
             <title>{s.commune}</title>
           </circle>
         ))}
