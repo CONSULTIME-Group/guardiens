@@ -52,6 +52,8 @@ const adminNavGroups: NavGroup[] = [
       { to: "/admin/small-missions", icon: Handshake, label: "Entraide", news: "entraide" },
       // Lot SORT5 : les sorties se lisent à côté de l'entraide (rubrique « Entraide & sorties »).
       { to: "/admin/sorties", icon: CalendarHeart, label: "Sorties" },
+      // Lot CLE5b2a : relecture des balades partagées.
+      { to: "/admin/balades", icon: PawPrint, label: "Balades" },
       { to: "/admin/users", icon: Users, label: "Utilisateurs" },
       // Lot ADM20 : ouverts presque chaque jour (25 et 15 vues en 14 jours, audit du 11/11/2026).
       { to: "/admin/contact-messages", icon: Mail, label: "Messages contact" },

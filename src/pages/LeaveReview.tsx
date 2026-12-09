@@ -1,3 +1,4 @@
+import { shareWalkPath } from "@/lib/walks";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -498,6 +499,21 @@ const LeaveReview = () => {
               {REVIEW_PUBLICATION_RULE}
             </DialogDescription>
           </DialogHeader>
+          {!isOwnerReview && sitId && (
+            <div className="rounded-lg border border-border bg-card p-4 space-y-3" data-testid="review-share-walk">
+              <p className="text-sm text-foreground">
+                Une balade que vous avez aimée pendant la garde ? Partagez-la : elle rejoint le guide{sit?.city ? ` de ${sit.city}` : ""} après une relecture de l'équipe.
+              </p>
+              <Button asChild className="w-full min-h-11">
+                <Link
+                  to={shareWalkPath({ sit: sitId })}
+                  onClick={() => { void trackEvent("walk_share_opened", { metadata: { source: "review_thanks" } }); }}
+                >
+                  Partager une balade
+                </Link>
+              </Button>
+            </div>
+          )}
           <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-3">
             <p className="text-sm text-foreground">
               Vous avez apprécié votre expérience Guardiens ? Un avis Google nous aide à nous faire connaître et à

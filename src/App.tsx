@@ -149,6 +149,9 @@ const AssociationsListing = lazy(() => import("./pages/AssociationsListing"), "A
 const Ressources = lazy(() => import("./pages/Ressources"), "Ressources");
 const GradesGuardiens = lazy(() => import("./pages/GradesGuardiens"), "GradesGuardiens");
 const Recompenses = lazy(() => import("./pages/Recompenses"), "Recompenses");
+const ShareWalk = lazy(() => import("./pages/ShareWalk"), "ShareWalk");
+const WalkDetail = lazy(() => import("./pages/WalkDetail"), "WalkDetail");
+const AdminWalks = lazy(() => import("./pages/admin/AdminWalks"), "AdminWalks");
 const ProjetsListing = lazy(() => import("./pages/ProjetsListing"), "ProjetsListing");
 const ProjetDetail = lazy(() => import("./pages/ProjetDetail"), "ProjetDetail");
 const CreateProjet = lazy(() => import("./pages/CreateProjet"), "CreateProjet");
@@ -610,6 +613,8 @@ const AppRoutes = () => {
       <Route path="/faq" element={<FAQ />} />
       <Route path="/guides" element={<PublicShellRoute><GuidesListing /></PublicShellRoute>} />
       <Route path="/guides/:slug" element={<PublicShellRoute><GuideDetail /></PublicShellRoute>} />
+      <Route path="/guides/:slug/balades/:walkSlug" element={<PublicShellRoute><WalkDetail /></PublicShellRoute>} />
+      <Route path="/balades/partager" element={<ProtectedRoute><ShareWalk /></ProtectedRoute>} />
       <Route path="/guide" element={<Navigate to="/guides" replace />} />
       <Route path="/guide/:slug" element={<NavigateGuideSlug />} />
       <Route path="/gardiennage-maison-quebec" element={<PublicShellRoute><GardiennageQuebec /></PublicShellRoute>} />
@@ -701,6 +706,7 @@ const AppRoutes = () => {
         <Route path="/admin/faq" element={<AdminFAQ />} />
         <Route path="/admin/small-missions" element={<AdminSmallMissions />} />
         <Route path="/admin/sorties" element={<AdminOutings />} />
+        <Route path="/admin/balades" element={<AdminWalks />} />
         <Route path="/admin/legal" element={<AdminLegal />} />
         <Route path="/admin/settings" element={<AdminSettings />} />
         <Route path="/admin/contact-messages" element={<AdminContactMessages />} />
