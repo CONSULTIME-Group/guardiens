@@ -7,6 +7,7 @@
  * balade », balades voisines et invitation à partager. Indexée seulement au-delà
  * de 300 signes et une photo (get_public_walk.indexable), sinon noindex.
  */
+import { displayName } from "@/lib/socialProofDisplay";
 import { Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -141,7 +142,7 @@ export default function WalkDetail() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
             <p className="text-sm text-foreground">
-              {walk.author_first_name ? <>Partagée par <strong>{walk.author_first_name}</strong></> : "Partagée par un membre"}
+              {walk.author_first_name ? <>Partagée par <strong>{displayName(walk.author_first_name)}</strong></> : "Partagée par un membre"}
               {walk.kind === "chien" ? `, propriétaire à ${walk.city}` : ""}
             </p>
             {!walk.own && (

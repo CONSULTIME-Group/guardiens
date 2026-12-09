@@ -43,12 +43,14 @@ const SEGMENT_LABELS: Record<string, string> = {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const HIDDEN_ROUTES = ["/", "/login", "/inscription"];
+/** Pages qui portent leur propre fil d'Ariane, avec des libellés lisibles. */
+const HIDDEN_PATTERNS = [/^\/guides\/[^/]+\/balades\/[^/]+\/?$/];
 
 const Breadcrumbs = () => {
   const location = useLocation();
   const { pathname } = location;
 
-  if (HIDDEN_ROUTES.includes(pathname)) return null;
+  if (HIDDEN_ROUTES.includes(pathname) || HIDDEN_PATTERNS.some((re) => re.test(pathname))) return null;
 
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length < 2) return null;

@@ -237,21 +237,23 @@ export default function ShareWalk() {
             </label>
           );
         })}
-        {places.length > PLACES_SHOWN && !showAll && (
-          <button type="button" className="min-h-11 text-sm font-semibold text-primary" onClick={() => setShowAll(true)}>
-            Voir les {places.length - PLACES_SHOWN} autres lieux
-          </button>
-        )}
-        {places.length > 0 && (
-          <button
-            type="button"
-            className="min-h-11 text-sm font-semibold text-primary"
-            onClick={() => { setOtherPlace(true); set({ startPlaceId: null, startLabel: "", startLat: null, startLng: null }); }}
-            data-testid="walk-other-place"
-          >
-            Un autre lieu public
-          </button>
-        )}
+        <div className="flex flex-wrap gap-x-6" data-testid="walk-place-links">
+          {places.length > PLACES_SHOWN && !showAll && (
+            <button type="button" className="min-h-11 text-sm font-semibold text-primary" onClick={() => setShowAll(true)}>
+              Voir les {places.length - PLACES_SHOWN} autres lieux
+            </button>
+          )}
+          {places.length > 0 && (
+            <button
+              type="button"
+              className="min-h-11 text-sm font-semibold text-primary"
+              onClick={() => { setOtherPlace(true); set({ startPlaceId: null, startLabel: "", startLat: null, startLng: null }); }}
+              data-testid="walk-other-place"
+            >
+              Un autre lieu public
+            </button>
+          )}
+        </div>
         {otherPlace && (
           <div className="space-y-2">
             <label className="flex flex-col gap-1 text-sm font-semibold">
