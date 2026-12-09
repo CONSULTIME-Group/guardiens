@@ -2211,6 +2211,20 @@
           "sql": "SELECT has_function_privilege('anon', 'public.get_city_walks(text, integer)', 'EXECUTE') AND has_function_privilege('anon', 'public.get_public_walk(text, text)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_member(jsonb, uuid, uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_thank(uuid)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.walk_guide_for(text, double precision, double precision)', 'EXECUTE') AND NOT has_table_privilege('anon', 'public.walk_thanks', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.walk_thanks', 'SELECT') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0135_cle5b2_balades_membres.sql",
+      "description": "Copie Lovable de 0218 : Balades des membres : partage depuis un guide ou après une garde, relecture, fiche publique, merci",
+      "checks": [
+        {
+          "name": "balades_membres_base",
+          "sql": "SELECT col_description('public.walks'::regclass, (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.walks'::regclass AND attname = 'guide_slug')) LIKE 'cle5b2_balades_membres%' AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'walks_status_check' AND pg_get_constraintdef(oid) LIKE '%a_corriger%') AND to_regclass('public.walk_thanks') IS NOT NULL AS ok"
+        },
+        {
+          "name": "balades_membres_droits",
+          "sql": "SELECT has_function_privilege('anon', 'public.get_city_walks(text, integer)', 'EXECUTE') AND has_function_privilege('anon', 'public.get_public_walk(text, text)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_save_member(jsonb, uuid, uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_thank(uuid)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.walk_guide_for(text, double precision, double precision)', 'EXECUTE') AND NOT has_table_privilege('anon', 'public.walk_thanks', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.walk_thanks', 'SELECT') AS ok"
+        }
+      ]
     }
   ]
 }
