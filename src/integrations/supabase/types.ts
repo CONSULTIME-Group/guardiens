@@ -15558,6 +15558,67 @@ export type Database = {
         }
         Relationships: []
       }
+      keys_coin_stats: {
+        Row: {
+          balades: number
+          city: string
+          computed_at: string
+          coups_de_main: number
+          gardes: number
+          gestes: number
+          guide_slug: string
+          nouveaux: number
+          questions: number
+          reached_at: string | null
+          region: string
+          season_done: number
+          season_start: string
+          season_target: number
+          sorties: number
+          window_from: string
+          window_to: string
+        }
+        ComputedFields: never
+        Insert: {
+          balades?: number
+          city: string
+          computed_at?: string
+          coups_de_main?: number
+          gardes?: number
+          gestes?: number
+          guide_slug: string
+          nouveaux?: number
+          questions?: number
+          reached_at?: string | null
+          region: string
+          season_done?: number
+          season_start: string
+          season_target: number
+          sorties?: number
+          window_from: string
+          window_to: string
+        }
+        Update: {
+          balades?: number
+          city?: string
+          computed_at?: string
+          coups_de_main?: number
+          gardes?: number
+          gestes?: number
+          guide_slug?: string
+          nouveaux?: number
+          questions?: number
+          reached_at?: string | null
+          region?: string
+          season_done?: number
+          season_start?: string
+          season_target?: number
+          sorties?: number
+          window_from?: string
+          window_to?: string
+        }
+        Relationships: []
+      }
       keys_excluded_users: {
         Row: {
           created_at: string
@@ -15823,6 +15884,73 @@ export type Database = {
           },
           {
             foreignKeyName: "keys_member_quests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      keys_member_season_stamps: {
+        Row: {
+          city: string
+          created_at: string
+          guide_slug: string
+          region: string
+          season_start: string
+          seen_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          created_at?: string
+          guide_slug: string
+          region: string
+          season_start: string
+          seen_at?: string | null
+          user_id: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          guide_slug?: string
+          region?: string
+          season_start?: string
+          seen_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keys_member_season_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "keys_member_season_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_season_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_season_stamps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_member_season_stamps_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "seo_couverture_manquante"
@@ -22568,6 +22696,28 @@ export type Database = {
           },
         ]
       }
+      public_coin_stats: {
+        Row: {
+          balades: number | null
+          city: string | null
+          coups_de_main: number | null
+          gardes: number | null
+          gestes: number | null
+          guide_slug: string | null
+          nouveaux: number | null
+          questions: number | null
+          region: string | null
+          season_done: number | null
+          season_reached: boolean | null
+          season_start: string | null
+          season_target: number | null
+          sorties: number | null
+          window_from: string | null
+          window_to: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       public_emergency_sitter_profiles: {
         Row: {
           is_active: boolean | null
@@ -25130,6 +25280,17 @@ export type Database = {
         Args: { p_user: string; p_week?: string }
         Returns: number
       }
+      keys_coin_events: {
+        Args: { p_from: string }
+        Returns: {
+          at: string
+          kind: string
+          lat: number
+          lng: number
+          user_id: string
+        }[]
+      }
+      keys_coin_refresh: { Args: Record<PropertyKey, never>; Returns: number }
       keys_commune_key: { Args: { p_city: string }; Returns: string }
       keys_complete_quest: {
         Args: { p_member_quest: string }
@@ -25178,6 +25339,7 @@ export type Database = {
         }
         Returns: number
       }
+      keys_my_coin: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_grade: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_menagerie: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_quests: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -25230,6 +25392,7 @@ export type Database = {
       }
       keys_rewards_daily: { Args: Record<PropertyKey, never>; Returns: number }
       keys_rewards_open_for: { Args: { p_viewer: string }; Returns: boolean }
+      keys_season_start: { Args: { p_day: string }; Returns: string }
       keys_set_profile_cards: { Args: { p_codes: string[] }; Returns: number }
       keys_sit_completed: {
         Args: {

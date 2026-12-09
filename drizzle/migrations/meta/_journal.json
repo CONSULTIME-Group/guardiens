@@ -967,6 +967,13 @@
       "when": 1796850798465,
       "tag": "0137_cle5b2c_regles_balades",
       "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "7",
+      "when": 1796858564779,
+      "tag": "0138_cle6_le_coin",
+      "breakpoints": true
     }
   ]
 }
