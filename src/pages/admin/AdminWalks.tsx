@@ -107,8 +107,8 @@ export default function AdminWalks() {
   return (
     <div className="space-y-5">
       <AdminPageHeader
-        title="Balades à relire"
-        description="Les balades partagées par les membres et les balades du chien partagées dans un guide. Publier les ajoute au guide de la ville."
+        title="Balades"
+        description="Les balades à relire : celles partagées par les membres et les balades du chien partagées dans un guide. Publier les ajoute au guide de la ville."
       />
       {isLoading && <LoadingState />}
       {error && <ErrorState detail={String((error as Error).message)} onRetry={() => void refetch()} />}

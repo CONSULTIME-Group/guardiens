@@ -48,9 +48,17 @@ describe.runIf(enabled)("get_public_sit, masquage des dates en anonyme", () => {
 
   it("n'expose pas les dates via une lecture directe non plus", async () => {
     const today = new Date().toISOString().slice(0, 10);
-    const rows = await anonGet(
-      `sits?select=id,status,start_date,end_date&status=in.(confirmed,in_progress)&end_date=gte.${today}&limit=5`,
-    );
+    // Lot RGPD2 (migration 0212) : start_date et end_date sont fermées à anon,
+    // la lecture directe est refusée (42501), ce qui vaut aucune fuite.
+    let rows: any[] = [];
+    try {
+      rows = await anonGet(
+        `sits?select=id,status,start_date,end_date&status=in.(confirmed,in_progress)&end_date=gte.${today}&limit=5`,
+      );
+    } catch (e) {
+      expect(String(e)).toMatch(/42501|permission denied/);
+      return;
+    }
     const leaked = rows.filter((r: any) => r.start_date !== null || r.end_date !== null);
     expect(leaked.map((r: any) => r.id), "dates de gardes closes lisibles en anonyme sur la table sits").toEqual([]);
   }, 20000);

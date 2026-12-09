@@ -7,7 +7,7 @@ import {
   Lightbulb, AlertTriangle, Bug, Stethoscope, Sprout, BarChart3, Send,
   Sparkles, UserX, HeartHandshake, Building2, Award, MailCheck, Inbox, PawPrint, Scale,
   ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
-  Map as MapIcon, LineChart, Wrench,
+  Map as MapIcon, LineChart, Wrench, Footprints,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -53,7 +53,7 @@ const adminNavGroups: NavGroup[] = [
       // Lot SORT5 : les sorties se lisent à côté de l'entraide (rubrique « Entraide & sorties »).
       { to: "/admin/sorties", icon: CalendarHeart, label: "Sorties" },
       // Lot CLE5b2a : relecture des balades partagées.
-      { to: "/admin/balades", icon: PawPrint, label: "Balades" },
+      { to: "/admin/balades", icon: Footprints, label: "Balades" },
       { to: "/admin/users", icon: Users, label: "Utilisateurs" },
       // Lot ADM20 : ouverts presque chaque jour (25 et 15 vues en 14 jours, audit du 11/11/2026).
       { to: "/admin/contact-messages", icon: Mail, label: "Messages contact" },

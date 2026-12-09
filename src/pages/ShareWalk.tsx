@@ -205,7 +205,7 @@ export default function ShareWalk() {
         </p>
         <h1 className="font-heading text-2xl font-semibold">Une balade à partager ?</h1>
         <p className="text-sm text-muted-foreground">
-          Deux minutes suffisent. Elle rejoint le guide de {ctx.city} après une relecture de l'équipe.
+          Elle rejoint le guide de {ctx.city} après une relecture de l'équipe.
         </p>
       </header>
 
