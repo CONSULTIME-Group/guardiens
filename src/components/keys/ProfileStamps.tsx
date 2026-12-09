@@ -10,7 +10,9 @@ import type { PublicStamp } from "@/hooks/useKeysRewards";
 import { groupStamps, stampImage } from "@/lib/keysMenagerie";
 
 export function profileStampsSummary(n: number): string {
-  return `${n} commune${n > 1 ? "s" : ""} où gardes, coups de main et sorties ont eu lieu.`;
+  return n > 1
+    ? `${n} communes marquées par des gardes, des coups de main ou des sorties.`
+    : "1 commune marquée par une garde, un coup de main ou une sortie.";
 }
 
 export default function ProfileStamps({ stamps }: { stamps: PublicStamp[] }) {
