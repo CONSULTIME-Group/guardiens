@@ -133,6 +133,9 @@ describe("branchements", () => {
     const city = read("src/pages/CityPage.tsx");
     expect(city).toContain("coinPending(cityGuide?.slug, cityCoin)");
     expect(city).toMatch(/<CoinCarnet[^>]*variant="city"/);
+    // Lot CLE6c : les deux gabarits de la page ville (statique et base) portent le coin et les balades.
+    expect(city.match(/<CoinCarnet /g)).toHaveLength(2);
+    expect(city.match(/<NearbyWalksBlock /g)).toHaveLength(2);
   });
 
   it("carte du coin dans les deux tableaux de bord et la page Récompenses", () => {

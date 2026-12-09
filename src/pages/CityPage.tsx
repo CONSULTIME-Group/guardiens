@@ -1085,6 +1085,18 @@ const CityPage = () => {
  </section>
  )}
 
+        {/* Lot CLE6c : le coin et les balades aussi sur les pages villes de la base. */}
+        {cityGuide && cityCoin.data && (
+          <div className="max-w-5xl mx-auto px-4 py-6" data-testid="city-coin">
+            <CoinCarnet stats={cityCoin.data} guideSlug={cityGuide.slug} city={cityGuide.city} variant="city" />
+          </div>
+        )}
+        {cityGuide && (
+          <div className="max-w-5xl mx-auto px-4">
+            <NearbyWalksBlock guideSlug={cityGuide.slug} city={cityGuide.city} source="city_page" />
+          </div>
+        )}
+
         {/* FAQ (pages indexables ; pages refondues : toujours visible) */}
         {(!dbNoindex || dbRevision) && (
           <section className="max-w-5xl mx-auto px-4 py-6 md:py-12 border-t border-border">
