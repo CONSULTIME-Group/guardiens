@@ -21366,6 +21366,167 @@ export type Database = {
           },
         ]
       }
+      walks: {
+        Row: {
+          author_id: string
+          body: string
+          city: string
+          created_at: string
+          departement_code: string | null
+          distance_band: string | null
+          duration_min: number
+          id: string
+          kind: string
+          leash: string
+          name: string | null
+          photos: string[]
+          property_id: string | null
+          published_at: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          shade: boolean
+          shape: string | null
+          share_in_guide: boolean
+          slug: string | null
+          source_sit_id: string | null
+          start_label: string
+          start_lat: number
+          start_lng: number
+          start_place_id: string | null
+          status: string
+          updated_at: string
+          water: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          city: string
+          created_at?: string
+          departement_code?: string | null
+          distance_band?: string | null
+          duration_min: number
+          id?: string
+          kind: string
+          leash?: string
+          name?: string | null
+          photos?: string[]
+          property_id?: string | null
+          published_at?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          shade?: boolean
+          shape?: string | null
+          share_in_guide?: boolean
+          slug?: string | null
+          source_sit_id?: string | null
+          start_label: string
+          start_lat: number
+          start_lng: number
+          start_place_id?: string | null
+          status?: string
+          updated_at?: string
+          water?: boolean
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          city?: string
+          created_at?: string
+          departement_code?: string | null
+          distance_band?: string | null
+          duration_min?: number
+          id?: string
+          kind?: string
+          leash?: string
+          name?: string | null
+          photos?: string[]
+          property_id?: string | null
+          published_at?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          shade?: boolean
+          shape?: string | null
+          share_in_guide?: boolean
+          slug?: string | null
+          source_sit_id?: string | null
+          start_label?: string
+          start_lat?: number
+          start_lng?: number
+          start_place_id?: string | null
+          status?: string
+          updated_at?: string
+          water?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "walks_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "walks_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walks_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walks_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walks_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "walks_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walks_source_sit_id_fkey"
+            columns: ["source_sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walks_source_sit_id_fkey"
+            columns: ["source_sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walks_source_sit_id_fkey"
+            columns: ["source_sit_id"]
+            isOneToOne: false
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       worker_locks: {
         Row: {
           lock_key: string
@@ -24547,6 +24708,7 @@ export type Database = {
           sitter_id: string
         }[]
       }
+      get_property_walk: { Args: { p_property: string }; Returns: Json }
       get_public_content_stats: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -25841,6 +26003,26 @@ export type Database = {
       }
       valid_other_passions: { Args: { p: string[] }; Returns: boolean }
       valid_travel_zones: { Args: { z: string[] }; Returns: boolean }
+      walk_clean_text: { Args: { p_text: string }; Returns: string }
+      walk_review: {
+        Args: { p_decision: string; p_note?: string; p_walk: string }
+        Returns: Json
+      }
+      walk_save_dog: {
+        Args: { p_property: string; p_walk: Json }
+        Returns: Json
+      }
+      walk_start_places: {
+        Args: { p_city: string }
+        Returns: {
+          category: string
+          detail: string
+          id: string
+          latitude: number
+          longitude: number
+          name: string
+        }[]
+      }
       withdraw_my_accepted_response: {
         Args: { p_mission_id: string }
         Returns: Json
