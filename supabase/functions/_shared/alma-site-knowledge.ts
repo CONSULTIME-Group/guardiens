@@ -549,6 +549,8 @@ export const ALMA_KNOWLEDGE_EXCLUDED_ROUTES: string[] = [
   "/publier", // lot SORT9 : écran de choix, sans contenu propre
   "/grades", // lot CLE2 : page des grades, fermée avec le jeu « Les clés », décrite à son ouverture
   "/recompenses", // lot CLE4b : page Récompenses, fermée avec le jeu « Les clés », décrite à son ouverture
+  "/balades/partager", // lot CLE5b2a : formulaire ouvert depuis un guide ou après une garde, décrit avec les balades
+  "/guides/:slug/balades/:walkSlug", // lot CLE5b2a : fiche d'une balade publiée, décrite avec les guides
   "*", // page introuvable
   // Légal
   "/cgu", "/cgs", "/confidentialite", "/mentions-legales", "/cookies",

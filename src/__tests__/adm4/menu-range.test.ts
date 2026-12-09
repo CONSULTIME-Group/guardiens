@@ -33,7 +33,7 @@ describe("Menu rangé", () => {
   // Lot ADM14 : au quotidien la vue d'ensemble et les annonces, puis « Chaque semaine ».
   it("vue d'ensemble, annonces, entraide, utilisateurs, puis les écrans de la semaine", () => {
     expect(daily.map((i) => i.label)).toEqual([
-      "Vue d'ensemble", "Annonces", "Entraide", "Sorties", "Utilisateurs", "Messages contact", "Erreurs", "Trafic", "Alma", "Pilotage entraide",
+      "Vue d'ensemble", "Annonces", "Entraide", "Sorties", "Balades", "Utilisateurs", "Messages contact", "Erreurs", "Trafic", "Alma", "Pilotage entraide",
     ]);
   });
 
@@ -44,7 +44,8 @@ describe("Menu rangé", () => {
     for (const to of OLD_MENU.filter((x) => !removed.includes(x))) expect(all.filter((x) => x === to), to).toHaveLength(1);
     for (const to of removed) expect(all, to).not.toContain(to);
     // Lot SORT5 : une entrée de plus, « Sorties », à côté de l'entraide.
-    expect(all).toHaveLength(36);
+    // Lot CLE5b2a : une entrée de plus, « Balades », relecture des balades.
+    expect(all).toHaveLength(37);
   });
 
   it("chaque entrée du menu correspond à une route", () => {

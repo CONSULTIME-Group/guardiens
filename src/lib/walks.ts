@@ -205,6 +205,15 @@ export function walkErrorMessage(error: unknown): string {
   if (msg.includes("WALK_START_REQUIRED")) return "Choisissez le point de départ de la balade.";
   if (msg.includes("WALK_BODY_TOO_SHORT")) return "Ajoutez une ou deux phrases sur la balade.";
   if (msg.includes("WALK_NOT_OWNER")) return "Cette balade est rattachée à un autre logement.";
+  if (msg.includes("WALK_NAME_REQUIRED")) return "Donnez un nom à la balade.";
+  if (msg.includes("WALK_TOO_MANY_PENDING")) return "Trois de vos balades attendent déjà leur relecture. La suivante pourra partir dès qu'une sera publiée.";
+  if (msg.includes("WALK_SIT_NOT_YOURS")) return "Cette garde est rattachée à un autre compte.";
+  if (msg.includes("WALK_NO_GUIDE")) return "Les balades rejoignent un guide de ville à 25 km au plus du départ. Choisissez un départ plus proche d'une ville du guide.";
+  if (msg.includes("WALK_CITY_REQUIRED")) return "Indiquez la commune de la balade.";
+  if (msg.includes("WALK_NOTE_REQUIRED")) return "Écrivez un mot à l'auteur.";
+  if (msg.includes("WALK_OWN_WALK")) return "C'est votre balade.";
+  if (msg.includes("WALK_NOT_ACTIVE")) return "Le merci s'ouvre aux membres venus ces 90 derniers jours.";
+  if (msg.includes("WALK_THANKS_LIMIT")) return "Dix mercis aujourd'hui : la suite demain.";
   return "L'enregistrement n'a pas abouti. Réessayez dans un instant.";
 }
 
@@ -225,4 +234,216 @@ export async function saveDogWalk(propertyId: string, payload: ReturnType<typeof
   const { data, error } = await supabase.rpc("walk_save_dog" as never, { p_property: propertyId, p_walk: payload } as never);
   if (error) throw error;
   return { ...(data as unknown as PropertyWalk), viewer: "owner" };
+}
+
+/* ---- Lot CLE5b2a (09/12/2026) : balades des membres ---------------------------- */
+
+/** Texte d'une balade de membre : 120 signes au moins (walk_save_member). */
+export const MEMBER_WALK_BODY_MIN = 120;
+/** Fiche indexable au-delà de ce seuil, avec une photo (get_public_walk). */
+export const WALK_INDEXABLE_BODY_MIN = 300;
+export const MEMBER_WALK_PHOTOS_MAX = 3;
+
+export interface MemberWalkDraft extends DogWalkDraft {
+  name: string;
+  photos: string[];
+}
+
+export function emptyMemberWalk(): MemberWalkDraft {
+  return { ...EMPTY_DOG_WALK, name: "", photos: [], shareInGuide: true };
+}
+
+export type MemberWalkError = DogWalkError | "name";
+
+export function memberWalkErrors(d: MemberWalkDraft): MemberWalkError[] {
+  const errors: MemberWalkError[] = dogWalkErrors(d).filter((e) => e !== "body");
+  if (d.name.trim().length < 3) errors.push("name");
+  const len = d.body.trim().length;
+  if (len < MEMBER_WALK_BODY_MIN || len > WALK_BODY_MAX) errors.push("body");
+  return errors;
+}
+
+export function memberWalkPayload(d: MemberWalkDraft, city: string, guideSlug?: string | null) {
+  return {
+    ...dogWalkPayload(d, city),
+    name: d.name.trim(),
+    guide_slug: guideSlug ?? null,
+    photos: d.photos.slice(0, MEMBER_WALK_PHOTOS_MAX),
+  };
+}
+
+export interface MemberWalkRow {
+  id: string;
+  status: "en_relecture" | "a_corriger" | "publiee" | "refusee" | "retiree" | "prive";
+  name: string | null;
+  city: string;
+  guide_slug: string | null;
+  slug: string | null;
+  start_place_id: string | null;
+  start_label: string;
+  start_lat: number;
+  start_lng: number;
+  duration_min: number;
+  distance_band: WalkDistanceBand | null;
+  shape: WalkShape | null;
+  leash: WalkLeash;
+  water: boolean;
+  shade: boolean;
+  body: string;
+  photos: string[];
+  source_sit_id: string | null;
+  review_note: string | null;
+}
+
+export function draftFromMemberWalk(w: MemberWalkRow): MemberWalkDraft {
+  return {
+    ...emptyMemberWalk(),
+    startPlaceId: w.start_place_id,
+    startLabel: w.start_label,
+    startLat: w.start_lat,
+    startLng: w.start_lng,
+    durationMin: (WALK_DURATIONS as readonly number[]).includes(w.duration_min) ? (w.duration_min as WalkDuration) : null,
+    distanceBand: w.distance_band,
+    shape: w.shape,
+    leash: w.leash,
+    water: w.water,
+    shade: w.shade,
+    body: w.body,
+    name: w.name ?? "",
+    photos: w.photos ?? [],
+  };
+}
+
+export interface CityWalkCard {
+  slug: string;
+  guide_slug: string;
+  name: string;
+  city: string;
+  start_label: string;
+  start_lat: number;
+  start_lng: number;
+  duration_min: number;
+  distance_band: WalkDistanceBand | null;
+  shape: WalkShape | null;
+  leash: WalkLeash;
+  water: boolean;
+  shade: boolean;
+  from_sit: boolean;
+  photo: string | null;
+  thanks: number;
+}
+
+export interface PublicWalk extends Omit<CityWalkCard, "photo"> {
+  id: string;
+  kind: "chien" | "membre";
+  guide_city: string | null;
+  body: string;
+  photos: string[];
+  published_at: string | null;
+  reviewed_at: string | null;
+  author_first_name: string | null;
+  author_id: string | null;
+  thanked: boolean;
+  own: boolean;
+  indexable: boolean;
+}
+
+export function walkPath(guideSlug: string, slug: string): string {
+  return `/guides/${guideSlug}/balades/${slug}`;
+}
+
+export function shareWalkPath(opts: { guide?: string | null; sit?: string | null; edit?: string | null }): string {
+  const q = new URLSearchParams();
+  if (opts.guide) q.set("ville", opts.guide);
+  if (opts.sit) q.set("garde", opts.sit);
+  if (opts.edit) q.set("modifier", opts.edit);
+  const s = q.toString();
+  return `/balades/partager${s ? `?${s}` : ""}`;
+}
+
+/** Repères courts d'une balade : « 45 min · 2 à 4 km · Boucle · En laisse ». */
+export function walkTags(w: Pick<CityWalkCard, "duration_min" | "distance_band" | "shape" | "leash" | "water">): string[] {
+  const tags: string[] = [];
+  const d = walkDurationLabel(w.duration_min);
+  if (d) tags.push(d);
+  if (w.distance_band) tags.push(WALK_DISTANCE_LABELS[w.distance_band]);
+  if (w.shape) tags.push(WALK_SHAPE_LABELS[w.shape]);
+  if (w.leash && w.leash !== "inconnu") tags.push(WALK_LEASH_LABELS[w.leash]);
+  if (w.water) tags.push("Point d'eau");
+  return tags;
+}
+
+const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+/** Phrase de la fiche, faits écrits en texte pour les lecteurs et les moteurs. */
+export function walkSummarySentence(w: Pick<PublicWalk, "shape" | "distance_band" | "start_label" | "city" | "duration_min" | "shade" | "leash" | "water" | "reviewed_at">): string {
+  const shape = w.shape === "boucle" ? "Boucle" : w.shape === "aller_retour" ? "Aller-retour" : "Balade";
+  const dist = w.distance_band ? ` de ${WALK_DISTANCE_LABELS[w.distance_band]}` : "";
+  const spoken: Record<number, string> = { 30: "30 minutes", 45: "45 minutes", 60: "une heure", 90: "une heure et demie", 120: "deux heures ou plus" };
+  const parts = [`${shape}${dist} au départ de ${w.start_label}, à ${w.city}.`];
+  if (spoken[w.duration_min]) parts.push(`Comptez ${spoken[w.duration_min]} de marche${w.shade ? ", en grande partie à l'ombre" : ""}.`);
+  if (w.leash === "laisse") parts.push("Chien en laisse sur le parcours.");
+  if (w.leash === "liberte") parts.push("Liberté possible par endroits, selon les règles affichées sur place.");
+  if (w.water) parts.push("Point d'eau sur le chemin.");
+  if (w.reviewed_at && /^\d{4}-\d{2}/.test(w.reviewed_at)) {
+    parts.push(`Balade relue par l'équipe Guardiens en ${MONTHS[Number(w.reviewed_at.slice(5, 7)) - 1]} ${w.reviewed_at.slice(0, 4)}.`);
+  }
+  return parts.join(" ");
+}
+
+export async function saveMemberWalk(payload: ReturnType<typeof memberWalkPayload>, sitId: string | null, walkId: string | null): Promise<MemberWalkRow> {
+  const { data, error } = await supabase.rpc("walk_save_member" as never, { p_walk: payload, p_sit: sitId, p_walk_id: walkId } as never);
+  if (error) throw error;
+  return data as unknown as MemberWalkRow;
+}
+
+export async function fetchMyMemberWalks(): Promise<MemberWalkRow[]> {
+  const { data, error } = await supabase.rpc("walk_my_member_walks" as never);
+  if (error || !Array.isArray(data)) return [];
+  return data as unknown as MemberWalkRow[];
+}
+
+export async function fetchCityWalks(guideSlug: string, limit = 6): Promise<{ total: number; walks: CityWalkCard[] }> {
+  const { data, error } = await supabase.rpc("get_city_walks" as never, { p_guide_slug: guideSlug, p_limit: limit } as never);
+  const d = data as unknown as { total?: number; walks?: CityWalkCard[] } | null;
+  if (error || !d || !Array.isArray(d.walks)) return { total: 0, walks: [] };
+  return { total: d.total ?? d.walks.length, walks: d.walks };
+}
+
+export async function fetchPublicWalk(guideSlug: string, slug: string): Promise<PublicWalk | null> {
+  const { data, error } = await supabase.rpc("get_public_walk" as never, { p_guide_slug: guideSlug, p_slug: slug } as never);
+  if (error || !data) return null;
+  return data as unknown as PublicWalk;
+}
+
+export async function thankWalk(walkId: string): Promise<number> {
+  const { data, error } = await supabase.rpc("walk_thank" as never, { p_walk: walkId } as never);
+  if (error) throw error;
+  return Number(data) || 0;
+}
+
+export interface AdminWalkRow extends MemberWalkRow {
+  kind: "chien" | "membre";
+  start_from_guide: boolean;
+  auto_flags: string[];
+  created_at: string;
+  updated_at: string;
+  from_sit: boolean;
+  author_id: string;
+  author_first_name: string | null;
+  home_km: number | null;
+}
+
+export async function fetchAdminWalkQueue(): Promise<AdminWalkRow[]> {
+  const { data, error } = await supabase.rpc("walk_admin_queue" as never);
+  if (error) throw error;
+  return Array.isArray(data) ? (data as unknown as AdminWalkRow[]) : [];
+}
+
+export type WalkDecision = "publiee" | "a_corriger" | "refusee" | "retiree";
+
+export async function reviewWalk(walkId: string, decision: WalkDecision, note: string | null): Promise<{ slug: string | null; guide_slug: string | null }> {
+  const { data, error } = await supabase.rpc("walk_review" as never, { p_walk: walkId, p_decision: decision, p_note: note } as never);
+  if (error) throw error;
+  return data as unknown as { slug: string | null; guide_slug: string | null };
 }

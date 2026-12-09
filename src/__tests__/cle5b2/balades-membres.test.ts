@@ -1,0 +1,99 @@
+/**
+ * Lot CLE5b2a (09/12/2026) : balades des membres, relecture et fiche publique.
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import {
+  MEMBER_WALK_BODY_MIN,
+  emptyMemberWalk,
+  memberWalkErrors,
+  memberWalkPayload,
+  shareWalkPath,
+  walkErrorMessage,
+  walkPath,
+  walkSummarySentence,
+  walkTags,
+} from "@/lib/walks";
+import { autoCheckLine, waitingLabel } from "@/pages/admin/AdminWalks";
+
+const read = (p: string) => readFileSync(p, "utf8");
+const sql = read("drizzle/migrations/0218_cle5b2_balades_membres.sql");
+
+describe("formulaire d'une balade de membre", () => {
+  it("demande un départ, un nom, une durée et 120 signes", () => {
+    expect(memberWalkErrors(emptyMemberWalk()).sort()).toEqual(["body", "duration", "name", "start"]);
+    const ok = { ...emptyMemberWalk(), name: "Le tour du parc", startLabel: "Parc", startLat: 45.7, startLng: 4.8, durationMin: 45 as const, body: "x".repeat(MEMBER_WALK_BODY_MIN) };
+    expect(memberWalkErrors(ok)).toEqual([]);
+    const p = memberWalkPayload({ ...ok, photos: ["a", "b", "c", "d"] }, "Lyon", "lyon");
+    expect(p.guide_slug).toBe("lyon");
+    expect(p.photos).toHaveLength(3);
+    expect(p.share_in_guide).toBe(true);
+  });
+
+  it("adresses et messages", () => {
+    expect(walkPath("lyon", "du-rosaire-abc123")).toBe("/guides/lyon/balades/du-rosaire-abc123");
+    expect(shareWalkPath({ guide: "lyon" })).toBe("/balades/partager?ville=lyon");
+    expect(shareWalkPath({ sit: "s1" })).toBe("/balades/partager?garde=s1");
+    expect(walkErrorMessage({ message: "WALK_TOO_MANY_PENDING" })).toMatch(/Trois de vos balades/);
+    expect(walkErrorMessage({ message: "WALK_NO_GUIDE" })).toMatch(/25 km/);
+  });
+
+  it("fiche : repères et phrase des faits", () => {
+    const w = { duration_min: 45, distance_band: "2_4" as const, shape: "boucle" as const, leash: "laisse" as const, water: true, shade: true,
+      start_label: "chemin du Rosaire", city: "Lyon", reviewed_at: "2026-12-09T10:00:00Z" };
+    expect(walkTags(w)).toEqual(["45 min", "2 à 4 km", "Boucle", "En laisse", "Point d'eau"]);
+    expect(walkSummarySentence(w)).toBe(
+      "Boucle de 2 à 4 km au départ de chemin du Rosaire, à Lyon. Comptez 45 minutes de marche, en grande partie à l'ombre. Chien en laisse sur le parcours. Point d'eau sur le chemin. Balade relue par l'équipe Guardiens en décembre 2026.",
+    );
+  });
+});
+
+describe("relecture", () => {
+  it("âge de l'attente et contrôle automatique", () => {
+    const now = new Date("2026-12-09T20:00:00Z");
+    expect(waitingLabel("2026-12-09T01:00:00Z", now)).toBe("il y a 19 h");
+    expect(waitingLabel("2026-12-06T20:00:00Z", now)).toBe("il y a 3 j");
+    expect(autoCheckLine({ auto_flags: ["coordonnees_retirees"], body: "x" })).toMatch(/^À vérifier/);
+    expect(autoCheckLine({ auto_flags: [], body: "x".repeat(158) })).toBe("Contrôle automatique : rien à signaler (158 caractères).");
+  });
+});
+
+describe("migration 0218", () => {
+  it("repère, statut à corriger, règles du membre", () => {
+    expect(sql).toContain("cle5b2_balades_membres");
+    expect(sql).toMatch(/'en_relecture', 'a_corriger', 'publiee'/);
+    expect(sql).toContain("char_length(v_body) < 120");
+    expect(sql).toContain("WALK_TOO_MANY_PENDING");
+    expect(sql).toContain("haversine_km(v_lat, v_lng, v_home_lat, v_home_lng) < 0.3");
+    expect(sql).toContain("mission-photos/' || v_user::text");
+  });
+  it("droits : lectures publiques ouvertes, écritures aux membres, merci fermé", () => {
+    expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.get_city_walks(text, integer) TO anon, authenticated, service_role;");
+    expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.get_public_walk(text, text) TO anon, authenticated, service_role;");
+    expect(sql).toContain("REVOKE ALL ON FUNCTION public.walk_save_member(jsonb, uuid, uuid) FROM PUBLIC, anon;");
+    expect(sql).toContain("REVOKE ALL ON public.walk_thanks FROM anon, authenticated;");
+    expect(sql.indexOf("GRANT ALL ON public.walk_thanks TO service_role")).toBeLessThan(sql.indexOf("ALTER TABLE public.walk_thanks ENABLE"));
+  });
+  it("publication : file Prerender du guide et de la fiche, message à l'auteur", () => {
+    expect(sql).toContain("enqueue_seo_url('/guides/' || v_row.guide_slug)");
+    expect(sql).toContain("'/guides/' || v_row.guide_slug || '/balades/' || v_row.slug");
+    expect(sql).toContain("'Votre balade est en ligne'");
+  });
+});
+
+describe("branchements", () => {
+  it("routes, guide, avis, admin", () => {
+    const app = read("src/App.tsx");
+    expect(app).toContain('path="/guides/:slug/balades/:walkSlug"');
+    expect(app).toContain('path="/balades/partager" element={<ProtectedRoute><ShareWalk /></ProtectedRoute>}');
+    expect(app).toContain('path="/admin/balades"');
+    expect(read("src/pages/GuideDetail.tsx")).toContain("<GuideWalksBlock guideSlug={guide.slug} city={guide.city} />");
+    expect(read("src/pages/LeaveReview.tsx")).toContain('data-testid="review-share-walk"');
+    expect(read("src/components/admin/AdminSidebar.tsx")).toContain('to: "/admin/balades"');
+  });
+  it("aucun tiret cadratin ni demi-cadratin", () => {
+    for (const f of ["src/pages/ShareWalk.tsx", "src/pages/WalkDetail.tsx", "src/pages/admin/AdminWalks.tsx", "src/components/walks/GuideWalksBlock.tsx"]) {
+      expect(read(f)).not.toMatch(/[–—]/);
+    }
+  });
+});

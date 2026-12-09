@@ -77,6 +77,8 @@ jobs:
         run: npm run test:sql:cle5b1
       - name: Ménagerie, lot CLE4c (Postgres local)
         run: npm run test:sql:cle4c
+      - name: Balades des membres, lot CLE5b2a (Postgres local)
+        run: npm run test:sql:cle5b2
       - name: Aucun DELETE ni UPDATE sans WHERE dans une fonction
         run: node scripts/test-no-unbounded-dml.mjs
       - name: Onglet Leads de Trafic, lot TRF2 (Postgres local)

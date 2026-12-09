@@ -11,6 +11,7 @@ import PageMeta from "@/components/PageMeta";
 import { buildOgImageUrl } from "@/lib/ogImage";
 import { MapPin, TreePine, Stethoscope, Coffee, Store, Footprints, Droplets, Trees, ArrowRight, ArrowLeft, Search, Navigation, ExternalLink } from "lucide-react";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
+import GuideWalksBlock from "@/components/walks/GuideWalksBlock";
 const guideHeaderImg = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/misc/guide-header.webp";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -633,6 +634,9 @@ const GuideDetail = () => {
               );
             })}
           </div>
+
+          {/* Lot CLE5b2a : les balades des membres autour de la ville. */}
+          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} />
 
           {/* Nearby guides */}
           {nearbyGuides.length > 0 && (
