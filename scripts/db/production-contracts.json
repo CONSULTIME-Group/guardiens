@@ -2077,6 +2077,20 @@
           "sql": "SELECT NOT has_table_privilege('anon', 'public.sits', 'SELECT') AND (SELECT count(*) FROM pg_attribute a WHERE a.attrelid = 'public.sits'::regclass AND a.attnum > 0 AND NOT a.attisdropped AND has_column_privilege('anon', 'public.sits', a.attname, 'SELECT')) = 26 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0214_cle5a_activite_sorties.sql",
+      "description": "Activité facultative d'une sortie (liste fermée, autre en texte libre), exposée par public_outings en lecture seule",
+      "checks": [
+        {
+          "name": "activite_sorties",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'outings' AND column_name = 'activity') AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_outings' AND column_name = 'activity_note') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.outings'::regclass AND conname = 'outings_activity') AND col_description('public.outings'::regclass, (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.outings'::regclass AND attname = 'activity')::int) LIKE 'cle5a_activite%' AS ok"
+        },
+        {
+          "name": "vue_sorties_lecture_seule",
+          "sql": "SELECT has_table_privilege('anon', 'public.public_outings', 'SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name = 'public_outings' AND g.grantee IN ('anon', 'authenticated') AND g.privilege_type <> 'SELECT') AS ok"
+        }
+      ]
     }
   ]
 }

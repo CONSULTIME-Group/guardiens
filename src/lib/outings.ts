@@ -39,6 +39,64 @@ export const OUTING_CATEGORIES: ReadonlyArray<{ value: OutingCategory; label: st
   { value: "autre", label: "Autre", art: spotVerger, alt: "Un verger" },
 ];
 
+/**
+ * Lot CLE5a (09/12/2026) : activité facultative, liste fermée du cadre « Les
+ * clés » (section 8). Chaque catégorie propose ses activités ; « autre » se
+ * précise en texte libre (40 caractères au plus).
+ */
+export type OutingActivity =
+  | "belote" | "tarot" | "echecs" | "jeux_societe" | "petanque"
+  | "randonnee" | "marche" | "course" | "velo" | "football" | "rugby" | "basket" | "tennis" | "badminton" | "tennis_table" | "natation" | "yoga"
+  | "balade_chiens" | "jardinage"
+  | "repas_partage" | "cuisine" | "bricolage" | "couture"
+  | "visite" | "cinema" | "lecture"
+  | "autre";
+
+export const OUTING_ACTIVITY_LABELS: Readonly<Record<OutingActivity, string>> = {
+  belote: "Belote", tarot: "Tarot", echecs: "Échecs", jeux_societe: "Jeux de société", petanque: "Pétanque",
+  randonnee: "Randonnée", marche: "Marche", course: "Course à pied", velo: "Vélo", football: "Football", rugby: "Rugby",
+  basket: "Basket", tennis: "Tennis", badminton: "Badminton", tennis_table: "Tennis de table", natation: "Natation", yoga: "Yoga",
+  balade_chiens: "Balade avec les chiens", jardinage: "Jardinage",
+  repas_partage: "Repas partagé", cuisine: "Cuisine", bricolage: "Bricolage", couture: "Couture",
+  visite: "Visite", cinema: "Cinéma", lecture: "Lecture",
+  autre: "Autre",
+};
+
+/** Activités proposées pour chaque catégorie, dans l'ordre d'affichage ; « autre » s'ajoute partout. */
+export const OUTING_ACTIVITIES_BY_CATEGORY: Readonly<Record<OutingCategory, ReadonlyArray<OutingActivity>>> = {
+  jeux: ["belote", "tarot", "echecs", "jeux_societe", "petanque"],
+  balades: ["randonnee", "marche", "balade_chiens"],
+  chiens: ["balade_chiens", "randonnee"],
+  velo: ["randonnee", "marche", "course", "velo", "football", "rugby", "basket", "tennis", "badminton", "tennis_table", "natation", "yoga"],
+  jardin: ["jardinage"],
+  repas: ["repas_partage", "cuisine"],
+  culture: ["visite", "cinema", "lecture"],
+  ateliers: ["bricolage", "couture", "cuisine"],
+  autre: [],
+};
+
+export const OUTING_ACTIVITY_NOTE_MAX = 40;
+
+export function activitiesForCategory(category: OutingCategory | "" | null | undefined): OutingActivity[] {
+  if (!category) return [];
+  return [...(OUTING_ACTIVITIES_BY_CATEGORY[category] ?? []), "autre"];
+}
+
+/** « Randonnée », ou le texte libre d'« autre » ; null sans activité. */
+export function outingActivityLabel(outing: { activity?: string | null; activity_note?: string | null }): string | null {
+  const value = outing.activity as OutingActivity | null | undefined;
+  if (!value || !(value in OUTING_ACTIVITY_LABELS)) return null;
+  if (value === "autre") return outing.activity_note?.trim() || null;
+  return OUTING_ACTIVITY_LABELS[value];
+}
+
+/** Étiquette d'une sortie : « Sport · Randonnée », ou la catégorie seule. */
+export function outingTagLabel(outing: { category: string; activity?: string | null; activity_note?: string | null }): string {
+  const category = outingCategory(outing.category).label;
+  const activity = outingActivityLabel(outing);
+  return activity && activity.toLowerCase() !== category.toLowerCase() ? `${category} · ${activity}` : category;
+}
+
 export function outingCategory(value: string | null | undefined) {
   return OUTING_CATEGORIES.find((c) => c.value === value) ?? OUTING_CATEGORIES[OUTING_CATEGORIES.length - 1];
 }
@@ -74,6 +132,8 @@ export interface PublicOuting {
   organizer_first_name: string | null;
   organizer_member_since: string | null;
   organizer_identity_verified: boolean;
+  activity?: OutingActivity | null;
+  activity_note?: string | null;
 }
 
 export type OutingState = "open" | "full" | "cancelled" | "past";
@@ -145,6 +205,8 @@ export interface OutingDraft {
   title: string;
   description: string;
   category: OutingCategory | "";
+  activity: OutingActivity | "";
+  activityNote: string;
   date: string;
   time: string;
   placeKind: OutingPlaceKind | "";
@@ -163,6 +225,8 @@ export const EMPTY_OUTING_DRAFT: OutingDraft = {
   title: "",
   description: "",
   category: "",
+  activity: "",
+  activityNote: "",
   date: "",
   time: "",
   placeKind: "",
@@ -177,7 +241,7 @@ export const EMPTY_OUTING_DRAFT: OutingDraft = {
   agendaConsent: false,
 };
 
-export type OutingDraftField = "title" | "category" | "date" | "time" | "placeKind" | "placeLabel" | "city" | "capacity" | "fee" | "description";
+export type OutingDraftField = "title" | "category" | "activity" | "date" | "time" | "placeKind" | "placeLabel" | "city" | "capacity" | "fee" | "description";
 
 /** Montant saisi (« 3 », « 3,50 ») lu en euros, ou null. */
 export function parseFee(input: string): number | null {
@@ -203,6 +267,11 @@ export function outingDraftErrors(draft: OutingDraft, now: Date = new Date()): P
   else if (title.length > OUTING_TITLE_MAX) errors.title = `Gardez un titre de ${OUTING_TITLE_MAX} caractères au plus.`;
   if (draft.description.length > OUTING_DESCRIPTION_MAX) errors.description = `Gardez un texte de ${OUTING_DESCRIPTION_MAX} caractères au plus.`;
   if (!draft.category) errors.category = "Choisissez une activité.";
+  if (draft.activity === "autre") {
+    const note = draft.activityNote.trim();
+    if (note.length < 2) errors.activity = "Précisez l'activité en quelques mots.";
+    else if (note.length > OUTING_ACTIVITY_NOTE_MAX) errors.activity = `Gardez ${OUTING_ACTIVITY_NOTE_MAX} caractères au plus.`;
+  }
   if (!draft.date) errors.date = "Choisissez un jour.";
   if (!draft.time) errors.time = "Choisissez une heure.";
   const startsAt = draftStartsAt(draft);
@@ -232,6 +301,8 @@ export function outingInsertFromDraft(draft: OutingDraft, organizerId: string) {
     title: draft.title.trim().replace(/\s+/g, " "),
     description: draft.description.trim(),
     category: draft.category,
+    activity: draft.activity && activitiesForCategory(draft.category).includes(draft.activity) ? draft.activity : null,
+    activity_note: draft.activity === "autre" ? draft.activityNote.trim().replace(/\s+/g, " ") : null,
     starts_at: startsAt.toISOString(),
     place_kind: draft.placeKind,
     place_label: draft.placeKind === "online" ? "" : draft.placeLabel.trim(),
@@ -258,6 +329,8 @@ export function draftFromOuting(outing: PublicOuting, opts: { keepDate: boolean 
     title: outing.title,
     description: outing.description,
     category: outing.category,
+    activity: outing.activity ?? "",
+    activityNote: outing.activity_note ?? "",
     date: validDate ? `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}` : "",
     time: validDate ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : "",
     placeKind: outing.place_kind,

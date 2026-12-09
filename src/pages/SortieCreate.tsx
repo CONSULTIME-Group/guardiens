@@ -15,7 +15,10 @@ import {
   EMPTY_OUTING_DRAFT,
   OUTING_CAPACITY_MAX,
   OUTING_CAPACITY_MIN,
+  OUTING_ACTIVITY_LABELS,
+  OUTING_ACTIVITY_NOTE_MAX,
   OUTING_CATEGORIES,
+  activitiesForCategory,
   type OutingCategory,
   OUTING_COPY,
   OUTING_DESCRIPTION_MAX,
@@ -158,13 +161,35 @@ const SortieCreate = () => {
         <legend className="mb-2 text-base font-semibold">L'activité</legend>
         <div className="flex flex-wrap gap-2">
           {OUTING_CATEGORIES.map((c) => (
-            <button key={c.value} type="button" aria-pressed={draft.category === c.value} onClick={() => set("category", c.value)} className={chip(draft.category === c.value)}>
+            <button key={c.value} type="button" aria-pressed={draft.category === c.value} onClick={() => setDraft((d) => ({ ...d, category: c.value, activity: d.activity && activitiesForCategory(c.value).includes(d.activity) ? d.activity : "", activityNote: d.activity === "autre" ? d.activityNote : "" }))} className={chip(draft.category === c.value)}>
               {c.label}
             </button>
           ))}
         </div>
         <FieldError id="outing-category-error" message={errors.category} />
       </fieldset>
+
+      {draft.category && (
+        <fieldset id="outing-activity" className="flex flex-col gap-2.5" data-testid="outing-activity">
+          <legend className="mb-1 text-base font-semibold">Précisez, si vous voulez</legend>
+          <p className="text-sm text-muted-foreground">Les membres qui aiment la même activité retrouvent votre sortie plus vite.</p>
+          <div className="flex flex-wrap gap-2">
+            {activitiesForCategory(draft.category).map((a) => (
+              <button key={a} type="button" aria-pressed={draft.activity === a} onClick={() => set("activity", draft.activity === a ? "" : a)} className={chip(draft.activity === a)}>
+                {OUTING_ACTIVITY_LABELS[a]}
+              </button>
+            ))}
+          </div>
+          {draft.activity === "autre" && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="outing-activity-note" className="text-sm font-semibold">L'activité, en quelques mots</Label>
+              <Input id="outing-activity-note" value={draft.activityNote} maxLength={OUTING_ACTIVITY_NOTE_MAX} placeholder="Cueillette de champignons" onChange={(e) => set("activityNote", e.target.value)}
+                aria-invalid={!!errors.activity} aria-describedby={errors.activity ? "outing-activity-error" : undefined} className="h-12 text-base" />
+            </div>
+          )}
+          <FieldError id="outing-activity-error" message={errors.activity} />
+        </fieldset>
+      )}
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="outing-title" className="text-base font-semibold">Le titre</Label>

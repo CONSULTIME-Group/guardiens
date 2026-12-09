@@ -26,6 +26,7 @@ import {
   feeLabel,
   joinSourceFromSearch,
   outingCategory,
+  outingTagLabel,
   outingDateLabel,
   outingPath,
   outingPlaceLine,
@@ -268,7 +269,7 @@ const SortieDetail = () => {
         </div>
 
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sortie · {category.label}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sortie · {outingTagLabel(outing)}</p>
           <h1 className="font-heading text-[30px] font-bold leading-tight">{outing.title}</h1>
           {outing.description && <p className="whitespace-pre-line text-base leading-relaxed">{outing.description}</p>}
         </div>
