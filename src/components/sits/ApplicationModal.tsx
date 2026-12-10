@@ -36,6 +36,7 @@ import { detectRestrictionInText } from "@/lib/detectRestriction";
 import { isLlmRefusal } from "@/lib/detectLlmRefusal";
 import { moderateContent, describeRetainedText, RETENTION_TITLE } from "@/lib/moderation";
 import { publicFirstName } from "@/lib/displayName";
+import { applicationOpening, clearStoredAlmaLetter, readStoredAlmaLetter, storeAlmaLetter } from "@/lib/applicationOpening";
 import AffinityBadge from "@/components/matching/AffinityBadge";
 import TripsPrompt from "@/components/sits/TripsPrompt";
 import type { TripsColumns } from "@/lib/trips";
@@ -76,10 +77,28 @@ const ApplicationModal = ({
   const { user } = useAuth();
   const navigate = useNavigate();
   const { identityRecommended } = useAccessLevel();
-  const animalText = petNames.length > 0 ? petNames.join(", ") : "vos animaux";
-  const defaultMessage = `Bonjour ${ownerFirstName || ""},\n\nVotre annonce pour ${animalText} à ${city || "votre ville"} m'intéresse beaucoup.\n\n\n\nJe serais disponible du ${startDate} au ${endDate}.`;
+  // Lot CAND2 : texte complet, sans ligne vide à la place de la présentation.
+  // La présentation du gardien (commune, gardes réalisées) s'ajoute quand son
+  // profil est lu, tant que le texte n'a pas été touché.
+  const [introFacts, setIntroFacts] = useState<{ sitterCity?: string | null; completedSits?: number | null }>({});
+  const [companionParagraph, setCompanionParagraph] = useState("");
+  const autoMessage =
+    applicationOpening({ ownerFirstName, petNames, city, startDate, endDate, ...introFacts }) + companionParagraph;
+  // Lot CAND2 : un brouillon d'Alma généré pour cette annonce dans la session
+  // est repris si la fenêtre est remontée (avant, l'envoi se comptait « sans
+  // brouillon » : 5 cas du 10/11 au 10/12/2026).
+  const [storedAlmaLetter] = useState(() => readStoredAlmaLetter(sitId));
 
-  const [message, setMessage] = useState(defaultMessage);
+  const [message, setMessage] = useState(storedAlmaLetter ?? autoMessage);
+  /**
+   * Lot CAND2 : vrai dès que le texte ne vient plus du gabarit (saisie,
+   * brouillon d'Alma, message d'une candidature reprise). Tant qu'il est
+   * faux, le texte suit le gabarit complété (prénom, présentation).
+   */
+  const touchedRef = useRef(storedAlmaLetter !== null);
+  useEffect(() => {
+    if (!touchedRef.current) setMessage(autoMessage);
+  }, [autoMessage]);
   // Lot REC3 : le message de la candidature annulée est repris à l'ouverture.
   useEffect(() => {
     if (!open || !reapply || !user) return;
@@ -93,16 +112,19 @@ const ApplicationModal = ({
       .maybeSingle()
       .then(({ data }) => {
         const previous = (data as { message?: string | null } | null)?.message;
-        if (!cancelled && previous && previous.trim()) setMessage(previous);
+        if (!cancelled && previous && previous.trim()) {
+          touchedRef.current = true;
+          setMessage(previous);
+        }
       });
     return () => { cancelled = true; };
   }, [open, reapply, user, sitId]);
   const [sending, setSending] = useState(false);
   const [sitterInfo, setSitterInfo] = useState<any>(null);
   const [almaLoading, setAlmaLoading] = useState(false);
-  const [almaDismissed, setAlmaDismissed] = useState(false);
-  const [almaUsed, setAlmaUsed] = useState(false);
-  const [almaDraftText, setAlmaDraftText] = useState<string | null>(null);
+  const [almaDismissed, setAlmaDismissed] = useState(() => storedAlmaLetter !== null);
+  const [almaUsed, setAlmaUsed] = useState(() => storedAlmaLetter !== null);
+  const [almaDraftText, setAlmaDraftText] = useState<string | null>(() => storedAlmaLetter);
   const [unpersonalizedConfirmOpen, setUnpersonalizedConfirmOpen] = useState(false);
   /**
    * Lot Y1 : annonce complète ou close au moment de l'envoi. Le message reste
@@ -137,7 +159,7 @@ const ApplicationModal = ({
     if (!user || !open) return;
     const load = async () => {
       const [profileRes, sitterRes, reviewRes, badgeRes, galleryRes, sitRes, ownerAffRes] = await Promise.all([
-        supabase.from("profiles").select("first_name, avatar_url, city, identity_verified, pro_status").eq("id", user.id).single(),
+        supabase.from("profiles").select("first_name, avatar_url, city, identity_verified, pro_status, completed_sits_count").eq("id", user.id).single(),
         // Projection complète des 16 champs d'AffinitySitterInput : parité
         // des entrées verrouillée par affinity-input-parity.test.ts.
         supabase.from("sitter_profiles").select("experience_years, animal_types, own_animals, travels_with_children, travels_with_own_animals, life_pace, lifestyle, availability_during, has_vehicle, has_license, farm_animals_ok, languages, interests, work_during_sit, sensitivities, special_animal_skills, sitter_type").eq("user_id", user.id).maybeSingle(),
@@ -158,6 +180,13 @@ const ApplicationModal = ({
       const badgeCounts = Array.from(badgeMap.entries())
         .map(([badge_key, count]) => ({ badge_key, count }))
         .sort((a, b) => b.count - a.count);
+
+      // Lot CAND2 : présentation du gardien (commune, gardes réalisées) dans
+      // le texte d'ouverture, tant qu'il n'a pas été touché.
+      {
+        const me = (profileRes.data ?? {}) as { city?: string | null; completed_sits_count?: number | null };
+        setIntroFacts({ sitterCity: me.city, completedSits: me.completed_sits_count });
+      }
 
       setSitterInfo({
         profile: profileRes.data,
@@ -217,7 +246,11 @@ const ApplicationModal = ({
           if (childrenMismatch) companionsList.push("mes enfants");
           const companions = companionsList.join(" et ");
           const paragraph = `\n\nJe précise que je voyage habituellement avec ${companions}. J'en discuterai volontiers avec vous pour trouver une solution qui convienne à chacun.`;
-          setMessage((prev) => (prev.includes("Je précise que je voyage") ? prev : `${prev.trimEnd()}${paragraph}`));
+          if (touchedRef.current) {
+            setMessage((prev) => (prev.includes("Je précise que je voyage") ? prev : `${prev.trimEnd()}${paragraph}`));
+          } else {
+            setCompanionParagraph(paragraph);
+          }
         }
       } else {
         setCompanionWarning(null);
@@ -401,6 +434,8 @@ const ApplicationModal = ({
         metadata: { sit_id: sitId },
       });
     } catch {}
+    // Lot CAND2 : le brouillon d'Alma de cette annonce est parti.
+    clearStoredAlmaLetter(sitId);
     // Lot ALMA2 : mesure commune « agir avec Alma ».
     if (almaUsed) trackCowrite("sent", "candidature", { sit_id: sitId, edited: cowriteEdited(almaDraftText, message) });
     try {
@@ -618,8 +653,10 @@ const ApplicationModal = ({
                           if ((data as any)?.error) throw new Error((data as any).error);
                           const draft = (data as any)?.draft as string;
                           if (!draft) throw new Error("Aucun brouillon reçu");
+                          touchedRef.current = true;
                           setMessage(draft);
                           setAlmaDraftText(draft);
+                          storeAlmaLetter(sitId, draft);
                           setAlmaUsed(true);
                           setAlmaDismissed(true);
                           await trackEvent("alma_application_letter_generated", { metadata: { sit_id: sitId } });
@@ -651,7 +688,10 @@ const ApplicationModal = ({
               ref={textareaRef}
               id="application-message"
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                touchedRef.current = true;
+                setMessage(e.target.value);
+              }}
               rows={10}
               className="resize-none"
               placeholder="Votre message de candidature..."
