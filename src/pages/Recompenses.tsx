@@ -17,6 +17,7 @@ import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { useMyMenagerie, useMyRewards, useRewardsSettings, type RewardCard, type RewardStamp } from "@/hooks/useKeysRewards";
 import KeysDashboardCard from "@/components/keys/KeysDashboardCard";
 import KeysCoinCard, { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
+import KeysStartCard from "@/components/keys/KeysStartCard";
 import KeysQuestsCard from "@/components/keys/KeysQuestsCard";
 import DashEyebrow from "@/components/dashboard/owner/DashEyebrow";
 import { Switch } from "@/components/ui/switch";
@@ -320,6 +321,7 @@ export default function Recompenses() {
     <div className="mx-auto max-w-2xl space-y-4 px-4 pb-10 pt-5" data-testid="rewards-page">
       <PageMeta title="Mes récompenses" description="Vos clés, votre ménagerie, vos cartes et vos timbres." noindex nofollow />
       <h1 className="font-heading text-[30px] font-semibold leading-tight text-foreground">Récompenses</h1>
+      <KeysStartCard />
       <KeysDashboardCard role={role} />
       <KeysCoinCard />
       <KeysQuestsCard role={role} />

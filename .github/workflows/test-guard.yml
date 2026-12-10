@@ -81,6 +81,8 @@ jobs:
         run: npm run test:sql:cle5b2
       - name: Le coin et la saison, lot CLE6 (Postgres local)
         run: npm run test:sql:cle6
+      - name: Lancement de Les clés, lot CLE7 (Postgres local)
+        run: npm run test:sql:cle7
       - name: Aucun DELETE ni UPDATE sans WHERE dans une fonction
         run: node scripts/test-no-unbounded-dml.mjs
       - name: Onglet Leads de Trafic, lot TRF2 (Postgres local)

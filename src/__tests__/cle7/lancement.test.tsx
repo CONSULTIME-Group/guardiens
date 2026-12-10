@@ -1,0 +1,101 @@
+/**
+ * Lot CLE7 (10/12/2026) : accueil de « Les clés », grade de départ,
+ * notifications du jeu (migration 0223) et branchements.
+ */
+import { readFileSync } from "node:fs";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const state = vi.hoisted(() => ({ data: null as unknown, marked: 0 }));
+vi.mock("@/hooks/useKeysWelcome", () => ({
+  useKeysWelcome: () => ({ data: state.data, markSeen: () => { state.marked += 1; } }),
+}));
+vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
+
+import KeysWelcome from "@/components/keys/KeysWelcome";
+import KeysStartCard from "@/components/keys/KeysStartCard";
+import { WELCOME_STEPS, startBecause, startCardVisible, startGradeName, type KeysWelcomeData } from "@/lib/keysLaunch";
+
+const read = (p: string) => readFileSync(p, "utf8");
+const base: KeysWelcomeData = { seen_at: null, level: 2, gardes: 2, annonces: 1, coups_de_main: 0, sorties: 0, profil: true, identite: true };
+
+describe("grade de départ", () => {
+  it("dit ce qui a compté, deux raisons au plus", () => {
+    expect(startBecause(base)).toBe("Grâce à vos 2 gardes et votre annonce.");
+    expect(startBecause({ ...base, gardes: 0, annonces: 0 })).toBe("Grâce à votre profil complet et votre identité vérifiée.");
+    expect(startBecause({ ...base, gardes: 1, coups_de_main: 3 })).toBe("Grâce à votre garde et vos 3 coups de main.");
+    expect(startBecause({ ...base, gardes: 0, annonces: 0, profil: false, identite: false })).toBeNull();
+    expect(startGradeName(base)).toBe("Visage connu");
+    expect(startGradeName({ level: 0 })).toBe("Nouvelle tête");
+  });
+
+  it("reste 7 jours sur Récompenses", () => {
+    const now = new Date("2026-12-20T10:00:00Z");
+    expect(startCardVisible({ ...base, seen_at: "2026-12-15T10:00:00Z" }, now)).toBe(true);
+    expect(startCardVisible({ ...base, seen_at: "2026-12-12T10:00:00Z" }, now)).toBe(false);
+    expect(startCardVisible(base, now)).toBe(false);
+  });
+
+  it("textes affirmatifs, sans tiret, sans « voisin »", () => {
+    const all = read("src/lib/keysLaunch.ts") + read("src/components/keys/KeysWelcome.tsx") + read("src/components/keys/KeysStartCard.tsx") + read("drizzle/migrations/0223_cle7_lancement.sql");
+    expect(all).not.toMatch(/[—–]/);
+    expect(all.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--.*$/gm, "")).not.toMatch(/voisin/i);
+    expect(WELCOME_STEPS.map((s) => s.title)).toEqual(["Chaque geste compte", "Votre grade monte avec vous", "Des cartes et des timbres"]);
+  });
+});
+
+describe("accueil", () => {
+  beforeEach(() => { state.data = { ...base }; state.marked = 0; });
+  const show = () => render(<MemoryRouter><KeysWelcome /></MemoryRouter>);
+
+  it("trois feuilles, puis « Découvrir mon grade » range l'accueil", () => {
+    show();
+    expect(screen.getByRole("heading", { name: "Chaque geste compte" })).toBeTruthy();
+    fireEvent.click(screen.getByTestId("keys-welcome-next"));
+    expect(screen.getByRole("heading", { name: "Votre grade monte avec vous" })).toBeTruthy();
+    fireEvent.click(screen.getByTestId("keys-welcome-next"));
+    expect(screen.getByRole("button", { name: "Découvrir mon grade" })).toBeTruthy();
+    fireEvent.click(screen.getByTestId("keys-welcome-next"));
+    expect(state.marked).toBe(1);
+  });
+
+  it("« Plus tard » range l'accueil ; déjà vu : rien", () => {
+    const { unmount } = show();
+    fireEvent.click(screen.getByTestId("keys-welcome-later"));
+    expect(state.marked).toBe(1);
+    unmount();
+    state.data = { ...base, seen_at: "2026-12-10T00:00:00Z" };
+    const { container } = show();
+    expect(container.textContent).toBe("");
+    expect(screen.queryByTestId("keys-welcome")).toBeNull();
+  });
+
+  it("carte du grade de départ sur Récompenses", () => {
+    state.data = { ...base, seen_at: new Date().toISOString() };
+    render(<KeysStartCard />);
+    expect(screen.getByRole("heading", { name: "Visage connu" })).toBeTruthy();
+    expect(screen.getByText("Grâce à vos 2 gardes et votre annonce.")).toBeTruthy();
+  });
+});
+
+describe("branchements", () => {
+  it("accueil dans les deux tableaux de bord, grade de départ sur Récompenses", () => {
+    for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx"]) {
+      expect(read(f)).toContain("<KeysWelcome />");
+    }
+    expect(read("src/pages/Recompenses.tsx")).toContain("<KeysStartCard />");
+  });
+
+  it("migration 0223 : drapeau ouvert seulement, rattrapage muet, niveau de départ, droits", () => {
+    const m = read("drizzle/migrations/0223_cle7_lancement.sql");
+    expect(m).toContain("cle7_lancement");
+    expect(m).toContain("NOT public.keys_game_open() OR public.keys_is_excluded(p_user)");
+    expect(m).toContain("WHEN (NEW.reverses_id IS NULL AND NEW.origin <> 'backfill')");
+    expect(m).toContain("FOR EACH ROW WHEN (NEW.seen_at IS NULL)");
+    expect(m).toContain("SELECT g.user_id, g.level");
+    expect(m).toContain("REVOKE ALL ON FUNCTION public.keys_notify(uuid, text, text, text, text) FROM PUBLIC, anon, authenticated;");
+    for (const line of m.split("\n").filter((l) => /^\s*UPDATE public\./.test(l))) expect(line).toContain("WHERE");
+    expect(read("scripts/db/production-contracts.json")).toContain("0223_cle7_lancement.sql");
+  });
+});
