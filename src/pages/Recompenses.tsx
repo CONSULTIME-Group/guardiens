@@ -10,20 +10,16 @@
  * compte admin (recette).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import PageMeta from "@/components/PageMeta";
-import { useAuth } from "@/contexts/AuthContext";
 import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { useMyMenagerie, useMyRewards, useRewardsSettings, type RewardCard, type RewardStamp } from "@/hooks/useKeysRewards";
-import KeysDashboardCard from "@/components/keys/KeysDashboardCard";
-import KeysCoinCard, { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
-import KeysStartCard from "@/components/keys/KeysStartCard";
-import KeysQuestsCard from "@/components/keys/KeysQuestsCard";
-import DashEyebrow from "@/components/dashboard/owner/DashEyebrow";
+import { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
+import { CarnetBareme, CarnetHero, CarnetNav, CarnetSection, WeekSection } from "@/components/keys/Carnet";
+import { CARNET_LABEL, type CarnetSectionId } from "@/lib/keysCarnet";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { GRADES_PAGE_PATH } from "@/lib/keysGrades";
 import {
   cardImage,
   groupStamps,
@@ -41,7 +37,6 @@ import { trackEvent } from "@/lib/analytics";
 import FranceStampsMap from "@/components/keys/FranceStampsMap";
 
 export const PROFILE_CARDS_MAX = 3;
-const card = "rounded-[22px] bg-card border border-border p-[22px]";
 const fmt = (n: number) => n.toLocaleString("fr-FR");
 
 function Tile({ value, label }: { value: number; label: string }) {
@@ -64,26 +59,22 @@ export function MenagerieSection({ m }: { m: MyMenagerie }) {
   const profileLine = s ? menagerieProfileLine(s.animals, s.breeds) : null;
 
   return (
-    <section aria-labelledby="menagerie-titre" className={card} data-testid="menagerie-section">
-      <h2 id="menagerie-titre" className="sr-only">Votre ménagerie</h2>
-      <div className="flex items-center justify-between gap-3">
-        <DashEyebrow>Votre ménagerie</DashEyebrow>
-        {since && <span className="text-[12.5px] text-muted-foreground">{since}</span>}
-      </div>
+    <CarnetSection id="menagerie" title="Ma ménagerie" sub={since} testId="menagerie-section">
 
       {s && (
         <>
-          <p className="mt-[12px] font-heading text-[28px] font-semibold leading-tight text-foreground" data-testid="menagerie-total">
-            {fmt(s.animals)} {s.animals > 1 ? "animaux gardés" : "animal gardé"}
+          <p className="flex items-end gap-3.5 text-foreground" data-testid="menagerie-total">
+            <span className="font-heading text-[64px] font-semibold leading-[0.9] text-primary">{fmt(s.animals)}</span>
+            <span className="mb-1 text-[15px] leading-snug text-[#3D3A33]">{s.animals > 1 ? "animaux gardés" : "animal gardé"}</span>
           </p>
-          <ul className="mt-[10px] flex flex-wrap gap-2" aria-label="Par espèce">
+          <ul className="flex flex-wrap gap-2" aria-label="Par espèce">
             {speciesChips(s.by_species).map((c) => (
-              <li key={c.species} className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[13.5px] text-primary">
+              <li key={c.species} className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-[#C9B394] px-3 py-1 text-[13.5px] text-foreground">
                 {c.label} <strong className="font-semibold">{c.count}</strong>
               </li>
             ))}
           </ul>
-          <div className="mt-[14px] grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Tile value={s.breeds} label={s.breeds > 1 ? "races différentes" : "race"} />
             <Tile value={s.days} label="jours sur place" />
             <Tile value={s.gardes} label={s.gardes > 1 ? "gardes réalisées" : "garde réalisée"} />
@@ -101,7 +92,7 @@ export function MenagerieSection({ m }: { m: MyMenagerie }) {
               </ul>
             </div>
           )}
-          {team && <p className="mt-[12px] text-[14.5px] italic text-foreground" data-testid="menagerie-team">{team}</p>}
+          {team && <p className="font-heading text-[16.5px] italic text-[#8A5D3B]" data-testid="menagerie-team">{team}</p>}
         </>
       )}
 
@@ -130,7 +121,7 @@ export function MenagerieSection({ m }: { m: MyMenagerie }) {
           />
         </div>
       )}
-    </section>
+    </CarnetSection>
   );
 }
 
@@ -204,19 +195,11 @@ export function CardsSection({ cards, onSave, saving }: { cards: RewardCard[]; o
   };
 
   return (
-    <section aria-labelledby="cartes-titre" className={card} data-testid="cards-section">
-      <h2 id="cartes-titre" className="sr-only">Vos cartes</h2>
-      <div className="flex items-center justify-between gap-3">
-        <DashEyebrow>Vos cartes</DashEyebrow>
-        <span className="text-[12.5px] text-muted-foreground" data-testid="cards-count">
-          {earned.length} sur {cards.length}
-        </span>
-      </div>
-      <p className="mt-[10px] text-[14px] leading-snug text-foreground">
-        Chaque première fois devient une carte peinte. Les cartes en pointillés restent à gagner : touchez-en une pour voir comment l'obtenir.
-        Choisissez jusqu'à trois cartes pour votre profil.
+    <CarnetSection id="cartes" title="Mes cartes" testId="cards-section">
+      <p className="-mt-2 text-[14px] text-muted-foreground">
+        <span data-testid="cards-count">{earned.length} sur {cards.length}</span>. Une carte pour chaque première fois, trois au choix sur votre profil.
       </p>
-      <ul className="mt-[12px] grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {visible.map((c) => (
           <CardTile
             key={c.code}
@@ -237,7 +220,7 @@ export function CardsSection({ cards, onSave, saving }: { cards: RewardCard[]; o
           {all ? "Replier" : `Voir les ${sorted.length} cartes`}
         </button>
       )}
-    </section>
+    </CarnetSection>
   );
 }
 
@@ -247,20 +230,20 @@ export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
   const settings = useRewardsSettings();
   const groups = groupStamps(stamps);
   return (
-    <section aria-labelledby="timbres-titre" className={card} data-testid="stamps-section">
-      <h2 id="timbres-titre" className="sr-only">Vos timbres</h2>
-      <div className="flex items-center justify-between gap-3">
-        <DashEyebrow>Vos timbres</DashEyebrow>
-        <span className="text-[12.5px] text-muted-foreground">
-          {stamps.length} {stamps.length > 1 ? "communes" : "commune"}
-        </span>
-      </div>
+    <CarnetSection
+      id="carte"
+      title="Ma carte de France"
+      sub={stamps.length > 0 ? `${stamps.length} ${stamps.length > 1 ? "communes marquées" : "commune marquée"} par vos gestes` : null}
+      flip
+      testId="stamps-section"
+    >
+      {stamps.length > 0 && <FranceStampsMap stamps={stamps} />}
       {stamps.length === 0 ? (
-        <p className="mt-[10px] text-[14px] leading-snug text-foreground">
+        <p className="text-[14px] leading-snug text-foreground">
           Votre premier timbre arrive avec votre première garde, votre premier coup de main ou votre première sortie.
         </p>
       ) : (
-        <div className="mt-[10px] space-y-3">
+        <div className="space-y-3">
           {groups.map((g) => (
             <div key={g.region} className="flex items-start gap-3">
               {stampImage(g.region) && (
@@ -278,15 +261,10 @@ export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
           ))}
         </div>
       )}
-      {stamps.length > 0 && (
-        <div className="mt-[14px]">
-          <FranceStampsMap stamps={stamps} />
-        </div>
-      )}
-      <p className="mt-[12px] text-[13px] leading-snug text-muted-foreground">
+      <p className="text-[13px] leading-snug text-muted-foreground">
         Un timbre par commune où vous avez gardé, aidé ou partagé une sortie.
       </p>
-      <div className="mt-[10px] flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
         <Label htmlFor="pref-show-stamps" className="text-[14px]">Afficher mes timbres sur mon profil</Label>
         <Switch
           id="pref-show-stamps"
@@ -296,12 +274,11 @@ export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
           data-testid="stamps-profile-switch"
         />
       </div>
-    </section>
+    </CarnetSection>
   );
 }
 
 export default function Recompenses() {
-  const { user, activeRole } = useAuth();
   const { enabled, loading } = useKeysEnabled();
   const { rewards, markSeen, setProfileCards, savingCards } = useMyRewards();
   const { menagerie } = useMyMenagerie();
@@ -315,39 +292,29 @@ export default function Recompenses() {
   }, [rewards, markSeen]);
 
   if (!loading && !enabled) return <Navigate to="/dashboard" replace />;
-  const role: "owner" | "sitter" = (user?.role === "both" ? activeRole : user?.role) === "owner" ? "owner" : "sitter";
+
+  const hasMenagerie = !!menagerie && (!!menagerie.sitter || (menagerie.owner?.pets ?? []).some((p) => ownerPendantLine(p)));
+  const present: CarnetSectionId[] = [
+    ...(hasMenagerie ? (["menagerie"] as const) : []),
+    ...(rewards ? (["carte", "cartes"] as const) : []),
+    "semaine",
+  ];
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 px-4 pb-10 pt-5" data-testid="rewards-page">
-      <PageMeta title="Mes récompenses" description="Vos clés, votre ménagerie, vos cartes et vos timbres." noindex nofollow />
-      <h1 className="font-heading text-[30px] font-semibold leading-tight text-foreground">Récompenses</h1>
-      <KeysStartCard />
-      <KeysDashboardCard role={role} />
-      <KeysCoinCard />
-      <KeysQuestsCard role={role} />
-      {menagerie && <MenagerieSection m={menagerie} />}
-      {rewards && <CardsSection cards={rewards.cards} onSave={setProfileCards} saving={savingCards} />}
-      {rewards && <StampsSection stamps={rewards.stamps} />}
-      <SeasonStampsSection />
-      <section className={card} aria-labelledby="bareme-titre">
-        <h2 id="bareme-titre" className="sr-only">Comment gagner des points</h2>
-        <DashEyebrow>Comment gagner des points</DashEyebrow>
-        <p className="mt-[10px] text-[14px] leading-snug text-foreground">
-          Une garde réalisée rapporte 30 points, un coup de main réalisé 15, une balade publiée après relecture 10.
-        </p>
-        <Link
-          to={GRADES_PAGE_PATH}
-          className="mt-[4px] inline-flex min-h-[44px] items-center text-[13.5px] font-semibold text-primary hover:underline underline-offset-4"
-        >
-          Voir les six grades et le barème
-        </Link>
-        <div className="mt-[8px] rounded-[14px] bg-[#F6EFE6] px-[14px] py-[12px]">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#8A5D3B]">Récompenses en préparation</p>
-          <p className="mt-1 text-[14px] leading-snug text-foreground">
-            Nous travaillons à de vraies récompenses. Vos points comptent déjà, depuis votre première garde.
-          </p>
-        </div>
-      </section>
+    <div className="mx-auto max-w-2xl pb-10" data-testid="rewards-page">
+      <PageMeta title={CARNET_LABEL} description="Votre carnet : grade, ménagerie, carte de France, cartes et idées de la semaine." noindex nofollow />
+      <CarnetHero />
+      <div className="px-4">
+        <CarnetNav present={present} />
+      </div>
+      <div className="flex flex-col gap-[18px] px-4 pt-3.5">
+        {menagerie && <MenagerieSection m={menagerie} />}
+        {rewards && <StampsSection stamps={rewards.stamps} />}
+        {rewards && <CardsSection cards={rewards.cards} onSave={setProfileCards} saving={savingCards} />}
+        <WeekSection />
+        <SeasonStampsSection />
+        <CarnetBareme />
+      </div>
     </div>
   );
 }

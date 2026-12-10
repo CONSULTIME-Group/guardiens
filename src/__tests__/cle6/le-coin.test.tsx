@@ -141,10 +141,9 @@ describe("branchements", () => {
     expect(read("src/components/city/CityPilotV2Body.tsx")).toContain("{localBlocks && <div");
   });
 
-  it("carte du coin dans les deux tableaux de bord et la page Récompenses", () => {
-    for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx", "src/pages/Recompenses.tsx"]) {
-      expect(read(f)).toContain("<KeysCoinCard />");
-    }
+  it("coin dans le carnet (lot CLE8 : il quitte les tableaux de bord pour la section Cette semaine)", () => {
+    expect(read("src/pages/Recompenses.tsx")).toContain("<WeekSection />");
+    expect(read("src/components/keys/Carnet.tsx")).toContain("useMyCoin()");
     expect(read("src/pages/Recompenses.tsx")).toContain("<SeasonStampsSection />");
   });
 

@@ -7,6 +7,7 @@ import UserMenu from "./LazyUserMenu";
 
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MessageBell = lazy(() => import("./MessageBell"));
+const KeysHeaderChip = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysHeaderChip })));
 
 /**
  * Top bar applicative mobile, en tête unique d'un utilisateur connecté.
@@ -82,6 +83,9 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
       <div className="flex items-center gap-2 shrink-0">
         {mobileHeader && (
           <>
+            <Suspense fallback={null}>
+              <KeysHeaderChip compact />
+            </Suspense>
             <Suspense fallback={<div className="w-11 h-11" aria-hidden />}>
               <MessageBell />
             </Suspense>
