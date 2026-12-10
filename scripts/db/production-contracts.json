@@ -2371,6 +2371,20 @@
           "sql": "SELECT pg_get_viewdef('public.keys_grade_stats'::regclass) LIKE '%keys_vitrine%' AND pg_get_viewdef('public.keys_grade_stats'::regclass) LIKE '%reviewee_id%' AND pg_get_viewdef('public.member_menagerie_public'::regclass) LIKE '%keys_vitrine%' AND pg_get_functiondef('public.keys_my_menagerie()'::regprocedure) LIKE '%keys_my_menagerie_base()%' AND has_function_privilege('authenticated', 'public.keys_my_menagerie()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_my_menagerie_base()', 'EXECUTE') AND NOT has_table_privilege('anon', 'public.keys_grade_stats', 'SELECT') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0141_cle8_vitrine_fondateurs.sql",
+      "description": "Vitrine des fondateurs : grade, ménagerie, cartes et timbres lus dans keys_vitrine, hors registre (copie Lovable de 0224, mêmes contrôles)",
+      "checks": [
+        {
+          "name": "vitrine_fermee",
+          "sql": "SELECT obj_description('public.keys_vitrine'::regclass, 'pg_class') LIKE 'cle8_vitrine_fondateurs%' AND NOT has_table_privilege('anon', 'public.keys_vitrine', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.keys_vitrine', 'SELECT') AS ok"
+        },
+        {
+          "name": "lectures_de_la_vitrine",
+          "sql": "SELECT pg_get_viewdef('public.keys_grade_stats'::regclass) LIKE '%keys_vitrine%' AND pg_get_viewdef('public.keys_grade_stats'::regclass) LIKE '%reviewee_id%' AND pg_get_viewdef('public.member_menagerie_public'::regclass) LIKE '%keys_vitrine%' AND pg_get_functiondef('public.keys_my_menagerie()'::regprocedure) LIKE '%keys_my_menagerie_base()%' AND has_function_privilege('authenticated', 'public.keys_my_menagerie()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_my_menagerie_base()', 'EXECUTE') AND NOT has_table_privilege('anon', 'public.keys_grade_stats', 'SELECT') AS ok"
+        }
+      ]
     }
   ]
 }
