@@ -56,7 +56,7 @@ describe("textes du carnet", () => {
 
 describe("branchements", () => {
   it("pastille dans l'en-tête téléphone, carte d'identité dans la barre de l'ordinateur, menu « Mes récompenses » (lot CLE9)", () => {
-    expect(read("src/components/layout/AppTopBar.tsx")).toContain("<KeysHeaderChip compact />");
+    expect(read("src/components/layout/AppTopBar.tsx")).toContain('<KeysIdentityBits part="badge" />');
     expect(read("src/components/layout/Navigation.tsx")).toContain('<KeysIdentityBits part="line" />');
     expect(read("src/lib/userMenuModel.ts")).toContain(`label: "${CARNET_LABEL}"`);
   });
