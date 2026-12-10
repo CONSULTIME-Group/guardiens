@@ -2329,6 +2329,20 @@
           "sql": "SELECT obj_description('public.keys_coin_region()'::regprocedure, 'pg_proc') LIKE 'cle6b_region_du_coin%' AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_coin_region' AND tgrelid = 'public.keys_coin_stats'::regclass AND NOT tgisinternal) AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_season_stamp_region' AND tgrelid = 'public.keys_member_season_stamps'::regclass AND NOT tgisinternal) AND (SELECT region FROM public.keys_coin_stats WHERE guide_slug = 'lyon') = 'auvergne_rhone_alpes' AND NOT has_function_privilege('authenticated', 'public.keys_coin_region()', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0223_cle7_lancement.sql",
+      "description": "Lancement de Les clés : accueil, niveau de départ, notifications du jeu drapeau ouvert",
+      "checks": [
+        {
+          "name": "accueil",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'keys_member_settings' AND column_name = 'welcome_seen_at') AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'keys_member_settings' AND column_name = 'notified_level') AND has_function_privilege('authenticated', 'public.keys_my_welcome()', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_my_welcome()', 'EXECUTE') AND has_function_privilege('authenticated', 'public.keys_mark_welcome_seen()', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.keys_mark_welcome_seen()', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "notifications_du_jeu",
+          "sql": "SELECT obj_description('public.keys_notify(uuid, text, text, text, text)'::regprocedure, 'pg_proc') LIKE 'cle7_lancement%' AND (SELECT count(*) FROM pg_trigger WHERE tgname IN ('trg_keys_notify_ledger', 'trg_keys_notify_card', 'trg_keys_notify_stamp', 'trg_keys_notify_season') AND NOT tgisinternal) = 4 AND pg_get_functiondef('public.keys_notify(uuid, text, text, text, text)'::regprocedure) LIKE '%keys_game_open()%' AND NOT has_function_privilege('authenticated', 'public.keys_notify(uuid, text, text, text, text)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_game_open()', 'EXECUTE') AND (SELECT count(*) FROM public.keys_member_settings WHERE notified_level IS NOT NULL) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

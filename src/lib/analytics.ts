@@ -389,6 +389,8 @@ export type EventType =
   | "dog_walk_saved"                             // Lot CLE5b1 : balade du chien enregistrée (shared, start_from_guide)
   | "dog_walk_login_clicked"                     // Lot CLE5b1 : visiteur, « Voir le départ et les conseils de la maison »
   | "keys_rewards_viewed"                       // Lot CLE4b : ouverture de la page Récompenses (cartes, timbres)
+  | "keys_welcome_shown"                        // Lot CLE7 : accueil de Les clés affiché
+  | "keys_welcome_done"                         // Lot CLE7 : accueil fermé (metadata.action : grade ou plus_tard, step)
   | "keys_profile_cards_set"                    // Lot CLE4b : cartes choisies pour le profil (nombre)
   | "walk_share_opened"                         // Lot CLE5b2a : ouverture de « Partager une balade » (source guide ou review_thanks)
   | "walk_shared"                               // Lot CLE5b2a : balade envoyée en relecture

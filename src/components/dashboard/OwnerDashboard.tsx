@@ -45,6 +45,7 @@ import ReassuranceRailCard from "./shared/ReassuranceRailCard";
 import DashboardRail from "./shared/DashboardRail";
 import KeysDashboardCard from "@/components/keys/KeysDashboardCard";
 import KeysCoinCard from "@/components/keys/KeysCoinCard";
+import KeysWelcome from "@/components/keys/KeysWelcome";
 import KeysQuestsCard from "@/components/keys/KeysQuestsCard";
 import { useRailReadings } from "@/hooks/useRailReadings";
 import { useProfileCompletionMissing } from "@/hooks/useProfileCompletionMissing";
@@ -442,7 +443,7 @@ const OwnerDashboard = () => {
         />
         </DashboardBlock>
       )}
-      <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysDashboardCard role="owner" /><KeysCoinCard /></div></DashboardBlock>
+      <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysDashboardCard role="owner" /><KeysCoinCard /><KeysWelcome /></div></DashboardBlock>
       <DashboardBlock block="alma" space="owner" layout={blockLayout}>
       <AlmaRailWhisper
         variant="owner"
