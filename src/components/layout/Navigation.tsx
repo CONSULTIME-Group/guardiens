@@ -137,7 +137,6 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
             heightClass="h-10 inline-block align-middle"
             text={<><span className="text-primary" aria-hidden="true">g</span><span className="text-foreground" aria-hidden="true">uardiens</span></>}
           />
-          <span className="ml-2 inline-block rounded-full bg-[#F1E6D4] px-[7px] py-px align-middle text-[10.5px] font-semibold text-[#8A5D3B] select-none" aria-hidden="true">bêta</span>
         </Link>
         {showHeaderBells && <div className="flex items-center gap-1">
           <Suspense fallback={<div className="w-9 h-9" aria-hidden />}>
@@ -299,6 +298,8 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
         >
           <MessageSquare className="h-[15px] w-[15px]" />
           Donner mon avis
+          {/* Lot CLE9b : la mention bêta rejoint le retour d'expérience (elle passait sous le logo). */}
+          <span className="ml-auto rounded-full bg-[#F1E6D4] px-[7px] py-px text-[10.5px] font-semibold text-[#8A5D3B]">bêta</span>
         </Button>
       </div>
     </aside>

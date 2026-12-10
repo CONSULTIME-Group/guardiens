@@ -96,6 +96,13 @@ describe("menu et en-têtes", () => {
     expect(read("src/components/keys/Carnet.tsx")).toContain("to={CARNET_PATH}");
   });
 
+  it("en-tête du téléphone : la clé sur l'avatar, plus de pastille (lot CLE9b)", () => {
+    const top = read("src/components/layout/AppTopBar.tsx");
+    expect(top).not.toContain("<KeysHeaderChip");
+    expect(top).toContain('<KeysIdentityBits part="badge" />');
+    expect(read("src/components/layout/Navigation.tsx")).toMatch(/Donner mon avis[\s\S]{0,300}bêta/);
+  });
+
   it("en-tête du téléphone : la flèche seule", () => {
     const back = read("src/components/layout/BackButton.tsx");
     expect(back).toContain('{!inline && <span className="text-sm hidden min-[380px]:inline">Retour</span>}');

@@ -56,12 +56,12 @@ export function RewardsHeader() {
       <h1 className="font-heading text-[34px] font-semibold leading-none text-foreground lg:text-[46px]">{CARNET_LABEL}</h1>
       <p className="max-w-[760px] text-[15.5px] leading-relaxed text-[#3D3A33] lg:text-[17px]" data-testid="rewards-intro">{REWARDS_INTRO}</p>
       <p className="max-w-[760px] text-[14.5px] leading-relaxed text-muted-foreground lg:text-[15.5px]">{REWARDS_INTRO_FUN}</p>
-      <nav aria-label="Les trois temps de la page" className="-mx-4 mt-1 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0" data-testid="rewards-tabs">
+      <nav aria-label="Les trois temps de la page" className="-mx-4 mt-1 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:px-0" data-testid="rewards-tabs">
         {REWARDS_STEPS.map((s, i) => (
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="inline-flex min-h-11 flex-none items-center rounded-full border border-[#EADFCD] bg-[#FFFDF9] px-4 text-[14px] font-semibold text-foreground no-underline hover:bg-[#F3EADC] lg:px-5"
+            className="inline-flex min-h-11 flex-none items-center rounded-full border border-[#EADFCD] bg-[#FFFDF9] px-3.5 text-[13.5px] font-semibold lg:text-[14px] text-foreground no-underline hover:bg-[#F3EADC] lg:px-5"
           >
             {i + 1} · {s.label}
           </a>

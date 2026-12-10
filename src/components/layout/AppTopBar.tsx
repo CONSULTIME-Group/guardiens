@@ -7,7 +7,7 @@ import UserMenu from "./LazyUserMenu";
 
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MessageBell = lazy(() => import("./MessageBell"));
-const KeysHeaderChip = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysHeaderChip })));
+const KeysIdentityBits = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysIdentityBits })));
 
 /**
  * Top bar applicative mobile, en tête unique d'un utilisateur connecté.
@@ -83,9 +83,6 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
       <div className="flex items-center gap-2 shrink-0">
         {mobileHeader && (
           <>
-            <Suspense fallback={null}>
-              <KeysHeaderChip compact />
-            </Suspense>
             <Suspense fallback={<div className="w-11 h-11" aria-hidden />}>
               <MessageBell />
             </Suspense>
@@ -94,7 +91,15 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
             </Suspense>
           </>
         )}
-        <UserMenu compact />
+        {/* Lot CLE9b : la clé du grade se pose sur l'avatar (la pastille serrait le logo). */}
+        <span className="relative shrink-0">
+          <UserMenu compact />
+          {mobileHeader && (
+            <Suspense fallback={null}>
+              <KeysIdentityBits part="badge" />
+            </Suspense>
+          )}
+        </span>
       </div>
     </div>
   );
