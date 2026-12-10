@@ -2319,6 +2319,16 @@
           "sql": "SELECT obj_description('public.keys_coin_region()'::regprocedure, 'pg_proc') LIKE 'cle6b_region_du_coin%' AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_coin_region' AND tgrelid = 'public.keys_coin_stats'::regclass AND NOT tgisinternal) AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_season_stamp_region' AND tgrelid = 'public.keys_member_season_stamps'::regclass AND NOT tgisinternal) AND (SELECT region FROM public.keys_coin_stats WHERE guide_slug = 'lyon') = 'auvergne_rhone_alpes' AND NOT has_function_privilege('authenticated', 'public.keys_coin_region()', 'EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0139_cle6b_region_du_coin.sql",
+      "description": "Copie Lovable de 0222 : Région du coin lue sur le code postal du guide (timbre affiché)",
+      "checks": [
+        {
+          "name": "region_du_coin",
+          "sql": "SELECT obj_description('public.keys_coin_region()'::regprocedure, 'pg_proc') LIKE 'cle6b_region_du_coin%' AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_coin_region' AND tgrelid = 'public.keys_coin_stats'::regclass AND NOT tgisinternal) AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_keys_season_stamp_region' AND tgrelid = 'public.keys_member_season_stamps'::regclass AND NOT tgisinternal) AND (SELECT region FROM public.keys_coin_stats WHERE guide_slug = 'lyon') = 'auvergne_rhone_alpes' AND NOT has_function_privilege('authenticated', 'public.keys_coin_region()', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
