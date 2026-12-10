@@ -343,6 +343,12 @@ const CityPage = () => {
      departmentCode={cityData.departmentCode}
      departmentPage={departmentPageExists && departmentSlug ? { slug: departmentSlug, department: cityData.department } : null}
      cityGuide={cityGuide ?? null}
+ localBlocks={cityGuide ? (
+ <>
+ {cityCoin.data && <div data-testid="city-coin"><CoinCarnet stats={cityCoin.data} guideSlug={cityGuide.slug} city={cityGuide.city} variant="city" /></div>}
+ <NearbyWalksBlock guideSlug={cityGuide.slug} city={cityGuide.city} source="city_page" />
+ </>
+ ) : null}
     />
    </>
   );
@@ -947,6 +953,12 @@ const CityPage = () => {
           departmentCode={dbDepartmentCode ?? null}
           departmentPage={departmentPage ?? null}
           cityGuide={cityGuide ?? null}
+ localBlocks={cityGuide ? (
+ <>
+ {cityCoin.data && <div data-testid="city-coin"><CoinCarnet stats={cityCoin.data} guideSlug={cityGuide.slug} city={cityGuide.city} variant="city" /></div>}
+ <NearbyWalksBlock guideSlug={cityGuide.slug} city={cityGuide.city} source="city_page" />
+ </>
+ ) : null}
         />
       ) : (
       <div className="min-h-screen bg-background">

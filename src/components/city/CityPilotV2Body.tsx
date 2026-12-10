@@ -60,6 +60,8 @@ interface Props {
   departmentCode: string | null;
   departmentPage: { slug: string; department: string } | null;
   cityGuide: { slug: string; city: string } | null;
+  /** Lot CLE6d : blocs du coin (CoinCarnet) et des balades, après les liens. */
+  localBlocks?: ReactNode;
 }
 
 const STEPS = [
@@ -69,7 +71,7 @@ const STEPS = [
   { title: "Partez l'esprit léger", text: "Votre gardien s'installe et suit le guide de la maison." },
 ];
 
-const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, departmentCode, departmentPage, cityGuide }: Props) => {
+const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, departmentCode, departmentPage, cityGuide, localBlocks }: Props) => {
   const { user } = useAuth();
   const publishHref = ownerPublishHref(!user, "ville");
   const proof = pilotProofLine(page.city, page.sitter_count ?? 0, page.nearby_sitter_count ?? 0);
@@ -228,6 +230,8 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
           <LinkCard to={`/actualites/${LEGAL_HOME_OWNER_ARTICLE_SLUG}`} icon={Scale} title="Le cadre juridique du house-sitting" text="Ce que dit le droit français" />
         </div>
       </section>
+
+      {localBlocks && <div className="max-w-5xl mx-auto px-4 py-6" data-testid="city-v2-local">{localBlocks}</div>}
 
       <NearbyCityLinks department={page.department ?? ""} currentSlug={page.slug} />
 

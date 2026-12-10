@@ -134,8 +134,11 @@ describe("branchements", () => {
     expect(city).toContain("coinPending(cityGuide?.slug, cityCoin)");
     expect(city).toMatch(/<CoinCarnet[^>]*variant="city"/);
     // Lot CLE6c : les deux gabarits de la page ville (statique et base) portent le coin et les balades.
-    expect(city.match(/<CoinCarnet /g)).toHaveLength(2);
-    expect(city.match(/<NearbyWalksBlock /g)).toHaveLength(2);
+    expect(city.match(/<CoinCarnet /g)).toHaveLength(4);
+    expect(city.match(/<NearbyWalksBlock /g)).toHaveLength(4);
+    // Lot CLE6d : pages pilotes (CityPilotV2Body) par localBlocks.
+    expect(city.match(/localBlocks=\{cityGuide/g)).toHaveLength(2);
+    expect(read("src/components/city/CityPilotV2Body.tsx")).toContain("{localBlocks && <div");
   });
 
   it("carte du coin dans les deux tableaux de bord et la page Récompenses", () => {
