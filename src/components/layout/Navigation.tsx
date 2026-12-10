@@ -25,6 +25,7 @@ import {
 // Lazy : NotificationBell tire date-fns. On évite vendor-date dans l'entry.
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MessageBell = lazy(() => import("./MessageBell"));
+const KeysHeaderChip = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysHeaderChip })));
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import FeedbackDialog from "@/components/feedback/FeedbackDialog";
@@ -150,6 +151,11 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
         <span className="text-sm text-muted-foreground truncate">
           {user?.firstName || "Mon compte"}
         </span>
+      </div>
+      <div className="px-6 pb-2">
+        <Suspense fallback={null}>
+          <KeysHeaderChip />
+        </Suspense>
       </div>
 
       <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />

@@ -36,6 +36,7 @@
     "test:sql:cle5b2": "node scripts/test-cle5b2-balades-membres.mjs",
     "test:sql:cle6": "node scripts/test-cle6-le-coin.mjs",
     "test:sql:cle7": "node scripts/test-cle7-lancement.mjs",
+    "test:sql:cle8": "node scripts/test-cle8-vitrine.mjs",
     "test:sql:d7": "node scripts/test-d7-zone-alerte.mjs && node scripts/test-alr1-diffusion-position.mjs",
     "test:sql:src1": "node scripts/test-src1-source-inscription.mjs",
     "test:sql:trf2": "node scripts/test-trf2-leads.mjs",

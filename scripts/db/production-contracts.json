@@ -2357,6 +2357,20 @@
           "sql": "SELECT obj_description('public.keys_notify(uuid, text, text, text, text)'::regprocedure, 'pg_proc') LIKE 'cle7_lancement%' AND (SELECT count(*) FROM pg_trigger WHERE tgname IN ('trg_keys_notify_ledger', 'trg_keys_notify_card', 'trg_keys_notify_stamp', 'trg_keys_notify_season') AND NOT tgisinternal) = 4 AND pg_get_functiondef('public.keys_notify(uuid, text, text, text, text)'::regprocedure) LIKE '%keys_game_open()%' AND NOT has_function_privilege('authenticated', 'public.keys_notify(uuid, text, text, text, text)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_game_open()', 'EXECUTE') AND (SELECT count(*) FROM public.keys_member_settings WHERE notified_level IS NOT NULL) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0224_cle8_vitrine_fondateurs.sql",
+      "description": "Vitrine des fondateurs : grade, ménagerie, cartes et timbres lus dans keys_vitrine, hors registre",
+      "checks": [
+        {
+          "name": "vitrine_fermee",
+          "sql": "SELECT obj_description('public.keys_vitrine'::regclass, 'pg_class') LIKE 'cle8_vitrine_fondateurs%' AND NOT has_table_privilege('anon', 'public.keys_vitrine', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.keys_vitrine', 'SELECT') AS ok"
+        },
+        {
+          "name": "lectures_de_la_vitrine",
+          "sql": "SELECT pg_get_viewdef('public.keys_grade_stats'::regclass) LIKE '%keys_vitrine%' AND pg_get_viewdef('public.keys_grade_stats'::regclass) LIKE '%reviewee_id%' AND pg_get_viewdef('public.member_menagerie_public'::regclass) LIKE '%keys_vitrine%' AND pg_get_functiondef('public.keys_my_menagerie()'::regprocedure) LIKE '%keys_my_menagerie_base()%' AND has_function_privilege('authenticated', 'public.keys_my_menagerie()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.keys_my_menagerie_base()', 'EXECUTE') AND NOT has_table_privilege('anon', 'public.keys_grade_stats', 'SELECT') AS ok"
+        }
+      ]
     }
   ]
 }

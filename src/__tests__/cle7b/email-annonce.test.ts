@@ -15,13 +15,14 @@ describe("email d'annonce de Les clés", () => {
     expect(read("supabase/functions/_shared/email-categories.ts")).toContain("'lancement-les-cles'");
   });
 
-  it("personnalisé : prénom, grade, raisons, coin, timbre ; rien d'inventé", () => {
+  it("effet d'annonce puis partie personnelle : prénom, grade, raisons, chiffres du carnet ; rien d'inventé", () => {
     const t = read(T);
-    expect(t).toContain("vous commencez ${g.name}");
+    expect(t).toContain("Vos gestes ont maintenant leurs clés");
+    expect(t).toContain("À quoi ça sert ?");
+    expect(t.indexOf("À quoi ça sert ?")).toBeLessThan(t.indexOf("Vous partez de {g.name}"));
     expect(t).toContain("Grâce à {reason}.");
     expect(t).toContain("/cles/cle-${g.level}-${g.slug}-320.webp");
-    expect(t).toContain("/cles/timbres/${region}.webp");
-    expect(t).toContain("Le coin de {coin}, cet {season}");
+    expect(t).toContain("Ouvrir mon carnet");
     expect(t).toContain("<BrandHeader />");
     expect(t).toContain("<LegalFooter");
   });

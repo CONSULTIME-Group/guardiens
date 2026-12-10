@@ -83,6 +83,8 @@ jobs:
         run: npm run test:sql:cle6
       - name: Lancement de Les clés, lot CLE7 (Postgres local)
         run: npm run test:sql:cle7
+      - name: Vitrine des fondateurs (CLE8, PGlite)
+        run: npm run test:sql:cle8
       - name: Aucun DELETE ni UPDATE sans WHERE dans une fonction
         run: node scripts/test-no-unbounded-dml.mjs
       - name: Onglet Leads de Trafic, lot TRF2 (Postgres local)
