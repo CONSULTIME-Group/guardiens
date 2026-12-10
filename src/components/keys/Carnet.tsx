@@ -170,14 +170,15 @@ export function KeysWeekIdea({ role }: { role: "owner" | "sitter" }) {
 
 export function CarnetHero() {
   const { enabled, grade, user } = useCarnet();
+  // Lot CLE7 : 7 jours après l'accueil, la raison du grade de départ.
+  // Tous les hooks avant le premier retour (erreur React 310 du 10/12).
+  const { data: welcome } = useKeysWelcome();
   if (!enabled || !grade) return null;
   const level = Math.max(1, Math.min(6, grade.level || 1));
   const { name, place } = gradeTitleParts(level, grade.commune);
   const next = nextGrade(grade);
   const pct = gradeProgress(grade);
   const first = formatFirstName(user?.firstName ?? "");
-  // Lot CLE7 : 7 jours après l'accueil, la raison du grade de départ.
-  const { data: welcome } = useKeysWelcome();
   const because = welcome && startCardVisible(welcome) ? startBecause(welcome) : null;
   return (
     <section

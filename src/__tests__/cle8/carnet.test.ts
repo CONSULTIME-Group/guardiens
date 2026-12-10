@@ -84,3 +84,15 @@ describe("branchements", () => {
     expect(read("src/components/keys/Carnet.tsx")).toContain('id="semaine"');
   });
 });
+
+describe("hooks avant tout retour (erreur React 310 du 10/12)", () => {
+  it("aucun hook appelé après un « return null » dans les composants du carnet", () => {
+    const src = read("src/components/keys/Carnet.tsx");
+    for (const fn of src.split(/\nexport function /).slice(1)) {
+      const body = fn.slice(0, fn.indexOf("\n}\n") > 0 ? fn.indexOf("\n}\n") : undefined);
+      const ret = body.indexOf("return null");
+      if (ret < 0) continue;
+      expect(body.slice(ret)).not.toMatch(/\buse[A-Z]\w*\(/);
+    }
+  });
+});
