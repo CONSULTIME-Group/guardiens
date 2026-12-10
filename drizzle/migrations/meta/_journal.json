@@ -974,6 +974,13 @@
       "when": 1796858564779,
       "tag": "0138_cle6_le_coin",
       "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1796863226962,
+      "tag": "0139_cle6b_region_du_coin",
+      "breakpoints": true
     }
   ]
 }
