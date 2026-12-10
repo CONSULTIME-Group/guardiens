@@ -14,6 +14,8 @@ import { PUBLISH_PATH } from "@/lib/publishChoices";
 import { bottomNavFab, isFabHidden } from "@/lib/bottomNavFab";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { OUTINGS_FLAG } from "@/lib/outingsFlag";
+import { useKeysEnabled } from "@/hooks/useKeysGrades";
+import { formatFirstName } from "@/lib/formatFirstName";
 import {
   buildNavGroups,
   flattenNavGroups,
@@ -25,7 +27,7 @@ import {
 // Lazy : NotificationBell tire date-fns. On évite vendor-date dans l'entry.
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MessageBell = lazy(() => import("./MessageBell"));
-const KeysHeaderChip = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysHeaderChip })));
+const KeysIdentityBits = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysIdentityBits })));
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import FeedbackDialog from "@/components/feedback/FeedbackDialog";
@@ -105,7 +107,9 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
   const isSitterLocked = effectiveRole === "sitter" && !hasAccess;
   // Lot SORT2 : libellé « Entraide & sorties » quand les sorties sont ouvertes.
   const outingsOpen = useFeatureFlag(OUTINGS_FLAG).enabled;
-  const groups = buildNavGroups(effectiveRole === "owner" ? "owner" : "sitter", isSitterLocked, outingsOpen);
+  // Lot CLE9 : « Mes récompenses » dans Mon espace quand le jeu est ouvert (ou pour un admin).
+  const { enabled: rewardsOpen } = useKeysEnabled();
+  const groups = buildNavGroups(effectiveRole === "owner" ? "owner" : "sitter", isSitterLocked, outingsOpen, rewardsOpen);
 
   // En-tête compact au défilement : quand le menu descend, la bascule de
   // rôle et le bouton d'action primaire se replient ; le logo et l'avatar
@@ -133,7 +137,7 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
             heightClass="h-10 inline-block align-middle"
             text={<><span className="text-primary" aria-hidden="true">g</span><span className="text-foreground" aria-hidden="true">uardiens</span></>}
           />
-          <span className="ml-1.5 text-[10px] font-medium tracking-wide text-foreground/35 align-middle select-none" aria-hidden="true">bêta</span>
+          <span className="ml-2 inline-block rounded-full bg-[#F1E6D4] px-[7px] py-px align-middle text-[10.5px] font-semibold text-[#8A5D3B] select-none" aria-hidden="true">bêta</span>
         </Link>
         {showHeaderBells && <div className="flex items-center gap-1">
           <Suspense fallback={<div className="w-9 h-9" aria-hidden />}>
@@ -145,17 +149,23 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
         </div>}
       </div>
 
-      {/* Avatar et menu compte */}
-      <div className="px-6 pb-2 flex items-center gap-2">
-        <UserMenu />
-        <span className="text-sm text-muted-foreground truncate">
-          {user?.firstName || "Mon compte"}
+      {/* Lot CLE9 : carte d'identité. Avatar (menu du compte) avec la clé du
+          grade, prénom en casse lisible, grade en lien vers Mes récompenses. */}
+      <div className="mx-3 mb-3 flex items-center gap-3 rounded-2xl border border-[#EADFCD] bg-[#FBF6EC] px-3 py-2.5" data-testid="sidebar-identity">
+        <span className="relative shrink-0">
+          <UserMenu />
+          <Suspense fallback={null}>
+            <KeysIdentityBits part="badge" />
+          </Suspense>
         </span>
-      </div>
-      <div className="px-6 pb-2">
-        <Suspense fallback={null}>
-          <KeysHeaderChip />
-        </Suspense>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[15px] font-semibold text-foreground" data-testid="sidebar-identity-name">
+            {formatFirstName(user?.firstName) || "Mon compte"}
+          </span>
+          <Suspense fallback={null}>
+            <KeysIdentityBits part="line" />
+          </Suspense>
+        </span>
       </div>
 
       <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
@@ -389,8 +399,9 @@ export const BottomNav = () => {
   // feuille (voir navModel.sheetBadge), sans doublon.
   const isSitterLocked = effectiveRole === "sitter" && !hasAccess;
   const outingsOpen = useFeatureFlag(OUTINGS_FLAG).enabled;
+  const { enabled: rewardsOpen } = useKeysEnabled();
   const sheetEntries = flattenNavGroups(
-    buildNavGroups(isOwnerView ? "owner" : "sitter", isSitterLocked, outingsOpen)
+    buildNavGroups(isOwnerView ? "owner" : "sitter", isSitterLocked, outingsOpen, rewardsOpen)
   );
   const moreBadge = sheetBadge(navBadges);
 

@@ -50,6 +50,7 @@ export default function KeysWelcome() {
   const [step, setStep] = useState(0);
   const [open, setOpen] = useState(true);
   const shown = useRef(false);
+  const nextRef = useRef<HTMLButtonElement | null>(null);
   const visible = !!data && !data.seen_at && open;
 
   useEffect(() => {
@@ -74,6 +75,8 @@ export default function KeysWelcome() {
     <Dialog open={visible} onOpenChange={(o) => { if (!o) close("plus_tard"); }}>
       <DialogContent
         data-testid="keys-welcome"
+        // Lot CLE9 : la sélection clavier s'ouvre sur le bouton principal (« Plus tard » s'affichait encadré).
+        onOpenAutoFocus={(e) => { e.preventDefault(); nextRef.current?.focus({ preventScroll: true }); }}
         className="bottom-0 top-auto max-w-[440px] translate-y-0 gap-0 border-0 bg-transparent p-0 shadow-none sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 [&>button]:hidden"
       >
         <div style={{ filter: "drop-shadow(0 -6px 18px rgba(40, 30, 20, 0.25))" }}>
@@ -89,10 +92,11 @@ export default function KeysWelcome() {
                 ))}
               </div>
               <div className="flex items-center gap-3.5">
-                <button type="button" onClick={() => close("plus_tard")} className="inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground" data-testid="keys-welcome-later">
+                <button type="button" onClick={() => close("plus_tard")} className="inline-flex min-h-11 items-center rounded-full px-1 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40" data-testid="keys-welcome-later">
                   Plus tard
                 </button>
                 <button
+                  ref={nextRef}
                   type="button"
                   onClick={() => (last ? close("grade") : setStep(step + 1))}
                   className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-[0_6px_14px_rgba(44,109,80,0.24)] hover:bg-primary/90"

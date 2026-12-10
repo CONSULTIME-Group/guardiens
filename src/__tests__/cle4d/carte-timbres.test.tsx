@@ -68,7 +68,7 @@ describe("phrase du profil", () => {
 describe("branchements", () => {
   it("profil public, page Récompenses, héros et candidature", () => {
     expect(read("src/pages/PublicSitterProfile.tsx")).toMatch(/<ProfileStamps stamps=\{publicStamps\} \/>/);
-    expect(read("src/pages/Recompenses.tsx")).toMatch(/<FranceStampsMap stamps=\{stamps\} \/>/);
+    expect(read("src/pages/Recompenses.tsx")).toMatch(/<FranceStampsMap stamps=\{stamps\}( size=\{\d+\})? \/>/);
     expect(read("src/components/profile/ProfileHero.tsx")).toMatch(/cardImage\(c\.code\)/);
     const list = read("src/components/sits/ApplicationsList.tsx");
     expect(list).toMatch(/usePublicCardsMany\(applications\.map/);

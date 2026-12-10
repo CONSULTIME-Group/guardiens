@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   CARNET_LABEL,
-  CARNET_SECTIONS,
   coinExplain,
   gradeProgress,
   gradeTitleParts,
@@ -47,7 +46,7 @@ describe("textes du carnet", () => {
   });
 
   it("aucun tiret ni « voisin » dans les textes", () => {
-    for (const f of ["src/lib/keysCarnet.ts", "src/components/keys/Carnet.tsx"]) {
+    for (const f of ["src/lib/keysCarnet.ts", "src/components/keys/Carnet.tsx", "src/components/keys/Rewards.tsx"]) {
       const src = read(f);
       expect(src).not.toMatch(/[—–]/);
       expect(src.replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, "")).not.toMatch(/voisin/i);
@@ -56,9 +55,9 @@ describe("textes du carnet", () => {
 });
 
 describe("branchements", () => {
-  it("pastille dans l'en-tête téléphone et la barre de l'ordinateur, menu « Mes clés »", () => {
+  it("pastille dans l'en-tête téléphone, carte d'identité dans la barre de l'ordinateur, menu « Mes récompenses » (lot CLE9)", () => {
     expect(read("src/components/layout/AppTopBar.tsx")).toContain("<KeysHeaderChip compact />");
-    expect(read("src/components/layout/Navigation.tsx")).toContain("<KeysHeaderChip />");
+    expect(read("src/components/layout/Navigation.tsx")).toContain('<KeysIdentityBits part="line" />');
     expect(read("src/lib/userMenuModel.ts")).toContain(`label: "${CARNET_LABEL}"`);
   });
 
@@ -73,21 +72,20 @@ describe("branchements", () => {
     }
   });
 
-  it("page : en-tête, sections ancrées, ordre ménagerie, carte, cartes, semaine", () => {
+  it("page : en-tête puis trois temps (lot CLE9), sections ancrées", () => {
     const s = read("src/pages/Recompenses.tsx");
-    const order = ["<CarnetHero />", "<CarnetNav", "<MenagerieSection", "<StampsSection", "<CardsSection", "<WeekSection />", "<CarnetBareme />"];
+    const order = ["<RewardsHeader />", '<RewardsStep id="grade">', "<GradeCard />", "<ProfilePreviewCard", '<RewardsStep id="gagner">', "<BaremeGrid />", "<IdeasCard />", "<CoinCard />", '<RewardsStep id="collection">', "<MenagerieSection", "<StampsSection", "<CardsSection"];
     const idx = order.map((t) => s.indexOf(t));
     expect(idx.every((i) => i > 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
-    expect(CARNET_SECTIONS.map((x) => x.id)).toEqual(["menagerie", "carte", "cartes", "semaine"]);
     for (const id of ["menagerie", "carte", "cartes"]) expect(s).toContain(`id="${id}"`);
-    expect(read("src/components/keys/Carnet.tsx")).toContain('id="semaine"');
+    expect(read("src/components/keys/Rewards.tsx")).toContain('id="semaine"');
   });
 });
 
 describe("hooks avant tout retour (erreur React 310 du 10/12)", () => {
   it("aucun hook appelé après un « return null » dans les composants du carnet", () => {
-    const src = read("src/components/keys/Carnet.tsx");
+    const src = read("src/components/keys/Carnet.tsx") + read("src/components/keys/Rewards.tsx");
     for (const fn of src.split(/\nexport function /).slice(1)) {
       const body = fn.slice(0, fn.indexOf("\n}\n") > 0 ? fn.indexOf("\n}\n") : undefined);
       const ret = body.indexOf("return null");

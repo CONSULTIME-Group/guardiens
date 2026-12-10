@@ -141,9 +141,9 @@ describe("branchements", () => {
     expect(read("src/components/city/CityPilotV2Body.tsx")).toContain("{localBlocks && <div");
   });
 
-  it("coin dans le carnet (lot CLE8 : il quitte les tableaux de bord pour la section Cette semaine)", () => {
-    expect(read("src/pages/Recompenses.tsx")).toContain("<WeekSection />");
-    expect(read("src/components/keys/Carnet.tsx")).toContain("useMyCoin()");
+  it("coin dans Mes récompenses (lot CLE9 : carte « Le coin de … » du temps « Gagner des points »)", () => {
+    expect(read("src/pages/Recompenses.tsx")).toContain("<CoinCard />");
+    expect(read("src/components/keys/Rewards.tsx")).toContain("useMyCoin()");
     expect(read("src/pages/Recompenses.tsx")).toContain("<SeasonStampsSection />");
   });
 

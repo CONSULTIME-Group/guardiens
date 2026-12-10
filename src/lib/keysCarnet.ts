@@ -1,25 +1,46 @@
 /**
- * Lot CLE8 (10/12/2026, maquette « Proposition du 10/12 : annonce et carnet »
- * du canevas CLE7, « ok go tout » de Jérémie) : textes et calculs du carnet.
+ * Lot CLE8 (10/12/2026) puis lot CLE9 (10/12/2026, maquette « Proposition v2
+ * du 10/12 : Mes récompenses, en trois temps », « ok go » de Jérémie) : textes
+ * et calculs de la page /recompenses.
  *
- * Le carnet, c'est la page /recompenses (« Mes clés ») : une entrée en haut de
- * l'écran (pastille), un bandeau unique sur le tableau de bord, une page
- * organisée en sections (ménagerie, carte de France, cartes, semaine).
+ * La page s'appelle « Mes récompenses ». Elle dit d'abord à quoi elle sert,
+ * puis se lit en trois temps : mon grade (un repère de confiance visible des
+ * membres), gagner des points (barème, idées de la semaine, coin), ma
+ * collection (ménagerie, carte de France, cartes).
  */
 import { gradeDef, gradeTitle, nextGrade, type MyGrade } from "@/lib/keysGrades";
 import { seasonName } from "@/lib/keysCoin";
 
 export const CARNET_PATH = "/recompenses";
-/** Libellé de l'entrée : pastille de l'en-tête, menu du compte, titre de page. */
-export const CARNET_LABEL = "Mes clés";
+/** Libellé de l'entrée : menu latéral, menu du compte, pastille, titre de page. */
+export const CARNET_LABEL = "Mes récompenses";
 
-export const CARNET_SECTIONS = [
-  { id: "menagerie", label: "Ménagerie" },
-  { id: "carte", label: "Carte de France" },
-  { id: "cartes", label: "Cartes" },
-  { id: "semaine", label: "Semaine" },
+/** Les trois temps de la page, dans l'ordre de lecture. */
+export const REWARDS_STEPS = [
+  { id: "grade", label: "Mon grade", sub: "Un repère de confiance, visible de tous les membres" },
+  { id: "gagner", label: "Gagner des points", sub: "Ce qui rapporte, et des idées pour cette semaine" },
+  { id: "collection", label: "Ma collection", sub: "Les souvenirs de vos gardes, ils se remplissent tout seuls" },
 ] as const;
-export type CarnetSectionId = (typeof CARNET_SECTIONS)[number]["id"];
+export type RewardsStepId = (typeof REWARDS_STEPS)[number]["id"];
+
+/** À quoi sert la page, en deux phrases (en-tête). */
+export const REWARDS_INTRO =
+  "Chaque garde, coup de main, sortie ou avis vous rapporte des points. Avec les gestes confirmés par les membres, ils font monter votre grade : il s'affiche sur votre profil et vos candidatures, un repère de confiance pour celles et ceux qui vous confient leur maison.";
+export const REWARDS_INTRO_FUN =
+  "Vos cartes, vos timbres et votre ménagerie gardent la trace de tout ce que vous avez vécu, pour le plaisir.";
+
+/** Sous l'échelle des grades. */
+export const GRADE_RULE = "Chaque grade demande des points et des gestes confirmés par les membres concernés.";
+
+/** Sous l'aperçu du profil. */
+export const PROFILE_PREVIEW_NOTE =
+  "Votre grade s'affiche sur votre profil et vos candidatures, vos trois cartes choisies sur votre profil. Vos points restent visibles de vous seul.";
+
+/** Rang du grade : « Le plus haut des six grades », « Grade 2 sur 6 ». */
+export function gradeRankLine(level: number): string {
+  const n = Math.max(1, Math.min(6, Math.round(level || 1)));
+  return n === 6 ? "Le plus haut des six grades" : `Grade ${n} sur 6`;
+}
 
 /** Part du chemin vers le grade suivant, de 0 à 100 (100 au dernier grade). */
 export function gradeProgress(g: MyGrade): number {
@@ -61,10 +82,6 @@ export function nextGradeLine(g: MyGrade): string | null {
   return `${pts}${next.extra ? ` et ${next.extra}` : ""} pour devenir ${title}.`;
 }
 
-/** À quoi sert le grade, en une phrase (en-tête du carnet). */
-export const GRADE_PURPOSE =
-  "Votre grade s'affiche sur votre profil : celles et ceux qui vous confient leur maison voient que vous êtes connu ici. Le reste du carnet, c'est pour le plaisir.";
-
 /** Libellé accessible de la pastille de l'en-tête. */
 export function chipAriaLabel(g: MyGrade): string {
   const short = nextGradeShort(g);
@@ -101,12 +118,12 @@ export function coinExplain(c: { season_start: string; season_target: number; se
 }
 
 /** Barème court de la page : les gestes qui rapportent le plus (lus dans keys_actions). */
-export const CARNET_BAREME: ReadonlyArray<{ label: string; points: number }> = [
-  { label: "Une garde réalisée", points: 30 },
-  { label: "Votre première annonce", points: 40 },
-  { label: "Un coup de main réalisé", points: 15 },
-  { label: "Une balade publiée", points: 10 },
-  { label: "Un avis laissé", points: 10 },
+export const CARNET_BAREME: ReadonlyArray<{ key: "garde" | "annonce" | "aide" | "balade" | "avis"; label: string; points: number }> = [
+  { key: "garde", label: "Une garde réalisée", points: 30 },
+  { key: "annonce", label: "Votre première annonce", points: 40 },
+  { key: "aide", label: "Un coup de main réalisé", points: 15 },
+  { key: "balade", label: "Une balade publiée", points: 10 },
+  { key: "avis", label: "Un avis laissé", points: 10 },
 ];
 
 function capitalize(s: string): string {

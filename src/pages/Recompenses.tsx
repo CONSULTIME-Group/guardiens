@@ -1,4 +1,8 @@
 /**
+ * Lot CLE9 (10/12/2026, maquette v2 « Mes récompenses, en trois temps ») :
+ * la page dit à quoi elle sert, puis se lit en trois temps (mon grade, gagner
+ * des points, ma collection), sur deux colonnes à l'ordinateur.
+ *
  * Lots CLE4b et CLE4c (09/12/2026, maquette « Récompenses » du canevas CLE4 et
  * CLE5, section ménagerie ajoutée le 09/12, « ok go » de Jérémie) : la page
  * Récompenses du membre connecté.
@@ -15,8 +19,9 @@ import PageMeta from "@/components/PageMeta";
 import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { useMyMenagerie, useMyRewards, useRewardsSettings, type RewardCard, type RewardStamp } from "@/hooks/useKeysRewards";
 import { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
-import { CarnetBareme, CarnetHero, CarnetNav, CarnetSection, WeekSection } from "@/components/keys/Carnet";
-import { CARNET_LABEL, type CarnetSectionId } from "@/lib/keysCarnet";
+import { CarnetSection } from "@/components/keys/Carnet";
+import { BaremeGrid, CoinCard, GradeCard, IdeasCard, ProfilePreviewCard, RewardsHeader, RewardsStep } from "@/components/keys/Rewards";
+import { CARNET_LABEL } from "@/lib/keysCarnet";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -125,11 +130,13 @@ export function MenagerieSection({ m }: { m: MyMenagerie }) {
   );
 }
 
-function CardTile({ c, selected, onToggle, disabled }: { c: RewardCard; selected: boolean; onToggle: () => void; disabled: boolean }) {
+function CardTile({ c, selected, onToggle, disabled, extra = false }: { c: RewardCard; selected: boolean; onToggle: () => void; disabled: boolean; extra?: boolean }) {
   const [open, setOpen] = useState(false);
+  // Lot CLE9 : 12 cartes visibles à l'ordinateur (deux rangées de six), 8 au téléphone.
+  const hide = extra ? "lg:flex max-lg:hidden" : "";
   if (!c.earned) {
     return (
-      <li>
+      <li className={extra ? "max-lg:hidden" : undefined}>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -148,7 +155,7 @@ function CardTile({ c, selected, onToggle, disabled }: { c: RewardCard; selected
   }
   return (
     <li
-      className="flex min-h-[96px] flex-col justify-between rounded-[16px] border border-[#E4D3BF] bg-[#F6EFE6] px-[12px] py-[10px]"
+      className={`flex min-h-[96px] flex-col justify-between rounded-[16px] border border-[#E4D3BF] bg-[#F6EFE6] px-[12px] py-[10px] ${hide}`}
       data-testid={`reward-card-${c.code}`}
     >
       <img src={cardImage(c.code)} alt={c.titre} loading="lazy" width={400} height={400} className="mx-auto h-[84px] w-[84px] object-contain" />
@@ -178,7 +185,7 @@ export function CardsSection({ cards, onSave, saving }: { cards: RewardCard[]; o
   const [all, setAll] = useState(false);
   useEffect(() => setShown(shownInit), [shownInit]);
   const sorted = [...earned, ...cards.filter((c) => !c.earned)];
-  const visible = all ? sorted : sorted.slice(0, 8);
+  const visible = all ? sorted : sorted.slice(0, 12);
 
   const toggle = async (code: string) => {
     const next = shown.includes(code) ? shown.filter((x) => x !== code) : [...shown, code];
@@ -195,14 +202,15 @@ export function CardsSection({ cards, onSave, saving }: { cards: RewardCard[]; o
   };
 
   return (
-    <CarnetSection id="cartes" title="Mes cartes" testId="cards-section">
+    <CarnetSection id="cartes" title="Mes cartes" sub={`${earned.length} sur ${cards.length}`} testId="cards-section">
       <p className="-mt-2 text-[14px] text-muted-foreground">
-        <span data-testid="cards-count">{earned.length} sur {cards.length}</span>. Une carte pour chaque première fois, trois au choix sur votre profil.
+        <span data-testid="cards-count" className="sr-only">{earned.length} sur {cards.length}. </span>Une carte pour chaque première fois, trois au choix sur votre profil.
       </p>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {visible.map((c) => (
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3.5">
+        {visible.map((c, i) => (
           <CardTile
             key={c.code}
+            extra={!all && i >= 8}
             c={c}
             selected={shown.includes(c.code)}
             disabled={saving || shown.length >= PROFILE_CARDS_MAX}
@@ -210,11 +218,11 @@ export function CardsSection({ cards, onSave, saving }: { cards: RewardCard[]; o
           />
         ))}
       </ul>
-      {sorted.length > 8 && (
+      {sorted.length > 8 && (sorted.length > 12 || !all) && (
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="mt-[6px] inline-flex min-h-[44px] items-center text-[13.5px] font-semibold text-primary hover:underline underline-offset-4"
+          className={`mt-[6px] inline-flex min-h-[44px] items-center self-center text-[14px] font-semibold text-primary hover:underline underline-offset-4 ${sorted.length <= 12 ? "lg:hidden" : ""}`}
           data-testid="cards-toggle-all"
         >
           {all ? "Replier" : `Voir les ${sorted.length} cartes`}
@@ -229,42 +237,55 @@ export { groupStamps };
 export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
   const settings = useRewardsSettings();
   const groups = groupStamps(stamps);
+  const regions = groups.filter((g) => stampImage(g.region));
   return (
     <CarnetSection
       id="carte"
       title="Ma carte de France"
-      sub={stamps.length > 0 ? `${stamps.length} ${stamps.length > 1 ? "communes marquées" : "commune marquée"} par vos gestes` : null}
-      flip
+      sub={stamps.length > 0 ? `${stamps.length} ${stamps.length > 1 ? "communes" : "commune"}` : null}
       testId="stamps-section"
     >
-      {stamps.length > 0 && <FranceStampsMap stamps={stamps} />}
+      {stamps.length > 0 && <FranceStampsMap stamps={stamps} size={340} />}
       {stamps.length === 0 ? (
         <p className="text-[14px] leading-snug text-foreground">
           Votre premier timbre arrive avec votre première garde, votre premier coup de main ou votre première sortie.
         </p>
       ) : (
-        <div className="space-y-3">
-          {groups.map((g) => (
-            <div key={g.region} className="flex items-start gap-3">
-              {stampImage(g.region) && (
-                <img src={stampImage(g.region)!} alt={`Timbre ${g.label}`} loading="lazy" width={400} height={400} className="h-[64px] w-[64px] shrink-0 object-contain" />
-              )}
-              <div className="min-w-0">
-              <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#8A5D3B]">{g.label}</p>
-              <ul className="mt-1 flex flex-wrap gap-2">
-                {g.communes.map((c) => (
-                  <li key={c} className="rounded-[10px] border border-[#E4D3BF] bg-[#FBF7F1] px-3 py-1.5 text-[13.5px] text-foreground">{c}</li>
+        <>
+          {regions.length > 0 && (
+            <div className="flex items-center gap-2 border-t border-dashed border-[#DCCDB6] pt-4">
+              <ul className="m-0 flex list-none items-center p-0" aria-label="Timbres de région">
+                {regions.slice(0, 4).map((g, i) => (
+                  <li key={g.region} className={i > 0 ? "-ml-3" : undefined}>
+                    <img src={stampImage(g.region)!} alt={`Timbre ${g.label}`} loading="lazy" width={400} height={400} className={`h-12 w-12 object-contain ${i % 2 ? "rotate-[5deg]" : "-rotate-[5deg]"}`} />
+                  </li>
                 ))}
               </ul>
-              </div>
+              <span className="text-[13.5px] text-[#3D3A33]" data-testid="stamps-regions-count">
+                {regions.length} {regions.length > 1 ? "timbres de région" : "timbre de région"}
+              </span>
             </div>
-          ))}
-        </div>
+          )}
+          <details className="group" data-testid="stamps-communes">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-[14px] font-semibold text-primary underline-offset-4 hover:underline">
+              Voir les communes
+            </summary>
+            <div className="mt-2 space-y-3">
+              {groups.map((g) => (
+                <div key={g.region}>
+                  <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#8A5D3B]">{g.label}</p>
+                  <ul className="mt-1 flex flex-wrap gap-1.5">
+                    {g.communes.map((c) => (
+                      <li key={c} className="rounded-[10px] border border-[#E4D3BF] bg-[#FBF7F1] px-2.5 py-1 text-[13px] text-foreground">{c}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </details>
+        </>
       )}
-      <p className="text-[13px] leading-snug text-muted-foreground">
-        Un timbre par commune où vous avez gardé, aidé ou partagé une sortie.
-      </p>
-      <div className="flex items-center justify-between gap-4">
+      <div className="mt-auto flex items-center justify-between gap-4 border-t border-border pt-3">
         <Label htmlFor="pref-show-stamps" className="text-[14px]">Afficher mes timbres sur mon profil</Label>
         <Switch
           id="pref-show-stamps"
@@ -293,28 +314,36 @@ export default function Recompenses() {
 
   if (!loading && !enabled) return <Navigate to="/dashboard" replace />;
 
-  const hasMenagerie = !!menagerie && (!!menagerie.sitter || (menagerie.owner?.pets ?? []).some((p) => ownerPendantLine(p)));
-  const present: CarnetSectionId[] = [
-    ...(hasMenagerie ? (["menagerie"] as const) : []),
-    ...(rewards ? (["carte", "cartes"] as const) : []),
-    "semaine",
-  ];
+  const profileLine = menagerie?.sitter ? menagerieProfileLine(menagerie.sitter.animals, menagerie.sitter.breeds) : null;
 
   return (
-    <div className="mx-auto max-w-2xl pb-10" data-testid="rewards-page">
-      <PageMeta title={CARNET_LABEL} description="Votre carnet : grade, ménagerie, carte de France, cartes et idées de la semaine." noindex nofollow />
-      <CarnetHero />
-      <div className="px-4">
-        <CarnetNav present={present} />
-      </div>
-      <div className="flex flex-col gap-[18px] px-4 pt-3.5">
-        {menagerie && <MenagerieSection m={menagerie} />}
-        {rewards && <StampsSection stamps={rewards.stamps} />}
+    <div className="mx-auto flex max-w-[1080px] flex-col gap-10 px-4 pb-14 pt-6 sm:px-6 lg:gap-[52px] lg:px-8 lg:pt-10" data-testid="rewards-page">
+      <PageMeta title={CARNET_LABEL} description="Vos récompenses Guardiens : votre grade, ce qui rapporte des points, votre ménagerie, votre carte de France et vos cartes." noindex nofollow />
+      <RewardsHeader />
+
+      <RewardsStep id="grade">
+        <div className="grid gap-4 lg:grid-cols-[7fr_5fr] lg:gap-6">
+          <GradeCard />
+          <ProfilePreviewCard cards={rewards?.cards ?? []} menagerieLine={profileLine} />
+        </div>
+      </RewardsStep>
+
+      <RewardsStep id="gagner">
+        <BaremeGrid />
+        <div className="grid gap-4 lg:grid-cols-[7fr_5fr] lg:gap-6">
+          <IdeasCard />
+          <CoinCard />
+        </div>
+      </RewardsStep>
+
+      <RewardsStep id="collection">
+        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+          {menagerie && <MenagerieSection m={menagerie} />}
+          {rewards && <StampsSection stamps={rewards.stamps} />}
+        </div>
         {rewards && <CardsSection cards={rewards.cards} onSave={setProfileCards} saving={savingCards} />}
-        <WeekSection />
         <SeasonStampsSection />
-        <CarnetBareme />
-      </div>
+      </RewardsStep>
     </div>
   );
 }

@@ -48,7 +48,7 @@ export const buildUserMenuEntries = (opts: {
     { key: "reviews", label: "Mes avis", icon: Star, to: "/mes-avis" },
   ];
   if (opts.keysEnabled) {
-    entries.push({ key: "rewards", label: "Mes clés", icon: KeyRound, to: "/recompenses" });
+    entries.push({ key: "rewards", label: "Mes récompenses", icon: KeyRound, to: "/recompenses" });
   }
   entries.push("separator");
   if (opts.isSitterView) {

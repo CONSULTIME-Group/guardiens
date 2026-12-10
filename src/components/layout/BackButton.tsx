@@ -32,11 +32,16 @@ export const BackButton = ({ inline = false }: BackButtonProps) => {
       variant="ghost"
       size="sm"
       onClick={() => (hasInAppHistory() ? navigate(-1) : navigate(BACK_FALLBACK_PATH, { replace: true }))}
-      className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2 h-8 px-2 min-w-0 shrink"
+      className={
+        inline
+          ? "-ml-1 h-11 w-11 shrink-0 justify-center p-0 text-foreground hover:text-foreground"
+          : "gap-1.5 text-muted-foreground hover:text-foreground -ml-2 h-8 px-2 min-w-0 shrink"
+      }
       aria-label="Revenir à la page précédente"
     >
-      <ArrowLeft className="h-4 w-4 shrink-0" />
-      <span className="text-sm hidden min-[380px]:inline">Retour</span>
+      <ArrowLeft className={inline ? "h-5 w-5 shrink-0" : "h-4 w-4 shrink-0"} />
+      {/* Lot CLE9 : dans l'en-tête du téléphone, la flèche seule (« Retour » chevauchait le logo). */}
+      {!inline && <span className="text-sm hidden min-[380px]:inline">Retour</span>}
     </Button>
   );
 

@@ -258,10 +258,11 @@ const SitterDashboard = () => {
 
   const railContent = (
     <>
+      {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}
+      <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand /><KeysWelcome /></div></DashboardBlock>
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
       {isDesktopRail && <DashboardBlock block="quests" space="sitter" layout={blockLayout}><KeysWeekIdea role="sitter" /></DashboardBlock>}
       {nextStepRail && <DashboardBlock block="next_step" space="sitter" layout={blockLayout}><NextStepRailCard step={nextStepRail} /></DashboardBlock>}
-      <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand /><KeysWelcome /></div></DashboardBlock>
       <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
       <AlmaRailWhisper
         profileCompletion={profileCompletion ?? 0}
