@@ -15960,26 +15960,32 @@ export type Database = {
       }
       keys_member_settings: {
         Row: {
+          notified_level: number | null
           show_grade: boolean
           show_menagerie: boolean
           show_stamps: boolean
           updated_at: string
           user_id: string
+          welcome_seen_at: string | null
         }
         ComputedFields: never
         Insert: {
+          notified_level?: number | null
           show_grade?: boolean
           show_menagerie?: boolean
           show_stamps?: boolean
           updated_at?: string
           user_id: string
+          welcome_seen_at?: string | null
         }
         Update: {
+          notified_level?: number | null
           show_grade?: boolean
           show_menagerie?: boolean
           show_stamps?: boolean
           updated_at?: string
           user_id?: string
+          welcome_seen_at?: string | null
         }
         Relationships: [
           {
@@ -25298,6 +25304,7 @@ export type Database = {
       }
       keys_daily: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_dept_from_postal: { Args: { p_postal: string }; Returns: string }
+      keys_game_open: { Args: Record<PropertyKey, never>; Returns: boolean }
       keys_grade_level: {
         Args: {
           p_facts: number
@@ -25314,6 +25321,7 @@ export type Database = {
           sitter_level: number
         }[]
       }
+      keys_grade_title: { Args: { p_level: number }; Returns: string }
       keys_is_excluded: { Args: { p_user: string }; Returns: boolean }
       keys_log_error: {
         Args: {
@@ -25328,6 +25336,10 @@ export type Database = {
       keys_mark_rewards_seen: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      keys_mark_welcome_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       keys_measure_snapshot: { Args: { p_label: string }; Returns: Json }
       keys_mission_completed: {
@@ -25344,6 +25356,17 @@ export type Database = {
       keys_my_menagerie: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_quests: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_rewards: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_my_welcome: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_notify: {
+        Args: {
+          p_body: string
+          p_link?: string
+          p_title: string
+          p_type: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       keys_quest_best_streak: { Args: { p_user: string }; Returns: number }
       keys_quest_candidates: {
         Args: { p_user: string; p_week: string }
@@ -25392,6 +25415,7 @@ export type Database = {
       }
       keys_rewards_daily: { Args: Record<PropertyKey, never>; Returns: number }
       keys_rewards_open_for: { Args: { p_viewer: string }; Returns: boolean }
+      keys_season_label: { Args: { p_start: string }; Returns: string }
       keys_season_start: { Args: { p_day: string }; Returns: string }
       keys_set_profile_cards: { Args: { p_codes: string[] }; Returns: number }
       keys_sit_completed: {
