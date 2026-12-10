@@ -16156,6 +16156,94 @@ export type Database = {
         }
         Relationships: []
       }
+      keys_vitrine: {
+        Row: {
+          active_weeks: number
+          animals: NonNullable<Json>
+          communes: number
+          created_at: string
+          days: number
+          facts: number
+          families: number
+          first: Json | null
+          gardes: number
+          longest: Json | null
+          points: number
+          since: string
+          tribe: Json | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_weeks: number
+          animals: NonNullable<Json>
+          communes: number
+          created_at?: string
+          days: number
+          facts: number
+          families: number
+          first?: Json | null
+          gardes: number
+          longest?: Json | null
+          points: number
+          since: string
+          tribe?: Json | null
+          user_id: string
+        }
+        Update: {
+          active_weeks?: number
+          animals?: NonNullable<Json>
+          communes?: number
+          created_at?: string
+          days?: number
+          facts?: number
+          families?: number
+          first?: Json | null
+          gardes?: number
+          longest?: Json | null
+          points?: number
+          since?: string
+          tribe?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keys_vitrine_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "keys_vitrine_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_vitrine_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_vitrine_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keys_vitrine_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       legal_acceptances: {
         Row: {
           accepted_at: string
@@ -25354,6 +25442,10 @@ export type Database = {
       keys_my_coin: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_grade: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_menagerie: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_my_menagerie_base: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       keys_my_quests: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_rewards: { Args: Record<PropertyKey, never>; Returns: Json }
       keys_my_welcome: { Args: Record<PropertyKey, never>; Returns: Json }
