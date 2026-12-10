@@ -10,6 +10,7 @@ import {
   Newspaper,
   HeartHandshake,
   Hammer,
+  KeyRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -54,7 +55,10 @@ export const ENTRAIDE_NAV_LABEL = "Entraide";
 export const ENTRAIDE_SORTIES_NAV_LABEL = "Entraide & sorties";
 export const entraideNavLabel = (outingsOpen: boolean): string => (outingsOpen ? ENTRAIDE_SORTIES_NAV_LABEL : ENTRAIDE_NAV_LABEL);
 
-export const buildNavGroups = (role: NavRole, sitterSearchLocked: boolean, outingsOpen = false): NavGroup[] => [
+/** Lot CLE9 : entrée « Mes récompenses » de Mon espace, drapeau keys_enabled ouvert (ou admin). */
+export const REWARDS_NAV_LABEL = "Mes récompenses";
+
+export const buildNavGroups = (role: NavRole, sitterSearchLocked: boolean, outingsOpen = false, rewardsOpen = false): NavGroup[] => [
   {
     id: "espace",
     label: "Mon espace",
@@ -65,6 +69,7 @@ export const buildNavGroups = (role: NavRole, sitterSearchLocked: boolean, outin
         : { to: "/mes-candidatures", icon: Calendar, label: "Mes candidatures", badgeKey: "sits" },
       { to: "/messages", icon: MessageCircle, label: "Messages", badgeKey: "messages" },
       { to: "/petites-missions", icon: Handshake, label: entraideNavLabel(outingsOpen), badgeKey: "entraide" },
+      ...(rewardsOpen ? [{ to: "/recompenses", icon: KeyRound, label: REWARDS_NAV_LABEL }] : []),
     ],
   },
   {

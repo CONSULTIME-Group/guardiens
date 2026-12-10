@@ -84,9 +84,9 @@ describe("branchements", () => {
     for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx"]) {
       expect(read(f)).toContain("<KeysWelcome />");
     }
-    // Lot CLE8 : la raison du grade de départ passe dans l'en-tête du carnet.
-    expect(read("src/pages/Recompenses.tsx")).toContain("<CarnetHero />");
-    expect(read("src/components/keys/Carnet.tsx")).toContain("startBecause(welcome)");
+    // Lot CLE9 : la raison du grade de départ est dans la carte « Mon grade ».
+    expect(read("src/pages/Recompenses.tsx")).toContain("<GradeCard />");
+    expect(read("src/components/keys/Rewards.tsx")).toContain("startBecause(welcome)");
   });
 
   it("migration 0223 : drapeau ouvert seulement, rattrapage muet, niveau de départ, droits", () => {

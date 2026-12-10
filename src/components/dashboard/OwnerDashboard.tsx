@@ -426,6 +426,8 @@ const OwnerDashboard = () => {
 
   const railContent = (
     <>
+      {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}
+      <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand /><KeysWelcome /></div></DashboardBlock>
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
       {isDesktopRail && <DashboardBlock block="quests" space="owner" layout={blockLayout}><KeysWeekIdea role="owner" /></DashboardBlock>}
       {ownerNextStepRail && (
@@ -441,7 +443,6 @@ const OwnerDashboard = () => {
         />
         </DashboardBlock>
       )}
-      <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand /><KeysWelcome /></div></DashboardBlock>
       <DashboardBlock block="alma" space="owner" layout={blockLayout}>
       <AlmaRailWhisper
         variant="owner"
