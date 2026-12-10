@@ -21,6 +21,7 @@ import { trackEvent } from "@/lib/analytics";
 import { emblemSrc, gradeDef, gradeTitle, GRADES, GRADES_PAGE_PATH, nextGrade, type MyGrade } from "@/lib/keysGrades";
 import { hasQuests, questHref, type MemberQuest } from "@/lib/keysQuests";
 import { formatFirstName } from "@/lib/formatFirstName";
+import { avatarImageUrl } from "@/lib/storageImage";
 import { startBecause, startCardVisible } from "@/lib/keysLaunch";
 import {
   CARNET_BAREME,
@@ -216,7 +217,7 @@ export function ProfilePreviewCard({ cards, menagerieLine }: { cards: RewardCard
         <div className="flex items-center gap-3.5">
           <span className="relative h-14 w-14 shrink-0">
             {user.avatarUrl ? (
-              <img src={user.avatarUrl} alt="" width={56} height={56} className="h-14 w-14 rounded-full object-cover" />
+              <img src={avatarImageUrl(user.avatarUrl, 112)} alt="" width={56} height={56} className="h-14 w-14 rounded-full object-cover" />
             ) : (
               <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#C9B394] text-[22px] font-semibold text-white">
                 {first.charAt(0)}
