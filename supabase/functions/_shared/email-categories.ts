@@ -145,6 +145,8 @@ const PRODUCT: ReadonlyArray<string> = [
   'entraide-ligne-relance',
   // Lettre des fondateurs à tous les membres (17/11/2026)
   'lettre-membres-novembre',
+  // Annonce de « Les clés » (lot CLE7b), une fois, sur accord de Jérémie
+  'lancement-les-cles',
   // Campagne saisonnière propriétaires (lot N3)
   'owner-noel-2026',
   // Email de Noël v3 (lot V1)
