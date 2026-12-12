@@ -256,10 +256,14 @@ const SitterDashboard = () => {
   // Lot D5 : mesure par bloc, même découpage sur ordinateur et téléphone.
   const blockLayout = isDesktopRail ? "desktop" as const : "phone" as const;
 
+  /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
+  const keysBlock = (
+    <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /><KeysWelcome /></div></DashboardBlock>
+  );
   const railContent = (
     <>
       {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}
-      <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /><KeysWelcome /></div></DashboardBlock>
+      {isDesktopRail && keysBlock}
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
       
       {nextStepRail && <DashboardBlock block="next_step" space="sitter" layout={blockLayout}><NextStepRailCard step={nextStepRail} /></DashboardBlock>}
@@ -384,6 +388,8 @@ const SitterDashboard = () => {
                 )}
               </div>
             )}
+
+            {!isDesktopRail && keysBlock}
 
             {/* Lot D7 (état G3) : loin de toute garde, le pas du moment est la zone d'alerte. */}
             {showAlertZone && user?.id && alertZone && (

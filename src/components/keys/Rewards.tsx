@@ -39,6 +39,7 @@ import {
   gradeTrack,
   nextGradeLine,
   type GradePath,
+  HOW_IT_WORKS,
 } from "@/lib/keysCarnet";
 import { BROWN, GOLD, sortedQuests, useCarnet } from "./Carnet";
 import { SeasonCircles } from "./CoinCarnet";
@@ -74,11 +75,22 @@ function SectionTitle({ id, title, sub }: { id: string; title: string; sub?: str
 export function RewardsHeader() {
   return (
     <header className="flex flex-col gap-3" data-testid="rewards-header">
-      <h1 className="flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: BROWN }}>
-        <span aria-hidden="true" className="h-[1.5px] w-[22px] bg-current" />
-        {CARNET_LABEL}
-      </h1>
+      <h1 className="font-heading text-[32px] font-semibold leading-[1.1] text-foreground lg:text-[44px]">{CARNET_LABEL}</h1>
       <p className="max-w-[680px] text-[15.5px] leading-relaxed text-[#3D3A33] lg:text-[17px]" data-testid="rewards-intro">{REWARDS_INTRO}</p>
+      {/* Lot CLE10b : comment gagner des points, à quoi sert le grade, en trois repères. */}
+      <ol className="mt-2 grid list-none gap-x-8 gap-y-4 p-0 md:grid-cols-3" data-testid="rewards-how">
+        {HOW_IT_WORKS.map((h, i) => (
+          <li key={h.key} className="flex flex-col gap-1 border-t-[1.5px] pt-3" style={{ borderColor: GOLD }}>
+            <span className="font-heading text-[13px] font-semibold" style={{ color: BROWN }}>{i + 1}</span>
+            <h2 className="font-heading text-[18px] font-semibold text-foreground">{h.title}</h2>
+            <p className="text-[14px] leading-relaxed text-[#3D3A33]">{h.text}</p>
+            <a
+              href={h.href}
+              onClick={() => { const el = document.getElementById(h.href.slice(1)); if (el instanceof HTMLDetailsElement) el.open = true; }}
+              className="inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-primary underline-offset-4 hover:underline">{h.link}</a>
+          </li>
+        ))}
+      </ol>
     </header>
   );
 }
@@ -232,7 +244,7 @@ export function Trousseau() {
     </button>
   );
   return (
-    <section aria-labelledby="trousseau-h" className="flex flex-col gap-3.5" data-testid="trousseau">
+    <section id="trousseau" aria-labelledby="trousseau-h" className="scroll-mt-24 flex flex-col gap-3.5" data-testid="trousseau">
       <SectionTitle id="trousseau-h" title="Le trousseau" sub={TROUSSEAU_SUB} />
       <div role="tablist" aria-label="Parcours" className="flex gap-2">
         {tab("sitter", "Parcours gardien")}
@@ -314,26 +326,28 @@ function QuestLine({ quest }: { quest: MemberQuest }) {
   const href = done ? null : questHref(quest);
   const why = questWhy(quest);
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#EADFCD] py-3.5" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
-      <div className="min-w-0 flex-1 basis-[240px]">
+    <li className="grid grid-cols-1 gap-x-5 gap-y-2.5 border-b border-[#EADFCD] py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
+      <div className="min-w-0">
         <p className={`text-[15.5px] font-semibold leading-snug ${done ? "text-muted-foreground line-through" : "text-foreground"}`}>
           {quest.title}
           {done && <span className="sr-only"> : faite</span>}
         </p>
         {why && !done && <p className="mt-0.5 text-[13.5px] leading-snug text-[#524E47]">{why}</p>}
       </div>
-      <strong className="font-heading text-[17px] font-semibold" style={{ color: BROWN }}>+{quest.points} points</strong>
+      <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-1.5">
+      <strong className="whitespace-nowrap font-heading text-[17px] font-semibold" style={{ color: BROWN }}>+{quest.points} points</strong>
       {href ? (
         <Link
           to={href}
           onClick={() => trackEvent("keys_quest_clicked", { source: CARNET_PATH, metadata: { code: quest.code, rank: quest.rank } })}
-          className="inline-flex min-h-11 items-center rounded-full border border-primary px-4 text-[14px] font-semibold text-primary no-underline hover:bg-primary/5"
+          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-primary px-4 text-[14px] font-semibold text-primary no-underline hover:bg-primary/5"
         >
           {quest.cta_label}
         </Link>
       ) : (
         <span className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary">C'est fait</span>
       )}
+      </div>
     </li>
   );
 }
