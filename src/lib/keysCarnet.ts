@@ -41,7 +41,7 @@ export const HOW_IT_WORKS: ReadonlyArray<{ key: string; title: string; text: str
   {
     key: "servir",
     title: "À quoi ça sert",
-    text: "Votre grade s'affiche à côté de votre prénom, sur votre profil et vos candidatures : un repère de confiance pour les autres membres. Cartes, timbres et ménagerie se montrent sur votre profil, pour le plaisir.",
+    text: "Votre grade s'affiche à côté de votre prénom, sur votre profil, vos candidatures et vos annonces : un repère de confiance pour les autres membres. Cartes, timbres et ménagerie se montrent sur votre profil, pour le plaisir.",
     href: "#album",
     link: "Voir ma collection",
   },

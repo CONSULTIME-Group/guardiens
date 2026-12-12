@@ -54,9 +54,10 @@ export const GRADE_THRESHOLDS = {
   owner: {
     2: { points: 50 },
     3: { points: 120, published: true },
-    4: { points: 250, ownerSits: 2 },
-    5: { points: 500, ownerSits: 5, returning: true },
-    6: { points: 1000, ownerSits: 10 },
+    // Lot CLE11 (migration 0225) : parcours propriétaire atteignable.
+    4: { points: 250, ownerSits: 1 },
+    5: { points: 500, ownerSits: 3, returning: true },
+    6: { points: 1000, ownerSits: 6 },
   },
 } as const;
 

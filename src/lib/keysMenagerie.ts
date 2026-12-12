@@ -1,3 +1,4 @@
+import { formatFirstName } from "@/lib/formatFirstName";
 /**
  * Lot CLE4c (09/12/2026) : la ménagerie de « Les clés ».
  *
@@ -27,6 +28,10 @@ export interface SitterMenagerie {
   longest: MenagerieRecordLongest | null;
   tribe: MenagerieRecordTribe | null;
   first: MenagerieRecordFirst | null;
+  /** Lot CLE11 : records ajoutés par la migration 0225 (absents avant). */
+  farthest?: { km: number; city: string | null } | null;
+  species_mix?: { count: number; city: string | null; species: string[] } | null;
+  loyal?: { count: number; first_name: string | null; city: string | null } | null;
 }
 
 export interface OwnerPet { name: string | null; species: string; sitters: number; days: number | null; gardes: number }
@@ -35,6 +40,26 @@ export interface MyMenagerie {
   sitter: SitterMenagerie | null;
   owner: { pets: OwnerPet[] } | null;
   show_menagerie: boolean;
+}
+
+/**
+ * Lot CLE11 : une aquarelle par espèce (style verrouillé du 01/11). Chiens,
+ * chats et ferme reprennent l'aquarelle de leur carte ; une espèce inconnue
+ * prend celle des NAC.
+ */
+const SPECIES_IMAGE: Record<string, string> = {
+  dog: "/cles/cartes/chien_garde.webp",
+  cat: "/cles/cartes/chat_garde.webp",
+  farm_animal: "/cles/cartes/poules_gardees.webp",
+  horse: "/cles/especes/horse.webp",
+  bird: "/cles/especes/bird.webp",
+  rodent: "/cles/especes/rodent.webp",
+  fish: "/cles/especes/fish.webp",
+  reptile: "/cles/especes/reptile.webp",
+  nac: "/cles/especes/nac.webp",
+};
+export function speciesImage(species: string): string {
+  return SPECIES_IMAGE[species] ?? SPECIES_IMAGE.nac;
 }
 
 /** Espèces au pluriel, pour les pastilles de la ménagerie. */
@@ -133,6 +158,11 @@ function joinNames(names: string[]): string {
 export function recordLines(m: SitterMenagerie, today: Date = new Date()): Array<{ key: string; label: string; text: string }> {
   const out: Array<{ key: string; label: string; text: string }> = [];
   const place = (c: string | null) => communeLabel(c) ?? c ?? "";
+  // Lot CLE11 : la plus loin de chez vous, en km arrondis.
+  if (m.farthest && m.farthest.km >= 1 && m.gardes > 1) {
+    const where = m.farthest.city ? `, à ${place(m.farthest.city)}` : "";
+    out.push({ key: "farthest", label: "La plus loin de chez vous", text: `${fmtKm(m.farthest.km)} km${where}.` });
+  }
   if (m.longest && m.longest.days > 0 && m.gardes > 1) {
     const where = m.longest.city ? ` à ${place(m.longest.city)}` : "";
     const who = m.longest.names?.length ? `, avec ${joinNames(m.longest.names)}` : "";
@@ -144,12 +174,26 @@ export function recordLines(m: SitterMenagerie, today: Date = new Date()): Array
     const detail = parts.length > 1 ? `, ${joinNames(parts)}` : "";
     out.push({ key: "tribe", label: "La plus grande tribu", text: `${m.tribe.count} animaux d'un coup${where}${detail}.` });
   }
+  if (m.species_mix && m.species_mix.count >= 2 && m.species_mix.species?.length) {
+    const where = m.species_mix.city ? `, à ${place(m.species_mix.city)}` : "";
+    const names = m.species_mix.species.map((sp) => (SPECIES_ONE[sp] ?? SPECIES_ONE.nac)[0]);
+    out.push({ key: "species_mix", label: "Le plus d'espèces", text: `${cap(joinNames(names))} dans la même garde${where}.` });
+  }
+  if (m.loyal && m.loyal.count >= 2) {
+    const who = m.loyal.first_name ? formatFirstName(m.loyal.first_name) : null;
+    const where = m.loyal.city ? `, à ${place(m.loyal.city)}` : "";
+    out.push({ key: "loyal", label: "La famille fidèle", text: who ? `${m.loyal.count} gardes chez ${who}${where}.` : `${m.loyal.count} gardes dans la même famille${where}.` });
+  }
   if (m.first?.pet?.name) {
     const breed = m.first.pet.breed ? ` (${m.first.pet.breed.toLowerCase()})` : "";
     const when = monthLabel(m.first.date, today);
     out.push({ key: "first", label: "La première", text: `${m.first.pet.name}${breed}${when ? `, ${when}` : ""}.` });
   }
   return out;
+}
+
+function fmtKm(n: number): string {
+  return new Intl.NumberFormat("fr-FR").format(Math.round(n));
 }
 
 /** Pendentif côté propriétaire : « Rio a eu 3 gardiens et 47 jours de garde. » */

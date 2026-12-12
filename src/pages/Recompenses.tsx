@@ -35,6 +35,7 @@ import {
   recordLines,
   sinceLabel,
   speciesChips,
+  speciesImage,
   teamLine,
   type MyMenagerie,
 } from "@/lib/keysMenagerie";
@@ -72,10 +73,13 @@ export function MenagerieSection({ m }: { m: MyMenagerie }) {
             <span className="font-heading text-[64px] font-semibold leading-[0.9] text-primary">{fmt(s.animals)}</span>
             <span className="mb-1 text-[15px] leading-snug text-[#3D3A33]">{s.animals > 1 ? "animaux gardés" : "animal gardé"}</span>
           </p>
-          <ul className="flex flex-wrap gap-2" aria-label="Par espèce">
+          {/* Lot CLE11 : une aquarelle par espèce gardée. */}
+          <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5" aria-label="Par espèce" data-testid="menagerie-species">
             {speciesChips(s.by_species).map((c) => (
-              <li key={c.species} className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-[#C9B394] px-3 py-1 text-[13.5px] text-foreground">
-                {c.label} <strong className="font-semibold">{c.count}</strong>
+              <li key={c.species} className="flex flex-col items-center gap-1 text-center">
+                <img src={speciesImage(c.species)} alt="" width={400} height={400} loading="lazy" className="h-[68px] w-[68px] object-contain" />
+                <strong className="font-heading text-[21px] font-semibold leading-none text-foreground">{fmt(c.count)}</strong>
+                <span className="text-[12.5px] text-[#524E47]">{c.label === "NAC" ? c.label : c.label.toLowerCase()}</span>
               </li>
             ))}
           </ul>

@@ -1,3 +1,4 @@
+import { usePublicGrades } from "@/hooks/useKeysGrades";
 /**
  * Hero immersif de la fiche annonce (mosaïque photos + titre + ville).
  *
@@ -47,6 +48,9 @@ const SitImmersiveHero = ({
   })();
 
   const ownerName = owner?.first_name || "L'hôte";
+  // Lot CLE11 : grade du propriétaire, à côté de son prénom sur la photo.
+  const ownerId: string | null = sit?.user_id ?? owner?.id ?? null;
+  const ownerGrades = usePublicGrades([ownerId]);
   // Lot L1 : libellé partagé (src/lib/sitLocation.ts), jamais vide.
   const realCity = (owner?.city || "").trim();
   const cityName = realCity || owner?.location_label || "";
@@ -78,6 +82,7 @@ const SitImmersiveHero = ({
       ownerAvatarUrl={owner?.avatar_url}
       ownerName={ownerName}
       ownerVerified={owner?.verified}
+      ownerGradeLevel={ownerGrades[ownerId ?? ""]?.level ?? null}
     />
   );
 };
