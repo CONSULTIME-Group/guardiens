@@ -20,8 +20,8 @@ import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { useMyMenagerie, useMyRewards, useRewardsSettings, type RewardCard, type RewardStamp } from "@/hooks/useKeysRewards";
 import { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
 import { CarnetSection } from "@/components/keys/Carnet";
-import { BaremeGrid, CoinCard, GradeCard, IdeasCard, ProfilePreviewCard, RewardsHeader, RewardsStep } from "@/components/keys/Rewards";
-import { CARNET_LABEL } from "@/lib/keysCarnet";
+import { AlbumTabs, GradeHero, HandRule, PointsSection, RewardsHeader, SectionTitle, Trousseau, type AlbumTab } from "@/components/keys/Rewards";
+import { ALBUM_SUB, CARNET_LABEL } from "@/lib/keysCarnet";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -304,6 +304,7 @@ export default function Recompenses() {
   const { rewards, markSeen, setProfileCards, savingCards } = useMyRewards();
   const { menagerie } = useMyMenagerie();
   const seenOnce = useRef(false);
+  const [tab, setTab] = useState<AlbumTab>("cartes");
 
   useEffect(() => {
     if (!rewards || seenOnce.current) return;
@@ -315,35 +316,38 @@ export default function Recompenses() {
   if (!loading && !enabled) return <Navigate to="/dashboard" replace />;
 
   const profileLine = menagerie?.sitter ? menagerieProfileLine(menagerie.sitter.animals, menagerie.sitter.breeds) : null;
+  const hasMenagerie = !!menagerie && (!!menagerie.sitter || menagerie.owner.length > 0);
+  const earned = rewards?.cards.filter((c) => c.earned).length ?? 0;
+  const communes = rewards?.stamps.length ?? 0;
+  const labels: Record<AlbumTab, string | null> = {
+    cartes: rewards ? `Cartes · ${earned}` : null,
+    timbres: rewards ? `Timbres · ${communes} ${communes > 1 ? "communes" : "commune"}` : null,
+    menagerie: hasMenagerie ? (menagerie?.sitter ? `Ménagerie · ${menagerie.sitter.animals.toLocaleString("fr-FR")} ${menagerie.sitter.animals > 1 ? "animaux" : "animal"}` : "Ménagerie") : null,
+  };
 
   return (
-    <div className="mx-auto flex max-w-[1080px] flex-col gap-10 px-4 pb-14 pt-6 sm:px-6 lg:gap-[52px] lg:px-8 lg:pt-10" data-testid="rewards-page">
-      <PageMeta title={CARNET_LABEL} description="Vos récompenses Guardiens : votre grade, ce qui rapporte des points, votre ménagerie, votre carte de France et vos cartes." noindex nofollow />
-      <RewardsHeader />
-
-      <RewardsStep id="grade">
-        <div className="grid gap-4 lg:grid-cols-[7fr_5fr] lg:gap-6">
-          <GradeCard />
-          <ProfilePreviewCard cards={rewards?.cards ?? []} menagerieLine={profileLine} />
-        </div>
-      </RewardsStep>
-
-      <RewardsStep id="gagner">
-        <BaremeGrid />
-        <div className="grid gap-4 lg:grid-cols-[7fr_5fr] lg:gap-6">
-          <IdeasCard />
-          <CoinCard />
-        </div>
-      </RewardsStep>
-
-      <RewardsStep id="collection">
-        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
-          {menagerie && <MenagerieSection m={menagerie} />}
-          {rewards && <StampsSection stamps={rewards.stamps} />}
-        </div>
-        {rewards && <CardsSection cards={rewards.cards} onSave={setProfileCards} saving={savingCards} />}
-        <SeasonStampsSection />
-      </RewardsStep>
+    <div className="relative" data-testid="rewards-page">
+      <div className="mx-auto flex max-w-[1060px] flex-col gap-9 px-4 pb-14 pt-6 sm:px-6 lg:gap-[46px] lg:px-8 lg:pt-10">
+        <PageMeta title={CARNET_LABEL} description="Votre centre de récompenses Guardiens : votre grade, ce qui rapporte des points, vos cartes, vos timbres et votre ménagerie." noindex nofollow />
+        <RewardsHeader />
+        <GradeHero cards={rewards?.cards ?? []} menagerieLine={profileLine} />
+        <Trousseau />
+        <HandRule />
+        <PointsSection />
+        <HandRule />
+        <section id="album" aria-labelledby="album-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-album">
+          <SectionTitle id="album-h" title="Votre album" sub={ALBUM_SUB} />
+          <AlbumTabs tab={tab} onChange={setTab} labels={labels} />
+          {tab === "cartes" && rewards && <CardsSection cards={rewards.cards} onSave={setProfileCards} saving={savingCards} />}
+          {tab === "timbres" && rewards && (
+            <>
+              <StampsSection stamps={rewards.stamps} />
+              <SeasonStampsSection />
+            </>
+          )}
+          {tab === "menagerie" && menagerie && <MenagerieSection m={menagerie} />}
+        </section>
+      </div>
     </div>
   );
 }

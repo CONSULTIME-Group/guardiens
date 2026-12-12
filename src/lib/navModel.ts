@@ -56,7 +56,7 @@ export const ENTRAIDE_SORTIES_NAV_LABEL = "Entraide & sorties";
 export const entraideNavLabel = (outingsOpen: boolean): string => (outingsOpen ? ENTRAIDE_SORTIES_NAV_LABEL : ENTRAIDE_NAV_LABEL);
 
 /** Lot CLE9 : entrée « Mes récompenses » de Mon espace, drapeau keys_enabled ouvert (ou admin). */
-export const REWARDS_NAV_LABEL = "Mes récompenses";
+export const REWARDS_NAV_LABEL = "Centre de récompenses";
 
 export const buildNavGroups = (role: NavRole, sitterSearchLocked: boolean, outingsOpen = false, rewardsOpen = false): NavGroup[] => [
   {

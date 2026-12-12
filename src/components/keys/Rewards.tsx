@@ -1,303 +1,308 @@
 /**
- * Lot CLE9 (10/12/2026, maquette « Proposition v2 du 10/12 : Mes récompenses,
- * en trois temps » du canevas CLE7, « ok go » de Jérémie) : la page
- * /recompenses dit d'abord à quoi elle sert, puis se lit en trois temps.
+ * Lot CLE10 (12/12/2026, maquette « Proposition v4 du 12/12 » du canevas CLE7,
+ * « oui ça me plaît, go » de Jérémie) : le centre de récompenses.
  *
- * 1. Mon grade : la clé, l'échelle des six grades, et l'aperçu de ce que
- *    voient les membres (le grade est un repère de confiance).
- * 2. Gagner des points : le barème, les idées de la semaine, le coin.
- * 3. Ma collection : ménagerie, carte de France, cartes (dans Recompenses.tsx).
+ * La valeur d'abord (ce que les membres voient à côté du prénom), un seul
+ * objectif (le prochain grade, critère par critère), le trousseau des six clés
+ * avec leurs points, le barème complet, puis l'album.
  *
  * Tous les hooks d'un composant sont appelés avant son premier retour (erreur
  * React 310 du 10/12).
  */
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Footprints, Handshake, Home, Megaphone, MessageSquare } from "lucide-react";
 import { useKeysWelcome } from "@/hooks/useKeysWelcome";
 import { useMyQuests } from "@/hooks/useKeysGrades";
 import { useMyCoin } from "@/hooks/useKeysCoin";
 import { useRewardsSettings, type RewardCard } from "@/hooks/useKeysRewards";
 import { trackEvent } from "@/lib/analytics";
-import { emblemSrc, gradeDef, gradeTitle, GRADES, GRADES_PAGE_PATH, nextGrade, type MyGrade } from "@/lib/keysGrades";
+import { emblemSrc, gradeDef, gradeTitle, GRADES_PAGE_PATH } from "@/lib/keysGrades";
 import { hasQuests, questHref, type MemberQuest } from "@/lib/keysQuests";
 import { formatFirstName } from "@/lib/formatFirstName";
 import { avatarImageUrl } from "@/lib/storageImage";
+import { cardImage } from "@/lib/keysMenagerie";
 import { startBecause, startCardVisible } from "@/lib/keysLaunch";
 import {
-  CARNET_BAREME,
+  BAREME_FAMILIES,
   CARNET_LABEL,
   CARNET_PATH,
   GRADE_RULE,
+  PROFILE_PREVIEW_CAPTION,
   PROFILE_PREVIEW_NOTE,
   REWARDS_INTRO,
-  REWARDS_INTRO_FUN,
-  REWARDS_STEPS,
-  coinExplain,
-  gradeProgress,
-  gradeRankLine,
+  TROUSSEAU_SUB,
+  coinBonusLine,
+  gradeCriteria,
   gradeTitleParts,
+  gradeTrack,
   nextGradeLine,
-  type RewardsStepId,
+  type GradePath,
 } from "@/lib/keysCarnet";
-import { BROWN, CarnetSection, GOLD, sortedQuests, useCarnet } from "./Carnet";
+import { BROWN, GOLD, sortedQuests, useCarnet } from "./Carnet";
 import { SeasonCircles } from "./CoinCarnet";
 
-const CARD = "rounded-[20px] border border-[#EADFCD] bg-[#FFFDF9] p-5 lg:p-7";
 const fmt = (n: number) => n.toLocaleString("fr-FR");
 
-/* ------------------------------------------------------------------ */
-/* En-tête et trois temps                                              */
-/* ------------------------------------------------------------------ */
+/** Grain léger des grands aplats (charte : il se sent sans se voir). */
+const GRAIN =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>\")";
 
-export function RewardsHeader() {
+/** Filet dessiné à la main entre deux blocs. */
+export function HandRule() {
   return (
-    <header className="flex flex-col gap-4" data-testid="rewards-header">
-      <p className="hidden text-[12px] font-bold uppercase tracking-[0.14em] lg:block" style={{ color: BROWN }}>Mon espace</p>
-      <h1 className="font-heading text-[34px] font-semibold leading-none text-foreground lg:text-[46px]">{CARNET_LABEL}</h1>
-      <p className="max-w-[760px] text-[15.5px] leading-relaxed text-[#3D3A33] lg:text-[17px]" data-testid="rewards-intro">{REWARDS_INTRO}</p>
-      <p className="max-w-[760px] text-[14.5px] leading-relaxed text-muted-foreground lg:text-[15.5px]">{REWARDS_INTRO_FUN}</p>
-      <nav aria-label="Les trois temps de la page" className="-mx-4 mt-1 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:px-0" data-testid="rewards-tabs">
-        {REWARDS_STEPS.map((s, i) => (
-          <a
-            key={s.id}
-            href={`#${s.id}`}
-            className="inline-flex min-h-11 flex-none items-center rounded-full border border-[#EADFCD] bg-[#FFFDF9] px-3.5 text-[13.5px] font-semibold lg:text-[14px] text-foreground no-underline hover:bg-[#F3EADC] lg:px-5"
-          >
-            {i + 1} · {s.label}
-          </a>
-        ))}
-      </nav>
+    <svg aria-hidden="true" width="100%" height="8" viewBox="0 0 400 8" preserveAspectRatio="none" className="block">
+      <path d="M2 5 C 60 2, 120 7, 190 4 S 330 2, 398 5" stroke="#CDB99C" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function SectionTitle({ id, title, sub }: { id: string; title: string; sub?: string }) {
+  return (
+    <header>
+      <h2 id={id} className="font-heading text-[25px] font-semibold leading-[1.1] text-foreground lg:text-[32px]">{title}</h2>
+      {sub && <p className="mt-1.5 max-w-[620px] text-[14.5px] leading-relaxed text-[#524E47] lg:text-base">{sub}</p>}
     </header>
   );
 }
 
-export function RewardsStep({ id, children }: { id: RewardsStepId; children: React.ReactNode }) {
-  const n = REWARDS_STEPS.findIndex((s) => s.id === id);
-  const step = REWARDS_STEPS[n];
+/* ------------------------------------------------------------------ */
+/* En-tête                                                             */
+/* ------------------------------------------------------------------ */
+
+export function RewardsHeader() {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 flex flex-col gap-4 lg:gap-[22px]" data-testid={`rewards-step-${id}`}>
-      <header className="flex items-center gap-3.5">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] font-heading text-base font-semibold lg:h-[38px] lg:w-[38px] lg:text-lg"
-          style={{ borderColor: GOLD, color: BROWN }}
-        >
-          {n + 1}
-        </span>
-        <span className="flex flex-col gap-0.5">
-          <h2 id={`${id}-h`} className="font-heading text-[24px] font-semibold leading-tight text-foreground lg:text-[30px]">{step.label}</h2>
-          <span className="text-[14px] text-muted-foreground lg:text-[15px]">{step.sub}</span>
-        </span>
-      </header>
-      {children}
+    <header className="flex flex-col gap-3" data-testid="rewards-header">
+      <h1 className="flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: BROWN }}>
+        <span aria-hidden="true" className="h-[1.5px] w-[22px] bg-current" />
+        {CARNET_LABEL}
+      </h1>
+      <p className="max-w-[680px] text-[15.5px] leading-relaxed text-[#3D3A33] lg:text-[17px]" data-testid="rewards-intro">{REWARDS_INTRO}</p>
+    </header>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Votre grade : la valeur et le prochain objectif                  */
+/* ------------------------------------------------------------------ */
+
+export function GradeHero({ cards, menagerieLine }: { cards: RewardCard[]; menagerieLine: string | null }) {
+  const { enabled, grade, user } = useCarnet();
+  const settings = useRewardsSettings();
+  // Lot CLE7 : 7 jours après l'accueil, la raison du grade de départ.
+  const { data: welcome } = useKeysWelcome();
+  if (!enabled || !grade || !user) return null;
+  const level = Math.max(1, Math.min(6, grade.level || 1));
+  const { name, place } = gradeTitleParts(level, grade.commune);
+  const first = formatFirstName(user.firstName);
+  const criteria = gradeCriteria(grade);
+  const because = welcome && startCardVisible(welcome) ? startBecause(welcome) : null;
+  const visibleGrade = level >= 2 && grade.show_grade;
+  const chosen = cards.filter((c) => c.earned && c.shown).slice(0, 3);
+  const line = settings.showMenagerie ? menagerieLine : null;
+  const note = level < 2
+    ? "Votre grade s'affichera sur votre profil dès Visage connu."
+    : !grade.show_grade ? "Votre grade est masqué sur votre profil. Vous pouvez l'afficher dans vos réglages." : PROFILE_PREVIEW_NOTE;
+  return (
+    <section
+      id="grade"
+      aria-labelledby="grade-objectif"
+      className="relative scroll-mt-24 overflow-hidden rounded-[22px] text-[#FAF8F5] lg:rounded-[28px]"
+      style={{ background: "linear-gradient(140deg, #1E4635 0%, #2C6D50 100%)" }}
+      data-testid="grade-card"
+    >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: GRAIN }} />
+      <div className="relative grid items-center gap-7 px-5 py-6 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:px-11 lg:py-10">
+        <div className="flex min-w-0 flex-col gap-[18px]">
+          <div className="flex items-center gap-4">
+            <img
+              src={emblemSrc(level, 320)}
+              alt={`Votre clé : ${name}, ${gradeDef(level).key}`}
+              width={96}
+              height={96}
+              className="h-[78px] w-[78px] shrink-0 -rotate-[8deg] object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)] lg:h-24 lg:w-24"
+            />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-[13px] text-[#FAF8F5]/75">{first ? `${first}, votre grade` : "Votre grade"}</span>
+              <span className="font-heading text-[26px] font-semibold leading-[1.05] lg:text-[32px]" data-testid="grade-card-title">
+                {name}{place && <> <span className="font-normal italic text-[#FAF8F5]/85">{place}</span></>}
+              </span>
+              <span className="text-[13px] text-[#FAF8F5]/75" data-testid="grade-card-rank">{fmt(grade.points)} points</span>
+            </div>
+          </div>
+          <p id="grade-objectif" className="font-heading text-[21px] italic leading-snug lg:text-[26px]" data-testid="carnet-next-line">
+            {nextGradeLine(grade)}
+          </p>
+          {because && <p className="text-[14.5px] text-[#FAF8F5]/85" data-testid="carnet-start-line">{because}</p>}
+          {criteria.length > 0 && (
+            <ul className="m-0 flex list-none flex-col gap-[18px] p-0" data-testid="grade-criteria">
+              {criteria.map((c) => (
+                <li key={c.key} className="flex flex-col gap-2">
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="text-[15px] font-semibold">{c.label}</span>
+                    <span className="font-heading text-xl font-semibold">
+                      {fmt(c.current)}<span className="text-[15px] font-normal text-[#FAF8F5]/60"> / {fmt(c.target)}</span>
+                    </span>
+                  </span>
+                  <span
+                    role="progressbar"
+                    aria-label={c.label}
+                    aria-valuemin={0}
+                    aria-valuemax={c.target}
+                    aria-valuenow={c.current}
+                    className="h-2 overflow-hidden rounded-full bg-[#FAF8F5]/15"
+                  >
+                    <span className="block h-full rounded-full bg-[#E3C27A]" style={{ width: `${Math.max(4, Math.round((c.current / c.target) * 100))}%` }} />
+                  </span>
+                  <span className="text-[13px] text-[#FAF8F5]/70">{c.rest}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <figure className="m-0 flex min-w-0 flex-col gap-2.5" data-testid="profile-preview">
+          <figcaption className="text-[13px] text-[#FAF8F5]/75">{PROFILE_PREVIEW_CAPTION}</figcaption>
+          <div className="flex -rotate-1 flex-col gap-3 rounded-2xl bg-[#FAF8F5] p-4 text-foreground shadow-[0_14px_30px_rgba(0,0,0,0.25)]">
+            <div className="flex items-center gap-3.5">
+              <span className="relative h-[54px] w-[54px] shrink-0">
+                {user.avatarUrl ? (
+                  <img src={avatarImageUrl(user.avatarUrl, 108)} alt="" width={54} height={54} className="h-[54px] w-[54px] rounded-full object-cover" />
+                ) : (
+                  <span className="inline-flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#C9B394] text-[21px] font-semibold text-white">
+                    {(first || "V").charAt(0)}
+                  </span>
+                )}
+                {visibleGrade && <img src={emblemSrc(level, 48)} alt="" width={30} height={30} className="absolute -bottom-1.5 -right-2 h-[30px] w-[30px] object-contain" />}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-px">
+                <strong className="text-base font-semibold">{first || "Vous"}</strong>
+                {visibleGrade && (
+                  <span className="font-heading text-[14.5px] italic" style={{ color: BROWN }} data-testid="profile-preview-grade">{gradeTitle(level, grade.commune)}</span>
+                )}
+                {line && <span className="text-[12.5px] text-muted-foreground">{line}</span>}
+              </span>
+            </div>
+            {chosen.length > 0 && (
+              <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Cartes choisies">
+                {chosen.map((c) => (
+                  <li key={c.code} className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EADC] py-0.5 pl-1 pr-2.5 text-[12.5px]">
+                    <img src={cardImage(c.code)} alt="" width={22} height={22} className="h-[22px] w-[22px] object-contain" />
+                    {c.titre}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p className="text-[13px] leading-relaxed text-[#FAF8F5]/75">{note}</p>
+          <div className="flex flex-wrap gap-x-5">
+            <a href="#album" className="inline-flex min-h-11 items-center text-[14px] font-semibold text-[#FAF8F5] underline decoration-[#FAF8F5]/40 underline-offset-4">Choisir mes trois cartes</a>
+            <Link to={`/gardiens/${user.id}`} className="inline-flex min-h-11 items-center text-[14px] font-semibold text-[#FAF8F5] underline decoration-[#FAF8F5]/40 underline-offset-4">Voir mon profil public</Link>
+          </div>
+        </figure>
+      </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. Mon grade                                                        */
+/* 2. Le trousseau : six clés, leurs points, leur condition            */
 /* ------------------------------------------------------------------ */
 
-function GradeLadder({ level }: { level: number }) {
-  return (
-    <ol aria-label={`Les six grades, vous êtes au grade ${level} sur 6`} className="relative m-0 grid list-none grid-cols-6 p-0" data-testid="grade-ladder">
-      <span aria-hidden="true" className="absolute left-[8%] right-[8%] top-[23px] h-0.5 opacity-55 lg:top-10" style={{ background: GOLD }} />
-      {GRADES.map((g) => {
-        const current = g.level === level;
-        const reached = g.level <= level;
-        return (
-          <li key={g.level} className="relative z-[1] flex flex-col items-center gap-2" aria-current={current ? "step" : undefined}>
-            <span
-              className={`inline-flex h-[46px] w-[46px] items-center justify-center rounded-full lg:h-20 lg:w-20 ${current ? "bg-[#F6EAD2]" : "bg-[#FBF6EC]"}`}
-              style={current ? { boxShadow: `0 0 0 2px ${GOLD}` } : undefined}
-            >
-              <img
-                src={emblemSrc(g.level, 96)}
-                alt=""
-                width={64}
-                height={64}
-                className={`h-[30px] w-[30px] object-contain lg:h-16 lg:w-16 ${reached ? "" : "opacity-40 grayscale"}`}
-              />
-            </span>
-            <span
-              className={`text-center text-[11px] leading-tight lg:text-[12.5px] ${current ? "font-semibold text-foreground" : "hidden text-muted-foreground lg:block"}`}
-            >
-              {g.name}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
+const DROPS = [26, 44, 56, 56, 44, 26];
 
-export function GradeCard() {
-  const { enabled, grade, user } = useCarnet();
-  // Lot CLE7 : 7 jours après l'accueil, la raison du grade de départ.
-  const { data: welcome } = useKeysWelcome();
+export function Trousseau() {
+  const { enabled, grade } = useCarnet();
+  const [path, setPath] = useState<GradePath | null>(null);
   if (!enabled || !grade) return null;
   const level = Math.max(1, Math.min(6, grade.level || 1));
-  const { name, place } = gradeTitleParts(level, grade.commune);
-  const next = nextGrade(grade);
-  const pct = gradeProgress(grade);
-  const first = formatFirstName(user?.firstName ?? "");
-  const because = welcome && startCardVisible(welcome) ? startBecause(welcome) : null;
+  const active: GradePath = path ?? (grade.owner_level > grade.sitter_level ? "owner" : "sitter");
+  const track = gradeTrack(active);
+  const tab = (p: GradePath, label: string) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active === p}
+      onClick={() => setPath(p)}
+      className={`inline-flex min-h-11 items-center rounded-full px-4 text-[13.5px] font-semibold ${active === p ? "bg-foreground text-background" : "border border-[#D6C5AC] text-foreground"}`}
+      data-testid={`trousseau-path-${p}`}
+    >
+      {label}
+    </button>
+  );
   return (
-    <section aria-label="Mon grade" className={`${CARD} flex min-w-0 flex-col gap-5 lg:gap-[26px]`} data-testid="grade-card">
-      <div className="flex items-center gap-3.5 lg:gap-[22px]">
-        <img
-          src={emblemSrc(level, 320)}
-          alt={`Clé du grade ${name}, ${gradeDef(level).key}`}
-          width={128}
-          height={128}
-          className="h-24 w-24 shrink-0 -rotate-6 object-contain lg:h-32 lg:w-32"
-        />
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-heading text-[15px] italic lg:text-[17px]" style={{ color: BROWN }}>
-            {first ? `${first}, vous êtes` : "Vous êtes"}
-          </p>
-          <p className="font-heading text-[28px] font-semibold leading-[1.05] text-foreground lg:text-[38px]" data-testid="grade-card-title">
-            {name}
-            {place && <> <span className="font-normal italic text-[#524E47]">{place}</span></>}
-          </p>
-          <p className="text-[13.5px] text-[#524E47] lg:text-[15px]" data-testid="grade-card-rank">
-            {gradeRankLine(level)} · {fmt(grade.points)} points
-          </p>
+    <section aria-labelledby="trousseau-h" className="flex flex-col gap-3.5" data-testid="trousseau">
+      <SectionTitle id="trousseau-h" title="Le trousseau" sub={TROUSSEAU_SUB} />
+      <div role="tablist" aria-label="Parcours" className="flex gap-2">
+        {tab("sitter", "Parcours gardien")}
+        {tab("owner", "Parcours propriétaire")}
+      </div>
+      <div className="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+        <div className="relative min-w-[680px] lg:min-w-0">
+          <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-10 w-full">
+            <path d="M10 6 Q 500 52 990 6" stroke="#B79B76" strokeWidth="1.8" fill="none" />
+          </svg>
+          <ol aria-label={`Les six grades, vous êtes au grade ${level} sur 6`} className="relative m-0 grid list-none grid-cols-6 p-0" data-testid="grade-ladder">
+            {track.map((t, i) => {
+              const reached = t.level <= level;
+              const current = t.level === level;
+              return (
+                <li key={t.level} aria-current={current ? "step" : undefined} className="flex flex-col items-center gap-1.5 text-center">
+                  <span aria-hidden="true" className="w-[1.5px] bg-[#B79B76]" style={{ height: DROPS[i] }} />
+                  <span className="relative inline-flex">
+                    <img
+                      src={emblemSrc(t.level, 320)}
+                      alt=""
+                      width={92}
+                      height={92}
+                      className={`h-[72px] w-[72px] object-contain lg:h-[92px] lg:w-[92px] ${reached ? "" : "opacity-45 grayscale"} ${current ? "scale-110" : ""}`}
+                    />
+                    {current && (
+                      <span className="absolute -right-4 -top-1.5 rounded-full bg-foreground px-2.5 py-0.5 text-[11.5px] font-bold text-background">Vous</span>
+                    )}
+                  </span>
+                  <strong className={`text-[13.5px] leading-tight lg:text-[15px] ${reached ? "text-foreground" : "text-[#524E47]"}`}>{t.name}</strong>
+                  <span className="font-heading text-[17px] font-semibold lg:text-[19px]" style={{ color: reached ? BROWN : "#8C857A" }}>
+                    {fmt(t.points)} {t.points > 1 ? "pts" : "pt"}
+                  </span>
+                  <span className="min-h-[18px] px-1 text-[12px] leading-snug text-muted-foreground lg:text-[12.5px]">{t.extra}</span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
-
-      {because && <p className="text-[15px] leading-snug text-foreground" data-testid="carnet-start-line">{because}</p>}
-
-      <GradeLadder level={level} />
-
-      {next && (
-        <div className="flex flex-col gap-2">
-          <span
-            role="progressbar"
-            aria-valuemin={next.from}
-            aria-valuemax={next.to}
-            aria-valuenow={Math.min(grade.points, next.to)}
-            aria-label={`Progression vers ${gradeDef(next.level).name}`}
-            className="h-2 overflow-hidden rounded-full bg-[#E8DCC8]"
-          >
-            <span className="block h-full" style={{ width: `${Math.max(4, pct)}%`, background: GOLD }} />
-          </span>
-          <p className="text-[14px] leading-snug text-[#524E47]" data-testid="carnet-next-line">{nextGradeLine(grade)}</p>
-        </div>
-      )}
-
-      <p className="mt-auto border-t border-dashed border-[#DCCDB6] pt-4 text-[13.5px] leading-relaxed text-[#524E47] lg:text-[14.5px]">
+      <p className="max-w-[820px] text-[14px] leading-relaxed text-[#524E47]">
         {GRADE_RULE}{" "}
-        <Link to={GRADES_PAGE_PATH} className="font-semibold text-primary underline-offset-4 hover:underline">Voir les six grades</Link>
+        <Link to={GRADES_PAGE_PATH} className="font-semibold text-primary underline-offset-4 hover:underline">Tout savoir sur les grades</Link>
       </p>
     </section>
   );
 }
 
-function previewGradeNote(grade: MyGrade): string | null {
-  if ((grade.level || 1) < 2) return "Votre grade s'affichera sur votre profil dès Visage connu.";
-  if (!grade.show_grade) return "Votre grade est masqué sur votre profil. Vous pouvez l'afficher dans vos réglages.";
-  return null;
-}
+/* ------------------------------------------------------------------ */
+/* 3. Ce qui rapporte des points                                       */
+/* ------------------------------------------------------------------ */
 
-export function ProfilePreviewCard({ cards, menagerieLine }: { cards: RewardCard[]; menagerieLine: string | null }) {
-  const { enabled, grade, user } = useCarnet();
-  const settings = useRewardsSettings();
-  if (!enabled || !grade || !user) return null;
-  const level = Math.max(1, Math.min(6, grade.level || 1));
-  const visibleGrade = level >= 2 && grade.show_grade;
-  const chosen = cards.filter((c) => c.earned && c.shown).slice(0, 3);
-  const first = formatFirstName(user.firstName) || "Vous";
-  const note = previewGradeNote(grade);
-  const line = settings.showMenagerie ? menagerieLine : null;
+export function BaremeList() {
   return (
-    <section aria-labelledby="apercu-profil-titre" className={`${CARD} flex min-w-0 flex-col gap-4 bg-[#F8F1E6]`} data-testid="profile-preview">
-      <h3 id="apercu-profil-titre" className="font-heading text-[21px] font-semibold leading-tight text-foreground">Ce que voient les membres</h3>
-      <div className="flex flex-col gap-3 rounded-2xl bg-[#FFFDF9] p-[18px] shadow-[0_6px_16px_rgba(90,60,30,0.10)]">
-        <div className="flex items-center gap-3.5">
-          <span className="relative h-14 w-14 shrink-0">
-            {user.avatarUrl ? (
-              <img src={avatarImageUrl(user.avatarUrl, 112)} alt="" width={56} height={56} className="h-14 w-14 rounded-full object-cover" />
-            ) : (
-              <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#C9B394] text-[22px] font-semibold text-white">
-                {first.charAt(0)}
-              </span>
-            )}
-            {visibleGrade && (
-              <img src={emblemSrc(level, 48)} alt="" width={30} height={30} className="absolute -bottom-1.5 -right-2 h-[30px] w-[30px] object-contain" />
-            )}
-          </span>
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <strong className="text-[17px] font-semibold text-foreground">{first}</strong>
-            {visibleGrade && (
-              <span className="font-heading text-[15px] italic" style={{ color: BROWN }} data-testid="profile-preview-grade">
-                {gradeTitle(level, grade.commune)}
-              </span>
-            )}
-            {line && <span className="text-[12.5px] text-muted-foreground">{line}</span>}
-          </span>
-        </div>
-        {chosen.length > 0 && (
-          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Cartes choisies">
-            {chosen.map((c) => (
-              <li key={c.code} className="rounded-full bg-[#F3EADC] px-2.5 py-1 text-[12.5px] text-foreground">{c.titre}</li>
+    <div className="gap-11 lg:columns-3" data-testid="carnet-bareme">
+      {BAREME_FAMILIES.map((f) => (
+        <div key={f.title} className="mb-[22px] break-inside-avoid">
+          <h3 className="mb-1 text-[12.5px] font-bold uppercase tracking-[0.12em] text-primary">{f.title}</h3>
+          <ul className="m-0 list-none p-0">
+            {f.rows.map((r) => (
+              <li key={r.code} className="flex items-baseline gap-2 py-1.5">
+                <span className="text-[15px] leading-snug text-foreground">
+                  {r.label}
+                  {r.cap && <span className="block text-[12.5px] text-muted-foreground">{r.cap}</span>}
+                </span>
+                <span aria-hidden="true" className="min-w-4 flex-1 -translate-y-1 border-b-[1.5px] border-dotted border-[#D6C5AC]" />
+                <strong className="font-heading text-lg font-semibold" style={{ color: BROWN }}>+{r.points}</strong>
+              </li>
             ))}
           </ul>
-        )}
-      </div>
-      <p className="text-[14px] leading-relaxed text-[#524E47]">{note ?? PROFILE_PREVIEW_NOTE}</p>
-      <div className="mt-auto flex flex-wrap gap-x-5 gap-y-1">
-        <a href="#cartes" className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary underline-offset-4 hover:underline">
-          Choisir mes trois cartes
-        </a>
-        <Link to={`/gardiens/${user.id}`} className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary underline-offset-4 hover:underline">
-          Voir mon profil public
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 2. Gagner des points                                                */
-/* ------------------------------------------------------------------ */
-
-const BAREME_ICONS = { garde: Home, annonce: Megaphone, aide: Handshake, balade: Footprints, avis: MessageSquare } as const;
-
-export function BaremeGrid() {
-  return (
-    <div data-testid="carnet-bareme">
-      {/* Téléphone : une liste dans une carte */}
-      <section aria-labelledby="bareme-titre" className={`${CARD} flex flex-col gap-1 lg:hidden`}>
-        <h3 id="bareme-titre" className="font-heading text-[21px] font-semibold leading-tight text-foreground">Ce qui rapporte</h3>
-        <ul className="m-0 list-none p-0">
-          {CARNET_BAREME.map((b) => {
-            const Icon = BAREME_ICONS[b.key];
-            return (
-              <li key={b.key} className="flex min-h-12 items-center gap-3 border-b border-dashed border-[#DCCDB6] last:border-b-0">
-                <Icon className="h-5 w-5 shrink-0" style={{ color: BROWN }} strokeWidth={1.7} aria-hidden="true" />
-                <span className="flex-1 text-[15px] text-foreground">{b.label}</span>
-                <strong className="font-heading text-xl font-semibold" style={{ color: BROWN }}>+{b.points}</strong>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      {/* Ordinateur : cinq tuiles */}
-      <ul aria-label="Ce qui rapporte des points" className="m-0 hidden list-none grid-cols-5 gap-4 p-0 lg:grid">
-        {CARNET_BAREME.map((b) => {
-          const Icon = BAREME_ICONS[b.key];
-          return (
-            <li key={b.key} className="flex flex-col gap-1.5 rounded-[20px] border border-[#EADFCD] bg-[#FFFDF9] p-[18px]">
-              <span className="flex items-center justify-between">
-                <Icon className="h-5 w-5" style={{ color: BROWN }} strokeWidth={1.7} aria-hidden="true" />
-                <strong className="font-heading text-[28px] font-semibold leading-none" style={{ color: BROWN }}>+{b.points}</strong>
-              </span>
-              <span className="text-[14.5px] leading-snug text-foreground">{b.label}</span>
-            </li>
-          );
-        })}
-      </ul>
+        </div>
+      ))}
     </div>
   );
 }
@@ -306,11 +311,11 @@ function QuestLine({ quest }: { quest: MemberQuest }) {
   const done = quest.status === "done";
   const href = done ? null : questHref(quest);
   const box = done ? (
-    <span aria-hidden="true" className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md bg-primary">
+    <span aria-hidden="true" className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] bg-primary">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FAF8F5" strokeWidth="3" strokeLinecap="round"><path d="M5 12l5 5 9-10" /></svg>
     </span>
   ) : (
-    <span aria-hidden="true" className="h-[22px] w-[22px] shrink-0 rounded-md border-[1.8px] border-[#C9B394]" />
+    <span aria-hidden="true" className="h-[22px] w-[22px] shrink-0 rounded-[7px] border-[1.8px] border-[#C9B394]" />
   );
   const text = (
     <span className={`flex-1 text-[15px] leading-snug ${done ? "text-muted-foreground line-through" : "text-foreground"}`}>
@@ -320,7 +325,7 @@ function QuestLine({ quest }: { quest: MemberQuest }) {
   );
   const pts = <strong className="font-heading text-[17px] font-semibold" style={{ color: BROWN }}>+{quest.points}</strong>;
   return (
-    <li className="border-b border-dashed border-[#DCCDB6]" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
+    <li className="border-b border-[#EADFCD]" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
       {href ? (
         <Link
           to={href}
@@ -336,29 +341,76 @@ function QuestLine({ quest }: { quest: MemberQuest }) {
   );
 }
 
-/** Idées de la semaine : les quêtes en liste à cocher. */
-export function IdeasCard() {
+/** Les idées de la semaine et le bonus du coin, côte à côte. */
+export function WeekAndBonus() {
   const { quests } = useMyQuests();
+  const coin = useMyCoin();
   const list = quests && hasQuests(quests) ? sortedQuests(quests.quests) : [];
-  if (list.length === 0) return null;
+  if (list.length === 0 && !coin) return null;
   return (
-    <CarnetSection id="semaine" title="Idées de la semaine" sub="nouvelles idées lundi" testId="carnet-week">
-      <ul className="-mt-2 m-0 list-none p-0">{list.map((q) => <QuestLine key={q.id} quest={q} />)}</ul>
-    </CarnetSection>
+    <div className="grid items-start gap-5 lg:grid-cols-[1.2fr_1fr] lg:gap-8">
+      {list.length > 0 && (
+        <section id="semaine" aria-labelledby="semaine-h" className="scroll-mt-24 flex flex-col gap-1" data-testid="carnet-week">
+          <h3 id="semaine-h" className="font-heading text-[21px] font-semibold text-foreground">
+            {list.length > 1 ? `Vos ${list.length} idées de la semaine` : "Votre idée de la semaine"}
+          </h3>
+          <p className="mb-1 text-[14px] text-[#524E47]">Un bonus en plus des points du geste. Nouvelles idées chaque lundi.</p>
+          <ul className="m-0 list-none p-0">{list.map((q) => <QuestLine key={q.id} quest={q} />)}</ul>
+        </section>
+      )}
+      {coin && (
+        <section id="coin" aria-labelledby="coin-h" className="relative scroll-mt-24 flex flex-col gap-2.5 overflow-hidden rounded-[18px] bg-[#F1E6D4] p-[22px]" data-testid="carnet-coin">
+          <img src={cardImage("trois_clochers")} alt="" width={120} height={120} loading="lazy" className="pointer-events-none absolute -bottom-2.5 -right-3.5 w-[120px] opacity-50" />
+          <h3 id="coin-h" className="relative font-heading text-[21px] font-semibold text-foreground">Le bonus du coin</h3>
+          <p className="relative max-w-[320px] text-[14.5px] leading-relaxed text-[#3D3A33]">{coinBonusLine(coin)}</p>
+          <div className="relative flex flex-wrap items-center gap-2">
+            <SeasonCircles target={coin.season_target} done={coin.season_done} size={24} />
+            <span className="text-[13.5px] font-semibold text-foreground">{coin.season_done} sur {coin.season_target} à {coin.city}</span>
+          </div>
+          <Link to={`/guides/${coin.guide_slug}`} className="relative inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-primary underline-offset-4 hover:underline">
+            Voir la vie du coin à {coin.city}
+          </Link>
+        </section>
+      )}
+    </div>
   );
 }
 
-/** Le coin : un objectif à plusieurs, en une phrase claire. */
-export function CoinCard() {
-  const coin = useMyCoin();
-  if (!coin) return null;
+export function PointsSection() {
   return (
-    <CarnetSection id="coin" title={`Le coin de ${coin.city}`} sub="à plusieurs" tone="sand" testId="carnet-coin">
-      <SeasonCircles target={coin.season_target} done={coin.season_done} size={30} />
-      <p className="text-[14.5px] leading-relaxed text-[#3D3A33]">{coinExplain(coin)}</p>
-      <Link to={`/guides/${coin.guide_slug}`} className="mt-auto inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-primary underline-offset-4 hover:underline">
-        Voir le coin de {coin.city}
-      </Link>
-    </CarnetSection>
+    <section id="gagner" aria-labelledby="gagner-h" className="scroll-mt-24 flex flex-col gap-[22px]" data-testid="rewards-points">
+      <SectionTitle id="gagner-h" title="Ce qui rapporte des points" />
+      <BaremeList />
+      <WeekAndBonus />
+    </section>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* 4. L'album : onglets                                                */
+/* ------------------------------------------------------------------ */
+
+export type AlbumTab = "cartes" | "timbres" | "menagerie";
+
+export function AlbumTabs({ tab, onChange, labels }: { tab: AlbumTab; onChange: (t: AlbumTab) => void; labels: Record<AlbumTab, string | null> }) {
+  const order: AlbumTab[] = ["cartes", "timbres", "menagerie"];
+  return (
+    <div role="tablist" aria-label="Votre album" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden" data-testid="album-tabs">
+      {order.filter((t) => labels[t]).map((t) => (
+        <button
+          key={t}
+          type="button"
+          role="tab"
+          aria-selected={tab === t}
+          onClick={() => onChange(t)}
+          className={`inline-flex min-h-11 flex-none items-center rounded-full px-4 text-[14px] font-semibold ${tab === t ? "bg-foreground text-background" : "border border-[#D6C5AC] text-foreground"}`}
+          data-testid={`album-tab-${t}`}
+        >
+          {labels[t]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export { SectionTitle, GOLD };
