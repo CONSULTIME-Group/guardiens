@@ -316,7 +316,7 @@ export default function Recompenses() {
   if (!loading && !enabled) return <Navigate to="/dashboard" replace />;
 
   const profileLine = menagerie?.sitter ? menagerieProfileLine(menagerie.sitter.animals, menagerie.sitter.breeds) : null;
-  const hasMenagerie = !!menagerie && (!!menagerie.sitter || menagerie.owner.length > 0);
+  const hasMenagerie = !!menagerie && (!!menagerie.sitter || (menagerie.owner?.pets?.length ?? 0) > 0);
   const earned = rewards?.cards.filter((c) => c.earned).length ?? 0;
   const communes = rewards?.stamps.length ?? 0;
   const labels: Record<AlbumTab, string | null> = {
