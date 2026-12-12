@@ -4,7 +4,7 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { useTranslation } from "@/i18n/react";
 import PageMeta from "@/components/PageMeta";
 import { logger } from "@/lib/logger";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams, useLocation } from "react-router-dom";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { formatSitPeriod } from "@/lib/dateRange";
 import ReportButton from "@/components/reports/ReportButton";
@@ -59,6 +59,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { chunkArray } from "@/lib/chunkArray";
 import { settleEnrichment, reportEnrichmentFailures } from "@/lib/sitterEnrichment";
+import { fetchPopulationEnrichment, fetchAffinityRows } from "@/lib/sitterSearchEnrichment";
+import { markMilestone, skipMilestones } from "@/lib/perfMarks";
 import { publicFirstName } from "@/lib/displayName";
 
 
@@ -101,7 +103,11 @@ const SearchOwner = () => {
   }, [isOwnerMode, user?.id]);
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { owner: viewerOwner } = useViewerOwnerForAffinity();
+  // Lot RCH12 : la recherche attend la lecture du profil propriétaire, pour
+  // ne partir qu'une fois (avant : une première lecture complète, puis une
+  // seconde à l'arrivée du profil).
+  const { owner: viewerOwner, loading: viewerOwnerLoading } = useViewerOwnerForAffinity();
+  const location = useLocation();
 
   const isMobile = useIsMobile();
   const [searchParams] = useSearchParams();
@@ -542,6 +548,10 @@ const SearchOwner = () => {
   // pagination par pages de 1 000, aucune tranche). Chaque lancement porte un
   // numéro : une réponse qui arrive après un changement de pays ou de ville
   // est ignorée, jamais affichée.
+  // Lot RCH12 (12/12/2026) : toutes les lectures partent ensemble (vivier,
+  // centre de recherche, enrichissement, affinité), en nombre fixe de
+  // requêtes (une dizaine, contre environ 140 avant pour 1 751 gardiens) ;
+  // la galerie est lue à part, pour les seules cartes affichées.
   const searchSeqRef = useRef(0);
   const handleSearch = useCallback(async () => {
     const seq = ++searchSeqRef.current;
@@ -549,6 +559,20 @@ const SearchOwner = () => {
     const key = searchKey;
     setLoading(true);
     setSearchError(null);
+
+    // Centre de recherche : coordonnées de la suggestion choisie, sinon
+    // géocodage avec le pays de la ville (Montréal au Canada, pas en France).
+    const centerPromise: Promise<{ lat: number; lng: number } | null> = city
+      ? (cityCenter ? Promise.resolve(cityCenter) : geocodeCity(city, cityCountry ?? selectedCountry ?? undefined).then((c) => (c ? { lat: c.lat, lng: c.lng } : null)))
+      : Promise.resolve(null);
+    // Enrichissement (écussons, urgence, avis, réactivité, entraide) : petites
+    // sources lues en entier, sans attendre le vivier.
+    const enrichmentPromise = fetchPopulationEnrichment();
+    // Données d'affinité : vue réservée aux membres connectés, chargée
+    // uniquement lorsque le visiteur dispose d'un profil propriétaire.
+    // Elle apporte notamment work_during_sit et sensitivities, indispensables
+    // au critère de présence (poids 2) et à la disqualification.
+    const affinityPromise = viewerOwner ? fetchAffinityRows() : Promise.resolve(null);
 
     let pool: any[];
     try {
@@ -565,37 +589,20 @@ const SearchOwner = () => {
     }
     if (stale()) return;
     const rawSitters = pool;
-    const sitterUserIds = rawSitters.map((s: any) => s.user_id) as string[];
 
-    // Données d'affinité : vue réservée aux membres connectés, chargée
-    // uniquement lorsque le visiteur dispose d'un profil propriétaire.
-    // Elle apporte notamment work_during_sit et sensitivities, indispensables
-    // au critère de présence (poids 2) et à la disqualification.
-    if (viewerOwner && sitterUserIds.length > 0) {
-      // Découpage par lots de 50 identifiants au maximum : au delà, la chaîne
-      // de requête GET dépasse la limite de longueur d'URL et l'appel échoue.
-      const batches = chunkArray(sitterUserIds, 50);
-      const affinityResults = await Promise.all(
-        batches.map((ids) =>
-          supabase
-            .from("sitter_profiles_affinity")
-            .select("user_id, experience_years, life_pace, lifestyle, availability_during, has_vehicle, has_license, languages, interests, work_during_sit, sensitivities, animal_types, sitter_type, travels_with_children, travels_with_own_animals, special_animal_skills, farm_animals_ok")
-            .in("user_id", ids),
-        ),
-      );
-      if (stale()) return;
-      const affinityMap = new Map<string, any>();
-      affinityResults.forEach((res: any) => {
-        if (res?.error) {
-          console.error("[SearchOwner] Erreur chargement affinité:", res.error);
-          return;
-        }
-        (res?.data ?? []).forEach((a: any) => affinityMap.set(a.user_id, a));
-      });
-      rawSitters.forEach((s: any) => {
-        const a = affinityMap.get(s.user_id);
-        if (a) Object.assign(s, a);
-      });
+    const affinityRes = await affinityPromise;
+    if (stale()) return;
+    if (affinityRes) {
+      if (affinityRes.error) {
+        console.error("[SearchOwner] Erreur chargement affinité:", affinityRes.error);
+      } else {
+        const affinityMap = new Map<string, any>();
+        (affinityRes.data ?? []).forEach((a: any) => affinityMap.set(a.user_id, a));
+        rawSitters.forEach((s: any) => {
+          const a = affinityMap.get(s.user_id);
+          if (a) Object.assign(s, a);
+        });
+      }
     }
 
     const items = rawSitters;
@@ -611,23 +618,26 @@ const SearchOwner = () => {
       const c = s.profile?.city;
       if (c) uniqueCities.set(cityKey(c, s.country), { city: c, country: s.country ?? null });
     });
+    // Repli de géocodage : les appels d'un même instant sont regroupés en une
+    // requête par geocodeCity (lot H3), et servis par le cache local ensuite.
+    // Lot RCH12 : le repli ne retient plus la liste. Relevé du 12/12/2026 :
+    // 15 villes sans coordonnées dans le vivier France, presque toutes à
+    // l'étranger (Darmstadt, Palma, Ouagadougou), que le géocodeur ne trouve
+    // pas en 7 à 10 s, à chaque visite (un échec n'est pas mis en cache). Au
+    // delà de 300 ms, la liste s'affiche avec les coordonnées connues et se
+    // complète à l'arrivée du repli.
     const cityCoords = new Map<string, { lat: number; lng: number }>();
-    const GEOCODE_CONCURRENCY = 10;
-    const cityList = Array.from(uniqueCities.entries());
-    for (let i = 0; i < cityList.length; i += GEOCODE_CONCURRENCY) {
-      await Promise.all(cityList.slice(i, i + GEOCODE_CONCURRENCY).map(async ([k, v]) => {
-        const coords = await geocodeCity(v.city, v.country);
-        if (coords) cityCoords.set(k, { lat: coords.lat, lng: coords.lng });
-      }));
-    }
+    const fallbackDone = Promise.all(Array.from(uniqueCities.entries()).map(async ([k, v]) => {
+      const coords = await geocodeCity(v.city, v.country);
+      if (coords) cityCoords.set(k, { lat: coords.lat, lng: coords.lng });
+    })).then(() => true);
+    const fallbackInTime = await Promise.race([
+      fallbackDone,
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 300)),
+    ]);
     if (stale()) return;
 
-    // Centre de recherche : coordonnées de la suggestion choisie, sinon
-    // géocodage avec le pays de la ville (Montréal au Canada, pas en France).
-    let searchCoords: { lat: number; lng: number } | null = null;
-    if (city) {
-      searchCoords = cityCenter ?? (await geocodeCity(city, cityCountry ?? selectedCountry ?? undefined));
-    }
+    const searchCoords = await centerPromise;
     if (stale()) return;
 
     const withCoords = (s: any) => {
@@ -637,39 +647,21 @@ const SearchOwner = () => {
         : (p?.city ? cityCoords.get(cityKey(p.city, s.country)) ?? null : null);
       return { ...s, _dist: distanceFrom(searchCoords, coords?.lat, coords?.lng), _lat: coords?.lat ?? null, _lng: coords?.lng ?? null };
     };
-    const allItems = items.map(withCoords);
 
-    // Enrichissement par lots de 100 identifiants : URL bornée et réponses
-    // sous le plafond serveur de 1 000 lignes, quelle que soit la taille du vivier.
-    const allUserIds = allItems.map((s: any) => s.user_id);
-    const idChunks = chunkArray(allUserIds, 100);
-    // Lot MES1 (21/11/2026) : la galerie gardien est réservée aux membres
-    // connectés. Sans session, aucune lecture n'est lancée (elle répondait
-    // 401 une fois par lot de 100 gardiens) et la fiche s'affiche sans galerie.
-    // Session lue localement, sans appel réseau.
-    const { data: { session: viewerSession } } = await supabase.auth.getSession();
-    const galleryChunks = viewerSession ? idChunks : [];
-    const [badgeResults, emergencyResults, galleryResults, reviewResults, tierResults, helpResults] = await Promise.all([
-      Promise.all(idChunks.map((ids) => supabase.from("public_badge_attributions").select("user_id, badge_id").in("user_id", ids))),
-      Promise.all(idChunks.map((ids) => supabase.from("public_emergency_sitter_profiles").select("user_id, is_active").in("user_id", ids).eq("is_active", true))),
-      Promise.all(galleryChunks.map((ids) => supabase.from("sitter_gallery").select("user_id, photo_url, created_at").in("user_id", ids).order("created_at", { ascending: false }))),
-      Promise.all(idChunks.map((ids) => supabase.from("reviews").select("reviewee_id, overall_rating").in("reviewee_id", ids).eq("published", true))),
-      // Lot L4 : palier public de réactivité (90 j, 5 contacts) et offre d'entraide opt-in.
-      Promise.all(idChunks.map((ids) => (supabase as any).from("public_responsiveness").select("user_id, tier").in("user_id", ids))),
-      Promise.all(idChunks.map((ids) => supabase.from("public_profiles").select("id").in("id", ids).eq("available_for_help", true))),
-    ]);
+    const population = await enrichmentPromise;
     if (stale()) return;
 
     // Lot BAS1 (16/11/2026) : aucune lecture d'enrichissement ne bloque la
     // liste. Une source en erreur reste vide, la liste s'affiche, et l'erreur
     // part une fois par chargement dans le journal, sans message à l'écran.
+    // La galerie (lot MES1, membres connectés) est lue à part, carte par carte.
     const { rows: enrich, failed: enrichFailed } = settleEnrichment({
-      public_badge_attributions: badgeResults,
-      public_emergency_sitter_profiles: emergencyResults,
-      sitter_gallery: galleryResults,
-      reviews: reviewResults,
-      public_responsiveness: tierResults,
-      public_profiles: helpResults,
+      public_badge_attributions: [population.public_badge_attributions],
+      public_emergency_sitter_profiles: [population.public_emergency_sitter_profiles],
+      sitter_gallery: [],
+      reviews: [population.reviews],
+      public_responsiveness: [population.public_responsiveness],
+      public_profiles: [population.public_profiles],
     });
     reportEnrichmentFailures(enrichFailed);
 
@@ -692,45 +684,52 @@ const SearchOwner = () => {
       m.set(b.badge_id, (m.get(b.badge_id) || 0) + 1);
     });
 
-    // Galerie : max 4 photos par gardien, avatar prépendu si présent.
-    const photoMap = new Map<string, string[]>();
-    enrich.sitter_gallery.forEach((g: any) => {
-      const arr = photoMap.get(g.user_id) || [];
-      if (arr.length < 4 && g.photo_url) arr.push(g.photo_url);
-      photoMap.set(g.user_id, arr);
-    });
-
-    const enrichedAll = allItems.map((s: any) => {
+    const buildEnriched = () => items.map(withCoords).map((s: any) => {
       const agg = reviewsAgg.get(s.user_id);
       const avgRating = agg && agg.count > 0 ? agg.sum / agg.count : null;
       const userBadges = badgeMap.get(s.user_id);
       const topBadges = userBadges
         ? Array.from(userBadges.entries()).map(([badge_key, count]) => ({ badge_key, count })).sort((a, b) => b.count - a.count).slice(0, 3)
         : [];
-      const gallery = photoMap.get(s.user_id) || [];
-      const avatar = s.profile?.avatar_url;
-      const photos = avatar ? [avatar, ...gallery.filter((p) => p !== avatar)] : gallery;
       const affinity = viewerOwner
         ? computeAffinityResultFull(viewerOwner as AffinityOwnerInput, s as AffinitySitterInput)
         : null;
-      return { ...s, avgRating, reviewCount: agg?.count || 0, topBadges, isEmergency: emergencySet.has(s.user_id), _photos: photos, _affinity: affinity, _responsivenessTier: tierMap.get(s.user_id) ?? null, _helpOffered: helpSet.has(s.user_id) };
+      return { ...s, avgRating, reviewCount: agg?.count || 0, topBadges, isEmergency: emergencySet.has(s.user_id), _affinity: affinity, _responsivenessTier: tierMap.get(s.user_id) ?? null, _helpOffered: helpSet.has(s.user_id) };
     });
 
+    const enrichedAll = buildEnriched();
     setRawResults(enrichedAll);
     setRawKey(key);
     setSearchCenter(searchCoords);
     setLoading(false);
+
+    // Repli de géocodage arrivé après l'affichage : la liste se complète.
+    if (!fallbackInTime) {
+      void fallbackDone.then(() => {
+        if (stale() || cityCoords.size === 0) return;
+        setRawResults(buildEnriched());
+      });
+    }
   }, [city, cityCenter, cityCountry, selectedCountry, viewerOwner, user?.id, effectivePresence, destRegion, searchKey]);
+
+  // Lot RCH12 : galerie lue pour les cartes affichées seulement (48 par
+  // palier), une fois par gardien, jamais sans session (lot MES1 : la galerie
+  // est réservée aux membres connectés, une lecture visiteur répondait 401).
+  // Avant : toute la galerie du vivier, par lots de 100, avant la première carte.
+  const [galleryMap, setGalleryMap] = useState<Map<string, string[]>>(() => new Map());
+  const galleryRequestedRef = useRef<Set<string>>(new Set());
 
   // Auto-search on network dep change (debounced) : ville / code postal uniquement.
   // Les filtres purement clients (véhicule, vérifié, note min, animaux, radius, zone, tri…)
   // sont appliqués en mémoire via le useMemo ci-dessous, sans refetch ni géocodage.
   useEffect(() => {
-    if (!initialLoaded) return;
+    if (!initialLoaded || viewerOwnerLoading) return;
     clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => { handleSearch(); }, 400);
+    // Lot RCH12 : la première recherche part tout de suite, l'attente de
+    // 400 ms ne sert qu'aux changements de ville qui suivent.
+    debounceRef.current = setTimeout(() => { handleSearch(); }, searchSeqRef.current === 0 ? 0 : 400);
     return () => clearTimeout(debounceRef.current);
-  }, [initialLoaded, handleSearch]);
+  }, [initialLoaded, viewerOwnerLoading, handleSearch]);
 
   // Dérivé mémoïsé : applique tous les filtres clients + le tri + la zone + les compteurs
   // de densité sur `rawResults`. Recalculé sans coût réseau.
@@ -833,6 +832,71 @@ const SearchOwner = () => {
   const hasAnyRating = results.some((s: any) => s.avgRating !== null);
   // Lot CLE2 : grades publics des cartes affichées, en une lecture ; l'ordre ne change pas.
   const shownGrades = usePublicGrades(results.slice(0, visibleCount).map((s: any) => s.user_id));
+
+  const shownIds = useMemo(() => results.slice(0, visibleCount).map((s: any) => s.user_id as string), [results, visibleCount]);
+  useEffect(() => {
+    let cancelled = false;
+    const missing = shownIds.filter((id) => !galleryRequestedRef.current.has(id));
+    if (missing.length === 0) return;
+    void (async () => {
+      // Session lue localement, sans appel réseau.
+      const { data: { session: viewerSession } } = await supabase.auth.getSession();
+      const idChunks = chunkArray(missing, 100);
+      const galleryChunks = viewerSession ? idChunks : [];
+      if (galleryChunks.length === 0 || cancelled) return;
+      missing.forEach((id) => galleryRequestedRef.current.add(id));
+      const galleryResults = await Promise.all(galleryChunks.map((ids) => supabase.from("sitter_gallery").select("user_id, photo_url, created_at").in("user_id", ids).order("created_at", { ascending: false })));
+      const { rows, failed } = settleEnrichment({
+        public_badge_attributions: [],
+        public_emergency_sitter_profiles: [],
+        sitter_gallery: galleryResults,
+        reviews: [],
+        public_responsiveness: [],
+        public_profiles: [],
+      });
+      if (failed.length > 0) {
+        // Lecture reprise au prochain affichage de ces cartes.
+        missing.forEach((id) => galleryRequestedRef.current.delete(id));
+        reportEnrichmentFailures(failed);
+        return;
+      }
+      // Galerie : max 4 photos par gardien.
+      setGalleryMap((prev) => {
+        const next = new Map(prev);
+        missing.forEach((id) => { if (!next.has(id)) next.set(id, []); });
+        rows.sitter_gallery.forEach((g: any) => {
+          const arr = next.get(g.user_id) ?? [];
+          if (arr.length < 4 && g.photo_url) arr.push(g.photo_url);
+          next.set(g.user_id, arr);
+        });
+        return next;
+      });
+    })();
+    return () => { cancelled = true; };
+  }, [shownIds]);
+
+  // Avatar en tête, puis la galerie (lue pour les cartes affichées).
+  const cardPhotos = useCallback((s: any): string[] => {
+    const gallery = galleryMap.get(s.user_id) ?? [];
+    const avatar = s.profile?.avatar_url;
+    return avatar ? [avatar, ...gallery.filter((p) => p !== avatar)] : gallery;
+  }, [galleryMap]);
+
+  // Lot RCH12 : jalon FIRST_CARD de /recherche-gardiens (première carte de
+  // gardien affichée), envoyé avec la vue ; /search garde ses propres jalons
+  // (liste d'annonces côté gardien).
+  const isOwnerSearchPage = location.pathname.startsWith("/recherche-gardiens");
+  useEffect(() => {
+    if (!isOwnerSearchPage || loading || rawKey !== searchKey) return;
+    if (searchError) { skipMilestones("error"); return; }
+    if (results.length === 0) { skipMilestones("empty"); return; }
+    markMilestone("FIRST_CARD", {
+      sitters_loaded: rawResults.length,
+      with_point: !!city,
+      zone_mode: zoneMode,
+      owner_affinity: !!viewerOwner,
+    });
+  }, [isOwnerSearchPage, loading, rawKey, searchKey, searchError, results.length, rawResults.length, city, zoneMode, viewerOwner]);
 
   // Zone helpers
   const isFranceSearch = selectedCountry === "FR";
@@ -1710,7 +1774,7 @@ const SearchOwner = () => {
                   <SitterResultCard
                     key={s.id}
                     sitter={s}
-                    photos={s._photos || []}
+                    photos={cardPhotos(s)}
                     affinity={s._affinity || null}
                     hasOwnerProfile={!!viewerOwner}
                     duplicateName={nameCounts[(publicFirstName(s.profile?.first_name) || "Gardien").toLowerCase()] > 1}
