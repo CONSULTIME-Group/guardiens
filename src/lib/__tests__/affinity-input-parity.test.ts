@@ -189,7 +189,8 @@ const PETS_TRIPLE = ["species", "special_needs", "breed"];
 const SOURCES_PROJECTION = [
   "src/hooks/useViewerSitterForAffinity.ts",
   "src/components/sits/ApplicationModal.tsx",
-  "src/components/search/SearchOwner.tsx",
+  // Lot RCH12 : lecture d'affinité de SearchOwner.
+  "src/lib/sitterSearchEnrichment.ts",
   "src/pages/PublicSitterProfile.tsx",
   "src/pages/SitDetail.tsx",
   "supabase/functions/send-sitter-daily-digest/index.ts",

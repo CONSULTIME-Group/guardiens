@@ -56,8 +56,9 @@ describe("projection des colonnes d'affinité", () => {
     expect(consumed.length).toBeGreaterThan(5);
   });
 
+  // Lot RCH12 : la lecture d'affinité de SearchOwner vit dans src/lib/sitterSearchEnrichment.ts.
   it("SearchOwner projette toutes les colonnes consommées par computeAffinityResultFull", () => {
-    const projected = projectedColumns("src/components/search/SearchOwner.tsx", [
+    const projected = projectedColumns("src/lib/sitterSearchEnrichment.ts", [
       "public_sitter_profiles",
       "sitter_profiles_affinity",
     ]);

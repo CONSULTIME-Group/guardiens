@@ -20,7 +20,10 @@ const ids = Array.from({ length: 820 }, (_, i) => `u-${i}`);
 
 describe("découpage par lots de l'appel d'affinité", () => {
   it("le lot est plafonné à 50 identifiants", () => {
-    expect(src).toMatch(/chunkArray\(sitterUserIds, 50\)/);
+    // Lot RCH12 : SearchOwner ne découpe plus l'affinité par identifiants,
+    // la vue se lit en entier par pages de 1 000 (fetchAffinityRows).
+    expect(src).not.toMatch(/chunkArray\(sitterUserIds, 50\)/);
+    expect(src).toContain("fetchAffinityRows()");
     const batches = buildBatches(ids);
     expect(Math.max(...batches.map((b) => b.length))).toBeLessThanOrEqual(50);
   });
