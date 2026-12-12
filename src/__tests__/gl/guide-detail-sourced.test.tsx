@@ -75,7 +75,7 @@ describe("GL3, page d'un guide sourcé", () => {
     await screen.findByText("Hôpital vétérinaire du Granit");
     expect(screen.queryByText("Parc Canin de la Forêt de Saint-Ludger")).toBeNull();
     expect(screen.getByText("Forêt de Saint-Ludger")).toBeTruthy();
-    const vets = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    const vets = screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent);
     expect(vets.indexOf("Hôpital vétérinaire du Granit")).toBeLessThan(vets.indexOf("Clinique Beauce"));
 
     const routes = screen.getAllByRole("link", { name: /Itinéraire/ });

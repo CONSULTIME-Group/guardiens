@@ -248,7 +248,7 @@ export default function CoinCarnet({
         <div className="flex flex-col gap-2">
           <Figures stats={s} size={variant === "city" ? "lg" : "md"} />
           <p className="m-0 text-[12.5px] text-muted-foreground">
-            {coinDateLine(s.window_from, s.window_to)}, à 15 km
+            Sur Guardiens, {coinDateLine(s.window_from, s.window_to)}, à moins de 15 km
           </p>
           <p className="sr-only">{coinSentence(s)}</p>
         </div>

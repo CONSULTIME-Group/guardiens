@@ -9,17 +9,16 @@ import { useCityPageExists } from "@/hooks/useCityPageExists";
 import { useDepartmentPageExists } from "@/hooks/useDepartmentPageExists";
 import PageMeta from "@/components/PageMeta";
 import { buildOgImageUrl } from "@/lib/ogImage";
-import { MapPin, TreePine, Stethoscope, Coffee, Store, Footprints, Droplets, Trees, ArrowRight, ArrowLeft, Search, Navigation, ExternalLink } from "lucide-react";
+import { MapPin, TreePine, Stethoscope, Coffee, Store, Footprints, Droplets, Trees, ArrowRight, Navigation, ExternalLink } from "lucide-react";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import GuideWalksBlock, { useCityWalks, walksPending } from "@/components/walks/GuideWalksBlock";
 import CoinCarnet from "@/components/keys/CoinCarnet";
 import { coinPending, useCoinStats } from "@/hooks/useKeysCoin";
 import { coinShown } from "@/lib/keysCoin";
 import { useKeysEnabled } from "@/hooks/useKeysGrades";
-const guideHeaderImg = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/misc/guide-header.webp";
+import { guideFiche, guideSubtitle } from "@/lib/guideFiche";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Suspense, useState, useMemo, useEffect } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { GUIDE_OVERRIDES, COMMERCIAL_CATEGORIES, COMMERCIAL_DESCRIPTION } from "@/data/guideOverrides";
@@ -129,7 +128,8 @@ const GuideDetail = () => {
   const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCat, setActiveCat] = useState<string | null>(null);
+  const [showAllPlaces, setShowAllPlaces] = useState(false);
   const { data: rawGuide, isLoading: guideLoading, isError: guideFailed } = useQuery({
     queryKey: ["city-guide", slug],
     queryFn: async () => {
@@ -247,16 +247,12 @@ const GuideDetail = () => {
     enabled: !!guide?.city,
   });
 
-  const filteredPlaces = useMemo(() => {
-    if (!searchQuery.trim()) return places;
-    const q = searchQuery.toLowerCase();
-    return places.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q) ||
-      p.address.toLowerCase().includes(q) ||
-      (p.tips && p.tips.toLowerCase().includes(q))
-    );
-  }, [places, searchQuery]);
+  // Lot GUIDE2 : le filtre par catégorie remplace le champ de recherche.
+  const allCategories = useMemo(() => [...new Set(places.map((p) => p.category))], [places]);
+  const filteredPlaces = useMemo(
+    () => (activeCat && allCategories.includes(activeCat) ? places.filter((p) => p.category === activeCat) : places),
+    [places, activeCat, allCategories],
+  );
 
   const categories = [...new Set(filteredPlaces.map((p) => p.category))];
   const placesWithCoords = filteredPlaces.filter((p) => p.latitude && p.longitude);
@@ -428,6 +424,15 @@ const GuideDetail = () => {
     ? t("guide_detail.meta_description", { city: cityLabel, ideal: guide.ideal_for })
     : t("guide_detail.meta_description_nature", { city: cityLabel, ideal: guide.ideal_for });
 
+  // Lot GUIDE2 : le titre garde son texte, la suite passe en sous-titre dans le même h1.
+  const h1Cut = h1Title.indexOf(" : ");
+  const h1Main = h1Cut > 0 ? h1Title.slice(0, h1Cut) : h1Title;
+  const h1Rest = h1Cut > 0 ? guideSubtitle(h1Title.slice(h1Cut + 3)) : null;
+  const fiche = guideFiche(override?.keyPoints, guide.leash_rule);
+  const updatedLabel = guide.places_sourced_at
+    ? new Date(guide.places_sourced_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })
+    : null;
+
   return (
     <>
       <PageMeta
@@ -445,40 +450,43 @@ const GuideDetail = () => {
           { label: guide.city },
         ]} />
 
-        {/* Bouton retour, revient à la page précédente si possible (annonce, recherche…), sinon liste des guides */}
-        <div className="max-w-5xl mx-auto px-4 pt-3">
-          <button
-            type="button"
-            onClick={() => {
-              if (window.history.length > 1) navigate(-1);
-              else navigate("/guides");
-            }}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" /> {t("guide_detail.back")}
-          </button>
-        </div>
-
-        {/* Header */}
-        <header className="relative overflow-hidden border-b border-border">
-          <div className="absolute inset-0">
-            <img src={guideHeaderImg} alt={t("guide_detail.header_alt", { city: guide.city })} className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/70 to-background/40" />
-          </div>
-          <div className="relative max-w-5xl mx-auto px-4 py-6 sm:py-10 md:py-14">
-          <h1 className="font-heading text-2xl sm:text-4xl font-bold text-foreground mb-3 md:mb-4">
-            {h1Title}
-          </h1>
-          <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-3xl mb-3">
-            {guide.intro}
-          </p>
-          <p className="text-sm italic text-secondary font-medium">{guide.ideal_for}</p>
+        {/* Lot GUIDE2 (12/12/2026, maquette « Guide de ville v4 ») : en-tête sans photo,
+            réponse en tête, fiche des règles, puis les adresses. */}
+        <header className="max-w-5xl mx-auto px-4 pt-4 pb-2 md:pt-8" data-testid="guide-header">
+          <div className="grid items-end gap-6 md:grid-cols-[1.35fr_1fr] md:gap-12">
+            <div className="flex min-w-0 flex-col gap-4">
+              <h1 className="font-heading text-[30px] font-bold leading-[1.08] text-foreground md:text-[44px]">
+                {h1Main}
+                {h1Rest && <span className="mt-2 block font-heading text-[18px] font-normal italic leading-snug text-[#8A5D3B] md:text-[22px]">{h1Rest}</span>}
+              </h1>
+              <p className="max-w-3xl text-base leading-relaxed text-foreground/80 md:text-[17px]">{guide.intro}</p>
+              {fiche.length > 0 && (
+                <dl className="m-0 border-b border-[#E6D9C4]" data-testid="guide-fiche">
+                  {fiche.map((f) => (
+                    <div key={f.label + f.text} className="grid gap-0.5 border-t border-[#E6D9C4] py-2.5 md:grid-cols-[170px_1fr] md:gap-5 md:py-3">
+                      <dt className="pt-0.5 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#8A5D3B]">{f.label}</dt>
+                      <dd className="m-0 text-[15.5px] leading-snug text-foreground md:text-base">{f.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <p className="text-[13px] text-muted-foreground">
+                {updatedLabel && <>Mis à jour le {updatedLabel} · </>}
+                <span className="italic">{guide.ideal_for}</span>
+              </p>
+            </div>
+            <img
+              src="/cles/cartes/laisse_et_chemin.webp"
+              alt=""
+              width={400}
+              height={400}
+              className="mx-auto hidden w-full max-w-[340px] object-contain md:block"
+            />
           </div>
         </header>
-        {/* Lot perf 17 (04/11/2026) : tout ce qui dépend des lieux (l'essentiel, barre de
-            recherche, carte, catégories) arrive d'un seul bloc. Avant leur arrivée, une
-            réserve de hauteur tient la place : l'essentiel, inséré au-dessus de la barre
-            de recherche, poussait auparavant tout le contenu (CLS mobile 0,10 à 0,33). */}
+        {/* Lot perf 17 (04/11/2026) : tout ce qui dépend des lieux (adresses, carte,
+            catégories, questions) arrive d'un seul bloc. Avant leur arrivée, une
+            réserve de hauteur tient la place (CLS mobile 0,10 à 0,33). */}
         {!placesLoaded ? (
           <div className="max-w-5xl mx-auto px-4 pt-8 min-h-[120vh]" aria-busy="true" data-testid="guide-places-placeholder">
             <div className="h-6 w-64 max-w-full animate-pulse rounded bg-muted" />
@@ -490,173 +498,201 @@ const GuideDetail = () => {
           </div>
         ) : (
         <>
-        {/* L'essentiel : questions et reponses construites uniquement depuis les donnees en base.
-            Chaque entree disparait si ses donnees manquent, le bloc entier aussi. */}
-        {essentials.length > 0 && (
-          <div className="max-w-5xl mx-auto px-4 pt-8">
-            <h2 className="font-heading text-xl font-semibold text-foreground mb-4">
-              {t("guide_detail.essentials.title", { city: guide.city })}
-            </h2>
-            <dl className="space-y-5">
-              {essentials.map((entry) => (
-                <div key={entry.question}>
-                  <dt className="font-semibold text-foreground">{entry.question}</dt>
-                  <dd className="text-foreground/80 mt-1">
-                    {entry.answer}
-                    {entry.source && (
-                      <span className="block text-xs text-muted-foreground mt-1">
-                        {t("guide_detail.essentials.source_prefix", { source: entry.source })}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
+        {/* Les adresses : filtre par catégorie, carte, liste. */}
+        <section className="max-w-5xl mx-auto px-4 pt-8 md:pt-12" aria-labelledby="guide-adresses" data-testid="guide-places">
+          <h2 id="guide-adresses" className="font-heading text-[25px] font-semibold text-foreground md:text-[32px]">Les adresses</h2>
+          {allCategories.length > 1 && (
+            <div role="tablist" aria-label="Catégories" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden" data-testid="guide-cats">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!activeCat}
+                onClick={() => setActiveCat(null)}
+                className={`inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${!activeCat ? "bg-foreground text-background" : "border border-[#D6C5AC] bg-card text-foreground"}`}
+              >
+                Tout <span className="font-normal opacity-70">{places.length}</span>
+              </button>
+              {allCategories.map((cat) => {
+                const config = CATEGORY_CONFIG[cat] || { key: cat, icon: MapPin, color: "gray" };
+                const on = activeCat === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setActiveCat(on ? null : cat)}
+                    className={`inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${on ? "bg-foreground text-background" : "border border-[#D6C5AC] bg-card text-foreground"}`}
+                  >
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: config.color }} />
+                    {t(`guide_detail.categories.${config.key}`, cat)}
+                    <span className="font-normal opacity-70">{places.filter((p) => p.category === cat).length}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
-        {override && (
-          <div className="max-w-5xl mx-auto px-4 pt-8">
-            <h2 className="font-heading text-xl font-semibold text-foreground mb-3">À retenir avant de sortir</h2>
-            <ul className="list-disc pl-5 space-y-1.5 text-foreground/80">
-              {override.keyPoints.map((k) => <li key={k}>{k}</li>)}
-            </ul>
-            <p className="mt-4 text-sm text-foreground/80">
-              Les règles de promenade s'appuient sur les sources citées. Les vétérinaires et commerces sont des adresses indicatives : appelez pour confirmer l'accueil et les horaires. Vérifiez aussi la signalétique sur place.
-            </p>
-            <p className="mt-2 text-sm font-medium text-muted-foreground">Sources</p>
-            <ul className="mt-1 space-y-1 text-sm">
-              {override.sources.map((src) => (
-                <li key={src.url}>
-                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4 break-words">{src.label}</a>
-                </li>
-              ))}
-            </ul>
-            {hasCityPage && (
-              <p className="mt-4 text-sm">
-                <Link to={`/house-sitting/${guide.slug}`} className="text-primary underline underline-offset-4">
-                  Organiser une garde de maison et d'animaux à {guide.city}
-                </Link>
+        <div className="max-w-5xl mx-auto mt-4 grid gap-6 px-4 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-8">
+          {/* Map (chargée à la demande, sans bloquer le LCP ni le SEO) */}
+          {placesWithCoords.length > 0 && (
+            <div className="lg:sticky lg:top-6 [&>div]:mb-0 [&>div]:max-w-none [&>div]:px-0">
+              <Suspense fallback={<div className="h-[300px] sm:h-[400px] bg-muted animate-pulse rounded-xl" />}>
+                <GuideMapLazy
+                  places={placesWithCoords.map(p => ({ id: p.id, name: p.name, category: p.category, latitude: p.latitude!, longitude: p.longitude!, tips: p.tips }))}
+                  categories={categories}
+                />
+              </Suspense>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" data-testid="guide-places-rule">
+                {t("guide_detail.places_count", { count: places.length })}, les plus proches du centre de {guide.city}, issus d'OpenStreetMap
+                {updatedLabel ? ` et vérifiés le ${updatedLabel}` : ""}. Une adresse manque ?{" "}
+                <Link to="/contact" className="font-semibold text-primary underline underline-offset-4">Proposez-la</Link>
               </p>
-            )}
-          </div>
-        )}
+            </div>
+          )}
 
-        {/* Lot GFMT1 : bloc propriétaire des guides refondus, au premier tiers. */}
-        {override && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
+          {/* Places by category */}
+          <div className="min-w-0">
+            <div className={`relative space-y-6 ${showAllPlaces || activeCat ? "" : "max-lg:max-h-[640px] max-lg:overflow-hidden"}`} data-testid="guide-places-list">
+              {categories.map((cat) => {
+                const config = CATEGORY_CONFIG[cat] || { key: cat, icon: MapPin, color: "gray" };
+                const Icon = config.icon;
+                const catPlaces = filteredPlaces.filter((p) => p.category === cat);
+                // Titre sous forme de question reelle (extractible par les moteurs), repli sur le libelle de categorie si la cle manque.
+                const catLabel = t(`guide_detail.questions.${config.key}`, {
+                  city: guide.city,
+                  defaultValue: t(`guide_detail.categories.${config.key}`, cat),
+                });
 
-        <div className="max-w-5xl mx-auto px-4 pt-6">
-
-          {/* Search bar */}
-          <div className="mt-5 relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder={t("guide_detail.search_placeholder")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2 md:gap-4">
-            <Badge variant="secondary">{t("guide_detail.places_count", { count: places.length })}</Badge>
-            {hasCityPage && (
-              <Link
-                to={`/house-sitting/${guide.slug}`}
-                className="text-sm text-primary hover:underline flex items-center gap-1"
+                return (
+                  <section key={cat}>
+                    <h3 className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#8A5D3B]">{catLabel}</h3>
+                    <ul className="m-0 mt-1 list-none p-0">
+                      {catPlaces.map((place) => (
+                        <li key={place.id} className="flex gap-3 border-b border-[#EFE6D8] py-3">
+                          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F3EADC]">
+                            <Icon className="h-[18px] w-[18px]" style={{ color: config.color }} aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h4 className="text-[15px] font-semibold leading-snug text-foreground">{place.name}</h4>
+                            <p className="text-[13px] text-muted-foreground">{place.address}</p>
+                            <p className="mt-1 text-sm leading-snug text-foreground/80">{place.description}</p>
+                            {(place.dogs_welcome || place.leash_required !== null) && (
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                {place.dogs_welcome && (
+                                  <Badge variant="outline" className="text-xs">{t("guide_detail.dogs_welcome")}</Badge>
+                                )}
+                                {place.leash_required !== null && (
+                                  <Badge variant="outline" className="text-xs">
+                                    {place.leash_required ? t("guide_detail.leash") : t("guide_detail.leash_free")}
+                                  </Badge>
+                                )}
+                              </div>
+                            )}
+                            {place.tips && (
+                              <p className="mt-1.5 text-[13px] italic leading-snug text-muted-foreground">
+                                {t("guide_detail.good_to_know", { tips: place.tips })}
+                              </p>
+                            )}
+                            <PlaceLinks place={place} />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+              {!showAllPlaces && !activeCat && (
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent lg:hidden" />
+              )}
+            </div>
+            {!showAllPlaces && !activeCat && places.length > 5 && (
+              <button
+                type="button"
+                onClick={() => setShowAllPlaces(true)}
+                className="mx-auto mt-2 flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline lg:hidden"
+                data-testid="guide-places-more"
               >
-                {t("guide_detail.see_sits", { city: guide.city })} <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+                Voir les {places.length} adresses
+              </button>
             )}
-            {guide.department && hasDepartmentPage && (
-              <Link
-                to={`/departement/${slugify(guide.department)}`}
-                className="text-sm text-primary hover:underline flex items-center gap-1"
-              >
-                {t("guide_detail.see_department", { department: guide.department })} <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
-            <Link
-              to="/petites-missions"
-              className="text-sm text-primary hover:underline flex items-center gap-1"
-            >
-              {t("guide_detail.small_missions")} <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </div>
         </div>
 
+        {/* Lot GFMT1 : bloc propriétaire des guides refondus, juste après les adresses. */}
+        <div className="mt-10">
+          {override && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
+        </div>
 
-        {/* Map (chargée à la demande, sans bloquer le LCP ni le SEO) */}
-        {placesWithCoords.length > 0 && (
-          <Suspense fallback={<div className="max-w-5xl mx-auto px-4 mb-8 h-[300px] sm:h-[400px] bg-muted animate-pulse rounded-xl" />}>
-            <GuideMapLazy
-              places={placesWithCoords.map(p => ({ id: p.id, name: p.name, category: p.category, latitude: p.latitude!, longitude: p.longitude!, tips: p.tips }))}
-              categories={categories}
-            />
-          </Suspense>
-        )}
-
-        {/* Places by category */}
         <div className="max-w-5xl mx-auto px-4 pb-16">
-          <div className="space-y-10">
-            {categories.map((cat) => {
-              const config = CATEGORY_CONFIG[cat] || { key: cat, icon: MapPin, color: "gray" };
-              const Icon = config.icon;
-              const catPlaces = filteredPlaces.filter((p) => p.category === cat);
-              // H2 sous forme de question reelle (extractible par les moteurs), repli sur le libelle de categorie si la cle manque.
-              const catLabel = t(`guide_detail.questions.${config.key}`, {
-                city: guide.city,
-                defaultValue: t(`guide_detail.categories.${config.key}`, cat),
-              });
+          {/* Lot CLE5b2a : les balades des membres autour de la ville, remontées par le lot GUIDE2. */}
+          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={coinHasShare} />
 
-              return (
-                <section key={cat}>
-                  <h2 className="font-heading text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-                    <Icon className="h-5 w-5" style={{ color: config.color }} />
-                    {catLabel}
-                  </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {catPlaces.map((place) => (
-                      <Card key={place.id} className="border-border">
-                        <CardContent className="p-4">
-                          <h3 className="font-semibold text-foreground text-sm mb-1">{place.name}</h3>
-                          <p className="text-xs text-muted-foreground mb-2">{place.address}</p>
-                          <p className="text-sm text-foreground/80 mb-2">{place.description}</p>
-                          <div className="flex items-center gap-2 mb-2">
-                            {place.dogs_welcome && (
-                              <Badge variant="outline" className="text-xs">{t("guide_detail.dogs_welcome")}</Badge>
-                            )}
-                            {place.leash_required !== null && (
-                              <Badge variant="outline" className="text-xs">
-                                {place.leash_required ? t("guide_detail.leash") : t("guide_detail.leash_free")}
-                              </Badge>
-                            )}
-                          </div>
-                          {place.tips && (
-                            <div className="bg-accent/50 rounded-md p-2.5 mt-2">
-                              <p className="text-xs italic text-muted-foreground">
-                                {t("guide_detail.good_to_know", { tips: place.tips })}
-                              </p>
-                            </div>
-                          )}
-                          <PlaceLinks place={place} />
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-
-          {/* Lot CLE6 : le coin de la ville (chiffres à 15 km, saison), avant les balades. */}
+          {/* Lot CLE6 : la vie du coin (chiffres à 15 km, saison). */}
           {!guideCoin.isPending && (
             <div className="mt-14" data-testid="guide-coin">
               <CoinCarnet stats={guideCoin.data} guideSlug={guide.slug} city={guide.city} variant="guide" />
             </div>
           )}
 
-          {/* Lot CLE5b2a : les balades des membres autour de la ville. */}
-          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={coinHasShare} />
+          {/* Questions et réponses construites uniquement depuis les données en base.
+              Chaque entrée disparaît si ses données manquent, le bloc entier aussi. */}
+          {essentials.length > 0 && (
+            <section className="mt-14 border-t border-border pt-10" data-testid="guide-essentials">
+              <h2 className="font-heading text-xl font-semibold text-foreground mb-2">
+                {t("guide_detail.essentials.title", { city: guide.city })}
+              </h2>
+              <dl className="m-0">
+                {essentials.map((entry) => (
+                  <details key={entry.question} className="group border-b border-[#E6D9C4]">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2">
+                      <dt className="text-[15.5px] font-semibold text-foreground">{entry.question}</dt>
+                      <ArrowRight className="h-4 w-4 shrink-0 rotate-90 text-muted-foreground transition-transform group-open:-rotate-90" aria-hidden="true" />
+                    </summary>
+                    <dd className="m-0 pb-3 text-foreground/80">
+                      {entry.answer}
+                      {entry.source && (
+                        <span className="block text-xs text-muted-foreground mt-1">
+                          {t("guide_detail.essentials.source_prefix", { source: entry.source })}
+                        </span>
+                      )}
+                    </dd>
+                  </details>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          {override && (
+            <section className="mt-10" data-testid="guide-sources">
+              <h2 className="font-heading text-xl font-semibold text-foreground mb-3">Règles et sources</h2>
+              <p className="text-sm text-foreground/80">
+                Les règles de promenade s'appuient sur les sources citées. Les vétérinaires et commerces sont des adresses indicatives : appelez pour confirmer l'accueil et les horaires. Vérifiez aussi la signalétique sur place.
+              </p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {override.sources.map((src) => (
+                  <li key={src.url}>
+                    <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4 break-words">{src.label}</a>
+                  </li>
+                ))}
+              </ul>
+              {hasCityPage && (
+                <p className="mt-4 text-sm">
+                  <Link to={`/house-sitting/${guide.slug}`} className="text-primary underline underline-offset-4">
+                    Organiser une garde de maison et d'animaux à {guide.city}
+                  </Link>
+                </p>
+              )}
+              {guide.department && hasDepartmentPage && (
+                <p className="mt-2 text-sm">
+                  <Link to={`/departement/${slugify(guide.department)}`} className="text-primary underline underline-offset-4">
+                    {t("guide_detail.see_department", { department: guide.department })}
+                  </Link>
+                </p>
+              )}
+            </section>
+          )}
 
           {/* Nearby guides */}
           {nearbyGuides.length > 0 && (
