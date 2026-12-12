@@ -174,25 +174,23 @@ const SitDetail = () => {
         setLoading(false);
         return;
       }
-      // La RPC masquée n'expose qu'une liste blanche de colonnes. Le propriétaire
-      // doit récupérer en plus ses champs privés (photo de couverture, notes
-      // spécifiques, raison de dépublication), sinon l'auto-save débounced
-      // réécrirait des valeurs vides par-dessus le contenu réel.
-      let ownerFields: Record<string, any> = {};
-      if (user?.id && user.id === (sitData as any).user_id) {
-        const { data: privateRow } = await supabase
-          .from("sits")
-          .select("cover_photo_url, logement_override, animaux_override, last_unpublished_reason, absence_reason, sitter_expectations, specific_expectations")
-          .eq("id", (sitData as any).id)
-          .maybeSingle();
-        if (privateRow) ownerFields = privateRow as Record<string, any>;
-      }
-      setSit({ ...(sitData as any), ...ownerFields } as SitData);
-      setInitialLogementOverride(ownerFields.logement_override || "");
-      setInitialAnimauxOverride(ownerFields.animaux_override || "");
-
-
-      const [ownerRes, propRes, ownerProfRes, reviewsRes, galleryRes] = await Promise.all([
+      // Lot RCH13 (13/12/2026) : toutes les lectures qui ne dépendent que de
+      // l'annonce partent ensemble (avant : neuf allers-retours successifs,
+      // élément principal affiché vers 6 s au 75e centile au téléphone).
+      const sitId = (sitData as any).id as string;
+      const isOwnerViewer = !!user?.id && user.id === (sitData as any).user_id;
+      const [privateRes, ownerRes, propRes, ownerProfRes, reviewsRes, galleryRes, fullPetsRes, countRes, viewerReads] = await Promise.all([
+        // La RPC masquée n'expose qu'une liste blanche de colonnes. Le propriétaire
+        // doit récupérer en plus ses champs privés (photo de couverture, notes
+        // spécifiques, raison de dépublication), sinon l'auto-save débounced
+        // réécrirait des valeurs vides par-dessus le contenu réel.
+        isOwnerViewer
+          ? supabase
+              .from("sits")
+              .select("cover_photo_url, logement_override, animaux_override, last_unpublished_reason, absence_reason, sitter_expectations, specific_expectations")
+              .eq("id", sitId)
+              .maybeSingle()
+          : Promise.resolve({ data: null }),
         supabase.from("public_profiles").select("*").eq("id", sitData.user_id).limit(1),
         supabase.from("properties").select("*").eq("id", sitData.property_id).limit(1),
         supabase.from("owner_profiles").select("*").eq("user_id", sitData.user_id).limit(1),
@@ -205,20 +203,78 @@ const SitDetail = () => {
           .select("id, photo_url, position, category")
           .eq("user_id", sitData.user_id)
           .order("position", { ascending: true }),
+        // Animaux complets (propriétaire, admin, gardien accepté) ; repli sur
+        // la vue publique plus bas.
+        sitData.property_id
+          ? supabase.from("pets").select("*").eq("property_id", sitData.property_id)
+          : Promise.resolve({ data: null }),
+        // L'URL peut porter un slug : les requêtes par sit_id exigent l'UUID réel.
+        supabase.rpc("get_sit_application_counts", { p_sit_id: sitId }),
+        user
+          ? Promise.all([
+              supabase.from("sitter_profiles").select("*").eq("user_id", user.id).limit(1),
+              supabase
+                .from("applications")
+                .select("id, status, created_at, viewed_at")
+                .eq("sit_id", sitId)
+                .eq("sitter_id", user.id)
+                .limit(1),
+              supabase
+                .from("reviews")
+                .select("id")
+                .eq("sit_id", sitId)
+                .eq("reviewer_id", user.id)
+                .limit(1),
+            ])
+          : Promise.resolve(null),
       ]);
+
+      const ownerFields: Record<string, any> = (privateRes as any)?.data ?? {};
+      setSit({ ...(sitData as any), ...ownerFields } as SitData);
+      setInitialLogementOverride(ownerFields.logement_override || "");
+      setInitialAnimauxOverride(ownerFields.animaux_override || "");
 
       const ownerData = ownerRes.data?.[0] ?? null;
       const propertyData = propRes.data?.[0] ?? null;
-      // SEC1 : repli sur la vue membre quand la ligne complète n'est pas lisible.
-      let ownerProfileData: any = ownerProfRes.data?.[0] ?? null;
-      if (!ownerProfileData) {
-        const { data: memberRow } = await supabase
-          .from("member_owner_profiles" as any)
-          .select("*")
-          .eq("user_id", sitData.user_id)
-          .maybeSingle();
-        ownerProfileData = memberRow ?? null;
-      }
+      const reviewRows = (reviewsRes.data ?? []) as any[];
+      const reviewerIds = Array.from(new Set(
+        reviewRows.map((r: any) => r.reviewer_id).filter(Boolean),
+      )) as string[];
+      const fullPets = (fullPetsRes as any)?.data as any[] | null;
+
+      // Seconde vague, en parallèle : ce qui dépend de la première.
+      const [memberRes, locationLabel, revProfsRes, safePetsRes] = await Promise.all([
+        // SEC1 : repli sur la vue membre quand la ligne complète n'est pas lisible.
+        ownerProfRes.data?.[0]
+          ? Promise.resolve({ data: null })
+          : supabase
+              .from("member_owner_profiles" as any)
+              .select("*")
+              .eq("user_id", sitData.user_id)
+              .maybeSingle(),
+        // Lot L1 : libellé de localisation jamais vide (src/lib/sitLocation.ts).
+        loadSitLocationLabel(sitData as any, ownerData as any),
+        // Hydratation RLS-safe des reviewers via la vue publique.
+        reviewerIds.length > 0
+          ? supabase
+              .from("public_profiles")
+              .select("id, first_name, avatar_url")
+              .in("id", reviewerIds)
+          : Promise.resolve({ data: null }),
+        // Repli anonyme : projection EXPLICITE, jamais select("*"). Un star
+        // sur une vue ne prouve rien (special_needs en était absent avant le
+        // 20/08/2026, ce qui rendait evalSpecialNeeds muet pour tout
+        // visiteur anonyme). Verrou : affinity-input-parity.test.ts exige
+        // species, special_needs et breed ici.
+        propertyData && !(fullPets && fullPets.length > 0)
+          ? supabase
+              .from("public_pets" as any)
+              .select("id, property_id, species, breed, name, age, photo_url, character, activity_level, alone_duration, walk_duration, special_needs")
+              .eq("property_id", propertyData.id)
+          : Promise.resolve({ data: null }),
+      ]);
+
+      const ownerProfileData: any = ownerProfRes.data?.[0] ?? (memberRes as any)?.data ?? null;
 
       // Injecter les photos owner_gallery dans property pour le hero.
       // Fallback géo : si aucune photo (owner_gallery + property.photos vides),
@@ -246,8 +302,6 @@ const SitDetail = () => {
       const baseOwner = ownerData && (sitCity || (sitCountry && sitCountry !== "FR"))
         ? { ...ownerData, city: sitCity || ownerData.city, country: sitCountry || (ownerData as any).country || "FR" }
         : ownerData;
-      // Lot L1 : libellé de localisation jamais vide (src/lib/sitLocation.ts).
-      const locationLabel = await loadSitLocationLabel(sitData as any, ownerData as any);
       const effectiveOwner = baseOwner ? { ...baseOwner, location_label: locationLabel } : baseOwner;
 
       setOwner(effectiveOwner);
@@ -266,18 +320,9 @@ const SitDetail = () => {
             }
           : null,
       );
-      // Hydratation RLS-safe des reviewers via la vue publique.
-      const reviewRows = (reviewsRes.data ?? []) as any[];
-      const reviewerIds = Array.from(new Set(
-        reviewRows.map((r: any) => r.reviewer_id).filter(Boolean),
-      )) as string[];
       if (reviewerIds.length > 0) {
-        const { data: revProfs } = await supabase
-          .from("public_profiles")
-          .select("id, first_name, avatar_url")
-          .in("id", reviewerIds);
         const revMap = new Map<string, any>();
-        (revProfs ?? []).forEach((p: any) => revMap.set(p.id, { first_name: p.first_name, avatar_url: p.avatar_url }));
+        (((revProfsRes as any)?.data ?? []) as any[]).forEach((p: any) => revMap.set(p.id, { first_name: p.first_name, avatar_url: p.avatar_url }));
         reviewRows.forEach((r: any) => {
           r.reviewer = r.reviewer_id ? revMap.get(r.reviewer_id) ?? null : null;
         });
@@ -294,52 +339,16 @@ const SitDetail = () => {
       }
 
       if (propertyData) {
-        // Try full pets first (owner / admin / accepted sitter); fall back to public_pets view for general viewers
-        const { data: fullPets } = await supabase
-          .from("pets")
-          .select("*")
-          .eq("property_id", propertyData.id);
-        if (fullPets && fullPets.length > 0) {
-          setPets(fullPets);
-        } else {
-          // Repli anonyme : projection EXPLICITE, jamais select("*"). Un star
-          // sur une vue ne prouve rien (special_needs en était absent avant le
-          // 20/08/2026, ce qui rendait evalSpecialNeeds muet pour tout
-          // visiteur anonyme). Verrou : affinity-input-parity.test.ts exige
-          // species, special_needs et breed ici.
-          const { data: safePets } = await supabase
-            .from("public_pets" as any)
-            .select("id, property_id, species, breed, name, age, photo_url, character, activity_level, alone_duration, walk_duration, special_needs")
-            .eq("property_id", propertyData.id);
-          setPets((safePets as any) || []);
-        }
+        if (fullPets && fullPets.length > 0) setPets(fullPets);
+        else setPets((((safePetsRes as any)?.data) as any) || []);
       }
 
-      // L'URL peut porter un slug : les requêtes par sit_id exigent l'UUID réel.
-      const sitId = (sitData as any).id as string;
-      const { data: countRows } = await supabase.rpc("get_sit_application_counts", {
-        p_sit_id: sitId,
-      });
-      const counts = countRows?.[0];
+      const counts = (countRes as any)?.data?.[0];
       setAppCount(counts?.app_count || 0);
       setPendingAppCount(counts?.pending_app_count || 0);
 
-      if (user) {
-        const [spRes, appRes, reviewRes] = await Promise.all([
-          supabase.from("sitter_profiles").select("*").eq("user_id", user.id).limit(1),
-          supabase
-            .from("applications")
-            .select("id, status, created_at, viewed_at")
-            .eq("sit_id", sitId)
-            .eq("sitter_id", user.id)
-            .limit(1),
-          supabase
-            .from("reviews")
-            .select("id")
-            .eq("sit_id", sitId)
-            .eq("reviewer_id", user.id)
-            .limit(1),
-        ]);
+      if (viewerReads) {
+        const [spRes, appRes, reviewRes] = viewerReads as any[];
         setSitterProfile(spRes.data?.[0] ?? null);
         if (appRes.data?.[0]) {
           setHasApplied(true);
