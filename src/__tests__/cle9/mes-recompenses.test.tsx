@@ -158,11 +158,12 @@ describe("rendu et branchements", () => {
     expect(read("src/components/layout/BackButton.tsx")).toContain('{!inline && <span className="text-sm hidden min-[380px]:inline">Retour</span>}');
   });
 
-  it("tableau de bord : un seul bloc du jeu, en tête de la colonne de droite", () => {
+  it("tableau de bord : un seul bloc du jeu, en tête de la colonne de droite à l'ordinateur (CLE10b : après le récit au téléphone)", () => {
     for (const [f, role] of [["OwnerDashboard", "owner"], ["SitterDashboard", "sitter"]] as const) {
       const s = read(`src/components/dashboard/${f}.tsx`);
       const rail = s.indexOf("const railContent = (");
-      const keys = s.indexOf(`<DashboardBlock block="keys" space="${role}"`);
+      expect(s.indexOf(`<DashboardBlock block="keys" space="${role}"`), f).toBeGreaterThan(0);
+      const keys = s.indexOf("{isDesktopRail && keysBlock}");
       expect(keys, f).toBeGreaterThan(rail);
       expect(keys, f).toBeLessThan(s.indexOf(`block="next_step" space="${role}"`));
       expect(s, f).not.toContain("KeysWeekIdea");

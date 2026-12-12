@@ -424,10 +424,14 @@ const OwnerDashboard = () => {
   // Lot D5 : mesure par bloc, même découpage sur ordinateur et téléphone.
   const blockLayout = isDesktopRail ? "desktop" as const : "phone" as const;
 
+  /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
+  const keysBlock = (
+    <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="owner" /><KeysWelcome /></div></DashboardBlock>
+  );
   const railContent = (
     <>
       {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}
-      <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="owner" /><KeysWelcome /></div></DashboardBlock>
+      {isDesktopRail && keysBlock}
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
       
       {ownerNextStepRail && (
@@ -631,6 +635,8 @@ const OwnerDashboard = () => {
               </div>
               </DashboardBlock>
             )}
+
+            {!isDesktopRail && keysBlock}
 
             {/* Plafond de candidatures, seulement quand il s'applique */}
             <DashboardBlock block="cap" space="owner" layout={blockLayout}>

@@ -314,26 +314,28 @@ function QuestLine({ quest }: { quest: MemberQuest }) {
   const href = done ? null : questHref(quest);
   const why = questWhy(quest);
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#EADFCD] py-3.5" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
-      <div className="min-w-0 flex-1 basis-[240px]">
+    <li className="grid grid-cols-1 gap-x-5 gap-y-2.5 border-b border-[#EADFCD] py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
+      <div className="min-w-0">
         <p className={`text-[15.5px] font-semibold leading-snug ${done ? "text-muted-foreground line-through" : "text-foreground"}`}>
           {quest.title}
           {done && <span className="sr-only"> : faite</span>}
         </p>
         {why && !done && <p className="mt-0.5 text-[13.5px] leading-snug text-[#524E47]">{why}</p>}
       </div>
-      <strong className="font-heading text-[17px] font-semibold" style={{ color: BROWN }}>+{quest.points} points</strong>
+      <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-1.5">
+      <strong className="whitespace-nowrap font-heading text-[17px] font-semibold" style={{ color: BROWN }}>+{quest.points} points</strong>
       {href ? (
         <Link
           to={href}
           onClick={() => trackEvent("keys_quest_clicked", { source: CARNET_PATH, metadata: { code: quest.code, rank: quest.rank } })}
-          className="inline-flex min-h-11 items-center rounded-full border border-primary px-4 text-[14px] font-semibold text-primary no-underline hover:bg-primary/5"
+          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-primary px-4 text-[14px] font-semibold text-primary no-underline hover:bg-primary/5"
         >
           {quest.cta_label}
         </Link>
       ) : (
         <span className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary">C'est fait</span>
       )}
+      </div>
     </li>
   );
 }

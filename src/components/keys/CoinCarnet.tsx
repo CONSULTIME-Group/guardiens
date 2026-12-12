@@ -97,6 +97,9 @@ export function StampWithPostmark({ region, ring, center, size = 92, color }: { 
 const ROTATIONS = [-8, 5, -3, 7, -6, 4, -2, 6, -5, 3, -7, 2];
 
 /** Cercles de la saison : encrés quand un geste a compté. */
+/** Lot CLE10b : cercle vide lisible sur le papier crème comme sur le beige du défi (#8F7D66). */
+export const EMPTY_CIRCLE = "#8F7D66";
+
 export function SeasonCircles({ target, done, size = 26 }: { target: number; done: number; size?: number }) {
   const c = seasonCircles(target, done);
   if (!c) {
@@ -122,7 +125,7 @@ export function SeasonCircles({ target, done, size = 26 }: { target: number; don
           <span
             key={i}
             className="rounded-full"
-            style={{ width: size, height: size, border: `1.5px dashed ${i === c.filled ? INK : "#CDBFAE"}` }}
+            style={{ width: size, height: size, border: `2px dashed ${i === c.filled ? INK : EMPTY_CIRCLE}` }}
           />
         ),
       )}
