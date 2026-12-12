@@ -6,6 +6,8 @@ export interface AssociationPhoto {
   alt?: string | null;
   hosting: "external" | "storage";
   original_url?: string | null;
+  /** Chemin dans le bucket privé association-photos (lot ASSO4), pour signer à nouveau. */
+  storage_path?: string | null;
 }
 
 export interface AssociationKeyFigure {
