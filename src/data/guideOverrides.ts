@@ -3,7 +3,8 @@
  * (lots SEO du 01/10/2026), puis nice, toulon, rouen, saint-etienne, villeurbanne,
  * pau, quimper, valence, colmar, thonon-les-bains (lot GFMT1, 07/12/2026, groupe
  * test ; témoins inchangés : aix-les-bains, roanne, echirolles, carpentras,
- * romans-sur-isere, saint-chamond, bourg-en-bresse, annemasse, frejus, begles).
+ * romans-sur-isere, saint-chamond, bourg-en-bresse, annemasse, frejus, begles),
+ * puis paris, nantes, chambery (lot GFMT2, 12/12/2026, groupe à part).
  *
  * Les lignes de city_guides et city_guide_places restent intactes en base.
  * Ce fichier ne fait que deux choses pour ces guides :
@@ -563,6 +564,217 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
       },
       "a5e4d608-b1dd-43cd-aa78-e0fd5ecda4af": C, "beaf95cf-ed8e-4b37-8930-5f4b9c530b69": C,
       "c38bb720-3f41-4cb3-8c92-e8d516d8fb86": C, "1083e620-d47b-4890-979c-fd644eedf388": C, "00b3d8fe-e08b-47a8-aab5-15e2dd627232": C,
+    },
+  },
+
+  // Lot GFMT2 (12/12/2026) : trois grandes villes au format sourcé, groupe à part de GFMT1.
+  // Marseille attend la lecture de sa source officielle (pages marseille.fr en JavaScript).
+  paris: {
+    metaTitle: "Où promener son chien à Paris : jardins, parcs à chiens, règles",
+    metaDescription: "165 espaces verts ouverts aux chiens en laisse, 45 espaces canins sans laisse, espaces de liberté des bois : les règles à Paris, sourcées.",
+    h1: "Où promener son chien à Paris : jardins, parcs à chiens et règles",
+    intro: "À Paris, votre chien entre tenu en laisse dans 165 espaces verts, où il circule dans les allées, hors pelouses et massifs. Pour courir sans laisse, la Ville recense 45 espaces canins, et des espaces de liberté de plus d'un hectare dans les bois de Boulogne et de Vincennes.",
+    idealFor: "Utile pour un gardien qui découvre Paris ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui dans l'espace public et dans les espaces verts ouverts aux chiens, allées seulement. Sans laisse : les 45 espaces canins et les espaces de liberté des bois de Boulogne et de Vincennes.",
+    leashRuleSource: "Ville de Paris",
+    sources: [
+      { label: "Les chiens à Paris, Ville de Paris (page mise à jour le 2 septembre 2026)", url: "https://www.paris.fr/pages/les-chiens-a-paris-33527" },
+    ],
+    keyPoints: [
+      "Espaces verts : 165 jardins accueillent les chiens tenus en laisse, dans les allées, hors pelouses et massifs.",
+      "Depuis décembre 2025 : parc Monceau (8e), square de la place Pasdeloup (11e) et parc de Bercy (12e) ouverts aux chiens.",
+      "Sans laisse : 45 espaces canins, et des espaces de liberté de plus d'un hectare dans les bois de Boulogne et de Vincennes.",
+      "Lieux fermés aux chiens : cimetières (chiens guides et d'assistance admis) et Petite Ceinture. Dans le métro et le RER, grands chiens en laisse et muselés.",
+      "Déjections : 135 € d'amende quand elles restent sur la voie publique.",
+    ],
+    places: {
+      "d1654735-6700-40b0-918c-fa226cf65ddd": {
+        description: "Espace canin référencé dans OpenStreetMap. La Ville de Paris compte 45 espaces canins où le chien évolue sans laisse, horaires sur l'affichage à l'entrée.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: false,
+      },
+      "b511eab4-efb2-4045-9703-adcc23ff7a5c": {
+        description: "Espace canin référencé dans OpenStreetMap. La Ville de Paris compte 45 espaces canins où le chien évolue sans laisse, horaires sur l'affichage à l'entrée.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: false,
+      },
+      "c81d4fdc-0240-4378-8ffd-a2a896bb858c": {
+        description: "Espace canin référencé dans OpenStreetMap. La Ville de Paris compte 45 espaces canins où le chien évolue sans laisse, horaires sur l'affichage à l'entrée.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: false,
+      },
+      "636dadfc-ce71-47f8-a237-5a17b71250c7": {
+        description: "Jardin de la Ville de Paris. Le panneau d'entrée indique s'il fait partie des 165 espaces verts ouverts aux chiens tenus en laisse.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "e6077cbd-d526-41c9-9ee3-8b325182bfd6": {
+        description: "Jardin de la Ville de Paris. Le panneau d'entrée indique s'il fait partie des 165 espaces verts ouverts aux chiens tenus en laisse.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "39afee2b-5a96-43d6-83fe-aeccdcdd8b63": {
+        description: "Promenade en ville. La laisse est obligatoire dans l'espace public, selon la Ville de Paris.",
+        tips: "Gardez le chien près de vous : passage partagé avec les promeneurs.",
+        leash_required: true,
+      },
+      "6746bda4-cbad-4dd7-8d1c-0377f945cfe0": {
+        description: "Promenade en ville. La laisse est obligatoire dans l'espace public, selon la Ville de Paris.",
+        tips: "Gardez le chien près de vous : passage partagé avec les promeneurs.",
+        leash_required: true,
+      },
+      "08c8dbe1-e3e4-40b2-8bf9-7c1c1c85bb85": {
+        description: "Promenade en ville. La laisse est obligatoire dans l'espace public, selon la Ville de Paris.",
+        tips: "Gardez le chien près de vous : passage partagé avec les promeneurs.",
+        leash_required: true,
+      },
+      "5978f8c6-dbdb-490d-ae70-7f210525e21c": {
+        description: "Promenade en ville. La laisse est obligatoire dans l'espace public, selon la Ville de Paris.",
+        tips: "Gardez le chien près de vous : passage partagé avec les promeneurs.",
+        leash_required: true,
+      },
+      "13c23254-2501-42d4-bca9-aa9d9983df0c": C, "7783cd9e-e992-498f-9e04-289c9dbc72b0": C, "e5b1b7b4-2af4-41ae-999b-8790a07436a0": C,
+      "616c10fc-c371-4402-afd2-164cc9f9492f": C, "4aeeb2eb-7f46-4369-b16b-b3f359a79921": C, "32e16a38-9e8f-44fa-886a-646a328c1bb6": C,
+      "88b1291d-b7c7-40de-9f69-9cc0ce62847c": C, "a481c81a-f2d7-4c05-864b-ad175e6e8309": C, "c91a3d65-f7a7-41c8-9f09-8e6328d21bb6": C,
+      "ff7a14ae-89d4-4705-aaa4-13bebf81d73e": C, "89775ae8-6d0c-47c5-80dd-19e04cf5bfdb": C, "2bc68a7b-c4e6-4e24-b4f3-6a38066bd4f4": C,
+    },
+  },
+
+  nantes: {
+    metaTitle: "Où promener son chien à Nantes : parcs à chiens, jardins, règles",
+    metaDescription: "88 parcs sur 131 ouverts aux chiens en laisse, 12 caniparcs sans laisse, laisse de 1,50 m, 43 parcs réservés : les règles à Nantes, sourcées.",
+    h1: "Où promener son chien à Nantes : parcs à chiens, jardins et règles",
+    intro: "À Nantes, 88 des 131 parcs, squares et jardins accueillent les chiens tenus en laisse, ainsi que 8 bois et 8 vallées. Pour courir librement, la Ville compte 12 caniparcs, dont deux au Grand-Blottereau et d'autres au parc du Croissant, à la Crapaudine, à Procé et à la Beaujoire.",
+    idealFor: "Utile pour un gardien qui découvre Nantes ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui dans les parcs ouverts aux chiens : laisse de 1,50 m au plus dans les espaces verts clos et fréquentés, longe de 3 m et plus accrochée au harnais dans les espaces ouverts ou aux heures calmes. Sans laisse : les 12 caniparcs.",
+    leashRuleSource: "Nantes Métropole",
+    sources: [
+      { label: "Promener son chien à Nantes, Nantes Métropole (page mise à jour le 19 novembre 2026)", url: "https://metropole.nantes.fr/mes-services-mon-quotidien/promener-son-chien-a-nantes" },
+    ],
+    keyPoints: [
+      "Parcs ouverts aux chiens : 88 parcs, squares et jardins sur 131, plus 8 bois et 8 vallées, chien tenu en laisse.",
+      "Sans laisse : 12 caniparcs, dont deux au Grand-Blottereau, et au parc du Croissant, à la Crapaudine, à Procé et à la Beaujoire.",
+      "Parcs réservés aux promeneurs : 43, dont le Jardin extraordinaire, l'île de Versailles et l'Arboretum du Cimetière-Parc (chiens-guides admis).",
+      "Aires de jeux : chiens à l'extérieur des espaces verts qui ont une aire de jeux non clôturée, un jardin d'enfants ou une pataugeoire.",
+      "Déjections : 248 distributeurs de sacs, 35 € d'amende pour une déjection laissée sur place.",
+    ],
+    places: {
+      "12eb14fe-ae44-4220-846a-d5a8394c9a1c": {
+        description: "Espace canin référencé dans OpenStreetMap. Nantes compte 12 caniparcs où le chien court sans laisse, règles sur l'affichage à l'entrée.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: false,
+      },
+      "ca2f5553-2631-4113-9615-62beb65ef8be": {
+        description: "Espace canin référencé dans OpenStreetMap. Nantes compte 12 caniparcs où le chien court sans laisse, règles sur l'affichage à l'entrée.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: false,
+      },
+      "fe4d262a-3c16-4ecb-a1f8-38559e659bed": {
+        description: "Espace vert de Nantes. Le panneau d'entrée indique s'il fait partie des 88 parcs, squares et jardins ouverts aux chiens tenus en laisse.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "2e35343e-7d13-47ec-ab23-ea0fe4c66606": {
+        description: "Espace vert de Nantes. Le panneau d'entrée indique s'il fait partie des 88 parcs, squares et jardins ouverts aux chiens tenus en laisse.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "d1a051b7-fca2-4b18-a0bc-75c5be8d4c99": {
+        description: "Chemin de promenade référencé dans OpenStreetMap. Les règles pour les chiens figurent sur place.",
+        tips: "Gardez le chien près de vous : chemin partagé avec les promeneurs et les vélos.",
+        leash_required: null,
+      },
+      "e68aa670-35c4-46ab-86d4-21261380fd1d": {
+        description: "Chemin de promenade référencé dans OpenStreetMap. Les règles pour les chiens figurent sur place.",
+        tips: "Gardez le chien près de vous : chemin partagé avec les promeneurs et les vélos.",
+        leash_required: null,
+      },
+      "bd05a694-a2ad-44fe-9c29-b412862331ab": {
+        description: "Chemin de promenade référencé dans OpenStreetMap. Les règles pour les chiens figurent sur place.",
+        tips: "Gardez le chien près de vous : chemin partagé avec les promeneurs et les vélos.",
+        leash_required: null,
+      },
+      "37e1e9e4-63c2-40dc-8294-15b6f8f3e11b": {
+        description: "Chemin de promenade référencé dans OpenStreetMap. Les règles pour les chiens figurent sur place.",
+        tips: "Gardez le chien près de vous : chemin partagé avec les promeneurs et les vélos.",
+        leash_required: null,
+      },
+      "b2023bd1-3ee1-455e-8397-a2360d7a10d5": C, "1da3cb5b-5168-4f08-b030-60389df51d53": C, "a36f5488-e7d3-4e1b-bef1-13899c1c9ee2": C,
+      "a65acdfb-443f-40a4-bdb0-ae1e18bfeb36": C, "fa18ec83-17e9-4cef-a410-ad0ef2d48da1": C, "c6991b3b-49f0-40ab-9b5e-ca2998bbd9ff": C,
+      "e2b97d2b-f67b-42e8-8068-d1256609795f": C, "392197c7-0a21-46a9-936e-1e40a69e83dc": C, "011a9b7d-423d-40f2-82a7-d800d3e827a3": C,
+      "247a8136-5b09-4a49-a40e-ee7933d9e952": C, "fbad8d6f-cd88-4d19-9721-9e195f5d52a6": C, "362839c4-7d71-4452-b4f0-3ddbd7764365": C,
+      "50260eef-cef0-4aff-bf1d-548452dca744": C,
+    },
+  },
+
+  chambery: {
+    metaTitle: "Où promener son chien à Chambéry : parcs, balades, règles",
+    metaDescription: "Règles de chaque parc sur l'affichage à l'entrée, cadre national de la laisse, espace canin, chemins de promenade : sortir avec un chien à Chambéry.",
+    h1: "Où promener son chien à Chambéry : parcs, balades et règles",
+    intro: "À Chambéry, la règle de chaque parc se lit sur l'affichage à l'entrée. Partout, le cadre national s'applique : le chien reste sous la surveillance effective de son maître, à portée de voix, et le maire peut fermer certains lieux aux chiens, même tenus en laisse.",
+    idealFor: "Utile pour un gardien qui découvre Chambéry ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Selon l'affichage de chaque parc et les arrêtés de la Ville. Partout, le chien reste sous la surveillance effective de son maître (cadre national).",
+    leashRuleSource: "Service-Public.fr, fiche F35062",
+    sources: [
+      { label: "Peut-on promener son chien sans laisse ? Service-Public.fr (fiche F35062)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F35062" },
+      { label: "Sites de propreté canine, Ville de Chambéry (jeu de données mis à jour le 9 décembre 2022)", url: "https://www.data.gouv.fr/datasets/sites-de-proprete-canine-chambery" },
+    ],
+    keyPoints: [
+      "Parcs de la ville : règles pour les chiens à lire sur l'affichage à l'entrée de chaque parc.",
+      "Divagation : un chien hors de portée de voix, ou à plus de 100 mètres de son maître, est considéré comme divaguant (cadre national).",
+      "Catégories : chiens de 1re et de 2e catégorie tenus en laisse par une personne majeure et muselés sur la voie publique (cadre national).",
+      "Propreté : la Ville recense des canisites et des distributeurs de sacs (jeu de données de décembre 2022).",
+    ],
+    places: {
+      "6a81429f-f55c-49eb-a8bd-d2403e26c745": {
+        description: "Espace canin référencé dans OpenStreetMap, à 6,9 km du centre. Règles et horaires sur l'affichage à l'entrée.",
+        tips: "L'affichage à l'entrée fait foi.",
+        dogs_welcome: true,
+        leash_required: null,
+      },
+      "aa7911be-5857-4003-a364-f32e9ef071c7": {
+        description: "Parc de la ville. Les règles pour les chiens figurent à l'entrée du parc.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "e3448f40-17d3-4cac-87f6-b9d762a0e2b9": {
+        description: "Parc de la ville. Les règles pour les chiens figurent à l'entrée du parc.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "e3ea6d73-cad0-4b3e-a1aa-00b4d52bfd0d": {
+        description: "Parc de la ville. Les règles pour les chiens figurent à l'entrée du parc.",
+        tips: "L'affichage à l'entrée fait foi.",
+        leash_required: null,
+      },
+      "1ae5a168-f030-4f06-8095-1f4f50e4494a": {
+        description: "Chemin de promenade référencé dans OpenStreetMap. Les règles pour les chiens figurent sur place.",
+        tips: "Gardez le chien près de vous : chemin partagé avec les promeneurs.",
+        leash_required: null,
+      },
+      "764d6b08-0965-43b5-93e8-bf1b882c8117": {
+        description: "Chemin de promenade référencé dans OpenStreetMap. Les règles pour les chiens figurent sur place.",
+        tips: "Gardez le chien près de vous : chemin partagé avec les promeneurs.",
+        leash_required: null,
+      },
+      "8ab393dd-ade8-42ef-91b1-7ba4a63ac407": {
+        description: "Chemin de promenade référencé dans OpenStreetMap. Les règles pour les chiens figurent sur place.",
+        tips: "Gardez le chien près de vous : chemin partagé avec les promeneurs.",
+        leash_required: null,
+      },
+      "86819a1e-fb21-4756-afc6-d3a8a1038d55": {
+        description: "Chemin de promenade référencé dans OpenStreetMap. Les règles pour les chiens figurent sur place.",
+        tips: "Gardez le chien près de vous : chemin partagé avec les promeneurs.",
+        leash_required: null,
+      },
+      "ed392922-9158-4750-b08e-9564264b3989": C, "3d7afdae-3aef-4107-9523-e8c8e66c2e01": C, "d0aea2e1-5c58-4f66-b49d-fb53fdda4566": C,
+      "46eff119-062d-4aad-99da-e510b6727b4e": C, "f71c4052-66cf-4956-ba0b-8858339c41c3": C, "114e5c1e-2e88-43ff-807f-066a3c18e8a7": C,
+      "3b0f69f6-b0fe-4cf8-b448-61681c62938f": C,
     },
   },
 };

@@ -1086,6 +1086,8 @@ export const CURATED_SLUGS = [
   // Lot GFMT1 (07/12/2026), groupe test.
   "nice", "toulon", "rouen", "saint-etienne", "villeurbanne",
   "pau", "quimper", "valence", "colmar", "thonon-les-bains",
+  // Lot GFMT2 (12/12/2026), groupe à part.
+  "paris", "nantes", "chambery",
 ] as const;
 
 const KEPT_TAGS = [
