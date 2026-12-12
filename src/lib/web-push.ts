@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { validatePushEndpoint } from '../../supabase/functions/_shared/web-push/endpoint.ts';
 
 export interface PushPreferences { messages: boolean; applications: boolean; nearbySits?: boolean }
 export interface PushState extends PushPreferences {
@@ -248,6 +249,12 @@ export async function enablePush(userId: string, config: PushConfig, prefs: Push
   const existing = await reg.pushManager.getSubscription();
   if (existing) await existing.unsubscribe().catch(() => false);
   const sub = await bounded(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }));
+  // Lot ERRFIX du 12/12 : une adresse que le serveur refuserait (Edge sur Windows)
+  // ne part pas : aucun appel 400, l'abonnement local est retiré.
+  if (!validatePushEndpoint(sub.endpoint).ok) {
+    await sub.unsubscribe().catch(() => false);
+    throw new Error('push_unavailable');
+  }
   try {
     // L'ancienne ligne de cet appareil part d'abord : elle compte dans le plafond de 5 appareils actifs.
     if (previousId) await api(userId, { action: 'unsubscribe', subscription_id: previousId }).catch(() => undefined);
@@ -462,6 +469,10 @@ async function attachDevice(userId: string, sub: PushSubscription, prefs: PushPr
   // Adresse connue et différente : l'ancienne ligne est obsolète. Adresse
   // inconnue (appareil inscrit avant N1) : rien n'est retiré avant la réponse.
   const stored = readLocal(PUSH_ENDPOINT_KEY);
+  if (!validatePushEndpoint(sub.endpoint).ok) {
+    await bounded(sub.unsubscribe()).catch(() => false);
+    return { kind: 'failed' };
+  }
   const changed = Boolean(previousId && stored && stored !== sub.endpoint);
   if (changed && previousId) await api(userId, { action: 'unsubscribe', subscription_id: previousId }).catch(() => undefined);
   try {
