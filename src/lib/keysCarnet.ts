@@ -22,6 +22,31 @@ export const CARNET_LABEL = "Centre de récompenses";
 export const REWARDS_INTRO =
   "Chaque garde, coup de main ou avis vous rapporte des points. Les points font monter votre grade, celui que les membres voient à côté de votre prénom.";
 
+/** Lot CLE10b (retour du 13/12 : « on ne sait plus comment obtenir des points, ni à quoi ils servent ») : trois repères sous le titre. */
+export const HOW_IT_WORKS: ReadonlyArray<{ key: string; title: string; text: string; href: string; link: string }> = [
+  {
+    key: "gagner",
+    title: "Gagner des points",
+    text: "Une garde réalisée rapporte 30 points, un avis 10, un coup de main 15, une première annonce 40. Trois gestes proposés chaque semaine ajoutent un bonus.",
+    href: "#guide-points",
+    link: "Tout le barème",
+  },
+  {
+    key: "grade",
+    title: "Monter en grade",
+    text: "Les points, plus quelques gestes confirmés par d'autres membres, font passer d'une clé à la suivante, de Nouvelle tête à Maire de cœur.",
+    href: "#trousseau",
+    link: "Voir les six clés",
+  },
+  {
+    key: "servir",
+    title: "À quoi ça sert",
+    text: "Votre grade s'affiche à côté de votre prénom, sur votre profil et vos candidatures : un repère de confiance pour les autres membres. Cartes, timbres et ménagerie se montrent sur votre profil, pour le plaisir.",
+    href: "#album",
+    link: "Voir ma collection",
+  },
+];
+
 /** Sous le trousseau. */
 export const GRADE_RULE =
   "Un geste confirmé, c'est une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue ou une balade publiée.";

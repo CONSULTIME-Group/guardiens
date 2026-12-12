@@ -163,6 +163,8 @@ function CardTile({ c, selected, onToggle, disabled, extra = false }: { c: Rewar
         <span className="text-[14px] font-semibold text-foreground">{c.titre}</span>
         {c.new && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">Nouvelle</span>}
       </div>
+      {/* Lot CLE10b : une carte gagnée garde la trace de ce qui l'a donnée. */}
+      {c.condition && <p className="mt-1 text-[12.5px] leading-snug text-[#524E47]" data-testid={`reward-card-how-${c.code}`}>{c.condition}</p>}
       <label className="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[12.5px] text-foreground">
         <input
           type="checkbox"

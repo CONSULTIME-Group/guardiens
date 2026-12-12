@@ -25,6 +25,14 @@ describe("CLE10b : affichage du centre de récompenses et des tableaux de bord",
     expect(s).not.toContain("basis-[240px]");
   });
 
+  it("titre de page en grand, trois repères pour gagner des points et comprendre le grade, carte gagnée avec sa condition", () => {
+    const r = read("src/components/keys/Rewards.tsx");
+    expect(r).toMatch(/<h1 className="font-heading text-\[32px\]/);
+    expect(r).toContain('data-testid="rewards-how"');
+    expect(read("src/lib/keysCarnet.ts")).toContain("Une garde réalisée rapporte 30 points");
+    expect(read("src/pages/Recompenses.tsx")).toContain("reward-card-how-");
+  });
+
   it("dessine les cercles vides du défi assez foncés pour être vus", () => {
     expect(EMPTY_CIRCLE).toBe("#8F7D66");
     expect(read("src/components/keys/CoinCarnet.tsx")).toContain("2px dashed");
