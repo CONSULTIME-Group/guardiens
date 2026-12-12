@@ -53,6 +53,12 @@ describe("ordre de la page", () => {
     expect(page).toContain("Proposez-la");
   });
 
+  it("lot GUIDE2b : la carte reste quand la catégorie choisie n'a aucune position", () => {
+    expect(page).toContain("filteredWithCoords.length > 0 ? filteredWithCoords : allWithCoords");
+    expect(page).toContain('data-testid="guide-map-note"');
+    expect(page).toMatch(/<GuideMapLazy[\s\S]{0,400}bare/);
+  });
+
   it("toutes les adresses restent dans la page, repliées au téléphone", () => {
     expect(page).toContain("max-lg:max-h-[640px]");
     expect(page).toContain('data-testid="guide-places-more"');

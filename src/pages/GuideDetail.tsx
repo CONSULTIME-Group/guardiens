@@ -255,7 +255,12 @@ const GuideDetail = () => {
   );
 
   const categories = [...new Set(filteredPlaces.map((p) => p.category))];
-  const placesWithCoords = filteredPlaces.filter((p) => p.latitude && p.longitude);
+  // Lot GUIDE2b : la carte reste en place quand la catégorie choisie n'a aucune position
+  // (elle montre alors toutes les adresses situées).
+  const allWithCoords = places.filter((p) => p.latitude && p.longitude);
+  const filteredWithCoords = filteredPlaces.filter((p) => p.latitude && p.longitude);
+  const placesWithCoords = filteredWithCoords.length > 0 ? filteredWithCoords : allWithCoords;
+  const catWithoutPins = !!activeCat && filteredWithCoords.length === 0 && allWithCoords.length > 0;
   // Vrai uniquement si la page contient encore des lieux commerciaux verifies.
   // Les 83 guides desormais sans veto/animalerie/cafe/restaurant passent sur un titre nature.
   const hasCommercialPlaces = places.some((p) =>
@@ -537,13 +542,19 @@ const GuideDetail = () => {
         <div className="max-w-5xl mx-auto mt-4 grid gap-6 px-4 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-8">
           {/* Map (chargée à la demande, sans bloquer le LCP ni le SEO) */}
           {placesWithCoords.length > 0 && (
-            <div className="lg:sticky lg:top-6 [&>div]:mb-0 [&>div]:max-w-none [&>div]:px-0">
+            <div className="lg:sticky lg:top-6">
               <Suspense fallback={<div className="h-[300px] sm:h-[400px] bg-muted animate-pulse rounded-xl" />}>
                 <GuideMapLazy
                   places={placesWithCoords.map(p => ({ id: p.id, name: p.name, category: p.category, latitude: p.latitude!, longitude: p.longitude!, tips: p.tips }))}
-                  categories={categories}
+                  categories={catWithoutPins ? allCategories : categories}
+                  bare
                 />
               </Suspense>
+              {catWithoutPins && (
+                <p className="mt-3 text-[13.5px] font-medium text-foreground" data-testid="guide-map-note">
+                  Ces adresses se lisent dans la liste. La carte montre les autres lieux du guide.
+                </p>
+              )}
               <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" data-testid="guide-places-rule">
                 {t("guide_detail.places_count", { count: places.length })}, les plus proches du centre de {guide.city}, issus d'OpenStreetMap
                 {updatedLabel ? ` et vérifiés le ${updatedLabel}` : ""}. Une adresse manque ?{" "}
