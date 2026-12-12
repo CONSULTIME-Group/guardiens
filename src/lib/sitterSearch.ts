@@ -51,17 +51,26 @@ export interface PoolRow {
 
 /** Vivier complet (pays donné, ou tous pays si null), paginé sans perte. */
 export async function fetchSitterSearchPool(country: string | null): Promise<PoolRow[]> {
-  const rows: PoolRow[] = [];
-  for (let page = 0; page < MAX_PAGES; page++) {
+  // Lot RCH12 : deux pages lues en même temps (le vivier France dépasse
+  // 1 000 gardiens depuis l'automne 2026, la seconde page attendait la première).
+  const readPage = (page: number) => {
     const from = page * SITTER_POOL_PAGE;
-    const { data, error } = await (supabase as any)
+    return (supabase as any)
       .rpc("search_sitter_pool", { p_country: country })
       .order("user_id", { ascending: true })
       .range(from, from + SITTER_POOL_PAGE - 1);
-    if (error) throw error;
-    const batch = (data ?? []) as PoolRow[];
-    rows.push(...batch);
-    if (batch.length < SITTER_POOL_PAGE) return rows;
+  };
+  const rows: PoolRow[] = [];
+  for (let page = 0; page < MAX_PAGES; page += 2) {
+    const pages = await Promise.all([readPage(page), readPage(page + 1)]);
+    for (const { error } of pages) if (error) throw error;
+    let short = false;
+    for (const { data } of pages) {
+      const batch = (data ?? []) as PoolRow[];
+      rows.push(...batch);
+      if (batch.length < SITTER_POOL_PAGE) short = true;
+    }
+    if (short) return rows;
   }
   console.warn(`[sitter-search] ${MAX_PAGES} pages lues, vivier tronqué.`);
   return rows;

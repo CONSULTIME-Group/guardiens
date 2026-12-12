@@ -230,7 +230,7 @@ export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray
     { code: "identite_verifiee", label: "Identité vérifiée", points: 30, cap: "une fois" },
     { code: "parrainage", label: "Membre parrainé qui publie ou garde", points: 25, cap: "5 par an" },
     { code: "profil_60", label: "Profil complété à 60 %", points: 20, cap: "une fois" },
-    { code: "objectif_coin", label: "Bonus du coin atteint", points: 20 },
+    { code: "objectif_coin", label: "Défi du coin réussi", points: 20 },
     { code: "carte_debloquee", label: "Carte gagnée", points: 10 },
   ] },
 ];
