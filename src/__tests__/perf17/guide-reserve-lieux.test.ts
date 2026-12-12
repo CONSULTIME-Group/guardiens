@@ -21,7 +21,7 @@ describe("perf 17, /guides/:id", () => {
     const start = src.indexOf("{!placesLoaded ? (");
     const end = src.indexOf("{/* Schema.org");
     const block = src.slice(start, end);
-    for (const k of ["essentials.length > 0", "guide_detail.search_placeholder", "categories.map", "<GuideMapLazy"]) {
+    for (const k of ["essentials.length > 0", "guide-cats", "categories.map", "<GuideMapLazy"]) {
       expect(block, k).toContain(k);
     }
   });

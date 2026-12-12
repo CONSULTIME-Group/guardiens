@@ -254,17 +254,13 @@ describe("CLE3, bloc « Vos quêtes de la semaine »", () => {
 });
 
 describe("CLE3, place fixe", () => {
-  it("en tête de la colonne principale au téléphone, de la colonne de droite à l'ordinateur, dans les deux espaces", () => {
+  it("lot CLE10 : l'idée de la semaine vit dans le bloc du jeu, un seul bloc sur le tableau de bord", () => {
     for (const [file, role] of [["OwnerDashboard", "owner"], ["SitterDashboard", "sitter"]] as const) {
       const src = readFileSync(`src/components/dashboard/${file}.tsx`, "utf8");
-      const rail = src.indexOf("const railContent = (");
-      expect(src.indexOf(`{isDesktopRail && <DashboardBlock block="quests" space="${role}"`), file).toBeGreaterThan(rail);
-      expect(src.indexOf(`{isDesktopRail && <DashboardBlock block="quests" space="${role}"`), file).toBeLessThan(src.indexOf(`block="next_step" space="${role}"`));
-      const main = src.indexOf('<div className="min-w-0 space-y-[34px] md:space-y-[52px] lg:space-y-[32px]">');
-      const phone = src.indexOf(`{!isDesktopRail && <DashboardBlock block="quests" space="${role}"`);
-      expect(phone, file).toBeGreaterThan(main);
-      expect(src.slice(main, phone).split("\n").length, file).toBeLessThanOrEqual(3);
+      expect(src, file).toContain(`<KeysCarnetBand role="${role}" />`);
+      expect(src, file).not.toContain('block="quests"');
     }
+    expect(readFileSync("src/components/keys/Carnet.tsx", "utf8")).toContain('data-testid="keys-week-idea"');
   });
 
   it("« Votre prochain geste » s'efface quand les quêtes sont là", () => {

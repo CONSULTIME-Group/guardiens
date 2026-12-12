@@ -43,7 +43,7 @@ import { pickRepublishSource } from "@/lib/ownerRepublish";
 import RailReadingsCard from "./shared/RailReadingsCard";
 import ReassuranceRailCard from "./shared/ReassuranceRailCard";
 import DashboardRail from "./shared/DashboardRail";
-import { KeysCarnetBand, KeysWeekIdea } from "@/components/keys/Carnet";
+import { KeysCarnetBand } from "@/components/keys/Carnet";
 import KeysWelcome from "@/components/keys/KeysWelcome";
 import { useRailReadings } from "@/hooks/useRailReadings";
 import { useProfileCompletionMissing } from "@/hooks/useProfileCompletionMissing";
@@ -427,9 +427,9 @@ const OwnerDashboard = () => {
   const railContent = (
     <>
       {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}
-      <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand /><KeysWelcome /></div></DashboardBlock>
+      <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="owner" /><KeysWelcome /></div></DashboardBlock>
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
-      {isDesktopRail && <DashboardBlock block="quests" space="owner" layout={blockLayout}><KeysWeekIdea role="owner" /></DashboardBlock>}
+      
       {ownerNextStepRail && (
         <DashboardBlock block="next_step" space="owner" layout={blockLayout}>
         <NextStepRailCard
@@ -531,7 +531,7 @@ const OwnerDashboard = () => {
         <div className="mx-auto w-full max-w-[720px] lg:max-w-[1160px] px-4 sm:px-5 lg:px-8 lg:grid lg:grid-cols-[minmax(0,720px)_328px] lg:gap-[48px] lg:justify-center lg:items-start">
           <div className="min-w-0 space-y-[34px] md:space-y-[52px] lg:space-y-[32px]">
             {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne principale au téléphone. */}
-            {!isDesktopRail && <DashboardBlock block="quests" space="owner" layout={blockLayout}><KeysWeekIdea role="owner" /></DashboardBlock>}
+            
             {isDesktopRail ? (
               <>
                 {/* 0. Lot N4 : Alma « Vous partez quand ? », masquée après publication et pour le témoin.

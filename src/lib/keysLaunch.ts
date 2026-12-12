@@ -17,23 +17,15 @@ export interface KeysWelcomeData {
   identite: boolean;
 }
 
-export const WELCOME_STEPS = [
-  {
-    title: "Chaque geste compte",
-    text: "Une garde, un coup de main, une sortie, une balade partagée : chacun vous rapporte des points.",
-    whisper: "Vos points restent visibles de vous seul.",
-  },
-  {
-    title: "Votre grade monte avec vous",
-    text: "De Nouvelle tête à Maire de cœur. Il s'affiche sur votre profil, avec sa clé.",
-    whisper: null,
-  },
-  {
-    title: "Des cartes et des timbres",
-    text: "Une carte pour chaque première fois, un timbre pour chaque commune. Tout vous attend dans Récompenses.",
-    whisper: null,
-  },
-] as const;
+/** Lot CLE10 : une seule feuille, personnelle. */
+export const WELCOME_EYEBROW = "Nouveau : les clés";
+export const WELCOME_CTA = "Voir mon centre de récompenses";
+
+/** « Camille, vous démarrez Visage connu » ; sans prénom, « Vous démarrez Visage connu ». */
+export function welcomeTitle(firstName: string | null | undefined, level: number): string {
+  const name = gradeDef(Math.max(1, Math.min(6, level || 1))).name;
+  return firstName ? `${firstName}, vous démarrez ${name}` : `Vous démarrez ${name}`;
+}
 
 const n = (count: number, one: string, many: string) => (count > 1 ? `vos ${count} ${many}` : `votre ${one}`);
 

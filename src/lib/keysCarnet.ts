@@ -8,33 +8,31 @@
  * membres), gagner des points (barème, idées de la semaine, coin), ma
  * collection (ménagerie, carte de France, cartes).
  */
-import { gradeDef, gradeTitle, nextGrade, type MyGrade } from "@/lib/keysGrades";
+import { GRADES, GRADE_THRESHOLDS, gradeDef, gradeTitle, nextGrade, type MyGrade } from "@/lib/keysGrades";
 import { seasonName } from "@/lib/keysCoin";
 
 export const CARNET_PATH = "/recompenses";
 /** Libellé de l'entrée : menu latéral, menu du compte, pastille, titre de page. */
-export const CARNET_LABEL = "Mes récompenses";
+export const CARNET_LABEL = "Centre de récompenses";
 
-/** Les trois temps de la page, dans l'ordre de lecture. */
-export const REWARDS_STEPS = [
-  { id: "grade", label: "Mon grade", sub: "Un repère de confiance, visible de tous les membres" },
-  { id: "gagner", label: "Gagner des points", sub: "Ce qui rapporte, et des idées pour cette semaine" },
-  { id: "collection", label: "Ma collection", sub: "Les souvenirs de vos gardes, ils se remplissent tout seuls" },
-] as const;
-export type RewardsStepId = (typeof REWARDS_STEPS)[number]["id"];
-
-/** À quoi sert la page, en deux phrases (en-tête). */
+/**
+ * Lot CLE10 (12/12/2026, maquette « Proposition v4 du 12/12 », « oui ça me
+ * plaît, go » de Jérémie) : la page se lit en quatre blocs, la valeur d'abord.
+ */
 export const REWARDS_INTRO =
-  "Chaque garde, coup de main, sortie ou avis vous rapporte des points. Avec les gestes confirmés par les membres, ils font monter votre grade : il s'affiche sur votre profil et vos candidatures, un repère de confiance pour celles et ceux qui vous confient leur maison.";
-export const REWARDS_INTRO_FUN =
-  "Vos cartes, vos timbres et votre ménagerie gardent la trace de tout ce que vous avez vécu, pour le plaisir.";
+  "Chaque garde, coup de main ou avis vous rapporte des points. Les points font monter votre grade, celui que les membres voient à côté de votre prénom.";
 
-/** Sous l'échelle des grades. */
-export const GRADE_RULE = "Chaque grade demande des points et des gestes confirmés par les membres concernés.";
+/** Sous le trousseau. */
+export const GRADE_RULE =
+  "Un geste confirmé, c'est une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue ou une balade publiée.";
+export const TROUSSEAU_SUB =
+  "Six clés, de Nouvelle tête à Maire de cœur. Votre grade est le plus haut de vos deux parcours, gardien et propriétaire.";
 
 /** Sous l'aperçu du profil. */
-export const PROFILE_PREVIEW_NOTE =
-  "Votre grade s'affiche sur votre profil et vos candidatures, vos trois cartes choisies sur votre profil. Vos points restent visibles de vous seul.";
+export const PROFILE_PREVIEW_NOTE = "Vos points restent visibles de vous seul.";
+export const PROFILE_PREVIEW_CAPTION = "Ce que voient les membres, à côté de votre prénom";
+
+export const ALBUM_SUB = "Vos animaux gardés, vos communes, et une carte pour chaque première fois.";
 
 /** Rang du grade : « Le plus haut des six grades », « Grade 2 sur 6 ». */
 export function gradeRankLine(level: number): string {
@@ -128,4 +126,134 @@ export const CARNET_BAREME: ReadonlyArray<{ key: "garde" | "annonce" | "aide" | 
 
 function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Lot CLE10 : critères du prochain grade, trousseau, barème complet   */
+/* ------------------------------------------------------------------ */
+
+export interface GradeCriterion {
+  key: "points" | "weeks" | "facts" | "families" | "published" | "owner_sits" | "returning";
+  label: string;
+  current: number;
+  target: number;
+  /** Ce qui reste, en clair ; « C'est fait » une fois le critère rempli. */
+  rest: string;
+}
+
+const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n > 1 ? many : one}`;
+const crit = (key: GradeCriterion["key"], label: string, current: number, target: number, hint = ""): GradeCriterion => {
+  const cur = Math.max(0, Math.min(current, target));
+  const left = target - cur;
+  return { key, label, current: cur, target, rest: left <= 0 ? "C'est fait" : `${fmt(left)} de plus${hint ? `, ${hint}` : ""}` };
+};
+
+/**
+ * Les critères du prochain grade, un par ligne, valeur actuelle et cible.
+ * Même choix de parcours que nextGrade : le parcours propriétaire quand le
+ * membre a une annonce publiée et que ce parcours demande moins de points.
+ */
+export function gradeCriteria(g: MyGrade): GradeCriterion[] {
+  const next = nextGrade(g);
+  if (!next) return [];
+  const s = GRADE_THRESHOLDS.sitter[next.level] as { points: number; facts?: number; families?: number; weeks?: number };
+  const o = GRADE_THRESHOLDS.owner[next.level] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
+  const useOwner = g.published && o.points < s.points;
+  const list: GradeCriterion[] = [crit("points", "Points", g.points, next.to)];
+  if (useOwner) {
+    if (o.published) list.push(crit("published", "Annonce publiée", g.published ? 1 : 0, 1));
+    if (o.ownerSits) list.push(crit("owner_sits", "Gardes avec avis chez vous", g.owner_sits, o.ownerSits));
+    if (o.returning) list.push(crit("returning", "Un gardien qui revient", g.returning_sitter ? 1 : 0, 1));
+  } else {
+    if (s.weeks) list.push(crit("weeks", "Semaines actives", g.active_weeks ?? 0, s.weeks, "un geste par semaine suffit"));
+    if (s.facts) list.push(crit("facts", "Gestes confirmés", g.facts, s.facts));
+    if (s.families) list.push(crit("families", "Familles de gestes (garde, entraide, sorties)", g.families, s.families));
+  }
+  return list;
+}
+
+export type GradePath = "sitter" | "owner";
+
+/** Les six clés d'un parcours : points demandés et condition en plus. */
+export function gradeTrack(path: GradePath): Array<{ level: number; name: string; points: number; extra: string }> {
+  return GRADES.map((d) => {
+    if (d.level === 1) return { level: 1, name: d.name, points: 0, extra: "à l'inscription" };
+    const lv = d.level as 2 | 3 | 4 | 5 | 6;
+    if (path === "sitter") {
+      const t = GRADE_THRESHOLDS.sitter[lv] as { points: number; facts?: number; families?: number; weeks?: number };
+      const extra = t.weeks ? `+ ${plural(t.weeks, "semaine active", "semaines actives")}`
+        : t.facts ? `+ ${plural(t.facts, "geste confirmé", "gestes confirmés")}${t.families ? ", dans les 3 familles" : ""}` : "";
+      return { level: lv, name: d.name, points: t.points, extra };
+    }
+    const t = GRADE_THRESHOLDS.owner[lv] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
+    const extra = t.published ? "+ une annonce publiée"
+      : t.ownerSits ? `+ ${plural(t.ownerSits, "garde avec avis", "gardes avec avis")}${t.returning ? ", un gardien qui revient" : ""}` : "";
+    return { level: lv, name: d.name, points: t.points, extra };
+  });
+}
+
+/**
+ * Barème complet, par famille (miroir de keys_actions, relevé du 12/12/2026).
+ * cap : la limite du geste, telle qu'on la lit.
+ */
+export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray<{ code: string; label: string; points: number; cap?: string }> }> = [
+  { title: "Gardes", rows: [
+    { code: "garde_realisee", label: "Garde réalisée", points: 30 },
+    { code: "avis_depose", label: "Avis déposé", points: 10 },
+    { code: "avis_recu", label: "Avis reçu", points: 10 },
+  ] },
+  { title: "Annonces", rows: [
+    { code: "premiere_annonce", label: "Première annonce", points: 40, cap: "une fois" },
+    { code: "annonce_publiee", label: "Annonce publiée", points: 15, cap: "2 par mois" },
+    { code: "guide_maison", label: "Guide de la maison", points: 15 },
+    { code: "invitations_3", label: "3 gardiens proches invités", points: 10 },
+    { code: "reponse_72h", label: "Réponse à un candidat sous 72 h", points: 5 },
+  ] },
+  { title: "Candidatures", rows: [
+    { code: "candidature_reponse", label: "Candidature suivie d'une réponse", points: 5, cap: "3 par semaine" },
+    { code: "candidature", label: "Candidature envoyée", points: 2, cap: "3 par semaine" },
+  ] },
+  { title: "Entraide", rows: [
+    { code: "coup_de_main_realise", label: "Coup de main réalisé", points: 15 },
+    { code: "entraide_publiee", label: "Besoin ou offre publié", points: 5, cap: "2 par mois" },
+    { code: "je_peux", label: "« Je peux » envoyé", points: 3, cap: "3 par semaine" },
+  ] },
+  { title: "Sorties et balades", rows: [
+    { code: "sortie_tenue", label: "Sortie tenue, 3 inscrits ou plus", points: 15 },
+    { code: "sortie_publiee", label: "Sortie publiée", points: 10, cap: "4 par mois" },
+    { code: "balade_publiee", label: "Balade publiée", points: 10, cap: "4 par mois" },
+    { code: "balade_du_chien", label: "Balade préférée du chien", points: 10 },
+    { code: "sortie_rejointe", label: "Sortie rejointe", points: 5, cap: "8 par mois" },
+  ] },
+  { title: "Premiers pas et bonus", rows: [
+    { code: "identite_verifiee", label: "Identité vérifiée", points: 30, cap: "une fois" },
+    { code: "parrainage", label: "Membre parrainé qui publie ou garde", points: 25, cap: "5 par an" },
+    { code: "profil_60", label: "Profil complété à 60 %", points: 20, cap: "une fois" },
+    { code: "objectif_coin", label: "Bonus du coin atteint", points: 20 },
+    { code: "carte_debloquee", label: "Carte gagnée", points: 10 },
+  ] },
+];
+
+export const WEEK_SUB =
+  "Des gestes choisis pour vous. Chacun rapporte un bonus, en plus de ses points habituels. La liste change chaque lundi.";
+
+const seasonOf = (start: string) => {
+  const season = seasonName(start).split(" ")[0] || "hiver";
+  return { season, ofSeason: /^[aeiouéèh]/i.test(season) ? `de l'${season}` : `du ${season}` };
+};
+
+/** « Le défi de l'hiver, autour de Lyon ». */
+export function coinChallengeTitle(c: { season_start: string; city: string }): string {
+  return `Le défi ${seasonOf(c.season_start).ofSeason}, autour de ${c.city}`;
+}
+
+/** Le défi collectif, en clair : qui, quoi, combien, ce qu'on y gagne. */
+export function coinBonusLine(c: { season_start: string; season_target: number; season_done: number; season_reached?: boolean; city?: string }): string {
+  const { ofSeason } = seasonOf(c.season_start);
+  if (c.season_reached || c.season_done >= c.season_target) {
+    return `Défi réussi : chaque membre qui a participé gagne 20 points et le timbre ${ofSeason}.`;
+  }
+  const end = seasonEndMonth(c.season_start);
+  return `Un défi à plusieurs. Si les membres des environs font ${c.season_target} gestes en tout${end ? ` d'ici fin ${end}` : ""} (une annonce, un coup de main, une sortie ou une balade, à moins de 15 km), chaque participant gagne 20 points et le timbre ${ofSeason}.`;
 }

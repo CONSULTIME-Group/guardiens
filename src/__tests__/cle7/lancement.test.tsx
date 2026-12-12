@@ -12,10 +12,16 @@ vi.mock("@/hooks/useKeysWelcome", () => ({
   useKeysWelcome: () => ({ data: state.data, markSeen: () => { state.marked += 1; } }),
 }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", firstName: "camille" } }) }));
+vi.mock("@/hooks/useKeysGrades", async (orig) => ({
+  ...(await orig<typeof import("@/hooks/useKeysGrades")>()),
+  useMyGrade: () => ({ grade: null, loading: false }),
+  useKeysEnabled: () => ({ enabled: true, loading: false }),
+}));
 
 import KeysWelcome from "@/components/keys/KeysWelcome";
 import KeysStartCard from "@/components/keys/KeysStartCard";
-import { WELCOME_STEPS, startBecause, startCardVisible, startGradeName, type KeysWelcomeData } from "@/lib/keysLaunch";
+import { welcomeTitle, startBecause, startCardVisible, startGradeName, type KeysWelcomeData } from "@/lib/keysLaunch";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const base: KeysWelcomeData = { seen_at: null, level: 2, gardes: 2, annonces: 1, coups_de_main: 0, sorties: 0, profil: true, identite: true };
@@ -41,7 +47,8 @@ describe("grade de départ", () => {
     const all = read("src/lib/keysLaunch.ts") + read("src/components/keys/KeysWelcome.tsx") + read("src/components/keys/KeysStartCard.tsx") + read("drizzle/migrations/0223_cle7_lancement.sql");
     expect(all).not.toMatch(/[—–]/);
     expect(all.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--.*$/gm, "")).not.toMatch(/voisin/i);
-    expect(WELCOME_STEPS.map((s) => s.title)).toEqual(["Chaque geste compte", "Votre grade monte avec vous", "Des cartes et des timbres"]);
+    expect(welcomeTitle("Camille", 2)).toBe("Camille, vous démarrez Visage connu");
+    expect(welcomeTitle("", 1)).toBe("Vous démarrez Nouvelle tête");
   });
 });
 
@@ -49,13 +56,11 @@ describe("accueil", () => {
   beforeEach(() => { state.data = { ...base }; state.marked = 0; });
   const show = () => render(<MemoryRouter><KeysWelcome /></MemoryRouter>);
 
-  it("trois feuilles, puis « Découvrir mon grade » range l'accueil", () => {
+  it("lot CLE10 : une seule feuille personnelle, le bouton range l'accueil", () => {
     show();
-    expect(screen.getByRole("heading", { name: "Chaque geste compte" })).toBeTruthy();
-    fireEvent.click(screen.getByTestId("keys-welcome-next"));
-    expect(screen.getByRole("heading", { name: "Votre grade monte avec vous" })).toBeTruthy();
-    fireEvent.click(screen.getByTestId("keys-welcome-next"));
-    expect(screen.getByRole("button", { name: "Découvrir mon grade" })).toBeTruthy();
+    expect(screen.getByTestId("keys-welcome-title").textContent).toMatch(/vous démarrez Visage connu$/i);
+    expect(screen.getByText("Grâce à vos 2 gardes et votre annonce.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Voir mon centre de récompenses" })).toBeTruthy();
     fireEvent.click(screen.getByTestId("keys-welcome-next"));
     expect(state.marked).toBe(1);
   });
@@ -84,8 +89,8 @@ describe("branchements", () => {
     for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx"]) {
       expect(read(f)).toContain("<KeysWelcome />");
     }
-    // Lot CLE9 : la raison du grade de départ est dans la carte « Mon grade ».
-    expect(read("src/pages/Recompenses.tsx")).toContain("<GradeCard />");
+    // Lot CLE10 : la raison du grade de départ est dans le bloc du grade.
+    expect(read("src/pages/Recompenses.tsx")).toContain("<GradeHero ");
     expect(read("src/components/keys/Rewards.tsx")).toContain("startBecause(welcome)");
   });
 

@@ -47,9 +47,9 @@ describe("textes du coin", () => {
   });
 
   it("chiffres sans les zéros, accordés, et phrase datée pour les robots", () => {
-    expect(coinFigures(lyon).map((f) => `${f.n} ${f.label}`)).toEqual(["2 gardes", "2 coups de main", "36 nouvelles têtes"]);
-    expect(coinFigures({ ...lyon, gardes: 1, coups_de_main: 0, nouveaux: 1 }).map((f) => f.label)).toEqual(["garde", "nouvelle tête"]);
-    expect(coinSentence(lyon)).toBe("Du 10 septembre au 9 décembre 2026, à 15 km de Lyon : 2 gardes, 2 coups de main et 36 nouvelles têtes.");
+    expect(coinFigures(lyon).map((f) => `${f.n} ${f.label}`)).toEqual(["2 gardes", "2 coups de main", "36 nouveaux membres"]);
+    expect(coinFigures({ ...lyon, gardes: 1, coups_de_main: 0, nouveaux: 1 }).map((f) => f.label)).toEqual(["garde", "nouveau membre"]);
+    expect(coinSentence(lyon)).toBe("Du 10 septembre au 9 décembre 2026, à 15 km de Lyon : 2 gardes, 2 coups de main et 36 nouveaux membres.");
   });
 
   it("seuil de 3 gestes, cercles jusqu'à 12", () => {
@@ -62,7 +62,7 @@ describe("textes du coin", () => {
   });
 
   it("parle de gestes, sans tampon", () => {
-    expect(seasonTitle(lyon)).toBe("Cet hiver, 6 gestes pour le coin");
+    expect(seasonTitle(lyon)).toBe("Objectif de l'hiver : 6 gestes à plusieurs");
     expect(seasonWhisper(lyon)).toBe("Le premier geste de l'hiver attend quelqu'un.");
     expect(seasonWhisper({ ...lyon, season_done: 5 })).toBe("Encore 1 geste pour boucler l'hiver.");
     expect(seasonWhisper({ ...lyon, season_start: "2027-03-01", season_done: 2 })).toBe("Encore 4 gestes pour boucler le printemps.");
@@ -90,8 +90,8 @@ describe("bloc du coin", () => {
   it("guide : timbre, chiffres, dates, saison et boutons drapeau ouvert", () => {
     show(<CoinCarnet stats={lyon} guideSlug="lyon" city="Lyon" variant="guide" />);
     expect(screen.getByRole("heading", { name: "Le coin de Lyon" })).toBeTruthy();
-    expect(screen.getByTestId("coin-figures").textContent).toContain("36nouvelles têtes");
-    expect(screen.getByText("du 10 septembre au 9 décembre 2026, à 15 km")).toBeTruthy();
+    expect(screen.getByTestId("coin-figures").textContent).toContain("36nouveaux membres");
+    expect(screen.getByText("Sur Guardiens, du 10 septembre au 9 décembre 2026, à moins de 15 km")).toBeTruthy();
     expect(screen.getByRole("img", { name: "0 geste sur 6" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Partager une balade" }).getAttribute("href")).toBe("/balades/partager?ville=lyon");
     expect(screen.getByRole("link", { name: "ou proposer une sortie" }).getAttribute("href")).toBe("/sorties/proposer");
@@ -127,7 +127,8 @@ describe("branchements", () => {
     const guide = read("src/pages/GuideDetail.tsx");
     expect(guide).toContain("!coinPending(guide.slug, guideCoin)");
     expect(guide).toMatch(/<CoinCarnet[^>]*variant="guide"/);
-    expect(guide.indexOf("<CoinCarnet")).toBeLessThan(guide.indexOf("<GuideWalksBlock"));
+    // Lot GUIDE2 : les balades des membres passent devant la vie du coin.
+    expect(guide.indexOf("<GuideWalksBlock")).toBeLessThan(guide.indexOf("<CoinCarnet"));
     expect(guide).toContain("hideInvite={coinHasShare}");
     expect(guide).toContain("(!coinShown(guideCoin.data) || keysOpen)");
     const city = read("src/pages/CityPage.tsx");
@@ -142,7 +143,7 @@ describe("branchements", () => {
   });
 
   it("coin dans Mes récompenses (lot CLE9 : carte « Le coin de … » du temps « Gagner des points »)", () => {
-    expect(read("src/pages/Recompenses.tsx")).toContain("<CoinCard />");
+    expect(read("src/pages/Recompenses.tsx")).toContain("<WeekSection />");
     expect(read("src/components/keys/Rewards.tsx")).toContain("useMyCoin()");
     expect(read("src/pages/Recompenses.tsx")).toContain("<SeasonStampsSection />");
   });

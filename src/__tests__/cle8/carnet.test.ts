@@ -64,18 +64,17 @@ describe("branchements", () => {
   it("tableau de bord : un bandeau et une idée, plus de blocs Vos clés, Votre coin, Vos quêtes", () => {
     for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx"]) {
       const s = read(f);
-      expect(s).toContain("<KeysCarnetBand />");
-      expect(s).toMatch(/<KeysWeekIdea role=/);
+      expect(s).toMatch(/<KeysCarnetBand role="(owner|sitter)" \/>/);
       expect(s).not.toContain("<KeysDashboardCard");
       expect(s).not.toContain("<KeysCoinCard");
       expect(s).not.toContain("<KeysQuestsCard");
     }
   });
 
-  it("page : en-tête puis trois temps (lot CLE9), sections ancrées", () => {
+  it("page (lot CLE10) : en-tête, grade, trousseau, points, album", () => {
     const s = read("src/pages/Recompenses.tsx");
-    const order = ["<RewardsHeader />", '<RewardsStep id="grade">', "<GradeCard />", "<ProfilePreviewCard", '<RewardsStep id="gagner">', "<BaremeGrid />", "<IdeasCard />", "<CoinCard />", '<RewardsStep id="collection">', "<MenagerieSection", "<StampsSection", "<CardsSection"];
-    const idx = order.map((t) => s.indexOf(t));
+    const order = ["<RewardsHeader />", "<GradeHero ", 'id="album"', "<MenagerieSection m=", "<StampsSection", "<CardsSection", "<WeekSection />", "<Trousseau />", "<PointsGuide />"];
+    const idx = order.map((t) => s.lastIndexOf(t));
     expect(idx.every((i) => i > 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
     for (const id of ["menagerie", "carte", "cartes"]) expect(s).toContain(`id="${id}"`);

@@ -102,7 +102,7 @@ export function coinFigures(s: Pick<CoinStats, "gardes" | "coups_de_main" | "sor
     { key: "sorties", n: s.sorties, label: plural(s.sorties, "sortie", "sorties") },
     { key: "balades", n: s.balades, label: plural(s.balades, "balade", "balades") },
     { key: "questions", n: s.questions, label: plural(s.questions, "question", "questions") },
-    { key: "nouveaux", n: s.nouveaux, label: plural(s.nouveaux, "nouvelle tête", "nouvelles têtes") },
+    { key: "nouveaux", n: s.nouveaux, label: plural(s.nouveaux, "nouveau membre", "nouveaux membres") },
   ].filter((f) => f.n > 0);
 }
 
@@ -117,19 +117,23 @@ export function coinSentence(s: CoinStats): string {
   return `${coinDateLine(s.window_from, s.window_to).replace(/^du/, "Du")}, à ${COIN_RADIUS_KM} km de ${s.city} : ${list}.`;
 }
 
-export function seasonTitle(s: Pick<CoinStats, "season_start" | "season_target">): string {
-  return `${seasonThis(s.season_start)}, ${s.season_target} gestes pour le coin`;
-}
-
-export const SEASON_HOW =
-  "Une annonce, un coup de main, une sortie ou une balade à moins de 15 km : un cercle se remplit.";
-
 const SEASON_ARTICLE: Record<string, { le: string; du: string }> = {
   hiver: { le: "l'hiver", du: "de l'hiver" },
   printemps: { le: "le printemps", du: "du printemps" },
   été: { le: "l'été", du: "de l'été" },
   automne: { le: "l'automne", du: "de l'automne" },
 };
+
+export function seasonTitle(s: Pick<CoinStats, "season_start" | "season_target">): string {
+  // Lot GUIDE2 : le titre dit que c'est un objectif, et qu'il se fait à plusieurs.
+  const season = seasonName(s.season_start).split(" ")[0];
+  const art = SEASON_ARTICLE[season] ?? SEASON_ARTICLE.hiver;
+  return `Objectif ${art.du} : ${s.season_target} gestes à plusieurs`;
+}
+
+export const SEASON_HOW =
+  "Une annonce, un coup de main, une sortie ou une balade à moins de 15 km : un cercle se remplit. Objectif atteint : 20 points et le timbre de la saison pour chaque membre qui a participé.";
+
 
 /** Phrase en italique sous les cercles. */
 export function seasonWhisper(s: Pick<CoinStats, "season_start" | "season_target" | "season_done" | "season_reached" | "city">): string {
