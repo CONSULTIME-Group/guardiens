@@ -20,7 +20,7 @@ import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { useMyMenagerie, useMyRewards, useRewardsSettings, type RewardCard, type RewardStamp } from "@/hooks/useKeysRewards";
 import { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
 import { CarnetSection } from "@/components/keys/Carnet";
-import { AlbumTabs, GradeHero, HandRule, PointsSection, RewardsHeader, SectionTitle, Trousseau, type AlbumTab } from "@/components/keys/Rewards";
+import { GradeHero, HandRule, PointsGuide, RewardsHeader, SectionTitle, Trousseau, WeekSection } from "@/components/keys/Rewards";
 import { ALBUM_SUB, CARNET_LABEL } from "@/lib/keysCarnet";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -304,7 +304,6 @@ export default function Recompenses() {
   const { rewards, markSeen, setProfileCards, savingCards } = useMyRewards();
   const { menagerie } = useMyMenagerie();
   const seenOnce = useRef(false);
-  const [tab, setTab] = useState<AlbumTab>("cartes");
 
   useEffect(() => {
     if (!rewards || seenOnce.current) return;
@@ -317,36 +316,30 @@ export default function Recompenses() {
 
   const profileLine = menagerie?.sitter ? menagerieProfileLine(menagerie.sitter.animals, menagerie.sitter.breeds) : null;
   const hasMenagerie = !!menagerie && (!!menagerie.sitter || (menagerie.owner?.pets?.length ?? 0) > 0);
-  const earned = rewards?.cards.filter((c) => c.earned).length ?? 0;
-  const communes = rewards?.stamps.length ?? 0;
-  const labels: Record<AlbumTab, string | null> = {
-    cartes: rewards ? `Cartes · ${earned}` : null,
-    timbres: rewards ? `Timbres · ${communes} ${communes > 1 ? "communes" : "commune"}` : null,
-    menagerie: hasMenagerie ? (menagerie?.sitter ? `Ménagerie · ${menagerie.sitter.animals.toLocaleString("fr-FR")} ${menagerie.sitter.animals > 1 ? "animaux" : "animal"}` : "Ménagerie") : null,
-  };
 
   return (
     <div className="relative" data-testid="rewards-page">
       <div className="mx-auto flex max-w-[1060px] flex-col gap-9 px-4 pb-14 pt-6 sm:px-6 lg:gap-[46px] lg:px-8 lg:pt-10">
-        <PageMeta title={CARNET_LABEL} description="Votre centre de récompenses Guardiens : votre grade, ce qui rapporte des points, vos cartes, vos timbres et votre ménagerie." noindex nofollow />
+        <PageMeta title={CARNET_LABEL} description="Votre centre de récompenses Guardiens : votre grade, votre ménagerie, votre carte de France, vos cartes et ce qui rapporte des points." noindex nofollow />
         <RewardsHeader />
         <GradeHero cards={rewards?.cards ?? []} menagerieLine={profileLine} />
-        <Trousseau />
-        <HandRule />
-        <PointsSection />
-        <HandRule />
+
+        {/* Retour du 12/12 : la ménagerie et la carte de France en grand, en haut. */}
         <section id="album" aria-labelledby="album-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-album">
-          <SectionTitle id="album-h" title="Votre album" sub={ALBUM_SUB} />
-          <AlbumTabs tab={tab} onChange={setTab} labels={labels} />
-          {tab === "cartes" && rewards && <CardsSection cards={rewards.cards} onSave={setProfileCards} saving={savingCards} />}
-          {tab === "timbres" && rewards && (
-            <>
-              <StampsSection stamps={rewards.stamps} />
-              <SeasonStampsSection />
-            </>
-          )}
-          {tab === "menagerie" && menagerie && <MenagerieSection m={menagerie} />}
+          <SectionTitle id="album-h" title="Votre collection" sub={ALBUM_SUB} />
+          <div className={`grid gap-4 lg:gap-6 ${hasMenagerie && rewards ? "lg:grid-cols-2" : ""}`}>
+            {hasMenagerie && menagerie && <MenagerieSection m={menagerie} />}
+            {rewards && <StampsSection stamps={rewards.stamps} />}
+          </div>
+          {rewards && <CardsSection cards={rewards.cards} onSave={setProfileCards} saving={savingCards} />}
+          <SeasonStampsSection />
         </section>
+
+        <HandRule />
+        <WeekSection />
+        <HandRule />
+        <Trousseau />
+        <PointsGuide />
       </div>
     </div>
   );

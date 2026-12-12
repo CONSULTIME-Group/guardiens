@@ -32,8 +32,7 @@ export const TROUSSEAU_SUB =
 export const PROFILE_PREVIEW_NOTE = "Vos points restent visibles de vous seul.";
 export const PROFILE_PREVIEW_CAPTION = "Ce que voient les membres, à côté de votre prénom";
 
-export const ALBUM_SUB =
-  "Une carte pour chaque première fois, un timbre pour chaque commune. Trois cartes au choix s'affichent sur votre profil.";
+export const ALBUM_SUB = "Vos animaux gardés, vos communes, et une carte pour chaque première fois.";
 
 /** Rang du grade : « Le plus haut des six grades », « Grade 2 sur 6 ». */
 export function gradeRankLine(level: number): string {
@@ -236,13 +235,25 @@ export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray
   ] },
 ];
 
-/** Le bonus du coin, en une phrase qui dit ce qu'on y gagne. */
-export function coinBonusLine(c: { season_start: string; season_target: number; season_done: number; season_reached?: boolean }): string {
-  const season = seasonName(c.season_start).split(" ")[0] || "hiver";
-  const ofSeason = /^[aeiouéèh]/i.test(season) ? `de l'${season}` : `du ${season}`;
+export const WEEK_SUB =
+  "Des gestes choisis pour vous. Chacun rapporte un bonus, en plus de ses points habituels. La liste change chaque lundi.";
+
+const seasonOf = (start: string) => {
+  const season = seasonName(start).split(" ")[0] || "hiver";
+  return { season, ofSeason: /^[aeiouéèh]/i.test(season) ? `de l'${season}` : `du ${season}` };
+};
+
+/** « Le défi de l'hiver, autour de Lyon ». */
+export function coinChallengeTitle(c: { season_start: string; city: string }): string {
+  return `Le défi ${seasonOf(c.season_start).ofSeason}, autour de ${c.city}`;
+}
+
+/** Le défi collectif, en clair : qui, quoi, combien, ce qu'on y gagne. */
+export function coinBonusLine(c: { season_start: string; season_target: number; season_done: number; season_reached?: boolean; city?: string }): string {
+  const { ofSeason } = seasonOf(c.season_start);
   if (c.season_reached || c.season_done >= c.season_target) {
-    return `Objectif atteint : chaque membre qui a participé gagne 20 points et le timbre ${ofSeason}.`;
+    return `Défi réussi : chaque membre qui a participé gagne 20 points et le timbre ${ofSeason}.`;
   }
   const end = seasonEndMonth(c.season_start);
-  return `Si les membres font ${c.season_target} gestes à moins de 15 km de chez vous${end ? ` d'ici fin ${end}` : ""}, chaque membre qui a participé gagne 20 points et le timbre ${ofSeason}.`;
+  return `Un défi à plusieurs. Si les membres des environs font ${c.season_target} gestes en tout${end ? ` d'ici fin ${end}` : ""} (une annonce, un coup de main, une sortie ou une balade, à moins de 15 km), chaque participant gagne 20 points et le timbre ${ofSeason}.`;
 }

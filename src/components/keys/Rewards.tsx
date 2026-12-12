@@ -17,7 +17,7 @@ import { useMyCoin } from "@/hooks/useKeysCoin";
 import { useRewardsSettings, type RewardCard } from "@/hooks/useKeysRewards";
 import { trackEvent } from "@/lib/analytics";
 import { emblemSrc, gradeDef, gradeTitle, GRADES_PAGE_PATH } from "@/lib/keysGrades";
-import { hasQuests, questHref, type MemberQuest } from "@/lib/keysQuests";
+import { hasQuests, questHref, questWhy, type MemberQuest } from "@/lib/keysQuests";
 import { formatFirstName } from "@/lib/formatFirstName";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { cardImage } from "@/lib/keysMenagerie";
@@ -31,7 +31,9 @@ import {
   PROFILE_PREVIEW_NOTE,
   REWARDS_INTRO,
   TROUSSEAU_SUB,
+  WEEK_SUB,
   coinBonusLine,
+  coinChallengeTitle,
   gradeCriteria,
   gradeTitleParts,
   gradeTrack,
@@ -195,7 +197,7 @@ export function GradeHero({ cards, menagerieLine }: { cards: RewardCard[]; menag
           </div>
           <p className="text-[13px] leading-relaxed text-[#FAF8F5]/75">{note}</p>
           <div className="flex flex-wrap gap-x-5">
-            <a href="#album" className="inline-flex min-h-11 items-center text-[14px] font-semibold text-[#FAF8F5] underline decoration-[#FAF8F5]/40 underline-offset-4">Choisir mes trois cartes</a>
+            <a href="#cartes" className="inline-flex min-h-11 items-center text-[14px] font-semibold text-[#FAF8F5] underline decoration-[#FAF8F5]/40 underline-offset-4">Choisir mes trois cartes</a>
             <Link to={`/gardiens/${user.id}`} className="inline-flex min-h-11 items-center text-[14px] font-semibold text-[#FAF8F5] underline decoration-[#FAF8F5]/40 underline-offset-4">Voir mon profil public</Link>
           </div>
         </figure>
@@ -310,32 +312,27 @@ export function BaremeList() {
 function QuestLine({ quest }: { quest: MemberQuest }) {
   const done = quest.status === "done";
   const href = done ? null : questHref(quest);
-  const box = done ? (
-    <span aria-hidden="true" className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] bg-primary">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FAF8F5" strokeWidth="3" strokeLinecap="round"><path d="M5 12l5 5 9-10" /></svg>
-    </span>
-  ) : (
-    <span aria-hidden="true" className="h-[22px] w-[22px] shrink-0 rounded-[7px] border-[1.8px] border-[#C9B394]" />
-  );
-  const text = (
-    <span className={`flex-1 text-[15px] leading-snug ${done ? "text-muted-foreground line-through" : "text-foreground"}`}>
-      {quest.title}
-      {done && <span className="sr-only"> : faite</span>}
-    </span>
-  );
-  const pts = <strong className="font-heading text-[17px] font-semibold" style={{ color: BROWN }}>+{quest.points}</strong>;
+  const why = questWhy(quest);
   return (
-    <li className="border-b border-[#EADFCD]" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#EADFCD] py-3.5" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
+      <div className="min-w-0 flex-1 basis-[240px]">
+        <p className={`text-[15.5px] font-semibold leading-snug ${done ? "text-muted-foreground line-through" : "text-foreground"}`}>
+          {quest.title}
+          {done && <span className="sr-only"> : faite</span>}
+        </p>
+        {why && !done && <p className="mt-0.5 text-[13.5px] leading-snug text-[#524E47]">{why}</p>}
+      </div>
+      <strong className="font-heading text-[17px] font-semibold" style={{ color: BROWN }}>+{quest.points} points</strong>
       {href ? (
         <Link
           to={href}
           onClick={() => trackEvent("keys_quest_clicked", { source: CARNET_PATH, metadata: { code: quest.code, rank: quest.rank } })}
-          className="flex min-h-12 items-center gap-3 py-1.5 text-foreground no-underline"
+          className="inline-flex min-h-11 items-center rounded-full border border-primary px-4 text-[14px] font-semibold text-primary no-underline hover:bg-primary/5"
         >
-          {box}{text}{pts}
+          {quest.cta_label}
         </Link>
       ) : (
-        <div className="flex min-h-12 items-center gap-3 py-1.5">{box}{text}{pts}</div>
+        <span className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary">C'est fait</span>
       )}
     </li>
   );
@@ -352,23 +349,23 @@ export function WeekAndBonus() {
       {list.length > 0 && (
         <section id="semaine" aria-labelledby="semaine-h" className="scroll-mt-24 flex flex-col gap-1" data-testid="carnet-week">
           <h3 id="semaine-h" className="font-heading text-[21px] font-semibold text-foreground">
-            {list.length > 1 ? `Vos ${list.length} idées de la semaine` : "Votre idée de la semaine"}
+            {list.length > 1 ? `${list.length} gestes proposés cette semaine` : "Un geste proposé cette semaine"}
           </h3>
-          <p className="mb-1 text-[14px] text-[#524E47]">Un bonus en plus des points du geste. Nouvelles idées chaque lundi.</p>
+          <p className="mb-1 text-[14px] text-[#524E47]">{WEEK_SUB}</p>
           <ul className="m-0 list-none p-0">{list.map((q) => <QuestLine key={q.id} quest={q} />)}</ul>
         </section>
       )}
       {coin && (
         <section id="coin" aria-labelledby="coin-h" className="relative scroll-mt-24 flex flex-col gap-2.5 overflow-hidden rounded-[18px] bg-[#F1E6D4] p-[22px]" data-testid="carnet-coin">
           <img src={cardImage("trois_clochers")} alt="" width={120} height={120} loading="lazy" className="pointer-events-none absolute -bottom-2.5 -right-3.5 w-[120px] opacity-50" />
-          <h3 id="coin-h" className="relative font-heading text-[21px] font-semibold text-foreground">Le bonus du coin</h3>
+          <h3 id="coin-h" className="relative font-heading text-[21px] font-semibold text-foreground">{coinChallengeTitle(coin)}</h3>
           <p className="relative max-w-[320px] text-[14.5px] leading-relaxed text-[#3D3A33]">{coinBonusLine(coin)}</p>
           <div className="relative flex flex-wrap items-center gap-2">
             <SeasonCircles target={coin.season_target} done={coin.season_done} size={24} />
-            <span className="text-[13.5px] font-semibold text-foreground">{coin.season_done} sur {coin.season_target} à {coin.city}</span>
+            <span className="text-[13.5px] font-semibold text-foreground">{coin.season_done} {coin.season_done > 1 ? "gestes faits" : "geste fait"} sur {coin.season_target}</span>
           </div>
           <Link to={`/guides/${coin.guide_slug}`} className="relative inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-primary underline-offset-4 hover:underline">
-            Voir la vie du coin à {coin.city}
+            Voir ce qui se passe autour de {coin.city}
           </Link>
         </section>
       )}
@@ -376,40 +373,33 @@ export function WeekAndBonus() {
   );
 }
 
-export function PointsSection() {
+/** Cette semaine : les gestes proposés et le défi collectif. */
+export function WeekSection() {
   return (
-    <section id="gagner" aria-labelledby="gagner-h" className="scroll-mt-24 flex flex-col gap-[22px]" data-testid="rewards-points">
-      <SectionTitle id="gagner-h" title="Ce qui rapporte des points" />
-      <BaremeList />
+    <section id="gagner" aria-labelledby="gagner-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-week">
+      <SectionTitle id="gagner-h" title="Cette semaine" />
       <WeekAndBonus />
     </section>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* 4. L'album : onglets                                                */
-/* ------------------------------------------------------------------ */
-
-export type AlbumTab = "cartes" | "timbres" | "menagerie";
-
-export function AlbumTabs({ tab, onChange, labels }: { tab: AlbumTab; onChange: (t: AlbumTab) => void; labels: Record<AlbumTab, string | null> }) {
-  const order: AlbumTab[] = ["cartes", "timbres", "menagerie"];
+/** Le guide des points : le barème complet, replié (retour du 12/12 : « un espace de manuel »). */
+export function PointsGuide() {
   return (
-    <div role="tablist" aria-label="Votre album" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden" data-testid="album-tabs">
-      {order.filter((t) => labels[t]).map((t) => (
-        <button
-          key={t}
-          type="button"
-          role="tab"
-          aria-selected={tab === t}
-          onClick={() => onChange(t)}
-          className={`inline-flex min-h-11 flex-none items-center rounded-full px-4 text-[14px] font-semibold ${tab === t ? "bg-foreground text-background" : "border border-[#D6C5AC] text-foreground"}`}
-          data-testid={`album-tab-${t}`}
-        >
-          {labels[t]}
-        </button>
-      ))}
-    </div>
+    <details id="guide-points" className="group scroll-mt-24 rounded-[18px] border border-[#EADFCD] bg-[#FFFDF9]" data-testid="rewards-points">
+      <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 lg:px-7">
+        <span className="flex flex-col">
+          <span className="font-heading text-[20px] font-semibold text-foreground">Le guide des points</span>
+          <span className="text-[13.5px] text-[#524E47]">Ce que rapporte chaque geste, et ses limites.</span>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-primary transition-transform group-open:rotate-180">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <div className="px-5 pb-4 pt-2 lg:px-7">
+        <BaremeList />
+      </div>
+    </details>
   );
 }
 

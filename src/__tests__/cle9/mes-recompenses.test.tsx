@@ -15,6 +15,7 @@ import {
   GRADE_RULE,
   REWARDS_INTRO,
   coinBonusLine,
+  coinChallengeTitle,
   gradeCriteria,
   gradeRankLine,
   gradeTrack,
@@ -110,10 +111,21 @@ describe("barème", () => {
     expect(screen.getAllByText("3 par semaine").length).toBeGreaterThan(1);
   });
 
-  it("le bonus du coin dit ce qu'on y gagne", () => {
-    const line = coinBonusLine({ season_start: "2026-12-01", season_target: 6, season_done: 0 });
-    expect(line).toMatch(/^Si les membres font 6 gestes à moins de 15 km de chez vous d'ici fin février/);
-    expect(line).toMatch(/20 points et le timbre de l'hiver\.$/);
+  it("le défi du coin dit qui, quoi et ce qu'on y gagne", () => {
+    const c = { season_start: "2026-12-01", season_target: 6, season_done: 0, city: "Lyon" };
+    expect(coinChallengeTitle(c)).toBe("Le défi de l'hiver, autour de Lyon");
+    const line = coinBonusLine(c);
+    expect(line).toMatch(/^Un défi à plusieurs\. Si les membres des environs font 6 gestes en tout d'ici fin février/);
+    expect(line).toMatch(/chaque participant gagne 20 points et le timbre de l'hiver\.$/);
+  });
+
+  it("le barème vit dans un guide replié, la ménagerie et la carte de France en haut", () => {
+    const r = read("src/components/keys/Rewards.tsx");
+    expect(r).toMatch(/<details id="guide-points"[\s\S]*<BaremeList \/>/);
+    expect(r).toContain("questWhy(quest)");
+    const p = read("src/pages/Recompenses.tsx");
+    expect(p.indexOf("<MenagerieSection m=")).toBeLessThan(p.indexOf("<WeekSection />"));
+    expect(p).not.toContain("AlbumTabs");
   });
 });
 
