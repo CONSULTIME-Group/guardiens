@@ -2,10 +2,14 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { requireAdminOrServiceRole } from '../_shared/require-admin.ts'
 
-const VERSION = 'assoc-photos-v1'
+const VERSION = 'assoc-photos-v2'
 const MAX_BYTES = 8 * 1024 * 1024
 const TIMEOUT_MS = 15000
 const BUCKET = 'association-photos'
+// Le bucket est privé (lot SEC1 du 29/09/2026) : une adresse publique répond
+// « Bucket not found ». La fiche reçoit un lien signé de 10 ans, et le chemin
+// du fichier reste dans storage_path pour pouvoir le signer à nouveau.
+export const SIGNED_URL_SECONDS = 10 * 365 * 24 * 60 * 60
 
 type Photo = {
   url: string
@@ -13,6 +17,7 @@ type Photo = {
   alt?: string | null
   hosting: 'external' | 'storage'
   original_url?: string | null
+  storage_path?: string | null
 }
 
 const extensionFor = (contentType: string, url: string): string => {
@@ -80,8 +85,19 @@ Deno.serve(async (req) => {
     const photo = photos[i]
     if (!photo?.url) continue
     if (photo.hosting === 'storage') {
+      // Ancienne copie (v1) : adresse publique morte, on la remplace par un lien signé.
+      const marker = `/object/public/${BUCKET}/`
+      const path = photo.storage_path ?? (photo.url.includes(marker) ? photo.url.split(marker)[1] : null)
+      if (path && (!photo.storage_path || photo.url.includes(marker))) {
+        const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS)
+        if (signed?.signedUrl) {
+          next.push({ ...photo, url: signed.signedUrl, storage_path: path })
+          report.push({ index: i, status: 'resignee', path })
+          continue
+        }
+      }
       next.push(photo)
-      report.push({ index: i, url: photo.url, status: 'deja_stockee' })
+      report.push({ index: i, status: 'deja_stockee' })
       continue
     }
 
@@ -116,14 +132,22 @@ Deno.serve(async (req) => {
         report.push({ index: i, url: photo.url, status: 'echec', reason: uploadError.message })
         continue
       }
-      const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path)
+      const { data: signed, error: signError } = await supabase.storage
+        .from(BUCKET)
+        .createSignedUrl(path, SIGNED_URL_SECONDS)
+      if (signError || !signed?.signedUrl) {
+        next.push(photo)
+        report.push({ index: i, url: photo.url, status: 'echec', reason: signError?.message ?? 'lien signé absent' })
+        continue
+      }
       next.push({
         ...photo,
-        url: pub.publicUrl,
+        url: signed.signedUrl,
         hosting: 'storage',
+        storage_path: path,
         original_url: photo.original_url ?? photo.url,
       })
-      report.push({ index: i, url: pub.publicUrl, status: 'copiee', path })
+      report.push({ index: i, status: 'copiee', path })
     } catch (e) {
       next.push(photo)
       report.push({
