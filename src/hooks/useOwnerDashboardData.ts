@@ -101,10 +101,12 @@ export function useOwnerDashboardData(userId: string | undefined) {
     let cancelled = false;
 
     // Anti-flicker reset uniquement au premier load (pas sur refetch silencieux)
+    // Lot RCH14 (13/12/2026) : une relecture (retour sur l'onglet, événement
+    // temps réel) garde le tableau de bord affiché. Avant, loading repassait à
+    // vrai : toute la page était remplacée par le squelette puis remontée
+    // (relevé du 13/12 : élément principal repeint à 6 s, CLS 0,29 au téléphone).
     if (refreshTick === 0) {
       setData(INITIAL);
-      setLoading(true);
-    } else {
       setLoading(true);
     }
     setError(null);
