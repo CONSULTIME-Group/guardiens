@@ -26,9 +26,11 @@ interface Place {
 interface Props {
   places: Place[];
   categories: string[];
+  /** Lot GUIDE2b : sans marge ni largeur propre, la page place la carte. */
+  bare?: boolean;
 }
 
-const GuideMapLazy = ({ places, categories }: Props) => {
+const GuideMapLazy = ({ places, categories, bare = false }: Props) => {
   const [shouldLoad, setShouldLoad] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -60,7 +62,7 @@ const GuideMapLazy = ({ places, categories }: Props) => {
   }, [shouldLoad]);
 
   return (
-    <div ref={ref} className="max-w-5xl mx-auto px-4 mb-8">
+    <div ref={ref} className={bare ? "" : "max-w-5xl mx-auto px-4 mb-8"}>
       {shouldLoad ? (
         <Suspense
           fallback={
