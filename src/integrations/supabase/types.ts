@@ -10210,6 +10210,43 @@ export type Database = {
         }
         Relationships: []
       }
+      _backup_profiles_geo_20261213: {
+        Row: {
+          city: string | null
+          country: string | null
+          departement_code: string | null
+          geocode_attempts: number | null
+          id: string | null
+          latitude: number | null
+          longitude: number | null
+          postal_code: string | null
+          saved_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          country?: string | null
+          departement_code?: string | null
+          geocode_attempts?: number | null
+          id?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          postal_code?: string | null
+          saved_at?: string | null
+        }
+        Update: {
+          city?: string | null
+          country?: string | null
+          departement_code?: string | null
+          geocode_attempts?: number | null
+          id?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          postal_code?: string | null
+          saved_at?: string | null
+        }
+        Relationships: []
+      }
       _backup_property_photos_20260820: {
         Row: {
           backed_up_at: string
