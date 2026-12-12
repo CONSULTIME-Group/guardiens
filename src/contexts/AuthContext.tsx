@@ -2,6 +2,7 @@ import { fetchMyProfile } from "@/lib/myProfile";
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { clearAppQueryCache } from "@/lib/appQueryClient";
 import { supabase } from "@/integrations/supabase/client";
+import { stableProfile } from "@/lib/profileIdentity";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { getSignupRedirectUrl } from "@/lib/authRedirect";
 import { getOAuthTraceId, logOAuthStage, endOAuthFlow } from "@/lib/oauthLogger";
@@ -216,7 +217,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error || !data) throw error ?? new Error("Profil introuvable");
 
     if (data) {
-      const profile = mapProfile(data, supabaseUser.email);
+      // Lot RCH13 : un profil relu à l'identique garde le même objet.
+      const profile = stableProfile(userRef.current, mapProfile(data, supabaseUser.email));
       reportConfirmedOwnerSignup(supabaseUser, profile.role);
       userRef.current = profile;
       setUser(profile);

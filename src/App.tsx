@@ -474,7 +474,10 @@ const PublicShellRoute = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <PublicHeader />
-      <main id="main-content" className="flex-1 min-w-0">{children}</main>
+      {/* Lot RCH13 : le contenu occupe au moins la hauteur de l'écran, le pied
+          de page démarre sous la ligne de flottaison et ne saute plus quand
+          la page se remplit (CLS 0,8 relevé sur /sorties le 13/12/2026). */}
+      <main id="main-content" className="flex-1 min-w-0 min-h-[100dvh]">{children}</main>
       <PublicFooter />
     </div>
   );

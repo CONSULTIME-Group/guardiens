@@ -207,7 +207,7 @@ export default function PublicListings() {
 
       <PublicHeader />
 
-      <main id="main-content" className="flex-1 min-w-0" role="main">
+      <main id="main-content" className="flex-1 min-w-0 min-h-[100dvh]" role="main">
         <section className="max-w-6xl mx-auto px-4 md:px-6 pt-8 md:pt-14 pb-5 md:pb-8">
           <p className="text-xs font-body font-semibold tracking-widest uppercase text-primary/60 mb-4 md:mb-5">
             {eyebrowDynamic}
