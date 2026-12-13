@@ -2421,6 +2421,16 @@
           "sql": "SELECT has_function_privilege('authenticated', 'public.walk_sit_context(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_sit_context(uuid)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.walk_thank_from_sit(uuid, uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_thank_from_sit(uuid, uuid)', 'EXECUTE') AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_walks_notify_sit_owner') AND col_description('public.walk_thanks'::regclass, (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.walk_thanks'::regclass AND attname = 'sit_id')) LIKE 'cle11_menagerie_balades%' AS ok"
         }
       ]
+    },
+    {
+      "migration": "0226_errfix_index_role_evenements.sql",
+      "description": "Index partiel des événements qui portent un rôle (répartition par rôle de la page Trafic)",
+      "checks": [
+        {
+          "name": "index_role_evenements",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'analytics_events_role_created_idx' AND i.indisvalid) AS ok"
+        }
+      ]
     }
   ]
 }
