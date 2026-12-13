@@ -11373,6 +11373,7 @@ export type Database = {
         Row: {
           animals: number | null
           breeds: number | null
+          since: string | null
           user_id: string | null
         }
         ComputedFields: never
@@ -14919,6 +14920,10 @@ export type Database = {
       }
       publish_stale_reviews: { Args: { p_days?: number }; Returns: number }
       purge_cron_run_details: {
+        Args: { p_batch?: number; p_retention?: string }
+        Returns: number
+      }
+      purge_cron_run_log: {
         Args: { p_batch?: number; p_retention?: string }
         Returns: number
       }

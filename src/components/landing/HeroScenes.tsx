@@ -167,10 +167,22 @@ export function HeroSecondaryScenes({ state }: { state: HeroScenesState }) {
  */
 export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
   const [allowed, setAllowed] = useState(false);
+  const [format, setFormat] = useState<"16x9" | "9x16">("16x9");
   const [mounted, setMounted] = useState<Set<number>>(() => new Set());
   const refs = useRef(new Map<string, HTMLVideoElement>());
 
   useEffect(() => { setAllowed(heroVideosAllowed()); }, []);
+
+  // Lot HOME11c : un seul format, celui de l'écran. Les deux formats se
+  // téléchargeaient (et la vidéo cachée tournait), soit le double de données.
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(min-width: 768px)");
+    const apply = () => setFormat(query.matches ? "16x9" : "9x16");
+    apply();
+    query.addEventListener?.("change", apply);
+    return () => query.removeEventListener?.("change", apply);
+  }, []);
 
   useEffect(() => {
     if (!allowed || !state.ready) return;
@@ -200,7 +212,7 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
         // Vidéo pas encore lisible, ou lecteur absent : la photo reste affichée.
       }
     });
-  }, [state.active, mounted]);
+  }, [state.active, mounted, format]);
 
   if (!allowed || !state.ready) return null;
   return (
@@ -210,7 +222,9 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
         const layer = index === 0 && state.active === 0 && state.previous === 0
           ? "hero-scene is-active is-first"
           : sceneLayerClass(index, state.active, state.previous);
-        return (["16x9", "9x16"] as const).map((format) => (
+        // Sans affiche : la photo de la scène est déjà dessous. Une affiche
+        // retéléchargeait une image et comptait comme plus grand affichage (LCP).
+        return (
           <video
             key={`${scene.key}-${format}`}
             ref={(node) => {
@@ -218,16 +232,15 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
               if (node) refs.current.set(id, node); else refs.current.delete(id);
             }}
             src={heroSceneVideo(scene.key, format)}
-            poster={heroScenePoster(scene.key, format)}
             muted
             playsInline
             preload="auto"
             aria-hidden="true"
             tabIndex={-1}
             data-testid={`hero-video-${scene.key}-${format}`}
-            className={`${layer} absolute inset-0 h-full w-full object-cover ${format === "16x9" ? "hidden md:block md:object-center" : "object-bottom md:hidden"}`}
+            className={`${layer} absolute inset-0 h-full w-full object-cover ${format === "16x9" ? "object-center" : "object-bottom"}`}
           />
-        ));
+        );
       })}
     </>
   );
