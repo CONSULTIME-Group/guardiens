@@ -1,3 +1,4 @@
+import { gradeShortTitle, isPublicLevel } from "@/lib/keysGrades";
 /**
  * Hero photos d'une annonce, version mosaïque moderne (style Airbnb).
  *
@@ -37,6 +38,8 @@ interface SitHeroProps {
   ownerAvatarUrl?: string | null;
   ownerName?: string | null;
   ownerVerified?: boolean;
+  /** Lot CLE11 : grade du propriétaire, à côté de son prénom. */
+  ownerGradeLevel?: number | null;
   ownerCompletedSitsCount?: number | null;
 }
 
@@ -69,6 +72,7 @@ const SitHero = ({
   ownerAvatarUrl,
   ownerName,
   ownerVerified,
+  ownerGradeLevel = null,
   ownerCompletedSitsCount,
 }: SitHeroProps) => {
   const [index, setIndex] = useState(0);
@@ -259,6 +263,11 @@ const SitHero = ({
                     <span className="ml-1 text-[9px] font-bold bg-primary/60 rounded-full px-1 py-px">✓</span>
                   )}
                 </span>
+                {isPublicLevel(ownerGradeLevel) && (
+                  <span className="text-[10px] font-semibold text-primary-foreground leading-none" data-testid="sit-hero-owner-grade">
+                    · {gradeShortTitle(ownerGradeLevel as number)}
+                  </span>
+                )}
               </div>
             )}
 

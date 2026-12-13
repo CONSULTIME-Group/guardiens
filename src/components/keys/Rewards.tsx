@@ -38,10 +38,10 @@ import {
   gradeTitleParts,
   gradeTrack,
   nextGradeLine,
-  type GradePath,
   HOW_IT_WORKS,
 } from "@/lib/keysCarnet";
 import { BROWN, GOLD, sortedQuests, useCarnet } from "./Carnet";
+import { gradeConditions, type GradeCondition } from "@/lib/keysGrades";
 import { SeasonCircles } from "./CoinCarnet";
 
 const fmt = (n: number) => n.toLocaleString("fr-FR");
@@ -224,32 +224,23 @@ export function GradeHero({ cards, menagerieLine }: { cards: RewardCard[]; menag
 
 const DROPS = [26, 44, 56, 56, 44, 26];
 
+/** « 6 gestes confirmés », « 4 semaines actives », « 2 gardes notées », « 3 familles ». */
+function conditionShort(c: GradeCondition): string {
+  const n = c.target;
+  if (c.key === "facts") return `${n} ${n > 1 ? "gestes confirmés" : "geste confirmé"}`;
+  if (c.key === "weeks") return `${n} semaines actives`;
+  if (c.key === "gardes") return `dont ${n} ${n > 1 ? "gardes notées" : "garde notée"}`;
+  return `${n} familles de gestes`;
+}
+
 export function Trousseau() {
   const { enabled, grade } = useCarnet();
-  const [path, setPath] = useState<GradePath | null>(null);
   if (!enabled || !grade) return null;
   const level = Math.max(1, Math.min(6, grade.level || 1));
-  const active: GradePath = path ?? (grade.owner_level > grade.sitter_level ? "owner" : "sitter");
-  const track = gradeTrack(active);
-  const tab = (p: GradePath, label: string) => (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active === p}
-      onClick={() => setPath(p)}
-      className={`inline-flex min-h-11 items-center rounded-full px-4 text-[13.5px] font-semibold ${active === p ? "bg-foreground text-background" : "border border-[#D6C5AC] text-foreground"}`}
-      data-testid={`trousseau-path-${p}`}
-    >
-      {label}
-    </button>
-  );
+  const track = gradeTrack();
   return (
     <section id="trousseau" aria-labelledby="trousseau-h" className="scroll-mt-24 flex flex-col gap-3.5" data-testid="trousseau">
       <SectionTitle id="trousseau-h" title="Le trousseau" sub={TROUSSEAU_SUB} />
-      <div role="tablist" aria-label="Parcours" className="flex gap-2">
-        {tab("sitter", "Parcours gardien")}
-        {tab("owner", "Parcours propriétaire")}
-      </div>
       <div className="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
         <div className="relative min-w-[680px] lg:min-w-0">
           <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-10 w-full">
@@ -278,7 +269,20 @@ export function Trousseau() {
                   <span className="font-heading text-[17px] font-semibold lg:text-[19px]" style={{ color: reached ? BROWN : "#8C857A" }}>
                     {fmt(t.points)} {t.points > 1 ? "pts" : "pt"}
                   </span>
-                  <span className="min-h-[18px] px-1 text-[12px] leading-snug text-muted-foreground lg:text-[12.5px]">{t.extra}</span>
+                  {/* Lot CLE11 : conditions obligatoires de chaque clé, cochées quand elles sont remplies. */}
+                  {t.rule ? (
+                    <ul className="m-0 list-none space-y-0.5 p-0 text-[12px] leading-snug lg:text-[12.5px]" data-testid={`trousseau-conditions-${t.level}`}>
+                      {gradeConditions(grade, t.rule).map((c) => (
+                        <li key={c.key} className={c.done ? "text-primary" : "text-muted-foreground"}>
+                          <span aria-hidden="true">{c.done ? "✓ " : "· "}</span>
+                          {conditionShort(c)}
+                          <span className="sr-only">{c.done ? " : fait" : ` : ${c.current} sur ${c.target}`}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span className="min-h-[18px] px-1 text-[12px] leading-snug text-muted-foreground lg:text-[12.5px]">{t.extra}</span>
+                  )}
                 </li>
               );
             })}

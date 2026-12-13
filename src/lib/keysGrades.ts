@@ -31,34 +31,59 @@ export const GRADES: readonly GradeDef[] = [
   { level: 1, name: "Nouvelle tête", short: "Nouvelle tête", key: "une première clé", withCommune: false,
     proof: "Un compte créé : le premier pas.", slug: "nouvelle-tete" },
   { level: 2, name: "Visage connu", short: "Visage connu", key: "la clé à votre nom", withCommune: false,
-    proof: "Profil complet et identité vérifiée.", slug: "visage-connu" },
+    proof: "Un premier geste confirmé par un autre membre.", slug: "visage-connu" },
   { level: 3, name: "Figure du quartier", short: "Figure du quartier", key: "le double des clés", withCommune: false,
-    proof: "Une présence régulière : annonces, réponses, coups de main.", slug: "figure-du-quartier" },
+    proof: "Une présence régulière et trois gestes confirmés.", slug: "figure-du-quartier" },
   { level: 4, name: "Pilier", short: "Pilier", key: "le trousseau", withCommune: true,
-    proof: "Des gardes et des coups de main confirmés par les membres concernés.", slug: "pilier" },
+    proof: "Six gestes confirmés, dont deux gardes notées.", slug: "pilier" },
   { level: 5, name: "Légende", short: "Légende", key: "la clé d'honneur", withCommune: true,
     proof: "Une dizaine de gestes confirmés, et des membres qui reviennent.", slug: "legende" },
   { level: 6, name: "Maire de cœur", short: "Maire de cœur", key: "la clé de la ville", withCommune: true,
     proof: "Un engagement confirmé par de nombreux membres.", slug: "maire-de-coeur" },
 ] as const;
 
-/** Seuils du rôle gardien et du rôle propriétaire (miroir de keys_grade_level). */
-export const GRADE_THRESHOLDS = {
-  sitter: {
-    2: { points: 50 },
-    3: { points: 200, weeks: 4 },
-    4: { points: 600, facts: 3 },
-    5: { points: 1500, facts: 10 },
-    6: { points: 3000, facts: 25, families: 3 },
-  },
-  owner: {
-    2: { points: 50 },
-    3: { points: 120, published: true },
-    4: { points: 250, ownerSits: 2 },
-    5: { points: 500, ownerSits: 5, returning: true },
-    6: { points: 1000, ownerSits: 10 },
-  },
-} as const;
+/**
+ * Lot CLE11 (migration 0225) : une seule échelle, gardien comme propriétaire,
+ * miroir de keys_grade_level. Chaque clé demande des points ET des gestes
+ * confirmés par d'autres membres (garde notée, coup de main réalisé, sortie
+ * tenue, balade publiée) ; gardes et familles s'ajoutent aux grades hauts.
+ * gardes = gardes confirmées, chez soi ou ailleurs (keys_grade_stats.owner_sits).
+ */
+export interface GradeRule { points: number; facts: number; weeks?: number; gardes?: number; families?: number }
+export const GRADE_LADDER: Record<2 | 3 | 4 | 5 | 6, GradeRule> = {
+  2: { points: 50, facts: 1 },
+  3: { points: 150, facts: 3, weeks: 4 },
+  4: { points: 400, facts: 6, gardes: 2 },
+  5: { points: 1000, facts: 12, gardes: 5, families: 2 },
+  6: { points: 2000, facts: 25, gardes: 10, families: 3 },
+};
+/** Ancien nom, gardé pour les lecteurs existants : les deux rôles suivent la même échelle. */
+export const GRADE_THRESHOLDS = { sitter: GRADE_LADDER, owner: GRADE_LADDER } as const;
+
+export interface GradeCondition { key: "facts" | "weeks" | "gardes" | "families"; label: string; current: number; target: number; done: boolean }
+
+/** Conditions d'une clé en plus des points, avec la valeur actuelle du membre. */
+export function gradeConditions(g: Pick<MyGrade, "facts" | "families" | "owner_sits" | "active_weeks">, rule: GradeRule): GradeCondition[] {
+  const out: GradeCondition[] = [];
+  const add = (key: GradeCondition["key"], label: string, current: number, target?: number) => {
+    if (target) out.push({ key, label, current, target, done: current >= target });
+  };
+  add("facts", "Gestes confirmés", g.facts ?? 0, rule.facts);
+  add("weeks", "Semaines actives", g.active_weeks ?? 0, rule.weeks);
+  add("gardes", "Dont gardes notées", g.owner_sits ?? 0, rule.gardes);
+  add("families", "Familles de gestes (garde, entraide, sorties)", g.families ?? 0, rule.families);
+  return out;
+}
+
+/** « + 6 gestes confirmés, dont 2 gardes » : les conditions d'une clé en une ligne. */
+export function gradeRuleLine(rule: GradeRule): string {
+  const facts = `${rule.facts} ${rule.facts > 1 ? "gestes confirmés" : "geste confirmé"}`;
+  const parts = [facts];
+  if (rule.weeks) parts.push(`sur ${rule.weeks} semaines actives`);
+  if (rule.gardes) parts.push(`dont ${rule.gardes} ${rule.gardes > 1 ? "gardes" : "garde"}`);
+  if (rule.families) parts.push(rule.families >= 3 ? "dans les 3 familles" : `dans ${rule.families} familles`);
+  return `+ ${parts.join(", ")}`;
+}
 
 export function gradeDef(level: number): GradeDef {
   const n = Math.min(6, Math.max(1, Math.round(level || 1)));
@@ -150,38 +175,33 @@ export interface NextGrade {
   extra: string | null;
 }
 
-const sitterFloor = (level: number): number =>
-  level <= 1 ? 0 : GRADE_THRESHOLDS.sitter[level as 2 | 3 | 4 | 5 | 6].points;
+const ladderFloor = (level: number): number =>
+  level <= 1 ? 0 : GRADE_LADDER[level as 2 | 3 | 4 | 5 | 6].points;
+
+function conditionLeft(c: GradeCondition): string {
+  const n = c.target - c.current;
+  if (c.key === "facts") return `${n} geste${n > 1 ? "s" : ""} confirmé${n > 1 ? "s" : ""} de plus`;
+  if (c.key === "weeks") return `${n} semaine${n > 1 ? "s" : ""} active${n > 1 ? "s" : ""} de plus`;
+  if (c.key === "gardes") return `${n} garde${n > 1 ? "s" : ""} notée${n > 1 ? "s" : ""} de plus`;
+  return c.target >= 3 ? "des gestes dans les trois familles : garde, entraide, sorties" : "des gestes dans une deuxième famille";
+}
 
 /**
- * Palier suivant : le chemin du rôle qui demande le moins de points, parmi les
- * deux rôles, au-dessus du niveau affiché. Rien au niveau 6.
+ * Palier suivant sur l'échelle unique : points qui restent et première
+ * condition qui manque. Rien au niveau 6.
  */
 export function nextGrade(g: MyGrade): NextGrade | null {
   const level = Math.max(1, Math.min(6, g.level || 1));
   if (level >= 6) return null;
   const target = (level + 1) as 2 | 3 | 4 | 5 | 6;
-  const s = GRADE_THRESHOLDS.sitter[target] as { points: number; facts?: number; families?: number; weeks?: number };
-  const o = GRADE_THRESHOLDS.owner[target] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
-  const weeks = g.active_weeks ?? 0;
-  const sitterExtra = s.weeks && weeks < s.weeks
-    ? `${s.weeks - weeks} semaine${s.weeks - weeks > 1 ? "s" : ""} active${s.weeks - weeks > 1 ? "s" : ""} de plus`
-    : s.facts && g.facts < s.facts
-    ? `${s.facts - g.facts} fait${s.facts - g.facts > 1 ? "s" : ""} confirmé${s.facts - g.facts > 1 ? "s" : ""} de plus`
-    : s.families && g.families < s.families ? "des faits dans les trois familles : garde, entraide, sorties" : null;
-  const ownerExtra = o.published && !g.published
-    ? "une annonce publiée"
-    : o.ownerSits && g.owner_sits < o.ownerSits
-      ? `${o.ownerSits - g.owner_sits} garde${o.ownerSits - g.owner_sits > 1 ? "s" : ""} avec avis de plus`
-      : o.returning && !g.returning_sitter ? "un gardien qui revient garder chez vous" : null;
-  const useOwner = g.published && o.points < s.points;
-  const to = useOwner ? o.points : s.points;
+  const rule = GRADE_LADDER[target];
+  const missing = gradeConditions(g, rule).find((c) => !c.done);
   return {
     level: target,
-    pointsLeft: Math.max(0, to - g.points),
-    from: Math.min(sitterFloor(level), to),
-    to,
-    extra: useOwner ? ownerExtra : sitterExtra,
+    pointsLeft: Math.max(0, rule.points - g.points),
+    from: Math.min(ladderFloor(level), rule.points),
+    to: rule.points,
+    extra: missing ? conditionLeft(missing) : null,
   };
 }
 

@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import {
-  GRADE_THRESHOLDS,
+  GRADE_LADDER,
   communeLabel,
   emblemAlt,
   emblemSrc,
@@ -22,29 +22,24 @@ import { GradeLine, GradeShort } from "@/components/keys/GradeInfo";
 import { GRADES_FAQ, gradesJsonLd } from "@/pages/GradesGuardiens";
 
 const SQL = readFileSync("drizzle/migrations/0204_cle2_grades.sql", "utf8");
-const SQL_WEEKS = readFileSync("drizzle/migrations/0206_cle2_semaines_actives.sql", "utf8");
+// Lot CLE11 : la version en vigueur de keys_grade_level est celle de 0225.
+const SQL_WEEKS = readFileSync("drizzle/migrations/0225_cle11_menagerie_balades.sql", "utf8");
+const SQL_0206 = readFileSync("drizzle/migrations/0206_cle2_semaines_actives.sql", "utf8");
 const grade = (over: Partial<MyGrade>): MyGrade => ({
   level: 1, sitter_level: 1, owner_level: 1, points: 0, facts: 0, families: 0,
   published: false, owner_sits: 0, returning_sitter: false, commune: null, show_grade: true, ...over,
 });
 
 describe("CLE2, seuils", () => {
-  it("les seuils du site sont ceux de keys_grade_level (version 0206)", () => {
+  it("les seuils du site sont ceux de keys_grade_level (version 0225, échelle unique)", () => {
     const fn = SQL_WEEKS.slice(SQL_WEEKS.indexOf("FUNCTION public.keys_grade_level"), SQL_WEEKS.indexOf("$function$;", SQL_WEEKS.indexOf("FUNCTION public.keys_grade_level")));
-    const [sitterCase, ownerCase] = fn.split("END AS sl");
-    const s = GRADE_THRESHOLDS.sitter;
-    expect(sitterCase).toContain(`p_points >= ${s[6].points} AND p_facts >= ${s[6].facts} AND p_families >= ${s[6].families} THEN 6`);
-    expect(sitterCase).toContain(`p_points >= ${s[5].points} AND p_facts >= ${s[5].facts} THEN 5`);
-    expect(sitterCase).toContain(`p_points >= ${s[4].points} AND p_facts >= ${s[4].facts} THEN 4`);
-    expect(sitterCase).toContain(`p_points >= ${s[3].points} AND p_weeks >= ${s[3].weeks} THEN 3`);
-    expect(sitterCase).toContain(`p_points >= ${s[2].points} THEN 2`);
-    const o = GRADE_THRESHOLDS.owner;
-    expect(ownerCase).toContain(`p_points >= ${o[6].points} AND p_owner_sits >= ${o[6].ownerSits} THEN 6`);
-    expect(ownerCase).toContain(`p_points >= ${o[5].points} AND p_owner_sits >= ${o[5].ownerSits} AND p_returning THEN 5`);
-    expect(ownerCase).toContain(`p_points >= ${o[4].points} AND p_owner_sits >= ${o[4].ownerSits} THEN 4`);
-    expect(ownerCase).toContain(`p_points >= ${o[3].points} AND p_published THEN 3`);
-    expect(ownerCase).toContain(`p_points >= ${o[2].points} THEN 2`);
-    expect(fn).toContain("greatest(sl, ol)");
+    const L = GRADE_LADDER;
+    expect(fn).toContain(`p_points >= ${L[6].points} AND p_facts >= ${L[6].facts} AND p_owner_sits >= ${L[6].gardes} AND p_families >= ${L[6].families} THEN 6`);
+    expect(fn).toContain(`p_points >= ${L[5].points} AND p_facts >= ${L[5].facts} AND p_owner_sits >= ${L[5].gardes} AND p_families >= ${L[5].families} THEN 5`);
+    expect(fn).toContain(`p_points >= ${L[4].points} AND p_facts >= ${L[4].facts} AND p_owner_sits >= ${L[4].gardes} THEN 4`);
+    expect(fn).toContain(`p_points >= ${L[3].points} AND p_facts >= ${L[3].facts} AND p_weeks >= ${L[3].weeks} THEN 3`);
+    expect(fn).toContain(`p_points >= ${L[2].points} AND p_facts >= ${L[2].facts} THEN 2`);
+    expect(fn).toContain("SELECT lv, lv, lv FROM s;");
   });
 
   it("une garde compte comme fait confirmé avec l'avis de l'autre personne", () => {
@@ -53,23 +48,24 @@ describe("CLE2, seuils", () => {
   });
 
   it("Figure du quartier gardien : 4 semaines actives (lot CLE2c)", () => {
-    const n = nextGrade(grade({ level: 2, points: 230, active_weeks: 2 }))!;
+    const n = nextGrade(grade({ level: 2, points: 230, facts: 3, active_weeks: 2 }))!;
     expect(n.level).toBe(3);
     expect(n.pointsLeft).toBe(0);
     expect(n.extra).toBe("2 semaines actives de plus");
     expect(SQL_WEEKS).toContain("GRANT EXECUTE ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) TO anon, authenticated;");
-    expect(SQL_WEEKS).toContain("DROP FUNCTION IF EXISTS public.keys_grade_level(integer, integer, integer, boolean, integer, boolean);");
-    expect(SQL_WEEKS).toMatch(/b\.active_weeks\) g;/);
+    expect(SQL_0206).toContain("DROP FUNCTION IF EXISTS public.keys_grade_level(integer, integer, integer, boolean, integer, boolean);");
+    expect(SQL_0206).toMatch(/b\.active_weeks\) g;/);
   });
-  it("palier suivant : niveau 4 demande les faits confirmés", () => {
+  it("palier suivant : niveau 4 demande les gestes confirmés, puis les gardes (lot CLE11)", () => {
     const n = nextGrade(grade({ level: 3, points: 650, facts: 1 }))!;
     expect(n.level).toBe(4);
     expect(n.pointsLeft).toBe(0);
-    expect(n.extra).toBe("2 faits confirmés de plus");
+    expect(n.extra).toBe("5 gestes confirmés de plus");
+    expect(nextGrade(grade({ level: 3, points: 650, facts: 6, owner_sits: 1 }))!.extra).toBe("1 garde notée de plus");
     expect(nextGrade(grade({ level: 6 }))).toBeNull();
-    const owner = nextGrade(grade({ level: 2, points: 115, published: true }))!;
-    expect(owner.to).toBe(120);
-    expect(owner.pointsLeft).toBe(5);
+    const owner = nextGrade(grade({ level: 2, points: 115, facts: 3, published: true, active_weeks: 4 }))!;
+    expect(owner.to).toBe(150);
+    expect(owner.pointsLeft).toBe(35);
   });
 });
 

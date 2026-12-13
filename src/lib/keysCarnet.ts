@@ -8,7 +8,7 @@
  * membres), gagner des points (barème, idées de la semaine, coin), ma
  * collection (ménagerie, carte de France, cartes).
  */
-import { GRADES, GRADE_THRESHOLDS, gradeDef, gradeTitle, nextGrade, type MyGrade } from "@/lib/keysGrades";
+import { GRADES, GRADE_LADDER, gradeConditions, gradeDef, gradeRuleLine, gradeTitle, nextGrade, type GradeRule, type MyGrade } from "@/lib/keysGrades";
 import { seasonName } from "@/lib/keysCoin";
 
 export const CARNET_PATH = "/recompenses";
@@ -34,14 +34,14 @@ export const HOW_IT_WORKS: ReadonlyArray<{ key: string; title: string; text: str
   {
     key: "grade",
     title: "Monter en grade",
-    text: "Les points, plus quelques gestes confirmés par d'autres membres, font passer d'une clé à la suivante, de Nouvelle tête à Maire de cœur.",
+    text: "Chaque clé demande des points et des gestes confirmés par d'autres membres : une garde notée, un coup de main réalisé, une sortie tenue, une balade publiée. Les deux comptent, de Nouvelle tête à Maire de cœur.",
     href: "#trousseau",
     link: "Voir les six clés",
   },
   {
     key: "servir",
     title: "À quoi ça sert",
-    text: "Votre grade s'affiche à côté de votre prénom, sur votre profil et vos candidatures : un repère de confiance pour les autres membres. Cartes, timbres et ménagerie se montrent sur votre profil, pour le plaisir.",
+    text: "Votre grade s'affiche à côté de votre prénom, sur votre profil, vos candidatures et vos annonces : un repère de confiance pour les autres membres. Cartes, timbres et ménagerie se montrent sur votre profil, pour le plaisir.",
     href: "#album",
     link: "Voir ma collection",
   },
@@ -51,7 +51,7 @@ export const HOW_IT_WORKS: ReadonlyArray<{ key: string; title: string; text: str
 export const GRADE_RULE =
   "Un geste confirmé, c'est une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue ou une balade publiée.";
 export const TROUSSEAU_SUB =
-  "Six clés, de Nouvelle tête à Maire de cœur. Votre grade est le plus haut de vos deux parcours, gardien et propriétaire.";
+  "Six clés, de Nouvelle tête à Maire de cœur, les mêmes pour les gardiens et les propriétaires. Chaque clé demande ses points et ses gestes confirmés.";
 
 /** Sous l'aperçu du profil. */
 export const PROFILE_PREVIEW_NOTE = "Vos points restent visibles de vous seul.";
@@ -159,7 +159,7 @@ function capitalize(s: string): string {
 /* ------------------------------------------------------------------ */
 
 export interface GradeCriterion {
-  key: "points" | "weeks" | "facts" | "families" | "published" | "owner_sits" | "returning";
+  key: "points" | "weeks" | "facts" | "families" | "gardes" | "published" | "owner_sits" | "returning";
   label: string;
   current: number;
   target: number;
@@ -175,46 +175,29 @@ const crit = (key: GradeCriterion["key"], label: string, current: number, target
 };
 
 /**
- * Les critères du prochain grade, un par ligne, valeur actuelle et cible.
- * Même choix de parcours que nextGrade : le parcours propriétaire quand le
- * membre a une annonce publiée et que ce parcours demande moins de points.
+ * Les critères du prochain grade, un par ligne, valeur actuelle et cible :
+ * les points, puis chaque condition obligatoire (lot CLE11, échelle unique).
  */
 export function gradeCriteria(g: MyGrade): GradeCriterion[] {
   const next = nextGrade(g);
   if (!next) return [];
-  const s = GRADE_THRESHOLDS.sitter[next.level] as { points: number; facts?: number; families?: number; weeks?: number };
-  const o = GRADE_THRESHOLDS.owner[next.level] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
-  const useOwner = g.published && o.points < s.points;
-  const list: GradeCriterion[] = [crit("points", "Points", g.points, next.to)];
-  if (useOwner) {
-    if (o.published) list.push(crit("published", "Annonce publiée", g.published ? 1 : 0, 1));
-    if (o.ownerSits) list.push(crit("owner_sits", "Gardes avec avis chez vous", g.owner_sits, o.ownerSits));
-    if (o.returning) list.push(crit("returning", "Un gardien qui revient", g.returning_sitter ? 1 : 0, 1));
-  } else {
-    if (s.weeks) list.push(crit("weeks", "Semaines actives", g.active_weeks ?? 0, s.weeks, "un geste par semaine suffit"));
-    if (s.facts) list.push(crit("facts", "Gestes confirmés", g.facts, s.facts));
-    if (s.families) list.push(crit("families", "Familles de gestes (garde, entraide, sorties)", g.families, s.families));
+  const rule = GRADE_LADDER[next.level as 2 | 3 | 4 | 5 | 6];
+  const list: GradeCriterion[] = [crit("points", "Points", g.points, rule.points)];
+  for (const c of gradeConditions(g, rule)) {
+    list.push(crit(c.key, c.label, c.current, c.target, c.key === "weeks" ? "un geste par semaine suffit" : undefined));
   }
   return list;
 }
 
+/** Lot CLE11 : une seule échelle ; le paramètre reste pour les appels existants. */
 export type GradePath = "sitter" | "owner";
 
-/** Les six clés d'un parcours : points demandés et condition en plus. */
-export function gradeTrack(path: GradePath): Array<{ level: number; name: string; points: number; extra: string }> {
+/** Les six clés : points demandés et conditions obligatoires. */
+export function gradeTrack(_path?: GradePath): Array<{ level: number; name: string; points: number; extra: string; rule: GradeRule | null }> {
   return GRADES.map((d) => {
-    if (d.level === 1) return { level: 1, name: d.name, points: 0, extra: "à l'inscription" };
-    const lv = d.level as 2 | 3 | 4 | 5 | 6;
-    if (path === "sitter") {
-      const t = GRADE_THRESHOLDS.sitter[lv] as { points: number; facts?: number; families?: number; weeks?: number };
-      const extra = t.weeks ? `+ ${plural(t.weeks, "semaine active", "semaines actives")}`
-        : t.facts ? `+ ${plural(t.facts, "geste confirmé", "gestes confirmés")}${t.families ? ", dans les 3 familles" : ""}` : "";
-      return { level: lv, name: d.name, points: t.points, extra };
-    }
-    const t = GRADE_THRESHOLDS.owner[lv] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
-    const extra = t.published ? "+ une annonce publiée"
-      : t.ownerSits ? `+ ${plural(t.ownerSits, "garde avec avis", "gardes avec avis")}${t.returning ? ", un gardien qui revient" : ""}` : "";
-    return { level: lv, name: d.name, points: t.points, extra };
+    if (d.level === 1) return { level: 1, name: d.name, points: 0, extra: "à l'inscription", rule: null };
+    const rule = GRADE_LADDER[d.level as 2 | 3 | 4 | 5 | 6];
+    return { level: d.level, name: d.name, points: rule.points, extra: gradeRuleLine(rule), rule };
   });
 }
 

@@ -1,3 +1,4 @@
+import { GradeShort } from "@/components/keys/GradeInfo";
 import { sitPath } from "@/lib/sitUrl";
 import { Link, useLocation } from "react-router-dom";
 import { storageImageUrl } from "@/lib/storageImage";
@@ -39,6 +40,8 @@ export interface SearchListingCardProps {
   testDemoMode: boolean;
   formatDate: (d: string | null) => string;
   viewerSitterProfile?: any;
+  /** Lot CLE11 : grade du propriétaire (2 et plus), lu par la liste. */
+  ownerGradeLevel?: number | null;
 }
 
 
@@ -51,6 +54,7 @@ const SearchListingCard = ({
   testDemoMode,
   formatDate,
   viewerSitterProfile,
+  ownerGradeLevel = null,
 }: SearchListingCardProps) => {
   // Annonce de garde : lieu résolu par la recherche (resolveSitPlace, profil
   // propriétaire puis repli annonce), jamais un mélange des deux sources.
@@ -451,6 +455,7 @@ const SearchListingCard = ({
         {/* Ligne 4 : badges de confiance / affinité, ton-sur-ton, silence si rien. */}
         {(!isInactive && !isDemo) && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {ownerGradeLevel ? <GradeShort level={ownerGradeLevel} className="mr-1" /> : null}
             {item.owner?.identity_verified && (
               <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/[0.06] text-primary text-[11px] font-semibold px-2 py-0.5">
                 Vérifié

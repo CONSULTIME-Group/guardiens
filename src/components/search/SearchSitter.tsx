@@ -125,6 +125,7 @@ import { shouldResumeVisitorAlert, visitorSearchRedirect, visitorSectorSignupUrl
 import { useSearchUserProfile } from "@/hooks/search/useSearchUserProfile";
 import { PRICING_IS_ACTIVE } from "@/config/pricing";
 import { avatarImageUrl } from "@/lib/storageImage";
+import { usePublicGrades } from "@/hooks/useKeysGrades";
 const animalChipToSpecies: Record<string, string> = {
  Chiens: "dog", Chats: "cat", Chevaux: "horse", Oiseaux: "bird",
  "Animaux de ferme": "farm_animal", NAC: "nac",
@@ -756,6 +757,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
    else if (sort === "recent") final.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
    return interleaveDemos(final, DEMO_MISSIONS, 3);
  }, [tab, missionSubTab, rawResults, housingTypes, withPhotosOnly, duration, emergencyOnly, verifiedOnly, animalTypes, isPublic, environments, sort, missionTypeFilter, missionCategoryFilter, nearestFiltered]);
+ // Lot CLE11 : grade du propriétaire sur la carte d'une garde (une lecture pour la liste ; affiché, jamais classé).
+ const ownerGrades = usePublicGrades(tab === "sits" ? results.map((r: any) => r?.user_id) : []);
  // Lot perf 19c : section affichée sous un rayon de moins de 3 gardes ouvertes.
  const nearestShown = useMemo(() => {
    if (nearestFiltered.length === 0) return [];
@@ -1870,6 +1873,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
       testDemoMode={testDemoMode}
       formatDate={formatDate}
       viewerSitterProfile={sitterProfile}
+      ownerGradeLevel={tab === "sits" ? ownerGrades[item?.user_id]?.level ?? null : null}
     />
   );
 
