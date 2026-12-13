@@ -154,7 +154,7 @@ export function HomeActivities() {
           </div>
           {/* Lot SAIS2 : skis peints près du titre, pendant la saison (thème clair). */}
           {/* Lot LIS1 : avec l'allure « pinceau », la branche enneigée peinte remplace les skis. */}
-          {dressing && isLookOn() && <LookBranch />}
+          {dressing && isLookOn() && <LookBranch className="-mr-2 h-[48px] md:mr-0 md:h-[104px]" />}
           {dressing && !isLookOn() && (
             <img
               src={SEASON_ART[dressing].skis.src}
