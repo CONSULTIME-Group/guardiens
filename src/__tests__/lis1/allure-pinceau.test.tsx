@@ -130,7 +130,7 @@ describe("LIS1c · recette mobile du 13/12", () => {
   });
   it("au téléphone, la carte d'hiver du propriétaire rejoint la carte d'accueil", () => {
     const card = readFileSync(resolve(root, "src/components/season/SeasonMemberCard.tsx"), "utf8");
-    expect(card).toContain('if (isLookOn() && role === "owner" && !desktop) return null;');
+    expect(card).toContain('if (isLookOn() && !desktop) return null;');
   });
 });
 

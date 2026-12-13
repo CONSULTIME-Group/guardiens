@@ -83,7 +83,8 @@ import StoryHero from "./story/StoryHero";
 import { SeasonMemberCard } from "@/components/season/SeasonMemberCard";
 import RoleSwitch from "./story/RoleSwitch";
 import EntraideLine from "./story/EntraideLine";
-import { AussiPourVous, aussiRows } from "@/components/look/AussiPourVous";
+import { AussiPourVous } from "@/components/look/AussiPourVous";
+import { ownerLookRows } from "@/lib/lookDashboard";
 import { isLookOn } from "@/lib/lookPreview";
 import EntraideFollowUp from "./story/EntraideFollowUp";
 import HomePhotoCard from "./story/HomePhotoCard";
@@ -134,6 +135,8 @@ const OwnerDashboard = () => {
 
   /* ── UI state ── */
   const [showOnboarding, setShowOnboarding] = useState(false);
+  // Lot LIS3 : « Voir plus » déplie le reste du tableau de bord au téléphone.
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Montage différé de la section « Les gardiens » (sous la ligne de
   // flottaison) : ses hooks ne partent qu'à 400 px du viewport, le contenu
@@ -428,6 +431,7 @@ const OwnerDashboard = () => {
 
   /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
   const lookPhone = !isDesktopRail && isLookOn();
+  const foldRest = lookPhone && !moreOpen;
   /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
   const keysBlock = (
     <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="owner" /></div></DashboardBlock>
@@ -597,13 +601,13 @@ const OwnerDashboard = () => {
                 {/* Lot L5 : retour calme après une publication rapide. */}
                 <PublishedNotice waitingName={waitingName} />
                 {/* Texte agrandi : le choix d'espace passe sous le récit, le bouton reste au premier écran. */}
-                {!compactStory && <RoleSwitch />}
+                {!lookPhone && !compactStory && <RoleSwitch />}
                 <StoryHero
                   story={story}
                   compact={compactStory}
                   periodPicker={askPeriod ? { value: storyPeriod, onPick: onPickPeriod, busy: departure.busy } : null}
                 />
-                {compactStory && <RoleSwitch />}
+                {!lookPhone && compactStory && <RoleSwitch />}
                 {!lookPhone && storyTodos.length > 0 && (
                   <ul className="flex flex-wrap gap-[8px]" data-testid="story-todos" aria-label="À faire">
                     {storyTodos.map((t) => (
@@ -648,12 +652,17 @@ const OwnerDashboard = () => {
             {/* Lot LIS2 : au téléphone, allure ouverte, les autres portes en lignes (tâches, coup de main, centre de récompenses). */}
             {!isDesktopRail && (lookPhone ? (
               <AussiPourVous
-                rows={aussiRows({
+                rows={ownerLookRows({
                   todos: storyTodos,
+                  completionScore: completionMissing.score ?? accessProfileCompletion ?? null,
+                  missingCount: completionMissing.missing?.length ?? 0,
+                  petNames: (pets as any[]).map((p) => p?.name ?? ""),
+                  nearbySitters: nearbyCount,
+                  nearbyRadiusKm: nearbyRadius,
                   helpersCount: nearbyHelpersCount,
-                  radiusKm: helpersProximity?.radiusKm ?? 30,
                   hasActiveMission: !!myActiveMission,
                 })}
+                more={{ open: moreOpen, onToggle: () => setMoreOpen((o) => !o) }}
               />
             ) : keysBlock)}
 
@@ -664,6 +673,8 @@ const OwnerDashboard = () => {
               </StagedMount>
             </DashboardBlock>
 
+            {/* Lot LIS3 : au téléphone avec l'allure, la suite du tableau de bord attend « Voir plus ». */}
+            {!foldRest && (<>
             {/* 3. Près de chez vous (montage différé sous la ligne de flottaison) */}
             <DashboardBlock block="nearby_sitters" space="owner" layout={blockLayout}>
               <div ref={spotlightRef} className="min-w-0">
@@ -758,6 +769,7 @@ const OwnerDashboard = () => {
               </StagedMount>
               </DashboardBlock>
             )}
+            </>)}
           </div>
 
           {/* Colonne de droite, desktop */}
