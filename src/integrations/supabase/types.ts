@@ -14922,6 +14922,10 @@ export type Database = {
         Args: { p_batch?: number; p_retention?: string }
         Returns: number
       }
+      purge_cron_run_log: {
+        Args: { p_batch?: number; p_retention?: string }
+        Returns: number
+      }
       purge_email_queue: { Args: { queue_name: string }; Returns: number }
       push_claim_jobs: {
         Args: { p_limit?: number }
