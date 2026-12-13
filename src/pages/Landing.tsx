@@ -21,7 +21,7 @@ import HomeJsonLd from "@/components/landing/HomeJsonLd";
 import { ManifesteSection } from "@/components/landing/ManifesteSection";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 /** Lot HOME11 (13/12/2026) : scènes du hero, usages, comment ça marche, affinité, faits. */
-import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSecondaryScenes, sceneLayerClass, useHeroScenes } from "@/components/landing/HeroScenes";
+import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSceneVideos, HeroSecondaryScenes, sceneLayerClass, useHeroScenes } from "@/components/landing/HeroScenes";
 import { HomeActivities } from "@/components/landing/HomeActivities";
 import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
 import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
@@ -193,6 +193,7 @@ const Landing = () => {
           />
         </picture>
         <HeroSecondaryScenes state={scenes} />
+        <HeroSceneVideos state={scenes} />
         {/* Voile : sombre sous le texte, clair sur la scène. Du haut vers le bas
             sur téléphone, de gauche à droite au-delà. Au-dessus des scènes. */}
         <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/80 via-black/60 via-45% to-black/25 to-65% md:hidden" />
