@@ -224,7 +224,11 @@ const Landing = () => {
             sur téléphone, de gauche à droite au-delà. Au-dessus des scènes. */}
         <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/80 via-black/60 via-45% to-black/25 to-65% md:hidden" />
         {/* Lot SAIS4 : les scènes d'hiver sont plus sombres que celles de toujours, le voile d'ordinateur s'allège pour que la photo se lise derrière le texte. */}
-        <div className={`absolute inset-0 z-[3] hidden md:block bg-gradient-to-r ${heroSeason ? "from-black/85 via-black/55 via-45% to-black/10" : "from-black/95 via-black/75 via-45% to-black/25"}`} />
+        {heroSeason ? (
+          <div className="absolute inset-0 z-[3] hidden md:block bg-gradient-to-r from-black/85 via-black/55 via-45% to-black/10" />
+        ) : (
+          <div className="absolute inset-0 z-[3] hidden md:block bg-gradient-to-r from-black/95 via-black/75 via-45% to-black/25" />
+        )}
         <GrainOverlay opacity={0.06} className="z-[3]" />
         {/* Lot SAIS2 : neige lente et congère peinte au bas du hero, pendant la saison. */}
         {heroSeason && <HeroSnow />}
