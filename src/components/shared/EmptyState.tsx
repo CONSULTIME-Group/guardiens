@@ -67,6 +67,7 @@ const ILLUSTRATION_SIZES =
   "(max-width: 639px) 202px, (max-width: 767px) 246px, (max-width: 1023px) 291px, 314px";
 
 import { SVG_FALLBACKS } from "./empty-state-fallbacks";
+import { seasonalEmptyArt } from "@/lib/seasonDressing";
 
 /* Composant générique image, délègue TOUTE la logique de fondu
    (masque radial + blend modes light/dark + filtre dark) à la classe
@@ -101,8 +102,26 @@ const PaintedIllustration = ({
     );
   }
 
+  // Lot SAIS3 : pendant la saison, l'aquarelle de saison en thème clair ;
+  // l'aquarelle de toujours reste celle du thème sombre.
+  const season = seasonalEmptyArt(fallbackKey);
   return (
     <div className={wrapperClass}>
+      {season && (
+        <img
+          src={season.src}
+          srcSet={season.srcSet}
+          sizes={ILLUSTRATION_SIZES}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          width={640}
+          height={640}
+          data-testid="empty-state-season-art"
+          className={`${imgClass} dark:hidden`}
+          draggable={false}
+        />
+      )}
       <img
         src={set.src}
         srcSet={set.srcSet}
@@ -115,7 +134,7 @@ const PaintedIllustration = ({
         width={640}
         height={640}
         onError={() => setErrored(true)}
-        className={imgClass}
+        className={season ? `${imgClass} hidden dark:block` : imgClass}
         draggable={false}
       />
     </div>

@@ -1,4 +1,5 @@
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
+import { MemberSidebarSeason, MemberSidebarSnow } from "@/components/season/HeroSnow";
 import {
   Home, Search, Calendar, MessageSquare, User,
   PawPrint, Handshake, MoreHorizontal, Crown, Plus, Globe, CalendarCheck,
@@ -289,6 +290,9 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
         ))}
       </nav>
 
+      {/* Lot SAIS3 : sapins et congère de saison au pied de la colonne, flocons sur la colonne. */}
+      <MemberSidebarSeason />
+      <MemberSidebarSnow />
       {/* Bas de colonne : uniquement le bouton de retour d'expérience */}
       <div className="p-2 border-t border-border">
         <Button
