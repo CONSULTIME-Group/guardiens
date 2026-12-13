@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import {
   LOOK_LIVE,
   LOOK_PREVIEW_KEY,
+  TEXTE_LIVE,
+  texteActive,
   applyLook,
   lookActive,
   nodeText,
@@ -34,10 +36,26 @@ describe("LIS1 · interrupteur et aperçu", () => {
   });
 
   it("pose et retire data-look sur html", () => {
-    applyLook(document, true);
+    applyLook(document, true, false);
     expect(document.documentElement.getAttribute("data-look")).toBe("pinceau");
-    applyLook(document, false);
+    expect(document.documentElement.hasAttribute("data-texte")).toBe(false);
+    applyLook(document, false, false);
     expect(document.documentElement.hasAttribute("data-look")).toBe(false);
+  });
+
+  it("LIS1b : le texte plus grand se juge à part, fermé par défaut", () => {
+    expect(TEXTE_LIVE).toBe(false);
+    expect(texteActive(false, undefined)).toBe(false);
+    expect(texteActive(false, "on")).toBe(true);
+    applyLook(document, true, true);
+    expect(document.documentElement.getAttribute("data-texte")).toBe("grand");
+    applyLook(document, false, false);
+    expect(document.documentElement.hasAttribute("data-texte")).toBe(false);
+  });
+
+  it("LIS1b : aucune taille de texte ne dépend du coup de pinceau", () => {
+    expect(css).not.toMatch(/html\[data-look="pinceau"\][^{]*\.text-/);
+    expect(css).toContain('html[data-texte="grand"] .text-sm { font-size: 16px; }');
   });
 });
 
@@ -88,7 +106,7 @@ describe("LIS1 · feuille de style et images", () => {
     const selectors = block.split("}").map((r) => r.split("{")[0].trim()).filter(Boolean);
     expect(selectors.length).toBeGreaterThan(40);
     for (const sel of selectors) {
-      for (const part of sel.split(/,(?![^(]*\))/)) expect(part.trim().startsWith('html[data-look="pinceau"]')).toBe(true);
+      for (const part of sel.split(/,(?![^(]*\))/)) expect(/^html\[data-(look="pinceau"|texte="grand")\]/.test(part.trim())).toBe(true);
     }
   });
 
