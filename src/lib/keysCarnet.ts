@@ -183,12 +183,13 @@ export function gradeCriteria(g: MyGrade): GradeCriterion[] {
   const next = nextGrade(g);
   if (!next) return [];
   const s = GRADE_THRESHOLDS.sitter[next.level] as { points: number; facts?: number; families?: number; weeks?: number };
-  const o = GRADE_THRESHOLDS.owner[next.level] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
+  const o = GRADE_THRESHOLDS.owner[next.level] as { points: number; published?: boolean; facts?: number; ownerSits?: number; returning?: boolean };
   const useOwner = g.published && o.points < s.points;
   const list: GradeCriterion[] = [crit("points", "Points", g.points, next.to)];
   if (useOwner) {
     if (o.published) list.push(crit("published", "Annonce publiée", g.published ? 1 : 0, 1));
-    if (o.ownerSits) list.push(crit("owner_sits", "Gardes avec avis chez vous", g.owner_sits, o.ownerSits));
+    if (o.facts) list.push(crit("facts", "Gestes confirmés (gardes, coups de main, sorties, balades)", g.facts, o.facts));
+    if (o.ownerSits) list.push(crit("owner_sits", "Dont gardes avec avis chez vous", g.owner_sits, o.ownerSits));
     if (o.returning) list.push(crit("returning", "Un gardien qui revient", g.returning_sitter ? 1 : 0, 1));
   } else {
     if (s.weeks) list.push(crit("weeks", "Semaines actives", g.active_weeks ?? 0, s.weeks, "un geste par semaine suffit"));
@@ -211,9 +212,9 @@ export function gradeTrack(path: GradePath): Array<{ level: number; name: string
         : t.facts ? `+ ${plural(t.facts, "geste confirmé", "gestes confirmés")}${t.families ? ", dans les 3 familles" : ""}` : "";
       return { level: lv, name: d.name, points: t.points, extra };
     }
-    const t = GRADE_THRESHOLDS.owner[lv] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
+    const t = GRADE_THRESHOLDS.owner[lv] as { points: number; published?: boolean; facts?: number; ownerSits?: number; returning?: boolean };
     const extra = t.published ? "+ une annonce publiée"
-      : t.ownerSits ? `+ ${plural(t.ownerSits, "garde avec avis", "gardes avec avis")}${t.returning ? ", un gardien qui revient" : ""}` : "";
+      : t.ownerSits ? `+ ${plural(t.facts ?? 0, "geste confirmé", "gestes confirmés")}, dont ${plural(t.ownerSits, "garde chez vous", "gardes chez vous")}${t.returning ? ", un gardien qui revient" : ""}` : "";
     return { level: lv, name: d.name, points: t.points, extra };
   });
 }

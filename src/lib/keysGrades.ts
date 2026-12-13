@@ -54,10 +54,10 @@ export const GRADE_THRESHOLDS = {
   owner: {
     2: { points: 50 },
     3: { points: 120, published: true },
-    // Lot CLE11 (migration 0225) : parcours propriétaire atteignable.
-    4: { points: 250, ownerSits: 1 },
-    5: { points: 500, ownerSits: 3, returning: true },
-    6: { points: 1000, ownerSits: 6 },
+    // Lot CLE11 (migration 0225) : gestes confirmés de toutes les familles, dont des gardes chez soi.
+    4: { points: 250, facts: 3, ownerSits: 1 },
+    5: { points: 500, facts: 6, ownerSits: 3, returning: true },
+    6: { points: 1000, facts: 12, ownerSits: 6 },
   },
 } as const;
 
@@ -163,7 +163,7 @@ export function nextGrade(g: MyGrade): NextGrade | null {
   if (level >= 6) return null;
   const target = (level + 1) as 2 | 3 | 4 | 5 | 6;
   const s = GRADE_THRESHOLDS.sitter[target] as { points: number; facts?: number; families?: number; weeks?: number };
-  const o = GRADE_THRESHOLDS.owner[target] as { points: number; published?: boolean; ownerSits?: number; returning?: boolean };
+  const o = GRADE_THRESHOLDS.owner[target] as { points: number; published?: boolean; facts?: number; ownerSits?: number; returning?: boolean };
   const weeks = g.active_weeks ?? 0;
   const sitterExtra = s.weeks && weeks < s.weeks
     ? `${s.weeks - weeks} semaine${s.weeks - weeks > 1 ? "s" : ""} active${s.weeks - weeks > 1 ? "s" : ""} de plus`
@@ -172,6 +172,8 @@ export function nextGrade(g: MyGrade): NextGrade | null {
     : s.families && g.families < s.families ? "des faits dans les trois familles : garde, entraide, sorties" : null;
   const ownerExtra = o.published && !g.published
     ? "une annonce publiée"
+    : o.facts && g.facts < o.facts
+    ? `${o.facts - g.facts} geste${o.facts - g.facts > 1 ? "s" : ""} confirmé${o.facts - g.facts > 1 ? "s" : ""} de plus`
     : o.ownerSits && g.owner_sits < o.ownerSits
       ? `${o.ownerSits - g.owner_sits} garde${o.ownerSits - g.owner_sits > 1 ? "s" : ""} avec avis de plus`
       : o.returning && !g.returning_sitter ? "un gardien qui revient garder chez vous" : null;

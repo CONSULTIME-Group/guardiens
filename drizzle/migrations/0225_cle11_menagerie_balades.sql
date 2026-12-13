@@ -4,9 +4,13 @@
 --
 -- 1. Seuils du parcours propriétaire (base du 13/12/2026 : 98 propriétaires
 --    avec une annonce, le plus avancé a 1 garde confirmée, Pilier en demandait
---    2) : Pilier 250 points et 1 garde confirmée, Légende 500 points, 3 gardes
---    et un gardien revenu, Maire de cœur 1 000 points et 6 gardes. Parcours
---    gardien inchangé. Drapeau keys_enabled fermé : notified_level suit en
+--    2 ; retour de Jérémie : « Pilier dès une garde, c'est trop facile », un
+--    propriétaire propose aussi balades, sorties et coups de main) : gestes
+--    confirmés de toutes les familles (garde notée, coup de main réalisé,
+--    sortie tenue, balade publiée) plus des gardes chez soi. Pilier 250 points,
+--    3 gestes confirmés dont 1 garde chez soi ; Légende 500 points, 6 gestes
+--    dont 3 gardes et un gardien revenu ; Maire de cœur 1 000 points, 12 gestes
+--    dont 6 gardes. Parcours gardien inchangé. Drapeau keys_enabled fermé : notified_level suit en
 --    silence (CLE7), aucune notification de grade.
 -- 2. Ménagerie : keys_my_menagerie_base gagne trois records (farthest :
 --    distance entre le point du profil du gardien et celui du propriétaire ;
@@ -41,9 +45,9 @@ AS $function$
         ELSE 1
       END AS sl,
       CASE
-        WHEN p_points >= 1000 AND p_owner_sits >= 6 THEN 6
-        WHEN p_points >= 500 AND p_owner_sits >= 3 AND p_returning THEN 5
-        WHEN p_points >= 250 AND p_owner_sits >= 1 THEN 4
+        WHEN p_points >= 1000 AND p_facts >= 12 AND p_owner_sits >= 6 THEN 6
+        WHEN p_points >= 500 AND p_facts >= 6 AND p_owner_sits >= 3 AND p_returning THEN 5
+        WHEN p_points >= 250 AND p_facts >= 3 AND p_owner_sits >= 1 THEN 4
         WHEN p_points >= 120 AND p_published THEN 3
         WHEN p_points >= 50 THEN 2
         ELSE 1
@@ -54,7 +58,7 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) TO anon, authenticated;
-COMMENT ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) IS 'cle11_menagerie_balades : niveaux gardien et propriétaire ; propriétaire : Pilier à 1 garde confirmée, Légende à 3, Maire de cœur à 6.';
+COMMENT ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) IS 'cle11_menagerie_balades : niveaux gardien et propriétaire ; propriétaire : gestes confirmés et gardes chez soi (Pilier 3 et 1, Légende 6 et 3, Maire de cœur 12 et 6).';
 
 CREATE OR REPLACE FUNCTION public.keys_my_menagerie_base()
 RETURNS jsonb

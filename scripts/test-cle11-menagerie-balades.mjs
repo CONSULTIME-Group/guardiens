@@ -91,13 +91,15 @@ await run();
 ok('migration appliquée');
 
 const lvl = async (...a) => (await one('SELECT owner_level FROM keys_grade_level($1,$2,$3,$4,$5,$6,$7)', a)).owner_level;
-assert.equal(await lvl(250, 0, 0, true, 1, false, 1), 4);
-assert.equal(await lvl(250, 0, 0, true, 0, false, 1), 3);
-assert.equal(await lvl(500, 0, 0, true, 3, true, 1), 5);
-assert.equal(await lvl(500, 0, 0, true, 3, false, 1), 4);
-assert.equal(await lvl(1000, 0, 0, true, 6, false, 1), 6);
+assert.equal(await lvl(250, 3, 0, true, 1, false, 1), 4);
+assert.equal(await lvl(250, 2, 0, true, 1, false, 1), 3);
+assert.equal(await lvl(250, 3, 0, true, 0, false, 1), 3);
+assert.equal(await lvl(500, 6, 0, true, 3, true, 1), 5);
+assert.equal(await lvl(500, 6, 0, true, 3, false, 1), 4);
+assert.equal(await lvl(1000, 12, 0, true, 6, false, 1), 6);
+assert.equal(await lvl(1000, 11, 0, true, 6, false, 1), 4);
 assert.equal((await one('SELECT sitter_level FROM keys_grade_level(600, 2, 1, false, 0, false, 4)')).sitter_level, 3);
-ok('seuils propriétaire : Pilier 1 garde, Légende 3 et gardien revenu, Maire de cœur 6 ; gardien inchangé');
+ok('seuils propriétaire : gestes confirmés et gardes chez soi (Pilier 3 et 1, Légende 6 et 3 avec gardien revenu, Maire de cœur 12 et 6) ; gardien inchangé');
 
 await as(SIT);
 const m = (await one('SELECT keys_my_menagerie() AS j')).j;

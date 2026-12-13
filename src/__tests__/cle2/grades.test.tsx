@@ -41,9 +41,9 @@ describe("CLE2, seuils", () => {
     expect(sitterCase).toContain(`p_points >= ${s[3].points} AND p_weeks >= ${s[3].weeks} THEN 3`);
     expect(sitterCase).toContain(`p_points >= ${s[2].points} THEN 2`);
     const o = GRADE_THRESHOLDS.owner;
-    expect(ownerCase).toContain(`p_points >= ${o[6].points} AND p_owner_sits >= ${o[6].ownerSits} THEN 6`);
-    expect(ownerCase).toContain(`p_points >= ${o[5].points} AND p_owner_sits >= ${o[5].ownerSits} AND p_returning THEN 5`);
-    expect(ownerCase).toContain(`p_points >= ${o[4].points} AND p_owner_sits >= ${o[4].ownerSits} THEN 4`);
+    expect(ownerCase).toContain(`p_points >= ${o[6].points} AND p_facts >= ${o[6].facts} AND p_owner_sits >= ${o[6].ownerSits} THEN 6`);
+    expect(ownerCase).toContain(`p_points >= ${o[5].points} AND p_facts >= ${o[5].facts} AND p_owner_sits >= ${o[5].ownerSits} AND p_returning THEN 5`);
+    expect(ownerCase).toContain(`p_points >= ${o[4].points} AND p_facts >= ${o[4].facts} AND p_owner_sits >= ${o[4].ownerSits} THEN 4`);
     expect(ownerCase).toContain(`p_points >= ${o[3].points} AND p_published THEN 3`);
     expect(ownerCase).toContain(`p_points >= ${o[2].points} THEN 2`);
     expect(fn).toContain("greatest(sl, ol)");

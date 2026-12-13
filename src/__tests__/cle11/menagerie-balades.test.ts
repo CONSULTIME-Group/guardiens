@@ -41,13 +41,13 @@ describe("CLE11 : ménagerie illustrée et records", () => {
 });
 
 describe("CLE11 : parcours propriétaire", () => {
-  it("Pilier à 1 garde, Légende à 3, Maire de cœur à 6, page /grades alignée", () => {
-    expect(GRADE_THRESHOLDS.owner[4].ownerSits).toBe(1);
-    expect(GRADE_THRESHOLDS.owner[5].ownerSits).toBe(3);
-    expect(GRADE_THRESHOLDS.owner[6].ownerSits).toBe(6);
+  it("gestes confirmés de toutes les familles dont des gardes chez soi, page /grades alignée", () => {
+    expect(GRADE_THRESHOLDS.owner[4]).toMatchObject({ points: 250, facts: 3, ownerSits: 1 });
+    expect(GRADE_THRESHOLDS.owner[5]).toMatchObject({ points: 500, facts: 6, ownerSits: 3, returning: true });
+    expect(GRADE_THRESHOLDS.owner[6]).toMatchObject({ points: 1000, facts: 12, ownerSits: 6 });
     const g = read("src/pages/GradesGuardiens.tsx");
-    expect(g).toContain("250 points et 1 garde avec avis");
-    expect(g).toContain("1 000 points et 6 gardes avec avis");
+    expect(g).toContain("250 points et 3 gestes confirmés, dont 1 garde avec avis chez vous");
+    expect(g).toContain("1 000 points et 12 gestes confirmés, dont 6 gardes avec avis");
   });
 
   it("le grade du propriétaire s'affiche sur la carte de recherche et la photo de l'annonce", () => {
