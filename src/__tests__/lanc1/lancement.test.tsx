@@ -126,3 +126,13 @@ describe("LANC1 : email et envoi", () => {
     expect(admin).toContain('template_name: "lancement-les-cles"');
   });
 });
+
+describe("LANC1b : bloc plus haut que l'écran à l'ordinateur", () => {
+  it("la zone éclairée s'arrête au-dessus de la bulle, qui se pose dessous", () => {
+    const tall = { top: 90, left: 300, width: 900, height: 780 };
+    const spot = spotlightRect(tall, 1440, 657, 260 + 16, true);
+    const place = bubblePlacement(spot, 1440, 657, 380, 260);
+    expect(place.side).toBe("below");
+    expect(place.top + 260).toBeLessThanOrEqual(657 - 8);
+  });
+});
