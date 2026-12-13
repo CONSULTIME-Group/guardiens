@@ -3677,11 +3677,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://guardiens.fr/gardiens/60946e26-477a-449a-afd7-889793f51b5b</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://guardiens.fr/gardiens/6391f10b-aa5d-4715-8708-af6a5810cee2</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -4443,11 +4438,6 @@
   </url>
   <url>
     <loc>https://guardiens.fr/annonces/precence-a-la-maison-a-malemort-sur-correze-70500b</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://guardiens.fr/annonces/garde-d-animaux-chien-chat-poules-cochons-d-inde-vabres-l-abbaye-78bf59</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

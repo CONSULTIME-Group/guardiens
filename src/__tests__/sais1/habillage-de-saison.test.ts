@@ -114,7 +114,8 @@ describe("scènes de saison du hero", () => {
   });
   it("les scènes 2 à 4 et les vidéos sont celles de la saison", () => {
     const hero = readFileSync(resolve(root, "src/components/landing/HeroScenes.tsx"), "utf8");
-    expect(hero).toContain("heroSeasonSrcSet(season, scene.key)");
+    // Lot HOME12 : la photo des scènes 2 à 4 est la première image de la vidéo de saison.
+    expect(hero).toContain("heroSeasonFrame(season, scene.key, format)");
     expect(hero).toContain("heroSeasonVideo(season, scene.key, format)");
   });
 });

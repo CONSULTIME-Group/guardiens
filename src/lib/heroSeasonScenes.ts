@@ -59,5 +59,11 @@ export const heroSeasonSrcSet = (season: Season, key: SceneKey) => ({
   src: heroSeasonPhoto(season, key, "1344"),
 });
 
+/** Lot HOME12 : vidéos de saison à la couleur intégrée, et leur première image (photo des scènes 2 à 4). */
+export const HERO_SEASON_VIDEO_DIR = "/saison/hero/v3";
+
 export const heroSeasonVideo = (season: Season, key: SceneKey, format: "16x9" | "9x16") =>
-  `${HERO_SEASON_DIR}/videos/${season}-${key}-${format}.mp4`;
+  `${HERO_SEASON_VIDEO_DIR}/${season}-${key}-${format}.mp4`;
+
+export const heroSeasonFrame = (season: Season, key: SceneKey, format: "16x9" | "9x16") =>
+  `${HERO_SEASON_VIDEO_DIR}/${season}-${key}-${format}.webp`;
