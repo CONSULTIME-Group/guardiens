@@ -22,7 +22,7 @@ describe("email d'annonce de Les clés", () => {
     expect(t.indexOf("À quoi ça sert ?")).toBeLessThan(t.indexOf("Vous partez de {g.name}"));
     expect(t).toContain("Grâce à {reason}.");
     expect(t).toContain("/cles/cle-${g.level}-${g.slug}-320.webp");
-    expect(t).toContain("Ouvrir mon carnet");
+    expect(t).toContain("Ouvrir mon centre de récompenses");
     expect(t).toContain("<BrandHeader />");
     expect(t).toContain("<LegalFooter");
   });

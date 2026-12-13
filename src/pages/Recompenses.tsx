@@ -20,7 +20,7 @@ import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { useMyMenagerie, useMyRewards, useRewardsSettings, type RewardCard, type RewardStamp } from "@/hooks/useKeysRewards";
 import { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
 import { CarnetSection } from "@/components/keys/Carnet";
-import { GradeHero, HandRule, PointsGuide, RewardsHeader, SectionTitle, Trousseau, WeekSection } from "@/components/keys/Rewards";
+import { GradeHero, HandRule, PointsGuide, RewardsHeader, RewardsSoon, SectionTitle, Trousseau, WeekSection } from "@/components/keys/Rewards";
 import { ALBUM_SUB, CARNET_LABEL } from "@/lib/keysCarnet";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -330,6 +330,9 @@ export default function Recompenses() {
         <RewardsHeader />
         <GradeHero cards={rewards?.cards ?? []} menagerieLine={profileLine} />
 
+        {/* Lot CLE12 : ce qui fait agir vient juste sous le grade. */}
+        <WeekSection />
+
         {/* Retour du 12/12 : la ménagerie et la carte de France en grand, en haut. */}
         <section id="album" aria-labelledby="album-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-album">
           <SectionTitle id="album-h" title="Votre collection" sub={ALBUM_SUB} />
@@ -342,9 +345,8 @@ export default function Recompenses() {
         </section>
 
         <HandRule />
-        <WeekSection />
-        <HandRule />
         <Trousseau />
+        <RewardsSoon />
         <PointsGuide />
       </div>
     </div>

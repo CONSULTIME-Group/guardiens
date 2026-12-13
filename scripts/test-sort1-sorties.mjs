@@ -203,6 +203,7 @@ passed.push('emails : drapeau créé éteint, aucune ligne en file');
 
 await db.exec(`UPDATE public.feature_flags SET enabled = true WHERE key = 'sorties_emails'`);
 await as(MARTINE);
+// Dates glissées d'un an le 13/12/2026 (lot CLE12b) : la sortie du 13/12/2026 à 9 h UTC était passée, OUTING_DATE_PAST en CI.
 const velo = await one(`
   INSERT INTO public.outings(organizer_id, title, category, starts_at, place_kind, place_label, city, postal_code, capacity, reserved)
   VALUES ($1, 'Balade à vélo', 'velo', '2027-12-12 09:00:00+00', 'public', 'Berges du Rhône', 'Lyon', '69007', 8, 1) RETURNING *`, [MARTINE]);

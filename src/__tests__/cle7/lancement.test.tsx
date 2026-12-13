@@ -48,7 +48,9 @@ describe("grade de départ", () => {
     expect(all).not.toMatch(/[—–]/);
     expect(all.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--.*$/gm, "")).not.toMatch(/voisin/i);
     expect(welcomeTitle("Camille", 2)).toBe("Camille, vous démarrez Visage connu");
-    expect(welcomeTitle("", 1)).toBe("Vous démarrez Nouvelle tête");
+    expect(welcomeTitle("", 2)).toBe("Vous démarrez Visage connu");
+    // Lot CLE12 : au grade 1, le titre regarde la première clé.
+    expect(welcomeTitle("", 1)).toBe("Votre première clé vous attend");
   });
 });
 

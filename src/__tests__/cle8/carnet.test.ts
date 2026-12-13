@@ -73,7 +73,8 @@ describe("branchements", () => {
 
   it("page (lot CLE10) : en-tête, grade, trousseau, points, album", () => {
     const s = read("src/pages/Recompenses.tsx");
-    const order = ["<RewardsHeader />", "<GradeHero ", 'id="album"', "<MenagerieSection m=", "<StampsSection", "<CardsSection", "<WeekSection />", "<Trousseau />", "<PointsGuide />"];
+    // Lot CLE12 : « Cette semaine » remonte sous le grade, « en préparation » avant le guide.
+    const order = ["<RewardsHeader />", "<GradeHero ", "<WeekSection />", 'id="album"', "<MenagerieSection m=", "<StampsSection", "<CardsSection", "<Trousseau />", "<RewardsSoon />", "<PointsGuide />"];
     const idx = order.map((t) => s.lastIndexOf(t));
     expect(idx.every((i) => i > 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
