@@ -172,7 +172,7 @@ const Landing = () => {
         }}
       >
       {/* ═══════════════ SECTION 1, HERO (lot HOME11 : surtitre H1, slogan, quatre scènes) ═══════════════ */}
-      <section className="relative flex min-h-[calc(100svh-77px-92px)] md:min-h-[calc(100svh-77px-128px)] w-full items-start md:items-center overflow-hidden bg-foreground">
+      <section className="relative flex min-h-[max(calc(100svh-77px-92px),570px)] md:min-h-[max(calc(100svh-77px-128px),640px)] w-full items-start md:items-center overflow-hidden bg-foreground">
         {/* Scène 1 : la photo du lot HOME1, cadrée pour chaque format et chargée
             en priorité. Les scènes 2 à 4 se montent après le premier affichage. */}
         <picture>
@@ -212,12 +212,16 @@ const Landing = () => {
             </p>
             <HeroScenePhrase state={scenes} />
 
-            {membersLabel && (
-              <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 md:gap-x-3 text-white animate-hero-fade-up animation-delay-700">
-                <span className="font-heading text-[28px] md:text-[54px] font-bold leading-none lining-nums tabular-nums">{membersLabel}</span>
-                <span className="font-body text-[15px] md:text-[17px] font-medium">membres inscrits, partout en France</span>
-              </p>
-            )}
+            {/* Lot HOME11c : la ligne garde sa place avant l'arrivée du compteur,
+                le hero ne grandit plus après le premier affichage. */}
+            <p
+              aria-hidden={membersLabel ? undefined : true}
+              data-testid="hero-members"
+              className={`mt-3 flex flex-wrap items-baseline gap-x-2.5 md:gap-x-3 text-white ${membersLabel ? "animate-hero-fade-up animation-delay-700" : "invisible"}`}
+            >
+              <span className="font-heading text-[28px] md:text-[54px] font-bold leading-none lining-nums tabular-nums">{membersLabel ?? "0 000"}</span>
+              <span className="font-body text-[15px] md:text-[17px] font-medium">membres inscrits, partout en France</span>
+            </p>
 
             {/* Lot HOME1 : un seul bouton (le choix du rôle se fait à
                 l'inscription), puis la recherche de ville, côte à côte à l'ordinateur. */}
