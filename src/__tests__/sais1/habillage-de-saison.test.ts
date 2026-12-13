@@ -1,7 +1,7 @@
 /**
  * Lot SAIS1 du 13/12/2026 : habillage de saison, l'hiver seul (du 1er décembre
- * au 21 mars, heure de Paris). La saison entre par les scènes du hero. Tant que
- * l'interrupteur est fermé, seul l'aperçu ?saison=hiver montre l'habillage.
+ * au 21 mars, heure de Paris). La saison entre par les scènes du hero. Ouvert à
+ * tous depuis le 13/12/2026 ; ?saison=off le retire pour l'onglet.
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
@@ -44,9 +44,13 @@ describe("calendrier, heure de Paris", () => {
 });
 
 describe("interrupteur et aperçu", () => {
-  it("interrupteur fermé à la livraison : rien sans aperçu", () => {
-    expect(SEASON_DRESSING_LIVE).toBe(false);
-    expect(currentDressing(at("2027-01-20T12:00:00+01:00"))).toBeNull();
+  it("interrupteur ouvert depuis le 13/12/2026 : l'hiver pour tous, en saison seulement", () => {
+    expect(SEASON_DRESSING_LIVE).toBe(true);
+    expect(currentDressing(at("2027-01-20T12:00:00+01:00"))).toBe("hiver");
+    expect(currentDressing(at("2027-06-01T12:00:00+02:00"))).toBeNull();
+  });
+  it("interrupteur fermé : rien sans aperçu", () => {
+    expect(currentDressing(at("2027-01-20T12:00:00+01:00"), false)).toBeNull();
   });
   it("interrupteur ouvert : la date décide", () => {
     expect(currentDressing(at("2027-01-20T12:00:00+01:00"), true)).toBe("hiver");
@@ -62,7 +66,7 @@ describe("interrupteur et aperçu", () => {
   });
   it("une valeur inconnue est ignorée", () => {
     setSearch("?saison=noel");
-    expect(currentDressing(at("2026-12-20T12:00:00+01:00"))).toBeNull();
+    expect(currentDressing(at("2027-06-01T12:00:00+02:00"))).toBeNull();
   });
   it("le logotype de Noël garde sa fenêtre, quel que soit l'aperçu (NOEL1)", () => {
     setSearch("?saison=hiver");
