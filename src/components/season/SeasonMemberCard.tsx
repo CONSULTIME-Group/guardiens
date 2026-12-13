@@ -49,7 +49,7 @@ export function SeasonMemberCard({ role, desktop = false, className = "" }: Prop
             className="block h-full w-full object-cover"
           />
           <SnowLayer count={12} seed={role === "owner" ? 11 : 5} fall="150px" testId="season-member-snow" />
-          <HeroSnowdrift season={dressing} className="h-[30px]" />
+          <HeroSnowdrift season={dressing} className="h-[46px]" />
         </div>
       )}
       <div className="flex items-center gap-[14px] p-[20px] md:px-[28px] md:py-[22px]">

@@ -81,6 +81,8 @@ export const SEASON_ART = {
     skis: { src: "/saison/hiver-skis.webp", width: 177, height: 300 },
     arrivee: { src: "/saison/hiver-arrivee.webp", width: 340, height: 368 },
     congere: { src: "/saison/hiver-congere.webp", width: 1344, height: 151 },
+    /** Lot SAIS4 : congère et son miroir, bord à bord, pour la répéter sans raccord à hauteur fixe. */
+    congereTuile: { src: "/saison/hiver-congere-tuile.webp", width: 2000, height: 112 },
   },
 } as const;
 
