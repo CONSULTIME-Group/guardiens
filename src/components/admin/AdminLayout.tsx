@@ -72,7 +72,7 @@ export const AdminLayout = () => {
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div data-taille="fixe" className="flex min-h-screen bg-background">
       <PageMeta
         title={`${adminTitle} | Admin Guardiens`}
         description={`${adminTitle} : administration Guardiens.`}

@@ -9,6 +9,7 @@
  * titre, phrase et frise ensuite (bouton visible à 130 %).
  */
 import { useEffect, useRef } from "react";
+import { pinceauProps } from "@/lib/lookPreview";
 import { Link } from "react-router-dom";
 import { trackEvent } from "@/lib/analytics";
 import { STORY_EVENTS, type Story, type StoryLink } from "@/lib/dashboardStory";
@@ -102,12 +103,13 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
           }}
           data-testid="story-cta"
           aria-haspopup="dialog"
+          {...pinceauProps(story.cta.label)}
           className={ctaClass}
         >
           {story.cta.label}
         </button>
       ) : (
-        <Link ref={ctaRef} to={story.cta.href} onClick={onCta} data-testid="story-cta" className={ctaClass}>
+        <Link ref={ctaRef} to={story.cta.href} onClick={onCta} data-testid="story-cta" {...pinceauProps(story.cta.label)} className={ctaClass}>
           {story.cta.label}
         </Link>
       )}
@@ -131,6 +133,7 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
       data-chapter={story.chapter}
       data-compact={compact ? "true" : "false"}
       data-layout={layout}
+      data-look-card="givre"
       className={cn("rounded-[20px]", desktop ? "px-[32px] py-[28px]" : compact ? "p-[16px]" : "p-[20px]")}
       style={{ backgroundColor: "hsl(var(--hero-paper))" }}
     >

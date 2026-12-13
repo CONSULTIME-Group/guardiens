@@ -9,6 +9,7 @@
  * Ne rend rien hors saison.
  */
 import { useState } from "react";
+import { pinceauProps } from "@/lib/lookPreview";
 import { Link } from "react-router-dom";
 import { trackEvent } from "@/lib/analytics";
 import { HeroSnowdrift, SnowLayer } from "@/components/season/HeroSnow";
@@ -33,6 +34,7 @@ export function SeasonMemberCard({ role, desktop = false, className = "" }: Prop
       data-testid="season-member-card"
       data-season-card={role}
       aria-label={copy.eyebrow}
+      data-look-card="givre"
       className={`overflow-hidden rounded-[20px] border border-[hsl(204_18%_87%)] bg-[hsl(204_30%_96%)] dark:hidden ${className}`}
     >
       {!desktop && (
@@ -61,6 +63,7 @@ export function SeasonMemberCard({ role, desktop = false, className = "" }: Prop
             to={card.cta.to}
             onClick={() => void trackEvent("season_card_clicked", { metadata: { season: dressing, role, target: card.cta.to } })}
             data-testid="season-member-cta"
+            {...(role === "owner" ? pinceauProps(card.cta.label) : {})}
             className={
               role === "owner"
                 ? "mt-[12px] inline-flex min-h-[44px] items-center rounded-full bg-primary px-[20px] font-body text-[15px] font-semibold text-primary-foreground hover:brightness-95"
