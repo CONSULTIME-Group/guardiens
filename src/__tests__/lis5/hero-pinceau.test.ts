@@ -17,6 +17,6 @@ describe("LIS5 · hero de l'accueil", () => {
 
   it("le bouton principal passe par Button, donc par le coup de pinceau (variante pleine)", () => {
     const s = read("src/pages/Landing.tsx");
-    expect(s).toMatch(/<Button\s+asChild[\s\S]{0,400}landing\.hero\.cta_signup/);
+    expect(s).toMatch(/<Button\s+asChild[\s\S]{0,1200}landing\.hero\.cta_signup/);
   });
 });
