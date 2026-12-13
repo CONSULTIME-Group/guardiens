@@ -9,6 +9,7 @@ import { LE_PROGRES_LOGO } from "@/assets/pressLogos";
 import { SOCIAL_LINKS } from "@/data/socialLinks";
 import { SocialIcon } from "@/components/share/SocialIcon";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
+import { SeasonFooterSprig, SeasonGreeting } from "@/components/season/SeasonDressing";
 
 function GradesFooterLink({ className }: { className: string }) {
   const flag = useFeatureFlag("keys_enabled");
@@ -111,8 +112,11 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
   const Sep = () => <span aria-hidden="true" className="hidden sm:inline text-white/55">·</span>;
 
   return (
+    <>
+    <SeasonGreeting />
     <footer ref={ref} className="public-footer bg-footer border-t border-white/10" aria-labelledby="footer-title">
       <div className="max-w-6xl mx-auto px-6 md:px-12 py-10">
+        <SeasonFooterSprig />
         <h2 id="footer-title" className="sr-only">Plan du site Guardiens</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
           <nav aria-label={t("footer.sections.by_city")}>
@@ -264,6 +268,7 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
         </div>
       </div>
     </footer>
+    </>
   );
 });
 PublicFooter.displayName = "PublicFooter";

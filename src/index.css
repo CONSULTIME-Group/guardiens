@@ -1726,3 +1726,36 @@ html[data-keyboard-open] [data-guardiens-sheet="top"] {
     align-items: center;
   }
 }
+
+/* Lot SAIS1 (13/12/2026) : habillage de saison, posé par data-season sur <html>
+   (src/lib/seasonDressing.ts). Thème clair seulement. La guirlande est une image
+   de fond dans le bas de l'en-tête : sa hauteur reste la même, #boot-hero et
+   #boot-listings gardent leur place. */
+html[data-season="noel"]:not(.dark) header[data-site-header] {
+  background-image: url("/saison/noel-frise.webp");
+  background-repeat: repeat-x;
+  background-position: left bottom -2px;
+  background-size: auto 20px;
+  border-bottom-color: hsl(6 56% 42% / 0.28);
+}
+html[data-season="hiver"]:not(.dark) header[data-site-header] {
+  background-image: url("/saison/hiver-frise.webp");
+  background-repeat: repeat-x;
+  background-position: left bottom -1px;
+  background-size: auto 22px;
+  border-bottom-color: hsl(204 22% 80% / 0.9);
+}
+@media (min-width: 768px) {
+  html[data-season="noel"]:not(.dark) header[data-site-header] { background-size: auto 22px; }
+  html[data-season="hiver"]:not(.dark) header[data-site-header] { background-size: auto 26px; }
+}
+/* Hiver : fonds secondaires givrés (filtres, encadrés, bandes). */
+html[data-season="hiver"]:not(.dark) {
+  --muted: 204 24% 91%;
+  --accent: 204 26% 94%;
+  --border: 204 18% 87%;
+  --input: 204 18% 87%;
+}
+html[data-season="hiver"]:not(.dark) .season-greeting {
+  background-image: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(204 30% 95%) 100%);
+}

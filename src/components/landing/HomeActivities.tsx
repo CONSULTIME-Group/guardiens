@@ -16,6 +16,8 @@ import { trackEvent } from "@/lib/analytics";
 import { homeCtaTarget } from "@/components/landing/homeCta";
 import { familyCountLine, type FamilyCounts } from "@/components/landing/HomeFamilies";
 import imgGarde from "@/assets/aquarelles/univers-gardes-320.webp";
+import { SeasonSprig } from "@/components/season/SeasonDressing";
+import { seasonalGardesArt } from "@/lib/seasonDressing";
 import imgEntraide from "@/assets/aquarelles/univers-entraide-320.webp";
 import imgSorties from "@/assets/missions/spot-jeux-480.webp";
 import imgBalades from "@/assets/aquarelles/es-vide-promenade-384.webp";
@@ -137,6 +139,7 @@ export function HomeActivities() {
   return (
     <section ref={sectionRef} id="ce-que-vous-pouvez-faire" className="scroll-mt-24 bg-background py-14 md:py-16" aria-labelledby="home-activities-title">
       <div className="lp-wide">
+        <SeasonSprig />
         <p className="mb-2 font-body text-xs font-semibold uppercase tracking-[0.16em] text-terra">Près de chez vous</p>
         <h2 id="home-activities-title" className="max-w-3xl font-heading text-[28px] md:text-[42px] font-bold leading-[1.12] text-foreground text-balance">
           Garde de maison et d'animaux, coups de main, sorties et balades
@@ -149,7 +152,7 @@ export function HomeActivities() {
             const line = activityCountLine(activity.key, counts);
             return (
               <li key={activity.key} className="flex gap-5 border-t border-border py-6" data-testid={`home-activity-${activity.key}`}>
-                <img src={activity.image} alt="" aria-hidden="true" width={96} height={96} loading="lazy" decoding="async" className="h-20 w-20 flex-none object-contain md:h-24 md:w-24" />
+                <img src={activity.key === "garde" ? seasonalGardesArt(activity.image) : activity.image} alt="" aria-hidden="true" width={96} height={96} loading="lazy" decoding="async" className="h-20 w-20 flex-none object-contain md:h-24 md:w-24" />
                 <div className="min-w-0">
                   <p className="mb-1 font-body text-xs font-semibold uppercase tracking-[0.14em] text-terra">{activity.eyebrow}</p>
                   <h3 className="mb-1.5 font-heading text-xl md:text-[23px] font-bold leading-tight text-foreground">{activity.title}</h3>
