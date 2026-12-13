@@ -144,8 +144,8 @@
             document.head.appendChild(link);
           };
           if (winter) {
-            add("(max-width: 767px)", "image/webp", "/saison/hero/v2/hiver-garde-portrait-752.webp", "/saison/hero/v2/hiver-garde-portrait-480.webp 480w, /saison/hero/v2/hiver-garde-portrait-752.webp 752w");
-            add("(min-width: 768px)", "image/webp", "/saison/hero/v2/hiver-garde-1344.webp", "/saison/hero/v2/hiver-garde-960.webp 960w, /saison/hero/v2/hiver-garde-1344.webp 1344w");
+            add("(max-width: 767px)", "image/webp", "/saison/hero/v3/hiver-garde-portrait-752.webp", "/saison/hero/v3/hiver-garde-portrait-480.webp 480w, /saison/hero/v3/hiver-garde-portrait-752.webp 752w");
+            add("(min-width: 768px)", "image/webp", "/saison/hero/v3/hiver-garde-1344.webp", "/saison/hero/v3/hiver-garde-960.webp 960w, /saison/hero/v3/hiver-garde-1344.webp 1344w");
           } else {
             add("(max-width: 767px)", "image/avif", "/hero-portrait-750.avif", "/hero-portrait-480.avif 480w, /hero-portrait-750.avif 750w, /hero-portrait-1080.avif 1080w");
             add("(min-width: 768px)", "image/avif", "/hero-paysage-960.avif", "/hero-paysage-640.avif 640w, /hero-paysage-960.avif 960w, /hero-paysage-1280.avif 1280w, /hero-paysage-1920.avif 1920w");
@@ -207,9 +207,9 @@
           var winter = document.documentElement.getAttribute("data-season") === "hiver";
           b.insertAdjacentHTML("afterbegin", winter
             ? '<picture>'
-              + '<source media="(max-width: 767px)" type="image/webp" srcset="/saison/hero/v2/hiver-garde-portrait-480.webp 480w, /saison/hero/v2/hiver-garde-portrait-752.webp 752w" sizes="100vw" />'
-              + '<source type="image/webp" srcset="/saison/hero/v2/hiver-garde-960.webp 960w, /saison/hero/v2/hiver-garde-1344.webp 1344w" sizes="100vw" />'
-              + '<img src="/saison/hero/v2/hiver-garde-1344.webp" alt="" loading="eager" fetchpriority="high" width="1344" height="752" sizes="100vw" decoding="async" />'
+              + '<source media="(max-width: 767px)" type="image/webp" srcset="/saison/hero/v3/hiver-garde-portrait-480.webp 480w, /saison/hero/v3/hiver-garde-portrait-752.webp 752w" sizes="100vw" />'
+              + '<source type="image/webp" srcset="/saison/hero/v3/hiver-garde-960.webp 960w, /saison/hero/v3/hiver-garde-1344.webp 1344w" sizes="100vw" />'
+              + '<img src="/saison/hero/v3/hiver-garde-1344.webp" alt="" loading="eager" fetchpriority="high" width="1344" height="752" sizes="100vw" decoding="async" />'
               + '</picture>'
             : '<picture>'
               + '<source media="(max-width: 767px)" type="image/avif" srcset="/hero-portrait-480.avif 480w, /hero-portrait-750.avif 750w, /hero-portrait-1080.avif 1080w" sizes="100vw" />'
