@@ -1,5 +1,11 @@
 # Roadmap
 
+## Cloud database pressure (13/12/2026)
+- [x] Apply the targeted email mirror lookup index in production without changing records, permissions, schedules or instance size.
+- [x] Verify the indexed query plan and run the four existing email mirror tests.
+- [x] Investigate the watchdog health read with bounded plans; full function execution is permission-restricted for the diagnostic tool.
+- [x] Save before/after evidence and remaining measurement limits in Files. Sustained pressure recovery requires a later representative observation window, not another immediate snapshot.
+
 ## Lot INS3, inscription au téléphone (30/11/2026)
 - [x] Contrôle des fuites avant envoi, règle fixe et réserves du formulaire, sans modification serveur.
 - [x] 44 tests ciblés et 10 096 tests globaux réussis, boutons touchables à 360 x 740 et 390 x 844, CLS ralenti 0,003, CSP autorise l'API (réponse réelle 200). Envoi testé avec serveur simulé, aucun compte ni email créé. Build automatique vert, aucun tsc manuel lancé.
