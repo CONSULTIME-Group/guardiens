@@ -132,3 +132,11 @@ describe("LIS1c · recette mobile du 13/12", () => {
     expect(card).toContain('if (isLookOn() && role === "owner" && !desktop) return null;');
   });
 });
+
+describe("LIS1d · la neige ne recouvre jamais le texte", () => {
+  it("dans une barre fixe ou collante, le bouton garde son trait sans neige", () => {
+    expect(css).toContain(':is(.fixed, .sticky) [data-look-btn="pinceau"][data-pinceau]::before { background-image: url(/look/pinceau-long.webp); top: -6%; }');
+    expect(css).toContain(':is(.fixed, .sticky) [data-look-btn] { margin-top: 0 !important; }');
+  });
+});
+

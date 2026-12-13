@@ -1880,3 +1880,9 @@ html[data-look="pinceau"][data-season="hiver"]:not(.dark) [data-look-card="givre
 }
 /* Le sol de neige du hero se fond dans la bande qui le suit : elle prend le fond de page. */
 html[data-look="pinceau"][data-season="hiver"]:not(.dark) [data-look-after-hero] { background-color: hsl(var(--background)) !important; }
+/* LIS1d : dans une barre fixe ou collante (« Postuler », « Publier mon annonce »), la neige d'un bouton
+   passerait sur le texte qui défile dessous : le trait garde sa forme sans neige et sans marge. */
+html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-btn] { margin-top: 0 !important; }
+html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-btn="pinceau"][data-pinceau]::before { background-image: url(/look/pinceau-long.webp); top: -6%; }
+html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-btn="pinceau"][data-pinceau="court"]::before { background-image: url(/look/pinceau-court.webp); top: -5%; }
+html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-btn="lavis"]::before { background-image: url(/look/pinceau-sauge.webp); top: -6%; }
