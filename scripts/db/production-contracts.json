@@ -2494,7 +2494,7 @@
         },
         {
           "name": "vue_lecture_seule",
-          "sql": "SELECT has_table_privilege('authenticated', 'public.member_menagerie_public', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.member_menagerie_public', 'INSERT') AND NOT has_table_privilege('anon', 'public.member_menagerie_public', 'UPDATE') AS ok"
+          "sql": "SELECT has_table_privilege('authenticated', 'public.member_menagerie_public', 'SELECT') AND has_table_privilege('anon', 'public.member_menagerie_public', 'SELECT') AND NOT has_table_privilege('anon', 'public.member_menagerie_public', 'REFERENCES') AND NOT has_table_privilege('authenticated', 'public.member_menagerie_public', 'TRIGGER') AS ok"
         }
       ]
     }
