@@ -8,7 +8,9 @@ const comparisonSource = readFileSync("src/components/landing/ComparatifSection.
 
 describe("structure H1 de la home", () => {
   it("suit l'ordre éditorial validé", () => {
-    const names = ["LiveListingsStrip", "LandingTocBar", "ServiceAfterServiceSection", "ChoisirSection", "ConfianceSection", "LivedItSection", "ManifesteSection", "UsagesSection", "FaqSection", "FinalCtaSection"];
+    // Lot HOME11 (13/12/2026) : usages, vitrine, comment ça marche, affinité,
+    // avis, un service après l'autre, manifeste, faits, appel final.
+    const names = ["HomeActivities", "LiveListingsStrip", "HomeHowItWorks", "AffinityMatchSection", "LivedItSection", "ServiceAfterServiceSection", "ManifesteSection", "HomeFacts", "FinalCtaSection"];
     const positions = names.map((name) => source.indexOf(`<${name}`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
@@ -30,10 +32,16 @@ describe("structure H1 de la home", () => {
     expect(readFileSync("src/components/landing/UsagesSection.tsx", "utf8")).not.toContain("<ComparatifSection");
   });
 
-  it("garde neuf questions alignées, dont trois dans un accordéon monté", () => {
-    expect(faqSource).toContain('const featuredKeys = new Set(["q1", "q2", "q3", "q5", "q8", "q9"])');
+  it("retire la FAQ, le sommaire et les blocs redondants de l'accueil (lot HOME11)", () => {
+    // Les questions vivent sur /faq ; le JSON-LD FAQPage ne décrit que des questions visibles.
+    expect(source).not.toContain("<FaqSection");
+    expect(jsonLdSource).not.toContain("FAQPage");
+    expect(source).not.toContain("<LandingTocBar");
+    expect(source).not.toContain("<ChoisirSection");
+    expect(source).not.toContain("<ConfianceSection");
+    expect(source).not.toContain("<UsagesSection");
+    // Le composant de FAQ reste disponible pour d'autres pages.
     expect(faqSource).toContain("<AccordionContent forceMount");
-    expect(jsonLdSource).toContain("const faqNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9]");
   });
 
   it("garde le comparatif monté quand son accordéon est replié", () => {

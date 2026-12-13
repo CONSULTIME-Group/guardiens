@@ -19,42 +19,46 @@
   },
   "footer": {
     "sections": {
-      "by_city": "House-sitting par ville",
+      "by_city": "Garde par ville",
       "by_department": "Par département",
       "local_guides": "Guides locaux",
       "resources": "Ressources",
       "guardiens": "Guardiens",
-      "mutual_aid": "Entraide & sorties"
+      "mutual_aid": "Entraide & sorties",
+      "walks_guides": "Balades et guides",
+      "understand": "Comprendre"
     },
     "links": {
       "all_guides": "Tous les guides",
       "articles": "Le journal",
       "house_sitting_guide": "Guide du house-sitting",
       "faq": "FAQ",
-      "pricing": "Tarifs",
+      "pricing": "Tarifs : c'est gratuit",
       "observatory": "Observatoire",
       "downloads": "Modèles à télécharger",
       "breeds": "Fiches de race",
-      "what_is_house_sitting": "C'est quoi le house-sitting",
+      "what_is_house_sitting": "Qu'est-ce que le house-sitting ?",
       "about": "À propos",
       "contact": "Contact",
-      "register": "Inscription",
+      "register": "Créer mon compte",
       "small_missions": "Entraide",
       "emergency_sitter": "Gardien d'urgence",
       "pet_pros": "Pros animaliers",
       "all_cities": "Toutes les villes couvertes",
-      "all_departments": "Les 101 départements",
+      "all_departments": "Garde par département",
       "become_home_sitter": "Devenir home-sitter",
-      "guide_city": "Guide {{city}}",
-      "house_sitting_city": "House-sitting {{city}}",
+      "guide_city": "Où promener son chien à {{city}}",
+      "house_sitting_city": "Home sitting à {{city}}",
       "all_mutual_aid": "Toute l'entraide",
       "mutual_aid_city": "Entraide à {{city}}",
       "associations": "Associations",
       "projects": "Chantiers participatifs",
-      "outings": "Sorties près de chez vous"
+      "outings": "Sorties près de chez vous",
+      "questions": "Questions du coin"
     },
-    "tagline": "House-sitting de proximité",
-    "version": "Guardiens · Version bêta · {{year}}",
+    "tagline": "Près de chez vous, il y a toujours quelqu'un.",
+    "definition": "Garde de maison et d'animaux, entraide, sorties et balades entre particuliers. Gratuit, partout en France.",
+    "version": "Guardiens · {{year}}",
     "legal": {
       "cgu": "Conditions d'utilisation",
       "cgs": "Conditions de service",
@@ -68,6 +72,7 @@
   "landing": {
     "hero": {
       "eyebrow": "Gardes · Coups de main · Urgences",
+      "h1": "Garde de maison et d'animaux, entraide et sorties",
       "title_main": "Près de chez vous, il y a toujours quelqu'un.",
       "motto": "Tout commence par un échange, et finit par une rencontre.",
       "lede": "Quelqu'un pour garder votre maison et vos animaux quand vous partez. Quelqu'un pour un coup de main, une balade ou une partie de belote le reste de l'année. La rencontre se décide entre vous.",
@@ -77,7 +82,7 @@
       "kpi_houses": "maisons gardées",
       "kpi_animals": "animaux accompagnés",
       "kpi_members": "inscrits",
-      "kpi_missions": "missions d'entraide",
+      "kpi_missions": "coups de main publiés",
       "chip_identity": "Identité vérifiable",
       "chip_reviews": "Avis croisés",
       "chip_affinity": "Affinité calculée",
@@ -221,8 +226,8 @@
       "a9_count_other": "{{count}} annonces internationales sont en cours."
     },
     "final": {
-      "title": "Votre prochaine histoire commence ici.",
-      "lede": "Vous partirez l'esprit léger. Vous rentrerez avec une rencontre en plus.",
+      "title": "Venez voir qui est près de chez vous.",
+      "lede": "Une garde, un coup de main, une sortie, une balade : tout commence par une annonce. Guardiens est gratuit.",
       "cta_owner": "Publier mon annonce de garde",
       "cta_sitter": "Demander un coup de main",
       "footnote": "Inscription avec un email et un mot de passe."
@@ -374,8 +379,8 @@
         }
       }
     },
-    "meta_title": "Garde d'animaux et de maison près de chez vous | Guardiens",
-    "meta_description": "Faites garder votre chien, votre chat et votre maison par un gardien près de chez vous, et trouvez un coup de main au quotidien. Guardiens est gratuit.",
+    "meta_title": "Garde de maison et d'animaux, entraide et sorties | Guardiens",
+    "meta_description": "Faites garder maison et animaux par un gardien proche, rendez-vous service, sortez ensemble, partout en France. Guardiens est gratuit.",
     "how": {
       "cta_owner": "Publier mon annonce",
       "cta_secondary": "Ou commencer par un coup de main →",

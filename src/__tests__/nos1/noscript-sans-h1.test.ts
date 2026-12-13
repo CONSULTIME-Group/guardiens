@@ -15,7 +15,7 @@ const noscript = html.match(/<noscript>([\s\S]*?)<\/noscript>/i)?.[1] ?? "";
 describe("NOS1 : bloc noscript d'index.html", () => {
   it("existe et garde son titre, sa description et sa navigation", () => {
     expect(noscript).not.toBe("");
-    expect(noscript).toMatch(/<p><strong>Garde d'animaux et de maison près de chez vous \| Guardiens<\/strong><\/p>/);
+    expect(noscript).toMatch(/<p><strong>Garde de maison et d'animaux, entraide et sorties \| Guardiens<\/strong><\/p>/);
     expect(noscript).toContain("<nav>");
     expect(noscript).toContain('href="/petites-missions"');
   });

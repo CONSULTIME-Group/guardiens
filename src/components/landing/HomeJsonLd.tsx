@@ -1,29 +1,18 @@
-import { useTranslation } from "@/i18n/react";
 import { SOCIAL_LINKS } from "@/data/socialLinks";
-import { useInternationalSitsCount } from "@/hooks/useInternationalSitsCount";
 // Lot P2b : constante légère, siteRoutes (22 Ko) reste hors de la page d'accueil.
 import { HOME_OG_IMAGE } from "@/data/siteConstants";
 
 // Mise à jour manuelle à chaque retouche du contenu de la home.
-const HOME_CONTENT_LAST_MODIFIED = "2026-10-04";
+const HOME_CONTENT_LAST_MODIFIED = "2026-12-13";
 
 
 /**
  * JSON-LD consolidé de la page d'accueil : un seul @graph
- * (Organization, WebSite, WebPage, BreadcrumbList, Service, FAQPage, Person).
+ * (Organization, WebSite, WebPage, BreadcrumbList, Service, Person).
+ * Lot HOME11 (13/12/2026) : le balisage des questions quitte l'accueil avec
+ * leur bloc (Google demande des questions visibles) ; il reste sur /faq.
  */
 export default function HomeJsonLd() {
-  const { t } = useTranslation();
-  const { count: internationalCount } = useInternationalSitsCount();
-  const faqNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  const internationalListings =
-    internationalCount > 0
-      ? t(
-          internationalCount === 1 ? "landing.faq.a9_count_one" : "landing.faq.a9_count_other",
-          { count: internationalCount },
-        )
-      : "";
-
   return (
     <script
       type="application/ld+json"
@@ -44,7 +33,7 @@ export default function HomeJsonLd() {
                 height: 512,
               },
               description:
-                "Réseau d'entraide entre particuliers : house-sitting, garde d'animaux à domicile, de maison et de jardin, et entraide entre gens du coin. Mise en relation par affinité, identité vérifiable, avis croisés. France entière et Français à l'étranger.",
+                "Site français et gratuit de garde de maison et d'animaux entre particuliers (house-sitting), d'entraide et de sorties près de chez soi, partout en France. Mise en relation par affinité, identité vérifiable, avis publiés après chaque garde.",
               areaServed: { "@type": "Country", name: "France" },
               knowsAbout: [
                 "House-sitting",
@@ -60,7 +49,7 @@ export default function HomeJsonLd() {
                 "Guides de race et de ville",
                 "Chantiers participatifs entre particuliers",
               ],
-              slogan: "Proches de chez vous.",
+              slogan: "Près de chez vous, il y a toujours quelqu'un.",
               foundingDate: "2026-05-13",
               identifier: {
                 "@type": "PropertyValue",
@@ -97,9 +86,9 @@ export default function HomeJsonLd() {
               "@type": "WebPage",
               "@id": "https://guardiens.fr/#webpage",
               url: "https://guardiens.fr/",
-              name: "Garde d'animaux et de maison près de chez vous | Guardiens",
+              name: "Garde de maison et d'animaux, entraide et sorties | Guardiens",
               description:
-                "Faites garder votre chien, votre chat et votre maison par un gardien près de chez vous, et trouvez un coup de main au quotidien. Guardiens est gratuit.",
+                "Faites garder maison et animaux par un gardien proche, rendez-vous service, sortez ensemble, partout en France. Guardiens est gratuit.",
               inLanguage: "fr-FR",
               isPartOf: { "@id": "https://guardiens.fr/#website" },
               about: { "@id": "https://guardiens.fr/#organization" },
@@ -110,7 +99,6 @@ export default function HomeJsonLd() {
               dateModified: HOME_CONTENT_LAST_MODIFIED,
               mainEntity: [
                 { "@id": "https://guardiens.fr/#service" },
-                { "@id": "https://guardiens.fr/#faq" },
               ],
             },
             {
@@ -128,9 +116,9 @@ export default function HomeJsonLd() {
             {
               "@type": "Service",
               "@id": "https://guardiens.fr/#service",
-              name: "House-sitting, garde d'animaux, de maison et de jardin, entraide locale entre gens du coin",
+              name: "Garde de maison et d'animaux, entraide et sorties entre particuliers",
               description:
-                "Deux services indépendants : house-sitting, garde d'animaux à domicile, de maison et de jardin d'un côté ; entraide entre gens du coin de l'autre. Avis croisés, vérification d'identité, gardes entre membres, en temps et en services.",
+                "Garde de maison et d'animaux à domicile entre particuliers (house-sitting), coups de main et sorties près de chez soi. Gratuit pour tous les membres, partout en France.",
               provider: { "@id": "https://guardiens.fr/#organization" },
               areaServed: { "@type": "Country", name: "France" },
               serviceType: [
@@ -142,19 +130,8 @@ export default function HomeJsonLd() {
                 "Garde de chien",
                 "Garde de chat",
                 "Entraide locale",
+                "Sorties entre particuliers",
               ],
-            },
-            {
-              "@type": "FAQPage",
-              "@id": "https://guardiens.fr/#faq",
-              mainEntity: faqNumbers.map((n) => ({
-                "@type": "Question",
-                name: t(`landing.faq.q${n}`),
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: t(`landing.faq.a${n}`, { listings: internationalListings }).trim(),
-                },
-              })),
             },
             {
               "@type": "Person",
