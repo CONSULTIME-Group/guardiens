@@ -59,21 +59,27 @@ const GuideOwnerBlock = ({ slug, city }: Props) => {
       data-testid="guide-owner-block"
       aria-labelledby="guide-owner-title"
     >
-      <div className="rounded-2xl bg-pastel-peach p-5 md:p-6 flex flex-col gap-3 max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wide text-pastel-peach-ink">
-          Vous partez, votre chien reste {cityAt(city)}
-        </p>
-        <h2 id="guide-owner-title" className="font-heading text-xl font-semibold text-foreground">
-          {title}
-        </h2>
-        <p className="text-sm text-foreground/80 leading-relaxed">
-          Publiez vos dates : les gardiens à proximité vous écrivent et vous choisissez. Guardiens est gratuit.
-        </p>
+      {/* Lot CLE12 : bandeau vert pin, comme le bloc du grade, pour que l'appel à publier se voie dans le guide. */}
+      <div
+        className="relative overflow-hidden rounded-[22px] p-6 text-[#FAF8F5] md:p-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-8"
+        style={{ background: "linear-gradient(140deg, #1E4635 0%, #2C6D50 100%)" }}
+      >
+        <div className="flex max-w-xl flex-col gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#E9D9B8]">
+            Vous partez, votre chien reste {cityAt(city)}
+          </p>
+          <h2 id="guide-owner-title" className="font-heading text-2xl font-semibold leading-tight">
+            {title}
+          </h2>
+          <p className="text-[15px] leading-relaxed text-[#FAF8F5]/85">
+            Publiez vos dates : les gardiens à proximité vous écrivent et vous choisissez. Guardiens est gratuit.
+          </p>
+        </div>
         <Link
           to={href}
           onClick={onPublish}
           data-testid="guide-owner-publish"
-          className="inline-flex min-h-11 items-center justify-center self-start rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center self-start rounded-full bg-[#FAF8F5] px-6 py-3 text-[15px] font-bold text-[#1E4635] hover:bg-white transition-colors md:self-center"
         >
           Publier une annonce {cityAt(city)}
         </Link>

@@ -10,13 +10,14 @@
  */
 import { Link } from "react-router-dom";
 import PageMeta from "@/components/PageMeta";
+import { useAuth } from "@/contexts/AuthContext";
 import { SITE_URL } from "@/lib/seo";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { KEYS_FLAG } from "@/hooks/useKeysGrades";
 import { GRADES, GRADES_PAGE_PATH, emblemSrc } from "@/lib/keysGrades";
 
 export const GRADES_PAGE_TITLE = "Les grades Guardiens";
-const META_TITLE = "Les grades Guardiens : identité, activité et confiance confirmée";
+const META_TITLE = "Les grades Guardiens : des points et des gestes confirmés";
 const META_DESCRIPTION =
   "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site, et ce que d'autres membres ont confirmé. Six grades, de Nouvelle tête à Maire de cœur.";
 export const GRADES_LEDE =
@@ -112,6 +113,7 @@ function GradeName({ name, withCommune }: { name: string; withCommune: boolean }
 export default function GradesGuardiens() {
   const flag = useFeatureFlag(KEYS_FLAG);
   const open = flag.enabled === true;
+  const { user } = useAuth();
   return (
     <>
       <PageMeta
@@ -134,7 +136,7 @@ export default function GradesGuardiens() {
 
           <section aria-labelledby="grades-marches" className="flex flex-col gap-[22px]">
             <Eyebrow>Six grades</Eyebrow>
-            <h2 id="grades-marches" className="font-heading text-[26px] font-semibold md:text-3xl">De l'identité à la confiance confirmée</h2>
+            <h2 id="grades-marches" className="font-heading text-[26px] font-semibold md:text-3xl">De la première clé à la clé de la ville</h2>
             <ol className="relative flex flex-col gap-[22px] md:flex-row md:items-stretch md:gap-3" data-testid="grades-ladder">
               {GRADES.map((g) => {
                 const tag = TAGS[g.level];
@@ -170,8 +172,9 @@ export default function GradesGuardiens() {
               })}
             </ol>
             <p className="text-sm text-muted-foreground">Le nom de votre commune s'affiche dans les trois derniers grades.</p>
-            <details className="rounded-2xl border border-border bg-card px-[18px] py-4" data-testid="grades-thresholds">
-              <summary className="min-h-[24px] cursor-pointer text-[15px] font-semibold text-primary">Voir les seuils de chaque grade</summary>
+            {/* Lot CLE12 : seuils visibles d'emblée, la règle obligatoire se lit sans clic. */}
+            <section className="rounded-2xl border border-border bg-card px-[18px] py-4" data-testid="grades-thresholds" aria-labelledby="grades-thresholds-h">
+              <h3 id="grades-thresholds-h" className="text-[15px] font-semibold text-foreground">Les seuils de chaque grade</h3>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[520px] border-collapse text-[15px]">
                   <thead>
@@ -193,7 +196,7 @@ export default function GradesGuardiens() {
                 </table>
               </div>
               <p className="mt-2.5 text-sm text-muted-foreground">La même échelle pour les gardiens et les propriétaires. Un geste confirmé : une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue, une balade publiée.</p>
-            </details>
+            </section>
           </section>
 
           <section aria-labelledby="grades-confirme" className="flex flex-col gap-[22px] rounded-[20px] border border-border bg-card p-[22px] md:p-[34px]">
@@ -225,16 +228,19 @@ export default function GradesGuardiens() {
 
           <section className="flex flex-col items-start justify-between gap-[22px] rounded-[20px] bg-foreground p-[26px] text-background md:flex-row md:items-center md:p-[34px]">
             <div className="flex max-w-[620px] flex-col gap-1.5">
-              <h2 className="font-heading text-2xl font-semibold md:text-[28px]">Votre première clé vous attend</h2>
+              <h2 className="font-heading text-2xl font-semibold md:text-[28px]">{user ? "Votre clé, et la suivante" : "Votre première clé vous attend"}</h2>
               <p className="text-base leading-relaxed opacity-90">
-                Créez votre compte, complétez votre profil, faites vérifier votre identité : vous devenez Visage connu.
+                {user
+                  ? "Votre grade, ce qui manque pour le suivant et les gestes de la semaine sont dans votre centre de récompenses."
+                  : "Créez votre compte, puis faites un premier geste avec un autre membre : une garde, un coup de main, une sortie ou une balade. Vous devenez Visage connu."}
               </p>
             </div>
             <Link
-              to="/inscription"
+              to={user ? "/recompenses" : "/inscription"}
+              data-testid="grades-final-cta"
               className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-background px-6 text-[15px] font-bold text-foreground hover:bg-background/90"
             >
-              Créer mon compte
+              {user ? "Voir mon centre de récompenses" : "Créer mon compte"}
             </Link>
           </section>
         </div>
