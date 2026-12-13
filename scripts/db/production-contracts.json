@@ -2465,6 +2465,24 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'purge-cron-run-details' AND schedule = '*/15 * * * *' AND active) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0228_bak2_purge_journal_taches.sql",
+      "description": "Purge quotidienne de cron_run_log au-delà de 90 jours, dernière ligne de chaque tâche gardée",
+      "checks": [
+        {
+          "name": "fonction_fermee",
+          "sql": "SELECT obj_description('public.purge_cron_run_log(integer, interval)'::regprocedure, 'pg_proc') LIKE 'bak2_purge_journal_taches%' AND NOT has_function_privilege('anon', 'public.purge_cron_run_log(integer, interval)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.purge_cron_run_log(integer, interval)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "tache_quotidienne",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'purge-cron-run-log-daily' AND schedule = '37 3 * * *' AND active AND command LIKE '%purge_cron_run_log(20000%') AS ok"
+        },
+        {
+          "name": "derniere_ligne_par_tache",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.cron_run_log l WHERE l.started_at < now() - interval '92 days' AND EXISTS (SELECT 1 FROM public.cron_run_log r WHERE r.edge_name = l.edge_name AND r.started_at > l.started_at)) AS ok"
+        }
+      ]
     }
   ]
 }
