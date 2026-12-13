@@ -13,8 +13,11 @@ const index = readFileSync("index.html", "utf8");
 describe("HOME11c · hero stable, vidéos légères", () => {
   it("même hauteur plancher pour le hero et son fond peint avant React", () => {
     expect(landing).toContain("min-h-[max(calc(100svh-77px-92px),570px)] md:min-h-[max(calc(100svh-77px-128px),640px)]");
-    expect(index).toContain("height:max(calc(100svh - 169px),570px)");
-    expect(index).toContain("height:max(calc(100svh - 205px),640px)");
+    expect(index).toContain("height:max(calc(100svh - 168px),571px)");
+    expect(index).toContain("height:max(calc(100svh - 204px),641px)");
+    // Lot HOME11d : le fond peint avant React reste au moins aussi grand que la photo de React.
+    expect(index).toContain("#boot-hero{position:absolute;top:76px;");
+    expect(index).toMatch(/overflow:hidden;z-index:45;/);
   });
 
   it("la ligne des membres garde sa place avant l'arrivée du compteur", () => {
