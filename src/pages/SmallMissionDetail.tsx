@@ -442,15 +442,16 @@ const SmallMissionDetail = () => {
     });
   }, [missionUuid, mission, user]);
 
-  // Realtime : l'auteur voit immédiatement les nouvelles propositions et changements de statut
+  // Realtime : l'auteur voit immédiatement les nouvelles propositions et changements de statut.
+  // Lot RT1 : réservé aux membres connectés, un visiteur n'ouvre aucune connexion temps réel.
   useEffect(() => {
-    if (!missionUuid) return;
+    if (!missionUuid || !user) return;
     const channel = supabase
       .channel(`mission-detail-${missionUuid}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "small_mission_responses", filter: `mission_id=eq.${missionUuid}` }, () => { load(); })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [missionUuid, load]);
+  }, [missionUuid, load, user]);
 
   const MIN_MESSAGE_LEN = MIN_MISSION_MESSAGE_LEN;
   const MAX_MESSAGE_LEN = MAX_MISSION_MESSAGE_LEN;

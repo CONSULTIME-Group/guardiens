@@ -19,17 +19,20 @@ import type { SitData } from "./types";
 
 interface UseSitRealtimeArgs {
   sitId: string | undefined;
+  /** Lot RT1 : faux pour un visiteur, aucune connexion temps réel n'est ouverte. */
+  enabled?: boolean;
   onSitChange: (patch: Partial<SitData>) => void;
   onApplicationsChange: (counts: { appCount: number; pendingAppCount: number }) => void;
 }
 
 export const useSitRealtime = ({
   sitId,
+  enabled = true,
   onSitChange,
   onApplicationsChange,
 }: UseSitRealtimeArgs) => {
   useEffect(() => {
-    if (!sitId) return;
+    if (!sitId || !enabled) return;
 
     const refreshCounts = async () => {
       const { data } = await supabase.rpc("get_sit_application_counts", {
@@ -85,5 +88,5 @@ export const useSitRealtime = ({
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [sitId, onSitChange, onApplicationsChange]);
+  }, [sitId, enabled, onSitChange, onApplicationsChange]);
 };

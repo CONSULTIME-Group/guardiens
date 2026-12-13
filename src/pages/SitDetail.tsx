@@ -380,6 +380,7 @@ const SitDetail = () => {
   );
   useSitRealtime({
     sitId: sit?.id,
+    enabled: !!user,
     onSitChange: handleSitPatch,
     onApplicationsChange: handleApplicationsCounts,
   });

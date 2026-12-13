@@ -66,7 +66,7 @@ const QuestionPanel = ({ id, question, anchor, onChanged }: {
   onChanged: () => void;
 }) => {
   const { user } = useAuth();
-  const { answers, loading, reload } = useQuestionDetail(question.id);
+  const { answers, loading, reload } = useQuestionDetail(question.id, { live: !!user });
   const topLevel = answers.filter((a) => !a.parent_answer_id);
   const bestId = topLevel.length > 1 && topLevel[0].helpful_count > 0 ? topLevel[0].id : null;
 

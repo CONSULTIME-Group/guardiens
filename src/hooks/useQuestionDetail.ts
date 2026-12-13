@@ -31,7 +31,8 @@ export interface AnswerRow {
   author_avatar?: string | null;
 }
 
-export const useQuestionDetail = (questionId: string | undefined) => {
+export const useQuestionDetail = (questionId: string | undefined, options: { live?: boolean } = {}) => {
+  const live = options.live !== false;
   const [question, setQuestion] = useState<QuestionDetailRow | null>(null);
   const [answers, setAnswers] = useState<AnswerRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,9 +87,9 @@ export const useQuestionDetail = (questionId: string | undefined) => {
     void load();
   }, [load]);
 
-  // Realtime subscription on answers
+  // Realtime subscription on answers (membres connectés : lot RT1)
   useEffect(() => {
-    if (!questionId) return;
+    if (!questionId || !live) return;
     const channel = supabase
       .channel(`community_answers_${questionId}`)
       .on(
@@ -102,7 +103,7 @@ export const useQuestionDetail = (questionId: string | undefined) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [questionId, load]);
+  }, [questionId, load, live]);
 
   return { question, answers, loading, error, reload: load };
 };
