@@ -1886,3 +1886,16 @@ html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-b
 html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-btn="pinceau"][data-pinceau]::before { background-image: url(/look/pinceau-long.webp); top: -6%; }
 html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-btn="pinceau"][data-pinceau="court"]::before { background-image: url(/look/pinceau-court.webp); top: -5%; }
 html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-btn="lavis"]::before { background-image: url(/look/pinceau-sauge.webp); top: -6%; }
+
+/* Lot LIS2 (13/12/2026) : /annonces au téléphone, le contenu d'abord (allure « pinceau » seulement).
+   Le surtitre, la pastille de l'étranger (repris plus bas par la vitrine internationale) et le filet
+   se rangent ; le titre et la phrase restent, pour les lecteurs comme pour Google. */
+@media (max-width: 767px) {
+  html[data-look="pinceau"] [data-look-hide-phone] {
+    display: none !important;
+  }
+  html[data-look="pinceau"] [data-look-listings-head] {
+    padding-top: 18px;
+    padding-bottom: 6px;
+  }
+}

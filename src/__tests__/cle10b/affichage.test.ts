@@ -12,7 +12,9 @@ describe("CLE10b : affichage du centre de récompenses et des tableaux de bord",
     ] as const) {
       const s = read(file);
       expect(s).toContain("{isDesktopRail && keysBlock}");
-      const phone = s.indexOf("{!isDesktopRail && keysBlock}");
+      // Lot LIS2 : avec l'allure « pinceau », « Aussi pour vous » prend la même place (le jeu y est une ligne).
+      const phone = s.indexOf("{!isDesktopRail && (lookPhone ? (");
+      expect(s).toContain(") : keysBlock)}");
       expect(phone).toBeGreaterThan(0);
       expect(phone).toBeLessThan(s.indexOf(anchor));
       expect(s.match(/block="keys"/g)?.length).toBe(1);

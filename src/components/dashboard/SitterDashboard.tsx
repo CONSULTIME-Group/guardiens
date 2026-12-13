@@ -70,6 +70,8 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 const PrepareSitSheet = lazyWithRetry(() => import("./story/PrepareSitSheet"), "PrepareSitSheet");
 import RoleSwitch from "./story/RoleSwitch";
 import EntraideLine from "./story/EntraideLine";
+import { AussiPourVous, aussiRows } from "@/components/look/AussiPourVous";
+import { isLookOn } from "@/lib/lookPreview";
 import EntraideFollowUp from "./story/EntraideFollowUp";
 import { useCompactStory } from "./story/useCompactStory";
 import PublishedNotice from "./story/PublishedNotice";
@@ -256,6 +258,8 @@ const SitterDashboard = () => {
   // Lot D5 : mesure par bloc, même découpage sur ordinateur et téléphone.
   const blockLayout = isDesktopRail ? "desktop" as const : "phone" as const;
 
+  /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
+  const lookPhone = !isDesktopRail && isLookOn();
   /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
   const keysBlock = (
     <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /></div></DashboardBlock>
@@ -349,7 +353,7 @@ const SitterDashboard = () => {
                 <div className="empty:hidden">
                   <OwnerInboxNudge />
                 </div>
-                {storyTodos.length > 0 && (
+                {!lookPhone && storyTodos.length > 0 && (
                   <ul className="flex flex-wrap gap-[8px]" data-testid="story-todos" aria-label="À faire">
                     {storyTodos.map((t) => (
                       <li key={t.key}>
@@ -366,11 +370,13 @@ const SitterDashboard = () => {
                     ))}
                   </ul>
                 )}
+                {(!lookPhone || !!myActiveMission) && (
                 <EntraideLine
                   helpersCount={nearbyHelpersCount}
                   radiusKm={helpersProximity?.radiusKm ?? 30}
                   activeMission={myActiveMission as any}
                 />
+                )}
                 {showAlmaFirstMeeting && (
                   <AlmaFirstMeeting role="sitter" onDone={markAlmaFirstMeetingSeen} onSeen={recordAlmaFirstMeetingSeen} primaryVariant="outline" />
                 )}
@@ -392,7 +398,17 @@ const SitterDashboard = () => {
               </div>
             )}
 
-            {!isDesktopRail && keysBlock}
+            {/* Lot LIS2 : au téléphone, allure ouverte, les autres portes en lignes (tâches, coup de main, centre de récompenses). */}
+            {!isDesktopRail && (lookPhone ? (
+              <AussiPourVous
+                rows={aussiRows({
+                  todos: storyTodos,
+                  helpersCount: nearbyHelpersCount,
+                  radiusKm: helpersProximity?.radiusKm ?? 30,
+                  hasActiveMission: !!myActiveMission,
+                })}
+              />
+            ) : keysBlock)}
 
             {/* Lot D7 (état G3) : loin de toute garde, le pas du moment est la zone d'alerte. */}
             {showAlertZone && user?.id && alertZone && (

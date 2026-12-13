@@ -14,7 +14,7 @@ import { supabase } from "./integrations/supabase/client";
 import { guardRealtimeConnect } from "./lib/realtimeGuard";
 import { applySeasonalFavicon } from "./lib/seasonalBrand";
 import { applySeasonDressing } from "./lib/seasonDressing";
-import { applyLook } from "./lib/lookPreview";
+import { applyLook, isLookOn } from "./lib/lookPreview";
 
 // Lot P2, travaux gardés avant le rendu (justesse) :
 // - installDomTranslationGuard : protège le DOM contre la traduction du
@@ -34,6 +34,8 @@ try {
   applySeasonDressing();
   // Lot LIS1 : allure « pinceau » (aperçu ?pinceau=1 tant que LOOK_LIVE est fermé).
   applyLook();
+  // Lot LIS2 : avec l'allure ouverte, les liens d'action ronds écrits à la main prennent le trait de pinceau.
+  if (isLookOn()) void import("./lib/lookAutoTag").then((m) => m.startLookAutoTag()).catch(() => {});
 } catch {
   /* le site garde son habit de toujours */
 }
