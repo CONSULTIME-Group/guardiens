@@ -51,7 +51,7 @@ const STEPS = [
 export const GRADES_FAQ: Array<{ q: string; a: string }> = [
   {
     q: "Que prouve un grade ?",
-    a: "Dès Visage connu, un grade montre des gestes confirmés par les membres concernés : une garde notée, un coup de main réalisé, une sortie tenue, une balade publiée. Les points mesurent l'activité, les gestes confirmés portent la confiance.",
+    a: "Dès Visage connu, un grade montre des gestes confirmés par les membres concernés : une garde notée, un coup de main réalisé, une sortie tenue, une balade publiée. Les points mesurent l'activité, les gestes confirmés montrent l'expérience.",
   },
   {
     q: "Qui confirme un geste ?",
