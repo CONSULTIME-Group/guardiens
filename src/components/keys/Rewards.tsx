@@ -10,6 +10,8 @@
  * React 310 du 10/12).
  */
 import { useEffect, useState } from "react";
+import { startKeysTour } from "@/components/keys/KeysTour";
+import { TOUR_RELAUNCH } from "@/lib/keysTour";
 import { Link } from "react-router-dom";
 import { useKeysWelcome } from "@/hooks/useKeysWelcome";
 import { useAuth } from "@/contexts/AuthContext";
@@ -104,6 +106,16 @@ export function RewardsHeader() {
             {l.label}
           </a>
         ))}
+        {/* Lot LANC1 : la visite d'Alma se relance d'ici. */}
+        <button
+          type="button"
+          onClick={() => startKeysTour()}
+          className="inline-flex min-h-11 items-center gap-2 text-[14px] font-semibold text-primary underline-offset-4 hover:underline"
+          data-testid="rewards-relaunch-tour"
+        >
+          <img src="/alma.png" alt="" width={22} height={22} className="h-[22px] w-[22px] rounded-full" />
+          {TOUR_RELAUNCH}
+        </button>
       </nav>
     </header>
   );
@@ -143,7 +155,7 @@ export function GradeHero({ cards, menagerieLine }: { cards: RewardCard[]; menag
     >
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: GRAIN }} />
       <div className="relative grid items-center gap-7 px-5 py-6 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:px-11 lg:py-10">
-        <div className="flex min-w-0 flex-col gap-[18px]">
+        <div className="flex min-w-0 flex-col gap-[18px]" data-tour="grade">
           <div className="flex items-center gap-4">
             <img
               src={emblemSrc(level, 320)}

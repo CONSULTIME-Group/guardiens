@@ -31,6 +31,8 @@ import {
   relanceTooEarly,
   splitNoelV3Audience,
 } from "../_shared/owner-noel-v3-audience.ts";
+// Lot LANC1 : nom du gabarit (sans importer le gabarit et ses dépendances React ici).
+const LANCEMENT_CLES_TEMPLATE = "lancement-les-cles";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -1234,6 +1236,22 @@ Deno.serve(async (req) => {
       }
       const relanceV3 = filters.template_name === NOEL_V3_RELANCE_TEMPLATE;
 
+      // Lot LANC1 : email d'annonce du centre de récompenses, grade et points
+      // de chaque destinataire lus au lancement (keys_grade_stats ; absent du
+      // registre = Nouvelle tête, 0 point).
+      let launchByProfile: Map<string, { level: number; points: number }> | null = null;
+      if (filters.template_name === LANCEMENT_CLES_TEMPLATE) {
+        const ids = remainingRecipients.map((e) => idByEmail.get(e.toLowerCase())).filter((id): id is string => !!id);
+        launchByProfile = new Map();
+        for (let i = 0; i < ids.length; i += 500) {
+          const { data, error } = await serviceClient.from("keys_grade_stats").select("user_id, level, points").in("user_id", ids.slice(i, i + 500));
+          if (error) throw new Error(`keys_grade_stats read failed: ${error.message}`);
+          for (const r of (data ?? []) as Array<{ user_id: string; level: number | null; points: number | null }>) {
+            launchByProfile.set(r.user_id, { level: Math.max(1, Number(r.level) || 1), points: Math.max(0, Number(r.points) || 0) });
+          }
+        }
+      }
+
       // Question de départ (lot N4) : un lien à jeton /ma-periode par destinataire.
       const periodUrlByEmail = new Map<string, string>();
       if (filters.template_name === DEPARTURE_TEMPLATE) {
@@ -1277,6 +1295,7 @@ Deno.serve(async (req) => {
                   ...(templateName === "entraide-ligne-relance" ? (cardByEmail.get(email.toLowerCase()) ?? {}) : {}),
                   ...(periodUrlByEmail.has(email.toLowerCase()) ? { periodBaseUrl: periodUrlByEmail.get(email.toLowerCase()) } : {}),
                   ...(noelByProfile ? ((noelByProfile.get(idByEmail.get(email.toLowerCase()) ?? "") ?? { variant: "B" }) as unknown as Record<string, unknown>) : {}),
+                  ...(launchByProfile ? (launchByProfile.get(idByEmail.get(email.toLowerCase()) ?? "") ?? { level: 1, points: 0 }) : {}),
                 }
               : {},
           } as any,

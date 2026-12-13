@@ -393,6 +393,10 @@ export type EventType =
   | "keys_rewards_viewed"                       // Lot CLE4b : ouverture de la page Récompenses (cartes, timbres)
   | "keys_welcome_shown"                        // Lot CLE7 : accueil de Les clés affiché
   | "keys_welcome_done"                         // Lot CLE7 : accueil fermé (metadata.action : grade ou plus_tard, step)
+  | "keys_tour_started"                         // Lot LANC1 : visite d'Alma lancée (metadata.source : annonce, email, relance)
+  | "keys_tour_step"                            // Lot LANC1 : étape de la visite affichée (metadata.step, key)
+  | "keys_tour_done"                            // Lot LANC1 : visite finie ou passée (metadata.completed, step, source)
+  | "keys_tour_end_clicked"                     // Lot LANC1 : bouton de fin de visite (metadata.target)
   | "keys_profile_cards_set"                    // Lot CLE4b : cartes choisies pour le profil (nombre)
   | "walk_share_opened"                         // Lot CLE5b2a : ouverture de « Partager une balade » (source guide ou review_thanks)
   | "walk_shared"                               // Lot CLE5b2a : balade envoyée en relecture

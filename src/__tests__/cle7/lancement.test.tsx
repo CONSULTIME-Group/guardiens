@@ -58,11 +58,11 @@ describe("accueil", () => {
   beforeEach(() => { state.data = { ...base }; state.marked = 0; });
   const show = () => render(<MemoryRouter><KeysWelcome /></MemoryRouter>);
 
-  it("lot CLE10 : une seule feuille personnelle, le bouton range l'accueil", () => {
+  it("lot LANC1 : fenêtre d'annonce personnelle, le bouton range l'accueil et ouvre la visite", () => {
     show();
-    expect(screen.getByTestId("keys-welcome-title").textContent).toMatch(/vous démarrez Visage connu$/i);
-    expect(screen.getByText("Grâce à vos 2 gardes et votre annonce.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Voir mon centre de récompenses" })).toBeTruthy();
+    expect(screen.getByTestId("keys-welcome-title").textContent).toBe("Camille, vos gestes ont maintenant leurs clés");
+    expect(screen.getByTestId("keys-welcome-start").textContent).toMatch(/^Vous partez de Visage connu\./);
+    expect(screen.getByRole("button", { name: /Faire la visite avec Alma/ })).toBeTruthy();
     fireEvent.click(screen.getByTestId("keys-welcome-next"));
     expect(state.marked).toBe(1);
   });
@@ -87,9 +87,10 @@ describe("accueil", () => {
 });
 
 describe("branchements", () => {
-  it("accueil dans les deux tableaux de bord, grade de départ sur Récompenses", () => {
+  it("accueil monté dans l'espace membre (lot LANC1), grade de départ sur Récompenses", () => {
+    expect(read("src/components/layout/AppLayout.tsx")).toContain("<KeysWelcome paused={!!showOnboarding} />");
     for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx"]) {
-      expect(read(f)).toContain("<KeysWelcome />");
+      expect(read(f)).not.toContain("<KeysWelcome");
     }
     // Lot CLE10 : la raison du grade de départ est dans le bloc du grade.
     expect(read("src/pages/Recompenses.tsx")).toContain("<GradeHero ");

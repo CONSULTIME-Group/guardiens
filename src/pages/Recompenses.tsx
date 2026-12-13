@@ -16,7 +16,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import PageMeta from "@/components/PageMeta";
-import { useKeysEnabled } from "@/hooks/useKeysGrades";
+import { useKeysEnabled, useMyGrade } from "@/hooks/useKeysGrades";
+import KeysTour from "@/components/keys/KeysTour";
 import { useMyMenagerie, useMyRewards, useRewardsSettings, type RewardCard, type RewardStamp } from "@/hooks/useKeysRewards";
 import { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
 import { CarnetSection } from "@/components/keys/Carnet";
@@ -309,6 +310,7 @@ export default function Recompenses() {
   const { enabled, loading } = useKeysEnabled();
   const { rewards, markSeen, setProfileCards, savingCards } = useMyRewards();
   const { menagerie } = useMyMenagerie();
+  const { grade } = useMyGrade();
   const seenOnce = useRef(false);
 
   useEffect(() => {
@@ -336,7 +338,7 @@ export default function Recompenses() {
         {/* Retour du 12/12 : la ménagerie et la carte de France en grand, en haut. */}
         <section id="album" aria-labelledby="album-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-album">
           <SectionTitle id="album-h" title="Votre collection" sub={ALBUM_SUB} />
-          <div className={`grid gap-4 lg:gap-6 ${hasMenagerie && rewards ? "lg:grid-cols-2" : ""}`}>
+          <div data-tour="collection" className={`grid gap-4 lg:gap-6 ${hasMenagerie && rewards ? "lg:grid-cols-2" : ""}`}>
             {hasMenagerie && menagerie && <MenagerieSection m={menagerie} />}
             {rewards && <StampsSection stamps={rewards.stamps} />}
           </div>
@@ -349,6 +351,8 @@ export default function Recompenses() {
         <RewardsSoon />
         <PointsGuide />
       </div>
+      {/* Lot LANC1 : visite guidée d'Alma (?visite=1 ou « Revoir la visite »). */}
+      <KeysTour level={grade?.level ?? 1} ready={!loading && !!grade && !!rewards} />
     </div>
   );
 }

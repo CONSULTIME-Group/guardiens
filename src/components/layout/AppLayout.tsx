@@ -22,6 +22,8 @@ import AppTopBar from "./AppTopBar";
 // Lot P1 : chargés après l'affichage, jamais au premier écran.
 const InstallAppWelcome = lazy(() => import("@/components/settings/InstallAppWelcome"));
 const GoogleReviewPopup = lazy(() => import("@/components/reviews/GoogleReviewPopup"));
+// Lot LANC1 : fenêtre d'annonce du centre de récompenses, une fois après la connexion.
+const KeysWelcome = lazy(() => import("@/components/keys/KeysWelcome"));
 import { afterIdle } from "@/lib/alma/weatherCache";
 import { prefetchMemberSearch } from "@/lib/bootSchedule";
 
@@ -153,6 +155,7 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
           <AlmaDock />
           <AlmaGoogleReviewWhisper />
           <GoogleReviewPopup paused={!!showOnboarding} />
+          <KeysWelcome paused={!!showOnboarding} />
         </Suspense>
       )}
       {/* DuplicateAccountGuard mont\u00e9 globalement dans App.tsx */}
