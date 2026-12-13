@@ -5,7 +5,8 @@ import { isValidElement, type ReactNode } from "react";
  * maquettes « Version retenue : le coup de pinceau, et l'hiver peint dans les pages »
  * du canevas https://claude.ai/artifact/LGSuGz8vnMmcFQ4nk7guZo, « Parfait go » de Jérémie) :
  * nouvelle allure du site, posée sur html par data-look="pinceau".
- *  - texte plus grand (16 px au moins pour le courant), hors admin, inscription et hero ;
+ *  - texte plus grand (16 px au moins pour le courant), hors admin, inscription et hero,
+ *    jugé à part depuis LIS1b (?texte=grand) ;
  *  - bouton principal en coup de pinceau d'aquarelle, bouton secondaire en lavis de sauge ;
  *  - en hiver, la neige peinte dans le bouton, le sol de neige au bas du hero,
  *    le lavis givré des cartes d'accueil, la branche et les flocons de l'accueil.
@@ -40,10 +41,42 @@ export function lookActive(live: boolean = LOOK_LIVE, preview: LookPreview | und
   return live;
 }
 
-/** Pose ou retire data-look="pinceau" sur html, avant le premier rendu. */
-export function applyLook(doc: Document = document, active: boolean = lookActive()): boolean {
+/**
+ * Lot LIS1b (13/12/2026, doute de Jérémie : « le texte plus grand, c'était bien avant ») :
+ * le texte plus grand se juge à part du coup de pinceau. TEXTE_LIVE fermé,
+ * aperçu par ?texte=grand, retrait par ?texte=off, posé par data-texte="grand".
+ */
+export const TEXTE_LIVE = false;
+export const TEXTE_PREVIEW_KEY = "guardiens_texte_preview";
+
+export function readTextePreview(): LookPreview | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const param = new URLSearchParams(window.location.search).get("texte");
+    if (param !== null) {
+      const value: LookPreview = param === "grand" || param === "1" ? "on" : "off";
+      window.sessionStorage.setItem(TEXTE_PREVIEW_KEY, value);
+    }
+    const stored = window.sessionStorage.getItem(TEXTE_PREVIEW_KEY);
+    if (stored === "on" || stored === "off") return stored;
+  } catch {
+    /* stockage indisponible : l'interrupteur décide */
+  }
+  return undefined;
+}
+
+export function texteActive(live: boolean = TEXTE_LIVE, preview: LookPreview | undefined = readTextePreview()): boolean {
+  if (preview === "on") return true;
+  if (preview === "off") return false;
+  return live;
+}
+
+/** Pose ou retire data-look="pinceau" et data-texte="grand" sur html, avant le premier rendu. */
+export function applyLook(doc: Document = document, active: boolean = lookActive(), grand: boolean = texteActive()): boolean {
   if (active) doc.documentElement.setAttribute("data-look", "pinceau");
   else doc.documentElement.removeAttribute("data-look");
+  if (grand) doc.documentElement.setAttribute("data-texte", "grand");
+  else doc.documentElement.removeAttribute("data-texte");
   return active;
 }
 

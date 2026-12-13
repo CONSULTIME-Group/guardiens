@@ -1765,47 +1765,48 @@ html[data-season="hiver"]:not(.dark) {
 /* ==========================================================================
    Lot LIS1 (13/12/2026) : allure « pinceau », posée par applyLook sur html
    (data-look="pinceau", aperçu ?pinceau=1 tant que LOOK_LIVE est fermé).
-   1. Texte plus grand : le courant à 16 px au moins, les étiquettes à 14 px.
+   1. Texte plus grand (lot LIS1b : à part, html[data-texte="grand"], aperçu ?texte=grand) :
+      le courant à 16 px au moins, les étiquettes à 14 px.
       Zones gardées à leur taille : admin et hero de l'accueil (data-taille="fixe"),
       inscription (data-registration).
    2. Bouton principal en coup de pinceau d'aquarelle (data-look-btn="pinceau",
       trait court ou long selon le libellé), secondaire en lavis de sauge.
    3. En hiver : la neige peinte dans le bouton et le lavis givré des cartes d'accueil.
    ========================================================================== */
-html[data-look="pinceau"] .text-\[9px\] { font-size: 12px; }
-html[data-look="pinceau"] .text-\[10px\] { font-size: 12px; }
-html[data-look="pinceau"] .text-\[11px\] { font-size: 13px; }
-html[data-look="pinceau"] .text-\[11\.5px\] { font-size: 13.5px; }
-html[data-look="pinceau"] .text-xs { font-size: 14px; }
-html[data-look="pinceau"] .text-\[12px\] { font-size: 14px; }
-html[data-look="pinceau"] .text-\[12\.5px\] { font-size: 14.5px; }
-html[data-look="pinceau"] .text-\[13px\] { font-size: 15px; }
-html[data-look="pinceau"] .text-\[13\.5px\] { font-size: 15.5px; }
-html[data-look="pinceau"] .text-sm { font-size: 16px; }
-html[data-look="pinceau"] .text-\[14px\] { font-size: 16px; }
-html[data-look="pinceau"] .text-\[14\.5px\] { font-size: 16.5px; }
-html[data-look="pinceau"] .text-\[15px\] { font-size: 17px; }
-html[data-look="pinceau"] .text-\[15\.5px\] { font-size: 17px; }
-html[data-look="pinceau"] .text-base { font-size: 17px; }
-html[data-look="pinceau"] .text-\[16px\] { font-size: 17px; }
-html[data-look="pinceau"] .text-xs:not([class*="leading-"]),
-html[data-look="pinceau"] .text-sm:not([class*="leading-"]) { line-height: 1.45; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[9px\] { font-size: 9px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[10px\] { font-size: 10px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[11px\] { font-size: 11px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[11\.5px\] { font-size: 11.5px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-xs { font-size: 0.75rem; line-height: 1rem; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[12px\] { font-size: 12px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[12\.5px\] { font-size: 12.5px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[13px\] { font-size: 13px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[13\.5px\] { font-size: 13.5px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[14px\] { font-size: 14px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[14\.5px\] { font-size: 14.5px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[15px\] { font-size: 15px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[15\.5px\] { font-size: 15.5px; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-base { font-size: 1rem; line-height: 1.5rem; }
-html[data-look="pinceau"] :is([data-taille="fixe"], [data-registration]) .text-\[16px\] { font-size: 16px; }
+html[data-texte="grand"] .text-\[9px\] { font-size: 12px; }
+html[data-texte="grand"] .text-\[10px\] { font-size: 12px; }
+html[data-texte="grand"] .text-\[11px\] { font-size: 13px; }
+html[data-texte="grand"] .text-\[11\.5px\] { font-size: 13.5px; }
+html[data-texte="grand"] .text-xs { font-size: 14px; }
+html[data-texte="grand"] .text-\[12px\] { font-size: 14px; }
+html[data-texte="grand"] .text-\[12\.5px\] { font-size: 14.5px; }
+html[data-texte="grand"] .text-\[13px\] { font-size: 15px; }
+html[data-texte="grand"] .text-\[13\.5px\] { font-size: 15.5px; }
+html[data-texte="grand"] .text-sm { font-size: 16px; }
+html[data-texte="grand"] .text-\[14px\] { font-size: 16px; }
+html[data-texte="grand"] .text-\[14\.5px\] { font-size: 16.5px; }
+html[data-texte="grand"] .text-\[15px\] { font-size: 17px; }
+html[data-texte="grand"] .text-\[15\.5px\] { font-size: 17px; }
+html[data-texte="grand"] .text-base { font-size: 17px; }
+html[data-texte="grand"] .text-\[16px\] { font-size: 17px; }
+html[data-texte="grand"] .text-xs:not([class*="leading-"]),
+html[data-texte="grand"] .text-sm:not([class*="leading-"]) { line-height: 1.45; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[9px\] { font-size: 9px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[10px\] { font-size: 10px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[11px\] { font-size: 11px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[11\.5px\] { font-size: 11.5px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-xs { font-size: 0.75rem; line-height: 1rem; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[12px\] { font-size: 12px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[12\.5px\] { font-size: 12.5px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[13px\] { font-size: 13px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[13\.5px\] { font-size: 13.5px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[14px\] { font-size: 14px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[14\.5px\] { font-size: 14.5px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[15px\] { font-size: 15px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[15\.5px\] { font-size: 15.5px; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-base { font-size: 1rem; line-height: 1.5rem; }
+html[data-texte="grand"] :is([data-taille="fixe"], [data-registration]) .text-\[16px\] { font-size: 16px; }
 
 html[data-look="pinceau"] [data-look-btn="pinceau"],
 html[data-look="pinceau"] [data-look-btn="lavis"] {
