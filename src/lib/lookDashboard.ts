@@ -1,3 +1,5 @@
+import { formatFirstName } from "@/lib/formatFirstName";
+
 /**
  * Lot LIS3 (13/12/2026, maquettes « Tableau de bord v4 » propriétaire et gardien, « ok c mieux je valide go »
  * de Jérémie) : lignes illustrées « Aussi pour vous » sous la carte d'accueil, au téléphone, allure « pinceau ».
@@ -24,12 +26,17 @@ export interface LookTodo {
 }
 
 const TODO_ART: Record<string, AussiArt> = { helps: "coup", postal: "bonjour" };
+/** Lot LIS3b : une ligne de contexte pour chaque tâche, comme les autres lignes. */
+const TODO_SUB: Record<string, string> = {
+  helps: "Dites en une ligne ce que vous aimez faire pour les autres",
+  postal: "Pour voir les gardes et les gardiens près de chez vous",
+};
 
 /** Tâches du récit, sans les messages (onglet de la barre du bas). */
 function todoRows(todos: LookTodo[]): AussiRow[] {
   return todos
     .filter((t) => t.key !== "messages")
-    .map((t) => ({ key: t.key, label: t.label, to: t.to, count: t.count, art: TODO_ART[t.key] ?? "lettre" }));
+    .map((t) => ({ key: t.key, label: t.label, sub: TODO_SUB[t.key], to: t.to, count: t.count, art: TODO_ART[t.key] ?? "lettre" }));
 }
 
 /** « 90 personnes prêtes à aider », ou une phrase d'usage quand le compte est inconnu. */
@@ -41,7 +48,7 @@ export function helpersSub(helpersCount: number): string {
 
 /** Prénoms des animaux : « Rex et Resa », « Rex, Resa et Filou », trois au plus puis « et N autres ». */
 export function petNamesLine(names: string[]): string {
-  const clean = names.map((n) => (n || "").trim()).filter(Boolean);
+  const clean = names.map((n) => formatFirstName((n || "").trim())).filter(Boolean);
   if (clean.length === 0) return "";
   const shown = clean.slice(0, 3);
   const rest = clean.length - shown.length;

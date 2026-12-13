@@ -156,7 +156,7 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
           />
         </div>
       )}
-      <div className={cn(lookPage ? "relative min-h-[188px] pr-[148px]" : "contents")}>
+      <div className={cn(lookPage ? "relative min-h-[188px] pr-[128px]" : "contents")}>
       <div className="flex items-start justify-between gap-[12px]">
         <div className="min-w-0 pt-[4px]">
           <DashEyebrow>{story.eyebrow}</DashEyebrow>
@@ -182,7 +182,7 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
         <h1
           className={cn(
             "font-heading font-semibold text-foreground leading-[1.15]",
-            lookPage ? "mt-[4px] text-[29px]" : compact ? "mt-[8px] text-[22px]" : "mt-[2px] text-[25px]",
+            lookPage ? "mt-[4px] text-[28px]" : compact ? "mt-[8px] text-[22px]" : "mt-[2px] text-[25px]",
           )}
         >
           {story.title}

@@ -39,6 +39,7 @@ describe("LIS3 · lignes du tableau de bord", () => {
     expect(rows[3].sub).toBe("À moins de 30 km");
     expect(rows[4].sub).toBe("90 personnes prêtes à aider");
     expect(rows.every((r) => r.art)).toBe(true);
+    expect(rows[0].sub).toBe("Dites en une ligne ce que vous aimez faire pour les autres");
   });
 
   it("propriétaire : profil complet, sans animal ni gardien proche, coup de main en cours", () => {
@@ -64,6 +65,8 @@ describe("LIS3 · lignes du tableau de bord", () => {
     expect(petNamesLine(["Rex"])).toBe("Rex");
     expect(petNamesLine(["Rex", "Resa", "Filou"])).toBe("Rex, Resa et Filou");
     expect(petNamesLine(["A", "B", "C", "D", "E"])).toBe("A, B, C et 2 autres");
+    // LIS3b : les prénoms saisis en minuscules reprennent leur majuscule (« Rex et resa » vu en recette).
+    expect(petNamesLine(["Rex", "resa"])).toBe("Rex et Resa");
   });
 
   it("rend les lignes illustrées, le grade et « Voir plus »", () => {
@@ -135,6 +138,8 @@ describe("LIS3 · navigation à deux étages", () => {
     expect(nav).toContain('{look ? "Menu" : "Plus"}');
     expect(nav).toContain("<LookMenu");
     expect(nav).toContain("url(/look/pinceau-court.webp)");
+    // LIS3b : une seule croix, celle de la feuille.
+    expect(read("src/components/look/LookMenu.tsx")).not.toContain("Fermer le menu");
   });
 
   it("en-tête du téléphone : le logo et la cloche", () => {

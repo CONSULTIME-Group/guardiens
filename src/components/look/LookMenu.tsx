@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BookOpen, Calendar, ChevronDown, ChevronRight, Handshake, KeyRound, User, Users, X } from "lucide-react";
+import { BookOpen, Calendar, ChevronDown, ChevronRight, Handshake, KeyRound, User, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useCarnet } from "@/components/keys/Carnet";
@@ -67,12 +67,8 @@ export default function LookMenu({ role, outingsOpen, rewardsOpen, badges, onClo
 
   return (
     <div className="flex flex-col gap-3" data-testid="look-menu">
-      <div className="flex items-center justify-between">
-        <h2 className="m-0 font-heading text-[24px] font-semibold">{LOOK_MENU_TITLE}</h2>
-        <button type="button" onClick={onClose} aria-label="Fermer le menu" className="flex h-12 w-12 items-center justify-center text-muted-foreground">
-          <X className="h-6 w-6" aria-hidden="true" />
-        </button>
-      </div>
+      {/* La feuille porte déjà sa croix de fermeture : le titre reste seul (LIS3b, deux croix vues en recette). */}
+      <h2 className="m-0 pr-12 font-heading text-[24px] font-semibold">{LOOK_MENU_TITLE}</h2>
 
       <div className="flex rounded-[14px] border border-border bg-card p-1" role="group" aria-label="Espace" data-testid="look-menu-role">
         {roleBtn("owner", "Je fais garder")}
