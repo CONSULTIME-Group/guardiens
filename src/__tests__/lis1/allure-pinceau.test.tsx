@@ -25,8 +25,9 @@ const css = readFileSync(resolve(root, "src/index.css"), "utf8");
 describe("LIS1 · interrupteur et aperçu", () => {
   beforeEach(() => window.sessionStorage.removeItem(LOOK_PREVIEW_KEY));
 
-  it("reste fermé pour les membres tant que Jérémie n'a pas validé l'aperçu", () => {
-    expect(LOOK_LIVE).toBe(false);
+  it("LIS4 : ouvert à tous depuis le 13/12 (« Ok go » de Jérémie), l'interrupteur décide sans aperçu", () => {
+    expect(LOOK_LIVE).toBe(true);
+    expect(lookActive(true, undefined)).toBe(true);
     expect(lookActive(false, undefined)).toBe(false);
   });
 
