@@ -13,8 +13,6 @@
 
 export type Season = "noel" | null;
 
-import { readDressingPreview } from "./seasonPreview";
-
 const PREVIEW_KEY = "guardiens_season_preview";
 
 /** Mois (1 à 12) et jour à Paris pour une date donnée. */
@@ -52,11 +50,6 @@ function readPreview(): Season | "off" | undefined {
 }
 
 export function currentSeason(now: Date = new Date()): Season {
-  // Lot SAIS1 : l'aperçu de l'habillage (?saison=) décide aussi du logotype,
-  // pour voir l'hiver et son logotype de toujours avant le 7 janvier.
-  const dressing = readDressingPreview();
-  if (dressing === "noel") return "noel";
-  if (dressing === "hiver" || dressing === "off") return null;
   const preview = readPreview();
   if (preview === "noel") return "noel";
   if (preview === "off") return null;

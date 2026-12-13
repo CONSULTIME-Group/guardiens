@@ -21,7 +21,7 @@ import HomeJsonLd from "@/components/landing/HomeJsonLd";
 import { ManifesteSection } from "@/components/landing/ManifesteSection";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 /** Lot HOME11 (13/12/2026) : scènes du hero, usages, comment ça marche, affinité, faits. */
-import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSceneVideos, HeroSecondaryScenes, sceneLayerClass, useHeroScenes } from "@/components/landing/HeroScenes";
+import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSceneVideos, HeroSecondaryScenes, sceneLayerClass, useHeroScenes, useHeroSeason } from "@/components/landing/HeroScenes";
 import { HomeActivities } from "@/components/landing/HomeActivities";
 import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
 import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
@@ -139,6 +139,8 @@ const Landing = () => {
   ].filter((kpi) => kpi.shown);
   // Lot HOME11 : le compteur des inscrits passe dans le hero, la mention presse y reste en permanence.
   const scenes = useHeroScenes();
+  // Lot SAIS1 : pendant une saison, la description de la scène 1 est portée par sa photo de saison.
+  const heroSeason = useHeroSeason();
   const membersLabel = kpiInscrits > 0 ? kpiInscrits.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") : null;
 
 
@@ -182,7 +184,7 @@ const Landing = () => {
           <source type="image/webp" srcSet="/hero-paysage-640.webp 640w, /hero-paysage-960.webp 960w, /hero-paysage-1280.webp 1280w, /hero-paysage-1920.webp 1920w" sizes="100vw" />
           <img
             src="/hero-paysage-1280.webp"
-            alt={scenes.active === 0 ? "Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan." : ""}
+            alt={scenes.active === 0 && !heroSeason ? "Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan." : ""}
             className={`${scenes.active === 0 && scenes.previous === 0 ? "hero-scene is-active is-first" : sceneLayerClass(0, scenes.active, scenes.previous)} hero-kb absolute inset-0 w-full h-full object-cover object-top md:object-center`}
             loading="eager"
             {...({ fetchpriority: "high" } as any)}

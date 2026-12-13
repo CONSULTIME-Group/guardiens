@@ -1,12 +1,11 @@
 /**
- * Aperçu de l'habillage de saison (lot SAIS1) : ?saison=noel, ?saison=hiver
- * ou ?saison=off, retenu pour l'onglet. Lu par le logotype (seasonalBrand) et
- * par l'habillage (seasonDressing), d'où ce module à part.
+ * Aperçu de l'habillage de saison (lot SAIS1) : ?saison=hiver
+ * ou ?saison=off, retenu pour l'onglet.
  */
-export type DressingPreview = "noel" | "hiver" | "off";
+export type DressingPreview = "hiver" | "off";
 
 export const DRESSING_PREVIEW_KEY = "guardiens_dressing_preview";
-const VALUES: readonly DressingPreview[] = ["noel", "hiver", "off"];
+const VALUES: readonly DressingPreview[] = ["hiver", "off"];
 
 export function readDressingPreview(): DressingPreview | undefined {
   if (typeof window === "undefined") return undefined;
