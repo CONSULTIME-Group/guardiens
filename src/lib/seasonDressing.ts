@@ -131,3 +131,27 @@ export const SEASON_MEMBER_CARD = {
 export function seasonalGardesArt(fallback: string, dressing: Dressing = currentDressing()): string {
   return seasonalArt("gardes", fallback, dressing);
 }
+
+/**
+ * Lot SAIS3 : aquarelles de saison des écrans vides partagés (EmptyState),
+ * détourées, en 384 et 640 px (public/saison/vides). Thème clair seulement.
+ */
+export const SEASON_EMPTY_ART = {
+  hiver: {
+    sleepingCat: "chat",
+    emptyMailbox: "boite",
+    walkingDog: "balade",
+    emptyCalendar: "calendrier",
+    heartBookmark: "lettre",
+    sitterReady: "depart",
+    quietLeaf: "branche",
+  },
+} as const;
+
+export type SeasonEmptyKey = keyof (typeof SEASON_EMPTY_ART)["hiver"];
+
+export function seasonalEmptyArt(key: SeasonEmptyKey, dressing: Dressing = currentDressing()): { src: string; srcSet: string } | null {
+  if (!dressing) return null;
+  const base = `/saison/vides/${dressing}-${SEASON_EMPTY_ART[dressing][key]}`;
+  return { src: `${base}-384.webp`, srcSet: `${base}-384.webp 384w, ${base}-640.webp 640w` };
+}

@@ -5,6 +5,7 @@ import { BackButton } from "./BackButton";
 import BrandWordmark from "./BrandWordmark";
 import UserMenu from "./LazyUserMenu";
 
+import { MemberTopBarSeason } from "@/components/season/HeroSnow";
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MessageBell = lazy(() => import("./MessageBell"));
 const KeysIdentityBits = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysIdentityBits })));
@@ -67,7 +68,9 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
       ref={topBarRef}
       className="md:hidden sticky top-0 z-40 flex items-center justify-between gap-2 px-3 py-2 bg-background/95 backdrop-blur border-b border-border"
     >
-      <div className="flex items-center gap-1 min-w-0">
+      {/* Lot SAIS3 : habillage de saison de la barre, sous son contenu. */}
+      <MemberTopBarSeason />
+      <div className="relative flex items-center gap-1 min-w-0">
         <BackButton inline />
         <Link
           to="/"
@@ -80,7 +83,7 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
           />
         </Link>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="relative flex items-center gap-2 shrink-0">
         {mobileHeader && (
           <>
             <Suspense fallback={<div className="w-11 h-11" aria-hidden />}>

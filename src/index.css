@@ -1750,6 +1750,10 @@ html[data-season="hiver"]:not(.dark) {
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
+/* Lot SAIS3 : flocons givrés, lisibles sur un fond clair (espace membre). */
+.hero-flake-frost {
+  background: hsl(204 34% 76%);
+}
 @keyframes heroSnowFall {
   from { transform: translate3d(0, -12px, 0); }
   to { transform: translate3d(var(--flake-drift, 0px), var(--flake-fall, 110vh), 0); }

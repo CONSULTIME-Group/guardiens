@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, Suspense } from "react";
+import { MemberTopBarSeason } from "@/components/season/HeroSnow";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "@/i18n/react";
@@ -171,7 +172,9 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
   return (
     <>
     <header className="sticky top-0 z-50 max-w-[100vw] overflow-x-clip bg-background/80 backdrop-blur-md border-b border-border/50">
-      <div ref={fixedBarRef} className="flex items-center justify-between gap-2 px-4 py-4 sm:px-6 min-[960px]:grid min-[960px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[960px]:gap-x-6 min-[960px]:px-4 xl:gap-x-8 xl:px-8 2xl:px-[5%]">
+      {/* Lot SAIS3 : habillage de saison de l'en-tête (flocons givrés, congère sur le bord bas), sous son contenu ; la hauteur de l'en-tête reste la même. */}
+      <MemberTopBarSeason />
+      <div ref={fixedBarRef} className="relative flex items-center justify-between gap-2 px-4 py-4 sm:px-6 min-[960px]:grid min-[960px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[960px]:gap-x-6 min-[960px]:px-4 xl:gap-x-8 xl:px-8 2xl:px-[5%]">
         <Link to="/" aria-label="Guardiens, accueil" className="inline-flex min-h-[44px] items-center min-w-0 shrink-0 font-heading text-xl md:text-2xl font-bold">
           <BrandWordmark heightClass="h-9 md:h-10" text={<span aria-hidden="true"><span className="text-primary">g</span>uardiens</span>} />
         </Link>

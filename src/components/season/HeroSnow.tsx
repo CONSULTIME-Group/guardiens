@@ -7,7 +7,8 @@
  * La même couche (SnowLayer) et la même congère servent au pied de page public
  * et à la gouache de la carte « Cet hiver ».
  */
-import { SEASON_ART, type Dressing } from "@/lib/seasonDressing";
+import { useState } from "react";
+import { currentDressing, SEASON_ART, type Dressing } from "@/lib/seasonDressing";
 
 type Flake = readonly [left: number, size: number, duration: number, delay: number, drift: number, opacity: number];
 
@@ -38,6 +39,8 @@ interface SnowLayerProps {
   fall?: string;
   className?: string;
   testId?: string;
+  /** « frost » : flocons gris-bleu, pour un fond clair (en-tête et barre latérale de l'espace membre). */
+  tone?: "white" | "frost";
 }
 
 /**
@@ -45,19 +48,19 @@ interface SnowLayerProps {
  * overflow hidden, sur un fond assez sombre pour la voir (photo, gouache, pied
  * de page). Les styles vivent dans src/index.css (.hero-snow, .hero-flake).
  */
-export function SnowLayer({ count = 12, seed = 3, fall = "110vh", className = "", testId = "snow-layer" }: SnowLayerProps) {
+export function SnowLayer({ count = 12, seed = 3, fall = "110vh", className = "", testId = "snow-layer", tone = "white" }: SnowLayerProps) {
   const list = count === HERO_SNOWFLAKES.length && seed === 7 ? HERO_SNOWFLAKES : flakes(count, seed);
   return (
     <div aria-hidden="true" data-testid={testId} className={`hero-snow pointer-events-none absolute inset-0 overflow-hidden ${className}`} style={{ ["--flake-fall" as string]: fall }}>
       {list.map(([left, size, duration, delay, drift, opacity], index) => (
         <span
           key={index}
-          className="hero-flake"
+          className={tone === "frost" ? "hero-flake hero-flake-frost" : "hero-flake"}
           style={{
             left: `${left}%`,
-            width: size,
-            height: size,
-            opacity,
+            width: tone === "frost" ? Math.max(2, size - 2) : size,
+            height: tone === "frost" ? Math.max(2, size - 2) : size,
+            opacity: tone === "frost" ? opacity * 0.8 : opacity,
             animationDuration: `${duration}s`,
             animationDelay: `${delay}s`,
             ["--flake-drift" as string]: `${drift}px`,
@@ -88,4 +91,60 @@ export function HeroSnowdrift({ season, className = "h-[46px] md:h-[84px]" }: { 
       className={`pointer-events-none absolute -bottom-[3px] left-[-6%] z-[5] w-[112%] max-w-none select-none object-cover object-top ${className}`}
     />
   );
+}
+
+/**
+ * Lot SAIS3 (13/12/2026, « toutes les pages doivent être habillées pour les
+ * saisons » de Jérémie) : habillage de l'en-tête de l'espace membre au
+ * téléphone, donc de toutes les pages connectées : quelques flocons givrés et
+ * la congère couchée sur le bord bas de la barre. Décor pur, sous le contenu
+ * de la barre, thème clair. Ne rend rien hors saison.
+ */
+export function MemberTopBarSeason() {
+  const [dressing] = useState(() => currentDressing());
+  if (!dressing) return null;
+  return (
+    <div aria-hidden="true" data-testid="member-topbar-season" className="pointer-events-none absolute inset-0 overflow-hidden dark:hidden">
+      <SnowLayer count={9} seed={21} fall="70px" tone="frost" testId="member-topbar-snow" />
+      <img
+        src={SEASON_ART[dressing].congere.src}
+        alt=""
+        width={SEASON_ART[dressing].congere.width}
+        height={SEASON_ART[dressing].congere.height}
+        decoding="async"
+        className="absolute -bottom-[2px] left-[-6%] h-[20px] w-[112%] max-w-none select-none object-cover object-top md:h-[24px]"
+      />
+    </div>
+  );
+}
+
+/**
+ * Lot SAIS3 : pied de la barre latérale de l'espace membre, à l'ordinateur :
+ * sapins peints et congère, au-dessus du bouton de retour d'expérience, et
+ * flocons givrés sur toute la colonne. Thème clair. Ne rend rien hors saison.
+ */
+export function MemberSidebarSeason() {
+  const [dressing] = useState(() => currentDressing());
+  if (!dressing) return null;
+  const firs = SEASON_ART[dressing].greeting;
+  return (
+    <div aria-hidden="true" data-testid="member-sidebar-season" className="pointer-events-none relative h-[86px] flex-none overflow-hidden dark:hidden">
+      <img src={firs.src} alt="" width={firs.width} height={firs.height} loading="lazy" decoding="async" className="absolute bottom-[10px] left-1/2 h-auto w-[210px] -translate-x-1/2 select-none" />
+      <img
+        src={SEASON_ART[dressing].congere.src}
+        alt=""
+        width={SEASON_ART[dressing].congere.width}
+        height={SEASON_ART[dressing].congere.height}
+        loading="lazy"
+        decoding="async"
+        className="absolute -bottom-[2px] left-[-20%] h-[26px] w-[140%] max-w-none select-none object-cover object-top"
+      />
+    </div>
+  );
+}
+
+export function MemberSidebarSnow() {
+  const [dressing] = useState(() => currentDressing());
+  if (!dressing) return null;
+  return <SnowLayer count={10} seed={29} fall="100vh" tone="frost" className="dark:hidden" testId="member-sidebar-snow" />;
 }
