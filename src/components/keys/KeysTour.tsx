@@ -96,12 +96,20 @@ export default function KeysTour({ level, ready }: { level: number; ready: boole
     if (!el) return;
     const mobile = (() => { try { return window.matchMedia(MOBILE_QUERY).matches; } catch { return false; } })();
     const offset = mobile ? 72 : 96;
-    const y = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top: Math.max(0, y), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    const bring = (behavior: ScrollBehavior) => {
+      const target = document.querySelector(step.target) as HTMLElement | null;
+      if (!target) return;
+      const top = target.getBoundingClientRect().top;
+      // Lot LANC1b : la page peut encore se construire au premier passage
+      // (images, blocs lus après coup) ; on recadre tant que le bloc est loin.
+      if (Math.abs(top - offset) > 24) window.scrollTo({ top: Math.max(0, top + window.scrollY - offset), behavior });
+    };
+    bring(prefersReducedMotion() ? "auto" : "smooth");
     void trackEvent("keys_tour_step", { metadata: { step: index + 1, key: step.key } });
     const t1 = window.setTimeout(measure, 60);
-    const t2 = window.setTimeout(measure, 450);
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+    const t2 = window.setTimeout(() => { bring("auto"); measure(); }, 650);
+    const t3 = window.setTimeout(() => { bring("auto"); measure(); }, 1400);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearTimeout(t3); };
   }, [active, ended, step, index, measure]);
 
   useEffect(() => {
