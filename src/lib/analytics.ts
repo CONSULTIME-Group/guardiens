@@ -406,6 +406,7 @@ export type EventType =
   | "season_card_clicked"                      // Lot SAIS2 : carte de saison « Cet hiver » de l'espace membre
   | "keys_chip_clicked"                         // Lot CLE8 : pastille « Mes clés » de l'en-tête
   | "keys_band_clicked"                         // Lot CLE8 : bandeau carnet du tableau de bord
+  | "dashboard_aussi_clicked"                   // Lot LIS2 : ligne « Aussi pour vous » du tableau de bord (allure pinceau)
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
   | "alma_empty_search_bubble_seen"             // Bulle empty search affichée (restrictive_filter, radius, zone_mode)
   | "alma_empty_search_action_clicked"          // Action empty search cliquée (action_id, restrictive_filter?, zone_mode, is_visitor)

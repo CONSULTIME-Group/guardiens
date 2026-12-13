@@ -11,6 +11,8 @@ interface LocationPickerPopoverProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   triggerClassName: string;
+  /** Lot LIS2 : libellé du déclencheur sans ville (« Lieu » par défaut). */
+  emptyLabel?: string;
   city: string;
   cityInput: string;
   onCityInputChange: (val: string) => void;
@@ -29,6 +31,7 @@ const LocationPickerPopover = ({
   open,
   onOpenChange,
   triggerClassName,
+  emptyLabel,
   city,
   cityInput,
   onCityInputChange,
@@ -146,8 +149,8 @@ const LocationPickerPopover = ({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <button className={triggerClassName} aria-label={`Ville sélectionnée : ${city || "aucune"}. Cliquer pour changer.`}>
-          <MapPin className="h-4 w-4 text-primary" />
-          <span className="text-foreground">{city || "Lieu"}</span>
+          <MapPin className="h-4 w-4 shrink-0 text-primary" />
+          <span className="truncate text-foreground">{city || emptyLabel || "Lieu"}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-3" align="start">

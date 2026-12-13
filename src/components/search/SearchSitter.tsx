@@ -116,6 +116,7 @@ import { getRegionCode, REGION_NAMES, DEPT_TO_REGION } from "@/lib/regions";
 import { trackEvent } from "@/lib/analytics";
 // ReachReassuranceBanner retiré : redondant avec le sélecteur Zone.
 import LocationPickerPopover from "@/components/search/header/LocationPickerPopover";
+import { isLookOn } from "@/lib/lookPreview";
 import ZonePickerPopover from "@/components/search/header/ZonePickerPopover";
 import DatesPickerPopover from "@/components/search/header/DatesPickerPopover";
 import AnimalsPickerPopover from "@/components/search/header/AnimalsPickerPopover";
@@ -1858,6 +1859,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  const destinationSelect = (cls: string) => tab === "sits" ? (
    <DestinationCountrySelect value="FR" onChange={onDestinationChange} counts={intlCounts} triggerClassName={cls} />
  ) : null;
+ /* Lot LIS2 : allure « pinceau » au téléphone, le contenu d'abord : la ville, « Filtres » qui ouvre le reste, « Carte » dans la ligne du compte. */
+ const lookBar = isMobile && tab === "sits" && isLookOn();
  const pillClass = "snap-start flex items-center gap-2 px-4 py-2 min-h-11 rounded-full border border-border bg-card cursor-pointer hover:border-primary transition-colors text-sm whitespace-nowrap shrink-0";
 
    // ─── Card renderer ───
@@ -2004,7 +2007,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
   {/* ─── Sticky search bar ─── */}
   <div className="search-sticky-offset sticky z-[1100] bg-background border-b-2 border-border shadow-sm">
    {/* Mobile compact bar (carte uniquement) : un résumé + bouton qui replie/déplie les filtres */}
-   {isMobile && viewMode === "map" && (
+   {isMobile && viewMode === "map" && !lookBar && (
     <button
      type="button"
      onClick={() => setMobileFiltersOpen(o => !o)}
@@ -2062,16 +2065,54 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
     </div>
     )}
 
-    {isMobile && tab === "sits" && (
+    {lookBar && (
+      <div className="flex items-center gap-2 px-4 pt-3 pb-2" data-testid="look-search-bar">
+        <div className="min-w-0 flex-1">
+          <LocationPickerPopover
+    open={editingCity}
+    onOpenChange={setEditingCity}
+    triggerClassName="flex w-full min-h-12 items-center gap-2 rounded-xl border border-border bg-card px-4 text-left text-[16px] font-semibold"
+    emptyLabel="Choisir ma ville"
+    city={city}
+    cityInput={cityInput}
+    onCityInputChange={handleCityInputChange}
+    onCityConfirm={handleCityConfirm}
+    citySuggestions={citySuggestions}
+    deptSuggestions={deptSuggestions}
+    regionSuggestions={regionSuggestions}
+    primaryDeptCode={primaryDeptCode}
+    onCitySelect={handleCitySelect}
+    onDeptSelect={handleDeptSelect}
+    onRegionSelect={handleRegionSelect}
+    onGeolocate={handleGeolocation}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen(o => !o)}
+          aria-expanded={mobileFiltersOpen}
+          aria-controls="search-filter-pills"
+          data-testid="look-filters-toggle"
+          className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 text-[16px] font-semibold text-foreground"
+        >
+          <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
+          {mobileFiltersOpen ? "Fermer" : "Filtres"}
+          {hasActiveFilters && !mobileFiltersOpen && (
+            <span className="rounded-full bg-primary px-[7px] text-[12px] leading-[20px] text-primary-foreground">{activeFiltersCount}</span>
+          )}
+        </button>
+      </div>
+    )}
+    {isMobile && tab === "sits" && (!lookBar || mobileFiltersOpen) && (
       <div className="px-6 pt-3">{destinationSelect("w-full h-11 rounded-full border border-border bg-card px-4 text-sm")}</div>
     )}
     <div
      id="search-filter-pills"
-     className={`relative -mr-6 sm:mr-0 ${isMobile && viewMode === "map" && !mobileFiltersOpen ? "hidden" : ""}`}
+     className={`relative -mr-6 sm:mr-0 ${(isMobile && viewMode === "map" && !mobileFiltersOpen) || (lookBar && !mobileFiltersOpen) ? "hidden" : ""}`}
     >
     <div className="flex flex-row items-center gap-2 px-6 py-3 overflow-x-auto no-scrollbar scroll-fade-r sm:[mask-image:none] pr-10 sm:pr-6 snap-x snap-mandatory scroll-px-6 overscroll-x-contain">
-  {/* Location pill (mobile uniquement, sur desktop le champ ville hero est au-dessus) */}
-  {isMobile && (
+  {/* Location pill (mobile uniquement, sur desktop le champ ville hero est au-dessus ; avec l'allure, la ville est dans la barre du haut) */}
+  {isMobile && !lookBar && (
   <LocationPickerPopover
     open={editingCity}
     onOpenChange={setEditingCity}
@@ -2209,6 +2250,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  <div className="flex justify-between items-center gap-2 px-4 sm:px-6 py-2 border-t border-border/60 bg-background flex-nowrap">
  <div className="flex items-center gap-2 min-w-0 flex-1">
  <span role="status" aria-live="polite" className="text-sm text-foreground/80 line-clamp-2 flex-1 min-w-0" title={countLabel}>{refreshing ? t("search_results.refreshing") : loading ? t("search_results.searching") : countLabel}</span>
+ {/* Lot LIS2 : avec l'allure au téléphone, le tri rejoint les filtres repliés. */}
+ {(!lookBar || mobileFiltersOpen) && (
  <Select value={sort} onValueChange={(v) => handleSortChange(v as SortOption)}>
  <SelectTrigger className="h-11 sm:h-8 w-auto gap-1.5 rounded-full border-border bg-card px-3 text-xs shrink-0">
  <span className="text-muted-foreground hidden sm:inline">{t("search_results.sort_label")}&nbsp;</span>
@@ -2220,9 +2263,21 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  <SelectItem value="rating">{t("search_results.sort_rating")}</SelectItem>
  </SelectContent>
  </Select>
+ )}
  </div>
    {/* Lien "Français à l'étranger" retiré du toolbar, trop peu utilisé pour occuper cette place. Déplacé en fin de résultats. */}
   {/* Bouton « Créer une alerte » retiré du toolbar : l'empty state et OutOfZoneBanner exposent déjà ce CTA au bon moment. */}
+  {lookBar && availableSitsCount > 0 && (
+   <button
+    type="button"
+    onClick={() => setViewMode(viewMode === "list" ? "map" : "list")}
+    data-testid="look-view-toggle"
+    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-[15px] font-semibold text-foreground"
+    aria-label={viewMode === "list" ? "Voir la carte" : "Voir la liste"}
+   >
+    {viewMode === "list" ? <><MapIcon className="h-4 w-4 text-primary" aria-hidden="true" />Carte</> : <><LayoutGrid className="h-4 w-4 text-primary" aria-hidden="true" />Liste</>}
+   </button>
+  )}
   <div className="hidden sm:flex border border-border rounded-lg overflow-hidden shrink-0">
  <button
  onClick={() => setViewMode("list")}
@@ -3034,7 +3089,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
        partagé aux autres pages. */}
    {/* Lot BAS3 : la carte « Vous venez de Facebook ? » publie sa place dans
        --fb-card-h (0px fermée), le bouton se pose au-dessus d'elle. */}
-   {isMobile && tab === "sits" && availableSitsCount > 0 && (
+   {isMobile && tab === "sits" && availableSitsCount > 0 && !lookBar && (
     <div className={`fixed left-1/2 -translate-x-1/2 z-[1200] sm:hidden ${viewMode === "map" ? "bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px)+var(--fb-card-h,0px)+9.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px)+var(--fb-card-h,0px)+14px+env(safe-area-inset-bottom))]"}`}>
       <button
         onClick={() => setViewMode(viewMode === "list" ? "map" : "list")}

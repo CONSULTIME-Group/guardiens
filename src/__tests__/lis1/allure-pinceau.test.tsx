@@ -103,7 +103,8 @@ describe("LIS1 · feuille de style et images", () => {
   it("toutes les règles passent par html[data-look=\"pinceau\"]", () => {
     const start = css.lastIndexOf("/*", css.indexOf("Lot LIS1 (13/12/2026)"));
     const block = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");
-    const selectors = block.split("}").map((r) => r.split("{")[0].trim()).filter(Boolean);
+    // Lot LIS2 : une requête média n'est qu'une enveloppe, ses règles passent le même contrôle.
+    const selectors = block.split("}").flatMap((r) => r.split("{").slice(0, -1).map((x) => x.trim())).filter((x) => x && !x.startsWith("@media"));
     expect(selectors.length).toBeGreaterThan(40);
     for (const sel of selectors) {
       for (const part of sel.split(/,(?![^(]*\))/)) expect(/^html\[data-(look="pinceau"|texte="grand")\]/.test(part.trim())).toBe(true);

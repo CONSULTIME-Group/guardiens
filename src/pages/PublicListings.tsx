@@ -208,8 +208,8 @@ export default function PublicListings() {
       <PublicHeader />
 
       <main id="main-content" className="flex-1 min-w-0 min-h-[100dvh]" role="main">
-        <section className="max-w-6xl mx-auto px-4 md:px-6 pt-8 md:pt-14 pb-5 md:pb-8">
-          <p className="text-xs font-body font-semibold tracking-widest uppercase text-primary/60 mb-4 md:mb-5">
+        <section className="max-w-6xl mx-auto px-4 md:px-6 pt-8 md:pt-14 pb-5 md:pb-8" data-look-listings-head>
+          <p className="text-xs font-body font-semibold tracking-widest uppercase text-primary/60 mb-4 md:mb-5" data-look-hide-phone>
             {eyebrowDynamic}
           </p>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8">
@@ -258,6 +258,7 @@ export default function PublicListings() {
           {(intlPending || intlCount === null || intlCount > 0) && (
             <Link
               to="/annonces/international"
+              data-look-hide-phone
               className={`md:hidden mt-4 inline-flex items-center gap-2 rounded-full bg-accent/40 hover:bg-accent/60 border border-border px-3.5 py-2 text-xs transition-colors${intlPending ? " invisible" : ""}`}
               aria-label={intlLabel}
               aria-hidden={intlPending || undefined}
@@ -273,7 +274,7 @@ export default function PublicListings() {
               <span className="text-muted-foreground" aria-hidden>→</span>
             </Link>
           )}
-          <div className="mt-7 md:mt-10 h-px bg-border/60" aria-hidden />
+          <div className="mt-7 md:mt-10 h-px bg-border/60" aria-hidden data-look-hide-phone />
         </section>
 
         <Suspense

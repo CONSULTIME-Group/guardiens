@@ -83,6 +83,8 @@ import StoryHero from "./story/StoryHero";
 import { SeasonMemberCard } from "@/components/season/SeasonMemberCard";
 import RoleSwitch from "./story/RoleSwitch";
 import EntraideLine from "./story/EntraideLine";
+import { AussiPourVous, aussiRows } from "@/components/look/AussiPourVous";
+import { isLookOn } from "@/lib/lookPreview";
 import EntraideFollowUp from "./story/EntraideFollowUp";
 import HomePhotoCard from "./story/HomePhotoCard";
 import PublishedNotice from "./story/PublishedNotice";
@@ -424,6 +426,8 @@ const OwnerDashboard = () => {
   // Lot D5 : mesure par bloc, même découpage sur ordinateur et téléphone.
   const blockLayout = isDesktopRail ? "desktop" as const : "phone" as const;
 
+  /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
+  const lookPhone = !isDesktopRail && isLookOn();
   /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
   const keysBlock = (
     <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="owner" /></div></DashboardBlock>
@@ -600,7 +604,7 @@ const OwnerDashboard = () => {
                   periodPicker={askPeriod ? { value: storyPeriod, onPick: onPickPeriod, busy: departure.busy } : null}
                 />
                 {compactStory && <RoleSwitch />}
-                {storyTodos.length > 0 && (
+                {!lookPhone && storyTodos.length > 0 && (
                   <ul className="flex flex-wrap gap-[8px]" data-testid="story-todos" aria-label="À faire">
                     {storyTodos.map((t) => (
                       <li key={t.key}>
@@ -617,12 +621,14 @@ const OwnerDashboard = () => {
                     ))}
                   </ul>
                 )}
+                {(!lookPhone || !!myActiveMission) && (
                 <EntraideLine
                   helpersCount={nearbyHelpersCount}
                   radiusKm={helpersProximity?.radiusKm ?? 30}
                   activeMission={myActiveMission as any}
                   space="owner"
                 />
+                )}
                 <MissingSitCityBanner userId={user?.id} />
                 {showAlmaFirstMeeting && (
                   <AlmaFirstMeeting role="owner" onDone={markAlmaFirstMeetingSeen} onSeen={recordAlmaFirstMeetingSeen} primaryVariant="outline" />
@@ -639,7 +645,17 @@ const OwnerDashboard = () => {
             {/* Lot SAIS2 : carte de saison « Cet hiver », sous l'accueil. Ne rend rien hors saison. */}
             <SeasonMemberCard role="owner" desktop={isDesktopRail} />
 
-            {!isDesktopRail && keysBlock}
+            {/* Lot LIS2 : au téléphone, allure ouverte, les autres portes en lignes (tâches, coup de main, centre de récompenses). */}
+            {!isDesktopRail && (lookPhone ? (
+              <AussiPourVous
+                rows={aussiRows({
+                  todos: storyTodos,
+                  helpersCount: nearbyHelpersCount,
+                  radiusKm: helpersProximity?.radiusKm ?? 30,
+                  hasActiveMission: !!myActiveMission,
+                })}
+              />
+            ) : keysBlock)}
 
             {/* Plafond de candidatures, seulement quand il s'applique */}
             <DashboardBlock block="cap" space="owner" layout={blockLayout}>
