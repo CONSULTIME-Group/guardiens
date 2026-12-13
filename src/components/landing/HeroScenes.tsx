@@ -8,8 +8,14 @@
  * les trois autres ne se montent qu'après le premier affichage et ne pèsent
  * donc pas sur le chargement. Mouvement réduit demandé : aucune rotation, les
  * onglets restent utilisables, le lavis devient un fondu immédiat.
+ *
+ * Lot HOME11b (13/12/2026, devis Higgsfield validé, « Ok go ») : chaque scène
+ * a sa vidéo lente de 5 s (Seedance 2.5, 720p, muette), une en 16:9 pour
+ * l'ordinateur et une en 9:16 pour le téléphone, posée au-dessus de sa photo
+ * qui sert d'affiche. Une vidéo ne se charge que pour la scène affichée et la
+ * suivante, jamais en mouvement réduit ni en mode économie de données.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type HeroSceneKey = "garde" | "entraide" | "sortie" | "balade";
 
@@ -46,6 +52,22 @@ export const HERO_SCENES: readonly HeroScene[] = [
     alt: "Deux personnes marchent sur un chemin entre les vignes avec leurs deux chiens.",
   },
 ] as const;
+
+/** Vidéos des scènes : public/hero-scenes/videos/{scène}-16x9.mp4 et -9x16.mp4. */
+export const heroSceneVideo = (key: HeroSceneKey, format: "16x9" | "9x16") => `/hero-scenes/videos/${key}-${format}.mp4`;
+
+/** Affiches des vidéos : la photo de la scène, au même cadrage. */
+export function heroScenePoster(key: HeroSceneKey, format: "16x9" | "9x16"): string {
+  if (key === "garde") return format === "16x9" ? "/hero-paysage-1280.webp" : "/hero-portrait-750.webp";
+  return format === "16x9" ? `/hero-scenes/${key}-1344.webp` : `/hero-scenes/${key}-portrait-752.webp`;
+}
+
+/** Vidéos permises : ni mouvement réduit, ni économie de données. */
+export function heroVideosAllowed(): boolean {
+  if (typeof window === "undefined" || prefersReducedMotion()) return false;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return connection?.saveData !== true;
+}
 
 /** Durée d'une scène, en millisecondes. */
 export const HERO_SCENE_MS = 5000;
@@ -133,6 +155,79 @@ export function HeroSecondaryScenes({ state }: { state: HeroScenesState }) {
             />
           </picture>
         );
+      })}
+    </>
+  );
+}
+
+/**
+ * Vidéos des scènes, au-dessus des photos (même classe de couche, donc même
+ * lavis). Montées pour la scène affichée et la suivante, au fil de la rotation ;
+ * la vidéo de la scène affichée repart du début, les autres sont en pause.
+ */
+export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
+  const [allowed, setAllowed] = useState(false);
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set());
+  const refs = useRef(new Map<string, HTMLVideoElement>());
+
+  useEffect(() => { setAllowed(heroVideosAllowed()); }, []);
+
+  useEffect(() => {
+    if (!allowed || !state.ready) return;
+    setMounted((current) => {
+      const next = (state.active + 1) % HERO_SCENES.length;
+      if (current.has(state.active) && current.has(next)) return current;
+      const copy = new Set(current);
+      copy.add(state.active);
+      copy.add(next);
+      return copy;
+    });
+  }, [allowed, state.ready, state.active]);
+
+  useEffect(() => {
+    refs.current.forEach((video, id) => {
+      const index = Number(id.split(":")[0]);
+      try {
+        video.playbackRate = 0.85;
+        if (index === state.active) {
+          video.currentTime = 0;
+          const playing = video.play() as Promise<void> | undefined;
+          if (playing && typeof playing.catch === "function") playing.catch(() => undefined);
+        } else {
+          video.pause();
+        }
+      } catch {
+        // Vidéo pas encore lisible, ou lecteur absent : la photo reste affichée.
+      }
+    });
+  }, [state.active, mounted]);
+
+  if (!allowed || !state.ready) return null;
+  return (
+    <>
+      {HERO_SCENES.map((scene, index) => {
+        if (!mounted.has(index)) return null;
+        const layer = index === 0 && state.active === 0 && state.previous === 0
+          ? "hero-scene is-active is-first"
+          : sceneLayerClass(index, state.active, state.previous);
+        return (["16x9", "9x16"] as const).map((format) => (
+          <video
+            key={`${scene.key}-${format}`}
+            ref={(node) => {
+              const id = `${index}:${format}`;
+              if (node) refs.current.set(id, node); else refs.current.delete(id);
+            }}
+            src={heroSceneVideo(scene.key, format)}
+            poster={heroScenePoster(scene.key, format)}
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            tabIndex={-1}
+            data-testid={`hero-video-${scene.key}-${format}`}
+            className={`${layer} absolute inset-0 h-full w-full object-cover ${format === "16x9" ? "hidden md:block md:object-center" : "object-bottom md:hidden"}`}
+          />
+        ));
       })}
     </>
   );
