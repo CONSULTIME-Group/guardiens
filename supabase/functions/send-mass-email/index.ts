@@ -1243,8 +1243,9 @@ Deno.serve(async (req) => {
       if (filters.template_name === LANCEMENT_CLES_TEMPLATE) {
         const ids = remainingRecipients.map((e) => idByEmail.get(e.toLowerCase())).filter((id): id is string => !!id);
         launchByProfile = new Map();
-        for (let i = 0; i < ids.length; i += 500) {
-          const { data, error } = await serviceClient.from("keys_grade_stats").select("user_id, level, points").in("user_id", ids.slice(i, i + 500));
+        // Lots de IN_CHUNK : au-delà, l'adresse de la requête dépasse la limite de PostgREST.
+        for (let i = 0; i < ids.length; i += IN_CHUNK) {
+          const { data, error } = await serviceClient.from("keys_grade_stats").select("user_id, level, points").in("user_id", ids.slice(i, i + IN_CHUNK));
           if (error) throw new Error(`keys_grade_stats read failed: ${error.message}`);
           for (const r of (data ?? []) as Array<{ user_id: string; level: number | null; points: number | null }>) {
             launchByProfile.set(r.user_id, { level: Math.max(1, Number(r.level) || 1), points: Math.max(0, Number(r.points) || 0) });
