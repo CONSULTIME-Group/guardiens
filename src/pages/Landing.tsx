@@ -223,13 +223,14 @@ const Landing = () => {
         {/* Voile : sombre sous le texte, clair sur la scène. Du haut vers le bas
             sur téléphone, de gauche à droite au-delà. Au-dessus des scènes. */}
         <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/80 via-black/60 via-45% to-black/25 to-65% md:hidden" />
-        <div className="absolute inset-0 z-[3] hidden md:block bg-gradient-to-r from-black/95 via-black/75 via-45% to-black/25" />
+        {/* Lot SAIS4 : les scènes d'hiver sont plus sombres que celles de toujours, le voile d'ordinateur s'allège pour que la photo se lise derrière le texte. */}
+        <div className={`absolute inset-0 z-[3] hidden md:block bg-gradient-to-r ${heroSeason ? "from-black/85 via-black/55 via-45% to-black/10" : "from-black/95 via-black/75 via-45% to-black/25"}`} />
         <GrainOverlay opacity={0.06} className="z-[3]" />
         {/* Lot SAIS2 : neige lente et congère peinte au bas du hero, pendant la saison. */}
         {heroSeason && <HeroSnow />}
         {heroSeason && <HeroSnowdrift season={heroSeason} />}
 
-        <div className={`relative z-10 lp-wide pt-7 md:py-14 ${heroSeason ? "pb-12" : "pb-6"}`}>
+        <div className={`relative z-10 lp-wide pt-7 md:py-14 ${heroSeason ? "pb-16" : "pb-6"}`}>
           <div className="w-full max-w-full md:max-w-[760px]">
 
             {/* Le H1 porte les mots recherchés, en surtitre discret ; le slogan reste en grand. */}
@@ -237,7 +238,13 @@ const Landing = () => {
               {t("landing.hero.h1")}
             </h1>
             <p className="font-heading text-[clamp(30px,8.4vw,40px)] sm:text-5xl md:text-[60px] lg:text-[64px] font-bold text-white leading-[1.06] mb-2 text-balance">
-              {t("landing.hero.title_main")}
+              {/* Lot SAIS4 : « il y a » reste sur une même ligne à l'ordinateur (la coupe « il y / a toujours » s'y lisait mal). */}
+              {(() => {
+                const title = t("landing.hero.title_main");
+                const at = title.indexOf("il y a");
+                if (at < 0) return title;
+                return <>{title.slice(0, at)}<span className="md:whitespace-nowrap">il y a</span>{title.slice(at + 6)}</>;
+              })()}
             </p>
             <HeroScenePhrase state={scenes} />
 

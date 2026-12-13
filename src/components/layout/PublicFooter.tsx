@@ -16,8 +16,8 @@ function GradesFooterLink({ className }: { className: string }) {
   return <li><Link to="/grades" className={className}>Les grades Guardiens</Link></li>;
 }
 
-import { SnowLayer } from "@/components/season/HeroSnow";
-import { currentDressing, SEASON_ART } from "@/lib/seasonDressing";
+import { Snowdrift, SnowLayer } from "@/components/season/HeroSnow";
+import { currentDressing } from "@/lib/seasonDressing";
 export interface FooterLocalContext {
   /** Nom du département de la page consultée, par exemple « Var ». */
   departmentName: string;
@@ -118,17 +118,7 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
       {/* Lot SAIS2 : pendant la saison, neige sur le pied de page et congère posée sur son bord haut (thème clair). */}
       {footerSeason && (
         <>
-          <img
-            src={SEASON_ART[footerSeason].congere.src}
-            alt=""
-            aria-hidden="true"
-            width={SEASON_ART[footerSeason].congere.width}
-            height={SEASON_ART[footerSeason].congere.height}
-            loading="lazy"
-            decoding="async"
-            data-testid="footer-snowdrift"
-            className="pointer-events-none absolute left-[-6%] top-0 h-[40px] w-[112%] max-w-none -translate-y-[calc(100%-4px)] select-none object-cover object-top dark:hidden md:h-[64px]"
-          />
+          <Snowdrift season={footerSeason} edge="top" className="h-[58px] dark:hidden md:h-[88px]" testId="footer-snowdrift" />
           <SnowLayer count={18} seed={13} fall="900px" testId="footer-snow" />
         </>
       )}

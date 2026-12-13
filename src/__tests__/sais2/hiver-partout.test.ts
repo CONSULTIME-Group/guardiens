@@ -152,12 +152,17 @@ describe("neige et congère du hero", () => {
   });
   it("plus de neige : pied de page public et gouache de la carte « Cet hiver »", () => {
     const footer = read("src/components/layout/PublicFooter.tsx");
-    expect(footer).toContain('data-testid="footer-snowdrift"');
+    expect(footer).toContain('testId="footer-snowdrift"');
     expect(footer).toContain('testId="footer-snow"');
     expect(footer).toContain("{footerSeason && (");
     const card = read("src/components/season/SeasonMemberCard.tsx");
     expect(card).toContain('testId="season-member-snow"');
     expect(card).toContain("<HeroSnowdrift season={dressing}");
+    // Lot SAIS4 : congères en bande répétée à hauteur fixe, plus épaisses.
+    const snow = read("src/components/season/HeroSnow.tsx");
+    expect(snow).toContain("bg-repeat-x");
+    expect(snow).toContain('className = "h-[60px] md:h-[62px]');
+    expect(existsSync(resolve(root, "public" + SEASON_ART.hiver.congereTuile.src))).toBe(true);
   });
 });
 

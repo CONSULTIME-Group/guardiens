@@ -76,21 +76,26 @@ export function HeroSnow() {
 }
 
 /** Congère peinte, au bord bas du hero : elle remplace le bord droit entre la photo et la bande des chiffres. */
-export function HeroSnowdrift({ season, className = "h-[46px] md:h-[84px]" }: { season: Exclude<Dressing, null>; className?: string }) {
-  const art = SEASON_ART[season].congere;
+/**
+ * Lot SAIS4 (13/12/2026, « je veux que tu épaississes les congères », constat
+ * sur l'écran d'ordinateur de Jérémie : l'image étirée sur la largeur ne
+ * montrait plus que deux crêtes isolées) : la congère est une bande à hauteur
+ * fixe, répétée sans raccord (tuile et son miroir), collée au bord bas de son bloc.
+ */
+export function Snowdrift({ season, className = "", testId = "snowdrift", edge = "bottom" }: { season: Exclude<Dressing, null>; className?: string; testId?: string; edge?: "bottom" | "top" }) {
   return (
-    <img
-      src={art.src}
-      alt=""
+    <div
       aria-hidden="true"
-      width={art.width}
-      height={art.height}
-      loading="lazy"
-      decoding="async"
-      data-testid="hero-snowdrift"
-      className={`pointer-events-none absolute -bottom-[3px] left-[-6%] z-[5] w-[112%] max-w-none select-none object-cover object-top ${className}`}
+      data-testid={testId}
+      className={`pointer-events-none absolute inset-x-0 select-none bg-repeat-x ${edge === "bottom" ? "-bottom-[2px]" : "top-[3px] -translate-y-full"} ${className}`}
+      style={{ backgroundImage: `url(${SEASON_ART[season].congereTuile.src})`, backgroundSize: "auto 100%", backgroundPosition: "center bottom" }}
     />
   );
+}
+
+/** Congère du hero de l'accueil : 60 px au téléphone, 62 px à l'ordinateur (les onglets des scènes sont à 67 px du bord sur un écran peu haut), 104 px sur un écran haut. */
+export function HeroSnowdrift({ season, className = "h-[60px] md:h-[62px] [@media(min-width:768px)_and_(min-height:900px)]:h-[104px]" }: { season: Exclude<Dressing, null>; className?: string }) {
+  return <Snowdrift season={season} className={`z-[5] ${className}`} testId="hero-snowdrift" />;
 }
 
 /**
@@ -106,14 +111,7 @@ export function MemberTopBarSeason() {
   return (
     <div aria-hidden="true" data-testid="member-topbar-season" className="pointer-events-none absolute inset-0 overflow-hidden dark:hidden">
       <SnowLayer count={9} seed={21} fall="70px" tone="frost" testId="member-topbar-snow" />
-      <img
-        src={SEASON_ART[dressing].congere.src}
-        alt=""
-        width={SEASON_ART[dressing].congere.width}
-        height={SEASON_ART[dressing].congere.height}
-        decoding="async"
-        className="absolute -bottom-[2px] left-[-6%] h-[20px] w-[112%] max-w-none select-none object-cover object-top md:h-[24px]"
-      />
+      <Snowdrift season={dressing} className="h-[30px] md:h-[36px]" testId="member-topbar-drift" />
     </div>
   );
 }
@@ -128,17 +126,9 @@ export function MemberSidebarSeason() {
   if (!dressing) return null;
   const firs = SEASON_ART[dressing].greeting;
   return (
-    <div aria-hidden="true" data-testid="member-sidebar-season" className="pointer-events-none relative h-[86px] flex-none overflow-hidden dark:hidden">
-      <img src={firs.src} alt="" width={firs.width} height={firs.height} loading="lazy" decoding="async" className="absolute bottom-[10px] left-1/2 h-auto w-[210px] -translate-x-1/2 select-none" />
-      <img
-        src={SEASON_ART[dressing].congere.src}
-        alt=""
-        width={SEASON_ART[dressing].congere.width}
-        height={SEASON_ART[dressing].congere.height}
-        loading="lazy"
-        decoding="async"
-        className="absolute -bottom-[2px] left-[-20%] h-[26px] w-[140%] max-w-none select-none object-cover object-top"
-      />
+    <div aria-hidden="true" data-testid="member-sidebar-season" className="pointer-events-none relative h-[104px] flex-none overflow-hidden dark:hidden">
+      <img src={firs.src} alt="" width={firs.width} height={firs.height} loading="lazy" decoding="async" className="absolute bottom-[22px] left-1/2 h-auto w-[210px] -translate-x-1/2 select-none" />
+      <Snowdrift season={dressing} className="h-[40px]" testId="member-sidebar-drift" />
     </div>
   );
 }
