@@ -3,8 +3,10 @@
  * la fonction `get_hero_weights` (lot SEC2 : la table `hero_weights` est
  * réservée à l'équipe admin, les visiteurs ne lisent que les quatre poids).
  *
- * - Lecture initiale + souscription realtime → tout changement admin se
- *   propage instantanément sans rechargement.
+ * - Lecture initiale pour tous. La souscription temps réel est réservée à
+ *   l'écran admin (`{ live: true }`) : lot RT1 (13/12/2026), chaque visite
+ *   d'une fiche gardien publique ouvrait une connexion temps réel inutile
+ *   (la table est illisible pour les visiteurs depuis SEC2).
  * - Fallback sur les valeurs par défaut (40/20/20/20) si la requête échoue,
  *   pour garantir qu'un profil affiche toujours un hero même hors-ligne.
  *
@@ -86,12 +88,13 @@ function ensureRealtimeChannel() {
   }
 }
 
-export function useHeroWeights(): HeroWeights {
+export function useHeroWeights(options: { live?: boolean } = {}): HeroWeights {
+  const live = options.live === true;
   const [weights, setWeights] = useState<HeroWeights>(cached);
 
   useEffect(() => {
     ensureInitialFetch();
-    ensureRealtimeChannel();
+    if (live) ensureRealtimeChannel();
 
     const listener = (w: HeroWeights) => setWeights(w);
     listeners.push(listener);

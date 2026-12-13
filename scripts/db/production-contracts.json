@@ -2451,6 +2451,20 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'analytics_events_role_created_idx' AND i.indisvalid) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0227_bak1_sauvegardes_hors_public.sql",
+      "description": "Sauvegardes _backup_* rangées dans le schéma backup, fermé au site ; purge de l'historique pg_cron toutes les 15 minutes",
+      "checks": [
+        {
+          "name": "sauvegardes_hors_public",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname LIKE '\\_backup\\_%') AND (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'backup' AND c.relkind = 'r') >= 157 AND NOT has_schema_privilege('anon', 'backup', 'USAGE') AND NOT has_schema_privilege('authenticated', 'backup', 'USAGE') AS ok"
+        },
+        {
+          "name": "purge_historique_15_minutes",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'purge-cron-run-details' AND schedule = '*/15 * * * *' AND active) AS ok"
+        }
+      ]
     }
   ]
 }

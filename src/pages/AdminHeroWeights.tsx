@@ -107,7 +107,7 @@ export default function AdminHeroWeights() {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: adminLoading } = useAdmin();
   const navigate = useNavigate();
-  const liveWeights = useHeroWeights(); // poids actuellement actifs en BDD
+  const liveWeights = useHeroWeights({ live: true }); // poids actuellement actifs en BDD
 
   const [draft, setDraft] = useState<HeroWeights>(liveWeights);
   const [saving, setSaving] = useState(false);
