@@ -138,6 +138,8 @@ describe("LIS3 · navigation à deux étages", () => {
     expect(nav).toContain('{look ? "Menu" : "Plus"}');
     expect(nav).toContain("<LookMenu");
     expect(nav).toContain("url(/look/pinceau-court.webp)");
+    // LIS3b : une seule croix, celle de la feuille.
+    expect(read("src/components/look/LookMenu.tsx")).not.toContain("Fermer le menu");
   });
 
   it("en-tête du téléphone : le logo et la cloche", () => {
