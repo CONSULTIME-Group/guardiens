@@ -1743,7 +1743,7 @@ html[data-season="hiver"]:not(.dark) {
   position: absolute;
   top: -12px;
   border-radius: 9999px;
-  background: #fff;
+  background: white;
   filter: blur(0.4px);
   will-change: transform;
   animation-name: heroSnowFall;
