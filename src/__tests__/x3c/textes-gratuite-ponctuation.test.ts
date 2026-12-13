@@ -53,11 +53,12 @@ const OUTDATED = [
 ];
 
 describe("E-09 · Guardiens est gratuit, sans durée", () => {
-  it("la FAQ d'accueil (et son JSON-LD) le dit simplement", () => {
+  it("la FAQ et l'accueil le disent simplement", () => {
     const faq = (fr as any).landing.faq;
     expect(faq.a2.startsWith("Guardiens est gratuit.")).toBe(true);
     expect(faq.a7.startsWith("Guardiens est gratuit")).toBe(true);
-    expect(read("src/components/landing/HomeJsonLd.tsx")).toContain("t(`landing.faq.a${n}`");
+    // Lot HOME11 (13/12/2026) : la FAQ quitte l'accueil, « Guardiens en bref » dit le prix.
+    expect(read("src/components/landing/HomeFacts.tsx")).toContain("Gratuit, pour tous les membres.");
   });
 
   for (const f of PUBLIC_FILES) {

@@ -10,23 +10,22 @@ import PageMeta from "@/components/PageMeta";
 import { usePublicStats } from "@/hooks/usePublicStats";
 import { communityTotals } from "../../supabase/functions/_shared/community-totals.js";
 import LiveListingsStrip from "@/components/landing/LiveListingsStrip";
-import { PRESS_ARTICLE_URL, PRESS_HIGHLIGHT_UNTIL, HOME_OG_IMAGE } from "@/data/siteConstants";
+import { PRESS_ARTICLE_URL, HOME_OG_IMAGE } from "@/data/siteConstants";
 import { LE_PROGRES_LOGO } from "@/assets/pressLogos";
 
-import { UsagesSection } from "@/components/landing/UsagesSection";
 import { ServiceAfterServiceSection } from "@/components/landing/ServiceAfterServiceSection";
 import { HomeProximitySearch, type HomeOrigin } from "@/components/landing/HomeProximitySearch";
 
-/** Lot HOME1 : les trois familles présentées sous les chiffres. */
 import { LivedItSection } from "@/components/landing/LivedItSection";
-import { LandingTocBar } from "@/components/landing/LandingTocBar";
-import { HomeFamilies } from "@/components/landing/HomeFamilies";
 import HomeJsonLd from "@/components/landing/HomeJsonLd";
-import { ConfianceSection } from "@/components/landing/ConfianceSection";
 import { ManifesteSection } from "@/components/landing/ManifesteSection";
-import { ChoisirSection } from "@/components/landing/ChoisirSection";
-import { FaqSection } from "@/components/landing/FaqSection";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
+/** Lot HOME11 (13/12/2026) : scènes du hero, usages, comment ça marche, affinité, faits. */
+import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSecondaryScenes, sceneLayerClass, useHeroScenes } from "@/components/landing/HeroScenes";
+import { HomeActivities } from "@/components/landing/HomeActivities";
+import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
+import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
+import { HomeFacts } from "@/components/landing/HomeFacts";
 
 import PublicHeader from "@/components/layout/PublicHeader";
 import { useShellMode } from "@/components/layout/useShellMode";
@@ -136,10 +135,11 @@ const Landing = () => {
   const kpiBand = [
     { key: "houses", value: kpiMaisons, label: t("landing.hero.kpi_houses"), shown: kpiMaisons > 0 },
     { key: "animals", value: kpiAnimaux, label: t("landing.hero.kpi_animals"), shown: kpiAnimaux >= 10 },
-    { key: "members", value: kpiInscrits, label: t("landing.hero.kpi_members"), shown: kpiInscrits > 0 },
     { key: "missions", value: kpiMissions, label: t("landing.hero.kpi_missions"), shown: kpiMissions > 0 },
   ].filter((kpi) => kpi.shown);
-  const isPressHighlighted = new Date() < PRESS_HIGHLIGHT_UNTIL;
+  // Lot HOME11 : le compteur des inscrits passe dans le hero, la mention presse y reste en permanence.
+  const scenes = useHeroScenes();
+  const membersLabel = kpiInscrits > 0 ? kpiInscrits.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") : null;
 
 
   // Lot P5 : le vrai hero est rendu, on retire le fond statique d'index.html
@@ -171,10 +171,10 @@ const Landing = () => {
           if (click) void trackEvent("home_click", { source: "landing", metadata: click, transport: "beacon" });
         }}
       >
-      {/* ═══════════════ SECTION 1, HERO (épuré, 3 blocs) ═══════════════ */}
-      <section className="relative flex min-h-[calc(100svh-77px-92px)] md:min-h-[calc(100svh-77px-128px)] w-full items-start md:items-center overflow-hidden">
-        {/* Lot HOME1 : une photo cadrée pour chaque format. Verticale sur
-            téléphone (ciel pour le texte, mas et chien dessous), paysage au-delà. */}
+      {/* ═══════════════ SECTION 1, HERO (lot HOME11 : surtitre H1, slogan, quatre scènes) ═══════════════ */}
+      <section className="relative flex min-h-[calc(100svh-77px-92px)] md:min-h-[calc(100svh-77px-128px)] w-full items-start md:items-center overflow-hidden bg-foreground">
+        {/* Scène 1 : la photo du lot HOME1, cadrée pour chaque format et chargée
+            en priorité. Les scènes 2 à 4 se montent après le premier affichage. */}
         <picture>
           <source media="(max-width: 767px)" type="image/avif" srcSet="/hero-portrait-480.avif 480w, /hero-portrait-750.avif 750w, /hero-portrait-1080.avif 1080w" sizes="100vw" />
           <source media="(max-width: 767px)" type="image/webp" srcSet="/hero-portrait-480.webp 480w, /hero-portrait-750.webp 750w, /hero-portrait-1080.webp 1080w" sizes="100vw" />
@@ -182,8 +182,8 @@ const Landing = () => {
           <source type="image/webp" srcSet="/hero-paysage-640.webp 640w, /hero-paysage-960.webp 960w, /hero-paysage-1280.webp 1280w, /hero-paysage-1920.webp 1920w" sizes="100vw" />
           <img
             src="/hero-paysage-1280.webp"
-            alt="Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan."
-            className="absolute inset-0 w-full h-full object-cover object-top md:object-center"
+            alt={scenes.active === 0 ? "Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan." : ""}
+            className={`${scenes.active === 0 && scenes.previous === 0 ? "hero-scene is-active is-first" : sceneLayerClass(0, scenes.active, scenes.previous)} hero-kb absolute inset-0 w-full h-full object-cover object-top md:object-center`}
             loading="eager"
             {...({ fetchpriority: "high" } as any)}
             width={1920}
@@ -192,29 +192,39 @@ const Landing = () => {
             decoding="async"
           />
         </picture>
-        {/* Voile : sombre sous le texte, clair sur le mas et le chien. Du haut
-            vers le bas sur téléphone, de gauche à droite au-delà. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 via-45% to-black/25 to-65% md:hidden" />
-        <div className="absolute inset-0 hidden md:block bg-gradient-to-r from-black/95 via-black/75 via-45% to-black/25" />
+        <HeroSecondaryScenes state={scenes} />
+        {/* Voile : sombre sous le texte, clair sur la scène. Du haut vers le bas
+            sur téléphone, de gauche à droite au-delà. Au-dessus des scènes. */}
+        <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/80 via-black/60 via-45% to-black/25 to-65% md:hidden" />
+        <div className="absolute inset-0 z-[3] hidden md:block bg-gradient-to-r from-black/95 via-black/75 via-45% to-black/25" />
+        <GrainOverlay opacity={0.06} className="z-[3]" />
 
-        <div className="relative z-10 lp-wide pb-8 pt-7 md:py-16">
-          <div className="w-full max-w-full md:max-w-[600px] lg:max-w-[680px]">
+        <div className="relative z-10 lp-wide pb-6 pt-7 md:py-14">
+          <div className="w-full max-w-full md:max-w-[760px]">
 
-            <h1 className="font-heading text-[clamp(26px,8.4vw,38px)] sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-[1.1] mb-2 md:mb-6 text-balance">
-              <span className="block">{t("landing.hero.title_main")}</span>
+            {/* Le H1 porte les mots recherchés, en surtitre discret ; le slogan reste en grand. */}
+            <h1 className="mb-3 font-body text-xs md:text-[15px] font-semibold uppercase tracking-[0.12em] text-white leading-snug">
+              {t("landing.hero.h1")}
             </h1>
-
-            <p className="font-heading italic text-lg md:text-2xl text-white/95 leading-snug mb-6 md:mb-8 animate-hero-fade-up animation-delay-700">
-              {t("landing.hero.motto")}
+            <p className="font-heading text-[clamp(30px,8.4vw,40px)] sm:text-5xl md:text-[60px] lg:text-[64px] font-bold text-white leading-[1.06] mb-2 text-balance">
+              {t("landing.hero.title_main")}
             </p>
+            <HeroScenePhrase state={scenes} />
 
-            {/* Lot HOME1 : un hero, un geste. Un seul bouton (le choix du rôle
-                se fait à l'inscription), puis le compteur de proximité. */}
-            <div className="animate-hero-fade-up animation-delay-900">
+            {membersLabel && (
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 md:gap-x-3 text-white animate-hero-fade-up animation-delay-700">
+                <span className="font-heading text-[28px] md:text-[54px] font-bold leading-none lining-nums tabular-nums">{membersLabel}</span>
+                <span className="font-body text-[15px] md:text-[17px] font-medium">membres inscrits, partout en France</span>
+              </p>
+            )}
+
+            {/* Lot HOME1 : un seul bouton (le choix du rôle se fait à
+                l'inscription), puis la recherche de ville, côte à côte à l'ordinateur. */}
+            <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:gap-7 animate-hero-fade-up animation-delay-900">
               <Button
                 asChild
                 style={{ boxShadow: "0 6px 14px rgba(44,109,80,.24)" }}
-                className="h-14 w-full sm:w-auto font-body text-lg font-semibold tracking-wide rounded-full px-8 sm:px-12 bg-primary text-primary-foreground hover:brightness-95 hover:scale-[1.03] transition-all duration-200 ring-2 ring-primary-foreground/10"
+                className="h-14 w-full md:w-auto flex-none font-body text-lg font-semibold tracking-wide rounded-full px-8 sm:px-10 bg-primary text-primary-foreground hover:brightness-95 hover:scale-[1.03] transition-all duration-200 ring-2 ring-primary-foreground/10"
               >
                 <Link
                   to={isMember ? "/sits/create" : "/inscription"}
@@ -223,49 +233,43 @@ const Landing = () => {
                   {isMember ? t("landing.hero.cta_owner") : t("landing.hero.cta_signup")}
                 </Link>
               </Button>
+              <div className="min-w-0 md:max-w-[400px] md:flex-1">
+                <p className="font-body text-[15px] font-semibold text-white">{t("landing.hero.nearby_title")}</p>
+                <HomeProximitySearch onLocated={setHomeOrigin} />
+              </div>
             </div>
-            <div className="mt-7 md:mt-10 animate-hero-fade-up animation-delay-900">
-              <p className="font-body text-base font-medium text-white">{t("landing.hero.nearby_title")}</p>
-              <HomeProximitySearch onLocated={setHomeOrigin} />
-            </div>
-            {isPressHighlighted && (
-              <a
-                href={PRESS_ARTICLE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative mt-[14px] inline-flex min-h-[44px] items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black/40 animate-hero-fade-up animation-delay-1100"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-x-3 -inset-y-0.5 rounded-full bg-black/40 blur-md"
-                />
-                <span className="relative font-body text-[11px] uppercase tracking-[0.16em] text-white">
-                  Vu dans
-                </span>
-                <img
-                  src={LE_PROGRES_LOGO}
-                  alt="Le Progrès"
-                  width={300}
-                  height={40}
-                  className="relative h-5 w-auto object-contain"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="relative font-body text-xs text-white">
-                  6 septembre 2026
-                </span>
-              </a>
-            )}
+            <a
+              href={PRESS_ARTICLE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black/40 animate-hero-fade-up animation-delay-1100"
+            >
+              <span className="relative font-body text-[11px] uppercase tracking-[0.16em] text-white">
+                Vu dans
+              </span>
+              <img
+                src={LE_PROGRES_LOGO}
+                alt="Le Progrès"
+                width={300}
+                height={40}
+                className="relative h-5 w-auto object-contain"
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="relative font-body text-xs text-white">
+                6 septembre 2026
+              </span>
+            </a>
           </div>
+          <HeroSceneTabs state={scenes} />
         </div>
       </section>
 
-       {/* ═══════════════ BANDE CHIFFRES + ENTRAIDE (hors hero, fond crème) ═══════════════
-           Quatre compteurs dynamiques dans l'ordre d'origine : maisons
-           gardées, animaux accompagnés (socle fondateurs inclus dans les
-           deux), inscrits, missions d'entraide. Le lien entraide, sorti du
-           hero, passe sous la bande, centré. */}
-        {(kpiMaisons > 0 || kpiAnimaux >= 10 || kpiInscrits > 0 || kpiMissions > 0) && (
+       {/* ═══════════════ BANDE CHIFFRES (hors hero, fond crème) ═══════════════
+           Lot HOME11 : maisons gardées, animaux accompagnés (socle fondateurs
+           inclus dans les deux) et coups de main publiés ; les inscrits
+           passent dans le hero. */}
+        {kpiBand.length > 0 && (
            <section className="relative overflow-hidden bg-accent border-b border-border/60">
              {/* Grain de papier à 4 % sur le grand aplat crème. */}
              <GrainOverlay />
@@ -278,40 +282,33 @@ const Landing = () => {
                   </div>
                 ))}
               </dl>
-              {/* Lot HOME1 puis ES-HOME (16/11/2026) : les trois familles, une phrase,
-                  un chiffre vivant et un seul geste chacune ; remplace aussi « Comment ça marche ». */}
-              <HomeFamilies />
             </div>
          </section>
        )}
 
-      {/* ═══════════════ ANNONCES DISPONIBLES (preuve vivante, remontée en
-          troisième position le 06/09/2026, agrandie à six annonces) ═══════════════ */}
+      {/* ═══════════════ LES QUATRE USAGES (lot HOME11) ═══════════════ */}
+      <HomeActivities />
+
+      {/* ═══════════════ ANNONCES DISPONIBLES (preuve vivante, six annonces) ═══════════════ */}
        <LiveListingsStrip origin={homeOrigin} profileOrigin={profileOrigin} isAuthenticated={isAuthenticated} />
 
-      {/* ═══════════════ SOMMAIRE DE PAGE, maillage interne ═══════════════ */}
-      <LandingTocBar />
+      {/* ═══════════════ COMMENT ÇA MARCHE, en trois lignes (lot HOME11) ═══════════════ */}
+      <HomeHowItWorks />
 
-
-      <ServiceAfterServiceSection />
-
-      {/* ═══════════════ VOUS CHOISISSEZ : les trois choix et le score d'affinité (lot HOME8) ═══════════════ */}
-      <ChoisirSection />
-
-      {/* ═══════════════ CONFIANCE : trois repères ═══════════════ */}
-      <ConfianceSection />
+      {/* ═══════════════ VOUS CHOISISSEZ : l'affinité critère par critère (lot HOME11) ═══════════════ */}
+      <AffinityMatchSection />
 
       <LivedItSection />
+
+      <ServiceAfterServiceSection />
 
       {/* ═══════════════ NOTRE HISTOIRE : version courte du manifeste (lot HOME8) ═══════════════ */}
       <ManifesteSection />
 
-      <UsagesSection />
+      {/* ═══════════════ GUARDIENS EN BREF : faits courts et datés (lot HOME11) ═══════════════ */}
+      <HomeFacts members={kpiInscrits} />
 
-      {/* ═══════════════ FAQ, MIROIR DU JSON-LD FAQPAGE ═══════════════ */}
-      <FaqSection />
-
-      {/* ═══════════════ APPEL FINAL À DEUX PORTES ═══════════════ */}
+      {/* ═══════════════ APPEL FINAL ═══════════════ */}
       <FinalCtaSection />
 
       </main>
@@ -331,6 +328,7 @@ const Landing = () => {
         @media (prefers-reduced-motion: reduce) {
           .animate-hero-fade-up { animation: none !important; opacity: 1 !important; transform: none !important; }
         }
+        ${HERO_SCENES_CSS}
       `}</style>
  </div>
  );

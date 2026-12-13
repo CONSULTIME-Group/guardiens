@@ -131,9 +131,9 @@ export interface DynamicRouteConfig {
 export const staticRoutes: SiteRoute[] = [
  {
  path: "/",
-		title: "Garde d'animaux et de maison près de chez vous | Guardiens",
-		metaDescription: "Faites garder votre chien, votre chat et votre maison par un gardien près de chez vous, et trouvez un coup de main au quotidien. Guardiens est gratuit.",
- h1: "Guardiens, comme confier ses clés à quelqu'un du coin",
+		title: "Garde de maison et d'animaux, entraide et sorties | Guardiens",
+		metaDescription: "Faites garder maison et animaux par un gardien proche, rendez-vous service, sortez ensemble, partout en France. Guardiens est gratuit.",
+ h1: "Garde de maison et d'animaux, entraide et sorties",
  sitemapPriority: "1.0",
  changeFreq: "daily",
  ogImage: DEFAULT_OG_IMAGE,

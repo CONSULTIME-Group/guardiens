@@ -6,7 +6,6 @@ import { useInAppShell } from "./AppShellContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { PRESS_ARTICLE_URL } from "@/data/siteConstants";
 import { LE_PROGRES_LOGO } from "@/assets/pressLogos";
-import { MISSIONS_CITY_INDEX } from "@/data/missionsCityIndex";
 import { SOCIAL_LINKS } from "@/data/socialLinks";
 import { SocialIcon } from "@/components/share/SocialIcon";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
@@ -58,28 +57,23 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
   const GENERIC_CITIES = [
     { city: "Lyon", slug: "lyon" },
     { city: "Paris", slug: "paris" },
-    { city: "Marseille", slug: "marseille" },
-    { city: "Toulouse", slug: "toulouse" },
-  ];
-  const GENERIC_DEPARTMENTS = [
-    { name: "Rhône (69)", slug: "rhone" },
-    { name: "Haute-Savoie (74)", slug: "haute-savoie" },
-    { name: "Gironde (33)", slug: "gironde" },
-    { name: "Hérault (34)", slug: "herault" },
-    { name: "Loire-Atlantique (44)", slug: "loire-atlantique" },
-    { name: "Bouches-du-Rhône (13)", slug: "bouches-du-rhone" },
-    { name: "Paris (75)", slug: "paris" },
-  ];
-  // Guides publiés dans les grandes villes, répartis sur le territoire.
-  const GENERIC_GUIDES = [
-    { city: "Paris", slug: "paris" },
-    { city: "Lyon", slug: "lyon" },
-    { city: "Marseille", slug: "marseille" },
-    { city: "Nantes", slug: "nantes" },
+    { city: "Grenoble", slug: "grenoble" },
+    { city: "Strasbourg", slug: "strasbourg" },
     { city: "Annecy", slug: "annecy" },
+    { city: "Marseille", slug: "marseille" },
+    { city: "Tahiti", slug: "tahiti" },
   ];
-  /** Entraide : six villes dans le pied de page, toutes depuis /petites-missions. */
-  const FOOTER_MISSION_CITIES = MISSIONS_CITY_INDEX.slice(0, 6);
+  // Lot HOME11 (13/12/2026) : villes et guides que Google montre déjà le plus
+  // (Search Console, 29 jours au 02/12/2026 : pages villes Lyon 2 504
+  // impressions, Paris 1 289, Grenoble 1 251, Strasbourg 595, Annecy 533,
+  // Tahiti 413 ; guides au format sourcé).
+  const GENERIC_GUIDES = [
+    { city: "Lyon", slug: "lyon" },
+    { city: "Nantes", slug: "nantes" },
+    { city: "Marseille", slug: "marseille" },
+    { city: "Chambéry", slug: "chambery" },
+    { city: "Paris", slug: "paris" },
+  ];
   const MIN_LOCAL_ENTRIES = 2;
   const TARGET_ENTRIES = 4;
 
@@ -107,9 +101,9 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
       : [];
 
   const cityEntries = local ? completeWith(local.cities, GENERIC_CITIES) : GENERIC_CITIES;
-  const departmentEntries = local
-    ? completeWith(localDepartments, GENERIC_DEPARTMENTS)
-    : GENERIC_DEPARTMENTS;
+  // Lot HOME11 : les départements se résument à un lien vers la liste, plus
+  // le département de la page quand il est connu.
+  const departmentEntries = localDepartments;
   const guideEntries = local ? completeWith(local.guides, GENERIC_GUIDES) : GENERIC_GUIDES;
 
   const heading = "font-body text-xs uppercase tracking-widest text-white/80 mb-4";
@@ -120,7 +114,7 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
     <footer ref={ref} className="public-footer bg-footer border-t border-white/10" aria-labelledby="footer-title">
       <div className="max-w-6xl mx-auto px-6 md:px-12 py-10">
         <h2 id="footer-title" className="sr-only">Plan du site Guardiens</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
           <nav aria-label={t("footer.sections.by_city")}>
             <h3 className={heading}>{t("footer.sections.by_city")}</h3>
             <ul className="space-y-0">
@@ -132,21 +126,16 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
                   </Link>
                 </li>
               ))}
-            </ul>
-          </nav>
-          <nav aria-label={t("footer.sections.by_department")}>
-            <h3 className={heading}>{t("footer.sections.by_department")}</h3>
-            <ul className="space-y-0">
-              <li><Link to="/departement" className={linkCls}>{t("footer.links.all_departments")}</Link></li>
               {departmentEntries.map((d) => (
                 <li key={d.slug}>
                   <Link to={`/departement/${d.slug}`} className={linkCls}>{d.name}</Link>
                 </li>
               ))}
+              <li><Link to="/departement" className={linkCls}>{t("footer.links.all_departments")}</Link></li>
             </ul>
           </nav>
-          <nav aria-label={t("footer.sections.local_guides")}>
-            <h3 className={heading}>{t("footer.sections.local_guides")}</h3>
+          <nav aria-label={t("footer.sections.walks_guides")}>
+            <h3 className={heading}>{t("footer.sections.walks_guides")}</h3>
             <ul className="space-y-0">
               <li><Link to="/guides" className={linkCls}>{t("footer.links.all_guides")}</Link></li>
               {guideEntries.map((g) => (
@@ -165,41 +154,37 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
               {/* Lot ES2 (16/11/2026) : /sorties liée depuis toutes les pages, comme les chantiers. */}
               <li><Link to="/sorties" className={linkCls}>{t("footer.links.outings")}</Link></li>
               <li><Link to="/projets" className={linkCls}>{t("footer.links.projects")}</Link></li>
-              {FOOTER_MISSION_CITIES.map(({ slug, cityName }) => (
-                <li key={slug}><Link to={`/petites-missions/${slug}`} className={linkCls}>{t("footer.links.mutual_aid_city", { city: cityName })}</Link></li>
-              ))}
+              <li><Link to="/associations" className={linkCls}>{t("footer.links.associations")}</Link></li>
+              <li><Link to="/questions" className={linkCls}>{t("footer.links.questions")}</Link></li>
             </ul>
           </nav>
-          <nav aria-label={t("footer.sections.resources")}>
-            <h3 className={heading}>{t("footer.sections.resources")}</h3>
+          <nav aria-label={t("footer.sections.understand")}>
+            <h3 className={heading}>{t("footer.sections.understand")}</h3>
             <ul className="space-y-0">
-              <li><Link to="/actualites" className={linkCls}>{t("footer.links.articles")}</Link></li>
-              {/* Lot RES6 (29/11/2026) : bibliothèque des modèles à télécharger. */}
-              <li><Link to="/ressources" className={linkCls}>{t("footer.links.downloads")}</Link></li>
+              <li><Link to="/actualites/c-est-quoi-le-house-sitting" className={linkCls}>{t("footer.links.what_is_house_sitting")}</Link></li>
+              <li><Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className={linkCls}>{t("footer.links.become_home_sitter")}</Link></li>
               {/* Lot RACE6 (29/11/2026) : fiches de race, seul lien visiteur vers /races. */}
               <li><Link to="/races" className={linkCls}>{t("footer.links.breeds")}</Link></li>
+              <li><Link to="/observatoire-garde-animaux" className={linkCls}>{t("footer.links.observatory")}</Link></li>
+              {/* Lot RES6 (29/11/2026) : bibliothèque des modèles à télécharger. */}
+              <li><Link to="/ressources" className={linkCls}>{t("footer.links.downloads")}</Link></li>
+              <li><Link to="/actualites" className={linkCls}>{t("footer.links.articles")}</Link></li>
+              <li><Link to="/faq" className={linkCls}>{t("footer.links.faq")}</Link></li>
               {/* Lot CLE2 (08/12/2026) : page publique des grades, liée à l'ouverture du jeu. */}
               <GradesFooterLink className={linkCls} />
-              <li><Link to="/actualites/c-est-quoi-le-house-sitting" className={linkCls}>{t("footer.links.what_is_house_sitting")}</Link></li>
-              <li><Link to="/actualites/voyager-gratuitement-france-house-sitting" className={linkCls}>{t("footer.links.house_sitting_guide")}</Link></li>
-              <li><Link to="/faq" className={linkCls}>{t("footer.links.faq")}</Link></li>
-              <li><Link to="/observatoire-garde-animaux" className={linkCls}>{t("footer.links.observatory")}</Link></li>
-              <li><Link to="/tarifs" className={linkCls}>{t("footer.links.pricing")}</Link></li>
             </ul>
           </nav>
           <nav aria-label={t("footer.sections.guardiens")}>
             <h3 className={heading}>{t("footer.sections.guardiens")}</h3>
             <ul className="space-y-0">
               <li><Link to="/a-propos" className={linkCls}>{t("footer.links.about")}</Link></li>
-              <li><Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className={linkCls}>{t("footer.links.become_home_sitter")}</Link></li>
+              <li><Link to="/tarifs" className={linkCls}>{t("footer.links.pricing")}</Link></li>
               <li><Link to="/gardien-urgence" className={linkCls}>{t("footer.links.emergency_sitter")}</Link></li>
-              <li><Link to="/associations" className={linkCls}>{t("footer.links.associations")}</Link></li>
               <li><Link to="/contact" className={linkCls}>{t("footer.links.contact")}</Link></li>
               <li><Link to="/inscription" className={linkCls}>{t("footer.links.register")}</Link></li>
             </ul>
           </nav>
         </div>
-
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10">
           <div>
             <p className="font-heading text-lg font-semibold text-white/90">
@@ -207,8 +192,11 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
                 <span className="text-primary-on-dark">g</span>uardiens
               </Link>
             </p>
-            <p className="font-body text-sm text-white/70">
+            <p className="font-heading italic text-base text-white/85">
               {t("footer.tagline")}
+            </p>
+            <p className="mt-1 max-w-md font-body text-sm text-white/70">
+              {t("footer.definition")}
             </p>
             {/* Lot SOC2 : les comptes officiels, une icône par réseau, cible 44 px. */}
             <ul aria-label="Guardiens sur les réseaux sociaux" className="mt-2 -ml-2.5 flex items-center gap-1">

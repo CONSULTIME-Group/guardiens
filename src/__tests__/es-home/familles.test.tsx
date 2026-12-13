@@ -53,11 +53,13 @@ describe("ES-HOME, familles de l'accueil", () => {
     expect(src).toContain("md:h-7");
   });
 
-  it("l'accueil rend le bloc et ne rend plus « Comment ça marche »", () => {
+  it("l'accueil rend les quatre usages (lot HOME11) et l'ancien bloc reste retiré", () => {
     const landing = read("src/pages/Landing.tsx");
-    expect(landing).toContain("<HomeFamilies />");
+    // Lot HOME11 (13/12/2026) : les quatre usages remplacent les trois familles.
+    expect(landing).toContain("<HomeActivities />");
+    expect(landing).not.toContain("<HomeFamilies />");
     expect(landing).not.toContain("HowItWorksSection");
-    // L'ancre du sommaire mène au bloc des familles.
-    expect(read("src/components/landing/HomeFamilies.tsx")).toContain('id="comment-ca-marche"');
+    // « Comment ça marche ? » revient en trois lignes, après la vitrine.
+    expect(read("src/components/landing/HomeHowItWorks.tsx")).toContain('id="comment-ca-marche"');
   });
 });

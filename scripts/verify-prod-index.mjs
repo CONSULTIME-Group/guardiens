@@ -18,7 +18,7 @@ const TARGETS = [
 
 // Marqueurs attendus (présence obligatoire)
 const REQUIRED_SNIPPETS = [
-  "Garde d'animaux et de maison près de chez vous", // title + og:title + twitter:title
+  "Garde de maison et d'animaux, entraide et sorties", // title + og:title + twitter:title
   "Guardiens est gratuit", // description, og:description, twitter:description
 ];
 
