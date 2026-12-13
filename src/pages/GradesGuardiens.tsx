@@ -19,17 +19,17 @@ import { GRADES, GRADES_PAGE_PATH, emblemSrc } from "@/lib/keysGrades";
 export const GRADES_PAGE_TITLE = "Les grades Guardiens";
 const META_TITLE = "Les grades Guardiens : des points et des gestes confirmés";
 const META_DESCRIPTION =
-  "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site, et ce que d'autres membres ont confirmé. Six grades, de Nouvelle tête à Maire de cœur.";
+  "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site, et les gestes confirmés par la communauté. Six grades, de Nouvelle tête à Maire de cœur.";
 export const GRADES_LEDE =
-  "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site, et ce que d'autres membres ont confirmé. Il s'affiche sur son profil, à côté de son prénom.";
+  "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site, et les gestes confirmés par la communauté. Il s'affiche sur son profil, à côté de son prénom.";
 
 const TAGS: Record<number, { label: string; confirmed: boolean }> = {
   1: { label: "Visible de vous seul", confirmed: false },
   2: { label: "Confirmé par un membre", confirmed: true },
-  3: { label: "Confirmé par d'autres membres", confirmed: true },
-  4: { label: "Confirmé par d'autres membres", confirmed: true },
-  5: { label: "Confirmé par d'autres membres", confirmed: true },
-  6: { label: "Confirmé par d'autres membres", confirmed: true },
+  3: { label: "Gestes confirmés", confirmed: true },
+  4: { label: "Gestes confirmés", confirmed: true },
+  5: { label: "Gestes confirmés", confirmed: true },
+  6: { label: "Gestes confirmés", confirmed: true },
 };
 
 /** Lot CLE11 : une seule échelle, gardien comme propriétaire (miroir de GRADE_LADDER). */

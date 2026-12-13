@@ -103,10 +103,18 @@ export function speciesCount(species: string, n: number): string {
   return `${spelled(n)} ${n > 1 ? many : one}`;
 }
 
-/** « 14 animaux gardés · 5 races », ligne du profil public. */
-export function menagerieProfileLine(animals: number, breeds: number): string | null {
+/**
+ * « 14 animaux gardés · 5 races », ligne du profil public. Lot CLE13 : quand
+ * la première garde précède l'inscription (fondateurs), « 238 animaux gardés
+ * depuis 2019 · 36 races », pour que l'ancienneté sur le site et le nombre de
+ * gardes se lisent sans contradiction.
+ */
+export function menagerieProfileLine(animals: number, breeds: number, since?: string | null, memberSince?: string | null): string | null {
   if (!animals || animals < 1) return null;
-  const a = `${animals} ${animals > 1 ? "animaux gardés" : "animal gardé"}`;
+  const sinceYear = since ? Number(String(since).slice(0, 4)) : NaN;
+  const memberYear = memberSince ? new Date(memberSince).getFullYear() : NaN;
+  const before = Number.isFinite(sinceYear) && Number.isFinite(memberYear) && sinceYear < memberYear;
+  const a = `${animals} ${animals > 1 ? "animaux gardés" : "animal gardé"}${before ? ` depuis ${sinceYear}` : ""}`;
   if (!breeds || breeds < 1) return a;
   return `${a} · ${breeds} ${breeds > 1 ? "races" : "race"}`;
 }

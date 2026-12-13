@@ -34,7 +34,7 @@ export const HOW_IT_WORKS: ReadonlyArray<{ key: string; title: string; text: str
   {
     key: "grade",
     title: "Monter en grade",
-    text: "Chaque clé demande des points et des gestes confirmés par d'autres membres : une garde notée, un coup de main réalisé, une sortie tenue, une balade publiée. Les deux comptent, de Nouvelle tête à Maire de cœur.",
+    text: "Chaque clé demande des points et des gestes confirmés : une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue, une balade relue par l'équipe. Les deux comptent, de Nouvelle tête à Maire de cœur.",
     href: "#trousseau",
     link: "Voir les six clés",
   },
@@ -100,7 +100,6 @@ export function nextGradeLine(g: MyGrade): string | null {
   const next = nextGrade(g);
   if (!next) return "Vous avez la clé de la ville : le plus haut grade de Guardiens.";
   const title = gradeTitle(next.level, g.commune);
-  if ((g.level || 1) <= 1) return "Profil complet et identité vérifiée : vous devenez Visage connu, et votre grade s'affiche sur votre profil.";
   const pts = next.pointsLeft > 0 ? `Encore ${fmt(next.pointsLeft)} point${next.pointsLeft > 1 ? "s" : ""}` : "Vos points sont là";
   return `${pts}${next.extra ? ` et ${next.extra}` : ""} pour devenir ${title}.`;
 }
