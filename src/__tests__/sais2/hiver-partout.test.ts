@@ -118,7 +118,9 @@ describe("l'hiver dès la première image", () => {
   });
   it("les scènes vivent dans un dossier versionné, photos et vidéos larges présentes", () => {
     expect(HERO_SEASON_DIR).toBe("/saison/hero/v2");
-    expect(existsSync(resolve(root, "public/saison/hero/hiver-garde-1344.webp"))).toBe(false);
+    // Les fichiers du lot SAIS1 restent servis pour les onglets ouverts avant la mise en ligne ; à retirer dans un lot suivant.
+    expect(existsSync(resolve(root, "public/saison/hero/v2/hiver-garde-1344.webp"))).toBe(true);
+    expect(existsSync(resolve(root, "public/saison/hero/v2/videos/hiver-garde-16x9.mp4"))).toBe(true);
   });
 });
 
