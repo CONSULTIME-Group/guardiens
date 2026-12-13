@@ -2511,6 +2511,24 @@
           "sql": "SELECT has_table_privilege('authenticated', 'public.member_menagerie_public', 'SELECT') AND has_table_privilege('anon', 'public.member_menagerie_public', 'SELECT') AND NOT has_table_privilege('anon', 'public.member_menagerie_public', 'REFERENCES') AND NOT has_table_privilege('authenticated', 'public.member_menagerie_public', 'TRIGGER') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0230_cle12c_gestes_de_la_semaine.sql",
+      "description": "Vocabulaire « geste de la semaine » : notification, carte Le calendrier, libellé du barème",
+      "checks": [
+        {
+          "name": "notification_geste_de_la_semaine",
+          "sql": "SELECT p.prosrc LIKE '%cle12c_gestes_semaine%' AND p.prosrc LIKE '%Geste de la semaine réalisé : +%' AND p.prosrc NOT LIKE '%Quête terminée%' AS ok FROM pg_proc p WHERE p.oid = 'public.keys_notify_on_ledger()'::regprocedure"
+        },
+        {
+          "name": "carte_et_bareme",
+          "sql": "SELECT (SELECT condition_text FROM public.keys_cards WHERE code = 'calendrier') = '4 semaines d''affilée avec un geste de la semaine' AND (SELECT libelle FROM public.keys_actions WHERE code = 'quete_terminee') = 'Geste de la semaine réalisé' AS ok"
+        },
+        {
+          "name": "declencheur_garde",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgname = 'trg_keys_notify_ledger' AND NOT t.tgisinternal AND t.tgfoid = 'public.keys_notify_on_ledger()'::regprocedure) AND NOT has_function_privilege('anon', 'public.keys_notify_on_ledger()', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
