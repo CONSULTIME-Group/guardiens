@@ -27,15 +27,15 @@ export const HERO_SEASON_SCENES: Record<Season, Record<SceneKey, HeroSeasonScene
   hiver: {
     garde: {
       phrase: "Pour garder la maison et le chat.",
-      alt: "Dans un village de montagne sous la neige, une gardienne ouvre la porte d'une maison en pierre, un golden retriever assis sur le seuil.",
+      alt: "Sous la neige, au coucher du soleil, des amis boivent un café chaud sur la terrasse d'un mas en pierre, un golden retriever et un chat au premier plan.",
     },
     entraide: {
       phrase: "Pour déneiger l'allée.",
-      alt: "Deux personnes déneigent ensemble l'allée d'une maison de village en riant.",
+      alt: "Dans un potager enneigé, une femme tend un panier de bûches à un homme qui tient une pelle à neige.",
     },
     sortie: {
       phrase: "Pour une partie de cartes.",
-      alt: "Dans un chalet, quatre personnes jouent aux cartes près du poêle pendant que la neige tombe dehors.",
+      alt: "À la tombée du jour, quatre amis emmitouflés jouent aux cartes sous une pergola enneigée, un chien couché sous la table.",
     },
     balade: {
       phrase: "Pour une balade avec le chien.",
@@ -47,7 +47,8 @@ export const HERO_SEASON_SCENES: Record<Season, Record<SceneKey, HeroSeasonScene
 export type HeroSeasonFormat = "portrait-480" | "portrait-752" | "960" | "1344";
 
 /** Dossier des scènes de saison, version comprise. */
-export const HERO_SEASON_DIR = "/saison/hero/v2";
+/** Lot HOME12 : v3, scènes d'hiver refaites en jumeau de l'été (photos = première image de chaque vidéo). */
+export const HERO_SEASON_DIR = "/saison/hero/v3";
 
 export const heroSeasonPhoto = (season: Season, key: SceneKey, format: HeroSeasonFormat) =>
   `${HERO_SEASON_DIR}/${season}-${key}-${format}.webp`;
@@ -59,5 +60,11 @@ export const heroSeasonSrcSet = (season: Season, key: SceneKey) => ({
   src: heroSeasonPhoto(season, key, "1344"),
 });
 
+/** Lot HOME12 : vidéos de saison à la couleur intégrée, et leur première image (photo des scènes 2 à 4). */
+export const HERO_SEASON_VIDEO_DIR = "/saison/hero/v3";
+
 export const heroSeasonVideo = (season: Season, key: SceneKey, format: "16x9" | "9x16") =>
-  `${HERO_SEASON_DIR}/videos/${season}-${key}-${format}.mp4`;
+  `${HERO_SEASON_VIDEO_DIR}/${season}-${key}-${format}.mp4`;
+
+export const heroSeasonFrame = (season: Season, key: SceneKey, format: "16x9" | "9x16") =>
+  `${HERO_SEASON_VIDEO_DIR}/${season}-${key}-${format}.webp`;

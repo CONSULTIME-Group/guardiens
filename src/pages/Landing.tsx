@@ -191,7 +191,7 @@ const Landing = () => {
             <img
               src={heroSeasonSrcSet(heroSeason, "garde").src}
               alt={scenes.active === 0 ? HERO_SEASON_SCENES[heroSeason].garde.alt : ""}
-              className={`${firstSceneClass} hero-kb absolute inset-0 w-full h-full object-cover object-bottom md:object-center`}
+              className={`${firstSceneClass} hero-photo-1 absolute inset-0 w-full h-full object-cover object-bottom md:object-center`}
               loading="eager"
               {...({ fetchpriority: "high" } as any)}
               width={1344}
@@ -210,7 +210,7 @@ const Landing = () => {
           <img
             src="/hero-paysage-1280.webp"
             alt={scenes.active === 0 ? "Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan." : ""}
-            className={`${firstSceneClass} hero-kb absolute inset-0 w-full h-full object-cover object-top md:object-center`}
+            className={`${firstSceneClass} hero-photo-1 absolute inset-0 w-full h-full object-cover object-top md:object-center`}
             loading="eager"
             {...({ fetchpriority: "high" } as any)}
             width={1920}
