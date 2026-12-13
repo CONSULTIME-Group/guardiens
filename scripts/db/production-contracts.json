@@ -2441,6 +2441,16 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'analytics_events_role_created_idx' AND i.indisvalid) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0144_errfix_index_role_evenements.sql",
+      "description": "Index partiel des événements qui portent un rôle (répartition par rôle de la page Trafic) (copie Lovable de 0226, mêmes contrôles)",
+      "checks": [
+        {
+          "name": "index_role_evenements",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'analytics_events_role_created_idx' AND i.indisvalid) AS ok"
+        }
+      ]
     }
   ]
 }
