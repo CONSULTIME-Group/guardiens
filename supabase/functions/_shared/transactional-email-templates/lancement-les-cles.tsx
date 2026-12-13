@@ -17,10 +17,15 @@ import type { TemplateEntry } from './registry.ts'
 // du carnet, palier suivant), puis « Ouvrir mon centre de récompenses » (lot CLE12).
 // Tout est calculé pour le membre ; un champ vide ou à zéro retire sa ligne.
 // Signé Elisa et Jérémie, réponse lue par les fondateurs (FOUNDER_CAMPAIGN_TEMPLATES).
+// Lot LANC1 (13/12/2026, maquette « Email d'annonce v3 », « Ok go » de Jérémie) :
+// titre personnel, trois repères à jour (grade, gestes de la semaine,
+// collection), partie personnelle par le grade et les points calculés au
+// lancement par send-mass-email, bouton vers la visite d'Alma (?visite=1).
 
 export const LANCEMENT_CLES_TEMPLATE = 'lancement-les-cles'
 const SITE = 'https://guardiens.fr'
 const UTM = 'utm_source=email&utm_medium=email&utm_campaign=lancement_les_cles'
+export const LAUNCH_TOUR_URL = `${SITE}/recompenses?visite=1&${UTM}&utm_content=visite`
 
 const GRADES: Record<number, { name: string; slug: string }> = {
   1: { name: 'Nouvelle tête', slug: 'nouvelle-tete' },
@@ -64,26 +69,37 @@ interface Props {
   nextLine?: string | null
   /** Valeur de keys_region pour le timbre du bandeau ; repli Auvergne-Rhône-Alpes. */
   region?: string | null
+  /** Lot LANC1 : points du registre, calculés au lancement. */
+  points?: number | null
+}
+
+/** Lot LANC1 : « Vous avez déjà 60 points. » ; rien à zéro. */
+export function launchPointsLine(points?: number | null): string | null {
+  const p = Math.max(0, Math.round(Number(points) || 0))
+  if (p <= 0) return null
+  return `Vous avez déjà ${p.toLocaleString('fr-FR')} point${p > 1 ? 's' : ''}.`
 }
 
 const POINTS: Array<{ n: string; title: string; text: string }> = [
-  { n: '1', title: 'Un grade sur votre profil.', text: "Six grades, de Nouvelle tête à Maire de cœur. Celles et ceux qui vous confient leur maison voient d'un coup d'œil que vous êtes connu ici." },
-  { n: '2', title: 'Une collection à vous.', text: 'Votre ménagerie, vos cartes, un timbre par commune sur votre carte de France : la mémoire de vos gardes.' },
-  { n: '3', title: 'Pour le plaisir.', text: 'Le jeu suit ce que vous faites déjà. Vos points restent visibles de vous seul.' },
+  { n: '1', title: 'Un grade à côté de votre prénom.', text: 'Six clés, de Nouvelle tête à Maire de cœur. On le voit sur votre profil, vos annonces et vos candidatures.' },
+  { n: '2', title: 'Des gestes proposés chaque semaine.', text: 'Chaque lundi, trois idées près de chez vous, avec leurs points.' },
+  { n: '3', title: 'Une collection à vous.', text: 'Votre ménagerie, vos cartes, un timbre par commune sur votre carte de France.' },
 ]
 
-const Email = ({ firstName, level, because, animals, cards, stamps, nextLine, region }: Props) => {
+const Email = ({ firstName, level, because, animals, cards, stamps, nextLine, region, points }: Props) => {
   const name = formatFirstName((firstName || '').trim())
   const g = launchGrade(level)
   const reason = typeof because === 'string' && because.trim() ? because.trim() : null
   const counts = carnetCountsLine({ animals, cards, stamps })
   const next = typeof nextLine === 'string' && nextLine.trim() ? nextLine.trim() : null
   const stampRegion = region && region !== 'inconnue' && region !== 'outre_mer' ? region : 'auvergne_rhone_alpes'
+  const first = g.level <= 1
+  const pointsLine = launchPointsLine(points)
 
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>Nous venons d'ouvrir le carnet des clés : chaque garde, chaque coup de main, chaque sortie y laisse sa trace.</Preview>
+      <Preview>Nous venons d'ouvrir le centre de récompenses : votre grade s'affiche à côté de votre prénom, et Alma vous fait visiter.</Preview>
       <Body style={main}>
         <Container style={container} className="em-container">
           <BrandHeader />
@@ -104,9 +120,9 @@ const Email = ({ firstName, level, because, animals, cards, stamps, nextLine, re
                 <Img src={`${SITE}/cles/timbres/${stampRegion}.webp`} alt="" width="72" height="72" style={{ display: 'block' }} />
               </Column>
             </Row>
-            <Text style={h1} className="em-h1">Vos gestes ont maintenant leurs clés</Text>
+            <Text style={h1} className="em-h1">{name ? `${name}, vos gestes ont maintenant leurs clés` : 'Vos gestes ont maintenant leurs clés'}</Text>
             <Text style={lead}>
-              Nous venons d'ouvrir le carnet des clés. Chaque garde, chaque coup de main, chaque sortie y laisse sa trace, et votre carnet se remplit tout seul.
+              Nous venons d'ouvrir le centre de récompenses. Chaque garde, chaque coup de main, chaque sortie y laisse sa trace, et votre grade s'affiche à côté de votre prénom.
             </Text>
           </Section>
 
@@ -131,17 +147,20 @@ const Email = ({ firstName, level, because, animals, cards, stamps, nextLine, re
               </Column>
               <Column style={{ verticalAlign: 'middle' as const }}>
                 <Text style={askName}>{name ? `Et vous, ${name} ?` : 'Et vous ?'}</Text>
-                <Text style={startTitle}>Vous partez de {g.name}</Text>
+                <Text style={startTitle}>{first ? 'Votre première clé vous attend' : `Vous partez de ${g.name}`}</Text>
+                {pointsLine && <Text style={small}>{pointsLine}</Text>}
                 {reason && <Text style={small}>Grâce à {reason}.</Text>}
                 {counts && <Text style={small}>{counts}</Text>}
-                {next && <Text style={muted}>{next}</Text>}
+                {first
+                  ? <Text style={small}>Un geste confirmé (une garde notée, un coup de main, une sortie, une balade), et vous devenez <strong>Visage connu</strong>.</Text>
+                  : next && <Text style={muted}>{next}</Text>}
               </Column>
             </Row>
           </Section>
 
           <Section style={{ textAlign: 'center' as const, padding: '22px 0 0' }}>
-            <Button style={button} href={`${SITE}/recompenses?${UTM}&utm_content=carnet`}>Ouvrir mon centre de récompenses</Button>
-            <Text style={hint}>Il vous attend aussi sur Guardiens : la petite clé « Mes clés », près de votre photo.</Text>
+            <Button style={button} href={LAUNCH_TOUR_URL}>Faire la visite de mon centre de récompenses</Button>
+            <Text style={hint}>Alma vous fait visiter, bloc par bloc.</Text>
           </Section>
 
           <Text style={ps}>PS : un geste semble manquer dans votre carnet ? Répondez à cet email, nous regardons.</Text>
@@ -187,13 +206,9 @@ export const template: TemplateEntry = {
   },
   displayName: "Lancement de Les clés : annonce des fondateurs (une fois)",
   previewData: {
-    firstName: 'Camille',
-    level: 2,
-    because: 'vos 2 gardes et votre profil complet',
-    animals: 4,
-    cards: 5,
-    stamps: 3,
-    nextLine: 'Plus que 73 points avant Figure du quartier.',
+    firstName: 'Martine',
+    level: 1,
+    points: 60,
     region: 'auvergne_rhone_alpes',
   },
 }

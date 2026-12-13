@@ -49,7 +49,6 @@ import RailReadingsCard from "./shared/RailReadingsCard";
 import ReassuranceRailCard from "./shared/ReassuranceRailCard";
 import DashboardRail from "./shared/DashboardRail";
 import { KeysCarnetBand } from "@/components/keys/Carnet";
-import KeysWelcome from "@/components/keys/KeysWelcome";
 import { useRailReadings } from "@/hooks/useRailReadings";
 import { useProfileCompletionMissing } from "@/hooks/useProfileCompletionMissing";
 import { sitterNextStep } from "@/lib/dashboardNextStep";
@@ -258,7 +257,7 @@ const SitterDashboard = () => {
 
   /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
   const keysBlock = (
-    <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /><KeysWelcome /></div></DashboardBlock>
+    <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /></div></DashboardBlock>
   );
   const railContent = (
     <>

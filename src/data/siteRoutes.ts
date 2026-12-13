@@ -155,6 +155,15 @@ export const staticRoutes: SiteRoute[] = [
  changeFreq: "weekly",
  },
  {
+ // Lot LANC1 (13/12/2026) : déclarée à l'ouverture du jeu « Les clés ».
+ path: "/grades",
+ title: "Les grades Guardiens : des points et des gestes confirmés",
+ metaDescription: "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site. Chaque clé demande des points et des gestes confirmés. Six grades, de Nouvelle tête à Maire de cœur.",
+ h1: "Les grades Guardiens",
+ sitemapPriority: "0.6",
+ changeFreq: "monthly",
+ },
+ {
  path: "/gardiennage-maison-quebec",
  title: "Gardiennage de maison au Québec, gardiens de confiance | Guardiens",
  metaDescription: "Faites garder votre maison et vos animaux au Québec par un gardien de confiance, ou gardez une maison au Québec. Guardiens est gratuit, pour les propriétaires comme pour les gardiens.",

@@ -17,9 +17,33 @@ export interface KeysWelcomeData {
   identite: boolean;
 }
 
-/** Lot CLE10 : une seule feuille, personnelle. */
-export const WELCOME_EYEBROW = "Nouveau : le centre de récompenses";
-export const WELCOME_CTA = "Voir mon centre de récompenses";
+/**
+ * Lot LANC1 (13/12/2026, maquette « Lancement du 13/12 », « Ok go » de
+ * Jérémie) : la feuille devient la fenêtre d'annonce, montrée une fois après
+ * la connexion sur n'importe quelle page, et ouvre la visite d'Alma.
+ */
+export const WELCOME_EYEBROW = "Nouveau sur Guardiens";
+export const WELCOME_CTA = "Faire la visite avec Alma";
+export const LAUNCH_LEAD = "Un grade à côté de votre prénom, une collection à vous, des gestes proposés chaque semaine près de chez vous.";
+
+/** « Martine, vos gestes ont maintenant leurs clés ». */
+export function launchTitle(firstName: string | null | undefined): string {
+  return firstName ? `${firstName}, vos gestes ont maintenant leurs clés` : "Vos gestes ont maintenant leurs clés";
+}
+
+/**
+ * Le point de départ du membre : « Vous partez de Nouvelle tête avec 60 points.
+ * Un geste confirmé, et vous devenez Visage connu. » ; au-delà du grade 1,
+ * le grade, les points et ce qui manque pour la clé suivante.
+ */
+export function launchStartLine(level: number, points: number, next?: string | null): string {
+  const lv = Math.max(1, Math.min(6, level || 1));
+  const name = gradeDef(lv).name;
+  const pts = points > 0 ? ` avec ${points.toLocaleString("fr-FR")} point${points > 1 ? "s" : ""}` : "";
+  if (lv <= 1) return `Vous partez de ${name}${pts}. Un geste confirmé, et vous devenez Visage connu.`;
+  const tail = next ? ` ${next.charAt(0).toUpperCase()}${next.slice(1)}${/[.!]$/.test(next) ? "" : "."}` : "";
+  return `Vous partez de ${name}${pts}.${tail}`;
+}
 
 /** Lot CLE12 : au grade 1, le bouton mène au premier geste confirmé. */
 export const WELCOME_CTA_FIRST = "Choisir mon premier geste";

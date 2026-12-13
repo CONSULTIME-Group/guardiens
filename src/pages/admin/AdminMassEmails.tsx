@@ -239,6 +239,29 @@ Elisa et Jérémie`;
 
 const CAMPAIGN_PRESETS: CampaignPreset[] = [
   {
+    // Lot LANC1 (13/12/2026) : annonce du centre de récompenses, envoi sur
+    // accord de Jérémie. Grade et points calculés pour chaque destinataire au
+    // lancement par send-mass-email ; bouton vers la visite d'Alma.
+    key: "lancement_les_cles",
+    label: "Annonce du centre de récompenses (13/12/2026)",
+    segment: "tous",
+    filters: {
+      comptes_actifs: true,
+      exclude_suspended: true,
+      exclude_admins: true,
+      respect_product_optout: true,
+      template_name: "lancement-les-cles",
+    },
+    subject: "Vos gestes ont maintenant leurs clés",
+    body: "Gabarit dédié lancement-les-cles : titre au prénom, trois repères (grade, gestes de la semaine, collection), partie personnelle par le grade et les points de chaque destinataire, bouton vers la visite d'Alma.",
+    ctaEnabled: true,
+    ctaLabel: "Faire la visite de mon centre de récompenses",
+    ctaUrl: "https://guardiens.fr/recompenses?visite=1&utm_source=email&utm_medium=email&utm_campaign=lancement_les_cles&utm_content=visite",
+    utmEnabled: false,
+    utmCampaign: "lancement_les_cles",
+    utmContent: "visite",
+  },
+  {
     key: "cgu_v10_preavis",
     label: "Préavis CGU v10, sorties (14/11/2026)",
     segment: "tous",

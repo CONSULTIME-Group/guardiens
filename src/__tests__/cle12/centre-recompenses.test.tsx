@@ -85,7 +85,7 @@ describe("CLE12 : page", () => {
 
   it("un seul nom : centre de récompenses", () => {
     expect(read("src/components/layout/Breadcrumbs.tsx")).toContain('recompenses: "Centre de récompenses"');
-    expect(read("src/lib/keysLaunch.ts")).toContain("Nouveau : le centre de récompenses");
+    expect(read("src/lib/keysLaunch.ts")).toContain("Nouveau sur Guardiens");
     expect(read("supabase/functions/_shared/transactional-email-templates/lancement-les-cles.tsx")).not.toContain("Ouvrir mon carnet");
   });
 

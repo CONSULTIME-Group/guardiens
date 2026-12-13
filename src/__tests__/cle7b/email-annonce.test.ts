@@ -19,10 +19,13 @@ describe("email d'annonce de Les clés", () => {
     const t = read(T);
     expect(t).toContain("Vos gestes ont maintenant leurs clés");
     expect(t).toContain("À quoi ça sert ?");
-    expect(t.indexOf("À quoi ça sert ?")).toBeLessThan(t.indexOf("Vous partez de {g.name}"));
+    expect(t.indexOf("À quoi ça sert ?")).toBeLessThan(t.indexOf("Vous partez de ${g.name}"));
+    expect(t).toContain("Votre première clé vous attend");
     expect(t).toContain("Grâce à {reason}.");
     expect(t).toContain("/cles/cle-${g.level}-${g.slug}-320.webp");
-    expect(t).toContain("Ouvrir mon centre de récompenses");
+    // Lot LANC1 : le bouton ouvre la visite d'Alma.
+    expect(t).toContain("Faire la visite de mon centre de récompenses");
+    expect(t).toContain("/recompenses?visite=1&");
     expect(t).toContain("<BrandHeader />");
     expect(t).toContain("<LegalFooter");
   });
