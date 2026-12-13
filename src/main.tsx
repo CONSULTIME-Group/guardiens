@@ -32,7 +32,7 @@ initPwaInstall();
 // Lot SAIS1 : habillage de saison posé sur <html> avant le premier rendu.
 try {
   applySeasonDressing();
-  // Lot LIS1 : allure « pinceau » (aperçu ?pinceau=1 tant que LOOK_LIVE est fermé).
+  // Lot LIS1 : allure « pinceau » (ouverte à tous depuis LIS4, ?pinceau=off pour comparer).
   applyLook();
 } catch {
   /* le site garde son habit de toujours */
