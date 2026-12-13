@@ -27,7 +27,7 @@ export function SeasonMemberCard({ role, desktop = false, className = "" }: Prop
   if (!dressing) return null;
   // Lot LIS1c : avec l'allure « pinceau », au téléphone, la carte du propriétaire rejoint la carte d'accueil
   // (même geste, « Publier ») : une seule invitation, givrée, au lieu de deux.
-  if (isLookOn() && role === "owner" && !desktop) return null;
+  if (isLookOn() && !desktop) return null; // Lot LIS3 : au téléphone, une seule carte pour les deux rôles
   const copy = SEASON_MEMBER_CARD[dressing];
   const card = copy[role];
   const gouache = SEASON_COCKPIT_ART[dressing][role === "owner" ? "owner" : "sitterAvailable"];

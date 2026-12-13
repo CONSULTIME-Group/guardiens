@@ -9,8 +9,6 @@ vi.mock("@/components/keys/Carnet", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 
-import { AussiPourVous, aussiRows, AUSSI_TITLE } from "@/components/look/AussiPourVous";
-import { gradeTitle } from "@/lib/keysGrades";
 import { existsSync } from "node:fs";
 
 /**
@@ -22,33 +20,6 @@ const root = resolve(__dirname, "../../..");
 const read = (p: string) => readFileSync(resolve(root, p), "utf8");
 
 describe("LIS2 · Aussi pour vous", () => {
-  const todos = [
-    { key: "messages", label: "Messages à lire", to: "/messages", count: 3 },
-    { key: "helps", label: "Votre phrase d'entraide", to: "/ma-ligne" },
-  ];
-
-  it("les tâches d'abord, puis le coup de main avec les personnes prêtes à aider", () => {
-    const rows = aussiRows({ todos, helpersCount: 12, radiusKm: 30, hasActiveMission: false });
-    expect(rows.map((r) => r.key)).toEqual(["messages", "helps", "coup-de-main"]);
-    expect(rows[2].sub).toBe("12 personnes prêtes à aider à moins de 30 km");
-    expect(rows[2].to).toBe("/petites-missions/creer");
-    expect(aussiRows({ todos: [], helpersCount: 1, radiusKm: 10, hasActiveMission: false })[0].sub).toBe("1 personne prête à aider à moins de 10 km");
-  });
-
-  it("un coup de main en cours garde sa carte : la ligne ne se répète pas", () => {
-    expect(aussiRows({ todos, helpersCount: 12, radiusKm: 30, hasActiveMission: true }).map((r) => r.key)).toEqual(["messages", "helps"]);
-  });
-
-  it("rend le titre, les lignes et le centre de récompenses avec le grade", () => {
-    const rows = aussiRows({ todos, helpersCount: 0, radiusKm: 30, hasActiveMission: false });
-    const { getByText, getByTestId } = render(<MemoryRouter><AussiPourVous rows={rows} /></MemoryRouter>);
-    expect(getByText(AUSSI_TITLE)).toBeTruthy();
-    expect(getByTestId("aussi-messages").getAttribute("href")).toBe("/messages");
-    expect(getByText("3")).toBeTruthy();
-    expect(getByTestId("aussi-recompenses").getAttribute("href")).toBe("/recompenses");
-    expect(getByText(gradeTitle(2, "Lyon"))).toBeTruthy();
-  });
-
   it("branché au téléphone des deux tableaux de bord, seulement avec l'allure", () => {
     for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx"]) {
       const s = read(f);

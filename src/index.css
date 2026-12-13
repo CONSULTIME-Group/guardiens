@@ -1899,3 +1899,8 @@ html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-b
     padding-bottom: 6px;
   }
 }
+
+/* Lot LIS3 (13/12/2026) : carte d'accueil peinte sur la page (piste B) ; le sol de neige sous l'aquarelle ne vit qu'en hiver. */
+html[data-look="pinceau"]:not([data-season="hiver"]) [data-look-snow] {
+  display: none;
+}
