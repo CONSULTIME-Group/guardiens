@@ -117,10 +117,10 @@ export function KeysCarnetBand({ role }: { role?: "owner" | "sitter" } = {}) {
           data-testid="keys-week-idea"
         >
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[12px] text-muted-foreground">L'idée de la semaine</span>
+            <span className="text-[12px] text-muted-foreground">Le geste de la semaine</span>
             <span className="text-[14.5px] font-semibold leading-snug">{idea.title}</span>
           </span>
-          <span className="font-heading text-base italic" style={{ color: BROWN }}>+{idea.points}</span>
+          <span className="whitespace-nowrap font-heading text-base font-semibold" style={{ color: BROWN }}>+{idea.points} points</span>
         </Link>
       )}
     </section>
