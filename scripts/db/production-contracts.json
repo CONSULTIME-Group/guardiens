@@ -2483,6 +2483,20 @@
           "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.cron_run_log l WHERE l.started_at < now() - interval '92 days' AND EXISTS (SELECT 1 FROM public.cron_run_log r WHERE r.edge_name = l.edge_name AND r.started_at > l.started_at)) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0229_cle13_menagerie_depuis.sql",
+      "description": "Ménagerie publique : date de la première garde (since), vue en lecture seule",
+      "checks": [
+        {
+          "name": "colonne_since",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'member_menagerie_public' AND column_name = 'since') AND obj_description('public.member_menagerie_public'::regclass) LIKE 'cle13_menagerie_depuis%' AS ok"
+        },
+        {
+          "name": "vue_lecture_seule",
+          "sql": "SELECT has_table_privilege('authenticated', 'public.member_menagerie_public', 'SELECT') AND has_table_privilege('anon', 'public.member_menagerie_public', 'SELECT') AND NOT has_table_privilege('anon', 'public.member_menagerie_public', 'REFERENCES') AND NOT has_table_privilege('authenticated', 'public.member_menagerie_public', 'TRIGGER') AS ok"
+        }
+      ]
     }
   ]
 }

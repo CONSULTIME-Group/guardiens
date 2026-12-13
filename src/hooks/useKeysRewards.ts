@@ -99,7 +99,7 @@ export function useMyMenagerie(): { menagerie: MyMenagerie | null; loading: bool
   return { menagerie: enabled ? data ?? null : null, loading: enabled && isLoading };
 }
 
-export interface PublicMenagerie { animals: number; breeds: number }
+export interface PublicMenagerie { animals: number; breeds: number; since?: string | null }
 
 export function usePublicMenagerie(id: string | null | undefined): PublicMenagerie | null {
   const { enabled } = useKeysEnabled();
@@ -109,9 +109,12 @@ export function usePublicMenagerie(id: string | null | undefined): PublicMenager
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
     queryFn: async () => {
-      const { data, error } = await db.from("member_menagerie_public").select("animals, breeds").eq("user_id", id).maybeSingle();
-      if (error || !data || typeof data.animals !== "number") return null;
-      return { animals: data.animals, breeds: typeof data.breeds === "number" ? data.breeds : 0 } as PublicMenagerie;
+      // Lot CLE13 : since (migration 0229) ; sans la colonne, relecture des deux chiffres seuls.
+      let res = await db.from("member_menagerie_public").select("animals, breeds, since").eq("user_id", id).maybeSingle();
+      if (res.error) res = await db.from("member_menagerie_public").select("animals, breeds").eq("user_id", id).maybeSingle();
+      const data = res.data;
+      if (res.error || !data || typeof data.animals !== "number") return null;
+      return { animals: data.animals, breeds: typeof data.breeds === "number" ? data.breeds : 0, since: typeof data.since === "string" ? data.since : null } as PublicMenagerie;
     },
   });
   return enabled && id ? data ?? null : null;

@@ -70,7 +70,7 @@ export interface ProfileHeroProps {
   /** Lot CLE2 : grade public du membre (niveau 2 et plus), drapeau keys_enabled. */
   grade?: { level: number; commune: string | null } | null;
   /** Lot CLE4c : « N animaux gardés · N races » (member_menagerie_public). */
-  menagerie?: { animals: number; breeds: number } | null;
+  menagerie?: { animals: number; breeds: number; since?: string | null } | null;
   /** Lot CLE4b : cartes choisies par le membre, trois au plus (member_cards_public). */
   cards?: Array<{ code: string; titre: string }>;
 }
@@ -102,7 +102,7 @@ const ProfileHero = (p: ProfileHeroProps) => {
   // Loire-Atlantique » comme une limite à son département.
   const placeParts = [p.city, p.departmentName].filter(Boolean).join(", ");
   const place = placeParts ? (p.city ? `Habite à ${placeParts}` : placeParts) : "";
-  const menagerieLine = p.menagerie ? menagerieProfileLine(p.menagerie.animals, p.menagerie.breeds) : null;
+  const menagerieLine = p.menagerie ? menagerieProfileLine(p.menagerie.animals, p.menagerie.breeds, p.menagerie.since, p.memberSince) : null;
   const eyebrow = p.facet === "sitter"
     ? "Garde de maisons et d'animaux"
     : p.facet === "owner" ? "Fait garder sa maison" : "Entraide";
