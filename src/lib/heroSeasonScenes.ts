@@ -1,7 +1,7 @@
 /**
  * Scènes de saison du hero de l'accueil (lot SAIS1, 13/12/2026).
  *
- * Une photo par scène et par saison, en deux cadrages (public/saison/hero/v2) :
+ * Une photo par scène et par saison, en deux cadrages (public/saison/hero/v3, lot HOME12) :
  * {saison}-{scène}-portrait-480.webp, -portrait-752.webp, -960.webp, -1344.webp.
  * Chaque scène a aussi sa vidéo lente de 5 s, muette, dans les deux formats
  * (videos/{saison}-{scène}-16x9.mp4 et -9x16.mp4), posée au-dessus de sa
