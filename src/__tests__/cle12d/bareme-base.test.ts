@@ -45,4 +45,11 @@ describe("CLE12d, barème lu en base", () => {
     const b = c.find((x) => x.migration === "0146_cle12c_gestes_de_la_semaine.sql")!;
     expect(b.checks).toEqual(a.checks);
   });
+
+  it("tableau de bord : « Le geste de la semaine », points lisibles (CLE12e)", () => {
+    const c = readFileSync("src/components/keys/Carnet.tsx", "utf8");
+    expect(c).toContain(">Le geste de la semaine<");
+    expect(c).toContain("+{idea.points} points");
+    expect(c).not.toContain(">L'idée de la semaine<");
+  });
 });
