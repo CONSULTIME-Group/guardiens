@@ -99,7 +99,7 @@ const Email = ({ firstName, level, because, animals, cards, stamps, nextLine, re
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>Nous venons d'ouvrir le centre de récompenses : votre grade s'affiche à côté de votre prénom, et Alma vous fait visiter en une minute.</Preview>
+      <Preview>Nous venons d'ouvrir le centre de récompenses : votre grade s'affiche à côté de votre prénom, et Alma vous fait visiter.</Preview>
       <Body style={main}>
         <Container style={container} className="em-container">
           <BrandHeader />
@@ -160,7 +160,7 @@ const Email = ({ firstName, level, because, animals, cards, stamps, nextLine, re
 
           <Section style={{ textAlign: 'center' as const, padding: '22px 0 0' }}>
             <Button style={button} href={LAUNCH_TOUR_URL}>Faire la visite de mon centre de récompenses</Button>
-            <Text style={hint}>Alma vous fait visiter en une minute.</Text>
+            <Text style={hint}>Alma vous fait visiter, bloc par bloc.</Text>
           </Section>
 
           <Text style={ps}>PS : un geste semble manquer dans votre carnet ? Répondez à cet email, nous regardons.</Text>

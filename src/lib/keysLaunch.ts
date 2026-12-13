@@ -23,7 +23,7 @@ export interface KeysWelcomeData {
  * la connexion sur n'importe quelle page, et ouvre la visite d'Alma.
  */
 export const WELCOME_EYEBROW = "Nouveau sur Guardiens";
-export const WELCOME_CTA = "Faire la visite avec Alma · 1 minute";
+export const WELCOME_CTA = "Faire la visite avec Alma";
 export const LAUNCH_LEAD = "Un grade à côté de votre prénom, une collection à vous, des gestes proposés chaque semaine près de chez vous.";
 
 /** « Martine, vos gestes ont maintenant leurs clés ». */

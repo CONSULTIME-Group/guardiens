@@ -204,7 +204,7 @@ export default function KeysTour({ level, ready }: { level: number; ready: boole
       aria-describedby="keys-tour-text"
       data-testid="keys-tour-bubble"
       data-step={step.key}
-      className={`flex flex-col gap-2.5 bg-[#FBF6EC] px-5 pb-[22px] pt-5 ${mobile ? "fixed inset-x-0 bottom-0 rounded-t-[24px] shadow-[0_-8px_28px_rgba(30,25,20,0.28)]" : "fixed rounded-[20px] shadow-[0_12px_30px_rgba(30,25,20,0.3)]"}`}
+      className={`flex flex-col gap-2.5 bg-[#FBF6EC] px-5 pb-[22px] pt-5 ${mobile ? "fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] rounded-t-[24px] shadow-[0_-8px_28px_rgba(30,25,20,0.28)]" : "fixed rounded-[20px] shadow-[0_12px_30px_rgba(30,25,20,0.3)]"}`}
       style={mobile ? { paddingBottom: "max(22px, env(safe-area-inset-bottom))" } : { width: bw, top: place?.top ?? 24, left: place?.left ?? 24 }}
     >
       <div className="flex items-center gap-3">
