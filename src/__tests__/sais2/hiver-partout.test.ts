@@ -20,7 +20,7 @@ import {
 import { DRESSING_PREVIEW_KEY } from "@/lib/seasonPreview";
 import { HERO_SEASON_DIR, heroSeasonSrcSet } from "@/lib/heroSeasonScenes";
 import { seasonalStoryArt, STORY_ART } from "@/components/dashboard/story/storyArt";
-import { HERO_SNOW_CSS, HERO_SNOWFLAKES } from "@/components/season/HeroSnow";
+import { HERO_SNOWFLAKES } from "@/components/season/HeroSnow";
 
 const root = resolve(__dirname, "../../..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
@@ -126,20 +126,38 @@ describe("l'hiver dès la première image", () => {
 
 describe("neige et congère du hero", () => {
   it("la neige ne bouge que par transform et s'arrête en mouvement réduit", () => {
-    expect(HERO_SNOWFLAKES.length).toBeGreaterThanOrEqual(10);
-    expect(HERO_SNOWFLAKES.length).toBeLessThanOrEqual(18);
-    expect(HERO_SNOW_CSS).toContain("@media (prefers-reduced-motion:reduce){.hero-snow{display:none}}");
-    expect(HERO_SNOW_CSS).toContain("translate3d(");
-    expect(HERO_SNOW_CSS).not.toMatch(/[^-]top:\s*\d+%|margin-top/);
+    expect(HERO_SNOWFLAKES.length).toBeGreaterThanOrEqual(28);
+    expect(HERO_SNOWFLAKES.length).toBeLessThanOrEqual(40);
+    for (const [left, size, duration] of HERO_SNOWFLAKES) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(left).toBeLessThanOrEqual(100);
+      expect(size).toBeLessThanOrEqual(7);
+      expect(duration).toBeGreaterThanOrEqual(11);
+    }
+    const css = read("src/index.css");
+    expect(css).toContain("@keyframes heroSnowFall");
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.hero-snow \{ display: none; \}/);
+    const flake = css.slice(css.indexOf("@keyframes heroSnowFall"), css.indexOf("@media (prefers-reduced-motion: reduce) {\n  .hero-snow"));
+    expect(flake).toContain("translate3d(");
+    expect(flake).not.toMatch(/margin|top:/);
     const snow = read("src/components/season/HeroSnow.tsx");
     expect(snow).toContain('aria-hidden="true"');
     expect(snow).toContain("pointer-events-none");
+    expect(snow).not.toContain("Math.random");
   });
   it("Landing ne pose la neige et la congère qu'en saison", () => {
     const landing = read("src/pages/Landing.tsx");
     expect(landing).toContain("{heroSeason && <HeroSnow />}");
     expect(landing).toContain("{heroSeason && <HeroSnowdrift season={heroSeason} />}");
-    expect(landing).toContain('${heroSeason ? HERO_SNOW_CSS : ""}');
+  });
+  it("plus de neige : pied de page public et gouache de la carte « Cet hiver »", () => {
+    const footer = read("src/components/layout/PublicFooter.tsx");
+    expect(footer).toContain('data-testid="footer-snowdrift"');
+    expect(footer).toContain('testId="footer-snow"');
+    expect(footer).toContain("{footerSeason && (");
+    const card = read("src/components/season/SeasonMemberCard.tsx");
+    expect(card).toContain('testId="season-member-snow"');
+    expect(card).toContain("<HeroSnowdrift season={dressing}");
   });
 });
 

@@ -25,7 +25,7 @@ import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSceneVideos, HeroS
 import { HomeActivities } from "@/components/landing/HomeActivities";
 /** Lot SAIS2 : pendant la saison, la photo prioritaire est celle de la saison, avec neige et congère. */
 import { HERO_SEASON_SCENES, heroSeasonSrcSet } from "@/lib/heroSeasonScenes";
-import { HERO_SNOW_CSS, HeroSnow, HeroSnowdrift } from "@/components/season/HeroSnow";
+import { HeroSnow, HeroSnowdrift } from "@/components/season/HeroSnow";
 import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
 import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
 import { HomeFacts } from "@/components/landing/HomeFacts";
@@ -363,7 +363,6 @@ const Landing = () => {
           .animate-hero-fade-up { animation: none !important; opacity: 1 !important; transform: none !important; }
         }
         ${HERO_SCENES_CSS}
-        ${heroSeason ? HERO_SNOW_CSS : ""}
       `}</style>
  </div>
  );

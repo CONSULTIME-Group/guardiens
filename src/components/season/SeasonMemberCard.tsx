@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { trackEvent } from "@/lib/analytics";
+import { HeroSnowdrift, SnowLayer } from "@/components/season/HeroSnow";
 import { currentDressing, SEASON_ART, SEASON_COCKPIT_ART, SEASON_MEMBER_CARD } from "@/lib/seasonDressing";
 
 interface Props {
@@ -35,17 +36,21 @@ export function SeasonMemberCard({ role, desktop = false, className = "" }: Prop
       className={`overflow-hidden rounded-[20px] border border-[hsl(204_18%_87%)] bg-[hsl(204_30%_96%)] dark:hidden ${className}`}
     >
       {!desktop && (
-        <img
-          src={gouache}
-          alt=""
-          aria-hidden="true"
-          width={480}
-          height={480}
-          loading="lazy"
-          decoding="async"
-          data-testid="season-member-gouache"
-          className="block h-[132px] w-full object-cover"
-        />
+        <div className="relative h-[132px] overflow-hidden">
+          <img
+            src={gouache}
+            alt=""
+            aria-hidden="true"
+            width={480}
+            height={480}
+            loading="lazy"
+            decoding="async"
+            data-testid="season-member-gouache"
+            className="block h-full w-full object-cover"
+          />
+          <SnowLayer count={12} seed={role === "owner" ? 11 : 5} fall="150px" testId="season-member-snow" />
+          <HeroSnowdrift season={dressing} className="h-[30px]" />
+        </div>
       )}
       <div className="flex items-center gap-[14px] p-[20px] md:px-[28px] md:py-[22px]">
         <div className="min-w-0 flex-1">

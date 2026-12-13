@@ -4,31 +4,52 @@
  * pendant la saison d'hiver. Décor pur : aucun texte, aucune interaction,
  * caché aux lecteurs d'écran. La neige ne bouge que par transform (aucun
  * recalcul de mise en page) et disparaît en mouvement réduit ; la congère reste.
+ * La même couche (SnowLayer) et la même congère servent au pied de page public
+ * et à la gouache de la carte « Cet hiver ».
  */
 import { SEASON_ART, type Dressing } from "@/lib/seasonDressing";
 
-/** Flocons : position (%), taille (px), durée (s), retard (s), dérive (px), opacité. Liste fixe, rendu identique à chaque visite. */
-export const HERO_SNOWFLAKES: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-  [4, 3, 15, -2, 14, 0.75],
-  [11, 5, 19, -11, -10, 0.6],
-  [19, 3, 13, -6, 8, 0.8],
-  [27, 4, 17, -14, -16, 0.65],
-  [34, 6, 21, -4, 12, 0.5],
-  [42, 3, 14, -9, -8, 0.8],
-  [49, 4, 18, -1, 18, 0.7],
-  [57, 5, 20, -13, -12, 0.55],
-  [64, 3, 12, -7, 10, 0.85],
-  [71, 4, 16, -3, -14, 0.7],
-  [78, 6, 22, -16, 9, 0.5],
-  [85, 3, 14, -10, -9, 0.8],
-  [91, 4, 18, -5, 15, 0.65],
-  [97, 5, 20, -12, -11, 0.55],
-];
+type Flake = readonly [left: number, size: number, duration: number, delay: number, drift: number, opacity: number];
 
-export function HeroSnow() {
+/** Suite pseudo-aléatoire fixe : le même rendu à chaque visite, sans tirage au hasard. */
+function flakes(count: number, seed: number): Flake[] {
+  let state = seed;
+  const next = () => {
+    state = (state * 1103515245 + 12345) % 2147483648;
+    return state / 2147483648;
+  };
+  return Array.from({ length: count }, (_, index) => {
+    const left = Math.round(((index + next() * 0.8) / count) * 1000) / 10;
+    const size = 3 + Math.round(next() * 4);
+    const duration = 11 + Math.round(next() * 11);
+    return [left, size, duration, -Math.round(next() * duration), Math.round((next() - 0.5) * 36), 0.5 + Math.round(next() * 4) / 10] as const;
+  });
+}
+
+/** Flocons du hero : position (%), taille (px), durée (s), retard (s), dérive (px), opacité. « Plus de neige » (Jérémie, 13/12) : 34 flocons. */
+export const HERO_SNOWFLAKES: ReadonlyArray<Flake> = flakes(34, 7);
+
+interface SnowLayerProps {
+  /** Nombre de flocons. */
+  count?: number;
+  /** Graine de la suite, pour que deux couches ne tombent pas à l'identique. */
+  seed?: number;
+  /** Hauteur de chute (unité CSS), celle du bloc couvert. */
+  fall?: string;
+  className?: string;
+  testId?: string;
+}
+
+/**
+ * Couche de neige qui tombe, à poser dans un bloc en position relative et
+ * overflow hidden, sur un fond assez sombre pour la voir (photo, gouache, pied
+ * de page). Les styles vivent dans src/index.css (.hero-snow, .hero-flake).
+ */
+export function SnowLayer({ count = 12, seed = 3, fall = "110vh", className = "", testId = "snow-layer" }: SnowLayerProps) {
+  const list = count === HERO_SNOWFLAKES.length && seed === 7 ? HERO_SNOWFLAKES : flakes(count, seed);
   return (
-    <div aria-hidden="true" data-testid="hero-snow" className="hero-snow pointer-events-none absolute inset-0 z-[4] overflow-hidden">
-      {HERO_SNOWFLAKES.map(([left, size, duration, delay, drift, opacity], index) => (
+    <div aria-hidden="true" data-testid={testId} className={`hero-snow pointer-events-none absolute inset-0 overflow-hidden ${className}`} style={{ ["--flake-fall" as string]: fall }}>
+      {list.map(([left, size, duration, delay, drift, opacity], index) => (
         <span
           key={index}
           className="hero-flake"
@@ -47,8 +68,12 @@ export function HeroSnow() {
   );
 }
 
+export function HeroSnow() {
+  return <SnowLayer count={HERO_SNOWFLAKES.length} seed={7} className="z-[4]" testId="hero-snow" />;
+}
+
 /** Congère peinte, au bord bas du hero : elle remplace le bord droit entre la photo et la bande des chiffres. */
-export function HeroSnowdrift({ season }: { season: Exclude<Dressing, null> }) {
+export function HeroSnowdrift({ season, className = "h-[46px] md:h-[84px]" }: { season: Exclude<Dressing, null>; className?: string }) {
   const art = SEASON_ART[season].congere;
   return (
     <img
@@ -60,13 +85,7 @@ export function HeroSnowdrift({ season }: { season: Exclude<Dressing, null> }) {
       loading="lazy"
       decoding="async"
       data-testid="hero-snowdrift"
-      className="pointer-events-none absolute -bottom-[3px] left-[-6%] z-[5] h-[46px] w-[112%] max-w-none select-none object-cover object-top md:h-[84px]"
+      className={`pointer-events-none absolute -bottom-[3px] left-[-6%] z-[5] w-[112%] max-w-none select-none object-cover object-top ${className}`}
     />
   );
 }
-
-export const HERO_SNOW_CSS = `
-.hero-flake{position:absolute;top:-12px;border-radius:9999px;background:#fff;filter:blur(.4px);will-change:transform;animation-name:heroSnowFall;animation-timing-function:linear;animation-iteration-count:infinite}
-@keyframes heroSnowFall{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(var(--flake-drift,0px),110vh,0)}}
-@media (prefers-reduced-motion:reduce){.hero-snow{display:none}}
-`;

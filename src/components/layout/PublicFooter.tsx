@@ -16,6 +16,8 @@ function GradesFooterLink({ className }: { className: string }) {
   return <li><Link to="/grades" className={className}>Les grades Guardiens</Link></li>;
 }
 
+import { SnowLayer } from "@/components/season/HeroSnow";
+import { currentDressing, SEASON_ART } from "@/lib/seasonDressing";
 export interface FooterLocalContext {
   /** Nom du département de la page consultée, par exemple « Var ». */
   departmentName: string;
@@ -39,6 +41,7 @@ interface PublicFooterProps {
 }
 
 const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }, ref) => {
+  const [footerSeason] = React.useState(() => currentDressing());
   const { t } = useTranslation();
   // Garde alignée sur PublicHeader : le pied de page public n'est retiré que
   // pour un utilisateur porteur d'une session dans la coquille applicative.
@@ -111,7 +114,24 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
   const Sep = () => <span aria-hidden="true" className="hidden sm:inline text-white/55">·</span>;
 
   return (
-    <footer ref={ref} className="public-footer bg-footer border-t border-white/10" aria-labelledby="footer-title">
+    <footer ref={ref} className="public-footer relative bg-footer border-t border-white/10" aria-labelledby="footer-title">
+      {/* Lot SAIS2 : pendant la saison, neige sur le pied de page et congère posée sur son bord haut (thème clair). */}
+      {footerSeason && (
+        <>
+          <img
+            src={SEASON_ART[footerSeason].congere.src}
+            alt=""
+            aria-hidden="true"
+            width={SEASON_ART[footerSeason].congere.width}
+            height={SEASON_ART[footerSeason].congere.height}
+            loading="lazy"
+            decoding="async"
+            data-testid="footer-snowdrift"
+            className="pointer-events-none absolute left-[-6%] top-0 h-[40px] w-[112%] max-w-none -translate-y-[calc(100%-4px)] select-none object-cover object-top dark:hidden md:h-[64px]"
+          />
+          <SnowLayer count={18} seed={13} fall="900px" testId="footer-snow" />
+        </>
+      )}
       <div className="max-w-6xl mx-auto px-6 md:px-12 py-10">
         <h2 id="footer-title" className="sr-only">Plan du site Guardiens</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">

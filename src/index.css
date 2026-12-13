@@ -1736,3 +1736,24 @@ html[data-season="hiver"]:not(.dark) {
   --border: 204 18% 87%;
   --input: 204 18% 87%;
 }
+
+/* Lot SAIS2 : neige qui tombe (src/components/season/HeroSnow.tsx). Transform
+   seule, aucune mise en page recalculée ; retirée en mouvement réduit. */
+.hero-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: #fff;
+  filter: blur(0.4px);
+  will-change: transform;
+  animation-name: heroSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes heroSnowFall {
+  from { transform: translate3d(0, -12px, 0); }
+  to { transform: translate3d(var(--flake-drift, 0px), var(--flake-fall, 110vh), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-snow { display: none; }
+}
