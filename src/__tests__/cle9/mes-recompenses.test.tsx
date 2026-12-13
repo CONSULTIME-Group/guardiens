@@ -57,18 +57,18 @@ describe("textes", () => {
 });
 
 describe("un seul objectif, critère par critère", () => {
-  it("parcours gardien : points et semaines actives vers Figure du quartier", () => {
-    const c = gradeCriteria(grade({}));
-    expect(c.map((x) => [x.key, x.current, x.target])).toEqual([["points", 120, 200], ["weeks", 2, 4]]);
-    expect(c[0].rest).toBe("80 de plus");
-    expect(c[1].rest).toBe("2 de plus, un geste par semaine suffit");
+  it("échelle unique (lot CLE11) : points, gestes confirmés et semaines actives vers Figure du quartier", () => {
+    const c = gradeCriteria(grade({ facts: 1 }));
+    expect(c.map((x) => [x.key, x.current, x.target])).toEqual([["points", 120, 150], ["facts", 1, 3], ["weeks", 2, 4]]);
+    expect(c[0].rest).toBe("30 de plus");
+    expect(c[2].rest).toBe("2 de plus, un geste par semaine suffit");
   });
 
-  it("parcours propriétaire quand il demande moins de points", () => {
-    const c = gradeCriteria(grade({ published: true, points: 100 }));
-    expect(c.map((x) => x.key)).toEqual(["points", "published"]);
-    expect(c[0].target).toBe(GRADE_THRESHOLDS.owner[3].points);
-    expect(c[1].rest).toBe("C'est fait");
+  it("gardien ou propriétaire : les mêmes critères", () => {
+    const a = gradeCriteria(grade({ published: true, points: 100 }));
+    const b = gradeCriteria(grade({ published: false, points: 100 }));
+    expect(a).toEqual(b);
+    expect(a[0].target).toBe(GRADE_THRESHOLDS.owner[3].points);
   });
 
   it("au sommet : aucun critère", () => {
@@ -77,14 +77,13 @@ describe("un seul objectif, critère par critère", () => {
 });
 
 describe("le trousseau", () => {
-  it("six clés par parcours, points du miroir des seuils", () => {
-    const s = gradeTrack("sitter");
-    expect(s.map((t) => t.points)).toEqual([0, 50, 200, 600, 1500, 3000]);
-    expect(s[2].extra).toBe("+ 4 semaines actives");
-    expect(s[3].extra).toBe("+ 3 gestes confirmés");
-    const o = gradeTrack("owner");
-    expect(o.map((t) => t.points)).toEqual([0, 50, 120, 250, 500, 1000]);
-    expect(o[2].extra).toBe("+ une annonce publiée");
+  it("six clés, une seule échelle, points et conditions du miroir des seuils (lot CLE11)", () => {
+    const s = gradeTrack();
+    expect(s.map((t) => t.points)).toEqual([0, 50, 150, 400, 1000, 2000]);
+    expect(s[1].extra).toBe("+ 1 geste confirmé");
+    expect(s[2].extra).toBe("+ 3 gestes confirmés, sur 4 semaines actives");
+    expect(s[3].extra).toBe("+ 6 gestes confirmés, dont 2 gardes");
+    expect(gradeTrack("owner")).toEqual(s);
   });
 });
 

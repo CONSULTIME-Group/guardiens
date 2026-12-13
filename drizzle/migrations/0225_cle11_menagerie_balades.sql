@@ -2,15 +2,24 @@
 -- https://claude.ai/artifact/HPTAbXTZHBwaj1A5VYftdR, « ok go » de Jérémie).
 -- Repère : cle11_menagerie_balades.
 --
--- 1. Seuils du parcours propriétaire (base du 13/12/2026 : 98 propriétaires
---    avec une annonce, le plus avancé a 1 garde confirmée, Pilier en demandait
---    2 ; retour de Jérémie : « Pilier dès une garde, c'est trop facile », un
---    propriétaire propose aussi balades, sorties et coups de main) : gestes
---    confirmés de toutes les familles (garde notée, coup de main réalisé,
---    sortie tenue, balade publiée) plus des gardes chez soi. Pilier 250 points,
---    3 gestes confirmés dont 1 garde chez soi ; Légende 500 points, 6 gestes
---    dont 3 gardes et un gardien revenu ; Maire de cœur 1 000 points, 12 gestes
---    dont 6 gardes. Parcours gardien inchangé. Drapeau keys_enabled fermé : notified_level suit en
+-- 1. Une seule échelle de grades, gardien comme propriétaire (base du
+--    13/12/2026 : 215 « Visage connu », dont 209 sans aucun geste confirmé,
+--    montés par le profil, l'identité ou la première annonce ; retours de
+--    Jérémie : « pour devenir Visage connu il faudra déjà faire une première
+--    garde », « Pilier dès une garde, c'est trop facile », les propriétaires
+--    font aussi balades, sorties et coups de main). Chaque clé demande des
+--    points et des gestes confirmés (garde notée par l'autre membre, coup de
+--    main réalisé, sortie tenue, balade publiée) : Visage connu 50 points et
+--    1 geste ; Figure du quartier 150 points, 3 gestes, 4 semaines actives ;
+--    Pilier 400 points, 6 gestes dont 2 gardes ; Légende 1 000 points,
+--    12 gestes dont 5 gardes, 2 familles ; Maire de cœur 2 000 points,
+--    25 gestes dont 10 gardes, 3 familles. Le cinquième paramètre de
+--    keys_grade_level (nom p_owner_sits gardé, PostgreSQL ne renomme pas un
+--    paramètre) porte désormais les gardes confirmées, chez soi ou ailleurs ;
+--    keys_grade_stats.owner_sits aussi. sitter_level et owner_level valent le
+--    même niveau. Drapeau keys_enabled fermé : notified_level suit en silence
+--    (CLE7), aucune notification de grade ; un membre qui redescend ne reçoit
+--    rien. Drapeau keys_enabled fermé : notified_level suit en
 --    silence (CLE7), aucune notification de grade.
 -- 2. Ménagerie : keys_my_menagerie_base gagne trois records (farthest :
 --    distance entre le point du profil du gardien et celui du propriétaire ;
@@ -33,32 +42,143 @@ LANGUAGE sql
 IMMUTABLE
 SET search_path TO 'public'
 AS $function$
-  -- cle2_semaines_actives, puis cle11_menagerie_balades (parcours propriétaire)
+  -- cle11_menagerie_balades : une seule échelle ; p_owner_sits = gardes confirmées, chez soi ou ailleurs
   WITH s AS (
     SELECT
       CASE
-        WHEN p_points >= 3000 AND p_facts >= 25 AND p_families >= 3 THEN 6
-        WHEN p_points >= 1500 AND p_facts >= 10 THEN 5
-        WHEN p_points >= 600 AND p_facts >= 3 THEN 4
-        WHEN p_points >= 200 AND p_weeks >= 4 THEN 3
-        WHEN p_points >= 50 THEN 2
+        WHEN p_points >= 2000 AND p_facts >= 25 AND p_owner_sits >= 10 AND p_families >= 3 THEN 6
+        WHEN p_points >= 1000 AND p_facts >= 12 AND p_owner_sits >= 5 AND p_families >= 2 THEN 5
+        WHEN p_points >= 400 AND p_facts >= 6 AND p_owner_sits >= 2 THEN 4
+        WHEN p_points >= 150 AND p_facts >= 3 AND p_weeks >= 4 THEN 3
+        WHEN p_points >= 50 AND p_facts >= 1 THEN 2
         ELSE 1
-      END AS sl,
-      CASE
-        WHEN p_points >= 1000 AND p_facts >= 12 AND p_owner_sits >= 6 THEN 6
-        WHEN p_points >= 500 AND p_facts >= 6 AND p_owner_sits >= 3 AND p_returning THEN 5
-        WHEN p_points >= 250 AND p_facts >= 3 AND p_owner_sits >= 1 THEN 4
-        WHEN p_points >= 120 AND p_published THEN 3
-        WHEN p_points >= 50 THEN 2
-        ELSE 1
-      END AS ol
+      END AS lv
   )
-  SELECT sl, ol, greatest(sl, ol) FROM s;
+  SELECT lv, lv, lv FROM s;
 $function$;
 
 REVOKE ALL ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) TO anon, authenticated;
-COMMENT ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) IS 'cle11_menagerie_balades : niveaux gardien et propriétaire ; propriétaire : gestes confirmés et gardes chez soi (Pilier 3 et 1, Légende 6 et 3, Maire de cœur 12 et 6).';
+COMMENT ON FUNCTION public.keys_grade_level(integer, integer, integer, boolean, integer, boolean, integer) IS 'cle11_menagerie_balades : une seule échelle, points et gestes confirmés ; le cinquième paramètre porte les gardes confirmées.';
+
+CREATE OR REPLACE VIEW public.keys_grade_stats AS
+ -- cle11_menagerie_balades : owner_sits = gardes confirmées, chez soi ou ailleurs
+ WITH live AS (
+         SELECT l.user_id,
+            l.action_code,
+            l.source_id
+           FROM keys_ledger l
+          WHERE ((l.reverses_id IS NULL) AND (NOT (EXISTS ( SELECT 1
+                   FROM keys_ledger r
+                  WHERE (r.reverses_id = l.id)))))
+        ), pts AS (
+         SELECT l.user_id,
+            (sum(l.points))::integer AS points
+           FROM keys_ledger l
+          GROUP BY l.user_id
+        ), facts AS (
+         SELECT f.user_id,
+            f.action_code,
+            f.source_id
+           FROM live f
+          WHERE ((f.action_code = ANY (ARRAY['coup_de_main_realise'::text, 'sortie_tenue'::text, 'balade_publiee'::text])) OR ((f.action_code = 'garde_realisee'::text) AND (EXISTS ( SELECT 1
+                   FROM reviews v
+                  WHERE ((v.sit_id = f.source_id) AND (v.reviewee_id = f.user_id) AND (v.reviewer_id <> f.user_id) AND COALESCE(v.published, false) AND (v.moderation_hidden_at IS NULL) AND (COALESCE(v.review_type, 'garde'::text) = 'garde'::text))))))
+        ), fact_agg AS (
+         SELECT f.user_id,
+            (count(*))::integer AS facts,
+            (count(DISTINCT
+                CASE f.action_code
+                    WHEN 'garde_realisee'::text THEN 'garde'::text
+                    WHEN 'coup_de_main_realise'::text THEN 'entraide'::text
+                    ELSE 'sorties'::text
+                END))::integer AS families
+           FROM facts f
+          GROUP BY f.user_id
+        ), owner_sits AS (
+         SELECT f.user_id,
+            f.source_id AS sit_id
+           FROM (facts f
+             JOIN sits s ON (((s.id = f.source_id) AND (s.user_id = f.user_id))))
+          WHERE (f.action_code = 'garde_realisee'::text)
+        ), owner_agg AS (
+         SELECT o.user_id,
+            (count(*))::integer AS owner_sits
+           FROM owner_sits o
+          GROUP BY o.user_id
+        ), gardes_agg AS (
+         SELECT f.user_id,
+            (count(*))::integer AS gardes
+           FROM facts f
+          WHERE (f.action_code = 'garde_realisee'::text)
+          GROUP BY f.user_id
+        ), returning_sitter AS (
+         SELECT DISTINCT x.user_id
+           FROM ( SELECT o.user_id,
+                    a.sitter_id,
+                    count(DISTINCT o.sit_id) AS n
+                   FROM (owner_sits o
+                     JOIN applications a ON (((a.sit_id = o.sit_id) AND ((a.status)::text = 'accepted'::text))))
+                  GROUP BY o.user_id, a.sitter_id) x
+          WHERE (x.n >= 2)
+        ), weeks AS (
+         SELECT l.user_id,
+            (count(DISTINCT date_trunc('week'::text, (l.occurred_at AT TIME ZONE 'Europe/Paris'::text))))::integer AS active_weeks
+           FROM keys_ledger l
+          WHERE ((l.reverses_id IS NULL) AND (NOT (EXISTS ( SELECT 1
+                   FROM keys_ledger r
+                  WHERE (r.reverses_id = l.id)))))
+          GROUP BY l.user_id
+        ), base AS (
+         SELECT p.user_id,
+            p.points,
+            COALESCE(fa.facts, 0) AS facts,
+            COALESCE(fa.families, 0) AS families,
+            (EXISTS ( SELECT 1
+                   FROM sits s
+                  WHERE ((s.user_id = p.user_id) AND (s.published_at IS NOT NULL)))) AS published,
+            COALESCE(ga.gardes, 0) AS owner_sits,
+            (rs.user_id IS NOT NULL) AS returning_sitter,
+            COALESCE(w.active_weeks, 0) AS active_weeks
+           FROM ((((pts p
+             LEFT JOIN fact_agg fa ON ((fa.user_id = p.user_id)))
+             LEFT JOIN gardes_agg ga ON ((ga.user_id = p.user_id)))
+             LEFT JOIN returning_sitter rs ON ((rs.user_id = p.user_id)))
+             LEFT JOIN weeks w ON ((w.user_id = p.user_id)))
+        )
+ SELECT b.user_id,
+    b.points,
+    b.facts,
+    b.families,
+    b.published,
+    b.owner_sits,
+    b.returning_sitter,
+    g.sitter_level,
+    g.owner_level,
+    g.level,
+    b.active_weeks
+   FROM (base b
+     CROSS JOIN LATERAL keys_grade_level(b.points, b.facts, b.families, b.published, b.owner_sits, b.returning_sitter, b.active_weeks) g(sitter_level, owner_level, level))
+  WHERE (NOT (EXISTS ( SELECT 1
+           FROM keys_vitrine kv
+          WHERE (kv.user_id = b.user_id))))
+UNION ALL
+ SELECT v.user_id,
+    v.points,
+    v.facts,
+    v.families,
+    true AS published,
+    v.gardes AS owner_sits,
+    false AS returning_sitter,
+    g.sitter_level,
+    g.owner_level,
+    g.level,
+    v.active_weeks
+   FROM (keys_vitrine v
+     CROSS JOIN LATERAL keys_grade_level(v.points, v.facts, v.families, true, v.gardes, false, v.active_weeks) g(sitter_level, owner_level, level));
+REVOKE ALL ON TABLE public.keys_grade_stats FROM PUBLIC, anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE public.keys_grade_stats FROM anon, authenticated;
+GRANT ALL ON TABLE public.keys_grade_stats TO service_role;
 
 CREATE OR REPLACE FUNCTION public.keys_my_menagerie_base()
 RETURNS jsonb

@@ -27,12 +27,13 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(
 CREATE TABLE profiles(id uuid PRIMARY KEY, first_name text, city text, latitude double precision, longitude double precision,
   account_status text DEFAULT 'active', last_seen_at timestamptz DEFAULT now());
 CREATE TABLE keys_member_settings(user_id uuid PRIMARY KEY, show_menagerie boolean DEFAULT true);
-CREATE TABLE keys_ledger(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, action_code text, points int, source_id uuid, reverses_id uuid);
-CREATE TABLE sits(id uuid PRIMARY KEY, user_id uuid, city text, start_date date, end_date date, status text, property_id uuid);
+CREATE TABLE keys_ledger(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, action_code text, points int, source_id uuid, reverses_id uuid, occurred_at timestamptz DEFAULT now());
+CREATE TABLE reviews(sit_id uuid, reviewee_id uuid, reviewer_id uuid, published boolean, moderation_hidden_at timestamptz, review_type text);
+CREATE TABLE sits(id uuid PRIMARY KEY, user_id uuid, city text, start_date date, end_date date, status text, property_id uuid, published_at timestamptz);
 CREATE TABLE applications(sit_id uuid, sitter_id uuid, status text);
 CREATE TABLE sit_pet_snapshots(sit_id uuid, pet_id uuid, name text, species text, breed text);
 CREATE TABLE pets(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), property_id uuid, name text, species text);
-CREATE TABLE keys_vitrine(user_id uuid PRIMARY KEY, animals jsonb, days int, gardes int, communes int, since date, longest jsonb, tribe jsonb, first jsonb);
+CREATE TABLE keys_vitrine(user_id uuid PRIMARY KEY, points int, facts int, families int, active_weeks int, animals jsonb, days int, gardes int, communes int, since date, longest jsonb, tribe jsonb, first jsonb);
 CREATE TABLE keys_member_stamps(user_id uuid, commune text, latitude double precision, longitude double precision);
 CREATE TABLE city_guides(slug text PRIMARY KEY, city text, published boolean DEFAULT true, latitude double precision, longitude double precision);
 CREATE TABLE walks(id uuid PRIMARY KEY, author_id uuid, kind text, source_sit_id uuid, name text, start_label text, city text,
@@ -75,7 +76,7 @@ INSERT INTO sit_pet_snapshots VALUES
   ('${S1}', gen_random_uuid(), 'Rio', 'dog', 'Beagle'), ('${S1}', gen_random_uuid(), 'Pistache', 'cat', NULL),
   ('${S1}', gen_random_uuid(), 'Cocotte', 'farm_animal', NULL), ('${S2}', gen_random_uuid(), 'Rio', 'dog', 'Beagle'),
   ('${S3}', gen_random_uuid(), 'Moka', 'cat', NULL);
-INSERT INTO keys_vitrine VALUES ('${FOUNDER}', '[{"species":"dog","n":3}]', 40, 3, 2, '2019-06-01', NULL, NULL, NULL);
+INSERT INTO keys_vitrine VALUES ('${FOUNDER}', 3180, 40, 3, 30, '[{"species":"dog","n":3}]', 40, 35, 2, '2019-06-01', NULL, NULL, NULL);
 INSERT INTO keys_member_stamps VALUES ('${FOUNDER}', 'Lyon', 45.764, 4.8357), ('${FOUNDER}', 'Quimper', 47.996, -4.1024);
 INSERT INTO city_guides(slug, city, latitude, longitude) VALUES ('lyon', 'Lyon', 45.764, 4.8357);
 INSERT INTO walks(id, author_id, kind, name, start_label, city, start_lat, start_lng, status, slug, guide_slug, published_at) VALUES
@@ -90,16 +91,30 @@ const run = () => db.exec(m0225.replace(/^(GRANT|REVOKE|COMMENT ON).*$/gm, ''));
 await run();
 ok('migration appliquée');
 
-const lvl = async (...a) => (await one('SELECT owner_level FROM keys_grade_level($1,$2,$3,$4,$5,$6,$7)', a)).owner_level;
-assert.equal(await lvl(250, 3, 0, true, 1, false, 1), 4);
-assert.equal(await lvl(250, 2, 0, true, 1, false, 1), 3);
-assert.equal(await lvl(250, 3, 0, true, 0, false, 1), 3);
-assert.equal(await lvl(500, 6, 0, true, 3, true, 1), 5);
-assert.equal(await lvl(500, 6, 0, true, 3, false, 1), 4);
-assert.equal(await lvl(1000, 12, 0, true, 6, false, 1), 6);
-assert.equal(await lvl(1000, 11, 0, true, 6, false, 1), 4);
-assert.equal((await one('SELECT sitter_level FROM keys_grade_level(600, 2, 1, false, 0, false, 4)')).sitter_level, 3);
-ok('seuils propriétaire : gestes confirmés et gardes chez soi (Pilier 3 et 1, Légende 6 et 3 avec gardien revenu, Maire de cœur 12 et 6) ; gardien inchangé');
+const lvl = async (...a) => (await one('SELECT level, sitter_level, owner_level FROM keys_grade_level($1,$2,$3,$4,$5,$6,$7)', a));
+assert.equal((await lvl(300, 0, 0, true, 0, false, 9)).level, 1);
+assert.equal((await lvl(50, 1, 1, false, 0, false, 1)).level, 2);
+assert.equal((await lvl(1000, 2, 1, true, 1, true, 9)).level, 2);
+assert.equal((await lvl(150, 3, 1, false, 0, false, 4)).level, 3);
+assert.equal((await lvl(150, 3, 1, false, 0, false, 3)).level, 2);
+assert.equal((await lvl(400, 6, 1, false, 1, false, 9)).level, 3);
+assert.equal((await lvl(400, 6, 1, false, 2, false, 9)).level, 4);
+assert.equal((await lvl(1000, 12, 1, false, 5, false, 9)).level, 4);
+assert.equal((await lvl(1000, 12, 2, false, 5, false, 9)).level, 5);
+assert.equal((await lvl(2000, 25, 3, false, 10, false, 9)).level, 6);
+const same = await lvl(400, 6, 1, true, 2, false, 9);
+assert.ok(same.sitter_level === same.owner_level && same.owner_level === same.level);
+ok('une seule échelle : points et gestes confirmés, gardes et familles aux grades hauts, les points seuls ne suffisent à aucune clé');
+
+await db.exec(`INSERT INTO reviews VALUES ('${S1}', '${SIT}', '${OWN}', true, NULL, 'garde'), ('${S3}', '${SIT}', '${OWN2}', true, NULL, 'garde'), ('${S1}', '${OWN}', '${SIT}', true, NULL, 'garde')`);
+await db.exec(`INSERT INTO keys_ledger(user_id, action_code, points, source_id) VALUES ('${OWN}', 'garde_realisee', 30, '${S1}')`);
+const st = Object.fromEntries((await db.query('SELECT user_id, facts, owner_sits, level FROM keys_grade_stats')).rows.map((r) => [r.user_id, r]));
+assert.equal(st[SIT].owner_sits, 2);
+assert.equal(st[SIT].facts, 2);
+assert.equal(st[SIT].level, 2);
+assert.equal(st[OWN].owner_sits, 1);
+assert.equal(st[FOUNDER].owner_sits, 35);
+ok('keys_grade_stats : gardes confirmées des deux côtés, vitrine des fondateurs avec ses gardes');
 
 await as(SIT);
 const m = (await one('SELECT keys_my_menagerie() AS j')).j;

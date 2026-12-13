@@ -24,20 +24,21 @@ export const GRADES_LEDE =
 
 const TAGS: Record<number, { label: string; confirmed: boolean }> = {
   1: { label: "Visible de vous seul", confirmed: false },
-  2: { label: "Identité", confirmed: false },
-  3: { label: "Activité", confirmed: false },
+  2: { label: "Confirmé par un membre", confirmed: true },
+  3: { label: "Confirmé par d'autres membres", confirmed: true },
   4: { label: "Confirmé par d'autres membres", confirmed: true },
   5: { label: "Confirmé par d'autres membres", confirmed: true },
   6: { label: "Confirmé par d'autres membres", confirmed: true },
 };
 
-export const GRADE_SEUILS: Array<{ grade: string; sitter: string; owner: string }> = [
-  { grade: "Visage connu", sitter: "50 points", owner: "50 points" },
-  { grade: "Figure du quartier", sitter: "200 points, sur au moins 4 semaines actives", owner: "120 points et une annonce publiée" },
-  { grade: "Pilier", sitter: "600 points et 3 faits confirmés", owner: "250 points et 3 gestes confirmés, dont 1 garde avec avis chez vous" },
-  { grade: "Légende", sitter: "1 500 points et 10 faits confirmés", owner: "500 points et 6 gestes confirmés, dont 3 gardes avec avis et un gardien revenu" },
-  { grade: "Maire de cœur", sitter: "3 000 points et 25 faits confirmés, dans les trois familles", owner: "1 000 points et 12 gestes confirmés, dont 6 gardes avec avis" },
-];
+/** Lot CLE11 : une seule échelle, gardien comme propriétaire (miroir de GRADE_LADDER). */
+export const GRADE_SEUILS: Array<{ grade: string; points: string; required: string }> = [
+  { grade: "Visage connu", points: "50 points", required: "1 geste confirmé" },
+  { grade: "Figure du quartier", points: "150 points", required: "3 gestes confirmés, sur 4 semaines actives" },
+  { grade: "Pilier", points: "400 points", required: "6 gestes confirmés, dont 2 gardes notées" },
+  { grade: "Légende", points: "1 000 points", required: "12 gestes confirmés, dont 5 gardes notées, dans 2 familles" },
+  { grade: "Maire de cœur", points: "2 000 points", required: "25 gestes confirmés, dont 10 gardes notées, dans les 3 familles" },
+]
 
 const STEPS = [
   { title: "Une garde ou un coup de main a lieu", text: "Entre deux membres de Guardiens, organisé par la messagerie." },
@@ -48,7 +49,7 @@ const STEPS = [
 export const GRADES_FAQ: Array<{ q: string; a: string }> = [
   {
     q: "Que prouve un grade ?",
-    a: "Les premiers grades montrent qu'un membre est bien identifié : profil complet, identité vérifiée. À partir de Pilier, un grade montre des gardes et des coups de main confirmés par les membres concernés.",
+    a: "Dès Visage connu, un grade montre des gestes confirmés par les membres concernés : une garde notée, un coup de main réalisé, une sortie tenue, une balade publiée. Les points mesurent l'activité, les gestes confirmés portent la confiance.",
   },
   {
     q: "Qui confirme un geste ?",
@@ -176,22 +177,22 @@ export default function GradesGuardiens() {
                   <thead>
                     <tr className="text-left text-[13px] text-muted-foreground">
                       <th scope="col" className="pb-2 pr-3.5 font-semibold">Grade</th>
-                      <th scope="col" className="px-3.5 pb-2 font-semibold">Pour un gardien</th>
-                      <th scope="col" className="pb-2 pl-3.5 font-semibold">Pour un propriétaire</th>
+                      <th scope="col" className="px-3.5 pb-2 font-semibold">Points</th>
+                      <th scope="col" className="pb-2 pl-3.5 font-semibold">Obligatoire, en plus des points</th>
                     </tr>
                   </thead>
                   <tbody>
                     {GRADE_SEUILS.map((s) => (
                       <tr key={s.grade} className="border-t border-border">
                         <td className="py-3 pr-3.5 font-semibold">{s.grade}</td>
-                        <td className="px-3.5 py-3">{s.sitter}</td>
-                        <td className="py-3 pl-3.5">{s.owner}</td>
+                        <td className="px-3.5 py-3">{s.points}</td>
+                        <td className="py-3 pl-3.5">{s.required}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2.5 text-sm text-muted-foreground">Un membre qui garde et fait garder affiche son grade le plus haut.</p>
+              <p className="mt-2.5 text-sm text-muted-foreground">La même échelle pour les gardiens et les propriétaires. Un geste confirmé : une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue, une balade publiée.</p>
             </details>
           </section>
 

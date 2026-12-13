@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MENAGERIE_SPECIES_PLURAL, recordLines, speciesImage, type SitterMenagerie } from "@/lib/keysMenagerie";
-import { GRADE_THRESHOLDS } from "@/lib/keysGrades";
+import { GRADE_LADDER, GRADE_THRESHOLDS, gradeRuleLine, nextGrade } from "@/lib/keysGrades";
 import { walkAfterSitIntro, walkAfterSitMeta, walkAfterSitTitle, walkThankError } from "@/lib/walkAfterSit";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -40,14 +40,31 @@ describe("CLE11 : ménagerie illustrée et records", () => {
   });
 });
 
-describe("CLE11 : parcours propriétaire", () => {
-  it("gestes confirmés de toutes les familles dont des gardes chez soi, page /grades alignée", () => {
-    expect(GRADE_THRESHOLDS.owner[4]).toMatchObject({ points: 250, facts: 3, ownerSits: 1 });
-    expect(GRADE_THRESHOLDS.owner[5]).toMatchObject({ points: 500, facts: 6, ownerSits: 3, returning: true });
-    expect(GRADE_THRESHOLDS.owner[6]).toMatchObject({ points: 1000, facts: 12, ownerSits: 6 });
+describe("CLE11 : une seule échelle de grades", () => {
+  it("chaque clé demande des points et des gestes confirmés, page /grades alignée", () => {
+    expect(GRADE_LADDER[2]).toEqual({ points: 50, facts: 1 });
+    expect(GRADE_LADDER[3]).toEqual({ points: 150, facts: 3, weeks: 4 });
+    expect(GRADE_LADDER[4]).toEqual({ points: 400, facts: 6, gardes: 2 });
+    expect(GRADE_LADDER[5]).toEqual({ points: 1000, facts: 12, gardes: 5, families: 2 });
+    expect(GRADE_LADDER[6]).toEqual({ points: 2000, facts: 25, gardes: 10, families: 3 });
+    expect(GRADE_THRESHOLDS.owner).toBe(GRADE_THRESHOLDS.sitter);
     const g = read("src/pages/GradesGuardiens.tsx");
-    expect(g).toContain("250 points et 3 gestes confirmés, dont 1 garde avec avis chez vous");
-    expect(g).toContain("1 000 points et 12 gestes confirmés, dont 6 gardes avec avis");
+    expect(g).toContain("Obligatoire, en plus des points");
+    expect(g).toContain("6 gestes confirmés, dont 2 gardes notées");
+  });
+
+  it("palier suivant : les points seuls laissent la condition affichée", () => {
+    const n = nextGrade({ level: 1, sitter_level: 1, owner_level: 1, points: 300, facts: 0, families: 0, published: true, owner_sits: 0, returning_sitter: false, active_weeks: 9, commune: null, show_grade: true } as never)!;
+    expect(n.level).toBe(2);
+    expect(n.pointsLeft).toBe(0);
+    expect(n.extra).toBe("1 geste confirmé de plus");
+    expect(gradeRuleLine(GRADE_LADDER[5])).toBe("+ 12 gestes confirmés, dont 5 gardes, dans 2 familles");
+  });
+
+  it("le trousseau coche les conditions de chaque clé, sans onglets de parcours", () => {
+    const r = read("src/components/keys/Rewards.tsx");
+    expect(r).toContain("trousseau-conditions-");
+    expect(r).not.toContain("trousseau-path-");
   });
 
   it("le grade du propriétaire s'affiche sur la carte de recherche et la photo de l'annonce", () => {

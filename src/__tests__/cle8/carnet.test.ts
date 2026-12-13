@@ -26,8 +26,8 @@ describe("textes du carnet", () => {
   it("progression et palier suivant", () => {
     expect(gradeProgress(g())).toBeGreaterThan(0);
     expect(gradeProgress(g({ level: 6, points: 9000 }))).toBe(100);
-    expect(nextGradeShort(g())).toBe("73 points avant Figure du quartier");
-    expect(nextGradeLine(g())).toBe("Encore 73 points et 1 semaine active de plus pour devenir Figure du quartier.");
+    expect(nextGradeShort(g())).toBe("23 points avant Figure du quartier");
+    expect(nextGradeLine(g())).toBe("Encore 23 points et 2 gestes confirmés de plus pour devenir Figure du quartier.");
     expect(nextGradeLine(g({ level: 6 }))).toContain("clé de la ville");
   });
 
