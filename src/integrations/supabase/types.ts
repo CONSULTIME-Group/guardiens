@@ -11373,6 +11373,7 @@ export type Database = {
         Row: {
           animals: number | null
           breeds: number | null
+          since: string | null
           user_id: string | null
         }
         ComputedFields: never
