@@ -96,12 +96,20 @@ export default function KeysTour({ level, ready }: { level: number; ready: boole
     if (!el) return;
     const mobile = (() => { try { return window.matchMedia(MOBILE_QUERY).matches; } catch { return false; } })();
     const offset = mobile ? 72 : 96;
-    const y = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top: Math.max(0, y), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    const bring = (behavior: ScrollBehavior) => {
+      const target = document.querySelector(step.target) as HTMLElement | null;
+      if (!target) return;
+      const top = target.getBoundingClientRect().top;
+      // Lot LANC1b : la page peut encore se construire au premier passage
+      // (images, blocs lus après coup) ; on recadre tant que le bloc est loin.
+      if (Math.abs(top - offset) > 24) window.scrollTo({ top: Math.max(0, top + window.scrollY - offset), behavior });
+    };
+    bring(prefersReducedMotion() ? "auto" : "smooth");
     void trackEvent("keys_tour_step", { metadata: { step: index + 1, key: step.key } });
     const t1 = window.setTimeout(measure, 60);
-    const t2 = window.setTimeout(measure, 450);
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+    const t2 = window.setTimeout(() => { bring("auto"); measure(); }, 650);
+    const t3 = window.setTimeout(() => { bring("auto"); measure(); }, 1400);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); window.clearTimeout(t3); };
   }, [active, ended, step, index, measure]);
 
   useEffect(() => {
@@ -183,9 +191,15 @@ export default function KeysTour({ level, ready }: { level: number; ready: boole
   if (!step) return null;
 
   const { w: vw, h: vh, mobile } = viewport;
-  const spot = rect && vw ? spotlightRect(rect, vw, vh, bubbleH, mobile) : null;
   const bw = Math.min(380, vw - 32);
-  const place = spot && !mobile ? bubblePlacement(spot, vw, vh, bw, bubbleH) : null;
+  let spot = rect && vw ? spotlightRect(rect, vw, vh, bubbleH, mobile) : null;
+  let place = spot && !mobile ? bubblePlacement(spot, vw, vh, bw, bubbleH) : null;
+  // Lot LANC1b : bloc plus haut que l'écran à l'ordinateur, la zone éclairée
+  // s'arrête au-dessus de la bulle au lieu de passer dessous.
+  if (rect && spot && place?.side === "inside") {
+    spot = spotlightRect(rect, vw, vh, bubbleH + 16, true);
+    place = bubblePlacement(spot, vw, vh, bw, bubbleH);
+  }
 
   const dots = (
     <span aria-hidden="true" className="inline-flex items-center gap-[5px]">
@@ -237,13 +251,13 @@ export default function KeysTour({ level, ready }: { level: number; ready: boole
   return createPortal(
     <div className="fixed inset-0 z-[80]" data-testid="keys-tour">
       {/* Le voile arrête les clics sur la page pendant la visite. */}
-      <div aria-hidden="true" className="absolute inset-0" style={spot ? undefined : { background: "rgba(29,27,22,0.58)" }} />
+      <div aria-hidden="true" className="absolute inset-0" style={spot ? undefined : { background: "rgba(29,27,22,0.64)" }} />
       {spot && (
         <div
           aria-hidden="true"
           data-testid="keys-tour-spotlight"
           className="pointer-events-none fixed rounded-[24px] transition-all duration-300 motion-reduce:transition-none"
-          style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height, boxShadow: "0 0 0 3000px rgba(29,27,22,0.58)", outline: "3px solid #E8C77A" }}
+          style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height, boxShadow: "0 0 0 3000px rgba(29,27,22,0.64)", outline: "3px solid #E8C77A" }}
         />
       )}
       {bubble}
