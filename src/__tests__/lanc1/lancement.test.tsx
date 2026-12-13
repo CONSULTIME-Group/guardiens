@@ -119,7 +119,7 @@ describe("LANC1 : email et envoi", () => {
   it("send-mass-email lit grade et points au lancement, la campagne est prête dans l'admin", () => {
     const f = read("supabase/functions/send-mass-email/index.ts");
     expect(f).toContain('const LANCEMENT_CLES_TEMPLATE = "lancement-les-cles"');
-    expect(f).toContain('.from("keys_grade_stats").select("user_id, level, points")');
+    expect(f).toContain('.from("keys_grade_stats").select("user_id, level, points").in("user_id", ids.slice(i, i + IN_CHUNK))');
     expect(f).toContain("{ level: 1, points: 0 }");
     const admin = read("src/pages/admin/AdminMassEmails.tsx");
     expect(admin).toContain('key: "lancement_les_cles"');
