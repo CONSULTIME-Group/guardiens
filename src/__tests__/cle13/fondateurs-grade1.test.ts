@@ -27,3 +27,11 @@ describe("CLE13 : ménagerie datée et objectif du grade 1", () => {
     expect(sql).toMatch(/REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE public\.member_menagerie_public FROM anon, authenticated/);
   });
 });
+
+describe("CLE13b : repère d'expérience (décision du 13/12)", () => {
+  it("le jeu parle d'expérience, jamais de confiance garantie", () => {
+    for (const f of ["src/pages/GradesGuardiens.tsx", "src/lib/keysCarnet.ts", "src/components/keys/Rewards.tsx", "src/lib/keysLaunch.ts"]) {
+      expect(readFileSync(f, "utf8")).not.toMatch(/repère de confiance|portent la confiance/);
+    }
+  });
+});

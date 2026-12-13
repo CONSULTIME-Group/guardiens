@@ -4,7 +4,7 @@
  * et calculs de la page /recompenses.
  *
  * La page s'appelle « Mes récompenses ». Elle dit d'abord à quoi elle sert,
- * puis se lit en trois temps : mon grade (un repère de confiance visible des
+ * puis se lit en trois temps : mon grade (un repère d'expérience visible des
  * membres), gagner des points (barème, idées de la semaine, coin), ma
  * collection (ménagerie, carte de France, cartes).
  */
