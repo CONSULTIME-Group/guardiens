@@ -205,8 +205,8 @@ await db.exec(`UPDATE public.feature_flags SET enabled = true WHERE key = 'sorti
 await as(MARTINE);
 const velo = await one(`
   INSERT INTO public.outings(organizer_id, title, category, starts_at, place_kind, place_label, city, postal_code, capacity, reserved)
-  VALUES ($1, 'Balade à vélo', 'velo', '2037-12-13 09:00:00+00', 'public', 'Berges du Rhône', 'Lyon', '69007', 8, 1) RETURNING *`, [MARTINE]);
-assert.equal((await one(`SELECT public.outing_when_label('2037-12-13 09:00:00+00') AS l`)).l, 'Dimanche 13 décembre, 10 h');
+  VALUES ($1, 'Balade à vélo', 'velo', '2027-12-12 09:00:00+00', 'public', 'Berges du Rhône', 'Lyon', '69007', 8, 1) RETURNING *`, [MARTINE]);
+assert.equal((await one(`SELECT public.outing_when_label('2027-12-12 09:00:00+00') AS l`)).l, 'Dimanche 12 décembre, 10 h');
 assert.equal((await one(`SELECT public.outing_when_label('2026-08-01 16:30:00+00') AS l`)).l, 'Samedi 1er août, 18 h 30');
 await as(KARIM);
 await db.query(`SELECT public.outing_join($1, 'lien')`, [velo.id]);
@@ -216,7 +216,7 @@ let mails = await queued(`defer_reason = 'outing_joined'`);
 assert.equal(mails.length, 2);
 assert.equal(mails.every((m) => m.recipient_email === 'martine@fixture.test' && m.template_name === 'outing-update'), true);
 assert.equal(mails.some((m) => m.template_data.subject === 'Karim vient à votre sortie'), true);
-assert.equal(mails[0].template_data.whenWhere, 'Dimanche 13 décembre, 10 h · Berges du Rhône');
+assert.equal(mails[0].template_data.whenWhere, 'Dimanche 12 décembre, 10 h · Berges du Rhône');
 assert.match(mails[0].template_data.link, /^https:\/\/guardiens\.fr\/sorties\/balade-a-velo-[0-9a-f]{8}$/);
 // Une place libérée puis reprise par le même membre : un seul email.
 await db.query(`SELECT public.outing_leave($1)`, [velo.id]);
@@ -227,17 +227,17 @@ passed.push('emails : une inscription prévient l\'organisateur, une fois par in
 await as(MARTINE);
 await db.query(`UPDATE public.outings SET description = 'Allure tranquille.' WHERE id = $1`, [velo.id]);
 assert.equal((await queued(`defer_reason = 'outing_changed'`)).length, 0);
-await db.query(`UPDATE public.outings SET starts_at = '2037-12-13 13:00:00+00' WHERE id = $1`, [velo.id]);
+await db.query(`UPDATE public.outings SET starts_at = '2027-12-12 13:00:00+00' WHERE id = $1`, [velo.id]);
 mails = await queued(`defer_reason = 'outing_changed'`);
 assert.deepEqual(mails.map((m) => m.recipient_email), ['karim@fixture.test', 'lea@fixture.test'].sort((a, b) => (mails.find((m) => m.recipient_email === a).idempotency_key < mails.find((m) => m.recipient_email === b).idempotency_key ? -1 : 1)));
-assert.equal(mails[0].template_data.whenWhere, 'Dimanche 13 décembre, 14 h · Berges du Rhône');
+assert.equal(mails[0].template_data.whenWhere, 'Dimanche 12 décembre, 14 h · Berges du Rhône');
 passed.push('emails : un changement de jour prévient chaque inscrit, pas un changement de texte');
 
 // Rappel : la veille, à partir de 18 h à Paris, une seule fois.
-assert.equal((await one(`SELECT public.outing_enqueue_reminders('2037-12-12 16:30:00+00') AS n`)).n, 0);
-assert.equal((await one(`SELECT public.outing_enqueue_reminders('2037-12-11 18:00:00+00') AS n`)).n, 0);
-assert.equal((await one(`SELECT public.outing_enqueue_reminders('2037-12-12 17:05:00+00') AS n`)).n, 3);
-assert.equal((await one(`SELECT public.outing_enqueue_reminders('2037-12-12 18:05:00+00') AS n`)).n, 0);
+assert.equal((await one(`SELECT public.outing_enqueue_reminders('2027-12-11 16:30:00+00') AS n`)).n, 0);
+assert.equal((await one(`SELECT public.outing_enqueue_reminders('2027-12-10 18:00:00+00') AS n`)).n, 0);
+assert.equal((await one(`SELECT public.outing_enqueue_reminders('2027-12-11 17:05:00+00') AS n`)).n, 3);
+assert.equal((await one(`SELECT public.outing_enqueue_reminders('2027-12-11 18:05:00+00') AS n`)).n, 0);
 mails = await queued(`defer_reason = 'outing_reminder'`);
 assert.equal(mails.length, 3);
 assert.equal(mails.every((m) => m.template_data.subject === 'Demain : Balade à vélo'), true);
