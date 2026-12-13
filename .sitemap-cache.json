@@ -2,8 +2,8 @@
   "version": 4,
   "sources": {
     "breed_profiles": {
-      "head": "2026-08-19T19:06:57.126227+00:00|81",
-      "fetchedAt": "2026-10-14T09:50:39.484Z"
+      "head": "2026-11-30T07:51:50.498668+00:00|83",
+      "fetchedAt": "2026-12-13T12:05:49.016Z"
     },
     "seo_city_pages": {
       "head": "2026-11-08T23:30:02.223588+00:00|172",
@@ -14,133 +14,137 @@
       "fetchedAt": "2026-10-14T09:50:39.489Z"
     },
     "public_animal_associations_v2": {
-      "head": "2026-11-15T18:06:15.411465+00:00|33",
-      "fetchedAt": "2026-11-15T19:29:03.532Z"
+      "head": "2026-12-12T21:52:12.156697+00:00|33",
+      "fetchedAt": "2026-12-13T12:05:48.920Z"
     },
     "articles": {
       "head": "2026-11-12T11:40:12.146425+00:00|134",
       "fetchedAt": "2026-11-13T07:34:59.631Z"
     },
     "city_guides": {
-      "head": "2026-11-15T00:25:06.478102+00:00|123",
-      "fetchedAt": "2026-11-15T19:29:03.531Z"
+      "head": "2026-12-12T11:26:08.883445+00:00|142",
+      "fetchedAt": "2026-12-13T12:05:49.141Z"
     },
     "seo_department_pages_v2": {
-      "head": "2026-11-15T04:07:00.186497+00:00|103#2026-11-15T04:05:00.426499+00:00|172",
-      "fetchedAt": "2026-11-15T19:29:03.537Z"
+      "head": "2026-12-13T04:07:00.612418+00:00|103#2026-12-13T04:05:04.675152+00:00|172",
+      "fetchedAt": "2026-12-13T12:05:49.021Z"
     },
     "seo_city_pages_v2": {
-      "head": "2026-11-15T04:05:00.426499+00:00|172",
-      "fetchedAt": "2026-11-15T19:29:03.542Z"
+      "head": "2026-12-13T04:05:04.675152+00:00|172",
+      "fetchedAt": "2026-12-13T12:05:48.935Z"
+    },
+    "articles_v2": {
+      "head": "2026-12-12T11:41:04.84357+00:00|144",
+      "fetchedAt": "2026-12-13T12:05:48.950Z"
     }
   },
   "entries": {
     "breed_profiles": [
       {
         "loc": "/races/cat-burmese",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/horse-ane-du-cotentin",
-        "lastmod": "2026-04-26",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-british-shorthair",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-berger-australien",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-siamois",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-sacre-de-birmanie",
-        "lastmod": "2026-04-29",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-golden-retriever",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-bouledogue-francais",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-akita-inu",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-bichon-frise",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-teckel",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-epagneul-breton",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-cane-corso",
-        "lastmod": "2026-08-19",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-teckel-nain",
-        "lastmod": "2026-08-19",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-bombay",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-springer-anglais",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-carlin",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-ecaille-de-tortue",
-        "lastmod": "2026-07-23",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
@@ -152,79 +156,79 @@
       },
       {
         "loc": "/races/dog-cocker-anglais",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-border-collie",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-oriental",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-rottweiler",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-jack-russell",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-berger-de-l-atlas",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-berger-allemand",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-beauceron",
-        "lastmod": "2026-05-05",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-staffordshire-bull-terrier",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-bleu-de-russe",
-        "lastmod": "2026-04-22",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/horse-appaloosa",
-        "lastmod": "2026-08-19",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-scottish-fold",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-persan",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
@@ -236,265 +240,283 @@
       },
       {
         "loc": "/races/cat-europeen",
-        "lastmod": "2026-05-05",
+        "lastmod": "2026-11-30",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/races/dog-spitz-japonais",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/rodent-rat",
-        "lastmod": "2026-05-01",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-turc-de-van",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-dalmatien",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-devon-rex",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-berger-hollandais",
-        "lastmod": "2026-08-19",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-terre-neuve",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-cocker-americain",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-whippet",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-labrador-retriever",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-ragdoll",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-bengal",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-setter-anglais",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/horse-merens",
-        "lastmod": "2026-04-26",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-yorkshire-terrier",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-husky-siberien",
-        "lastmod": "2026-04-29",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-bouvier-bernois",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-caniche",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-bichon-maltais",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-boxer",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-bouledogue-anglais",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/farm_animal-poules-marans",
-        "lastmod": "2026-04-26",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-saint-bernard",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-berger-roumain",
-        "lastmod": "2026-08-19",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-beagle",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-malamute-d-alaska",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-setter-irlandais",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-basset-hound",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/farm_animal-poule-pondeuse",
-        "lastmod": "2026-08-19",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-american-staffordshire-terrier",
-        "lastmod": "2026-08-19",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-berger-belge-tervueren",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-sphynx",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/races/nac-lapin",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-shiba-inu",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-cornish-rex",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-dogue-allemand",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-maine-coon",
-        "lastmod": "2026-04-22",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-savannah",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-chihuahua",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-shih-tzu",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-cavalier-king-charles",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/races/bird-gris-du-gabon",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-chartreux",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-berger-belge-malinois",
-        "lastmod": "2026-06-08",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/cat-abyssin",
-        "lastmod": "2026-06-12",
+        "lastmod": "2026-11-30",
         "changefreq": "monthly",
         "priority": "0.6"
       },
       {
         "loc": "/races/dog-berger-creole",
-        "lastmod": "2026-07-23",
+        "lastmod": "2026-11-29",
         "changefreq": "monthly",
         "priority": "0.6"
       }
@@ -2158,7 +2180,7 @@
         "changefreq": "monthly",
         "priority": "0.7",
         "_name": "On The Green Road",
-        "_summary": "Voyages locaux à pied, à vélo ou en train, festival du voyage engagé et projets citoyens à Lyon.",
+        "_summary": "Voyage engagé, média citoyen, initiations au bivouac et Festival du Voyage Engagé à Lyon.",
         "_city": "Lyon",
         "_dept": "Rhône"
       },
@@ -3041,8 +3063,20 @@
     ],
     "city_guides": [
       {
+        "loc": "/guides/pabu",
+        "lastmod": "2026-11-30",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/classun",
         "lastmod": "2026-10-21",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/toulon",
+        "lastmod": "2026-12-04",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -3059,6 +3093,12 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/la-cadiere-d-azur",
+        "lastmod": "2026-12-09",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/oyonnax",
         "lastmod": "2026-10-14",
         "changefreq": "weekly",
@@ -3067,6 +3107,12 @@
       {
         "loc": "/guides/caluire-et-cuire",
         "lastmod": "2026-10-14",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/frejus",
+        "lastmod": "2026-11-29",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -3085,6 +3131,12 @@
       {
         "loc": "/guides/saint-marcel-les-valence",
         "lastmod": "2026-10-14",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/rouen",
+        "lastmod": "2026-11-26",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -3167,6 +3219,12 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/verrens-arvey",
+        "lastmod": "2026-11-26",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/quissac-en-quercy",
         "lastmod": "2026-11-02",
         "changefreq": "weekly",
@@ -3197,14 +3255,32 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/puycelsi",
+        "lastmod": "2026-11-19",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/gex",
         "lastmod": "2026-10-14",
         "changefreq": "weekly",
         "priority": "0.7"
       },
       {
+        "loc": "/guides/bourg-sainte-marie",
+        "lastmod": "2026-12-05",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/massat",
         "lastmod": "2026-10-19",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/arles",
+        "lastmod": "2026-11-28",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -3217,6 +3293,12 @@
       {
         "loc": "/guides/montelimar",
         "lastmod": "2026-10-14",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/le-tuzan",
+        "lastmod": "2026-11-20",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -3377,8 +3459,20 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/pirae",
+        "lastmod": "2026-12-04",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/lyon",
         "lastmod": "2026-10-14",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/cezac",
+        "lastmod": "2026-12-01",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -3413,6 +3507,12 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/andernos-les-bains",
+        "lastmod": "2026-11-29",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/saint-didier-au-mont-d-or",
         "lastmod": "2026-10-14",
         "changefreq": "weekly",
@@ -3427,6 +3527,12 @@
       {
         "loc": "/guides/plouescat",
         "lastmod": "2026-10-14",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/la-colle-sur-loup",
+        "lastmod": "2026-11-28",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -3473,6 +3579,12 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/begles",
+        "lastmod": "2026-12-07",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/brassac",
         "lastmod": "2026-11-07",
         "changefreq": "weekly",
@@ -3515,6 +3627,12 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/saillans",
+        "lastmod": "2026-11-19",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/licq-atherey",
         "lastmod": "2026-10-14",
         "changefreq": "weekly",
@@ -3541,6 +3659,12 @@
       {
         "loc": "/guides/sonnaz",
         "lastmod": "2026-10-14",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/malemort-sur-correze",
+        "lastmod": "2026-11-20",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -3665,6 +3789,12 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/bouguenais",
+        "lastmod": "2026-11-26",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/saint-priest",
         "lastmod": "2026-10-14",
         "changefreq": "weekly",
@@ -3739,6 +3869,12 @@
       {
         "loc": "/guides/beaujolais",
         "lastmod": "2026-10-14",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/saint-astier",
+        "lastmod": "2026-11-24",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -4204,97 +4340,97 @@
     "seo_city_pages_v2": [
       {
         "loc": "/house-sitting/bourg-saint-maurice",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/pantin",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/rosny-sous-bois",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/paris",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/dijon",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/lyon",
-        "lastmod": null,
+        "lastmod": "2026-12-07",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/bagneux",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/aulnay-sous-bois",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/ivry-sur-seine",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/aubagne",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/vaulx-en-velin",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/hyeres",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-didier-au-mont-d-or",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/alfortville",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/beaujolais",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/tourcoing",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
@@ -4306,91 +4442,91 @@
       },
       {
         "loc": "/house-sitting/megeve",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/nancy",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/brest",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/carcassonne",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/metz",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/boulogne-billancourt",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/annecy",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/evreux",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/bastia",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/orleans",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/beziers",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/livry-gargan",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/le-blanc-mesnil",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-maur-des-fosses",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/pau",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
@@ -4408,127 +4544,127 @@
       },
       {
         "loc": "/house-sitting/calais",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-brieuc",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/nantes",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/champigny-sur-marne",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/argenteuil",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/chateauroux",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/massy",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/bourges",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/vincennes",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/le-tampon",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/monts-du-lyonnais",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/compiegne",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/fontenay-sous-bois",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/bobigny",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/montpellier",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/amiens",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/mantes-la-jolie",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/le-havre",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/levallois-perret",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/besancon",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/drancy",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
@@ -4540,25 +4676,25 @@
       },
       {
         "loc": "/house-sitting/meaux",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-andre",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/narbonne",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/chamonix",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
@@ -4570,127 +4706,127 @@
       },
       {
         "loc": "/house-sitting/la-rochelle",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/reims",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/villejuif",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-herblain",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/rueil-malmaison",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-quentin",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/caen",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/vitry-sur-seine",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/mulhouse",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/colombes",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/valence",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/blois",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/versailles",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/dunkerque",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/cagnes-sur-mer",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/grenoble",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/roubaix",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-denis-reunion",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/beauvais",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-denis",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-etienne",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
@@ -4702,355 +4838,355 @@
       },
       {
         "loc": "/house-sitting/toulouse",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/venissieux",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/tours",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/rennes",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/avignon",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/fort-de-france",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/choisy-le-roi",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-paul",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/cholet",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/clichy",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/cannes",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/caluire-et-cuire",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/clamart",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/pessac",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/nimes",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/lorient",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/sevran",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/issy-les-moulineaux",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/poitiers",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/noumea",
-        "lastmod": null,
+        "lastmod": "2026-12-07",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/bondy",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/nice",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/montreuil",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-pierre",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/la-seyne-sur-mer",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/chalons-en-champagne",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/arles",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-nazaire",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/noisy-le-sec",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/suresnes",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/laval",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/charleville-mezieres",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/belfort",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/villeurbanne",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/cergy",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/vannes",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/ecully",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/marseille",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/aubervilliers",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/garges-les-gonesse",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/talence",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-louis",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/epinay-sur-seine",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/saint-malo",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/tassin-la-demi-lune",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/evry-courcouronnes",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/le-mans",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/perpignan",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/gennevilliers",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/maisons-alfort",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/troyes",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/neuilly-sur-seine",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/brive-la-gaillarde",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/bordeaux",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/merignac",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/bayonne",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/villeneuve-d-ascq",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/rouen",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/antony",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
@@ -5062,159 +5198,743 @@
       },
       {
         "loc": "/house-sitting/noisy-le-grand",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/strasbourg",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/toulon",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/courbevoie",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/chelles",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/creteil",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/antibes",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/puteaux",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/limoges",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/cherbourg-en-cotentin",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/angers",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/aix-en-provence",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/albi",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/sartrouville",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/chambery",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/asnieres-sur-seine",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/frejus",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/quimper",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/sarcelles",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/clermont-ferrand",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/lille",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/salon-de-provence",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/nanterre",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/tahiti",
-        "lastmod": null,
+        "lastmod": "2026-12-07",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/niort",
-        "lastmod": null,
+        "lastmod": "2026-11-15",
         "changefreq": "weekly",
         "priority": "0.8"
       },
       {
         "loc": "/house-sitting/ajaccio",
-        "lastmod": null,
+        "lastmod": "2026-11-16",
         "changefreq": "weekly",
         "priority": "0.8"
+      }
+    ],
+    "articles_v2": [
+      {
+        "loc": "/actualites/regles-uno-feuille-de-score",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/chantier-participatif-low-tech-participer-lancer-projet",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/jardinage-entraide-quartier-annecy",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/creer-profil-gardien-attractif",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/pet-sitting-lyon-ouest-lyonnais",
+        "lastmod": "2026-11-24",
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/regles-rami-feuille-de-score",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garder-une-maison-ce-n-est-pas-garder-un-animal",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/securiser-maison-absence-prolongee",
+        "lastmod": "2026-11-24",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/house-sitting-aix-les-bains",
+        "lastmod": "2026-11-16",
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/ou-faire-garder-chien-lyon-vacances",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/apprendre-menuiserie-permaculture-ecoconstruction-gratuitement",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/pet-sitting-valence-drome",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/house-sitting-cadre-juridique-france",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/abandon-animaux-france-chiffres-causes",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/pet-sitting-villeurbanne",
+        "lastmod": "2026-11-16",
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/gerer-animaux-difficiles-garde",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/pet-sitting-saint-etienne-loire",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/choisir-gardien-bons-criteres",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/arroser-plantes-pendant-vacances-guide",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/pet-sitting-venissieux",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/francais-etranger-garde-maison-france",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/premiers-pas-sur-guardiens",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/rediger-bonne-annonce-house-sitting",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/comment-fonctionne-guardiens-et-le-house-sitting-entre-particuliers",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.9"
+      },
+      {
+        "loc": "/actualites/house-sitting-auvergne-rhone-alpes",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/regles-belote-feuille-de-score",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/vacances-longues-garde-animal-2-semaines",
+        "lastmod": "2026-12-08",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/bien-etre-animal-pendant-absence",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/house-sitting-ete-aura-guide",
+        "lastmod": "2026-11-16",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/arroser-plantes-vacances-lyon",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/pet-sitting-clermont-ferrand",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/jardinage-entraide-quartier-lyon",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/le-mois-sur-guardiens-novembre-2026",
+        "lastmod": "2026-12-04",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/veterinaire-urgence-lyon-guide",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/regles-poker-feuille-de-score",
+        "lastmod": "2026-12-02",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/c-est-quoi-le-house-sitting",
+        "lastmod": "2026-12-07",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/petites-missions-entraide-guardiens",
+        "lastmod": "2026-12-04",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/se-sentir-utile-pres-de-chez-soi",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garde-maison-animaux-tahiti",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/jardinage-entraide-locale-grenoble",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/s-absenter-avec-animal-guide-solutions-2026",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/devenir-gardien-maison-etranger",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/parcs-balades-chiens-annecy-guide",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/pet-sitting-grenoble-chartreuse",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/house-sitting-week-end-court-sejour-aura",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/checklist-partir-vacances-animaux",
+        "lastmod": "2026-12-08",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/gerer-imprevu-pendant-garde",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/chantier-participatif-projet-collectif-cadre-legal",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/veterinaire-urgence-grenoble-isere",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/garde-ferme-animaux-monts-du-lyonnais",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/grille-yams-a-imprimer-regles",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/voyager-gratuitement-france-house-sitting",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/house-sitting-haute-savoie-annecy-megeve",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/commodat-garde-guardiens",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/chien-reactif-agressif-garde-solutions",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/entretenir-jardin-pendant-absence",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/meilleures-villes-vivre-chien-autour-lyon",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/garde-animaux-croix-rousse-lyon",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/pension-chien-alternatives-guide",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garde-animaux-haute-savoie-guide",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/organiser-une-sortie-a-plusieurs",
+        "lastmod": "2026-12-04",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garde-animaux-savoie-guide",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/arroser-plantes-vacances-grenoble",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/regles-skyjo-feuille-de-score",
+        "lastmod": "2026-12-03",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/comment-devenir-home-sitter-france-guide-debutant",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.9"
+      },
+      {
+        "loc": "/actualites/pet-sitting-lyon-guide-complet",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/house-sitting-noel-fetes-fin-annee",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garde-kaz-house-sitting-la-reunion",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/bouledogue-francais-guide-race-complet",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/echange-reciproque-garde-maison-expatries",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/idees-coups-de-main-entraide-pres-de-chez-soi",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/reussir-premiere-garde-house-sitting",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garde-chien-faire-garder-son-chien",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/parcs-balades-chiens-grenoble-guide",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/garde-chat-presquile-lyon",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/oser-demander-coup-de-main-pres-de-chez-soi",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/devenir-gardien-pro-animalier",
+        "lastmod": "2026-11-24",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/temoignage-premiere-garde-auvergne",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/devenir-gardien-urgence-guardiens",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garde-chat-domicile-lyon",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garde-animaux-vacances-hiver",
+        "lastmod": "2026-12-08",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/technologie-recreer-lien-pres-de-chez-soi",
+        "lastmod": "2026-11-16",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/veterinaire-urgence-annecy-haute-savoie",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/garde-maison-animaux-nouvelle-caledonie",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/parcs-chiens-lyon-guide-complet",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.8"
+      },
+      {
+        "loc": "/actualites/arroser-plantes-vacances-annecy",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/actualites/faire-garder-animal-pendant-hospitalisation",
+        "lastmod": "2026-12-04",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/confier-sa-maison-absence-risques",
+        "lastmod": "2026-11-24",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/regles-jeux-societe-cartes-feuilles-de-score",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/boom-pet-sitting-lyon-2026",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.9"
+      },
+      {
+        "loc": "/actualites/garde-chat-domicile-house-sitting",
+        "lastmod": "2026-11-29",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/accueillir-gardien-bonnes-pratiques",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/expat-proprietaire-faire-garder-maison-etranger",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/notre-histoire-pet-sitting-argentine-lyon",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/preparer-maison-avant-garde",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/house-sitting-hiver-montagne-savoie",
+        "lastmod": "2026-12-08",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/actualites/garde-animaux-domicile-chien-chat",
+        "lastmod": null,
+        "changefreq": "monthly",
+        "priority": "0.6"
       }
     ]
   }
