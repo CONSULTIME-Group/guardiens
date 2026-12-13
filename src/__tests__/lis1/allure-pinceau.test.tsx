@@ -122,3 +122,13 @@ describe("LIS1 · feuille de style et images", () => {
     for (const u of [...urls, "/look/neige-sol.webp", "/look/deco-branche.webp"]) expect(existsSync(resolve(root, "public" + u))).toBe(true);
   });
 });
+
+describe("LIS1c · recette mobile du 13/12", () => {
+  it("la neige d'un bouton a sa place au-dessus de lui", () => {
+    expect(css).toContain('html[data-look="pinceau"][data-season="hiver"] [data-look-btn="pinceau"] { margin-top: 24px !important; }');
+  });
+  it("au téléphone, la carte d'hiver du propriétaire rejoint la carte d'accueil", () => {
+    const card = readFileSync(resolve(root, "src/components/season/SeasonMemberCard.tsx"), "utf8");
+    expect(card).toContain('if (isLookOn() && role === "owner" && !desktop) return null;');
+  });
+});

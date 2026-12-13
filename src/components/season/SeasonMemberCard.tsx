@@ -9,7 +9,7 @@
  * Ne rend rien hors saison.
  */
 import { useState } from "react";
-import { pinceauProps } from "@/lib/lookPreview";
+import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import { Link } from "react-router-dom";
 import { trackEvent } from "@/lib/analytics";
 import { HeroSnowdrift, SnowLayer } from "@/components/season/HeroSnow";
@@ -25,6 +25,9 @@ interface Props {
 export function SeasonMemberCard({ role, desktop = false, className = "" }: Props) {
   const [dressing] = useState(() => currentDressing());
   if (!dressing) return null;
+  // Lot LIS1c : avec l'allure « pinceau », au téléphone, la carte du propriétaire rejoint la carte d'accueil
+  // (même geste, « Publier ») : une seule invitation, givrée, au lieu de deux.
+  if (isLookOn() && role === "owner" && !desktop) return null;
   const copy = SEASON_MEMBER_CARD[dressing];
   const card = copy[role];
   const gouache = SEASON_COCKPIT_ART[dressing][role === "owner" ? "owner" : "sitterAvailable"];
