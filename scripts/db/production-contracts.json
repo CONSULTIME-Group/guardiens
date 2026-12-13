@@ -2403,6 +2403,24 @@
           "sql": "SELECT has_function_privilege('authenticated', 'public.walk_sit_context(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_sit_context(uuid)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.walk_thank_from_sit(uuid, uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_thank_from_sit(uuid, uuid)', 'EXECUTE') AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_walks_notify_sit_owner') AND col_description('public.walk_thanks'::regclass, (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.walk_thanks'::regclass AND attname = 'sit_id')) LIKE 'cle11_menagerie_balades%' AS ok"
         }
       ]
+    },
+    {
+      "migration": "0142_cle11_menagerie_balades.sql",
+      "description": "Une seule échelle de grades (points et gestes confirmés), records de la ménagerie, balade en fin de garde (contexte, merci, notifications du propriétaire) (copie Lovable de 0225, mêmes contrôles)",
+      "checks": [
+        {
+          "name": "echelle_unique",
+          "sql": "SELECT (SELECT level FROM public.keys_grade_level(300, 0, 0, true, 0, false, 9)) = 1 AND (SELECT level FROM public.keys_grade_level(50, 1, 1, false, 0, false, 1)) = 2 AND (SELECT level FROM public.keys_grade_level(400, 6, 1, false, 2, false, 9)) = 4 AND (SELECT level FROM public.keys_grade_level(1000, 12, 2, false, 5, false, 9)) = 5 AND (SELECT level FROM public.keys_grade_level(2000, 25, 3, false, 10, false, 9)) = 6 AND (SELECT count(*) FROM public.keys_grade_stats WHERE level = 6) >= 2 AS ok"
+        },
+        {
+          "name": "records_menagerie",
+          "sql": "SELECT pg_get_functiondef('public.keys_my_menagerie_base()'::regprocedure) LIKE '%species_mix%' AND pg_get_functiondef('public.keys_my_menagerie_base()'::regprocedure) LIKE '%loyal%' AND pg_get_functiondef('public.keys_my_menagerie()'::regprocedure) LIKE '%keys_my_menagerie_base()%' AND pg_get_functiondef('public.keys_my_menagerie()'::regprocedure) LIKE '%farthest%' AND NOT has_function_privilege('authenticated', 'public.keys_my_menagerie_base()', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "balade_fin_de_garde",
+          "sql": "SELECT has_function_privilege('authenticated', 'public.walk_sit_context(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_sit_context(uuid)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.walk_thank_from_sit(uuid, uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.walk_thank_from_sit(uuid, uuid)', 'EXECUTE') AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_walks_notify_sit_owner') AND col_description('public.walk_thanks'::regclass, (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.walk_thanks'::regclass AND attname = 'sit_id')) LIKE 'cle11_menagerie_balades%' AS ok"
+        }
+      ]
     }
   ]
 }
