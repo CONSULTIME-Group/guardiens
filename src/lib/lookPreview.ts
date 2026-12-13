@@ -11,10 +11,11 @@ import { isValidElement, type ReactNode } from "react";
  *  - en hiver, la neige peinte dans le bouton, le sol de neige au bas du hero,
  *    le lavis givré des cartes d'accueil, la branche et les flocons de l'accueil.
  *
- * LOOK_LIVE reste fermé tant que Jérémie n'a pas validé l'aperçu sur son téléphone :
- * ?pinceau=1 ouvre l'aperçu pour l'onglet, ?pinceau=off le retire.
+ * Lot LIS4 (13/12/2026, 23 h 47, « Ok go » de Jérémie après la recette de LIS3 sur son téléphone) :
+ * LOOK_LIVE ouvert, l'allure est servie à tous. ?pinceau=off la retire pour l'onglet (comparaison),
+ * ?pinceau=1 la remet. Pour revenir au site d'avant pour tous, repasser LOOK_LIVE à faux.
  */
-export const LOOK_LIVE = false;
+export const LOOK_LIVE = true;
 
 export const LOOK_PREVIEW_KEY = "guardiens_look_preview";
 export type LookPreview = "on" | "off";

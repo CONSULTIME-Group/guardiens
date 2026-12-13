@@ -17,7 +17,7 @@ import ensemble from "@/assets/aquarelles/univers-ensemble-320.webp";
  * https://claude.ai/artifact/LGSuGz8vnMmcFQ4nk7guZo) : au téléphone, sous la carte d'accueil,
  * les autres portes du tableau de bord en lignes illustrées (aquarelle détourée, titre en Playfair,
  * une ligne de contexte), puis « Voir plus » qui déplie le reste du tableau de bord.
- * Rendu seulement avec l'allure « pinceau » (aperçu ?pinceau=1 tant que LOOK_LIVE est fermé).
+ * Rendu seulement avec l'allure « pinceau » (ouverte à tous depuis LIS4, ?pinceau=off pour comparer).
  */
 export type { AussiRow };
 export const AUSSI_TITLE = "Aussi pour vous";
