@@ -20,38 +20,24 @@ export const CARNET_LABEL = "Centre de récompenses";
  * plaît, go » de Jérémie) : la page se lit en quatre blocs, la valeur d'abord.
  */
 export const REWARDS_INTRO =
-  "Chaque garde, coup de main ou avis vous rapporte des points. Les points font monter votre grade, celui que les membres voient à côté de votre prénom.";
+  "Vos gestes rapportent des points. Points et gestes confirmés font monter votre grade, affiché à côté de votre prénom.";
 
-/** Lot CLE10b (retour du 13/12 : « on ne sait plus comment obtenir des points, ni à quoi ils servent ») : trois repères sous le titre. */
-export const HOW_IT_WORKS: ReadonlyArray<{ key: string; title: string; text: string; href: string; link: string }> = [
-  {
-    key: "gagner",
-    title: "Gagner des points",
-    text: "Une garde réalisée rapporte 30 points, un avis 10, un coup de main 15, une première annonce 40. Trois gestes proposés chaque semaine ajoutent un bonus.",
-    href: "#guide-points",
-    link: "Tout le barème",
-  },
-  {
-    key: "grade",
-    title: "Monter en grade",
-    text: "Chaque clé demande des points et des gestes confirmés par d'autres membres : une garde notée, un coup de main réalisé, une sortie tenue, une balade publiée. Les deux comptent, de Nouvelle tête à Maire de cœur.",
-    href: "#trousseau",
-    link: "Voir les six clés",
-  },
-  {
-    key: "servir",
-    title: "À quoi ça sert",
-    text: "Votre grade s'affiche à côté de votre prénom, sur votre profil, vos candidatures et vos annonces : un repère de confiance pour les autres membres. Cartes, timbres et ménagerie se montrent sur votre profil, pour le plaisir.",
-    href: "#album",
-    link: "Voir ma collection",
-  },
+/**
+ * Lot CLE12 (13/12/2026, audit claude/lots/audit-centre-recompenses-13-decembre-2026.md,
+ * maquettes « Proposition CLE12 », « ok go » de Jérémie) : trois liens courts
+ * sous l'intro à la place des trois blocs de texte, le grade au premier écran.
+ */
+export const REWARDS_LINKS: ReadonlyArray<{ key: string; href: string; label: string }> = [
+  { key: "cles", href: "#trousseau", label: "Les six clés" },
+  { key: "points", href: "#guide-points", label: "Le guide des points" },
+  { key: "collection", href: "#album", label: "Ma collection" },
 ];
 
 /** Sous le trousseau. */
 export const GRADE_RULE =
-  "Un geste confirmé, c'est une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue ou une balade publiée.";
+  "Un geste confirmé : une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue, ou une balade publiée après relecture.";
 export const TROUSSEAU_SUB =
-  "Six clés, de Nouvelle tête à Maire de cœur, les mêmes pour les gardiens et les propriétaires. Chaque clé demande ses points et ses gestes confirmés.";
+  "Six clés, les mêmes pour les gardiens et les propriétaires. Chaque clé demande ses points et ses gestes confirmés.";
 
 /** Sous l'aperçu du profil. */
 export const PROFILE_PREVIEW_NOTE = "Vos points restent visibles de vous seul.";
@@ -100,9 +86,13 @@ export function nextGradeLine(g: MyGrade): string | null {
   const next = nextGrade(g);
   if (!next) return "Vous avez la clé de la ville : le plus haut grade de Guardiens.";
   const title = gradeTitle(next.level, g.commune);
-  if ((g.level || 1) <= 1) return "Profil complet et identité vérifiée : vous devenez Visage connu, et votre grade s'affiche sur votre profil.";
-  const pts = next.pointsLeft > 0 ? `Encore ${fmt(next.pointsLeft)} point${next.pointsLeft > 1 ? "s" : ""}` : "Vos points sont là";
-  return `${pts}${next.extra ? ` et ${next.extra}` : ""} pour devenir ${title}.`;
+  // Lot CLE12 : la phrase suit la règle réelle à tous les niveaux (points et gestes confirmés).
+  if (next.pointsLeft > 0) {
+    return `Encore ${fmt(next.pointsLeft)} point${next.pointsLeft > 1 ? "s" : ""}${next.extra ? ` et ${next.extra}` : ""} pour devenir ${title}.`;
+  }
+  if (!next.extra) return `${title} vous attend.`;
+  const extra = next.extra === "1 geste confirmé de plus" ? "Un geste confirmé, et" : `${capitalize(next.extra)} et`;
+  return `Vos points sont là. ${extra} vous devenez ${title}.`;
 }
 
 /** Libellé accessible de la pastille de l'en-tête. */
@@ -171,7 +161,8 @@ const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n > 1 ? ma
 const crit = (key: GradeCriterion["key"], label: string, current: number, target: number, hint = ""): GradeCriterion => {
   const cur = Math.max(0, Math.min(current, target));
   const left = target - cur;
-  return { key, label, current: cur, target, rest: left <= 0 ? "C'est fait" : `${fmt(left)} de plus${hint ? `, ${hint}` : ""}` };
+  // Lot CLE12 : les points s'affichent à leur vraie valeur (60 / 50), les autres critères plafonnent à la cible.
+  return { key, label, current: key === "points" ? Math.max(0, current) : cur, target, rest: left <= 0 ? "C'est fait" : `${fmt(left)} de plus${hint ? `, ${hint}` : ""}` };
 };
 
 /**
@@ -216,7 +207,7 @@ export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray
     { code: "annonce_publiee", label: "Annonce publiée", points: 15, cap: "2 par mois" },
     { code: "guide_maison", label: "Guide de la maison", points: 15 },
     { code: "invitations_3", label: "3 gardiens proches invités", points: 10 },
-    { code: "reponse_72h", label: "Réponse à un candidat sous 72 h", points: 5 },
+    { code: "reponse_72h", label: "Réponse à un candidat sous 72 h", points: 5, cap: "5 par annonce" },
   ] },
   { title: "Candidatures", rows: [
     { code: "candidature_reponse", label: "Candidature suivie d'une réponse", points: 5, cap: "3 par semaine" },
@@ -233,18 +224,19 @@ export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray
     { code: "balade_publiee", label: "Balade publiée", points: 10, cap: "4 par mois" },
     { code: "balade_du_chien", label: "Balade préférée du chien", points: 10 },
     { code: "sortie_rejointe", label: "Sortie rejointe", points: 5, cap: "8 par mois" },
+    { code: "merci_recu", label: "Merci reçu pour une balade", points: 1, cap: "20 par balade" },
   ] },
   { title: "Premiers pas et bonus", rows: [
     { code: "identite_verifiee", label: "Identité vérifiée", points: 30, cap: "une fois" },
     { code: "parrainage", label: "Membre parrainé qui publie ou garde", points: 25, cap: "5 par an" },
     { code: "profil_60", label: "Profil complété à 60 %", points: 20, cap: "une fois" },
     { code: "objectif_coin", label: "Défi du coin réussi", points: 20 },
-    { code: "carte_debloquee", label: "Carte gagnée", points: 10 },
+    { code: "carte_debloquee", label: "Carte gagnée", points: 10, cap: "de 10 à 30 selon la carte" },
   ] },
 ];
 
 export const WEEK_SUB =
-  "Des gestes choisis pour vous. Chacun rapporte un bonus, en plus de ses points habituels. La liste change chaque lundi.";
+  "Choisis pour vous. Chacun ajoute un bonus à ses points habituels. La liste change chaque lundi.";
 
 const seasonOf = (start: string) => {
   const season = seasonName(start).split(" ")[0] || "hiver";
@@ -263,5 +255,61 @@ export function coinBonusLine(c: { season_start: string; season_target: number; 
     return `Défi réussi : chaque membre qui a participé gagne 20 points et le timbre ${ofSeason}.`;
   }
   const end = seasonEndMonth(c.season_start);
-  return `Un défi à plusieurs. Si les membres des environs font ${c.season_target} gestes en tout${end ? ` d'ici fin ${end}` : ""} (une annonce, un coup de main, une sortie ou une balade, à moins de 15 km), chaque participant gagne 20 points et le timbre ${ofSeason}.`;
+  return `Un défi à plusieurs. Si les membres des environs font ${c.season_target} gestes en tout${end ? ` d'ici fin ${end}` : ""} (une annonce, un coup de main, une sortie, une balade ou une question, à moins de 15 km), chaque participant gagne 20 points et le timbre ${ofSeason}.`;
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Lot CLE12 : premier geste confirmé, avis Google, récompenses à venir */
+/* ------------------------------------------------------------------ */
+
+export interface FirstGesturePath { key: string; card: string; title: string; text: string; cta: string; href: string }
+
+export const FIRST_GESTURE_EYEBROW = "Votre premier geste confirmé";
+export const FIRST_GESTURE_TITLE = "Deux chemins courts, au choix";
+export const FIRST_GESTURE_MORE = { label: "Aussi : un coup de main réalisé, une sortie tenue", href: "/petites-missions" };
+/** Sous les critères d'un compte au grade 1 : ce que le prochain grade change. */
+export const FIRST_GRADE_NOTE = "Dès Visage connu, votre clé s'affiche à côté de votre prénom, sur votre profil, vos candidatures et vos annonces.";
+
+/**
+ * Les deux gestes confirmés les plus proches d'un compte au grade 1, selon
+ * son rôle. Un propriétaire qui publie gagne des points ; sa clé demande en
+ * plus une garde notée, une balade publiée, une sortie tenue ou un coup de main.
+ */
+export function firstGesturePaths(role: "owner" | "sitter", published: boolean): FirstGesturePath[] {
+  const walk: FirstGesturePath = {
+    key: "balade",
+    card: "laisse_et_chemin",
+    title: role === "owner" ? "Partagez la balade préférée de votre animal" : "Partagez une balade que vous aimez",
+    text: "Relue par l'équipe, puis publiée dans le guide de votre commune. +10 points.",
+    cta: "Partager une balade",
+    href: "/balades/partager",
+  };
+  if (role === "owner") {
+    const garde: FirstGesturePath = published
+      ? { key: "garde", card: "retour_maison", title: "Votre annonce est en ligne", text: "Une fois la garde terminée et notée par votre gardien, elle compte. +30 points.", cta: "Voir mes annonces", href: "/sits" }
+      : { key: "garde", card: "retour_maison", title: "Publiez vos dates", text: "Une garde terminée et notée par votre gardien compte. +30 points.", cta: "Publier une annonce", href: "/sits/create" };
+    return [walk, garde];
+  }
+  return [
+    { key: "garde", card: "cle_confiee", title: "Postulez à une garde", text: "Une garde terminée et notée par le propriétaire compte. +30 points.", cta: "Voir les gardes", href: "/search" },
+    walk,
+  ];
+}
+
+/** L'avis Google reste hors du jeu (décision du 08/12/2026) : un geste libre. */
+export const GOOGLE_LINE = {
+  title: "Un coup de pouce pour Guardiens",
+  tag: "Geste libre",
+  text: "Guardiens est gratuit. Votre avis Google aide la communauté à grandir.",
+  cta: "Laisser un avis Google",
+};
+export const GOOGLE_LINE_DONE_KEY = "guardiens_keys_google_line_done";
+
+export const SOON = {
+  eyebrow: "En préparation",
+  title: "De vraies récompenses arrivent",
+  text: "Nous préparons de vraies récompenses pour les membres engagés. Vos points comptent dès aujourd'hui.",
+};
+
+export const COIN_ACTION = { label: "Faire un geste pour le défi", href: "/publier" };

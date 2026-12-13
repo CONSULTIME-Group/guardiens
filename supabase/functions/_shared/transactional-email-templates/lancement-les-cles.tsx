@@ -14,7 +14,7 @@ import type { TemplateEntry } from './registry.ts'
 // du canevas https://claude.ai/artifact/HPTAbXTZHBwaj1A5VYftdR : d'abord la
 // nouveauté (« Vos gestes ont maintenant leurs clés »), puis à quoi ça sert en
 // trois points, puis la partie personnelle (grade de départ, raisons, chiffres
-// du carnet, palier suivant), puis « Ouvrir mon carnet ».
+// du carnet, palier suivant), puis « Ouvrir mon centre de récompenses » (lot CLE12).
 // Tout est calculé pour le membre ; un champ vide ou à zéro retire sa ligne.
 // Signé Elisa et Jérémie, réponse lue par les fondateurs (FOUNDER_CAMPAIGN_TEMPLATES).
 
@@ -140,7 +140,7 @@ const Email = ({ firstName, level, because, animals, cards, stamps, nextLine, re
           </Section>
 
           <Section style={{ textAlign: 'center' as const, padding: '22px 0 0' }}>
-            <Button style={button} href={`${SITE}/recompenses?${UTM}&utm_content=carnet`}>Ouvrir mon carnet</Button>
+            <Button style={button} href={`${SITE}/recompenses?${UTM}&utm_content=carnet`}>Ouvrir mon centre de récompenses</Button>
             <Text style={hint}>Il vous attend aussi sur Guardiens : la petite clé « Mes clés », près de votre photo.</Text>
           </Section>
 

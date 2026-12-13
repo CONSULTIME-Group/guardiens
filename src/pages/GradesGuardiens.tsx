@@ -15,21 +15,22 @@ import { SITE_URL } from "@/lib/seo";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { KEYS_FLAG } from "@/hooks/useKeysGrades";
 import { GRADES, GRADES_PAGE_PATH, emblemSrc } from "@/lib/keysGrades";
+import { GRADE_RULE } from "@/lib/keysCarnet";
 
 export const GRADES_PAGE_TITLE = "Les grades Guardiens";
 const META_TITLE = "Les grades Guardiens : des points et des gestes confirmés";
 const META_DESCRIPTION =
-  "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site, et ce que d'autres membres ont confirmé. Six grades, de Nouvelle tête à Maire de cœur.";
+  "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site. Chaque clé demande des points et des gestes confirmés. Six grades, de Nouvelle tête à Maire de cœur.";
 export const GRADES_LEDE =
-  "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site, et ce que d'autres membres ont confirmé. Il s'affiche sur son profil, à côté de son prénom.";
+  "Un grade Guardiens montre ce qu'un membre a déjà fait sur le site. Chaque clé demande des points et des gestes confirmés. Il s'affiche sur son profil, à côté de son prénom.";
 
 const TAGS: Record<number, { label: string; confirmed: boolean }> = {
   1: { label: "Visible de vous seul", confirmed: false },
-  2: { label: "Confirmé par un membre", confirmed: true },
-  3: { label: "Confirmé par d'autres membres", confirmed: true },
-  4: { label: "Confirmé par d'autres membres", confirmed: true },
-  5: { label: "Confirmé par d'autres membres", confirmed: true },
-  6: { label: "Confirmé par d'autres membres", confirmed: true },
+  2: { label: "Un geste confirmé", confirmed: true },
+  3: { label: "Gestes confirmés", confirmed: true },
+  4: { label: "Gestes confirmés", confirmed: true },
+  5: { label: "Gestes confirmés", confirmed: true },
+  6: { label: "Gestes confirmés", confirmed: true },
 };
 
 /** Lot CLE11 : une seule échelle, gardien comme propriétaire (miroir de GRADE_LADDER). */
@@ -54,7 +55,7 @@ export const GRADES_FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: "Qui confirme un geste ?",
-    a: "L'autre personne concernée : le propriétaire ou le gardien après une garde, la personne aidée après un coup de main, les participants après une sortie.",
+    a: "L'autre personne concernée : le propriétaire ou le gardien après une garde, la personne aidée après un coup de main, les participants après une sortie. Une balade partagée est relue par l'équipe avant sa publication.",
   },
   {
     q: "Et un membre qui débute ?",
@@ -195,7 +196,7 @@ export default function GradesGuardiens() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2.5 text-sm text-muted-foreground">La même échelle pour les gardiens et les propriétaires. Un geste confirmé : une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue, une balade publiée.</p>
+              <p className="mt-2.5 text-sm text-muted-foreground">La même échelle pour les gardiens et les propriétaires. {GRADE_RULE}</p>
             </section>
           </section>
 

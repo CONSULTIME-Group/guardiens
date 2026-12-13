@@ -182,6 +182,8 @@ export type EventType =
   | "movement_view"                   // Lot D4 : tuiles « Depuis votre dernière visite » affichées (space, mode, keys)
   | "movement_click"                  // Lot D4 : tuile cliquée (space, mode, key)
   | "dashboard_block_seen"            // Lot D5 : bloc de l'accueil vu, une fois par session (block, space, layout, above_fold, viewport_h)
+  | "keys_first_gesture_clicked"      // Lot CLE12 : premier geste confirmé proposé au grade 1 (key)
+  | "keys_google_review_clicked"      // Lot CLE12 : ligne « avis Google » du centre de récompenses
   | "keys_quest_clicked"              // Lot CLE3 : bouton d'une quête de la semaine (code, rank, role)
   | "question_posted"                 // Lot QDC1 : question publiée depuis /questions (question_id, category, with_details)
   | "answer_posted"                   // Lot QDC1 : réponse publiée depuis /questions (question_id, is_first_answer)

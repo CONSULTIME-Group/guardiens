@@ -107,7 +107,7 @@ export default function KeysDashboardCard({ role }: { role: "owner" | "sitter" }
           </div>
           {level === 1 ? (
             <p className="mt-2 text-[14px] leading-snug text-foreground" data-testid="keys-next-line">
-              Profil complet et identité vérifiée : vous devenez <strong className="font-semibold">Visage connu</strong>,
+              50 points et un geste confirmé : vous devenez <strong className="font-semibold">Visage connu</strong>,
               et votre grade s'affiche sur votre profil.
             </p>
           ) : (

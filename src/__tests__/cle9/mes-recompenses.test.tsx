@@ -123,7 +123,9 @@ describe("barème", () => {
     expect(r).toMatch(/<details id="guide-points"[\s\S]*<BaremeList \/>/);
     expect(r).toContain("questWhy(quest)");
     const p = read("src/pages/Recompenses.tsx");
-    expect(p.indexOf("<MenagerieSection m=")).toBeLessThan(p.indexOf("<WeekSection />"));
+    // Lot CLE12 : la collection reste entière sur la page, sous « Cette semaine ».
+    expect(p.indexOf("<WeekSection />")).toBeLessThan(p.indexOf("<MenagerieSection m="));
+    expect(p.indexOf("<MenagerieSection m=")).toBeLessThan(p.indexOf("<Trousseau />"));
     expect(p).not.toContain("AlbumTabs");
   });
 });

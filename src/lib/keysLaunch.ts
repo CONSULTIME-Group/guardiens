@@ -18,11 +18,18 @@ export interface KeysWelcomeData {
 }
 
 /** Lot CLE10 : une seule feuille, personnelle. */
-export const WELCOME_EYEBROW = "Nouveau : les clés";
+export const WELCOME_EYEBROW = "Nouveau : le centre de récompenses";
 export const WELCOME_CTA = "Voir mon centre de récompenses";
 
-/** « Camille, vous démarrez Visage connu » ; sans prénom, « Vous démarrez Visage connu ». */
+/** Lot CLE12 : au grade 1, le bouton mène au premier geste confirmé. */
+export const WELCOME_CTA_FIRST = "Choisir mon premier geste";
+
+/**
+ * « Camille, vous démarrez Visage connu » ; sans prénom, « Vous démarrez Visage connu ».
+ * Lot CLE12 : au grade 1, le titre regarde la première clé à gagner.
+ */
 export function welcomeTitle(firstName: string | null | undefined, level: number): string {
+  if ((level || 1) <= 1) return firstName ? `${firstName}, votre première clé vous attend` : "Votre première clé vous attend";
   const name = gradeDef(Math.max(1, Math.min(6, level || 1))).name;
   return firstName ? `${firstName}, vous démarrez ${name}` : `Vous démarrez ${name}`;
 }
@@ -59,4 +66,18 @@ export function startCardVisible(d: KeysWelcomeData | null | undefined, now: Dat
   if (!d?.seen_at) return false;
   const seen = new Date(d.seen_at).getTime();
   return Number.isFinite(seen) && now.getTime() - seen < START_CARD_DAYS * 24 * 3600 * 1000;
+}
+
+/**
+ * Lot CLE12, grade 1 : « Votre annonce et votre profil complet vous donnent
+ * déjà 60 points. Un geste confirmé, et vous devenez Visage connu. »
+ */
+export function firstKeyLine(d: KeysWelcomeData, points: number): string {
+  const parts = startReasons(d);
+  const end = "Un geste confirmé, et vous devenez Visage connu.";
+  if (parts.length === 0 || points <= 0) return `Chaque garde, coup de main ou avis vous rapporte des points. ${end}`;
+  const subject = parts.join(" et ");
+  const head = subject.charAt(0).toUpperCase() + subject.slice(1);
+  const verb = parts.length > 1 || /^vos /.test(parts[0]) ? "vous donnent" : "vous donne";
+  return `${head} ${verb} déjà ${points.toLocaleString("fr-FR")} point${points > 1 ? "s" : ""}. ${end}`;
 }

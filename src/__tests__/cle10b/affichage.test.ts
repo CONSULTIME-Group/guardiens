@@ -27,9 +27,10 @@ describe("CLE10b : affichage du centre de récompenses et des tableaux de bord",
 
   it("titre de page en grand, trois repères pour gagner des points et comprendre le grade, carte gagnée avec sa condition", () => {
     const r = read("src/components/keys/Rewards.tsx");
-    expect(r).toMatch(/<h1 className="font-heading text-\[32px\]/);
-    expect(r).toContain('data-testid="rewards-how"');
-    expect(read("src/lib/keysCarnet.ts")).toContain("Une garde réalisée rapporte 30 points");
+    // Lot CLE12 : trois liens courts à la place des trois blocs de texte.
+    expect(r).toMatch(/<h1 className="font-heading text-\[28px\]/);
+    expect(r).toContain('data-testid="rewards-links"');
+    expect(r).not.toContain('data-testid="rewards-how"');
     expect(read("src/pages/Recompenses.tsx")).toContain("reward-card-how-");
   });
 
