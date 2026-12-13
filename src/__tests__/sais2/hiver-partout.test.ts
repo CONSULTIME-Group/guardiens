@@ -148,7 +148,8 @@ describe("neige et congère du hero", () => {
   it("Landing ne pose la neige et la congère qu'en saison", () => {
     const landing = read("src/pages/Landing.tsx");
     expect(landing).toContain("{heroSeason && <HeroSnow />}");
-    expect(landing).toContain("{heroSeason && <HeroSnowdrift season={heroSeason} />}");
+    // Lot LIS1 : avec l'allure « pinceau », le sol de neige peint remplace la congère, toujours en saison seulement.
+    expect(landing).toContain("{heroSeason && (isLookOn() ? <LookSnowGround /> : <HeroSnowdrift season={heroSeason} />)}");
   });
   it("plus de neige : pied de page public et gouache de la carte « Cet hiver »", () => {
     const footer = read("src/components/layout/PublicFooter.tsx");

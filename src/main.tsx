@@ -14,6 +14,7 @@ import { supabase } from "./integrations/supabase/client";
 import { guardRealtimeConnect } from "./lib/realtimeGuard";
 import { applySeasonalFavicon } from "./lib/seasonalBrand";
 import { applySeasonDressing } from "./lib/seasonDressing";
+import { applyLook } from "./lib/lookPreview";
 
 // Lot P2, travaux gardés avant le rendu (justesse) :
 // - installDomTranslationGuard : protège le DOM contre la traduction du
@@ -31,6 +32,8 @@ initPwaInstall();
 // Lot SAIS1 : habillage de saison posé sur <html> avant le premier rendu.
 try {
   applySeasonDressing();
+  // Lot LIS1 : allure « pinceau » (aperçu ?pinceau=1 tant que LOOK_LIVE est fermé).
+  applyLook();
 } catch {
   /* le site garde son habit de toujours */
 }

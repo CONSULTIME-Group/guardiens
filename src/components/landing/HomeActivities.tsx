@@ -18,6 +18,8 @@ import { familyCountLine, type FamilyCounts } from "@/components/landing/HomeFam
 import imgGarde from "@/assets/aquarelles/univers-gardes-320.webp";
 import { SeasonGreeting } from "@/components/season/SeasonDressing";
 import { currentDressing, SEASON_ART, seasonalArt, type SeasonVignette } from "@/lib/seasonDressing";
+import { LookBranch } from "@/components/look/LookDecor";
+import { isLookOn } from "@/lib/lookPreview";
 import imgEntraide from "@/assets/aquarelles/univers-entraide-320.webp";
 import imgSorties from "@/assets/missions/spot-jeux-480.webp";
 import imgBalades from "@/assets/aquarelles/es-vide-promenade-384.webp";
@@ -151,7 +153,9 @@ export function HomeActivities() {
             </h2>
           </div>
           {/* Lot SAIS2 : skis peints près du titre, pendant la saison (thème clair). */}
-          {dressing && (
+          {/* Lot LIS1 : avec l'allure « pinceau », la branche enneigée peinte remplace les skis. */}
+          {dressing && isLookOn() && <LookBranch />}
+          {dressing && !isLookOn() && (
             <img
               src={SEASON_ART[dressing].skis.src}
               alt=""

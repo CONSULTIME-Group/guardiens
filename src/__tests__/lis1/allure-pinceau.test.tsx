@@ -1,0 +1,106 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { render } from "@testing-library/react";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { Button } from "@/components/ui/button";
+import {
+  LOOK_LIVE,
+  LOOK_PREVIEW_KEY,
+  applyLook,
+  lookActive,
+  nodeText,
+  pinceauProps,
+  pinceauShape,
+} from "@/lib/lookPreview";
+
+/**
+ * Lot LIS1 (13/12/2026) : allure « pinceau » derrière l'aperçu ?pinceau=1.
+ * Verrous : interrupteur fermé, rôle des boutons, zones gardées, images servies.
+ */
+const root = resolve(__dirname, "../../..");
+const css = readFileSync(resolve(root, "src/index.css"), "utf8");
+
+describe("LIS1 · interrupteur et aperçu", () => {
+  beforeEach(() => window.sessionStorage.removeItem(LOOK_PREVIEW_KEY));
+
+  it("reste fermé pour les membres tant que Jérémie n'a pas validé l'aperçu", () => {
+    expect(LOOK_LIVE).toBe(false);
+    expect(lookActive(false, undefined)).toBe(false);
+  });
+
+  it("s'ouvre par l'aperçu et se retire par ?pinceau=off", () => {
+    expect(lookActive(false, "on")).toBe(true);
+    expect(lookActive(true, "off")).toBe(false);
+  });
+
+  it("pose et retire data-look sur html", () => {
+    applyLook(document, true);
+    expect(document.documentElement.getAttribute("data-look")).toBe("pinceau");
+    applyLook(document, false);
+    expect(document.documentElement.hasAttribute("data-look")).toBe(false);
+  });
+});
+
+describe("LIS1 · forme du coup de pinceau", () => {
+  it("trait court jusqu'à 14 signes, long au-delà", () => {
+    expect(pinceauShape("Publier")).toBe("court");
+    expect(pinceauShape("Voir les gardes")).toBe("long");
+    expect(pinceauShape("Créer mon compte gratuitement")).toBe("long");
+  });
+
+  it("lit le libellé à travers les éléments", () => {
+    expect(nodeText(<a href="/x"><span>Voir</span> les annonces</a>)).toBe("Voir les annonces");
+    expect(pinceauProps("Publier")).toEqual({ "data-look-btn": "pinceau", "data-pinceau": "court" });
+  });
+});
+
+describe("LIS1 · rôle des boutons", () => {
+  it("action principale en pinceau, petits boutons et icônes inchangés", () => {
+    const { getByText } = render(
+      <div>
+        <Button>Publier</Button>
+        <Button size="lg">Commencer mon annonce</Button>
+        <Button size="sm">Petit</Button>
+        <Button variant="ghost">Fantôme</Button>
+        <Button variant="outline" size="lg">Voir les annonces</Button>
+        <Button variant="outline">Annuler</Button>
+      </div>,
+    );
+    expect(getByText("Publier").getAttribute("data-look-btn")).toBe("pinceau");
+    expect(getByText("Publier").getAttribute("data-pinceau")).toBe("court");
+    expect(getByText("Commencer mon annonce").getAttribute("data-pinceau")).toBe("long");
+    expect(getByText("Petit").hasAttribute("data-look-btn")).toBe(false);
+    expect(getByText("Fantôme").hasAttribute("data-look-btn")).toBe(false);
+    expect(getByText("Voir les annonces").getAttribute("data-look-btn")).toBe("lavis");
+    expect(getByText("Annuler").hasAttribute("data-look-btn")).toBe(false);
+  });
+
+  it("un rôle passé à la main l'emporte", () => {
+    const { getByText } = render(<Button size="sm" {...pinceauProps("Créer mon compte")}>Créer mon compte</Button>);
+    expect(getByText("Créer mon compte").getAttribute("data-look-btn")).toBe("pinceau");
+  });
+});
+
+describe("LIS1 · feuille de style et images", () => {
+  it("toutes les règles passent par html[data-look=\"pinceau\"]", () => {
+    const start = css.lastIndexOf("/*", css.indexOf("Lot LIS1 (13/12/2026)"));
+    const block = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");
+    const selectors = block.split("}").map((r) => r.split("{")[0].trim()).filter(Boolean);
+    expect(selectors.length).toBeGreaterThan(40);
+    for (const sel of selectors) {
+      for (const part of sel.split(/,(?![^(]*\))/)) expect(part.trim().startsWith('html[data-look="pinceau"]')).toBe(true);
+    }
+  });
+
+  it("garde l'admin, l'inscription et le hero à leur taille", () => {
+    expect(css).toContain(':is([data-taille="fixe"], [data-registration])');
+    expect(readFileSync(resolve(root, "src/components/admin/AdminLayout.tsx"), "utf8")).toContain('data-taille="fixe"');
+    expect(readFileSync(resolve(root, "src/pages/Landing.tsx"), "utf8")).toContain('<section data-taille="fixe"');
+  });
+
+  it("sert chaque image citée", () => {
+    const urls = [...new Set([...css.matchAll(/url\((\/look\/[^)]+)\)/g)].map((m) => m[1]))];
+    expect(urls.length).toBeGreaterThanOrEqual(7);
+    for (const u of [...urls, "/look/neige-sol.webp", "/look/deco-branche.webp"]) expect(existsSync(resolve(root, "public" + u))).toBe(true);
+  });
+});

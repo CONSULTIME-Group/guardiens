@@ -1,5 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, Suspense } from "react";
 import { MemberTopBarSeason } from "@/components/season/HeroSnow";
+import { pinceauProps } from "@/lib/lookPreview";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "@/i18n/react";
@@ -213,7 +214,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
               <Button asChild variant="ghost" size="sm" className={AUTH_BTN}>
                 <Link to="/login">{loginLabel}</Link>
               </Button>
-              <Button asChild size="sm" className={AUTH_BTN}>
+              <Button asChild size="sm" className={AUTH_BTN} {...pinceauProps(registerLabel)}>
                 <Link to="/inscription">{registerLabel}</Link>
               </Button>
             </>

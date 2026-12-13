@@ -26,6 +26,8 @@ import { HomeActivities } from "@/components/landing/HomeActivities";
 /** Lot SAIS2 : pendant la saison, la photo prioritaire est celle de la saison, avec neige et congère. */
 import { HERO_SEASON_SCENES, heroSeasonSrcSet } from "@/lib/heroSeasonScenes";
 import { HeroSnow, HeroSnowdrift } from "@/components/season/HeroSnow";
+import { LookSnowGround } from "@/components/look/LookDecor";
+import { isLookOn } from "@/lib/lookPreview";
 import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
 import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
 import { HomeFacts } from "@/components/landing/HomeFacts";
@@ -179,7 +181,7 @@ const Landing = () => {
         }}
       >
       {/* ═══════════════ SECTION 1, HERO (lot HOME11 : surtitre H1, slogan, quatre scènes) ═══════════════ */}
-      <section className="relative flex min-h-[max(calc(100svh-77px-92px),570px)] md:min-h-[max(calc(100svh-77px-128px),640px)] w-full items-start md:items-center overflow-hidden bg-foreground">
+      <section data-taille="fixe" className="relative flex min-h-[max(calc(100svh-77px-92px),570px)] md:min-h-[max(calc(100svh-77px-128px),640px)] w-full items-start md:items-center overflow-hidden bg-foreground">
         {/* Scène 1 : la photo du lot HOME1, cadrée pour chaque format et chargée
             en priorité. Les scènes 2 à 4 se montent après le premier affichage. */}
         {heroSeason ? (
@@ -232,7 +234,8 @@ const Landing = () => {
         <GrainOverlay opacity={0.06} className="z-[3]" />
         {/* Lot SAIS2 : neige lente et congère peinte au bas du hero, pendant la saison. */}
         {heroSeason && <HeroSnow />}
-        {heroSeason && <HeroSnowdrift season={heroSeason} />}
+        {/* Lot LIS1 : avec l'allure « pinceau », la neige du bas du hero est un sol peint qui se fond dans la page. */}
+        {heroSeason && (isLookOn() ? <LookSnowGround /> : <HeroSnowdrift season={heroSeason} />)}
 
         <div className={`relative z-10 lp-wide pt-7 md:py-14 ${heroSeason ? "pb-16" : "pb-6"}`}>
           <div className="w-full max-w-full md:max-w-[760px]">
@@ -315,7 +318,7 @@ const Landing = () => {
            inclus dans les deux) et coups de main publiés ; les inscrits
            passent dans le hero. */}
         {kpiBand.length > 0 && (
-           <section className="relative overflow-hidden bg-accent border-b border-border/60">
+           <section data-look-after-hero className="relative overflow-hidden bg-accent border-b border-border/60">
              {/* Grain de papier à 4 % sur le grand aplat crème. */}
              <GrainOverlay />
              <div className="relative lp-wide py-4 md:py-5">
