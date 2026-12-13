@@ -3,6 +3,7 @@ import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { canShowAffinityPercent } from "@/lib/affinityDisplay";
 import { formatCityLabel } from "@/lib/cityLabel";
 import matchEmptyIllustration from "@/assets/illustrations/sitter-match-empty.webp";
+import { seasonalCockpitArt } from "@/lib/seasonDressing";
 
 import { Link } from "react-router-dom";
 import { useRef } from "react";
@@ -122,7 +123,7 @@ const StarSkeleton = () => (
 const EmptyState = () => (
   <div className="text-center bg-card" style={{ border: "1px dashed hsl(var(--border))", borderRadius: "16px", padding: "34px 22px" }}>
     <div aria-hidden="true" className="mx-auto overflow-hidden" style={{ width: 140, height: 140, borderRadius: 14 }}>
-      <img src={matchEmptyIllustration} alt="" width={140} height={140} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+      <img src={seasonalCockpitArt("sitterWaiting", matchEmptyIllustration)} alt="" width={140} height={140} loading="lazy" decoding="async" className="w-full h-full object-cover" />
     </div>
     <h3 className="font-heading text-foreground mt-[14px]" style={{ fontSize: "20px", fontWeight: 600 }}>
       Votre prochaine rencontre se prépare.

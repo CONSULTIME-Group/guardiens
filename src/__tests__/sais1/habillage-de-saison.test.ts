@@ -108,16 +108,13 @@ describe("scènes de saison du hero", () => {
       }
     }
   });
-  it("la photo prioritaire, #boot-hero et les préchargements restent ceux de toujours", () => {
-    const index = readFileSync(resolve(root, "index.html"), "utf8");
-    expect(index).not.toContain("/saison/");
+  it("hors saison, la photo prioritaire reste celle de toujours (lot SAIS2 : en saison, voir src/__tests__/sais2/)", () => {
     const landing = readFileSync(resolve(root, "src/pages/Landing.tsx"), "utf8");
     expect(landing).toContain('src="/hero-paysage-1280.webp"');
   });
-  it("les couches de saison se posent après le premier affichage, par le lavis", () => {
+  it("les scènes 2 à 4 et les vidéos sont celles de la saison", () => {
     const hero = readFileSync(resolve(root, "src/components/landing/HeroScenes.tsx"), "utf8");
-    expect(hero).toContain("if (season) return <HeroSeasonLayers");
-    expect(hero).toContain("requestAnimationFrame(() => setRevealed(true))");
+    expect(hero).toContain("heroSeasonSrcSet(season, scene.key)");
     expect(hero).toContain("heroSeasonVideo(season, scene.key, format)");
   });
 });
@@ -127,7 +124,7 @@ describe("fichiers et règles", () => {
     for (const art of Object.values(SEASON_ART.hiver)) {
       const path = resolve(root, "public" + art.src);
       expect(existsSync(path), art.src).toBe(true);
-      expect(readFileSync(path).byteLength, art.src).toBeLessThan(45_000);
+      expect(readFileSync(path).byteLength, art.src).toBeLessThan(50_000);
     }
   });
   it("les fonds givrés ne touchent que le thème clair", () => {

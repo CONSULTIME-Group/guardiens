@@ -403,6 +403,7 @@ export type EventType =
   | "walk_thanked"                              // Lot CLE5b2a : « Merci pour la balade »
   | "walk_block_clicked"                        // Lot CLE5b2b : bloc balades d'une page ville ou d'un article
   | "coin_block_clicked"                        // Lot CLE6 : bloc « Le coin » (guide, page ville, tableau de bord)
+  | "season_card_clicked"                      // Lot SAIS2 : carte de saison « Cet hiver » de l'espace membre
   | "keys_chip_clicked"                         // Lot CLE8 : pastille « Mes clés » de l'en-tête
   | "keys_band_clicked"                         // Lot CLE8 : bandeau carnet du tableau de bord
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------

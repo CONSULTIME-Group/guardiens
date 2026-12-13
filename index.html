@@ -98,15 +98,61 @@
     <meta name="geo.placename" content="France" />
     <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Préchargement du hero de la landing avant l'exécution du JS : la
-         landing est l'entrée principale du site et le hero est l'élément LCP.
-         Le léger surcoût sur les autres routes est acceptable.
-         L'attribut href sert de repli pour les navigateurs qui ignorent
-         imagesrcset sur un link preload (Safari iOS antérieur à 17.2) : les
-         navigateurs modernes utilisent imagesrcset, les anciens href, sans
-         double téléchargement. -->
-    <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" href="/hero-portrait-750.avif" imagesrcset="/hero-portrait-480.avif 480w, /hero-portrait-750.avif 750w, /hero-portrait-1080.avif 1080w" imagesizes="100vw" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" href="/hero-paysage-960.avif" imagesrcset="/hero-paysage-640.avif 640w, /hero-paysage-960.avif 960w, /hero-paysage-1280.avif 1280w, /hero-paysage-1920.avif 1920w" imagesizes="100vw" fetchpriority="high" />
+    <!-- Lot SAIS2 : saison et préchargement du hero de l'accueil, avant toute
+         feuille de style. Le script pose data-season sur <html> (même calendrier
+         et même aperçu que src/lib/seasonDressing.ts et seasonPreview.ts : toute
+         évolution de l'un se reporte dans l'autre, verrou
+         src/__tests__/sais2/hiver-partout.test.ts), puis précharge la photo du
+         hero qui sera réellement affichée, celle de la saison ou celle de
+         toujours, sur l'accueil seulement. Les sources sont celles du vrai hero
+         (src/pages/Landing.tsx) : un seul téléchargement. -->
+    <script>
+      (function () {
+        var winter = false;
+        try {
+          var key = "guardiens_dressing_preview";
+          var asked = new URLSearchParams(window.location.search).get("saison");
+          var preview = null;
+          try {
+            if (asked === "hiver" || asked === "off") window.sessionStorage.setItem(key, asked);
+            preview = window.sessionStorage.getItem(key);
+          } catch (e) {}
+          if (preview === "hiver") winter = true;
+          else if (preview !== "off") {
+            var parts = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", month: "numeric", day: "numeric" }).formatToParts(new Date());
+            var month = 0, day = 0;
+            for (var i = 0; i < parts.length; i++) {
+              if (parts[i].type === "month") month = Number(parts[i].value);
+              if (parts[i].type === "day") day = Number(parts[i].value);
+            }
+            winter = month === 12 || month === 1 || month === 2 || (month === 3 && day <= 21);
+          }
+        } catch (e) {}
+        try {
+          if (winter) document.documentElement.setAttribute("data-season", "hiver");
+          if (window.location.pathname !== "/") return;
+          var add = function (media, type, href, srcset) {
+            var link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "image";
+            link.type = type;
+            link.media = media;
+            link.href = href;
+            link.setAttribute("imagesrcset", srcset);
+            link.setAttribute("imagesizes", "100vw");
+            link.setAttribute("fetchpriority", "high");
+            document.head.appendChild(link);
+          };
+          if (winter) {
+            add("(max-width: 767px)", "image/webp", "/saison/hero/v2/hiver-garde-portrait-752.webp", "/saison/hero/v2/hiver-garde-portrait-480.webp 480w, /saison/hero/v2/hiver-garde-portrait-752.webp 752w");
+            add("(min-width: 768px)", "image/webp", "/saison/hero/v2/hiver-garde-1344.webp", "/saison/hero/v2/hiver-garde-960.webp 960w, /saison/hero/v2/hiver-garde-1344.webp 1344w");
+          } else {
+            add("(max-width: 767px)", "image/avif", "/hero-portrait-750.avif", "/hero-portrait-480.avif 480w, /hero-portrait-750.avif 750w, /hero-portrait-1080.avif 1080w");
+            add("(min-width: 768px)", "image/avif", "/hero-paysage-960.avif", "/hero-paysage-640.avif 640w, /hero-paysage-960.avif 960w, /hero-paysage-1280.avif 1280w, /hero-paysage-1920.avif 1920w");
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <link rel="preconnect" href="https://erhccyqevdyevpyctsjj.supabase.co" />
     <link rel="preconnect" href="https://erhccyqevdyevpyctsjj.supabase.co" crossorigin />
@@ -125,24 +171,23 @@
         #boot-hero img{object-position:center}
         #boot-hero div{background:linear-gradient(to right,rgba(0,0,0,.95) 0%,rgba(0,0,0,.75) 45%,rgba(0,0,0,.25) 100%)}
       }
+      /* Lot SAIS2 : la photo d'hiver se cadre par le bas au téléphone, comme dans le vrai hero. */
+      html[data-season="hiver"] #boot-hero img{object-position:bottom}
+      @media (min-width:768px){html[data-season="hiver"] #boot-hero img{object-position:center}}
     </style>
   </head>
 
   <body>
     <div id="root"></div>
     <div id="boot-hero" aria-hidden="true">
-      <picture>
-        <source media="(max-width: 767px)" type="image/avif" srcset="/hero-portrait-480.avif 480w, /hero-portrait-750.avif 750w, /hero-portrait-1080.avif 1080w" sizes="100vw" />
-        <source media="(max-width: 767px)" type="image/webp" srcset="/hero-portrait-480.webp 480w, /hero-portrait-750.webp 750w, /hero-portrait-1080.webp 1080w" sizes="100vw" />
-        <source type="image/avif" srcset="/hero-paysage-640.avif 640w, /hero-paysage-960.avif 960w, /hero-paysage-1280.avif 1280w, /hero-paysage-1920.avif 1920w" sizes="100vw" />
-        <source type="image/webp" srcset="/hero-paysage-640.webp 640w, /hero-paysage-960.webp 960w, /hero-paysage-1280.webp 1280w, /hero-paysage-1920.webp 1920w" sizes="100vw" />
-        <img src="/hero-paysage-1280.webp" alt="" loading="eager" fetchpriority="high" width="1920" height="1075" sizes="100vw" decoding="async" />
-      </picture>
       <div></div>
     </div>
     <script>
       // Lot P5 : #boot-hero ne sert qu'aux visiteurs de l'accueil. Retiré tout
       // de suite ailleurs ou si une session existe ; garde-fou 15 s.
+      // Lot SAIS2 : sa photo est posée ici, celle de la saison ou celle de
+      // toujours (mêmes sources que le préchargement et que le vrai hero), et
+      // seulement quand le fond sert : plus aucun téléchargement hors accueil.
       (function () {
         var b = document.getElementById("boot-hero");
         if (!b) return;
@@ -156,6 +201,20 @@
             }
           }
           if (!keep) { rm(); return; }
+          var winter = document.documentElement.getAttribute("data-season") === "hiver";
+          b.insertAdjacentHTML("afterbegin", winter
+            ? '<picture>'
+              + '<source media="(max-width: 767px)" type="image/webp" srcset="/saison/hero/v2/hiver-garde-portrait-480.webp 480w, /saison/hero/v2/hiver-garde-portrait-752.webp 752w" sizes="100vw" />'
+              + '<source type="image/webp" srcset="/saison/hero/v2/hiver-garde-960.webp 960w, /saison/hero/v2/hiver-garde-1344.webp 1344w" sizes="100vw" />'
+              + '<img src="/saison/hero/v2/hiver-garde-1344.webp" alt="" loading="eager" fetchpriority="high" width="1344" height="752" sizes="100vw" decoding="async" />'
+              + '</picture>'
+            : '<picture>'
+              + '<source media="(max-width: 767px)" type="image/avif" srcset="/hero-portrait-480.avif 480w, /hero-portrait-750.avif 750w, /hero-portrait-1080.avif 1080w" sizes="100vw" />'
+              + '<source media="(max-width: 767px)" type="image/webp" srcset="/hero-portrait-480.webp 480w, /hero-portrait-750.webp 750w, /hero-portrait-1080.webp 1080w" sizes="100vw" />'
+              + '<source type="image/avif" srcset="/hero-paysage-640.avif 640w, /hero-paysage-960.avif 960w, /hero-paysage-1280.avif 1280w, /hero-paysage-1920.avif 1920w" sizes="100vw" />'
+              + '<source type="image/webp" srcset="/hero-paysage-640.webp 640w, /hero-paysage-960.webp 960w, /hero-paysage-1280.webp 1280w, /hero-paysage-1920.webp 1920w" sizes="100vw" />'
+              + '<img src="/hero-paysage-1280.webp" alt="" loading="eager" fetchpriority="high" width="1920" height="1075" sizes="100vw" decoding="async" />'
+              + '</picture>');
         } catch (e) { rm(); return; }
         setTimeout(rm, 15000);
       })();

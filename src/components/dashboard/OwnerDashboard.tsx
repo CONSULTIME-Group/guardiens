@@ -80,6 +80,7 @@ import { buildOwnerStoryInput } from "@/lib/ownerStoryInput";
 import { localTodayIso } from "@/lib/localDate";
 import { departureCardVisible } from "./owner/OwnerDepartureAlmaCard";
 import StoryHero from "./story/StoryHero";
+import { SeasonMemberCard } from "@/components/season/SeasonMemberCard";
 import RoleSwitch from "./story/RoleSwitch";
 import EntraideLine from "./story/EntraideLine";
 import EntraideFollowUp from "./story/EntraideFollowUp";
@@ -634,6 +635,9 @@ const OwnerDashboard = () => {
               </div>
               </DashboardBlock>
             )}
+
+            {/* Lot SAIS2 : carte de saison « Cet hiver », sous l'accueil. Ne rend rien hors saison. */}
+            <SeasonMemberCard role="owner" desktop={isDesktopRail} />
 
             {!isDesktopRail && keysBlock}
 

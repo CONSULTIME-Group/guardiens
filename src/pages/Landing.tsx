@@ -23,6 +23,9 @@ import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 /** Lot HOME11 (13/12/2026) : scènes du hero, usages, comment ça marche, affinité, faits. */
 import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSceneVideos, HeroSecondaryScenes, sceneLayerClass, useHeroScenes, useHeroSeason } from "@/components/landing/HeroScenes";
 import { HomeActivities } from "@/components/landing/HomeActivities";
+/** Lot SAIS2 : pendant la saison, la photo prioritaire est celle de la saison, avec neige et congère. */
+import { HERO_SEASON_SCENES, heroSeasonSrcSet } from "@/lib/heroSeasonScenes";
+import { HeroSnow, HeroSnowdrift } from "@/components/season/HeroSnow";
 import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
 import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
 import { HomeFacts } from "@/components/landing/HomeFacts";
@@ -139,8 +142,10 @@ const Landing = () => {
   ].filter((kpi) => kpi.shown);
   // Lot HOME11 : le compteur des inscrits passe dans le hero, la mention presse y reste en permanence.
   const scenes = useHeroScenes();
-  // Lot SAIS1 : pendant une saison, la description de la scène 1 est portée par sa photo de saison.
+  // Lot SAIS2 : pendant une saison, la scène 1 est la photo de la saison, chargée en priorité
+  // (préchargement et #boot-hero d'index.html alignés sur les mêmes sources).
   const heroSeason = useHeroSeason();
+  const firstSceneClass = scenes.active === 0 && scenes.previous === 0 ? "hero-scene is-active is-first" : sceneLayerClass(0, scenes.active, scenes.previous);
   const membersLabel = kpiInscrits > 0 ? kpiInscrits.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") : null;
 
 
@@ -177,6 +182,24 @@ const Landing = () => {
       <section className="relative flex min-h-[max(calc(100svh-77px-92px),570px)] md:min-h-[max(calc(100svh-77px-128px),640px)] w-full items-start md:items-center overflow-hidden bg-foreground">
         {/* Scène 1 : la photo du lot HOME1, cadrée pour chaque format et chargée
             en priorité. Les scènes 2 à 4 se montent après le premier affichage. */}
+        {heroSeason ? (
+          <picture>
+            <source media="(max-width: 767px)" type="image/webp" srcSet={heroSeasonSrcSet(heroSeason, "garde").portrait} sizes="100vw" />
+            <source type="image/webp" srcSet={heroSeasonSrcSet(heroSeason, "garde").paysage} sizes="100vw" />
+            <img
+              src={heroSeasonSrcSet(heroSeason, "garde").src}
+              alt={scenes.active === 0 ? HERO_SEASON_SCENES[heroSeason].garde.alt : ""}
+              className={`${firstSceneClass} hero-kb absolute inset-0 w-full h-full object-cover object-bottom md:object-center`}
+              loading="eager"
+              {...({ fetchpriority: "high" } as any)}
+              width={1344}
+              height={752}
+              sizes="100vw"
+              decoding="async"
+              data-testid={`hero-season-${heroSeason}-garde`}
+            />
+          </picture>
+        ) : (
         <picture>
           <source media="(max-width: 767px)" type="image/avif" srcSet="/hero-portrait-480.avif 480w, /hero-portrait-750.avif 750w, /hero-portrait-1080.avif 1080w" sizes="100vw" />
           <source media="(max-width: 767px)" type="image/webp" srcSet="/hero-portrait-480.webp 480w, /hero-portrait-750.webp 750w, /hero-portrait-1080.webp 1080w" sizes="100vw" />
@@ -184,8 +207,8 @@ const Landing = () => {
           <source type="image/webp" srcSet="/hero-paysage-640.webp 640w, /hero-paysage-960.webp 960w, /hero-paysage-1280.webp 1280w, /hero-paysage-1920.webp 1920w" sizes="100vw" />
           <img
             src="/hero-paysage-1280.webp"
-            alt={scenes.active === 0 && !heroSeason ? "Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan." : ""}
-            className={`${scenes.active === 0 && scenes.previous === 0 ? "hero-scene is-active is-first" : sceneLayerClass(0, scenes.active, scenes.previous)} hero-kb absolute inset-0 w-full h-full object-cover object-top md:object-center`}
+            alt={scenes.active === 0 ? "Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan." : ""}
+            className={`${firstSceneClass} hero-kb absolute inset-0 w-full h-full object-cover object-top md:object-center`}
             loading="eager"
             {...({ fetchpriority: "high" } as any)}
             width={1920}
@@ -194,6 +217,7 @@ const Landing = () => {
             decoding="async"
           />
         </picture>
+        )}
         <HeroSecondaryScenes state={scenes} />
         <HeroSceneVideos state={scenes} />
         {/* Voile : sombre sous le texte, clair sur la scène. Du haut vers le bas
@@ -201,8 +225,11 @@ const Landing = () => {
         <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/80 via-black/60 via-45% to-black/25 to-65% md:hidden" />
         <div className="absolute inset-0 z-[3] hidden md:block bg-gradient-to-r from-black/95 via-black/75 via-45% to-black/25" />
         <GrainOverlay opacity={0.06} className="z-[3]" />
+        {/* Lot SAIS2 : neige lente et congère peinte au bas du hero, pendant la saison. */}
+        {heroSeason && <HeroSnow />}
+        {heroSeason && <HeroSnowdrift season={heroSeason} />}
 
-        <div className="relative z-10 lp-wide pb-6 pt-7 md:py-14">
+        <div className={`relative z-10 lp-wide pt-7 md:py-14 ${heroSeason ? "pb-12" : "pb-6"}`}>
           <div className="w-full max-w-full md:max-w-[760px]">
 
             {/* Le H1 porte les mots recherchés, en surtitre discret ; le slogan reste en grand. */}

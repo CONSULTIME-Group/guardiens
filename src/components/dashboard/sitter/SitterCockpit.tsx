@@ -5,11 +5,13 @@
  * toute la hauteur (mobile : en haut, pleine largeur, 150 px), object-cover,
  * PLEINE : ni masque, ni opacité réduite, ni voile, ni lavis.
  * sitter-cockpit-morning si disponible, sitter-match-empty sinon.
+ * Lot SAIS2 : pendant la saison, les gouaches sont celles de la saison (seasonalCockpitArt).
  */
 import { Link } from "react-router-dom";
 import cockpitMorning from "@/assets/illustrations/sitter-cockpit-morning.webp";
 import cockpitWaiting from "@/assets/illustrations/sitter-match-empty.webp";
 import DashEyebrow from "../owner/DashEyebrow";
+import { seasonalCockpitArt } from "@/lib/seasonDressing";
 import { greetingForHour, type CockpitTodo } from "../owner/OwnerCockpit";
 
 const capitalize = (name: string) =>
@@ -111,7 +113,7 @@ const SitterCockpit = ({ firstName, isAvailable, greeting, line, todos = [], hou
         </div>
         <div className="shrink-0 w-full h-[150px] md:w-[150px] md:h-auto md:self-stretch">
           <img
-            src={isAvailable ? cockpitMorning : cockpitWaiting}
+            src={isAvailable ? seasonalCockpitArt("sitterAvailable", cockpitMorning) : seasonalCockpitArt("sitterWaiting", cockpitWaiting)}
             alt=""
             width={150}
             height={260}

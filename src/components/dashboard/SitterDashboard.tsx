@@ -62,6 +62,7 @@ import { resolveSitterStory } from "@/lib/dashboardStory";
 import { buildSitterStoryInput } from "@/lib/sitterStoryInput";
 import { localTodayIso } from "@/lib/localDate";
 import StoryHero from "./story/StoryHero";
+import { SeasonMemberCard } from "@/components/season/SeasonMemberCard";
 import type { PrepareSitTarget } from "./story/PrepareSitSheet";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
@@ -376,6 +377,9 @@ const SitterDashboard = () => {
               </div>
               </DashboardBlock>
             )}
+
+            {/* Lot SAIS2 : carte de saison « Cet hiver », sous l'accueil. Ne rend rien hors saison. */}
+            <SeasonMemberCard role="sitter" desktop={isDesktopRail} />
 
             {(nextGuardError || nearbyError) && (
               <div className="space-y-2">

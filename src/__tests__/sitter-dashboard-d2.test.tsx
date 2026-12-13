@@ -17,6 +17,9 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u" } }
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 
+// Lot SAIS2 : ces tests lisent les gouaches de toujours, l'habillage de saison est retiré pour eux.
+beforeEach(() => window.sessionStorage.setItem("guardiens_dressing_preview", "off"));
+
 import SitterCockpit from "@/components/dashboard/sitter/SitterCockpit";
 import SitterMatchSection from "@/components/dashboard/sitter/SitterMatchSection";
 import SitterMissingOpportunities from "@/components/dashboard/sitter/SitterMissingOpportunities";
