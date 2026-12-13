@@ -14,15 +14,16 @@
  * secondaires givrés. L'attribut data-season de <html> est posé avant le
  * premier rendu de React.
  *
- * Tant que SEASON_DRESSING_LIVE est faux, l'habillage se voit par l'aperçu
- * seul : ?saison=hiver, ?saison=off (retenu pour l'onglet).
+ * SEASON_DRESSING_LIVE est ouvert depuis le 13/12/2026 : la date décide.
+ * Aperçu hors saison par ?saison=hiver, retrait par ?saison=off (retenus
+ * pour l'onglet).
  */
 import { readDressingPreview } from "./seasonPreview";
 
 export type Dressing = "hiver" | null;
 
-/** Ouvre l'habillage à tous les visiteurs. Faux : aperçu seulement. */
-export const SEASON_DRESSING_LIVE = false;
+/** Ouvre l'habillage à tous les visiteurs. Faux : aperçu seulement. Ouvert le 13/12/2026 (« Oui hiver à tous » de Jérémie). */
+export const SEASON_DRESSING_LIVE = true;
 
 function parisMonthDay(now: Date): { month: number; day: number } {
   const parts = new Intl.DateTimeFormat("fr-FR", {
