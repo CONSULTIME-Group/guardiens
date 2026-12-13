@@ -11,7 +11,7 @@ vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 
 import { AussiPourVous, aussiRows, AUSSI_TITLE } from "@/components/look/AussiPourVous";
 import { gradeTitle } from "@/lib/keysGrades";
-import { AUTO_MAX_CHARS, isRoundPrimaryAction, tagRoundActions } from "@/lib/lookAutoTag";
+import { existsSync } from "node:fs";
 
 /**
  * Lot LIS2 (13/12/2026, « Ok go » de Jérémie) : derrière l'aperçu ?pinceau=1,
@@ -89,47 +89,9 @@ describe("LIS2 · /annonces, le contenu d'abord", () => {
   });
 });
 
-describe("LIS2 · liens d'action ronds au coup de pinceau", () => {
-  const tall = () => 48;
-  const make = (html: string) => {
-    const div = document.createElement("div");
-    div.innerHTML = html;
-    document.body.appendChild(div);
-    return div;
-  };
-  const round = "inline-flex rounded-full bg-primary text-primary-foreground px-5";
-
-  it("pose le trait court ou long selon le libellé", () => {
-    const d = make(`<a class="${round}" href="/x">Postuler</a><a class="${round}" href="/y">Voir toutes les gardes</a>`);
-    expect(tagRoundActions(d, tall)).toBe(2);
-    const [a, b] = Array.from(d.querySelectorAll("a"));
-    expect(a.getAttribute("data-look-btn")).toBe("pinceau");
-    expect(a.getAttribute("data-pinceau")).toBe("court");
-    expect(b.getAttribute("data-pinceau")).toBe("long");
-    d.remove();
-  });
-
-  it("laisse les pastilles, onglets, éléments positionnés, libellés longs et zones gardées", () => {
-    const el = (html: string, measure = tall) => {
-      const d = make(html);
-      const node = d.querySelector("a,button") as HTMLElement;
-      const ok = isRoundPrimaryAction(node, measure);
-      d.remove();
-      return ok;
-    };
-    expect(el(`<a class="${round}">3</a>`)).toBe(false);
-    expect(el(`<a class="${round}">Postuler</a>`, () => 20)).toBe(false);
-    expect(el(`<button aria-pressed="true" class="${round}">Urgent</button>`)).toBe(false);
-    expect(el(`<div role="tablist"><button class="${round}">Gardes</button></div>`)).toBe(false);
-    expect(el(`<a class="${round} fixed">Carte</a>`)).toBe(false);
-    expect(el(`<a class="${round}">${"a".repeat(AUTO_MAX_CHARS + 1)}</a>`)).toBe(false);
-    expect(el(`<div data-taille="fixe"><a class="${round}">Admin</a></div>`)).toBe(false);
-    expect(el(`<a data-look-btn="aucun" class="${round}">Garder</a>`)).toBe(false);
-    expect(el(`<a class="inline-flex rounded-full bg-card px-5">Voir</a>`)).toBe(false);
-  });
-
-  it("ne tourne qu'avec l'allure ouverte, chargé à part de l'entrée", () => {
-    const m = read("src/main.tsx");
-    expect(m).toContain('if (isLookOn()) void import("./lib/lookAutoTag")');
+describe("LIS2b · une seule star par écran", () => {
+  it("aucun repérage automatique : le pinceau va à l'action principale désignée à la main", () => {
+    expect(existsSync(resolve(root, "src/lib/lookAutoTag.ts"))).toBe(false);
+    expect(read("src/main.tsx")).not.toContain("lookAutoTag");
   });
 });
