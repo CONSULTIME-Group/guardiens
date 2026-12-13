@@ -21684,21 +21684,45 @@ export type Database = {
       walk_thanks: {
         Row: {
           created_at: string
+          sit_id: string | null
           user_id: string
           walk_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          sit_id?: string | null
           user_id: string
           walk_id: string
         }
         Update: {
           created_at?: string
+          sit_id?: string | null
           user_id?: string
           walk_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "walk_thanks_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walk_thanks_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walk_thanks_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "walk_thanks_user_id_fkey"
             columns: ["user_id"]
@@ -26515,6 +26539,7 @@ export type Database = {
         Args: { p_sit?: string; p_walk: Json; p_walk_id?: string }
         Returns: Json
       }
+      walk_sit_context: { Args: { p_sit: string }; Returns: Json }
       walk_start_places: {
         Args: { p_city: string }
         Returns: {
@@ -26527,6 +26552,10 @@ export type Database = {
         }[]
       }
       walk_thank: { Args: { p_walk: string }; Returns: number }
+      walk_thank_from_sit: {
+        Args: { p_sit: string; p_walk: string }
+        Returns: number
+      }
       withdraw_my_accepted_response: {
         Args: { p_mission_id: string }
         Returns: Json

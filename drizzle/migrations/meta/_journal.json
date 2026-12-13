@@ -995,6 +995,13 @@
       "when": 1796906093206,
       "tag": "0141_cle8_vitrine_fondateurs",
       "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1797123257108,
+      "tag": "0142_cle11_menagerie_balades",
+      "breakpoints": true
     }
   ]
 }
