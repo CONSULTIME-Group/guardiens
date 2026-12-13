@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { geocodeCity } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
+import { lavisProps } from "@/lib/lookPreview";
 
 /** Phrase du résultat : un seul chiffre, accordé, et un secteur vide dit avec envie. */
 export function proximityLine(members: number): string {
@@ -80,7 +81,8 @@ export function HomeProximitySearch({ onLocated, tone = "dark" }: { onLocated: (
           maxLength={100}
           className={tone === "light" ? "h-12 border-border bg-card text-base text-foreground placeholder:text-muted-foreground" : "h-12 border-primary-foreground/45 bg-background/90 text-base text-foreground placeholder:text-muted-foreground"}
         />
-        <Button type="submit" variant="secondary" size="sm" className="h-12 bg-secondary px-5 text-secondary-foreground disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-60" disabled={loading || city.trim().length < 2}>
+        {/* Lot LIS5 : « Voir » au lavis de sauge peint, comme la maquette retenue du hero (allure « pinceau »). */}
+        <Button type="submit" variant="secondary" size="sm" {...lavisProps()} data-look-hero-voir className="h-12 bg-secondary px-5 text-secondary-foreground disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-60" disabled={loading || city.trim().length < 2}>
           {loading ? "Recherche" : "Voir"}
         </Button>
       </form>

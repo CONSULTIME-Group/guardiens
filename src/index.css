@@ -1904,3 +1904,13 @@ html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-b
 html[data-look="pinceau"]:not([data-season="hiver"]) [data-look-snow] {
   display: none;
 }
+
+/* Lot LIS5 (14/12/2026) : « Voir » du hero au lavis de sauge, aligné sur le champ de ville (48 px).
+   La neige peinte dépasse au-dessus du bouton, à droite de « Qui est près de chez vous ? », sans toucher le texte. */
+html[data-look="pinceau"] [data-look-btn="lavis"][data-look-hero-voir],
+html[data-look="pinceau"][data-season="hiver"] [data-look-btn="lavis"][data-look-hero-voir] {
+  margin-top: 0 !important;
+  min-height: 48px;
+  padding-left: 24px;
+  padding-right: 24px;
+}
