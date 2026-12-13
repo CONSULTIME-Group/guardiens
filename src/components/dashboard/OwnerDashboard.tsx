@@ -135,6 +135,8 @@ const OwnerDashboard = () => {
 
   /* ── UI state ── */
   const [showOnboarding, setShowOnboarding] = useState(false);
+  // Lot LIS3 : « Voir plus » déplie le reste du tableau de bord au téléphone.
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Montage différé de la section « Les gardiens » (sous la ligne de
   // flottaison) : ses hooks ne partent qu'à 400 px du viewport, le contenu
@@ -429,8 +431,6 @@ const OwnerDashboard = () => {
 
   /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
   const lookPhone = !isDesktopRail && isLookOn();
-  // Lot LIS3 : « Voir plus » déplie le reste du tableau de bord au téléphone.
-  const [moreOpen, setMoreOpen] = useState(false);
   const foldRest = lookPhone && !moreOpen;
   /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
   const keysBlock = (

@@ -162,6 +162,9 @@ const SitterDashboard = () => {
 
   // Lot L9 : « Écrire à {propriétaire} » d'une garde confirmée ouvre la feuille de préparation.
   const [prepareOpen, setPrepareOpen] = useState(false);
+  // Lot LIS3 : « Voir plus » déplie le reste du tableau de bord au téléphone.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const lookOutingsOpen = useFeatureFlag(OUTINGS_FLAG).enabled;
   // Montée au premier geste, puis gardée : la feuille se referme avec son historique.
   const [prepareMounted, setPrepareMounted] = useState(false);
   const prepareTarget: PrepareSitTarget | null = nextGuard?.id && nextGuard?.user_id
@@ -263,10 +266,7 @@ const SitterDashboard = () => {
 
   /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
   const lookPhone = !isDesktopRail && isLookOn();
-  // Lot LIS3 : « Voir plus » déplie le reste du tableau de bord au téléphone.
-  const [moreOpen, setMoreOpen] = useState(false);
   const foldRest = lookPhone && !moreOpen;
-  const lookOutingsOpen = useFeatureFlag(OUTINGS_FLAG).enabled;
   /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
   const keysBlock = (
     <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /></div></DashboardBlock>
