@@ -1726,3 +1726,13 @@ html[data-keyboard-open] [data-guardiens-sheet="top"] {
     align-items: center;
   }
 }
+
+/* Lot SAIS1 (13/12/2026) : habillage de saison, posé par data-season sur <html>
+   (src/lib/seasonDressing.ts). La saison entre par les scènes du hero de
+   l'accueil ; ici, seuls les fonds secondaires se givrent en hiver, thème clair. */
+html[data-season="hiver"]:not(.dark) {
+  --muted: 204 24% 91%;
+  --accent: 204 26% 94%;
+  --border: 204 18% 87%;
+  --input: 204 18% 87%;
+}

@@ -1,0 +1,82 @@
+/**
+ * Habillage de saison (lot SAIS1, 13/12/2026).
+ *
+ * Une saison pour le moment, l'hiver : du 1er décembre au 21 mars inclus, à
+ * l'heure de Paris. Noël n'a pas d'habillage propre (décision de Jérémie du
+ * 13/12 : trop court) ; le logotype de Noël (NOEL1) garde sa fenêtre et son
+ * module, src/lib/seasonalBrand.ts.
+ *
+ * La saison entre par les scènes du hero de l'accueil (photos et vidéos de
+ * saison posées en couches après le premier affichage,
+ * src/lib/heroSeasonScenes.ts) : la photo prioritaire, #boot-hero et les
+ * préchargements d'index.html restent ceux de toujours. S'y ajoutent la
+ * vignette des gardes, une carte de vœux sur l'accueil et des fonds
+ * secondaires givrés. L'attribut data-season de <html> est posé avant le
+ * premier rendu de React.
+ *
+ * Tant que SEASON_DRESSING_LIVE est faux, l'habillage se voit par l'aperçu
+ * seul : ?saison=hiver, ?saison=off (retenu pour l'onglet).
+ */
+import { readDressingPreview } from "./seasonPreview";
+
+export type Dressing = "hiver" | null;
+
+/** Ouvre l'habillage à tous les visiteurs. Faux : aperçu seulement. */
+export const SEASON_DRESSING_LIVE = false;
+
+function parisMonthDay(now: Date): { month: number; day: number } {
+  const parts = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(now);
+  return {
+    month: Number(parts.find((p) => p.type === "month")?.value),
+    day: Number(parts.find((p) => p.type === "day")?.value),
+  };
+}
+
+/** Vrai du 1er décembre au 21 mars inclus, heure de Paris. */
+export function isWinterWindow(now: Date = new Date()): boolean {
+  const { month, day } = parisMonthDay(now);
+  return month === 12 || month === 1 || month === 2 || (month === 3 && day <= 21);
+}
+
+/** Saison du calendrier, sans aperçu ni interrupteur. */
+export function dressingForDate(now: Date = new Date()): Dressing {
+  return isWinterWindow(now) ? "hiver" : null;
+}
+
+export function currentDressing(now: Date = new Date(), live: boolean = SEASON_DRESSING_LIVE): Dressing {
+  const preview = readDressingPreview();
+  if (preview === "off") return null;
+  if (preview) return preview;
+  return live ? dressingForDate(now) : null;
+}
+
+/** Pose data-season sur <html>. Appelé une fois au démarrage. */
+export function applySeasonDressing(doc: Document = document, now: Date = new Date()): Dressing {
+  const dressing = currentDressing(now);
+  if (dressing) doc.documentElement.dataset.season = dressing;
+  else delete doc.documentElement.dataset.season;
+  return dressing;
+}
+
+export const SEASON_GREETINGS: Record<Exclude<Dressing, null>, string> = {
+  hiver: "Bel hiver à vous, au chaud ou sur les pistes.",
+};
+
+export const SEASON_SIGNATURE = "Jérémie et Elisa";
+
+/** Aquarelles de saison (public/saison), largeur et hauteur du fichier. */
+export const SEASON_ART = {
+  hiver: {
+    greeting: { src: "/saison/hiver-sapins.webp", width: 520, height: 152 },
+    gardes: { src: "/saison/hiver-chalet.webp", width: 320, height: 286 },
+  },
+} as const;
+
+/** Vignette « Garde de maison » : celle de la saison, sinon celle de toujours. */
+export function seasonalGardesArt(fallback: string, dressing: Dressing = currentDressing()): string {
+  return dressing ? SEASON_ART[dressing].gardes.src : fallback;
+}

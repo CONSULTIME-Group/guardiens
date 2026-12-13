@@ -16,6 +16,8 @@ import { trackEvent } from "@/lib/analytics";
 import { homeCtaTarget } from "@/components/landing/homeCta";
 import { familyCountLine, type FamilyCounts } from "@/components/landing/HomeFamilies";
 import imgGarde from "@/assets/aquarelles/univers-gardes-320.webp";
+import { SeasonGreeting } from "@/components/season/SeasonDressing";
+import { seasonalGardesArt } from "@/lib/seasonDressing";
 import imgEntraide from "@/assets/aquarelles/univers-entraide-320.webp";
 import imgSorties from "@/assets/missions/spot-jeux-480.webp";
 import imgBalades from "@/assets/aquarelles/es-vide-promenade-384.webp";
@@ -149,7 +151,7 @@ export function HomeActivities() {
             const line = activityCountLine(activity.key, counts);
             return (
               <li key={activity.key} className="flex gap-5 border-t border-border py-6" data-testid={`home-activity-${activity.key}`}>
-                <img src={activity.image} alt="" aria-hidden="true" width={96} height={96} loading="lazy" decoding="async" className="h-20 w-20 flex-none object-contain md:h-24 md:w-24" />
+                <img src={activity.key === "garde" ? seasonalGardesArt(activity.image) : activity.image} alt="" aria-hidden="true" width={96} height={96} loading="lazy" decoding="async" className="h-20 w-20 flex-none object-contain md:h-24 md:w-24" />
                 <div className="min-w-0">
                   <p className="mb-1 font-body text-xs font-semibold uppercase tracking-[0.14em] text-terra">{activity.eyebrow}</p>
                   <h3 className="mb-1.5 font-heading text-xl md:text-[23px] font-bold leading-tight text-foreground">{activity.title}</h3>
@@ -180,6 +182,7 @@ export function HomeActivities() {
           <Link to="/projets" className="font-semibold text-primary underline underline-offset-4">un chantier participatif</Link>,{" "}
           <Link to="/associations" className="font-semibold text-primary underline underline-offset-4">une association à soutenir</Link>.
         </p>
+        <SeasonGreeting className="mt-10 md:mt-12" />
       </div>
     </section>
   );

@@ -13,6 +13,7 @@ import { runAfterFirstPaint, prefetchRouteChunk } from "./lib/bootSchedule";
 import { supabase } from "./integrations/supabase/client";
 import { guardRealtimeConnect } from "./lib/realtimeGuard";
 import { applySeasonalFavicon } from "./lib/seasonalBrand";
+import { applySeasonDressing } from "./lib/seasonDressing";
 
 // Lot P2, travaux gardés avant le rendu (justesse) :
 // - installDomTranslationGuard : protège le DOM contre la traduction du
@@ -27,6 +28,12 @@ installStorageFallback();
 // Lot F2 : un WebSocket refusé ne fait jamais tomber une page.
 guardRealtimeConnect(supabase);
 initPwaInstall();
+// Lot SAIS1 : habillage de saison posé sur <html> avant le premier rendu.
+try {
+  applySeasonDressing();
+} catch {
+  /* le site garde son habit de toujours */
+}
 // Lot NOEL1 : favicon de saison (g au bonnet du 1er décembre au 6 janvier).
 try {
   applySeasonalFavicon();
