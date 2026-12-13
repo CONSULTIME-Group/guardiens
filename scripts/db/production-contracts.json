@@ -2423,6 +2423,16 @@
       ]
     },
     {
+      "migration": "0143_email_mirror_drift_read_index.sql",
+      "description": "Index partiel des envois différés non repris, pour le contrôle de la file d'emails (email-pipeline-watchdog)",
+      "checks": [
+        {
+          "name": "index_envois_differes",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'email_send_log_deferred_unflushed_created_idx' AND i.indisvalid) AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0226_errfix_index_role_evenements.sql",
       "description": "Index partiel des événements qui portent un rôle (répartition par rôle de la page Trafic)",
       "checks": [
