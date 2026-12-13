@@ -32,6 +32,26 @@ export function useKeysEnabled(): { enabled: boolean; loading: boolean; preview:
   };
 }
 
+/**
+ * Lot CLE12d : barème de keys_actions (lecture ouverte aux membres connectés),
+ * pour que la page suive la base. Lue à l'ouverture du guide des points.
+ */
+export function useKeysActions(enabled: boolean) {
+  const { user } = useAuth();
+  const query = useQuery({
+    queryKey: ["keys-actions"],
+    enabled: enabled && !!user?.id,
+    staleTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await db.from("keys_actions").select("code, points, cap_count, cap_period, active");
+      if (error || !Array.isArray(data)) return null;
+      return data as Array<{ code: string; points: number; cap_count: number | null; cap_period: string | null; active: boolean }>;
+    },
+  });
+  return query.data ?? null;
+}
+
 export interface PublicGrade {
   level: number;
   commune: string | null;

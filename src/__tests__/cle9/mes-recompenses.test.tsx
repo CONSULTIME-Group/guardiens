@@ -120,7 +120,7 @@ describe("barème", () => {
 
   it("le barème vit dans un guide replié, la ménagerie et la carte de France en haut", () => {
     const r = read("src/components/keys/Rewards.tsx");
-    expect(r).toMatch(/<details id="guide-points"[\s\S]*<BaremeList \/>/);
+    expect(r).toMatch(/<details id="guide-points"[\s\S]*<BaremeList actions=\{actions\} \/>/);
     expect(r).toContain("questWhy(quest)");
     const p = read("src/pages/Recompenses.tsx");
     // Lot CLE12 : la collection reste entière sur la page, sous « Cette semaine ».

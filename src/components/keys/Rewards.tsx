@@ -15,7 +15,8 @@ import { useKeysWelcome } from "@/hooks/useKeysWelcome";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { openGoogleReview } from "@/lib/alma/googleReview";
-import { useMyQuests } from "@/hooks/useKeysGrades";
+import { useKeysActions, useMyQuests } from "@/hooks/useKeysGrades";
+import { useAdmin } from "@/hooks/useAdmin";
 import { useMyCoin } from "@/hooks/useKeysCoin";
 import { useRewardsSettings, type RewardCard } from "@/hooks/useKeysRewards";
 import { trackEvent } from "@/lib/analytics";
@@ -26,7 +27,6 @@ import { avatarImageUrl } from "@/lib/storageImage";
 import { cardImage } from "@/lib/keysMenagerie";
 import { startBecause, startCardVisible } from "@/lib/keysLaunch";
 import {
-  BAREME_FAMILIES,
   CARNET_LABEL,
   CARNET_PATH,
   GRADE_RULE,
@@ -35,6 +35,9 @@ import {
   REWARDS_INTRO,
   REWARDS_LINKS,
   COIN_ACTION,
+  TEAM_PREVIEW_NOTE,
+  mergeBareme,
+  type KeysActionRow,
   FIRST_GESTURE_EYEBROW,
   FIRST_GESTURE_MORE,
   FIRST_GESTURE_TITLE,
@@ -383,10 +386,10 @@ export function Trousseau() {
 /* 3. Ce qui rapporte des points                                       */
 /* ------------------------------------------------------------------ */
 
-export function BaremeList() {
+export function BaremeList({ actions }: { actions?: ReadonlyArray<KeysActionRow> | null }) {
   return (
     <div className="gap-11 lg:columns-3" data-testid="carnet-bareme">
-      {BAREME_FAMILIES.map((f) => (
+      {mergeBareme(actions).map((f) => (
         <div key={f.title} className="mb-[22px] break-inside-avoid">
           <h3 className="mb-1 text-[12.5px] font-bold uppercase tracking-[0.12em] text-primary">{f.title}</h3>
           <ul className="m-0 list-none p-0">
@@ -520,6 +523,8 @@ export function GoogleReviewLine({ onDone }: { onDone: () => void }) {
 export function WeekSection() {
   const { quests } = useMyQuests();
   const coin = useMyCoin();
+  // Lot CLE12d : les comptes d'équipe sont exclus du registre, la page le dit.
+  const team = useAdmin().isAdmin === true;
   const [googleDone, setGoogleDone] = useState(false);
   useEffect(() => {
     try { if (window.localStorage.getItem(GOOGLE_LINE_DONE_KEY) === "1") setGoogleDone(true); } catch { /* stockage fermé */ }
@@ -529,6 +534,7 @@ export function WeekSection() {
   return (
     <section id="gagner" aria-labelledby="gagner-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-week">
       <SectionTitle id="gagner-h" title="Cette semaine" />
+      {team && list.length > 0 && <p className="-mt-2 text-[13px] text-muted-foreground" data-testid="team-preview-note">{TEAM_PREVIEW_NOTE}</p>}
       <WeekAndBonus list={list} coin={coin} extra={googleDone ? null : <GoogleReviewLine onDone={() => setGoogleDone(true)} />} />
     </section>
   );
@@ -547,8 +553,11 @@ export function RewardsSoon() {
 
 /** Le guide des points : le barème complet, replié (retour du 12/12 : « un espace de manuel »). */
 export function PointsGuide() {
+  // Lot CLE12d : le barème suit keys_actions, lu à la première ouverture du guide.
+  const [opened, setOpened] = useState(false);
+  const actions = useKeysActions(opened);
   return (
-    <details id="guide-points" className="group scroll-mt-24 rounded-[18px] border border-[#EADFCD] bg-[#FFFDF9]" data-testid="rewards-points">
+    <details id="guide-points" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setOpened(true); }} className="group scroll-mt-24 rounded-[18px] border border-[#EADFCD] bg-[#FFFDF9]" data-testid="rewards-points">
       <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 lg:px-7">
         <span className="flex flex-col">
           <span className="font-heading text-[20px] font-semibold text-foreground">Le guide des points</span>
@@ -559,7 +568,7 @@ export function PointsGuide() {
         </svg>
       </summary>
       <div className="px-5 pb-4 pt-2 lg:px-7">
-        <BaremeList />
+        <BaremeList actions={actions} />
       </div>
     </details>
   );

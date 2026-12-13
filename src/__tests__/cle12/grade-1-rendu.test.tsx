@@ -19,7 +19,8 @@ vi.mock("@/components/keys/Carnet", async (orig) => ({
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" }, activeRole: "owner" }) }));
 vi.mock("@/hooks/useKeysRewards", () => ({ useRewardsSettings: () => ({ showMenagerie: true, showStamps: true, saving: false, loading: false, setSetting: vi.fn() }) }));
 vi.mock("@/hooks/useKeysWelcome", () => ({ useKeysWelcome: () => ({ data: null, markSeen: vi.fn() }) }));
-vi.mock("@/hooks/useKeysGrades", () => ({ useMyQuests: () => ({ quests: null }), useKeysEnabled: () => ({ enabled: true, loading: false }) }));
+vi.mock("@/hooks/useKeysGrades", () => ({ useMyQuests: () => ({ quests: null }), useKeysEnabled: () => ({ enabled: true, loading: false }), useKeysActions: () => null }));
+vi.mock("@/hooks/useAdmin", () => ({ useAdmin: () => ({ isAdmin: false, loading: false }) }));
 vi.mock("@/hooks/useKeysCoin", () => ({ useMyCoin: () => null }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 

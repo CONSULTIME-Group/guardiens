@@ -313,3 +313,45 @@ export const SOON = {
 };
 
 export const COIN_ACTION = { label: "Faire un geste pour le défi", href: "/publier" };
+
+
+/* ------------------------------------------------------------------ */
+/* Lot CLE12d : le barème affiché suit keys_actions                     */
+/* ------------------------------------------------------------------ */
+
+export interface KeysActionRow { code: string; points: number; cap_count: number | null; cap_period: string | null; active: boolean }
+export type BaremeRow = { code: string; label: string; points: number; cap?: string };
+
+/** « 3 par semaine », « une fois » ; null quand la base ne dit rien de lisible (plafond par annonce, par balade). */
+export function capLabel(count: number | null | undefined, period: string | null | undefined): string | null {
+  if (!count || !period) return null;
+  if (period === "ever") return count === 1 ? "une fois" : `${count} fois`;
+  if (period === "week") return `${count} par semaine`;
+  if (period === "month") return `${count} par mois`;
+  if (period === "year") return `${count} par an`;
+  return null;
+}
+
+/**
+ * Le barème de la page, aligné sur la base : points et plafonds lus dans
+ * keys_actions, geste désactivé retiré. Les libellés, l'ordre et les plafonds
+ * que la base ne sait pas dire (par annonce, par balade) restent ceux du site.
+ * Sans lecture, le barème du site s'affiche tel quel.
+ */
+export function mergeBareme(actions: ReadonlyArray<KeysActionRow> | null | undefined): Array<{ title: string; rows: BaremeRow[] }> {
+  const byCode = new Map((actions ?? []).map((a) => [a.code, a]));
+  return BAREME_FAMILIES.map((f) => ({
+    title: f.title,
+    rows: f.rows.flatMap((r): BaremeRow[] => {
+      const a = byCode.get(r.code);
+      if (!a) return [{ ...r }];
+      if (!a.active) return [];
+      const cap = capLabel(a.cap_count, a.cap_period) ?? r.cap;
+      const points = r.code === "carte_debloquee" ? r.points : a.points;
+      return [{ code: r.code, label: r.label, points, ...(cap ? { cap } : {}) }];
+    }),
+  })).filter((f) => f.rows.length > 0);
+}
+
+/** Compte d'équipe : les points s'affichent en aperçu (comptes exclus du registre). */
+export const TEAM_PREVIEW_NOTE = "Compte d'équipe : les points s'affichent en aperçu, le registre les compte pour les membres.";
