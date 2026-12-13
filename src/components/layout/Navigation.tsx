@@ -3,7 +3,10 @@ import { MemberSidebarSeason, MemberSidebarSnow } from "@/components/season/Hero
 import {
   Home, Search, Calendar, MessageSquare, User,
   PawPrint, Handshake, MoreHorizontal, Crown, Plus, Globe, CalendarCheck,
+  Menu as MenuIcon, MessageCircle,
 } from "lucide-react";
+import { isLookOn } from "@/lib/lookPreview";
+import { lookMenuBadge, lookSecondTab } from "@/lib/lookMenu";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { Suspense, useLayoutEffect, useRef, useState } from "react";
@@ -29,6 +32,7 @@ import {
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MessageBell = lazy(() => import("./MessageBell"));
 const KeysIdentityBits = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysIdentityBits })));
+const LookMenu = lazy(() => import("@/components/look/LookMenu"));
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import FeedbackDialog from "@/components/feedback/FeedbackDialog";
@@ -386,17 +390,23 @@ export const BottomNav = () => {
   const fab = bottomNavFab(path, isOwnerView);
 
   // 2 onglets à gauche du FAB
+  // Lot LIS3 : avec l'allure « pinceau », navigation à deux étages (maquette « Navigation après ») :
+  // Accueil, Gardiens ou Annonces, Publier, Messages, Menu ; Mes annonces et Entraide passent dans le menu.
+  const look = isLookOn();
+  const second = lookSecondTab(isOwnerView ? "owner" : "sitter");
   const leftTabs = [
     { to: "/dashboard", icon: Home, label: "Accueil", badge: isOwnerView ? ownerInboxCount : 0 },
-    isOwnerView
+    look
+      ? { to: second.to, icon: isOwnerView ? Search : Calendar, label: second.label, badge: 0 }
+      : isOwnerView
       ? { to: "/sits", icon: Calendar, label: "Annonces", badge: ownerInboxCount }
       : { to: "/search", icon: Search, label: "Recherche", badge: 0 },
   ];
 
   // 1 onglet à droite du FAB (la feuille Plus est le 4e slot)
-  const rightTabs = [
-    { to: "/petites-missions", icon: Handshake, label: "Entraide", badge: missionBadgeCount },
-  ];
+  const rightTabs = look
+    ? [{ to: "/messages", icon: MessageCircle, label: "Messages", badge: unreadCount }]
+    : [{ to: "/petites-missions", icon: Handshake, label: "Entraide", badge: missionBadgeCount }];
 
   const fabHidden = isFabHidden(path);
 
@@ -408,7 +418,19 @@ export const BottomNav = () => {
   const sheetEntries = flattenNavGroups(
     buildNavGroups(isOwnerView ? "owner" : "sitter", isSitterLocked, outingsOpen, rewardsOpen)
   );
-  const moreBadge = sheetBadge(navBadges);
+  const moreBadge = look ? lookMenuBadge(navBadges) : sheetBadge(navBadges);
+
+  // Choix du rôle : même règle depuis la feuille d'avant et le menu de l'allure.
+  const pickRole = (target: "owner" | "sitter") => {
+    const has = user?.role === "both" || user?.role === target;
+    if (has) {
+      setActiveRole(target, "menu_plus");
+      return;
+    }
+    setSheetOpen(false);
+    setRoleDialogTarget(target === "owner" ? "proprio" : "gardien");
+    setRoleDialogOpen(true);
+  };
 
   const renderTab = (item: { to: string; icon: typeof Home; label: string; badge?: number }) => {
     const isActive = path === item.to || path.startsWith(item.to + "/");
@@ -425,7 +447,7 @@ export const BottomNav = () => {
           aria-hidden="true"
         />
         <div className="relative">
-          <item.icon className="h-5 w-5 transition-transform duration-200" strokeWidth={isActive ? 2.2 : 1.8} />
+          <item.icon className={cn(look ? "h-6 w-6" : "h-5 w-5", "transition-transform duration-200")} strokeWidth={isActive ? 2.2 : 1.8} />
           {isGated && <Crown className="h-[9px] w-[9px] text-warning absolute -top-1 -right-1.5" />}
           {item.badge !== undefined && item.badge > 0 && (
             <span className="absolute -top-1.5 -right-2 bg-destructive text-destructive-foreground text-[9px] rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-1 font-bold tabular-nums border-2 border-card">
@@ -433,7 +455,7 @@ export const BottomNav = () => {
             </span>
           )}
         </div>
-        <span className="text-[10px] font-medium tracking-tight truncate max-w-full px-0.5 leading-tight">{item.label}</span>
+        <span className={cn(look ? "text-[13px]" : "text-[10px]", "font-medium tracking-tight truncate max-w-full px-0.5 leading-tight")}>{item.label}</span>
       </>
     );
 
@@ -500,7 +522,13 @@ export const BottomNav = () => {
               aria-label={fab.ariaLabel}
               className="group flex flex-col items-center justify-center"
             >
-              <div className="w-14 h-14 bg-primary rounded-2xl shadow-lg shadow-primary/30 flex items-center justify-center text-primary-foreground transition-all duration-200 active:scale-90 group-hover:shadow-xl group-hover:shadow-primary/40 group-hover:-translate-y-0.5">
+              <div
+                data-look-fab={look ? "pinceau" : undefined}
+                style={look ? { backgroundImage: "url(/look/pinceau-court.webp)", backgroundSize: "100% 100%" } : undefined}
+                className={look
+                  ? "w-[62px] h-[52px] flex items-center justify-center text-[hsl(40_60%_96%)] transition-transform duration-200 active:scale-90"
+                  : "w-14 h-14 bg-primary rounded-2xl shadow-lg shadow-primary/30 flex items-center justify-center text-primary-foreground transition-all duration-200 active:scale-90 group-hover:shadow-xl group-hover:shadow-primary/40 group-hover:-translate-y-0.5"}
+              >
                 {fab.icon === "availability"
                   ? <CalendarCheck className="h-7 w-7" strokeWidth={2} />
                   : <Plus className="h-7 w-7 transition-transform duration-300 group-active:rotate-90" strokeWidth={2} />}
@@ -522,20 +550,34 @@ export const BottomNav = () => {
             <SheetTrigger asChild>
               <button className="flex flex-col items-center justify-center flex-1 h-full min-h-[44px] gap-1 text-muted-foreground hover:text-foreground transition-colors min-w-0 relative pt-1.5 active:scale-95 duration-150">
                 <div className="relative">
-                  <MoreHorizontal className="h-5 w-5" strokeWidth={1.8} />
+                  {look ? <MenuIcon className="h-6 w-6" strokeWidth={1.8} /> : <MoreHorizontal className="h-5 w-5" strokeWidth={1.8} />}
                   {moreBadge > 0 && (
                     <span className="absolute -top-1.5 -right-2 bg-destructive text-destructive-foreground text-[9px] rounded-full min-w-[16px] h-[16px] flex items-center justify-center px-1 font-bold tabular-nums border-2 border-card">
                       {moreBadge > 99 ? "99+" : moreBadge}
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-medium tracking-tight leading-tight">Plus</span>
+                <span className={cn(look ? "text-[13px]" : "text-[10px]", "font-medium tracking-tight leading-tight")}>{look ? "Menu" : "Plus"}</span>
               </button>
             </SheetTrigger>
 
             <SheetContent side="bottom" className="rounded-t-2xl max-h-[80vh] overflow-y-auto">
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <SheetDescription className="sr-only">Accueil du site, bascule de rôle et navigation principale.</SheetDescription>
+              {look ? (
+                <Suspense fallback={<div className="min-h-[420px]" aria-hidden />}>
+                  <LookMenu
+                    role={isOwnerView ? "owner" : "sitter"}
+                    outingsOpen={outingsOpen}
+                    rewardsOpen={rewardsOpen}
+                    badges={navBadges}
+                    onClose={() => setSheetOpen(false)}
+                    onPickRole={pickRole}
+                    onFeedback={() => setFeedbackOpen(true)}
+                    onPremiumGate={(f) => { setGateFeature(f); setGateOpen(true); }}
+                  />
+                </Suspense>
+              ) : (<>
 
               {/* Retour à l'accueil du site */}
               <Link
@@ -664,6 +706,7 @@ export const BottomNav = () => {
                   </Button>
                 </div>
               </div>
+              </>)}
             </SheetContent>
           </Sheet>
         </div>

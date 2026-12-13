@@ -6,6 +6,7 @@ import BrandWordmark from "./BrandWordmark";
 import UserMenu from "./LazyUserMenu";
 
 import { MemberTopBarSeason } from "@/components/season/HeroSnow";
+import { isLookOn } from "@/lib/lookPreview";
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MessageBell = lazy(() => import("./MessageBell"));
 const KeysIdentityBits = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysIdentityBits })));
@@ -63,6 +64,10 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
     };
   }, [standalone]);
 
+  // Lot LIS3 : avec l'allure « pinceau », deux étages seulement : au téléphone, le logo et la cloche ;
+  // Messages passe dans la barre du bas, le compte et le profil dans le menu.
+  const lookPhone = mobileHeader && isLookOn();
+
   return (
     <div
       ref={topBarRef}
@@ -86,15 +91,18 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
       <div className="relative flex items-center gap-2 shrink-0">
         {mobileHeader && (
           <>
-            <Suspense fallback={<div className="w-11 h-11" aria-hidden />}>
-              <MessageBell />
-            </Suspense>
+            {!lookPhone && (
+              <Suspense fallback={<div className="w-11 h-11" aria-hidden />}>
+                <MessageBell />
+              </Suspense>
+            )}
             <Suspense fallback={<div className="w-11 h-11" aria-hidden />}>
               <NotificationBell />
             </Suspense>
           </>
         )}
         {/* Lot CLE9b : la clé du grade se pose sur l'avatar (la pastille serrait le logo). */}
+        {!lookPhone && (
         <span className="relative shrink-0">
           <UserMenu compact />
           {mobileHeader && (
@@ -103,6 +111,7 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
             </Suspense>
           )}
         </span>
+        )}
       </div>
     </div>
   );

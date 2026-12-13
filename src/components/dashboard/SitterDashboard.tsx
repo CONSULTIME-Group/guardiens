@@ -70,7 +70,10 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 const PrepareSitSheet = lazyWithRetry(() => import("./story/PrepareSitSheet"), "PrepareSitSheet");
 import RoleSwitch from "./story/RoleSwitch";
 import EntraideLine from "./story/EntraideLine";
-import { AussiPourVous, aussiRows } from "@/components/look/AussiPourVous";
+import { AussiPourVous } from "@/components/look/AussiPourVous";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
+import { OUTINGS_FLAG } from "@/lib/outingsFlag";
+import { sitterLookRows } from "@/lib/lookDashboard";
 import { isLookOn } from "@/lib/lookPreview";
 import EntraideFollowUp from "./story/EntraideFollowUp";
 import { useCompactStory } from "./story/useCompactStory";
@@ -260,6 +263,10 @@ const SitterDashboard = () => {
 
   /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
   const lookPhone = !isDesktopRail && isLookOn();
+  // Lot LIS3 : « Voir plus » déplie le reste du tableau de bord au téléphone.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const foldRest = lookPhone && !moreOpen;
+  const lookOutingsOpen = useFeatureFlag(OUTINGS_FLAG).enabled;
   /* Lot CLE10b : au téléphone, le bloc du jeu suit le récit au lieu d'attendre la fin de la colonne de droite. */
   const keysBlock = (
     <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /></div></DashboardBlock>
@@ -335,7 +342,7 @@ const SitterDashboard = () => {
               <div className="space-y-[14px] pt-3" data-testid="sitter-story-home">
                 {/* Lot L8 : retour calme après une candidature envoyée depuis l'annonce. */}
                 <PublishedNotice />
-                {!compactStory && <RoleSwitch />}
+                {!lookPhone && !compactStory && <RoleSwitch />}
                 <StoryHero story={story} compact={compactStory} onAction={onStoryAction} />
                 {user?.id && prepareMounted && (
                   <Suspense fallback={null}>
@@ -349,7 +356,7 @@ const SitterDashboard = () => {
                   />
                   </Suspense>
                 )}
-                {compactStory && <RoleSwitch />}
+                {!lookPhone && compactStory && <RoleSwitch />}
                 <div className="empty:hidden">
                   <OwnerInboxNudge />
                 </div>
@@ -401,12 +408,16 @@ const SitterDashboard = () => {
             {/* Lot LIS2 : au téléphone, allure ouverte, les autres portes en lignes (tâches, coup de main, centre de récompenses). */}
             {!isDesktopRail && (lookPhone ? (
               <AussiPourVous
-                rows={aussiRows({
+                rows={sitterLookRows({
                   todos: storyTodos,
-                  helpersCount: nearbyHelpersCount,
-                  radiusKm: helpersProximity?.radiusKm ?? 30,
-                  hasActiveMission: !!myActiveMission,
+                  pendingApps: pendingAppsCount ?? 0,
+                  openCount: totalPublished ?? 0,
+                  nearestKm: movement.data?.nearest_sit?.distance_km != null ? Number(movement.data.nearest_sit.distance_km) : null,
+                  nearbyMissions: nearbyMissions.length,
+                  outingsOpen: lookOutingsOpen,
+                  applicationsPath: SITTER_APPLICATIONS_PATH,
                 })}
+                more={{ open: moreOpen, onToggle: () => setMoreOpen((o) => !o) }}
               />
             ) : keysBlock)}
 
@@ -433,6 +444,8 @@ const SitterDashboard = () => {
               </DashboardBlock>
             )}
 
+            {/* Lot LIS3 : au téléphone avec l'allure, la suite du tableau de bord attend « Voir plus ». */}
+            {!foldRest && (<>
             {/* 3. Vedette unique et « Aussi pour vous », puis l'encart unique */}
             <div className="min-w-0 space-y-[22px]">
               <DashboardBlock block="match" space="sitter" layout={blockLayout}>
@@ -499,6 +512,7 @@ const SitterDashboard = () => {
                 </DeferredMount>
               </DashboardBlock>
             )}
+            </>)}
           </div>
 
           {/* Colonne de droite, desktop */}

@@ -9,7 +9,7 @@
  * titre, phrase et frise ensuite (bouton visible à 130 %).
  */
 import { useEffect, useRef } from "react";
-import { pinceauProps } from "@/lib/lookPreview";
+import { isLookOn, LOOK_ART, pinceauProps } from "@/lib/lookPreview";
 import { Link } from "react-router-dom";
 import { trackEvent } from "@/lib/analytics";
 import { STORY_EVENTS, type Story, type StoryLink } from "@/lib/dashboardStory";
@@ -91,6 +91,9 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
     : "mt-[6px] flex min-h-[44px] w-full items-center justify-center text-[15px] font-medium text-foreground underline underline-offset-4";
 
   const art = seasonalStoryArt(story.art);
+  // Lot LIS3 (piste B du 13/12, « b » de Jérémie) : avec l'allure au téléphone, plus de panneau givré.
+  // L'aquarelle détourée est peinte sur la page, posée sur son sol de neige en hiver ; le texte est sur le papier.
+  const lookPage = !desktop && isLookOn();
   const actions = (
     <>
       {ctaAction ? (
@@ -133,15 +136,32 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
       data-chapter={story.chapter}
       data-compact={compact ? "true" : "false"}
       data-layout={layout}
-      data-look-card="givre"
-      className={cn("rounded-[20px]", desktop ? "px-[32px] py-[28px]" : compact ? "p-[16px]" : "p-[20px]")}
-      style={{ backgroundColor: "hsl(var(--hero-paper))" }}
+      data-look-card={lookPage ? "page" : "givre"}
+      className={cn(
+        lookPage ? "relative pb-[18px] pt-[4px] border-b border-border" : "rounded-[20px]",
+        !lookPage && (desktop ? "px-[32px] py-[28px]" : compact ? "p-[16px]" : "p-[20px]"),
+      )}
+      style={lookPage ? undefined : { backgroundColor: "hsl(var(--hero-paper))" }}
     >
+      {lookPage && art && (
+        <div aria-hidden="true" className="pointer-events-none absolute -right-[16px] -top-[4px] h-[196px] w-[180px]" data-testid="story-art-page">
+          <img src={LOOK_ART.neigeSol} alt="" data-look-snow className="absolute inset-x-0 bottom-0 h-[56px] w-full dark:hidden" />
+          <img
+            src={art}
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+            className="absolute bottom-[14px] right-[18px] max-h-[176px] w-[150px] object-contain object-bottom"
+            data-testid="story-art"
+          />
+        </div>
+      )}
+      <div className={cn(lookPage ? "relative min-h-[188px] pr-[148px]" : "contents")}>
       <div className="flex items-start justify-between gap-[12px]">
         <div className="min-w-0 pt-[4px]">
           <DashEyebrow>{story.eyebrow}</DashEyebrow>
         </div>
-        {!compact && art && (
+        {!lookPage && !compact && art && (
           <img
             src={art}
             alt=""
@@ -162,15 +182,16 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
         <h1
           className={cn(
             "font-heading font-semibold text-foreground leading-[1.15]",
-            compact ? "mt-[8px] text-[22px]" : "mt-[2px] text-[25px]",
+            lookPage ? "mt-[4px] text-[29px]" : compact ? "mt-[8px] text-[22px]" : "mt-[2px] text-[25px]",
           )}
         >
           {story.title}
         </h1>
       )}
+      </div>
       {compact && actions}
       {story.lead && (
-        <p className={cn("leading-snug text-foreground/80", compact ? "mt-[12px] text-[14px]" : "mt-[8px] text-[15px]")}>{story.lead}</p>
+        <p className={cn("leading-snug text-foreground/80", lookPage ? "mt-[10px] text-[18px] leading-relaxed" : compact ? "mt-[12px] text-[14px]" : "mt-[8px] text-[15px]")}>{story.lead}</p>
       )}
 
       {story.frieze && <GardeFrise frieze={story.frieze} compact={compact} />}
