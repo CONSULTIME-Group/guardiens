@@ -6,10 +6,12 @@
  * 150 px), object-cover, JAMAIS atténuée : ni opacité réduite, ni voile.
  * À gauche : eyebrow, H1 « Bonjour, {prénom}. » ou « Bonsoir, {prénom}. »,
  * lien « Mon profil public », ligne de contexte, rangée « À faire ».
+ * Lot SAIS2 : pendant la saison, la gouache est celle de la saison (seasonalCockpitArt).
  */
 import { Link } from "react-router-dom";
 import ownerHome from "@/assets/illustrations/owner-cockpit-home.webp";
 import DashEyebrow from "./DashEyebrow";
+import { seasonalCockpitArt } from "@/lib/seasonDressing";
 
 const capitalize = (name: string) =>
   name ? name.charAt(0).toUpperCase() + name.slice(1).toLowerCase() : "";
@@ -98,7 +100,7 @@ const OwnerCockpit = ({ userId, firstName, line, todos = [], hour, subtitle, gre
         </div>
         <div className="shrink-0 w-full h-[150px] md:w-[150px] md:h-auto md:self-stretch">
           <img
-            src={ownerHome}
+            src={seasonalCockpitArt("owner", ownerHome)}
             alt=""
             width={150}
             height={260}

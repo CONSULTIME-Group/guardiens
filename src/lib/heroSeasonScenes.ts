@@ -1,13 +1,17 @@
 /**
  * Scènes de saison du hero de l'accueil (lot SAIS1, 13/12/2026).
  *
- * Une photo par scène et par saison, en deux cadrages (public/saison/hero) :
+ * Une photo par scène et par saison, en deux cadrages (public/saison/hero/v2) :
  * {saison}-{scène}-portrait-480.webp, -portrait-752.webp, -960.webp, -1344.webp.
- * Elles se posent en couches après le premier affichage : la photo prioritaire
- * de l'accueil, #boot-hero et les préchargements restent ceux de toujours.
  * Chaque scène a aussi sa vidéo lente de 5 s, muette, dans les deux formats
- * (public/saison/hero/videos/{saison}-{scène}-16x9.mp4 et -9x16.mp4), posée
- * au-dessus de sa photo comme les vidéos de HOME11b.
+ * (videos/{saison}-{scène}-16x9.mp4 et -9x16.mp4), posée au-dessus de sa
+ * photo comme les vidéos de HOME11b.
+ *
+ * Lot SAIS2 (13/12/2026) : pendant la saison, la première scène EST la photo
+ * prioritaire de l'accueil (préchargement et #boot-hero d'index.html alignés,
+ * verrou src/__tests__/sais2/). Les photos d'ordinateur ont un cadrage large
+ * (sujet à droite, sous la partie claire du voile). Le dossier v2 change le nom
+ * des fichiers : aucun cache ne ressert les cadrages serrés du lot SAIS1.
  */
 import type { Dressing } from "./seasonDressing";
 
@@ -42,8 +46,18 @@ export const HERO_SEASON_SCENES: Record<Season, Record<SceneKey, HeroSeasonScene
 
 export type HeroSeasonFormat = "portrait-480" | "portrait-752" | "960" | "1344";
 
+/** Dossier des scènes de saison, version comprise. */
+export const HERO_SEASON_DIR = "/saison/hero/v2";
+
 export const heroSeasonPhoto = (season: Season, key: SceneKey, format: HeroSeasonFormat) =>
-  `/saison/hero/${season}-${key}-${format}.webp`;
+  `${HERO_SEASON_DIR}/${season}-${key}-${format}.webp`;
+
+/** Sources de la photo d'une scène de saison, téléphone puis ordinateur (mêmes chaînes dans index.html). */
+export const heroSeasonSrcSet = (season: Season, key: SceneKey) => ({
+  portrait: `${heroSeasonPhoto(season, key, "portrait-480")} 480w, ${heroSeasonPhoto(season, key, "portrait-752")} 752w`,
+  paysage: `${heroSeasonPhoto(season, key, "960")} 960w, ${heroSeasonPhoto(season, key, "1344")} 1344w`,
+  src: heroSeasonPhoto(season, key, "1344"),
+});
 
 export const heroSeasonVideo = (season: Season, key: SceneKey, format: "16x9" | "9x16") =>
-  `/saison/hero/videos/${season}-${key}-${format}.mp4`;
+  `${HERO_SEASON_DIR}/videos/${season}-${key}-${format}.mp4`;

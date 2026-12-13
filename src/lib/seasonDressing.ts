@@ -7,12 +7,13 @@
  * module, src/lib/seasonalBrand.ts.
  *
  * La saison entre par les scènes du hero de l'accueil (photos et vidéos de
- * saison posées en couches après le premier affichage,
- * src/lib/heroSeasonScenes.ts) : la photo prioritaire, #boot-hero et les
- * préchargements d'index.html restent ceux de toujours. S'y ajoutent la
- * vignette des gardes, une carte de vœux sur l'accueil et des fonds
- * secondaires givrés. L'attribut data-season de <html> est posé avant le
- * premier rendu de React.
+ * saison, src/lib/heroSeasonScenes.ts). Lot SAIS2 : l'hiver est là dès la
+ * première image (le script de saison d'index.html pose data-season, précharge
+ * la photo d'hiver et peint #boot-hero avec elle ; il reprend à l'identique le
+ * calendrier et l'aperçu de ce module, verrou src/__tests__/sais2/). S'y
+ * ajoutent la neige et la congère du hero, les quatre vignettes d'hiver, la
+ * carte de vœux, les fonds givrés, et dans l'espace membre les gouaches
+ * d'hiver et la carte « Cet hiver ».
  *
  * SEASON_DRESSING_LIVE est ouvert depuis le 13/12/2026 : la date décide.
  * Aperçu hors saison par ?saison=hiver, retrait par ?saison=off (retenus
@@ -74,10 +75,59 @@ export const SEASON_ART = {
   hiver: {
     greeting: { src: "/saison/hiver-sapins.webp", width: 520, height: 152 },
     gardes: { src: "/saison/hiver-chalet.webp", width: 320, height: 286 },
+    entraide: { src: "/saison/hiver-entraide.webp", width: 240, height: 244 },
+    sorties: { src: "/saison/hiver-sortie.webp", width: 240, height: 195 },
+    balades: { src: "/saison/hiver-balade.webp", width: 251, height: 400 },
+    skis: { src: "/saison/hiver-skis.webp", width: 177, height: 300 },
+    arrivee: { src: "/saison/hiver-arrivee.webp", width: 340, height: 368 },
+    congere: { src: "/saison/hiver-congere.webp", width: 1344, height: 151 },
+  },
+} as const;
+
+/** Lot SAIS2 : gouaches de saison des cartes d'accueil de l'espace membre (480 × 480). */
+export const SEASON_COCKPIT_ART = {
+  hiver: {
+    sitterAvailable: "/saison/cockpit-gardien.webp",
+    sitterWaiting: "/saison/cockpit-indispo.webp",
+    owner: "/saison/cockpit-proprio.webp",
+  },
+} as const;
+
+export type SeasonCockpitSlot = keyof (typeof SEASON_COCKPIT_ART)["hiver"];
+
+/** Gouache d'une carte d'accueil : celle de la saison, sinon celle de toujours. */
+export function seasonalCockpitArt(slot: SeasonCockpitSlot, fallback: string, dressing: Dressing = currentDressing()): string {
+  return dressing ? SEASON_COCKPIT_ART[dressing][slot] : fallback;
+}
+
+export type SeasonVignette = "gardes" | "entraide" | "sorties" | "balades" | "arrivee";
+
+/** Aquarelle d'un usage ou d'un moment : celle de la saison, sinon celle de toujours. */
+export function seasonalArt(key: SeasonVignette, fallback: string, dressing: Dressing = currentDressing()): string {
+  return dressing ? SEASON_ART[dressing][key].src : fallback;
+}
+
+/**
+ * Lot SAIS2 : carte « Cet hiver » de l'espace membre. Elle pousse l'action du
+ * rôle (priorité produit : plus d'annonces publiées, gardes d'abord).
+ */
+export const SEASON_MEMBER_CARD = {
+  hiver: {
+    eyebrow: "Cet hiver",
+    sitter: {
+      title: "Des gardes à la montagne et au coin du feu",
+      text: null as string | null,
+      cta: { label: "Voir les gardes ouvertes", to: "/annonces" },
+    },
+    owner: {
+      title: "Vous partez à la neige ?",
+      text: "Publiez vos dates : les gardiens à proximité vous écrivent." as string | null,
+      cta: { label: "Publier mon annonce", to: "/sits/create" },
+    },
   },
 } as const;
 
 /** Vignette « Garde de maison » : celle de la saison, sinon celle de toujours. */
 export function seasonalGardesArt(fallback: string, dressing: Dressing = currentDressing()): string {
-  return dressing ? SEASON_ART[dressing].gardes.src : fallback;
+  return seasonalArt("gardes", fallback, dressing);
 }

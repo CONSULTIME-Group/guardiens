@@ -16,7 +16,7 @@ import { PERIOD_BUTTONS, type DeparturePeriod } from "@/lib/ownerDeparture";
 import { cn } from "@/lib/utils";
 import DashEyebrow from "@/components/dashboard/owner/DashEyebrow";
 import GardeFrise from "./GardeFrise";
-import { STORY_ART } from "./storyArt";
+import { seasonalStoryArt } from "./storyArt";
 
 export interface StoryPeriodPicker {
   value: DeparturePeriod | null;
@@ -89,7 +89,7 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
     ? "ml-[18px] inline-flex min-h-[44px] items-center text-[14px] font-medium text-foreground underline underline-offset-4"
     : "mt-[6px] flex min-h-[44px] w-full items-center justify-center text-[15px] font-medium text-foreground underline underline-offset-4";
 
-  const art = STORY_ART[story.art];
+  const art = seasonalStoryArt(story.art);
   const actions = (
     <>
       {ctaAction ? (

@@ -17,7 +17,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentDressing, type Dressing } from "@/lib/seasonDressing";
-import { HERO_SEASON_SCENES, heroSeasonPhoto, heroSeasonVideo } from "@/lib/heroSeasonScenes";
+import { HERO_SEASON_SCENES, heroSeasonSrcSet, heroSeasonVideo } from "@/lib/heroSeasonScenes";
 
 /** Lot SAIS1 : saison de l'habillage, lue une fois par composant. */
 export function useHeroSeason(): Dressing {
@@ -81,8 +81,6 @@ export function heroVideosAllowed(): boolean {
 export const HERO_SCENE_MS = 5000;
 /** Délai avant de monter les scènes 2 à 4 : après le premier affichage. */
 const SECONDARY_SCENES_DELAY_MS = 1200;
-/** Lot SAIS1 : durée du lavis qui amène la première photo de saison, marge comprise. */
-const SEASON_REVEAL_MS = 2800;
 
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined"
@@ -141,69 +139,34 @@ export function sceneLayerClass(index: number, active: number, previous: number)
   return "hero-scene is-hidden";
 }
 
-/** Couches des scènes 2 à 4 (la scène 1 est la photo prioritaire de Landing). */
+/**
+ * Couches des scènes 2 à 4 (la scène 1 est la photo prioritaire de Landing).
+ * Lot SAIS2 : pendant une saison, ce sont les photos de la saison ; la scène 1
+ * de saison est elle-même la photo prioritaire, l'hiver est là dès la première image.
+ */
 export function HeroSecondaryScenes({ state }: { state: HeroScenesState }) {
   const season = useHeroSeason();
   if (!state.ready) return null;
-  if (season) return <HeroSeasonLayers state={state} season={season} />;
   return (
     <>
       {HERO_SCENES.slice(1).map((scene, offset) => {
         const index = offset + 1;
+        const seasonSet = season ? heroSeasonSrcSet(season, scene.key) : null;
+        const alt = season ? HERO_SEASON_SCENES[season][scene.key].alt : scene.alt;
         return (
-          <picture key={scene.key}>
-            <source media="(max-width: 767px)" type="image/webp" srcSet={`/hero-scenes/${scene.key}-portrait-480.webp 480w, /hero-scenes/${scene.key}-portrait-752.webp 752w`} sizes="100vw" />
-            <source type="image/webp" srcSet={`/hero-scenes/${scene.key}-960.webp 960w, /hero-scenes/${scene.key}-1344.webp 1344w`} sizes="100vw" />
+          <picture key={season ? `${season}-${scene.key}` : scene.key}>
+            <source media="(max-width: 767px)" type="image/webp" srcSet={seasonSet ? seasonSet.portrait : `/hero-scenes/${scene.key}-portrait-480.webp 480w, /hero-scenes/${scene.key}-portrait-752.webp 752w`} sizes="100vw" />
+            <source type="image/webp" srcSet={seasonSet ? seasonSet.paysage : `/hero-scenes/${scene.key}-960.webp 960w, /hero-scenes/${scene.key}-1344.webp 1344w`} sizes="100vw" />
             <img
-              src={`/hero-scenes/${scene.key}-1344.webp`}
-              alt={index === state.active ? scene.alt : ""}
+              src={seasonSet ? seasonSet.src : `/hero-scenes/${scene.key}-1344.webp`}
+              alt={index === state.active ? alt : ""}
               aria-hidden={index === state.active ? undefined : true}
               width={1344}
               height={752}
               loading="lazy"
               decoding="async"
-              data-testid={`hero-scene-${scene.key}`}
+              data-testid={season ? `hero-season-${season}-${scene.key}` : `hero-scene-${scene.key}`}
               className={`${sceneLayerClass(index, state.active, state.previous)} absolute inset-0 h-full w-full object-cover object-bottom md:object-center`}
-            />
-          </picture>
-        );
-      })}
-    </>
-  );
-}
-
-/**
- * Lot SAIS1 : scènes de saison. Quatre couches, la scène 1 comprise, posées
- * après le premier affichage au-dessus de la photo prioritaire. La première
- * arrive par le lavis (montée cachée, puis affichée à l'image suivante) : la
- * photo de toujours reste le plus grand affichage de la page.
- */
-function HeroSeasonLayers({ state, season }: { state: HeroScenesState; season: Exclude<Dressing, null> }) {
-  const [revealed, setRevealed] = useState(false);
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setRevealed(true));
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-  return (
-    <>
-      {HERO_SCENES.map((scene, index) => {
-        const layer = !revealed && index === state.active
-          ? "hero-scene is-hidden"
-          : sceneLayerClass(index, state.active, state.previous);
-        return (
-          <picture key={`${season}-${scene.key}`}>
-            <source media="(max-width: 767px)" type="image/webp" srcSet={`${heroSeasonPhoto(season, scene.key, "portrait-480")} 480w, ${heroSeasonPhoto(season, scene.key, "portrait-752")} 752w`} sizes="100vw" />
-            <source type="image/webp" srcSet={`${heroSeasonPhoto(season, scene.key, "960")} 960w, ${heroSeasonPhoto(season, scene.key, "1344")} 1344w`} sizes="100vw" />
-            <img
-              src={heroSeasonPhoto(season, scene.key, "1344")}
-              alt={index === state.active ? HERO_SEASON_SCENES[season][scene.key].alt : ""}
-              aria-hidden={index === state.active ? undefined : true}
-              width={1344}
-              height={752}
-              loading={index === state.active ? "eager" : "lazy"}
-              decoding="async"
-              data-testid={`hero-season-${season}-${scene.key}`}
-              className={`${layer} absolute inset-0 h-full w-full object-cover object-bottom md:object-center`}
             />
           </picture>
         );
@@ -224,15 +187,8 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
   const refs = useRef(new Map<string, HTMLVideoElement>());
 
   useEffect(() => { setAllowed(heroVideosAllowed()); }, []);
-  // Lot SAIS1 : pendant une saison, les vidéos sont celles de la saison, et
-  // elles attendent la fin du lavis qui amène la première photo de saison.
+  // Lot SAIS1 : pendant une saison, les vidéos sont celles de la saison.
   const season = useHeroSeason();
-  const [seasonSettled, setSeasonSettled] = useState(!season);
-  useEffect(() => {
-    if (!season || !state.ready) return;
-    const timer = window.setTimeout(() => setSeasonSettled(true), SEASON_REVEAL_MS);
-    return () => window.clearTimeout(timer);
-  }, [season, state.ready]);
 
   // Lot HOME11c : un seul format, celui de l'écran. Les deux formats se
   // téléchargeaient (et la vidéo cachée tournait), soit le double de données.
@@ -246,7 +202,7 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
   }, []);
 
   useEffect(() => {
-    if (!allowed || !state.ready || !seasonSettled) return;
+    if (!allowed || !state.ready) return;
     setMounted((current) => {
       const next = (state.active + 1) % HERO_SCENES.length;
       if (current.has(state.active) && current.has(next)) return current;
@@ -255,7 +211,7 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
       copy.add(next);
       return copy;
     });
-  }, [allowed, state.ready, state.active, seasonSettled]);
+  }, [allowed, state.ready, state.active]);
 
   useEffect(() => {
     refs.current.forEach((video, id) => {
@@ -275,7 +231,7 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
     });
   }, [state.active, mounted, format]);
 
-  if (!allowed || !state.ready || !seasonSettled) return null;
+  if (!allowed || !state.ready) return null;
   return (
     <>
       {HERO_SCENES.map((scene, index) => {

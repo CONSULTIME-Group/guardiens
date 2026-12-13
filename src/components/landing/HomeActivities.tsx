@@ -17,7 +17,7 @@ import { homeCtaTarget } from "@/components/landing/homeCta";
 import { familyCountLine, type FamilyCounts } from "@/components/landing/HomeFamilies";
 import imgGarde from "@/assets/aquarelles/univers-gardes-320.webp";
 import { SeasonGreeting } from "@/components/season/SeasonDressing";
-import { seasonalGardesArt } from "@/lib/seasonDressing";
+import { currentDressing, SEASON_ART, seasonalArt, type SeasonVignette } from "@/lib/seasonDressing";
 import imgEntraide from "@/assets/aquarelles/univers-entraide-320.webp";
 import imgSorties from "@/assets/missions/spot-jeux-480.webp";
 import imgBalades from "@/assets/aquarelles/es-vide-promenade-384.webp";
@@ -132,17 +132,39 @@ function useActivityCounts(target: React.RefObject<HTMLElement>): ActivityCounts
   return counts;
 }
 
+/** Lot SAIS2 : pendant la saison, chaque usage a sa vignette de saison. */
+const SEASON_VIGNETTE: Record<HomeActivity["key"], SeasonVignette> = { garde: "gardes", entraide: "entraide", sorties: "sorties", balades: "balades" };
+
 export function HomeActivities() {
   const { isAuthenticated } = useAuth();
+  const [dressing] = useState(() => currentDressing());
   const sectionRef = useRef<HTMLElement>(null);
   const counts = useActivityCounts(sectionRef);
   return (
     <section ref={sectionRef} id="ce-que-vous-pouvez-faire" className="scroll-mt-24 bg-background py-14 md:py-16" aria-labelledby="home-activities-title">
       <div className="lp-wide">
-        <p className="mb-2 font-body text-xs font-semibold uppercase tracking-[0.16em] text-terra">Près de chez vous</p>
-        <h2 id="home-activities-title" className="max-w-3xl font-heading text-[28px] md:text-[42px] font-bold leading-[1.12] text-foreground text-balance">
-          Garde de maison et d'animaux, coups de main, sorties et balades
-        </h2>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="mb-2 font-body text-xs font-semibold uppercase tracking-[0.16em] text-terra">Près de chez vous</p>
+            <h2 id="home-activities-title" className="max-w-3xl font-heading text-[28px] md:text-[42px] font-bold leading-[1.12] text-foreground text-balance">
+              Garde de maison et d'animaux, coups de main, sorties et balades
+            </h2>
+          </div>
+          {/* Lot SAIS2 : skis peints près du titre, pendant la saison (thème clair). */}
+          {dressing && (
+            <img
+              src={SEASON_ART[dressing].skis.src}
+              alt=""
+              aria-hidden="true"
+              width={SEASON_ART[dressing].skis.width}
+              height={SEASON_ART[dressing].skis.height}
+              loading="lazy"
+              decoding="async"
+              data-testid="home-season-skis"
+              className="pointer-events-none h-[92px] w-auto flex-none select-none dark:hidden md:h-[132px]"
+            />
+          )}
+        </div>
         <p className="mt-3 max-w-2xl font-body text-base md:text-lg leading-relaxed text-muted-foreground">
           Une maison à garder, un potager à arroser, une partie de cartes, une balade : on se rend service et on se retrouve, près de chez soi. Tout est gratuit.
         </p>
@@ -151,7 +173,7 @@ export function HomeActivities() {
             const line = activityCountLine(activity.key, counts);
             return (
               <li key={activity.key} className="flex gap-5 border-t border-border py-6" data-testid={`home-activity-${activity.key}`}>
-                <img src={activity.key === "garde" ? seasonalGardesArt(activity.image) : activity.image} alt="" aria-hidden="true" width={96} height={96} loading="lazy" decoding="async" className="h-20 w-20 flex-none object-contain md:h-24 md:w-24" />
+                <img src={seasonalArt(SEASON_VIGNETTE[activity.key], activity.image, dressing)} alt="" aria-hidden="true" width={96} height={96} loading="lazy" decoding="async" className="h-20 w-20 flex-none object-contain md:h-24 md:w-24" />
                 <div className="min-w-0">
                   <p className="mb-1 font-body text-xs font-semibold uppercase tracking-[0.14em] text-terra">{activity.eyebrow}</p>
                   <h3 className="mb-1.5 font-heading text-xl md:text-[23px] font-bold leading-tight text-foreground">{activity.title}</h3>
