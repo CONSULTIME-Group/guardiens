@@ -88,7 +88,9 @@ describe("SORT11, même squelette", () => {
     expect(hub).toContain("before={!isAuthenticated && !lookPhone ? <EntraideHowItWorks /> : undefined}");
     expect(hub).toContain('{!isAuthenticated && <LookFold id="comment"');
     expect(hub).toMatch(/\{!isAuthenticated && \(\s*<>\s*<nav[^>]*aria-label="Entraide dans votre ville"/);
-    expect(read("src/pages/ProjetsListing.tsx")).toContain("{!isAuthenticated && <ProjetsEditorial />}");
+    // Lot LIS12 : au téléphone, le texte de présentation est replié, toujours pour le visiteur seul.
+    expect(read("src/pages/ProjetsListing.tsx")).toContain('{!isAuthenticated && <LookMaybeFold on={lookPhone} id="chantier"');
+    expect(read("src/pages/ProjetsListing.tsx")).toContain("<ProjetsEditorial /></LookMaybeFold>}");
   });
 
   it("lot SORT13 : la partie de jeux de société quitte les idées d'entraide", () => {
