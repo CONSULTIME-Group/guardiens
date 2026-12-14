@@ -168,6 +168,7 @@ const SortieCreate = () => {
         else toast.error("L'enregistrement a échoué. Vérifiez votre connexion et réessayez.");
         return;
       }
+      published.current = true;
       trackEvent("outing_updated", { metadata: { outing: source.id } });
       navigate(`${outingPath(source.slug)}?modifiee=1`);
       return;
