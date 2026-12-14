@@ -441,7 +441,7 @@ export default function InternationalListings() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleSpecies(s.label)}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${on ? "bg-primary text-primary-foreground border-primary" : "bg-background text-foreground border-border hover:bg-muted"}`}
+                    className={`inline-flex min-h-11 items-center rounded-full border px-3 text-xs font-medium transition-colors ${on ? "bg-primary text-primary-foreground border-primary" : "bg-background text-foreground border-border hover:bg-muted"}`}
                   >
                     {s.label}
                   </button>
@@ -467,8 +467,8 @@ export default function InternationalListings() {
                     : `${sorted.length} annonce${sorted.length > 1 ? "s" : ""}${city ? ` à ${radius} km de ${city}` : country ? ` : ${getCountryName(country)}` : world ? " dans tous les pays, France incluse" : " à l'étranger"}`}
                 </p>
                 <div className="inline-flex rounded-full border border-border p-0.5" role="group" aria-label="Affichage">
-                  <button type="button" aria-pressed={view === "liste"} onClick={() => update({ vue: null })} className={`rounded-full px-3 py-1 text-xs font-medium ${view === "liste" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Liste</button>
-                  <button type="button" aria-pressed={view === "carte"} onClick={() => update({ vue: "carte" })} className={`rounded-full px-3 py-1 text-xs font-medium ${view === "carte" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Carte</button>
+                  <button type="button" aria-pressed={view === "liste"} onClick={() => update({ vue: null })} className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium ${view === "liste" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Liste</button>
+                  <button type="button" aria-pressed={view === "carte"} onClick={() => update({ vue: "carte" })} className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium ${view === "carte" ? "bg-primary text-primary-foreground" : "text-foreground"}`}>Carte</button>
                 </div>
               </div>
 

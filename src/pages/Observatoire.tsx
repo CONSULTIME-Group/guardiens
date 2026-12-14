@@ -1,4 +1,7 @@
 import { Link } from "react-router-dom";
+import LookMaybeFold from "@/components/look/LookMaybeFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import PageMeta from "@/components/PageMeta";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import { Card, CardContent } from "@/components/ui/card";
@@ -171,6 +174,9 @@ const BreakdownList = ({
 
 
 const Observatoire = () => {
+  // Lot LIS18 (14/12/2026, revue de tous les écrans au téléphone) : 9,9 écrans mesurés ; au téléphone,
+  // les chiffres clés restent ouverts, les sections suivantes se replient (contenu gardé dans la page).
+  const lookPhone = useIsMobile() && isLookOn();
   const { data: counts } = useInventaireCounts();
   const { data: species, isError: speciesError } = useSpeciesBreakdown();
   const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n || 0);
@@ -328,6 +334,7 @@ const Observatoire = () => {
  </div>
  </section>
 
+ <LookMaybeFold on={lookPhone} id="inventaire" title="Notre inventaire vivant" sub="Villes, races et lieux recensés">
  <section className="max-w-5xl mx-auto px-4 py-12 border-t border-border">
   <h2 className="font-heading text-2xl font-semibold text-foreground mb-2">
     Notre inventaire vivant
@@ -341,7 +348,9 @@ const Observatoire = () => {
     <Card><CardContent className="p-5"><p className="text-3xl font-bold text-primary leading-none mb-2">{fmt(counts?.places_total || 0)}</p><p className="text-sm font-semibold text-foreground mb-1">Lieux dog-friendly</p><p className="text-xs text-muted-foreground">Parcs, cafés, sentiers, vétérinaires…</p></CardContent></Card>
   </div>
  </section>
+ </LookMaybeFold>
 
+ <LookMaybeFold on={lookPhone} id="profils" title="Que disent les profils de nos membres ?" sub="Espèces, expérience, attentes">
  <section className="max-w-5xl mx-auto px-4 py-12 border-t border-border">
    <h2 className="font-heading text-2xl font-semibold text-foreground mb-2">
      Que disent les profils de nos membres ?
@@ -379,9 +388,11 @@ const Observatoire = () => {
      </>
    )}
  </section>
+ </LookMaybeFold>
 
 
 
+ <LookMaybeFold on={lookPhone} id="modele" title="Le modèle économique en clair" sub="Comment Guardiens fonctionne">
  <section className="max-w-4xl mx-auto px-4 py-12 border-t border-border">
  <h2 className="font-heading text-2xl font-semibold text-foreground mb-6">
  Le modèle économique en clair
@@ -396,7 +407,9 @@ const Observatoire = () => {
 
  </div>
  </section>
+ </LookMaybeFold>
 
+ <LookMaybeFold on={lookPhone} id="confiance" title="Dispositif de confiance" sub="Comment la confiance se construit">
  <section className="max-w-4xl mx-auto px-4 py-12 border-t border-border">
  <h2 className="font-heading text-2xl font-semibold text-foreground mb-6">
  Dispositif de confiance
@@ -416,7 +429,9 @@ const Observatoire = () => {
  </p>
  </div>
  </section>
+ </LookMaybeFold>
 
+ <LookMaybeFold on={lookPhone} id="couverture" title="Couverture géographique" sub="Où se trouvent les membres">
  <section className="max-w-4xl mx-auto px-4 py-12 border-t border-border">
  <h2 className="font-heading text-2xl font-semibold text-foreground mb-6">
  Couverture géographique
@@ -454,7 +469,9 @@ const Observatoire = () => {
  Hors hubs, la plateforme est utilisable partout en France métropolitaine. La densité de gardiens varie selon les zones ; nous publions un signal de proximité directement dans chaque annonce.
  </p>
  </section>
+ </LookMaybeFold>
 
+ <LookMaybeFold on={lookPhone} id="methode" title="Méthodologie et sources" sub="D'où viennent les chiffres" last>
  <section className="max-w-4xl mx-auto px-4 py-12 border-t border-border">
  <h2 className="font-heading text-2xl font-semibold text-foreground mb-6">
  Méthodologie et sources
@@ -475,6 +492,7 @@ const Observatoire = () => {
  </p>
  </div>
  </section>
+ </LookMaybeFold>
 
  <section className="max-w-4xl mx-auto px-4 py-16 text-center border-t border-border">
  <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-4">
