@@ -4,6 +4,7 @@
  */
 import { finishUrl, type DeparturePeriod } from "../../supabase/functions/_shared/owner-departure-logic.ts";
 import { PRESENCE_EXPECTED_OPTIONS, PRESENCE_EXPECTED_LABELS } from "./profileMatchingOptions";
+import { readPublishVia, type PublishVia } from "./formPrefill";
 
 export type ArrivalStep = "C1" | "C2" | "C3" | "C4" | "P1" | "P2" | "P3" | "P4" | "G1" | "G2" | "G3" | "G4" | "G5" | "N1" | "E1";
 
@@ -58,10 +59,26 @@ export function upcomingPeriods(today: string): ArrivalPeriod[] {
   return (["noel", "hiver", "printemps", "ete"] as ArrivalPeriod[]).filter((p) => PERIOD_END[p] >= today).slice(0, 3);
 }
 
-/** Lien de P2 : mêmes valeurs et mêmes dates que finishUrl, plus source=signup. */
-export function arrivalCreateUrl(period: DeparturePeriod | null): string {
-  if (!period) return "/sits/create?express=1&source=signup";
-  return `${finishUrl(period)}&source=signup`;
+/**
+ * Lot VIA1 (14/12/2026) : origine de publication (?via=) portée par la
+ * redirection d'origine (« Publier ma garde » d'une page ville, d'un guide, de
+ * /annonces ou de /recherche-gardiens, pour un visiteur qui s'inscrit).
+ */
+export function publishViaFromNext(next: string | null | undefined): PublishVia | null {
+  if (!next) return null;
+  const q = next.indexOf("?");
+  if (q < 0) return null;
+  return readPublishVia(new URLSearchParams(next.slice(q + 1).split("#")[0]));
+}
+
+/**
+ * Lien de P2 : mêmes valeurs et mêmes dates que finishUrl, plus source=signup.
+ * Lot VIA1 : l'origine de publication suit, sinon sit_publish_succeeded la perd
+ * (mesure J+28 des pages villes du 14/12/2026).
+ */
+export function arrivalCreateUrl(period: DeparturePeriod | null, via: PublishVia | null = null): string {
+  const base = period ? `${finishUrl(period)}&source=signup` : "/sits/create?express=1&source=signup";
+  return via ? `${base}&via=${via}` : base;
 }
 
 // ── P2 : encart de proximité ─────────────────────────────────────────────
