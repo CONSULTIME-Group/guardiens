@@ -39,6 +39,7 @@ import { publicFirstName } from "@/lib/displayName";
 import { applicationOpening, clearStoredAlmaLetter, readStoredAlmaLetter, storeAlmaLetter } from "@/lib/applicationOpening";
 import AffinityBadge from "@/components/matching/AffinityBadge";
 import LookFold from "@/components/look/LookFold";
+import { queElide } from "@/lib/elision";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { applicationIdeas } from "@/lib/applicationIdeas";
@@ -639,7 +640,8 @@ const ApplicationModal = ({
         )}
 
 
-        {user && tripsCtx && (
+        {/* Lot LIS8b : au téléphone, la question des trajets est posée sur la fiche (SitCarNeed), pas dans la candidature. */}
+        {user && tripsCtx && !lookPhone && (
           <TripsPrompt
             userId={user.id}
             carRequired={tripsCtx.carRequired}
@@ -767,7 +769,7 @@ const ApplicationModal = ({
 
 
           {/* Right: profile preview */}
-          {sitterInfo && (lookPhone ? (node: React.ReactNode) => <LookFold id="apercu" title={`Ce que ${ownerName} verra`} sub="Votre photo, votre ville, votre expérience" last>{node}</LookFold> : (node: React.ReactNode) => node)(
+          {sitterInfo && (lookPhone ? (node: React.ReactNode) => <LookFold id="apercu" title={`Ce ${queElide(ownerName)} verra`} sub="Votre photo, votre ville, votre expérience" last>{node}</LookFold> : (node: React.ReactNode) => node)(
             <div className="bg-accent/50 rounded-xl p-4 space-y-3 h-fit">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
                 Ce que le proprio verra

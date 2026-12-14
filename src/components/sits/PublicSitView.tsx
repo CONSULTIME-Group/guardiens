@@ -26,6 +26,7 @@ import { homeListingArea } from "@/lib/homeListingPlace";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import LookFold from "@/components/look/LookFold";
+import { queElide } from "@/lib/elision";
 
 interface SitLike {
   slug?: string | null;
@@ -433,7 +434,7 @@ const PublicSitView = ({
               {lookPhone && (
                 <div className="flex flex-col" data-testid="sit-look-folds">
                   {lookExpectationsFold && (
-                    <LookFold id="attentes" title={`Ce que ${ownerName} attend`} sub="Ses consignes pour la garde">
+                    <LookFold id="attentes" title={`Ce ${queElide(ownerName)} attend`} sub="Ses consignes pour la garde">
                       <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground/85">{sit.specific_expectations}</p>
                     </LookFold>
                   )}

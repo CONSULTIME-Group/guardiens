@@ -58,6 +58,7 @@ import SitImmersiveBody from "./SitImmersiveBody";
 import { SitCarNeed } from "@/components/sits/TripsPrompt";
 import SitterAffinitySection from "./SitterAffinitySection";
 import LookFold from "@/components/look/LookFold";
+import SitLookOwnerPets, { firstLine } from "@/components/look/SitLookOwnerPets";
 import { isLookOn } from "@/lib/lookPreview";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { publicFirstName } from "@/lib/displayName";
@@ -356,6 +357,18 @@ const SitterSitView = ({
         property={property}
         pets={pets}
       />
+
+      {lookPhone && (
+        <div className="mt-4">
+          <SitLookOwnerPets
+            ownerName={publicFirstName(owner?.first_name) || "Votre hôte"}
+            avatarUrl={owner?.avatar_url}
+            verified={!!owner?.identity_verified}
+            quote={firstLine((sit as any).owner_message) || firstLine((sit as any).specific_expectations)}
+            pets={pets as any}
+          />
+        </div>
+      )}
 
       {badges.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-4 mb-4">
