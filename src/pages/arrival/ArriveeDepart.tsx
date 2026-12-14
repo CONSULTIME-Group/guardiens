@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMyProfile } from "@/lib/myProfile";
 import { trackEvent } from "@/lib/analytics";
-import { PERIOD_LABEL, arrivalCreateUrl, resolveProximity, safeNext, upcomingPeriods } from "@/lib/arrival";
+import { PERIOD_LABEL, arrivalCreateUrl, publishViaFromNext, resolveProximity, safeNext, upcomingPeriods } from "@/lib/arrival";
 import { ArrivalShell, Eyebrow, Gouache, trackArrival, useArrivalT, useArrivalViewed } from "@/components/arrival/ArrivalUI";
 const depart = new URL("../../assets/illustrations/howto-step-3-depart-224.webp", import.meta.url).href;
 
@@ -53,7 +53,7 @@ const ArriveeDepart = () => {
   const go = (value: string) => {
     void trackEvent("arrival_owner_period_selected", { source: "/arrivee/depart", metadata: { periode: value } });
     trackArrival("completed", "P2");
-    navigate(arrivalCreateUrl(value === "custom" ? null : (value as any)));
+    navigate(arrivalCreateUrl(value === "custom" ? null : (value as any), publishViaFromNext(next)));
   };
 
   const options = [...periods.map((p) => ({ value: p, label: PERIOD_LABEL[p] })), { value: "custom", label: t("arrival.p2.custom") }];
