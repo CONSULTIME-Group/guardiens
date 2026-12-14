@@ -122,6 +122,12 @@
 - Annonces à l'étranger : puces d'espèces et bascule Liste / Carte à 44 px (18 cibles trop petites mesurées).
 - Hors lot, à décider par Jérémie : l'accueil (15,1 écrans, travaillé en parallèle, lots HOME) et les pages villes (Lyon 11 écrans, mesure J+28 du gabarit v2 en cours).
 - Verrou : `src/__tests__/lis18/`.
+- Un seul titre de FAQ dans un article (lot ART3, 29/11/2026, relevé en ligne de pension-chien-alternatives-guide après sa refonte « requêtes GSC », « ok go enchaîne » de Jérémie) : transformFaqBlocks (ArticleRenderer) n'ajoute plus « Foire aux questions » (article-faq-heading) quand le bloc :::faq suit directement un H2 de questions (faqBlockHasOwnHeading : dernière ligne non vide avant le bloc en « ## Lot LIS17 (14/12/2026) : gestion de l'annonce, paramètres, création au téléphone (revue de tous les écrans)
+
+- `OwnerSitView` : au téléphone avec l'allure, l'annonce telle que les gardiens la voient (`SitImmersiveContent`) est repliée quand il y a des candidatures ou que l'annonce est en ligne ; « Photos et couverture » fermé par défaut au téléphone ; avis repliés. L'ordre des blocs (candidatures d'abord quand il y en a, lot PUB1) est inchangé.
+- `ui/switch` : zone de toucher de 44 px autour du dessin (paramètres de notifications : 13 cibles de 24 px).
+- `CreateSit`, barre d'étapes : boutons de 44 px.
+- Verrou : `src/__tests__/lis17/`.
 
 ## Lot LIS16 (14/12/2026) : profil gardien au téléphone (revue de tous les écrans)
 

@@ -289,7 +289,8 @@ const StepperBar = ({ currentStep, onStepClick }: { currentStep: number; onStepC
             type="button"
             onClick={() => { if (i < currentStep) onStepClick(i); }}
             className={cn(
-              "flex-1 text-center text-xs font-medium transition-colors truncate",
+              // Lot LIS17 : étapes touchables au doigt (16 px mesurés).
+              "flex-1 min-h-11 text-center text-xs font-medium transition-colors truncate",
               i === currentStep ? "text-primary" : i < currentStep ? "text-foreground cursor-pointer" : "text-muted-foreground cursor-default"
             )}
           >
