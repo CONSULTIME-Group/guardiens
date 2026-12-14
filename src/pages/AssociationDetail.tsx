@@ -357,7 +357,7 @@ export default function AssociationDetail() {
           </div>
           <div className="flex w-full flex-col gap-2.5 md:w-56">
             {data.donation_url && (
-              <Button asChild>
+              <Button asChild className="min-h-11">
                 <a href={data.donation_url} target="_blank" rel="noopener">
                   Faire un don
                 </a>
@@ -392,7 +392,7 @@ export default function AssociationDetail() {
                     href={figure.source_url}
                     target="_blank"
                     rel="noopener"
-                    className="mt-1 inline-block text-xs text-primary underline underline-offset-4"
+                    className="inline-flex min-h-11 items-center text-xs text-primary underline underline-offset-4"
                   >
                     source
                   </a>
@@ -573,19 +573,19 @@ export default function AssociationDetail() {
                 {(data.website_url || data.facebook_url || data.instagram_url) && (
                   <div>
                     <dt className="text-xs text-muted-foreground">Liens</dt>
-                    <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1">
+                    <dd className="mt-0.5 flex flex-wrap gap-x-4">
                       {data.website_url && (
-                        <a href={data.website_url} target="_blank" rel="noopener" className="text-primary underline">
+                        <a href={data.website_url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-primary underline">
                           Site de l'association
                         </a>
                       )}
                       {data.facebook_url && (
-                        <a href={data.facebook_url} target="_blank" rel="noopener" className="text-primary underline">
+                        <a href={data.facebook_url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-primary underline">
                           Facebook
                         </a>
                       )}
                       {data.instagram_url && (
-                        <a href={data.instagram_url} target="_blank" rel="noopener" className="text-primary underline">
+                        <a href={data.instagram_url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-primary underline">
                           Instagram
                         </a>
                       )}
@@ -615,21 +615,21 @@ export default function AssociationDetail() {
                 </p>
                 <div className="mt-4 flex flex-col gap-2">
                   {data.donation_url && (
-                    <Button asChild>
+                    <Button asChild className="min-h-11">
                       <a href={data.donation_url} target="_blank" rel="noopener">
                         Faire un don
                       </a>
                     </Button>
                   )}
                   {data.volunteer_url && (
-                    <Button asChild variant="outline" className="bg-background">
+                    <Button asChild variant="outline" className="min-h-11 bg-background">
                       <a href={data.volunteer_url} target="_blank" rel="noopener">
                         Devenir bénévole
                       </a>
                     </Button>
                   )}
                   {data.adoption_url && (
-                    <Button asChild variant="outline" className="bg-background">
+                    <Button asChild variant="outline" className="min-h-11 bg-background">
                       <a href={data.adoption_url} target="_blank" rel="noopener">
                         Voir les animaux à adopter
                       </a>

@@ -100,9 +100,10 @@ const PlaceLinks = ({ place }: { place: GuidePlace }) => {
   const route = directionsUrl(place);
   const google = googlePlaceUrl(place);
   if (!route && !google && !place.source_url) return null;
-  const linkClass = "inline-flex items-center gap-1 text-xs text-primary hover:underline underline-offset-4";
+  // Lot LIS14 (14/12/2026) : cibles de 44 px au doigt (16 px mesurés au téléphone).
+  const linkClass = "inline-flex min-h-11 items-center gap-1 text-xs text-primary hover:underline underline-offset-4";
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3">
+    <div className="flex flex-wrap items-center gap-x-4 mt-1">
       {route && (
         <a href={route} target="_blank" rel="noopener noreferrer" className={linkClass}>
           <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
@@ -116,7 +117,7 @@ const PlaceLinks = ({ place }: { place: GuidePlace }) => {
         </a>
       )}
       {place.source_url && (
-        <a href={place.source_url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:underline underline-offset-4">
+        <a href={place.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs text-muted-foreground hover:underline underline-offset-4">
           {t("guide_detail.links.source_osm")}
         </a>
       )}

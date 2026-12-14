@@ -76,8 +76,8 @@ const ShareLink = ({ url, title, text, source = "editorial", compact = false, cl
   if (compact) {
     return (
       <div className={`flex items-center gap-1 ${className || ""}`}>
-        <Button variant="ghost" size="icon" aria-label="Partager" onClick={handleNative}><Share2 className="w-4 h-4" /></Button>
-        <Button variant="ghost" size="icon" aria-label="Copier le lien" onClick={handleCopy}>
+        <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Partager" onClick={handleNative}><Share2 className="w-4 h-4" /></Button>
+        <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Copier le lien" onClick={handleCopy}>
           {copied ? <Check className="w-4 h-4 text-success" /> : <Link2 className="w-4 h-4" />}
         </Button>
       </div>
@@ -86,16 +86,16 @@ const ShareLink = ({ url, title, text, source = "editorial", compact = false, cl
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className || ""}`}>
-      <Button variant="outline" size="sm" onClick={handleFacebook}>
+      <Button variant="outline" size="sm" className="min-h-11" onClick={handleFacebook}>
         <Facebook className="w-4 h-4 mr-2" /> Facebook
       </Button>
-      <Button variant="outline" size="sm" onClick={handleWhatsapp}>
+      <Button variant="outline" size="sm" className="min-h-11" onClick={handleWhatsapp}>
         <MessageCircle className="w-4 h-4 mr-2" /> WhatsApp
       </Button>
-      <Button variant="outline" size="sm" onClick={handleEmail}>
+      <Button variant="outline" size="sm" className="min-h-11" onClick={handleEmail}>
         <Mail className="w-4 h-4 mr-2" /> Email
       </Button>
-      <Button variant="outline" size="sm" onClick={handleCopy}>
+      <Button variant="outline" size="sm" className="min-h-11" onClick={handleCopy}>
         {copied ? <Check className="w-4 h-4 mr-2 text-success" /> : <Link2 className="w-4 h-4 mr-2" />}
         {copied ? "Lien copié" : "Copier le lien"}
       </Button>
