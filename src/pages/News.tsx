@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { useTranslation } from "@/i18n/react";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import { useSearchParams, Link, useParams, useNavigate, Navigate } from "react-router-dom";
@@ -85,6 +87,9 @@ function isNew(publishedAt: string | null): boolean {
 }
 
 export default function News() {
+  // Lot LIS13 (14/12/2026, lot C « À lire ») : 7,7 écrans mesurés. Au téléphone, un article par
+  // ligne (vignette, titre, rubrique et date) au lieu des grandes cartes avec extrait.
+  const lookPhone = useIsMobile() && isLookOn();
   const { t, i18n } = useTranslation();
   const tCat = (key: string) => t(`news.categories.${key}`, { defaultValue: key });
   // Résultat étiqueté par la clé de lecture (page, catégorie, recherche) :
@@ -533,6 +538,27 @@ export default function News() {
           </div>
         ) : (
           <>
+            {lookPhone ? (
+              <ul className="m-0 list-none p-0" data-testid="news-look-list">
+                {visibleArticles.map((article) => (
+                  <li key={article.id} className="border-b border-border">
+                    <Link to={`/actualites/${article.slug}`} className="flex min-h-[96px] items-center gap-3 py-3 text-foreground no-underline">
+                      {article.cover_image_url ? (
+                        <img src={getOptimizedImageUrl(article.cover_image_url, 200, 70)} alt="" width={96} height={72} loading="lazy" className="h-[72px] w-[96px] shrink-0 rounded-lg object-cover" />
+                      ) : (
+                        <ArticleCoverFallback title={article.title} className="h-[72px] w-[96px] shrink-0 rounded-lg" />
+                      )}
+                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                        <h2 className="m-0 font-body line-clamp-3 text-[17px] font-semibold leading-snug">{article.title}</h2>
+                        <span className="text-[15px] text-muted-foreground">
+                          {[tCat(article.category), article.published_at ? format(new Date(article.published_at), "d MMM yyyy", { locale: fr }) : null].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
             <div className="grid gap-6 md:grid-cols-2">
               {visibleArticles.map((article) => (
                 <Link key={article.id} to={`/actualites/${article.slug}`} className="group">
@@ -591,6 +617,7 @@ export default function News() {
                 </Link>
               ))}
             </div>
+            )}
 
             {/* Pagination */}
             {totalPages > 1 && (

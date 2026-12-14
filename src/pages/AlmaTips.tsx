@@ -9,6 +9,9 @@
  * Chrome de la page en vouvoiement (voix d'Alma), dérogation assumée à la
  * règle de tutoiement du contenu public.
  */
+import LookMaybeFold from "@/components/look/LookMaybeFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import PageMeta from "@/components/PageMeta";
@@ -157,6 +160,12 @@ export default function AlmaTips() {
   const [category, setCategory] = useState<Category>("all");
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(24);
+  // Lot LIS13 (14/12/2026, lot C « À lire ») : 11 écrans mesurés. Au téléphone : conseils de saison
+  // repliés, filtres sur une ligne qui défile, six conseils puis « Voir plus », grandes images retirées.
+  const lookPhone = useIsMobile() && isLookOn();
+  const [lookCount, setLookCount] = useState(6);
+  const shownCount = lookPhone ? lookCount : visibleCount;
+  const showMore = () => (lookPhone ? setLookCount((v) => v + 6) : setVisibleCount((v) => v + 24));
 
   useEffect(() => {
     let cancelled = false;
@@ -416,11 +425,12 @@ export default function AlmaTips() {
 
           {/* Conseils de saison */}
           {seasonal.length > 0 && (
+            <LookMaybeFold on={lookPhone} id="saison" title="Conseils de saison" sub={seasonal.length === 1 ? "1 conseil" : `${seasonal.length} conseils`} last>
             <section id="saison" className="mb-10 scroll-mt-24">
-              <h2 className="font-heading text-xl md:text-2xl font-semibold mb-4">
+              <h2 className={lookPhone ? "sr-only" : "font-heading text-xl md:text-2xl font-semibold mb-4"}>
                 Conseils de saison
               </h2>
-              <div className="mb-5 overflow-hidden rounded-xl border border-border">
+              <div className={lookPhone ? "hidden" : "mb-5 overflow-hidden rounded-xl border border-border"}>
                 <img
                   src={imgSaison}
                   alt="Aquarelle : un jardin arrosé en été, un chien à l'ombre et un chat sur le muret"
@@ -434,6 +444,7 @@ export default function AlmaTips() {
                 {seasonal.map(renderTip)}
               </div>
             </section>
+            </LookMaybeFold>
           )}
 
           {/* Conseil du jour, hero éditorial */}
@@ -477,12 +488,13 @@ export default function AlmaTips() {
 
           {/* Filtres + recherche (sticky) */}
           <section className="sticky top-0 z-30 -mx-[5%] md:-mx-[8%] px-[5%] md:px-[8%] py-3 bg-background border-b border-border mb-6 space-y-3">
-            <div className="flex flex-wrap gap-2">
+            <div className={lookPhone ? "-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1" : "flex flex-wrap gap-2"}>
               {CATEGORIES.map((c) => (
                 <Button
                   key={c.key}
                   variant={category === c.key ? "default" : "outline"}
                   size="sm"
+                  className={lookPhone ? "min-h-11 shrink-0" : undefined}
                   onClick={() => setCategory(c.key)}
                 >
                   {c.label}
@@ -507,7 +519,7 @@ export default function AlmaTips() {
 
           {/* Liste complète */}
           <section>
-            <div className="mb-6 overflow-hidden rounded-xl border border-border">
+            <div className={lookPhone ? "hidden" : "mb-6 overflow-hidden rounded-xl border border-border"}>
               <img
                 src={imgBibliotheque}
                 alt="Gouache : un chien, un chat, un lapin et une poule réunis dans un jardin devant une maison"
@@ -530,13 +542,14 @@ export default function AlmaTips() {
             ) : (
               <>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {filtered.slice(0, visibleCount).map(renderTip)}
+                  {filtered.slice(0, shownCount).map(renderTip)}
                 </div>
-                {filtered.length > visibleCount && (
+                {filtered.length > shownCount && (
                   <div className="mt-6 flex justify-center">
                     <Button
                       variant="outline"
-                      onClick={() => setVisibleCount((v) => v + 24)}
+                      className={lookPhone ? "min-h-11 w-full" : undefined}
+                      onClick={showMore}
                     >
                       Voir plus de conseils
                     </Button>

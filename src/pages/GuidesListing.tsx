@@ -1,4 +1,8 @@
 import { useState, useMemo } from "react";
+import LookFold from "@/components/look/LookFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
+import { ChevronRight } from "lucide-react";
 import { useTranslation } from "@/i18n/react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -92,6 +96,20 @@ const GuidesListing = () => {
   const departments = [...new Set(filteredGuides.map((g) => guideGroupLabel(g)))].sort(
     (a, b) => Number(a === "") - Number(b === "") || a.localeCompare(b, "fr"),
   );
+  // Lot LIS13 (14/12/2026, revue de tous les écrans au téléphone, lot C) : 35 écrans mesurés.
+  // Au téléphone, un département par ligne repliée, une ville par ligne ; recherche ou
+  // département choisi : les villes s'affichent directement.
+  const lookPhone = useIsMobile() && isLookOn();
+  const lookFiltered = search.trim() !== "" || selectedDept !== "all";
+  const lookRow = (guide: CityGuide) => (
+    <Link key={guide.id} to={`/guides/${guide.slug}`} className="flex min-h-[60px] items-center gap-3 border-b border-border py-2 text-foreground no-underline" data-testid="guide-look-row">
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[17px] font-semibold">{guide.city}</span>
+        <span className="text-[15px] text-muted-foreground">{t("guides.places_count", { n: getPlaceCount(guide.id) })}</span>
+      </span>
+      <ChevronRight className="h-[22px] w-[22px] shrink-0 text-muted-foreground" aria-hidden="true" />
+    </Link>
+  );
 
   return (
     <>
@@ -167,6 +185,29 @@ const GuidesListing = () => {
               {guides.length === 0 ? t("guides.empty_default") : t("guides.empty_search")}
             </p>
           ) : (
+            lookPhone ? (
+              <div data-testid="guides-look">
+                {departments.map((dept, index) => {
+                  const deptGuides = filteredGuides.filter((g) => guideGroupLabel(g) === dept);
+                  const rows = deptGuides.map(lookRow);
+                  if (lookFiltered) {
+                    return (
+                      <section key={dept || "autres"} className="mb-6">
+                        <h2 className="mb-1 font-heading text-xl font-semibold text-foreground">{dept || "Autres destinations"}</h2>
+                        {rows}
+                      </section>
+                    );
+                  }
+                  const names = deptGuides.map((g) => g.city);
+                  const sub = `${names.length === 1 ? "1 guide" : `${names.length} guides`} : ${names.slice(0, 3).join(", ")}${names.length > 3 ? "…" : ""}`;
+                  return (
+                    <LookFold key={dept || "autres"} id={`dept-${dept || "autres"}`} title={!dept ? "Autres destinations" : /^\d/.test(dept) ? `Département ${dept}` : dept} sub={sub} last={index === departments.length - 1}>
+                      {rows}
+                    </LookFold>
+                  );
+                })}
+              </div>
+            ) : (
             <div className="space-y-10">
               {departments.map((dept) => {
                 const deptGuides = filteredGuides.filter((g) => guideGroupLabel(g) === dept);
@@ -204,6 +245,7 @@ const GuidesListing = () => {
                 );
               })}
             </div>
+            )
           )}
         </div>
 
