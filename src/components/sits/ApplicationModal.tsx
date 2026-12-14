@@ -38,6 +38,11 @@ import { moderateContent, describeRetainedText, RETENTION_TITLE } from "@/lib/mo
 import { publicFirstName } from "@/lib/displayName";
 import { applicationOpening, clearStoredAlmaLetter, readStoredAlmaLetter, storeAlmaLetter } from "@/lib/applicationOpening";
 import AffinityBadge from "@/components/matching/AffinityBadge";
+import LookFold from "@/components/look/LookFold";
+import { isLookOn, pinceauProps } from "@/lib/lookPreview";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { applicationIdeas } from "@/lib/applicationIdeas";
+import { formatFirstName } from "@/lib/formatFirstName";
 import TripsPrompt from "@/components/sits/TripsPrompt";
 import type { TripsColumns } from "@/lib/trips";
 import { computeAffinityResultFull, type AffinityOwnerInput, type AffinitySitterInput, type AffinityResult } from "@/lib/affinityScore";
@@ -77,6 +82,7 @@ const ApplicationModal = ({
   const { user } = useAuth();
   const navigate = useNavigate();
   const { identityRecommended } = useAccessLevel();
+  const lookPhone = useIsMobile() && isLookOn();
   // Lot CAND2 : texte complet, sans ligne vide à la place de la présentation.
   // La présentation du gardien (commune, gardes réalisées) s'ajoute quand son
   // profil est lu, tant que le texte n'a pas été touché.
@@ -559,15 +565,66 @@ const ApplicationModal = ({
     );
   }
 
+  // Brouillon d'Alma (bulle à l'ordinateur, lien au téléphone avec l'allure).
+  const draftWithAlma = async () => {
+                        setAlmaLoading(true);
+                        try {
+                          const { data, error } = await supabase.functions.invoke("draft-application-letter", { body: { sit_id: sitId } });
+                          if (error) throw error;
+                          if ((data as any)?.error) throw new Error((data as any).error);
+                          const draft = (data as any)?.draft as string;
+                          if (!draft) throw new Error("Aucun brouillon reçu");
+                          touchedRef.current = true;
+                          setMessage(draft);
+                          setAlmaDraftText(draft);
+                          storeAlmaLetter(sitId, draft);
+                          setAlmaUsed(true);
+                          setAlmaDismissed(true);
+                          await trackEvent("alma_application_letter_generated", { metadata: { sit_id: sitId } });
+                          trackCowrite("used", "candidature", { sit_id: sitId });
+                          toast({ title: "Brouillon Alma prêt", description: "Vous pouvez relire et personnaliser avant d'envoyer." });
+                        } catch (e: any) {
+                          toast({ title: "Alma indisponible", description: e?.message || "Réessayez dans un instant.", variant: "destructive" });
+                        } finally {
+                          setAlmaLoading(false);
+                        }
+  };
+
+  // Lot LIS8 (14/12/2026, maquette « Candidature · après » du canevas v6) : au téléphone avec l'allure,
+  // un écran plein au prénom du propriétaire, des phrases à ajouter d'un toucher, l'aperçu replié.
+  const ownerName = formatFirstName(publicFirstName(ownerFirstName)) || "le propriétaire";
+  const addIdea = (text: string) => {
+    touchedRef.current = true;
+    setMessage((m) => `${m.replace(/\s+$/, "")}\n\n${text}`);
+    void trackEvent("application_idea_added", { metadata: { sit_id: sitId } });
+    window.setTimeout(() => {
+      const el = textareaRef.current;
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }, 0);
+  };
+  const lookIdeas = applicationIdeas(startDate, endDate);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden grid-cols-[minmax(0,1fr)]">
+      <DialogContent className={lookPhone
+        ? "left-0 top-0 h-[100dvh] max-h-none w-full max-w-none translate-x-0 translate-y-0 overflow-y-auto overflow-x-hidden rounded-none p-5 pb-0 grid-cols-[minmax(0,1fr)] content-start gap-4"
+        : "max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden grid-cols-[minmax(0,1fr)]"} data-testid={lookPhone ? "application-look" : undefined}>
+        {lookPhone ? (
+          <DialogHeader className="pr-8 text-left">
+            <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">Postuler</p>
+            <DialogTitle className="font-heading text-[28px] font-semibold leading-tight">Votre message à {ownerName}</DialogTitle>
+            <DialogDescription className="text-[17px] leading-relaxed text-foreground/85">
+              {ownerName} le lit avec votre profil. Une rencontre avant la garde reste possible si vous le souhaitez tous les deux.
+            </DialogDescription>
+          </DialogHeader>
+        ) : (
         <DialogHeader>
           <DialogTitle className="font-heading">Postuler à cette garde</DialogTitle>
           <DialogDescription>Le propriétaire verra votre profil ci-dessous en plus de votre message.</DialogDescription>
         </DialogHeader>
+        )}
 
-        {affinity && (
+        {affinity && !lookPhone && (
           <div className="flex items-center gap-2 flex-wrap mt-1">
             <AffinityBadge
               result={affinity}
@@ -606,7 +663,13 @@ const ApplicationModal = ({
         )}
 
 
-        {identityRecommended && !hideIdentityHint && (
+        {identityRecommended && !hideIdentityHint && lookPhone && (
+          <Link to="/settings?section=security&src=application_modal" className="order-last flex min-h-[48px] items-center gap-2 text-[16px] text-foreground underline underline-offset-4" data-testid="application-look-identity">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+            Vérifier mon identité rassure les propriétaires
+          </Link>
+        )}
+        {identityRecommended && !hideIdentityHint && !lookPhone && (
           <div
             className="rounded-lg p-3 flex items-start gap-2.5 mt-1"
             style={{
@@ -632,8 +695,8 @@ const ApplicationModal = ({
         <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_220px] gap-4">
           {/* Left: message */}
           <div className="space-y-3">
-            <label htmlFor="application-message" className="text-sm font-medium">Votre message</label>
-            {!almaDismissed && (
+            <label htmlFor="application-message" className={lookPhone ? "sr-only" : "text-sm font-medium"}>Votre message</label>
+            {!almaDismissed && !lookPhone && (
               <AlmaBubble
                 audience="sitter"
                 variant="inline"
@@ -645,29 +708,7 @@ const ApplicationModal = ({
                       type="button"
                       size="sm"
                       className="h-auto min-h-[44px] whitespace-normal text-left"
-                      onClick={async () => {
-                        setAlmaLoading(true);
-                        try {
-                          const { data, error } = await supabase.functions.invoke("draft-application-letter", { body: { sit_id: sitId } });
-                          if (error) throw error;
-                          if ((data as any)?.error) throw new Error((data as any).error);
-                          const draft = (data as any)?.draft as string;
-                          if (!draft) throw new Error("Aucun brouillon reçu");
-                          touchedRef.current = true;
-                          setMessage(draft);
-                          setAlmaDraftText(draft);
-                          storeAlmaLetter(sitId, draft);
-                          setAlmaUsed(true);
-                          setAlmaDismissed(true);
-                          await trackEvent("alma_application_letter_generated", { metadata: { sit_id: sitId } });
-                          trackCowrite("used", "candidature", { sit_id: sitId });
-                          toast({ title: "Brouillon Alma prêt", description: "Vous pouvez relire et personnaliser avant d'envoyer." });
-                        } catch (e: any) {
-                          toast({ title: "Alma indisponible", description: e?.message || "Réessayez dans un instant.", variant: "destructive" });
-                        } finally {
-                          setAlmaLoading(false);
-                        }
-                      }}
+                      onClick={() => void draftWithAlma()}
                       disabled={almaLoading}
                     >
                       Oui, écrire un brouillon
@@ -692,13 +733,30 @@ const ApplicationModal = ({
                 touchedRef.current = true;
                 setMessage(e.target.value);
               }}
-              rows={10}
-              className="resize-none"
+              rows={lookPhone ? 9 : 10}
+              className={lookPhone ? "resize-none text-[17px] leading-relaxed" : "resize-none"}
               placeholder="Votre message de candidature..."
               aria-describedby="application-message-help"
             />
             {/* Lot RCH5 : le propriétaire choisit d'abord le candidat le plus proche (6 fois sur 7, base du 14/11/2026). */}
-            <p id="application-message-help" className="text-xs text-muted-foreground" data-testid="application-message-help">
+            {lookPhone && (
+              <div className="flex flex-col gap-2" data-testid="application-look-ideas">
+                <p className="m-0 text-[17px] font-semibold text-foreground">Ajoutez une phrase</p>
+                <div className="flex flex-wrap gap-2">
+                  {lookIdeas.map((idea) => (
+                    <button key={idea.label} type="button" onClick={() => addIdea(idea.text)} className="inline-flex min-h-[46px] items-center rounded-xl border-[1.5px] border-dashed border-[#CFC4B3] bg-card px-3.5 text-[16px] font-semibold text-foreground">
+                      + {idea.label}
+                    </button>
+                  ))}
+                </div>
+                {!almaUsed && (
+                  <button type="button" onClick={() => void draftWithAlma()} disabled={almaLoading} className="flex min-h-[48px] w-fit items-center text-[17px] font-semibold text-primary underline underline-offset-4" data-testid="application-look-alma">
+                    {almaLoading ? "Alma écrit…" : "Alma peut l'écrire avec vous"}
+                  </button>
+                )}
+              </div>
+            )}
+            <p id="application-message-help" className={lookPhone ? "sr-only" : "text-xs text-muted-foreground"} data-testid="application-message-help">
               Présentez-vous, dites d'où vous venez, comment vous arrivez et à quelle date. Une rencontre avant la garde reste possible, si vous le souhaitez tous les deux.
             </p>
             {shouldWarnPricing(message, sitterInfo?.profile?.pro_status) && <PricingAuthorWarning />}
@@ -709,7 +767,7 @@ const ApplicationModal = ({
 
 
           {/* Right: profile preview */}
-          {sitterInfo && (
+          {sitterInfo && (lookPhone ? (node: React.ReactNode) => <LookFold id="apercu" title={`Ce que ${ownerName} verra`} sub="Votre photo, votre ville, votre expérience" last>{node}</LookFold> : (node: React.ReactNode) => node)(
             <div className="bg-accent/50 rounded-xl p-4 space-y-3 h-fit">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
                 Ce que le proprio verra
@@ -787,6 +845,13 @@ const ApplicationModal = ({
           </div>
         )}
 
+        {lookPhone ? (
+          <div className="sticky bottom-0 -mx-5 border-t border-border bg-background px-5 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-3">
+            <Button onClick={handleSend} disabled={sending || !message.trim()} size="lg" className="w-full" {...pinceauProps("Envoyer ma candidature")}>
+              {sending ? "Envoi..." : "Envoyer ma candidature"}
+            </Button>
+          </div>
+        ) : (
         <div className="flex justify-end gap-2 mt-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
           <Button onClick={handleSend} disabled={sending || !message.trim()} className="gap-2">
@@ -794,6 +859,7 @@ const ApplicationModal = ({
             {sending ? "Envoi..." : "Envoyer ma candidature"}
           </Button>
         </div>
+        )}
       </DialogContent>
 
       <AlertDialog open={unpersonalizedConfirmOpen} onOpenChange={setUnpersonalizedConfirmOpen}>

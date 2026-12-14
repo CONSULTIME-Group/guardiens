@@ -23,6 +23,9 @@ import BreedEditorialLink from "@/components/breeds/BreedEditorialLink";
 import ReviewDatesText from "@/components/reviews/ReviewDatesText";
 import { petSpeciesLabel, petActivityLabel, petWalkLabel, petAloneLabel } from "@/lib/petLabels";
 import { homeListingArea } from "@/lib/homeListingPlace";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn, pinceauProps } from "@/lib/lookPreview";
+import LookFold from "@/components/look/LookFold";
 
 interface SitLike {
   slug?: string | null;
@@ -204,12 +207,26 @@ const PublicSitView = ({
   // calculé par la page à partir des candidatures vivantes (membre connecté).
   const capReached = accepting && applicationsFull && !hasApplied && !!sit.max_applications;
 
+  // Lot LIS8 (14/12/2026, maquette « Fiche annonce · après » du canevas v6) : au téléphone avec l'allure,
+  // ce qui décide en haut, un seul bouton fixé en bas, le reste replié sur une ligne.
+  const isMobile = useIsMobile();
+  const lookPhone = isMobile && isLookOn();
+  const lookStickyCta = lookPhone && accepting && !isClosed && !capReached && (!isAuthenticated || (!hasApplied && hasAccess && !!onApply));
+  const ownerName = publicFirstName(owner?.first_name) || t("sit_detail.host");
+  // Le mot du propriétaire, sinon la première ligne de ses consignes ; le reste des consignes se replie.
+  const firstLine = (x?: string | null) => (x ?? "").trim().split(/\n+/)[0] ?? "";
+  const lookQuote = firstLine(sit.owner_message) || firstLine(sit.specific_expectations);
+  const lookExpectationsFold = !!sit.specific_expectations && (sit.specific_expectations.trim() !== firstLine(sit.specific_expectations) || !!firstLine(sit.owner_message));
+  const lookIdeal = (sit.open_to ?? []).filter((x) => !["any", "no_preference", "Sans préférence"].includes(x)).map((x) => x.toLocaleLowerCase("fr")).join(", ");
+  const fold = (id: string, title: string, sub: string | null, node: React.ReactNode) =>
+    lookPhone ? <LookFold id={id} title={title} sub={sub}>{node}</LookFold> : node;
+
   return (
     <>
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-12">
         {/* Breadcrumb */}
-        <div className="mb-4 md:mb-8">
+        <div className={lookPhone ? "hidden" : "mb-4 md:mb-8"}>
           <PageBreadcrumb
             items={[
               { label: t("sit_detail.breadcrumb_listings"), href: "/annonces" },
@@ -218,15 +235,15 @@ const PublicSitView = ({
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div className={lookPhone ? "grid grid-cols-1 gap-0 pb-6" : "grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"}>
           {/* ── COLONNE PRINCIPALE ── */}
           <article className="lg:col-span-8 min-w-0">
             <header className="mb-6 md:mb-10">
               <div className="flex items-start gap-3 mb-6 flex-nowrap">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary rounded-full text-[10px] font-bold tracking-widest uppercase">
+                {!lookPhone && <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary rounded-full text-[10px] font-bold tracking-widest uppercase">
                   {t("sit_detail.badge_stay")}
-                </span>
+                </span>}
                 {urgencyLabel && (
                   <span className="inline-block px-4 py-1.5 bg-secondary/20 text-secondary-foreground border border-secondary/30 rounded-full text-[10px] font-bold tracking-widest uppercase">
                     {urgencyLabel}
@@ -243,9 +260,18 @@ const PublicSitView = ({
                   <Share2 className="h-3.5 w-3.5" /> {t("sit_detail.share")}
                 </Button>
               </div>
-              <h1 className="font-heading text-3xl md:text-5xl lg:text-6xl font-bold leading-[1.1] mb-5 md:mb-6 text-foreground">
+              <h1 className={lookPhone ? "font-heading text-[28px] font-semibold leading-tight mb-2 text-foreground" : "font-heading text-3xl md:text-5xl lg:text-6xl font-bold leading-[1.1] mb-5 md:mb-6 text-foreground"}>
                 {title}
               </h1>
+              {lookPhone ? (
+                <div className="flex flex-col gap-1" data-testid="sit-look-facts">
+                  <span className="text-[18px] text-foreground">{cityLabel}{placeAreaShown ? `, ${placeAreaShown}` : ""}</span>
+                  <span className="text-[18px] font-semibold text-primary">{naturalDateLabel}</span>
+                  {!isAuthenticated && (sit as any).dates_members_only && (
+                    <span className="text-[16px] text-muted-foreground">Dates exactes une fois connecté.</span>
+                  )}
+                </div>
+              ) : (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-foreground/30" />
@@ -262,6 +288,7 @@ const PublicSitView = ({
                   </div>
                 )}
               </div>
+              )}
             </header>
 
             {/* Galerie photos, logement + animaux, lightbox plein écran */}
@@ -283,9 +310,28 @@ const PublicSitView = ({
               </div>
             )}
 
-            <div className="max-w-2xl space-y-8 md:space-y-12">
+            <div className={lookPhone ? "flex max-w-2xl flex-col gap-6 [&>[data-testid^=look-fold-]+[data-testid^=look-fold-]]:-mt-6" : "max-w-2xl space-y-8 md:space-y-12"}>
               {/* Hôte + Le mot du propriétaire, fusionnés en une seule section */}
-              {(owner || sit.specific_expectations || sit.owner_message) && (
+              {lookPhone && owner && (
+                <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4" data-testid="sit-look-owner">
+                  {owner.avatar_url ? (
+                    <img src={avatarImageUrl(owner.avatar_url, 96)} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted font-heading text-lg font-semibold text-foreground">
+                      {ownerName.charAt(0)}
+                    </span>
+                  )}
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <p className="m-0 flex items-center gap-2 text-[17px] font-semibold text-foreground">{ownerName}{owner.identity_verified && <VerifiedBadge />}</p>
+                    {lookQuote ? (
+                      <p className="m-0 font-heading text-[18px] italic leading-snug text-foreground">«{"\u00a0"}{lookQuote}{"\u00a0"}»</p>
+                    ) : owner.bio ? (
+                      <p className="m-0 line-clamp-2 text-[16px] text-foreground/85">{sanitizeBioForPublic(owner.bio)}</p>
+                    ) : null}
+                  </div>
+                </div>
+              )}
+              {!lookPhone && (owner || sit.specific_expectations || sit.owner_message) && (
                 <section className="pb-10 border-b border-border">
                   {owner && (
                     <div className="md:grid md:grid-cols-[auto,1fr] md:gap-6 flex flex-col gap-5">
@@ -357,10 +403,47 @@ const PublicSitView = ({
                 </section>
               )}
 
+              {lookPhone && pets.length > 0 && (
+                <div className="flex flex-col gap-2.5" data-testid="sit-look-pets">
+                  <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">
+                    {pets.length === 1 ? "L'animal" : "Les animaux"}
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    {pets.map((pet) => (
+                      <button key={pet.id} type="button" onClick={() => setOpenPet(pet)} className="flex w-[84px] flex-col items-center gap-1.5" aria-label={t("sit_detail.pet_sheet_aria", { name: pet.name })}>
+                        {pet.photo_url ? (
+                          <img src={avatarImageUrl(pet.photo_url, 144)} alt="" loading="lazy" className="h-[72px] w-[72px] rounded-full object-cover" />
+                        ) : (
+                          <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-primary/10 font-heading text-2xl font-semibold text-primary">{pet.name.charAt(0).toUpperCase()}</span>
+                        )}
+                        <span className="text-[17px] font-semibold text-foreground">{pet.name}</span>
+                        <span className="text-[14px] text-muted-foreground">{petSpeciesLabel(pet.species) ?? ""}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {lookPhone && (typeLabel || lookIdeal) && (
+                <div className="flex flex-col gap-1" data-testid="sit-look-house">
+                  <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">La maison</p>
+                  {typeLabel && <p className="m-0 text-[18px] text-foreground">{[typeLabel, envLabel].filter(Boolean).join(", ")}</p>}
+                  {lookIdeal && <p className="m-0 text-[17px] text-muted-foreground">{ownerName} pense à : {lookIdeal}.</p>}
+                </div>
+              )}
+              {lookPhone && (
+                <div className="flex flex-col" data-testid="sit-look-folds">
+                  {lookExpectationsFold && (
+                    <LookFold id="attentes" title={`Ce que ${ownerName} attend`} sub="Ses consignes pour la garde">
+                      <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground/85">{sit.specific_expectations}</p>
+                    </LookFold>
+                  )}
+                </div>
+              )}
+
               {/* Le logement */}
-              {property && (
+              {property && fold("maison", "La maison en détail", "Description, environnement, équipements",
                 <section>
-                  <h2 className="font-heading text-2xl md:text-3xl font-bold mb-5 text-foreground">
+                  <h2 className={lookPhone ? "sr-only" : "font-heading text-2xl md:text-3xl font-bold mb-5 text-foreground"}>
                     {t("sit_detail.housing_h2")}
                   </h2>
                   <p className="text-sm font-medium text-foreground mb-4">
@@ -418,11 +501,11 @@ const PublicSitView = ({
 
               {/* Animaux */}
               {pets.length > 0 && (
-                <section>
-                  <h2 className="font-heading text-2xl md:text-3xl font-bold mb-5 text-foreground">
+                <section className={lookPhone ? "hidden" : undefined}>
+                  <h2 className={lookPhone ? "sr-only" : "font-heading text-2xl md:text-3xl font-bold mb-5 text-foreground"}>
                     {pets.length === 1 ? t("sit_detail.pets_h2_one") : t("sit_detail.pets_h2_other")}
                   </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className={lookPhone ? "hidden" : "grid grid-cols-1 sm:grid-cols-2 gap-4"}>
                     {pets.map((pet) => {
                       // Libellés FR uniquement : une valeur d'enum inconnue est
                       // masquée, jamais affichée brute (module src/lib/petLabels).
@@ -563,9 +646,9 @@ const PublicSitView = ({
               />
 
               {/* Routine */}
-              {sit.daily_routine && (
+              {sit.daily_routine && fold("quotidien", t("sit_detail.routine_h2"), "Repas, sorties, habitudes",
                 <section>
-                  <h2 className="font-heading text-2xl md:text-3xl font-bold mb-5 text-foreground">
+                  <h2 className={lookPhone ? "sr-only" : "font-heading text-2xl md:text-3xl font-bold mb-5 text-foreground"}>
                     {t("sit_detail.routine_h2")}
                   </h2>
                   <div className="space-y-5 text-base leading-relaxed text-foreground/85 whitespace-pre-line">
@@ -575,12 +658,12 @@ const PublicSitView = ({
               )}
 
               {/* Le cadre & la vie sur place (depuis owner_profiles) */}
-              {ownerProfile && (
+              {ownerProfile && fold("cadre", "La vie sur place", `Le cadre décrit par ${ownerName}`,
                 <CadreSection ownerProfile={ownerProfile} ownerName={publicFirstName(owner?.first_name) || t("sit_detail.host")} />
               )}
 
               {/* Le gardien idéal */}
-              {sit.open_to && sit.open_to.length > 0 && !sit.open_to.every((t) => ["any", "no_preference", "Sans préférence"].includes(t)) && (
+              {!lookPhone && sit.open_to && sit.open_to.length > 0 && !sit.open_to.every((t) => ["any", "no_preference", "Sans préférence"].includes(t)) && (
                 <section className="bg-muted/60 p-8 md:p-10 rounded-[2rem] border border-border relative overflow-hidden">
                   <div className="absolute -top-6 -right-6 w-32 h-32 bg-primary/5 rounded-full blur-2xl" aria-hidden />
                   <h3 className="text-xs font-bold tracking-[0.2em] uppercase mb-4 text-muted-foreground">
@@ -600,9 +683,9 @@ const PublicSitView = ({
               )}
 
               {/* Avis */}
-              {latestReviews.length > 0 && (
+              {latestReviews.length > 0 && fold("avis", t("sit_detail.reviews_h2"), `${latestReviews.length} avis sur ${ownerName}`,
                 <section>
-                  <h2 className="font-heading text-2xl md:text-3xl font-bold mb-5 text-foreground">
+                  <h2 className={lookPhone ? "sr-only" : "font-heading text-2xl md:text-3xl font-bold mb-5 text-foreground"}>
                     {t("sit_detail.reviews_h2")}
                   </h2>
                   <div className="space-y-4">
@@ -630,8 +713,8 @@ const PublicSitView = ({
 
           {/* ── SIDEBAR ── */}
           <aside className="lg:col-span-4 lg:sticky lg:top-8 space-y-6">
-            {/* CTA conversion */}
-            <div className="bg-card p-8 rounded-[2rem] shadow-xl shadow-foreground/5 border border-border">
+            {/* CTA conversion (au téléphone avec l'allure, la barre fixée en bas le remplace quand elle existe) */}
+            <div className={lookStickyCta ? "hidden" : "bg-card p-8 rounded-[2rem] shadow-xl shadow-foreground/5 border border-border"}>
               <div className="mb-8 space-y-4">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">
@@ -767,7 +850,8 @@ const PublicSitView = ({
 
 
             {/* Localisation approximative */}
-            <div className="bg-card rounded-[2rem] overflow-hidden shadow-sm border border-border">
+            {fold("lieu", "Où c'est", `${cityLabel}, adresse donnée après la mise en relation`,
+            <div className={lookPhone ? "overflow-hidden rounded-2xl border border-border bg-card" : "bg-card rounded-[2rem] overflow-hidden shadow-sm border border-border"}>
               <ApproximateLocationMap
                 city={owner?.city}
                 postalCode={owner?.postal_code}
@@ -783,9 +867,10 @@ const PublicSitView = ({
                 </p>
               </div>
             </div>
+            )}
 
             {/* Guide maison déjà préparé */}
-            {hasHouseGuide && (
+            {hasHouseGuide && !lookPhone && (
               <div className="bg-card rounded-[2rem] p-6 border border-border">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
                   {t("sit_detail.house_guide")}
@@ -800,7 +885,7 @@ const PublicSitView = ({
             )}
 
             {/* Réassurance compacte */}
-            <div className="bg-card rounded-[2rem] p-6 border border-border space-y-3">
+            <div className={lookPhone ? "hidden" : "bg-card rounded-[2rem] p-6 border border-border space-y-3"}>
               <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 {t("sit_detail.why_guardiens")}
               </p>
@@ -814,7 +899,7 @@ const PublicSitView = ({
           </aside>
         </div>
 
-        {!isAuthenticated && (
+        {!isAuthenticated && !lookPhone && (
           <section className="mt-12 md:mt-28 bg-primary text-primary-foreground rounded-[2.5rem] p-7 md:p-14 shadow-2xl shadow-primary/20">
             <div className="max-w-3xl mx-auto text-center space-y-6">
               <h2 className="font-heading text-3xl md:text-4xl font-bold">
@@ -875,10 +960,15 @@ const PublicSitView = ({
           to={`/inscription?role=sitter&redirect=${encodeURIComponent(redirect)}`}
           className="block"
         >
-          <Button className="w-full rounded-full font-bold text-base shadow-lg shadow-primary/20" size="lg">
+          <Button className="w-full rounded-full font-bold text-base shadow-lg shadow-primary/20" size="lg" {...(lookPhone ? pinceauProps(t("sit_detail.cta_signup")) : {})}>
             {t("sit_detail.cta_signup")}
           </Button>
         </Link>
+        {lookPhone && (
+          <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="mt-1 flex min-h-[44px] items-center justify-center text-[16px] text-muted-foreground underline underline-offset-4" data-testid="sit-look-login">
+            Déjà membre ? Se connecter
+          </Link>
+        )}
       </div>
     )}
     {accepting && !isClosed && isAuthenticated && !hasApplied && hasAccess && onApply && (
@@ -887,6 +977,7 @@ const PublicSitView = ({
           onClick={onApply}
           className="w-full rounded-full font-bold text-base shadow-lg shadow-primary/20"
           size="lg"
+          {...(lookPhone ? pinceauProps(t("sit_detail.apply")) : {})}
         >
           {t("sit_detail.apply")}
         </Button>
