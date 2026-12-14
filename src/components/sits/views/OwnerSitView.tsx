@@ -11,6 +11,9 @@
  * - Réouverture des candidatures (compteur ±)
  * - Bloc "Gérer cette garde" (OwnerSitManagement) + modal d'annulation
  */
+import LookMaybeFold from "@/components/look/LookMaybeFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { calendarDate } from "@/lib/calendarDate";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Calendar, MapPin, Send, Star, Home, Users, ChevronDown } from "lucide-react";
@@ -156,6 +159,8 @@ const OwnerSitView = ({
   setOwnerGallery,
   currentUserId,
 }: OwnerSitViewProps) => {
+  // Lot LIS17 (14/12/2026, revue de tous les écrans au téléphone) : gestion de l'annonce au téléphone.
+  const lookPhone = useIsMobile() && isLookOn();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [publishing, setPublishing] = useState(false);
@@ -1230,15 +1235,24 @@ const OwnerSitView = ({
           </section>
         );
 
+        // Lot LIS17 : au téléphone, quand il y a mieux à faire (candidatures, invitation), l'annonce
+        // telle que les gardiens la voient se replie sur une ligne.
         const immersiveBlock = (
-          <SitImmersiveContent
+          <LookMaybeFold
             key="immersive"
-            sit={sit}
-            owner={owner}
-            property={property}
-            pets={pets}
-            ownerProfile={ownerProfile}
-          />
+            on={lookPhone && (internalAppCount > 0 || sit.status === "published")}
+            id="annonce"
+            title="Votre annonce, telle que les gardiens la voient"
+            sub="Photos, la garde, les animaux, le logement"
+          >
+            <SitImmersiveContent
+              sit={sit}
+              owner={owner}
+              property={property}
+              pets={pets}
+              ownerProfile={ownerProfile}
+            />
+          </LookMaybeFold>
         );
 
         const inviteBlock = sit.status === "published" ? (
@@ -1268,7 +1282,7 @@ const OwnerSitView = ({
 
 
       {/* Photos & couverture, ouvert par défaut pour rendre le choix visible sans clic */}
-      <Collapsible defaultOpen className="mt-2 mb-8 rounded-2xl border border-border bg-card">
+      <Collapsible defaultOpen={!lookPhone} className="mt-2 mb-8 rounded-2xl border border-border bg-card">
         <CollapsibleTrigger className="group w-full flex items-center justify-between gap-2 p-5 md:p-6 text-left">
           <div>
             <h2 className="text-base font-semibold flex items-center gap-2 flex-wrap">
@@ -1328,9 +1342,10 @@ const OwnerSitView = ({
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Avis */}
+      {/* Avis (lot LIS17 : replié au téléphone) */}
+      <LookMaybeFold on={lookPhone} id="avis" title={`Avis (${reviews.length})`} sub={reviews.length === 0 ? "Après la garde, vous laissez un avis" : "Ce qui a été dit de cette garde"} last>
       <section className="mt-8">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <h2 className={lookPhone ? "sr-only" : "text-lg font-semibold mb-4 flex items-center gap-2"}>
           <Star className="h-5 w-5 text-primary" /> Avis ({reviews.length})
         </h2>
         <ReviewsTab
@@ -1342,6 +1357,7 @@ const OwnerSitView = ({
           hasReviewedThisSit={hasReviewedThisSit}
         />
       </section>
+      </LookMaybeFold>
 
       {/* Bloc unifié de gestion */}
       <OwnerSitManagement
