@@ -105,12 +105,12 @@ const MesAvis = () => {
       </header>
 
       <Tabs defaultValue="received" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-6">
-          <TabsTrigger value="received" className="gap-2">
+        <TabsList className="grid h-auto w-full grid-cols-2 mb-6">
+          <TabsTrigger value="received" className="min-h-11 gap-2">
             <Inbox className="h-4 w-4" />
             Reçus ({received.length})
           </TabsTrigger>
-          <TabsTrigger value="given" className="gap-2">
+          <TabsTrigger value="given" className="min-h-11 gap-2">
             <Send className="h-4 w-4" />
             Laissés ({given.length})
           </TabsTrigger>
@@ -257,7 +257,7 @@ const ReviewsList = ({
               {r.sit_id ? (
                 <Link
                   to={`/sits/${r.sit_id}`}
-                  className="text-xs text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center text-xs text-primary hover:underline"
                 >
                   Voir la garde concernée →
                 </Link>

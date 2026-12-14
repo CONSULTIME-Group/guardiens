@@ -172,7 +172,8 @@ const AlertsSection = ({ user }: { user: any }) => {
   };
 
   const zoneDescription = (a: AlertPref) => {
-    if (a.zone_type === "rayon") return `${a.city} · ${a.radius_km} km`;
+    // Lot LIS11 : sans ville enregistrée, « null · 30 km » s'affichait.
+    if (a.zone_type === "rayon") return a.city ? `${a.city} · ${a.radius_km} km` : `Dans un rayon de ${a.radius_km} km`;
     if (a.zone_type === "departement") return `Département ${a.departement}`;
     return "France entière";
   };

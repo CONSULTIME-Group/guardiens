@@ -19,7 +19,8 @@ const FavoriteButton = ({ targetType, targetId, size = "sm", className = "", ano
   const { mutate, isPending } = useToggleFavorite();
 
   const iconSize = size === "sm" ? "h-4 w-4" : "h-5 w-5";
-  const btnSize = size === "sm" ? "p-1.5" : "p-2";
+  // Lot LIS11 : cible de 44 px au doigt, l'icône garde sa taille.
+  const btnSize = size === "sm" ? "p-1.5 min-h-11 min-w-11 inline-flex items-center justify-center" : "p-2 min-h-11 min-w-11 inline-flex items-center justify-center";
 
   if (!user) {
     if (!anonRedirect) return null;

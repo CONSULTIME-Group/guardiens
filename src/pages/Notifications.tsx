@@ -14,10 +14,16 @@ import { NotificationSkeleton } from "@/components/notifications/NotificationSke
 import { NotificationsEmptyState } from "@/components/notifications/NotificationsEmptyState";
 import { NotificationGroup } from "@/components/notifications/NotificationGroup";
 import { AlmaNotifSummaryBubble } from "@/components/ai/alma/AlmaNotifSummaryBubble";
+import LookFold from "@/components/look/LookFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 
 /* ------------------------------------------------------------------ */
 /* Groupement par tranche temporelle                                    */
 /* ------------------------------------------------------------------ */
+/** Lot LIS11 : au téléphone, notifications visibles avant le repli. */
+const LOOK_NOTIFS_FIRST = 10;
+
 type GroupKey = "Aujourd'hui" | "Hier" | "Cette semaine" | "Plus ancien";
 
 function groupByDay(notifications: NotificationData[]): { label: GroupKey; items: NotificationData[] }[] {
@@ -56,6 +62,9 @@ const Notifications = () => {
   const [notifications, setNotifications] = useState<NotificationData[]>([]);
   const [loading, setLoading] = useState(true);
   const [urgentFilter, setUrgentFilter] = useState(false);
+  // Lot LIS11 (14/12/2026, revue de tous les écrans au téléphone) : 7,7 écrans mesurés ;
+  // au téléphone, les dix plus récentes, puis les plus anciennes repliées sur une ligne.
+  const lookPhone = useIsMobile() && isLookOn();
 
   const load = useCallback(async () => {
     if (!userId) { setNotifications([]); setLoading(false); return; }
@@ -112,7 +121,9 @@ const Notifications = () => {
   const displayed = urgentFilter
     ? notifications.filter((n) => isUrgentNotification(n.type))
     : notifications;
-  const groups = groupByDay(displayed);
+  const lookFirst = lookPhone ? displayed.slice(0, LOOK_NOTIFS_FIRST) : displayed;
+  const lookRest = lookPhone ? displayed.slice(LOOK_NOTIFS_FIRST) : [];
+  const groups = groupByDay(lookFirst);
 
   return (
     <div className="relative max-w-2xl mx-auto px-4 pb-24 pt-4 md:px-6 md:pt-8 md:pb-16">
@@ -185,6 +196,15 @@ const Notifications = () => {
               onDelete={deleteNotification}
             />
           ))}
+          {lookRest.length > 0 && (
+            <div className="mt-6">
+              <LookFold id="notifs-anciennes" title="Notifications plus anciennes" sub={lookRest.length === 1 ? "1 notification" : `${lookRest.length} notifications`} last>
+                {groupByDay(lookRest).map(({ label, items }) => (
+                  <NotificationGroup key={label} label={label} items={items} onMarkRead={markRead} onDelete={deleteNotification} />
+                ))}
+              </LookFold>
+            </div>
+          )}
         </div>
       )}
     </div>
