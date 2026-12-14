@@ -75,6 +75,9 @@ import {
 } from "@/lib/missionSitMode";
 import { waveAudienceMessage } from "@/lib/missionAudienceMessage";
 import { AlertCircle, ChevronLeft, CalendarIcon } from "lucide-react";
+import { isLookOn, pinceauProps } from "@/lib/lookPreview";
+import { useIsMobile } from "@/hooks/use-mobile";
+import type { MissionCategory } from "@/lib/missionCategories";
 import { sanitizeUserTitle } from "@/lib/sanitizeTitle";
 import { stripEmojis } from "@/lib/stripEmojis";
 import { EXCHANGE_OFFER_MAX, EXCHANGE_SUGGESTIONS, FIXED_EXCHANGE_OFFER, composeExchangeOffer } from "@/lib/entraideExchange";
@@ -94,6 +97,22 @@ const MIN_TITLE_LEN = 10;
 const MIN_DESC_LEN = 60;
 const MAX_TITLE_LEN = 100;
 const MAX_DESCRIPTION_PREFILL = 1000;
+
+/**
+ * Lot LIS6 (14/12/2026, maquette « Coup de main · après » du canevas v5, « Oui » de Jérémie) :
+ * au téléphone avec l'allure, l'étape 1 tient en une question, un champ et des pastilles de sujet.
+ */
+export const LOOK_NEED_TITLE = "De quoi avez-vous besoin ?";
+export const LOOK_NEED_LEAD = "Une phrase suffit. Les membres près de chez vous la reçoivent.";
+export const LOOK_NEED_ALMA = "Alma peut l'écrire avec vous";
+export const LOOK_NEED_CHIPS: { label: string; category: MissionCategory }[] = [
+  { label: "Jardin", category: "garden" },
+  { label: "Courses", category: "errand" },
+  { label: "Trajet", category: "transport" },
+  { label: "Animaux", category: "animals" },
+  { label: "Bricolage", category: "house" },
+  { label: "Jeux", category: "company" },
+];
 
 /* ── Stepper progress bar ── */
 const STEP_LABELS = ["Votre besoin", "Le détail", "Où et quand"];
@@ -152,6 +171,8 @@ const CreateSmallMission = () => {
   ], [t]);
 
   const [step, setStep] = useState(1);
+  const lookPhone = useIsMobile() && isLookOn();
+  const [almaOpen, setAlmaOpen] = useState(false);
   // Nouveau modèle d'entraide : un besoin, dix personnes du coin, un « je peux ».
   // Les offres ne se publient plus, elles vivent sur le profil.
   const missionType = "besoin" as const;
@@ -173,7 +194,9 @@ const CreateSmallMission = () => {
   const [description, setDescription] = useState(() => prefill.description);
   // Lot ALMA2 : brouillon d'Alma posé dans le formulaire, pour mesurer la publication.
   const almaMissionDraftRef = useRef<{ title: string; description: string } | null>(null);
-  const category = useMemo(() => inferMissionCategory(title, description), [title, description]);
+  // Lot LIS6 : une pastille de sujet choisie l'emporte sur la catégorie déduite du texte.
+  const [pickedCategory, setPickedCategory] = useState<MissionCategory | null>(null);
+  const category = useMemo(() => pickedCategory ?? inferMissionCategory(title, description), [pickedCategory, title, description]);
   const [descTouched, setDescTouched] = useState(false);
   // Lot E18 (décision de Jérémie du 25/10/2026) : ligne facultative
   // « En retour, je propose », suggestions à toucher et texte libre, stockée
@@ -677,7 +700,7 @@ const CreateSmallMission = () => {
         description={tp("meta_description")}
       />
 
-      {(accessLoading || canPublish) && (
+      {(accessLoading || canPublish) && !(lookPhone && step === 1) && (
         <StepperBar current={step} total={3} />
       )}
 
@@ -694,10 +717,13 @@ const CreateSmallMission = () => {
         <button
           type="button"
           onClick={() => (step === 1 ? navigate("/petites-missions") : setStep(step - 1))}
-          className="flex items-center gap-1 min-h-[44px] text-sm text-foreground/60 hover:text-foreground transition-colors -ml-1"
+          className={lookPhone
+            ? "-ml-2 flex min-h-[48px] items-center gap-1 px-2 text-[17px] font-semibold text-foreground"
+            : "flex items-center gap-1 min-h-[44px] text-sm text-foreground/60 hover:text-foreground transition-colors -ml-1"}
+          data-testid="mission-back"
         >
-          <ChevronLeft className="h-4 w-4" />
-          {step === 1 ? tp("back") : "Étape précédente"}
+          <ChevronLeft className={lookPhone ? "h-6 w-6" : "h-4 w-4"} />
+          {step === 1 ? (lookPhone ? "Entraide" : tp("back")) : "Étape précédente"}
         </button>
 
 
@@ -715,8 +741,86 @@ const CreateSmallMission = () => {
         {(accessLoading || canPublish) && (
           <form onSubmit={handleSubmit} className="space-y-5">
 
+            {/* ── ÉTAPE 1 au téléphone, allure « pinceau » (lot LIS6) ── */}
+            {step === 1 && lookPhone && (
+              <div className="flex flex-col gap-4" data-testid="need-step1-look">
+                <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">Demander un coup de main · 1 sur 3</p>
+                <div id="mission-field-title" className="flex flex-col gap-2">
+                  <h1 className="m-0 font-heading text-[28px] font-semibold leading-tight text-foreground">
+                    <label htmlFor="mission-title-input">{LOOK_NEED_TITLE}</label>
+                  </h1>
+                  <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">{LOOK_NEED_LEAD}</p>
+                  <Textarea
+                    id="mission-title-input"
+                    ref={titleRef as any}
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value.replace(/\n/g, " "))}
+                    onBlur={handleTitleBlur}
+                    placeholder={categoryTitleExample(category, missionType)}
+                    maxLength={120}
+                    rows={3}
+                    className="mt-1 resize-none text-[17px]"
+                  />
+                  {(titleTouched || title.trim().length > 0) && title.trim().length < MIN_TITLE_LEN && (
+                    <p className="m-0 text-[16px] text-destructive">
+                      Encore quelques mots ({title.trim().length}/{MIN_TITLE_LEN} caractères).
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <p className="m-0 text-[16px] font-semibold text-foreground">C'est plutôt…</p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Sujet du coup de main">
+                    {LOOK_NEED_CHIPS.map((chip) => {
+                      const on = pickedCategory === chip.category;
+                      return (
+                        <button
+                          key={chip.label}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setPickedCategory(on ? null : chip.category)}
+                          className={cn(
+                            "inline-flex min-h-[48px] items-center rounded-full border px-4 text-[16px] font-medium",
+                            on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground",
+                          )}
+                        >
+                          {chip.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {almaOpen ? (
+                  <AlmaCoWrite
+                    moment="besoin"
+                    intro="Dites-le simplement, je le mets en forme."
+                    placeholder="Ex : besoin d'aide pour tailler la haie samedi"
+                    onDraft={async (phrase) => {
+                      const res = await draftMissionFromPhrase(phrase);
+                      if ("message" in res) {
+                        toast({ title: "Alma", description: res.message });
+                        return false;
+                      }
+                      setTitle(res.title.slice(0, 120));
+                      setDescription(res.description);
+                      setTitleTouched(true);
+                      almaMissionDraftRef.current = { title: res.title, description: res.description };
+                      if (res.warnings.length > 0) toast({ title: "Brouillon prêt", description: res.warnings[0] });
+                      return true;
+                    }}
+                  />
+                ) : (
+                  <button type="button" onClick={() => setAlmaOpen(true)} className="flex min-h-[48px] w-fit items-center text-[17px] font-semibold text-primary underline underline-offset-4" data-testid="need-alma-link">
+                    {LOOK_NEED_ALMA}
+                  </button>
+                )}
+                <Link to="/questions?poser=1" className="flex min-h-[48px] w-fit items-center text-[16px] text-muted-foreground underline underline-offset-4" data-testid="need-form-ask-question">
+                  {QUESTIONS_COPY.fromNeedForm}
+                </Link>
+              </div>
+            )}
+
             {/* ── ÉTAPE 1 : une seule question ── */}
-            {step === 1 && (
+            {step === 1 && !lookPhone && (
               <>
                 <div className="rounded-xl p-4 border border-primary/20 bg-primary/5 space-y-1">
                   <h1 className="font-heading font-bold text-foreground text-base">
@@ -1197,6 +1301,7 @@ const CreateSmallMission = () => {
                   onClick={handleNextStep}
                   disabled={photoUploading}
                   className="w-full h-12 text-base font-semibold"
+                  {...(lookPhone ? pinceauProps("Continuer") : {})}
                 >
                   {photoUploading ? tp("photo_uploading") : "Continuer"}
                 </Button>

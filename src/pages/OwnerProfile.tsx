@@ -28,6 +28,9 @@ import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { computeOwnerCompletion } from "@/lib/profileCompletion";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
+import { OwnerProfileSummary, ProfileSectionHeader } from "@/components/look/OwnerProfileSummary";
 
 const OWNER_SECTION_ALIASES: Record<string, string> = { "savoir-faire": "skills", competences: "skills" };
 
@@ -84,7 +87,12 @@ const OwnerProfilePage = () => {
   const [localData, setLocalData] = useState<Partial<OwnerProfileData>>({});
   const [activeSection, setActiveSection] = useState("identity");
   const [galleryCount, setGalleryCount] = useState(0);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Lot LIS6 : au téléphone avec l'allure, un sommaire puis une rubrique par écran (?section=…).
+  const isMobile = useIsMobile();
+  const lookPhone = isMobile && isLookOn();
+  const sectionParam = searchParams.get("section");
+  const summaryMode = lookPhone && !sectionParam;
   const lastAppliedSectionRef = useRef<string | null>(null);
 
   // Ouvre directement la section ciblée par ?section= (CTA dashboard, emails).
@@ -200,15 +208,24 @@ const OwnerProfilePage = () => {
   }, [localData]);
 
   const handleSave = useCallback(async () => {
-    if (Object.keys(localData).length === 0) return;
+    if (Object.keys(localData).length === 0) return true;
     const success = await saveStep(localData);
     setSaveError(!success);
-    if (!success) return;
+    if (!success) return false;
     setLocalData({});
     setDirty(false);
     setSaved(true);
     if (draftKey) localStorage.removeItem(draftKey);
+    return true;
   }, [draftKey, localData, saveStep]);
+
+  // Lot LIS6 : retour au sommaire depuis une rubrique, après enregistrement des changements en cours.
+  const backToSummary = async () => {
+    // Échec d'enregistrement : on reste sur la rubrique, le message d'erreur de la barre s'affiche.
+    if (dirty && !(await handleSave())) return;
+    setSearchParams({});
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  };
 
   const handleUploadPhoto = useCallback(async (file: File, bucket: string) => {
     const url = await uploadPhoto(file, bucket);
@@ -356,9 +373,23 @@ const OwnerProfilePage = () => {
     <div className="min-h-screen bg-background">
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <div className="p-4 sm:p-6 md:p-10 max-w-5xl mx-auto">
-        <h1 className="sr-only">Mon profil propriétaire</h1>
+        {!lookPhone && <h1 className="sr-only">Mon profil propriétaire</h1>}
+        {summaryMode ? (
+          <OwnerProfileSummary
+            firstName={mergedData.first_name}
+            city={mergedData.city}
+            avatarUrl={mergedData.avatar_url || user?.avatarUrl}
+            score={liveScore}
+            sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels }))}
+            petNames={pets.map((p: any) => p?.name ?? "")}
+            galleryCount={galleryCount}
+            publicUrl={user ? `/gardiens/${user.id}?tab=proprio` : "#"}
+            onOpen={(id) => setSearchParams({ section: id })}
+          />
+        ) : (
         <div className="flex flex-col lg:flex-row gap-4 md:gap-8">
           {/* Left sidebar */}
+          {!lookPhone && (
           <ProfileSidebar
             firstName={mergedData.first_name}
             city={mergedData.city}
@@ -407,9 +438,11 @@ const OwnerProfilePage = () => {
               />
             }
           />
+          )}
 
           {/* Right content */}
           <div className="flex-1 min-w-0 pb-56 md:pb-32">
+            {lookPhone && <ProfileSectionHeader id={activeSection} onBack={() => void backToSummary()} />}
             <div id="profile-section-content" className="bg-card rounded-2xl border border-border p-5 md:p-8 scroll-mt-24">
               {activeSection === "identity" && <OwnerStepIdentity data={mergedData} onChange={handleChange} onUploadPhoto={handleUploadPhoto} />}
               {activeSection === "housing" && <OwnerStepHousing data={mergedData} onChange={handleChange} onUploadPhoto={uploadPhoto} />}
@@ -447,7 +480,7 @@ const OwnerProfilePage = () => {
               {activeSection === "gallery" && <OwnerGallery />}
 
               {/* Bouton « Suivant », auto-sauvegarde puis avance dans la liste. */}
-              {nextSection && (
+              {nextSection && !lookPhone && (
                 <div className="mt-8 pt-6 border-t border-border flex justify-end">
                   <Button
                     type="button"
@@ -469,12 +502,15 @@ const OwnerProfilePage = () => {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* Sticky save bar, mobile : visible en permanence (avec strip de progression).
           Desktop : ne s'affiche que si modifications en cours, et démarre après la sidebar (256px). */}
+      {!summaryMode && (!lookPhone || dirty || saving || saved) && (
       <TooltipProvider delayDuration={200}>
         <div className={`fixed bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] md:bottom-[var(--cookie-banner-h,0px)] left-0 right-0 md:left-64 z-40 bg-background/95 backdrop-blur-sm border-t border-border before:pointer-events-none before:content-[''] before:absolute before:left-0 before:right-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-background before:to-transparent ${(!dirty && !saving && !saved) ? (liveScore >= 100 ? "hidden" : "md:hidden") : ""}`}>
+          {!lookPhone && (
           <ProfileProgressStrip
             completion={liveScore}
             nextIncomplete={(() => {
@@ -492,6 +528,7 @@ const OwnerProfilePage = () => {
               });
             }}
           />
+          )}
           <div style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }} className={`py-3 px-4 md:py-4 md:px-6 items-center justify-between gap-3 ${(!dirty && !saving && !saved) ? "hidden md:flex" : "flex"}`}>
           <p className="text-xs text-muted-foreground" aria-live="polite">
             {saved && !dirty ? (
@@ -530,6 +567,7 @@ const OwnerProfilePage = () => {
           </div>
         </div>
       </TooltipProvider>
+      )}
     </div>
   );
 };
