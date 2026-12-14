@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_MISSION_MESSAGE_LEN, MIN_MISSION_MESSAGE_LEN, canHelpMessage } from "@/lib/missionRespond";
 import { ENTRAIDE_COPY } from "@/lib/entraideCopy";
@@ -33,6 +35,7 @@ export const CanHelpDialog = ({
   /** Message final (jamais vide) et jour choisi au format AAAA-MM-JJ, ou null. */
   onSend: (message: string, exchangeDate: string | null) => void;
 }) => {
+  const lookPhone = useIsMobile() && isLookOn();
   const [message, setMessage] = useState("");
   const [day, setDay] = useState<string | null>(null);
   const [otherDay, setOtherDay] = useState("");
@@ -129,10 +132,13 @@ export const CanHelpDialog = ({
           {name} voit votre prénom et vous répond dans la messagerie. La rencontre reste libre.
         </p>
         <DialogFooter className="gap-2">
-          <Button type="button" variant="ghost" className="rounded-full" onClick={onCancel}>Revenir au besoin</Button>
+          {/* Lot LIS9 : au téléphone, un seul bouton peint ; la croix de la fenêtre ramène à la liste. */}
+          {!lookPhone && <Button type="button" variant="ghost" className="rounded-full" onClick={onCancel}>Revenir au besoin</Button>}
           <Button
             type="button"
-            className="rounded-full"
+            className={lookPhone ? "w-full" : "rounded-full"}
+            size={lookPhone ? "lg" : undefined}
+            {...(lookPhone ? pinceauProps(firstName ? `Envoyer à ${firstName}` : ENTRAIDE_COPY.send) : {})}
             onClick={() => onSend(canHelpMessage(typed, chosenLabel ?? (chosenDay ? formatIsoDay(chosenDay) : null)), chosenDay)}
             disabled={!valid || sending}
           >
