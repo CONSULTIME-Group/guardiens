@@ -989,7 +989,7 @@ const Sits = () => {
       )}
 
       {/* Tri owner (onglet En ligne) */}
-      {isOwnerView && activeOwnerTab === "active" && sits.length > 1 && (
+      {isOwnerView && activeOwnerTab === "active" && sits.length > 1 && !lookEmpty && (
         <div className="flex items-center justify-end gap-2 mb-3">
           <span className="text-xs text-muted-foreground">Trier</span>
           <DropdownMenu>
