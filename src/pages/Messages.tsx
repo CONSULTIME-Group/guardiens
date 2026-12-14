@@ -8,6 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Archive, Home, HeartHandshake, Loader2, MessageCircle, ChevronDown } from "lucide-react";
+import { isLookOn } from "@/lib/lookPreview";
+import { lookConversationOrder, lookConversationContext, LOOK_MESSAGES_FIRST } from "@/lib/lookMessages";
 import EmptyState from "@/components/shared/EmptyState";
 import { format, isToday, isYesterday, isSameDay } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -144,6 +146,9 @@ const Messages = () => {
   const [sendingVideoInvite, setSendingVideoInvite] = useState(false);
   const [pill, setPill] = useState<ConvPill>("all");
   const [searchFilter, setSearchFilter] = useState("");
+  // Lot LIS7 (14/12/2026, maquette « Messages · après ») : au téléphone avec l'allure, une ligne par
+  // conversation avec son contexte, les réponses qui attendent d'abord, les anciennes repliées.
+  const [lookShowAll, setLookShowAll] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesScrollRef = useRef<HTMLDivElement>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
@@ -686,6 +691,8 @@ const Messages = () => {
   });
 
   const showList = !activeConv || !isMobile;
+  const lookList = isMobile && isLookOn();
+  const lookWaiting = displayConversations.filter((c) => c.unread_count > 0).length;
   const showThread = !!activeConv;
 
   // Une seule proposition d'appel vidéo active par conversation.
@@ -799,6 +806,50 @@ const Messages = () => {
     );
   };
 
+  const renderLookItem = (conv: Conversation, i: number, arr: Conversation[]) => {
+    const hasUnread = conv.unread_count > 0;
+    const avatar = getMemberAvatarUrl(conv.other_user);
+    const context = lookConversationContext(conv);
+    return (
+      <button
+        key={conv.id}
+        type="button"
+        data-testid="conversation-look-row"
+        onClick={() => {
+          if (convListRef.current) savedScrollRef.current = convListRef.current.scrollTop;
+          navigate(`/messages/${conv.id}`);
+        }}
+        className={`flex min-h-[84px] w-full items-center gap-3 py-2 text-left ${i < arr.length - 1 ? "border-b border-border" : ""}`}
+      >
+        {avatar ? (
+          <img src={avatarImageUrl(avatar, 104)} alt="" width={52} height={52} loading="lazy" decoding="async" className="h-[52px] w-[52px] shrink-0 rounded-full object-cover" />
+        ) : (
+          <span aria-hidden="true" className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-secondary/[0.12] font-heading text-lg text-secondary">
+            {getMemberInitial(conv.other_user)}
+          </span>
+        )}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className={`truncate text-[18px] ${hasUnread ? "font-bold" : "font-semibold"} text-foreground`}>
+              {capitalize(getMemberDisplayName(conv.other_user, "Utilisateur"))}
+            </span>
+            <span className="shrink-0 text-[15px] text-muted-foreground">{conv.last_message ? formatListDate(conv.last_message.created_at) : ""}</span>
+          </span>
+          {context && <span className="truncate text-[15px] font-semibold text-[#8A5D3B]">{context}</span>}
+          <span className={`truncate text-[16px] ${hasUnread ? "text-foreground" : "text-muted-foreground"}`}>
+            {conv.last_message?.sender_id === user?.id ? "Vous : " : ""}
+            {conv.last_message?.content || "Photo"}
+          </span>
+        </span>
+        {hasUnread ? (
+          <span className="h-3 w-3 shrink-0 rounded-full bg-secondary" aria-label={`${conv.unread_count} non lu${conv.unread_count > 1 ? "s" : ""}`} />
+        ) : (
+          <span className="w-3 shrink-0" aria-hidden="true" />
+        )}
+      </button>
+    );
+  };
+
   const renderGroup = (key: string, title: string, convs: Conversation[], unreadCount: number, _icon: React.ReactNode) => (
     <section key={key} aria-label={title} className="pt-5">
       <div className="px-4 pb-2 flex items-center gap-3">
@@ -854,6 +905,21 @@ const Messages = () => {
       {showList && (
         <div className={`${isMobile && activeConv ? "hidden" : ""} ${isMobile ? "w-full" : "w-80 border-r border-border"} flex flex-col bg-card`}>
           <div className="sticky top-[var(--app-topbar-h,0px)] md:top-0 z-10 bg-card border-b border-border px-4 pt-3 pb-3 space-y-3">
+            {lookList ? (
+              <div className="flex flex-col gap-1" data-testid="messages-look-head">
+                <h1 className="m-0 font-heading text-[26px] font-semibold leading-tight">{pill === "archived" ? "Conversations archivées" : "Messages"}</h1>
+                {pill === "archived" ? (
+                  <button type="button" onClick={() => setPill("all")} className="flex min-h-[44px] w-fit items-center text-[16px] font-semibold text-primary underline underline-offset-4">
+                    Revenir aux conversations
+                  </button>
+                ) : lookWaiting > 0 ? (
+                  <span className="text-[16px] text-muted-foreground">
+                    {lookWaiting} {lookWaiting > 1 ? "conversations attendent" : "conversation attend"} votre lecture
+                  </span>
+                ) : null}
+              </div>
+            ) : (
+              <>
             {/* Titre Playfair + rôle */}
             <div className="flex items-end justify-between gap-2">
               <h1 className="font-heading text-[20px] font-semibold leading-tight truncate">Vos échanges</h1>
@@ -894,6 +960,8 @@ const Messages = () => {
                 ))}
               </div>
             </div>
+              </>
+            )}
           </div>
 
           {unavailableConvId && !activeConv && (
@@ -957,6 +1025,33 @@ const Messages = () => {
                 ) : (
                   <EmptyState illustration="emptyMailbox" title="Vos conversations commencent ici" description="Vos conversations avec les gardiens et propriétaires apparaîtront ici." actionLabel="Découvrir les annonces" actionTo="/search" />
                 )}
+              </div>
+            ) : lookList ? (
+              <div className="flex flex-col px-4" data-testid="messages-look-list">
+                {(() => {
+                  const ordered = lookConversationOrder(displayConversations);
+                  const shown = lookShowAll ? ordered : ordered.slice(0, LOOK_MESSAGES_FIRST);
+                  return (
+                    <>
+                      {shown.map(renderLookItem)}
+                      {ordered.length > shown.length && (
+                        <button
+                          type="button"
+                          onClick={() => setLookShowAll(true)}
+                          data-testid="messages-look-more"
+                          className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-xl border border-dashed border-[#CFC4B3] text-[17px] font-semibold text-foreground"
+                        >
+                          Conversations plus anciennes ({ordered.length - shown.length})
+                        </button>
+                      )}
+                      {pill !== "archived" && (
+                        <button type="button" onClick={() => setPill("archived")} className="mt-2 flex min-h-[48px] w-fit items-center text-[16px] text-muted-foreground underline underline-offset-4">
+                          Conversations archivées
+                        </button>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             ) : effectiveRole === "sitter" ? (
               <>{displayConversations.map(renderConvItem)}</>
