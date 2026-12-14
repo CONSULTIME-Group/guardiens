@@ -2,6 +2,7 @@ import { avatarImageUrl } from "@/lib/storageImage";
 import { Link } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { petNamesLine } from "@/lib/lookDashboard";
+import { formatFirstName } from "@/lib/formatFirstName";
 
 /**
  * Lot LIS6 (14/12/2026, maquettes « Profil · après (sommaire) » et « Vos animaux · après »
@@ -63,7 +64,10 @@ export function OwnerProfileSummary({
   publicUrl: string;
   onOpen: (id: string) => void;
 }) {
-  const todo = sections.filter((s) => !s.optional && !s.complete).length;
+  // Recette LIS6 : une rubrique sans rien qui manque au score compte comme faite (le score et le sommaire disent la même chose).
+  const isDone = (s: SummarySection) => s.complete || (!s.optional && s.missingLabels.length === 0);
+  const todo = sections.filter((s) => !s.optional && !isDone(s)).length;
+  const name = formatFirstName(firstName);
   const status = todo === 0 ? "profil complet" : `${todo} ${todo > 1 ? "rubriques" : "rubrique"} à compléter`;
   return (
     <div className="flex flex-col gap-4 px-1 pb-10" data-testid="owner-profile-summary">
@@ -74,7 +78,7 @@ export function OwnerProfileSummary({
           <span className="h-16 w-16 shrink-0 rounded-full bg-muted" aria-hidden="true" />
         )}
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="m-0 font-heading text-[26px] font-semibold leading-tight">{firstName || "Mon profil"}</h1>
+          <h1 className="m-0 font-heading text-[26px] font-semibold leading-tight">{name || "Mon profil"}</h1>
           <span className="text-[16px] text-muted-foreground">
             {[city, status].filter(Boolean).join(" · ")}
             <span className="sr-only">, {score} %</span>
@@ -90,7 +94,7 @@ export function OwnerProfileSummary({
         </h2>
         <ul className="m-0 list-none p-0">
           {sections.map((s, i) => {
-            const done = s.complete;
+            const done = isDone(s);
             const flag = !s.optional && !done;
             return (
               <li key={s.id} className={i < sections.length - 1 ? "border-b border-border" : undefined}>

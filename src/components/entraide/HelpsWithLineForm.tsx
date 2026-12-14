@@ -95,7 +95,7 @@ const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source, look 
     const name = formatFirstName(firstName);
     const place = city ? formatCityLabel(city) : "";
     return (
-      <div className="mx-auto flex w-full max-w-[36rem] flex-col gap-5 px-5 pb-32 pt-3" data-testid="helps-line-look">
+      <div className="mx-auto flex w-full max-w-[36rem] flex-col gap-5 px-5 pb-48 pt-3" data-testid="helps-line-look">
         <Link to="/petites-missions" className="-ml-2 flex min-h-[48px] w-fit items-center gap-1 px-2 text-[17px] font-semibold text-foreground">
           <ChevronLeft className="h-6 w-6" aria-hidden="true" />
           Entraide
@@ -161,7 +161,7 @@ const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source, look 
               ))}
             </div>
             {error && <p role="alert" className="m-0 text-[16px] text-secondary">{error}</p>}
-            <div className="fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] z-40 border-t border-border bg-background/95 px-5 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">
+            <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] z-40 border-t border-border bg-background/95 px-5 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">
               <button
                 type="submit"
                 disabled={saving}
