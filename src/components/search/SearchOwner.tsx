@@ -52,6 +52,8 @@ import { ratingSummary } from "@/lib/cardFacts";
 import { responsivenessLabel } from "@/components/profile/ResponsivenessBadge";
 import { sitterCardLine } from "@/lib/sitterDistinctLine";
 import OwnerLocationPicker from "@/components/search/header/OwnerLocationPicker";
+import SitterLookRow from "@/components/look/SitterLookRow";
+import { isLookOn } from "@/lib/lookPreview";
 import { useViewerOwnerForAffinity } from "@/hooks/useViewerOwnerForAffinity";
 import { computeAffinityResultFull, speciesIntersects, type AffinityOwnerInput, type AffinitySitterInput } from "@/lib/affinityScore";
 
@@ -72,6 +74,19 @@ const animalChips = ["Chiens", "Chats", "Chevaux", "Oiseaux", "Animaux de ferme"
 // la valeur « Tous » qui satisfait n'importe quelle puce.
 
 const RADIUS_SHORTCUTS = [5, 15, 30, 50];
+
+/** Lot LIS7 : gardiens par 10 au téléphone, titre court qui dit la zone. */
+export const LOOK_SITTERS_PAGE = 10;
+export function lookSittersTitle(city: string, country: string | null, presence: string, name: (c: string) => string = (c) => c): string {
+  if (presence === "come" && country) return `Gardiens prêts à venir : ${name(country)}`;
+  if (country === null) return "Des gardiens partout";
+  if (country !== "FR") return `Gardiens : ${name(country)}`;
+  return city ? `Gardiens près de ${city}` : "Gardiens près de chez vous";
+}
+export function lookSittersCount(n: number, city: string, radiusKm: number | null): string {
+  const base = `${n} gardien${n > 1 ? "s" : ""}`;
+  return city && radiusKm ? `${base} à moins de ${radiusKm} km` : base;
+}
 
 type SortOption = "affinity" | "closest" | "rating" | "experience";
 type ViewMode = "list" | "map";
@@ -110,6 +125,12 @@ const SearchOwner = () => {
   const location = useLocation();
 
   const isMobile = useIsMobile();
+  // Lot LIS7 (14/12/2026, maquette « Gardiens · après » du canevas v5) : au téléphone avec l'allure,
+  // la ville et « Filtres » en tête, un gardien par ligne, par 10.
+  const lookPhone = isMobile && isLookOn();
+  const pageSize = lookPhone ? LOOK_SITTERS_PAGE : RESULTS_PAGE_SIZE;
+  const [lookFiltersOpen, setLookFiltersOpen] = useState(false);
+  const lookHide = lookPhone && !lookFiltersOpen ? " hidden" : "";
   const [searchParams] = useSearchParams();
 
   // Filter state
@@ -135,7 +156,7 @@ const SearchOwner = () => {
   // restriction de pays. Appliqué côté serveur, avant pagination.
   const [selectedCountry, setSelectedCountry] = useState<string | null>("FR");
   // Nombre de cartes affichées dans la grille (« Afficher plus »).
-  const [visibleCount, setVisibleCount] = useState(RESULTS_PAGE_SIZE);
+  const [visibleCount, setVisibleCount] = useState(pageSize);
   // Note: filtre Dates retiré tant que la disponibilité datée n'est pas modélisée côté gardien.
   const [animalTypes, setAnimalTypes] = useState<string[]>([]);
   const [vehicled, setVehicled] = useState(false);
@@ -823,7 +844,7 @@ const SearchOwner = () => {
   }, [rawResults, searchCenter, city, cityCountry, cityPostalCode, userPostalCode, radius, zoneMode, selectedCountry, animalTypes, vehicled, availableOnly, verifiedOnly, emergencyOnly, minSits, minRating, sort, sortUserOverride, viewerOwner, effectivePresence, destRegion, rawKey, searchKey]);
 
   // La grille repart du premier palier à chaque changement de résultats.
-  useEffect(() => { setVisibleCount(RESULTS_PAGE_SIZE); }, [results]);
+  useEffect(() => { setVisibleCount(pageSize); }, [results, pageSize]);
 
   // Tri réellement appliqué (même règle que le dérivé des résultats).
   const baseSort: SortOption = !sortUserOverride && sort === "affinity" && !viewerOwner ? "closest" : sort;
@@ -1032,6 +1053,15 @@ const SearchOwner = () => {
     />
     <div className="animate-fade-in">
       {/* Hero signature vague 42, eyebrow terra + H1 Playfair + lede contextuel */}
+      {lookPhone ? (
+        <div className="px-5 pt-4 pb-1" data-testid="sitters-look-head">
+          {location.pathname.startsWith("/search") ? (
+            <h2 className="font-heading text-[28px] font-semibold leading-tight text-foreground">{lookSittersTitle(city, selectedCountry, effectivePresence, countryName)}</h2>
+          ) : (
+            <h1 className="font-heading text-[28px] font-semibold leading-tight text-foreground">{lookSittersTitle(city, selectedCountry, effectivePresence, countryName)}</h1>
+          )}
+        </div>
+      ) : (
       <div className="px-6 pt-6 pb-3 md:pt-10 md:pb-4 space-y-3">
         <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-terra">
           <span aria-hidden className="inline-block h-[1.5px] w-5 bg-terra" />
@@ -1079,9 +1109,7 @@ const SearchOwner = () => {
           </p>
         )}
       </div>
-
-
-
+      )}
 
       {/* Sticky search bar */}
       <div className="search-sticky-offset sticky z-[1100] bg-background border-b-2 border-border shadow-sm px-6 py-3 space-y-3">
@@ -1089,6 +1117,44 @@ const SearchOwner = () => {
         {/* Une seule instance du sélecteur de lieu est montée : rendu
             conditionné en JavaScript, jamais masqué en CSS (le portail du
             popover échappe au display:none). */}
+        {lookPhone && (
+          <div className="flex items-center gap-2.5" data-testid="sitters-look-bar">
+            <OwnerLocationPicker
+              open={openPop === "loc"}
+              onOpenChange={(o) => setOpenPop(o ? "loc" : null)}
+              contentClassName="w-[min(92vw,360px)] p-3 space-y-3"
+              trigger={
+                <button type="button" className="flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border-[1.5px] border-primary bg-card px-3 text-[17px] font-semibold text-foreground">
+                  <MapPin className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="truncate">{city || "Choisir ma ville"}</span>
+                </button>
+              }
+              cityInput={cityInput}
+              onCityInputChange={handleCityInputChange}
+              onCityKeyDown={handleCityKeyDown}
+              onGeolocate={handleGeolocate}
+              citySuggestions={citySuggestions}
+              country={selectedCountry}
+              countryLabel={scopeLabel}
+              deptSuggestions={deptSuggestions}
+              regionSuggestions={regionSuggestions}
+              onSelectCity={handleSelectCity}
+              onSelectDept={handleSelectDept}
+              onSelectRegion={handleSelectRegion}
+            />
+            <button
+              type="button"
+              aria-expanded={lookFiltersOpen}
+              onClick={() => setLookFiltersOpen((o) => !o)}
+              data-testid="sitters-look-filters"
+              className="relative flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl border-[1.5px] border-border bg-card px-3 text-[17px] font-semibold text-foreground"
+            >
+              <SlidersHorizontal className="h-5 w-5 shrink-0" aria-hidden="true" />
+              Filtres
+              {hasActiveFilters && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-primary" aria-label="Filtres actifs" />}
+            </button>
+          </div>
+        )}
         {!isMobile && (
         <div className="flex items-center gap-3">
           <OwnerLocationPicker
@@ -1134,10 +1200,10 @@ const SearchOwner = () => {
         </div>
         )}
 
-        <div className="relative -mr-6 sm:mr-0">
+        <div className={"relative -mr-6 sm:mr-0" + lookHide}>
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-fade-r sm:[mask-image:none] pr-10 sm:pr-0 snap-x snap-mandatory scroll-px-6 overscroll-x-contain">
           {/* PILL 1, Localisation (mobile uniquement, desktop a le hero search au-dessus) */}
-          {isMobile && (
+          {isMobile && !lookPhone && (
           <OwnerLocationPicker
             open={openPop === "loc"}
             onOpenChange={(o) => setOpenPop(o ? "loc" : null)}
@@ -1184,7 +1250,7 @@ const SearchOwner = () => {
             <SheetTrigger asChild>
               <button className={pillBase + " relative"}>
                 <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-                Filtres
+                {lookPhone ? "Plus de filtres" : "Filtres"}
                 {hasActiveFilters && <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary" />}
               </button>
             </SheetTrigger>
@@ -1270,7 +1336,7 @@ const SearchOwner = () => {
         <div
           role="group"
           aria-label="Périmètre de recherche"
-          className="flex items-center gap-1.5 flex-wrap pt-1"
+          className={"flex items-center gap-1.5 flex-wrap pt-1" + lookHide}
         >
           {effectivePresence === "live" && zoneChips.map((z) => {
             const active = zoneMode === z.key;
@@ -1406,7 +1472,7 @@ const SearchOwner = () => {
 
 
         {/* Sort bar + view toggle (sticky avec les pills pour cohérence visuelle) */}
-        <div className="flex items-start justify-between gap-3 -mx-6 px-6 pt-3 border-t border-border/60 flex-nowrap">
+        <div className={"flex items-start justify-between gap-3 -mx-6 px-6 pt-3 border-t border-border/60 flex-nowrap" + lookHide}>
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto no-scrollbar snap-x snap-mandatory">
             <div className="shrink-0 min-w-0" aria-live="polite">
               <p className="font-heading text-[17px] sm:text-lg font-semibold leading-tight text-foreground">
@@ -1492,9 +1558,24 @@ const SearchOwner = () => {
         </div>
       </div>
 
+      {lookPhone && !searchError && (
+        <div className="flex min-h-[48px] items-center justify-between gap-3 px-5 pt-2" aria-live="polite" data-testid="sitters-look-count">
+          <span className="text-[17px] text-muted-foreground">
+            {loading || rawKey !== searchKey ? t("search_results.sitters_searching") : lookSittersCount(results.length, city, zoneMode === "radius" ? radius[0] : null)}
+          </span>
+          <button
+            type="button"
+            onClick={() => setViewMode(viewMode === "map" ? "list" : "map")}
+            className="flex min-h-[44px] items-center text-[17px] font-semibold text-primary underline underline-offset-4"
+          >
+            {viewMode === "map" ? "Voir la liste" : "Voir la carte"}
+          </button>
+        </div>
+      )}
+
       {/* Results */}
       {viewMode === "list" ? (
-        <div className="p-6">
+        <div className={lookPhone ? "px-5 pb-6 pt-2" : "p-6"}>
           {searchError ? (
             <div
               role="alert"
@@ -1742,10 +1823,10 @@ const SearchOwner = () => {
             {results.length > 0 && city && zoneMode === "radius" && (
               <div className="mb-5 rounded-[20px] border border-primary/20 bg-primary/[0.04] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" data-testid="owner-publish-bar">
                 <div className="min-w-0">
-                  <p className="font-heading text-[16px] font-semibold text-foreground">
+                  {!lookPhone && <p className="font-heading text-[16px] font-semibold text-foreground">
                     {results.length} gardien{results.length > 1 ? "s" : ""} à proximité de {city}, à moins de {radius[0]} km.
-                  </p>
-                  <p className="text-[13px] text-muted-foreground mt-1 leading-snug">
+                  </p>}
+                  <p className={lookPhone ? "text-[16px] leading-snug text-foreground" : "text-[13px] text-muted-foreground mt-1 leading-snug"}>
                     {myOpenSit
                       ? `Votre garde${formatSitPeriod(myOpenSit.start_date, myOpenSit.end_date) ? ` du ${formatSitPeriod(myOpenSit.start_date, myOpenSit.end_date)}` : ""} est en ligne. Invitez les gardiens qui vous plaisent.`
                       : "Votre annonce part par email aux gardiens proches de chez vous."}
@@ -1763,6 +1844,21 @@ const SearchOwner = () => {
             {results.length > 0 && <OwnerAffinityBanner className="mb-4" />}
             {/* Lot L4 : colonnes calculées sur la largeur UTILE (cartes de 280 px
                 minimum), hauteur de ligne libre, marge basse pour le dock Alma. */}
+            {lookPhone ? (
+              <div className="flex flex-col" data-testid="sitters-look-list">
+                {results.slice(0, visibleCount).map((s: any, i: number, arr: any[]) => (
+                  <SitterLookRow
+                    key={s.id}
+                    sitter={s}
+                    photo={cardPhotos(s)[0] ?? null}
+                    city={city}
+                    gradeLevel={shownGrades[s.user_id]?.level ?? null}
+                    affinity={s._affinity || null}
+                    last={i === arr.length - 1}
+                  />
+                ))}
+              </div>
+            ) : (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-5 pb-24">
               {(() => {
                 const nameCounts: Record<string, number> = {};
@@ -1785,7 +1881,18 @@ const SearchOwner = () => {
                 ));
               })()}
             </div>
-            {results.length > visibleCount && (
+            )}
+            {results.length > visibleCount && lookPhone && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((n) => n + LOOK_SITTERS_PAGE)}
+                data-testid="sitters-look-more"
+                className="mt-3 mb-24 flex min-h-[52px] w-full items-center justify-center rounded-xl border border-dashed border-[#CFC4B3] text-[17px] font-semibold text-foreground"
+              >
+                Voir les {Math.min(LOOK_SITTERS_PAGE, results.length - visibleCount)} suivants
+              </button>
+            )}
+            {results.length > visibleCount && !lookPhone && (
               <div className="mt-6 flex flex-col items-center gap-1">
                 <Button variant="outline" onClick={() => setVisibleCount((n) => n + RESULTS_PAGE_SIZE)}>
                   Afficher plus de gardiens
