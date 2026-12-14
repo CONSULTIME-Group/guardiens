@@ -25,7 +25,7 @@ import { Eye, EyeOff, MailCheck, ArrowLeft, ArrowUp } from "lucide-react";
 import { InAppBrowserBanner } from "@/components/auth/InAppBrowserBanner";
 import { AuthIllustrationPanel } from "@/components/auth/AuthIllustrationPanel";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
-import { isBreachedPassword, PASSWORD_RULE, PASSWORD_RULE_SHORT, BREACHED_PASSWORD_MESSAGE } from "@/components/auth/breachedPassword";
+import { PASSWORD_RULE, PASSWORD_RULE_SHORT } from "@/components/auth/breachedPassword";
 import "@/components/auth/registration.css";
 import { lovable } from "@/integrations/lovable";
 import { startOAuthFlow, logOAuthStage, endOAuthFlow } from "@/lib/oauthLogger";
@@ -149,9 +149,6 @@ const Register = () => {
   try { return sessionStorage.getItem("guardiens_signup_email") || ""; } catch { return ""; }
  });
  const [password, setPassword] = useState("");
- const [breachedPassword, setBreachedPassword] = useState<string | null>(null);
- const currentPassword = useRef(password);
- currentPassword.current = password;
  const submitBusy = useRef(false);
  const [showPassword, setShowPassword] = useState(false);
  const [isLoading, setIsLoading] = useState(false);
@@ -196,16 +193,6 @@ const Register = () => {
 
   const emailBlurredRef = useRef(false);
   const passwordBlurredRef = useRef(false);
-
-  const checkPassword = async (value: string) => {
-    const breached = breachedPassword === value || await isBreachedPassword(value);
-    if (currentPassword.current !== value) return false;
-    setBreachedPassword(breached ? value : null);
-    if (breached) {
-      trackEvent("signup_password_breached_blocked", { source: "/inscription", metadata: { step: 2 } });
-    }
-    return breached;
-  };
 
   useEffect(() => {
   const ref = searchParams.get("ref");
@@ -281,19 +268,6 @@ const Register = () => {
  return;
  }
 
- if (isObviouslyWeak(password)) {
- setFormError(t("register_page.error_too_common"));
- try {
- trackEvent("signup_form_blocked", { source: "/inscription", metadata: { reason: "too_common", role: selectedRole } });
- } catch {}
- return;
- }
-
- if (pwStrength.score < 2) {
- setFormError(t("register_page.error_too_weak"));
- try { trackEvent("signup_form_blocked", { source: "/inscription", metadata: { reason: "too_weak", role: selectedRole } }); } catch {}
- return;
- }
 
   // Garde-fou : les liens /inscription?role=... sautent l'étape 1, on doit donc revérifier ici.
   if (!acceptedTerms) {
@@ -305,12 +279,6 @@ const Register = () => {
 
  submitBusy.current = true;
  setIsLoading(true);
- const submittedPassword = password;
- if (await checkPassword(submittedPassword) || currentPassword.current !== submittedPassword) {
-   submitBusy.current = false;
-   setIsLoading(false);
-   return;
- }
 
  try {
  trackEvent("signup_form_submitted", {
@@ -948,7 +916,6 @@ const Register = () => {
      onChange={(e) => { setPassword(e.target.value); setFormError(null); }}
       onFocus={() => { try { trackEvent("signup_form_field_focused" as any, { source: "/inscription", metadata: { field: "password" } }); } catch {} }}
       onBlur={(e) => {
-        void checkPassword(e.target.value);
         if (passwordBlurredRef.current) return;
         if (!e.target.value) return;
         passwordBlurredRef.current = true;
@@ -957,8 +924,7 @@ const Register = () => {
      required
      minLength={8}
      autoComplete="new-password"
-     aria-describedby="password-rule password-breach-status"
-     aria-invalid={breachedPassword === password || undefined}
+     aria-describedby="password-rule"
      className="rounded-lg h-12 pr-12"
     />
     <button
@@ -973,9 +939,6 @@ const Register = () => {
    </div>
 
    <p id="password-rule" className="text-xs leading-relaxed text-muted-foreground" data-testid="password-hint"><span className="md:hidden" data-testid="password-hint-short">{PASSWORD_RULE_SHORT}</span><span className="hidden md:inline">{PASSWORD_RULE}</span></p>
-   <div id="password-breach-status" aria-live="polite" className="min-h-0 md:min-h-5 text-sm text-destructive">
-     {breachedPassword === password && BREACHED_PASSWORD_MESSAGE}
-   </div>
    <div className={password ? "min-h-[54px]" : "min-h-0 md:min-h-[54px]"} data-testid="password-meter-slot"><PasswordStrengthMeter password={password} isCommon={isObviouslyWeak(password)} /></div>
 
    {formError && (

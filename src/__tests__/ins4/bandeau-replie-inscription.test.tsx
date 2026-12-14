@@ -54,7 +54,7 @@ describe("INS4, bandeau cookies replié sur l'inscription au téléphone", () =>
     const reg = readFileSync("src/pages/Register.tsx", "utf8");
     expect(reg).toContain('<span className="md:hidden" data-testid="password-hint-short">{PASSWORD_RULE_SHORT}</span><span className="hidden md:inline">{PASSWORD_RULE}</span>');
     expect(reg).toContain('className={password ? "min-h-[54px]" : "min-h-0 md:min-h-[54px]"}');
-    expect(reg).toContain('id="password-breach-status" aria-live="polite" className="min-h-0 md:min-h-5');
+    expect(reg).not.toContain("password-breach-status");
   });
   it("en-tête resserré au téléphone : marque et rappel du rôle (mesure du 05/12 après le lot : bouton de 670 à 718 px à 360 × 740 et à 390 × 844)", () => {
     const reg = readFileSync("src/pages/Register.tsx", "utf8");

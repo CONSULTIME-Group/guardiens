@@ -622,3 +622,5 @@
 - Comptes officiels sur les réseaux (lot SOC2, GO de Jérémie du 15/11/2026, avis favorable de Romane) : src/data/socialLinks.ts reste la source unique, cinq comptes dans l'ordre Facebook, Instagram, TikTok, YouTube, LinkedIn ; ils alimentent la page contact, le sameAs de l'accueil et la rangée d'icônes du pied de page public (sous le slogan, cibles de 44 px, nouvel onglet, rel « noopener noreferrer me »). Icônes : src/components/share/SocialIcon.tsx (lucide, plus un tracé TikTok). Les liens pointent vers les profils, sans lien court ni utm.
 
 <!-- LOVABLE:END -->
+
+- INS5 (2026-12-14) : contrôle des mots de passe fuités retiré (navigateur et serveur), règle unique 8 caractères.

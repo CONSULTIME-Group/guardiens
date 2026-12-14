@@ -3,7 +3,7 @@ import { webcrypto, createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { render, screen, fireEvent, cleanup, waitFor, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { isBreachedPassword, PASSWORD_RULE, BREACHED_PASSWORD_MESSAGE } from "@/components/auth/breachedPassword";
+import { PASSWORD_RULE } from "@/components/auth/breachedPassword";
 import "@/i18n";
 
 const mocks = vi.hoisted(() => ({ register: vi.fn(async () => ({ user: null, session: null })), track: vi.fn() }));
@@ -28,32 +28,6 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-describe("INS3, contrôle des fuites", () => {
-  it("bloque un suffixe trouvé, seul le préfixe SHA-1 part avec Add-Padding", async () => {
-    const fetchMock = vi.fn(async () => response(`${hash.slice(5)}:12\r\nPAD:0`));
-    vi.stubGlobal("fetch", fetchMock);
-    expect(await isBreachedPassword(password)).toBe(true);
-    expect(fetchMock).toHaveBeenCalledWith(`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`, expect.objectContaining({ headers: { "Add-Padding": "true" }, credentials: "omit", referrerPolicy: "no-referrer" }));
-    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain(password);
-    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain(hash.slice(5));
-  });
-  it("laisse passer si le réseau échoue", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
-    expect(await isBreachedPassword(password)).toBe(false);
-  });
-  it("ignore les suffixes de padding avec zéro occurrence", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => response(`${hash.slice(5)}:0`)));
-    expect(await isBreachedPassword(password)).toBe(false);
-  });
-  it("laisse passer exactement après le délai de 3 secondes", async () => {
-    vi.useFakeTimers();
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    const check = isBreachedPassword(password);
-    await vi.advanceTimersByTimeAsync(3000);
-    expect(await check).toBe(false);
-  });
-});
-
 async function form() {
   const { default: Register } = await import("@/pages/Register");
   render(<MemoryRouter initialEntries={["/inscription?role=owner"]}><Register /></MemoryRouter>);
@@ -68,39 +42,24 @@ describe("INS3, formulaire", () => {
   it("affiche la règle avant toute saisie", async () => {
     const { default: Register } = await import("@/pages/Register");
     render(<MemoryRouter initialEntries={["/inscription?role=owner"]}><Register /></MemoryRouter>);
-    expect(await screen.findByText(PASSWORD_RULE)).toBeTruthy();
+    expect((await screen.findAllByText(PASSWORD_RULE)).length).toBeGreaterThan(0);
   });
-  it("bloque au blur puis à l'envoi sans créer de compte, événement limité à step", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => response(`${hash.slice(5)}:1`)));
+  it("crée le compte avec un mot de passe courant, sans appel au service de fuites", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     const field = await form();
+    fireEvent.change(field, { target: { value: "azerty123" } });
     fireEvent.blur(field);
-    await screen.findByText(BREACHED_PASSWORD_MESSAGE);
-    const parent = field.closest("form");
-    if (!parent) throw new Error("form missing");
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline after positive result"); }));
-    fireEvent.submit(parent);
-    await waitFor(() => expect(mocks.track.mock.calls.filter(([name]) => name === "signup_password_breached_blocked")).toHaveLength(2));
-    expect(mocks.register).not.toHaveBeenCalled();
-    expect(mocks.track).toHaveBeenCalledWith("signup_password_breached_blocked", { source: "/inscription", metadata: { step: 2 } });
-  });
-  it("envoie lorsque le service est indisponible", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
-    const field = await form();
     const parent = field.closest("form");
     if (!parent) throw new Error("form missing");
     fireEvent.submit(parent);
     await waitFor(() => expect(mocks.register).toHaveBeenCalledTimes(1));
+    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain("pwnedpasswords");
+    expect(PASSWORD_RULE).toBe("8 caractères au moins.");
   });
-  it("ignore le résultat d'un mot de passe remplacé pendant la vérification", async () => {
-    let finish: ((value: ReturnType<typeof response>) => void) | undefined;
-    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { finish = resolve; })));
+  it("le champ exige 8 caractères au moins", async () => {
     const field = await form();
-    fireEvent.blur(field);
-    await waitFor(() => expect(finish).toBeTypeOf("function"));
-    fireEvent.change(field, { target: { value: "Autre!Livre7392" } });
-    await act(async () => { finish?.(response(`${hash.slice(5)}:1`)); });
-    await waitFor(() => expect(screen.queryByText(BREACHED_PASSWORD_MESSAGE)).toBeNull());
-    expect(mocks.register).not.toHaveBeenCalled();
+    expect(field.getAttribute("minLength") ?? field.getAttribute("minlength")).toBe("8");
   });
   it("la marge du formulaire suit la hauteur réelle du bandeau au téléphone seulement", () => {
     const css = readFileSync("src/components/auth/registration.css", "utf8");
