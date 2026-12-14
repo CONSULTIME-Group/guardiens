@@ -57,6 +57,10 @@ export function petNamesLine(names: string[]): string {
   return `${shown.slice(0, -1).join(", ")} et ${shown[shown.length - 1]}`;
 }
 
+/** Lot LIS6 : « Vos animaux » ouvre la rubrique Animaux ; « Compléter mon profil » ouvre le sommaire, qui marque la rubrique à compléter. */
+export const OWNER_ANIMALS_PATH = "/owner-profile?section=animals";
+export const OWNER_PROFILE_PATH = "/owner-profile";
+
 export function ownerLookRows(i: {
   todos: LookTodo[];
   completionScore: number | null;
@@ -74,15 +78,15 @@ export function ownerLookRows(i: {
       key: "profil",
       label: "Compléter mon profil",
       sub: `Encore ${steps > 1 ? `${steps} étapes` : "une étape"} · ${Math.round(i.completionScore)} %`,
-      to: "/owner-profile",
+      to: OWNER_PROFILE_PATH,
       art: "bonjour",
     });
   }
   const pets = petNamesLine(i.petNames);
   rows.push(
     pets
-      ? { key: "animaux", label: "Vos animaux", sub: pets, to: "/owner-profile", art: "chat" }
-      : { key: "animaux", label: "Ajouter vos animaux", sub: "Les gardiens aiment savoir qui ils gardent", to: "/owner-profile", art: "chat" },
+      ? { key: "animaux", label: "Vos animaux", sub: pets, to: OWNER_ANIMALS_PATH, art: "chat" }
+      : { key: "animaux", label: "Ajouter vos animaux", sub: "Les gardiens aiment savoir qui ils gardent", to: OWNER_ANIMALS_PATH, art: "chat" },
   );
   if (i.nearbySitters > 0) {
     rows.push({

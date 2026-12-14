@@ -77,7 +77,9 @@ export const useProfileCompletionMissing = (
           return;
         }
 
-        const [{ data: op }, { data: properties }, { count: galleryCount }] =
+        // Lot LIS6 : même repli que la page profil (useOwnerProfile) : sans savoir-faire côté propriétaire,
+        // ceux du profil gardien comptent. Sans ce repli, le tableau de bord disait 90 % et la page 100 %.
+        const [{ data: op }, { data: properties }, { count: galleryCount }, { data: sitterForSkills }] =
           await Promise.all([
             fetchMyOwnerProfile(userId!),
             fetchMyProperties(userId!).then((data) => ({ data })).catch(() => ({ data: [] as any[] })),
@@ -85,6 +87,7 @@ export const useProfileCompletionMissing = (
               .from("owner_gallery")
               .select("id", { count: "exact", head: true })
               .eq("user_id", userId),
+            fetchMySitterProfile(userId!).catch(() => ({ data: null as any })),
           ]);
 
         const propertyIds = (properties ?? []).map((p) => p.id);
@@ -97,7 +100,7 @@ export const useProfileCompletionMissing = (
         const result = computeOwnerCompletion({
           role: "owner",
           ...profile,
-          owner_competences: op?.competences ?? null,
+          owner_competences: (op?.competences?.length ? op.competences : (sitterForSkills as any)?.competences) ?? null,
           interests: op?.interests ?? null,
           languages: op?.languages ?? null,
           life_pace: op?.life_pace ?? null,

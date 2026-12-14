@@ -6,6 +6,10 @@ import AlmaAvatar from "@/components/ai/alma/AlmaAvatar";
 import { hasMoneyMention } from "@/lib/missionContentGuards";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { avatarImageUrl } from "@/lib/storageImage";
+import { ChevronLeft } from "lucide-react";
+import { pinceauProps } from "@/lib/lookPreview";
+import { formatCityLabel } from "@/lib/cityLabel";
 
 export const HELPS_WITH_EXAMPLES = [
   "Cueillir des fruits au verger",
@@ -19,6 +23,13 @@ export const HELPS_WITH_AVAILABILITY_NOTE =
 export const HELPS_WITH_HELP_TEXT = "Elle apparaît avec votre prénom et votre ville sur la page Entraide.";
 export const HELPS_WITH_CONFIRMATION = "Votre carte est complète. Les gens du coin vous voient maintenant.";
 
+/** Lot LIS6 (14/12/2026, maquette « Phrase d'entraide · après » du canevas v5, « Oui » de Jérémie) : textes de l'écran au téléphone. */
+export const LOOK_LINE_EYEBROW = "Votre carte d'entraide";
+export const LOOK_LINE_TITLE = "Ce que vous aimez faire pour les autres";
+export const LOOK_LINE_LEAD = "Votre carte s'affiche sur la page Entraide. Les membres près de chez vous vous écrivent quand ils ont besoin de vous.";
+export const LOOK_LINE_PLACEHOLDER = "Par exemple : arroser un jardin, une partie de belote, aider à un déménagement";
+export const LOOK_LINE_CTA = "Publier ma carte";
+
 export type SaveLine = (text: string) => Promise<{ ok: boolean; reason?: string }>;
 
 interface Props {
@@ -26,10 +37,14 @@ interface Props {
   initialValue?: string;
   onSave: SaveLine;
   source: "token" | "session";
+  /** Allure « pinceau » au téléphone : une tâche, un écran. */
+  look?: boolean;
+  city?: string | null;
+  avatarUrl?: string | null;
 }
 
 /** Écran unique « Ma ligne d'entraide » : une question, un champ, un bouton. */
-const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source }: Props) => {
+const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source, look = false, city, avatarUrl }: Props) => {
   const queryClient = useQueryClient();
   const [value, setValue] = useState(initialValue);
   const [moneyShown, setMoneyShown] = useState(false);
@@ -75,6 +90,93 @@ const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source }: Pro
   };
 
   const describedBy = [ids.help, ids.count, moneyShown ? ids.msg : null].filter(Boolean).join(" ");
+
+  if (look) {
+    const name = formatFirstName(firstName);
+    const place = city ? formatCityLabel(city) : "";
+    return (
+      <div className="mx-auto flex w-full max-w-[36rem] flex-col gap-5 px-5 pb-32 pt-3" data-testid="helps-line-look">
+        <Link to="/petites-missions" className="-ml-2 flex min-h-[48px] w-fit items-center gap-1 px-2 text-[17px] font-semibold text-foreground">
+          <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+          Entraide
+        </Link>
+        <header className="flex flex-col gap-2">
+          <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">{LOOK_LINE_EYEBROW}</p>
+          <h1 id={ids.title} className="m-0 font-heading text-[28px] font-semibold leading-tight text-foreground">{LOOK_LINE_TITLE}</h1>
+          <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">{LOOK_LINE_LEAD}</p>
+        </header>
+        <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4" data-testid="helps-line-preview" aria-hidden="true">
+          {avatarUrl ? (
+            <img src={avatarImageUrl(avatarUrl, 96)} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+          ) : (
+            <span className="h-12 w-12 shrink-0 rounded-full bg-muted" />
+          )}
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-[16px] font-semibold text-foreground">{[name, place].filter(Boolean).join(" · ")}</span>
+            <span className={cn("text-[17px] leading-snug", value.trim() ? "text-foreground" : "italic text-muted-foreground")}>
+              {value.trim() || "Votre phrase s'affiche ici."}
+            </span>
+          </div>
+        </div>
+        {saved ? (
+          <section aria-live="polite" className="flex flex-col gap-3">
+            <p className="m-0 font-heading text-[20px] italic leading-snug text-foreground">{HELPS_WITH_CONFIRMATION}</p>
+            <Link to="/petites-missions" className="flex min-h-[48px] items-center text-[17px] font-semibold text-primary underline underline-offset-4">Voir la page Entraide</Link>
+            <button type="button" onClick={() => { setSaved(false); window.setTimeout(() => fieldRef.current?.focus(), 0); }} className="flex min-h-[48px] w-fit items-center text-[17px] font-semibold text-primary underline underline-offset-4">
+              Modifier ma phrase
+            </button>
+          </section>
+        ) : (
+          <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+            <textarea
+              ref={fieldRef}
+              id={ids.field}
+              aria-labelledby={ids.title}
+              value={value}
+              maxLength={200}
+              rows={3}
+              placeholder={LOOK_LINE_PLACEHOLDER}
+              aria-describedby={describedBy}
+              aria-invalid={moneyShown || undefined}
+              onChange={(event) => { setValue(event.target.value); if (moneyShown) checkMoney(event.target.value); }}
+              onBlur={(event) => { if (event.target.value.trim()) checkMoney(event.target.value); }}
+              className="block w-full resize-none rounded-[12px] border border-border bg-card px-4 py-3 text-[17px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+            <span id={ids.count} className="sr-only">{value.length} sur 200 signes</span>
+            <span id={ids.help} className="sr-only">{HELPS_WITH_HELP_TEXT}</span>
+            <p id={ids.msg} aria-live="polite" className={cn("text-[16px] text-secondary", moneyShown ? "m-0" : "sr-only")}>
+              {moneyShown ? HELPS_WITH_MONEY_MESSAGE : ""}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {HELPS_WITH_EXAMPLES.map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  aria-label={`Écrire l'exemple : ${example}`}
+                  onClick={() => { setValue(example); setMoneyShown(false); trackEvent("helps_line_example_clicked", { source, metadata: { example } }); }}
+                  className="inline-flex min-h-[48px] items-center rounded-full border border-border bg-card px-4 text-[16px] font-medium text-foreground"
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
+            {error && <p role="alert" className="m-0 text-[16px] text-secondary">{error}</p>}
+            <div className="fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] z-40 border-t border-border bg-background/95 px-5 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">
+              <button
+                type="submit"
+                disabled={saving}
+                aria-busy={saving}
+                {...pinceauProps(LOOK_LINE_CTA)}
+                className="mx-auto flex min-h-[52px] w-full max-w-[36rem] items-center justify-center rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground disabled:opacity-70"
+              >
+                {saving ? "Enregistrement en cours..." : LOOK_LINE_CTA}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-[36rem] flex-col gap-[52px] px-5 py-10 sm:py-16">

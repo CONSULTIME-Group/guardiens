@@ -6,6 +6,8 @@ import HelpsWithLineForm from "@/components/entraide/HelpsWithLineForm";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
+import { isLookOn } from "@/lib/lookPreview";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type Load =
   | { status: "loading" }
@@ -29,6 +31,17 @@ const MaLigne = () => {
   const location = useLocation();
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const source = token ? "token" : "session";
+  // Lot LIS6 : au téléphone avec l'allure, carte d'entraide en aperçu (ville et photo du membre connecté).
+  const look = useIsMobile() && isLookOn();
+  const [me, setMe] = useState<{ city: string | null; avatar: string | null }>({ city: null, avatar: null });
+  useEffect(() => {
+    if (!look || !user) return;
+    let active = true;
+    void supabase.from("profiles").select("city, avatar_url").eq("id", user.id).maybeSingle().then(({ data }) => {
+      if (active && data) setMe({ city: (data as any).city ?? null, avatar: (data as any).avatar_url ?? null });
+    });
+    return () => { active = false; };
+  }, [look, user]);
 
   useEffect(() => {
     if (!token && (authLoading || !user)) return;
@@ -89,6 +102,9 @@ const MaLigne = () => {
           firstName={load.firstName}
           initialValue={load.helpsWith}
           source={source}
+          look={look}
+          city={me.city}
+          avatarUrl={me.avatar || user?.avatarUrl}
           onSave={async (text) => {
             const res = await callMaLigne({ mode: "save", token: token ?? undefined, text });
             return { ok: Boolean(res?.ok), reason: res?.reason ?? res?.state };
