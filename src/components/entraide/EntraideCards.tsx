@@ -14,6 +14,7 @@ import { avatarImageUrl } from "@/lib/storageImage";
 import { missionSpotKey } from "@/lib/missionSpot";
 import { MISSION_SPOT_LARGE, MISSION_SPOT_SMALL } from "@/components/entraide/missionSpotImages";
 import { needExcerpt } from "@/lib/needExcerpt";
+import { isMissionSitMode, sitModeLine } from "@/lib/missionSitMode";
 
 export interface EntraideNeed {
   id: string;
@@ -145,7 +146,10 @@ export function needMetaLine(need: EntraideNeed, distance: number | null): strin
     : distance < 2
       ? `${city}, tout près de chez vous`
       : `à ${Math.round(distance)} km, ${city}`;
-  return [place, dateLabel(need), need.response_count > 0 ? `${need.response_count} « Je peux »` : null]
+  // Lot LIS10 (14/12/2026) : le déroulement d'un besoin d'animal (« L'animal vient chez vous »)
+  // se lisait seulement sur la fiche ; la ligne et « Je peux aider » le disent aussi.
+  const mode = isMissionSitMode(need.sit_mode) ? sitModeLine(need.sit_mode, capitalizeFirstName(need.author_first_name) || null) : null;
+  return [place, mode, dateLabel(need), need.response_count > 0 ? `${need.response_count} « Je peux »` : null]
     .filter(Boolean).join(" · ");
 }
 

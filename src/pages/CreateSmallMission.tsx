@@ -51,6 +51,7 @@ import { recordMissionCreatedAttribution } from "@/lib/campaignAttribution";
 import {
   sitLikeSignals,
   rehomingSignals,
+  selfOfferSitterSignals,
   moneyWordingSignals,
   hasMoneyMention,
   writeSitPrefill,
@@ -140,7 +141,7 @@ const StepperBar = ({ current, total }: { current: number; total: number }) => (
 
 
 const CreateSmallMission = () => {
-  const { user } = useAuth();
+  const { user, switchRole } = useAuth();
   const navigate = useNavigate();
   // Lot J1 : la demande en cours devient l'intention à reprendre après un détour.
   useEffect(() => { rememberPublishIntent(`${window.location.pathname}${window.location.search}`); }, []);
@@ -417,6 +418,20 @@ const CreateSmallMission = () => {
   }, [askSitMode]);
   const [sitHomeStayConfirmed, setSitHomeStayConfirmed] = useState(false);
   const rehoming = useMemo(() => rehomingSignals(title, description), [title, description]);
+  /**
+   * Lot LIS10 (14/12/2026, décision de Jérémie) : une personne qui se propose comme gardienne
+   * n'a pas besoin de publier un besoin, son profil de gardien suffit. Le formulaire l'y oriente
+   * et ne publie pas ; modifier le texte lève l'orientation.
+   */
+  const selfOffer = useMemo(
+    () => (missionType === "besoin" ? selfOfferSitterSignals(title, description) : null),
+    [missionType, title, description],
+  );
+  const goSitterProfile = () => {
+    void trackEvent("mission_self_offer_redirected", { metadata: { step } });
+    switchRole("sitter", "autre");
+    navigate("/profile");
+  };
   const moneyWording = useMemo(
     () => moneyWordingSignals(title, description),
     [title, description],
@@ -470,6 +485,7 @@ const CreateSmallMission = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    if (selfOffer) return;
     if (hasMoneyMention(null, null, exchangeOffer)) {
       toast({ title: "Ici, on s'échange des services", description: MONEY_RETENTION, variant: "destructive" });
       setStep(2);
@@ -1283,6 +1299,16 @@ const CreateSmallMission = () => {
       {(accessLoading || canPublish) && (
         <div ref={actionBarRef} className="fixed bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] inset-x-0 bg-card/95 backdrop-blur border-t border-border px-4 py-3 z-40 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="max-w-2xl mx-auto space-y-2">
+            {selfOffer && (
+              <div className="space-y-1 pb-1" role="note" data-testid="need-self-offer">
+                <p className={lookPhone ? "m-0 text-[17px] font-semibold text-foreground" : "m-0 text-sm font-semibold text-foreground"}>
+                  Vous proposez de garder des animaux ? Votre profil de gardien suffit.
+                </p>
+                <p className={lookPhone ? "m-0 text-[16px] text-muted-foreground" : "m-0 text-xs text-muted-foreground"}>
+                  Les propriétaires près de chez vous le voient et vous écrivent. Un besoin sert à demander un coup de main pour vous.
+                </p>
+              </div>
+            )}
             {step === 3 && identityRecommended && <IdentityRecommendedHint compact />}
             {step === 3 && audienceCount !== null && (
               <div className="text-center space-y-1">
@@ -1294,7 +1320,17 @@ const CreateSmallMission = () => {
                 </p>
               </div>
             )}
-            {step < 3 ? (
+            {selfOffer ? (
+              <Button
+                type="button"
+                onClick={goSitterProfile}
+                className="w-full h-12 text-base font-semibold"
+                data-testid="need-self-offer-cta"
+                {...(lookPhone ? pinceauProps("Compléter mon profil de gardien") : {})}
+              >
+                Compléter mon profil de gardien
+              </Button>
+            ) : step < 3 ? (
               <>
                 <Button
                   type="button"

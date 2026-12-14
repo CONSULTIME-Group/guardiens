@@ -61,6 +61,34 @@ export function sitLikeSignals(
 
 
 /**
+ * Lot LIS10 (14/12/2026, décision de Jérémie) : une personne qui se propose
+ * comme gardienne n'a pas à publier de besoin, son profil de gardien suffit.
+ * Règle : première personne et formule d'offre (« je cherche des missions de
+ * garde », « je propose de garder vos animaux », « je me propose comme
+ * gardienne »). « Je cherche une garde pour mon chat » ne déclenche rien.
+ */
+const SELF_OFFER_RX = [
+  /\b(?:opportunit\S*|missions?|offres?)\s+de\s+(?:garde|gardes|gardiennage|house[\s-]?sitting|pet[\s-]?sitting)\b/,
+  /\bje\s+(?:cherche|recherche)\s+des\s+gardes\b/,
+  /\bje\s+(?:propose|peux|souhaite|voudrais|serais\s+ravie?|suis\s+disponible\s+pour)\s+(?:de\s+)?garder\s+(?:vos|des|les\s+animaux\s+de)\b/,
+  /\bje\s+(?:me\s+)?propose\s+(?:comme|en\s+tant\s+que)\s+(?:gardien\S*|pet[\s-]?sitter|dog[\s-]?sitter|cat[\s-]?sitter|house[\s-]?sitter)\b/,
+  /\bdisponible\s+pour\s+(?:garder|gardiennage)\s+(?:vos|des)\b/,
+];
+const FIRST_PERSON_RX = /\bje\b|\bj'/;
+
+export function selfOfferSitterSignals(
+  title: string | null | undefined,
+  description: string | null | undefined,
+): ContentGuardSignals | null {
+  const text = normalize(`${title ?? ""} ${description ?? ""}`);
+  if (!text.trim()) return null;
+  // La première formule (« missions de garde ») ne vaut offre qu'à la première personne.
+  const [offerWords, ...offerPhrases] = SELF_OFFER_RX;
+  const hit = (FIRST_PERSON_RX.test(text) && offerWords.test(text)) || offerPhrases.some((rx) => rx.test(text));
+  return hit ? { matched: ["offre de garde à la première personne"] } : null;
+}
+
+/**
  * Détecte une annonce de cession ou d'adoption d'animaux.
  * Règle : marqueur de cession ou d'adoption + espèce animale, pour ne pas
  * flaguer « je donne des plants de tomates ».
