@@ -1,6 +1,10 @@
 import { travelZoneLabels, countryName } from "@/lib/travelZones";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
+import LookFold from "@/components/look/LookFold";
+import { SitterLookEssentials } from "@/components/look/SitterLookEssentials";
 import { splitReviewsByRole, sitterReviewsHeading } from "@/lib/publicProfileReviews";
 import { sortReviewsNewestFirst } from "@/lib/reviewDates";
 import ReviewDatesText from "@/components/reviews/ReviewDatesText";
@@ -236,6 +240,9 @@ export default function PublicSitterProfile() {
   // brouillon (?proposer=<garde>).
   const proposerParam = searchParams.get("proposer");
   const [proposeOpen, setProposeOpen] = useState(false);
+  // Lot LIS8 (14/12/2026, maquette « Profil gardien · après » du canevas v6) : au téléphone avec l'allure,
+  // ce qu'il garde et quatre savoir-faire en clair, le reste replié, un seul bouton (la barre fixée).
+  const lookPhone = useIsMobile() && isLookOn();
   useEffect(() => {
     if (proposerParam && auth?.activeRole === "owner") setProposeOpen(true);
   }, [proposerParam, auth?.activeRole]);
@@ -1913,6 +1920,15 @@ export default function PublicSitterProfile() {
           </section>
         );
 
+        // Lot LIS8 : au téléphone avec l'allure, un bloc se replie sur une ligne qui dit ce qu'il contient.
+        const lookWrap = (key: string, title: string, sub: string | null, order: string, node: React.ReactNode) =>
+          lookPhone ? <div className={order}><LookFold id={key} title={title} sub={sub}>{node}</LookFold></div> : node;
+        const shownPhotos = Math.max(galleryCount || 0, gallery.length);
+        const lookWrapGallery = (node: React.ReactNode) =>
+          lookPhone && node && shownPhotos > 0
+            ? <LookFold id="photos" title="Ses photos" sub={`${shownPhotos} photo${shownPhotos > 1 ? "s" : ""}`}>{node}</LookFold>
+            : node;
+
         const contactNode = (
           <SitterContactCard
             firstName={firstName}
@@ -1960,7 +1976,7 @@ export default function PublicSitterProfile() {
             </div>
 
             {/* Avis : masqués sans avis (L5, aucune section vide). */}
-            {sitterRoleCount > 0 && (
+            {sitterRoleCount > 0 && lookWrap("avis", "Ses avis", sitterReviewsHeading(sitterRoleCount, sitterRoleAvg, firstName).summary, "order-3",
             <section aria-labelledby="avis" className="order-3 lg:order-none scroll-mt-24">
               <V2Heading id="avis">{sitterReviewsHeading(sitterRoleCount, sitterRoleAvg, firstName).title.replace(/\.$/, "")}</V2Heading>
               <p className="mt-1 mb-[18px] text-sm text-muted-foreground">
@@ -2005,10 +2021,10 @@ export default function PublicSitterProfile() {
 
             {publicStamps.length > 0 && <div className="order-4 lg:order-none"><ProfileStamps stamps={publicStamps} /></div>}
 
-            {band && <div className="order-5 lg:order-none"><EntraideBand text={band.text} link={bandLink} /></div>}
+            {band && lookWrap("entraide", "Côté entraide", bandText ?? null, "order-5", <div className="order-5 lg:order-none"><EntraideBand text={band.text} link={bandLink} /></div>)}
 
             <div className="order-7 lg:order-none empty:hidden">
-            {!hasSession ? (
+            {lookWrapGallery(!hasSession ? (
                 galleryCount > 0 && (
                   <section aria-label="Galerie" className="scroll-mt-20">
                     <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
@@ -2079,18 +2095,39 @@ export default function PublicSitterProfile() {
                     </Link>
                   </div>
                 </section>
-              ) : null}
+              ) : null)}
             </div>
           </div>
 
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-[24px]">
+            {lookPhone ? (
+              <div className="order-2 flex flex-col gap-5">
+                <SitterLookEssentials
+                  animals={animalsSentence}
+                  skills={[...competences, ...specialSkills].filter(Boolean)}
+                />
+                <div className="flex flex-col">
+                  <LookFold id="quotidien" title="Son quotidien" sub={[...lifestyle.map(lifestylePublicLabel), ...preferredEnvironments.map((e) => ENV_LABELS[e] || e)].filter(Boolean).slice(0, 4).join(", ") || "Rythme, zone, durée des gardes"}>
+                    <SitterDailyCard firstName={firstName} presence={presenceLabel} rows={dailyRows}>
+                      {affinityNode}
+                    </SitterDailyCard>
+                  </LookFold>
+                  <LookFold id="parcours" title="Son parcours" sub={completedSits > 0 ? `${completedSits} garde${completedSits > 1 ? "s" : ""} sur Guardiens` : "Ses débuts sur Guardiens"} last>
+                    {journeyBlock("confiance")}
+                  </LookFold>
+                </div>
+              </div>
+            ) : (
+              <>
             <div className="order-2 lg:order-none empty:hidden">
               <SitterDailyCard firstName={firstName} presence={presenceLabel} rows={dailyRows}>
                 {affinityNode}
               </SitterDailyCard>
             </div>
             <div className="order-4 lg:order-none">{journeyBlock("confiance")}</div>
-            <div className="order-6 lg:order-none empty:hidden">{contactNode}</div>
+              </>
+            )}
+            {(!lookPhone || (isOwner && !isOwn)) && <div className="order-6 lg:order-none empty:hidden">{contactNode}</div>}
             <div className="order-8 lg:order-none empty:hidden">{reportNode}</div>
           </div>
           </div>

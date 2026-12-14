@@ -408,6 +408,7 @@ export type EventType =
   | "keys_band_clicked"                         // Lot CLE8 : bandeau carnet du tableau de bord
   | "dashboard_aussi_clicked"                   // Lot LIS2 : ligne « Aussi pour vous » du tableau de bord (allure pinceau)
   | "look_menu_clicked"                         // Lot LIS3 : entrée du menu du téléphone (allure pinceau)
+  | "application_idea_added"                    // Lot LIS8 : phrase ajoutée au mot de candidature au téléphone
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
   | "alma_empty_search_bubble_seen"             // Bulle empty search affichée (restrictive_filter, radius, zone_mode)
   | "alma_empty_search_action_clicked"          // Action empty search cliquée (action_id, restrictive_filter?, zone_mode, is_visitor)

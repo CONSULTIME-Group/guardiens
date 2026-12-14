@@ -57,6 +57,10 @@ import SitImmersiveHero from "./SitImmersiveHero";
 import SitImmersiveBody from "./SitImmersiveBody";
 import { SitCarNeed } from "@/components/sits/TripsPrompt";
 import SitterAffinitySection from "./SitterAffinitySection";
+import LookFold from "@/components/look/LookFold";
+import { isLookOn } from "@/lib/lookPreview";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { publicFirstName } from "@/lib/displayName";
 import { AlmaPopularSitWhisper } from "@/components/ai/alma/wiring/AlmaPopularSitWhisper";
 import { AlmaReactiveOwnerWhisper } from "@/components/ai/alma/wiring/AlmaReactiveOwnerWhisper";
 import type { SitData } from "./types";
@@ -129,6 +133,11 @@ const SitterSitView = ({
   const { level: accessLevel, profileCompletion, canApplyGuards, identityRecommended } = useAccessLevel();
 
   const [applyOpen, setApplyOpen] = useState(false);
+  // Lot LIS8 (14/12/2026, maquette « Fiche annonce · après » du canevas v6) : au téléphone avec l'allure,
+  // la barre fixée en bas porte l'action, le détail se replie sur des lignes qui disent leur contenu.
+  const lookPhone = useIsMobile() && isLookOn();
+  const lookFold = (id: string, title: string, sub: string | null, node: React.ReactNode) =>
+    lookPhone ? <LookFold id={id} title={title} sub={sub}>{node}</LookFold> : node;
   /**
    * Complétion « en place » : un gardien sous 40 pour cent ne quitte plus
    * l'annonce, il complète le strict nécessaire dans une modale puis enchaîne
@@ -412,6 +421,10 @@ const SitterSitView = ({
           canApplyGuards &&
           !hasApplied &&
           canStillApply;
+        // Lot LIS8 : au téléphone, le bouton « Postuler » simple vit dans la barre fixée ;
+        // la carte reste pour les autres états (envoyée, fermée, complète, profil à compléter).
+        const plainApply = !capFull && !!sit.accepting_applications && accessLevel !== 1 && !applicationClosed && !hasApplied && canApplyGuards;
+        if (lookPhone && plainApply && !showIdentityInvite) return null;
 
         const Fact = ({ icon: Icon, label }: { icon: any; label: React.ReactNode }) => (
           <span className="inline-flex items-center gap-1.5 text-muted-foreground" style={{ fontSize: "13px" }}>
@@ -550,13 +563,14 @@ const SitterSitView = ({
       })()}
 
       {/* Rencontre, grammaire du ring partagé (vague 21), après l'action */}
+      {lookFold("affinite", `Vous et ${publicFirstName(owner?.first_name) || "votre hôte"}`, "Votre affinité, critère par critère",
       <SitterAffinitySection
         sitterProfile={sitterProfile}
         ownerProfile={ownerProfile}
         pets={pets}
         ownerFirstName={owner?.first_name}
         targetId={sit.id}
-      />
+      />)}
 
       {/* Whispers Alma, surfacés uniquement si données réelles */}
       {activeRole === "sitter" && sit.status === "published" && !!currentUserId && (
@@ -593,16 +607,18 @@ const SitterSitView = ({
       <SitCarNeed carRequired={(property as any)?.car_required} userId={user?.id} userRole={user?.role ?? null} sitId={sit.id} />
 
       {/* Contenu immersif (quick facts, animaux+fiches race, journée type, mot de l'hôte, sidebar) */}
+      {lookFold("garde", "Tout sur la garde", "Les animaux, la maison, la journée type, le mot de l'hôte",
       <SitImmersiveBody
         sit={sit}
         owner={owner}
         property={property}
         pets={pets}
         ownerProfile={ownerProfile}
-      />
+      />)}
 
       {/* Avis sur l'hôte, trio d'en-tête signature (vague 21) */}
-      <section className="mt-10">
+      {lookFold("avis", "Avis sur l'hôte", reviews.length > 0 ? `${reviews.length} avis` : "Pas encore d'avis",
+      <section className={lookPhone ? undefined : "mt-10"}>
         <header className="mb-[22px]">
           <div className="flex items-center gap-[8px]">
             <span
@@ -633,7 +649,7 @@ const SitterSitView = ({
           currentUserId={currentUserId}
           hasReviewedThisSit={hasReviewedThisSit}
         />
-      </section>
+      </section>)}
 
       {/* Commodat : registre carnet (vague 21). Visible dès la confirmation,
           même si le propriétaire n'a pas encore signé : jamais de silence total. */}
@@ -755,7 +771,7 @@ const SitterSitView = ({
         );
       })()}
 
-      <SitFooterReassurance />
+      {!lookPhone && <SitFooterReassurance />}
 
       {/* Note: la barre d'action "Postuler" est désormais affichée tout en haut,
           juste sous le header (cf. ApplyBar plus haut dans ce composant). */}
