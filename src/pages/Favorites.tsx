@@ -14,6 +14,8 @@ import { useTranslation } from "@/i18n/react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import EmptyState from "@/components/shared/EmptyState";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import PageMeta from "@/components/PageMeta";
 import FavoritesSkeleton from "@/components/favorites/FavoritesSkeleton";
 import SitterCard from "@/components/favorites/SitterCard";
@@ -40,6 +42,8 @@ const PageSkeleton = () => (
 
 /* ─── composant principal ────────────────────────────────────────────────── */
 const Favorites = () => {
+  // Lot LIS11 : au téléphone avec l'allure, états vides au bouton peint.
+  const lookPhone = useIsMobile() && isLookOn();
   const { t, i18n } = useTranslation();
   const { user, activeRole } = useAuth();
   const { data: favorites, isLoading: isLoadingFavorites } = useFavorites();
@@ -227,6 +231,7 @@ const Favorites = () => {
                 description="Vous n'avez pas encore sauvegardé de gardien. Parcourez les profils et appuyez sur le cœur pour retrouver vos favoris ici."
                 actionLabel={t("favorites_page.search_sitter")}
                 actionTo="/search"
+                look={lookPhone}
               />
             ) : (
               <div className="space-y-2">
@@ -255,6 +260,7 @@ const Favorites = () => {
                 description="Vous n'avez pas encore sauvegardé d'annonce de garde. Explorez les annonces disponibles et ajoutez celles qui vous intéressent."
                 actionLabel={t("favorites_page.view_listings")}
                 actionTo="/sits"
+                look={lookPhone}
               />
             ) : (
               <div className="space-y-2">

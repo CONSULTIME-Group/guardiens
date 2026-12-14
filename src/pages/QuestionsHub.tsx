@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import LookMaybeFold from "@/components/look/LookMaybeFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import PageMeta from "@/components/PageMeta";
@@ -32,6 +35,8 @@ const SEARCH_DEBOUNCE_MS = 300;
  * ?poser=1 ouvre la feuille ; ?ouvrir=<id> déplie cette question.
  */
 const QuestionsHub = () => {
+  // Lot LIS12 : au téléphone avec l'allure, idées, pourquoi et articles repliés.
+  const lookPhone = useIsMobile() && isLookOn();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -164,6 +169,7 @@ const QuestionsHub = () => {
 
       <HubBody
         after={
+          <LookMaybeFold on={lookPhone} id="comment" title={QUESTIONS_COPY.howTitle} sub="Vous posez, les membres qui savent répondent" last>
           <aside className="rounded-2xl border border-border bg-card px-5 py-4" data-testid="questions-how">
             <h2 className="font-heading text-lg font-semibold text-foreground">{QUESTIONS_COPY.howTitle}</h2>
             <ol className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-foreground">
@@ -175,6 +181,7 @@ const QuestionsHub = () => {
               ))}
             </ol>
           </aside>
+          </LookMaybeFold>
         }
         list={
           <div className="flex flex-col gap-4">

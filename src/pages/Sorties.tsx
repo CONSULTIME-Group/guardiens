@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import LookMaybeFold from "@/components/look/LookMaybeFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { HUB_ARTICLES } from "@/lib/hubArticles";
 import PageMeta from "@/components/PageMeta";
@@ -19,6 +22,8 @@ import { SECTION_OG_IMAGES } from "@/data/siteConstants";
 
 /** Lot SORT1 : onglet Sorties de la rubrique « Entraide & sorties ». */
 const Sorties = () => {
+  // Lot LIS12 : au téléphone avec l'allure, idées, pourquoi et articles repliés.
+  const lookPhone = useIsMobile() && isLookOn();
   const { enabled, loading: gateLoading, preview } = useOutingsEnabled();
   const { user, isAuthenticated } = useAuth();
   const { data: profile } = useMyProfile(user?.id);
@@ -111,11 +116,13 @@ const Sorties = () => {
 
       <HubBody
         after={
-          <HubIdeas
-            id="sorties-ideas-title"
-            ideas={OUTING_CATEGORIES.slice(0, 6).map((c) => ({ key: c.value, label: c.label, image: c.art }))}
-            onPick={(idea) => pickIdea(idea.key)}
-          />
+          <LookMaybeFold on={lookPhone} id="idees" title="Une idée pour commencer" sub="Belote, balade, vélo, atelier">
+            <HubIdeas
+              id="sorties-ideas-title"
+              ideas={OUTING_CATEGORIES.slice(0, 6).map((c) => ({ key: c.value, label: c.label, image: c.art }))}
+              onPick={(idea) => pickIdea(idea.key)}
+            />
+          </LookMaybeFold>
         }
         list={
       <div className="flex flex-col gap-4">
@@ -173,8 +180,10 @@ const Sorties = () => {
       </div>
         }
       />
-      <HubWhy />
-      <HubArticles articles={HUB_ARTICLES.sorties} />
+      <LookMaybeFold on={lookPhone} id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.sorties.length} articles`} last>
+        <HubWhy />
+        <HubArticles articles={HUB_ARTICLES.sorties} />
+      </LookMaybeFold>
     </div>
   );
 };

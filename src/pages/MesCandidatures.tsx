@@ -25,6 +25,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import EmptyState from "@/components/shared/EmptyState";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import ProBadge from "@/components/badges/ProBadge";
 import { specialtyLabel } from "@/lib/proSpecialties";
 import { useToast } from "@/hooks/use-toast";
@@ -91,6 +93,8 @@ const appStatusBadge: Record<string, { label: (viewedAt: string | null) => strin
 };
 
 const MesCandidatures = () => {
+  // Lot LIS11 : au téléphone avec l'allure, état vide au bouton peint.
+  const lookPhone = useIsMobile() && isLookOn();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -524,6 +528,7 @@ const MesCandidatures = () => {
             actionLabel="Rechercher une annonce"
             actionTo="/recherche"
             actionIcon={SearchIcon}
+            look={lookPhone}
           />
         ) : (
           <div className="space-y-8">

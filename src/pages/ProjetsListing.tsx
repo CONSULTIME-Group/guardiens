@@ -1,4 +1,7 @@
 import EntraideSortiesTabs from "@/components/outings/EntraideSortiesTabs";
+import LookMaybeFold from "@/components/look/LookMaybeFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn, lavisProps } from "@/lib/lookPreview";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HUB_SHELL, HUB_TABS, HubArticles, HubBody, HubHeader, HubIdeas, HubSettingsLine, HubStat, HubWhy, type HubIdea } from "@/components/outings/HubHeader";
@@ -120,6 +123,8 @@ const ProjetsEditorial = () => (
 );
 
 const ProjetsListing = () => {
+  // Lot LIS12 : au téléphone avec l'allure, idées, pourquoi et articles repliés.
+  const lookPhone = useIsMobile() && isLookOn();
   const navigate = useNavigate();
   const pickProjetIdea = (idea: HubIdea) => {
     const nature = PROJET_IDEAS.find((row) => row.key === idea.key)?.nature ?? "autre";
@@ -286,7 +291,7 @@ const ProjetsListing = () => {
         </HubHeader>
 
         <HubBody
-          after={<HubIdeas id="projets-ideas-title" ideas={PROJET_IDEAS} onPick={pickProjetIdea} />}
+          after={<LookMaybeFold on={lookPhone} id="idees" title="Une idée pour commencer" sub="Une haie, un abri, un potager"><HubIdeas id="projets-ideas-title" ideas={PROJET_IDEAS} onPick={pickProjetIdea} /></LookMaybeFold>}
           list={
         <div>
         <h2 id="projets-resultats" className="mb-5 scroll-mt-24 font-heading text-xl font-semibold text-foreground sm:text-2xl">Chantiers ouverts</h2>
@@ -339,8 +344,9 @@ const ProjetsListing = () => {
               réaliser, où et quand.
             </p>
             <div className="flex flex-wrap items-center gap-4">
+              {/* Lot LIS12 : au téléphone, le bouton peint de l'en-tête suffit ; celui-ci passe en lavis. */}
               <Link to="/projets/publier">
-                <Button className="rounded-full">Publier mon projet</Button>
+                <Button className="rounded-full" {...(lookPhone ? lavisProps() : {})}>Publier mon projet</Button>
               </Link>
               <Link to={GUIDE_URL} className="text-sm font-medium underline underline-offset-4 text-foreground/80">
                 Lire comment se prépare un projet participatif
@@ -351,7 +357,7 @@ const ProjetsListing = () => {
         )}
 
         {/* Pied de page court : affiché seulement quand des projets existent. */}
-        {!loading && projets.length > 0 && (
+        {!loading && projets.length > 0 && !lookPhone && (
           <section className="mt-[52px] rounded-[2rem] border border-border bg-muted/50 p-8 md:p-10 max-w-3xl">
             <h2 className="font-heading text-2xl font-bold mb-3 text-foreground">Vous avez un projet ?</h2>
             <p className="text-base leading-relaxed text-foreground/85 mb-5">
@@ -371,10 +377,12 @@ const ProjetsListing = () => {
         </div>
           }
         />
-        <HubWhy />
-        <HubArticles articles={HUB_ARTICLES.projets} />
+        <LookMaybeFold on={lookPhone} id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.projets.length} articles`} last={isAuthenticated}>
+          <HubWhy />
+          <HubArticles articles={HUB_ARTICLES.projets} />
+        </LookMaybeFold>
         {/* Lot SORT13 : le texte de présentation et les questions fréquentes servent à qui arrive de l'extérieur. */}
-        {!isAuthenticated && <ProjetsEditorial />}
+        {!isAuthenticated && <LookMaybeFold on={lookPhone} id="chantier" title="Le chantier participatif" sub="En quelques mots, et vos questions" last><ProjetsEditorial /></LookMaybeFold>}
       </div>
     </div>
   );
