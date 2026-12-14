@@ -29,10 +29,17 @@ import {
 import { trackEvent } from "@/lib/analytics";
 import { logger } from "@/lib/logger";
 import { ChevronLeft } from "lucide-react";
+import { useMyProfile } from "@/lib/myProfile";
+import { projetNearbyCopy, useNearbyMembersCount } from "@/lib/nearbyMembers";
 
-/** Longueurs minimales, elles tiennent le sérieux d'une annonce de chantier. */
+/**
+ * Longueurs minimales. Lot SORT-CH1 (14/12/2026) : description de 150 à 60
+ * caractères et photo facultative (5 formulaires ouverts sur 5 abandonnés à
+ * l'étape 1, base du 14/12) ; la fiche reste hors de Google sous 200 caractères
+ * (isIndexableProjetMission) et la liste montre une aquarelle sans photo.
+ */
 const MIN_TITLE_LEN = 10;
-const MIN_DESC_LEN = 150;
+const MIN_DESC_LEN = 60;
 const MAX_PHOTOS = 6;
 
 /** Durées retenues pour un projet, toutes acceptées côté base. */
@@ -120,6 +127,9 @@ const CreateProjet = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { data: myProfile } = useMyProfile(user?.id);
+  const nearby = useNearbyMembersCount(myProfile?.latitude, myProfile?.longitude);
+  const nearbyCopy = nearby !== null ? projetNearbyCopy(nearby) : null;
 
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -157,7 +167,6 @@ const CreateProjet = () => {
   const step1Ready =
     title.trim().length >= MIN_TITLE_LEN &&
     description.trim().length >= MIN_DESC_LEN &&
-    photos.length >= 1 &&
     Boolean(nature);
 
   const step2Ready =
@@ -201,6 +210,7 @@ const CreateProjet = () => {
             last_field: lastFieldRef.current,
             has_title: titleLen > 0,
             title_len: titleLen,
+            prefilled: Boolean(prefill.title),
             ...(viaBeacon ? { user_id_hint: userIdRef.current } : {}),
           },
         });
@@ -473,7 +483,7 @@ const CreateProjet = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Photos du lieu</Label>
+              <Label>Photos du lieu <span className="font-normal text-muted-foreground">(facultatif)</span></Label>
               {user && (
                 <MissionPhotoUpload
                   userId={user.id}
@@ -482,7 +492,7 @@ const CreateProjet = () => {
                   maxPhotos={MAX_PHOTOS}
                 />
               )}
-              <p className="text-xs text-muted-foreground">Une photo au minimum, six au maximum.</p>
+              <p className="text-xs text-muted-foreground">Jusqu'à six photos. À défaut, une illustration peinte accompagne votre chantier.</p>
             </div>
 
             <div className="space-y-2">
@@ -496,6 +506,14 @@ const CreateProjet = () => {
                 </SelectContent>
               </Select>
             </div>
+
+            {nearbyCopy && (
+              <section aria-label="Qui verra votre chantier" data-testid="projet-nearby" className={`flex flex-col gap-2 rounded-2xl p-5 ${nearbyCopy.dense ? "bg-[hsl(var(--pastel-sage))] text-[hsl(var(--pastel-sage-ink))]" : "bg-[hsl(var(--pastel-honey))] text-[hsl(var(--pastel-honey-ink))]"}`}>
+                {nearbyCopy.figure && <p className="font-heading text-[30px] font-bold leading-tight">{nearbyCopy.figure}</p>}
+                <p className={nearbyCopy.figure ? "text-[15px] leading-relaxed" : "font-heading text-2xl font-bold leading-tight"}>{nearbyCopy.title}</p>
+                <p className="text-sm leading-relaxed">{nearbyCopy.body}</p>
+              </section>
+            )}
 
             <Button type="button" className="w-full rounded-full" disabled={!step1Ready} onClick={goStep2}>
               Continuer

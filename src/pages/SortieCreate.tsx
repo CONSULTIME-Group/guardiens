@@ -38,6 +38,8 @@ import { capitalizeFirstName } from "@/lib/displayName";
 import { trackEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
+import { formatCityLabel } from "@/lib/cityLabel";
+import { OUTING_HOUR_CHIPS, outingNearbyCopy, useNearbyMembersCount, weekendChips } from "@/lib/nearbyMembers";
 
 const chip = (on: boolean) =>
   `min-h-11 rounded-full border px-3.5 py-2 text-sm ${on ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-card font-medium text-foreground"}`;
@@ -65,6 +67,14 @@ const SortieCreate = () => {
   const editing = !!editSlug && sourceState === "ready" && !!source;
   const seen = useRef(false);
   useHideBottomNav(true);
+  // Lot SORT-CH1 : raccourcis de jour et d'heure, membres proches, mesure de l'abandon.
+  const weekend = useRef(weekendChips()).current;
+  const [otherDay, setOtherDay] = useState(false);
+  const [otherTime, setOtherTime] = useState(false);
+  const nearby = useNearbyMembersCount(profile?.latitude, profile?.longitude);
+  const lastField = useRef<string | null>(null);
+  const published = useRef(false);
+  const abandonSent = useRef(false);
 
   useEffect(() => {
     if (!sourceSlug || !user?.id) return;
@@ -99,12 +109,38 @@ const SortieCreate = () => {
     trackEvent("outing_form_opened", { metadata: { mode: editSlug ? "edit" : sourceSlug ? "repropose" : "new" } });
   }, [enabled, editSlug, sourceSlug]);
 
+  useEffect(() => {
+    if (!enabled) return;
+    const emit = (viaBeacon: boolean) => {
+      if (published.current || abandonSent.current) return;
+      abandonSent.current = true;
+      try {
+        trackEvent("outing_form_abandoned", {
+          transport: viaBeacon ? "beacon" : undefined,
+          metadata: { last_field: lastField.current, mode: editSlug ? "edit" : sourceSlug ? "repropose" : "new" },
+        });
+      } catch { /* ignore */ }
+    };
+    const onPageHide = () => emit(true);
+    window.addEventListener("pagehide", onPageHide);
+    return () => { window.removeEventListener("pagehide", onPageHide); emit(false); };
+  }, [enabled, editSlug, sourceSlug]);
+
   if (gateLoading) return <div className="mx-auto max-w-2xl p-5"><Skeleton className="h-12 w-full rounded-2xl" /></div>;
   if (!enabled) return <Navigate to="/petites-missions" replace />;
   if (sourceState === "refused") return <Navigate to="/sorties" replace />;
   if (sourceState === "loading") return <div className="mx-auto max-w-2xl p-5" aria-busy="true"><Skeleton className="h-12 w-full rounded-2xl" /></div>;
 
-  const set = <K extends keyof OutingDraft>(key: K, value: OutingDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
+  const set = <K extends keyof OutingDraft>(key: K, value: OutingDraft[K]) => {
+    lastField.current = String(key);
+    setDraft((d) => ({ ...d, [key]: value }));
+  };
+  const dayIsChip = weekend.some((w) => w.value === draft.date);
+  const timeIsChip = OUTING_HOUR_CHIPS.some((h) => h.value === draft.time);
+  const showDateInput = otherDay || (!!draft.date && !dayIsChip);
+  const showTimeInput = otherTime || (!!draft.time && !timeIsChip);
+  const profileCity = formatCityLabel(profile?.city);
+  const nearbyCopy = !editing && nearby !== null ? outingNearbyCopy(nearby, profileCity) : null;
   const openSeats = Math.max(1, draft.capacity - draft.reserved);
 
   const submit = async (e: React.FormEvent) => {
@@ -114,6 +150,7 @@ const SortieCreate = () => {
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
+      trackEvent("outing_submit_blocked", { metadata: { fields: Object.keys(found) } });
       document.getElementById(`outing-${first}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -142,8 +179,10 @@ const SortieCreate = () => {
       if (hint === "child_care_in_outing") setErrors({ title: "La garde d'enfants a sa place ailleurs que sur Guardiens. Décrivez un moment partagé entre adultes." });
       else if (error?.includes("OUTING_DATE_PAST")) setErrors({ date: "Choisissez un jour à venir." });
       else toast.error("L'enregistrement a échoué. Vérifiez votre connexion et réessayez.");
+      trackEvent("outing_publish_failed", { metadata: { hint: hint ?? null, error: (error ?? "").slice(0, 200) } });
       return;
     }
+    published.current = true;
     trackEvent("outing_published", { metadata: { category: draft.category, place_kind: draft.placeKind, capacity: draft.capacity, free: draft.free, reproposed: !!source } });
     navigate(`${outingPath(slug)}?publiee=1`);
   };
@@ -206,17 +245,39 @@ const SortieCreate = () => {
         <FieldError id="outing-description-error" message={errors.description} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="outing-date" className="text-base font-semibold">Le jour</Label>
-          <Input id="outing-date" type="date" value={draft.date} onChange={(e) => set("date", e.target.value)} aria-invalid={!!errors.date} className="h-12 text-base" />
+      <fieldset id="outing-date" className="flex flex-col gap-2.5">
+        <legend className="mb-2 text-base font-semibold">Le jour</legend>
+        <div className="flex flex-wrap gap-2">
+          {weekend.map((w) => (
+            <button key={w.value} type="button" aria-pressed={!showDateInput && draft.date === w.value} onClick={() => { setOtherDay(false); set("date", w.value); }} className={chip(!showDateInput && draft.date === w.value)}>{w.label}</button>
+          ))}
+          <button type="button" aria-pressed={showDateInput} onClick={() => { setOtherDay(true); if (dayIsChip) set("date", ""); }} className={chip(showDateInput)}>Un autre jour</button>
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="outing-time" className="text-base font-semibold">L'heure</Label>
-          <Input id="outing-time" type="time" value={draft.time} onChange={(e) => set("time", e.target.value)} aria-invalid={!!errors.time} className="h-12 text-base" />
+        {showDateInput && (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="outing-date-input" className="sr-only">Le jour</Label>
+            <Input id="outing-date-input" type="date" value={draft.date} onChange={(e) => set("date", e.target.value)} aria-invalid={!!errors.date} className="h-12 text-base" />
+          </div>
+        )}
+        <FieldError id="outing-date-error" message={errors.date} />
+      </fieldset>
+
+      <fieldset id="outing-time" className="flex flex-col gap-2.5">
+        <legend className="mb-2 text-base font-semibold">L'heure</legend>
+        <div className="flex flex-wrap gap-2">
+          {OUTING_HOUR_CHIPS.map((h) => (
+            <button key={h.value} type="button" aria-pressed={!showTimeInput && draft.time === h.value} onClick={() => { setOtherTime(false); set("time", h.value); }} className={chip(!showTimeInput && draft.time === h.value)}>{h.label}</button>
+          ))}
+          <button type="button" aria-pressed={showTimeInput} onClick={() => { setOtherTime(true); if (timeIsChip) set("time", ""); }} className={chip(showTimeInput)}>Une autre heure</button>
         </div>
-        <div className="col-span-2"><FieldError id="outing-date-error" message={errors.date || errors.time} /></div>
-      </div>
+        {showTimeInput && (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="outing-time-input" className="sr-only">L'heure</Label>
+            <Input id="outing-time-input" type="time" value={draft.time} onChange={(e) => set("time", e.target.value)} aria-invalid={!!errors.time} className="h-12 text-base" />
+          </div>
+        )}
+        <FieldError id="outing-time-error" message={errors.time} />
+      </fieldset>
 
       <fieldset id="outing-placeKind" className="flex flex-col gap-2.5">
         <legend className="mb-2 text-base font-semibold">Où</legend>
@@ -310,10 +371,27 @@ const SortieCreate = () => {
         )}
       </div>
 
+      {nearbyCopy && (nearbyCopy.dense ? (
+        <section aria-label="Qui recevra votre sortie" data-testid="outing-nearby" className="flex flex-col gap-2 rounded-2xl bg-[hsl(var(--pastel-sage))] p-5 text-[hsl(var(--pastel-sage-ink))]">
+          <p className="font-heading text-[30px] font-bold leading-tight">{nearbyCopy.figure}</p>
+          <p className="text-[15px] leading-relaxed">{nearbyCopy.title}</p>
+          <p className="text-sm leading-relaxed">{nearbyCopy.body}</p>
+        </section>
+      ) : (
+        <section aria-label="Qui recevra votre sortie" data-testid="outing-nearby" className="flex flex-col gap-2 rounded-2xl bg-[hsl(var(--pastel-honey))] p-5 text-[hsl(var(--pastel-honey-ink))]">
+          <p className="font-heading text-2xl font-bold leading-tight">{nearbyCopy.title}</p>
+          <p className="text-[15px] leading-relaxed">{nearbyCopy.body}</p>
+          {draft.placeKind !== "online" && (
+            <button type="button" onClick={() => set("placeKind", "online")} className="inline-flex min-h-11 items-center self-start text-[15px] font-semibold underline underline-offset-4">Ou la proposer en ligne</button>
+          )}
+        </section>
+      ))}
+
       <div className="fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] z-30 border-t border-border bg-card px-5 py-3">
         <Button type="submit" size="lg" disabled={submitting} className="mx-auto flex h-[52px] w-full max-w-2xl rounded-2xl text-base">
           {submitting ? "Enregistrement…" : editing ? "Enregistrer" : "Publier ma sortie"}
         </Button>
+        {nearbyCopy && <p className="mx-auto mt-1.5 max-w-2xl text-center text-[13px] text-muted-foreground" data-testid="outing-nearby-footer">{nearbyCopy.footer}</p>}
       </div>
     </form>
   );

@@ -18,6 +18,9 @@ export type EventType =
   | "publish_chooser_viewed"
   | "publish_chooser_clicked"
   | "outing_form_opened"
+  | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
+  | "outing_submit_blocked"            // Lot SORT-CH1 : « Publier » refusé par la validation (fields)
+  | "outing_publish_failed"            // Lot SORT-CH1 : enregistrement refusé (hint, error)
   | "outing_published"
   | "outing_viewed"
   | "outing_join_needs_account"
