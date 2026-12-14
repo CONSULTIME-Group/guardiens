@@ -2952,7 +2952,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
       const activeReal = bandFilterOn ? activeAllReal.filter((r: any) => distanceBandOf(r) === distanceBand) : activeAllReal;
       const visibleActive = activeReal.slice(0, visibleCount);
       const hasMore = visibleActive.length < activeReal.length;
-      const gridCls = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 lg:gap-x-8 gap-y-8 sm:gap-y-10";
+      // Lot LIS15 : au téléphone avec l'allure, les gardes sont des lignes, sans écart entre elles.
+      const gridCls = lookBar ? "grid grid-cols-1" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 lg:gap-x-8 gap-y-8 sm:gap-y-10";
       let globalIdx = 0;
       return (
         <>
