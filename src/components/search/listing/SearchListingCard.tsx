@@ -21,6 +21,8 @@ import { visitorPeriodFromDates } from "@/lib/sitPeriod";
 
 
 import { PawPrint, Cat, Bird } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 
 const speciesIcon: Record<string, typeof PawPrint> = {
   dog: PawPrint, cat: Cat, horse: PawPrint, bird: Bird, rodent: PawPrint,
@@ -126,6 +128,10 @@ const SearchListingCard = ({
   const distanceText = typeof item.distance === "number"
     ? `${item.distance < 1 ? "< 1" : Math.round(item.distance).toLocaleString("fr-FR").replace(/\s/g, "\u202F")} km`
     : null;
+  // Lot LIS15 (14/12/2026, revue de tous les écrans au téléphone, lot D « espace gardien ») :
+  // /search côté gardien mesurait 7,8 écrans (carte photo 4:3 de 440 px par garde). Au téléphone
+  // avec l'allure, une garde par ligne : vignette, distance et lieu, titre, animaux et dates, affinité.
+  const lookPhone = useIsMobile() && isLookOn();
   const { full: affinity, displayed: affinityDisplayed } = useAffinityWithShadow(
     item.ownerMatch ? { ...item.ownerMatch, pets: item.pets || [] } : null,
     viewerSitterProfile ?? null,
@@ -347,6 +353,59 @@ const SearchListingCard = ({
   // l'image, badge affinité en pill sémantique ton-sur-ton (« Très compatible »
   // si score ≥ 60 %, silence sinon), ombre 2 couches subtile, bordure 1 px 6 %.
   // Indisponibles : overlay blanc 40 % (jamais grayscale agressif ni noir).
+  if (lookPhone) {
+    const row = (
+      <article
+        className={`flex min-h-[112px] items-center gap-3 border-b border-border py-3 ${isInactive ? "opacity-70" : ""}`}
+        aria-disabled={isInactive || undefined}
+        data-testid={isDemo ? "search-card-demo" : "search-card-real"}
+        data-look-row="sit"
+        data-list-index={typeof listIndex === "number" ? listIndex + 1 : undefined}
+      >
+        <span className="relative h-[84px] w-[104px] shrink-0 overflow-hidden rounded-xl bg-muted">
+          {coverPhoto ? (
+            <img
+              src={storageImageUrl(coverPhoto, { width: 208, height: 168 })}
+              alt={photoAlt}
+              width={104}
+              height={84}
+              className="h-full w-full object-cover"
+              loading={listIndex === 0 ? "eager" : "lazy"}
+              onLoad={listIndex === 0 && !isDemo ? () => markMilestone("FIRST_CARD_PHOTO") : undefined}
+            />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center text-muted-foreground/40"><PawPrint className="h-8 w-8" /></span>
+          )}
+          {isDemo && <span className="absolute left-1 top-1 rounded-full bg-warning/95 px-1.5 text-[10px] font-semibold uppercase text-warning-foreground" data-testid="demo-example-badge">Exemple</span>}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-[15px] font-semibold text-foreground" data-testid="card-distance-line">
+            {distanceText ? `${distanceText} · ` : ""}{locationLabel || "France"}
+          </span>
+          <h3 className="m-0 font-sans line-clamp-2 text-[17px] font-medium leading-snug text-foreground">{item.title || "Sans titre"}</h3>
+          <span className="text-[15px] text-muted-foreground">
+            {[speciesText, dateLabel].filter(Boolean).join(" · ")}
+          </span>
+          {!isInactive && !isDemo && (affinity || isNewSit) && (
+            <span className="mt-1 flex flex-wrap items-center gap-1.5">
+              {isNewSit && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground" data-testid="new-sit-badge">Nouvelle</span>}
+              {affinity && <AffinityBadge result={affinity} size="sm" variant="numeric" trackingContext="search_listing" trackingId={item.id} />}
+            </span>
+          )}
+          {isInactive && (
+            <span className="text-[14px] italic text-muted-foreground">{isDateElapsed ? "Annonce passée" : "Gardiennage attribué"}</span>
+          )}
+        </span>
+        {!isDemo && !isInactive && (
+          <span className="shrink-0" onClick={(e) => e.preventDefault()}>
+            <FavoriteButton targetType="sit" targetId={item.id} size="sm" />
+          </span>
+        )}
+      </article>
+    );
+    return isClickable ? <Link to={linkTo} state={{ from: "search" }} className="block text-foreground no-underline">{row}</Link> : <>{row}</>;
+  }
+
   const cardContent = (
     <article
       className={`group relative flex h-full flex-col ${isClickable ? "cursor-pointer" : ""} ${isInactive ? "opacity-70" : ""} ${testDemoMode ? (isDemo ? "card-test-demo" : "card-test-real") : ""}`}
