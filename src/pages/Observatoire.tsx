@@ -409,7 +409,7 @@ const Observatoire = () => {
  </section>
  </LookMaybeFold>
 
- <LookMaybeFold on={lookPhone} id="confiance" title="Dispositif de confiance" sub="Identité vérifiée, avis croisés, gardien d'urgence">
+ <LookMaybeFold on={lookPhone} id="confiance" title="Dispositif de confiance" sub="Comment la confiance se construit">
  <section className="max-w-4xl mx-auto px-4 py-12 border-t border-border">
  <h2 className="font-heading text-2xl font-semibold text-foreground mb-6">
  Dispositif de confiance
