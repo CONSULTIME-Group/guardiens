@@ -47,6 +47,15 @@ describe("LIS6 · profil en sommaire", () => {
     fireEvent.click(screen.getByTestId("profile-summary-animals"));
     expect(onOpen).toHaveBeenCalledWith("animals");
   });
+  it("recette : prénom mis en forme, une rubrique sans manque compte comme faite", () => {
+    render(
+      <MemoryRouter>
+        <OwnerProfileSummary firstName="jeremie" city="Lyon" score={100} sections={[{ id: "skills", complete: false, missingLabels: [] }]} petNames={[]} galleryCount={0} publicUrl="/gardiens/u1" onOpen={() => {}} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Jeremie");
+    expect(screen.getByText("Lyon · profil complet")).toBeTruthy();
+  });
   it("chaque rubrique du profil a son titre de tâche", () => {
     for (const id of ["identity", "housing", "animals", "rules", "communication", "skills", "gallery"]) {
       expect(PROFILE_SECTION_TITLES[id]).toBeTruthy();
@@ -82,6 +91,7 @@ describe("LIS6 · carte d'entraide", () => {
     const cta = screen.getByRole("button", { name: LOOK_LINE_CTA });
     expect(cta.getAttribute("data-look-btn")).toBe("pinceau");
     expect(screen.getByRole("link", { name: /Entraide/ }).getAttribute("href")).toBe("/petites-missions");
+    expect(read("src/components/entraide/HelpsWithLineForm.tsx")).toContain("bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))]");
   });
 });
 
