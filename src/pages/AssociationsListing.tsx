@@ -1,4 +1,8 @@
 import { useMemo, useState } from "react";
+import LookFold from "@/components/look/LookFold";
+import LookMaybeFold from "@/components/look/LookMaybeFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import PageMeta from "@/components/PageMeta";
@@ -130,8 +134,15 @@ const AssociationCard = ({ association }: { association: PublicAssociation }) =>
   );
 };
 
+/** Lot LIS13 : au téléphone, fiches d'associations par huit. */
+const LOOK_ASSOS_PAGE = 8;
+
 export default function AssociationsListing() {
   const [searchParams, setSearchParams] = useSearchParams();
+  // Lot LIS13 (14/12/2026, lot C « À lire ») : 15,1 écrans mesurés. Au téléphone, huit fiches puis
+  // « Voir les suivantes » ; questions et invitations repliées.
+  const lookPhone = useIsMobile() && isLookOn();
+  const [lookShown, setLookShown] = useState(LOOK_ASSOS_PAGE);
   const themeParam = searchParams.get("theme");
   const theme = ASSOCIATION_THEMES.some((t) => t.key === themeParam) ? (themeParam as string) : "all";
   const themeTypes: readonly string[] =
@@ -359,7 +370,7 @@ export default function AssociationsListing() {
           </div>
         ) : filtered.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((a) => (
+            {(lookPhone ? filtered.slice(0, lookShown) : filtered).map((a) => (
               <AssociationCard key={a.id} association={a} />
             ))}
           </div>
@@ -370,6 +381,22 @@ export default function AssociationsListing() {
           </p>
         )}
 
+        {lookPhone && !isLoading && filtered.length > lookShown && (
+          <button type="button" onClick={() => setLookShown((n) => n + LOOK_ASSOS_PAGE)} className="mt-4 flex min-h-[54px] w-full items-center justify-center rounded-2xl border border-border bg-card text-[17px] font-semibold text-primary" data-testid="assos-look-more">
+            {`Voir les ${Math.min(filtered.length - lookShown, LOOK_ASSOS_PAGE)} suivantes`}
+          </button>
+        )}
+
+        {lookPhone ? (
+          <div className="mt-8">
+            <LookFold id="faq" title="Questions fréquentes" sub={`${ASSOCIATIONS_FAQ.length} questions`}><AssociationFaq items={ASSOCIATIONS_FAQ} /></LookFold>
+            <LookFold id="benevole" title="Donner un coup de main" sub="Devenir bénévole près de chez vous"><VolunteerInviteBlock /></LookFold>
+            <LookFold id="presenter" title="Vous connaissez une association ?" sub="Nous prenons contact avec elle" last>
+              <Button asChild size="sm"><Link to="/contact?sujet=association">Présenter mon association</Link></Button>
+            </LookFold>
+          </div>
+        ) : (
+        <>
         <AssociationFaq items={ASSOCIATIONS_FAQ} />
 
         <VolunteerInviteBlock />
@@ -385,6 +412,8 @@ export default function AssociationsListing() {
             <Link to="/contact?sujet=association">Présenter mon association</Link>
           </Button>
         </section>
+        </>
+        )}
       </div>
     </div>
   );

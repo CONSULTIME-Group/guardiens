@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import LookFold from "@/components/look/LookFold";
+import LookMaybeFold from "@/components/look/LookMaybeFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { Link } from "react-router-dom";
 import { useTranslation } from "@/i18n/react";
 import PageMeta from "@/components/PageMeta";
@@ -21,6 +25,9 @@ const breedSlug = (b: Pick<BreedListingEntry, "species" | "breed">) =>
   `${b.species.toLowerCase()}-${slugify(b.breed)}`;
 
 const BreedsListing = () => {
+  // Lot LIS13 (14/12/2026, lot C « À lire ») : 12,4 écrans mesurés. Au téléphone, une espèce par
+  // ligne repliée ; une recherche ou une espèce choisie affiche les fiches directement.
+  const lookPhone = useIsMobile() && isLookOn();
   const { t } = useTranslation();
   const [breeds, setBreeds] = useState<BreedListingEntry[]>([]);
   const [query, setQuery] = useState("");
@@ -165,8 +172,16 @@ const BreedsListing = () => {
           <p className="text-muted-foreground py-8">{t("breeds_listing.no_results")}</p>
         )}
 
-        {sections.map(({ species, breeds: list }) => (
-          <section key={species} className="mb-8 md:mb-12">
+        {sections.map(({ species, breeds: list }, index) => (
+          <LookMaybeFold
+            key={species}
+            on={lookPhone && speciesFilter === "all" && !query.trim()}
+            id={`espece-${species}`}
+            title={t(`breeds_listing.species.${species}`, { defaultValue: species })}
+            sub={list.length === 1 ? "1 fiche" : `${list.length} fiches`}
+            last={index === sections.length - 1}
+          >
+          <section className="mb-8 md:mb-12">
             <h2 className="font-heading text-2xl font-semibold text-foreground mb-4">
               {t(`breeds_listing.species.${species}`, { defaultValue: species })}{" "}
               <span className="text-base font-normal text-muted-foreground">
@@ -203,6 +218,7 @@ const BreedsListing = () => {
               })}
             </div>
           </section>
+          </LookMaybeFold>
         ))}
 
         <section className="mt-4 pt-6 border-t border-border">

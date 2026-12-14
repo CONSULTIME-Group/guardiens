@@ -1,3 +1,5 @@
+import { DEPT_NAMES } from "@/lib/departments";
+const OVERSEAS_NAMES: Record<string, string> = { "987": "Polynésie française", "988": "Nouvelle-Calédonie", "975": "Saint-Pierre-et-Miquelon", "986": "Wallis-et-Futuna" };
 /**
  * Liste des guides locaux (lot GL4, 14/10/2026) : groupes et nombre de lieux
  * affichés, alignés sur la page de chaque guide (src/lib/guidePlaces.ts).
@@ -15,7 +17,10 @@ export interface ListedGuide {
 export function guideGroupLabel(g: ListedGuide): string {
   const c = (g.country || "FR").toUpperCase();
   if (c !== "FR") return countryLabel(c);
-  return (g.department ?? "").trim();
+  // Lot LIS13 (14/12/2026) : la base mêle codes (« 06 ») et noms (« Alpes-Maritimes ») ; les deux
+  // formaient deux groupes pour le même département. Le code devient le nom.
+  const d = (g.department ?? "").trim();
+  return /^\d{2,3}$|^2[AB]$/i.test(d) ? DEPT_NAMES[d.toUpperCase()] ?? OVERSEAS_NAMES[d] ?? d : d;
 }
 
 /** Lieux affichés par guide : les seuls lieux sourcés pour un guide sourcé ou à l'étranger. */
