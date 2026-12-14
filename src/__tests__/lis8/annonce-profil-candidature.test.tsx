@@ -68,11 +68,10 @@ describe("LIS8 · profil gardien au téléphone", () => {
 });
 
 describe("LIS8 · candidature au téléphone", () => {
-  it("des débuts de phrase que le gardien complète, les dates de l'annonce quand elles sont connues", () => {
+  it("des débuts de phrase que le gardien complète (LIS8b : les dates sont déjà dans le mot prérempli)", () => {
     const ideas = applicationIdeas("22 juillet", "21 août");
-    expect(ideas.map((i) => i.label)).toEqual(["Comment je viens", "Mes disponibilités", "Mon expérience"]);
-    expect(ideas[1].text).toBe("Je suis disponible du 22 juillet au 21 août.");
-    expect(applicationIdeas(null, null)[1].text).toBe("Je suis disponible ");
+    expect(ideas.map((i) => i.label)).toEqual(["Comment je viens", "Mon expérience", "Une question"]);
+    expect(ideas[2].text).toBe("J'aimerais savoir ");
   });
   it("écran plein au prénom, Alma en lien, aperçu replié, un bouton peint, sans « Annuler »", () => {
     const src = read("src/components/sits/ApplicationModal.tsx");

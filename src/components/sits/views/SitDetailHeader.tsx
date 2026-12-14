@@ -16,6 +16,8 @@ import { ArrowLeft, Calendar, MapPin, Star, Pencil, ExternalLink, MoreHorizontal
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,13 +91,15 @@ const SitDetailHeader = ({
 }: SitDetailHeaderProps) => {
   const status = getSitStatusConfig(sitStatus);
   const [shareOpen, setShareOpen] = useState(false);
+  // Lot LIS8b : au téléphone avec l'allure, la flèche de l'en-tête suffit (deux retours relevés en recette).
+  const lookPhone = useIsMobile() && isLookOn();
   const showShareAction = isOwner && sitStatus === "published";
 
   return (
     <>
       <Link
         to={isOwner ? "/sits" : "/search"}
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6"
+        className={`${lookPhone ? "hidden" : "inline-flex"} items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6`}
       >
         <ArrowLeft className="h-4 w-4" />
         {isOwner ? "Retour à mes annonces" : "Retour à la recherche"}

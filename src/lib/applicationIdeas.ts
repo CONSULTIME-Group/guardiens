@@ -6,10 +6,11 @@
 export type ApplicationIdea = { label: string; text: string };
 
 export function applicationIdeas(startDate?: string | null, endDate?: string | null): ApplicationIdea[] {
-  const dates = startDate && endDate ? `Je suis disponible du ${startDate} au ${endDate}.` : "Je suis disponible ";
+  // Lot LIS8b : le mot prérempli (CAND2) dit déjà les dates ; on n'en propose plus une seconde fois.
+  void startDate; void endDate;
   return [
     { label: "Comment je viens", text: "Pour venir, je " },
-    { label: "Mes disponibilités", text: dates },
     { label: "Mon expérience", text: "Avec les animaux, j'ai l'habitude de " },
+    { label: "Une question", text: "J'aimerais savoir " },
   ];
 }
