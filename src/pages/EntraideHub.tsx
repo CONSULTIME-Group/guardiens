@@ -39,6 +39,9 @@ import {
   type EntraideIdeaKey,
 } from "@/lib/entraideIdeas";
 import EntraideIdeas from "@/components/entraide/EntraideIdeas";
+import LookFold from "@/components/look/LookFold";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { respondToMission } from "@/lib/missionRespond";
 import CanHelpDialog from "@/components/entraide/CanHelpDialog";
 import { toast } from "sonner";
@@ -51,6 +54,9 @@ import { ALERT_SETTINGS_PATH, useMutualAidRadiusKm } from "@/components/entraide
 import { visibleToPublic } from "../../supabase/functions/_shared/missionSensitivity.js";
 
 const EntraideMap = lazy(() => import("@/components/entraide/EntraideMap"), "EntraideMap");
+
+/** Lot LIS9 : au téléphone, besoins proches cinq par cinq. */
+const LOOK_NEEDS_PAGE = 5;
 
 const FAQ = [
   { question: "Comment trouver un coup de main près de chez vous ?", answer: "Indiquez votre ville : les besoins et les personnes disponibles sont classés par proximité." },
@@ -82,13 +88,15 @@ const HOW_STEPS = [
  * Lot SORT11 : même squelette que les onglets Sorties et Chantiers
  * (HubHeader), le chiffre en une ligne courte sous le bouton.
  */
-export const EntraideHubIntro = ({ activeCount, showHelp, onNeed, onHelp, children }: {
+export const EntraideHubIntro = ({ activeCount, showHelp, onNeed, onHelp, children, statHref = "#entraide-helpers-title" }: {
   /** Lot ES1 (décision 5 du conseil du 16/11) : personnes prêtes à aider actives sur 30 jours, dans le rayon quand le lieu est connu. */
   activeCount: number | null;
   showHelp: boolean;
   onNeed: () => void;
   onHelp: () => void;
   children?: React.ReactNode;
+  /** Lot LIS9 : au téléphone, la liste des personnes est repliée, le chiffre ne pointe plus vers elle. */
+  statHref?: string;
 }) => {
   // Lot ENT-MOB1 puis ES1 : « Proposer mon aide » est un lien au bout de la ligne du chiffre, à toutes les largeurs.
   const helpLink = showHelp ? (
@@ -103,7 +111,7 @@ export const EntraideHubIntro = ({ activeCount, showHelp, onNeed, onHelp, childr
       phraseShort="Un potager, des courses, un trajet : dites ce qu'il vous faut."
       actions={<Button size="lg" className="h-[52px] rounded-2xl text-base sm:h-12" onClick={onNeed}>Demander un coup de main</Button>}
       stat={activeCount !== null && activeCount > 0
-        ? <HubStat value={activeCount} label={activeHelpersLabel(activeCount)} href="#entraide-helpers-title" aside={helpLink} />
+        ? <HubStat value={activeCount} label={activeHelpersLabel(activeCount)} href={statHref || undefined} aside={helpLink} />
         : helpLink ? <div className="flex justify-end md:justify-start">{helpLink}</div> : null}
     >
       {children}
@@ -170,6 +178,11 @@ const EntraideHub = () => {
   const [helpersShown, setHelpersShown] = useState(HELPERS_FIRST_SHOWN);
   // Lot E11 : null tant que le membre n'a pas choisi ; sinon son choix.
   const [farOpen, setFarOpen] = useState<boolean | null>(null);
+  // Lot LIS9 (14/12/2026, maquettes « v7 · Entraide au téléphone », canevas
+  // https://claude.ai/artifact/LGSuGz8vnMmcFQ4nk7guZo) : au téléphone avec l'allure, une ligne
+  // par besoin, cinq besoins proches puis « Voir les N suivants », le reste replié.
+  const lookPhone = useIsMobile() && isLookOn();
+  const [lookNearShown, setLookNearShown] = useState(LOOK_NEEDS_PAGE);
   const [searchParams, setSearchParams] = useSearchParams();
   const [placeOpen, setPlaceOpen] = useState(false);
   const radiusKm = useMutualAidRadiusKm(!isAuthenticated ? false : profileLoaded ? profile?.available_for_help === true : null);
@@ -438,7 +451,26 @@ const EntraideHub = () => {
     </div>
   );
 
-  const viewToggle = (
+  const lookRow = (need: EntraideNeed): "help" | "detail" =>
+    isAuthenticated && canApplyMissions && needState(need) === "default" ? "help" : "detail";
+  const renderNeed = (need: EntraideNeed) => (
+    <NeedRow
+      key={need.id}
+      need={need}
+      distance={needDistance(need)}
+      state={needState(need)}
+      pending={responding === need.id}
+      onCanHelp={() => void canHelp(need)}
+      look={lookPhone ? lookRow(need) : null}
+    />
+  );
+  const lookNear = lookPhone ? nearNeeds.slice(0, lookNearShown) : nearNeeds;
+  const lookNearRest = lookPhone ? nearNeeds.length - lookNear.length : 0;
+  const viewToggle = lookPhone ? (
+    <button type="button" onClick={() => setMapOpen(!mapOpen)} className="inline-flex min-h-11 shrink-0 items-center text-[17px] font-semibold text-primary" data-testid="entraide-look-map">
+      {mapOpen ? "Voir la liste" : "Voir la carte"}
+    </button>
+  ) : (
     <div className="flex justify-end">
       <div className="inline-grid grid-cols-2 rounded-lg border border-border bg-muted p-1" role="group" aria-label="Affichage des résultats">
         <Button type="button" variant={!mapOpen ? "default" : "ghost"} size="sm" onClick={() => setMapOpen(false)}>Liste</Button>
@@ -469,6 +501,7 @@ const EntraideHub = () => {
             showHelp={!isAuthenticated || (profileLoaded && profile?.available_for_help !== true)}
             onNeed={goNeed}
             onHelp={goHelp}
+            statHref={lookPhone ? "" : undefined}
           >
             {/* Lot ES1 : lieu et rayon sur une ligne à toutes les largeurs ; sans lieu, la ligne ouvre le champ ville. */}
             {originPending ? null : (
@@ -492,8 +525,8 @@ const EntraideHub = () => {
           </EntraideHubIntro>
 
           <HubBody
-            before={!isAuthenticated ? <EntraideHowItWorks /> : undefined}
-            after={<EntraideIdeas onPick={pickIdea} />}
+            before={!isAuthenticated && !lookPhone ? <EntraideHowItWorks /> : undefined}
+            after={lookPhone ? undefined : <EntraideIdeas onPick={pickIdea} />}
             list={
           <section aria-labelledby="entraide-needs-title">
             <div className="flex items-center justify-between gap-3 sm:items-end">
@@ -525,23 +558,29 @@ const EntraideHub = () => {
                     <Button variant="outline" className="mt-3" onClick={goNeed}>Écrire ma demande</Button>
                   </div>
                 ) : nearNeeds.length > 0 ? (
-                  <ul className="mt-5 space-y-3">
-                    {nearNeeds.map((need) => (
-                      <NeedRow
-                        key={need.id}
-                        need={need}
-                        distance={needDistance(need)}
-                        state={needState(need)}
-                        pending={responding === need.id}
-                        onCanHelp={() => void canHelp(need)}
-                      />
-                    ))}
-                  </ul>
+                  <>
+                    <ul className={lookPhone ? "mt-1" : "mt-5 space-y-3"}>
+                      {lookNear.map(renderNeed)}
+                    </ul>
+                    {lookNearRest > 0 && (
+                      <button type="button" onClick={() => setLookNearShown((n) => n + LOOK_NEEDS_PAGE)} className="flex min-h-[54px] w-full items-center border-b border-border text-left text-[17px] font-semibold text-primary" data-testid="entraide-look-more">
+                        {lookNearRest === 1 ? "Voir le besoin suivant" : `Voir les ${Math.min(lookNearRest, LOOK_NEEDS_PAGE)} suivants`}
+                      </button>
+                    )}
+                  </>
                 ) : (
                   <p className="mt-5 rounded-lg border border-border p-5 text-sm text-muted-foreground">Le prochain besoin apparaîtra ici. Les personnes disponibles restent visibles plus bas.</p>
                 )}
 
-                {farNeeds.length > 0 && (
+                {farNeeds.length > 0 && lookPhone && !(nearNeeds.length === 0 && origin !== null) ? (
+                  <LookFold
+                    id="ailleurs"
+                    title={origin ? "Ailleurs en France" : "Les autres besoins"}
+                    sub={origin ? `${farNeeds.length === 1 ? "1 besoin" : `${farNeeds.length} besoins`}, pour qui passe par là` : (farNeeds.length === 1 ? "1 besoin ouvert en France" : `${farNeeds.length} besoins ouverts en France`)}
+                  >
+                    <ul>{farNeeds.map(renderNeed)}</ul>
+                  </LookFold>
+                ) : farNeeds.length > 0 && (
                   <div className="mt-8">
                     {farDefaultOpen ? (
                       <div>
@@ -560,17 +599,8 @@ const EntraideHub = () => {
                         {farNeedsLabel(farNeeds.length, origin !== null)}
                       </Button>
                     )}
-                    <ul id="entraide-far-needs" hidden={!farShown} className="mt-3 space-y-3">
-                      {farNeeds.map((need) => (
-                        <NeedRow
-                          key={need.id}
-                          need={need}
-                          distance={needDistance(need)}
-                          state={needState(need)}
-                          pending={responding === need.id}
-                          onCanHelp={() => void canHelp(need)}
-                        />
-                      ))}
+                    <ul id="entraide-far-needs" hidden={!farShown} className={lookPhone ? "mt-1" : "mt-3 space-y-3"}>
+                      {farNeeds.map(renderNeed)}
                     </ul>
                   </div>
                 )}
@@ -580,6 +610,65 @@ const EntraideHub = () => {
             }
           />
 
+          {lookPhone ? (
+            <div className="mt-2" data-testid="entraide-look-folds">
+              <LookFold id="personnes" title={nearHelpersCount === 1 ? "1 personne prête à aider" : `${nearHelpersCount} personnes prêtes à aider`} sub={placeCity && placeCity !== "vous" ? `À moins de 30 km de ${placeCity}` : "Ce qu'elles savent faire"}>
+                <section aria-labelledby="entraide-helpers-title">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Le pouls de la communauté</p>
+            <h2 id="entraide-helpers-title" className="mt-1 font-heading text-2xl font-semibold text-foreground">{helpersSectionTitle(nearHelpersCount, placeCity)}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Aider, c'est aussi se faire du bien.
+              {profile?.available_for_help === true && (
+                <>
+                  {" "}Vous en faites partie :{" "}
+                  <Link to="/profile?section=savoir-faire" className="font-semibold text-primary underline underline-offset-4">mettre à jour mes savoir-faire</Link>.
+                </>
+              )}
+            </p>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {visibleHelpers.map((helper) => (
+                <HelperCard
+                  key={helper.id}
+                  helper={helper}
+                  distance={helperDistance(helper)}
+                  showDistance={origin !== null}
+                  counts={counts.get(helper.id) ?? null}
+                  badgeRows={badges.get(helper.id) ?? []}
+                />
+              ))}
+            </div>
+            {helpersMoreAction && (
+              <Button variant="outline" className="mt-5" onClick={() => setHelpersShown(helpersMoreAction.next)}>
+                {helpersMoreAction.label}
+              </Button>
+            )}
+          </section>
+              </LookFold>
+              {!isAuthenticated && <LookFold id="comment" title="Comment ça se passe" sub="Vous demandez, quelqu'un répond"><EntraideHowItWorks /></LookFold>}
+              <LookFold id="idees" title="Une idée pour commencer" sub="Arroser le potager, faire les courses, un trajet"><EntraideIdeas onPick={pickIdea} /></LookFold>
+              <EntraideProofs origin={origin} look />
+              <LookFold id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.entraide.length} articles`} last={isAuthenticated}>
+                <HubWhy />
+                <HubArticles articles={HUB_ARTICLES.entraide} />
+              </LookFold>
+              {!isAuthenticated && (
+                <>
+                  <LookFold id="villes" title="Dans votre ville" sub={`${MISSIONS_CITY_SLUGS.slice(0, 3).map((slug) => MISSIONS_CITIES[slug].cityName).join(", ")} et ${MISSIONS_CITY_SLUGS.length - 3} autres villes`}>
+                    <nav aria-label="Entraide dans votre ville" className="text-[17px] leading-relaxed">
+                      {MISSIONS_CITY_SLUGS.map((slug, index) => (
+                        <span key={slug}>
+                          {index > 0 && ", "}
+                          <Link to={`/petites-missions/${slug}`} className="font-semibold text-primary underline-offset-4 hover:underline">{MISSIONS_CITIES[slug].cityName}</Link>
+                        </span>
+                      ))}
+                    </nav>
+                  </LookFold>
+                  <LookFold id="faq" title="Questions fréquentes" sub={`${FAQ.length} questions`} last><EntraideFaq /></LookFold>
+                </>
+              )}
+            </div>
+          ) : (
+            <>
           <section className="mt-14" aria-labelledby="entraide-helpers-title">
             <p className="text-xs font-semibold uppercase tracking-wide text-primary">Le pouls de la communauté</p>
             <h2 id="entraide-helpers-title" className="mt-1 font-heading text-2xl font-semibold text-foreground">{helpersSectionTitle(nearHelpersCount, placeCity)}</h2>
@@ -630,6 +719,8 @@ const EntraideHub = () => {
               ))}
             </nav>
               <EntraideFaq />
+            </>
+          )}
             </>
           )}
           <CanHelpDialog

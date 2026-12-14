@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -155,12 +156,18 @@ export function needMetaLine(need: EntraideNeed, distance: number | null): strin
  * extrait de la description dit ce qui est demandé avant le « Je peux ».
  * La ligne entière ouvre le détail, le bouton reste au-dessus.
  */
-export const NeedRow = ({ need, distance, state, onCanHelp, pending = false }: {
+export const NeedRow = ({ need, distance, state, onCanHelp, pending = false, look = null }: {
   need: EntraideNeed;
   distance: number | null;
   state: NeedRowState;
   onCanHelp: () => void;
   pending?: boolean;
+  /**
+   * Lot LIS9 (14/12/2026, maquettes « v7 · Entraide au téléphone ») : au téléphone, une ligne de
+   * 84 px (vignette, titre, lieu et date) que l'on touche en entier. « help » ouvre « Je peux aider »
+   * (membre qui peut répondre), « detail » ouvre la demande (visiteur, sa propre demande, déjà répondu).
+   */
+  look?: "help" | "detail" | null;
 }) => {
   const photo = need.photos?.[0] || null;
   // Sans photo de mission : portrait public de l'auteur, sinon gouache de la
@@ -171,6 +178,37 @@ export const NeedRow = ({ need, distance, state, onCanHelp, pending = false }: {
   const meta = needMetaLine(need, distance);
   const excerpt = needExcerpt(need.description, need.title, 280);
   const thumb = "h-14 w-14 sm:h-[72px] sm:w-[72px] shrink-0 rounded-md border border-border";
+
+  if (look) {
+    const lookThumb = "h-[52px] w-[52px] shrink-0 rounded-xl object-cover";
+    const lookMeta = state === "own" ? `${meta} · Votre besoin` : state === "responded" ? `${meta} · Vous avez dit je peux` : meta;
+    const inner = (
+      <>
+        {photo ? (
+          <img src={photo} alt="" width={52} height={52} loading="lazy" decoding="async" className={lookThumb} />
+        ) : authorAvatar ? (
+          <img src={avatarImageUrl(authorAvatar, 104)} alt="" width={52} height={52} loading="lazy" decoding="async" onError={() => setAvatarFailed(true)} className={lookThumb} />
+        ) : (
+          <img src={MISSION_SPOT_SMALL[missionSpotKey(need.category, need.title)]} alt="" aria-hidden="true" width={52} height={52} loading="lazy" decoding="async" className={`${lookThumb} bg-muted/40 object-contain p-1`} />
+        )}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
+          <h3 className="m-0 font-body line-clamp-2 text-[17px] font-semibold leading-snug text-foreground">{need.title}</h3>
+          <span className="line-clamp-2 text-[15px] leading-snug text-muted-foreground">{lookMeta}</span>
+        </span>
+        <ChevronRight className="h-[22px] w-[22px] shrink-0 text-muted-foreground" aria-hidden="true" />
+      </>
+    );
+    const rowClass = "flex min-h-[84px] w-full items-center gap-3 py-2.5 text-foreground no-underline";
+    return (
+      <li className="border-b border-border" data-testid="need-row" data-look-row={look}>
+        {look === "help" && state === "default" ? (
+          <button type="button" onClick={onCanHelp} disabled={pending} className={rowClass} aria-label={`${need.title}. Je peux aider`}>{inner}</button>
+        ) : (
+          <Link to={`/petites-missions/${need.slug || need.id}`} className={rowClass}>{inner}</Link>
+        )}
+      </li>
+    );
+  }
 
   return (
     <li

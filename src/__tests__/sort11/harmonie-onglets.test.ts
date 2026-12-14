@@ -84,7 +84,9 @@ describe("SORT11, même squelette", () => {
 
   it("lot SORT13 : un membre connecté va droit au contenu, questions fréquentes et liens par ville restent pour le visiteur", () => {
     const hub = read("src/pages/EntraideHub.tsx");
-    expect(hub).toContain("before={!isAuthenticated ? <EntraideHowItWorks /> : undefined}");
+    // Lot LIS9 : au téléphone avec l'allure, « Comment ça se passe » est une ligne repliée, visiteur seulement.
+    expect(hub).toContain("before={!isAuthenticated && !lookPhone ? <EntraideHowItWorks /> : undefined}");
+    expect(hub).toContain('{!isAuthenticated && <LookFold id="comment"');
     expect(hub).toMatch(/\{!isAuthenticated && \(\s*<>\s*<nav[^>]*aria-label="Entraide dans votre ville"/);
     expect(read("src/pages/ProjetsListing.tsx")).toContain("{!isAuthenticated && <ProjetsEditorial />}");
   });

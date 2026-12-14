@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import EntraideProofCard from "@/components/entraide/EntraideProofCard";
 import { selectProofs, PROOF_LIMIT, type EntraideProof } from "@/lib/entraideProofs";
+import LookFold from "@/components/look/LookFold";
 
 /**
  * « Ça s'est passé près de chez vous » : au plus trois rencontres confirmées,
  * les plus récentes dans un rayon de cinquante kilomètres, sinon les plus
  * récentes de France.
  */
-const EntraideProofs = ({ origin = null, title = "Ça s'est passé près de chez vous" }: {
+const EntraideProofs = ({ origin = null, title = "Ça s'est passé près de chez vous", look = false }: {
   origin?: [number, number] | null;
   title?: string;
+  /** Lot LIS9 : au téléphone, une ligne repliée qui dit combien de coups de main elle contient. */
+  look?: boolean;
 }) => {
   const [proofs, setProofs] = useState<EntraideProof[]>([]);
 
@@ -30,6 +33,14 @@ const EntraideProofs = ({ origin = null, title = "Ça s'est passé près de chez
 
   const shown = selectProofs(proofs, origin, PROOF_LIMIT);
   if (shown.length === 0) return null;
+
+  if (look) {
+    return (
+      <LookFold id="preuves" title={title} sub={shown.length === 1 ? "1 coup de main rendu" : `${shown.length} coups de main rendus`}>
+        <div className="grid gap-4">{shown.map((proof) => <EntraideProofCard key={proof.mission_id} proof={proof} />)}</div>
+      </LookFold>
+    );
+  }
 
   return (
     <section className="mt-10 border-t border-border pt-8" aria-labelledby="entraide-proofs-title">

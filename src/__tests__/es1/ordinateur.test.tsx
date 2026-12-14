@@ -56,20 +56,21 @@ describe("ES1, pages", () => {
     for (const page of PAGES) {
       const src = read(page);
       expect(src, page).toContain("<HubBody");
-      expect(src.split("<HubWhy />").length - 1, page).toBe(1);
+      // Lot LIS9 : l'Entraide a deux branches exclusives (téléphone avec l'allure, sinon), une fois chacune.
+      expect(src.split("<HubWhy />").length - 1, page).toBe(page.endsWith("EntraideHub.tsx") ? 2 : 1);
       expect(src, page).not.toContain("placement=");
       expect(src, page).not.toContain("<HubSettings>");
       expect(src.indexOf("<HubWhy />"), page).toBeGreaterThan(src.indexOf("<HubBody"));
       expect(src.indexOf("<HubWhy />"), page).toBeLessThan(src.indexOf("<HubArticles"));
     }
-    expect(read("src/pages/EntraideHub.tsx").split("<EntraideIdeas").length - 1).toBe(1);
+    expect(read("src/pages/EntraideHub.tsx").split("<EntraideIdeas").length - 1).toBe(2);
   });
 
   it("Entraide : un seul bouton plein, la phrase de l'ordinateur définit l'onglet", () => {
     const hub = read("src/pages/EntraideHub.tsx");
     expect(hub).not.toContain('variant="outline" className="hidden h-[52px]');
     expect(hub).toContain("Des coups de main entre gens du coin, gratuits entre membres");
-    expect(hub).toContain("after={<EntraideIdeas onPick={pickIdea} />}");
-    expect(hub).toContain("before={!isAuthenticated ? <EntraideHowItWorks /> : undefined}");
+    expect(hub).toContain("after={lookPhone ? undefined : <EntraideIdeas onPick={pickIdea} />}");
+    expect(hub).toContain("before={!isAuthenticated && !lookPhone ? <EntraideHowItWorks /> : undefined}");
   });
 });
