@@ -10,8 +10,7 @@ import PageMeta from "@/components/PageMeta";
 import { usePublicStats } from "@/hooks/usePublicStats";
 import { communityTotals } from "../../supabase/functions/_shared/community-totals.js";
 import LiveListingsStrip from "@/components/landing/LiveListingsStrip";
-import { PRESS_ARTICLE_URL, HOME_OG_IMAGE } from "@/data/siteConstants";
-import { LE_PROGRES_LOGO } from "@/assets/pressLogos";
+import { HOME_OG_IMAGE } from "@/data/siteConstants";
 
 import { ServiceAfterServiceSection } from "@/components/landing/ServiceAfterServiceSection";
 import { HomeProximitySearch, type HomeOrigin } from "@/components/landing/HomeProximitySearch";
@@ -142,7 +141,7 @@ const Landing = () => {
     { key: "animals", value: kpiAnimaux, label: t("landing.hero.kpi_animals"), shown: kpiAnimaux >= 10 },
     { key: "missions", value: kpiMissions, label: t("landing.hero.kpi_missions"), shown: kpiMissions > 0 },
   ].filter((kpi) => kpi.shown);
-  // Lot HOME11 : le compteur des inscrits passe dans le hero, la mention presse y reste en permanence.
+  // Lot HOME11 : le compteur des inscrits passe dans le hero ; la mention presse vit dans le pied de page (HOME13).
   const scenes = useHeroScenes();
   // Lot SAIS2 : pendant une saison, la scène 1 est la photo de la saison, chargée en priorité
   // (préchargement et #boot-hero d'index.html alignés sur les mêmes sources).
@@ -286,28 +285,6 @@ const Landing = () => {
                 <HomeProximitySearch onLocated={setHomeOrigin} />
               </div>
             </div>
-            <a
-              href={PRESS_ARTICLE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative mt-3 inline-flex min-h-[44px] items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black/40 animate-hero-fade-up animation-delay-1100"
-            >
-              <span className="relative font-body text-[11px] uppercase tracking-[0.16em] text-white">
-                Vu dans
-              </span>
-              <img
-                src={LE_PROGRES_LOGO}
-                alt="Le Progrès"
-                width={300}
-                height={40}
-                className="relative h-5 w-auto object-contain"
-                loading="lazy"
-                decoding="async"
-              />
-              <span className="relative font-body text-xs text-white">
-                6 septembre 2026
-              </span>
-            </a>
           </div>
           <HeroSceneTabs state={scenes} />
         </div>

@@ -50,10 +50,11 @@ describe("HOME11 · hero", () => {
     expect(sceneLayerClass(2, 1, 0)).toBe("hero-scene is-hidden");
   });
 
-  it("affiche le compteur des inscrits et la mention presse en permanence", () => {
+  it("affiche le compteur des inscrits, sans mention presse dans le hero (HOME13, pied de page seul)", () => {
     expect(landing).toContain("membres inscrits, partout en France");
     expect(landing).not.toContain("PRESS_HIGHLIGHT_UNTIL");
-    expect(landing).toContain("PRESS_ARTICLE_URL");
+    expect(landing).not.toContain("PRESS_ARTICLE_URL");
+    expect(landing).not.toContain("LE_PROGRES_LOGO");
   });
 });
 
