@@ -13,6 +13,12 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import EmptyState from "@/components/shared/EmptyState";
+
+/** Lot LIS7 (14/12/2026, maquette « Mes annonces vide · après ») : textes de l'écran vide au téléphone. */
+export const LOOK_OWNER_EMPTY_TITLE = "Vous partez bientôt ?";
+export const LOOK_OWNER_EMPTY_TEXT = "Publiez vos dates : les gardiens à proximité vous écrivent.";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAlmaCulturalFact } from "@/hooks/useAlmaCulturalFact";
@@ -207,6 +213,8 @@ const Sits = () => {
   >(null);
 
   const [searchQuery, setSearchQuery] = useState("");
+  // Lot LIS7 : au téléphone avec l'allure, une liste vide n'affiche ni recherche ni tri.
+  const lookPhone = useIsMobile() && isLookOn();
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [openGuideId, setOpenGuideId] = useState<string | null>(null);
   const [openGuide, setOpenGuide] = useState<any | null>(null);
@@ -830,6 +838,7 @@ const Sits = () => {
     return parts.length > 0 ? parts.join(" · ") : "Suivez vos candidatures et gardes.";
   }, [tabCounts, ownerTabCounts, activeSits, isOwnerView]);
 
+  const lookEmpty = lookPhone && !loading && !loadError && filteredSits.length === 0 && !searchQuery;
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-8">
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
@@ -839,9 +848,9 @@ const Sits = () => {
           <h1 className="font-heading text-2xl md:text-3xl font-bold mb-1">
             {activeRole === "owner" ? "Mes annonces" : "Mes candidatures"}
           </h1>
-          <p className="text-muted-foreground text-sm">
+          {!lookEmpty && <p className="text-muted-foreground text-sm">
             {headerSubtitle}
-          </p>
+          </p>}
         </div>
         {activeRole === "owner" ? (
           <>
@@ -933,7 +942,7 @@ const Sits = () => {
       </div>
 
       {/* Recherche rapide */}
-      {sits.length > 0 && (
+      {sits.length > 0 && !lookEmpty && (
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
           <input
@@ -1035,6 +1044,18 @@ const Sits = () => {
       ) : filteredSits.length === 0 ? (
         <>
           {isOwnerView && activeOwnerTab === "active" && (
+            lookPhone ? (
+              <EmptyState
+                look
+                illustration="sitterReady"
+                title={LOOK_OWNER_EMPTY_TITLE}
+                description={LOOK_OWNER_EMPTY_TEXT}
+                actionLabel={ownerActiveEmptyState(sits as EmptyStateSit[]).actionLabel}
+                actionTo="/sits/create"
+                secondaryLabel="Voir les gardiens près de chez vous"
+                secondaryTo="/search?role=sitter"
+              />
+            ) : (
             <EmptyState
               illustration="emptyCalendar"
               title="Votre prochaine garde commence ici"
@@ -1043,6 +1064,7 @@ const Sits = () => {
               actionTo="/sits/create"
               actionIcon={Plus}
             />
+            )
           )}
           {isOwnerView && activeOwnerTab === "drafts" && (
             <EmptyState

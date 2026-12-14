@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pinceauProps } from "@/lib/lookPreview";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
@@ -170,6 +171,10 @@ interface EmptyStateProps {
   actionIcon?: LucideIcon;
   onAction?: () => void;
   className?: string;
+  /** Lot LIS7 : allure « pinceau » au téléphone : titre et phrase plus grands, bouton peint, lien secondaire. */
+  look?: boolean;
+  secondaryLabel?: string;
+  secondaryTo?: string;
 }
 
 const EmptyState = ({
@@ -181,8 +186,31 @@ const EmptyState = ({
   actionIcon: ActionIcon = ArrowRight,
   onAction,
   className = "",
+  look = false,
+  secondaryLabel,
+  secondaryTo,
 }: EmptyStateProps) => {
   const Illustration = ILLUSTRATIONS[illustration];
+
+  if (look) {
+    return (
+      <div className={`flex flex-col items-center gap-4 px-2 pb-12 pt-4 text-center ${className}`} data-testid="empty-state-look">
+        <Illustration />
+        <h2 className="m-0 font-heading text-[24px] font-semibold leading-snug text-foreground">{title}</h2>
+        {description && <p className="m-0 max-w-sm text-[18px] leading-relaxed text-foreground/85">{description}</p>}
+        {actionLabel && actionTo && (
+          <Button asChild size="lg" className="mt-2 min-w-[260px]" {...pinceauProps(actionLabel)}>
+            <Link to={actionTo}>{actionLabel}</Link>
+          </Button>
+        )}
+        {secondaryLabel && secondaryTo && (
+          <Link to={secondaryTo} className="flex min-h-[48px] items-center text-[17px] font-semibold text-primary underline underline-offset-4">
+            {secondaryLabel}
+          </Link>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`text-center pt-8 pb-12 sm:py-12 px-4 space-y-5 motion-safe:animate-soft-fade-in ${className}`}>

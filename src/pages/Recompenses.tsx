@@ -14,7 +14,10 @@
  * compte admin (recette).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 import PageMeta from "@/components/PageMeta";
 import { useKeysEnabled, useMyGrade } from "@/hooks/useKeysGrades";
 import KeysTour from "@/components/keys/KeysTour";
@@ -306,12 +309,43 @@ export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
   );
 }
 
+/**
+ * Lot LIS7 (14/12/2026, maquette « Récompenses · après » du canevas v5, « Ok go tout » de Jérémie) :
+ * au téléphone avec l'allure, le grade et les gestes de la semaine d'abord, le reste replié
+ * sur une ligne qui dit ce qu'il contient. Replié = non monté (la visite d'Alma saute l'étape).
+ */
+export const REWARDS_FOLD_TITLES = { collection: "Votre collection", grades: "Les six grades" } as const;
+
+export function RewardsFold({ id, title, sub, open, onToggle, children }: { id: string; title: string; sub: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col" data-testid={`rewards-fold-${id}`}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex min-h-[68px] w-full items-center gap-3 border-b border-border text-left"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[18px] font-semibold text-foreground">{title}</span>
+          <span className="text-[16px] text-muted-foreground">{sub}</span>
+        </span>
+        <ChevronDown className={`h-[22px] w-[22px] shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+      {open && <div className="flex flex-col gap-[18px] pt-4">{children}</div>}
+    </section>
+  );
+}
+
 export default function Recompenses() {
   const { enabled, loading } = useKeysEnabled();
   const { rewards, markSeen, setProfileCards, savingCards } = useMyRewards();
   const { menagerie } = useMyMenagerie();
   const { grade } = useMyGrade();
   const seenOnce = useRef(false);
+  const [params] = useSearchParams();
+  const lookPhone = useIsMobile() && isLookOn() && params.get("visite") !== "1";
+  const [folds, setFolds] = useState<{ collection: boolean; grades: boolean }>({ collection: false, grades: false });
+  const toggleFold = (k: "collection" | "grades") => setFolds((f) => ({ ...f, [k]: !f[k] }));
 
   useEffect(() => {
     if (!rewards || seenOnce.current) return;
@@ -335,6 +369,23 @@ export default function Recompenses() {
         {/* Lot CLE12 : ce qui fait agir vient juste sous le grade. */}
         <WeekSection />
 
+        {lookPhone ? (
+          <div className="flex flex-col" data-testid="rewards-look-folds">
+            <RewardsFold id="collection" title={REWARDS_FOLD_TITLES.collection} sub={profileLine || ALBUM_SUB} open={folds.collection} onToggle={() => toggleFold("collection")}>
+              <div data-tour="collection" className="grid gap-4">
+                {hasMenagerie && menagerie && <MenagerieSection m={menagerie} />}
+                {rewards && <StampsSection stamps={rewards.stamps} />}
+              </div>
+              {rewards && <CardsSection cards={rewards.cards} onSave={setProfileCards} saving={savingCards} />}
+              <SeasonStampsSection />
+            </RewardsFold>
+            <RewardsFold id="grades" title={REWARDS_FOLD_TITLES.grades} sub="Ce que demande chaque clé" open={folds.grades} onToggle={() => toggleFold("grades")}>
+              <Trousseau />
+            </RewardsFold>
+            <div className="pt-4"><PointsGuide /></div>
+          </div>
+        ) : (
+          <>
         {/* Retour du 12/12 : la ménagerie et la carte de France en grand, en haut. */}
         <section id="album" aria-labelledby="album-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-album">
           <SectionTitle id="album-h" title="Votre collection" sub={ALBUM_SUB} />
@@ -350,6 +401,8 @@ export default function Recompenses() {
         <Trousseau />
         <RewardsSoon />
         <PointsGuide />
+          </>
+        )}
       </div>
       {/* Lot LANC1 : visite guidée d'Alma (?visite=1 ou « Revoir la visite »). */}
       <KeysTour level={grade?.level ?? 1} ready={!loading && !!grade && !!rewards} />
