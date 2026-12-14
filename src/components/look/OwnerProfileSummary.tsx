@@ -36,6 +36,32 @@ export function summarySub(id: string, missing: string[], ctx: { petNames: strin
   return SECTION_SUBS[id] ?? "";
 }
 
+/** Lot LIS16 (14/12/2026) : le profil gardien reçoit le même sommaire au téléphone. */
+export const SITTER_PROFILE_SECTION_TITLES: Record<string, string> = {
+  identity: "Vous",
+  sitter: "Pendant la garde",
+  experience: "Les animaux que vous gardez",
+  mobility: "Jusqu'où vous allez",
+  gallery: "Vos gardes en photos",
+  experiences: "Vos expériences ailleurs",
+  skills: "Vos savoir-faire",
+};
+
+const SITTER_SECTION_SUBS: Record<string, string> = {
+  identity: "Photo, prénom, présentation",
+  sitter: "Votre rythme, vos préférences",
+  experience: "Espèces, expérience, animaux déjà gardés",
+  mobility: "Votre rayon, vos trajets",
+  experiences: "Gardes faites hors de Guardiens",
+  skills: "Coups de main, soins particuliers, formations",
+};
+
+export function sitterSummarySub(id: string, missing: string[], ctx: { galleryCount: number }): string {
+  if (missing.length > 0) return `À compléter : ${missing.slice(0, 2).join(", ").toLowerCase()}`;
+  if (id === "gallery") return ctx.galleryCount > 0 ? `${ctx.galleryCount} ${ctx.galleryCount > 1 ? "photos" : "photo"}` : "Ajoutez des photos de vos gardes";
+  return SITTER_SECTION_SUBS[id] ?? "";
+}
+
 export interface SummarySection {
   id: string;
   complete: boolean;
@@ -53,6 +79,7 @@ export function OwnerProfileSummary({
   galleryCount,
   publicUrl,
   onOpen,
+  role = "owner",
 }: {
   firstName: string;
   city: string;
@@ -63,7 +90,12 @@ export function OwnerProfileSummary({
   galleryCount: number;
   publicUrl: string;
   onOpen: (id: string) => void;
+  /** Lot LIS16 : « sitter » pour le profil gardien (titres, phrases, public qui regarde). */
+  role?: "owner" | "sitter";
 }) {
+  const sitter = role === "sitter";
+  const titles = sitter ? SITTER_PROFILE_SECTION_TITLES : PROFILE_SECTION_TITLES;
+  const subFor = (s: SummarySection) => sitter ? sitterSummarySub(s.id, s.missingLabels, { galleryCount }) : summarySub(s.id, s.missingLabels, { petNames, galleryCount });
   // Recette LIS6 : une rubrique sans rien qui manque au score compte comme faite (le score et le sommaire disent la même chose).
   const isDone = (s: SummarySection) => s.complete || (!s.optional && s.missingLabels.length === 0);
   const todo = sections.filter((s) => !s.optional && !isDone(s)).length;
@@ -86,11 +118,11 @@ export function OwnerProfileSummary({
         </div>
       </div>
       <Link to={publicUrl} className="flex min-h-[44px] items-center text-[17px] font-semibold text-primary underline underline-offset-4">
-        Voir mon profil comme les gardiens
+        {sitter ? "Voir mon profil comme les propriétaires" : "Voir mon profil comme les gardiens"}
       </Link>
       <section aria-labelledby="profil-rubriques">
         <h2 id="profil-rubriques" className="m-0 mb-0.5 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">
-          Ce que les gardiens voient
+          {sitter ? "Ce que les propriétaires voient" : "Ce que les gardiens voient"}
         </h2>
         <ul className="m-0 list-none p-0">
           {sections.map((s, i) => {
@@ -117,8 +149,8 @@ export function OwnerProfileSummary({
                     {flag ? "!" : done ? <Check className="h-4 w-4" /> : null}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-[18px] font-semibold text-foreground">{PROFILE_SECTION_TITLES[s.id] ?? s.id}</span>
-                    <span className="text-[16px] leading-snug text-muted-foreground">{summarySub(s.id, s.missingLabels, { petNames, galleryCount })}</span>
+                    <span className="text-[18px] font-semibold text-foreground">{titles[s.id] ?? s.id}</span>
+                    <span className="text-[16px] leading-snug text-muted-foreground">{subFor(s)}</span>
                   </span>
                   <ChevronRight className="h-[22px] w-[22px] shrink-0 text-muted-foreground" aria-hidden="true" />
                 </button>
@@ -133,14 +165,15 @@ export function OwnerProfileSummary({
 }
 
 /** En-tête d'une rubrique au téléphone : retour « Mon profil », titre de la tâche. */
-export function ProfileSectionHeader({ id, onBack }: { id: string; onBack: () => void }) {
+export function ProfileSectionHeader({ id, onBack, role = "owner" }: { id: string; onBack: () => void; role?: "owner" | "sitter" }) {
+  const titles = role === "sitter" ? SITTER_PROFILE_SECTION_TITLES : PROFILE_SECTION_TITLES;
   return (
     <div className="mb-4 flex flex-col gap-2" data-testid="profile-section-header">
       <button type="button" onClick={onBack} className="-ml-2 flex min-h-[48px] w-fit items-center gap-1 px-2 text-[17px] font-semibold text-foreground">
         <ChevronLeft className="h-6 w-6" aria-hidden="true" />
         Mon profil
       </button>
-      <h1 className="m-0 font-heading text-[28px] font-semibold leading-tight">{PROFILE_SECTION_TITLES[id] ?? id}</h1>
+      <h1 className="m-0 font-heading text-[28px] font-semibold leading-tight">{titles[id] ?? id}</h1>
     </div>
   );
 }

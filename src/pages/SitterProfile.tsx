@@ -34,6 +34,9 @@ import TrustProfile from "@/components/profile/TrustProfile";
 import SitterAffinityBanner from "@/components/matching/SitterAffinityBanner";
 import { isRadiusDeclared } from "@/lib/searchRadius";
 import { computeSitterCompletion } from "@/lib/profileCompletion";
+import { OwnerProfileSummary, ProfileSectionHeader } from "@/components/look/OwnerProfileSummary";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { isLookOn } from "@/lib/lookPreview";
 
 const SECTIONS_BASE: Array<{ id: string; num: number; optional?: boolean }> = [
   { id: "identity", num: 1 },
@@ -95,7 +98,12 @@ const SitterProfile = () => {
     })),
     [t]
   );
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Lot LIS16 (14/12/2026, revue de tous les écrans au téléphone) : 2,8 écrans mesurés ; au
+  // téléphone avec l'allure, un sommaire puis une rubrique par écran (?section=…), comme le profil
+  // propriétaire (lot LIS6).
+  const lookPhone = useIsMobile() && isLookOn();
+  const summaryMode = lookPhone && !searchParams.get("section") && !searchParams.get("focus");
   const {
     data, pastAnimals, loading, saving, completion, lastSyncedAt,
     saveStep, addPastAnimal, removePastAnimal, uploadAvatar,
@@ -185,9 +193,9 @@ const SitterProfile = () => {
           setTimeout(() => el.classList.remove("ring-2", "ring-primary"), 3000);
         }
       }, 500);
-    } else if (section && SECTION_PARAM_MAP[section] && lastAppliedSectionRef.current !== section) {
+    } else if (section && (SECTION_PARAM_MAP[section] || SECTIONS_BASE.some((s) => s.id === section)) && lastAppliedSectionRef.current !== section) {
       lastAppliedSectionRef.current = section;
-      const mapped = SECTION_PARAM_MAP[section];
+      const mapped = SECTION_PARAM_MAP[section] ?? section;
       setActiveSection(mapped);
       setTimeout(() => {
         const contentEl = document.querySelector(".bg-card.rounded-xl");
@@ -274,8 +282,8 @@ const SitterProfile = () => {
   // elle ne bloque jamais l'enregistrement des autres champs de la page.
   const canSave = !saving && dirty;
 
-  const handleSave = useCallback(async () => {
-    if (Object.keys(localData).length === 0) return;
+  const handleSave = useCallback(async (): Promise<boolean> => {
+    if (Object.keys(localData).length === 0) return true;
 
     // Snapshot AVANT save : la section Mobilité était-elle déjà complète ?
     // (si oui, on ne re-toaste pas inutilement à chaque clic)
@@ -284,7 +292,7 @@ const SitterProfile = () => {
 
     const success = await saveStep(localData);
     setSaveError(!success);
-    if (!success) return;
+    if (!success) return false;
 
     // Track cp_recovered event when postal_code was saved via email relance
     if (
@@ -317,7 +325,15 @@ const SitterProfile = () => {
     setDirty(false);
     setSaved(true);
     if (draftKey) localStorage.removeItem(draftKey);
+    return true;
   }, [activeSection, data, draftKey, localData, saveStep, searchParams, user]);
+
+  // Lot LIS16 : retour au sommaire après enregistrement des changements en cours.
+  const backToSummary = async () => {
+    if (dirty && !(await handleSave())) return;
+    setSearchParams({});
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  };
 
   const handleUploadAvatar = useCallback(async (file: File) => {
     const url = await uploadAvatar(file);
@@ -441,9 +457,24 @@ const SitterProfile = () => {
       <PageMeta title={tp("sitter_meta_title")} description={tp("sitter_meta_description")} noindex />
 
       <div className="p-4 sm:p-6 md:p-10 max-w-5xl mx-auto">
-        <h1 className="sr-only">Mon profil gardien</h1>
+        {!lookPhone && <h1 className="sr-only">Mon profil gardien</h1>}
+        {summaryMode ? (
+          <OwnerProfileSummary
+            role="sitter"
+            firstName={mergedData.first_name}
+            city={mergedData.city}
+            avatarUrl={mergedData.avatar_url || user?.avatarUrl}
+            score={liveScore}
+            sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels }))}
+            petNames={[]}
+            galleryCount={galleryCount}
+            publicUrl={user ? `/gardiens/${user.id}` : "#"}
+            onOpen={(id) => setSearchParams({ section: id })}
+          />
+        ) : (
         <div className="flex flex-col lg:flex-row gap-4 md:gap-8">
           {/* Left sidebar */}
+          {!lookPhone && (
           <ProfileSidebar
             firstName={mergedData.first_name}
             city={mergedData.city}
@@ -496,10 +527,12 @@ const SitterProfile = () => {
               />
             }
           />
+          )}
 
           {/* Right content */}
           <div className="flex-1 min-w-0 pb-56 md:pb-32">
-            <FillSavoirFaireBanner />
+            {lookPhone && <ProfileSectionHeader role="sitter" id={activeSection} onBack={() => void backToSummary()} />}
+            {!lookPhone && <FillSavoirFaireBanner />}
             <div id="profile-section-content" className="bg-card rounded-2xl border border-border p-5 md:p-8 scroll-mt-24">
               {activeSection === "identity" && (
                 <StepIdentity data={mergedData} onChange={handleChange} onUploadAvatar={handleUploadAvatar} />
@@ -563,7 +596,7 @@ const SitterProfile = () => {
 
 
               {/* Bouton « Suivant », auto-sauvegarde puis avance. */}
-              {nextSection && (
+              {nextSection && !lookPhone && (
                 <div className="mt-8 pt-6 border-t border-border flex justify-end">
                   <Button
                     type="button"
@@ -586,11 +619,14 @@ const SitterProfile = () => {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* Sticky save bar, desktop : ne s'affiche que si modifications en cours, et démarre après la sidebar (256px). */}
+      {!summaryMode && (!lookPhone || dirty || saving || saved) && (
       <TooltipProvider delayDuration={200}>
         <div className={`fixed left-0 right-0 z-40 bg-background/95 backdrop-blur-sm border-t border-border bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] md:bottom-[var(--cookie-banner-h,0px)] md:left-64 before:pointer-events-none before:content-[''] before:absolute before:left-0 before:right-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-background before:to-transparent ${(!dirty && !saving && !saved) ? "md:hidden" : ""}`}>
+          {!lookPhone && (
           <ProfileProgressStrip
             completion={liveScore}
             nextIncomplete={(() => {
@@ -608,6 +644,7 @@ const SitterProfile = () => {
               });
             }}
           />
+          )}
           <div className={`py-3 px-4 md:py-4 md:px-6 flex flex-col gap-2 ${(!dirty && !saving && !saved) ? "hidden md:flex" : ""}`} style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
           <div className="flex items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground" aria-live="polite">
@@ -648,6 +685,7 @@ const SitterProfile = () => {
           </div>
         </div>
       </TooltipProvider>
+      )}
     </div>
   );
 };
