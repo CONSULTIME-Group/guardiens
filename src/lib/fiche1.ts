@@ -13,7 +13,7 @@
  * Elisa) et l'aperçu ?fiche=1 ; ?fiche=off la retire pour l'onglet. Pour l'ouvrir
  * à tous, FICHE1_LIVE à vrai.
  */
-export const FICHE1_LIVE = false;
+export const FICHE1_LIVE = true;
 
 export const FICHE1_PREVIEW_KEY = "guardiens_fiche1_preview";
 export type Fiche1Preview = "on" | "off";
