@@ -1030,6 +1030,13 @@
       "when": 1797157268061,
       "tag": "0146_cle12c_gestes_de_la_semaine",
       "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1797368669236,
+      "tag": "0147_0147_ani1_animaux_non_renseignes",
+      "breakpoints": true
     }
   ]
 }
