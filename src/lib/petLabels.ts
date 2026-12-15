@@ -81,6 +81,14 @@ export const petWalkLabel = (value: string | null | undefined): string | null =>
 export const petAloneLabel = (value: string | null | undefined): string | null =>
   lookup(PET_ALONE_LABELS, value);
 
+/**
+ * Lot ANI1 : âge d'un animal, « 1 an », « 17 ans », null si absent ou nul.
+ */
+export const petAgeLabel = (age: number | null | undefined): string | null => {
+  if (typeof age !== "number" || !Number.isFinite(age) || age <= 0) return null;
+  return `${age} an${age > 1 ? "s" : ""}`;
+};
+
 /** Espèce avec capitale, ou null si inconnue. */
 export const petSpeciesLabel = (value: string | null | undefined): string | null =>
   lookup(PET_SPECIES_LABELS, value);

@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/accordion";
 // Libellés FR des enums animaux : module unique src/lib/petLabels.ts.
 // Valeur inconnue → null → le bloc est masqué, jamais de valeur brute à l'écran.
-import { petActivityLabel, petWalkLabel, petAloneLabel } from "@/lib/petLabels";
+import { petAgeLabel, petActivityLabel, petWalkLabel, petAloneLabel } from "@/lib/petLabels";
 
 interface TabAnimauxProps {
   safePets: any[];
@@ -148,8 +148,8 @@ const TabAnimaux = ({ safePets, ownerName }: TabAnimauxProps) => {
                   {pet.breed && (
                     <span className="text-sm text-muted-foreground">· {pet.breed}</span>
                   )}
-                  {pet.age && (
-                    <span className="text-xs text-muted-foreground">· {pet.age}</span>
+                  {petAgeLabel(pet.age) && (
+                    <span className="text-xs text-muted-foreground">· {petAgeLabel(pet.age)}</span>
                   )}
                 </div>
                 {pet.owner_breed_note && (

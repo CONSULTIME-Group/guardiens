@@ -11,6 +11,9 @@ export interface SpeciesBreakdown {
   total_membres: number;
   departements_couverts: number;
   total_animaux: number;
+  /** Lot ANI1 : animaux dont le propriétaire a précisé la solitude, l'activité. */
+  animaux_autonomie_renseignee?: number | null;
+  animaux_activite_renseignee?: number | null;
   total_logements: number;
   par_espece: BreakdownRow[];
   par_autonomie: BreakdownRow[];

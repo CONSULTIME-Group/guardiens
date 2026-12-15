@@ -83,12 +83,13 @@ export interface Pet {
   age: number | null;
   photo_url: string;
   character: string;
-  alone_duration: string;
-  walk_duration: string;
+  /** Lot ANI1 : null tant que le propriétaire n'a rien choisi. */
+  alone_duration: string | null;
+  walk_duration: string | null;
   medication: string;
   food: string;
   special_needs: string;
-  activity_level: string;
+  activity_level: string | null;
   owner_breed_note: string;
 }
 
@@ -282,9 +283,9 @@ export function useOwnerProfile() {
       setPets(petsData?.map(a => ({
         id: a.id, property_id: a.property_id, species: a.species, breed: a.breed || "",
         name: a.name, age: a.age, photo_url: a.photo_url || "", character: a.character || "",
-        alone_duration: a.alone_duration || "never", walk_duration: a.walk_duration || "none",
+        alone_duration: a.alone_duration || null, walk_duration: a.walk_duration || null,
         medication: a.medication || "", food: a.food || "", special_needs: a.special_needs || "",
-        activity_level: a.activity_level || "moderate",
+        activity_level: a.activity_level || null,
         owner_breed_note: (a as any).owner_breed_note || "",
       })) || []);
     } else {
@@ -465,9 +466,12 @@ export function useOwnerProfile() {
 
   const sanitizePet = (pet: Pet) => {
     const species = (SPECIES_VALUES as readonly string[]).includes(pet.species) ? pet.species : "dog";
-    const alone = (ALONE_VALUES as readonly string[]).includes(pet.alone_duration) ? pet.alone_duration : "never";
-    const walk = (WALK_VALUES as readonly string[]).includes(pet.walk_duration) ? pet.walk_duration : "none";
-    const activity = (ACTIVITY_VALUES as readonly string[]).includes(pet.activity_level) ? pet.activity_level : "moderate";
+    // Lot ANI1 : une valeur absente ou inconnue reste vide, jamais une valeur
+    // par défaut que le propriétaire n'a pas choisie.
+    const pick = (v: string | null, allowed: readonly string[]) => (v && allowed.includes(v) ? v : null);
+    const alone = pick(pet.alone_duration, ALONE_VALUES);
+    const walk = pick(pet.walk_duration, WALK_VALUES);
+    const activity = pick(pet.activity_level, ACTIVITY_VALUES);
     const ageNum = typeof pet.age === "number" && Number.isFinite(pet.age) ? pet.age : null;
     return {
       species,
