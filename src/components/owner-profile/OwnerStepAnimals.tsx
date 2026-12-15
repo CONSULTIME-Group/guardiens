@@ -47,8 +47,8 @@ const ACTIVITY = [
 
 const emptyPet: Pet = {
   species: "dog", breed: "", name: "", age: null, photo_url: "",
-  character: "", alone_duration: "never", walk_duration: "none",
-  medication: "", food: "", special_needs: "", activity_level: "moderate",
+  character: "", alone_duration: null, walk_duration: null,
+  medication: "", food: "", special_needs: "", activity_level: null,
   owner_breed_note: "",
 };
 
@@ -383,15 +383,15 @@ const OwnerStepAnimals = ({ pets, onAddPet, onUpdatePet, onRemovePet }: Props) =
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Peut rester seul</Label>
-              <Select value={editingPet.alone_duration} onValueChange={v => setEditingPet({ ...editingPet, alone_duration: v })}>
-                <SelectTrigger className="rounded-lg h-10"><SelectValue /></SelectTrigger>
+              <Select value={editingPet.alone_duration ?? undefined} onValueChange={v => setEditingPet({ ...editingPet, alone_duration: v })}>
+                <SelectTrigger className="rounded-lg h-10"><SelectValue placeholder="Non précisé" /></SelectTrigger>
                 <SelectContent>{ALONE.map(a => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label>Balade quotidienne</Label>
-              <Select value={editingPet.walk_duration} onValueChange={v => setEditingPet({ ...editingPet, walk_duration: v })}>
-                <SelectTrigger className="rounded-lg h-10"><SelectValue /></SelectTrigger>
+              <Select value={editingPet.walk_duration ?? undefined} onValueChange={v => setEditingPet({ ...editingPet, walk_duration: v })}>
+                <SelectTrigger className="rounded-lg h-10"><SelectValue placeholder="Non précisé" /></SelectTrigger>
                 <SelectContent>{WALK.map(w => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -399,8 +399,8 @@ const OwnerStepAnimals = ({ pets, onAddPet, onUpdatePet, onRemovePet }: Props) =
 
           <div className="space-y-2">
             <Label>Niveau d'activité</Label>
-            <Select value={editingPet.activity_level} onValueChange={v => setEditingPet({ ...editingPet, activity_level: v })}>
-              <SelectTrigger className="rounded-lg h-10"><SelectValue /></SelectTrigger>
+            <Select value={editingPet.activity_level ?? undefined} onValueChange={v => setEditingPet({ ...editingPet, activity_level: v })}>
+              <SelectTrigger className="rounded-lg h-10"><SelectValue placeholder="Non précisé" /></SelectTrigger>
               <SelectContent>{ACTIVITY.map(a => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}</SelectContent>
             </Select>
           </div>

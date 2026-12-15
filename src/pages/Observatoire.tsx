@@ -136,19 +136,29 @@ const formatFrDate = (iso: string) => {
 const formatPct = (n: number) =>
   new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(n || 0);
 
+/** Lot ANI1 : « Sur les 158 animaux dont le propriétaire l'a précisé. » */
+export const renseignesNote = (n: number | null | undefined): string | null =>
+  typeof n === "number" && n > 0
+    ? `Sur les ${new Intl.NumberFormat("fr-FR").format(n)} animaux dont le propriétaire l'a précisé.`
+    : null;
+
 const BreakdownList = ({
   title,
   rows,
   labels,
+  note,
 }: {
   title: string;
   rows: BreakdownRow[];
   labels: Record<string, string>;
+  /** Lot ANI1 : sur quelle population la part est calculée. */
+  note?: string | null;
 }) => {
   if (!rows?.length) return null;
   return (
     <div>
-      <h3 className="font-heading text-lg font-semibold text-foreground mb-4">{title}</h3>
+      <h3 className={`font-heading text-lg font-semibold text-foreground ${note ? "mb-1" : "mb-4"}`}>{title}</h3>
+      {note && <p className="text-xs text-muted-foreground mb-4">{note}</p>}
       <ul className="space-y-3">
         {rows.map((row) => (
           <li key={row.cle}>
@@ -374,8 +384,8 @@ const Observatoire = () => {
 
        <div className="grid gap-10 md:grid-cols-2">
          <BreakdownList title="Quelles espèces vivent chez nos membres ?" rows={species.par_espece} labels={SPECIES_LABELS} />
-         <BreakdownList title="Combien de temps ces animaux peuvent-ils rester seuls ?" rows={species.par_autonomie} labels={AUTONOMY_LABELS} />
-         <BreakdownList title="Quel est leur niveau d'activité ?" rows={species.par_niveau_activite} labels={ACTIVITY_LABELS} />
+         <BreakdownList title="Combien de temps ces animaux peuvent-ils rester seuls ?" rows={species.par_autonomie} labels={AUTONOMY_LABELS} note={renseignesNote(species.animaux_autonomie_renseignee)} />
+         <BreakdownList title="Quel est leur niveau d'activité ?" rows={species.par_niveau_activite} labels={ACTIVITY_LABELS} note={renseignesNote(species.animaux_activite_renseignee)} />
          <BreakdownList title="Dans quels logements vivent-ils ?" rows={species.par_type_logement} labels={HOUSING_LABELS} />
          <BreakdownList title="Dans quel environnement ?" rows={species.par_environnement} labels={ENVIRONMENT_LABELS} />
        </div>
