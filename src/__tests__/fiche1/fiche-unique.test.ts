@@ -136,6 +136,10 @@ describe("FICHE1 · branchements", () => {
     expect(pd).toContain('fiche: "fiche1"');
     expect(pd).toContain("questions={applyQuestions}");
   });
+  it("après l'envoi (FICHE1c) : retour au récit au téléphone, notifications proposées", () => {
+    expect(read("src/pages/PublicSitDetail.tsx")).toContain("returnToStory={!!fiche1Gate}");
+    expect(read("src/components/sits/PublicSitView.tsx")).toContain('<PushMomentOffer moment="application_sent"');
+  });
   it("les questions partent dans le mot prérempli", () => {
     const modal = read("src/components/sits/ApplicationModal.tsx");
     expect(modal).toContain("const asks = asksSentence(questions ?? []);");

@@ -1,6 +1,7 @@
 // Vue publique éditoriale (Modern Minimal), annonces de garde.
 // Cible : visiteurs anonymes ET connectés (hors propriétaire de l'annonce).
 // Objectif : conversion + clarté. Pattern aligné avec PublicMissionView.
+import PushMomentOffer from "@/components/notifications/PushMomentOffer";
 import DogWalkBlock from "@/components/walks/DogWalkBlock";
 import { useState } from "react";
 import { useTranslation } from "@/i18n/react";
@@ -850,9 +851,13 @@ const PublicSitView = ({
                   </div>
                 </>
               ) : hasApplied ? (
-                <Button className="w-full py-6 rounded-full font-bold text-base" disabled>
-                  <CheckCircle2 className="h-5 w-5 mr-2" /> {t("sit_detail.applied")}
-                </Button>
+                <div className="space-y-3">
+                  <Button className="w-full py-6 rounded-full font-bold text-base" disabled>
+                    <CheckCircle2 className="h-5 w-5 mr-2" /> {t("sit_detail.applied")}
+                  </Button>
+                  {/* Lot FICHE1c : même proposition de notifications que l'ancienne fiche après l'envoi. */}
+                  {onApply && <PushMomentOffer moment="application_sent" className="text-left" />}
+                </div>
               ) : !hasAccess ? (
                 <Link to="/mon-abonnement" className="block">
                   <Button className="w-full py-6 rounded-full font-bold text-base shadow-lg shadow-primary/20">
