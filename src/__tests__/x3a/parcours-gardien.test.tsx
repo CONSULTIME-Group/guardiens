@@ -168,8 +168,10 @@ describe("X3a, B-03 : candidat non retenu sur une garde confirmée", () => {
   it("check-list, accord et annulation réservés au gardien retenu", () => {
     const src = read("src/components/sits/views/SitterSitView.tsx");
     expect(src).toContain('const isChosenSitter = presence === "chosen";');
-    expect(src).toContain('{isChosenSitter && (sit.status === "confirmed" || sit.status === "in_progress") && (');
-    expect(src).toContain("{isChosenSitter && accordLoaded &&");
+    // FICHE2 (16/12/2026) : la check-list d'avant reste derrière !f2 (Fiche2BeforeSteps pour le retenu),
+    // l'accord est construit une fois (accordNode) et rendu sous les étapes ou en bas.
+    expect(src).toContain('{!f2 && isChosenSitter && (sit.status === "confirmed" || sit.status === "in_progress") && (');
+    expect(src).toContain("const accordNode = (isChosenSitter && accordLoaded &&");
     expect(src).toMatch(/const canSitterCancel =\s+!isPast &&\s+isChosenSitter &&/);
     expect(src).toContain('otherSitterChosen={presence === "other_chosen"}');
     const page = read("src/pages/SitDetail.tsx");
