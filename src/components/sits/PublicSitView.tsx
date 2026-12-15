@@ -25,6 +25,7 @@ import { petSpeciesLabel, petActivityLabel, petWalkLabel, petAloneLabel } from "
 import { homeListingArea } from "@/lib/homeListingPlace";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
+import { sitAsks } from "@/lib/fiche1";
 import LookFold from "@/components/look/LookFold";
 import { queElide } from "@/lib/elision";
 
@@ -143,7 +144,8 @@ interface Props {
   isAuthenticated?: boolean;
   hasAccess?: boolean;
   hasApplied?: boolean;
-  onApply?: () => void;
+  /** Lot FICHE1 : les questions choisies sur la fiche partent dans le mot de candidature. */
+  onApply?: (opts?: { questions?: string[] }) => void;
   /** Garde déjà attribuée ou passée : contenu consultable, aucune candidature. */
   isClosed?: boolean;
   isPast?: boolean;
@@ -219,6 +221,20 @@ const PublicSitView = ({
   const lookQuote = firstLine(sit.owner_message) || firstLine(sit.specific_expectations);
   const lookExpectationsFold = !!sit.specific_expectations && (sit.specific_expectations.trim() !== firstLine(sit.specific_expectations) || !!firstLine(sit.owner_message));
   const lookIdeal = (sit.open_to ?? []).filter((x) => !["any", "no_preference", "Sans préférence"].includes(x)).map((x) => x.toLocaleLowerCase("fr")).join(", ");
+  // Lot FICHE1 : un membre connecté lit les consignes du propriétaire en entier
+  // dans sa carte, sans pli ; ce que l'annonce ne dit pas devient des questions.
+  const memberFull = isAuthenticated;
+  const ownerText = (sit.owner_message ?? "").trim();
+  const expectationsText = (sit.specific_expectations ?? "").trim();
+  const asks =
+    isAuthenticated && accepting && !isClosed && !capReached && !hasApplied && hasAccess && !!onApply
+      ? sitAsks({
+          petSpecies: pets.map((p) => p.species),
+          hasRoutine: !!(sit.daily_routine ?? "").trim(),
+          hasHouseDescription: !!description.trim(),
+          houseWord: typeLabel,
+        })
+      : [];
   const fold = (id: string, title: string, sub: string | null, node: React.ReactNode) =>
     lookPhone ? <LookFold id={id} title={title} sub={sub}>{node}</LookFold> : node;
 
@@ -324,7 +340,17 @@ const PublicSitView = ({
                   )}
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <p className="m-0 flex items-center gap-2 text-[17px] font-semibold text-foreground">{ownerName}{owner.identity_verified && <VerifiedBadge />}</p>
-                    {lookQuote ? (
+                    {memberFull && (ownerText || expectationsText) ? (
+                      <div className="flex flex-col gap-2" data-testid="fiche1-owner-text">
+                        {ownerText && <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground">«{"\u00a0"}{ownerText}{"\u00a0"}»</p>}
+                        {expectationsText && (
+                          <>
+                            <p className="m-0 mt-1 text-[13px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">{`Ce ${queElide(ownerName)} attend`}</p>
+                            <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground">{expectationsText}</p>
+                          </>
+                        )}
+                      </div>
+                    ) : lookQuote ? (
                       <p className="m-0 font-heading text-[18px] italic leading-snug text-foreground">«{"\u00a0"}{lookQuote}{"\u00a0"}»</p>
                     ) : owner.bio ? (
                       <p className="m-0 line-clamp-2 text-[16px] text-foreground/85">{sanitizeBioForPublic(owner.bio)}</p>
@@ -433,12 +459,34 @@ const PublicSitView = ({
               )}
               {lookPhone && (
                 <div className="flex flex-col" data-testid="sit-look-folds">
-                  {lookExpectationsFold && (
+                  {lookExpectationsFold && !memberFull && (
                     <LookFold id="attentes" title={`Ce ${queElide(ownerName)} attend`} sub="Ses consignes pour la garde">
                       <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground/85">{sit.specific_expectations}</p>
                     </LookFold>
                   )}
                 </div>
+              )}
+
+              {asks.length > 0 && (
+                <section className="flex flex-col gap-3 rounded-2xl bg-primary/5 p-5" data-testid="fiche1-asks">
+                  <h2 className={lookPhone ? "m-0 font-heading text-[20px] font-semibold text-foreground" : "m-0 font-heading text-2xl font-bold text-foreground"}>
+                    {`À voir avec ${ownerName}`}
+                  </h2>
+                  <p className="m-0 text-[16px] text-foreground/85">Posez-lui ces questions dans votre candidature :</p>
+                  <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[17px] leading-snug text-foreground">
+                    {asks.map((a) => (
+                      <li key={a.label} className="flex gap-2.5"><span aria-hidden="true" className="font-bold text-primary">·</span>{a.label}</li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => onApply?.({ questions: asks.map((a) => a.phrase) })}
+                    className="self-start min-h-[44px] text-[17px] font-semibold text-primary underline-offset-4 hover:underline"
+                    data-testid="fiche1-asks-add"
+                  >
+                    Les ajouter à ma candidature
+                  </button>
+                </section>
               )}
 
               {/* Le logement */}
@@ -813,7 +861,7 @@ const PublicSitView = ({
                 </Link>
               ) : (
                 <Button
-                  onClick={onApply}
+                  onClick={() => onApply?.()}
                   className="w-full py-6 rounded-full font-bold text-base shadow-lg shadow-primary/20"
                 >
                   {t("sit_detail.apply")}
@@ -886,7 +934,7 @@ const PublicSitView = ({
             )}
 
             {/* Réassurance compacte */}
-            <div className={lookPhone ? "hidden" : "bg-card rounded-[2rem] p-6 border border-border space-y-3"}>
+            <div className={lookPhone || isAuthenticated ? "hidden" : "bg-card rounded-[2rem] p-6 border border-border space-y-3"}>
               <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 {t("sit_detail.why_guardiens")}
               </p>
@@ -975,7 +1023,7 @@ const PublicSitView = ({
     {accepting && !isClosed && isAuthenticated && !hasApplied && hasAccess && onApply && (
       <div className="lg:hidden fixed bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] left-0 right-0 z-40 bg-background/95 backdrop-blur border-t border-border px-4 py-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] shadow-[0_-8px_24px_-12px_hsl(var(--foreground)/0.15)]">
         <Button
-          onClick={onApply}
+          onClick={() => onApply?.()}
           className="w-full rounded-full font-bold text-base shadow-lg shadow-primary/20"
           size="lg"
           {...(lookPhone ? pinceauProps(t("sit_detail.apply")) : {})}

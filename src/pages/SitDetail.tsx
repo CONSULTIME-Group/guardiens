@@ -36,6 +36,10 @@ import { trackEvent } from "@/lib/analytics";
 import type { SitData } from "@/components/sits/views/types";
 import { OWN_SIT_COLUMNS, ownSitLookupColumn } from "@/lib/ownSitAccess";
 import { markMilestone } from "@/lib/perfMarks";
+import { useAdmin } from "@/hooks/useAdmin";
+import { useAccessLevel } from "@/hooks/useAccessLevel";
+import { fiche1Active, fiche1UsesPublicSheet, hasFiche1KeepParam } from "@/lib/fiche1";
+import { fetchMySitInvitation } from "@/lib/sitInvitation";
 
 /**
  * Cible disparue (annonce retirée ou supprimée, souvent ouverte depuis une
@@ -385,11 +389,55 @@ const SitDetail = () => {
     onApplicationsChange: handleApplicationsCounts,
   });
 
+  // Lot FICHE1 : un gardien sans candidature ni invitation lit la fiche unique
+  // (/annonces/:id). Une arrivée depuis cette fiche (?from=share) reste ici :
+  // aucune boucle entre les deux adresses.
+  const { isAdmin, loading: adminLoading } = useAdmin();
+  const access = useAccessLevel();
+  const [fiche1Invited, setFiche1Invited] = useState<boolean | null>(null);
+  const fiche1Candidate =
+    !!user &&
+    !!sit &&
+    !adminLoading &&
+    activeRole === "sitter" &&
+    user.id !== (sit as any).user_id &&
+    sit.status === "published" &&
+    !hasApplied &&
+    !myApplicationStatus &&
+    !!(sit as any).slug &&
+    searchParams.get("from") !== "share" &&
+    !hasFiche1KeepParam(location.search) &&
+    fiche1Active(isAdmin);
+  useEffect(() => {
+    if (!fiche1Candidate || !sit?.id || !user?.id) return;
+    let cancelled = false;
+    fetchMySitInvitation(sit.id, user.id)
+      .then((inv) => { if (!cancelled) setFiche1Invited(!!inv); })
+      .catch(() => { if (!cancelled) setFiche1Invited(true); });
+    return () => { cancelled = true; };
+  }, [fiche1Candidate, sit?.id, user?.id]);
+  const fiche1Pending = fiche1Candidate && (fiche1Invited === null || access.loading);
+  const fiche1Redirect =
+    fiche1Candidate &&
+    fiche1Invited === false &&
+    !access.loading &&
+    fiche1UsesPublicSheet({
+      active: true,
+      isOwner: false,
+      sitStatus: sit?.status,
+      hasApplication: false,
+      hasInvitation: false,
+      canApply: access.canApplyGuards,
+      keepParam: false,
+    });
+
   // Vue membre : `/sits/:id` est la route où atterrissent tous les gardiens
   // connectés (recherche, emails, redirection depuis `/annonces/:id`). Sans cet
   // événement, les vues des membres n'étaient jamais comptées.
   useEffect(() => {
     if (!sit?.id || sitViewFired.current === sit.id) return;
+    // Lot FICHE1 : la vue se compte sur la fiche unique quand le gardien y part.
+    if (fiche1Pending || fiche1Redirect) return;
     sitViewFired.current = sit.id;
     const ownerOfSit = !!user && user.id === (sit as any).user_id;
     const viewerType = !user
@@ -405,7 +453,7 @@ const SitDetail = () => {
         metadata: { sit_id: sit.id, viewer_type: viewerType, from: viewFromState(location.state) },
       });
     } catch {}
-  }, [sit?.id, user, activeRole]);
+  }, [sit?.id, user, activeRole, fiche1Pending, fiche1Redirect]);
 
   // Revalidation silencieuse de l'indexation SEO : si le visiteur est l'owner,
   // on mesure et persiste les dimensions des photos historiques manquantes
@@ -430,6 +478,8 @@ const SitDetail = () => {
     return <MissingSitRedirect />;
   }
   if (id?.startsWith("demo-")) return <Navigate to="/search" replace />;
+  if (fiche1Redirect) return <Navigate to={`/annonces/${(sit as any).slug}`} replace state={location.state} />;
+  if (fiche1Pending) return <SitDetailSkeleton />;
 
   // `user_id` et `dates_hidden` viennent de get_public_sit : si le serveur a
   // masqué la fiche, le visiteur n'est ni propriétaire ni gardien accepté,

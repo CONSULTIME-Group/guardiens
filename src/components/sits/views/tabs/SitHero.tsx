@@ -308,11 +308,11 @@ const SitHero = ({
         {/* ====== DESKTOP : mosaïque compacte 2 colonnes ====== */}
         <div className="hidden md:block">
           <div className="relative rounded-2xl overflow-hidden">
-            <div className="grid grid-cols-4 grid-rows-2 gap-1.5 h-[320px]">
+            <div className={`grid ${mosaicGrid(sides.length)} gap-1.5 h-[320px]`} data-testid="sit-hero-mosaic" data-sides={sides.length}>
               <button
                 type="button"
                 onClick={() => openAt(0)}
-                className="col-span-2 row-span-2 group relative overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className={`${mosaicMain(sides.length)} group relative overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                 aria-label="Agrandir la photo principale"
               >
                 <img
@@ -325,19 +325,13 @@ const SitHero = ({
                 />
               </button>
 
-              {Array.from({ length: 4 }).map((_, i) => {
-                const s = sides[i];
-                if (!s) {
-                  return (
-                    <div key={`empty-${i}`} aria-hidden="true" className="bg-muted/60" />
-                  );
-                }
+              {sides.map((s, i) => {
                 return (
                   <button
                     key={`${i}-${s.url}`}
                     type="button"
                     onClick={() => openAt(i + 1)}
-                    className="group relative overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className={`${sides.length === 3 && i === 2 ? "col-span-2 " : ""}group relative overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                     aria-label={`Agrandir la photo ${i + 2} sur ${total}`}
                   >
                     <img
@@ -449,3 +443,20 @@ const SitHero = ({
 };
 
 export default SitHero;
+
+/**
+ * Lot FICHE1 (15/12/2026) : la mosaïque suit le nombre de photos, sans case
+ * grise vide (avant : 1 grande et 4 petites, vides quand l'annonce en a moins).
+ */
+export function mosaicGrid(sides: number): string {
+  if (sides <= 0) return "grid-cols-1 grid-rows-1";
+  if (sides === 1) return "grid-cols-3 grid-rows-1";
+  if (sides === 2) return "grid-cols-3 grid-rows-2";
+  return "grid-cols-4 grid-rows-2";
+}
+
+export function mosaicMain(sides: number): string {
+  if (sides <= 0) return "col-span-1 row-span-1";
+  if (sides === 1) return "col-span-2 row-span-1";
+  return "col-span-2 row-span-2";
+}
