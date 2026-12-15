@@ -2565,6 +2565,24 @@
           "sql": "SELECT (public.get_species_breakdown() ->> 'repere') = 'ani1_animaux_non_renseignes' AND (public.get_species_breakdown() ? 'animaux_autonomie_renseignee') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0147_0147_ani1_animaux_non_renseignes.sql",
+      "description": "Copie Lovable de 0231 : Animaux : aucune valeur par défaut sur solitude, balade et activité ; trio par défaut remis à vide ; Observatoire sur les animaux renseignés",
+      "checks": [
+        {
+          "name": "sans_valeur_par_defaut",
+          "sql": "SELECT count(*) = 0 AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'pets' AND column_name IN ('alone_duration','walk_duration','activity_level') AND column_default IS NOT NULL"
+        },
+        {
+          "name": "trio_vide",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.pets WHERE alone_duration = 'never' AND walk_duration = 'none' AND activity_level = 'moderate') AND to_regclass('backup._backup_pets_trio_20261215') IS NOT NULL AS ok"
+        },
+        {
+          "name": "observatoire_renseignes",
+          "sql": "SELECT (public.get_species_breakdown() ->> 'repere') = 'ani1_animaux_non_renseignes' AND (public.get_species_breakdown() ? 'animaux_autonomie_renseignee') AS ok"
+        }
+      ]
     }
   ]
 }
