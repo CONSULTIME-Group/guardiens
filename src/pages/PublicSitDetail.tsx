@@ -53,6 +53,9 @@ import { deptCodeFromPostal } from "@/lib/sitLocation";
 import { DEPT_NAMES } from "@/lib/departments";
 import { buildSitTitle } from "@/lib/seoTitle";
 import { publicPeriodLabel } from "@/lib/sitPeriod";
+import { fiche1Active, fiche1UsesPublicSheet, hasFiche1KeepParam } from "@/lib/fiche1";
+import { fetchMySitInvitation } from "@/lib/sitInvitation";
+import { useAccessLevel } from "@/hooks/useAccessLevel";
 
 type ViewerType = "anonymous" | "gardien" | "proprio" | "owner_of_sit" | "admin";
 
@@ -64,6 +67,10 @@ const PublicSitDetail = () => {
  const { user, hasSession, activeRole } = useAuth();
  const { t } = useTranslation();
  const { hasAccess } = useSubscriptionAccess();
+ // Lot FICHE1 : la fiche unique pour un gardien sans candidature ni invitation.
+ const access = useAccessLevel();
+ const [fiche1Gate, setFiche1Gate] = useState<{ applied: boolean; invited: boolean; sitId: string } | null>(null);
+ const [applyQuestions, setApplyQuestions] = useState<string[]>([]);
  const [sit, setSit] = useState<any>(null);
  const [owner, setOwner] = useState<any>(null);
  const [property, setProperty] = useState<any>(null);
@@ -363,6 +370,15 @@ const PublicSitDetail = () => {
         // "proprio" (incluant "both" par défaut) : on reste sur l'aperçu public ;
         // les "both" voient un toggle pour basculer en vue gardien.
         if (resolvedViewer === "gardien") {
+          // Lot FICHE1 : interrupteur ouvert, le gardien sans candidature ni
+          // invitation reste sur cette fiche ; la décision attend son niveau
+          // d'accès (effet plus bas). Sinon, l'ancienne fiche comme avant.
+          if (fiche1Active(isAdmin) && sitData.status === "published" && !hasFiche1KeepParam(location.search)) {
+            const invited = await fetchMySitInvitation(id, user!.id).then((inv) => !!inv).catch(() => true);
+            if (!active) return;
+            commit(() => setFiche1Gate({ applied: appState.applied, invited, sitId: id }));
+            return;
+          }
           navigate(`/sits/${id}?from=share`, { replace: true, state: location.state });
           return;
         }
@@ -402,6 +418,33 @@ const PublicSitDetail = () => {
     return () => { active = false; };
   }, [param, user, navigate]);
 
+
+  // Lot FICHE1 : décision de la fiche unique, une fois le niveau d'accès connu.
+  useEffect(() => {
+    if (!fiche1Gate || access.loading) return;
+    const stay = fiche1UsesPublicSheet({
+      active: true,
+      isOwner: false,
+      sitStatus: "published",
+      hasApplication: fiche1Gate.applied,
+      hasInvitation: fiche1Gate.invited,
+      canApply: access.canApplyGuards,
+      keepParam: false,
+    });
+    if (!stay) {
+      navigate(`/sits/${fiche1Gate.sitId}?from=share`, { replace: true, state: location.state });
+      return;
+    }
+    if (sitViewFired.current) return;
+    sitViewFired.current = true;
+    try {
+      trackEvent("sit_view", {
+        source: "/annonces/:id",
+        metadata: { sit_id: fiche1Gate.sitId, viewer_type: "gardien", fiche: "fiche1", from: viewFromState(location.state) },
+      });
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fiche1Gate, access.loading, access.canApplyGuards]);
 
  if (canonicalRedirect) return <LegacyProjetRedirect target={canonicalRedirect} title="Annonce déplacée" description="Cette annonce est disponible à son adresse actuelle." />;
  if (loading) {
@@ -700,13 +743,15 @@ const PublicSitDetail = () => {
     }
   };
 
-  const handleApply = () => {
+  const handleApply = (opts?: { questions?: string[] }) => {
+    const questions = opts?.questions ?? [];
     try {
       trackEvent("sit_apply_clicked", {
         source: "public_sit_detail",
-        metadata: { sit_id: sit.id, viewer_type: viewerType },
+        metadata: { sit_id: sit.id, viewer_type: viewerType, fiche: fiche1Gate ? "fiche1" : null, questions: questions.length },
       });
     } catch {}
+    setApplyQuestions(questions);
     setApplyOpen(true);
   };
 
@@ -852,6 +897,7 @@ const PublicSitDetail = () => {
           startDate={formatDate(sit.start_date)}
           endDate={formatDate(sit.end_date)}
           onSuccess={() => setHasApplied(true)}
+          questions={applyQuestions}
         />
         </Suspense>
       )}

@@ -36,6 +36,7 @@ import { detectRestrictionInText } from "@/lib/detectRestriction";
 import { isLlmRefusal } from "@/lib/detectLlmRefusal";
 import { moderateContent, describeRetainedText, RETENTION_TITLE } from "@/lib/moderation";
 import { publicFirstName } from "@/lib/displayName";
+import { asksSentence } from "@/lib/fiche1";
 import { applicationOpening, clearStoredAlmaLetter, readStoredAlmaLetter, storeAlmaLetter } from "@/lib/applicationOpening";
 import AffinityBadge from "@/components/matching/AffinityBadge";
 import LookFold from "@/components/look/LookFold";
@@ -74,11 +75,17 @@ interface ApplicationModalProps {
    * message précédent est repris et l'envoi passe par reapply_to_sit.
    */
   reapply?: boolean;
+  /**
+   * Lot FICHE1 : questions choisies sur la fiche (« À voir avec {prénom} »),
+   * ajoutées au mot prérempli en une phrase tant que le texte n'est pas touché.
+   */
+  questions?: string[];
 }
 
 const ApplicationModal = ({
   open, onOpenChange, sitId, ownerId, ownerFirstName,
   petNames, city, startDate, endDate, onSuccess, hideIdentityHint = false, returnToStory = false, reapply = false,
+  questions,
 }: ApplicationModalProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -89,8 +96,11 @@ const ApplicationModal = ({
   // profil est lu, tant que le texte n'a pas été touché.
   const [introFacts, setIntroFacts] = useState<{ sitterCity?: string | null; completedSits?: number | null }>({});
   const [companionParagraph, setCompanionParagraph] = useState("");
+  const asks = asksSentence(questions ?? []);
   const autoMessage =
-    applicationOpening({ ownerFirstName, petNames, city, startDate, endDate, ...introFacts }) + companionParagraph;
+    applicationOpening({ ownerFirstName, petNames, city, startDate, endDate, ...introFacts }) +
+    (asks ? `\n\n${asks}` : "") +
+    companionParagraph;
   // Lot CAND2 : un brouillon d'Alma généré pour cette annonce dans la session
   // est repris si la fenêtre est remontée (avant, l'envoi se comptait « sans
   // brouillon » : 5 cas du 10/11 au 10/12/2026).
