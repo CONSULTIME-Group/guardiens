@@ -32,8 +32,11 @@ const base = {
 
 describe("FICHE1 · interrupteur", () => {
   beforeEach(() => sessionStorage.removeItem(FICHE1_PREVIEW_KEY));
-  it("fermé pour tous, ouvert aux admins et à l'aperçu", () => {
-    expect(FICHE1_LIVE).toBe(false);
+  it("ouvert à tous depuis le 15/12 (accord de Jérémie), ?fiche=off le retire pour une session", () => {
+    expect(FICHE1_LIVE).toBe(true);
+    expect(fiche1Active(false)).toBe(true);
+  });
+  it("la règle : aperçu, puis interrupteur, puis admin", () => {
     expect(fiche1Active(false, false, undefined)).toBe(false);
     expect(fiche1Active(true, false, undefined)).toBe(true);
     expect(fiche1Active(false, false, "on")).toBe(true);
@@ -132,6 +135,10 @@ describe("FICHE1 · branchements", () => {
     expect(pd).toContain("navigate(`/sits/${fiche1Gate.sitId}?from=share`");
     expect(pd).toContain('fiche: "fiche1"');
     expect(pd).toContain("questions={applyQuestions}");
+  });
+  it("après l'envoi (FICHE1c) : retour au récit au téléphone, notifications proposées", () => {
+    expect(read("src/pages/PublicSitDetail.tsx")).toContain("returnToStory={!!fiche1Gate}");
+    expect(read("src/components/sits/PublicSitView.tsx")).toContain('<PushMomentOffer moment="application_sent"');
   });
   it("les questions partent dans le mot prérempli", () => {
     const modal = read("src/components/sits/ApplicationModal.tsx");

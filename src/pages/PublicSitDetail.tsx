@@ -898,6 +898,8 @@ const PublicSitDetail = () => {
           endDate={formatDate(sit.end_date)}
           onSuccess={() => setHasApplied(true)}
           questions={applyQuestions}
+          /* Lot FICHE1c : comme l'ancienne fiche, le téléphone retourne au récit « Votre mot est chez {prénom} ». */
+          returnToStory={!!fiche1Gate}
         />
         </Suspense>
       )}
