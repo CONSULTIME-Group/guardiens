@@ -83,6 +83,17 @@ describe("FICHE1 · À voir avec {prénom}", () => {
     expect(asks.map((a) => a.label)).toEqual(["Le quotidien du chien : repas, soins, habitudes", "L'arrivée et la remise des clés"]);
     expect(asks[0].phrase).toBe("le quotidien de votre chien (repas, soins, habitudes)");
   });
+  it("l'article suit le logement (FICHE1b)", () => {
+    const label = (houseWord: string | null) =>
+      sitAsks({ petSpecies: ["dog"], hasRoutine: true, hasHouseDescription: false, houseWord }).at(-1)!;
+    expect(label("Maison").label).toBe("La maison en détail");
+    expect(label("Maison").phrase).toBe("la maison");
+    expect(label("Ferme").label).toBe("La ferme en détail");
+    expect(label("Chalet").label).toBe("Le chalet en détail");
+    expect(label("Appartement").label).toBe("L'appartement en détail");
+    expect(label("Autre").label).toBe("Le logement en détail");
+    expect(label(null).label).toBe("Le logement en détail");
+  });
   it("le mot des animaux suit l'annonce", () => {
     expect(petsWord(["cat", "dog"])).toBe("animaux");
     expect(petsWord(["dog", "dog"])).toBe("chiens");

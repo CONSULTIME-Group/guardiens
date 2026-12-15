@@ -125,6 +125,15 @@ export interface SitAsk {
  * ne dit pas encore. Rien quand l'annonce décrit déjà le quotidien et le
  * logement : le bloc ne s'affiche pas.
  */
+/** Logements au féminin (FICHE1b : « Le maison en détail » vu en ligne le 15/12). */
+const FEMININE_HOUSES = new Set(["maison", "ferme", "villa", "péniche", "longère", "cabane", "roulotte"]);
+
+/** Le nom du logement en minuscules ; « Autre » ou vide donne « logement ». */
+export function houseNoun(word?: string | null): string {
+  const w = (word ?? "").trim().toLocaleLowerCase("fr");
+  return !w || w === "autre" ? "logement" : w;
+}
+
 export function sitAsks(input: {
   petSpecies: (string | null | undefined)[];
   hasRoutine: boolean;
@@ -144,8 +153,8 @@ export function sitAsks(input: {
   }
   asks.push({ label: "L'arrivée et la remise des clés", phrase: "la remise des clés à l'arrivée" });
   if (!input.hasHouseDescription) {
-    const house = (input.houseWord ?? "").trim().toLocaleLowerCase("fr") || "logement";
-    const article = /^[aeiouyhéè]/i.test(house) ? "L'" : "Le ";
+    const house = houseNoun(input.houseWord);
+    const article = /^[aeiouyhéè]/i.test(house) ? "L'" : FEMININE_HOUSES.has(house) ? "La " : "Le ";
     asks.push({
       label: `${article}${house} en détail`,
       phrase: `${article.toLocaleLowerCase("fr")}${house}`,
