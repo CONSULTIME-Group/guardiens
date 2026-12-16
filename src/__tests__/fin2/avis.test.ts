@@ -102,11 +102,34 @@ describe("FIN3 et FIN5 : formulaire allégé, avis déjà envoyé", () => {
     expect(page.match(/\{thanksDialog\}/g)?.length).toBe(2);
   });
   it("reviewStateLine dit l'état sans négation", () => {
-    expect(reviewStateLine({ published: true, moderation_hidden_at: null, created_at: "2026-12-01" } as any, "Emma")).toMatch(/^Publié/);
+    expect(reviewStateLine({ published: true, moderation_hidden_at: null, created_at: "2026-12-01" } as any, "Emma")).toBe("Publié sur Guardiens.");
     expect(reviewStateLine({ published: false, moderation_hidden_at: "2026-12-02", created_at: "2026-12-01" } as any, "Emma")).toMatch(/relecture/);
     const pending = reviewStateLine({ published: false, moderation_hidden_at: null, created_at: "2026-12-01T10:00:00Z" } as any, "Emma");
     expect(pending).toMatch(/Emma/);
     expect(pending).toMatch(/15 décembre/);
     for (const l of [pending]) expect(l).not.toMatch(/\bne\b|\bpas\b|[—–]/);
+  });
+});
+
+describe("FIN2b : recette en ligne", () => {
+  const page = read("src/pages/LeaveReview.tsx");
+  it("formulaire en plein écran au téléphone, titre d'onglet", () => {
+    expect(page).toMatch(/useHideBottomNav\(!alreadyReviewed\)/);
+    expect(page).toMatch(/Laisser un avis \| Guardiens/);
+    expect(page).toMatch(/Votre avis \| Guardiens/);
+  });
+  it("aucun « ce gardien » ni « ou non » : prénom de l'autre membre", () => {
+    expect(page).not.toMatch(/ce gardien|ou non\./);
+    expect(page).toMatch(/Recommanderiez-vous \$\{who\}/);
+  });
+});
+
+describe("FIN2b : bouton toujours actif", () => {
+  const page = read("src/pages/LeaveReview.tsx");
+  it("le bouton n'est désactivé que pendant l'envoi et amène au premier manque", () => {
+    expect(page).toMatch(/disabled=\{submitting\} \{\.\.\.pinceauProps\("Envoyer mon avis"\)\}/);
+    expect(page).toMatch(/review_submit_blocked/);
+    expect(page).toMatch(/data-testid="review-missing"/);
+    for (const id of ["review-field-note", "review-field-recommend", "review-field-comment"]) expect(page).toContain(`id="${id}"`);
   });
 });

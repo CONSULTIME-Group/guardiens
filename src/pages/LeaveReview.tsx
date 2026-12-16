@@ -1,4 +1,5 @@
 import WalkAfterSit from "@/components/walks/WalkAfterSit";
+import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -203,27 +204,53 @@ const LeaveReview = () => {
   const criteria = isOwnerReview ? ownerCriteria : sitterCriteria;
   const dbReviewType = "garde";
 
+  const revieweeFirst = formatFirstName(reviewee?.first_name) || "";
   const intro = useMemo(() => {
+    const who = revieweeFirst || (isOwnerReview ? "votre gardien ou gardienne" : "cet hôte");
     if (isOwnerReview) {
       return {
-        title: "Votre retour sur le gardien",
-        subtitle: "Dites en quoi cette garde avec ce gardien s'est bien passée, ou non.",
-        recommendation: "Recommanderiez-vous ce gardien ?",
-        placeholder: "Expliquez concrètement comment la garde s'est passée : échanges, soin des animaux, fiabilité, respect du logement…",
+        title: "Votre retour sur la garde",
+        subtitle: "Une note et un mot suffisent. Les détails restent au choix.",
+        recommendation: `Recommanderiez-vous ${who} ?`,
+        placeholder: "Comment la garde s'est passée : échanges, soin des animaux, fiabilité, respect du logement…",
       };
     }
 
     return {
-      title: "Votre retour sur le propriétaire",
-      subtitle: "Partagez votre expérience chez ce propriétaire pour aider les prochains gardiens.",
-      recommendation: "Recommanderiez-vous ce propriétaire ?",
-      placeholder: "Décrivez l'expérience vécue : annonce fidèle, accueil, clarté des consignes, état du logement…",
+      title: "Votre retour sur la garde",
+      subtitle: "Une note et un mot suffisent. Les détails restent au choix.",
+      recommendation: `Recommanderiez-vous ${who} ?`,
+      placeholder: "L'expérience vécue : annonce fidèle, accueil, clarté des consignes, état du logement…",
     };
-  }, [isOwnerReview]);
+  }, [isOwnerReview, revieweeFirst]);
+
+  // Lot FIN2b : au téléphone, le formulaire prend tout l'écran (comme l'express et « Racontez la journée »).
+  useHideBottomNav(!alreadyReviewed);
+  useEffect(() => {
+    const prev = document.title;
+    document.title = alreadyReviewed ? "Votre avis | Guardiens" : "Laisser un avis | Guardiens";
+    return () => { document.title = prev; };
+  }, [alreadyReviewed]);
 
   const canSubmit = overallRating > 0 && comment.trim().length >= REVIEW_COMMENT_MIN && wouldRecommend !== null;
 
+  // Lot FIN2b : le bouton reste actif (un trait pâle se lit comme un bouton cassé) et amène au premier manque.
+  const missing = [
+    overallRating > 0 ? null : { id: "review-field-note", label: "la note" },
+    wouldRecommend !== null ? null : { id: "review-field-recommend", label: "Oui ou Non" },
+    comment.trim().length >= REVIEW_COMMENT_MIN ? null : { id: "review-field-comment", label: "un mot" },
+  ].filter(Boolean) as { id: string; label: string }[];
+  const [showMissing, setShowMissing] = useState(false);
+
   const handleSubmit = async () => {
+    if (!canSubmit && missing.length) {
+      setShowMissing(true);
+      const el = document.getElementById(missing[0].id);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+      void trackEvent("review_submit_blocked", { metadata: { missing: missing.map((m) => m.id) } });
+      return;
+    }
     if (!canSubmit || !user || !reviewee || !sitId) return;
     setSubmitting(true);
 
@@ -480,7 +507,7 @@ const LeaveReview = () => {
       <div className="mb-6">{heroCard}</div>
       <h1 className="font-heading text-[26px] leading-tight text-foreground mb-1">Comment s'est passée la garde ?</h1>
       <p className="text-sm text-muted-foreground mb-6">{intro.subtitle}</p>
-      <div className="mb-6">
+      <div className="mb-6 scroll-mt-28" id="review-field-note">
         <label className="text-sm font-medium mb-2 block">Note globale</label>
         <StarRating value={overallRating} onChange={setOverallRating} size="lg" />
         {noteFromEmail > 0 && overallRating === noteFromEmail && <p className="mt-1 text-[13px] text-muted-foreground">Note posée depuis l'email, modifiable.</p>}
@@ -501,7 +528,7 @@ const LeaveReview = () => {
         ))}
       </div>
       </details>
-      <div className="mb-6">
+      <div className="mb-6 scroll-mt-28" id="review-field-recommend">
         <label className="text-sm font-medium mb-2 block">{intro.recommendation}</label>
         <div className="flex gap-3">
           <button
@@ -560,6 +587,7 @@ const LeaveReview = () => {
           />
         )}
         <Textarea
+          id="review-field-comment"
           value={comment}
           onChange={(e) => {
             setComment(e.target.value);
@@ -567,7 +595,7 @@ const LeaveReview = () => {
           }}
           placeholder={intro.placeholder}
           rows={6}
-          className="text-sm"
+          className="scroll-mt-28 text-sm"
         />
         <p className={`text-xs mt-1 ${comment.trim().length >= REVIEW_COMMENT_MIN ? "text-primary" : "text-muted-foreground"}`}>
           {comment.trim().length >= REVIEW_COMMENT_MIN ? "C'est bon." : `${comment.trim().length}/${REVIEW_COMMENT_MIN} signes au moins`}
@@ -595,7 +623,10 @@ const LeaveReview = () => {
     </div>
       <div className="fixed bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] md:bottom-[var(--cookie-banner-h,0px)] left-0 right-0 md:left-64 bg-card border-t border-border p-4 z-40 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="max-w-2xl mx-auto">
-          <Button className="w-full h-12 text-base font-semibold" onClick={handleSubmit} disabled={!canSubmit || submitting} {...pinceauProps("Envoyer mon avis")}>
+          {showMissing && missing.length > 0 && (
+            <p className="mb-2 text-center text-[14px] text-foreground" data-testid="review-missing">Il manque : {missing.map((m) => m.label).join(", ")}</p>
+          )}
+          <Button className="w-full h-12 text-base font-semibold" onClick={handleSubmit} disabled={submitting} {...pinceauProps("Envoyer mon avis")}>
             {submitting ? "Envoi..." : "Envoyer mon avis"}
           </Button>
         </div>
