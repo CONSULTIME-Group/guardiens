@@ -170,3 +170,43 @@ export function asksSentence(phrases: string[]): string {
   const joined = list.length === 1 ? list[0] : `${list.slice(0, -1).join(", ")} et ${list[list.length - 1]}`;
   return `J'aimerais aussi en savoir plus sur ${joined}.`;
 }
+
+/**
+ * Lot FICHE1d (16/12/2026, annonce riche : Marlhes, 115 + 1 218 signes et
+ * 12 animaux au 16/12) : au téléphone, le mot du propriétaire reste entier,
+ * ses consignes s'arrêtent vers 400 signes en fin de phrase avec « Lire la
+ * suite » qui déplie sur place ; au-delà de 4 animaux, un rond « +N ».
+ */
+export const EXPECTATIONS_HEAD_MAX = 400;
+/** Une suite plus courte que ce seuil s'affiche d'emblée (couper 60 signes n'aide pas). */
+export const EXPECTATIONS_MIN_REST = 120;
+export const PETS_VISIBLE = 4;
+
+/** Coupe un texte vers `max` signes, en fin de phrase (sinon en fin de mot) ; rest vide = rien à déplier. */
+export function clipAtSentence(text: string, max: number = EXPECTATIONS_HEAD_MAX, minRest: number = EXPECTATIONS_MIN_REST): { head: string; rest: string } {
+  const t = text.trim();
+  if (t.length <= max + minRest) return { head: t, rest: "" };
+  const window = t.slice(0, max + 1);
+  let cut = -1;
+  const re = /[.!?…»)](?=\s)|\n/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(window))) {
+    if (m.index >= max * 0.5) cut = m.index + 1;
+  }
+  if (cut < 0) {
+    // Pas de fin de phrase : après la dernière virgule ou le dernier point-virgule, sinon en fin de mot.
+    const comma = Math.max(window.lastIndexOf(", "), window.lastIndexOf("; "));
+    const sp = window.lastIndexOf(" ");
+    cut = comma > max * 0.5 ? comma + 1 : sp > max * 0.5 ? sp : max;
+  }
+  const head = t.slice(0, cut).trimEnd();
+  const rest = t.slice(cut).trimStart();
+  if (rest.length < minRest) return { head: t, rest: "" };
+  return { head, rest };
+}
+
+/** Animaux affichés et nombre replié derrière « +N ». */
+export function petsShown<T>(pets: T[], expanded: boolean, visible: number = PETS_VISIBLE): { shown: T[]; hidden: number } {
+  if (expanded || pets.length <= visible) return { shown: pets, hidden: 0 };
+  return { shown: pets.slice(0, visible), hidden: pets.length - visible };
+}

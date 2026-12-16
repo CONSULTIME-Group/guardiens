@@ -26,7 +26,7 @@ import { petSpeciesLabel, petActivityLabel, petWalkLabel, petAloneLabel } from "
 import { homeListingArea } from "@/lib/homeListingPlace";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
-import { sitAsks } from "@/lib/fiche1";
+import { clipAtSentence, petsShown, sitAsks } from "@/lib/fiche1";
 import LookFold from "@/components/look/LookFold";
 import { queElide } from "@/lib/elision";
 
@@ -178,6 +178,9 @@ const PublicSitView = ({
   applicationsFull = false,
 }: Props) => {
   const [openPet, setOpenPet] = useState<PetLike | null>(null);
+  // Lot FICHE1d : consignes longues et nombreux animaux dépliés sur place.
+  const [expectationsOpen, setExpectationsOpen] = useState(false);
+  const [allPetsOpen, setAllPetsOpen] = useState(false);
   const { t } = useTranslation();
   const { sitter: viewerSitter } = useViewerSitterForAffinity();
   const allPhotos: string[] = (property?.photos || []).filter(Boolean);
@@ -347,7 +350,27 @@ const PublicSitView = ({
                         {expectationsText && (
                           <>
                             <p className="m-0 mt-1 text-[13px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">{`Ce ${queElide(ownerName)} attend`}</p>
-                            <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground">{expectationsText}</p>
+                            {(() => {
+                              const { head, rest } = clipAtSentence(expectationsText);
+                              return (
+                                <>
+                                  <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground" data-testid="fiche1d-expectations">
+                                    {rest && !expectationsOpen ? `${head.replace(/[,;]\s*$/, "")}\u00a0…` : expectationsText}
+                                  </p>
+                                  {rest && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setExpectationsOpen((o) => !o)}
+                                      aria-expanded={expectationsOpen}
+                                      className="inline-flex min-h-[44px] items-center self-start text-[17px] font-semibold text-primary underline-offset-4 hover:underline"
+                                      data-testid="fiche1d-read-more"
+                                    >
+                                      {expectationsOpen ? "Réduire" : "Lire la suite"}
+                                    </button>
+                                  )}
+                                </>
+                              );
+                            })()}
                           </>
                         )}
                       </div>
@@ -437,7 +460,7 @@ const PublicSitView = ({
                     {pets.length === 1 ? "L'animal" : "Les animaux"}
                   </p>
                   <div className="flex flex-wrap gap-3">
-                    {pets.map((pet) => (
+                    {petsShown(pets, allPetsOpen).shown.map((pet) => (
                       <button key={pet.id} type="button" onClick={() => setOpenPet(pet)} className="flex w-[84px] flex-col items-center gap-1.5" aria-label={t("sit_detail.pet_sheet_aria", { name: pet.name })}>
                         {pet.photo_url ? (
                           <img src={avatarImageUrl(pet.photo_url, 144)} alt="" loading="lazy" className="h-[72px] w-[72px] rounded-full object-cover" />
@@ -448,6 +471,20 @@ const PublicSitView = ({
                         <span className="text-[14px] text-muted-foreground">{petSpeciesLabel(pet.species) ?? ""}</span>
                       </button>
                     ))}
+                    {petsShown(pets, allPetsOpen).hidden > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setAllPetsOpen(true)}
+                        className="flex w-[84px] flex-col items-center gap-1.5"
+                        aria-label={`Voir les ${pets.length} animaux`}
+                        data-testid="fiche1d-more-pets"
+                      >
+                        <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-primary/30 bg-primary/10 font-heading text-[22px] font-semibold text-primary">
+                          +{petsShown(pets, allPetsOpen).hidden}
+                        </span>
+                        <span className="text-[15px] font-semibold text-primary">Voir tous</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
