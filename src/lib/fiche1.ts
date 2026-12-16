@@ -212,3 +212,37 @@ export function petsShown<T>(pets: T[], expanded: boolean, visible: number = PET
   if (expanded || pets.length <= visible + 1) return { shown: pets, hidden: 0 };
   return { shown: pets.slice(0, visible), hidden: pets.length - visible };
 }
+
+/**
+ * Lot FICHE1f (16/12/2026, recette de FICHE1e : carte de Siros à 990 px, mot de
+ * 690 signes entier et consignes de 417 signes sous le seuil) : un seul plafond
+ * pour le mot et les consignes ensemble, coupé en fin de phrase.
+ */
+export const OWNER_TEXT_BUDGET = 500;
+/** Sous ce nombre de signes restants, les consignes ne commencent pas : elles attendent « Lire la suite ». */
+const EXPECTATIONS_MIN_HEAD = 120;
+
+export interface OwnerTextClip {
+  /** Mot du propriétaire affiché replié (entier ou coupé). */
+  owner: string;
+  ownerCut: boolean;
+  /** Consignes affichées repliées : "" si elles attendent « Lire la suite ». */
+  expectations: string;
+  expectationsCut: boolean;
+  hasMore: boolean;
+}
+
+export function clipOwnerTexts(ownerText: string, expectationsText: string, budget: number = OWNER_TEXT_BUDGET, minRest: number = EXPECTATIONS_MIN_REST): OwnerTextClip {
+  const o = ownerText.trim();
+  const e = expectationsText.trim();
+  if (o.length + e.length <= budget + minRest) {
+    return { owner: o, ownerCut: false, expectations: e, expectationsCut: false, hasMore: false };
+  }
+  if (o.length >= budget - EXPECTATIONS_MIN_HEAD) {
+    const { head, rest } = clipAtSentence(o, budget, minRest);
+    const ownerCut = rest.length > 0;
+    return { owner: head, ownerCut, expectations: "", expectationsCut: e.length > 0, hasMore: ownerCut || e.length > 0 };
+  }
+  const { head, rest } = clipAtSentence(e, budget - o.length, minRest);
+  return { owner: o, ownerCut: false, expectations: head, expectationsCut: rest.length > 0, hasMore: rest.length > 0 };
+}
