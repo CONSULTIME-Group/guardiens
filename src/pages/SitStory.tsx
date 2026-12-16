@@ -11,6 +11,7 @@ import { Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,7 +23,7 @@ import { PET_SPECIES_LABELS } from "@/lib/petLabels";
 import {
   ACTIVITY_CHOICES, ALONE_CHOICES, CAR_CHOICES, CARE_CHOICES, ENVIRONMENTS, HANDOVER_CHOICES, MEAL_CHOICES,
   PLACE_EQUIPMENTS, TASK_CHOICES, WALK_CHOICES,
-  answeredCount, composeHouseLine, composeRoutine, emptyAnswers, planStory,
+  answeredCount, answeredLine, composeHouseLine, composeRoutine, emptyAnswers, planStory,
   type StoryAnswers, type StoryPet, type StoryPlan,
 } from "@/lib/sitStory";
 import type { EnvKey } from "@/lib/environments";
@@ -103,6 +104,13 @@ const SitStory = () => {
   const [edited, setEdited] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const seenRef = useRef(false);
+  // DEP4b : écran de tâche, sans barre du bas (même règle que l'express).
+  useHideBottomNav(true);
+  useEffect(() => {
+    const prev = document.title;
+    document.title = "Racontez la journée | Guardiens";
+    return () => { document.title = prev; };
+  }, []);
 
   useEffect(() => {
     if (!user || !id) return;
@@ -335,9 +343,12 @@ const SitStory = () => {
     const nextLabel = last ? primaryLabel : `Suivant : ${SCREEN_TITLES[screens[screen + 1]]}`;
     const heading = current === "animaux" ? `Racontez la journée de ${namesLine}` : current === "maison" ? "Votre maison, en quelques touches" : "Pendant la garde";
     return (
-      <div className="min-h-[100dvh] bg-background pb-[calc(9rem+var(--bottom-nav-h,0px))]" data-testid="sit-story" data-screen={current}>
+      <div className="min-h-[100dvh] bg-background pb-32" data-testid="sit-story" data-screen={current}>
         <main className="mx-auto w-full max-w-[640px] space-y-4 px-4 pt-4">
-          {eyebrow}
+          <div className="flex items-center justify-between gap-3">
+            {eyebrow}
+            <button type="button" data-testid="story-later" className="min-h-11 shrink-0 text-[15px] text-muted-foreground underline underline-offset-4" onClick={later}>Plus tard</button>
+          </div>
           {screens.length > 1 && (
             <div className="space-y-1.5" aria-hidden>
               <div className="flex gap-1.5">{screens.map((s, i) => <span key={s} className={`h-[5px] flex-1 rounded ${i <= screen ? "bg-primary" : "bg-border"}`} />)}</div>
@@ -350,14 +361,13 @@ const SitStory = () => {
           {byScreen[current]}
           {last && preview}
         </main>
-        <footer className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] z-40 border-t border-border bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur" data-testid="story-footer">
+        <footer className="fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] z-40 border-t border-border bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur" data-testid="story-footer">
           <div className="mx-auto w-full max-w-[640px] space-y-1.5">
-            {done > 0 && <p className="text-center text-[14px] text-foreground/80" data-testid="story-count">{done} {done > 1 ? "réponses" : "réponse"} · ajoutées à votre annonce</p>}
+            {done > 0 && <p className="text-center text-[13px] text-foreground/75" data-testid="story-count">{answeredLine(done)}</p>}
             <Button type="button" className="h-[50px] w-full rounded-full text-[16px]" disabled={saving} {...pinceauProps(nextLabel)}
               onClick={() => { if (last) void save(); else { setScreen(screen + 1); window.scrollTo({ top: 0 }); } }}>
               {saving ? "Enregistrement…" : nextLabel}
             </Button>
-            <button type="button" className="flex min-h-11 w-full items-center justify-center text-[15px] text-muted-foreground underline underline-offset-4" onClick={later}>Plus tard</button>
           </div>
         </footer>
       </div>
@@ -373,7 +383,7 @@ const SitStory = () => {
             {plan.screens.includes("animaux") ? `Racontez la journée de ${namesLine}` : "Racontez la garde et votre maison"}
           </h1>
           <p className="text-[17px] text-foreground/80">Vos réponses restent sur votre profil, pour toutes vos prochaines annonces.</p>
-          <div className="columns-2 gap-4 xl:columns-3 [&>section]:mb-4 [&>section]:break-inside-avoid">
+          <div className="columns-1 gap-4 lg:columns-2 [&>section]:mb-4 [&>section]:break-inside-avoid">
             {[...byScreen.animaux, ...byScreen.maison, ...byScreen.garde]}
           </div>
           <div className="flex items-center gap-6 pb-10">
@@ -381,7 +391,7 @@ const SitStory = () => {
               {saving ? "Enregistrement…" : primaryLabel}
             </Button>
             <button type="button" className="text-[16px] text-muted-foreground underline underline-offset-4" onClick={later}>Plus tard</button>
-            {done > 0 && <span className="text-[15px] text-foreground/70" data-testid="story-count">{done} {done > 1 ? "réponses" : "réponse"}</span>}
+            {done > 0 && <span className="text-[15px] text-foreground/70" data-testid="story-count">{answeredLine(done)}</span>}
           </div>
         </div>
         <aside className="sticky top-6 self-start space-y-3 rounded-[22px] border border-border bg-card p-5">

@@ -11,6 +11,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   sits: "Mes annonces",
   create: "Nouvelle annonce",
   edit: "Modifier",
+  raconter: "La journée",
   messages: "Messages",
   notifications: "Notifications",
   "petites-missions": "Conseils & coups de main",
