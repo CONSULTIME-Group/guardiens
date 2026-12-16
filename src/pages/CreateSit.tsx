@@ -2,6 +2,7 @@ import { presenceExpectedLabel } from "@/lib/profileMatchingOptions";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { invalidateMySits } from "@/lib/dashboardShared";
 import { getAppQueryClient } from "@/lib/appQueryClient";
+import { storyTarget } from "@/lib/sitStoryRoute";
 import { afterPublishTarget, isDesktopViewport } from "@/lib/afterPublish";
 import { clearPublishIntent } from "@/lib/postOnboardingIntent";
 import { Suspense, useState, useEffect, useRef, useCallback, type MouseEvent as ReactMouseEvent } from "react";
@@ -2145,7 +2146,9 @@ const CreateSit = () => {
       if (!target.startsWith("/dashboard")) {
         toast({ title: "Annonce publiée", description: "Les gardiens peuvent maintenant postuler." });
       }
-      navigate(target);
+      // Lot DEP4 : « Racontez la journée » juste après la publication ; la page
+      // passe d'elle-même à la suite quand tout est déjà connu.
+      navigate(storyTarget(sitId, target));
     } catch (err: any) {
       // Le texte renvoyé par la base est technique et en anglais : il reste en
       // console, l'utilisateur reçoit une phrase compréhensible.
