@@ -623,7 +623,7 @@ const ApplicationModal = ({
         {lookPhone ? (
           <DialogHeader className="pr-8 text-left">
             <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">Postuler</p>
-            <DialogTitle className="font-heading text-[28px] font-semibold leading-tight">Votre message à {ownerName}</DialogTitle>
+            <DialogTitle className="font-heading text-[28px] font-semibold leading-tight">Votre candidature à {ownerName}</DialogTitle>
             <DialogDescription className="text-[17px] leading-relaxed text-foreground/85">
               {ownerName} le lit avec votre profil. Une rencontre avant la garde reste possible si vous le souhaitez tous les deux.
             </DialogDescription>

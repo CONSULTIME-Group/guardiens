@@ -529,7 +529,7 @@ const PublicSitView = ({
                     className="self-start min-h-[44px] text-[17px] font-semibold text-primary underline-offset-4 hover:underline"
                     data-testid="fiche1-asks-add"
                   >
-                    Les ajouter à ma candidature
+                    Postuler avec ces questions
                   </button>
                 </section>
               )}

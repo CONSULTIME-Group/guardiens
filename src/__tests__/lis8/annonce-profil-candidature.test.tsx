@@ -75,7 +75,7 @@ describe("LIS8 · candidature au téléphone", () => {
   });
   it("écran plein au prénom, Alma en lien, aperçu replié, un bouton peint, sans « Annuler »", () => {
     const src = read("src/components/sits/ApplicationModal.tsx");
-    expect(src).toContain("Votre message à {ownerName}");
+    expect(src).toContain("Votre candidature à {ownerName}");
     expect(src).toContain('data-testid="application-look-alma"');
     expect(src).toContain('<LookFold id="apercu"');
     expect(src).toContain('pinceauProps("Envoyer ma candidature")');
