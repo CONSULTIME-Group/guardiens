@@ -35,6 +35,7 @@ import { afterReplyTarget, isDesktopViewport, noticeFirstName } from "@/lib/afte
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
+import { otherCandidatesNotice, ACCEPT_UNDO_LINE } from "@/lib/acceptCopy";
 
 const AFFINITY_COLUMNS =
   "user_id, experience_years, life_pace, lifestyle, availability_during, has_vehicle, has_license, languages, interests, work_during_sit, sensitivities, animal_types, sitter_type, travels_with_children, travels_with_own_animals, special_animal_skills, farm_animals_ok";
@@ -335,7 +336,7 @@ export default function ApplicationDetail() {
           <DialogHeader>
             <DialogTitle className="font-heading">Choisir {displayName} pour cette garde ?</DialogTitle>
             <DialogDescription>
-              La garde sera confirmée avec {displayName}, et les autres candidats seront prévenus.
+              La garde sera confirmée avec {displayName}. {otherCandidatesNotice()} {ACCEPT_UNDO_LINE}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

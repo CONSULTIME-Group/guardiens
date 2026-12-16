@@ -106,6 +106,7 @@ import SitImmersiveContent from "./SitImmersiveContent";
 import ReviewsTab from "./tabs/ReviewsTab";
 import type { SitData } from "./types";
 import ClosedSitOwnerNotice from "@/components/sits/owner/ClosedSitOwnerNotice";
+import { otherCandidatesNotice, ACCEPT_UNDO_LINE } from "@/lib/acceptCopy";
 
 interface OwnerGalleryPhoto {
   id: string;
@@ -964,7 +965,7 @@ const OwnerSitView = ({
               <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3" data-testid="found-onplatform-picker">
                 <p className="font-heading text-base text-foreground">Avec qui la garde se fait-elle ?</p>
                 <p className="text-xs text-muted-foreground">
-                  Choisissez la personne retenue : la garde est confirmée et l'annonce reste active.
+                  Choisissez la personne retenue : la garde est confirmée. {otherCandidatesNotice()} {ACCEPT_UNDO_LINE}
                 </p>
                 <ul className="space-y-2">
                   {platformCandidates.map((c) => (

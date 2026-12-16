@@ -69,6 +69,14 @@ interface Options {
   onAccordClosed?: () => void;
 }
 
+
+/** Lot REJ1 : « Karine a choisi une autre personne pour « … ». Merci pour votre candidature. » */
+export function otherChosenMessage(ownerFirstName: string | null | undefined, sitTitle: string | null | undefined): string {
+  const who = (ownerFirstName ?? "").trim() || "Le propriétaire";
+  const what = (sitTitle ?? "").trim() || "sa garde";
+  return `${who} a choisi une autre personne pour « ${what} ». Merci pour votre candidature.`;
+}
+
 export function useAcceptApplication(options: Options = {}) {
   const { user } = useAuth();
   const [accepting, setAccepting] = useState(false);
@@ -192,7 +200,8 @@ export function useAcceptApplication(options: Options = {}) {
             await supabase.from("messages").insert({
               conversation_id: rejConv.id,
               sender_id: user.id,
-              content: `Le propriétaire a choisi un autre gardien pour cette garde. Merci pour votre candidature !`,
+              // Lot REJ1 : même phrase que la notification (notify_application_rejected).
+              content: otherChosenMessage(ownerFirst, sitTitle),
               is_system: true,
             });
             await supabase
@@ -204,7 +213,7 @@ export function useAcceptApplication(options: Options = {}) {
             templateName: "application-declined",
             recipientUserId: rejectedSitterId,
             idempotencyKey: `app-declined-auto-${sitId}-${rejectedSitterId}`,
-            templateData: { sitTitle },
+            templateData: { sitTitle, declineReason: "other_chosen" },
           }).catch(() => {});
         }
 

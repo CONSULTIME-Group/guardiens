@@ -62,6 +62,11 @@ const systemMessageText = (
     else if (/^la garde est confirm[ée]e/i.test(raw) || /^vous avez [ée]t[ée] choisi/i.test(raw)) action = "candidature_acceptee";
     else if (/le guide de la maison est disponible/i.test(raw)) action = "guide_available";
     else if (/le propri[ée]taire a choisi un autre gardien/i.test(raw)) action = "other_sitter_chosen";
+    // Lot REJ1 : « Karine a choisi une autre personne pour « … ». » ; le gardien lit le texte tel quel.
+    else if (/a choisi une autre personne pour/i.test(raw)) {
+      if (readerRole === "gardien") return raw;
+      action = "other_person_chosen";
+    }
     else if (/votre candidature a [ée]t[ée] d[ée]clin[ée]e/i.test(raw)) action = "candidature_declinee_owner";
     else if (/^la garde.*a [ée]t[ée] annul[ée]e par/i.test(raw)) action = "garde_annulee_generique";
     else if (/un avis a [ée]t[ée] laiss[ée]/i.test(raw)) action = "review_left";
@@ -125,6 +130,10 @@ const systemMessageText = (
     other_sitter_chosen: {
       proprio: "Vous avez choisi un autre gardien pour cette garde.",
       gardien: "Le propriétaire a choisi un autre gardien pour cette garde. Merci pour votre candidature.",
+    },
+    other_person_chosen: {
+      proprio: "Vous avez choisi une autre personne pour cette garde. Ce candidat a reçu un message.",
+      gardien: "",
     },
     review_left: {
       proprio: "Un avis a été déposé pour cette garde.",
