@@ -9220,6 +9220,62 @@ export type Database = {
           },
         ]
       }
+      sit_end_checks: {
+        Row: {
+          answer: string
+          answered_at: string
+          id: string
+          new_end_date: string | null
+          new_start_date: string | null
+          role: string
+          sit_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          answered_at?: string
+          id?: string
+          new_end_date?: string | null
+          new_start_date?: string | null
+          role: string
+          sit_id: string
+          user_id: string
+        }
+        Update: {
+          answer?: string
+          answered_at?: string
+          id?: string
+          new_end_date?: string | null
+          new_start_date?: string | null
+          role?: string
+          sit_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sit_end_checks_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sit_end_checks_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sit_end_checks_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sit_invitations: {
         Row: {
           created_at: string
@@ -13450,6 +13506,15 @@ export type Database = {
         Args: { _new_email: string; _user_id: string }
         Returns: Json
       }
+      answer_sit_end_check: {
+        Args: {
+          p_answer: string
+          p_end?: string
+          p_sit: string
+          p_start?: string
+        }
+        Returns: Json
+      }
       application_completion_allowed: {
         Args: { p_completion: number }
         Returns: boolean
@@ -15489,6 +15554,10 @@ export type Database = {
       signup_source_insert: {
         Args: { p: Json; p_user_id: string; p_via: string }
         Returns: boolean
+      }
+      sit_end_party: {
+        Args: { p_sit: string; p_user: string }
+        Returns: string
       }
       sit_is_reviewable: { Args: { p_sit_id: string }; Returns: boolean }
       sit_proposal_blockers: { Args: { p_sit_id: string }; Returns: string[] }
