@@ -461,8 +461,18 @@ export function parsePrefillDate(raw: string | null): string | null {
   return trimmed;
 }
 
+export const CREATE_SIT_DOC_TITLE = "Publier une annonce de garde | Guardiens";
+
 const CreateSit = () => {
   const { user, refreshProfile, switchRole } = useAuth();
+  // Lot DEP1 (16/12/2026) : l'onglet gardait le titre de /publier (« Que souhaitez-vous publier ? »).
+  useEffect(() => {
+    const previous = document.title;
+    document.title = CREATE_SIT_DOC_TITLE;
+    return () => {
+      document.title = previous;
+    };
+  }, []);
   // Lot X2 : un compte gardien qui enregistre une annonce reçoit l'espace propriétaire.
   const ownerSpaceAskedRef = useRef(false);
   const grantOwnerSpace = () => {

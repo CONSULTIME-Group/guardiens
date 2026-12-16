@@ -78,7 +78,7 @@ export default function ExpressDatesCard(p: Props) {
   const draftPhrase = expressDatesPhrase(draft.start, draft.end);
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5" data-testid="express-dates">
+    <section id="express-dates" className="scroll-mt-24 rounded-2xl border border-border bg-card p-5" data-testid="express-dates">
       <h2 className="font-heading text-[19px] text-foreground">Vos dates</h2>
 
       {phrase ? (

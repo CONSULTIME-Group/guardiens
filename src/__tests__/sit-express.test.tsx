@@ -126,13 +126,18 @@ describe("écran express", () => {
     expect(screen.getByTestId("express-date-inputs")).toBeTruthy();
     expect(screen.queryByTestId("express-dates-summary")).toBeNull();
   });
-  it("bouton désactivé tant qu'un bloquant reste, liste affichée", () => {
-    const { rerender } = render(<CreateSitExpress {...props({ blocking: [{ id: "photo", label: "Au moins une photo" } as any] })} />);
+  it("lot DEP2 : tant qu'un bloquant reste, le bouton mène au champ qui manque, une ligne dit quoi", () => {
+    const onPublish = vi.fn();
+    const { rerender } = render(<CreateSitExpress {...props({ onPublish, blocking: [{ id: "photo", label: "Au moins une photo" } as any] })} />);
     const btn = screen.getByText("Publier mon annonce").closest("button")!;
-    expect(btn.disabled).toBe(true);
-    expect(screen.getByTestId("express-blockers").textContent).toContain("Une photo de chez vous");
-    rerender(<CreateSitExpress {...props()} />);
-    expect(screen.getByText("Publier mon annonce").closest("button")!.disabled).toBe(false);
+    expect(btn.disabled).toBe(false);
+    expect(btn.getAttribute("data-blocked")).toBe("true");
+    expect(screen.getByTestId("express-blockers").textContent).toBe("Il manque : une photo de chez vous");
+    fireEvent.click(btn);
+    expect(onPublish).not.toHaveBeenCalled();
+    rerender(<CreateSitExpress {...props({ onPublish })} />);
+    fireEvent.click(screen.getByText("Publier mon annonce").closest("button")!);
+    expect(onPublish).toHaveBeenCalledTimes(1);
   });
   it("lien discret vers le formulaire détaillé, avec enregistrement délégué", () => {
     const onSwitchToSteps = vi.fn();

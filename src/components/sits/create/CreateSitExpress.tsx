@@ -14,6 +14,7 @@ import ExpressDatesCard from "./ExpressDatesCard";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics";
 import { MAX_TITLE_LENGTH, type PublishBlocker } from "@/lib/sitPublishRules";
 import {
   EXPRESS_PERIOD_HEADER, alreadyFilledPhrase, housingLabel, joinPetNames,
@@ -60,12 +61,37 @@ export interface CreateSitExpressProps {
 
 /** Libellés du pied alignés sur les champs de l'écran express. */
 export function expressBlockerLabel(b: PublishBlocker): string {
-  if (b.id === "desc-reason") return "Pourquoi vous partez : quelques mots de plus";
-  if (b.id === "desc-expectations") return "Ce que vous attendez du gardien : quelques mots de plus";
+  if (b.id === "desc-reason") return "Quelques mots de plus sur votre départ";
+  if (b.id === "desc-expectations") return "Quelques mots de plus sur vos attentes";
   if (b.id === "title") return "Titre";
   if (b.id === "dates") return "Vos dates";
   if (b.id === "photo") return "Une photo de chez vous";
   return b.label;
+}
+
+/**
+ * Lot DEP2 (16/12/2026, audit claude/lots/audit-depot-annonce-16-decembre-2026.md) :
+ * champ visé par chaque bloquant. Un toucher sur « Publier mon annonce » quand
+ * il manque quelque chose amène à ce champ (le bouton reste lisible, jamais
+ * pâle comme un bouton cassé).
+ */
+export const EXPRESS_BLOCKER_TARGET: Record<string, string> = {
+  photo: "express-photo",
+  dates: "express-dates",
+  "date-past": "express-dates",
+  "date-error": "express-dates",
+  title: "express-title",
+  "title-long": "express-title",
+  "desc-reason": "express-reason",
+  "desc-expectations": "express-expect",
+  "desc-two-fields": "express-reason",
+};
+
+/** Ligne unique du pied : « Il manque : vos dates, une photo de chez vous ». */
+export function expressMissingLine(labels: string[]): string {
+  if (labels.length === 0) return "";
+  const lower = labels.map((l) => l.charAt(0).toLowerCase() + l.slice(1));
+  return `Il manque : ${lower.join(", ")}`;
 }
 
 /** L'erreur de dates s'affiche déjà sous les dates : jamais une seconde fois dans le pied. */
@@ -74,14 +100,23 @@ const DATE_ERROR_IDS = new Set(["date-past", "date-error"]);
 // Lot L5 : jour du calendrier de l'appareil, comme le formulaire (PUB1).
 const today = () => localTodayIso();
 
-const Card = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <section className={cn("rounded-2xl border border-border bg-card p-5", className)}>{children}</section>
+const Card = ({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) => (
+  <section id={id} className={cn("scroll-mt-24 rounded-2xl border border-border bg-card p-5", className)}>{children}</section>
 );
 
 const CreateSitExpress = (p: CreateSitExpressProps) => {
   useHideBottomNav(true);
   const cameraRef = useRef<HTMLInputElement>(null);
   const footerBlockers = p.blocking.filter((b) => !(p.dateError && DATE_ERROR_IDS.has(b.id)));
+  const goToFirstBlocker = () => {
+    const first = p.blocking[0];
+    const id = first ? EXPRESS_BLOCKER_TARGET[first.id] : null;
+    const el = id ? document.getElementById(id) : null;
+    trackEvent("sit_publish_blocked", { metadata: { flow: "express", blockers: p.blocking.map((b) => b.id), target: id } });
+    if (!el) return;
+    el.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+  };
   const galleryRef = useRef<HTMLInputElement>(null);
   const names = joinPetNames(p.pets);
   const pickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -91,7 +126,7 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
   };
 
   return (
-    <div className="min-h-screen min-w-0 bg-background pb-[calc(12rem+env(safe-area-inset-bottom))]" data-testid="sit-express">
+    <div className="min-h-screen min-w-0 bg-background pb-[calc(8rem+env(safe-area-inset-bottom))]" data-testid="sit-express">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
         <button type="button" onClick={p.onBack} aria-label="Retour" className="flex h-[44px] w-[44px] items-center justify-center rounded-full hover:bg-muted">
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
@@ -120,7 +155,7 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
         )}
 
         {/* Bloc 1 : photo */}
-        <Card>
+        <Card id="express-photo">
           <h2 className="font-heading text-[19px] text-foreground">Une photo de chez vous</h2>
           {p.photoUrl ? (
             <div className="mt-3 flex items-center gap-3" data-testid="express-photo-done">
@@ -196,22 +231,12 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
             {p.postalCode && <li>Code postal {p.postalCode}</li>}
           </ul>
         </section>
-      </main>
-
-      <footer className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] z-40 md:bottom-[var(--cookie-banner-h,0px)] border-t border-border bg-background/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-        <div className="mx-auto w-full max-w-[640px]">
-          {footerBlockers.length > 0 && (
-            <ul className="mb-2 space-y-0.5 text-[13.5px] text-muted-foreground" data-testid="express-blockers">
-              {footerBlockers.map((b) => <li key={b.id}>{expressBlockerLabel(b)}</li>)}
-            </ul>
-          )}
-          <Button type="button" variant={p.publishedSitId ? "outline" : "default"} className="h-[50px] w-full rounded-full text-[16px]" disabled={p.blocking.length > 0 || p.publishing} onClick={p.onPublish}>
-            {p.publishing ? "Publication en cours…" : p.publishedSitId ? "Publier une autre annonce" : "Publier mon annonce"}
-          </Button>
+        {/* Lot DEP2 : hors de la barre fixée, qui garde ce qui manque et le bouton. */}
+        <div className="pb-2 text-center">
           <a
             href={p.stepsHref}
             data-testid="express-switch-to-steps"
-            className="mt-1 flex min-h-11 w-full items-center justify-center text-center text-[13px] text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            className="flex min-h-11 w-full items-center justify-center text-center text-[14px] text-muted-foreground underline underline-offset-4 hover:text-foreground"
             onClick={(event) => {
               event.preventDefault();
               p.onSwitchToSteps();
@@ -220,6 +245,27 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
             Je préfère remplir mon annonce en détail
           </a>
           <p className="mt-1 text-center text-[13px] text-muted-foreground">Publier est gratuit. Les gardiens vous écrivent, et c'est vous qui choisissez.</p>
+        </div>
+      </main>
+
+      <footer className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] z-40 md:bottom-[var(--cookie-banner-h,0px)] border-t border-border bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur" data-testid="express-footer">
+        <div className="mx-auto w-full max-w-[640px]">
+          {footerBlockers.length > 0 && !p.publishedSitId && (
+            <p id="express-blockers-line" className="mb-1.5 text-center text-[14px] font-medium text-foreground/80" data-testid="express-blockers">
+              {expressMissingLine(footerBlockers.map(expressBlockerLabel))}
+            </p>
+          )}
+          <Button
+            type="button"
+            variant={p.publishedSitId ? "outline" : "default"}
+            className="h-[50px] w-full rounded-full text-[16px]"
+            disabled={p.publishing}
+            aria-describedby={footerBlockers.length > 0 ? "express-blockers-line" : undefined}
+            onClick={p.blocking.length > 0 && !p.publishedSitId ? goToFirstBlocker : p.onPublish}
+            data-blocked={p.blocking.length > 0 ? "true" : undefined}
+          >
+            {p.publishing ? "Publication en cours…" : p.publishedSitId ? "Publier une autre annonce" : "Publier mon annonce"}
+          </Button>
         </div>
       </footer>
     </div>
