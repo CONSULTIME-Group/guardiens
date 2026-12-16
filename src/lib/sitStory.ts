@@ -185,7 +185,10 @@ export function answeredCount(plan: StoryPlan, a: StoryAnswers): number {
     if (q.care && p.care) n++;
   }
   if (plan.meals && a.meals) n++;
-  if (plan.environments && a.environments.length) n++;
+  // Les environnements repris du profil comptent seulement une fois changés.
+  const sameAsKnown = a.environments.length === plan.knownEnvironments.length
+    && a.environments.every((k) => plan.knownEnvironments.includes(k));
+  if (plan.environments && a.environments.length && !(plan.knownEnvironments.length && sameAsKnown)) n++;
   if (plan.equipments && a.equipments.length) n++;
   if (plan.car && a.car !== undefined) n++;
   if (plan.tasks && a.tasks.length) n++;
@@ -258,4 +261,9 @@ export function composeHouseLine(a: StoryAnswers): string {
   if (a.car === true) line = line ? `${line}. Une voiture est indispensable` : "Une voiture est indispensable";
   if (a.car === false) line = line ? `${line}. Tout se fait à pied ou en bus` : "Tout se fait à pied ou en bus";
   return line ? `La maison : ${line}.` : "";
+}
+
+/** Ligne du compteur : « 1 réponse ajoutée », « 3 réponses ajoutées ». */
+export function answeredLine(n: number): string {
+  return n > 1 ? `${n} réponses ajoutées` : `${n} réponse ajoutée`;
 }

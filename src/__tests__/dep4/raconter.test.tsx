@@ -210,3 +210,26 @@ describe("DEP4, page « Racontez la journée »", () => {
     expect(screen.getByTestId("story-tasks")).toBeTruthy();
   });
 });
+
+describe("DEP4b, recette en ligne du 16/12", () => {
+  it("compteur accordé, environnements repris non comptés", async () => {
+    const { answeredLine, answeredCount, emptyAnswers: ea, planStory: ps } = await import("@/lib/sitStory");
+    expect(answeredLine(1)).toBe("1 réponse ajoutée");
+    expect(answeredLine(3)).toBe("3 réponses ajoutées");
+    const plan = ps({ ...base, sitEnvironments: [], ownerEnvironments: ["ville"] });
+    const a = ea(plan);
+    expect(a.environments).toEqual(["ville"]);
+    expect(answeredCount(plan, a)).toBe(0);
+    a.environments = ["ville", "mer"];
+    expect(answeredCount(plan, a)).toBe(1);
+  });
+  it("écran de tâche : sans barre du bas, titre d'onglet, fil d'Ariane lisible, deux colonnes au plus", () => {
+    const src = readFileSync("src/pages/SitStory.tsx", "utf8");
+    expect(src).toContain("useHideBottomNav(true)");
+    expect(src).toContain('"Racontez la journée | Guardiens"');
+    expect(src).toContain('data-testid="story-later"');
+    expect(src).toContain("lg:columns-2");
+    expect(src).not.toContain("xl:columns-3");
+    expect(readFileSync("src/components/layout/Breadcrumbs.tsx", "utf8")).toContain('raconter: "La journée"');
+  });
+});
