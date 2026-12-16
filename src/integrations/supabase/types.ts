@@ -130,6 +130,63 @@ export type Database = {
         }
         Relationships: []
       }
+      accept_choice_log: {
+        Row: {
+          application_id: string
+          created_at: string
+          id: string
+          kind: string
+          sit_id: string
+          txid: number
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          sit_id: string
+          txid?: number
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          sit_id?: string
+          txid?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accept_choice_log_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accept_choice_log_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accept_choice_log_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accept_choice_log_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       account_deletion_requests: {
         Row: {
           cancelled_at: string | null
@@ -12935,6 +12992,7 @@ export type Database = {
         Args: { p_decline_others?: boolean; p_response_id: string }
         Returns: Json
       }
+      accept_undo_deadline: { Args: { p_sit_id: string }; Returns: string }
       acquire_member_email_send_claim: {
         Args: { p_claim_key: string; p_owner_token: string }
         Returns: string
@@ -15605,6 +15663,10 @@ export type Database = {
       }
       unaccent: { Args: { "": string }; Returns: string }
       unaccent_immutable_safe: { Args: { txt: string }; Returns: string }
+      undo_accept_application: {
+        Args: { p_application_id: string }
+        Returns: Json
+      }
       unpublish_sit: {
         Args: { p_reason?: string; p_sit_id: string }
         Returns: number
