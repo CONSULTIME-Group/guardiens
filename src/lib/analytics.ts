@@ -130,6 +130,7 @@ export type EventType =
   | "review_next_dates_clicked"
   | "review_submit_blocked"
   | "review_next_dates_opened"
+  | "sit_end_check_answered"
   | "review_next_dates_publish"
   | "review_next_dates_proposed"
   | "review_next_dates_draft_incomplete"
