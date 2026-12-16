@@ -26,7 +26,7 @@ import { petSpeciesLabel, petActivityLabel, petWalkLabel, petAloneLabel } from "
 import { homeListingArea } from "@/lib/homeListingPlace";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
-import { clipAtSentence, petsShown, sitAsks } from "@/lib/fiche1";
+import { clipOwnerTexts, petsShown, sitAsks } from "@/lib/fiche1";
 import LookFold from "@/components/look/LookFold";
 import { queElide } from "@/lib/elision";
 
@@ -352,35 +352,38 @@ const PublicSitView = ({
                   </div>
                   {/* Lot FICHE1e : le texte du propriétaire passe sous la photo, sur toute la largeur de la carte. */}
                   {memberFull && (ownerText || expectationsText) && (
-                    <div className="flex basis-full flex-col gap-2" data-testid="fiche1-owner-text">
-                        {ownerText && <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground">«{"\u00a0"}{ownerText}{"\u00a0"}»</p>}
-                        {expectationsText && (
-                          <>
-                            <p className="m-0 mt-1 text-[13px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">{`Ce ${queElide(ownerName)} attend`}</p>
-                            {(() => {
-                              const { head, rest } = clipAtSentence(expectationsText);
-                              return (
-                                <>
-                                  <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground" data-testid="fiche1d-expectations">
-                                    {rest && !expectationsOpen ? `${head.replace(/[,;]\s*$/, "")}\u00a0…` : expectationsText}
-                                  </p>
-                                  {rest && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setExpectationsOpen((o) => !o)}
-                                      aria-expanded={expectationsOpen}
-                                      className="inline-flex min-h-[44px] items-center self-start text-[17px] font-semibold text-primary underline-offset-4 hover:underline"
-                                      data-testid="fiche1d-read-more"
-                                    >
-                                      {expectationsOpen ? "Réduire" : "Lire la suite"}
-                                    </button>
-                                  )}
-                                </>
-                              );
-                            })()}
-                          </>
-                        )}
-                      </div>
+                    (() => {
+                      // Lot FICHE1f : un seul plafond (OWNER_TEXT_BUDGET) pour le mot et les consignes.
+                      const clip = clipOwnerTexts(ownerText ?? "", expectationsText ?? "");
+                      const open = expectationsOpen || !clip.hasMore;
+                      const dots = (t: string) => `${t.replace(/[,;]\s*$/, "")}\u00a0…`;
+                      const ownerShown = open ? ownerText : clip.ownerCut ? dots(clip.owner) : clip.owner;
+                      const expShown = open ? expectationsText : clip.expectationsCut && clip.expectations ? dots(clip.expectations) : clip.expectations;
+                      return (
+                        <div className="flex basis-full flex-col gap-2" data-testid="fiche1-owner-text">
+                          {ownerShown && <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground">«{"\u00a0"}{ownerShown}{"\u00a0"}»</p>}
+                          {expShown && (
+                            <>
+                              <p className="m-0 mt-1 text-[13px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">{`Ce ${queElide(ownerName)} attend`}</p>
+                              <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground" data-testid="fiche1d-expectations">
+                                {expShown}
+                              </p>
+                            </>
+                          )}
+                          {clip.hasMore && (
+                            <button
+                              type="button"
+                              onClick={() => setExpectationsOpen((o) => !o)}
+                              aria-expanded={expectationsOpen}
+                              className="inline-flex min-h-[44px] items-center self-start text-[17px] font-semibold text-primary underline-offset-4 hover:underline"
+                              data-testid="fiche1d-read-more"
+                            >
+                              {expectationsOpen ? "Réduire" : "Lire la suite"}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })()
                   )}
                 </div>
               )}
