@@ -101,7 +101,8 @@ describe("LIS6 · coup de main, étape 1", () => {
     expect(src).toContain('data-testid="need-step1-look"');
     expect(src).toContain("LOOK_NEED_CHIPS.map");
     expect(src).toContain("{almaOpen ? (");
-    expect(src).toContain("!(lookPhone && step === 1) && (");
+    // Lot DEP-E1 : au téléphone, plus aucune barre collante ; l'avancement vit dans la page.
+    expect(src).toContain("canPublish) && !lookPhone && (");
     expect(src).toContain("pickedCategory ?? inferMissionCategory(title, description)");
   });
 });

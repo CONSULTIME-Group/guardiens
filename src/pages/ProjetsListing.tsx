@@ -326,7 +326,7 @@ const ProjetsListing = () => {
                 </Button>
               )}
               <Link to="/projets/publier" className="text-sm font-medium underline underline-offset-4 text-foreground/80">
-                Publier mon projet
+                Proposer mon chantier
               </Link>
             </div>
           </section>
@@ -337,16 +337,16 @@ const ProjetsListing = () => {
         ) : (
           <section className="rounded-[2rem] border border-border bg-muted/50 p-8 md:p-12 max-w-3xl">
             <h2 className="font-heading text-2xl md:text-3xl font-bold mb-4 text-foreground">
-              Portez le premier projet
+              Lancez le premier chantier
             </h2>
             <p className="text-base leading-relaxed text-foreground/85 mb-6">
-              Vous avez un projet en tête et l'envie de le mener avec d'autres : décrivez ce que vous voulez
-              réaliser, où et quand.
+              Une haie à planter, un abri à monter, un verger à remettre en état : décrivez ce que vous voulez
+              réaliser avec d'autres, où et quand.
             </p>
             <div className="flex flex-wrap items-center gap-4">
               {/* Lot LIS12 : au téléphone, le bouton peint de l'en-tête suffit ; celui-ci passe en lavis. */}
               <Link to="/projets/publier">
-                <Button className="rounded-full" {...(lookPhone ? lavisProps() : {})}>Publier mon projet</Button>
+                <Button className="rounded-full" {...(lookPhone ? lavisProps() : {})}>Proposer mon chantier</Button>
               </Link>
               <Link to={GUIDE_URL} className="text-sm font-medium underline underline-offset-4 text-foreground/80">
                 Lire comment se prépare un projet participatif

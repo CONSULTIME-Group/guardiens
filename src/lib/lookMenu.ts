@@ -91,7 +91,7 @@ export function buildLookMenu({ role, userId, outingsOpen, rewardsOpen, isAdmin 
       sub: "Associations du coin et chantiers participatifs",
       children: [
         { to: "/associations", label: "Associations" },
-        { to: "/projets", label: "Projets", beta: true },
+        { to: "/projets", label: "Chantiers", beta: true },
       ],
     },
   );

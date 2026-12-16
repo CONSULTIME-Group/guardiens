@@ -9,8 +9,9 @@ import { PUBLISH_COPY, publishChoices, type PublishKind } from "@/lib/publishCho
 import spotChat from "@/assets/missions/spot-chat-480.webp";
 import spotBricolage from "@/assets/missions/spot-bricolage-480.webp";
 import spotJeux from "@/assets/missions/spot-jeux-480.webp";
+import spotVerger from "@/assets/missions/spot-verger-480.webp";
 
-const ART: Record<PublishKind, string> = { garde: spotChat, coup_de_main: spotBricolage, sortie: spotJeux };
+const ART: Record<PublishKind, string> = { garde: spotChat, coup_de_main: spotBricolage, sortie: spotJeux, chantier: spotVerger };
 
 /**
  * Lot SORT9 : le bouton « Publier » mène ici, dans les deux espaces.
@@ -33,10 +34,10 @@ const Publier = () => {
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-[30px] font-bold leading-tight">{PUBLISH_COPY.title}</h1>
         <p className="text-base leading-relaxed text-muted-foreground">
-          {choices.length === 3 ? PUBLISH_COPY.intro : PUBLISH_COPY.introTwo}
+          {choices.length === 4 ? PUBLISH_COPY.intro : PUBLISH_COPY.introThree}
         </p>
       </div>
-      <ul className="grid gap-3 md:grid-cols-3" data-testid="publish-choices">
+      <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-4" data-testid="publish-choices">
         {choices.map((c, index) => (
           <li key={c.kind}>
             <Link

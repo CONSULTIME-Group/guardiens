@@ -7,21 +7,23 @@ import { bottomNavFab, isFabHidden } from "@/lib/bottomNavFab";
 const read = (p: string) => readFileSync(p, "utf8");
 
 describe("les trois choix", () => {
+  // Lot DEP-E2 : la garde en tête dans les deux espaces, le chantier en quatrième choix.
   it("espace propriétaire : la garde en tête", () => {
-    expect(publishChoices("owner", true).map((c) => c.kind)).toEqual(["garde", "coup_de_main", "sortie"]);
+    expect(publishChoices("owner", true).map((c) => c.kind)).toEqual(["garde", "coup_de_main", "sortie", "chantier"]);
   });
-  it("espace gardien : le coup de main en tête, la garde reste proposée", () => {
-    expect(publishChoices("sitter", true).map((c) => c.kind)).toEqual(["coup_de_main", "sortie", "garde"]);
+  it("espace gardien : la garde en tête aussi", () => {
+    expect(publishChoices("sitter", true).map((c) => c.kind)).toEqual(["garde", "coup_de_main", "sortie", "chantier"]);
   });
   it("chaque choix mène à son formulaire", () => {
     expect(Object.fromEntries(publishChoices("owner", true).map((c) => [c.kind, c.to]))).toEqual({
       garde: "/sits/create",
       coup_de_main: "/petites-missions/creer",
       sortie: "/sorties/proposer",
+      chantier: "/projets/publier",
     });
   });
-  it("rubrique fermée : deux choix", () => {
-    expect(publishChoices("owner", false).map((c) => c.kind)).toEqual(["garde", "coup_de_main"]);
+  it("rubrique des sorties fermée : trois choix", () => {
+    expect(publishChoices("owner", false).map((c) => c.kind)).toEqual(["garde", "coup_de_main", "chantier"]);
   });
   it("textes affirmatifs, sans tiret long", () => {
     const all = [...Object.values(PUBLISH_COPY), ...publishChoices("owner", true).flatMap((c) => [c.eyebrow, c.title, c.text])].join(" ");

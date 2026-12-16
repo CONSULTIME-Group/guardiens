@@ -15,7 +15,7 @@ describe("LIS12 · sous-onglets de l'Entraide au téléphone", () => {
   });
   it("Chantiers : un seul bouton peint au téléphone", () => {
     const src = read("src/pages/ProjetsListing.tsx");
-    expect(src).toContain("{...(lookPhone ? lavisProps() : {})}>Publier mon projet");
+    expect(src).toContain("{...(lookPhone ? lavisProps() : {})}>Proposer mon chantier");
     expect(src).toContain("projets.length > 0 && !lookPhone && (");
   });
 });
