@@ -194,9 +194,12 @@ export default function NextDatesSheet({ open, onOpenChange, sourceSitId, userId
 
             {failure && <p className="text-[14px] text-destructive-text" data-testid="next-dates-failure">{failure}</p>}
 
-            <Button className="h-[52px] w-full rounded-full text-[16px]" disabled={busy} onClick={onContinue} data-testid="next-dates-continue" {...pinceauProps(label)}>
-              {busy ? "Envoi…" : label}
-            </Button>
+            {/* Lot FIN1b : bouton fixé au bas de la feuille (sous le pli à 390 px avec le mot). */}
+            <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-border bg-background px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3" data-testid="next-dates-footer">
+              <Button className="h-[52px] w-full rounded-full text-[16px]" disabled={busy} onClick={onContinue} data-testid="next-dates-continue" {...pinceauProps(label)}>
+                {busy ? "Envoi…" : label}
+              </Button>
+            </div>
           </div>
         )}
       </SheetContent>

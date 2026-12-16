@@ -67,3 +67,10 @@ describe("FIN1 : branchements", () => {
     expect(read("src/components/sits/ApplicationsList.tsx")).toMatch(/"completed" \|\| sitStatus === "archived" \? "Garde terminée"/);
   });
 });
+
+describe("FIN1b : bouton fixé au bas de la feuille", () => {
+  it("le bouton vit dans un pied collant", () => {
+    const sheet = read("src/components/review/NextDatesSheet.tsx");
+    expect(sheet).toMatch(/sticky bottom-0[^"]*" data-testid="next-dates-footer"/);
+  });
+});
