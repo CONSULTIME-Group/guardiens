@@ -1,6 +1,6 @@
 import WalkAfterSit from "@/components/walks/WalkAfterSit";
 import { useState, useEffect, useMemo } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { logger } from "@/lib/logger";
@@ -8,7 +8,9 @@ import { logger } from "@/lib/logger";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, ThumbsUp, ThumbsDown, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { formatFirstName } from "@/lib/formatFirstName";
+import { pinceauProps, lavisProps } from "@/lib/lookPreview";
 import StarRating from "@/components/reviews/StarRating";
 import { BadgeSelector } from "@/components/badges/BadgeSelector";
 import AlmaReviewDraftBubble from "@/components/ai/alma/AlmaReviewDraftBubble";
@@ -19,6 +21,10 @@ import { GOOGLE_REVIEW_URL } from "@/lib/constants";
 import { avatarImageUrl } from "@/lib/storageImage";
 import {
   isSitReviewable,
+  noteFromQuery,
+  takeReviewNote,
+  REVIEW_COMMENT_MIN,
+  reviewStateLine,
   REVIEW_PUBLICATION_RULE,
   REVIEW_STALE_DAYS,
   reviewConversationPair,
@@ -49,6 +55,7 @@ const sitterCriteria = [
 const LeaveReview = () => {
   const { sitId } = useParams<{ sitId: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const [sit, setSit] = useState<any>(null);
   const [reviewee, setReviewee] = useState<any>(null);
@@ -58,7 +65,11 @@ const LeaveReview = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showThanks, setShowThanks] = useState(false);
 
-  const [overallRating, setOverallRating] = useState(0);
+  // Lot FIN3 : la note touchée dans l'email (?note=1 à 5) arrive posée.
+  const [noteFromEmail] = useState(() => noteFromQuery(searchParams.get("note")) || takeReviewNote());
+  const [overallRating, setOverallRating] = useState(noteFromEmail);
+  const [myReview, setMyReview] = useState<any>(null);
+  const [otherReview, setOtherReview] = useState<{ overall_rating: number | null; comment: string | null } | null>(null);
   const [subRatings, setSubRatings] = useState<Record<string, number>>({});
   const [wouldRecommend, setWouldRecommend] = useState<boolean | null>(null);
   const [comment, setComment] = useState("");
@@ -77,7 +88,7 @@ const LeaveReview = () => {
 
       const { data: sitData, error: sitError } = await supabase
         .from("sits")
-        .select("id, status, title, user_id, end_date")
+        .select("id, status, title, user_id, start_date, end_date")
         .eq("id", sitId)
         .maybeSingle();
 
@@ -142,11 +153,20 @@ const LeaveReview = () => {
           .maybeSingle(),
         supabase
           .from("reviews")
-          .select("id")
+          .select("id, overall_rating, comment, published, created_at, moderation_hidden_at")
           .eq("sit_id", sitId)
           .eq("reviewer_id", user.id)
           .maybeSingle(),
       ]);
+      // Lot FIN5 : l'avis de l'autre partie, seulement une fois publié.
+      const { data: theirs } = await supabase
+        .from("reviews")
+        .select("id, overall_rating, comment, published")
+        .eq("sit_id", sitId)
+        .eq("reviewer_id", revieweeId)
+        .eq("published", true)
+        .maybeSingle();
+      setOtherReview(theirs ?? null);
 
       const profile = rawProfile as unknown as PublicProfilePreview | null;
 
@@ -158,6 +178,7 @@ const LeaveReview = () => {
 
       setReviewee(profile);
       setAlreadyReviewed(!!existingReview);
+      setMyReview(existingReview ?? null);
 
       // Lot Z : le couple exact propriétaire, gardien retenu. Un filtre sur
       // l'un ou l'autre participant renvoyait toutes les conversations du
@@ -200,7 +221,7 @@ const LeaveReview = () => {
     };
   }, [isOwnerReview]);
 
-  const canSubmit = overallRating > 0 && comment.trim().length >= 50 && wouldRecommend !== null;
+  const canSubmit = overallRating > 0 && comment.trim().length >= REVIEW_COMMENT_MIN && wouldRecommend !== null;
 
   const handleSubmit = async () => {
     if (!canSubmit || !user || !reviewee || !sitId) return;
@@ -304,12 +325,15 @@ const LeaveReview = () => {
       title: "Avis envoyé !",
       description: REVIEW_PUBLICATION_RULE,
     });
+    // Lot FIN5 : la page montre l'avis déposé et la suite, la fenêtre « Merci » par-dessus.
+    setMyReview({ overall_rating: overallRating, comment: comment.trim(), published: false, created_at: new Date().toISOString(), moderation_hidden_at: null });
+    setAlreadyReviewed(true);
+    setSubmitting(false);
     setShowThanks(true);
   };
 
   const closeThanksAndLeave = () => {
     setShowThanks(false);
-    navigate(`/sits/${sitId}`);
   };
 
   if (loading) return <div className="p-6 text-muted-foreground">Chargement...</div>;
@@ -341,156 +365,26 @@ const LeaveReview = () => {
 
   if (!sit || !reviewee) return <div className="p-6">Garde introuvable.</div>;
 
-  if (alreadyReviewed) {
-    return (
-      <div className="p-6 md:p-10 max-w-2xl mx-auto text-center">
-        <p className="text-lg font-heading font-semibold mb-2">Avis déjà envoyé</p>
-        <p className="text-sm text-muted-foreground mb-4">Vous avez déjà laissé un avis pour cette garde.</p>
-        <Link to={`/sits/${sitId}`}><Button variant="outline">Retour à la garde</Button></Link>
-      </div>
-    );
-  }
-
-  return (
-    <>
-    <div className="p-4 md:p-10 max-w-2xl mx-auto pb-32">
-      <Head><meta name="robots" content="noindex, nofollow" /></Head>
-
-      <Link to={`/sits/${sitId}`} className="hidden md:inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-        <ArrowLeft className="h-4 w-4" /> Retour
-      </Link>
-
-      <h1 className="font-heading text-2xl font-bold mb-1">{intro.title}</h1>
-      <p className="text-sm text-muted-foreground mb-6">{intro.subtitle}</p>
-
-      <div className="rounded-2xl border border-border bg-muted/30 p-4 mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          {reviewee.avatar_url ? (
-            <img src={avatarImageUrl(reviewee.avatar_url, 40)} alt="" className="w-10 h-10 rounded-full object-cover" />
-          ) : (
-            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-heading font-bold">
-              {reviewee.first_name?.charAt(0) || "?"}
-            </div>
-          )}
-          <div>
-            <p className="font-medium">{reviewee.first_name}</p>
-            <p className="text-xs text-muted-foreground">{sit.title}</p>
-          </div>
-        </div>
-        <div className="flex items-start gap-2 text-xs text-muted-foreground">
-          <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-          <span>
-            {isOwnerReview
-              ? "Vous notez ici le gardien qui a réalisé la garde."
-              : "Vous notez ici le propriétaire chez qui la garde a eu lieu."}
-          </span>
-        </div>
-      </div>
-
-      <div className="mb-6">
-        <label className="text-sm font-medium mb-2 block">Note globale</label>
-        <StarRating value={overallRating} onChange={setOverallRating} size="lg" />
-      </div>
-
-      <div className="space-y-4 mb-6">
-        <label className="text-sm font-medium block">Détail par critère</label>
-        {criteria.map((criterion) => (
-          <div key={criterion.key} className="flex items-center justify-between gap-4">
-            <span className="text-sm text-muted-foreground">{criterion.label}</span>
-            <StarRating
-              value={subRatings[criterion.key] || 0}
-              onChange={(value) => setSubRatings((prev) => ({ ...prev, [criterion.key]: value }))}
-              size="sm"
-            />
-          </div>
-        ))}
-      </div>
-
-      <div className="mb-6">
-        <label className="text-sm font-medium mb-2 block">{intro.recommendation}</label>
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => setWouldRecommend(true)}
-            className={`flex items-center gap-2 px-4 py-3 min-h-[44px] rounded-lg border text-sm font-medium transition-colors ${
-              wouldRecommend === true
-                ? "bg-accent text-primary border-primary/30"
-                : "border-border text-muted-foreground hover:bg-accent"
-            }`}
-          >
-            <ThumbsUp className="h-4 w-4" /> Oui
-          </button>
-          <button
-            type="button"
-            onClick={() => setWouldRecommend(false)}
-            className={`flex items-center gap-2 px-4 py-3 min-h-[44px] rounded-lg border text-sm font-medium transition-colors ${
-              wouldRecommend === false
-                ? "bg-destructive/10 border-destructive/30 text-destructive"
-                : "border-border text-muted-foreground hover:bg-accent"
-            }`}
-          >
-            <ThumbsDown className="h-4 w-4" /> Non
-          </button>
-        </div>
-      </div>
-
-      <div className="mb-8">
-        <BadgeSelector
-          target={isOwnerReview ? "gardien" : "proprio"}
-          selected={selectedBadges}
-          onChange={setSelectedBadges}
-          max={3}
-        />
-      </div>
-
-      <div className="mb-6">
-        <label className="text-sm font-medium mb-2 block">
-          Commentaire <span className="text-muted-foreground font-normal">(min. 50 caractères)</span>
-        </label>
-        {sitId && (
-          <AlmaReviewDraftBubble
-            sitId={sitId}
-            conversationId={conversationId}
-            role={isOwnerReview ? "owner" : "sitter"}
-            subRatings={subRatings}
-            comment={comment}
-            selectedBadges={selectedBadges}
-            onDraft={(draft) => {
-              setComment(draft);
-              setUsedAlmaDraft(true);
-            }}
-          />
+  const otherName = formatFirstName(reviewee.first_name) || "l'autre membre";
+  const dateLabel = (d?: string | null) => (d ? new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "");
+  const sitRange = sit.start_date && sit.end_date ? `Du ${dateLabel(sit.start_date)} au ${dateLabel(sit.end_date)}` : "";
+  const heroCard = (
+    <section className="rounded-[22px] border border-border bg-card p-5 space-y-3" data-testid="review-hero">
+      <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-primary">Garde terminée</p>
+      <div className="flex items-center gap-3">
+        {reviewee.avatar_url ? (
+          <img src={avatarImageUrl(reviewee.avatar_url, 56)} alt="" className="h-14 w-14 rounded-full object-cover" />
+        ) : (
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted font-heading text-xl font-semibold">{otherName.charAt(0)}</div>
         )}
-        <Textarea
-          value={comment}
-          onChange={(e) => {
-            setComment(e.target.value);
-            if (usedAlmaDraft) setUsedAlmaDraft(false);
-          }}
-          placeholder={intro.placeholder}
-          rows={6}
-          className="text-sm"
-        />
-        <p className={`text-xs mt-1 ${comment.trim().length >= 50 ? "text-primary" : "text-muted-foreground"}`}>
-          {comment.trim().length}/50 caractères minimum
-        </p>
+        <div className="min-w-0">
+          <p className="font-heading text-[22px] leading-tight text-foreground">{isOwnerReview ? `Avec ${otherName}` : `Chez ${otherName}`}</p>
+          <p className="text-[15px] text-muted-foreground">{[sitRange, sit.title].filter(Boolean).join(" · ")}</p>
+        </div>
       </div>
-
-
-      {/* Legal RGPD notice */}
-      <div className="rounded-lg bg-muted/40 border border-border p-3 mb-8">
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
-          <strong>Informations légales :</strong> En soumettant cet avis, vous acceptez qu'il soit publié sur la plateforme,
-          conformément aux articles L. 111-7-2 du Code de la consommation et au décret n° 2017-1436 relatif aux
-          obligations d'information sur les avis en ligne. Système « double aveugle » : chaque avis est publié dès que
-          les deux parties ont déposé le leur, ou au plus tard {REVIEW_STALE_DAYS} jours après son dépôt. L'équipe
-          Guardiens peut masquer un avis contraire aux règles de la communauté. Vos données sont traitées sur la base de
-          l'intérêt légitime (art. 6.1.f RGPD).
-          L'autre partie sera notifiée par e-mail de votre dépôt d'avis, sans en voir le contenu avant publication.
-          Vous disposez d'un droit d'accès, de rectification et de suppression (contact@guardiens.fr).
-        </p>
-      </div>
-
+    </section>
+  );
+  const thanksDialog = (
       <Dialog open={showThanks} onOpenChange={(o) => { if (!o) closeThanksAndLeave(); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -521,14 +415,187 @@ const LeaveReview = () => {
             </p>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={closeThanksAndLeave}>Retour à la garde</Button>
+            <Button variant="ghost" onClick={closeThanksAndLeave}>Fermer</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+  );
+
+  // Lot FIN5 : l'avis déposé, son état, l'avis de l'autre une fois publié, et la suite.
+  if (alreadyReviewed) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-5 p-4 pb-16 md:p-10" data-testid="review-done">
+        <Head><meta name="robots" content="noindex, nofollow" /></Head>
+        {heroCard}
+        {myReview && (
+          <section className="space-y-2 rounded-[18px] border border-border bg-card p-5" data-testid="review-mine">
+            <p className="text-[15px] font-semibold text-foreground">Votre avis sur {otherName}</p>
+            <StarRating value={myReview.overall_rating || 0} onChange={() => {}} size="sm" readonly />
+            {myReview.comment && <p className="text-[16px] leading-relaxed text-foreground">« {myReview.comment} »</p>}
+            <p className="flex items-center gap-2 text-[14px] font-semibold text-primary" data-testid="review-state">
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
+              {reviewStateLine(myReview, otherName)}
+            </p>
+          </section>
+        )}
+        {otherReview && (
+          <section className="space-y-2 rounded-[18px] bg-muted/50 p-5" data-testid="review-theirs">
+            <p className="text-[15px] font-semibold text-foreground">L'avis de {otherName} sur vous</p>
+            <StarRating value={otherReview.overall_rating || 0} onChange={() => {}} size="sm" readonly />
+            {otherReview.comment && <p className="text-[16px] leading-relaxed text-foreground">« {otherReview.comment} »</p>}
+          </section>
+        )}
+        {isOwnerReview ? (
+          <section className="space-y-3" data-testid="review-next">
+            <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-primary">Et ensuite</p>
+            <h2 className="font-heading text-[24px] leading-tight text-foreground">Vos prochaines dates</h2>
+            <p className="text-[16px] text-foreground/85">La même maison, les mêmes animaux : votre annonce est reprise, vous changez les dates et ce qui a bougé.</p>
+            <Button asChild className="h-[52px] w-full rounded-full text-[16px] md:w-auto md:px-10" {...pinceauProps("Publier mes prochaines dates")}>
+              <Link to={`/sits/create?from=${sitId}&mode=copy`} onClick={() => { void trackEvent("review_next_dates_clicked", { metadata: { sit_id: sitId } }); }}>Publier mes prochaines dates</Link>
+            </Button>
+          </section>
+        ) : (
+          <section className="space-y-3" data-testid="review-next">
+            <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-primary">Et ensuite</p>
+            <Button asChild variant="outline" className="h-[52px] w-full rounded-full text-[16px] md:w-auto md:px-10" {...lavisProps()}>
+              <Link to="/annonces">Voir les gardes près de chez vous</Link>
+            </Button>
+          </section>
+        )}
+        <Link to={`/sits/${sitId}`} className="inline-flex min-h-11 items-center text-[15px] text-muted-foreground underline underline-offset-4">Voir la garde</Link>
+        {thanksDialog}
+      </div>
+    );
+  }
+
+  return (
+    <>
+    <div className="p-4 md:p-10 max-w-2xl mx-auto pb-32">
+      <Head><meta name="robots" content="noindex, nofollow" /></Head>
+
+      <Link to={`/sits/${sitId}`} className="hidden md:inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
+        <ArrowLeft className="h-4 w-4" /> Retour
+      </Link>
+
+      <div className="mb-6">{heroCard}</div>
+      <h1 className="font-heading text-[26px] leading-tight text-foreground mb-1">Comment s'est passée la garde ?</h1>
+      <p className="text-sm text-muted-foreground mb-6">{intro.subtitle}</p>
+      <div className="mb-6">
+        <label className="text-sm font-medium mb-2 block">Note globale</label>
+        <StarRating value={overallRating} onChange={setOverallRating} size="lg" />
+        {noteFromEmail > 0 && overallRating === noteFromEmail && <p className="mt-1 text-[13px] text-muted-foreground">Note posée depuis l'email, modifiable.</p>}
+      </div>
+
+      <details className="mb-6 rounded-xl border border-border px-4 py-1" data-testid="review-criteria">
+        <summary className="flex min-h-[52px] cursor-pointer items-center text-[16px] font-semibold">Détailler par critère <span className="ml-2 font-normal text-muted-foreground text-sm">facultatif</span></summary>
+        <div className="space-y-4 pb-4">
+        {criteria.map((criterion) => (
+          <div key={criterion.key} className="flex items-center justify-between gap-4">
+            <span className="text-sm text-muted-foreground">{criterion.label}</span>
+            <StarRating
+              value={subRatings[criterion.key] || 0}
+              onChange={(value) => setSubRatings((prev) => ({ ...prev, [criterion.key]: value }))}
+              size="sm"
+            />
+          </div>
+        ))}
+      </div>
+      </details>
+      <div className="mb-6">
+        <label className="text-sm font-medium mb-2 block">{intro.recommendation}</label>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => setWouldRecommend(true)}
+            className={`flex items-center gap-2 px-4 py-3 min-h-[44px] rounded-lg border text-sm font-medium transition-colors ${
+              wouldRecommend === true
+                ? "bg-accent text-primary border-primary/30"
+                : "border-border text-muted-foreground hover:bg-accent"
+            }`}
+          >
+            Oui
+          </button>
+          <button
+            type="button"
+            onClick={() => setWouldRecommend(false)}
+            className={`flex items-center gap-2 px-4 py-3 min-h-[44px] rounded-lg border text-sm font-medium transition-colors ${
+              wouldRecommend === false
+                ? "bg-destructive/10 border-destructive/30 text-destructive"
+                : "border-border text-muted-foreground hover:bg-accent"
+            }`}
+          >
+            Non
+          </button>
+        </div>
+      </div>
+
+      <details className="mb-8 rounded-xl border border-border px-4 py-1" data-testid="review-badges">
+        <summary className="flex min-h-[52px] cursor-pointer items-center text-[16px] font-semibold">Écussons <span className="ml-2 font-normal text-muted-foreground text-sm">jusqu'à trois, facultatif</span></summary>
+        <div className="pb-4">
+        <BadgeSelector
+          target={isOwnerReview ? "gardien" : "proprio"}
+          selected={selectedBadges}
+          onChange={setSelectedBadges}
+          max={3}
+        />
+      </div>
+      </details>
+
+      <div className="mb-6">
+        <label className="text-sm font-medium mb-2 block">
+          {isOwnerReview ? "Un mot pour les prochains propriétaires" : "Un mot pour les prochains gardiens"} <span className="text-muted-foreground font-normal">({REVIEW_COMMENT_MIN} signes au moins)</span>
+        </label>
+        {sitId && (
+          <AlmaReviewDraftBubble
+            sitId={sitId}
+            conversationId={conversationId}
+            role={isOwnerReview ? "owner" : "sitter"}
+            subRatings={subRatings}
+            comment={comment}
+            selectedBadges={selectedBadges}
+            onDraft={(draft) => {
+              setComment(draft);
+              setUsedAlmaDraft(true);
+            }}
+          />
+        )}
+        <Textarea
+          value={comment}
+          onChange={(e) => {
+            setComment(e.target.value);
+            if (usedAlmaDraft) setUsedAlmaDraft(false);
+          }}
+          placeholder={intro.placeholder}
+          rows={6}
+          className="text-sm"
+        />
+        <p className={`text-xs mt-1 ${comment.trim().length >= REVIEW_COMMENT_MIN ? "text-primary" : "text-muted-foreground"}`}>
+          {comment.trim().length >= REVIEW_COMMENT_MIN ? "C'est bon." : `${comment.trim().length}/${REVIEW_COMMENT_MIN} signes au moins`}
+        </p>
+      </div>
+
+
+      {thanksDialog}
+      {/* Legal RGPD notice */}
+      <p className="text-[13px] text-muted-foreground mb-2">{REVIEW_PUBLICATION_RULE}</p>
+      <details className="rounded-lg bg-muted/40 border border-border px-3 py-1 mb-8" data-testid="review-legal">
+        <summary className="flex min-h-11 cursor-pointer items-center text-[13px] text-muted-foreground underline underline-offset-4">Règles des avis</summary>
+        <p className="text-[12px] text-muted-foreground leading-relaxed pb-3">
+          <strong>Informations légales :</strong> En soumettant cet avis, vous acceptez qu'il soit publié sur la plateforme,
+          conformément aux articles L. 111-7-2 du Code de la consommation et au décret n° 2017-1436 relatif aux
+          obligations d'information sur les avis en ligne. Système « double aveugle » : chaque avis est publié dès que
+          les deux parties ont déposé le leur, ou au plus tard {REVIEW_STALE_DAYS} jours après son dépôt. L'équipe
+          Guardiens peut masquer un avis contraire aux règles de la communauté. Vos données sont traitées sur la base de
+          l'intérêt légitime (art. 6.1.f RGPD).
+          L'autre partie sera notifiée par e-mail de votre dépôt d'avis, sans en voir le contenu avant publication.
+          Vous disposez d'un droit d'accès, de rectification et de suppression (contact@guardiens.fr).
+        </p>
+      </details>
+
     </div>
       <div className="fixed bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] md:bottom-[var(--cookie-banner-h,0px)] left-0 right-0 md:left-64 bg-card border-t border-border p-4 z-40 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="max-w-2xl mx-auto">
-          <Button className="w-full h-12 text-base font-semibold" onClick={handleSubmit} disabled={!canSubmit || submitting}>
+          <Button className="w-full h-12 text-base font-semibold" onClick={handleSubmit} disabled={!canSubmit || submitting} {...pinceauProps("Envoyer mon avis")}>
             {submitting ? "Envoi..." : "Envoyer mon avis"}
           </Button>
         </div>

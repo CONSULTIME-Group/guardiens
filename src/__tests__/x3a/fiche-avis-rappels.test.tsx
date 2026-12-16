@@ -110,7 +110,7 @@ describe("X3a, A-08 : avis après archivage d'une garde terminée", () => {
 
   it("LeaveReview teste le statut avant la personne évaluée", () => {
     const src = read("src/pages/LeaveReview.tsx");
-    expect(src).toContain('.select("id, status, title, user_id, end_date")');
+    expect(src).toMatch(/\.select\("id, status, title, user_id, (start_date, )?end_date"\)/);
     expect(src).not.toContain('sitData.status !== "completed"');
     const statusGate = src.indexOf("if (sit && !isSitReviewable(sit))");
     const notFound = src.indexOf("if (!sit || !reviewee) return");

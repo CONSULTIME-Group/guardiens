@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { noteFromQuery, rememberReviewNote, withReviewNote } from "@/lib/reviewEligibility";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import PageMeta from "@/components/PageMeta";
@@ -28,6 +29,8 @@ export default function EmailDeepLink() {
   useEffect(() => {
     let cancelled = false;
     const token = searchParams.get("t") ?? "";
+    // Lot FIN3 : étoile touchée dans l'email de rappel d'avis.
+    const note = noteFromQuery(searchParams.get("note"));
 
     const run = async () => {
       if (!token) {
@@ -39,7 +42,9 @@ export default function EmailDeepLink() {
           body: { token },
         });
         if (cancelled) return;
-        const outcome = deepLinkOutcome(error ? null : data);
+        const raw = deepLinkOutcome(error ? null : data);
+        if (note && "next" in raw && typeof raw.next === "string" && raw.next.startsWith("/review/")) rememberReviewNote(note);
+        const outcome = "next" in raw && typeof raw.next === "string" ? { ...raw, next: withReviewNote(raw.next, note) } : raw;
         if (outcome.kind === "session") {
           window.location.replace(outcome.url);
           return;

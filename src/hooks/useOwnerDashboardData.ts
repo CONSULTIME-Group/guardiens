@@ -1,4 +1,5 @@
 import { publicProfilesLoader, publishedReviewsLoader, sitterAffinityLoader } from "@/lib/batchedReads";
+import { reviewReminderDue } from "@/lib/reviewEligibility";
 import { fetchMyReviewsBothWays } from "@/lib/ownerSpaceReads";
 import { fetchMySmallMissionsIndex, fetchMyProperties, fetchMyPets, fetchApplicationsOnMySits, fetchMySitsFull } from "@/lib/dashboardShared";
 import { fetchMyProfile } from "@/lib/myProfile";
@@ -185,11 +186,10 @@ export function useOwnerDashboardData(userId: string | undefined) {
         // Dérivations en mémoire remontées avant la vague 2 : elles ne
         // dépendent que de sitsData (vague 1) et conditionnent la requête des
         // avis déjà déposés par le propriétaire.
+        // Lot FIN2 : rappel tant qu'aucun avis n'est déposé, 90 jours au plus,
+        // garde terminée ou archivée sans annulation (14 jours avant).
         const completedSitsData = sitsData.filter(s => s.status === "completed");
-        const recentCompleted = completedSitsData.filter(s => {
-          if (!s.end_date) return false;
-          return (daysFromToday(s.end_date) ?? -15) >= -14;
-        });
+        const recentCompleted = sitsData.filter(s => reviewReminderDue(s as any));
         const recentSitIds = recentCompleted.map(s => s.id);
 
         // Vague 2 : pets, candidatures, vues, avis déjà déposés.
