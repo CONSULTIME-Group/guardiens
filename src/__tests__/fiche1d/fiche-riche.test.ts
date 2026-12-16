@@ -81,6 +81,8 @@ describe("FICHE1d · branchement", () => {
     expect(src).toContain('data-testid="fiche1d-more-pets"');
     // FICHE1e : le texte du propriétaire sous la photo, sur toute la largeur de la carte.
     expect(src).toContain('<div className="flex basis-full flex-col gap-2" data-testid="fiche1-owner-text">');
+    // FICHE1g : pas de « … » après une fin de phrase (« maison. … » vu sur Siros le 16/12).
+    expect(src).toContain('const dots = (t: string) => (/[.!?…]\\s*$/.test(t) ? t :');
     expect(src).toContain("{memberFull && (ownerText || expectationsText) ? null : lookQuote ? (");
     expect(src).not.toMatch(/[–—]/);
   });
