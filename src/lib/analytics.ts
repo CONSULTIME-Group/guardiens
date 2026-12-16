@@ -128,6 +128,7 @@ export type EventType =
   | "search_distance_band_changed"
   | "search_environment_filter"
   | "review_next_dates_clicked"
+  | "review_submit_blocked"
   | "sit_story_seen"
   | "sit_story_saved"
   | "sit_story_later"

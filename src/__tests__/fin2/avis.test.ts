@@ -123,3 +123,13 @@ describe("FIN2b : recette en ligne", () => {
     expect(page).toMatch(/Recommanderiez-vous \$\{who\}/);
   });
 });
+
+describe("FIN2b : bouton toujours actif", () => {
+  const page = read("src/pages/LeaveReview.tsx");
+  it("le bouton n'est désactivé que pendant l'envoi et amène au premier manque", () => {
+    expect(page).toMatch(/disabled=\{submitting\} \{\.\.\.pinceauProps\("Envoyer mon avis"\)\}/);
+    expect(page).toMatch(/review_submit_blocked/);
+    expect(page).toMatch(/data-testid="review-missing"/);
+    for (const id of ["review-field-note", "review-field-recommend", "review-field-comment"]) expect(page).toContain(`id="${id}"`);
+  });
+});
