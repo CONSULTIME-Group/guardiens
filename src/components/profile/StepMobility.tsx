@@ -16,8 +16,11 @@ import {
   type ContinentCode,
 } from "@/lib/travelZones";
 
+import { ENVIRONMENTS } from "@/lib/environments";
 const PERIOD_OPTIONS = ["Toute l'année", "Été", "Hiver", "Vacances scolaires", "Week-ends"];
-const ENVIRONMENT_OPTIONS = ["Ville", "Campagne", "Montagne", "Lac", "Vignes", "Forêt"];
+// Lot RCH16 : mêmes environnements que les annonces (libellés enregistrés tels quels,
+// ramenés aux clés par toEnvKey) ; « Bord de mer » manquait.
+const ENVIRONMENT_OPTIONS = ENVIRONMENTS.map((e) => e.label);
 
 interface Props {
   data: SitterProfileData;

@@ -114,6 +114,7 @@ import { ILLUSTRATIONS } from "@/components/shared/EmptyState";
 import { getDeptCode, DEPT_NAMES } from "@/lib/departments";
 import { getRegionCode, REGION_NAMES, DEPT_TO_REGION } from "@/lib/regions";
 import { trackEvent } from "@/lib/analytics";
+import { ENVIRONMENTS, sitEnvKeys, toEnvKeys } from "@/lib/environments";
 // ReachReassuranceBanner retiré : redondant avec le sélecteur Zone.
 import LocationPickerPopover from "@/components/search/header/LocationPickerPopover";
 import { isLookOn } from "@/lib/lookPreview";
@@ -375,15 +376,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
 
  // Environment (visual only for now)
  const [environments, setEnvironments] = useState<string[]>([]);
- const envOptions = [
- { key: "city", label: "Ville" },
- { key: "countryside", label: "Campagne" },
- { key: "mountain", label: "Montagne" },
- { key: "lake", label: "Lac" },
- { key: "mer", label: "Bord de mer" },
- { key: "vineyard", label: "Vignes" },
- { key: "forest", label: "Forêt" },
- ];
+ // Lot RCH16 : clés de l'annonce (ville, campagne…), seul vocabulaire.
+ const envOptions = ENVIRONMENTS.map(({ key, label }) => ({ key, label }));
 
  // Le rayon et le mode de zone ont leur propre puce visible, ils ne sont pas
  // comptés ici (sinon compteur à 1 sans contrôle correspondant dans le panneau).
@@ -720,8 +714,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
      // restent regroupées à part et hors du compteur d'annonces disponibles.
      if (environments.length > 0) {
        final = final.filter((item: any) => {
-         const envs: string[] = item.environments || [];
-         return envs.some((e: string) => environments.includes(e));
+         const envs = toEnvKeys(item.environments || []);
+         return envs.some((e) => environments.includes(e));
        });
      }
      return final;
@@ -1474,7 +1468,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
     const days = sit.start_date && sit.end_date ? (daysBetween(sit.start_date, sit.end_date) ?? 0) : 0;
     const sitEnvs: string[] = (sit as any).environments || [];
     const ownerEnvs: string[] = (ownerProf as any)?.environments || [];
-    const resolvedEnvs = sitEnvs.length > 0 ? sitEnvs : ownerEnvs;
+    // Lot RCH16 : annonce, sinon profil propriétaire, sinon logement, en clés uniques.
+    const resolvedEnvs = sitEnvKeys(sitEnvs, ownerEnvs, (sit as any).property?.environment ?? null);
 
     return { ...sit, pets, avgRating, reviewCount: agg?.count || 0, topBadges, distance: dist, isNew, durationDays: days, environments: resolvedEnvs, ownerEnvironments: ownerEnvs, ownerMatch: ownerProf };
   };
@@ -1781,7 +1776,13 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  };
 
  const toggleEnv = (e: string) => {
- setEnvironments(prev => prev.includes(e) ? prev.filter(x => x !== e) : prev.length < 3 ? [...prev, e] : prev);
+ setEnvironments(prev => {
+ const next = prev.includes(e) ? prev.filter(x => x !== e) : prev.length < 3 ? [...prev, e] : prev;
+ if (next !== prev) {
+ try { void trackEvent("search_environment_filter", { source: "search_list", metadata: { env: e, on: next.includes(e), selected: next } }); } catch { /* mesure facultative */ }
+ }
+ return next;
+ });
  };
 
  const resetFilters = () => {
