@@ -297,6 +297,61 @@ const ConversationHeader = ({
   const [declineConfirmOpen, setDeclineConfirmOpen] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [otherCandidates, setOtherCandidates] = useState<string[] | null>(null);
+  // Lot ANNUL2 : le propriétaire peut revenir sur son choix dans l'heure.
+  const [undoDeadline, setUndoDeadline] = useState<Date | null>(null);
+  const [undoOpen, setUndoOpen] = useState(false);
+  const [undoing, setUndoing] = useState(false);
+  useEffect(() => {
+    if (!isOwner || !conv.sit_id || conv.application_status !== "accepted" || conv.sit?.status !== "confirmed") {
+      setUndoDeadline(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const { data, error } = await supabase.rpc("accept_undo_deadline" as any, { p_sit_id: conv.sit_id });
+      if (cancelled) return;
+      // Fonction absente (site publié avant la migration) ou délai passé : rien.
+      if (error || !data) { setUndoDeadline(null); return; }
+      const d = new Date(data as string);
+      setUndoDeadline(d.getTime() > Date.now() ? d : null);
+    })();
+    return () => { cancelled = true; };
+  }, [isOwner, conv.sit_id, conv.application_status, conv.sit?.status]);
+  useEffect(() => {
+    if (!undoDeadline) return;
+    const ms = undoDeadline.getTime() - Date.now();
+    if (ms <= 0) { setUndoDeadline(null); return; }
+    const t = window.setTimeout(() => setUndoDeadline(null), ms);
+    return () => window.clearTimeout(t);
+  }, [undoDeadline]);
+  const handleUndoAccept = async () => {
+    if (!conv.sit_id) return;
+    setUndoing(true);
+    const { data: app } = await supabase
+      .from("applications")
+      .select("id")
+      .eq("sit_id", conv.sit_id)
+      .eq("sitter_id", conv.sitter_id)
+      .eq("status", "accepted")
+      .maybeSingle();
+    const { error } = app
+      ? await supabase.rpc("undo_accept_application" as any, { p_application_id: app.id })
+      : { error: { message: "application_not_found" } as any };
+    setUndoing(false);
+    setUndoOpen(false);
+    if (error) {
+      logger.error("undo_accept_application failed", { sitId: conv.sit_id, error: error.message });
+      toast.error(String(error.message || "").includes("undo_too_late")
+        ? "Le délai d'une heure est passé. Écrivez-nous depuis la page Contact."
+        : "Le retour arrière n'a pas abouti. Réessayez dans un instant.");
+      setUndoDeadline(null);
+      onActionDone();
+      return;
+    }
+    setUndoDeadline(null);
+    toast.success("Votre garde est de nouveau ouverte aux candidatures.");
+    onActionDone();
+  };
   useEffect(() => {
     if (!acceptConfirmOpen || !conv.sit_id) return;
     let cancelled = false;
@@ -481,6 +536,11 @@ const ConversationHeader = ({
                 Décliner
               </Button>
             </>
+          )}
+          {isOwner && undoDeadline && (
+            <Button size="sm" variant="outline" onClick={() => setUndoOpen(true)} disabled={undoing} data-testid="annul2-undo">
+              Revenir sur mon choix
+            </Button>
           )}
           {isConfirmed && conv.sit?.property_id && (
             <Button asChild size="sm" variant="outline" className="gap-1.5">
@@ -820,6 +880,23 @@ const ConversationHeader = ({
             <Button onClick={handleAcceptApplication} disabled={accepting || otherCandidates === null}>
               {accepting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {`Choisir ${sitterName}`}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={undoOpen} onOpenChange={(o) => !undoing && setUndoOpen(o)}>
+        <DialogContent className="max-w-md" data-testid="annul2-undo-dialog">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Revenir sur votre choix ?</DialogTitle>
+            <DialogDescription>
+              {`Votre garde redevient ouverte aux candidatures. ${sitterName} et les autres candidats retrouvent leur candidature en attente, un message les prévient. Possible jusqu'à ${undoDeadline ? format(undoDeadline, "HH'h'mm", { locale: fr }) : ""}.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setUndoOpen(false)} disabled={undoing}>Garder mon choix</Button>
+            <Button onClick={handleUndoAccept} disabled={undoing}>
+              {undoing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              Revenir sur mon choix
             </Button>
           </DialogFooter>
         </DialogContent>
