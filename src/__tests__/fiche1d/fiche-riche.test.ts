@@ -1,0 +1,55 @@
+/**
+ * Lot FICHE1d (16/12/2026) : annonce riche au téléphone (Marlhes : mot de
+ * 115 signes, consignes de 1 218 signes, 12 animaux). Le mot reste entier,
+ * les consignes s'arrêtent vers 400 signes en fin de phrase avec « Lire la
+ * suite » sur place, au-delà de 4 animaux un rond « +N ».
+ */
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { clipAtSentence, EXPECTATIONS_HEAD_MAX, petsShown, PETS_VISIBLE } from "@/lib/fiche1";
+
+const MARLHES =
+  "Nous un avons un événement familial et nous aimerons profiter de cette occasion afin de voir la qualiter des gardes et le sérieux sur cette applis\n\nNous demandons une personne douce car tout nos animaux sont des rescapés de maltraitance, certain on des besoins spécifiques et d’autre non donc c’est à prévoir une personne qui a quand même des connaissances, il y a 4 chien, 5 chat, 1 lapin, 4 perruche et 2 diamant mandarin de ce faite il faut apprécié leurs présence, pour la maison il n’y a rien a faire a par aucun accès à certain chambre, nous avons 5 chambre dont une chambre vide « d’amis » vous aurez accès a celle ci lors de longue périodes, et tout le reste vous est accessible (salon, cuisine, jardin, salle de bain,…ect). \nOn demandera un peut de ménage en cas où il y aurais une longue garde, comme le sol et la vaisselle, mais pour l’instant pas de promenade avec les chiens en dehors de la maison, si la garde se passe bien on pourra accepter lors d’autre occasion mais pour une premier fois nous ne préférons pas car ils sont nombreux et qu’ils ne vous connaissent pas encore.\nEn tout cas nous avons un très beau cadre qui nous isole du monde et très apaisant il y’a aussi un piscine pour profiter l’été";
+
+describe("FICHE1d · consignes longues", () => {
+  it("un texte court reste entier", () => {
+    expect(clipAtSentence("Deux chats, des croquettes le matin.")).toEqual({ head: "Deux chats, des croquettes le matin.", rest: "" });
+    const almost = "a".repeat(EXPECTATIONS_HEAD_MAX + 100);
+    expect(clipAtSentence(almost).rest).toBe("");
+  });
+  it("Marlhes : coupé en fin de phrase ou de ligne, sous 400 signes, rien de perdu", () => {
+    const { head, rest } = clipAtSentence(MARLHES);
+    expect(head.length).toBeLessThanOrEqual(EXPECTATIONS_HEAD_MAX + 1);
+    expect(head.length).toBeGreaterThan(EXPECTATIONS_HEAD_MAX / 2);
+    expect(rest.length).toBeGreaterThan(0);
+    expect(MARLHES.replace(/\s+/g, " ")).toBe(`${head} ${rest}`.replace(/\s+/g, " "));
+  });
+  it("sans fin de phrase, coupe en fin de mot", () => {
+    const words = Array.from({ length: 120 }, (_, i) => `mot${i}`).join(" ");
+    const { head } = clipAtSentence(words);
+    expect(words.startsWith(head)).toBe(true);
+    expect(words[head.length]).toBe(" ");
+  });
+});
+
+describe("FICHE1d · animaux nombreux", () => {
+  it("4 visibles, puis +N, puis tous une fois déplié", () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => i);
+    expect(PETS_VISIBLE).toBe(4);
+    expect(petsShown(twelve, false)).toEqual({ shown: [0, 1, 2, 3], hidden: 8 });
+    expect(petsShown(twelve, true).shown).toHaveLength(12);
+    expect(petsShown([1, 2, 3, 4], false)).toEqual({ shown: [1, 2, 3, 4], hidden: 0 });
+  });
+});
+
+describe("FICHE1d · branchement", () => {
+  const src = readFileSync("src/components/sits/PublicSitView.tsx", "utf8");
+  it("la carte du propriétaire et les animaux du téléphone", () => {
+    expect(src).toContain("clipAtSentence(expectationsText)");
+    expect(src).toContain('data-testid="fiche1d-read-more"');
+    expect(src).toContain('{expectationsOpen ? "Réduire" : "Lire la suite"}');
+    expect(src).toContain("petsShown(pets, allPetsOpen).shown.map");
+    expect(src).toContain('data-testid="fiche1d-more-pets"');
+    expect(src).not.toMatch(/[–—]/);
+  });
+});
