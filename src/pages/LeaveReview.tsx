@@ -1,4 +1,5 @@
 import WalkAfterSit from "@/components/walks/WalkAfterSit";
+import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -203,23 +204,33 @@ const LeaveReview = () => {
   const criteria = isOwnerReview ? ownerCriteria : sitterCriteria;
   const dbReviewType = "garde";
 
+  const revieweeFirst = formatFirstName(reviewee?.first_name) || "";
   const intro = useMemo(() => {
+    const who = revieweeFirst || (isOwnerReview ? "votre gardien ou gardienne" : "cet hôte");
     if (isOwnerReview) {
       return {
-        title: "Votre retour sur le gardien",
-        subtitle: "Dites en quoi cette garde avec ce gardien s'est bien passée, ou non.",
-        recommendation: "Recommanderiez-vous ce gardien ?",
-        placeholder: "Expliquez concrètement comment la garde s'est passée : échanges, soin des animaux, fiabilité, respect du logement…",
+        title: "Votre retour sur la garde",
+        subtitle: "Une note et un mot suffisent. Les détails restent au choix.",
+        recommendation: `Recommanderiez-vous ${who} ?`,
+        placeholder: "Comment la garde s'est passée : échanges, soin des animaux, fiabilité, respect du logement…",
       };
     }
 
     return {
-      title: "Votre retour sur le propriétaire",
-      subtitle: "Partagez votre expérience chez ce propriétaire pour aider les prochains gardiens.",
-      recommendation: "Recommanderiez-vous ce propriétaire ?",
-      placeholder: "Décrivez l'expérience vécue : annonce fidèle, accueil, clarté des consignes, état du logement…",
+      title: "Votre retour sur la garde",
+      subtitle: "Une note et un mot suffisent. Les détails restent au choix.",
+      recommendation: `Recommanderiez-vous ${who} ?`,
+      placeholder: "L'expérience vécue : annonce fidèle, accueil, clarté des consignes, état du logement…",
     };
-  }, [isOwnerReview]);
+  }, [isOwnerReview, revieweeFirst]);
+
+  // Lot FIN2b : au téléphone, le formulaire prend tout l'écran (comme l'express et « Racontez la journée »).
+  useHideBottomNav(!alreadyReviewed);
+  useEffect(() => {
+    const prev = document.title;
+    document.title = alreadyReviewed ? "Votre avis | Guardiens" : "Laisser un avis | Guardiens";
+    return () => { document.title = prev; };
+  }, [alreadyReviewed]);
 
   const canSubmit = overallRating > 0 && comment.trim().length >= REVIEW_COMMENT_MIN && wouldRecommend !== null;
 

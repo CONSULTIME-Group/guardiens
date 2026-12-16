@@ -86,7 +86,7 @@ export function reviewStateLine(
   otherFirstName: string,
 ): string {
   if (review.moderation_hidden_at) return "En relecture par l'équipe Guardiens.";
-  if (review.published) return `Publié, avec celui de ${otherFirstName} ou après 14 jours.`;
+  if (review.published) return "Publié sur Guardiens.";
   const created = review.created_at ? new Date(review.created_at) : null;
   if (!created || Number.isNaN(created.getTime())) return `Déposé. Publié avec celui de ${otherFirstName}.`;
   const limit = new Date(created.getTime() + REVIEW_STALE_DAYS * 86_400_000);
