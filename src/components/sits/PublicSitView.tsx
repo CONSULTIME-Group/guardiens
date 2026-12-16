@@ -356,7 +356,8 @@ const PublicSitView = ({
                       // Lot FICHE1f : un seul plafond (OWNER_TEXT_BUDGET) pour le mot et les consignes.
                       const clip = clipOwnerTexts(ownerText ?? "", expectationsText ?? "");
                       const open = expectationsOpen || !clip.hasMore;
-                      const dots = (t: string) => `${t.replace(/[,;]\s*$/, "")}\u00a0…`;
+                      // FICHE1g : une coupe en fin de phrase garde son point, « Lire la suite » suffit.
+                      const dots = (t: string) => (/[.!?…]\s*$/.test(t) ? t : `${t.replace(/[,;]\s*$/, "")}\u00a0…`);
                       const ownerShown = open ? ownerText : clip.ownerCut ? dots(clip.owner) : clip.owner;
                       const expShown = open ? expectationsText : clip.expectationsCut && clip.expectations ? dots(clip.expectations) : clip.expectations;
                       return (
