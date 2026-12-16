@@ -58,6 +58,24 @@ const formatShortDate = (d: string) => {
   try { return format(new Date(d), "d MMM", { locale: fr }); } catch { return d; }
 };
 
+/** Lot CONV1 : « Sylvie gardera votre maison du 3 octobre 2027 au 15 octobre 2027. La garde est alors confirmée. » */
+export const acceptDatesSentence = (name: string, start?: string | null, end?: string | null) => {
+  const long = (d?: string | null) => {
+    if (!d) return "";
+    try { return format(new Date(`${d.slice(0, 10)}T12:00:00`), "d MMMM yyyy", { locale: fr }); } catch { return ""; }
+  };
+  const a = long(start);
+  const b = long(end);
+  const dates = a && b ? ` du ${a} au ${b}` : "";
+  return `${name} gardera votre maison${dates}. La garde est alors confirmée.`;
+};
+
+/** Lot CONV1 : « Un message préviendra Eliane et Roselyne que vous avez choisi une autre personne. » */
+export const otherCandidatesSentence = (names: string[]) => {
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`;
+  return `Un message préviendra ${list} que vous avez choisi une autre personne.`;
+};
+
 const ConversationHeader = ({
   conv, userId, userRole, isMobile, onBack, onArchive, onActionDone, onBlock,
   otherUserRating, isFounder, isEmergencySitter,
@@ -273,6 +291,34 @@ const ConversationHeader = ({
     onAccordClosed: () => onActionDone(),
   });
   const [acceptConfirmOpen, setAcceptConfirmOpen] = useState(false);
+  // Lot CONV1 (16/12/2026, acceptation par erreur de Karine) : le choix d'un
+  // gardien nomme les dates et les autres candidats prévenus ; le déclin demande
+  // une confirmation.
+  const [declineConfirmOpen, setDeclineConfirmOpen] = useState(false);
+  const [declining, setDeclining] = useState(false);
+  const [otherCandidates, setOtherCandidates] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!acceptConfirmOpen || !conv.sit_id) return;
+    let cancelled = false;
+    setOtherCandidates(null);
+    void (async () => {
+      const { data: apps } = await supabase
+        .from("applications")
+        .select("sitter_id")
+        .eq("sit_id", conv.sit_id)
+        .neq("sitter_id", conv.sitter_id)
+        .in("status", [...OPEN_APPLICATION_STATUSES]);
+      const ids = (apps ?? []).map((a: any) => a.sitter_id).filter(Boolean);
+      if (ids.length === 0) {
+        if (!cancelled) setOtherCandidates([]);
+        return;
+      }
+      const { data: profs } = await supabase.from("public_profiles").select("id, first_name").in("id", ids);
+      const names = ids.map((id: string) => capitalize((profs ?? []).find((p: any) => p.id === id)?.first_name) || "un candidat");
+      if (!cancelled) setOtherCandidates(names);
+    })();
+    return () => { cancelled = true; };
+  }, [acceptConfirmOpen, conv.sit_id, conv.sitter_id]);
 
   // Acceptation : chemin unique via useAcceptApplication (RPC accept_application).
   const handleAcceptApplication = async () => {
@@ -305,6 +351,7 @@ const ConversationHeader = ({
   // évitent de décliner une candidature déjà acceptée entre-temps.
   const handleDeclineApplication = async () => {
     if (!conv.sit_id) return;
+    setDeclining(true);
     const { data: updated, error } = await supabase
       .from("applications")
       .update({ status: "rejected" })
@@ -312,6 +359,8 @@ const ConversationHeader = ({
       .eq("sitter_id", conv.sitter_id)
       .in("status", [...OPEN_APPLICATION_STATUSES])
       .select("id");
+    setDeclining(false);
+    setDeclineConfirmOpen(false);
     if (error) {
       logger.error("conversation decline failed", { sitId: conv.sit_id, error: error.message });
       reportError(error, { component: "ConversationHeader", sit_id: conv.sit_id });
@@ -416,12 +465,19 @@ const ConversationHeader = ({
               </Link>
             </Button>
           )}
+          {annonceLinkHref && (
+            <Button asChild size="icon" variant="outline" className="md:hidden h-9 w-9 border-primary text-primary hover:bg-primary/5" data-testid="conv1-annonce-phone">
+              <Link to={annonceLinkHref} aria-label="Voir l'annonce" title="Voir l'annonce">
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
           {isOwner && isPendingApp && (
             <>
               <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground" onClick={() => setAcceptConfirmOpen(true)} disabled={accepting}>
-                <CheckCircle2 className="h-3.5 w-3.5" /> Accepter
+                <CheckCircle2 className="h-3.5 w-3.5" /> {`Choisir ${sitterName}`}
               </Button>
-              <Button size="sm" variant="outline" onClick={handleDeclineApplication}>
+              <Button size="sm" variant="outline" onClick={() => setDeclineConfirmOpen(true)} disabled={declining}>
                 Décliner
               </Button>
             </>
@@ -742,20 +798,43 @@ const ConversationHeader = ({
         />
       )}
       <Dialog open={acceptConfirmOpen} onOpenChange={(o) => !accepting && setAcceptConfirmOpen(o)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md" data-testid="conv1-accept-dialog">
           <DialogHeader>
             <DialogTitle className="font-heading">
-              Accepter la candidature de {sitterName} ?
+              {`Choisir ${sitterName} pour votre garde ?`}
             </DialogTitle>
-            <DialogDescription>
-              Les autres candidats seront automatiquement déclinés. Cette action confirme la garde.
+            <DialogDescription asChild>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p className="m-0">
+                  {acceptDatesSentence(sitterName, conv.sit?.start_date, conv.sit?.end_date)}
+                </p>
+                {otherCandidates && otherCandidates.length > 0 && (
+                  <p className="m-0">{otherCandidatesSentence(otherCandidates)}</p>
+                )}
+                <p className="m-0">Prenez le temps d'échanger d'abord si vous le souhaitez : un message, un appel ou une rencontre.</p>
+              </div>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setAcceptConfirmOpen(false)} disabled={accepting}>Annuler</Button>
-            <Button onClick={handleAcceptApplication} disabled={accepting}>
+            <Button variant="outline" onClick={() => setAcceptConfirmOpen(false)} disabled={accepting}>Échanger d'abord</Button>
+            <Button onClick={handleAcceptApplication} disabled={accepting || otherCandidates === null}>
               {accepting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Confirmer l'acceptation
+              {`Choisir ${sitterName}`}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={declineConfirmOpen} onOpenChange={(o) => !declining && setDeclineConfirmOpen(o)}>
+        <DialogContent className="max-w-md" data-testid="conv1-decline-dialog">
+          <DialogHeader>
+            <DialogTitle className="font-heading">{`Décliner la candidature de ${sitterName} ?`}</DialogTitle>
+            <DialogDescription>{`${sitterName} recevra un message qui l'en informe.`}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setDeclineConfirmOpen(false)} disabled={declining}>Garder la candidature</Button>
+            <Button variant="destructive" onClick={handleDeclineApplication} disabled={declining}>
+              {declining ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              Décliner
             </Button>
           </DialogFooter>
         </DialogContent>

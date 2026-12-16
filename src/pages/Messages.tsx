@@ -11,6 +11,7 @@ import { Archive, Home, HeartHandshake, Loader2, MessageCircle, ChevronDown } fr
 import { isLookOn } from "@/lib/lookPreview";
 import { lookConversationOrder, lookConversationContext, LOOK_MESSAGES_FIRST } from "@/lib/lookMessages";
 import EmptyState from "@/components/shared/EmptyState";
+import PageMeta from "@/components/PageMeta";
 import { format, isToday, isYesterday, isSameDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
@@ -768,7 +769,7 @@ const Messages = () => {
                 )}
               </div>
               <span className="text-xs text-muted-foreground shrink-0">
-                {conv.last_message ? formatListDate(conv.last_message.created_at) : ""}
+                {formatListDate(conv.last_message?.created_at || conv.updated_at)}
               </span>
             </div>
             {roleLabel && (
@@ -782,7 +783,7 @@ const Messages = () => {
               ) : (
                 <p className={`text-sm truncate ${hasUnread ? "text-foreground font-medium" : "text-muted-foreground"}`}>
                   {conv.last_message?.sender_id === user?.id ? "Vous : " : ""}
-                  {conv.last_message?.content || "Photo"}
+                  {conv.last_message ? (conv.last_message.content || "Photo") : "Conversation ouverte"}
                 </p>
               )}
               {hasUnread && (
@@ -833,12 +834,12 @@ const Messages = () => {
             <span className={`truncate text-[18px] ${hasUnread ? "font-bold" : "font-semibold"} text-foreground`}>
               {capitalize(getMemberDisplayName(conv.other_user, "Utilisateur"))}
             </span>
-            <span className="shrink-0 text-[15px] text-muted-foreground">{conv.last_message ? formatListDate(conv.last_message.created_at) : ""}</span>
+            <span className="shrink-0 text-[15px] text-muted-foreground">{formatListDate(conv.last_message?.created_at || conv.updated_at)}</span>
           </span>
           {context && <span className="truncate text-[15px] font-semibold text-[#8A5D3B]">{context}</span>}
           <span className={`truncate text-[16px] ${hasUnread ? "text-foreground" : "text-muted-foreground"}`}>
             {conv.last_message?.sender_id === user?.id ? "Vous : " : ""}
-            {conv.last_message?.content || "Photo"}
+            {conv.last_message ? (conv.last_message.content || "Photo") : "Conversation ouverte"}
           </span>
         </span>
         {hasUnread ? (
@@ -892,6 +893,8 @@ const Messages = () => {
   // dessus, dans le même flux : on la retranche de la hauteur du fil, sinon
   // le composer sort du bas de l'écran.
   return (
+    <>
+    <PageMeta title="Messages" description="Vos échanges avec les membres de Guardiens." noindex nofollow noCanonical />
     <div
       className={
         isMobile && !activeConv
@@ -1013,7 +1016,7 @@ const Messages = () => {
             className={
               isMobile
                 ? "pb-[calc(var(--bottom-nav-h,0px)+1rem+env(safe-area-inset-bottom))]"
-                : "flex-1 overflow-y-auto md:pb-0"
+                : "flex-1 overflow-y-auto overflow-x-hidden md:pb-0"
             }
             role="region"
             aria-label="Liste des conversations"
@@ -1023,7 +1026,15 @@ const Messages = () => {
                 {pill === "archived" ? (
                   <EmptyState illustration="sleepingCat" title="Vos conversations archivées" description="Elles se rangent ici quand vous les archivez." />
                 ) : (
-                  <EmptyState illustration="emptyMailbox" title="Vos conversations commencent ici" description="Vos conversations avec les gardiens et propriétaires apparaîtront ici." actionLabel="Découvrir les annonces" actionTo="/search" />
+                  <EmptyState
+                    illustration={isMobile ? "emptyMailbox" : undefined}
+                    title={pill === "mission" ? "Vos échanges d'entraide" : pill === "garde" ? "Vos échanges de garde" : "Vos conversations commencent ici"}
+                    description={pill === "mission"
+                      ? "Ils s'affichent ici dès qu'un voisin vous répond ou que vous proposez un coup de main."
+                      : "Vos conversations avec les gardiens et propriétaires s'affichent ici."}
+                    actionLabel={pill === "mission" ? "Voir l'entraide" : "Découvrir les annonces"}
+                    actionTo={pill === "mission" ? "/petites-missions" : "/search"}
+                  />
                 )}
               </div>
             ) : lookList ? (
@@ -1367,6 +1378,7 @@ const Messages = () => {
         </div>
       ) : null}
     </div>
+    </>
   );
 };
 
