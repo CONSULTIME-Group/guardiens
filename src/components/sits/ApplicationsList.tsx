@@ -45,6 +45,7 @@ import { GradeEmblem } from "@/components/keys/GradeInfo";
 import { gradeTitle, isPublicLevel } from "@/lib/keysGrades";
 import emptyApplications from "@/assets/aquarelles/accueil-rencontre-440.webp";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
+import { otherCandidatesNotice, ACCEPT_UNDO_LINE } from "@/lib/acceptCopy";
 
 interface ApplicationsListProps {
   sitId: string;
@@ -718,16 +719,26 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle className="font-heading">
-                Accepter la candidature de {getMemberPublicFirstName(confirmApp.sitter, "ce gardien")} ?
+                Choisir {getMemberPublicFirstName(confirmApp.sitter, "ce gardien")} pour votre garde ?
               </DialogTitle>
-              <DialogDescription>
-                Les autres candidats seront automatiquement déclinés. Cette action confirme la garde.
+              <DialogDescription asChild>
+                <div className="space-y-2 text-sm text-muted-foreground" data-testid="rej1-accept-notice">
+                  <p className="m-0">La garde est alors confirmée avec {getMemberPublicFirstName(confirmApp.sitter, "ce gardien")}.</p>
+                  <p className="m-0">
+                    {otherCandidatesNotice(
+                      rawActive
+                        .filter((a: any) => a.id !== confirmApp.id)
+                        .map((a: any) => getMemberPublicFirstName(a.sitter, "")),
+                    )}
+                  </p>
+                  <p className="m-0">{ACCEPT_UNDO_LINE}</p>
+                </div>
               </DialogDescription>
             </DialogHeader>
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setConfirmApp(null)}>Annuler</Button>
               <Button onClick={() => handleAccept(confirmApp)} disabled={accepting}>
-                Confirmer l'acceptation
+                Choisir {getMemberPublicFirstName(confirmApp.sitter, "ce gardien")}
               </Button>
             </div>
           </DialogContent>

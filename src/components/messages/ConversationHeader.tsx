@@ -28,6 +28,7 @@ import ProAvatarBadge from "@/components/badges/ProAvatarBadge";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { daysFromToday } from "@/lib/calendarDate";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
+import { otherCandidatesNotice, ACCEPT_UNDO_LINE } from "@/lib/acceptCopy";
 
 interface ConversationHeaderProps {
   conv: any;
@@ -71,10 +72,7 @@ export const acceptDatesSentence = (name: string, start?: string | null, end?: s
 };
 
 /** Lot CONV1 : « Un message préviendra Eliane et Roselyne que vous avez choisi une autre personne. » */
-export const otherCandidatesSentence = (names: string[]) => {
-  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`;
-  return `Un message préviendra ${list} que vous avez choisi une autre personne.`;
-};
+export const otherCandidatesSentence = (names: string[]) => otherCandidatesNotice(names);
 
 const ConversationHeader = ({
   conv, userId, userRole, isMobile, onBack, onArchive, onActionDone, onBlock,
@@ -871,6 +869,7 @@ const ConversationHeader = ({
                 {otherCandidates && otherCandidates.length > 0 && (
                   <p className="m-0">{otherCandidatesSentence(otherCandidates)}</p>
                 )}
+                <p className="m-0">{ACCEPT_UNDO_LINE}</p>
                 <p className="m-0">Prenez le temps d'échanger d'abord si vous le souhaitez : un message, un appel ou une rencontre.</p>
               </div>
             </DialogDescription>
