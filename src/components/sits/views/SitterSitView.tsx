@@ -15,7 +15,26 @@ import { calendarDate, daysBetween } from "@/lib/calendarDate";
 import { useState, useEffect } from "react";
 import PushMomentOffer from "@/components/notifications/PushMomentOffer";
 import { useTranslation } from "@/i18n/react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { closedTitle as fiche2ClosedTitle, fiche2Active, fiche2State, guideRequestMessage, similarSearchHref } from "@/lib/fiche2";
+import { Fiche2StatusCard, Fiche2StickyBar } from "@/components/sits/fiche2/Fiche2StatusCard";
+import Fiche2BeforeSteps, { useHouseGuideExists } from "@/components/sits/fiche2/Fiche2BeforeSteps";
+import Fiche2NearbySits from "@/components/sits/fiche2/Fiche2NearbySits";
+import OwnerMessageSheet from "@/components/sits/fiche2/OwnerMessageSheet";
+import PrepareSitSheet from "@/components/dashboard/story/PrepareSitSheet";
+import { startConversationAndNavigate, startConversation } from "@/lib/conversation";
+import { toast } from "sonner";
+import { markHouseGuideRead } from "@/lib/houseGuideRead";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { CheckCircle2, PawPrint, MapPin, CalendarDays, Users, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -185,6 +204,54 @@ const SitterSitView = ({
   // une annonce encore ouverte, elle se dépose de nouveau.
   const applicationClosed = hasApplied && (myApplicationStatus === "cancelled" || myApplicationStatus === "rejected");
   const canReapply = hasApplied && myApplicationStatus === "cancelled" && sit.status === "published" && canStillApply;
+  // Lot FICHE2 (16/12/2026) : après la candidature, une carte d'état en tête et
+  // le geste de l'état dans la barre du bas (src/lib/fiche2.ts).
+  const navigate = useNavigate();
+  const f2 = fiche2Active()
+    ? fiche2State({ sitStatus: sit.status, applicationStatus: myApplicationStatus, hasApplied, canReapply })
+    : null;
+  const f2Chosen = f2 === "chosen" || f2 === "in_progress" || f2 === "after";
+  const f2Owner = publicFirstName(owner?.first_name) || "votre hôte";
+  const f2GuideExists = useHouseGuideExists(sit.property_id, f2 === "chosen" || f2 === "in_progress");
+  const f2SearchHref = similarSearchHref(owner?.city ?? (sit as any).city ?? null, sit.start_date, sit.end_date);
+  const [f2PrepareOpen, setF2PrepareOpen] = useState(false);
+  const [f2AskGuideOpen, setF2AskGuideOpen] = useState(false);
+  const [f2WithdrawOpen, setF2WithdrawOpen] = useState(false);
+  const [f2Withdrawing, setF2Withdrawing] = useState(false);
+  const f2OpenConversation = () => {
+    trackEvent("fiche2_conversation_opened", { source: "sit_detail", metadata: { sit_id: sit.id, state: f2 } });
+    void startConversationAndNavigate({ otherUserId: sit.user_id, context: "sit_application", sitId: sit.id }, navigate);
+  };
+  const f2Withdraw = async () => {
+    if (!currentUserId) return;
+    setF2Withdrawing(true);
+    try {
+      // Même geste que « Retirer ma candidature » de Mes candidatures (Sits.tsx).
+      const { error } = await supabase
+        .from("applications")
+        .update({ status: "cancelled" as any })
+        .eq("sit_id", sit.id)
+        .eq("sitter_id", currentUserId);
+      if (error) throw error;
+      const { conversationId } = await startConversation({ otherUserId: sit.user_id, context: "sit_application", sitId: sit.id });
+      if (conversationId) {
+        await supabase.from("messages").insert({
+          conversation_id: conversationId,
+          sender_id: currentUserId,
+          content: "Le gardien a retiré sa candidature.",
+          is_system: true,
+        });
+      }
+      trackEvent("fiche2_application_withdrawn", { source: "sit_detail", metadata: { sit_id: sit.id } });
+      toast.success("Candidature retirée");
+      setMyApplicationStatus("cancelled");
+      setF2WithdrawOpen(false);
+    } catch {
+      toast.error("Le retrait n'a pas abouti. Réessayez dans un instant.");
+    } finally {
+      setF2Withdrawing(false);
+    }
+  };
   // Lot Z2 (B-12) : même règle pour la barre du haut et la barre fixe mobile.
   const applySurface = sitApplySurface({
     activeRole,
@@ -288,6 +355,76 @@ const SitterSitView = ({
     else setCompletionOpen(true);
   }, [deepLinkDone, searchParams, canStillApply, accessLevel, hasApplied, canApplyGuards]);
 
+  // Lot FICHE2 : l'accord se lit sous « Avant la garde » pour le gardien retenu, en bas sinon.
+  const accordNode = (isChosenSitter && accordLoaded && ["confirmed", "in_progress", "completed"].includes(sit.status) && (
+        <div className="mt-8">
+          {accordOpen && accordData ? (
+            <AccordDeGarde
+              garde={{ ...accordData, gardeId: sit.id }}
+              role="gardien"
+              onClose={() => {
+                setAccordOpen(false);
+                void loadAccordStatus();
+              }}
+            />
+          ) : (
+            <article
+              className="border"
+              style={{
+                background: "hsl(var(--hero-paper))",
+                borderColor: "hsl(var(--border))",
+                borderRadius: "16px",
+                padding: "20px",
+              }}
+            >
+              <h3
+                className="font-heading text-foreground"
+                style={{ fontSize: "16px", fontWeight: 600, lineHeight: 1.3 }}
+              >
+                Notre accord de garde
+              </h3>
+              <p
+                className="text-muted-foreground mt-[8px]"
+                style={{ fontSize: "13px", lineHeight: 1.5 }}
+              >
+                Un accord de garde facultatif est disponible pour cette réservation. Il met par écrit les dates, ce que chacun prévoit et les contacts utiles.
+              </p>
+              <p
+                className="text-muted-foreground mt-[8px]"
+                style={{ fontSize: "13px", lineHeight: 1.5 }}
+              >
+                {!ownerAccordSigned && !ownerAccordDeclined &&
+                  "En attente de signature du propriétaire. Dès qu'il aura signé l'accord, vous pourrez le lire et le signer à votre tour."}
+                {!ownerAccordSigned && ownerAccordDeclined &&
+                  "Le propriétaire a choisi de ne pas signer l'accord de cette garde. La garde reste confirmée ; si vous en ressentez le besoin, échangez ensemble dans la messagerie."}
+                {ownerAccordSigned && sitterAccordSigned &&
+                  `Vous l'avez signé${
+                    sitterAccordSigned.accepted_at
+                      ? " le " +
+                        format(new Date(sitterAccordSigned.accepted_at), "d MMMM yyyy", { locale: fr })
+                      : ""
+                  }. Vous pouvez le relire à tout moment.`}
+                {ownerAccordSigned && !sitterAccordSigned && sitterAccordDeclined &&
+                  "Le propriétaire l'a signé. Vous avez choisi de ne pas le signer pour le moment : il reste disponible si vous changez d'avis."}
+                {ownerAccordSigned && !sitterAccordSigned && !sitterAccordDeclined &&
+                  "Le propriétaire l'a signé. Vous pouvez le lire et le signer à votre tour, si vous le souhaitez."}
+              </p>
+              {ownerAccordSigned && accordData && (
+                <div className="mt-[14px]">
+                  <Button
+                    variant="outline"
+                    onClick={() => setAccordOpen(true)}
+                    className="rounded-full bg-card border-border"
+                  >
+                    {sitterAccordSigned ? "Voir l'accord" : "Voir et signer l'accord"}
+                  </Button>
+                </div>
+              )}
+            </article>
+          )}
+        </div>
+      ));
+
   return (
     <>
       {fromOwnerToggle && (
@@ -305,7 +442,7 @@ const SitterSitView = ({
 
       {/* Bandeau d'état terminal, affiché en premier pour que le gardien
           comprenne immédiatement que l'annonce n'est pas/plus actionnable. */}
-      <SitterStatusBanner
+      {!f2 && <SitterStatusBanner
         status={sit.status}
         unpublishedAt={(sit as any).unpublished_at ?? null}
         unpublishedReason={(sit as any).last_unpublished_reason ?? null}
@@ -313,7 +450,7 @@ const SitterSitView = ({
         startDate={sit.start_date}
         endDate={sit.end_date}
         otherSitterChosen={presence === "other_chosen"}
-      />
+      />}
 
       {/* Lot Z2 (A-12) : garde publiée dont le début est passé, toujours ouverte. */}
       {isStartedOpenSit(sit) && (
@@ -370,6 +507,62 @@ const SitterSitView = ({
         </div>
       )}
 
+      {f2 && (
+        <Fiche2StatusCard
+          state={f2}
+          sitId={sit.id}
+          ownerFirstName={f2Owner}
+          startDate={sit.start_date}
+          endDate={sit.end_date}
+          petNames={pets.map((p: any) => p?.name).filter(Boolean)}
+          applicationStatus={myApplicationStatus}
+          applicationCreatedAt={myApplicationTimes?.createdAt ?? null}
+          receiptLine={receiptLine}
+          closedTitle={fiche2ClosedTitle({
+            applicationStatus: myApplicationStatus,
+            sitStatus: sit.status,
+            ownerFirstName: publicFirstName(owner?.first_name) || null,
+            unpublishedReason: (sit as any).last_unpublished_reason ?? null,
+          })}
+          withdrawn={myApplicationStatus === "cancelled"}
+          hasReviewed={hasReviewedThisSit}
+          guideExists={f2GuideExists}
+          guideHref={sit.property_id ? `/house-guide/${sit.property_id}` : null}
+          searchHref={f2SearchHref}
+          onOpenConversation={f2OpenConversation}
+          onWithdraw={() => setF2WithdrawOpen(true)}
+          onAskGuide={() => setF2AskGuideOpen(true)}
+          onReview={() => navigate(`/review/${sit.id}`)}
+          onGuideOpened={() => {
+            if (sit.property_id) void markHouseGuideRead(sit.property_id);
+          }}
+        />
+      )}
+      {f2 === "chosen" && currentUserId && (
+        <Fiche2BeforeSteps
+          sitId={sit.id}
+          propertyId={sit.property_id}
+          userId={currentUserId}
+          ownerFirstName={f2Owner}
+          ownerCity={owner?.city ?? null}
+          guideExists={f2GuideExists}
+          onWriteArrival={() => setF2PrepareOpen(true)}
+          onAskGuide={() => setF2AskGuideOpen(true)}
+        />
+      )}
+      {f2Chosen && accordNode}
+      {f2 === "closed" && (
+        <Fiche2NearbySits
+          sit={{
+            id: sit.id,
+            city: (sit as any).city ?? owner?.city ?? null,
+            departement_code: (sit as any).departement_code ?? null,
+            start_date: sit.start_date,
+            end_date: sit.end_date,
+          }}
+        />
+      )}
+
       {badges.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-4 mb-4">
           {badges.map((b) => (
@@ -424,7 +617,7 @@ const SitterSitView = ({
         />
       )}
 
-      {applySurface === "apply" && (() => {
+      {applySurface === "apply" && !f2 && (() => {
         const days =
           sit.start_date && sit.end_date
             ? Math.max(1, (daysBetween(sit.start_date, sit.end_date) ?? 0) + 1)
@@ -601,7 +794,7 @@ const SitterSitView = ({
       )}
 
       {/* Post-confirmation checklist : gardien retenu seulement (lot X3a, B-03) */}
-      {isChosenSitter && (sit.status === "confirmed" || sit.status === "in_progress") && (
+      {!f2 && isChosenSitter && (sit.status === "confirmed" || sit.status === "in_progress") && (
         <div className="mb-8">
           <PostConfirmationChecklist
             sitId={sit.id}
@@ -666,74 +859,7 @@ const SitterSitView = ({
 
       {/* Commodat : registre carnet (vague 21). Visible dès la confirmation,
           même si le propriétaire n'a pas encore signé : jamais de silence total. */}
-      {isChosenSitter && accordLoaded && ["confirmed", "in_progress", "completed"].includes(sit.status) && (
-        <div className="mt-8">
-          {accordOpen && accordData ? (
-            <AccordDeGarde
-              garde={{ ...accordData, gardeId: sit.id }}
-              role="gardien"
-              onClose={() => {
-                setAccordOpen(false);
-                void loadAccordStatus();
-              }}
-            />
-          ) : (
-            <article
-              className="border"
-              style={{
-                background: "hsl(var(--hero-paper))",
-                borderColor: "hsl(var(--border))",
-                borderRadius: "16px",
-                padding: "20px",
-              }}
-            >
-              <h3
-                className="font-heading text-foreground"
-                style={{ fontSize: "16px", fontWeight: 600, lineHeight: 1.3 }}
-              >
-                Notre accord de garde
-              </h3>
-              <p
-                className="text-muted-foreground mt-[8px]"
-                style={{ fontSize: "13px", lineHeight: 1.5 }}
-              >
-                Un accord de garde facultatif est disponible pour cette réservation. Il met par écrit les dates, ce que chacun prévoit et les contacts utiles. Guardiens est gratuit, pour vous comme pour le propriétaire.
-              </p>
-              <p
-                className="text-muted-foreground mt-[8px]"
-                style={{ fontSize: "13px", lineHeight: 1.5 }}
-              >
-                {!ownerAccordSigned && !ownerAccordDeclined &&
-                  "En attente de signature du propriétaire. Dès qu'il aura signé l'accord, vous pourrez le lire et le signer à votre tour."}
-                {!ownerAccordSigned && ownerAccordDeclined &&
-                  "Le propriétaire a choisi de ne pas signer l'accord de cette garde. La garde reste confirmée ; si vous en ressentez le besoin, échangez ensemble dans la messagerie."}
-                {ownerAccordSigned && sitterAccordSigned &&
-                  `Vous l'avez signé${
-                    sitterAccordSigned.accepted_at
-                      ? " le " +
-                        format(new Date(sitterAccordSigned.accepted_at), "d MMMM yyyy", { locale: fr })
-                      : ""
-                  }. Vous pouvez le relire à tout moment.`}
-                {ownerAccordSigned && !sitterAccordSigned && sitterAccordDeclined &&
-                  "Le propriétaire l'a signé. Vous avez choisi de ne pas le signer pour le moment : il reste disponible si vous changez d'avis."}
-                {ownerAccordSigned && !sitterAccordSigned && !sitterAccordDeclined &&
-                  "Le propriétaire l'a signé. Vous pouvez le lire et le signer à votre tour, si vous le souhaitez."}
-              </p>
-              {ownerAccordSigned && accordData && (
-                <div className="mt-[14px]">
-                  <Button
-                    variant="outline"
-                    onClick={() => setAccordOpen(true)}
-                    className="rounded-full bg-card border-border"
-                  >
-                    {sitterAccordSigned ? "Voir l'accord" : "Voir et signer l'accord"}
-                  </Button>
-                </div>
-              )}
-            </article>
-          )}
-        </div>
-      )}
+      {!f2Chosen && accordNode}
 
       {/* Annulation adoucie (vague 21), carte pointillée, seul rouge sur la page */}
       {(() => {
@@ -790,11 +916,11 @@ const SitterSitView = ({
           juste sous le header (cf. ApplyBar plus haut dans ce composant). */}
 
       {/* Spacer pour éviter que la sticky mobile masque le contenu */}
-      {applySurface === "apply" && <div className="md:hidden h-20" aria-hidden="true" />}
+      {applySurface === "apply" && !f2 && <div className="md:hidden h-20" aria-hidden="true" />}
 
       {/* Sticky mobile : favoris + CTA principal, padding bottom géré côté layout via safe-area.
           Lot Z2 (B-12) : affichée selon la même règle que la barre du haut. */}
-      {applySurface === "apply" && (
+      {applySurface === "apply" && !f2 && (
       <SitMobileStickyApply
         sitId={sit.id}
         state={
@@ -821,6 +947,67 @@ const SitterSitView = ({
         blockedCtaTo="/tarifs"
         blockedCtaLabel="Voir les avantages"
       />
+      )}
+
+      {f2 && (
+        <Fiche2StickyBar
+          state={f2}
+          ownerFirstName={f2Owner}
+          applicationCreatedAt={myApplicationTimes?.createdAt ?? null}
+          hasReviewed={hasReviewedThisSit}
+          searchHref={f2SearchHref}
+          lookPhone={lookPhone}
+          onOpenConversation={f2OpenConversation}
+          onReview={() => navigate(`/review/${sit.id}`)}
+        />
+      )}
+      {f2 && currentUserId && (
+        <>
+          <PrepareSitSheet
+            open={f2PrepareOpen}
+            onOpenChange={setF2PrepareOpen}
+            target={{ sitId: sit.id, ownerId: sit.user_id, ownerFirstName: owner?.first_name ?? null, startDate: sit.start_date }}
+            userId={currentUserId}
+            sitterFirstName={user?.firstName ?? null}
+            chapter="fiche2"
+          />
+          <OwnerMessageSheet
+            open={f2AskGuideOpen}
+            onOpenChange={setF2AskGuideOpen}
+            sitId={sit.id}
+            ownerId={sit.user_id}
+            ownerFirstName={publicFirstName(owner?.first_name) || null}
+            userId={currentUserId}
+            title={`Demander le guide à ${f2Owner}`}
+            description="Votre message part dans votre conversation. Vous pouvez le modifier avant de l'envoyer."
+            initialText={guideRequestMessage(publicFirstName(owner?.first_name) || null, user?.firstName ?? null)}
+            sentEvent="fiche2_guide_requested"
+          />
+          <AlertDialog open={f2WithdrawOpen} onOpenChange={(o) => { if (!f2Withdrawing) setF2WithdrawOpen(o); }}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Retirer votre candidature ?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {f2Owner} reçoit un message et continue avec les autres candidatures. Tant que l'annonce est ouverte, vous pourrez candidater de nouveau.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={f2Withdrawing}>Garder ma candidature</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={f2Withdrawing}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    void f2Withdraw();
+                  }}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  data-testid="fiche2-withdraw-confirm"
+                >
+                  {f2Withdrawing ? "Retrait…" : "Retirer"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
       )}
 
       <CompleteProfileToApplyModal

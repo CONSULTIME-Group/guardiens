@@ -404,6 +404,11 @@ export type EventType =
   | "walk_share_opened"                         // Lot CLE5b2a : ouverture de « Partager une balade » (source guide ou review_thanks)
   | "walk_shared"                               // Lot CLE5b2a : balade envoyée en relecture
   | "walk_thanked"                              // Lot CLE5b2a : « Merci pour la balade »
+  | "fiche2_conversation_opened"                // Lot FICHE2 : « Relire mon message », « Écrire à {prénom} » (metadata.state)
+  | "fiche2_application_withdrawn"              // Lot FICHE2 : candidature retirée depuis la fiche
+  | "fiche2_guide_opened"                       // Lot FICHE2 : « Ouvrir le guide » de « Avant la garde »
+  | "fiche2_guide_requested"                    // Lot FICHE2 : « Demander le guide à {prénom} » envoyé
+  | "fiche2_nearby_clicked"                     // Lot FICHE2 : garde proche après une candidature close
   | "walk_block_clicked"                        // Lot CLE5b2b : bloc balades d'une page ville ou d'un article
   | "coin_block_clicked"                        // Lot CLE6 : bloc « Le coin » (guide, page ville, tableau de bord)
   | "season_card_clicked"                      // Lot SAIS2 : carte de saison « Cet hiver » de l'espace membre

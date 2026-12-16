@@ -40,14 +40,15 @@ describe("B-12, règle pure", () => {
 
 describe("B-12, branchement dans SitterSitView", () => {
   it("la barre du haut lit la règle partagée", () => {
-    expect(VIEW).toContain('{applySurface === "apply" && (() => {');
+    // FICHE2 (16/12/2026) : après une candidature, la carte d'état remplace la barre (!f2).
+    expect(VIEW).toContain('{applySurface === "apply" && !f2 && (() => {');
     expect(VIEW).not.toContain('{activeRole === "sitter" && sit.status === "published" && (() => {');
   });
 
   it("la barre fixe mobile est montée selon la même règle", () => {
     const i = VIEW.indexOf("<SitMobileStickyApply");
     expect(i).toBeGreaterThan(0);
-    expect(VIEW.slice(Math.max(0, i - 200), i)).toContain('{applySurface === "apply" && (');
+    expect(VIEW.slice(Math.max(0, i - 200), i)).toContain('{applySurface === "apply" && !f2 && (');
   });
 
   it("la bascule passe par switchRole, comme ?espace=gardien", () => {
