@@ -2601,6 +2601,24 @@
           "sql": "SELECT position('fin4_garde_a_eu_lieu' in pg_get_functiondef('public.keys_sit_completed'::regproc)) > 0 AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_fin4_review_garde' AND tgrelid = 'public.reviews'::regclass) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0148_0148_fin4_garde_a_eu_lieu.sql",
+      "description": "Copie Lovable de 0232 : FIN4 : « La garde a bien eu lieu ? », points garde_realisee chacun à sa réponse ou à son avis, annulation et report",
+      "checks": [
+        {
+          "name": "table_reponses",
+          "sql": "SELECT to_regclass('public.sit_end_checks') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.sit_end_checks'::regclass) AND NOT has_table_privilege('anon', 'public.sit_end_checks', 'SELECT') AND has_table_privilege('authenticated', 'public.sit_end_checks', 'SELECT') AS ok"
+        },
+        {
+          "name": "reponse_membre",
+          "sql": "SELECT to_regprocedure('public.answer_sit_end_check(uuid,text,date,date)') IS NOT NULL AND has_function_privilege('authenticated', 'public.answer_sit_end_check(uuid,text,date,date)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.answer_sit_end_check(uuid,text,date,date)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "points_a_la_reponse",
+          "sql": "SELECT position('fin4_garde_a_eu_lieu' in pg_get_functiondef('public.keys_sit_completed'::regproc)) > 0 AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_fin4_review_garde' AND tgrelid = 'public.reviews'::regclass) AS ok"
+        }
+      ]
     }
   ]
 }
