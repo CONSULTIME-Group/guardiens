@@ -1051,6 +1051,13 @@
       "when": 1797454061273,
       "tag": "0149_annul2_revenir_sur_mon_choix",
       "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1797456060810,
+      "tag": "0150_rej1_choix_autre_personne",
+      "breakpoints": true
     }
   ]
 }
