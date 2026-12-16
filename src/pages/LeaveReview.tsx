@@ -1,4 +1,6 @@
 import WalkAfterSit from "@/components/walks/WalkAfterSit";
+import SitEndCheck, { SitEndOutcome } from "@/components/review/SitEndCheck";
+import { endGate, fetchEndChecks, type EndCheckResult, type EndCheckRow } from "@/lib/sitEndCheck";
 import NextDatesSheet from "@/components/review/NextDatesSheet";
 import { canProposeFirst } from "@/lib/nextDates";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
@@ -229,6 +231,16 @@ const LeaveReview = () => {
 
   // Lot FIN2b : au téléphone, le formulaire prend tout l'écran (comme l'express et « Racontez la journée »).
   useHideBottomNav(!alreadyReviewed);
+
+  // Lot FIN4 : « La garde a bien eu lieu ? » avant le formulaire.
+  const [endRows, setEndRows] = useState<EndCheckRow[] | null | undefined>(undefined);
+  const [endOutcome, setEndOutcome] = useState<EndCheckResult | null>(null);
+  useEffect(() => {
+    if (!sitId || !user) return;
+    let cancelled = false;
+    void fetchEndChecks(sitId).then((rows) => { if (!cancelled) setEndRows(rows); });
+    return () => { cancelled = true; };
+  }, [sitId, user]);
   useEffect(() => {
     const prev = document.title;
     document.title = alreadyReviewed ? "Votre avis | Guardiens" : "Laisser un avis | Guardiens";
@@ -508,6 +520,39 @@ const LeaveReview = () => {
         )}
         <Link to={`/sits/${sitId}`} className="inline-flex min-h-11 items-center text-[15px] text-muted-foreground underline underline-offset-4">Voir la garde</Link>
         {thanksDialog}
+      </div>
+    );
+  }
+
+  // Lot FIN4 : question de fin de garde, puis le formulaire.
+  if (endOutcome) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-5 p-4 pb-16 md:p-10" data-testid="sit-end-page">
+        <Head><meta name="robots" content="noindex, nofollow" /></Head>
+        {heroCard}
+        <SitEndOutcome result={endOutcome} sitId={sitId!} otherName={otherName} />
+      </div>
+    );
+  }
+  if (user && endRows === undefined) {
+    return <div className="mx-auto max-w-2xl space-y-5 p-4 md:p-10">{heroCard}<p className="text-muted-foreground">Chargement…</p></div>;
+  }
+  const gate = user ? endGate(endRows ?? null, user.id) : { kind: "form" as const };
+  if (gate.kind !== "form") {
+    return (
+      <div className="mx-auto max-w-2xl space-y-5 p-4 pb-16 md:p-10" data-testid="sit-end-page">
+        <Head><meta name="robots" content="noindex, nofollow" /></Head>
+        {heroCard}
+        <SitEndCheck
+          sitId={sitId!}
+          gate={gate}
+          otherName={otherName}
+          onHappened={() => setEndRows((rows) => [
+            ...(rows ?? []).filter((r) => r.user_id !== user!.id),
+            { user_id: user!.id, answer: "happened", new_start_date: null, new_end_date: null },
+          ])}
+          onDone={setEndOutcome}
+        />
       </div>
     );
   }
