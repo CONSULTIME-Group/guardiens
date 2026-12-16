@@ -127,6 +127,7 @@ export type EventType =
   | "search_auto_widened"
   | "search_distance_band_changed"
   | "search_environment_filter"
+  | "review_next_dates_clicked"
   | "sit_story_seen"
   | "sit_story_saved"
   | "sit_story_later"

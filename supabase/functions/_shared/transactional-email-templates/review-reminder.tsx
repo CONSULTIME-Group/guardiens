@@ -1,6 +1,6 @@
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Container, Head, Heading, Html, Preview, Text, Button, Hr, Section,
+  Body, Container, Head, Heading, Html, Link, Preview, Text, Button, Hr, Section,
 } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
@@ -26,6 +26,8 @@ const ReviewReminderEmail = ({ firstName, sitTitle, revieweeName, sitId, isOwner
     ? (isOwner ? `le gardien ${revieweeName}` : `le propriétaire ${revieweeName}`)
     : (isOwner ? 'votre gardien' : 'votre propriétaire')
   const reviewUrl = deepLinkUrl || (sitId ? `${SITE_URL}/review/${sitId}` : `${SITE_URL}/sits`)
+  // Lot FIN3 : chaque étoile ouvre le formulaire avec la note déjà posée.
+  const starUrl = (n: number) => `${reviewUrl}${reviewUrl.includes('?') ? '&' : '?'}note=${n}`
 
   return (
     <Html lang="fr" dir="ltr">
@@ -37,6 +39,11 @@ const ReviewReminderEmail = ({ firstName, sitTitle, revieweeName, sitId, isOwner
           {/* Stars header */}
           <Section style={starsSection}>
             <Text style={starsText}>Notez votre garde de 1 à 5</Text>
+            <Text style={starsRow}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Link key={n} href={starUrl(n)} style={starLink} aria-label={`${n} sur 5`}>★</Link>
+              ))}
+            </Text>
           </Section>
 
           <Heading style={h1}>Comment s'est passée la garde ?</Heading>
@@ -63,19 +70,18 @@ const ReviewReminderEmail = ({ firstName, sitTitle, revieweeName, sitId, isOwner
 
           {stage === 'j20' ? (
             <Text style={text}>
-              La fenêtre de dépôt reste ouverte jusqu'à 30 jours après la fin de la garde, puis elle se ferme.
-              Si vous souhaitez partager votre retour, c'est le bon moment; quelques lignes suffisent.
+              C'est notre dernier rappel. Votre avis reste possible depuis la garde, et une phrase suffit :
+              une note et un mot aident les prochains membres à choisir.
             </Text>
           ) : null}
           {stage === 'j10' ? (
             <Text style={text}>
-              Vous avez encore le temps: le dépôt reste possible jusqu'à 30 jours après la fin de la garde.
+              Une note et une phrase suffisent : touchez une étoile pour commencer.
             </Text>
           ) : null}
 
           <Text style={note}>
-            Votre avis sera publié une fois que les deux parties auront partagé le leur.
-            C'est plus juste pour tout le monde !
+            Votre avis est publié avec celui de {revieweeName || "l'autre membre"}, ou 14 jours après le vôtre.
           </Text>
 
           <Hr style={hr} />
@@ -151,6 +157,8 @@ const main = { backgroundColor: '#ffffff', fontFamily: "'Outfit', Arial, sans-se
 const container = { padding: '24px 28px', maxWidth: '560px', margin: '0 auto' }
 const starsSection = { textAlign: 'center' as const, margin: '0 0 8px' }
 const starsText = { fontSize: '15px', fontWeight: 600 as const, color: '#2C6D50', margin: '0', lineHeight: '1.4' }
+const starsRow = { fontSize: '34px', lineHeight: '1.2', margin: '6px 0 0', letterSpacing: '6px' }
+const starLink = { color: '#E0A82E', textDecoration: 'none' }
 const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#2C6D50', margin: '0 0 20px', textAlign: 'center' as const }
 const text = { fontSize: '14px', color: '#756F66', lineHeight: '1.6', margin: '0 0 16px' }
 const benefitsBox = {

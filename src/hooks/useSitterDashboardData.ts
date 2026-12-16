@@ -1,4 +1,5 @@
 import { daysFromToday, isOngoingDay } from "@/lib/calendarDate";
+import { reviewReminderDue } from "@/lib/reviewEligibility";
 import { publicProfilesLoader } from "@/lib/batchedReads";
 import { fetchMyBadges, fetchMyEmergencyProfileId, fetchMySmallMissionsIndex, fetchMyConversationsIndex, fetchOpenPublishedSits, fetchMyApplicationsIndex } from "@/lib/dashboardShared";
 import { fetchMyProfile, fetchMyPublicProfile, fetchMySitterProfile } from "@/lib/myProfile";
@@ -295,9 +296,8 @@ export function useSitterDashboardData(userId: string | undefined) {
       const ongoingApp = acceptedApps.find((a: any) =>
         a.sit && (a.sit.status === "confirmed" || a.sit.status === "in_progress")
         && isOngoingDay(a.sit.start_date, a.sit.end_date, now)) ?? null;
-      const recentDoneApps = acceptedApps.filter((a: any) =>
-        a.sit && (a.sit.status === "completed" || a.sit.status === "archived")
-        && a.sit.end_date && (daysFromToday(a.sit.end_date, now) ?? -15) >= -14 && (daysFromToday(a.sit.end_date, now) ?? 1) <= 0);
+      // Lot FIN2 : rappel tant qu'aucun avis n'est déposé, 90 jours au plus (14 avant).
+      const recentDoneApps = acceptedApps.filter((a: any) => a.sit && reviewReminderDue(a.sit, now));
       const guardTargets = [ongoingApp, futureGuards[0] ?? null].filter(Boolean) as any[];
       const detailOwnerIds = Array.from(new Set(
         [...guardTargets, ...recentDoneApps].map((a: any) => a.sit?.user_id).filter(Boolean),
