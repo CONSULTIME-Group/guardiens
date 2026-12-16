@@ -75,6 +75,9 @@ const REASON_VARIANTS: Record<DeparturePeriod, string[]> = {
   plus_tard: [EXPRESS_REASON.plus_tard, "Nous nous absentons quelques jours.", "Un départ nous éloigne de la maison quelques jours."],
 };
 
+/** Lot DEP4 : toutes les phrases d'absence proposées (un choix de motif peut les remplacer). */
+export const ALL_EXPRESS_REASONS: readonly string[] = Object.values(REASON_VARIANTS).flat();
+
 /** Nombre de formulations par phrase (titre, absence, attentes). */
 export const EXPRESS_VARIANT_COUNT = 3;
 

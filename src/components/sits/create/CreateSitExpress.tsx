@@ -15,9 +15,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
+import { REASON_CHIPS, reasonIsReplaceable } from "@/lib/sitStory";
 import { MAX_TITLE_LENGTH, type PublishBlocker } from "@/lib/sitPublishRules";
 import {
-  EXPRESS_PERIOD_HEADER, alreadyFilledPhrase, housingLabel, joinPetNames,
+  ALL_EXPRESS_REASONS, EXPRESS_PERIOD_HEADER, alreadyFilledPhrase, housingLabel, joinPetNames,
   type ExpressPet,
 } from "@/lib/sitExpress";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
@@ -115,7 +116,11 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
     trackEvent("sit_publish_blocked", { metadata: { flow: "express", blockers: p.blocking.map((b) => b.id), target: id } });
     if (!el) return;
     el.scrollIntoView?.({ behavior: "smooth", block: "center" });
-    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+    // Lot DEP4 : le curseur va au premier champ de la carte visée (dates : bouton « Début »).
+    const field = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLButtonElement
+      ? el
+      : el.querySelector<HTMLElement>("input:not([type=hidden]), textarea, button");
+    field?.focus?.({ preventScroll: true });
   };
   const galleryRef = useRef<HTMLInputElement>(null);
   const names = joinPetNames(p.pets);
@@ -211,6 +216,28 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
             </div>
             <div>
               <Label htmlFor="express-reason" className="mb-1 block text-sm">Pourquoi vous partez</Label>
+              {/* Lot DEP4 : le motif en une touche, la phrase reste modifiable. */}
+              <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="Motif du départ" data-testid="express-reason-chips">
+                {REASON_CHIPS.map((c) => {
+                  const on = c.sentence !== "" && p.absenceReason.trim() === c.sentence;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      aria-pressed={on}
+                      data-testid={`express-reason-${c.key}`}
+                      className={`min-h-[42px] rounded-full border-[1.5px] px-4 text-[15px] font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary/60"}`}
+                      onClick={() => {
+                        void trackEvent("sits_express_reason_chip", { source: "/sits/create", metadata: { chip: c.key } });
+                        if (c.sentence && reasonIsReplaceable(p.absenceReason, ALL_EXPRESS_REASONS)) p.onAbsenceReason(c.sentence);
+                        if (!c.sentence) document.getElementById("express-reason")?.focus();
+                      }}
+                    >
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
               <Textarea id="express-reason" value={p.absenceReason} className="min-h-[72px] text-base" onChange={(e) => p.onAbsenceReason(e.target.value)} />
               {p.moderationNotice?.("absenceReason")}
             </div>
