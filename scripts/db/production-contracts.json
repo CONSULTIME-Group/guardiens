@@ -2590,7 +2590,7 @@
       "checks": [
         {
           "name": "table_reponses",
-          "sql": "SELECT to_regclass('public.sit_end_checks') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.sit_end_checks'::regclass) AND NOT has_table_privilege('anon', 'public.sit_end_checks', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.sit_end_checks', 'INSERT') AS ok"
+          "sql": "SELECT to_regclass('public.sit_end_checks') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.sit_end_checks'::regclass) AND NOT has_table_privilege('anon', 'public.sit_end_checks', 'SELECT') AND has_table_privilege('authenticated', 'public.sit_end_checks', 'SELECT') AS ok"
         },
         {
           "name": "reponse_membre",
