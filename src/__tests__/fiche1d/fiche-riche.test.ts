@@ -33,12 +33,15 @@ describe("FICHE1d · consignes longues", () => {
 });
 
 describe("FICHE1d · animaux nombreux", () => {
-  it("4 visibles, puis +N, puis tous une fois déplié", () => {
+  it("FICHE1e : 5 visibles et +N (deux rangées de trois à 390 px), tous une fois déplié", () => {
     const twelve = Array.from({ length: 12 }, (_, i) => i);
-    expect(PETS_VISIBLE).toBe(4);
-    expect(petsShown(twelve, false)).toEqual({ shown: [0, 1, 2, 3], hidden: 8 });
+    expect(PETS_VISIBLE).toBe(5);
+    expect(petsShown(twelve, false)).toEqual({ shown: [0, 1, 2, 3, 4], hidden: 7 });
     expect(petsShown(twelve, true).shown).toHaveLength(12);
-    expect(petsShown([1, 2, 3, 4], false)).toEqual({ shown: [1, 2, 3, 4], hidden: 0 });
+  });
+  it("jamais de « +1 » : six animaux s'affichent tous", () => {
+    expect(petsShown([1, 2, 3, 4, 5, 6], false)).toEqual({ shown: [1, 2, 3, 4, 5, 6], hidden: 0 });
+    expect(petsShown([1, 2, 3, 4, 5, 6, 7], false).hidden).toBe(2);
   });
 });
 
@@ -50,6 +53,9 @@ describe("FICHE1d · branchement", () => {
     expect(src).toContain('{expectationsOpen ? "Réduire" : "Lire la suite"}');
     expect(src).toContain("petsShown(pets, allPetsOpen).shown.map");
     expect(src).toContain('data-testid="fiche1d-more-pets"');
+    // FICHE1e : le texte du propriétaire sous la photo, sur toute la largeur de la carte.
+    expect(src).toContain('<div className="flex basis-full flex-col gap-2" data-testid="fiche1-owner-text">');
+    expect(src).toContain("{memberFull && (ownerText || expectationsText) ? null : lookQuote ? (");
     expect(src).not.toMatch(/[–—]/);
   });
 });
