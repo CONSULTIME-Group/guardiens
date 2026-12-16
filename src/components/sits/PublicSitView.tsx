@@ -334,7 +334,7 @@ const PublicSitView = ({
             <div className={lookPhone ? "flex max-w-2xl flex-col gap-6 [&>[data-testid^=look-fold-]+[data-testid^=look-fold-]]:-mt-6" : "max-w-2xl space-y-8 md:space-y-12"}>
               {/* Hôte + Le mot du propriétaire, fusionnés en une seule section */}
               {lookPhone && owner && (
-                <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4" data-testid="sit-look-owner">
+                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4" data-testid="sit-look-owner">
                   {owner.avatar_url ? (
                     <img src={avatarImageUrl(owner.avatar_url, 96)} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
                   ) : (
@@ -344,8 +344,15 @@ const PublicSitView = ({
                   )}
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <p className="m-0 flex items-center gap-2 text-[17px] font-semibold text-foreground">{ownerName}{owner.identity_verified && <VerifiedBadge />}</p>
-                    {memberFull && (ownerText || expectationsText) ? (
-                      <div className="flex flex-col gap-2" data-testid="fiche1-owner-text">
+                    {memberFull && (ownerText || expectationsText) ? null : lookQuote ? (
+                      <p className="m-0 font-heading text-[18px] italic leading-snug text-foreground">«{"\u00a0"}{lookQuote}{"\u00a0"}»</p>
+                    ) : owner.bio ? (
+                      <p className="m-0 line-clamp-2 text-[16px] text-foreground/85">{sanitizeBioForPublic(owner.bio)}</p>
+                    ) : null}
+                  </div>
+                  {/* Lot FICHE1e : le texte du propriétaire passe sous la photo, sur toute la largeur de la carte. */}
+                  {memberFull && (ownerText || expectationsText) && (
+                    <div className="flex basis-full flex-col gap-2" data-testid="fiche1-owner-text">
                         {ownerText && <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-foreground">«{"\u00a0"}{ownerText}{"\u00a0"}»</p>}
                         {expectationsText && (
                           <>
@@ -374,12 +381,7 @@ const PublicSitView = ({
                           </>
                         )}
                       </div>
-                    ) : lookQuote ? (
-                      <p className="m-0 font-heading text-[18px] italic leading-snug text-foreground">«{"\u00a0"}{lookQuote}{"\u00a0"}»</p>
-                    ) : owner.bio ? (
-                      <p className="m-0 line-clamp-2 text-[16px] text-foreground/85">{sanitizeBioForPublic(owner.bio)}</p>
-                    ) : null}
-                  </div>
+                  )}
                 </div>
               )}
               {!lookPhone && (owner || sit.specific_expectations || sit.owner_message) && (

@@ -180,7 +180,8 @@ export function asksSentence(phrases: string[]): string {
 export const EXPECTATIONS_HEAD_MAX = 400;
 /** Une suite plus courte que ce seuil s'affiche d'emblée (couper 60 signes n'aide pas). */
 export const EXPECTATIONS_MIN_REST = 120;
-export const PETS_VISIBLE = 4;
+/** FICHE1e : cinq vignettes et le rond « +N » remplissent deux rangées de trois à 390 px. */
+export const PETS_VISIBLE = 5;
 
 /** Coupe un texte vers `max` signes, en fin de phrase (sinon en fin de mot) ; rest vide = rien à déplier. */
 export function clipAtSentence(text: string, max: number = EXPECTATIONS_HEAD_MAX, minRest: number = EXPECTATIONS_MIN_REST): { head: string; rest: string } {
@@ -207,6 +208,7 @@ export function clipAtSentence(text: string, max: number = EXPECTATIONS_HEAD_MAX
 
 /** Animaux affichés et nombre replié derrière « +N ». */
 export function petsShown<T>(pets: T[], expanded: boolean, visible: number = PETS_VISIBLE): { shown: T[]; hidden: number } {
-  if (expanded || pets.length <= visible) return { shown: pets, hidden: 0 };
+  // Un seul animal de plus que la limite s'affiche plutôt qu'un « +1 ».
+  if (expanded || pets.length <= visible + 1) return { shown: pets, hidden: 0 };
   return { shown: pets.slice(0, visible), hidden: pets.length - visible };
 }
