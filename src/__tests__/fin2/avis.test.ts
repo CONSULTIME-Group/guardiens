@@ -96,7 +96,7 @@ describe("FIN3 et FIN5 : formulaire allégé, avis déjà envoyé", () => {
     expect(page).toMatch(/data-testid="review-mine"/);
     expect(page).toMatch(/data-testid="review-state"/);
     expect(page).toMatch(/data-testid="review-theirs"/);
-    expect(page).toMatch(/\/sits\/create\?from=\$\{sitId\}&mode=copy/);
+    expect(page).toMatch(/<NextDatesSheet/);
   });
   it("la fenêtre de remerciement est rendue dans les deux branches", () => {
     expect(page.match(/\{thanksDialog\}/g)?.length).toBe(2);
