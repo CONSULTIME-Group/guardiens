@@ -1323,6 +1323,17 @@ const CreateSit = () => {
   useEffect(() => {
     if (datePrefilledRef.current) return;
     if (loading) return;
+    // Lot FIN1 : « Vos prochaines dates » ouvre la copie avec les nouvelles dates.
+    if (fromSitId && republishMode === "copy" && !draftIdParam && !searchParams.get("resume")) {
+      const debut = parsePrefillDate(searchParams.get("debut"));
+      const fin = parsePrefillDate(searchParams.get("fin"));
+      if (debut || fin) {
+        if (debut) setStartDate(debut);
+        if (fin && (!debut || fin >= debut)) setEndDate(fin);
+        datePrefilledRef.current = true;
+      }
+      return;
+    }
     if (draftIdParam || fromSitId || republishMode || searchParams.get("resume")) return;
     // Lot E9 : texte repris d'un besoin, encore à l'écran, sans brouillon repris.
     if (shouldApplyMissionDates({

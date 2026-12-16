@@ -1,4 +1,6 @@
 import WalkAfterSit from "@/components/walks/WalkAfterSit";
+import NextDatesSheet from "@/components/review/NextDatesSheet";
+import { canProposeFirst } from "@/lib/nextDates";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -70,6 +72,7 @@ const LeaveReview = () => {
   const [noteFromEmail] = useState(() => noteFromQuery(searchParams.get("note")) || takeReviewNote());
   const [overallRating, setOverallRating] = useState(noteFromEmail);
   const [myReview, setMyReview] = useState<any>(null);
+  const [nextDatesOpen, setNextDatesOpen] = useState(false);
   const [otherReview, setOtherReview] = useState<{ overall_rating: number | null; comment: string | null } | null>(null);
   const [subRatings, setSubRatings] = useState<Record<string, number>>({});
   const [wouldRecommend, setWouldRecommend] = useState<boolean | null>(null);
@@ -154,7 +157,7 @@ const LeaveReview = () => {
           .maybeSingle(),
         supabase
           .from("reviews")
-          .select("id, overall_rating, comment, published, created_at, moderation_hidden_at")
+          .select("id, overall_rating, comment, published, created_at, moderation_hidden_at, would_recommend")
           .eq("sit_id", sitId)
           .eq("reviewer_id", user.id)
           .maybeSingle(),
@@ -353,7 +356,7 @@ const LeaveReview = () => {
       description: REVIEW_PUBLICATION_RULE,
     });
     // Lot FIN5 : la page montre l'avis déposé et la suite, la fenêtre « Merci » par-dessus.
-    setMyReview({ overall_rating: overallRating, comment: comment.trim(), published: false, created_at: new Date().toISOString(), moderation_hidden_at: null });
+    setMyReview({ overall_rating: overallRating, comment: comment.trim(), published: false, created_at: new Date().toISOString(), moderation_hidden_at: null, would_recommend: wouldRecommend });
     setAlreadyReviewed(true);
     setSubmitting(false);
     setShowThanks(true);
@@ -476,10 +479,24 @@ const LeaveReview = () => {
           <section className="space-y-3" data-testid="review-next">
             <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-primary">Et ensuite</p>
             <h2 className="font-heading text-[24px] leading-tight text-foreground">Vos prochaines dates</h2>
-            <p className="text-[16px] text-foreground/85">La même maison, les mêmes animaux : votre annonce est reprise, vous changez les dates et ce qui a bougé.</p>
-            <Button asChild className="h-[52px] w-full rounded-full text-[16px] md:w-auto md:px-10" {...pinceauProps("Publier mes prochaines dates")}>
-              <Link to={`/sits/create?from=${sitId}&mode=copy`} onClick={() => { void trackEvent("review_next_dates_clicked", { metadata: { sit_id: sitId } }); }}>Publier mes prochaines dates</Link>
+            <p className="text-[16px] text-foreground/85">
+              {canProposeFirst(myReview)
+                ? `La même maison, les mêmes animaux : votre annonce est reprise. Vous pouvez la proposer d'abord à ${otherName}.`
+                : "La même maison, les mêmes animaux : votre annonce est reprise, vous changez les dates et ce qui a bougé."}
+            </p>
+            <Button className="h-[52px] w-full rounded-full text-[16px] md:w-auto md:px-10" onClick={() => { void trackEvent("review_next_dates_clicked", { metadata: { sit_id: sitId } }); setNextDatesOpen(true); }} data-testid="review-next-dates" {...pinceauProps("Choisir mes prochaines dates")}>
+              Choisir mes prochaines dates
             </Button>
+            {user && sitId && (
+              <NextDatesSheet
+                open={nextDatesOpen}
+                onOpenChange={setNextDatesOpen}
+                sourceSitId={sitId}
+                userId={user.id}
+                sitter={reviewee?.id ? { id: reviewee.id, firstName: formatFirstName(reviewee.first_name) || "" } : null}
+                canProposeFirst={canProposeFirst(myReview)}
+              />
+            )}
           </section>
         ) : (
           <section className="space-y-3" data-testid="review-next">
