@@ -1,3 +1,4 @@
+import { toEnvKey } from "@/lib/environments";
 import { haversineDistance } from "@/utils/geo";
 
 export type ListingRankingSource = "alert" | "distance" | "affinity";
@@ -36,8 +37,10 @@ interface RankListingsInput<T extends RankableListing> {
   limit?: number;
 }
 
+// Lot RCH16 : libellés gardien (« Bord de mer »), clés d'annonce (mer) et
+// enum du logement (seaside) se rejoignent sur la clé de l'annonce.
 const normalizeEnvironment = (value: string) =>
-  value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  toEnvKey(value) ?? value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 const environmentMatches = (listing: RankableListing, preferred: ReadonlySet<string>) =>
   listing.environments.reduce(

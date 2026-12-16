@@ -28,6 +28,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import { clipOwnerTexts, petsShown, sitAsks } from "@/lib/fiche1";
 import LookFold from "@/components/look/LookFold";
+import { envLabel as environmentLabel } from "@/lib/environments";
 import { queElide } from "@/lib/elision";
 
 interface SitLike {
@@ -561,8 +562,8 @@ const PublicSitView = ({
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {sit.environments.map((env) => (
-                          <span key={env} className="px-3 py-1.5 rounded-full bg-muted text-foreground border border-border text-sm capitalize">
-                            {env}
+                          <span key={env} className="px-3 py-1.5 rounded-full bg-muted text-foreground border border-border text-sm">
+                            {environmentLabel(env)}
                           </span>
                         ))}
                       </div>

@@ -1,4 +1,5 @@
 import { travelZoneLabels, countryName } from "@/lib/travelZones";
+import { envLabel } from "@/lib/environments";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -199,10 +200,7 @@ const FreshStartStory = ({
 };
 
 
-const ENV_LABELS: Record<string, string> = {
-  city: "Ville", countryside: "Campagne", mountain: "Montagne",
-  sea: "Bord de mer", suburb: "Banlieue",
-};
+// Lot RCH16 : libellés des environnements par envLabel (référentiel commun).
 
 
 type ProfileTab = 'gardien' | 'proprio' | 'entraide';
@@ -1850,7 +1848,7 @@ export default function PublicSitterProfile() {
           : "";
         const dailyRows: DailyRow[] = [
           { label: "Style de vie", chips: lifestyle.map(lifestylePublicLabel) },
-          { label: "Environnements préférés", chips: preferredEnvironments.map((e) => ENV_LABELS[e] || e) },
+          { label: "Environnements préférés", chips: preferredEnvironments.map((e) => envLabel(e)) },
           { label: "Animaux gardés", text: animalsSentence, spots: animalsSentence ? animalSpots : [] },
           { label: "Savoir-faire", chips: [...competences, ...specialSkills].filter(Boolean).slice(0, 10) },
           { label: "Zone de garde", text: gardeZoneLabel({ radiusKm: radius, city: city || null, zoneLabels: travelZoneLabels(sitterProfile?.travel_zones) }) },
@@ -2107,7 +2105,7 @@ export default function PublicSitterProfile() {
                   skills={[...competences, ...specialSkills].filter(Boolean)}
                 />
                 <div className="flex flex-col">
-                  <LookFold id="quotidien" title="Son quotidien" sub={[...lifestyle.map(lifestylePublicLabel), ...preferredEnvironments.map((e) => ENV_LABELS[e] || e)].filter(Boolean).slice(0, 4).join(", ") || "Rythme, zone, durée des gardes"}>
+                  <LookFold id="quotidien" title="Son quotidien" sub={[...lifestyle.map(lifestylePublicLabel), ...preferredEnvironments.map((e) => envLabel(e))].filter(Boolean).slice(0, 4).join(", ") || "Rythme, zone, durée des gardes"}>
                     <SitterDailyCard firstName={firstName} presence={presenceLabel} rows={dailyRows}>
                       {affinityNode}
                     </SitterDailyCard>
@@ -2224,7 +2222,7 @@ export default function PublicSitterProfile() {
           ...passionsOf(ownerProfile),
         ].filter(Boolean);
         const envLabel = (ownerProfile?.environments ?? [])
-          .map((e) => ENV_LABELS[e] || e)
+          .map((e) => envLabel(e))
           .join(', ');
         if (envLabel || city) {
           tiles.push({
