@@ -277,7 +277,7 @@ const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source, look 
             >
               {saving ? "Enregistrement en cours..." : "Je l'enregistre"}
             </button>
-            <p className="font-body text-sm text-muted-foreground">{HELPS_WITH_AVAILABILITY_NOTE}</p>
+            {!aide && <p className="font-body text-sm text-muted-foreground">{HELPS_WITH_AVAILABILITY_NOTE}</p>}
           </div>
         </form>
       )}

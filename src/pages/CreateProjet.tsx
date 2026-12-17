@@ -31,6 +31,8 @@ import { logger } from "@/lib/logger";
 import { ChevronLeft } from "lucide-react";
 import { useMyProfile } from "@/lib/myProfile";
 import { projetNearbyCopy, useNearbyMembersCount } from "@/lib/nearbyMembers";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { CHANTIERS_LABEL, PROJET_ENGAGEMENT_CHECK, PROJET_ENGAGEMENT_KEYS, PROJET_ENGAGEMENT_LINES, PROJET_INSURANCE_NOTE, placeFromProfile, projetFirstMissing } from "@/lib/depEntraide";
 
 /**
@@ -106,6 +108,8 @@ export function projetDatesFromMonths(
 
 const CreateProjet = () => {
   const { user } = useAuth();
+  // Lot DEP-E2b (recette du 17/12 à 390 px) : la barre du bas couvrait le formulaire et le bouton.
+  useHideBottomNav(useIsMobile());
   const navigate = useNavigate();
   const { toast } = useToast();
   const { data: myProfile } = useMyProfile(user?.id);
@@ -449,7 +453,7 @@ const CreateProjet = () => {
       />
 
       <main id="main-content">
-        <div className="sticky top-12 md:top-0 z-30 bg-background/95 backdrop-blur border-b border-border px-4 py-3">
+        <div className="md:sticky md:top-0 z-30 bg-background/95 backdrop-blur border-b border-border px-4 py-3" data-testid="projet-header">
           <div className="max-w-2xl mx-auto">
             <h1 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-3">
               Publier un chantier
@@ -477,7 +481,7 @@ const CreateProjet = () => {
         {step === 1 && (
           <section className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="projet-title">Titre du projet</Label>
+              <Label htmlFor="projet-title">Le nom du chantier</Label>
               <Input
                 id="projet-title"
                 value={title}
@@ -490,7 +494,7 @@ const CreateProjet = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="projet-description">Le projet</Label>
+              <Label htmlFor="projet-description">Ce qui se fera sur place</Label>
               <Textarea
                 id="projet-description"
                 value={description}
@@ -504,7 +508,7 @@ const CreateProjet = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Photos du lieu <span className="font-normal text-muted-foreground">(facultatif)</span></Label>
+              <Label>Photos du lieu <span className="font-normal text-muted-foreground">(si vous voulez)</span></Label>
               {user && (
                 <MissionPhotoUpload
                   userId={user.id}
@@ -517,7 +521,7 @@ const CreateProjet = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Nature du projet</Label>
+              <Label>Le genre de chantier</Label>
               <div id="projet-field-nature" className="flex flex-wrap gap-2" role="group" aria-label="Le genre de chantier">
                 {Object.entries(PROJET_NATURE_LABELS).map(([value, label]) => (
                   <button

@@ -124,3 +124,16 @@ describe("textes", () => {
     expect(all).not.toMatch(/[—–]/);
   });
 });
+
+describe("DEP-E2b · recette du 17/12 à 390 px", () => {
+  it("chantier : barre du bas retirée, en-tête non collant au téléphone, libellés du chantier", () => {
+    const src = read("src/pages/CreateProjet.tsx");
+    expect(src).toContain("useHideBottomNav(useIsMobile());");
+    expect(src).toContain('<div className="md:sticky md:top-0 z-30');
+    expect(src).toContain(">Le nom du chantier<");
+    expect(src).toContain(">Le genre de chantier<");
+  });
+  it("carte d'aide : la phrase d'information n'est pas répétée sous le bouton", () => {
+    expect(read("src/components/entraide/HelpsWithLineForm.tsx")).toContain("{!aide && <p");
+  });
+});
