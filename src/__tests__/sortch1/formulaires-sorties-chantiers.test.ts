@@ -92,7 +92,7 @@ describe("SORT-CH1 : formulaires", () => {
   it("chantier : 60 caractères, photo facultative, bloc des membres proches, origine Alma mesurée", () => {
     expect(projet).toContain("const MIN_DESC_LEN = 60;");
     expect(projet).not.toMatch(/photos\.length >= 1/);
-    expect(projet).toContain("(facultatif)");
+    expect(projet).toContain("Photos du lieu <span className=\"font-normal text-muted-foreground\">(si vous voulez)</span>");
     expect(projet).toContain('data-testid="projet-nearby"');
     expect(projet).toContain("prefilled: Boolean(prefill.title)");
   });
