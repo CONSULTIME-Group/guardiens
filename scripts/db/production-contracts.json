@@ -2619,6 +2619,72 @@
           "sql": "SELECT position('fin4_garde_a_eu_lieu' in pg_get_functiondef('public.keys_sit_completed'::regproc)) > 0 AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_fin4_review_garde' AND tgrelid = 'public.reviews'::regclass) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0235_vid1_appels_video.sql",
+      "description": "VID1 : appels vidéo en rendez-vous (proposition, réponse, salle dans le créneau, rappel une heure avant)",
+      "checks": [
+        {
+          "name": "table_appels",
+          "sql": "SELECT to_regclass('public.video_calls') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.video_calls'::regclass) AND NOT has_table_privilege('anon', 'public.video_calls', 'SELECT') AND has_table_privilege('authenticated', 'public.video_calls', 'SELECT') AS ok"
+        },
+        {
+          "name": "fonctions_membres",
+          "sql": "SELECT has_function_privilege('authenticated', 'public.video_call_propose(uuid,timestamptz,boolean,text)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.video_call_answer(uuid,text,timestamptz,text)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.video_call_room_context(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.video_call_propose(uuid,timestamptz,boolean,text)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.video_call_set_room(uuid,text,text)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.video_call_insert(uuid,uuid,timestamptz,boolean,text)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "rappels_planifies",
+          "sql": "SELECT position('vid1_appels_video' in pg_get_functiondef('public.video_call_send_reminders()'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM cron.job WHERE command LIKE '%video_call_send_reminders%') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0233_annul2_revenir_sur_mon_choix.sql",
+      "description": "ANNUL2 : revenir sur son choix dans l'heure",
+      "checks": [
+        {
+          "name": "journal_du_choix",
+          "sql": "SELECT to_regclass('public.accept_choice_log') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.accept_choice_log'::regclass) AND NOT has_table_privilege('anon', 'public.accept_choice_log', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.accept_choice_log', 'SELECT') AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_annul2_accept_choice_log' AND tgrelid = 'public.applications'::regclass) AS ok"
+        },
+        {
+          "name": "retour_dans_l_heure",
+          "sql": "SELECT to_regprocedure('public.undo_accept_application(uuid)') IS NOT NULL AND has_function_privilege('authenticated', 'public.undo_accept_application(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.undo_accept_application(uuid)', 'EXECUTE') AND to_regprocedure('public.accept_undo_deadline(uuid)') IS NOT NULL AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0149_annul2_revenir_sur_mon_choix.sql",
+      "description": "Copie Lovable de 0233 : ANNUL2, revenir sur son choix dans l'heure",
+      "checks": [
+        {
+          "name": "journal_du_choix",
+          "sql": "SELECT to_regclass('public.accept_choice_log') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.accept_choice_log'::regclass) AND NOT has_table_privilege('anon', 'public.accept_choice_log', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.accept_choice_log', 'SELECT') AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_annul2_accept_choice_log' AND tgrelid = 'public.applications'::regclass) AS ok"
+        },
+        {
+          "name": "retour_dans_l_heure",
+          "sql": "SELECT to_regprocedure('public.undo_accept_application(uuid)') IS NOT NULL AND has_function_privilege('authenticated', 'public.undo_accept_application(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.undo_accept_application(uuid)', 'EXECUTE') AND to_regprocedure('public.accept_undo_deadline(uuid)') IS NOT NULL AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0234_rej1_choix_autre_personne.sql",
+      "description": "REJ1 : les candidats non retenus lisent que le propriétaire a fait un autre choix",
+      "checks": [
+        {
+          "name": "autre_choix",
+          "sql": "SELECT position('rej1_choix_autre_personne' in pg_get_functiondef(to_regprocedure('public.notify_application_rejected()'))) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0150_rej1_choix_autre_personne.sql",
+      "description": "Copie Lovable de 0234 : REJ1, autre choix dit comme tel",
+      "checks": [
+        {
+          "name": "autre_choix",
+          "sql": "SELECT position('rej1_choix_autre_personne' in pg_get_functiondef(to_regprocedure('public.notify_application_rejected()'))) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
