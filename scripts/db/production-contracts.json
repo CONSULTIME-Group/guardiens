@@ -2634,7 +2634,7 @@
         },
         {
           "name": "rappels_planifies",
-          "sql": "SELECT position('vid1_appels_video' in pg_get_functiondef('public.video_call_send_reminders()'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'vid1-video-call-reminders') AS ok"
+          "sql": "SELECT position('vid1_appels_video' in pg_get_functiondef('public.video_call_send_reminders()'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM cron.job WHERE command LIKE '%video_call_send_reminders%') AS ok"
         }
       ]
     }
