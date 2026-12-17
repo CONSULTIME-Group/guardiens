@@ -50,10 +50,17 @@ describe("acceptation, chemin unique", () => {
     expect(fn).not.toMatch(/\.update\(/);
   });
 
+  // CONV1 et REJ1 (16/12/2026) : la messagerie et la liste des candidatures partagent la même
+  // confirmation, « Choisir {prénom} pour votre garde ? », les autres candidats nommés
+  // (otherCandidatesNotice) et la ligne du retour dans l'heure (ACCEPT_UNDO_LINE, src/lib/acceptCopy.ts).
   it("la messagerie reprend le texte de confirmation d'ApplicationsList", () => {
-    expect(HEADER).toContain("Accepter la candidature de {sitterName} ?");
-    expect(HEADER).toContain("Les autres candidats seront automatiquement déclinés. Cette action confirme la garde.");
-    expect(HEADER).toContain("Confirmer l'acceptation");
+    const LIST = read("src/components/sits/ApplicationsList.tsx");
+    for (const src of [HEADER, LIST]) {
+      expect(src).toContain('import { otherCandidatesNotice, ACCEPT_UNDO_LINE } from "@/lib/acceptCopy";');
+      expect(src).toContain("pour votre garde ?");
+      expect(src).toContain("{ACCEPT_UNDO_LINE}");
+    }
+    expect(HEADER).toContain("{`Choisir ${sitterName}`}");
     expect(HEADER).not.toContain('toast.error("Erreur")');
   });
 
