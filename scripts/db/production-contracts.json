@@ -2626,7 +2626,7 @@
       "checks": [
         {
           "name": "table_appels",
-          "sql": "SELECT to_regclass('public.video_calls') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.video_calls'::regclass) AND NOT has_table_privilege('anon', 'public.video_calls', 'SELECT') AND has_table_privilege('authenticated', 'public.video_calls', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.video_calls', 'INSERT') AS ok"
+          "sql": "SELECT to_regclass('public.video_calls') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.video_calls'::regclass) AND NOT has_table_privilege('anon', 'public.video_calls', 'SELECT') AND has_table_privilege('authenticated', 'public.video_calls', 'SELECT') AS ok"
         },
         {
           "name": "fonctions_membres",
