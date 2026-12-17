@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { rankNearbySits, type NearbySit } from "@/lib/fiche2";
 import { proposalPeriod } from "@/lib/sitProposal";
 import { trackEvent } from "@/lib/analytics";
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function Fiche2NearbySits({ sit }: Props) {
+  const { user } = useAuth();
   const [list, setList] = useState<NearbySit[] | null>(null);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export default function Fiche2NearbySits({ sit }: Props) {
       try {
         let q = supabase
           .from("sits")
-          .select("id, slug, title, city, departement_code, start_date, end_date, cover_photo_url")
+          .select("id, user_id, slug, title, city, departement_code, start_date, end_date, cover_photo_url")
           .eq("status", "published")
           .eq("accepting_applications", true)
           .gte("end_date", today)
@@ -35,10 +37,12 @@ export default function Fiche2NearbySits({ sit }: Props) {
         else if (sit.city) q = q.ilike("city", sit.city);
         const { data } = await q;
         if (!alive) return;
+        const others = ((data ?? []) as Array<NearbySit & { user_id?: string | null }>)
+          .filter((s) => !user?.id || s.user_id !== user.id);
         setList(
           rankNearbySits(
             { id: sit.id, city: sit.city, departement_code: sit.departement_code ?? null, start_date: sit.start_date, end_date: sit.end_date },
-            (data ?? []) as NearbySit[],
+            others,
           ),
         );
       } catch {
@@ -48,7 +52,7 @@ export default function Fiche2NearbySits({ sit }: Props) {
     return () => {
       alive = false;
     };
-  }, [sit.id, sit.city, sit.departement_code, sit.start_date, sit.end_date]);
+  }, [sit.id, sit.city, sit.departement_code, sit.start_date, sit.end_date, user?.id]);
 
   if (!list || list.length === 0) return null;
 

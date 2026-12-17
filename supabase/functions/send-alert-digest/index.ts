@@ -363,7 +363,7 @@ Deno.serve(async (req) => {
         const { data: rawSits } = await supabase
           .from("sits")
           .select(`
-            id, title, specific_expectations, owner_message, start_date, end_date, is_urgent, published_at, cover_photo_url,
+            id, user_id, title, specific_expectations, owner_message, start_date, end_date, is_urgent, published_at, cover_photo_url,
             city, country, departement_code, accepting_applications,
             profiles:user_id (first_name, city, postal_code, departement_code, country),
             properties:property_id (cover_photo_url, photos, pets (species, name))
@@ -378,6 +378,8 @@ Deno.serve(async (req) => {
 
         for (const sit of rawSits ?? []) {
           if (sit.accepting_applications === false) continue;
+          // Jamais l'annonce de son propre auteur (membre propriétaire et gardien).
+          if (sit.user_id === profile.id) continue;
           const ownerCountry = (sit.profiles as any)?.country;
           if (ownerCountry && ownerCountry !== "FR") continue;
 
@@ -421,7 +423,7 @@ Deno.serve(async (req) => {
       if (alertTypes.includes("missions")) {
         const { data: rawMissions } = await supabase
           .from("small_missions")
-          .select("id, title, description, city, postal_code, latitude, longitude, category, date_needed, photos, exchange_offer, mission_type")
+          .select("id, user_id, title, description, city, postal_code, latitude, longitude, category, date_needed, photos, exchange_offer, mission_type")
           .eq("status", "open")
           .gte("created_at", sinceISO)
           // Diffusion différée : le premier projet d'un porteur attend son
@@ -431,6 +433,7 @@ Deno.serve(async (req) => {
           .limit(200);
 
         for (const m of rawMissions ?? []) {
+          if (m.user_id === profile.id) continue;
           const mDept = deptOf(m.postal_code);
 
           if (isFrance) {
