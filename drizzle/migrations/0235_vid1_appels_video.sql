@@ -21,7 +21,9 @@
 --    accepté, membre de la conversation, de 10 minutes avant à une heure après.
 -- 5. video_call_set_room(appel, salle, adresse) : clé de service seule.
 -- 6. video_call_send_reminders() : notification aux deux membres une heure
---    avant un appel accepté, tâche vid1-video-call-reminders toutes les 10 min.
+--    avant un appel accepté, tâche vid1-video-call-reminders toutes les 30 min (48 passages par jour ;
+--    la fenêtre de 45 à 75 minutes avant le créneau fait 30 minutes, chaque
+--    appel reçoit donc un seul rappel).
 -- Les messages passent par les déclencheurs existants de messages
 -- (notification, email, push, compte actif, modération des tarifs).
 -- Rejouable.
@@ -336,7 +338,7 @@ BEGIN
     PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname = 'vid1-video-call-reminders';
     PERFORM cron.schedule(
       'vid1-video-call-reminders',
-      '*/10 * * * *',
+      '*/30 * * * *',
       $cmd$SELECT public.run_logged_cron('vid1-video-call-reminders', 'SELECT public.video_call_send_reminders();', 0);$cmd$
     );
   END IF;
