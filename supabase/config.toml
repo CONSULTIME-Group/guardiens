@@ -183,3 +183,6 @@ project_id = "erhccyqevdyevpyctsjj"
 
   [functions.mission-question]
     verify_jwt = true
+
+  [functions.video-room]
+    verify_jwt = true
