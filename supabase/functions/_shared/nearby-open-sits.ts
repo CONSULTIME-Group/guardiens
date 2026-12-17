@@ -23,6 +23,8 @@ const SITE_URL = "https://guardiens.fr";
 
 export interface OpenSitRow {
   id: string;
+  /** Auteur de l'annonce : jamais montrée à son propre auteur. */
+  user_id?: string | null;
   slug?: string | null;
   title?: string | null;
   city?: string | null;
@@ -114,13 +116,16 @@ function toSit(row: OpenSitRow, distanceKm: number | null): NearbySit {
  */
 export function selectNearbyOpenSits(
   rows: OpenSitRow[],
-  viewer: { latitude?: number | null; longitude?: number | null },
+  viewer: { latitude?: number | null; longitude?: number | null; userId?: string | null },
   options: { nowIso?: string; limit?: number } = {},
 ): NearbySitsResult {
   const nowIso = options.nowIso ?? new Date().toISOString();
   const limit = options.limit ?? 3;
 
-  const open = rows.filter((row) => isOpenSit(row, nowIso));
+  // Un membre ne se voit jamais proposer sa propre annonce.
+  const open = rows.filter((row) =>
+    isOpenSit(row, nowIso) && !(viewer.userId && row.user_id === viewer.userId)
+  );
   if (open.length === 0) return { sits: [], reason: "no_open_sit", nearestKm: null };
 
   if (typeof viewer.latitude !== "number" || typeof viewer.longitude !== "number") {
@@ -180,7 +185,7 @@ export async function fetchOpenSits(supabase: MinimalClient): Promise<OpenSitRow
   const { data, error } = await supabase
     .from("sits")
     .select(
-      "id, slug, title, city, start_date, end_date, created_at, status, accepting_applications, hidden_at, moderation_hidden_at, profiles:user_id (latitude, longitude)",
+      "id, user_id, slug, title, city, start_date, end_date, created_at, status, accepting_applications, hidden_at, moderation_hidden_at, profiles:user_id (latitude, longitude)",
     )
     .eq("status", "published")
     .or(`end_date.gte.${today},and(end_date.is.null,start_date.gt.${today})`)
@@ -190,6 +195,7 @@ export async function fetchOpenSits(supabase: MinimalClient): Promise<OpenSitRow
     const owner = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     return {
       id: row.id,
+      user_id: row.user_id ?? null,
       slug: row.slug,
       title: row.title,
       city: row.city,
