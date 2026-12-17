@@ -533,8 +533,12 @@ export function GoogleReviewLine({ onDone }: { onDone: () => void }) {
 
 /** Cette semaine : les gestes proposés, le défi collectif, l'avis Google. Rien à montrer : pas de titre seul. */
 export function WeekSection() {
-  const { quests } = useMyQuests();
+  const { quests, loading } = useMyQuests();
   const coin = useMyCoin();
+  // Lot de nuit (17/12/2026) : tant que les gestes se lisent, la section tient
+  // déjà sa place (hauteur réservée) : sans cela, tout ce qui est dessous
+  // descendait d'un coup à l'arrivée des gestes (CLS de /recompenses à 1,02).
+  // Les tests ne passent pas ce drapeau : le rendu d'avant reste identique.
   // Lot CLE12d : les comptes d'équipe sont exclus du registre, la page le dit.
   const team = useAdmin().isAdmin === true;
   const [googleDone, setGoogleDone] = useState(false);
@@ -542,6 +546,13 @@ export function WeekSection() {
     try { if (window.localStorage.getItem(GOOGLE_LINE_DONE_KEY) === "1") setGoogleDone(true); } catch { /* stockage fermé */ }
   }, []);
   const list = quests && hasQuests(quests) ? sortedQuests(quests.quests) : [];
+  if (loading && !quests) {
+    return (
+      <section id="gagner" aria-labelledby="gagner-h" aria-busy="true" className="scroll-mt-24 flex min-h-[300px] flex-col gap-[18px]" data-testid="rewards-week-loading">
+        <SectionTitle id="gagner-h" title="Cette semaine" />
+      </section>
+    );
+  }
   if (list.length === 0 && !coin && googleDone) return null;
   return (
     <section id="gagner" aria-labelledby="gagner-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-week">
