@@ -1300,7 +1300,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
     if (closedRes.error) {
       console.error("[SearchSitter] Erreur chargement annonces fermées:", closedRes.error);
     }
-    let items = [...openRes.rows, ...closedRes.rows];
+    // Un membre ne voit pas ses propres annonces dans la liste des gardes.
+    let items = [...openRes.rows, ...closedRes.rows].filter((s: any) => !user?.id || s.user_id !== user.id);
     const truncated = openRes.truncated || closedRes.truncated;
 
    // Lectures .in() découpées et paginées (fetchInChunks) : aucune borne

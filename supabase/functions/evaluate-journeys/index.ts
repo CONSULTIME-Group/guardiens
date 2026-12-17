@@ -546,6 +546,7 @@ async function runEvaluation(
         const nearby = selectNearbyOpenSits(openSits, {
           latitude: (profile as any).latitude ?? null,
           longitude: (profile as any).longitude ?? null,
+          userId: (profile as any).id ?? null,
         }, { limit: 3 })
 
         if (nearby.sits.length === 0) {
@@ -588,6 +589,7 @@ async function runEvaluation(
           const nearby = selectNearbyOpenSits(await loadOpenSits(), {
             latitude: (profile as any).latitude ?? null,
             longitude: (profile as any).longitude ?? null,
+            userId: (profile as any).id ?? null,
           }, { limit: 3 })
           nearbyData = nearbySitsTemplateData(nearby.sits)
         } catch (sitsErr) {

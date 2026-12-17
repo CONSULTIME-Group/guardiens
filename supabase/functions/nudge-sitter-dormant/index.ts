@@ -205,7 +205,7 @@ Deno.serve(async (req) => {
       if (!decision.send) { noteSkip(decision.reason ?? "not_eligible"); continue; }
 
       const geo = geoById.get(s.sitter_id) ?? { latitude: null, longitude: null, lastSeenAt: null };
-      const nearby = selectNearbyOpenSits(openSits, geo, { limit: 3 });
+      const nearby = selectNearbyOpenSits(openSits, { ...geo, userId: s.sitter_id }, { limit: 3 });
       if (nearby.sits.length === 0) { noteSkip(nearby.reason ?? "no_open_sit"); continue; }
 
       prepared.push({ sitter: s, nearestSitKm: nearby.nearestKm, lastSeenAt: geo.lastSeenAt, nearby });
