@@ -26,6 +26,7 @@ const GoogleReviewPopup = lazy(() => import("@/components/reviews/GoogleReviewPo
 const KeysWelcome = lazy(() => import("@/components/keys/KeysWelcome"));
 import { afterIdle } from "@/lib/alma/weatherCache";
 import { prefetchMemberSearch } from "@/lib/bootSchedule";
+import { isMessagesFullHeight } from "@/lib/messagesInbox";
 
 /**
  * Zone principale du shell. Quand un ecran plein cadre (fil de messagerie)
@@ -34,12 +35,15 @@ import { prefetchMemberSearch } from "@/lib/bootSchedule";
  */
 const ShellMain = ({ children }: { children?: ReactNode }) => {
   const { bottomNavHidden, topBarHidden } = useChromeVisibility();
+  // Lot MSG1 : la messagerie occupe tout l'écran à l'ordinateur ; la marge
+  // basse de 96 px faisait défiler la page entière sous la conversation.
+  const fullHeight = isMessagesFullHeight(useLocation().pathname);
   return (
     <main
       id="main-content"
       role="main"
       className={`flex-1 min-w-0 overflow-x-clip ${
-        bottomNavHidden ? "pb-[env(safe-area-inset-bottom)] md:pb-0" : "md:pb-24"
+        bottomNavHidden ? "pb-[env(safe-area-inset-bottom)] md:pb-0" : fullHeight ? "md:pb-0" : "md:pb-24"
       }`}
     >
       {!topBarHidden && <AppTopBar />}

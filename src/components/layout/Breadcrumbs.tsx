@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight, Home } from "lucide-react";
+import { MESSAGES_FULL_HEIGHT_RE } from "@/lib/messagesInbox";
 
 /**
  * Mapping des segments d'URL vers des labels lisibles.
@@ -45,7 +46,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 const HIDDEN_ROUTES = ["/", "/login", "/inscription"];
 /** Pages qui portent leur propre fil d'Ariane, avec des libellés lisibles. */
-const HIDDEN_PATTERNS = [/^\/guides\/[^/]+\/balades\/[^/]+\/?$/];
+// Lot MSG1 : la conversation porte son propre retour ; « Messages › Détail »
+// prenait 32 px au-dessus d'un écran plein cadre.
+const HIDDEN_PATTERNS = [/^\/guides\/[^/]+\/balades\/[^/]+\/?$/, MESSAGES_FULL_HEIGHT_RE];
 
 const Breadcrumbs = () => {
   const location = useLocation();

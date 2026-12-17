@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
 import { startConversation } from "@/lib/conversation";
 import { invalidateMyApplications } from "@/lib/dashboardShared";
+import { OPEN_APPLICATION_STATUSES } from "@/lib/declineOpenApplications";
 
 /** Mots proposés, affirmatifs ; le premier est choisi d'office, chacun reste modifiable. */
 export const KIND_DECLINE_MESSAGES: readonly string[] = [
@@ -29,10 +30,21 @@ export interface DeclineTarget {
   message?: string | null;
 }
 
-/** Décline la candidature ; lève une erreur si le statut n'a pas pu être écrit. */
-export async function declineApplication(t: DeclineTarget): Promise<void> {
-  const { error } = await supabase.from("applications").update({ status: "rejected" as never }).eq("id", t.applicationId);
+/**
+ * Décline la candidature ; lève une erreur si le statut n'a pas pu être écrit.
+ * Lot MSG2 : seule une candidature encore ouverte change ; un second appel
+ * (double clic, le 07/12/2026 : 3 puis 5 déclins de suite) ne renvoie ni
+ * message système, ni mot, ni email, et rend false.
+ */
+export async function declineApplication(t: DeclineTarget): Promise<boolean> {
+  const { data: updated, error } = await supabase
+    .from("applications")
+    .update({ status: "rejected" as never })
+    .eq("id", t.applicationId)
+    .in("status", [...OPEN_APPLICATION_STATUSES] as never)
+    .select("id");
   if (error) throw error;
+  if (!updated || updated.length === 0) return false;
 
   const word = (t.message ?? "").trim().slice(0, DECLINE_MESSAGE_MAX);
   const { data: found } = await supabase
@@ -74,4 +86,5 @@ export async function declineApplication(t: DeclineTarget): Promise<void> {
     idempotencyKey: `app-declined-${t.applicationId}`,
     templateData: { sitTitle: t.sitTitle },
   }).catch(() => {});
+  return true;
 }

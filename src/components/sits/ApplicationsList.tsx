@@ -260,10 +260,14 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
   };
 
 
+  // Lot MSG2 : un seul déclin à la fois (le 07/12/2026, 3 puis 5 déclins de suite).
+  const [declining, setDeclining] = useState(false);
   const handleDecline = async (app: any, message?: string) => {
+    if (declining) return;
+    setDeclining(true);
     try {
       if (!user) return;
-      await declineApplication({
+      const changed = await declineApplication({
         applicationId: app.id,
         sitId,
         sitterId: app.sitter_id,
@@ -271,7 +275,7 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
         ownerId: user.id,
         message,
       });
-      toast({ title: "Candidature déclinée" });
+      toast({ title: changed ? "Candidature déclinée" : "Cette candidature a déjà reçu une réponse." });
       setDeclineApp(null);
       setDeclineMessage("");
       setDeclineCustom(false);
@@ -283,6 +287,8 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
         description: "Impossible de décliner la candidature.",
         variant: "destructive",
       });
+    } finally {
+      setDeclining(false);
     }
   };
 
@@ -805,8 +811,10 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
               <Button
                 variant="destructive"
                 onClick={() => handleDecline(declineApp, declineMessage)}
+                disabled={declining}
+                data-testid="msg2-decline-confirm"
               >
-                Confirmer le déclin
+                {declining ? "Envoi…" : "Décliner la candidature"}
               </Button>
             </div>
           </DialogContent>
