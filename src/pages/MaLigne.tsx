@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { isLookOn } from "@/lib/lookPreview";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { AIDE_SOURCE } from "@/lib/depEntraide";
 
 type Load =
   | { status: "loading" }
@@ -31,6 +32,9 @@ const MaLigne = () => {
   const location = useLocation();
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const source = token ? "token" : "session";
+  // Lot DEP-E3 : « Proposer mon aide » ouvre la carte d'entraide (?source=aide).
+  const aide = new URLSearchParams(location.search).get("source") === AIDE_SOURCE;
+  useEffect(() => { if (aide) trackEvent("aide_card_opened", { source }); }, [aide, source]);
   // Lot LIS6 : au téléphone avec l'allure, carte d'entraide en aperçu (ville et photo du membre connecté).
   const look = useIsMobile() && isLookOn();
   const [me, setMe] = useState<{ city: string | null; avatar: string | null }>({ city: null, avatar: null });
@@ -60,7 +64,7 @@ const MaLigne = () => {
   }, [token, user, authLoading, source]);
 
   if (!token && !authLoading && !user) {
-    return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
+    return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   }
 
   return (
@@ -105,6 +109,7 @@ const MaLigne = () => {
           look={look}
           city={me.city}
           avatarUrl={me.avatar || user?.avatarUrl}
+          aide={aide}
           onSave={async (text) => {
             const res = await callMaLigne({ mode: "save", token: token ?? undefined, text });
             return { ok: Boolean(res?.ok), reason: res?.reason ?? res?.state };

@@ -45,6 +45,7 @@ import { isLookOn } from "@/lib/lookPreview";
 import { respondToMission } from "@/lib/missionRespond";
 import CanHelpDialog from "@/components/entraide/CanHelpDialog";
 import { toast } from "sonner";
+import { AIDE_HREF } from "@/lib/depEntraide";
 import { capitalizeFirstName } from "@/lib/displayName";
 import { sortHelpers } from "@/lib/helperDisplay";
 import EntraideSortiesTabs from "@/components/outings/EntraideSortiesTabs";
@@ -367,21 +368,18 @@ const EntraideHub = () => {
     });
     navigate(needFormPath(isAuthenticated, label));
   };
-  const goHelp = async () => {
+  // Lot DEP-E3 (16/12/2026) : « Proposer mon aide » ouvre la carte d'entraide (/ma-ligne) au lieu
+  // de cocher une case sans rien montrer. L'enregistrement de la carte coche aussi available_for_help
+  // (fonction ma-ligne). 1 023 membres avaient la case, 188 avaient écrit leur phrase.
+  const goHelp = () => {
+    void trackEvent("mission_can_help", { metadata: { source: "hub", action: "helper_card_opened" } });
     if (!isAuthenticated || !user?.id) {
-      navigate("/inscription?redirect=/petites-missions");
+      navigate(`/inscription?redirect=${encodeURIComponent(AIDE_HREF)}`);
       return;
     }
-    // Lot Z2 (C-21) : la confirmation suit l'écriture réelle.
-    const { error } = await supabase.from("profiles").update({ available_for_help: true }).eq("id", user.id);
-    if (error) {
-      toast.error("Un souci de connexion a interrompu l'enregistrement. Réessayez dans un instant.");
-      return;
-    }
-    setProfile((prev) => (prev ? { ...prev, available_for_help: true } : prev));
-    toast.success("C'est noté. Vous recevrez les besoins publiés près de chez vous, et vous choisirez ceux qui vous parlent.");
-    void trackEvent("mission_can_help", { metadata: { source: "hub", action: "helper_enabled" } });
+    navigate(AIDE_HREF);
   };
+
 
   const needState = (need: EntraideNeed): NeedRowState => {
     if (user?.id && need.user_id === user.id) return "own";

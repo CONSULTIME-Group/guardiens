@@ -8,7 +8,6 @@ import { useTranslation } from "@/i18n/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
 import { Calendar } from "@/components/ui/calendar";
 import { format, parseISO, startOfDay } from "date-fns";
@@ -75,7 +74,10 @@ import {
   sitPrefillNote,
 } from "@/lib/missionSitMode";
 import { waveAudienceMessage } from "@/lib/missionAudienceMessage";
-import { AlertCircle, ChevronLeft, CalendarIcon } from "lucide-react";
+import { NEED_CHIP_PREFIX, NEED_DESC_MIN, NEED_DESC_OK, NEED_STEP2_LEAD, NEED_STEP2_TITLE, NEED_STEP_LABELS, applyChipPrefix, chipPrefixOf, needAudienceTitle, ownTitleText, placeFromProfile } from "@/lib/depEntraide";
+import { useMyProfile } from "@/lib/myProfile";
+import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
+import { AlertCircle, ChevronLeft, CalendarIcon, Check, MapPin } from "lucide-react";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { MissionCategory } from "@/lib/missionCategories";
@@ -95,7 +97,8 @@ import { durationMismatch, DURATION_LABEL } from "@/lib/missionDurationCoherence
 
 /** Longueurs minimales pour éviter les annonces vides ou illisibles. */
 const MIN_TITLE_LEN = 10;
-const MIN_DESC_LEN = 60;
+/** Lot DEP-E1 : deux lignes suffisent (60 caractères avant). */
+const MIN_DESC_LEN = NEED_DESC_MIN;
 const MAX_TITLE_LEN = 100;
 const MAX_DESCRIPTION_PREFILL = 1000;
 
@@ -103,7 +106,7 @@ const MAX_DESCRIPTION_PREFILL = 1000;
  * Lot LIS6 (14/12/2026, maquette « Coup de main · après » du canevas v5, « Oui » de Jérémie) :
  * au téléphone avec l'allure, l'étape 1 tient en une question, un champ et des pastilles de sujet.
  */
-export const LOOK_NEED_TITLE = "De quoi avez-vous besoin ?";
+export const LOOK_NEED_TITLE = "De quoi avez-vous besoin\u00a0?";
 export const LOOK_NEED_LEAD = "Une phrase suffit. Les membres près de chez vous la reçoivent.";
 export const LOOK_NEED_ALMA = "Alma peut l'écrire avec vous";
 export const LOOK_NEED_CHIPS: { label: string; category: MissionCategory }[] = [
@@ -115,8 +118,23 @@ export const LOOK_NEED_CHIPS: { label: string; category: MissionCategory }[] = [
   { label: "Jeux", category: "company" },
 ];
 
+/**
+ * Lot DEP-E1 : au téléphone avec l'allure, l'avancement vit dans la page, sous le retour.
+ * La barre collante passait sous l'en-tête et cachait « Étape précédente ».
+ */
+const LookStepper = ({ current, total }: { current: number; total: number }) => (
+  <div className="flex flex-col gap-2" data-testid="need-look-stepper">
+    <div className="flex gap-1.5" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={cn("h-[5px] flex-1 rounded-full", i < current ? "bg-primary" : "bg-muted")} />
+      ))}
+    </div>
+    <p className="m-0 text-[15px] text-muted-foreground">{current} sur {total} · {STEP_LABELS[current - 1]}</p>
+  </div>
+);
+
 /* ── Stepper progress bar ── */
-const STEP_LABELS = ["Votre besoin", "Le détail", "Où et quand"];
+const STEP_LABELS = NEED_STEP_LABELS;
 
 const StepperBar = ({ current, total }: { current: number; total: number }) => (
   <div className="sticky top-12 md:top-0 z-30 bg-background/95 backdrop-blur border-b border-border px-4 py-3">
@@ -173,6 +191,8 @@ const CreateSmallMission = () => {
 
   const [step, setStep] = useState(1);
   const lookPhone = useIsMobile() && isLookOn();
+  // Lot DEP-E1 : la barre du bas de l'espace membre se retire pendant les trois étapes (comme l'avis, FIN2b).
+  useHideBottomNav(lookPhone);
   const [almaOpen, setAlmaOpen] = useState(false);
   // Nouveau modèle d'entraide : un besoin, dix personnes du coin, un « je peux ».
   // Les offres ne se publient plus, elles vivent sur le profil.
@@ -212,6 +232,19 @@ const CreateSmallMission = () => {
   const [placeTouched, setPlaceTouched] = useState(false);
   const [city, setCity] = useState("");
   const [postalCode, setPostalCode] = useState("");
+  // Lot DEP-E1 : la commune du profil est reprise ; « Modifier » rouvre les champs.
+  const { data: myProfile } = useMyProfile(user?.id);
+  const [placeEditing, setPlaceEditing] = useState(false);
+  const [placeFromProfileUsed, setPlaceFromProfileUsed] = useState(false);
+  useEffect(() => {
+    if (placeFromProfileUsed || city || postalCode) return;
+    const place = placeFromProfile(myProfile as Parameters<typeof placeFromProfile>[0]);
+    if (!place) return;
+    setCity(place.city);
+    setPostalCode(place.postalCode);
+    setPlaceFromProfileUsed(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myProfile]);
   /** Lot E10 : centre de la commune choisie par le code postal. */
   const [placeCoords, setPlaceCoords] = useState<Coords | null>(null);
   const [dateNeeded, setDateNeeded] = useState("");
@@ -311,7 +344,11 @@ const CreateSmallMission = () => {
   const photoRequired = photoRequiredByRule && !photoWaived;
 
   /** Étape 1 : une seule question, le titre. */
-  const step1Valid = title.trim().length >= MIN_TITLE_LEN;
+  // Lot DEP-E1 : le début posé par une pastille ne compte pas, la personne écrit la suite.
+  const titleOwnLength = ownTitleText(title).length;
+  const titleHasPrefix = chipPrefixOf(title) !== null;
+  const titleLength = titleHasPrefix ? titleOwnLength : title.trim().length;
+  const step1Valid = titleLength >= MIN_TITLE_LEN;
 
   /** Étape 2 : le détail, une seule question, la description. */
   const step2Valid = description.trim().length >= MIN_DESC_LEN;
@@ -321,12 +358,11 @@ const CreateSmallMission = () => {
    * du défilement et du renvoi vers la bonne des trois étapes.
    */
   const requiredFields = (): { id: string; label: string; step: number; invalid: boolean }[] => [
-    { id: "mission-field-title", label: "Titre", step: 1, invalid: title.trim().length < MIN_TITLE_LEN },
+    { id: "mission-field-title", label: "Titre", step: 1, invalid: titleLength < MIN_TITLE_LEN },
     { id: "mission-field-description", label: "Description", step: 2, invalid: description.trim().length < MIN_DESC_LEN },
     { id: "mission-field-photo", label: "Photo", step: 3, invalid: photoRequired && photos.length === 0 },
     { id: "mission-field-place", label: "Ville", step: 3, invalid: !city.trim() },
     { id: "mission-field-place", label: "Code postal", step: 3, invalid: !postalCode.trim() },
-    { id: "mission-field-duration", label: "Durée estimée", step: 3, invalid: !duration },
   ];
 
   const touchStep = (s: number) => {
@@ -366,10 +402,12 @@ const CreateSmallMission = () => {
       }
       // Titre présent mais trop court : le problème n'est pas un champ
       // manquant, c'est la longueur. Le toast le dit explicitement.
-      if (title.trim().length > 0) {
+      if (titleLength > 0 || titleHasPrefix) {
         toast({
           title: "Titre trop court",
-          description: `Votre titre fait ${title.trim().length} caractères sur les ${MIN_TITLE_LEN} attendus. Précisez l'objet ou le moment.`,
+          description: titleHasPrefix
+            ? "Finissez la phrase : ce qu'il y a à faire, et quand."
+            : `Votre titre fait ${title.trim().length} caractères sur les ${MIN_TITLE_LEN} attendus. Précisez l'objet ou le moment.`,
           variant: "destructive",
         });
         window.setTimeout(() => {
@@ -597,7 +635,7 @@ const CreateSmallMission = () => {
       postal_code: postalCode.trim(),
       date_needed: dateNeeded || null,
       end_date: endDate || null,
-      duration_estimate: duration,
+      duration_estimate: duration || null,
       sit_mode: askSitMode && sitMode ? sitMode : null,
       pet_species: petSpecies || null,
       pet_size: petSize || null,
@@ -716,7 +754,7 @@ const CreateSmallMission = () => {
         description={tp("meta_description")}
       />
 
-      {(accessLoading || canPublish) && !(lookPhone && step === 1) && (
+      {(accessLoading || canPublish) && !lookPhone && (
         <StepperBar current={step} total={3} />
       )}
 
@@ -741,6 +779,7 @@ const CreateSmallMission = () => {
           <ChevronLeft className={lookPhone ? "h-6 w-6" : "h-4 w-4"} />
           {step === 1 ? (lookPhone ? "Entraide" : tp("back")) : "Étape précédente"}
         </button>
+        {lookPhone && (accessLoading || canPublish) && <LookStepper current={step} total={3} />}
 
 
         {showCompletionNudge && (
@@ -760,28 +799,11 @@ const CreateSmallMission = () => {
             {/* ── ÉTAPE 1 au téléphone, allure « pinceau » (lot LIS6) ── */}
             {step === 1 && lookPhone && (
               <div className="flex flex-col gap-4" data-testid="need-step1-look">
-                <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">Demander un coup de main · 1 sur 3</p>
-                <div id="mission-field-title" className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2">
                   <h1 className="m-0 font-heading text-[28px] font-semibold leading-tight text-foreground">
-                    <label htmlFor="mission-title-input">{LOOK_NEED_TITLE}</label>
+                    {LOOK_NEED_TITLE}
                   </h1>
                   <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">{LOOK_NEED_LEAD}</p>
-                  <Textarea
-                    id="mission-title-input"
-                    ref={titleRef as any}
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value.replace(/\n/g, " "))}
-                    onBlur={handleTitleBlur}
-                    placeholder={categoryTitleExample(category, missionType)}
-                    maxLength={120}
-                    rows={3}
-                    className="mt-1 resize-none text-[17px]"
-                  />
-                  {(titleTouched || title.trim().length > 0) && title.trim().length < MIN_TITLE_LEN && (
-                    <p className="m-0 text-[16px] text-destructive">
-                      Encore quelques mots ({title.trim().length}/{MIN_TITLE_LEN} caractères).
-                    </p>
-                  )}
                 </div>
                 <div className="flex flex-col gap-2">
                   <p className="m-0 text-[16px] font-semibold text-foreground">C'est plutôt…</p>
@@ -793,7 +815,19 @@ const CreateSmallMission = () => {
                           key={chip.label}
                           type="button"
                           aria-pressed={on}
-                          onClick={() => setPickedCategory(on ? null : chip.category)}
+                          onClick={() => {
+                            // Lot DEP-E1 : la pastille écrit le début de la phrase et y pose le curseur.
+                            setPickedCategory(on ? null : chip.category);
+                            const next = applyChipPrefix(title, on ? null : chip.label);
+                            setTitle(next);
+                            try { void trackEvent("need_chip_prefix", { metadata: { chip: chip.label, on: !on } }); } catch {}
+                            window.setTimeout(() => {
+                              const el = titleRef.current as unknown as HTMLTextAreaElement | null;
+                              if (!el) return;
+                              el.focus();
+                              el.setSelectionRange(next.length, next.length);
+                            }, 0);
+                          }}
                           className={cn(
                             "inline-flex min-h-[48px] items-center rounded-full border px-4 text-[16px] font-medium",
                             on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground",
@@ -804,6 +838,27 @@ const CreateSmallMission = () => {
                       );
                     })}
                   </div>
+                </div>
+                <div id="mission-field-title" className="flex flex-col gap-2">
+                  <label htmlFor="mission-title-input" className="text-[16px] font-semibold text-foreground">Votre phrase</label>
+                  <Textarea
+                    id="mission-title-input"
+                    ref={titleRef as any}
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value.replace(/\n/g, " "))}
+                    onBlur={handleTitleBlur}
+                    placeholder={categoryTitleExample(category, missionType)}
+                    maxLength={120}
+                    rows={3}
+                    className="mt-1 resize-none text-[17px]"
+                  />
+                  {titleHasPrefix && titleLength < MIN_TITLE_LEN ? (
+                    <p className="m-0 text-[15px] text-primary" data-testid="need-chip-hint">Le début est écrit, finissez la phrase à votre façon.</p>
+                  ) : (titleTouched || title.trim().length > 0) && titleLength < MIN_TITLE_LEN && (
+                    <p className="m-0 text-[16px] text-destructive">
+                      Encore quelques mots ({titleLength}/{MIN_TITLE_LEN} caractères).
+                    </p>
+                  )}
                 </div>
                 {almaOpen ? (
                   <AlmaCoWrite
@@ -903,7 +958,10 @@ const CreateSmallMission = () => {
             {/* ── ÉTAPE 2 : le détail ── */}
             {step === 2 && (
               <>
-                <h2 className="font-heading font-semibold text-lg">Le détail</h2>
+                <div className="space-y-1">
+                  <h2 className={lookPhone ? "m-0 font-heading text-[28px] font-semibold leading-tight" : "font-heading font-semibold text-lg"}>{NEED_STEP2_TITLE}</h2>
+                  <p className={lookPhone ? "m-0 text-[17px] leading-relaxed text-muted-foreground" : "m-0 text-sm text-muted-foreground"}>{NEED_STEP2_LEAD}</p>
+                </div>
 
                 {/* Garde-fous éditoriaux, non bloquants */}
                 {/* Lot E9 : une garde d'animaux se décide à l'étape suivante, par la
@@ -947,15 +1005,20 @@ const CreateSmallMission = () => {
                   {/* Le compteur n'apparaît qu'à la première frappe : un « 0/60 »
                       à vide ressemble à une sanction avant même d'écrire. */}
                   <div className="flex items-center justify-between text-xs">
-                    {descTouched && description.trim().length < MIN_DESC_LEN ? (
+                    {description.trim().length >= MIN_DESC_LEN ? (
+                      <p className={cn("m-0 flex items-center gap-1 font-semibold text-primary", lookPhone ? "text-[15px]" : "text-xs")} data-testid="need-desc-ok">
+                        <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {NEED_DESC_OK}
+                      </p>
+                    ) : descTouched ? (
                       <p className="text-destructive flex items-center gap-1">
                         <AlertCircle className="h-3 w-3 shrink-0" />
-                        Description trop courte, décrivez le contexte pour rassurer.
+                        Encore quelques mots : ce qu'il y a à faire, et quand.
                       </p>
                     ) : (
-                      <span className="text-muted-foreground">Minimum {MIN_DESC_LEN} caractères.</span>
+                      <span className="text-muted-foreground">{MIN_DESC_LEN} caractères suffisent.</span>
                     )}
-                    {description.length > 0 && (
+                    {description.length > 0 && description.trim().length < MIN_DESC_LEN && (
                       <span className={cn("tabular-nums", descTouched && description.trim().length < MIN_DESC_LEN ? "text-destructive" : "text-muted-foreground")}>
                         {description.trim().length}/{MIN_DESC_LEN}
                       </span>
@@ -967,7 +1030,7 @@ const CreateSmallMission = () => {
                     se touchent, la personne compose sa ligne. */}
                 <fieldset id="mission-field-exchange" className="space-y-3" data-testid="exchange-offer-field">
                   <legend className="text-sm font-medium text-foreground">
-                    En retour, je propose <span className="font-normal text-muted-foreground">(facultatif)</span>
+                    En retour, je propose <span className="font-normal text-muted-foreground">(si vous voulez)</span>
                   </legend>
                   <div className="flex flex-wrap gap-2">
                     {EXCHANGE_SUGGESTIONS.map((label) => {
@@ -1020,7 +1083,7 @@ const CreateSmallMission = () => {
             {/* ── ÉTAPE 3 : où et quand ── */}
             {step === 3 && (
               <>
-                <h2 className="font-heading font-semibold text-lg">Où et quand ?</h2>
+                <h2 className={lookPhone ? "m-0 font-heading text-[28px] font-semibold leading-tight" : "font-heading font-semibold text-lg"}>Où et quand&nbsp;?</h2>
 
                 {/* Question de déroulement : la personne décide, jamais un blocage. */}
                 {askSitMode && (
@@ -1084,46 +1147,22 @@ const CreateSmallMission = () => {
                 )}
 
 
-                {/* Photo, ou photo de profil sur une offre */}
-                <div id="mission-field-photo" className="space-y-2">
-                  <Label className="text-sm font-medium">
-                    {photoRequired ? tp("photo_label") : tp("photo_label_optional")}
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    {photoRequired ? tp("photo_help_required") : tp("photo_help_optional")}
-                  </p>
-                  <MissionPhotoUpload
-                    userId={user!.id}
-                    photos={photos}
-                    onChange={setPhotos}
-                    onUploadingChange={setPhotoUploading}
-                    onUploadError={() => setPhotoFailed(true)}
-                  />
-                  {photoUploading && (
-                    <p className="text-xs text-muted-foreground">{tp("photo_uploading")}</p>
-                  )}
-                  {!photoUploading && photoTouched && photoRequired && photos.length === 0 && (
-                    <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3 shrink-0" /> {tp("photo_error_required")}
-                    </p>
-                  )}
-                  {!photoUploading && photoFailed && photoRequiredByRule && photos.length === 0 && (
-                    <div className="rounded-md border border-border bg-muted/40 px-3 py-2 space-y-2">
-                      <p className="text-xs text-muted-foreground">{tp("photo_failed_hint")}</p>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setPhotoWaived(true)}
-                        disabled={photoWaived}
-                      >
-                        {photoWaived ? tp("photo_waived") : tp("photo_skip")}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-
                 <div id="mission-field-place" className="space-y-2">
+                  {placeFromProfileUsed && !placeEditing && city.trim() && postalCode.trim() ? (
+                    <div className="space-y-1" data-testid="need-place-summary">
+                      <p className={cn("m-0 font-semibold text-foreground", lookPhone ? "text-[16px]" : "text-sm")}>Le lieu</p>
+                      <div className="flex min-h-[56px] items-center justify-between gap-3 rounded-xl border border-border bg-card pl-4 pr-1">
+                        <span className="flex items-center gap-2 text-[17px] text-foreground">
+                          <MapPin className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                          {city} · {postalCode}
+                        </span>
+                        <button type="button" onClick={() => setPlaceEditing(true)} className="min-h-[44px] px-3 text-[16px] font-semibold text-primary" data-testid="need-place-edit">
+                          Modifier
+                        </button>
+                      </div>
+                      <p className={cn("m-0 text-muted-foreground", lookPhone ? "text-[14px]" : "text-xs")}>Repris de votre profil.</p>
+                    </div>
+                  ) : (
                   <PostalCodeCityFields
                     city={city}
                     postalCode={postalCode}
@@ -1142,13 +1181,14 @@ const CreateSmallMission = () => {
                     showRequiredMark={false}
                     inputClassName="h-12 text-base"
                   />
+                  )}
                 </div>
 
 
 
                 {/* Date, Drawer full-screen mobile */}
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">{tp("date_label")}</Label>
+                  <Label className="text-sm font-medium">Le jour <span className="font-normal text-muted-foreground">(si vous le savez)</span></Label>
                   <Drawer open={calendarOpen} onOpenChange={setCalendarOpen}>
                     <DrawerTrigger asChild>
                       <button
@@ -1198,12 +1238,11 @@ const CreateSmallMission = () => {
                       </div>
                     </DrawerContent>
                   </Drawer>
-                  <p className="text-xs text-muted-foreground">Facultatif : ajoutez-la dès qu'elle est fixée.</p>
                 </div>
 
                 {/* Date de fin (optionnelle) */}
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">Date de fin (optionnel)</Label>
+                  <Label className="text-sm font-medium">Jusqu'à quand <span className="font-normal text-muted-foreground">(si besoin)</span></Label>
                   <Drawer open={endCalendarOpen} onOpenChange={setEndCalendarOpen}>
                     <DrawerTrigger asChild>
                       <button
@@ -1251,22 +1290,30 @@ const CreateSmallMission = () => {
 
                 <div id="mission-field-duration" className="space-y-2">
 
-                  <Label className="text-sm font-medium">{tp("duration_label")}</Label>
-                  <Select value={duration} onValueChange={setDuration}>
-                    <SelectTrigger className={cn("h-12 text-base", placeTouched && !duration && "border-destructive")}>
-                      <SelectValue placeholder={tp("duration_placeholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DURATIONS.map((d) => (
-                        <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {placeTouched && !duration && (
-                    <p className="text-xs text-destructive flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3 shrink-0" /> Indiquez une durée estimée.
-                    </p>
-                  )}
+                  <p className={cn("m-0 font-medium text-foreground", lookPhone ? "text-[16px] font-semibold" : "text-sm")} id="mission-duration-label">
+                    Le temps que ça prend <span className="font-normal text-muted-foreground">(si vous voulez)</span>
+                  </p>
+                  {/* Lot DEP-E1 : la durée devient facultative, en pastilles ; un second toucher la retire. */}
+                  <div className="flex flex-wrap gap-2" role="group" aria-labelledby="mission-duration-label">
+                    {DURATIONS.map((d) => {
+                      const on = duration === d.value;
+                      return (
+                        <button
+                          key={d.value}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setDuration(on ? "" : d.value)}
+                          className={cn(
+                            "inline-flex min-h-[44px] items-center rounded-full border px-4 font-medium",
+                            lookPhone ? "text-[16px]" : "text-sm",
+                            on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground",
+                          )}
+                        >
+                          {d.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                   {durationIssue && (
                     <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-2" role="note">
                       <p className="text-xs text-muted-foreground">{durationIssue.message}</p>
@@ -1281,6 +1328,65 @@ const CreateSmallMission = () => {
                     </div>
                   )}
                 </div>
+
+                {/* Photo, ou photo de profil sur une offre */}
+                <div id="mission-field-photo" className="space-y-2">
+                  <Label className="text-sm font-medium">
+                    {photoRequired ? tp("photo_label") : tp("photo_label_optional")}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {photoRequired ? tp("photo_help_required") : tp("photo_help_optional")}
+                  </p>
+                  <MissionPhotoUpload
+                    userId={user!.id}
+                    photos={photos}
+                    onChange={setPhotos}
+                    onUploadingChange={setPhotoUploading}
+                    onUploadError={() => setPhotoFailed(true)}
+                  />
+                  {photoUploading && (
+                    <p className="text-xs text-muted-foreground">{tp("photo_uploading")}</p>
+                  )}
+                  {!photoUploading && photoTouched && photoRequired && photos.length === 0 && (
+                    <p className="text-xs text-destructive flex items-center gap-1">
+                      <AlertCircle className="h-3 w-3 shrink-0" /> {tp("photo_error_required")}
+                    </p>
+                  )}
+                  {!photoUploading && photoFailed && photoRequiredByRule && photos.length === 0 && (
+                    <div className="rounded-md border border-border bg-muted/40 px-3 py-2 space-y-2">
+                      <p className="text-xs text-muted-foreground">{tp("photo_failed_hint")}</p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPhotoWaived(true)}
+                        disabled={photoWaived}
+                      >
+                        {photoWaived ? tp("photo_waived") : tp("photo_skip")}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Lot DEP-E1 : la portée vit dans la page, avant le bouton : les personnes que la vague peut prévenir. */}
+                {audienceCount !== null && (
+                  <section className="rounded-2xl bg-[hsl(var(--pastel-sage))] p-5 text-[hsl(var(--pastel-sage-ink))]" data-testid="need-audience">
+                    <p className="m-0 font-heading text-[24px] font-bold leading-tight">{needAudienceTitle(audienceCount)}</p>
+                    <p className="m-0 mt-1 text-[16px] leading-relaxed">{waveAudienceMessage(audienceCount)}</p>
+                  </section>
+                )}
+                {!lookPhone && title.trim() && description.trim() && (
+                  <div className="space-y-2" data-testid="need-preview">
+                    <p className="m-0 text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">Ce que vos voisins verront</p>
+                    <article className="rounded-2xl border border-border bg-card p-4 space-y-1">
+                      <p className="m-0 font-heading text-lg font-semibold leading-snug text-foreground">{title.trim()}</p>
+                      <p className="m-0 text-sm leading-relaxed text-foreground/80 line-clamp-3">{description.trim()}</p>
+                      <p className="m-0 text-xs text-muted-foreground">
+                        {[city.trim(), duration ? DURATION_LABEL[duration] : null, exchangeOffer ? `En retour : ${exchangeOffer.charAt(0).toLowerCase()}${exchangeOffer.slice(1)}` : null].filter(Boolean).join(" · ")}
+                      </p>
+                    </article>
+                  </div>
+                )}
 
                 {/* Champs de lieu manquants, nommés explicitement */}
                 {placeTouched && (!city.trim() || !postalCode.trim()) && (
@@ -1310,16 +1416,6 @@ const CreateSmallMission = () => {
               </div>
             )}
             {step === 3 && identityRecommended && <IdentityRecommendedHint compact />}
-            {step === 3 && audienceCount !== null && (
-              <div className="text-center space-y-1">
-                <p className="text-xs text-muted-foreground">
-                  {waveAudienceMessage(audienceCount)}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Ce sont les personnes disponibles les plus proches du lieu indiqué.
-                </p>
-              </div>
-            )}
             {selfOffer ? (
               <Button
                 type="button"
@@ -1350,6 +1446,7 @@ const CreateSmallMission = () => {
                 onClick={handleSubmit as any}
                 disabled={submitting}
                 className="w-full h-12 text-base font-semibold"
+                {...(lookPhone ? pinceauProps(tp("submit_need")) : {})}
               >
                 {submitting
                   ? tp("submit_publishing")

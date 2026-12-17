@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { ChevronLeft } from "lucide-react";
 import { pinceauProps } from "@/lib/lookPreview";
+import { AIDE_CARD_EYEBROW, AIDE_CARD_LEAD, AIDE_CARD_TITLE } from "@/lib/depEntraide";
 import { formatCityLabel } from "@/lib/cityLabel";
 
 export const HELPS_WITH_EXAMPLES = [
@@ -41,10 +42,12 @@ interface Props {
   look?: boolean;
   city?: string | null;
   avatarUrl?: string | null;
+  /** Lot DEP-E3 : arrivée par « Proposer mon aide », l'en-tête le dit. */
+  aide?: boolean;
 }
 
 /** Écran unique « Ma ligne d'entraide » : une question, un champ, un bouton. */
-const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source, look = false, city, avatarUrl }: Props) => {
+const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source, look = false, city, avatarUrl, aide = false }: Props) => {
   const queryClient = useQueryClient();
   const [value, setValue] = useState(initialValue);
   const [moneyShown, setMoneyShown] = useState(false);
@@ -101,9 +104,9 @@ const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source, look 
           Entraide
         </Link>
         <header className="flex flex-col gap-2">
-          <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">{LOOK_LINE_EYEBROW}</p>
-          <h1 id={ids.title} className="m-0 font-heading text-[28px] font-semibold leading-tight text-foreground">{LOOK_LINE_TITLE}</h1>
-          <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">{LOOK_LINE_LEAD}</p>
+          <p className="m-0 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">{aide ? AIDE_CARD_EYEBROW : LOOK_LINE_EYEBROW}</p>
+          <h1 id={ids.title} className="m-0 font-heading text-[28px] font-semibold leading-tight text-foreground">{aide ? AIDE_CARD_TITLE : LOOK_LINE_TITLE}</h1>
+          <p className="m-0 text-[17px] leading-relaxed text-muted-foreground">{aide ? AIDE_CARD_LEAD : LOOK_LINE_LEAD}</p>
         </header>
         <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4" data-testid="helps-line-preview" aria-hidden="true">
           {avatarUrl ? (
@@ -186,10 +189,10 @@ const HelpsWithLineForm = ({ firstName, initialValue = "", onSave, source, look 
           Entraide
         </p>
         <h1 id={ids.title} className="mt-3 font-heading text-[1.75rem] font-semibold leading-tight text-foreground sm:text-4xl">
-          Ce que vous aimez faire, en une phrase
+          {aide ? AIDE_CARD_TITLE : "Ce que vous aimez faire, en une phrase"}
         </h1>
         <p className="mt-3 font-body text-base text-muted-foreground">
-          {formatFirstName(firstName)
+          {aide ? AIDE_CARD_LEAD : formatFirstName(firstName)
             ? `Bonjour ${formatFirstName(firstName)}. Se rendre utile, c'est aussi se faire du bien : une phrase suffit pour commencer.`
             : "Se rendre utile, c'est aussi se faire du bien : une phrase suffit pour commencer."}
         </p>

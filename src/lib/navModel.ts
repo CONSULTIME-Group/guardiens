@@ -85,7 +85,7 @@ export const buildNavGroups = (role: NavRole, sitterSearchLocked: boolean, outin
           : {}),
       },
       { to: "/associations", icon: HeartHandshake, label: "Associations" },
-      { to: "/projets", icon: Hammer, label: "Projets", beta: true },
+      { to: "/projets", icon: Hammer, label: "Chantiers", beta: true },
     ],
   },
   {

@@ -31,6 +31,7 @@ import { logger } from "@/lib/logger";
 import { ChevronLeft } from "lucide-react";
 import { useMyProfile } from "@/lib/myProfile";
 import { projetNearbyCopy, useNearbyMembersCount } from "@/lib/nearbyMembers";
+import { CHANTIERS_LABEL, PROJET_ENGAGEMENT_CHECK, PROJET_ENGAGEMENT_KEYS, PROJET_ENGAGEMENT_LINES, PROJET_INSURANCE_NOTE, placeFromProfile, projetFirstMissing } from "@/lib/depEntraide";
 
 /**
  * Longueurs minimales. Lot SORT-CH1 (14/12/2026) : description de 150 à 60
@@ -52,31 +53,11 @@ const MONTH_NAMES = [
   "juillet", "août", "septembre", "octobre", "novembre", "décembre",
 ];
 
-/** Les cinq déclarations, dans l'ordre où elles sont affichées et stockées. */
-const DECLARATIONS: Array<{ key: string; label: string }> = [
-  {
-    key: "destinataire",
-    label: "Ce projet se déroule chez moi ou sur un lieu dont je suis responsable, et j'en suis le destinataire",
-  },
-  {
-    key: "non_commercial",
-    label: "Ce lieu n'est pas destiné à la location ni à une activité commerciale",
-  },
-  {
-    key: "presence",
-    label: "Je serai présent pendant toute la durée du projet",
-  },
-  {
-    key: "sans_argent",
-    label: "Aucune somme d'argent ne sera échangée, dans un sens comme dans l'autre",
-  },
-  {
-    key: "assurance",
-    label: "J'ai vérifié auprès de mon assureur que ma couverture inclut les personnes qui viendront participer",
-  },
-];
+// Lot DEP-E2 (16/12/2026, « Ok go » de Jérémie) : les cinq déclarations à cocher une par une
+// deviennent quatre engagements d'un seul geste (PROJET_ENGAGEMENT_KEYS de src/lib/depEntraide.ts) ;
+// l'assurance devient une information (PROJET_INSURANCE_NOTE).
 
-const STEP_LABELS = ["Le projet", "Le cadre", "Ce qui se passe sur place"];
+const STEP_LABELS = ["Le chantier", "Le cadre", "Sur place"];
 
 /** Clés de champ suivies pour l'abandon, dans l'ordre du formulaire. */
 type ProjetField =
@@ -162,7 +143,37 @@ const CreateProjet = () => {
   const [declarations, setDeclarations] = useState<Record<string, string>>({});
 
   const monthOptions = useMemo(() => nextTwelveMonths(), []);
-  const allDeclared = DECLARATIONS.every((d) => Boolean(declarations[d.key]));
+  // Lot DEP-E2 : quatre engagements cochés d'un seul geste ; l'assurance devient une information.
+  const allDeclared = PROJET_ENGAGEMENT_KEYS.every((key) => Boolean(declarations[key]));
+  const setEngaged = (checked: boolean) => {
+    touchField("declarations");
+    const at = new Date().toISOString();
+    setDeclarations(checked ? Object.fromEntries(PROJET_ENGAGEMENT_KEYS.map((key) => [key, at])) : {});
+  };
+
+  // Lot DEP-E2 : la commune du profil est reprise à l'étape 2.
+  useEffect(() => {
+    const place = placeFromProfile(myProfile as Parameters<typeof placeFromProfile>[0]);
+    if (!place) return;
+    setCity((c) => c || place.city);
+    setPostalCode((p) => p || place.postalCode);
+  }, [myProfile]);
+
+  // Lot DEP-E2 : le bouton reste actif et mène au premier manque.
+  const [missingLine, setMissingLine] = useState<string | null>(null);
+  const draftState = { title, description, nature, city, postalCode, months, duration, places, transmis, hebergement, engaged: allDeclared };
+  const goToMissing = (forStep: number): boolean => {
+    const miss = projetFirstMissing(forStep, draftState, { title: MIN_TITLE_LEN, description: MIN_DESC_LEN });
+    if (!miss) { setMissingLine(null); return false; }
+    setMissingLine(`Il manque : ${miss.label}`);
+    try { trackEvent("projet_submit_blocked", { metadata: { step: forStep, target: miss.id } }); } catch { /* ignore */ }
+    window.setTimeout(() => {
+      const el = document.getElementById(miss.id);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus();
+    }, 50);
+    return true;
+  };
 
   const step1Ready =
     title.trim().length >= MIN_TITLE_LEN &&
@@ -241,10 +252,14 @@ const CreateProjet = () => {
   };
 
   const goStep2 = () => {
+    if (goToMissing(1)) return;
+    setMissingLine(null);
     setStep(2);
     try { trackEvent("projet_composer_step1_completed"); } catch { /* ignore */ }
   };
   const goStep3 = () => {
+    if (goToMissing(2)) return;
+    setMissingLine(null);
     setStep(3);
     try { trackEvent("projet_composer_step2_completed"); } catch { /* ignore */ }
   };
@@ -280,7 +295,13 @@ const CreateProjet = () => {
 
   const handleSubmit = async () => {
     if (!user || submitting) return;
-    if (!step1Ready || !step2Ready || !step3Ready) return;
+    if (!step1Ready || !step2Ready || !step3Ready) {
+      const miss = projetFirstMissing(3, draftState, { title: MIN_TITLE_LEN, description: MIN_DESC_LEN });
+      const missStep = miss ? (["projet-title", "projet-description", "projet-field-nature"].includes(miss.id) ? 1 : ["projet-field-place", "projet-field-months", "projet-field-duration", "projet-places"].includes(miss.id) ? 2 : 3) : 3;
+      if (missStep !== step) setStep(missStep);
+      goToMissing(3);
+      return;
+    }
 
     // Le garde-fou monétaire reste actif sur un projet : les échanges se font
     // en temps et en savoir-faire.
@@ -385,7 +406,7 @@ const CreateProjet = () => {
       });
     } catch { /* ignore */ }
 
-    toast({ title: "Votre projet est en ligne", description: "Les personnes du secteur peuvent désormais le découvrir." });
+    toast({ title: "Votre chantier est en ligne", description: "Les personnes du secteur peuvent désormais le découvrir." });
     navigate(row?.id ? `/projets/${row.slug || row.id}` : "/projets");
   };
 
@@ -423,7 +444,7 @@ const CreateProjet = () => {
   return (
     <>
       <PageMeta
-        title="Publier un projet participatif"
+        title="Publier un chantier"
         description="Décrivez votre chantier, la période d'accueil et ce que vous transmettrez aux personnes qui viendront participer."
       />
 
@@ -431,7 +452,7 @@ const CreateProjet = () => {
         <div className="sticky top-12 md:top-0 z-30 bg-background/95 backdrop-blur border-b border-border px-4 py-3">
           <div className="max-w-2xl mx-auto">
             <h1 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-3">
-              Publier un projet participatif
+              Publier un chantier
             </h1>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-medium text-muted-foreground">Étape {step} / 3</span>
@@ -450,7 +471,7 @@ const CreateProjet = () => {
           className="flex items-center gap-1 min-h-[44px] text-sm text-foreground/60 hover:text-foreground transition-colors -ml-1"
         >
           <ChevronLeft className="h-4 w-4" />
-          {step === 1 ? "Retour aux projets" : "Étape précédente"}
+          {step === 1 ? CHANTIERS_LABEL : "Étape précédente"}
         </button>
 
         {step === 1 && (
@@ -497,14 +518,21 @@ const CreateProjet = () => {
 
             <div className="space-y-2">
               <Label>Nature du projet</Label>
-              <Select value={nature} onValueChange={(v) => { touchField("nature"); setNature(v); }}>
-                <SelectTrigger><SelectValue placeholder="Choisissez la nature du chantier" /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(PROJET_NATURE_LABELS).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div id="projet-field-nature" className="flex flex-wrap gap-2" role="group" aria-label="Le genre de chantier">
+                {Object.entries(PROJET_NATURE_LABELS).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={nature === value}
+                    onClick={() => { touchField("nature"); setNature(value); setMissingLine(null); }}
+                    className={nature === value
+                      ? "inline-flex min-h-[44px] items-center rounded-full border border-primary bg-primary px-4 text-sm font-medium text-primary-foreground"
+                      : "inline-flex min-h-[44px] items-center rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground"}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {nearbyCopy && (
@@ -515,7 +543,8 @@ const CreateProjet = () => {
               </section>
             )}
 
-            <Button type="button" className="w-full rounded-full" disabled={!step1Ready} onClick={goStep2}>
+            {missingLine && <p className="m-0 text-center text-sm font-semibold text-[hsl(var(--pastel-honey-ink))]" data-testid="projet-missing" role="status">{missingLine}</p>}
+            <Button type="button" className="w-full rounded-full" onClick={goStep2}>
               Continuer
             </Button>
           </section>
@@ -523,6 +552,7 @@ const CreateProjet = () => {
 
         {step === 2 && (
           <section className="space-y-5">
+            <div id="projet-field-place">
             <PostalCodeCityFields
               city={city}
               postalCode={postalCode}
@@ -534,8 +564,9 @@ const CreateProjet = () => {
               required
               showRequiredMark={false}
             />
+            </div>
 
-            <div className="space-y-2">
+            <div id="projet-field-months" className="space-y-2">
               <Label>Mois d'accueil</Label>
               <div className="grid grid-cols-2 gap-2">
                 {monthOptions.map((m) => (
@@ -558,7 +589,7 @@ const CreateProjet = () => {
               />
             </div>
 
-            <div className="space-y-2">
+            <div id="projet-field-duration" className="space-y-2">
               <Label>Durée du chantier</Label>
               <Select value={duration} onValueChange={(v) => { touchField("duration"); setDuration(v); }}>
                 <SelectTrigger><SelectValue placeholder="Choisissez une durée" /></SelectTrigger>
@@ -583,7 +614,8 @@ const CreateProjet = () => {
               />
             </div>
 
-            <Button type="button" className="w-full rounded-full" disabled={!step2Ready} onClick={goStep3}>
+            {missingLine && <p className="m-0 text-center text-sm font-semibold text-[hsl(var(--pastel-honey-ink))]" data-testid="projet-missing" role="status">{missingLine}</p>}
+            <Button type="button" className="w-full rounded-full" onClick={goStep3}>
               Continuer
             </Button>
           </section>
@@ -607,7 +639,7 @@ const CreateProjet = () => {
               {renderSavoirFaire(attendus, toggleAttendu, "projet-attendus")}
             </div>
 
-            <div className="space-y-3">
+            <div id="projet-field-transmis" className="space-y-3">
               <Label>Ce que vous transmettez</Label>
               <p className="text-xs text-muted-foreground">Choisissez au moins un savoir-faire.</p>
               {renderSavoirFaire(transmis, toggleTransmis, "projet-transmis")}
@@ -615,7 +647,7 @@ const CreateProjet = () => {
 
             <div className="space-y-3">
               <Label>Ce que vous offrez</Label>
-              <div className="space-y-2">
+              <div id="projet-field-hebergement" className="space-y-2">
                 {HEBERGEMENTS.map((value) => (
                   <label
                     key={value}
@@ -675,30 +707,29 @@ const CreateProjet = () => {
               />
             </div>
 
-            <div className="rounded-[1.5rem] border border-border bg-muted/40 p-5 space-y-4">
-              <h2 className="font-heading text-lg font-bold text-foreground">Vos déclarations</h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Ces cinq points définissent le cadre de votre accueil. Ils sont tous requis pour publier.
-              </p>
-              {DECLARATIONS.map((d) => (
-                <label key={d.key} className="flex items-start gap-3 text-sm leading-relaxed">
-                  <Checkbox
-                    className="mt-0.5"
-                    checked={Boolean(declarations[d.key])}
-                    onCheckedChange={(v) => toggleDeclaration(d.key, v === true)}
-                  />
-                  <span>{d.label}</span>
-                </label>
-              ))}
-            </div>
+            <section id="projet-field-engagement" className="rounded-[1.5rem] border border-border bg-card p-5 space-y-3" data-testid="projet-engagement">
+              <h2 className="font-heading text-lg font-bold text-foreground">Votre engagement</h2>
+              <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-foreground/85">
+                {PROJET_ENGAGEMENT_LINES.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+              <label className="flex min-h-[48px] items-center gap-3 rounded-xl bg-[hsl(var(--pastel-sage))] px-3 text-sm font-semibold text-[hsl(var(--pastel-sage-ink))] cursor-pointer">
+                <Checkbox checked={allDeclared} onCheckedChange={(v) => { setEngaged(v === true); setMissingLine(null); }} />
+                <span>{PROJET_ENGAGEMENT_CHECK}</span>
+              </label>
+            </section>
 
+            <p className="m-0 rounded-2xl bg-muted/60 px-4 py-3 text-sm leading-relaxed text-foreground/85" data-testid="projet-insurance-note">
+              {PROJET_INSURANCE_NOTE}
+            </p>
+
+            {missingLine && <p className="m-0 text-center text-sm font-semibold text-[hsl(var(--pastel-honey-ink))]" data-testid="projet-missing" role="status">{missingLine}</p>}
             <Button
               type="button"
               className="w-full rounded-full py-6 font-bold"
-              disabled={!step3Ready || submitting}
+              disabled={submitting}
               onClick={handleSubmit}
             >
-              {submitting ? "Publication en cours" : "Publier mon projet"}
+              {submitting ? "Publication en cours" : "Publier mon chantier"}
             </Button>
           </section>
         )}
