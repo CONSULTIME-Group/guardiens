@@ -44,6 +44,7 @@ import { avatarImageUrl } from "@/lib/storageImage";
 import { compressMessagePhotoFile } from "@/lib/compressImage";
 import { shouldPrefillDraft } from "@/lib/conversation";
 import { isConversationVisibleInRole } from "@/lib/conversationVisibility";
+import { isConversationArchived, scrollThreadToEnd } from "@/lib/messagesInbox";
 
 
 const MESSAGES_PAGE_SIZE = 50;
@@ -161,8 +162,11 @@ const Messages = () => {
     setShowScrollBtn(distFromBottom > 200);
   }, []);
 
+  // Lot MSG1 : on fait défiler le seul fil des messages. scrollIntoView
+  // faisait aussi défiler la page et sortait l'en-tête de la conversation
+  // (Choisir, Décliner, Revenir sur mon choix) de l'écran à l'ordinateur.
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    scrollThreadToEnd(messagesScrollRef.current, "smooth");
   }, []);
   // Pagination des messages
   const [hasMoreMessages, setHasMoreMessages] = useState(false);
@@ -582,12 +586,27 @@ const Messages = () => {
     // Premier rendu d'une conversation : scroll instantané au bas (pas d'animation longue).
     // Nouveaux messages ensuite : scroll fluide.
     const behavior: ScrollBehavior = isInitialMessagesLoad.current ? "auto" : "smooth";
-    messagesEndRef.current?.scrollIntoView({ behavior });
+    scrollThreadToEnd(messagesScrollRef.current, behavior);
     if (isInitialMessagesLoad.current) isInitialMessagesLoad.current = false;
   }, [messages]);
 
+  // Lot MSG2 : un seul envoi à la fois. L'état sending ne suffit pas : la
+  // touche Entrée et un double toucher relançaient l'envoi avant le rendu,
+  // et le champ n'est vidé qu'après la modération.
+  const sendingRef = useRef(false);
   const handleSend = async () => {
     if (!user || !activeConv || !newMessage.trim()) return;
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    try {
+      await sendCurrentMessage();
+    } finally {
+      sendingRef.current = false;
+    }
+  };
+
+  const sendCurrentMessage = async () => {
+    if (!user || !activeConv) return;
     setSending(true);
     const trimmed = newMessage.trim();
     // Modération pré-envoi sur tous les messages (la passe LLM est arbitrée côté edge function).
@@ -657,12 +676,15 @@ const Messages = () => {
 
   // ─── Filtering ───
   const filteredConversations = conversations.filter(conv => {
-    // Une conversation est archivée si l'utilisateur l'a archivée manuellement
-    // OU si la garde associée est terminée/annulée (auto-archive cohérent avec Sits.tsx).
-    const isManuallyArchived = conv.archived_by.includes(user?.id || "");
-    const sitStatus = conv.sit?.status;
-    const isAutoArchived = sitStatus === "completed" || sitStatus === "cancelled";
-    const isArchived = isManuallyArchived || isAutoArchived;
+    // Lot MSG3 : archivée à la main, ou garde terminée ou annulée depuis plus
+    // de 30 jours sans message ; un message non lu la garde dans la liste.
+    const isArchived = isConversationArchived({
+      userId: user?.id || "",
+      archivedBy: conv.archived_by,
+      sitStatus: conv.sit?.status,
+      unreadCount: conv.unread_count,
+      lastActivityAt: conv.last_message?.created_at || conv.updated_at,
+    });
     if (pill === "archived") return isArchived;
     if (isArchived) return false;
 

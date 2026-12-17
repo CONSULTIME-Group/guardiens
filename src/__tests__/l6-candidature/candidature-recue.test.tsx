@@ -30,7 +30,12 @@ vi.mock("@/integrations/supabase/client", () => {
     const q: any = {
       select: () => q, eq: () => q, in: () => q, order: () => q, limit: () => q,
       maybeSingle: async () => ({ data: rows[table] ? rows[table]() : null, error: null }),
-      update: (v: any) => { h.updates.push({ table, v }); return { eq: async () => ({ error: null }) }; },
+      update: (v: any) => {
+        h.updates.push({ table, v });
+        // Lot MSG2 : le déclin filtre sur les statuts ouverts et relit la ligne changée.
+        const u: any = { eq: () => u, in: () => u, select: async () => ({ data: [{ id: "row" }], error: null }), then: (r: any) => r({ error: null }) };
+        return u;
+      },
       insert: async (v: any) => { h.inserts.push({ table, v }); return { error: null }; },
       then: (r: any) => Promise.resolve({ data: [], error: null }).then(r),
     };

@@ -43,6 +43,8 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
     // Sur mobile, le clavier virtuel n'envoie pas Enter de la même façon,
     // l'utilisateur peut utiliser le bouton d'envoi.
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      // Lot MSG2 : pendant un envoi, Entrée ne relance rien.
+      if (sending) { e.preventDefault(); return; }
       // Détection approximative desktop (pointer: fine)
       if (window.matchMedia("(pointer: fine)").matches) {
         e.preventDefault();
