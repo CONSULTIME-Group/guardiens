@@ -13,6 +13,8 @@ interface MessageComposerProps {
   onProposeVideoCall?: () => void;
   sending: boolean;
   sendingVideoInvite?: boolean;
+  /** Lot VID1 : à l'ordinateur, « Proposer un appel » en toutes lettres. */
+  videoLabel?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ interface MessageComposerProps {
  * et Shift+Enter pour nouvelle ligne.
  * Safe-area iOS : pb-[env(safe-area-inset-bottom)] pour le notch.
  */
-const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoCall, sending, sendingVideoInvite }: MessageComposerProps) => {
+const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoCall, sending, sendingVideoInvite, videoLabel }: MessageComposerProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const proStatus = useMyProStatus();
@@ -100,7 +102,8 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
           onClick={onProposeVideoCall}
           disabled={sendingVideoInvite}
           className={[
-            "h-11 w-11 flex items-center justify-center rounded-full bg-background border border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0",
+            videoLabel ? "h-11 px-3.5 gap-2 text-[14px]" : "h-11 w-11",
+            "flex items-center justify-center rounded-full bg-background border border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0",
             sendingVideoInvite
               ? "opacity-50 cursor-not-allowed text-muted-foreground"
               : "hover:bg-accent active:bg-accent/80 text-muted-foreground",
@@ -109,6 +112,7 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
           title="Proposer un appel vidéo"
         >
           <Video className="h-[20px] w-[20px]" aria-hidden="true" />
+          {videoLabel && <span>Proposer un appel</span>}
         </button>
       )}
 

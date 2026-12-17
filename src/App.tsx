@@ -126,6 +126,7 @@ const SitStory = lazy(() => import("./pages/SitStory"), "SitStory");
 const SitProposal = lazy(() => import("./pages/SitProposal"), "SitProposal");
 const HouseGuide = lazy(() => import("./pages/HouseGuide"), "HouseGuide");
 const LeaveReview = lazy(() => import("./pages/LeaveReview"), "LeaveReview");
+const VideoCall = lazy(() => import("./pages/VideoCall"), "VideoCall");
 const MesAvis = lazy(() => import("./pages/MesAvis"), "MesAvis");
 const Notifications = lazy(() => import("./pages/Notifications"), "Notifications");
 const Settings = lazy(() => import("./pages/Settings"), "Settings");
@@ -737,6 +738,7 @@ const AppRoutes = () => {
 
         <Route path="/messages" element={<Messages />} />
         <Route path="/messages/:conversationId" element={<Messages />} />
+        <Route path="/appel/:callId" element={<VideoCall />} />
 
         <Route path="/sits" element={<Sits />} />
         <Route path="/mes-candidatures" element={<MesCandidatures />} />

@@ -131,6 +131,12 @@ export type EventType =
   | "review_submit_blocked"
   | "review_next_dates_opened"
   | "sit_end_check_answered"
+  // Lot VID1 : appel vidéo en rendez-vous
+  | "video_call_sheet_opened"
+  | "video_call_proposed"
+  | "video_call_answered"
+  | "video_call_room_opened"
+  | "video_call_room_failed"
   | "need_chip_prefix"
   | "projet_submit_blocked"
   | "aide_card_opened"

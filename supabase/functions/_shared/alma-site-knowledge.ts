@@ -551,6 +551,7 @@ export const ALMA_KNOWLEDGE_EXCLUDED_ROUTES: string[] = [
   "/recompenses", // lot CLE4b : page Récompenses, fermée avec le jeu « Les clés », décrite à son ouverture
   "/balades/partager", // lot CLE5b2a : formulaire ouvert depuis un guide ou après une garde, décrit avec les balades
   "/sits/:id/raconter", // lot DEP4 : écran qui suit la publication, ouvert seulement par le formulaire d'annonce
+  "/appel/:callId", // lot VID1 : écran d'avant-appel, ouvert depuis une conversation ou le rappel d'un appel vidéo
   "/guides/:slug/balades/:walkSlug", // lot CLE5b2a : fiche d'une balade publiée, décrite avec les guides
   "*", // page introuvable
   // Légal

@@ -7,7 +7,7 @@ import ProAvatarBadge from "@/components/badges/ProAvatarBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Archive, Home, HeartHandshake, Loader2, MessageCircle, ChevronDown } from "lucide-react";
+import { Archive, Home, HeartHandshake, Loader2, MessageCircle, ChevronDown, Video } from "lucide-react";
 import { isLookOn } from "@/lib/lookPreview";
 import { lookConversationOrder, lookConversationContext, LOOK_MESSAGES_FIRST } from "@/lib/lookMessages";
 import EmptyState from "@/components/shared/EmptyState";
@@ -23,6 +23,10 @@ import MissionChooseBanner from "@/components/messages/MissionChooseBanner";
 import DaySeparator from "@/components/messages/DaySeparator";
 import MessageBubble from "@/components/messages/MessageBubble";
 import MessageComposer from "@/components/messages/MessageComposer";
+import VideoCallSheet from "@/components/messages/VideoCallSheet";
+import VideoCallCard from "@/components/messages/VideoCallCard";
+import { useVideoCalls } from "@/hooks/useVideoCalls";
+import { bannerCall, hiddenSupersededMessageIds, relativeWhen } from "@/lib/videoCall";
 import ContactSharingNotice from "@/components/messages/ContactSharingNotice";
 import MessagesListSkeleton from "@/components/messages/MessagesListSkeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -136,6 +140,8 @@ const Messages = () => {
   const convListRef = useRef<HTMLDivElement | null>(null);
   const savedScrollRef = useRef<number>(0);
   const [messages, setMessages] = useState<Message[]>([]);
+  const lastMessageId = messages.length ? messages[messages.length - 1].id : "";
+  const { calls: videoCalls, reload: reloadVideoCalls } = useVideoCalls(activeConv?.id, `${messages.length}:${lastMessageId}`);
   // Lot ALMA2 : fil dont les messages sont lus. Les aides d'Alma attendent
   // cette lecture (la bulle « premier message » s'affichait pendant le
   // chargement, sur des fils déjà garnis : 1 007 affichages, 0 fil vide).
@@ -145,7 +151,9 @@ const Messages = () => {
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-  const [sendingVideoInvite, setSendingVideoInvite] = useState(false);
+  // Lot VID1 : l'appel vidéo se propose dans une feuille, avec un moment et un mot.
+  const [videoSheetOpen, setVideoSheetOpen] = useState(false);
+  const [videoAnswerCallId, setVideoAnswerCallId] = useState<string | null>(null);
   const [pill, setPill] = useState<ConvPill>("all");
   const [searchFilter, setSearchFilter] = useState("");
   // Lot LIS7 (14/12/2026, maquette « Messages · après ») : au téléphone avec l'allure, une ligne par
@@ -720,6 +728,22 @@ const Messages = () => {
 
   // Une seule proposition d'appel vidéo active par conversation.
   const activeVideoInviteId = latestVideoInviteId(messages);
+  // Lot VID1 : une série de propositions remplacées tient en une ligne.
+  const hiddenCallMsgIds = hiddenSupersededMessageIds(messages as any, videoCalls);
+  const hiddenAfter = new Map<string, number>();
+  {
+    let head: string | null = null;
+    for (const m of messages) {
+      if (hiddenCallMsgIds.has(m.id)) {
+        if (head) hiddenAfter.set(head, (hiddenAfter.get(head) ?? 0) + 1);
+      } else {
+        head = m.id;
+      }
+    }
+  }
+  const callsById = new Map(videoCalls.map((c) => [c.id, c]));
+  const liveCall = user ? bannerCall(videoCalls, user.id) : null;
+  const otherFirst = capitalize(getMemberDisplayName(activeConv?.other_user ?? null, "votre contact"));
 
 
   if (loading) {
@@ -1132,6 +1156,20 @@ const Messages = () => {
             />
           )}
 
+          {liveCall && (
+            <Link
+              to={`/appel/${liveCall.id}`}
+              className="flex min-h-[52px] items-center gap-2.5 border-b border-[#C9DCCF] bg-[#E3EDE6] px-4 text-foreground"
+              data-testid="video-call-banner"
+            >
+              <Video className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <span className="flex-1 text-[15px]">
+                <b>Appel avec {otherFirst}</b> {liveCall.is_now ? "maintenant" : relativeWhen(new Date(liveCall.slot_at))}
+              </span>
+              <span className="text-[15px] font-bold text-primary">Rejoindre</span>
+            </Link>
+          )}
+
           {/* Messages with day separators */}
           <div
             ref={messagesScrollRef}
@@ -1185,6 +1223,27 @@ const Messages = () => {
                 const nextMsg = idx < messages.length - 1 ? messages[idx + 1] : null;
                 // Dernière bulle du groupe : expéditeur différent ou dernier message ou day sep suivant
                 const isLastInGroup = !nextMsg || nextMsg.sender_id !== msg.sender_id || !isSameDay(new Date(msg.created_at), new Date(nextMsg.created_at));
+
+                if (hiddenCallMsgIds.has(msg.id)) return null;
+                const callId = (msg.metadata as { kind?: string; call_id?: string } | null)?.kind === "video_call"
+                  ? (msg.metadata as { call_id?: string }).call_id
+                  : undefined;
+                if (callId && user) {
+                  return (
+                    <div key={msg.id}>
+                      {showDaySep && <DaySeparator date={msg.created_at} />}
+                      <VideoCallCard
+                        call={callsById.get(callId)}
+                        userId={user.id}
+                        otherFirstName={otherFirst}
+                        hiddenCount={hiddenAfter.get(msg.id) ?? 0}
+                        onChanged={() => { void reloadVideoCalls(); loadConversations(); }}
+                        onOtherTime={(id) => { setVideoAnswerCallId(id); setVideoSheetOpen(true); }}
+                        onNewProposal={() => { setVideoAnswerCallId(null); setVideoSheetOpen(true); }}
+                      />
+                    </div>
+                  );
+                }
 
                 return (
                   <div key={msg.id}>
@@ -1300,37 +1359,8 @@ const Messages = () => {
               value={newMessage}
               onChange={setNewMessage}
               onSend={handleSend}
-              onProposeVideoCall={async () => {
-                if (!user || !activeConv) return;
-                if (sendingVideoInvite) return;
-
-                const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-                const recentInvite = messages.find(
-                  (m) => m.metadata?.kind === "video_call_invite" && m.created_at >= tenMinutesAgo,
-                );
-                if (recentInvite) {
-                  toast({
-                    title: "Lien déjà créé",
-                    description: "Un appel vidéo a déjà été proposé il y a moins de 10 minutes. Faites défiler pour retrouver le lien.",
-                  });
-                  return;
-                }
-
-                const roomUrl = `https://meet.jit.si/guardiens-${activeConv.id}`;
-                setSendingVideoInvite(true);
-                try {
-                  await supabase.from("messages").insert({
-                    conversation_id: activeConv.id,
-                    sender_id: user.id,
-                    content: "Je vous propose un appel vidéo, si vous voulez qu'on se voie avant. Rien d'obligatoire, on fait comme vous préférez (téléphone, messages).",
-                    metadata: { kind: "video_call_invite", room_url: roomUrl },
-                  });
-                  await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConv.id);
-                  loadConversations();
-                } finally {
-                  setSendingVideoInvite(false);
-                }
-              }}
+              onProposeVideoCall={() => { setVideoAnswerCallId(null); setVideoSheetOpen(true); }}
+              videoLabel={!isMobile}
 
               onPickPhoto={async (file) => {
                 if (!user || !activeConv) return;
@@ -1364,11 +1394,21 @@ const Messages = () => {
                 loadConversations();
               }}
               sending={sending}
-              sendingVideoInvite={sendingVideoInvite}
             />
             </>
           )}
 
+          {user && activeConv.other_user?.id && (
+            <VideoCallSheet
+              open={videoSheetOpen}
+              onOpenChange={setVideoSheetOpen}
+              conversationId={activeConv.id}
+              otherFirstName={otherFirst}
+              context={activeConv.sit_id ? "garde" : activeConv.small_mission_id ? "entraide" : "autre"}
+              answerCallId={videoAnswerCallId}
+              onSent={() => { loadMessages(activeConv.id); void reloadVideoCalls(); loadConversations(); }}
+            />
+          )}
         </div>
       ) : !isMobile ? (
         /* Empty state desktop, gouache emptyMailbox conforme à la charte */
