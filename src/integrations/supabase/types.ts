@@ -14,6 +14,100 @@ export type Database = {
   }
   public: {
     Tables: {
+      _backup_article_parcs_lyon_20261218: {
+        Row: {
+          admin_notes: string | null
+          author_name: string | null
+          canonical_url: string | null
+          category: string | null
+          city: string | null
+          content: string | null
+          content_updated_at: string | null
+          cover_image_url: string | null
+          cover_image_url_backup: string | null
+          created_at: string | null
+          excerpt: string | null
+          hero_image_alt: string | null
+          id: string | null
+          internal_links: Json | null
+          meta_description: string | null
+          meta_title: string | null
+          noindex: boolean | null
+          published: boolean | null
+          published_at: string | null
+          region: string | null
+          related_breed: string | null
+          related_city: string | null
+          search_tsv: unknown
+          seo_dirty_at: string | null
+          slug: string | null
+          tags: string[] | null
+          title: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          author_name?: string | null
+          canonical_url?: string | null
+          category?: string | null
+          city?: string | null
+          content?: string | null
+          content_updated_at?: string | null
+          cover_image_url?: string | null
+          cover_image_url_backup?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          hero_image_alt?: string | null
+          id?: string | null
+          internal_links?: Json | null
+          meta_description?: string | null
+          meta_title?: string | null
+          noindex?: boolean | null
+          published?: boolean | null
+          published_at?: string | null
+          region?: string | null
+          related_breed?: string | null
+          related_city?: string | null
+          search_tsv?: unknown
+          seo_dirty_at?: string | null
+          slug?: string | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          author_name?: string | null
+          canonical_url?: string | null
+          category?: string | null
+          city?: string | null
+          content?: string | null
+          content_updated_at?: string | null
+          cover_image_url?: string | null
+          cover_image_url_backup?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          hero_image_alt?: string | null
+          id?: string | null
+          internal_links?: Json | null
+          meta_description?: string | null
+          meta_title?: string | null
+          noindex?: boolean | null
+          published?: boolean | null
+          published_at?: string | null
+          region?: string | null
+          related_breed?: string | null
+          related_city?: string | null
+          search_tsv?: unknown
+          seo_dirty_at?: string | null
+          slug?: string | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       _backup_article_pension_chien_20261215: {
         Row: {
           admin_notes: string | null
@@ -10786,6 +10880,72 @@ export type Database = {
         }
         Relationships: []
       }
+      video_calls: {
+        Row: {
+          answered_at: string | null
+          conversation_id: string
+          created_at: string
+          duration_min: number
+          id: string
+          invitee_id: string
+          is_now: boolean
+          message_id: string | null
+          note: string | null
+          proposer_id: string
+          reminded_at: string | null
+          room_name: string | null
+          room_url: string | null
+          slot_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          conversation_id: string
+          created_at?: string
+          duration_min?: number
+          id?: string
+          invitee_id: string
+          is_now?: boolean
+          message_id?: string | null
+          note?: string | null
+          proposer_id: string
+          reminded_at?: string | null
+          room_name?: string | null
+          room_url?: string | null
+          slot_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          answered_at?: string | null
+          conversation_id?: string
+          created_at?: string
+          duration_min?: number
+          id?: string
+          invitee_id?: string
+          is_now?: boolean
+          message_id?: string | null
+          note?: string | null
+          proposer_id?: string
+          reminded_at?: string | null
+          room_name?: string | null
+          room_url?: string | null
+          slot_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_calls_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       volunteer_availability: {
         Row: {
           available: boolean
@@ -15721,6 +15881,59 @@ export type Database = {
       }
       valid_other_passions: { Args: { p: string[] }; Returns: boolean }
       valid_travel_zones: { Args: { z: string[] }; Returns: boolean }
+      video_call_answer: {
+        Args: {
+          p_answer: string
+          p_call_id: string
+          p_note?: string
+          p_slot_at?: string
+        }
+        Returns: string
+      }
+      video_call_insert: {
+        Args: {
+          p_conversation_id: string
+          p_from: string
+          p_note: string
+          p_now: boolean
+          p_slot_at: string
+        }
+        Returns: string
+      }
+      video_call_is_open: {
+        Args: { p_duration: number; p_is_now: boolean; p_slot_at: string }
+        Returns: boolean
+      }
+      video_call_propose: {
+        Args: {
+          p_conversation_id: string
+          p_note?: string
+          p_now?: boolean
+          p_slot_at: string
+        }
+        Returns: string
+      }
+      video_call_room_context: {
+        Args: { p_call_id: string }
+        Returns: {
+          call_id: string
+          duration_min: number
+          my_first_name: string
+          other_first_name: string
+          room_name: string
+          room_url: string
+          slot_at: string
+        }[]
+      }
+      video_call_send_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      video_call_set_room: {
+        Args: { p_call_id: string; p_room_name: string; p_room_url: string }
+        Returns: undefined
+      }
+      video_call_when_label: { Args: { p_at: string }; Returns: string }
       walk_admin_queue: { Args: Record<PropertyKey, never>; Returns: Json }
       walk_clean_text: { Args: { p_text: string }; Returns: string }
       walk_guide_for: {
