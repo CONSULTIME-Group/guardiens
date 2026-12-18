@@ -94,6 +94,11 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
   // Lot LIS3 (piste B du 13/12, « b » de Jérémie) : avec l'allure au téléphone, plus de panneau givré.
   // L'aquarelle détourée est peinte sur la page, posée sur son sol de neige en hiver ; le texte est sur le papier.
   const lookPage = !desktop && isLookOn();
+  // Lot de nuit (17/12/2026) : avec l'allure au téléphone, le bouton suit le texte
+  // et passe avant la frise de la garde et le choix de la période : sur les
+  // chapitres « applied », « first_listing » et « second_application », il
+  // sortait du premier écran (63 % de récits lus avec le bouton visible).
+  const ctaFirst = lookPage && !compact;
   const actions = (
     <>
       {ctaAction ? (
@@ -194,6 +199,8 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
         <p className={cn("leading-snug text-foreground/80", lookPage ? "mt-[10px] text-[18px] leading-relaxed" : compact ? "mt-[12px] text-[14px]" : "mt-[8px] text-[15px]")}>{story.lead}</p>
       )}
 
+      {ctaFirst && actions}
+
       {story.frieze && <GardeFrise frieze={story.frieze} compact={compact} />}
 
       {periodPicker && !story.frieze && (
@@ -219,7 +226,7 @@ export default function StoryHero({ story, compact = false, periodPicker, track 
         </div>
       )}
 
-      {!compact && (desktop ? <div className="mt-[20px] flex flex-wrap items-center">{actions}</div> : actions)}
+      {!compact && !ctaFirst && (desktop ? <div className="mt-[20px] flex flex-wrap items-center">{actions}</div> : actions)}
     </section>
   );
 }

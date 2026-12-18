@@ -134,27 +134,12 @@ export function useSitterTopAffinitySits(): Result {
         .limit(1)
         .maybeSingle();
 
-      let alertCenter = sitterCoords;
-      const alertCity = (alertRow as any)?.city as string | null | undefined;
-      if (alertCity) {
-        const normalized = alertCity
-          .trim()
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[^a-z0-9 -]/g, "")
-          .replace(/\s+/g, " ");
-        const candidates = [`city:${normalized}|france`, `${normalized}|france`, normalized, alertCity.trim().toLowerCase()];
-        const { data: geo } = await supabase
-          .from("geocode_cache")
-          .select("lat, lng")
-          .in("normalized_name", candidates)
-          .limit(1)
-          .maybeSingle();
-        if (typeof geo?.lat === "number" && typeof geo?.lng === "number") {
-          alertCenter = { lat: geo.lat, lng: geo.lng };
-        }
-      }
+      // Lot de nuit (17/12/2026) : geocode_cache est réservée au service
+      // (permission refusée au gardien connecté, 41 refus de lecture relevés
+      // du 06 au 17/12). Le centre de l'alerte reste donc le point du profil,
+      // comme dans les faits depuis le 06/12 ; aucune lecture de cette table
+      // côté navigateur.
+      const alertCenter = sitterCoords;
       const alert: ListingAlertPreference | null = alertRow
         ? {
             zoneType: (alertRow as any).zone_type,

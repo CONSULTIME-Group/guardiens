@@ -2221,14 +2221,17 @@ export default function PublicSitterProfile() {
           ...((ownerProfile as any)?.interests ?? []),
           ...passionsOf(ownerProfile),
         ].filter(Boolean);
-        const envLabel = (ownerProfile?.environments ?? [])
+        // Lot de nuit (17/12/2026) : la variable locale portait le nom de la
+        // fonction importée et se lisait elle-même avant d'exister (« Cannot access
+        // before initialization » sur /gardiens/:id depuis RCH16).
+        const ownerEnvText = (ownerProfile?.environments ?? [])
           .map((e) => envLabel(e))
           .join(', ');
-        if (envLabel || city) {
+        if (ownerEnvText || city) {
           tiles.push({
             key: 'env',
             Icon: Home,
-            title: envLabel && city ? `${envLabel} à ${city}` : (envLabel || (city as string)),
+            title: ownerEnvText && city ? `${ownerEnvText} à ${city}` : (ownerEnvText || (city as string)),
             detail: null,
           });
         }
