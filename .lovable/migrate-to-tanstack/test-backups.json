@@ -1,0 +1,29 @@
+{
+  "files": [
+    "a9/a9-moderation.test.ts",
+    "article-noindex-canonical.test.tsx",
+    "auth-error-oauth.test.ts",
+    "auth-google-flow.test.tsx",
+    "auth-illustration-reduced-motion.test.tsx",
+    "auth-illustration-veil.test.ts",
+    "bootstrap-canonical.test.tsx",
+    "c1-cookie-consent.test.tsx",
+    "envois-surs-a8.test.ts",
+    "example.test.ts",
+    "free-period-dates-consistency.test.ts",
+    "lot-j1-aide.test.ts",
+    "lot-j2a-alma.test.ts",
+    "lot-j2b-alma.test.ts",
+    "lot-j3-alma.test.ts",
+    "lot-j4-alma.test.ts",
+    "lot-j5-next-step.test.ts",
+    "no-decorative-lucide-icons.test.ts",
+    "no-hardcoded-pricing-mention-in-tsx.test.ts",
+    "no-trial-wording.test.ts",
+    "no-verified-sitter-claim.test.ts",
+    "oauth-logger.test.ts",
+    "owner-signup-conversion.test.ts",
+    "pricing-is-active-off.test.ts",
+    "setup.ts"
+  ]
+}
