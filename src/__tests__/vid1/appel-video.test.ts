@@ -14,7 +14,7 @@ import {
   whenLabel,
   type VideoCallRow,
 } from "@/lib/videoCall";
-import { dailyRoomName, joinUrl, roomExpiry, ruleReason } from "../../../supabase/functions/_shared/video-room";
+import { jitsiRoomName, jitsiRoomUrl, joinUrl, ruleReason } from "../../../supabase/functions/_shared/video-room";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const MIN = 60_000;
@@ -109,26 +109,35 @@ describe("VID1 : états de la carte", () => {
 });
 
 describe("VID1 : fonction video-room", () => {
-  it("nom de salle, fin de vie, adresse d'entrée, refus métier", () => {
-    expect(dailyRoomName("11111111-2222-3333-4444-555555555555")).toBe("guardiens-111111112222333344445555");
-    expect(roomExpiry("2026-12-18T17:00:00Z", 20)).toBe(Date.parse("2026-12-18T18:20:00Z") / 1000);
-    expect(joinUrl("https://guardiens.daily.co/room", "a b")).toBe("https://guardiens.daily.co/room?t=a%20b");
+  it("nom de salle, adresse d'entrée, refus métier", () => {
+    const name = jitsiRoomName("11111111-2222-3333-4444-555555555555");
+    expect(name).toBe("guardiens-111111112222333344445555");
+    expect(jitsiRoomUrl(name)).toBe("https://meet.jit.si/guardiens-111111112222333344445555");
+    expect(joinUrl("https://meet.jit.si/guardiens-x", "Camille")).toBe(
+      "https://meet.jit.si/guardiens-x#userInfo.displayName=%22Camille%22",
+    );
+    expect(joinUrl("https://meet.jit.si/guardiens-x", "  ")).toContain("Membre%20Guardiens");
     expect(ruleReason("too_early")).toBe("too_early");
     expect(ruleReason("connection reset")).toBeNull();
   });
 
-  it("la règle vit en base, la clé Daily jamais dans le site", () => {
+  it("la règle vit en base, aucun secret ni service tiers (VID2)", () => {
     const fn = read("supabase/functions/video-room/index.ts");
     expect(fn).toContain('asMember.rpc("video_call_room_context"');
-    expect(fn).toContain('Deno.env.get("DAILY_API_KEY")');
-    expect(fn).toContain('privacy: "private"');
-    expect(fn).toContain("max_participants: 2");
+    expect(fn).toContain('"video_call_set_room"');
+    expect(fn).not.toMatch(/DAILY_API_KEY|api\.daily\.co|video_unavailable/);
     const src = [
       "src/pages/VideoCall.tsx",
       "src/components/messages/VideoCallSheet.tsx",
       "src/components/messages/VideoCallCard.tsx",
     ].map(read).join("\n");
     expect(src).not.toMatch(/DAILY_API_KEY|api\.daily\.co/);
+  });
+
+  it("la page dit qui ouvre la salle et quel compte le service demande", () => {
+    const page = read("src/pages/VideoCall.tsx");
+    expect(page).toContain('data-testid="video-call-howto"');
+    expect(page).toContain("Google, GitHub ou Facebook");
   });
 });
 
