@@ -1065,6 +1065,13 @@
       "when": 1797512934113,
       "tag": "0151_vid1_appels_video",
       "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1797674155837,
+      "tag": "0152_sec5_une_home_lecture_bornee",
+      "breakpoints": true
     }
   ]
 }
