@@ -1,8 +1,8 @@
 /**
  * Lot VID1 (17/12/2026) : écran d'avant-appel, /appel/:callId. Le créneau,
  * avec qui, des idées pour l'appel, puis « Entrer dans l'appel » : la
- * fonction video-room ouvre la salle Daily privée et rend l'adresse
- * d'entrée du membre. L'appel se tient dans un nouvel onglet (la caméra est
+ * fonction video-room rend l'adresse de la salle Jitsi de l'appel (VID2,
+ * 19/12/2026, à la place de Daily). L'appel se tient dans un nouvel onglet (la caméra est
  * fermée aux pages de guardiens.fr par leur Permissions-Policy).
  */
 import { useEffect, useState } from "react";
@@ -159,7 +159,9 @@ const VideoCall = () => {
 
           <p className="mt-4 flex items-start gap-2.5 text-[15px] leading-relaxed text-muted-foreground">
             <Lock className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            La salle est réservée à vous deux. Votre navigateur vous demande l'accès à la caméra et au micro en entrant.
+            <span data-testid="video-call-howto">
+              La première personne arrivée ouvre la salle en se connectant avec Google, GitHub ou Facebook (c'est le service de visio qui le demande). L'autre entre ensuite d'un toucher. Votre navigateur demande l'accès à la caméra et au micro en entrant.
+            </span>
           </p>
 
           <div className="mt-auto space-y-3 pt-6">
