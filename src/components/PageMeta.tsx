@@ -3,6 +3,7 @@ import { useLocation } from "@/lib/router-compat";
 import { buildAbsoluteUrl, normalizeCanonical, normalizePathname } from "@/lib/seo";
 import { logSeoSnapshot } from "@/lib/seoDebugLog";
 import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_ALT } from "@/data/siteConstants";
+import { getSsrStore, reportSsrPageMeta } from "@/lib/ssr/sink";
 
 
 const DEFAULT_IMAGE = DEFAULT_OG_IMAGE;
@@ -126,6 +127,29 @@ const PageMeta = ({
   // restrictive.
   const isPreviewHost =
     typeof window !== "undefined" && /\.lovable\.app$/i.test(window.location.hostname);
+  // Lot SSR-B : pendant le rendu serveur, aucun effet ne tourne. Les memes balises que
+  // l'effet ci-dessous sont remises au serveur, qui les ecrit dans le head (src/routes/__root.tsx)
+  // et applique le code HTTP declare (src/server.ts).
+  if (typeof window === "undefined") {
+    const ssrPreview = getSsrStore()?.previewHost === true;
+    reportSsrPageMeta({
+      path: currentPath,
+      title: fullTitle,
+      description: metaDescription,
+      robots: ssrPreview || nofollow ? "noindex, nofollow" : noindex ? "noindex, follow" : "index, follow",
+      canonical: noCanonical ? null : canonicalUrl,
+      ogUrl: currentUrl,
+      image: resolvedImage,
+      imageAlt: resolvedImageAlt,
+      type,
+      publishedAt: type === "article" && publishedAt ? publishedAt : null,
+      author: type === "article" && author ? author : null,
+      extraMeta: extraMeta ?? [],
+      jsonLd: [jsonLd || []].flat(),
+      statusCode: typeof statusCode === "number" ? statusCode : null,
+      header: prerenderHeader ?? null,
+    });
+  }
   const jsonLdKey = jsonLd ? JSON.stringify(jsonLd) : "";
   const extraMetaKey = extraMeta ? JSON.stringify(extraMeta) : "";
 

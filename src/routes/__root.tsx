@@ -54,15 +54,105 @@ import {
   SITE_DESCRIPTION,
   SITE_TITLE,
 } from "@/app/head-inline";
+import { readHead, type SsrHead } from "@/lib/ssr/sink";
 
 // ported from main.tsx : garde-fous, saison, erreurs et consentement, avant le premier rendu.
 runClientBoot();
 
 const SUPABASE_ORIGIN = "https://erhccyqevdyevpyctsjj.supabase.co";
 
+type HeadMeta = Record<string, string>;
+
+const metaKey = (m: HeadMeta) =>
+  m.title !== undefined ? "title" : m.name ? `n:${m.name}` : m.property ? `p:${m.property}` : null;
+
+/**
+ * Lot SSR-B : quand le serveur connait les balises de la page (relevees par PageMeta et par
+ * Head a la passe precedente), elles remplacent les valeurs par defaut du site. Meme jeu de
+ * balises que les effets de ces deux composants dans le navigateur. PageMeta l'emporte sur
+ * Head pour une meme balise.
+ */
+function withPageMeta(defaults: HeadMeta[], head: SsrHead | undefined): HeadMeta[] {
+  if (!head) return defaults;
+  const page = head.meta;
+  const overrides: HeadMeta[] = page
+    ? [
+        { title: page.title },
+        { name: "robots", content: page.robots },
+        { name: "description", content: page.description },
+        { property: "og:title", content: page.title },
+        { property: "og:description", content: page.description },
+        { property: "og:url", content: page.ogUrl },
+        { property: "og:image", content: page.image },
+        { property: "og:image:secure_url", content: page.image },
+        { property: "og:type", content: page.type },
+        { name: "twitter:title", content: page.title },
+        { name: "twitter:description", content: page.description },
+        { name: "twitter:image", content: page.image },
+        ...(page.imageAlt
+          ? [
+              { property: "og:image:alt", content: page.imageAlt },
+              { name: "twitter:image:alt", content: page.imageAlt },
+            ]
+          : []),
+        ...page.extraMeta.map((m) => ({ [m.attr]: m.key, content: m.content })),
+        ...(page.publishedAt ? [{ property: "article:published_time", content: page.publishedAt }] : []),
+        ...(page.author ? [{ property: "article:author", content: page.author }] : []),
+      ]
+    : [];
+  const taken = new Set(overrides.map(metaKey));
+  for (const tag of head.extras) {
+    const entry: HeadMeta | null =
+      tag.kind === "title" ? { title: tag.text } : tag.kind === "meta" && tag.attrs.content !== undefined ? tag.attrs : null;
+    if (!entry) continue;
+    const key = metaKey(entry);
+    if (!key || taken.has(key)) continue;
+    taken.add(key);
+    overrides.push(entry);
+  }
+  if (page && !page.imageAlt) {
+    taken.add("p:og:image:alt");
+    taken.add("n:twitter:image:alt");
+  }
+  return [...defaults.filter((m) => !taken.has(metaKey(m))), ...overrides];
+}
+
+/** Donnees structurees de la page : celles de PageMeta, puis celles de Head (un exemplaire par cle ou par texte). */
+function pageJsonLd(head: SsrHead | undefined): string[] {
+  if (!head) return [];
+  const out: string[] = (head.meta?.jsonLd ?? []).map((block) => JSON.stringify(block));
+  const keys = new Map<string, number>();
+  for (const tag of head.extras) {
+    if (tag.kind !== "script" || tag.attrs.type !== "application/ld+json") continue;
+    const key = tag.attrs["data-head-key"];
+    if (key && keys.has(key)) {
+      out[keys.get(key)!] = tag.text;
+      continue;
+    }
+    if (out.includes(tag.text)) continue;
+    if (key) keys.set(key, out.length);
+    out.push(tag.text);
+  }
+  return out.map((text) => text.replace(/</g, "\\u003c"));
+}
+
+function pageLinks(head: SsrHead | undefined): Array<Record<string, string>> {
+  if (!head) return [];
+  const links: Array<Record<string, string>> = [];
+  if (head.meta?.canonical) links.push({ rel: "canonical", href: head.meta.canonical });
+  for (const tag of head.extras) {
+    if (tag.kind !== "link") continue;
+    if (tag.attrs.rel === "canonical" && head.meta) continue;
+    links.push(tag.attrs);
+  }
+  return links;
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
+  head: ({ matches }) => {
+    const pageHead = readHead(matches[matches.length - 1]?.pathname);
+    return {
+    meta: withPageMeta([
       { name: "google", content: "notranslate" },
       { name: "google-site-verification", content: "cJRwkNCqEB75-Xv50L0Vuw8wqjpIv-hLapCDuVcCjaw" },
       { name: "msvalidate.01", content: "A9009F9BCAB68B9AB7920896CDC39742" },
@@ -93,7 +183,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Guardiens" },
       { name: "geo.region", content: "FR" },
       { name: "geo.placename", content: "France" },
-    ],
+    ], pageHead),
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.json" },
@@ -106,6 +196,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: SUPABASE_ORIGIN },
       { rel: "preconnect", href: SUPABASE_ORIGIN, crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: SUPABASE_ORIGIN },
+      ...pageLinks(pageHead),
     ],
     styles: [{ children: BOOT_HERO_STYLE }],
     scripts: [
@@ -117,8 +208,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { children: BOOTSTRAP_CANONICAL_SCRIPT },
       // Lot SAIS2 : saison posee sur <html> et prechargement du hero de l'accueil.
       { children: SEASON_HERO_PRELOAD_SCRIPT },
+      // Lot SSR-B : donnees structurees de la page, ecrites par le serveur.
+      ...pageJsonLd(pageHead).map((children) => ({ type: "application/ld+json", children })),
     ],
-  }),
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: RootNotFound,

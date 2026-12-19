@@ -1,7 +1,7 @@
 import { Link } from "@/lib/router-compat";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
 import { marked } from "marked";
-import DOMPurify from "dompurify";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { transformDownloadBlocks } from "@/lib/articleDownloads";
 import { transformCardBlocks } from "@/lib/articleCards";
 import { dropEmptyTableHead, labelTableForCards } from "@/lib/articleTableCards";
@@ -2595,7 +2595,7 @@ export default function ArticleRenderer({ content, userRole, slug, placeholderVa
 
 
   // Sanitize against XSS (e.g. <script>, onerror=) before injection.
-  const safeHtml = DOMPurify.sanitize(html, {
+  const safeHtml = sanitizeHtml(html, {
     ADD_ATTR: ["target", "rel", "data-user-logged-in", "loading", "decoding"],
   });
 

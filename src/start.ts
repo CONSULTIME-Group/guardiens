@@ -30,10 +30,10 @@ const csrfMiddleware = createCsrfMiddleware({
 // requireSupabaseAuth server functions need. Add it by hand only if Lovable Cloud or a
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
-// Les pages se rendent dans le navigateur, comme avant la migration : le serveur envoie la
-// coquille (head, styles, scripts) et le rendu serveur s'ouvrira page par page (ssr: true sur
-// la route) quand ses donnees seront lues par un loader.
+// Lot SSR-B (20/12/2026) : les pages publiques sont rendues par le serveur, donnees comprises
+// (passes successives, voir src/server.ts). Les espaces sous session (_member, _admin)
+// declarent ssr: false et restent rendus dans le navigateur.
 export const startInstance = createStart(() => ({
-  defaultSsr: false,
+  defaultSsr: true,
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

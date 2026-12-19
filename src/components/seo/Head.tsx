@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Children, isValidElement } from "react";
+import { reportSsrHeadTags } from "@/lib/ssr/sink";
 
 /**
  * Remplaçant impératif de `<Helmet>`.
@@ -69,6 +70,9 @@ const Head = ({ children }: { children: ReactNode }) => {
   const tags: Tag[] = [];
   collect(children, tags);
   const serialized = JSON.stringify(tags);
+  // Lot SSR-B : pendant le rendu serveur, les balises sont remises au serveur, qui les ecrit
+  // dans le head (src/routes/__root.tsx). L'effet ci-dessous ne tourne que dans le navigateur.
+  if (typeof window === "undefined") reportSsrHeadTags(tags);
 
   useEffect(() => {
     if (typeof document === "undefined") return;

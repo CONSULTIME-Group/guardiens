@@ -1,5 +1,5 @@
 import { marked } from "marked";
-import DOMPurify from "dompurify";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { useMemo } from "react";
 
 interface Section {
@@ -16,7 +16,7 @@ export default function CityArticleBody({ sections }: CityArticleBodyProps) {
   const renderedSections = useMemo(() => {
     return sections.map((s) => ({
       ...s,
-      html: DOMPurify.sanitize(marked.parse(s.content, { async: false }) as string),
+      html: sanitizeHtml(marked.parse(s.content, { async: false }) as string),
     }));
   }, [sections]);
 
