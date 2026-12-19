@@ -4,7 +4,7 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { useTranslation } from "@/i18n/react";
 import PageMeta from "@/components/PageMeta";
 import { logger } from "@/lib/logger";
-import { useNavigate, Link, useSearchParams, useLocation } from "react-router-dom";
+import { useNavigate, Link, useSearchParams, useLocation } from "@/lib/router-compat";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { formatSitPeriod } from "@/lib/dateRange";
 import ReportButton from "@/components/reports/ReportButton";

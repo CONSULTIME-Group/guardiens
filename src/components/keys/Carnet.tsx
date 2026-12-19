@@ -15,7 +15,7 @@
  *
  * Tout est rendu drapeau keys_enabled ouvert, ou pour un compte admin (recette).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useKeysEnabled, useMyGrade, useMyQuests } from "@/hooks/useKeysGrades";
 import { trackEvent } from "@/lib/analytics";

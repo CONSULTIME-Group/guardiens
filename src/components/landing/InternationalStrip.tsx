@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { useInternationalSitsCount } from "@/hooks/useInternationalSitsCount";
 import { useImpressionOnce } from "@/hooks/useImpressionOnce";

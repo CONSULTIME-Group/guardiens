@@ -2,8 +2,8 @@
   "version": 4,
   "sources": {
     "breed_profiles": {
-      "head": "2026-11-30T07:51:50.498668+00:00|83",
-      "fetchedAt": "2026-12-13T12:05:49.016Z"
+      "head": "2026-12-19T18:49:51.128842+00:00|85",
+      "fetchedAt": "2026-12-19T23:19:14.137Z"
     },
     "seo_city_pages": {
       "head": "2026-11-08T23:30:02.223588+00:00|172",
@@ -14,28 +14,28 @@
       "fetchedAt": "2026-10-14T09:50:39.489Z"
     },
     "public_animal_associations_v2": {
-      "head": "2026-12-12T21:52:12.156697+00:00|33",
-      "fetchedAt": "2026-12-13T12:05:48.920Z"
+      "head": "2026-12-14T15:45:16.814883+00:00|33",
+      "fetchedAt": "2026-12-19T23:19:14.150Z"
     },
     "articles": {
       "head": "2026-11-12T11:40:12.146425+00:00|134",
       "fetchedAt": "2026-11-13T07:34:59.631Z"
     },
     "city_guides": {
-      "head": "2026-12-12T11:26:08.883445+00:00|142",
-      "fetchedAt": "2026-12-13T12:05:49.141Z"
+      "head": "2026-12-18T19:41:03.993325+00:00|144",
+      "fetchedAt": "2026-12-19T23:19:14.100Z"
     },
     "seo_department_pages_v2": {
-      "head": "2026-12-13T04:07:00.612418+00:00|103#2026-12-13T04:05:04.675152+00:00|172",
-      "fetchedAt": "2026-12-13T12:05:49.021Z"
+      "head": "2026-12-19T04:07:00.201338+00:00|103#2026-12-18T04:05:00.16626+00:00|172",
+      "fetchedAt": "2026-12-19T23:19:14.115Z"
     },
     "seo_city_pages_v2": {
-      "head": "2026-12-13T04:05:04.675152+00:00|172",
-      "fetchedAt": "2026-12-13T12:05:48.935Z"
+      "head": "2026-12-18T04:05:00.16626+00:00|172",
+      "fetchedAt": "2026-12-19T23:19:14.162Z"
     },
     "articles_v2": {
-      "head": "2026-12-12T11:41:04.84357+00:00|144",
-      "fetchedAt": "2026-12-13T12:05:48.950Z"
+      "head": "2026-12-18T13:41:04.042525+00:00|144",
+      "fetchedAt": "2026-12-19T23:19:14.166Z"
     }
   },
   "entries": {
@@ -251,6 +251,12 @@
         "priority": "0.6"
       },
       {
+        "loc": "/races/dog-pinsher",
+        "lastmod": "2026-12-19",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
         "loc": "/races/rodent-rat",
         "lastmod": "2026-11-29",
         "changefreq": "monthly",
@@ -433,6 +439,12 @@
       {
         "loc": "/races/cat-sphynx",
         "lastmod": "2026-11-30",
+        "changefreq": "monthly",
+        "priority": "0.6"
+      },
+      {
+        "loc": "/races/dog-ratier",
+        "lastmod": "2026-12-19",
         "changefreq": "monthly",
         "priority": "0.6"
       },
@@ -3297,6 +3309,12 @@
         "priority": "0.7"
       },
       {
+        "loc": "/guides/bidart",
+        "lastmod": "2026-12-16",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
         "loc": "/guides/le-tuzan",
         "lastmod": "2026-11-20",
         "changefreq": "weekly",
@@ -3779,6 +3797,12 @@
       {
         "loc": "/guides/bourg-en-bresse",
         "lastmod": "2026-10-14",
+        "changefreq": "weekly",
+        "priority": "0.7"
+      },
+      {
+        "loc": "/guides/saint-arroumex",
+        "lastmod": "2026-12-18",
         "changefreq": "weekly",
         "priority": "0.7"
       },
@@ -4646,7 +4670,7 @@
       },
       {
         "loc": "/house-sitting/le-havre",
-        "lastmod": "2026-11-16",
+        "lastmod": "2026-12-14",
         "changefreq": "weekly",
         "priority": "0.8"
       },
@@ -5554,7 +5578,7 @@
       },
       {
         "loc": "/actualites/veterinaire-urgence-lyon-guide",
-        "lastmod": null,
+        "lastmod": "2026-12-18",
         "changefreq": "monthly",
         "priority": "0.8"
       },
@@ -5680,7 +5704,7 @@
       },
       {
         "loc": "/actualites/chien-reactif-agressif-garde-solutions",
-        "lastmod": null,
+        "lastmod": "2026-12-18",
         "changefreq": "monthly",
         "priority": "0.6"
       },
@@ -5704,7 +5728,7 @@
       },
       {
         "loc": "/actualites/pension-chien-alternatives-guide",
-        "lastmod": null,
+        "lastmod": "2026-12-18",
         "changefreq": "monthly",
         "priority": "0.6"
       },
@@ -5860,7 +5884,7 @@
       },
       {
         "loc": "/actualites/parcs-chiens-lyon-guide-complet",
-        "lastmod": "2026-11-29",
+        "lastmod": "2026-12-18",
         "changefreq": "monthly",
         "priority": "0.8"
       },

@@ -5,7 +5,7 @@
  * Affiché en bas de la page d'annonce pour ne pas polluer la lecture,
  * mais visuellement clair (pas un lien tertiaire microscopique).
  */
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Pencil, Share2, XCircle, BookOpen, Settings2, Archive, RotateCcw, Trash2 } from "lucide-react";

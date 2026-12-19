@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { CityData } from "@/data/cities";
 import { getNearbyCities } from "@/utils/geo";
 

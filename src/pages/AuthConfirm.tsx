@@ -1,7 +1,7 @@
 import { rememberPublishIntent } from "@/lib/postOnboardingIntent";
 import { useEffect, useRef, useState } from "react";
 import Head from "@/components/seo/Head";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { Loader2, MailCheck, RefreshCw } from "lucide-react";
 import { useTranslation } from "@/i18n/react";
 import { supabase } from "@/integrations/supabase/client";

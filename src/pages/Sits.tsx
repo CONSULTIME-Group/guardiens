@@ -2,7 +2,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ownerActiveEmptyState, type EmptyStateSit } from "@/lib/ownerSitsEmptyState";
 import { ownerCreateCta } from "@/lib/ownerCreateCta";
 import { OwnerMissionsBlock } from "@/components/sits/OwnerMissionsBlock";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import {
   Plus, Calendar, MessageSquare, Star, Users, Eye, BookOpen,
   MapPin, Clock, MoreHorizontal, XCircle, CheckCircle,

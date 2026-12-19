@@ -3,7 +3,7 @@
  * Trois états : ask (question), known (période connue, préparation), hidden.
  * Disparaît dès qu'une annonce est publiée, et pour le groupe témoin.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import {
   finishUrl, remainingSentence, PERIOD_OF, type DeparturePayload, type DeparturePeriod,

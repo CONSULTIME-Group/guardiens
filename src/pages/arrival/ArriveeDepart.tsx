@@ -2,7 +2,7 @@
  * P2, Quand partez-vous ? (lot 1). Choix d'une période, puis annonce express.
  */
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Trans } from "@/i18n/react";
 import Head from "@/components/seo/Head";
 import { useAuth } from "@/contexts/AuthContext";

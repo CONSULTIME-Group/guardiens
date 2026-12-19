@@ -13,7 +13,7 @@
  *   - action explicite (onAction) : bouton ;
  *   - sinon : carte de lecture, sans bouton.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import AlmaAvatar from "@/components/ai/alma/AlmaAvatar";
 import { trackEvent } from "@/lib/analytics";
 

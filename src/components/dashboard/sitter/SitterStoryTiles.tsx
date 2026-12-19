@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { FileText, MessageSquare, Award, type LucideIcon } from "lucide-react";
 import { SectionHeader } from "./SitterMatchSection";
 import { useAuth } from "@/contexts/AuthContext";

@@ -10,7 +10,7 @@
  *  - Pas de citation longue dans le hero, elle vit dans « À propos ».
  *  - Le sélecteur d'illustration reste réservé au propre profil.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Image as ImageIcon } from "lucide-react";
 import StatutGardienBadge from "@/components/profile/StatutGardienBadge";

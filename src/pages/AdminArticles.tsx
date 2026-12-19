@@ -2,7 +2,7 @@ import { Pager, PAGE_SIZE, normalizeSearch } from "@/components/admin/ui";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

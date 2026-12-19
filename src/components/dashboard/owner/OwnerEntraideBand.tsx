@@ -6,7 +6,7 @@
  * son action, sinon dernier échange terminé) et de MutualAidRadiusLine (rayon).
  * La découverte locale passe par le bloc commun LocalUsefulActions.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import entraideGouache from "@/assets/illustrations/sitter-entraide-empty.webp";
 import MeetupAnswer from "@/components/entraide/MeetupAnswer";
 import { useMyHelpExchanges, HelpProposalsList, type HelpRow } from "@/components/dashboard/MesCoupsDeMain";

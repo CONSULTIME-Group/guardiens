@@ -5,7 +5,7 @@
  * trois, une lecture des relevés (owner_gallery_insights), montée sous le récit.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { fetchHomePhotoInsights, homePhotoGap, type HomePhotoGap } from "@/lib/homePhotos";
 import { PUBLISH_PHOTO_PROMPT_ADD_LABEL, PUBLISH_PHOTO_PROMPT_HREF, PUBLISH_PHOTO_PROMPT_TIPS } from "@/lib/publishPhotoPrompt";
 

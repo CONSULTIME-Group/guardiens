@@ -2,7 +2,7 @@
  * Lot 1, parcours d'arrivée v2 : étapes C1 (choix) et C3 (email envoyé)
  * de l'inscription, affichées seulement drapeau arrival_v2 allumé.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Trans } from "@/i18n/react";
 import { mailboxFor } from "@/lib/arrival";
 import { trackEvent } from "@/lib/analytics";

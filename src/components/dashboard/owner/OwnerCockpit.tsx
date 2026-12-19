@@ -8,7 +8,7 @@
  * lien « Mon profil public », ligne de contexte, rangée « À faire ».
  * Lot SAIS2 : pendant la saison, la gouache est celle de la saison (seasonalCockpitArt).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import ownerHome from "@/assets/illustrations/owner-cockpit-home.webp";
 import DashEyebrow from "./DashEyebrow";
 import { seasonalCockpitArt } from "@/lib/seasonDressing";

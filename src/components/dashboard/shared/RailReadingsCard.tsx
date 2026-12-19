@@ -3,7 +3,7 @@
  * août 2026). Trois liens maximum, titre court et une ligne de contexte.
  * Retourne null si aucune source n'est disponible : jamais de remplissage.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { RailReadingItem } from "@/hooks/useRailReadings";
 
 interface RailReadingsCardProps {

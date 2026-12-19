@@ -10,7 +10,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { supabase } from "@/integrations/supabase/client";
 import { formatOpenRate, openRatePct } from "@/lib/admin/openRate";
 import { useAdmin } from "@/hooks/useAdmin";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 
 type Window = 7 | 30 | 90;
 

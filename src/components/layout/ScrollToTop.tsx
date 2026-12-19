@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { useLocation, useNavigationType } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { useLocation } from "@/lib/router-compat";
 
 /**
  * Scroll handling sur changement de route :
@@ -9,12 +9,24 @@ import { useLocation, useNavigationType } from "react-router-dom";
  */
 const ScrollToTop = () => {
   const { pathname } = useLocation();
-  const navType = useNavigationType();
+  // Un retour ou une avance du navigateur émet « popstate » avant le changement de chemin.
+  const popRef = useRef(false);
 
   useEffect(() => {
-    if (navType === "POP") return;
+    const onPop = () => {
+      popRef.current = true;
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    if (popRef.current) {
+      popRef.current = false;
+      return;
+    }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-  }, [pathname, navType]);
+  }, [pathname]);
 
   return null;
 };

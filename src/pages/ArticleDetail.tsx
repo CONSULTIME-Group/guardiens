@@ -5,7 +5,7 @@ import FoundersLetterActions from "@/components/news/FoundersLetterActions";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
 import LegacyProjetRedirect from "@/components/seo/LegacyProjetRedirect";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import { useTranslation } from "@/i18n/react";
 import { useAuth } from "@/contexts/AuthContext";

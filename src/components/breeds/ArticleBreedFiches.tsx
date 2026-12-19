@@ -3,7 +3,7 @@
  * race correspondantes (liens écrits dans le code, servis aux robots dans
  * la copie Prerender, aucune lecture en base).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { PawPrint } from "lucide-react";
 import { breedFicheHref, fichesForArticle } from "@/data/breedLinks";
 

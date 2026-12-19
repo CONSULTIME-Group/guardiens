@@ -1,5 +1,5 @@
 import { avatarImageUrl } from "@/lib/storageImage";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { petNamesLine } from "@/lib/lookDashboard";
 import { formatFirstName } from "@/lib/formatFirstName";

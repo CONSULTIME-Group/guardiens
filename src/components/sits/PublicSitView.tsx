@@ -5,7 +5,7 @@ import PushMomentOffer from "@/components/notifications/PushMomentOffer";
 import DogWalkBlock from "@/components/walks/DogWalkBlock";
 import { useState } from "react";
 import { useTranslation } from "@/i18n/react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Share2, CheckCircle2, Star } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";

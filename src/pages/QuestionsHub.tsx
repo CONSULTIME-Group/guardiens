@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Search } from "lucide-react";
 import PageMeta from "@/components/PageMeta";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";

@@ -2,7 +2,7 @@ import { fetchMyProfile } from "@/lib/myProfile";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRef, useEffect, useState, Suspense } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useToast } from "@/hooks/use-toast";
 import OwnerDashboard from "@/components/dashboard/OwnerDashboard";

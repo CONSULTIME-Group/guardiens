@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 /**
  * Bandeau adressé à l'auteur du texte, avant envoi. Informatif, jamais bloquant.

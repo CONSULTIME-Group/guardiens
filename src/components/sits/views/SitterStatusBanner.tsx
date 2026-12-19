@@ -3,7 +3,7 @@
  * (cancelled / expired / completed / unpublished). Le but est de communiquer
  * clairement pourquoi il n'y a plus de bouton "Postuler" sans le laisser deviner.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { XCircle, Clock, CheckCircle2, UserCheck, ArchiveX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

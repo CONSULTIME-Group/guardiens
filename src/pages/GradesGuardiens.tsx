@@ -8,7 +8,7 @@
  * FAQPage), puis l'appel à créer un compte. La page reste en noindex tant que
  * le drapeau keys_enabled est fermé ; elle s'indexe à l'ouverture.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { useAuth } from "@/contexts/AuthContext";
 import { SITE_URL } from "@/lib/seo";

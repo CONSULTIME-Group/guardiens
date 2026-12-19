@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { formatFirstName } from "@/lib/formatFirstName";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import AlmaAvatar from "@/components/ai/alma/AlmaAvatar";
 import { hasMoneyMention } from "@/lib/missionContentGuards";

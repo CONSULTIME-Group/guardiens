@@ -19,7 +19,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Download, MessageSquare } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { AccountMeasureDialog, type AccountMeasureTarget } from "@/components/admin/moderation/AccountMeasureDialog";
 import type { AccountMeasure } from "@/lib/admin/accountMeasure";
 import { NoteUserDialog } from "./_components/users/NoteUserDialog";

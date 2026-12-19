@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { noteFromQuery, rememberReviewNote, withReviewNote } from "@/lib/reviewEligibility";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";

@@ -17,7 +17,7 @@
  */
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { canShowAffinityPercent } from "@/lib/affinityDisplay";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useRef, useState } from "react";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import AffinityRing from "@/components/matching/AffinityRing";

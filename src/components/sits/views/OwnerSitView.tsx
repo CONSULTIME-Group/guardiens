@@ -17,7 +17,7 @@ import { isLookOn } from "@/lib/lookPreview";
 import { calendarDate } from "@/lib/calendarDate";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Calendar, MapPin, Send, Star, Home, Users, ChevronDown } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,

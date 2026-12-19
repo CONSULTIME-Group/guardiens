@@ -1,5 +1,5 @@
 import { useTranslation } from "@/i18n/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import { RevealSection } from "@/components/ui/RevealSection";
 import { useAuth } from "@/contexts/AuthContext";

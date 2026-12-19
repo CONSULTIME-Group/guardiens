@@ -14,7 +14,7 @@ import {
   MAP_TILE_WORLD_MAX_ZOOM,
 } from "@/lib/mapTiles";
 
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { MapPin, PawPrint, Cat, Bird, X } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 

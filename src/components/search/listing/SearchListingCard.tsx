@@ -1,6 +1,6 @@
 import { GradeShort } from "@/components/keys/GradeInfo";
 import { sitPath } from "@/lib/sitUrl";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { storageImageUrl } from "@/lib/storageImage";
 import { useAuth } from "@/contexts/AuthContext";
 

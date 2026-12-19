@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { KpiTile } from "@/components/admin/ui";
 import { UNAVAILABLE_LABEL } from "@/lib/admin/readError";
 import { useKeyFigures, useListingFlow } from "./useDashboardData";

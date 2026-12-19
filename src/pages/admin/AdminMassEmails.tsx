@@ -1,7 +1,7 @@
 import { segmentLabel } from "@/lib/admin/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ARCHIVED_PRESET_KEYS, exclusionRecap, internalTextBlocking } from "@/lib/admin/massEmailSafety";

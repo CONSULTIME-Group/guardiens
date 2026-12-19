@@ -3,7 +3,7 @@ import MapErrorBoundary from "@/components/shared/MapErrorBoundary";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import { LeafletUnmountGuard } from "@/components/shared/LeafletUnmountGuard";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Star, MapPin, X } from "lucide-react";
 import { storageImageUrl } from "@/lib/storageImage";
 import {

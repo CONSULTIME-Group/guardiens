@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { projetMetaLine, projetNatureLabel } from "@/lib/projets";
 import { storageImageUrl } from "@/lib/storageImage";
 import spotJardin from "@/assets/missions/spot-jardin-160.webp";

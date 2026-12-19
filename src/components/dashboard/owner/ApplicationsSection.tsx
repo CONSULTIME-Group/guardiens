@@ -1,6 +1,6 @@
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { memo, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Skeleton } from "@/components/ui/skeleton";
 import DashSection from "./DashSection";

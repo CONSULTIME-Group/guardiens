@@ -3,7 +3,7 @@ import LookFold from "@/components/look/LookFold";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import PageMeta from "@/components/PageMeta";
 import { SECTION_OG_IMAGES } from "@/data/siteConstants";

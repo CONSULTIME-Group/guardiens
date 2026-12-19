@@ -10,7 +10,7 @@ import { publicProfilesLoader, publishedReviewsLoader, sitterAffinityLoader, sit
  *  - porte de sortie toujours visible, compte exact (règle 1 bis) ;
  *  - ligne distinctive par gardien (sitterDistinctLine), jamais deux lignes identiques.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useOwnerTopAffinitySitters } from "@/hooks/useOwnerTopAffinitySitters";

@@ -8,7 +8,7 @@
  * Le bouton "Publier" reste grisé tant qu'un élément manque.
  */
 import { Check, Circle, Send } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getBlockingBlockers, type PublishBlocker } from "@/lib/sitPublishRules";

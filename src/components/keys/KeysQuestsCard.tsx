@@ -8,7 +8,7 @@
  * avec ses points gagnés. Série et date des prochaines quêtes en pied.
  * Rendu seulement drapeau keys_enabled ouvert (ou compte admin).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useMyQuests } from "@/hooks/useKeysGrades";
 import { trackEvent } from "@/lib/analytics";
 import {

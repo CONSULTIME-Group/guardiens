@@ -14,7 +14,7 @@
  * n'est trouvé, le panneau affiche un état vide court, jamais du blanc :
  * l'onglet reste visible et cliquable dans tous les cas.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNearbyOwnerSitters } from "@/hooks/useNearbyOwnerSitters";
 import OwnerToSitterAffinity from "@/components/matching/OwnerToSitterAffinity";

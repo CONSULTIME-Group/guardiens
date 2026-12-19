@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import Head from "@/components/seo/Head";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "@/lib/router-compat";
 import { useTranslation, Trans } from "@/i18n/react";
 import i18n from "@/i18n";
 import arrivalFr from "@/i18n/locales/fr/arrival.json";

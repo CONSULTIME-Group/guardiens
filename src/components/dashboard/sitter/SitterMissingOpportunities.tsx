@@ -10,7 +10,7 @@
  * (en mobile, dessous). Jamais de barre de progression ni de badge permanent.
  */
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSitterMissingOpportunities } from "@/hooks/useSitterMissingOpportunities";
 import { pickMissingOpportunities } from "@/lib/missingOpportunities";

@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { publicSitPeriod } from "@/lib/publicOpenSits";
 import MapErrorBoundary from "@/components/shared/MapErrorBoundary";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { Globe2, MapPin, X } from "lucide-react";
 import { useTranslation } from "@/i18n/react";

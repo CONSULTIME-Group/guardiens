@@ -7,7 +7,7 @@ import { sitLocationLabel } from "@/lib/sitLocation";
  * badges ton-sur-ton). Objectif : une carte annonce unifiée sur dashboard
  * gardien, /annonces et /recherche.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { PawPrint } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";

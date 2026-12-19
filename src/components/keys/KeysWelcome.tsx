@@ -8,7 +8,7 @@
  * Arrivé par ?visite=1 (email), la visite passe devant et la fenêtre se range.
  */
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useKeysWelcome } from "@/hooks/useKeysWelcome";
 import { useAuth } from "@/contexts/AuthContext";

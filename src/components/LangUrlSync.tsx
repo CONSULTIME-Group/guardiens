@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { SUPPORTED_LANGS, loadLanguage } from "@/i18n";
 import { getStoredLang, isSupportedLang, setStoredLang } from "@/lib/lang";

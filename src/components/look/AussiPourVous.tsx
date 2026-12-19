@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useCarnet } from "@/components/keys/Carnet";
 import { CARNET_LABEL, CARNET_PATH } from "@/lib/keysCarnet";

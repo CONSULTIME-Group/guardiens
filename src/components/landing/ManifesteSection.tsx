@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { RevealSection } from "@/components/ui/RevealSection";
 import { useTranslation } from "@/i18n/react";
 import { trackEvent } from "@/lib/analytics";

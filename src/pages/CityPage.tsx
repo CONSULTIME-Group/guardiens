@@ -1,7 +1,7 @@
 import PublicLoadError from "@/components/seo/ErrorPage";
 import { useEffect, useMemo, useRef } from "react";
 import { MarkdownBody } from "@/components/MarkdownBody";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link, Navigate } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import { useQuery } from "@tanstack/react-query";
 import { takeCityPrefetch } from "@/lib/cityPrefetch";

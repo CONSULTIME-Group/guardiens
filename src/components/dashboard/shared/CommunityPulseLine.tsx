@@ -2,7 +2,7 @@
  * Phrase du pouls en fin de colonne principale (lots D1 et D2).
  * Mêmes données que CommunityPulseBanner (useCommunityPulse).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useCommunityPulse } from "@/hooks/useCommunityPulse";
 
 export default function CommunityPulseLine({ testId = "owner-pulse-line" }: { testId?: string }) {

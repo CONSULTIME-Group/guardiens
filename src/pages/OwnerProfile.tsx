@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useTranslation } from "@/i18n/react";
 import { ArrowRight, Check, Loader2 } from "lucide-react";

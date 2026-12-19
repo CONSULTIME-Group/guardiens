@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 import PublicLoadError from "@/components/seo/ErrorPage";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import LegacyProjetRedirect from "@/components/seo/LegacyProjetRedirect";
 import NotFound from "@/pages/NotFound";
 import { MarkdownBody } from "@/components/MarkdownBody";

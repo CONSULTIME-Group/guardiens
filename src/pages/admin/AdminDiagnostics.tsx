@@ -2,7 +2,7 @@ import { KpiTile } from "@/components/admin/ui";
 import WebVitalsCard from "@/components/admin/diagnostics/WebVitalsCard";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";

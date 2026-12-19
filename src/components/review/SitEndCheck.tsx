@@ -4,7 +4,7 @@
  * membre confirme. Annulée : la garde passe en annulée, l'autre est prévenu.
  */
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trackEvent } from "@/lib/analytics";

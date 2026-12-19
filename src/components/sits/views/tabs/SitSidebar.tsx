@@ -3,7 +3,7 @@
  * lien "voir les gardiens du coin", encart réassurance.
  * Aucune icône Lucide décorative, texte pur (mem://constraints/no-icons-in-content).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ChevronRight } from "lucide-react";
 import VerifiedBadge from "@/components/profile/VerifiedBadge";
 import { avatarImageUrl } from "@/lib/storageImage";

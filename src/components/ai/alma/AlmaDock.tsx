@@ -18,7 +18,7 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@/lib/router-compat";
 import { isAlmaPillHiddenOn } from "@/lib/alma/dockPillVisibility";
 import { isArticleReadingPath, useArticleReadingCollapse } from "@/lib/alma/readingCollapse";
 

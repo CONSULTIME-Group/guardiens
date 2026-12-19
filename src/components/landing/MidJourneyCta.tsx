@@ -1,5 +1,5 @@
 import { useTranslation } from "@/i18n/react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import { useAuth } from "@/contexts/AuthContext";
 import { useShellMode } from "@/components/layout/useShellMode";

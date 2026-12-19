@@ -12,7 +12,7 @@
  * personne qui la pose et par l'auteur, avec la mention qui le dit.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import ReportButton from "@/components/reports/ReportButton";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";

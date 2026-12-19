@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import FavoriteButton from "@/components/shared/FavoriteButton";
 import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "@/i18n/react";

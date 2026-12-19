@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import ProfileCompletionCohortsCard from "@/components/admin/analytics/ProfileCompletionCohortsCard";
 import AppInstallCard from "@/components/admin/analytics/AppInstallCard";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { LoadingState } from "@/components/admin/ui";

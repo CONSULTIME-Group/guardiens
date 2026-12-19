@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { feeLabel, outingCategory, outingTagLabel, outingDateLabel, outingPath, outingPlaceLine, outingState, placesLine, type PublicOuting } from "@/lib/outings";
 
 /** Carte d'une sortie dans une liste : gouache de la catégorie, jour, lieu, places. */

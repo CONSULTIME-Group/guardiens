@@ -4,7 +4,7 @@
  * Lot D3 (09/11/2026) : « personnes prêtes à aider » remplace un mot proscrit,
  * et « Entre deux gardes » réservé à l'espace gardien.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import entraide from "@/assets/aquarelles/coup-de-main-448.webp";
 
 interface Props {

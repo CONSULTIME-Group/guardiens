@@ -5,7 +5,7 @@
 import { FrenchPlaceHint } from "@/components/arrival/FrenchPlaceHint";
 import { useFrenchPlaceHint } from "@/hooks/useFrenchPlaceHint";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";

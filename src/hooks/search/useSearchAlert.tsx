@@ -4,7 +4,7 @@ import { proposedAlertRadius, searchAlertRadius, snapToAllowedRadius } from "@/l
 import { getDeptCode } from "@/lib/departments";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 type ZoneMode = "radius" | "dept" | "region" | "france";
 

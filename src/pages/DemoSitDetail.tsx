@@ -1,4 +1,4 @@
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link, Navigate } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";

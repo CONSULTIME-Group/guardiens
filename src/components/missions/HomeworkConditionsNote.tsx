@@ -3,7 +3,7 @@
  * par le formulaire de besoin quand le texte en parle. Information seule,
  * la publication reste possible.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   HOMEWORK_CONDITIONS,
   HOMEWORK_CONDITIONS_SOURCE,

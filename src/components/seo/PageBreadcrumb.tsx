@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useTranslation } from "@/i18n/react";
 

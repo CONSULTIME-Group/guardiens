@@ -2,7 +2,7 @@
 // Expose les annonces hors France au trafic principal (qui ne voit jamais
 // /annonces/international en noindex). Masqué si aucune annonce hors FR.
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { MapPin, Globe2 } from "lucide-react";
 import { fetchIntlOpenSits, intlPlaceLabel, type IntlSit as EngineSit } from "@/lib/intlSitSearch";
 import fallbackMarrakech from "@/assets/fallback-marrakech.webp";

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useMatchMedia } from "@/hooks/useMatchMedia";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { BottomNav } from "./Navigation";
 import { useShellMode } from "./useShellMode";
 import { useChromeVisibility } from "./ChromeVisibility";

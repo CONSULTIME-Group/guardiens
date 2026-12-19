@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import {
   TOUR_BACK, TOUR_DONE, TOUR_END_STAY, TOUR_END_TEXT, TOUR_END_TITLE, TOUR_EYEBROW, TOUR_NEXT, TOUR_PARAM, TOUR_SKIP,

@@ -332,6 +332,7 @@
   </url>
   <url>
     <loc>https://guardiens.fr/actualites/veterinaire-urgence-lyon-guide</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -442,6 +443,7 @@
   </url>
   <url>
     <loc>https://guardiens.fr/actualites/chien-reactif-agressif-garde-solutions</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -462,6 +464,7 @@
   </url>
   <url>
     <loc>https://guardiens.fr/actualites/pension-chien-alternatives-guide</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -598,7 +601,7 @@
   </url>
   <url>
     <loc>https://guardiens.fr/actualites/parcs-chiens-lyon-guide-complet</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -960,7 +963,7 @@
   </url>
   <url>
     <loc>https://guardiens.fr/house-sitting/le-havre</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1879,6 +1882,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://guardiens.fr/guides/bidart</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://guardiens.fr/guides/le-tuzan</loc>
     <lastmod>2026-11-20</lastmod>
     <changefreq>weekly</changefreq>
@@ -2361,6 +2370,12 @@
   <url>
     <loc>https://guardiens.fr/guides/bourg-en-bresse</loc>
     <lastmod>2026-10-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://guardiens.fr/guides/saint-arroumex</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -3057,6 +3072,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://guardiens.fr/races/dog-pinsher</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://guardiens.fr/races/rodent-rat</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -3243,6 +3264,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://guardiens.fr/races/dog-ratier</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://guardiens.fr/races/nac-lapin</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -3417,6 +3444,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://guardiens.fr/gardiens/19c9743e-4ef2-4687-b04e-2aca9a5a78fd</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://guardiens.fr/gardiens/1bcfe5df-8d15-4bac-b8ee-5286a0a22019</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -3533,6 +3565,11 @@
   </url>
   <url>
     <loc>https://guardiens.fr/gardiens/3f1c1f58-0538-4f00-89e4-94bad2d3bd7e</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://guardiens.fr/gardiens/40d1ad98-9faa-459f-91bf-32d92302f15c</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -3668,6 +3705,11 @@
   </url>
   <url>
     <loc>https://guardiens.fr/gardiens/5cebd098-3f25-48fe-9c60-af6083883f98</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://guardiens.fr/gardiens/5e077ccc-f99f-4c8c-a165-b3a415775454</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -4277,6 +4319,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://guardiens.fr/gardiens/de16ec1b-6f14-4522-a906-474d3bd9476a</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://guardiens.fr/gardiens/e0ff2a5e-e946-421a-bf84-908906461f49</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -4422,12 +4469,17 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://guardiens.fr/annonces/gardien-ne-pour-3-semaines-dans-un-village-aux-portes-de-nim-rodilhan-1cb120</loc>
+    <loc>https://guardiens.fr/annonces/gardien-ne-pour-4-semaines-dans-un-village-aux-portes-de-nim-rodilhan-1cb120</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://guardiens.fr/annonces/garde-de-loren-tsuky-naya-rasta-grisette-et-oda-a-barjols-2cad6a</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://guardiens.fr/annonces/une-presence-a-la-maison-pendant-les-fetes-a-bidart-49be07</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -4467,6 +4519,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://guardiens.fr/annonces/la-maison-attend-son-gardien-pendant-les-fetes-a-lyon-abf6cf</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://guardiens.fr/annonces/garde-de-la-maison-a-essaouira-b06d40</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://guardiens.fr/annonces/garde-de-2-chats-et-1-poisson-proche-dijon-1-weekend-en-fevr-longvic-b6218f</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -4482,27 +4544,12 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://guardiens.fr/annonces/garde-de-la-maison-et-de-mon-petit-chat-cet-hiver-a-nice-e1b4c1</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://guardiens.fr/petites-missions/je-cherche-des-opportunites-de-garde-d-animaux-chiens-et-chats-avec-hebergement</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://guardiens.fr/petites-missions/cherche-un-coup-de-main-pour-rempoter-deux-monsteras-avec-les-conseils-pour-qu-e</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://guardiens.fr/petites-missions/garde-du-chat-hors-domicile</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://guardiens.fr/petites-missions/lyon-5-tassin-1-petit-chien-eduque-et-craintif-du-31-12-26-au-2-janvier-2027</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>

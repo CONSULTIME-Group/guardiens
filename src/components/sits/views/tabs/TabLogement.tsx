@@ -5,7 +5,7 @@ import { storageImageUrl } from "@/lib/storageImage";
  * + lien guide local + LocationProfileCard.
  * Aucune icône Lucide décorative, seules ChevronRight (nav) reste.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ChevronRight } from "lucide-react";
 import LocationProfileCard from "@/components/location/LocationProfileCard";
 import { AMENITY_META } from "./sitMeta";

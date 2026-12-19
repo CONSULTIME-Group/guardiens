@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { describeHomeClick, trackEvent } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";

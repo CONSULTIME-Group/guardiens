@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import BlockedMembersCard from "@/components/settings/BlockedMembersCard";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,7 +34,7 @@ import EmailDigestCard from "@/components/dashboard/sitter/EmailDigestCard";
 import { useProfileReputation } from "@/hooks/useProfileReputation";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getPasswordStrength, validateStrongPassword } from "@/lib/passwordStrength";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useAlmaFrequency, type AlmaFrequency } from "@/hooks/useAlmaFrequency";
 import { useAlmaHidden } from "@/hooks/useAlmaHidden";
 import InstallAppSection from "@/components/settings/InstallAppSection";

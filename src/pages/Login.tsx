@@ -2,7 +2,7 @@ import { withSignupSrcParam } from "@/lib/signupSource";
 import { useState } from "react";
 import { rememberLegalAcceptance } from "@/lib/legalAcceptance";
 import Head from "@/components/seo/Head";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";

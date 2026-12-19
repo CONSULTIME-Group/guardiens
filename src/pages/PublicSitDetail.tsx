@@ -5,7 +5,7 @@
 import { calendarDate, daysBetween, daysFromToday, isPastDay } from "@/lib/calendarDate";
 import { Suspense, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "@/i18n/react";
-import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "@/lib/router-compat";
 import { viewFromState } from "@/lib/sitViewSource";
 import { stripGluedText } from "@/lib/sitSlugClean";
 import { supabase } from "@/integrations/supabase/client";

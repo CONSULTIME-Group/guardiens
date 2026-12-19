@@ -4,7 +4,7 @@
  * la liste de travail (admin_work_list), chaque voyant est touchable et mène
  * à sa page ; la phrase d'un voyant rouge est la ligne de la liste.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWorkList } from "@/hooks/useWorkList";
 import { PrerenderResumeLine } from "./PrerenderResumeLine";

@@ -10,7 +10,7 @@
  *
  * Reste 100% présentationnel : aucune logique métier ici, on reçoit tout via props.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useState } from "react";
 import { ArrowLeft, Calendar, MapPin, Star, Pencil, ExternalLink, MoreHorizontal, Share2 } from "lucide-react";
 import { format } from "date-fns";

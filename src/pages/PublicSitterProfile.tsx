@@ -13,7 +13,7 @@ import { getMemberAvatarUrl, getMemberPublicFirstName, getMemberInitial } from "
 import { capitalizeFirstName } from "@/lib/displayName";
 import { buildPublicSitterProfilePresentation } from "@/lib/publicSitterProfilePresentation";
 
-import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
+import { useParams, Link, useSearchParams, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAlmaCulturalFact } from "@/hooks/useAlmaCulturalFact";

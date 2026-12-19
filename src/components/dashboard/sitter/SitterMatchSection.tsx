@@ -5,7 +5,7 @@ import { formatCityLabel } from "@/lib/cityLabel";
 import matchEmptyIllustration from "@/assets/illustrations/sitter-match-empty.webp";
 import { seasonalCockpitArt } from "@/lib/seasonDressing";
 
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useRef } from "react";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import type { AffinitySitCard, ListingRankingSource } from "@/hooks/useSitterTopAffinitySits";

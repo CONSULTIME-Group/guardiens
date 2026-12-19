@@ -10,7 +10,7 @@
  */
 import { useState } from "react";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import { HeroSnowdrift, SnowLayer } from "@/components/season/HeroSnow";
 import { currentDressing, SEASON_ART, SEASON_COCKPIT_ART, SEASON_MEMBER_CARD } from "@/lib/seasonDressing";

@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { MapPin } from "lucide-react";
 import { storageImageUrl } from "@/lib/storageImage";
 import type { HubArticle } from "@/lib/hubArticles";

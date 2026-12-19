@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { SITE_URL } from "@/lib/seo";
 import { trackEvent } from "@/lib/analytics";

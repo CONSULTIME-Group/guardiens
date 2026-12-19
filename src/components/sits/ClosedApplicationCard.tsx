@@ -4,7 +4,7 @@
  * Avant, toute candidature existante affichait « Candidature envoyée », même
  * annulée ou déclinée, et le gardien ne pouvait plus candidater.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 
 export type ClosedApplicationStatus = "cancelled" | "rejected";

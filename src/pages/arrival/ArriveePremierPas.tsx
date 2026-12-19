@@ -6,7 +6,7 @@
  * miroir « Faites garder votre maison ». Deux colonnes sur ordinateur.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useAuth } from "@/contexts/AuthContext";
 import { MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";

@@ -1,5 +1,5 @@
 import { AlertTriangle } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect, useRef } from "react";

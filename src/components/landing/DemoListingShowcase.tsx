@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 
 // Libellé unique réutilisé par toutes les cartes (UI + accessibilité)

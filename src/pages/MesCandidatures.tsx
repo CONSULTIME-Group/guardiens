@@ -13,7 +13,7 @@
  */
 import { fetchOwnerResponsePendingIds, OWNER_RESPONSE_PENDING_LABEL, showsOwnerResponsePending } from "@/lib/ownerResponsePending";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";

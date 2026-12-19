@@ -11,7 +11,7 @@
  * pas d'emoji, pas de tiret cadratin. CTA principal actionnable obligatoire.
  */
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { useAlma } from "@/contexts/AlmaContext";
 import { AlmaAvatarAnimated } from "./AlmaAvatarAnimated";

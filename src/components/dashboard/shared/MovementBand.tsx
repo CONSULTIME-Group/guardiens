@@ -5,7 +5,7 @@
  * montage, movement_click à chaque tuile.
  */
 import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import type { MovementBand as Band } from "@/lib/dashboardMovement";
 

@@ -6,7 +6,7 @@
  * fermée aux pages de guardiens.fr par leur Permissions-Policy).
  */
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { ChevronLeft, Lock, Video } from "lucide-react";
 import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";

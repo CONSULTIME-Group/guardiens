@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { buildShortLinkTarget } from "@/lib/shortLinks";
 import { captureSignupSource } from "@/lib/signupSource";

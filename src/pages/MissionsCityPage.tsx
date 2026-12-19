@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { buildOgImageUrl } from "@/lib/ogImage";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";

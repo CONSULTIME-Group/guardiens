@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { format, differenceInDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { CreditCard, Users, Crown, AlertTriangle, Clock, Plus, Minus, ShieldCheck, ShieldX, Search, Eye } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { PRICING_IS_ACTIVE } from "@/config/pricing";
 

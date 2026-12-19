@@ -9,7 +9,7 @@
  * Le détail des comportements vit dans les sous-vues.
  */
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
-import { useParams, Link, Navigate, useSearchParams, useLocation } from "react-router-dom";
+import { useParams, Link, Navigate, useSearchParams, useLocation } from "@/lib/router-compat";
 import { viewFromState } from "@/lib/sitViewSource";
 import Head from "@/components/seo/Head";
 import { supabase } from "@/integrations/supabase/client";

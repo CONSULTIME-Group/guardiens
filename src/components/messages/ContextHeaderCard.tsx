@@ -7,7 +7,7 @@
  *  - owner_pitch     : alerte "Contact spontané"
  */
 
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Sparkles, Compass, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";

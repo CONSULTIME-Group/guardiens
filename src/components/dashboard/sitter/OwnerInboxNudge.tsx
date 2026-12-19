@@ -5,7 +5,7 @@
  * propriétaire. Compte partagé avec la navigation (useNavBadgeCounts, même
  * cache) : aucune lecture de plus.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Inbox } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavBadgeCounts } from "@/hooks/useNavBadgeCounts";

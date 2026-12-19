@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatFirstName } from "@/lib/formatFirstName";
-import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import HelpsWithLineForm from "@/components/entraide/HelpsWithLineForm";
 import { useAuth } from "@/contexts/AuthContext";

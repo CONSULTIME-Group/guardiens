@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, Building2, Compass, Plus, ShieldCheck, Siren, Scale, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

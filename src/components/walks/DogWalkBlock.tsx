@@ -5,7 +5,7 @@
  * forme, distance et point d'eau, puis un lien vers la connexion.
  */
 import { Suspense, useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { trackEvent } from "@/lib/analytics";
 import {

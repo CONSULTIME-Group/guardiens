@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUp, Eye } from "lucide-react";
 
 interface ProfileProgressStripProps {

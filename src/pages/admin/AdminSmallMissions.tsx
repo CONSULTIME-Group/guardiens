@@ -38,7 +38,7 @@ import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { missionSituation } from "@/lib/admin/listingSituation";
 import { proximityBlockReason } from "@/lib/admin/missionDiffusion";
 import { loadNotifiedCounts, NOTIFIED_SCOPE } from "@/lib/admin/missionNotified";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import ProximityCampaignCard from "@/components/admin/mass-email/ProximityCampaignCard";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { useAuth } from "@/contexts/AuthContext";

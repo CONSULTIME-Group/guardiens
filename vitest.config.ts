@@ -11,6 +11,10 @@ export default defineConfig({
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
   },
   resolve: {
-    alias: { "@": path.resolve(__dirname, "./src") },
+    alias: [
+      // Les tests montent les composants dans un MemoryRouter de react-router-dom.
+      { find: "@/lib/router-compat", replacement: path.resolve(__dirname, "./src/test/router-compat-rrd.ts") },
+      { find: "@", replacement: path.resolve(__dirname, "./src") },
+    ],
   },
 });

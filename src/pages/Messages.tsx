@@ -15,7 +15,7 @@ import PageMeta from "@/components/PageMeta";
 import { format, isToday, isYesterday, isSameDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
-import { useSearchParams, Link, useNavigate, useParams, useLocation } from "react-router-dom";
+import { useSearchParams, Link, useNavigate, useParams, useLocation } from "@/lib/router-compat";
 import { useIsMobile } from "@/hooks/use-mobile";
 import HouseGuideBlock from "@/components/messages/HouseGuideBlock";
 import ConversationHeader from "@/components/messages/ConversationHeader";

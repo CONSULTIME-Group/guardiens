@@ -23,7 +23,7 @@
  */
 import { fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Camera, Loader2 } from "lucide-react";
 
 import {

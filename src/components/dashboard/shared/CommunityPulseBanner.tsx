@@ -9,7 +9,7 @@
  * useHelpersProximityCount (dimension locale si géoloc dispo).
  */
 import { memo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight } from "lucide-react";
 import { useCommunityPulse } from "@/hooks/useCommunityPulse";
 import { useHelpersProximityCount } from "@/hooks/useHelpersProximityCount";

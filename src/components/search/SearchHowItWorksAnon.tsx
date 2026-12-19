@@ -12,7 +12,7 @@
  * Pas d'icônes Lucide décoratives (mémoire projet). Numérotation 1/2/3 en
  * chiffres typographiés à la place.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 
 const STEPS = [

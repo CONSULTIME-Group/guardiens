@@ -2,7 +2,7 @@
  * chaque écran chargé à son tour (aucune liste de dépendances dans l'entrée). */
 import { Suspense, type ComponentType, type ReactNode } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 const S = () => import("./ArriveeVous");
 const SCREENS = {

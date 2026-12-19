@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { avatarImageUrl, storageImageUrl } from "@/lib/storageImage";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { format, differenceInDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Eye, RefreshCw, Plus, Inbox, ArrowRight } from "lucide-react";

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { questionCategoryLabel } from "@/lib/communityCategories";
 import type { CommunityQuestionRow } from "@/hooks/useCommunityQuestions";
 

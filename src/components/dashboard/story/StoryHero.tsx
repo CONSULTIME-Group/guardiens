@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef } from "react";
 import { isLookOn, LOOK_ART, pinceauProps } from "@/lib/lookPreview";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import { STORY_EVENTS, type Story, type StoryLink } from "@/lib/dashboardStory";
 import { PERIOD_BUTTONS, type DeparturePeriod } from "@/lib/ownerDeparture";

@@ -9,7 +9,7 @@
  * - Carte miroir : faire garder sa maison, avec le même compte.
  */
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { hasMoneyMention } from "@/lib/missionContentGuards";

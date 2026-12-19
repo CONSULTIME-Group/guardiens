@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from '@/lib/router-compat'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const FALLBACK = 'https://guardiens.fr'

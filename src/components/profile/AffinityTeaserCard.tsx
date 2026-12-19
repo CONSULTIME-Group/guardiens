@@ -4,7 +4,7 @@
  * lien /inscription avec redirect encodé. Pour visiteurs connectés, on n'utilise
  * PAS ce composant : on rend directement OwnerToSitterAffinity / AffinitySection.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface AffinityTeaserCardProps {
   sitterFirstName: string;

@@ -9,7 +9,7 @@
  * est affiché). Aucune lecture pour un membre qui l'a déjà vu.
  */
 import { useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { useAlma } from "@/contexts/AlmaContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";

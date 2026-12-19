@@ -3,7 +3,7 @@ import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, lavisProps } from "@/lib/lookPreview";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { HUB_SHELL, HUB_TABS, HubArticles, HubBody, HubHeader, HubIdeas, HubSettingsLine, HubStat, HubWhy, type HubIdea } from "@/components/outings/HubHeader";
 import spotJardin from "@/assets/missions/spot-jardin-160.webp";
 import spotBricolage from "@/assets/missions/spot-bricolage-160.webp";

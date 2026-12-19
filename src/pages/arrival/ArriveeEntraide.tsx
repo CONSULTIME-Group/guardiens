@@ -6,7 +6,7 @@
  * idées à toucher, ce qui se passe ensuite, cartes illustrées.
  */
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { Trans } from "@/i18n/react";
 import Head from "@/components/seo/Head";
 import { useAuth } from "@/contexts/AuthContext";

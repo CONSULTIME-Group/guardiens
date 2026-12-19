@@ -3,7 +3,7 @@
  * voit la vue visiteur. Le lien de l'email porte ?vous=auteur : ce bandeau lui
  * dit que c'est son besoin et le mène à la connexion, avec retour sur la fiche.
  */
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { isAuthorReturn } from "@/lib/authorReturn";
 

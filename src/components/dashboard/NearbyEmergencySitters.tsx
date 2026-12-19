@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Star } from "lucide-react";
 import { avatarImageUrl } from "@/lib/storageImage";
 

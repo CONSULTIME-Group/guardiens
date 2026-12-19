@@ -6,7 +6,7 @@
  * l'owner relit et publie. Rate limit 3/heure côté serveur.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Loader2, Mic, Square } from "lucide-react";

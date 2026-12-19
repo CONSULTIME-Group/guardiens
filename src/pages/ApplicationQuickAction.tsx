@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";

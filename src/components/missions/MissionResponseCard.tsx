@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Heart, CheckCircle2, MessageSquare, ShieldCheck } from "lucide-react";

@@ -10,7 +10,7 @@
  *    Laurence. », au-dessus du récit « Votre mot est chez Laurence. »
  */
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Check } from "lucide-react";
 import { APPLIED_PARAM, PUBLISHED_PARAM, REPLIED_PARAM, noticeFirstName } from "@/lib/afterPublish";
 

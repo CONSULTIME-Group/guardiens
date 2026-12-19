@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { differenceInMonths } from "date-fns"
-import { Link } from "react-router-dom"
+import { Link } from "@/lib/router-compat"
 import { Award, ChevronRight } from "lucide-react"
 import { BadgeSceau } from "@/components/badges/BadgeSceau"
 import { BADGE_DEFINITIONS, SPECIAL_BADGE_IDS } from "@/components/badges/badge-definitions"

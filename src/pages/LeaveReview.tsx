@@ -5,7 +5,7 @@ import NextDatesSheet from "@/components/review/NextDatesSheet";
 import { canProposeFirst } from "@/lib/nextDates";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { useState, useEffect, useMemo } from "react";
-import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { logger } from "@/lib/logger";

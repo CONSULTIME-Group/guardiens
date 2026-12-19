@@ -4,7 +4,7 @@
  * Avec jeton : sans connexion. Sans jeton : membre connecté.
  */
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import PageMeta from "@/components/PageMeta";
 import {

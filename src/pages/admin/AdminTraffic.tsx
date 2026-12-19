@@ -1,6 +1,6 @@
 import { Suspense, useMemo } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Users, MousePointerClick, Timer, Eye } from "lucide-react";

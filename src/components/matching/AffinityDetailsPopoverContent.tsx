@@ -10,7 +10,7 @@
  *  - sujets à discuter : result.notes.
  * Jamais d'identifiant technique à l'écran.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Sparkles } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { AffinityResult } from "@/lib/affinityScore";

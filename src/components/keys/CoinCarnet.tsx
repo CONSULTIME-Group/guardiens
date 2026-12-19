@@ -9,7 +9,7 @@
  * Saison (cercles encrés, phrase, boutons) derrière le drapeau « Les clés ».
  */
 import { useId } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { trackEvent } from "@/lib/analytics";

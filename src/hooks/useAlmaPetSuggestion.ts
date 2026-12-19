@@ -11,7 +11,7 @@
  * `usage_nudge`, comme les autres suggestions de niveau P2.
  */
 import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAlma } from "@/contexts/AlmaContext";
 import { resolveBreedFiche } from "@/lib/breedFicheMatch";
 import { loadSpeciesCandidates } from "@/components/breeds/BreedEditorialLink";

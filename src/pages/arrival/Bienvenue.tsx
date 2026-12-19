@@ -10,7 +10,7 @@
  * sur ordinateur.
  */
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchMyProfile, patchMyProfileCache } from "@/lib/myProfile";

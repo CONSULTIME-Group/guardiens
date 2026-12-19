@@ -3,7 +3,7 @@
  * Les moments datés lus en base, le stade avec sa date, puis le prochain pas
  * réel. Rien d'autre : aucun moment sans donnée.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { bondDateLabel, BOND_STAGE_LABEL, type AlmaBond } from "@/lib/alma/bond";

@@ -3,7 +3,7 @@
  * pas juste sous le hero ») : « Comment ça marche ? » en trois lignes, après
  * les usages et la vitrine. La définition longue vit dans « Guardiens en bref ».
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 export const HOW_IT_WORKS_STEPS = [
   { title: "Vous publiez", text: "Une garde, un coup de main ou une sortie." },

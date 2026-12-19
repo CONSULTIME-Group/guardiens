@@ -15,7 +15,7 @@ import { calendarDate, daysBetween } from "@/lib/calendarDate";
 import { useState, useEffect } from "react";
 import PushMomentOffer from "@/components/notifications/PushMomentOffer";
 import { useTranslation } from "@/i18n/react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { closedTitle as fiche2ClosedTitle, fiche2Active, fiche2State, guideRequestMessage, similarSearchHref } from "@/lib/fiche2";
 import { Fiche2StatusCard, Fiche2StickyBar } from "@/components/sits/fiche2/Fiche2StatusCard";
 import Fiche2BeforeSteps, { useHouseGuideExists } from "@/components/sits/fiche2/Fiche2BeforeSteps";

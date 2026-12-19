@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   UserCircle, Camera, PawPrint, Home, ShieldCheck, Search, Megaphone,

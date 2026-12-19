@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { Outlet, useSearchParams, useLocation } from "react-router-dom";
+import { Outlet, useSearchParams, useLocation } from "@/lib/router-compat";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Sidebar } from "./Navigation";
 import Breadcrumbs from "./Breadcrumbs";

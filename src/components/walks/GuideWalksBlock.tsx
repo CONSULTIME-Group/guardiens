@@ -6,7 +6,7 @@
  * venir de vous », dans le guide seulement.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { fetchCityWalks, shareWalkPath, walkPath, walkTags, type CityWalkCard } from "@/lib/walks";

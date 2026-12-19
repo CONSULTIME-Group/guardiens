@@ -1,6 +1,6 @@
 import { fetchMySitterProfile } from "@/lib/myProfile";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   Dialog,
   DialogContent,

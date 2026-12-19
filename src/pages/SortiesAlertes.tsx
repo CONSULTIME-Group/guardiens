@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";
 import { OUTING_ALERT_COPY } from "@/lib/outings";

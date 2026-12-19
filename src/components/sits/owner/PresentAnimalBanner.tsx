@@ -2,7 +2,7 @@
  * Lot L4 : encart dans la gestion d'une annonce publiée sans fiche animal
  * alors que le titre ou la description en cite un. Ouvre l'ajout d'animal.
  */
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { animalToPresent, presentAnimalTitle, type SitAnimalMentionInput } from "@/lib/sitAnimalMention";

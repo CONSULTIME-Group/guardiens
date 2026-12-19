@@ -4,7 +4,7 @@
  * (keys_my_coin) : cercles de la saison, ses gestes, objectif atteint avec
  * cachet de saison à l'encre brune et timbre de saison.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useMyCoin, useMySeasonStamps } from "@/hooks/useKeysCoin";
 import { trackEvent } from "@/lib/analytics";
 import { myCoinLine, seasonName, seasonPostmark, seasonThis, seasonWhisper, shareWalkHref } from "@/lib/keysCoin";

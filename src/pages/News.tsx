@@ -3,7 +3,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import { useTranslation } from "@/i18n/react";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
-import { useSearchParams, Link, useParams, useNavigate, Navigate } from "react-router-dom";
+import { useSearchParams, Link, useParams, useNavigate, Navigate } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import {
   parseNewsPageParam,

@@ -42,7 +42,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import DraftStatsPanel from "@/components/admin/DraftStatsPanel";
 import DraftReminderConversionPanel from "@/components/admin/DraftReminderConversionPanel";
 import ListingDrilldownDialog from "@/components/admin/ListingDrilldownDialog";

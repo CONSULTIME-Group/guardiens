@@ -12,7 +12,7 @@
 import { useEffect, useState } from "react";
 import { startKeysTour } from "@/components/keys/KeysTour";
 import { TOUR_RELAUNCH } from "@/lib/keysTour";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useKeysWelcome } from "@/hooks/useKeysWelcome";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";

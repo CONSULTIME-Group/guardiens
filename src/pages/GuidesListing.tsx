@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { MapPin, Search, ArrowLeft } from "lucide-react";
 const guideHeaderImg = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/misc/guide-header.webp";
 import { Card, CardContent } from "@/components/ui/card";

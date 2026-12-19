@@ -5,7 +5,7 @@
  * rangées compactes pour les autres. Pas de bloc candidatures (la star les porte).
  * Si aucune annonce active : rien ne s'affiche (la star d'état "publier" couvre déjà).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";

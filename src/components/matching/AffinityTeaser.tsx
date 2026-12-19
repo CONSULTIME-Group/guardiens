@@ -8,7 +8,7 @@
  * Aucun emoji, aucune icône Lucide décorative, aucun tiret cadratin,
  * tokens de couleur uniquement.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface Props {
   /** Rôle attendu du visiteur pour l'inscription. */

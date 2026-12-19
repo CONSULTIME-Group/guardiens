@@ -5,7 +5,7 @@
 // dont les dates sont dépassées. Aucun brouillon, aucune annonce annulée.
 import { useEffect, useState } from "react";
 import { publicSitPeriod } from "@/lib/publicOpenSits";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { PawPrint } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 

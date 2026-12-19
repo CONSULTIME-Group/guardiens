@@ -1,5 +1,5 @@
 import { calendarDate } from "@/lib/calendarDate";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format, differenceInHours } from "date-fns";
 import { fr } from "date-fns/locale";
 import { MapPin, Calendar, ArrowRight, Sparkles } from "lucide-react";

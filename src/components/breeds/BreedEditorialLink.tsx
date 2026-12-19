@@ -9,7 +9,7 @@
  * fiche, aligné avec la résolution de BreedPage : jamais de soft 404.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { slugify } from "@/lib/normalize";
 import { resolveBreedFiche, type BreedFicheCandidate } from "@/lib/breedFicheMatch";

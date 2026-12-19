@@ -5,7 +5,7 @@
  * section compétences du profil. La destination suit l'état de la personne :
  * gardien, propriétaire, ou visiteur qui doit d'abord créer son compte.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 

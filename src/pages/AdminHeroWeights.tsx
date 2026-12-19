@@ -16,7 +16,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 
 import { useEffect, useMemo, useState } from "react";
 import Head from "@/components/seo/Head";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useAuth } from "@/contexts/AuthContext";

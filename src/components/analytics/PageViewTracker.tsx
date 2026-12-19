@@ -1,6 +1,6 @@
 import { inAppHost } from "@/lib/inAppBrowser";
 import { useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import { captureUtmFromUrl } from "@/lib/campaignAttribution";
 import { trackGoogleAnalyticsPageView } from "@/lib/cookieConsent";

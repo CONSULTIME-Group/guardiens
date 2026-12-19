@@ -7,7 +7,7 @@
  * comment devenir Visage connu, premier grade affiché sur le profil.
  * Rendu seulement drapeau keys_enabled ouvert (ou compte admin).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useKeysEnabled, useMyGrade, useMyQuests } from "@/hooks/useKeysGrades";
 import { hasQuests } from "@/lib/keysQuests";

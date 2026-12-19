@@ -8,7 +8,7 @@
  * Un seul composant pour les deux rôles, pour que gardien et propriétaire
  * partagent exactement la même grammaire de rail.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Progress } from "@/components/ui/progress";
 import type { RailNextStep } from "@/lib/dashboardNextStep";
 

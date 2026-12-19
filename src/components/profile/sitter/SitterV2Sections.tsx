@@ -5,7 +5,7 @@
  * déclaré tient dans une carte, chaque chiffre n'apparaît qu'une fois.
  */
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { avatarImageUrl } from "@/lib/storageImage";
 import promenade from "@/assets/aquarelles/es-vide-promenade-256.webp";
 

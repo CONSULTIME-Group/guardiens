@@ -3,7 +3,7 @@
  * de la fiche, la carte qui dit où en est le gardien, et au téléphone la barre
  * fixée qui porte le geste de cet état.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Button } from "@/components/ui/button";

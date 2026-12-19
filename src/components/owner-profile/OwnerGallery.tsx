@@ -1,6 +1,6 @@
 import { analyzeHomePhoto } from "@/lib/homePhotos";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { compressImageFile } from "@/lib/compressImage";
 import { storageImageUrl } from "@/lib/storageImage";

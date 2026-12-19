@@ -8,7 +8,7 @@
  * - GradeLine : titre du grade et « i », sous le prénom d'un profil.
  * - GradeShort : clé de 22 px et titre court, dans les listes.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   GRADES_PAGE_PATH,

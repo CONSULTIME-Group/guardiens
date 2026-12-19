@@ -4,7 +4,7 @@
  * CreateSit, qui passe les mêmes valeurs et le même handlePublish.
  */
 import { useRef, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { ArrowLeft, Check, Camera, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";

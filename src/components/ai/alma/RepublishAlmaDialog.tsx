@@ -9,7 +9,7 @@
  * Vouvoiement owner (l'utilisateur qui republie est toujours un propriétaire).
  */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   Dialog,
   DialogContent,

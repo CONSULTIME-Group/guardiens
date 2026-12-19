@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { MessageSquare, ArrowRight, Sparkles, Calendar, Clock } from "lucide-react";

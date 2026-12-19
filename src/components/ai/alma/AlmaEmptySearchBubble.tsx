@@ -14,7 +14,7 @@
  * région » n'apparaît que pour un rayon ou un département.
  */
 import { useEffect, useMemo, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { AlmaBubble } from "./AlmaBubble";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";

@@ -11,7 +11,7 @@ import AlmaAvatar from "@/components/ai/alma/AlmaAvatar";
 import { useAlmaHidden } from "@/hooks/useAlmaHidden";
 import { toast } from "sonner";
 import { pickAlmaRail } from "@/lib/almaRailPhrase";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import { openAlmaDock } from "@/lib/alma/dock-events";
 

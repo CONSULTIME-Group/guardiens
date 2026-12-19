@@ -1,6 +1,6 @@
 import { Suspense, useLayoutEffect, useRef, useState } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { BackButton } from "./BackButton";
 import BrandWordmark from "./BrandWordmark";
 import UserMenu from "./LazyUserMenu";

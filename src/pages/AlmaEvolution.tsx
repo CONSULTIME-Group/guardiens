@@ -4,7 +4,7 @@
  * actuel et propose le prochain jalon avec le lien vers l'action.
  */
 import Head from "@/components/seo/Head";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -21,7 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAlmaBond } from "@/hooks/useAlmaBond";
 import { AlmaCarnet } from "@/components/ai/alma/AlmaCarnet";

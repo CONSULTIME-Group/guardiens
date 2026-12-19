@@ -8,7 +8,7 @@
  * (PageQuestions, PagePhoto, PagePrete).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "@/lib/router-compat";
 import { Camera, DoorOpen, ImageIcon, Loader2, Sofa, Trees } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageMeta from "@/components/PageMeta";

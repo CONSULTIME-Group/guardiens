@@ -15,7 +15,7 @@ import { avatarImageUrl } from "@/lib/storageImage";
  * /owner-profile (création du logement) reste le seul chemin possible, un
  * animal est toujours rattaché à un logement.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import PetsEditor from "@/components/pets/PetsEditor";
 import { SectionHeader } from "../sitter/SitterMatchSection";

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { GrainOverlay } from "@/components/ui/GrainOverlay";
 import { useAuth } from "@/contexts/AuthContext";
 import { homeCtaTarget } from "@/components/landing/homeCta";

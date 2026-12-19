@@ -4,7 +4,7 @@
  * lecture de plus (données déjà chargées par la fiche). Lot PHOTO1 : les
  * photos du logement viennent en tête quand elles manquent.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ChevronRight } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { publishedProfileBoosts } from "@/lib/publishedProfileBoosts";

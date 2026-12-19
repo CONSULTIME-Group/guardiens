@@ -12,7 +12,7 @@
  * en part des membres ; la note n'existe qu'à partir de 5 avis (la base la
  * renvoie vide avant) et seulement côté propriétaire.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useCommunityPulse } from "@/hooks/useCommunityPulse";
 import DashEyebrow from "../owner/DashEyebrow";
 

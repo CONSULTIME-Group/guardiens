@@ -1,6 +1,6 @@
 import PublicLoadError from "@/components/seo/ErrorPage";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import PageMeta from "@/components/PageMeta";

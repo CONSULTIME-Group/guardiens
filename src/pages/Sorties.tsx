@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "@/lib/router-compat";
 import { HUB_ARTICLES } from "@/lib/hubArticles";
 import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";

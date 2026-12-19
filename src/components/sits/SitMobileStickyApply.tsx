@@ -3,7 +3,7 @@
  * Visible uniquement < md, fixée en bas de l'écran, respecte safe-area iOS.
  * Se masque discrètement au scroll-down et réapparaît au scroll-up (pattern 2026).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
 import FavoriteButton from "@/components/shared/FavoriteButton";

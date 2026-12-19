@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Zap, CheckCircle2, Loader2, X, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { daysFromToday } from "@/lib/calendarDate";
 
 interface EmergencyAlertBannerProps {

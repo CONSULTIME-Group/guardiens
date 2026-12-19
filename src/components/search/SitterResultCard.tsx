@@ -20,7 +20,7 @@ import { GradeShort } from "@/components/keys/GradeInfo";
  */
 import ProBadge from "@/components/badges/ProBadge";
 import { useState, type MouseEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   ChevronLeft,
   ChevronRight,

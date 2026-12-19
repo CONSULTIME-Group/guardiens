@@ -6,7 +6,7 @@
  * Choix 1 : sans guide de la maison, « Demander le guide à {prénom} ».
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { markHouseGuideRead } from "@/lib/houseGuideRead";

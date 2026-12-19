@@ -14,7 +14,7 @@
  *   - "Retour à mon tableau de bord" : lien vers /dashboard.
  *   - X : déclenche `onClose` (le parent supprime ?published=1 de l'URL).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ENTRAIDE_COPY, publishedReachLine } from "@/lib/entraideCopy";

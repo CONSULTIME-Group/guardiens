@@ -5,7 +5,7 @@
  * ouverte aux visiteurs, lot SEC2) ; sans chiffre lu, la phrase reste sans nombre.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { geocodeCity } from "@/lib/geocode";
 import { trackEvent } from "@/lib/analytics";

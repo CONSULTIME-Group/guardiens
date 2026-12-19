@@ -5,7 +5,7 @@ import { logger } from "@/lib/logger";
 import { trackEvent } from "@/lib/analytics";
 
 import { useAcceptApplication } from "@/hooks/useAcceptApplication";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { candidateDistanceKm } from "@/lib/candidateDistance";
@@ -16,7 +16,7 @@ import {
   Star, MapPin, CheckCircle2,
   ChevronDown,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import VerifiedBadge from "@/components/profile/VerifiedBadge";
 import EmergencyBadge from "@/components/profile/EmergencyBadge";
 import TrustHaloAvatar from "@/components/sitters/TrustHaloAvatar";

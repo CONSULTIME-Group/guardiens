@@ -9,7 +9,7 @@
  * Lien interne : on pointe vers les 3 hubs SEO réels (Lyon / Annecy /
  * Grenoble), pas de mention régionale (positionnement national).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 const HUB_CITIES = [
   { slug: "lyon", name: "Lyon" },

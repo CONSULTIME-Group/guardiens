@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ErrorState } from "@/components/admin/ui";
 import { reportAdminReadError } from "@/lib/admin/readError";
 import { useAdmin } from "@/hooks/useAdmin";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

@@ -1,6 +1,6 @@
 import { fetchMyProfile } from "@/lib/myProfile";
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Zap, CheckCircle2, XCircle, Settings, ChevronRight, Eye } from "lucide-react";

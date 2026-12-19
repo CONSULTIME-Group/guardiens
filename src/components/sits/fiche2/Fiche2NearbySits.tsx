@@ -4,7 +4,7 @@
  * (même ville, puis même département). Rien d'affiché sans garde proche.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { rankNearbySits, type NearbySit } from "@/lib/fiche2";

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { reportError } from "@/lib/errorLogger";
 import { networkFingerprintKey } from "@/lib/networkFingerprint";

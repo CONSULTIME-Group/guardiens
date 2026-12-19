@@ -12,7 +12,7 @@
  */
 import { fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 

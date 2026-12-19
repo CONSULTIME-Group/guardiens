@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { nearbyWaitingSentence } from "@/lib/nearbySittersSentence";
 import { useAuth } from "@/contexts/AuthContext";
 import MissingSitCityBanner from "@/components/sits/owner/MissingSitCityBanner";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import OwnerNearbySitters from "./owner/OwnerNearbySitters";
 import OwnerEntraideBand from "./owner/OwnerEntraideBand";
 import type { CockpitTodo } from "./owner/OwnerCockpit";

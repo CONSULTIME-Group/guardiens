@@ -1,6 +1,6 @@
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { UrlFilterNotice } from "@/components/admin/UrlFilterNotice";
 import { ErrorState } from "@/components/admin/ui";
 import { reportAdminReadError, UNAVAILABLE_LABEL } from "@/lib/admin/readError";

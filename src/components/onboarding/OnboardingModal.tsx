@@ -1,7 +1,7 @@
 import { fetchMyOwnerProfile, fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { clearPublishIntent, readPublishIntent } from "@/lib/postOnboardingIntent";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";

@@ -8,7 +8,7 @@
  * Données lues par get_sit_proposal (aucune lecture directe d'un brouillon).
  */
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { Textarea } from "@/components/ui/textarea";
 import { avatarImageUrl, storageImageUrl } from "@/lib/storageImage";
 import type { EventType } from "@/lib/analytics";

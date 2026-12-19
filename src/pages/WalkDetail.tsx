@@ -9,7 +9,7 @@
  */
 import { displayName } from "@/lib/socialProofDisplay";
 import { Suspense, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import PageMeta from "@/components/PageMeta";

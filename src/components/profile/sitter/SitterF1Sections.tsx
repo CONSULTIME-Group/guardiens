@@ -3,7 +3,7 @@
  * Sections sans cadre, séparées par l'espace. Tokens existants uniquement.
  */
 import { type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { type HelpOffer } from "@/lib/profileSignals";

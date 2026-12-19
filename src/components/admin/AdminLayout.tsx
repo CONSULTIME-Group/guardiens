@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { Outlet, Navigate, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { Outlet, Navigate, NavLink, useNavigate, useLocation } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { AdminSidebar, adminNavGroups_export, isToolPath, navItemBadge, navItemNews } from "./AdminSidebar";
 import { markAdminNewsSeen, newsText, newsTotalLabel, useAdminNews } from "@/hooks/useAdminNews";

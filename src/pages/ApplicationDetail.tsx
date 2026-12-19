@@ -12,7 +12,7 @@
  * ordinateur. Ouvrir la page marque la candidature lue (mark_application_viewed).
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, MapPin, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";

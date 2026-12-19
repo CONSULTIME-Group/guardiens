@@ -1,7 +1,7 @@
 import { clearPublishIntent, dropPublishIntentFor, rememberPublishIntent } from "@/lib/postOnboardingIntent";
 import { previousPath } from "@/lib/navHistory";
 import { useState, useEffect, useMemo, useRef } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { inferMissionCategory } from "@/lib/missionCategories";
 import { readFormPrefill, readPublishVia } from "@/lib/formPrefill";
 import { useTranslation } from "@/i18n/react";

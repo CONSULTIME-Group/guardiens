@@ -5,7 +5,7 @@
  * ChecklistBlock et le bandeau "Code postal manquant" dans cette branche.
  * Se démonte dès que les 3 étapes primaires sont faites.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useRef } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { useImpressionOnce } from "@/hooks/useImpressionOnce";

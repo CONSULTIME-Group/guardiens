@@ -7,7 +7,7 @@
  * ?modifier=<id>. Enregistrement par walk_save_member, puis relecture.
  */
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";

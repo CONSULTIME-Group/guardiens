@@ -1,4 +1,4 @@
-import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Link, useLocation, useNavigate } from "@/lib/router-compat";
 import { MemberSidebarSeason, MemberSidebarSnow } from "@/components/season/HeroSnow";
 import {
   Home, Search, Calendar, MessageSquare, User,

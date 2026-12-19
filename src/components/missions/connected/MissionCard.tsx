@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { formatCity, ModeFilter, DURATION_LABELS } from "./constants";
 import { missionSpotKey } from "@/lib/missionSpot";

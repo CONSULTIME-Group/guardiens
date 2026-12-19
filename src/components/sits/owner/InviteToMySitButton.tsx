@@ -11,7 +11,7 @@
  * `sit_invitations` (coup d'œil rapide pour ne pas spammer).
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Send, ArrowRight, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

@@ -5,7 +5,7 @@ import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react
 import { trackEvent } from "@/lib/analytics";
 import { captureMissionSource, readMissionSource } from "@/lib/missionResponseSource";
 import { logger } from "@/lib/logger";
-import { useParams, Link, useNavigate, useSearchParams, useLocation } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams, useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 
 import { useAuth } from "@/contexts/AuthContext";

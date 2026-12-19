@@ -7,7 +7,7 @@
  *
  * Aucun CTA primaire : la star de l'écran garde le seul primaire.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { formatDateFr } from "@/lib/formatDateRangeFr";
 import { SectionHeader } from "./SitterMatchSection";
 

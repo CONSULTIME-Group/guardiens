@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useInView } from "@/hooks/useInView";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { supabase } from "@/integrations/supabase/client";
 import { AlmaAvatar } from "@/components/ai/alma/AlmaAvatar";

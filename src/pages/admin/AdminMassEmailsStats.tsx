@@ -2,7 +2,7 @@ import { LoadingState } from "@/components/admin/ui";
 import { campaignLabel } from "@/lib/admin/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { campaignCounts, clickRate, type MassSendRow } from "@/lib/admin/massEmailCounts";

@@ -3,7 +3,7 @@
  * est évaluable (lot Z : isSitReviewable, terminée ou archivée après sa date
  * de fin) et que la personne connectée est partie de la garde.
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ReviewsDisplay from "@/components/reviews/ReviewsDisplay";

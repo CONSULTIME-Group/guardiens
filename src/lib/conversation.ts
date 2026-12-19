@@ -9,7 +9,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
-import type { NavigateFunction } from "react-router-dom";
+import type { NavigateFunction } from "@/lib/router-compat";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 

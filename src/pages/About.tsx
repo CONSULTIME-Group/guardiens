@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";

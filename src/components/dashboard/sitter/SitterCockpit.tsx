@@ -7,7 +7,7 @@
  * sitter-cockpit-morning si disponible, sitter-match-empty sinon.
  * Lot SAIS2 : pendant la saison, les gouaches sont celles de la saison (seasonalCockpitArt).
  */
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import cockpitMorning from "@/assets/illustrations/sitter-cockpit-morning.webp";
 import cockpitWaiting from "@/assets/illustrations/sitter-match-empty.webp";
 import DashEyebrow from "../owner/DashEyebrow";
