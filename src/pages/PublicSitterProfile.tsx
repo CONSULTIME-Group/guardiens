@@ -260,7 +260,12 @@ const emptyProfileBundle = (id: string): ProfileBundle => ({
   badgesBySitId: {},
 });
 
-async function loadPublicProfileBundle(id: string, viewer: ProfileViewer): Promise<ProfileBundle> {
+async function loadPublicProfileBundle(
+  id: string,
+  viewer: ProfileViewer,
+  /** Faux quand la page a quitte cette fiche : la lecture s'arrete a l'etape suivante. */
+  stillWanted: () => boolean = () => true,
+): Promise<ProfileBundle> {
   const bundle = emptyProfileBundle(id);
   // Colonnes explicites : évite un select("*") qui exposerait/rapatrierait
   // des colonnes non utilisées côté client (privacy + payload).
@@ -329,6 +334,7 @@ async function loadPublicProfileBundle(id: string, viewer: ProfileViewer): Promi
       (supabase as any).from("public_sitter_profiles").select("other_passions").eq("user_id", id).maybeSingle(),
       (supabase as any).from("public_owner_profiles").select("other_passions").eq("user_id", id).maybeSingle(),
     ]);
+  if (!stillWanted()) return bundle;
   if (profileRes.error) throw profileRes.error;
 
   // ⚠️ `public_profiles` (vue publique) ne contient PAS `hero_image_index` ,
@@ -367,6 +373,7 @@ async function loadPublicProfileBundle(id: string, viewer: ProfileViewer): Promi
   // URLs des photos, elles, ne sont jamais servies à un anonyme.
   {
     const { data: cnt, error: countError } = await (supabase as any).rpc("gallery_photo_count", { p_user_id: id });
+    if (!stillWanted()) return bundle;
     if (countError) throw countError;
     bundle.galleryCount = typeof cnt === "number" ? cnt : 0;
   }
@@ -388,6 +395,7 @@ async function loadPublicProfileBundle(id: string, viewer: ProfileViewer): Promi
         .from("properties")
         .select("car_required, pets:pets(species, special_needs, breed)")
         .eq("user_id", id);
+      if (!stillWanted()) return bundle;
       bundle.targetPets = (propsData || []).flatMap((p: any) => p.pets || []);
       // Voiture requise : critère d'affinité (direction gardien → propriétaire).
       // Toujours écrite (true ou false), jamais laissée absente.
@@ -408,6 +416,7 @@ async function loadPublicProfileBundle(id: string, viewer: ProfileViewer): Promi
     // Lot J2d (CGU 9.7) : du plus récent au plus ancien, quelle que soit
     // la note ; dates de la garde portées par public_profile_reviews.
     bundle.reviews = await hydrateReviewers(sortReviewsNewestFirst(reviewsRes.data as any[]));
+    if (!stillWanted()) return bundle;
     bundle.reviewCount = reviewsRes.data.length;
     if (reviewsRes.data.length > 0) {
       const sum = reviewsRes.data.reduce((a: number, r: any) => a + (r.overall_rating || 0), 0);
@@ -853,11 +862,11 @@ export default function PublicSitterProfile() {
       setLoading(true);
       setLoadError(null);
       try {
-        const bundle = await loadPublicProfileBundle(id, {
-          userId: auth?.user?.id ?? null,
-          hasSession: !!auth?.hasSession,
-          signedIn: !!auth?.user,
-        });
+        const bundle = await loadPublicProfileBundle(
+          id,
+          { userId: auth?.user?.id ?? null, hasSession: !!auth?.hasSession, signedIn: !!auth?.user },
+          () => active,
+        );
         if (!active) return;
         applyProfileBundle(bundle);
         if (!bundle.profile) return;

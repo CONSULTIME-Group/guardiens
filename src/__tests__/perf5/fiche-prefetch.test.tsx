@@ -2,6 +2,7 @@
  * Lot perf 5 : la fiche publique d'une annonce est lue dès le HTML pour un
  * visiteur, avec les mêmes lectures que PublicSitDetail, reprises une fois.
  */
+import { withQueryClient } from "@/test/withQueryClient";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -87,14 +88,14 @@ describe("fiche lue dès le HTML (lot perf 5)", () => {
       sit: [sit], owner: [{ id: "o1", first_name: "Anne", city: "Lyon" }], property: [{ id: "p1", photos: [] }], reviews: [], badges: [],
       gallery: [], pets: [{ id: "pt", species: "cat" }], ownerProfile: [], houseGuide: [],
     }) };
-    render(<MemoryRouter initialEntries={["/annonces/garde-lyon"]}><Routes><Route path="/annonces/:id" element={<PublicSitDetail />} /></Routes></MemoryRouter>);
+    render(withQueryClient(<MemoryRouter initialEntries={["/annonces/garde-lyon"]}><Routes><Route path="/annonces/:id" element={<PublicSitDetail />} /></Routes></MemoryRouter>));
     await waitFor(() => expect(document.querySelector('[data-testid="fiche"]')?.textContent).toBe("Garde à Lyon · 1 · Anne"));
     expect(requested).toEqual([]);
   });
 
   it("autre fiche dans le HTML : lecture habituelle", async () => {
     (window as any).__GUARDIENS_SIT__ = { at: Date.now(), param: "autre", p: Promise.resolve({ sit: [] }) };
-    render(<MemoryRouter initialEntries={["/annonces/garde-lyon"]}><Routes><Route path="/annonces/:id" element={<PublicSitDetail />} /></Routes></MemoryRouter>);
+    render(withQueryClient(<MemoryRouter initialEntries={["/annonces/garde-lyon"]}><Routes><Route path="/annonces/:id" element={<PublicSitDetail />} /></Routes></MemoryRouter>));
     await waitFor(() => expect(requested).toContain("rpc:get_public_sit"));
   });
 });

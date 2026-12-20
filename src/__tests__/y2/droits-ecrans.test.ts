@@ -33,9 +33,13 @@ describe("Y2, P3-10 et P3-12 : lectures d'autrui par les vues publiques", () => 
     expect(read("src/components/dashboard/MesCoupsDeMain.tsx")).toMatch(/rpc\("get_member_display"/);
     expect(read("src/components/dashboard/NearbyEmergencySitters.tsx")).not.toMatch(/\.from\(\s*["']sitter_profiles["']\s*\)/);
     // La fiche publique ne lit profiles que pour son titulaire.
-    expect(read("src/pages/PublicSitterProfile.tsx")).toMatch(
-      /auth\?\.user\?\.id === id\s*\?\s*supabase\.from\("profiles"\)\.select\(BASE_PROFILE_COLS\)/,
+    // Lot SSR-B : la lecture reçoit le visiteur en paramètre ; le serveur lit en visiteur anonyme.
+    const profilePage = read("src/pages/PublicSitterProfile.tsx");
+    expect(profilePage).toMatch(
+      /viewer\.userId === id\s*\?\s*supabase\.from\("profiles"\)\.select\(BASE_PROFILE_COLS\)/,
     );
+    expect(profilePage).toContain("userId: auth?.user?.id ?? null");
+    expect(profilePage).toContain("loadPublicProfileBundle(id!, { userId: null, hasSession: false, signedIn: false })");
   });
 });
 

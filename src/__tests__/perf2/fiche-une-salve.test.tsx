@@ -4,6 +4,7 @@
  * propriétaire, guide), au lieu de six salves en série. Un visiteur ne lit
  * que la vue publique du profil propriétaire.
  */
+import { withQueryClient } from "@/test/withQueryClient";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -62,7 +63,7 @@ afterEach(() => cleanup());
 
 describe("fiche publique en une salve (lot perf 2)", () => {
   it("toutes les lectures partent avant la première réponse, vue publique seule pour un visiteur", async () => {
-    render(<MemoryRouter initialEntries={["/annonces/garde-lyon"]}><Routes><Route path="/annonces/:id" element={<PublicSitDetail />} /></Routes></MemoryRouter>);
+    render(withQueryClient(<MemoryRouter initialEntries={["/annonces/garde-lyon"]}><Routes><Route path="/annonces/:id" element={<PublicSitDetail />} /></Routes></MemoryRouter>));
     await waitFor(() => expect(requested).toContain("house_guides"));
     for (const t of ["public_profiles", "properties", "rpc:public_profile_reviews", "public_badge_attributions", "owner_gallery", "public_pets", "public_owner_profiles", "house_guides"]) {
       expect(requested, t).toContain(t);

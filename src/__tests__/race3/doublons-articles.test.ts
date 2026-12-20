@@ -37,7 +37,8 @@ describe("RACE3, articles fusionnés dans leur fiche", () => {
 
   it("ArticleDetail suit une cible en chemin absolu", () => {
     const src = readFileSync("src/pages/ArticleDetail.tsx", "utf8");
-    expect(src).toContain('if (red.slug_to.startsWith("/")) {');
-    expect(src).toContain("commit(() => setCanonicalRedirect(absolute));");
+    // Lot SSR-B : la lecture rend la redirection, la page la suit (canonicalRedirect).
+    expect(src).toContain('if (red.slug_to.startsWith("/")) return { article: null, canonicalRedirect: red.slug_to };');
+    expect(src).toContain("const canonicalRedirect = main?.canonicalRedirect ?? null;");
   });
 });

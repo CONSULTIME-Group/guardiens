@@ -102,7 +102,12 @@ const emptySitBundle = (param: string): SitBundle => ({
   isAdmin: false,
 });
 
-async function loadSitBundle(param: string, user: { id: string } | null): Promise<SitBundle> {
+async function loadSitBundle(
+  param: string,
+  user: { id: string } | null,
+  /** Faux quand la page a quitte cette fiche : la lecture s'arrete a l'etape suivante. */
+  stillWanted: () => boolean = () => true,
+): Promise<SitBundle> {
   const bundle = emptySitBundle(param);
   // Param peut être un UUID (URL legacy) ou un slug SEO.
   // Les dates sont masquées côté serveur par get_public_sit (fuite réseau).
@@ -113,6 +118,7 @@ async function loadSitBundle(param: string, user: { id: string } | null): Promis
   const { data: sitRows, error: sitErr } = pre
     ? { data: pre.sit as any, error: null }
     : await supabase.rpc("get_public_sit", { p_param: param });
+  if (!stillWanted()) return bundle;
   if (sitErr) throw sitErr;
   const sitData = (sitRows as any[])?.[0];
   if (!sitData) return bundle;
@@ -237,6 +243,7 @@ async function loadSitBundle(param: string, user: { id: string } | null): Promis
     adminLoad(),
   ]);
 
+  if (!stillWanted()) return bundle;
   const ownerData = ownerRes.data?.[0] ?? null;
   const propertyData = propRes.data?.[0] ?? null;
   const galleryRows = (galleryRes.data || []) as any[];
@@ -276,6 +283,7 @@ async function loadSitBundle(param: string, user: { id: string } | null): Promis
     } as any;
   }
   const locationLabel = await loadSitLocationLabel(sitData as any, ownerData as any);
+  if (!stillWanted()) return bundle;
   if (enrichedOwner) enrichedOwner = { ...enrichedOwner, location_label: locationLabel };
 
   bundle.owner = enrichedOwner;
@@ -452,7 +460,7 @@ const PublicSitDetail = () => {
     }
     const load = async () => {
       try {
-        const bundle = await loadSitBundle(param, user ? { id: user.id } : null);
+        const bundle = await loadSitBundle(param, user ? { id: user.id } : null, () => active);
         if (!active) return;
         if (!bundle.sit) {
           commit(() => setLoadError("not_found"));

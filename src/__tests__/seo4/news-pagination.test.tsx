@@ -1,3 +1,4 @@
+import { withQueryClient } from "@/test/withQueryClient";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
@@ -71,13 +72,15 @@ const Probe = () => {
 
 function mount(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Probe />
-      <Routes>
-        <Route path="/actualites" element={<News />} />
-        <Route path="/actualites/page/:page" element={<News />} />
-      </Routes>
-    </MemoryRouter>,
+    withQueryClient(
+      <MemoryRouter initialEntries={[path]}>
+        <Probe />
+        <Routes>
+          <Route path="/actualites" element={<News />} />
+          <Route path="/actualites/page/:page" element={<News />} />
+        </Routes>
+      </MemoryRouter>,
+    ),
   );
 }
 

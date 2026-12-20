@@ -34,7 +34,7 @@ describe("fiches de race fusionnées", () => {
     expect(visibleBreeds(rows).map((r) => r.breed)).toEqual(["perroquet gris du gabon"]);
   });
   it("la page, le sitemap et la liste lisent la même règle", () => {
-    expect(read("src/pages/BreedPage.tsx")).toContain("liveMergedBreedTarget(match.species, match.breed, data as BreedProfile[])");
+    expect(read("src/pages/BreedPage.tsx")).toContain("liveMergedBreedTarget(match.species, match.breed, rows)");
     expect(read("supabase/functions/_shared/sitemap-data.js")).toContain("liveMergedBreedTarget(bp.species, bp.breed, rows)");
   });
 });

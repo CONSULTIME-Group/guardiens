@@ -588,7 +588,7 @@ describe("parité des entrées du moteur d'affinité", () => {
         /accepts_sitter_children:\s*null/,
       );
       expect(src, "car_required doit être injecté dans targetOwnerAffinity").toMatch(
-        /setTargetOwnerAffinity\([\s\S]{0,400}?car_required/,
+        /bundle\.targetOwnerAffinity\s*=\s*\{[\s\S]{0,400}?car_required/,
       );
       expect(src, "embed pets incomplet (species, special_needs, breed)").toMatch(PETS_FULL_EMBED);
     });

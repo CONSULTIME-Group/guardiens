@@ -20,6 +20,11 @@ describe("HOME7 : texte collé à l'adresse d'une annonce", () => {
     const src = readFileSync("src/pages/PublicSitDetail.tsx", "utf8");
     const i = src.indexOf("stripGluedText(param)");
     expect(i).toBeGreaterThan(0);
-    expect(i).toBeLessThan(src.indexOf('supabase.rpc("get_public_sit"'));
+    // Lot SSR-B : la lecture vit dans loadSitBundle. Ni le serveur ni l'effet ne l'appellent
+    // pour une adresse à nettoyer.
+    expect(src).toContain("enabled: typeof window === \"undefined\" && !!param && stripGluedText(param) === param");
+    const effect = src.indexOf("const cleaned = stripGluedText(param);");
+    expect(effect).toBeGreaterThan(0);
+    expect(effect).toBeLessThan(src.indexOf("await loadSitBundle(param, user"));
   });
 });
