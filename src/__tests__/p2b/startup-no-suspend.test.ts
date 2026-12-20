@@ -23,7 +23,9 @@ describe("P2b, premier rendu sans attente réseau", () => {
     const src = read("src/app/client-boot.ts");
     expect(src).not.toMatch(/i18nReady/);
     expect(src).not.toMatch(/await[^\n]*render|\.then\([^)]*render/);
-    expect(src).toMatch(/createRoot\(document\.getElementById\("root"\)!\)\.render\(<App \/>\)/);
+    // Lot SSR (20/12/2026) : le montage revient au cadre ; le démarrage reste synchrone.
+    expect(src).toMatch(/export function runClientBoot\(\): void/);
+    expect(src).not.toMatch(/async function runClientBoot/);
   });
 
   it("en-tête et pied de page publics dans l'entrée, coquille membre à la demande", () => {

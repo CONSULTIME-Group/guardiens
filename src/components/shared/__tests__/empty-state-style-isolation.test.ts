@@ -125,7 +125,7 @@ describe("EmptyState style isolation", () => {
   }
 
   it(".illustration-blend exists exactly once in index.css (base rule)", () => {
-    const css = CONTENTS.get(join(SRC, "index.css"))!;
+    const css = CONTENTS.get(join(SRC, "styles.css"))!;
     // Compte UNIQUEMENT la règle de base : début de ligne + indentation +
     // .illustration-blend non précédée d'un autre sélecteur (ex: .dark).
     const matches = css.match(/^\s*\.illustration-blend\s*\{/gm) ?? [];
@@ -133,7 +133,7 @@ describe("EmptyState style isolation", () => {
   });
 
   it(".illustration-wrapper exists in index.css (defensive bg-transparent)", () => {
-    const css = CONTENTS.get(join(SRC, "index.css"))!;
+    const css = CONTENTS.get(join(SRC, "styles.css"))!;
     expect(css).toMatch(/\.illustration-wrapper\s*\{/);
     expect(css).toMatch(/\.illustration-wrapper[\s\S]{0,200}background:\s*transparent/);
   });

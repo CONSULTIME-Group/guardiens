@@ -42,7 +42,7 @@ describe("design pastel : couleurs", () => {
   });
 
   it("les quatre familles sont déclarées dans Tailwind", () => {
-    const tw = readFileSync("tailwind.config.ts", "utf8");
+    const tw = readFileSync("src/styles.css", "utf8") // Tailwind 4 : jetons déclarés dans @theme;
     for (const t of ["sage", "peach", "honey", "sky"]) expect(tw).toContain(`--pastel-${t}-ink`);
   });
 });

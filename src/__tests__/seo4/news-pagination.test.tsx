@@ -167,7 +167,7 @@ describe("rendu News", () => {
     await act(async () => { vi.advanceTimersByTime(12000); });
     expect(window.prerenderReady).toBe(false);
     expect(screen.queryByText("Titre article 10")).toBeNull();
-    await act(async () => { retryResolve({ data: ALL.slice(9, 18), count: TOTAL, error: null }); });
+    await act(async () => { retryResolve({ data: ALL.slice(9, 18), count: TOTAL, error: null }); await vi.advanceTimersByTimeAsync(0); });
     expect(window.prerenderReady).toBe(true);
     expect(statusMeta()).toBeNull();
     expect(canonical()).toBe("https://guardiens.fr/actualites/page/2");
@@ -182,14 +182,15 @@ describe("rendu News", () => {
     vi.useFakeTimers();
     window.setTimeout(productionFallback(), 10000);
     mount("/actualites");
-    await act(async () => {});
+    // Lot SSR (20/12/2026) : News lit par useQuery, dont les notifications passent par un minuteur.
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(window.prerenderReady).toBe(true);
     await act(async () => { vi.advanceTimersByTime(9500); nav("/actualites/page/2"); });
     expect(window.prerenderMetaPending).toBe(true);
     await act(async () => { vi.advanceTimersByTime(1000); });
     expect(window.prerenderReady).toBe(false);
     expect(screen.queryByText("Titre article 1")).toBeNull();
-    await act(async () => { secondResolve({ data: ALL.slice(9, 18), count: TOTAL, error: null }); });
+    await act(async () => { secondResolve({ data: ALL.slice(9, 18), count: TOTAL, error: null }); await vi.advanceTimersByTimeAsync(0); });
     expect(window.prerenderReady).toBe(true);
     expect(canonical()).toBe("https://guardiens.fr/actualites/page/2");
     expect(screen.getByText("Titre article 10")).toBeTruthy();

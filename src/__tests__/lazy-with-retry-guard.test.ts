@@ -24,7 +24,7 @@ const walk = (dir: string): string[] => {
   return out;
 };
 
-const FILES = [...walk(join(ROOT, "src/pages")), join(ROOT, "src/App.tsx")];
+const FILES = [...walk(join(ROOT, "src/pages")), join(ROOT, "src/app/route-kit.tsx")];
 
 const CONTENTS = FILES.map((file) => ({
   file: relative(ROOT, file),

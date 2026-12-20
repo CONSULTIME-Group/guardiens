@@ -123,9 +123,10 @@ describe("trois rayons, 14 px, contraste des champs", () => {
     for (const r of new Set(besoin.match(/rounded-[a-z0-9[\].-]+/g) ?? [])) {
       expect(["rounded-field", "rounded-card", "rounded-full"], r).toContain(r);
     }
-    const tw = read("tailwind.config.ts");
-    expect(tw).toContain('field: "8px"');
-    expect(tw).toContain('card: "14px"');
+    // Tailwind 4 : jetons déclarés dans @theme (src/styles.css).
+    const tw = read("src/styles.css");
+    expect(tw).toContain("--radius-field: 8px;");
+    expect(tw).toContain("--radius-card: 14px;");
   });
 
   it("aucune information décisive sous 14 px sur la fiche", () => {
@@ -145,7 +146,7 @@ describe("trois rayons, 14 px, contraste des champs", () => {
     expect(contrast(darkValue, "160 10% 8%")).toBeGreaterThanOrEqual(3);
     expect(contrast(darkValue, "160 8% 12%")).toBeGreaterThanOrEqual(3);
     expect(contrast("37 22% 89%", "40 33% 97%")).toBeLessThan(1.3);
-    expect(read("tailwind.config.ts")).toContain('field: "hsl(var(--field-border))"');
+    expect(read("src/styles.css")).toContain("--color-field: hsl(var(--field-border));");
     expect(read("src/components/entraide/CanHelpDialog.tsx")).toContain("border-field");
     expect(read("src/pages/CreateSmallMission.tsx")).toContain("border-field bg-card");
   });

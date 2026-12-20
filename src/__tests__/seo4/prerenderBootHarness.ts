@@ -1,21 +1,23 @@
 import { readFileSync } from "node:fs";
 
-const source = () => readFileSync("src/main.tsx", "utf8");
+// Lot SSR (20/12/2026) : le démarrage navigateur a quitté src/main.tsx pour src/app/client-boot.ts.
+const source = () => readFileSync("src/app/client-boot.ts", "utf8");
 
-/** Exécute le vrai repli de main.tsx, sans monter l'application entière. */
+/** Exécute le vrai repli du démarrage, sans monter l'application entière. */
 export function productionFallback(): () => void {
-  const code = source().match(/const markPrerenderReady = (\(\) => \{[\s\S]*?\n\});/)?.[1];
+  const code = source().match(/const markPrerenderReady = (\(\) => \{[\s\S]*?\n {2}\});/)?.[1];
   if (!code) throw new Error("Repli de démarrage introuvable");
-  return new Function("window", "location", `return ${code};`)(window, window.location);
+  return new Function("window", `return ${code};`)(window);
 }
 
-/** Exécute le verrou réel placé avant createRoot et les routes lazy. */
+/** Exécute le verrou réel posé au démarrage, avant le premier rendu. */
 export function bootState(pathname: string): { prerenderMetaPending?: boolean; prerenderReady?: boolean } {
   const code = source();
-  const start = code.indexOf("const LATE_META_PATH =");
-  const end = code.indexOf("// Guardiens est monolingue", start);
-  if (start < 0 || end < 0) throw new Error("Verrou de démarrage introuvable");
-  const state = {};
-  new Function("window", "location", code.slice(start, end))(state, { pathname });
-  return state;
+  const regex = code.match(/const LATE_META_PATH = [^\n]+;/)?.[0];
+  const lock = code.match(/ {2}if \(LATE_META_PATH\.test\(window\.location\.pathname\)\) \{[\s\S]*?\n {2}\}/)?.[0];
+  if (!regex || !lock) throw new Error("Verrou de démarrage introuvable");
+  const state: { location: { pathname: string }; prerenderMetaPending?: boolean; prerenderReady?: boolean } = { location: { pathname } };
+  new Function("window", `${regex}\n${lock}`)(state);
+  const { location: _location, ...flags } = state;
+  return flags;
 }
