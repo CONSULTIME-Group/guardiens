@@ -10,9 +10,9 @@ import { previousPath, recordPath } from "@/lib/navHistory";
 import { dropPublishIntentFor, readPublishIntent, rememberPublishIntent } from "@/lib/postOnboardingIntent";
 
 describe("M2, bouton central de la barre basse", () => {
-  it("gardien : ses disponibilités, partout hors entraide", () => {
+  it("gardien : « Publier » partout hors entraide et sorties (lot PUB-R2, remplace « Dispo »)", () => {
     for (const path of ["/dashboard", "/search", "/sits", "/recherche-gardiens", "/mes-candidatures"]) {
-      expect(bottomNavFab(path, false)).toEqual({ to: SITTER_AVAILABILITY_PATH, label: "Dispo", ariaLabel: "Mes disponibilités", icon: "availability" });
+      expect(bottomNavFab(path, false)).toEqual({ to: "/publier", label: "Publier", ariaLabel: "Publier", icon: "plus" });
     }
   });
   it("entraide : coup de main pour tous les rôles", () => {

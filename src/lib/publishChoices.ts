@@ -61,8 +61,32 @@ const CHOICES: Record<PublishKind, PublishChoice> = {
   },
 };
 
-/** La garde en tête dans les deux espaces ; la sortie suit l'ouverture de la rubrique. */
-export function publishChoices(_space: "owner" | "sitter", outingsOpen: boolean): PublishChoice[] {
-  const order: PublishKind[] = ["garde", "coup_de_main", "sortie", "chantier"];
-  return order.filter((k) => k !== "sortie" || outingsOpen).map((k) => CHOICES[k]);
+/*
+ * Lot PUB-R2 (20/12/2026, audit du rond central, « ok go » de Jérémie) : le rond
+ * du gardien mène ici. Base du 20/12 (30 jours) : depuis l'espace gardien, 6 clics
+ * sur /publier, tous sur la garde ; les 3 venus de gardiens seuls ont abandonné le
+ * formulaire sans publier. Pour un gardien seul (rôle sitter), la garde passe en
+ * dernier et dit « Vous partez aussi ? » ; propriétaires et double rôle gardent
+ * l'ordre de DEP-E2.
+ */
+export const SITTER_ONLY_GARDE_EYEBROW = "Vous partez aussi ?";
+
+/** La garde en tête ; en dernier pour un gardien seul. La sortie suit l'ouverture de la rubrique. */
+export function publishChoices(_space: "owner" | "sitter", outingsOpen: boolean, sitterOnly = false): PublishChoice[] {
+  const order: PublishKind[] = sitterOnly
+    ? ["coup_de_main", "sortie", "chantier", "garde"]
+    : ["garde", "coup_de_main", "sortie", "chantier"];
+  return order
+    .filter((k) => k !== "sortie" || outingsOpen)
+    .map((k) => (sitterOnly && k === "garde" ? { ...CHOICES.garde, eyebrow: SITTER_ONLY_GARDE_EYEBROW } : CHOICES[k]));
 }
+
+/** Lot PUB-R2 : l'interrupteur de disponibilité en tête de /publier, côté gardien. */
+export const AVAILABILITY_COPY = {
+  eyebrow: "Votre profil de gardien",
+  title: "Je suis disponible",
+  on: "Les propriétaires du coin peuvent vous inviter sur leurs gardes.",
+  off: "Activez-le : les propriétaires du coin pourront vous inviter sur leurs gardes.",
+  others: "Ou faire appel aux gens du coin",
+  error: "Impossible de mettre à jour votre disponibilité.",
+} as const;
