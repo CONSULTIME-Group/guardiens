@@ -459,6 +459,15 @@ function resolveProfileTab(bundle: ProfileBundle, requested: ProfileTab | null):
   return { tab, unavailable: !!requested && availability[requested] === false };
 }
 
+const EMPTY_GEO_INFO: {
+  deptName: string | null;
+  deptCode: string | null;
+  regionName: string | null;
+  deptSlug: string | null;
+  citySlug: string | null;
+} = { deptName: null, deptCode: null, regionName: null, deptSlug: null, citySlug: null };
+const EMPTY_NEARBY: NearbySitter[] = [];
+
 export default function PublicSitterProfile() {
   const { id } = useParams<{ id: string }>();
   const prerenderProfileId = useRef<string | null | undefined>(null);
@@ -525,23 +534,6 @@ export default function PublicSitterProfile() {
   const [resolvedProfileId, setResolvedProfileId] = useState<string | undefined>(initial ? id : undefined);
   const [profile, setProfile] = useState<any>(initial?.profile ?? null);
   const [sitterProfile, setSitterProfile] = useState<any>(initial?.sitterProfile ?? null);
-  // Localisation lisible : nom du département, région, et slugs de pages
-  // réellement publiées. Aucun slug n'est fabriqué : sans ligne publiée,
-  // le libellé reste du texte simple.
-  const [geoInfo, setGeoInfo] = useState<{
-    deptName: string | null;
-    deptCode: string | null;
-    regionName: string | null;
-    deptSlug: string | null;
-    citySlug: string | null;
-  }>({ deptName: null, deptCode: null, regionName: null, deptSlug: null, citySlug: null });
-  
-  // Ancrage local : pied de page et pouls de la communauté pointent vers le
-  // département de la personne consultée quand il est connu et documenté.
-  const [footerLocal, setFooterLocal] = useState<FooterLocalContext | null>(null);
-  const [deptSitterCount, setDeptSitterCount] = useState<number | null>(null);
-  // Lot FG1 : trois gardiens du même département, avec photo, en fin de fiche.
-  const [nearbySitters, setNearbySitters] = useState<NearbySitter[]>([]);
   // Lot FG2 : une seule barre en bas de la fiche au téléphone, la sienne.
   useHideBottomNav(true);
   // Lot FG0 : ouverture de fiche mesurée avec sa provenance (?depuis=).
@@ -908,15 +900,18 @@ export default function PublicSitterProfile() {
 
   // Département, région et liens : chargés une fois le profil connu.
   // Un slug n'est retenu que si la page correspondante existe et est publiée.
-  useEffect(() => {
-    let cancelled = false;
-    // Hors France, aucun département français déduit d'un code postal étranger.
-    const abroad = !!(profile as any)?.country && (profile as any).country !== "FR";
-    const code = abroad ? null : (profile?.departement_code ?? null);
-    const cityName = abroad ? null : (profile?.city ?? null);
-    if (!code && !cityName) return;
-
-    const loadGeo = async () => {
+  // Lot SSR-B : lecture par useQuery (la meme pour tous les visiteurs), rendue par le serveur.
+  // Hors France, aucun département français déduit d'un code postal étranger.
+  const geoAbroad = !!(profile as any)?.country && (profile as any).country !== "FR";
+  const geoCode: string | null = geoAbroad ? null : (profile?.departement_code ?? null);
+  const geoCity: string | null = geoAbroad ? null : (profile?.city ?? null);
+  const { data: geoData } = useQuery({
+    queryKey: ["public-profile-geo", profile?.id ?? null, geoCode, geoCity],
+    enabled: !!(geoCode || geoCity),
+    queryFn: async () => {
+      const code = geoCode;
+      const cityName = geoCity;
+      const profileId: string | undefined = profile?.id;
       let deptName: string | null = null;
       let regionName: string | null = null;
       let deptSlug: string | null = null;
@@ -959,10 +954,8 @@ export default function PublicSitterProfile() {
       }
 
 
-      if (cancelled) return;
-      setGeoInfo({ deptName, deptCode: code, regionName, deptSlug, citySlug });
-
-      if (!deptName) return;
+      const geoInfo = { deptName, deptCode: code, regionName, deptSlug, citySlug };
+      if (!deptName) return { geoInfo, nearbySitters: [] as NearbySitter[], deptSitterCount: null as number | null, footerLocal: null as FooterLocalContext | null };
 
       // Villes du département ayant une page publiée, quatre au maximum,
       // triées par nombre de gardiens décroissant.
@@ -998,35 +991,36 @@ export default function PublicSitterProfile() {
         .select("id, first_name, city, avatar_url")
         .eq("departement_code", code)
         .in("role", ["sitter", "both"])
-        .neq("id", profile?.id ?? id)
+        .neq("id", profileId ?? id)
         .not("avatar_url", "is", null)
         .order("last_seen_at", { ascending: false, nullsFirst: false })
         .limit(3);
 
-      if (cancelled) return;
-      setNearbySitters(
-        (Array.isArray(nearby) ? nearby : [])
-          .filter((n: any) => n?.id && n.id !== profile?.id)
-          .map((n: any) => ({
+      return {
+        geoInfo,
+        nearbySitters: (Array.isArray(nearby) ? nearby : [])
+          .filter((n: any) => n?.id && n.id !== profileId)
+          .map((n: any): NearbySitter => ({
             id: n.id,
             firstName: capitalizeFirstName(getMemberPublicFirstName(n, "Gardien")),
             city: n.city || null,
             avatarUrl: n.avatar_url && !String(n.avatar_url).includes("placeholder.svg") ? n.avatar_url : null,
           })),
-      );
-      setDeptSitterCount(typeof count === "number" ? count : null);
-      setFooterLocal({
-        departmentName: deptName,
-        departmentCode: code,
-        departmentSlug: deptSlug,
-        cities: (cityPages || []).map((c: any) => ({ city: c.city, slug: c.slug })),
-        guides: (guidePages || []).map((g: any) => ({ city: g.city, slug: g.slug })),
-      });
-    };
-
-    loadGeo();
-    return () => { cancelled = true; };
-  }, [profile?.departement_code, profile?.city, profile?.id]);
+        deptSitterCount: typeof count === "number" ? count : null,
+        footerLocal: {
+          departmentName: deptName,
+          departmentCode: code,
+          departmentSlug: deptSlug,
+          cities: (cityPages || []).map((c: any) => ({ city: c.city, slug: c.slug })),
+          guides: (guidePages || []).map((g: any) => ({ city: g.city, slug: g.slug })),
+        } as FooterLocalContext,
+      };
+    },
+  });
+  const geoInfo = geoData?.geoInfo ?? EMPTY_GEO_INFO;
+  const footerLocal = geoData?.footerLocal ?? null;
+  const deptSitterCount = geoData?.deptSitterCount ?? null;
+  const nearbySitters = geoData?.nearbySitters ?? EMPTY_NEARBY;
 
   // Complément d'affinité réservé aux membres connectés (la vue publique
   // `public_sitter_profiles` ne porte pas les colonnes d'affinité). Le user_id

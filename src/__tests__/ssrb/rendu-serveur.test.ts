@@ -45,6 +45,18 @@ describe("SSR-B, rendu serveur des pages publiques", () => {
       expect(read(file)).toContain("useQuery(");
     }
   });
+
+  it("profil gardien et fiche annonce : une lecture à part, exécutée par le serveur comme un visiteur", () => {
+    const profile = read("src/pages/PublicSitterProfile.tsx");
+    expect(profile).toContain("async function loadPublicProfileBundle(");
+    expect(profile).toContain("loadPublicProfileBundle(id!, { userId: null, hasSession: false, signedIn: false })");
+    expect(profile).toContain('queryKey: ["public-profile-geo"');
+    const sit = read("src/pages/PublicSitDetail.tsx");
+    expect(sit).toContain("async function loadSitBundle(");
+    expect(sit).toContain("loadSitBundle(param!, null)");
+    // La mesure d'ouverture de fiche part aussi quand la fiche vient du serveur.
+    expect(sit).toContain('fireSitView(serverBundle.sit.id, "anonymous")');
+  });
 });
 
 describe("SSR-B, assainisseur HTML du serveur", () => {
