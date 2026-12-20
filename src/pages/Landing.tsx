@@ -153,7 +153,9 @@ const Landing = () => {
   // Lot P5 : le vrai hero est rendu, on retire le fond statique d'index.html
   // (avant PageMeta, donc avant prerenderReady).
   useLayoutEffect(() => {
-    document.getElementById("boot-hero")?.remove();
+    // Lot SSR-B : masque sans detacher, le noeud appartient au rendu React de la racine.
+    const bootHero = document.getElementById("boot-hero");
+    if (bootHero) { bootHero.style.display = "none"; bootHero.innerHTML = ""; }
   }, []);
 
  return (

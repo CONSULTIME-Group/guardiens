@@ -129,3 +129,22 @@ describe("couche de compatibilite du routeur", () => {
     expect(compat).not.toContain("`?${loc.searchStr}`");
   });
 });
+
+// Recette du 20/12/2026 en navigateur : toute navigation interne depuis une page rendue par le
+// serveur echouait (« removeChild » sur un parent nul), la page suivante ne s'affichait pas.
+describe("ecritures directes dans le head", () => {
+  it("PageMeta, Head et le favicon de saison ne detachent jamais un noeud rendu par React", () => {
+    for (const file of ["src/components/PageMeta.tsx", "src/components/seo/Head.tsx", "src/lib/seasonalBrand.ts"]) {
+      const source = read(file);
+      expect(source).toContain("retireHeadNode(");
+      expect(source).toContain("markHeadNodeOwned(");
+      expect(source).not.toMatch(/forEach\(\((node|link|existing)\) => \1\.remove\(\)\)/);
+    }
+    expect(read("src/pages/Landing.tsx")).not.toContain('getElementById("boot-hero")?.remove()');
+  });
+
+  it("un membre part du meme rendu que le serveur, la page reste masquee jusqu'a l'hydratation", () => {
+    expect(read("src/components/layout/useShellMode.ts")).toMatch(/if \(!hydrated\) return "public";/);
+    expect(read("src/routes/__root.tsx")).toContain("MEMBER_BOOT_SCRIPT");
+  });
+});

@@ -1,3 +1,4 @@
+import { markHeadNodeOwned, retireHeadNode } from "@/lib/ssr/headDom";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Children, isValidElement } from "react";
 import { reportSsrHeadTags } from "@/lib/ssr/sink";
@@ -99,10 +100,11 @@ const Head = ({ children }: { children: ReactNode }) => {
         document.head.querySelectorAll('script[type="application/ld+json"]').forEach((existing) => {
           if (created.includes(existing)) return;
           const sameKey = key && existing.getAttribute("data-head-key") === key;
-          if (sameKey || existing.textContent === tag.text) existing.remove();
+          if (sameKey || existing.textContent === tag.text) retireHeadNode(existing);
         });
       }
       el.setAttribute("data-head", marker);
+      markHeadNodeOwned(el);
       document.head.appendChild(el);
       created.push(el);
     }

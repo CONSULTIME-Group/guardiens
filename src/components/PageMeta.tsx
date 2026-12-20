@@ -1,3 +1,4 @@
+import { markHeadNodeOwned, retireHeadNode } from "@/lib/ssr/headDom";
 import { useEffect } from "react";
 import { useLocation } from "@/lib/router-compat";
 import { buildAbsoluteUrl, normalizeCanonical, normalizePathname } from "@/lib/seo";
@@ -164,26 +165,28 @@ const PageMeta = ({
     if (ready === false) window.prerenderMetaPending = true;
 
     const upsertMetaTag = ({ attr, key, content }: { attr: "name" | "property"; key: string; content: string }) => {
-      document.head.querySelectorAll(`meta[${attr}="${key}"]`).forEach((node) => node.remove());
+      document.head.querySelectorAll(`meta[${attr}="${key}"]`).forEach((node) => retireHeadNode(node));
 
       const meta = document.createElement("meta");
       meta.setAttribute(attr, key);
       meta.setAttribute("content", content);
       meta.setAttribute("data-page-meta", "true");
+      markHeadNodeOwned(meta);
       document.head.appendChild(meta);
     };
 
     const removeMetaTag = ({ attr, key }: { attr: "name" | "property"; key: string }) => {
-      document.head.querySelectorAll(`meta[${attr}="${key}"]`).forEach((node) => node.remove());
+      document.head.querySelectorAll(`meta[${attr}="${key}"]`).forEach((node) => retireHeadNode(node));
     };
 
     const upsertCanonical = (href: string) => {
-      document.head.querySelectorAll('link[rel="canonical"]').forEach((node) => node.remove());
+      document.head.querySelectorAll('link[rel="canonical"]').forEach((node) => retireHeadNode(node));
 
       const link = document.createElement("link");
       link.setAttribute("rel", "canonical");
       link.setAttribute("href", href);
       link.setAttribute("data-page-meta", "true");
+      markHeadNodeOwned(link);
       document.head.appendChild(link);
     };
 
@@ -191,11 +194,12 @@ const PageMeta = ({
     const upsertJsonLd = (blocks: object[]) => {
       document.head
         .querySelectorAll('script[type="application/ld+json"][data-page-meta="true"]')
-        .forEach((node) => node.remove());
+        .forEach((node) => retireHeadNode(node));
       blocks.forEach((block) => {
         const script = document.createElement("script");
         script.setAttribute("type", "application/ld+json");
         script.setAttribute("data-page-meta", "true");
+        markHeadNodeOwned(script);
         // textContent, jamais innerHTML : préserve accents et apostrophes.
         script.textContent = JSON.stringify(block);
         document.head.appendChild(script);
@@ -231,7 +235,7 @@ const PageMeta = ({
     // premier dans le DOM et est lue par les crawlers avant la nôtre.
     upsertMetaTag({ attr: "name", key: "description", content: metaDescription });
     if (noCanonical) {
-      document.head.querySelectorAll('link[rel="canonical"]').forEach((node) => node.remove());
+      document.head.querySelectorAll('link[rel="canonical"]').forEach((node) => retireHeadNode(node));
     } else {
       upsertCanonical(canonicalUrl);
     }

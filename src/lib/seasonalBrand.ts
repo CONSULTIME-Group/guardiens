@@ -1,3 +1,4 @@
+import { markHeadNodeOwned, retireHeadNode } from "@/lib/ssr/headDom";
 /**
  * Logo de saison (lot NOEL1, 14/11/2026).
  *
@@ -73,7 +74,8 @@ export const NOEL_FAVICON_64 = "/brand/noel/g-noel-64.png";
 export function applySeasonalFavicon(doc: Document = document, now: Date = new Date()): void {
   if (currentSeason(now) !== "noel") return;
   const icons = doc.querySelectorAll<HTMLLinkElement>('link[rel="icon"]');
-  icons.forEach((link) => link.remove());
+  // Lot SSR-B : ces liens sont rendus par React, on les neutralise sans les detacher.
+  icons.forEach((link) => retireHeadNode(link));
   for (const [href, sizes] of [
     [NOEL_FAVICON_32, "32x32"],
     [NOEL_FAVICON_64, "64x64"],
@@ -84,6 +86,7 @@ export function applySeasonalFavicon(doc: Document = document, now: Date = new D
     link.setAttribute("sizes", sizes);
     link.href = href;
     link.dataset.season = "noel";
+    markHeadNodeOwned(link);
     doc.head.appendChild(link);
   }
 }
