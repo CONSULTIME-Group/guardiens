@@ -18,6 +18,29 @@
  *         ou `npx wrangler deploy`
  * Route:  guardiens.fr/* + *guardiens.fr/*
  *
+ * ══ v9 (2026-12-20) : PLUS DE PRERENDER, AUDIT DU CODE ══
+ *
+ *  Prerender n'est plus appelé (robots basculés le 20/12 à 21 h 55, jeton supprimé
+ *  à 22 h 00). Audit du code v8 (claude/lots/worker-v8-cache-html-bascule-robots-
+ *  20-decembre-2026.md, section « Audit ») traité ici :
+ *  1. Branche Prerender retirée (envoi au service, alignement du HTML, feuille
+ *     de style en ligne, délais, outils SEO, Bytespider, injection du JSON-LD
+ *     des profils) : 924 lignes de code déployé ramenées à environ 620.
+ *  2. Robots : rendu serveur à l'adresse canonique, variante ordinateur. Une
+ *     5xx ou une lecture en échec donne un seul nouvel essai sans cache, puis
+ *     la première réponse sous 500 est servie (serveBot).
+ *  3. Plus d'injection du JSON-LD des profils : le serveur rend Person et
+ *     Service, l'injection les doublait sur les replis.
+ *  4. Origine muette : 25 s d'attente des en-têtes au plus, puis page
+ *     d'attente 503 non gardée (originUnavailable). Un long téléchargement
+ *     déjà commencé n'est jamais coupé.
+ *  5. Cookie technique de l'hébergement (__cf_bm, domaine lovable.app) retiré
+ *     des réponses HTML.
+ *  6. Copie gardée 15 minutes au plus (1 heure en v8), fraîcheur inchangée
+ *     (5 minutes).
+ *  Ahrefs et Semrush passent en visiteurs et reçoivent la page complète depuis
+ *  le cache. Débogage : WORKER_DEBUG = '1' (PRERENDER_DEBUG reste lu).
+ *
  * ══ v8 (2026-12-20) : CACHE HTML DU RENDU SERVEUR, BASCULE DES ROBOTS ══
  *
  *  CONTEXTE : depuis le 20/12/2026 (vers 17 h 25), l'origine Lovable rend les
@@ -289,57 +312,34 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v8, version 71db4793 (20/12/2026, 18h15). Variables : SSR_HTML_CACHE = 1 ; SSR_BOT_FAMILIES = * (20/12/2026, 21h55 : tous les robots au rendu serveur, plus aucun appel Prerender ; PRERENDER_TOKEN supprimé le 20/12/2026 à 22h00, la branche Prerender ne sert plus, repli « fallback-no-token » vers l origine). Retour arrière : remettre une liste de familles, ou vider la variable ; version 1322ac83 (v7.8) ═══
+// ═══ CODE DÉPLOYÉ : v9 (prêt le 20/12/2026 ; en ligne avant lui : v8, version 71db4793). Variables : SSR_HTML_CACHE = 1 ; SSR_BOT_FAMILIES n'est plus lue (robots toujours au rendu serveur). Retour arrière : version 71db4793 ═══
 /**
- * guardiens-prerender, v7.5 (12/11/2026)
- * Proxy Prerender.io pour guardiens.fr. Route : guardiens.fr/* et *guardiens.fr/*
+ * guardiens-prerender, v9 (20/12/2026)
+ * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
  *
- * Historique détaillé, mesures et audits : dépôt Lovable,
- * cloudflare-worker-prerender.js. Ce fichier ne garde que les invariants.
+ * Historique détaillé, mesures et audits : dépôt Lovable, cloudflare-worker-prerender.js.
+ * Depuis le 20/12/2026, l'origine rend les pages côté serveur (TanStack Start) : robots et
+ * visiteurs reçoivent ce rendu, Prerender.io n'est plus appelé.
  *
  * INVARIANTS À NE PAS CASSER
- *  1. Prerender ne reçoit jamais de query string (PRERENDER_KEEP_PARAMS vide).
- *     Chaque paramètre conservé multiplie les renders facturés.
- *  2. Un 404 remonté par Prerender est le signal voulu par la méta
- *     prerender-status-code. Il est relayé. Le replier sur l'origine sert un
- *     shell React vide en 200, que Google dédoublonne.
- *  3. 403, 429 et 5xx sont des incidents de rendu, pas un verdict sur l'URL :
- *     repli sur l'origine, jamais de 404 dur.
- *  4. Le HTML prérendu par Prerender n'entre jamais dans le cache edge
- *     Cloudflare : le pipeline seo_dirty_at ne sait pas le purger. Le HTML du
- *     rendu serveur y entre (v8), pour 1 heure au plus, fraîcheur 5 minutes.
- *  5. Le compte Prerender est partagé avec onchercheunemaison.fr.
- *  6. Le HTML servi aux robots cite la feuille de style en ligne et ne porte
- *     aucun modulepreload : une copie Prerender vit jusqu'à 7 jours, l'origine
- *     retire les fichiers des anciennes mises en ligne (alignBotHtml).
+ *  1. Un robot reçoit l'adresse canonique (sans paramètre ni barre finale) et la variante
+ *     ordinateur : un paramètre ne crée pas de page en double.
+ *  2. Un robot sur un écran privé (NEVER_PRERENDER_PREFIXES) reçoit x-robots-tag noindex.
+ *  3. Le HTML entre dans le cache edge pour 15 minutes au plus (fraîcheur 5 minutes), une
+ *     entrée par adresse et par variante, et seulement s'il est complet (règles de l'origine,
+ *     src/lib/ssr/htmlCache.server.ts). Aucune purge n'existe : la durée bornée en tient lieu.
+ *  4. Les fichiers à empreinte (/assets/, /lovable-uploads/) sont gardés un an.
+ *  5. Une origine qui ne répond pas en 25 s donne une page d'attente 503, jamais un blocage.
  */
 
-const PRERENDER_SERVICE = 'https://service.prerender.io/';
 const CANONICAL_ORIGIN = 'guardiens.fr';
 const LOVABLE_ORIGIN_HOST = 'guardiens.lovable.app';
-
-// 20 s : au-dessus du rendu réel des pages les plus lourdes. Abandonner avant
-// la fin ne fait pas économiser le render, le crawler réessaie et il est
-// facturé deux fois.
-const PRERENDER_TIMEOUT_MS = 20000;
-
-// Les bots sociaux coupent entre 3 et 10 s. Leur imposer 20 s garantit le pire :
-// aperçu de partage vide ET render facturé.
-const PRERENDER_TIMEOUT_SOCIAL_MS = 8000;
-const SOCIAL_REGEX = /facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|whatsapp|telegrambot|discordbot|pinterestbot|redditbot/i;
 
 const IGNORED_EXTENSIONS = /\.(js|css|xml|less|png|jpg|jpeg|gif|pdf|doc|docx|odt|txt|ico|rss|zip|mp3|rar|exe|wmv|avi|ppt|mpg|mpeg|tif|wav|mov|psd|ai|xls|mp4|m4a|swf|dat|dmg|iso|flv|m4v|torrent|ttf|woff|woff2|svg|eot|webp|avif|webm|json)$/i;
 
 /**
- * Paramètres conservés dans l'URL envoyée à Prerender. Liste vide : aucune URL
- * du sitemap ne porte de paramètre. N'ajouter une entrée que si elle change le
- * contenu indexable ET figure dans le sitemap.
- */
-const PRERENDER_KEEP_PARAMS = [];
-
-/**
- * Chemins jamais envoyés à Prerender. Aucune valeur d'indexation, mais un coût
- * de render à chaque visite de bot non conforme au robots.txt.
+ * Écrans privés : un robot qui les demande reçoit x-robots-tag noindex (nom
+ * historique conservé, la liste date de l'époque Prerender).
  *
  * ATTENTION. Les préfixes d'un seul segment court (/go, /dev, /test, /acces,
  * /review, /profil) bloquent définitivement ces URLs exactes. Créer un jour une
@@ -405,21 +405,11 @@ const BOT_AGENTS = [
   // mj12bot et dotbot retirés définitivement : aucune contrepartie business.
 ];
 
-const OPTIONAL_BOT_AGENTS = ['bytespider'];
-
-// Coupés par défaut pour préserver le quota. Sans eux, Ahrefs et Semrush Site
-// Audit ne voient qu'un shell vide et rapportent des centaines de faux
-// « missing title ». Mettre PRERENDER_ALLOW_SEO_TOOLS = '1' le temps d'un
-// audit, puis couper.
-const SEO_TOOL_AGENTS = ['ahrefsbot', 'ahrefssiteaudit', 'semrushbot'];
-
 // new RegExp([].join('|')) matche TOUTE chaîne : sur liste vide, tout le trafic
 // humain serait traité comme du bot. Garde-fou obligatoire.
 const safeRegex = (list) => (list.length ? new RegExp(list.join('|'), 'i') : /(?!)/);
 
 const BOT_REGEX = safeRegex(BOT_AGENTS);
-const OPTIONAL_BOT_REGEX = safeRegex(OPTIONAL_BOT_AGENTS);
-const SEO_TOOL_REGEX = safeRegex(SEO_TOOL_AGENTS);
 
 /** Effondre les slashs multiples et retire les slashs finaux. */
 function canonicalPath(pathname) {
@@ -443,80 +433,24 @@ function isNeverPrerendered(pathname) {
 function normalizePrerenderUrl(rawUrl) {
   const u = new URL(rawUrl);
   u.hash = '';
+  u.search = '';
   u.protocol = 'https:';
   u.port = '';
   u.hostname = CANONICAL_ORIGIN;
-
-  const kept = new URLSearchParams();
-  if (PRERENDER_KEEP_PARAMS.length > 0) {
-    const names = [...new Set([...u.searchParams.keys()].map((n) => n.toLowerCase()))]
-      .filter((n) => PRERENDER_KEEP_PARAMS.includes(n))
-      .sort();
-    for (const n of names) {
-      const values = [...u.searchParams.entries()]
-        .filter(([k]) => k.toLowerCase() === n)
-        .map(([, v]) => v)
-        .sort();
-      if (values.length) kept.set(n, values.join(','));
-    }
-  }
-  u.search = kept.toString() ? `?${kept.toString()}` : '';
   u.pathname = canonicalPath(u.pathname);
   return u.toString();
 }
 
-function detectBot(request, env, normalizedPath) {
+function detectBot(request, normalizedPath) {
   const ua = request.headers.get('user-agent') || '';
   const reasons = [];
-
-  // Test sur le chemin NORMALISÉ : sinon /assets/hero.png/ échappe à l'ancre $
-  // du regex et un PNG part se faire rendre en navigateur headless.
+  // Test sur le chemin NORMALISÉ : sinon /assets/hero.png/ échappe à l'ancre $.
   if (IGNORED_EXTENSIONS.test(normalizedPath)) reasons.push('static-asset');
   if (request.method !== 'GET' && request.method !== 'HEAD') reasons.push('non-get');
-  // Prerender repasse par ce Worker pour charger la page. Sans cette garde,
-  // boucle infinie.
-  if (request.headers.get('x-prerender')) reasons.push('loop-guard');
   if (isNeverPrerendered(normalizedPath)) reasons.push('non-indexable-route');
-
-  const seoToolsAllowed = Boolean(env && env.PRERENDER_ALLOW_SEO_TOOLS === '1');
-  const bytespiderAllowed = Boolean(env && env.PRERENDER_ALLOW_BYTESPIDER === '1');
-
-  const isBot =
-    BOT_REGEX.test(ua) ||
-    (SEO_TOOL_REGEX.test(ua) && seoToolsAllowed) ||
-    (OPTIONAL_BOT_REGEX.test(ua) && bytespiderAllowed);
-
-  if (!isBot) {
-    if (SEO_TOOL_REGEX.test(ua)) reasons.push('seo-tool-disabled');
-    else if (OPTIONAL_BOT_REGEX.test(ua)) reasons.push('optional-bot-disabled');
-    else reasons.push('not-a-bot');
-  }
-
-  return { shouldPrerender: reasons.length === 0 && isBot, isBot, ua, reasons };
-}
-
-async function fetchPrerender(url, token, ua, clientIp) {
-  const controller = new AbortController();
-  const timeoutMs = SOCIAL_REGEX.test(ua) ? PRERENDER_TIMEOUT_SOCIAL_MS : PRERENDER_TIMEOUT_MS;
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const headers = { 'X-Prerender-Token': token };
-    // Sans ces deux en-têtes, Prerender classe 100 % du trafic en « Others »
-    // et les rapports Crawler Type sont inexploitables.
-    if (ua) headers['User-Agent'] = ua;
-    if (clientIp) headers['X-Forwarded-For'] = clientIp;
-
-    const response = await fetch(PRERENDER_SERVICE + encodeURIComponent(url), {
-      headers,
-      signal: controller.signal,
-      redirect: 'manual',
-    });
-    clearTimeout(timeout);
-    return response;
-  } catch (err) {
-    clearTimeout(timeout);
-    throw err;
-  }
+  // Ahrefs, Semrush et Bytespider passent en visiteurs : ils reçoivent la page complète
+  // depuis le cache, comme tout le monde.
+  return { isBot: BOT_REGEX.test(ua), ua, reasons };
 }
 
 /** Statuts sans corps : y attacher un body lève une TypeError, donc une 1101. */
@@ -556,11 +490,39 @@ async function fetchOrigin(request) {
   headers.set('x-forwarded-proto', 'https');
   headers.set('x-lovable-skip-redirect', '1');
 
-  return fetch(originUrl, {
-    method: request.method,
-    headers,
-    body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
-    redirect: 'manual',
+  // Délai sur l'arrivée des en-têtes seulement : un long téléchargement n'est jamais coupé.
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('origin-timeout')), ORIGIN_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([
+      fetch(originUrl, {
+        method: request.method,
+        headers,
+        body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
+        redirect: 'manual',
+      }),
+      timeout,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const ORIGIN_TIMEOUT_MS = 25000;
+
+/** Page d'attente quand l'origine ne répond pas : jamais gardée, réessai conseillé. */
+function originUnavailable(request) {
+  const html = request.method === 'HEAD' ? null :
+    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Guardiens revient dans un instant</title></head>' +
+    '<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1.5rem;color:#2b2b2b">' +
+    '<h1 style="font-size:1.4rem">Guardiens revient dans un instant</h1>' +
+    '<p>La page met plus de temps que prévu à arriver. Rechargez dans quelques secondes.</p></body></html>';
+  return new Response(html, {
+    status: 503,
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '30' },
   });
 }
 
@@ -620,142 +582,6 @@ async function serveImmutableAsset(request, ctx) {
   ctx.waitUntil(cache.put(cacheKey, out.clone()));
   return out;
 }
-
-const PROFILE_JSONLD_URL = 'https://erhccyqevdyevpyctsjj.supabase.co/functions/v1/profile-jsonld';
-const PROFILE_PATH_RE = /^\/gardiens\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
-
-/**
- * Injecte le JSON-LD Person et Service dans le head, pour que les crawlers
- * voient le Schema.org sans exécuter le JS de la SPA.
- *
- * Le corps est lu UNE SEULE FOIS, avant tout appel réseau qui pourrait rejeter.
- * Tous les chemins d'échec repassent par passthrough(), qui reconstruit une
- * réponse depuis le texte en mémoire. Retourner originResponse après l'avoir
- * lue provoque une erreur 1101.
- */
-async function injectProfileJsonLd(originResponse, profileId) {
-  const ct = originResponse.headers.get('content-type') || '';
-  if (!ct.includes('text/html')) return originResponse;
-
-  let html;
-  try {
-    html = await originResponse.text();
-  } catch (_e) {
-    return originResponse;
-  }
-
-  const headers = new Headers(originResponse.headers);
-  headers.delete('content-length');
-  const passthrough = () =>
-    new Response(html, { status: originResponse.status, headers });
-
-  let jsonldHtml = '';
-  try {
-    const r = await fetch(`${PROFILE_JSONLD_URL}?id=${encodeURIComponent(profileId)}`, {
-      headers: { accept: 'text/html' },
-    });
-    if (!r.ok) return passthrough();
-    jsonldHtml = await r.text();
-  } catch (_e) {
-    return passthrough();
-  }
-  if (!jsonldHtml) return passthrough();
-
-  const marker = 'data-ssr-jsonld="profile"';
-  if (html.includes(marker)) return passthrough();
-
-  const tagged = jsonldHtml.replace(
-    /<script type="application\/ld\+json">/g,
-    `<script type="application/ld+json" ${marker}>`,
-  );
-  // Remplacement par FONCTION : sinon un $& ou une apostrophe dollar dans la
-  // bio d'un gardien duplique une portion arbitraire du HTML dans le head.
-  const patched = html.replace(/<\/head>/i, () => `${tagged}</head>`);
-
-  const outHeaders = new Headers(headers);
-  outHeaders.set('x-prerender-jsonld-injected', '1');
-  return new Response(patched, { status: originResponse.status, headers: outHeaders });
-}
-
-// === v7.5 : HTML des robots aligné sur les fichiers en ligne ===
-// Mesure du 12/11/2026 : 12 pages du sitemap sur 25 citaient une feuille de
-// style d'une ancienne mise en ligne, en 404, et Googlebot recevait 23 % de
-// réponses 4xx sur les 68 modulepreload de chaque page (scripts déjà retirés
-// par Prerender). La feuille de style en ligne est lue sur l'index de
-// l'origine, gardée 5 minutes en mémoire, en parallèle de l'appel Prerender :
-// aucun rendu consommé, aucune attente ajoutée. Toute panne laisse la page
-// telle que Prerender l'a rendue.
-const LIVE_CSS_TTL_MS = 5 * 60 * 1000;
-const LIVE_CSS_RETRY_MS = 60 * 1000;
-const LIVE_CSS_TIMEOUT_MS = 1500;
-const LIVE_CSS_IN_INDEX_RE = /href="(\/assets\/index-[A-Za-z0-9_-]+\.css)"/;
-const BUILD_CSS_HREF_RE = /^\/assets\/index-[A-Za-z0-9_-]+\.css$/;
-let liveCss = { href: null, expires: 0 };
-
-/** Ne rejette jamais. Rend null tant qu'aucune lecture n'a abouti. */
-async function currentCssHref(fetchImpl = fetch) {
-  const now = Date.now();
-  if (now < liveCss.expires) return liveCss.href;
-  try {
-    const r = await fetchImpl(`https://${LOVABLE_ORIGIN_HOST}/`, {
-      method: 'GET',
-      headers: {
-        accept: 'text/html',
-        'x-forwarded-host': CANONICAL_ORIGIN,
-        'x-forwarded-proto': 'https',
-        'x-lovable-skip-redirect': '1',
-      },
-      redirect: 'manual',
-      signal: AbortSignal.timeout(LIVE_CSS_TIMEOUT_MS),
-    });
-    if (r.status !== 200) throw new Error('index-' + r.status);
-    const match = (await r.text()).match(LIVE_CSS_IN_INDEX_RE);
-    if (!match) throw new Error('no-stylesheet');
-    liveCss = { href: match[1], expires: now + LIVE_CSS_TTL_MS };
-  } catch (_e) {
-    // Dernière valeur connue gardée, nouvel essai dans une minute.
-    liveCss = { href: liveCss.href, expires: now + LIVE_CSS_RETRY_MS };
-  }
-  return liveCss.href;
-}
-
-/**
- * Retire les modulepreload et pose la feuille de style en ligne sur une réponse
- * HTML de Prerender. Le corps reste un flux. Toute autre réponse, et toute
- * erreur, repartent inchangées.
- */
-function alignBotHtml(response, cssHref) {
-  try {
-    const ct = response.headers.get('content-type') || '';
-    if (!response.body || !ct.includes('text/html')) return response;
-    const rewriter = new HTMLRewriter().on('link[rel="modulepreload"]', {
-      element(el) {
-        el.remove();
-      },
-    });
-    rewriter.on('meta[name="googlebot"]', { element(el) { el.remove(); } });
-    // v7.8 (15/11/2026) : la copie servie aux robots ne cite plus les scripts du
-    // build. Cloudflare AI Crawl Control, 7 jours au 15/11 : 8 860 réponses 404
-    // sur 24 000 requêtes de robots, sur d'anciens fichiers /assets/*.js cités
-    // par des copies Prerender de 7 jours. Le JSON-LD (sans src) reste.
-    rewriter.on('script[src^="/assets/"]', { element(el) { el.remove(); } });
-    if (cssHref) {
-      rewriter.on('link[rel="stylesheet"]', {
-        element(el) {
-          const href = el.getAttribute('href') || '';
-          if (href !== cssHref && BUILD_CSS_HREF_RE.test(href)) el.setAttribute('href', cssHref);
-        },
-      });
-    }
-    const out = new Response(rewriter.transform(response).body, response);
-    out.headers.delete('content-length');
-    return out;
-  } catch (_e) {
-    return response;
-  }
-}
-
-// robots.txt est servi par l'origine. Le Worker ne l'intercepte pas.
 
 // === v7.4 : sitemap vivant sous le domaine principal ===
 // /sitemap.xml relaie la fonction Supabase `sitemap`, qui lit les sources
@@ -853,7 +679,7 @@ const SSR_TRACKING_PARAM = /^(?:utm_[a-z]+|fbclid|gclid|msclkid|ref)$/i;
 const SSR_CRAWLER_RE =
   /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|whatsapp\/|telegrambot|prerender|bingpreview|linkedinbot|embedly|quora link|pinterestbot|pinterest\/0|vkshare|yandex|baidu|duckduck|applebot|gptbot|claude|perplexity|anthropic|ccbot|bytespider|amazonbot|mistral|google-inspectiontool|googleother/i;
 const HTML_FRESH_MS = 5 * 60 * 1000;
-const HTML_KEEP_S = 60 * 60;
+const HTML_KEEP_S = 15 * 60;
 const HTML_STORED_AT = 'x-guardiens-html-stored-at';
 
 function ssrMobile(request) {
@@ -928,6 +754,12 @@ function toClient(response, state) {
   }
   out.headers.delete(HTML_STORED_AT);
   out.headers.set('x-guardiens-html', state);
+  // Cookie technique de l'hébergement (domaine lovable.app) : inutile au navigateur.
+  const cookies = setCookies(out.headers);
+  if (cookies.length) {
+    out.headers.delete('set-cookie');
+    for (const c of cookies) if (!CF_TECH_COOKIE_RE.test(c)) out.headers.append('set-cookie', c);
+  }
   return out;
 }
 
@@ -975,15 +807,28 @@ async function serveSsrHtml(request, urlObj, ctx, cache) {
   return toClient(response, 'bypass');
 }
 
-/** Famille du chemin pour SSR_BOT_FAMILIES : premier segment, « accueil » pour /. */
-function botFamilyOn(env, pathname) {
-  const raw = (env && env.SSR_BOT_FAMILIES) || '';
-  if (!raw.trim()) return false;
-  const list = raw.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
-  if (list.includes('*')) return true;
-  const p = canonicalPath(pathname).toLowerCase();
-  const family = p === '/' ? 'accueil' : p.split('/')[1];
-  return list.includes(family);
+/**
+ * HTML d'un robot : rendu serveur à l'adresse canonique. Une 5xx ou une lecture en échec
+ * pendant le rendu donne un seul nouvel essai sans cache ; sinon la première réponse est servie.
+ */
+async function serveBot(request, canonicalUrl, ctx) {
+  const canonical = new Request(canonicalUrl, request);
+  const markBot = (r) => {
+    const out = new Response(NO_BODY_STATUSES.has(r.status) ? null : r.body, r);
+    out.headers.set('x-guardiens-bot', 'ssr');
+    return out;
+  };
+  const first = await serveSsrHtml(canonical, new URL(canonicalUrl), ctx, edgeCache());
+  if (first.status < 500 && !first.headers.has('x-ssr-failed')) return markBot(first);
+  let retry = null;
+  try {
+    retry = toClient(await fetchOrigin(canonical), 'retry');
+  } catch (_e) {
+    retry = null;
+  }
+  if (retry && retry.status < 500 && !retry.headers.has('x-ssr-failed')) return markBot(retry);
+  if (first.status < 500 || !retry) return markBot(first);
+  return markBot(retry);
 }
 
 function edgeCache() {
@@ -998,20 +843,12 @@ const guardiensWorker = {
   async fetch(request, env, ctx) {
     const urlObj = new URL(request.url);
     const pathname = urlObj.pathname;
-    const debug = Boolean(env && env.PRERENDER_DEBUG === '1');
+    const debug = Boolean(env && (env.WORKER_DEBUG === '1' || env.PRERENDER_DEBUG === '1'));
 
     // 308 et non 301 : préserve la méthode et le corps sur un POST.
     if (urlObj.hostname === 'www.guardiens.fr') {
       const target = `https://${CANONICAL_ORIGIN}${pathname}${urlObj.search}`;
-      const headers = {
-        location: target,
-        'cache-control': 'public, max-age=3600',
-      };
-      if (debug) {
-        headers['x-prerender-worker'] = 'guardiens-prerender-v8';
-        headers['x-prerender-status'] = 'www-to-apex-308';
-      }
-      return new Response(null, { status: 308, headers });
+      return new Response(null, { status: 308, headers: { location: target, 'cache-control': 'public, max-age=3600' } });
     }
 
     // === v7.4 : sitemap vivant, puis redirection des variantes ?lang= ===
@@ -1019,163 +856,46 @@ const guardiensWorker = {
     const langResponse = langRedirect(urlObj, request.method);
     if (langResponse) return langResponse;
 
-
-    // Court-circuit assets, placé avant la détection de bot : ces fichiers
-    // n'ont rien à y faire. GET sans Range uniquement, pour ne jamais stocker
-    // une réponse partielle.
-    if (
-      request.method === 'GET' &&
-      !request.headers.get('range') &&
-      isImmutableAsset(pathname)
-    ) {
+    // Fichiers à empreinte : GET sans Range uniquement, jamais de réponse partielle stockée.
+    if (request.method === 'GET' && !request.headers.get('range') && isImmutableAsset(pathname)) {
       return serveImmutableAsset(request, ctx);
     }
 
-    // C'est cette URL, et non request.url, qui devient la clé de cache
-    // Prerender.
+    // Adresse canonique d'un robot : sans paramètre, sans barre finale.
     const url = normalizePrerenderUrl(request.url);
     const normalizedPath = new URL(url).pathname;
-
-    const { shouldPrerender, isBot, ua, reasons } = detectBot(request, env, normalizedPath);
-
-    const baseDiag = debug
-      ? {
-          'X-Prerender-Worker': 'guardiens-prerender-v8',
-          'X-Prerender-Bot-Detected': String(isBot),
-          'X-Prerender-UA': ua || '(empty)',
-          'X-Prerender-Skip-Reasons': reasons.join(',') || 'none',
-          'X-Prerender-Normalized-Url': url,
-        }
-      : {};
-
-    /**
-     * Sortie unique vers l'origine. Le JSON-LD est posé sur les chemins de
-     * secours, sans quoi, quand Prerender tombe, Googlebot reçoit une fiche
-     * gardien sans le moindre Schema.org.
-     *
-     * Réservé aux bots : sur le chemin bypass, donc chaque visite humaine,
-     * l'injection lisait tout le HTML en mémoire et ajoutait un aller-retour
-     * vers Supabase pour un balisage qu'aucun navigateur n'exploite.
-     */
-    const serveOrigin = async (status, extra = {}) => {
-      const originResp = await fetchOrigin(request);
-      const profileMatch = isBot ? canonicalPath(pathname).match(PROFILE_PATH_RE) : null;
-      const finalResp = profileMatch
-        ? await injectProfileJsonLd(originResp, profileMatch[1])
-        : originResp;
-      return withDiagHeaders(
-        finalResp,
-        { ...baseDiag, 'X-Prerender-Status': status, ...extra },
-        debug,
-      );
-    };
-
-    if (!shouldPrerender) {
-      // v7.8 (15/11/2026) : connexion, inscription et espace privé reçus par un
-      // robot portent noindex (l'origine leur sert la page vide de l'application,
-      // titre de l'accueil, sans balise robots).
-      if (isBot && reasons.includes('non-indexable-route')) {
-        const r = await serveOrigin('bypass');
-        const o = new Response(r.body, r);
-        o.headers.set('x-robots-tag', 'noindex');
-        return o;
-      }
-      // v8 : un humain reçoit le rendu serveur depuis le cache edge.
-      if (!isBot && env && env.SSR_HTML_CACHE === '1') {
-        try {
-          return await serveSsrHtml(request, urlObj, ctx, edgeCache());
-        } catch (_e) {
-          return serveOrigin('bypass');
-        }
-      }
-      return serveOrigin('bypass');
-    }
-
-    // v8 : un robot sur une famille basculée reçoit le rendu serveur. Une 5xx
-    // ou une panne de l'origine repart vers Prerender.
-    if (botFamilyOn(env, normalizedPath)) {
-      try {
-        // Adresse canonique, comme pour Prerender : un paramètre ne crée pas de variante.
-        const canonical = new Request(url, request);
-        const ssr = await serveSsrHtml(canonical, new URL(url), ctx, edgeCache());
-        // Une lecture en échec pendant le rendu (x-ssr-failed) : page peut-être
-        // incomplète, Prerender reprend.
-        if (ssr.status < 500 && !ssr.headers.has('x-ssr-failed')) {
-          const out = new Response(NO_BODY_STATUSES.has(ssr.status) ? null : ssr.body, ssr);
-          out.headers.set('x-guardiens-bot', 'ssr');
-          return withDiagHeaders(out, { ...baseDiag, 'X-Prerender-Status': 'ssr' }, debug);
-        }
-      } catch (_e) {
-        // Prerender reprend ci-dessous.
-      }
-    }
-
-    if (debug) console.log('[Prerender] Bot, UA: "' + ua + '", URL: ' + url);
-
+    const { isBot, ua, reasons } = detectBot(request, normalizedPath);
+    const diag = (status) =>
+      debug
+        ? {
+            'X-Worker-Version': 'guardiens-prerender-v9',
+            'X-Worker-Status': status,
+            'X-Worker-Bot': String(isBot),
+            'X-Worker-UA': ua || '(empty)',
+            'X-Worker-Reasons': reasons.join(',') || 'none',
+          }
+        : {};
 
     try {
-      const token = env && env.PRERENDER_TOKEN;
-      if (!token) {
-        console.error('[Prerender] PRERENDER_TOKEN absent, repli sur l\'origine sans prerender');
-        return serveOrigin('fallback-no-token');
+      // Robot sur un écran privé : la coquille de l'application porte noindex.
+      if (isBot && reasons.includes('non-indexable-route')) {
+        const r = await fetchOrigin(request);
+        const o = new Response(NO_BODY_STATUSES.has(r.status) ? null : r.body, r);
+        o.headers.set('x-robots-tag', 'noindex');
+        return withDiagHeaders(o, diag('bot-private'), debug);
       }
-
-      const clientIp = request.headers.get('cf-connecting-ip') || '';
-      // v7.5 : la feuille de style en ligne est lue pendant l'appel Prerender.
-      const [prerenderResponse, cssHref] = await Promise.all([
-        fetchPrerender(url, token, ua, clientIp),
-        currentCssHref(),
-      ]);
-
-      if (prerenderResponse.ok) {
-        return withDiagHeaders(
-          alignBotHtml(prerenderResponse, cssHref),
-          {
-            ...baseDiag,
-            'X-Prerender-Status': 'hit',
-            'X-Prerender-Upstream-Status': prerenderResponse.status,
-          },
-          debug,
-        );
+      // Robot sur une page : rendu serveur, adresse canonique, variante ordinateur.
+      if (isBot && reasons.length === 0) {
+        return withDiagHeaders(await serveBot(request, url, ctx), diag('bot-ssr'), debug);
       }
-
-      // 3xx relayés tels quels. Le render est déjà facturé ; le jeter pour
-      // servir un shell en 200 crée un soft-404 que le crawler ne consolide
-      // jamais.
-      if (prerenderResponse.status >= 300 && prerenderResponse.status < 400) {
-        return withDiagHeaders(
-          prerenderResponse,
-          {
-            ...baseDiag,
-            'X-Prerender-Status': 'redirect-passthrough',
-            'X-Prerender-Upstream-Status': prerenderResponse.status,
-          },
-          debug,
-        );
+      // Visiteur : rendu serveur depuis le cache edge quand il est actif.
+      if (!isBot && env && env.SSR_HTML_CACHE === '1') {
+        return withDiagHeaders(await serveSsrHtml(request, urlObj, ctx, edgeCache()), diag('visitor'), debug);
       }
-
-      // 404 relayé tel quel, voir l'invariant 2.
-      if (prerenderResponse.status === 404) {
-        return withDiagHeaders(
-          alignBotHtml(prerenderResponse, cssHref),
-          {
-            ...baseDiag,
-            'X-Prerender-Status': 'notfound-passthrough',
-            'X-Prerender-Upstream-Status': 404,
-          },
-          debug,
-        );
-      }
-
-      // 403, 429 et 5xx : repli sur l'origine, voir l'invariant 3.
-      if (debug) console.log('[Prerender] Erreur ' + prerenderResponse.status + ' sur ' + url);
-      return serveOrigin('fallback-upstream-error', {
-        'X-Prerender-Upstream-Status': prerenderResponse.status,
-      });
-    } catch (err) {
-      const message = err && err.message ? err.message : String(err);
-      console.error('[Prerender] Échec sur ' + url + ' : ' + message);
-      return serveOrigin('fallback-exception', { 'X-Prerender-Error': message });
+      return withDiagHeaders(await fetchOrigin(request), diag('origin'), debug);
+    } catch (e) {
+      if (debug) console.error('[worker] origine indisponible', String(e && e.message));
+      return originUnavailable(request);
     }
   },
 };
