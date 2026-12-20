@@ -55,7 +55,7 @@ describe("LIS2 · /annonces, le contenu d'abord", () => {
     expect(p.match(/data-look-hide-phone/g)?.length).toBe(3);
     expect(p).toContain('{t("public_listings.h1")}');
     expect(p).toContain('{t("public_listings.subtitle_short")}');
-    const css = read("src/index.css");
+    const css = read("src/styles.css");
     expect(css).toMatch(/@media \(max-width: 767px\) \{\s*html\[data-look="pinceau"\] \[data-look-hide-phone\]/);
   });
 });
@@ -63,6 +63,6 @@ describe("LIS2 · /annonces, le contenu d'abord", () => {
 describe("LIS2b · une seule star par écran", () => {
   it("aucun repérage automatique : le pinceau va à l'action principale désignée à la main", () => {
     expect(existsSync(resolve(root, "src/lib/lookAutoTag.ts"))).toBe(false);
-    expect(read("src/main.tsx")).not.toContain("lookAutoTag");
+    expect(read("src/app/client-boot.ts")).not.toContain("lookAutoTag");
   });
 });

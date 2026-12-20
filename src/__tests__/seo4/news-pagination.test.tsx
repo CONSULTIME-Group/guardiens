@@ -124,10 +124,10 @@ describe("verrou de prérendu posé au démarrage (main.tsx)", () => {
   });
   it("liste et articles attendent leurs metadonnees", async () => {
     const { readFileSync } = await import("fs");
-    const re = new RegExp(readFileSync("src/main.tsx", "utf8").match(/const LATE_META_PATH = \/(.+)\/;/)![1]);
+    const re = new RegExp(readFileSync("src/app/client-boot.ts", "utf8").match(/const LATE_META_PATH = \/(.+)\/;/)![1]);
     for (const p of ["/actualites", "/actualites/", "/actualites/page/2", "/gardiens/x", "/projets/x", "/annonces", "/actualites/un-article", "/actualites/inventaire-guardiens-france"]) expect(re.test(p), p).toBe(true);
     // Hub /annonces : exclu du repli à 10 s (markPrerenderReady).
-    expect(readFileSync("src/main.tsx", "utf8")).toContain('pathname.startsWith("/annonces")) return;');
+    expect(readFileSync("src/app/client-boot.ts", "utf8")).toContain('pathname.startsWith("/annonces")) return;');
     for (const p of ["/"]) expect(re.test(p), p).toBe(false);
   });
 });

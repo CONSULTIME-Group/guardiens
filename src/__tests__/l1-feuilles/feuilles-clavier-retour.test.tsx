@@ -77,7 +77,7 @@ describe("L1, Retour referme la feuille", () => {
 
 describe("L1, clavier mobile dans les feuilles", () => {
   it("règles CSS des feuilles du bas et pleine hauteur", () => {
-    const css = readFileSync("src/index.css", "utf8");
+    const css = readFileSync("src/styles.css", "utf8");
     expect(css).toContain('html[data-keyboard-open] [data-guardiens-sheet="bottom"]');
     expect(css).toContain("bottom: calc(100% - var(--vv-top, 0px) - var(--vv-height, 100dvh)) !important;");
     expect(css).toContain('html[data-keyboard-open] [data-guardiens-sheet="alma"]');

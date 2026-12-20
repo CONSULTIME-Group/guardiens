@@ -12,7 +12,7 @@ const read = (p: string) => fs.readFileSync(path.resolve(process.cwd(), p), "utf
 
 const dock = read("src/components/ai/alma/AlmaDock.tsx");
 const thread = read("src/components/ai/alma/AlmaConversation.tsx");
-const css = read("src/index.css");
+const css = read("src/styles.css");
 
 describe("Alma, habillage charte", () => {
   it("le dock replié conserve son apparence distincte", () => {

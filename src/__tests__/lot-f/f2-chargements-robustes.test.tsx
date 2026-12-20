@@ -100,7 +100,7 @@ describe("F2, temps réel sans WebSocket", () => {
   });
 
   it("câblage au démarrage et dans useHeroWeights", () => {
-    expect(readFileSync("src/main.tsx", "utf8")).toContain("guardRealtimeConnect(supabase)");
+    expect(readFileSync("src/app/client-boot.ts", "utf8")).toContain("guardRealtimeConnect(supabase)");
     const hero = readFileSync("src/hooks/useHeroWeights.ts", "utf8");
     expect(hero).toMatch(/try \{[\s\S]*\.subscribe\(\);[\s\S]*\} catch/);
   });

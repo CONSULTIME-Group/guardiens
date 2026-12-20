@@ -85,7 +85,7 @@ describe("ART2, tableaux clé et valeur", () => {
 });
 
 describe("ART2, styles", () => {
-  const css = readFileSync(resolve(__dirname, "../../index.css"), "utf8");
+  const css = readFileSync(resolve(__dirname, "../../styles.css"), "utf8");
   it("pose les styles des cartes, des étapes et du bandeau", () => {
     expect(css).toContain(".article-rich-content a.article-download-item");
     expect(css).toContain("counter-reset: art-step");

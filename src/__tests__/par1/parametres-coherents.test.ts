@@ -26,7 +26,7 @@ describe("PAR1, l'écran dit l'état réel", () => {
 
   it("cibles de 44 px sous 768 px dans le contenu des paramètres", () => {
     expect(settings).toContain("data-settings-main");
-    const css = read("src/index.css");
+    const css = read("src/styles.css");
     expect(css).toMatch(/\[data-settings-main\] button:not\(\[role="switch"\]\)/);
     expect(css).toMatch(/\[data-settings-main\] input:not/);
   });

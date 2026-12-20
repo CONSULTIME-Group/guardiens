@@ -328,7 +328,7 @@ describe("ancienne adresse /petites-missions/{slug|uuid}", () => {
   });
 
   it("verrou de rendu : /projets/ attend PageMeta", () => {
-    const re = new RegExp(read("src/main.tsx").match(/const LATE_META_PATH = \/(.+)\/;/)![1]);
+    const re = new RegExp(read("src/app/client-boot.ts").match(/const LATE_META_PATH = \/(.+)\/;/)![1]);
     expect(re.test("/projets/un-projet")).toBe(true);
   });
 });

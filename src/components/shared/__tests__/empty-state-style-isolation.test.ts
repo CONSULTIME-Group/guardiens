@@ -2,7 +2,7 @@
  * Garde-fou anti-divergence — interdit toute redéclaration locale des
  * propriétés de fondu des illustrations EmptyState. La SOURCE UNIQUE est
  * `.illustration-blend` (et son wrapper `.illustration-wrapper`) dans
- * `src/index.css`. Si un futur composant tente de réimplémenter
+ * `src/styles.css`. Si un futur composant tente de réimplémenter
  * `mask-image`, `mix-blend-mode`, ou un fondu basé sur `hsl(var(--background))`,
  * ce test échoue avec un message qui pointe le fichier fautif.
  *
@@ -25,7 +25,7 @@ const SRC = join(ROOT, "src");
  *  de mask-image / mix-blend-mode / .illustration-blend pour les
  *  illustrations EmptyState. */
 const ALLOWED = new Set([
-  "src/index.css",
+  "src/styles.css",
   "src/components/shared/EmptyState.tsx",
   "src/components/shared/empty-state-fallbacks.tsx",
   "src/pages/TestEmptyStates.tsx",

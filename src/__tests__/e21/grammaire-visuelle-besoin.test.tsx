@@ -135,7 +135,7 @@ describe("trois rayons, 14 px, contraste des champs", () => {
   });
 
   it("bordure de champ au contraste 3:1 au moins, dans la charte", () => {
-    const css = read("src/index.css");
+    const css = read("src/styles.css");
     const light = css.match(/--field-border: ([\d.]+ [\d.]+% [\d.]+%);/g) ?? [];
     expect(light).toHaveLength(2);
     const [lightValue, darkValue] = light.map((l) => l.replace(/--field-border: |;/g, ""));

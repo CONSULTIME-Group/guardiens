@@ -138,7 +138,7 @@ describe("neige et congère du hero", () => {
       expect(size).toBeLessThanOrEqual(7);
       expect(duration).toBeGreaterThanOrEqual(11);
     }
-    const css = read("src/index.css");
+    const css = read("src/styles.css");
     expect(css).toContain("@keyframes heroSnowFall");
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.hero-snow \{ display: none; \}/);
     const flake = css.slice(css.indexOf("@keyframes heroSnowFall"), css.indexOf("@media (prefers-reduced-motion: reduce) {\n  .hero-snow"));

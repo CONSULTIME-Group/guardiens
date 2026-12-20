@@ -129,7 +129,7 @@ describe("fichiers et règles", () => {
     }
   });
   it("les fonds givrés ne touchent que le thème clair", () => {
-    const css = readFileSync(resolve(root, "src/index.css"), "utf8");
+    const css = readFileSync(resolve(root, "src/styles.css"), "utf8");
     expect(css).toContain('html[data-season="hiver"]:not(.dark)');
     expect(css).not.toContain("header[data-site-header]");
   });

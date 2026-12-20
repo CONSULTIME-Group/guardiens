@@ -53,7 +53,7 @@ describe("ART1, tableaux en cartes", () => {
   });
 
   it("la feuille de styles empile les cartes sous 640 px", () => {
-    const css = readFileSync(resolve(__dirname, "../../index.css"), "utf8");
+    const css = readFileSync(resolve(__dirname, "../../styles.css"), "utf8");
     const block = css.slice(css.indexOf("Lot ART1"));
     expect(block).toMatch(/@media \(max-width: 639px\)/);
     expect(block).toMatch(/content: attr\(data-label\)/);

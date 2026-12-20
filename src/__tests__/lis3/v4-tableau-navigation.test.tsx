@@ -104,7 +104,7 @@ describe("LIS3 · carte d'accueil peinte sur la page (piste B)", () => {
     expect(s).toContain('data-look-card={lookPage ? "page" : "givre"}');
     expect(s).toContain('data-testid="story-art-page"');
     expect(s).toContain("LOOK_ART.neigeSol");
-    expect(read("src/index.css")).toMatch(/html\[data-look="pinceau"\]:not\(\[data-season="hiver"\]\) \[data-look-snow\]/);
+    expect(read("src/styles.css")).toMatch(/html\[data-look="pinceau"\]:not\(\[data-season="hiver"\]\) \[data-look-snow\]/);
   });
 });
 

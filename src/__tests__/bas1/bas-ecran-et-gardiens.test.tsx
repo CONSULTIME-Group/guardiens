@@ -136,7 +136,7 @@ describe("(c) éléments du bas d'écran adossés au bandeau", () => {
     expect(publicView.match(/var\(--cookie-banner-h,0px\)/g)).toHaveLength(2);
     expect(read("src/components/sits/SitMobileStickyApply.tsx")).toContain("var(--cookie-banner-h,0px)");
     expect(read("src/components/layout/Navigation.tsx")).toContain("fixed bottom-[var(--cookie-banner-h,0px)]");
-    expect(read("src/index.css")).toMatch(/#root\s*\{\s*padding-bottom: var\(--cookie-banner-h, 0px\);/);
+    expect(read("src/styles.css")).toMatch(/#root\s*\{\s*padding-bottom: var\(--cookie-banner-h, 0px\);/);
   });
 
   it("/entraide mène à /petites-missions, paramètres gardés", () => {

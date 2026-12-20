@@ -10,7 +10,7 @@ describe("LIS5 · hero de l'accueil", () => {
   it("« Voir » prend le lavis de sauge, aligné sur le champ de ville", () => {
     const s = read("src/components/landing/HomeProximitySearch.tsx");
     expect(s).toContain("{...lavisProps()} data-look-hero-voir");
-    const css = read("src/index.css");
+    const css = read("src/styles.css");
     expect(css).toContain('html[data-look="pinceau"][data-season="hiver"] [data-look-btn="lavis"][data-look-hero-voir]');
     expect(css).toMatch(/\[data-look-hero-voir\] \{\s*margin-top: 0 !important;\s*min-height: 48px;/);
   });

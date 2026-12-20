@@ -33,7 +33,7 @@ describe("ordre de la vue d'ensemble sur téléphone", () => {
 
 describe("cibles de 44 px dans l'admin", () => {
   it("règle limitée aux écrans admin et aux petits écrans", () => {
-    const css = read("src/index.css");
+    const css = read("src/styles.css");
     const i = css.indexOf("Admin sur téléphone (lot ADM21");
     const rule = css.slice(i);
     expect(i).toBeGreaterThan(-1);

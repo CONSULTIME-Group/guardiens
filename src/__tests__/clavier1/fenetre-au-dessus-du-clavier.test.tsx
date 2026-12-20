@@ -103,7 +103,7 @@ describe("fenêtre ouverte", () => {
 });
 
 describe("règle CSS", () => {
-  const css = readFileSync(resolve(process.cwd(), "src/index.css"), "utf8");
+  const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
   it("recentre et borne la fenêtre à la zone visible, clavier sorti", () => {
     const m = css.match(/html\[data-keyboard-open\] \[data-guardiens-dialog\] \{[\s\S]*?\}/);
     expect(m, "règle clavier absente de src/index.css").not.toBeNull();

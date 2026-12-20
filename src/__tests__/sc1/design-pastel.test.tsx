@@ -27,7 +27,7 @@ const ratio = (a: number[], b: number[]) => {
 };
 
 describe("design pastel : couleurs", () => {
-  const css = readFileSync("src/index.css", "utf8");
+  const css = readFileSync("src/styles.css", "utf8");
   const read = (block: string, name: string) => {
     const m = block.match(new RegExp(`--${name}: (\\d+) (\\d+)% (\\d+)%;`));
     if (!m) throw new Error(name);

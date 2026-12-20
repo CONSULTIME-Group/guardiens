@@ -39,7 +39,7 @@ describe("fiche gardien publique, verrous SEO", () => {
         .filter(({ line }) => /prerenderReady\s*=\s*true/.test(line) && !line.trim().startsWith("//")),
     );
     const allowedConditionalFiles = new Set([
-      "src/main.tsx",
+      "src/app/client-boot.ts",
       "src/pages/CityPage.tsx",
       "src/pages/GuideDetail.tsx",
       "src/pages/PublicSitDetail.tsx",
@@ -57,7 +57,7 @@ describe("fiche gardien publique, verrous SEO", () => {
   });
 
   it("le repli global attend et respecte les métadonnées déclarées", () => {
-    const main = read("src/main.tsx");
+    const main = read("src/app/client-boot.ts");
     expect(main).toMatch(/if\s*\(window\.prerenderMetaPending\)\s*return/);
     expect(main).toMatch(/setTimeout\(markPrerenderReady,\s*10000\)/);
     const re = new RegExp(main.match(/const LATE_META_PATH = \/(.+)\/;/)![1]);

@@ -47,6 +47,6 @@ describe("barres habillées", () => {
     expect(topbar).toContain("pointer-events-none absolute inset-0");
     expect(topbar).toContain("dark:hidden");
     expect(topbar).toContain("if (!dressing) return null;");
-    expect(read("src/index.css")).toContain(".hero-flake-frost");
+    expect(read("src/styles.css")).toContain(".hero-flake-frost");
   });
 });

@@ -19,7 +19,7 @@ describe("P2b, premier rendu sans attente réseau", () => {
   });
 
   it("main.tsx rend sans attendre de promesse", () => {
-    const src = read("src/main.tsx");
+    const src = read("src/app/client-boot.ts");
     expect(src).not.toMatch(/i18nReady/);
     expect(src).not.toMatch(/await[^\n]*render|\.then\([^)]*render/);
     expect(src).toMatch(/createRoot\(document\.getElementById\("root"\)!\)\.render\(<App \/>\)/);

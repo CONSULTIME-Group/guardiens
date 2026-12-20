@@ -274,7 +274,7 @@ describe("verrous de structure du dock", () => {
   });
 
   it("le panneau réserve son espace partout, pas seulement sur /messages", () => {
-    const css = readFileSync(resolve(process.cwd(), "src/index.css"), "utf8");
+    const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
     expect(css).toContain('body[data-alma-dock-expanded="true"] #main-content');
   });
 });

@@ -20,7 +20,7 @@ import {
  * Verrous : interrupteur fermé, rôle des boutons, zones gardées, images servies.
  */
 const root = resolve(__dirname, "../../..");
-const css = readFileSync(resolve(root, "src/index.css"), "utf8");
+const css = readFileSync(resolve(root, "src/styles.css"), "utf8");
 
 describe("LIS1 · interrupteur et aperçu", () => {
   beforeEach(() => window.sessionStorage.removeItem(LOOK_PREVIEW_KEY));
