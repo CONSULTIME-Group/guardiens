@@ -110,7 +110,7 @@ import { glanceItems as buildGlanceItems, lifestylePublicLabel, readProfileSourc
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { trackEvent } from "@/lib/analytics";
 import ProposeSitDialog from "@/components/sits/owner/ProposeSitDialog";
-import { groupSitterSkills } from "@/lib/sitterSkillGroups";
+import { animalSpotGroups, groupSitterSkills } from "@/lib/sitterSkillGroups";
 import { usePublicGrade } from "@/hooks/useKeysGrades";
 import { usePublicCards, usePublicMenagerie, usePublicStamps } from "@/hooks/useKeysRewards";
 import ProfileStamps from "@/components/keys/ProfileStamps";
@@ -1819,10 +1819,11 @@ export default function PublicSitterProfile() {
         const { groups: skillGroups } = groupSitterSkills({
           animalTypes, competences, specialSkills,
         });
-        const animalSpots = skillGroups
-          .map((g) => SPOTS[g.spot])
-          .filter((src, i, all): src is string => !!src && all.indexOf(src) === i)
-          .slice(0, 4);
+        // Lot INF1 : seules les gouaches d'animaux vont sous « Animaux gardés »
+        // (jardin, maison et soins se lisaient comme des animaux), chacune avec son nom.
+        const animalSpots = animalSpotGroups(skillGroups, animalTypes)
+          .map((g) => ({ src: SPOTS[g.spot], label: g.label, detail: g.detail || undefined }))
+          .filter((x): x is { src: string; label: string; detail: string | undefined } => !!x.src);
 
         // Avis
         const sortedSitterReviews = [...sitterRoleReviews].sort((a: any, b: any) =>
