@@ -1,3 +1,4 @@
+import { legacyAppSource } from "@/test/legacyAppSource";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -99,7 +100,7 @@ describe("associations, routes", () => {
   });
 
   it("est branchée dans App et listée dans llms.txt", () => {
-    const app = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf-8");
+    const app = legacyAppSource();
     expect(app).toContain('path="/associations"');
     expect(app).toContain('path="/associations/:slug"');
     expect(app).toContain('path="/admin/associations"');
