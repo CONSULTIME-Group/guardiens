@@ -1,3 +1,4 @@
+import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -8,7 +9,7 @@ import { resolve } from "node:path";
  * page un second titre, celui de la home, lu par les robots qui ne
  * lancent pas le JavaScript. Le titre du bloc est un <p><strong>.
  */
-const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+const html = legacyIndexHtml();
 const script = readFileSync(resolve(process.cwd(), "scripts/sync-index-html.mjs"), "utf8");
 const noscript = html.match(/<noscript>([\s\S]*?)<\/noscript>/i)?.[1] ?? "";
 

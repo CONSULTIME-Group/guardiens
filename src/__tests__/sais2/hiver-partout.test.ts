@@ -5,6 +5,7 @@
  * quatre vignettes d'hiver, et l'espace membre reçoit ses gouaches d'hiver et
  * la carte « Cet hiver ».
  */
+import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -24,7 +25,7 @@ import { HERO_SNOWFLAKES } from "@/components/season/HeroSnow";
 
 const root = resolve(__dirname, "../../..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
-const index = read("index.html");
+const index = legacyIndexHtml();
 
 /** Le script de saison d'index.html, exécuté à une date et une adresse données. */
 function runIndexSeason(iso: string, search = "", stored: string | null = null, pathname = "/") {

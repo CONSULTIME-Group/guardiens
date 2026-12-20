@@ -3,6 +3,7 @@
  * maquette Claude Design « Home Guardiens : avant et après », « ok go fusionne
  * publie tout » de Jérémie) : verrous de la home refondue.
  */
+import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
@@ -112,7 +113,7 @@ describe("HOME11 · référencement et pied de page", () => {
     const title = "Garde de maison et d'animaux, entraide et sorties | Guardiens";
     expect(fr.landing.meta_title).toBe(title);
     expect(read("src/data/siteRoutes.ts")).toContain(title);
-    expect(read("index.html")).toContain(`<title>${title}</title>`);
+    expect(legacyIndexHtml()).toContain(`<title>${title}</title>`);
     expect(fr.landing.meta_description.length).toBeLessThanOrEqual(155);
     expect(fr.landing.meta_description).toContain("Guardiens est gratuit");
   });

@@ -5,6 +5,7 @@
  * sur 784 portaient la googlebot « noindex, nofollow » du script de preview
  * d'index.html, avec robots « index, follow » écrit par PageMeta.
  */
+import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -59,7 +60,7 @@ describe("SEO-GB1 : googlebot alignée sur robots hors preview", () => {
   });
 
   it("le domaine de preview reste hors index (verrou de source)", () => {
-    const html = readFileSync("index.html", "utf8");
+    const html = legacyIndexHtml();
     expect(html).toMatch(/g\.name = 'googlebot';\s*g\.content = 'noindex, nofollow';/);
     const src = readFileSync("src/components/PageMeta.tsx", "utf8");
     expect(src).toContain('upsertMetaTag({ attr: "name", key: "googlebot", content: "noindex, nofollow" })');

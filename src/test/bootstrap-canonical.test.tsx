@@ -1,3 +1,4 @@
+import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -18,7 +19,7 @@ import { normalizePathname } from "@/lib/seo";
  *    retire toutes.
  */
 
-const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+const html = legacyIndexHtml();
 const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const bootstrapScript = inlineScripts.find((s) => s.includes("data-bootstrap-canonical"));
 

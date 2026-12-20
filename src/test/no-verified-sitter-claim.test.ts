@@ -25,7 +25,7 @@ import { readFileSync } from "node:fs";
 
 // « src » couvre déjà src/data et src/i18n/locales (fichiers .json inclus,
 // `rg --files` ne filtre pas par extension).
-const SCAN_PATHS = ["src", "public/llms.txt", "index.html"];
+const SCAN_PATHS = ["src", "public/llms.txt"];
 
 /**
  * Exclusions nommées, bloc 1.

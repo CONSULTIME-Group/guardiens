@@ -3,12 +3,13 @@
  * dès le premier affichage (le plus grand affichage, LCP, reste la première
  * photo), une seule vidéo par scène, celle du format de l'écran, sans affiche.
  */
+import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 const landing = readFileSync("src/pages/Landing.tsx", "utf8");
 const scenes = readFileSync("src/components/landing/HeroScenes.tsx", "utf8");
-const index = readFileSync("index.html", "utf8");
+const index = legacyIndexHtml();
 
 describe("HOME11c · hero stable, vidéos légères", () => {
   it("même hauteur plancher pour le hero et son fond peint avant React", () => {

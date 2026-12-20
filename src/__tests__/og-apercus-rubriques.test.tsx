@@ -2,6 +2,7 @@
  * Aperçus de partage (25/10/2026) : une image et un texte alternatif par
  * rubrique (accueil, /projets, /petites-missions, /associations).
  */
+import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, expect, it } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -54,7 +55,7 @@ describe("Aperçus de partage par rubrique", () => {
   });
 
   it("index.html décrit l'image réellement servie", () => {
-    const html = readFileSync(root("index.html"), "utf8");
+    const html = legacyIndexHtml();
     expect(html).toContain(`<meta property="og:image:alt" content="${DEFAULT_OG_IMAGE_ALT}" />`);
     expect(html).toContain(`<meta name="twitter:image:alt" content="${DEFAULT_OG_IMAGE_ALT}" />`);
     expect(html).not.toContain("canapé");

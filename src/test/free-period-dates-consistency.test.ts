@@ -22,7 +22,7 @@ const FILES = [
   "src/pages/MySubscription.tsx",
   "src/pages/Cgs.tsx",
   "src/pages/Observatoire.tsx",
-  "index.html",
+  "src/routes/__root.tsx",
   "public/llms.txt",
   "TODO-lovable.md",
 ];
