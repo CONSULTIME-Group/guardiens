@@ -153,9 +153,9 @@ export function usePublicCards(id: string | null | undefined): PublicCard[] {
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
     queryFn: async () => {
-      const { data, error } = await db.from("member_cards_public").select("card_code, titre, position").eq("user_id", id).order("position");
+      const { data, error } = await db.from("member_cards_public").select("card_code, titre, famille, position").eq("user_id", id).order("position");
       if (error || !Array.isArray(data)) return [];
-      return (data as Array<{ card_code: string; titre: string }>).map((r) => ({ code: r.card_code, titre: r.titre }));
+      return (data as Array<{ card_code: string; titre: string; famille: string | null }>).map((r) => ({ code: r.card_code, titre: r.titre, famille: r.famille }));
     },
   });
   const cards = enabled && id ? data ?? [] : [];

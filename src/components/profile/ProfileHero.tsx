@@ -91,8 +91,10 @@ export function heroFactLine(input: {
     : null;
   const sits = input.facet === "sitter" ? input.completedSits ?? 0 : 0;
   const visit = lastVisitLabel(input.lastSeenAt ?? null, input.now);
+  // Lot INF2 : côté propriétaire, l'ancienneté est dans la tuile « Membre depuis »
+  // sous le hero ; elle ne s'écrit plus deux fois.
   return [
-    sinceLabel ? `Membre depuis ${sinceLabel}` : null,
+    sinceLabel && input.facet !== "owner" ? `Membre depuis ${sinceLabel}` : null,
     sits > 0 ? `${sits} garde${sits > 1 ? "s réalisées" : " réalisée"}` : null,
     visit ? `Dernière visite ${visit}` : null,
   ].filter((x): x is string => !!x);
