@@ -6,6 +6,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import type { SsrStore } from "./lib/ssr/sink";
 import { sanitizeHtmlOnServer } from "./lib/ssr/sanitize.server";
 import { renderErrorPage } from "./lib/error-page";
+import { withHtmlCache } from "./lib/ssr/htmlCache.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -133,6 +134,7 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
   let html = "";
   let passes = 0;
   let fetched = 0;
+  let failed = 0;
 
   while (passes < SSR_MAX_PASSES) {
     passes += 1;
@@ -165,13 +167,14 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
           )
       : [];
     if (client && pending.length > 0) {
-      await Promise.allSettled(
+      const settled = await Promise.allSettled(
         pending.map((q) => {
           attempted.add(q.queryHash);
           return withTimeout(q.fetch(), SSR_QUERY_TIMEOUT_MS);
         }),
       );
       fetched += pending.length;
+      failed += settled.filter((r) => r.status === "rejected").length;
       store.dehydrated = dehydrate(client, { shouldDehydrateQuery: (q) => q.state.status === "success" });
     }
     const head = { meta: store.meta, extras: store.extras ?? [] };
@@ -185,6 +188,8 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
   headers.delete("content-length");
   headers.set("x-ssr-passes", String(passes));
   headers.set("x-ssr-queries", String(fetched));
+  // Lot SSR-C : une lecture en echec ou hors delai donne une page incomplete, jamais gardee en cache.
+  if (failed > 0) headers.set("x-ssr-failed", String(failed));
 
   // Redirection permanente declaree par la page (ancien meta prerender-header).
   const location = meta?.header?.match(/^location:\s*(\S+)/i)?.[1];
@@ -208,7 +213,10 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      if (isDocumentRequest(request)) return await renderDocument(handler, request, env, ctx);
+      if (isDocumentRequest(request)) {
+        // Lot SSR-C : cache HTML court des pages publiques (regles dans htmlCache.server.ts).
+        return await withHtmlCache(request, guessMobile(request), ctx, () => renderDocument(handler, request, env, ctx));
+      }
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
