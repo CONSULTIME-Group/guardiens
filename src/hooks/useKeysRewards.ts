@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import type { MyMenagerie } from "@/lib/keysMenagerie";
+import { withCardConditions, type PublicCard } from "@/lib/keysCardInfo";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const db = supabase as unknown as {
@@ -120,7 +121,31 @@ export function usePublicMenagerie(id: string | null | undefined): PublicMenager
   return enabled && id ? data ?? null : null;
 }
 
-export function usePublicCards(id: string | null | undefined): Array<{ code: string; titre: string }> {
+/**
+ * Lot INF1 : catalogue des cartes (code vers condition_text), lu une fois par
+ * page et gardé 24 h. keys_cards est lisible par les visiteurs (CLE4a).
+ */
+export function useCardCatalog(enabled = true): Record<string, string> | null {
+  const { data } = useQuery({
+    queryKey: ["keys-cards-catalog"],
+    enabled,
+    staleTime: 24 * 60 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await db.from("keys_cards").select("code, condition_text");
+      if (error || !Array.isArray(data)) return {};
+      const out: Record<string, string> = {};
+      for (const r of data as Array<{ code: string; condition_text: string | null }>) {
+        if (r.code && r.condition_text) out[r.code] = r.condition_text;
+      }
+      return out;
+    },
+  });
+  return data ?? null;
+}
+
+export function usePublicCards(id: string | null | undefined): PublicCard[] {
   const { enabled } = useKeysEnabled();
   const { data } = useQuery({
     queryKey: ["keys-public-cards", id],
@@ -133,7 +158,10 @@ export function usePublicCards(id: string | null | undefined): Array<{ code: str
       return (data as Array<{ card_code: string; titre: string }>).map((r) => ({ code: r.card_code, titre: r.titre }));
     },
   });
-  return enabled && id ? data ?? [] : [];
+  const cards = enabled && id ? data ?? [] : [];
+  // Le catalogue n'est lu que lorsqu'il y a une carte à expliquer.
+  const catalog = useCardCatalog(cards.length > 0);
+  return withCardConditions(cards, catalog);
 }
 
 /** Lot CLE4d : timbres d'un profil (member_stamps_public : réglage, visibilité du profil, drapeau ; coordonnées arrondies). */
