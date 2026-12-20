@@ -83,7 +83,9 @@ export function applyLook(doc: Document = document, active: boolean = lookActive
 
 /** Lecture côté composants : l'attribut posé par applyLook fait foi. */
 export function isLookOn(): boolean {
-  if (typeof document === "undefined") return false;
+  // Lot SSR-B : le serveur rend l'allure servie a tous (LOOK_LIVE), la racine pose le meme
+  // attribut sur html. L'apercu par onglet (?pinceau=) reste une affaire de navigateur.
+  if (typeof document === "undefined") return LOOK_LIVE;
   return document.documentElement.getAttribute("data-look") === "pinceau";
 }
 

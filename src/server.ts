@@ -112,10 +112,22 @@ function safeJson(value: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
+// Robots d'indexation et d'apercu : variante ordinateur, comme la copie Prerender qu'ils
+// recevaient (rendue en grande largeur). Les outils de mesure (Lighthouse) restent des visiteurs.
+const CRAWLER_RE = /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|whatsapp\/|telegrambot|prerender|bingpreview|linkedinbot|embedly|quora link|pinterestbot|pinterest\/0|vkshare|yandex|baidu|duckduck|applebot|gptbot|claude|perplexity|anthropic|ccbot|bytespider|amazonbot|mistral|google-inspectiontool|googleother/i;
+
+function guessMobile(request: Request): boolean {
+  const ua = request.headers.get("user-agent") ?? "";
+  if (!ua || CRAWLER_RE.test(ua)) return false;
+  if (request.headers.get("sec-ch-ua-mobile") === "?1") return true;
+  if (/iPad|Tablet/i.test(ua)) return false;
+  return /Mobi|iPhone|iPod|Android.+Mobile/i.test(ua);
+}
+
 async function renderDocument(handler: ServerEntry, request: Request, env: unknown, ctx: unknown): Promise<Response> {
   const url = new URL(request.url);
   const host = request.headers.get("x-forwarded-host") ?? url.host;
-  const store: SsrStore = { previewHost: /\.lovable\.app$/i.test(host) };
+  const store: SsrStore = { previewHost: /\.lovable\.app$/i.test(host), mobile: guessMobile(request) };
   const attempted = new Set<string>();
   let response: Response | undefined;
   let html = "";
@@ -182,7 +194,7 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
     return new Response(null, { status: meta.statusCode, headers });
   }
 
-  const payload = `<script>window.__GUARDIENS_SSR__=${safeJson({ rq: store.dehydrated, head: store.head, path: url.pathname })}</script>`;
+  const payload = `<script>window.__GUARDIENS_SSR__=${safeJson({ rq: store.dehydrated, head: store.head, path: url.pathname, mobile: store.mobile })}</script>`;
   const at = html.indexOf("</head>");
   const body = at === -1 ? html : html.slice(0, at) + payload + html.slice(at);
   const status = meta?.statusCode && meta.statusCode >= 400 ? meta.statusCode : response!.status;

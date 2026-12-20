@@ -1,9 +1,12 @@
 import * as React from "react";
+import { initialIsMobile } from "@/lib/ssr/sink";
 
 const MOBILE_BREAKPOINT = 768;
 
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
+  // Lot SSR-B : depart sur la valeur devinee par le serveur (meme rendu des deux cotes), puis
+  // la vraie largeur dans l'effet.
+  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(() => initialIsMobile(MOBILE_BREAKPOINT));
 
   React.useEffect(() => {
     const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);

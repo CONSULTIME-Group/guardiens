@@ -54,7 +54,8 @@ import {
   SITE_DESCRIPTION,
   SITE_TITLE,
 } from "@/app/head-inline";
-import { readHead, type SsrHead } from "@/lib/ssr/sink";
+import { markHydrationDone, readHead, type SsrHead } from "@/lib/ssr/sink";
+import { LOOK_LIVE } from "@/lib/lookPreview";
 
 // ported from main.tsx : garde-fous, saison, erreurs et consentement, avant le premier rendu.
 runClientBoot();
@@ -221,7 +222,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" translate="no" suppressHydrationWarning>
+    <html lang="fr" translate="no" data-look={LOOK_LIVE ? "pinceau" : undefined} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -248,6 +249,10 @@ function AppOutlet() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Lot SSR-B : passe le premier rendu, les etats de largeur d'ecran lisent la vraie largeur.
+  useEffect(() => {
+    markHydrationDone();
+  }, []);
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>

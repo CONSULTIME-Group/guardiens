@@ -39,6 +39,8 @@ export type SsrHead = { meta?: SsrPageMeta; extras: SsrHeadTag[] };
 export type SsrStore = {
   /** Domaine de preview (.lovable.app) : robots noindex, comme PageMeta dans le navigateur. */
   previewHost: boolean;
+  /** Visiteur au telephone, devine a l'en-tete User-Agent (faux pour un robot). */
+  mobile: boolean;
   /** Cache de lectures des passes precedentes, repris par le QueryClient de la passe. */
   dehydrated?: unknown;
   /** QueryClient de la passe en cours, pose par src/router.tsx. */
@@ -51,7 +53,7 @@ export type SsrStore = {
   head?: SsrHead;
 };
 
-type ClientPayload = { rq?: unknown; head?: SsrHead; path?: string };
+type ClientPayload = { rq?: unknown; head?: SsrHead; path?: string; mobile?: boolean };
 
 declare global {
   interface Window {
@@ -90,4 +92,26 @@ export function readHead(pathname: string | undefined): SsrHead | undefined {
 export function readClientDehydratedState(): unknown {
   if (typeof window === "undefined") return undefined;
   return window.__GUARDIENS_SSR__?.rq;
+}
+
+// ─── Largeur d'ecran pendant le premier rendu ───
+// Le serveur ne connait pas la largeur de l'ecran. Il la devine a l'en-tete User-Agent et rend
+// la variante correspondante ; le navigateur part de la meme valeur pendant l'hydratation (le
+// HTML recu et le premier rendu concordent), puis lit la vraie largeur.
+let hydrationDone = false;
+
+/** Appele une fois par la racine, apres le premier rendu du navigateur. */
+export function markHydrationDone(): void {
+  hydrationDone = true;
+}
+
+/**
+ * Valeur de depart de « ecran de telephone » pour un etat React.
+ * Serveur : la valeur devinee. Navigateur pendant l'hydratation : la meme valeur.
+ * Navigateur ensuite : la vraie largeur, sans attendre un effet.
+ */
+export function initialIsMobile(breakpoint = 768): boolean {
+  if (typeof window === "undefined") return getSsrStore()?.mobile === true;
+  if (!hydrationDone) return window.__GUARDIENS_SSR__?.mobile === true;
+  return window.innerWidth < breakpoint;
 }

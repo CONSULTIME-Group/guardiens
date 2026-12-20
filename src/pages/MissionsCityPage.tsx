@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { initialIsMobile } from "@/lib/ssr/sink";
 import { Link, Navigate } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { buildOgImageUrl } from "@/lib/ogImage";
@@ -88,7 +89,7 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
   const [helpersShown, setHelpersShown] = useState(CITY_HELPERS_PAGE_SIZE);
   const [view, setView] = useState<"needs" | "helpers">("needs");
   // Carte par défaut sur ordinateur, liste par défaut sur mobile.
-  const [mapOpen, setMapOpen] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches);
+  const [mapOpen, setMapOpen] = useState(() => !initialIsMobile());
 
   useEffect(() => {
     if (!c) return;
