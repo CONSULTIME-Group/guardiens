@@ -17,9 +17,18 @@ interface CityHeroProps {
 
 const SB_INLINE = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/articles-inline";
 
+/**
+ * Photo de Lyon (20/12/2026) : vraie photo, comme sur les autres pages ville. Panorama pris
+ * depuis le toit de la basilique de Fourvière (Vieux-Lyon, cathédrale Saint-Jean, Saône),
+ * par Otourly, Wikimedia Commons, licence CC BY-SA 3.0. Vignette de 960 px (lot perf 14).
+ * Elle remplace une image générée où la basilique était fausse.
+ */
+export const LYON_HERO_IMAGE =
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/01._Panorama_de_Lyon_pris_depuis_le_toit_de_la_Basilique_de_Fourvi%C3%A8re.jpg/960px-01._Panorama_de_Lyon_pris_depuis_le_toit_de_la_Basilique_de_Fourvi%C3%A8re.jpg";
+
 export const CITY_HERO_IMAGES: Record<string, string> = {
   annecy: `${SB_INLINE}/hero-annecy.webp`,
-  lyon: `${SB_INLINE}/hero-lyon.webp`,
+  lyon: LYON_HERO_IMAGE,
 };
 
 const trustSignals = [
