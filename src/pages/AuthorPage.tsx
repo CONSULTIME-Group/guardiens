@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams, Link, Navigate } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useTranslation } from "@/i18n/react";
@@ -25,20 +25,19 @@ interface ArticleRow {
 }
 
 
+const EMPTY_ARTICLES: ArticleRow[] = [];
+
 export default function AuthorPage() {
   const { slug } = useParams<{ slug: string }>();
   const { t } = useTranslation();
   const author = slug ? getAuthorBySlug(slug) : undefined;
 
-  const [articles, setArticles] = useState<ArticleRow[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!author) {
-      setLoading(false);
-      return;
-    }
-    const fetchArticles = async () => {
+  // Lot SSR-B : lecture par useQuery, pour que le serveur rende la liste des articles.
+  const { data: articles = EMPTY_ARTICLES, isPending } = useQuery({
+    queryKey: ["author-articles", author?.slug],
+    enabled: !!author,
+    queryFn: async () => {
+      if (!author) return EMPTY_ARTICLES;
       const orFilter = buildAuthorOrFilter(author);
       const { data } = await supabase
         .from("articles")
@@ -47,11 +46,10 @@ export default function AuthorPage() {
         .or("noindex.is.null,noindex.eq.false")
         .or(orFilter)
         .order("published_at", { ascending: false });
-      setArticles((data as ArticleRow[]) || []);
-      setLoading(false);
-    };
-    fetchArticles();
-  }, [author]);
+      return (data as ArticleRow[]) || [];
+    },
+  });
+  const loading = !!author && isPending;
 
   if (!slug || !author) {
     return <Navigate to="/actualites" replace />;

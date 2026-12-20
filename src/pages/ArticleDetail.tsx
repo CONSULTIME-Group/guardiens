@@ -4,7 +4,8 @@ import ArticleBreedFiches from "@/components/breeds/ArticleBreedFiches";
 import FoundersLetterActions from "@/components/news/FoundersLetterActions";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
 import LegacyProjetRedirect from "@/components/seo/LegacyProjetRedirect";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import { useTranslation } from "@/i18n/react";
@@ -315,23 +316,141 @@ function ArticleSeoLogger({ article }: { article: ArticleFull }) {
   return null;
 }
 
+const EMPTY_RELATED: RelatedArticle[] = [];
+
+type ArticleMain = { article: ArticleFull | null; canonicalRedirect: string | null };
+type ArticleExtras = { relatedArticles: RelatedArticle[]; cityGuideSlug: string | null; cityPageSlug: string | null };
+
+/** Redirection eventuelle (table redirects, source de verite unique), puis l'article publie. */
+async function loadArticleMain(slug: string): Promise<ArticleMain> {
+  // Boucle de résolution courte (≤ 5 sauts) pour gérer les chaînes.
+  let current = slug;
+  const visited = new Set<string>([current]);
+  for (let i = 0; i < 5; i++) {
+    const { data: red, error: redirectError } = await supabase
+      .from("redirects")
+      .select("slug_to")
+      .eq("scope", "article")
+      .eq("slug_from", current)
+      .maybeSingle();
+    if (redirectError) throw redirectError;
+    if (!red?.slug_to || visited.has(red.slug_to)) break;
+    // Lot RACE3 : une cible en chemin absolu (ex. /races/dog-berger-allemand)
+    // sort de /actualites, comme pour les pages villes et départements.
+    if (red.slug_to.startsWith("/")) return { article: null, canonicalRedirect: red.slug_to };
+    current = red.slug_to;
+    visited.add(current);
+  }
+  if (current !== slug) return { article: null, canonicalRedirect: `/actualites/${current}` };
+  const { data, error } = await supabase
+    .from("articles")
+    .select("*")
+    .eq("slug", slug)
+    .eq("published", true)
+    .maybeSingle();
+  if (error) throw error;
+  return { article: (data as ArticleFull | null) ?? null, canonicalRedirect: null };
+}
+
+/** Maillage interne (hub & spoke) et rattachement a la ville de l'article. */
+async function loadArticleExtras(art: ArticleFull): Promise<ArticleExtras> {
+  const slug = art.slug;
+  // 1) liens sortants déclarés dans internal_links pointant vers /actualites/*
+  // 2) liens entrants (autres articles dont internal_links pointe vers le slug courant)
+  // 3) fallback : même catégorie
+  const outgoingSlugs = Array.isArray(art.internal_links)
+    ? (art.internal_links as Array<{ url?: string }>)
+        .map((l) => {
+          const m = String(l?.url ?? "").match(/^\/actualites\/([^/?#]+)/);
+          return m ? m[1] : null;
+        })
+        .filter((x): x is string => !!x && x !== slug)
+    : [];
+
+  const [outgoingRes, incomingRes, sameCatRes] = await Promise.all([
+    outgoingSlugs.length > 0
+      ? supabase
+          .from("articles")
+          .select("slug, title, excerpt, category")
+          .eq("published", true)
+          .in("slug", outgoingSlugs)
+      : Promise.resolve({ data: [] as RelatedArticle[] }),
+    supabase
+      .from("articles")
+      .select("slug, title, excerpt, category")
+      .eq("published", true)
+      .neq("slug", slug)
+      // Lot ERRFIX du 09/11 : JSON en texte. Un tableau d'objets était écrit
+      // « {[object Object]} » (tableau Postgres) et la base répondait 400 :
+      // les articles qui citent celui-ci ne s'affichaient jamais.
+      .contains("internal_links", JSON.stringify([{ url: `/actualites/${slug}` }]))
+      .limit(6),
+    supabase
+      .from("articles")
+      .select("slug, title, excerpt, category")
+      .eq("published", true)
+      .eq("category", art.category)
+      .neq("slug", slug)
+      .limit(6),
+  ]);
+
+  const seen = new Set<string>();
+  const merged: RelatedArticle[] = [];
+  for (const list of [outgoingRes.data, incomingRes.data, sameCatRes.data]) {
+    for (const a of (list as RelatedArticle[] | null) ?? []) {
+      if (!seen.has(a.slug)) {
+        seen.add(a.slug);
+        merged.push(a);
+      }
+    }
+  }
+  const relatedArticles = merged.slice(0, 4);
+
+  // Cross-link: city guide
+  let cityGuideSlug: string | null = null;
+  let cityPageSlug: string | null = null;
+  if (art.city) {
+    try {
+      // Ville exacte d'abord, puis recherche partielle bornée (findCitySlug) :
+      // « Lyon » ne doit pas tomber sur « Monts du Lyonnais », ni en erreur.
+      cityGuideSlug = (await findCitySlug(supabase, "city_guides", art.city)) ?? null;
+      cityPageSlug = (await findCitySlug(supabase, "seo_city_pages", art.city)) ?? null;
+    } catch {
+      // Lecture de la ville en échec : l'article reste lisible, portée globale.
+    }
+  }
+  return { relatedArticles, cityGuideSlug, cityPageSlug };
+}
+
 export default function ArticleDetail() {
  const { slug } = useParams<{ slug: string }>();
  const { t } = useTranslation();
  const { user, isAuthenticated } = useAuth();
- const [article, setArticle] = useState<ArticleFull | null>(null);
- const [loading, setLoading] = useState(true);
- const [loadFailed, setLoadFailed] = useState(false);
- const [canonicalRedirect, setCanonicalRedirect] = useState<string | null>(null);
- const [relatedArticles, setRelatedArticles] = useState<RelatedArticle[]>([]);
-  const [cityGuideSlug, setCityGuideSlug] = useState<string | null>(null);
-  const [cityPageSlug, setCityPageSlug] = useState<string | null>(null);
+  // Lot SSR-B : lectures par useQuery, pour que le serveur rende l'article complet (le rendu
+  // serveur execute les lectures useQuery, pas les effets). Deux lectures, comme avant :
+  // l'article s'affiche des qu'il est lu, le maillage et la ville suivent.
+  const { data: main, isPending: mainPending, isError: loadFailed } = useQuery({
+    queryKey: ["article-detail", slug],
+    enabled: !!slug,
+    queryFn: () => loadArticleMain(slug!),
+  });
+  const article = main?.article ?? null;
+  const canonicalRedirect = main?.canonicalRedirect ?? null;
+  const loading = !!slug && mainPending;
+  const { data: extras, isPending: extrasPending } = useQuery({
+    queryKey: ["article-detail-extras", slug],
+    enabled: !!article,
+    queryFn: () => loadArticleExtras(article!),
+  });
+  const relatedArticles = extras?.relatedArticles ?? EMPTY_RELATED;
+  const cityGuideSlug = extras?.cityGuideSlug ?? null;
+  const cityPageSlug = extras?.cityPageSlug ?? null;
   // Lot STAT1 : vrai quand la portée ville est connue (article sans ville, ou
   // lecture de seo_city_pages répondue, page trouvée ou non, ou en échec).
   // Tant qu'elle est fausse, PageMeta garde prerenderReady à false : sinon
   // Prerender figeait l'article avec les seules clés globales et retirait les
   // clés ville (« Aujourd'hui,  gardiens sont inscrits »).
-  const [cityLookupDone, setCityLookupDone] = useState(false);
+  const cityLookupDone = !!article && (!article.city || !extrasPending);
   // Lot CLE5b2b : balades du guide de la ville, attendues avant Prerender.
   const articleWalks = useCityWalks(cityGuideSlug, 3);
 
@@ -340,133 +459,6 @@ export default function ArticleDetail() {
   const { values: contentStats, isLoading: contentStatsLoading } = useContentStats({
     citySlug: cityPageSlug,
   });
-
-  useLayoutEffect(() => {
-  let cancelled = false;
-  const commit = (update: () => void) => { if (!cancelled) update(); };
-  setLoading(true); setLoadFailed(false); setArticle(null); setCanonicalRedirect(null);
-  setRelatedArticles([]); setCityGuideSlug(null); setCityPageSlug(null); setCityLookupDone(false);
-  if (!slug) { setLoading(false); return; }
-  const fetchAll = async () => {
-    // 1) Vérifier la table redirects (source de vérité unique).
-    //    Boucle de résolution courte (≤ 5 sauts) pour gérer les chaînes.
-    let current = slug;
-    const visited = new Set<string>([current]);
-    for (let i = 0; i < 5; i++) {
-      const { data: red, error: redirectError } = await supabase
-        .from("redirects")
-        .select("slug_to")
-        .eq("scope", "article")
-        .eq("slug_from", current)
-        .maybeSingle();
-      if (cancelled) return;
-      if (redirectError) throw redirectError;
-      if (!red?.slug_to || visited.has(red.slug_to)) break;
-      // Lot RACE3 : une cible en chemin absolu (ex. /races/dog-berger-allemand)
-      // sort de /actualites, comme pour les pages villes et départements.
-      if (red.slug_to.startsWith("/")) {
-        const absolute = red.slug_to;
-        commit(() => setCanonicalRedirect(absolute));
-        return;
-      }
-      current = red.slug_to;
-      visited.add(current);
-    }
-    if (current !== slug) {
-      commit(() => setCanonicalRedirect(`/actualites/${current}`));
-      return;
-    }
- const { data, error } = await supabase
-.from("articles")
-.select("*")
-.eq("slug", slug)
-.eq("published", true)
-.maybeSingle();
- if (cancelled) return;
- if (error) throw error;
- const art = data as ArticleFull | null;
- commit(() => setArticle(art));
- commit(() => setLoading(false));
-
- if (!art) return;
- if (!art.city) commit(() => setCityLookupDone(true));
-
-      // Hub & spoke maillage interne :
-      // 1) liens sortants déclarés dans internal_links pointant vers /actualites/*
-      // 2) liens entrants (autres articles dont internal_links pointe vers le slug courant)
-      // 3) fallback : même catégorie
-      const outgoingSlugs = Array.isArray(art.internal_links)
-        ? (art.internal_links as Array<{ url?: string }>)
-            .map((l) => {
-              const m = String(l?.url ?? "").match(/^\/actualites\/([^/?#]+)/);
-              return m ? m[1] : null;
-            })
-            .filter((s): s is string => !!s && s !== slug)
-        : [];
-
-      const [outgoingRes, incomingRes, sameCatRes] = await Promise.all([
-        outgoingSlugs.length > 0
-          ? supabase
-              .from("articles")
-              .select("slug, title, excerpt, category")
-              .eq("published", true)
-              .in("slug", outgoingSlugs)
-          : Promise.resolve({ data: [] as RelatedArticle[] }),
-        supabase
-          .from("articles")
-          .select("slug, title, excerpt, category")
-          .eq("published", true)
-          .neq("slug", slug)
-          // Lot ERRFIX du 09/11 : JSON en texte. Un tableau d'objets était écrit
-          // « {[object Object]} » (tableau Postgres) et la base répondait 400 :
-          // les articles qui citent celui-ci ne s'affichaient jamais.
-          .contains("internal_links", JSON.stringify([{ url: `/actualites/${slug}` }]))
-          .limit(6),
-        supabase
-          .from("articles")
-          .select("slug, title, excerpt, category")
-          .eq("published", true)
-          .eq("category", art.category)
-          .neq("slug", slug)
-          .limit(6),
-      ]);
-
-      const seen = new Set<string>();
-      const merged: RelatedArticle[] = [];
-      for (const list of [outgoingRes.data, incomingRes.data, sameCatRes.data]) {
-        for (const a of (list as RelatedArticle[] | null) ?? []) {
-          if (!seen.has(a.slug)) {
-            seen.add(a.slug);
-            merged.push(a);
-          }
-        }
-      }
-      commit(() => setRelatedArticles(merged.slice(0, 4)));
-
- // Cross-link: city guide
- if (art.city) {
- try {
- // Ville exacte d'abord, puis recherche partielle bornée (findCitySlug) :
- // « Lyon » ne doit pas tomber sur « Monts du Lyonnais », ni en erreur.
- const guideSlug = await findCitySlug(supabase, "city_guides", art.city);
- if (guideSlug) commit(() => setCityGuideSlug(guideSlug));
-
- const pageSlug = await findCitySlug(supabase, "seo_city_pages", art.city);
- // Slug et fin de recherche dans la même mise à jour : au rendu suivant,
- // useContentStats part déjà sur la portée ville (isLoading vrai).
- commit(() => {
-   if (pageSlug) setCityPageSlug(pageSlug);
-   setCityLookupDone(true);
- });
- } catch {
- // Lecture de la ville en échec : l'article reste lisible, portée globale.
- commit(() => setCityLookupDone(true));
- }
- }
- };
-  void fetchAll().catch(() => { commit(() => setLoadFailed(true)); commit(() => setLoading(false)); });
-  return () => { cancelled = true; };
-  }, [slug]);
 
  // CTA tracking, listen for clicks on data-article-cta links inside the rendered article
  useEffect(() => {

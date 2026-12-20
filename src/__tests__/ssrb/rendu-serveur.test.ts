@@ -1,0 +1,73 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { sanitizeHtmlOnServer } from "@/lib/ssr/sanitize.server";
+
+const read = (path: string) => readFileSync(path, "utf8");
+
+/**
+ * Lot SSR-B (20/12/2026) : rendu serveur des pages publiques par passes.
+ * Verrous sur les pieces dont depend ce que recoivent les robots.
+ */
+describe("SSR-B, rendu serveur des pages publiques", () => {
+  it("le rendu serveur est actif par défaut, les espaces sous session restent dans le navigateur", () => {
+    expect(read("src/start.ts")).toContain("defaultSsr: true");
+    expect(read("src/routes/_member.tsx")).toContain("ssr: false");
+    expect(read("src/routes/_admin.tsx")).toContain("ssr: false");
+  });
+
+  it("le serveur rend par passes et applique le code HTTP déclaré par la page", () => {
+    const server = read("src/server.ts");
+    expect(server).toContain("SSR_MAX_PASSES");
+    expect(server).toContain("renderDocument");
+    expect(server).toContain("__GUARDIENS_SSR__");
+    expect(server).toContain('headers.set("location", location)');
+  });
+
+  it("PageMeta et Head remettent leurs balises au serveur, la racine les écrit", () => {
+    expect(read("src/components/PageMeta.tsx")).toContain("reportSsrPageMeta(");
+    expect(read("src/components/seo/Head.tsx")).toContain("reportSsrHeadTags(");
+    const root = read("src/routes/__root.tsx");
+    expect(root).toContain("readHead(");
+    expect(root).toContain("withPageMeta(");
+    expect(root).toContain("pageJsonLd(");
+  });
+
+  it("le HTML injecté passe par l'assainisseur commun, jamais par DOMPurify en direct", () => {
+    for (const file of ["src/components/articles/ArticleRenderer.tsx", "src/components/city/CityArticleBody.tsx"]) {
+      const source = read(file);
+      expect(source).toContain("sanitizeHtml(");
+      expect(source).not.toContain("DOMPurify");
+    }
+  });
+
+  it("les pages converties lisent leurs données par useQuery", () => {
+    for (const file of ["src/pages/BreedPage.tsx", "src/pages/ArticleDetail.tsx", "src/pages/AuthorPage.tsx"]) {
+      expect(read(file)).toContain("useQuery(");
+    }
+  });
+});
+
+describe("SSR-B, assainisseur HTML du serveur", () => {
+  it("retire scripts, gestionnaires d'événement et adresses javascript:", () => {
+    const out = sanitizeHtmlOnServer(
+      '<p onclick="x()">Bonjour</p><script>alert(1)</script><img src="a.jpg" onerror="x()"><a href="javascript:alert(1)">lien</a><iframe src="//x"></iframe>',
+    );
+    expect(out).not.toMatch(/<script/i);
+    expect(out).not.toMatch(/onclick|onerror/i);
+    expect(out).not.toMatch(/javascript:/i);
+    expect(out).not.toMatch(/<iframe/i);
+    expect(out).toContain("Bonjour");
+  });
+
+  it("garde la mise en forme des articles : classes, liens, images, tableaux", () => {
+    const out = sanitizeHtmlOnServer(
+      '<div class="article-card" data-kind="x" aria-label="Carte"><a href="/guides/lyon" target="_blank" rel="noopener">Guide</a><img src="/a.webp" alt="Parc" loading="lazy" width="600"><table><tr><td colspan="2">A</td></tr></table></div>',
+    );
+    expect(out).toContain('class="article-card"');
+    expect(out).toContain('data-kind="x"');
+    expect(out).toContain('aria-label="Carte"');
+    expect(out).toContain('href="/guides/lyon"');
+    expect(out).toContain('loading="lazy"');
+    expect(out).toContain('colspan="2"');
+  });
+});

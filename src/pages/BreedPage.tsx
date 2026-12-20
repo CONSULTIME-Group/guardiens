@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import PublicLoadError from "@/components/seo/ErrorPage";
 import { Link, useParams } from "@/lib/router-compat";
 import LegacyProjetRedirect from "@/components/seo/LegacyProjetRedirect";
@@ -63,62 +63,44 @@ import { LEVEL_BADGE_CLASS, extractDifficultyLevel, visibleBreeds } from "@/lib/
 
 const SPECIES_PREFIXES = ["dog", "cat", "bird", "rodent", "farm_animal", "horse", "nac"];
 
+type BreedPageData = { breed: BreedProfile | null; siblings: BreedProfile[]; redirectTo: string | null };
+
 const BreedPage = () => {
   const { slug = "" } = useParams();
-  const [breed, setBreed] = useState<BreedProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [redirectTo, setRedirectTo] = useState<string | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [siblings, setSiblings] = useState<BreedProfile[]>([]);
   const { user, activeRole } = useAuth();
   const shellMode = useShellMode();
 
-  useLayoutEffect(() => {
-    let active = true;
-    setBreed(null);
-    setSiblings([]);
-    setNotFound(false);
-    setRedirectTo(null);
-    setLoadFailed(false);
-    setLoading(true);
-    const prefix = SPECIES_PREFIXES.find((p) => slug.startsWith(`${p}-`));
-    if (!prefix) {
-      setNotFound(true);
-      setLoading(false);
-      return;
-    }
-    const breedSlug = slug.slice(prefix.length + 1);
-    setLoading(true);
-    supabase
-      .from("breed_profiles")
-      .select("*")
-      .eq("species", prefix)
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) { setLoadFailed(true); setLoading(false); return; }
-        const match = (data as BreedProfile[] | null)?.find(
-          (b) => slugify(b.breed) === breedSlug,
-        );
-        if (!match) {
-          setNotFound(true);
-        } else {
-          // Doublon fusionné (« jack russel », « gris du gabon ») : l'URL
-          // historique redirige vers la fiche conservée, jamais de 404.
-          const target = liveMergedBreedTarget(match.species, match.breed, data as BreedProfile[]);
-          if (target) {
-            setRedirectTo(`/races/${match.species.toLowerCase()}-${slugify(target)}`);
-          } else {
-            setBreed(match);
-            // Lot RACE6 : fiches voisines de la même espèce, lues dans la
-            // même réponse (aucune lecture en plus), fiches fusionnées exclues.
-            setSiblings(siblingBreeds(visibleBreeds(data as BreedProfile[]), match.breed, 6));
-          }
-        }
-        setLoading(false);
-      }, () => { if (active) { setLoadFailed(true); setLoading(false); } });
-    return () => { active = false; };
-  }, [slug]);
+  // Lot SSR-B : lecture par useQuery, pour que le serveur rende la fiche complete (le rendu
+  // serveur execute les lectures useQuery, pas les effets). La reponse ne garde que la fiche
+  // et ses voisines : c'est elle qui part dans la page rendue par le serveur.
+  const prefix = SPECIES_PREFIXES.find((p) => slug.startsWith(`${p}-`));
+  const { data: loaded, isPending, isError } = useQuery({
+    queryKey: ["breed-page", slug],
+    enabled: !!prefix,
+    queryFn: async (): Promise<BreedPageData> => {
+      const breedSlug = slug.slice(prefix!.length + 1);
+      const { data, error } = await supabase.from("breed_profiles").select("*").eq("species", prefix!);
+      if (error) throw error;
+      const rows = (data ?? []) as BreedProfile[];
+      const match = rows.find((b) => slugify(b.breed) === breedSlug);
+      if (!match) return { breed: null, siblings: [], redirectTo: null };
+      // Doublon fusionné (« jack russel », « gris du gabon ») : l'URL
+      // historique redirige vers la fiche conservée, jamais de 404.
+      const target = liveMergedBreedTarget(match.species, match.breed, rows);
+      if (target) {
+        return { breed: null, siblings: [], redirectTo: `/races/${match.species.toLowerCase()}-${slugify(target)}` };
+      }
+      // Lot RACE6 : fiches voisines de la même espèce, lues dans la
+      // même réponse (aucune lecture en plus), fiches fusionnées exclues.
+      return { breed: match, siblings: siblingBreeds(visibleBreeds(rows), match.breed, 6), redirectTo: null };
+    },
+  });
+  const breed = loaded?.breed ?? null;
+  const siblings = loaded?.siblings ?? [];
+  const redirectTo = loaded?.redirectTo ?? null;
+  const notFound = !prefix || (!!loaded && !loaded.breed && !loaded.redirectTo);
+  const loadFailed = isError;
+  const loading = !!prefix && isPending;
 
   // Pass 5, compagnon culturel : fait race matché sur species + breed slug.
   useAlmaCulturalFact({
