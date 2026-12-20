@@ -289,7 +289,7 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v8, version 71db4793 (20/12/2026, 18h15). Variables : SSR_HTML_CACHE = 1 ; SSR_BOT_FAMILIES = * (20/12/2026, 21h55 : tous les robots au rendu serveur, plus aucun appel Prerender). Retour arrière : remettre une liste de familles, ou vider la variable ; version 1322ac83 (v7.8) ═══
+// ═══ CODE DÉPLOYÉ : v8, version 71db4793 (20/12/2026, 18h15). Variables : SSR_HTML_CACHE = 1 ; SSR_BOT_FAMILIES = * (20/12/2026, 21h55 : tous les robots au rendu serveur, plus aucun appel Prerender ; PRERENDER_TOKEN supprimé le 20/12/2026 à 22h00, la branche Prerender ne sert plus, repli « fallback-no-token » vers l origine). Retour arrière : remettre une liste de familles, ou vider la variable ; version 1322ac83 (v7.8) ═══
 /**
  * guardiens-prerender, v7.5 (12/11/2026)
  * Proxy Prerender.io pour guardiens.fr. Route : guardiens.fr/* et *guardiens.fr/*
