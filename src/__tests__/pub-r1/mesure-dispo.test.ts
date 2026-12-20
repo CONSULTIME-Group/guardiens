@@ -44,8 +44,4 @@ describe("PUB-R1 : mesures", () => {
     const r = src("src/components/settings/ActiveRolesSection.tsx");
     expect(r).toMatch(/sitter_availability_toggled[\s\S]{0,80}source: "settings"/);
   });
-  it("le rond du gardien reste « Dispo » dans ce lot", () => {
-    const f = src("src/lib/bottomNavFab.ts");
-    expect(f).toContain('label: "Dispo"');
-  });
 });

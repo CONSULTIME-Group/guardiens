@@ -61,6 +61,8 @@ export const isFabHidden = (pathname: string): boolean => {
  * central « Publier » menait au formulaire.
  * Décision de Jérémie du 12/10/2026 : pour un gardien, le bouton mène à ses
  * disponibilités ; le coup de main reste proposé depuis l'entraide.
+ * Remplacée par PUB-R2 (20/12/2026) : le rond mène à /publier pour tous ; cette
+ * adresse reste celle des emails et de la porte d'affinité.
  */
 export const SITTER_AVAILABILITY_PATH = "/profile?focus=availability";
 
@@ -72,7 +74,7 @@ export interface BottomNavFab {
   icon: "plus" | "availability";
 }
 
-export function bottomNavFab(path: string, isOwnerView: boolean): BottomNavFab {
+export function bottomNavFab(path: string, _isOwnerView: boolean): BottomNavFab {
   // Lot SORT2 : sur l'onglet Sorties, le bouton central propose une sortie.
   if (path === "/sorties" || path === "/sorties/") {
     return { to: "/sorties/proposer", label: "Proposer", ariaLabel: "Proposer une sortie", icon: "plus" };
@@ -80,9 +82,10 @@ export function bottomNavFab(path: string, isOwnerView: boolean): BottomNavFab {
   if (path.startsWith("/petites-missions")) {
     return { to: "/petites-missions/creer", label: "Publier", ariaLabel: "Publier", icon: "plus" };
   }
-  // Lot SORT9 : côté propriétaire, « Publier » ouvre le choix des trois types.
-  if (isOwnerView) return { to: "/publier", label: "Publier", ariaLabel: "Publier", icon: "plus" };
-  return { to: SITTER_AVAILABILITY_PATH, label: "Dispo", ariaLabel: "Mes disponibilités", icon: "availability" };
+  // Lot SORT9 : « Publier » ouvre le choix des types.
+  // Lot PUB-R2 (20/12/2026) : le gardien aussi ; « Dispo » (lot M2) disait mal
+  // ce qu'il faisait, et sa disponibilité se règle en tête de /publier.
+  return { to: "/publier", label: "Publier", ariaLabel: "Publier", icon: "plus" };
 }
 
 export default isFabHidden;

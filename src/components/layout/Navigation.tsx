@@ -385,9 +385,8 @@ export const BottomNav = () => {
   const path = location.pathname;
 
   // FAB contextuel : libellé et destination s'adaptent à la section et au rôle.
-  // Propriétaire : publier une garde, ou un coup de main sur l'entraide.
-  // Gardien : ses disponibilités (lot M2, décision du 12/10/2026), et un coup
-  // de main seulement depuis l'entraide.
+  // « Publier » pour les deux rôles (lot PUB-R2, 20/12/2026) ; un coup de main
+  // sur l'entraide, une sortie sur l'onglet Sorties.
   const fab = bottomNavFab(path, isOwnerView);
 
   // 2 onglets à gauche du FAB
