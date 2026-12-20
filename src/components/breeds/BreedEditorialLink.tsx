@@ -8,7 +8,8 @@
  * lien en cas d'ambiguïté. Le href est construit sur le nom officiel de la
  * fiche, aligné avec la résolution de BreedPage : jamais de soft 404.
  */
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { slugify } from "@/lib/normalize";
@@ -65,23 +66,20 @@ const BreedEditorialLink = ({
   onClick,
 }: BreedEditorialLinkProps) => {
 
-  const [ficheBreed, setFicheBreed] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setFicheBreed(null);
-    if (!species || !breed || breed.trim().length < 2) return;
-    loadSpeciesCandidates(species)
-      .then((candidates) => {
-        if (!active) return;
-        const match = resolveBreedFiche(species, breed, candidates);
-        setFicheBreed(match ? match.breed : null);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [species, breed]);
+  // Lot SSR (20/12/2026) : lecture en useQuery pour que le serveur rende le lien (il manquait
+  // dans le HTML servi aux robots, la lecture vivait dans un effet).
+  const enabled = Boolean(species) && Boolean(breed) && breed.trim().length >= 2;
+  const { data: candidates } = useQuery({
+    queryKey: ["breed-fiche-candidates", species],
+    queryFn: () => loadSpeciesCandidates(species),
+    enabled,
+    staleTime: Infinity,
+  });
+  const ficheBreed = useMemo(() => {
+    if (!enabled || !candidates) return null;
+    const match = resolveBreedFiche(species, breed, candidates);
+    return match ? match.breed : null;
+  }, [enabled, candidates, species, breed]);
 
   if (!ficheBreed) return null;
 
