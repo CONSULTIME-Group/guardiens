@@ -7,6 +7,7 @@
  * donnees en cache. Ce fichier est le point de contact entre les composants et ce mecanisme.
  * Il ne depend d'aucun module serveur : cote navigateur, tout renvoie undefined.
  */
+import { useSyncExternalStore } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 
 export type SsrPageMeta = {
@@ -103,6 +104,19 @@ let hydrationDone = false;
 /** Appele une fois par la racine, apres le premier rendu du navigateur. */
 export function markHydrationDone(): void {
   hydrationDone = true;
+  // Leve le masque pose par MEMBER_BOOT_SCRIPT (membre arrive sur une page rendue pour un visiteur).
+  if (typeof document !== "undefined") document.documentElement.removeAttribute("data-member-boot");
+}
+
+const noopSubscribe = () => () => {};
+
+/**
+ * Faux sur le serveur et pendant l'hydratation, vrai ensuite (et tout de suite lors d'une
+ * navigation dans le site). Sert aux composants dont le rendu depend d'un etat que le serveur
+ * ne connait pas (session rangee dans le navigateur) : ils rendent d'abord comme le serveur.
+ */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
 /**

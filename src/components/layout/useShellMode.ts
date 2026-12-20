@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
+import { useHydrated } from "@/lib/ssr/sink";
 
 export type ShellMode = "app" | "public" | "pending";
 
@@ -16,6 +17,12 @@ export type ShellMode = "app" | "public" | "pending";
  */
 export const useShellMode = (): ShellMode => {
   const { hasSession, authChecked, loading, user, authTimeout } = useAuth();
+  // Lot SSR-B : le serveur rend toujours la coquille visiteur (il ne connait pas la session,
+  // rangee dans le navigateur). Le premier rendu du navigateur doit etre le meme, sinon
+  // l'hydratation echoue pour tout membre qui ouvre une page publique. La vraie coquille
+  // arrive au rendu suivant ; entre-temps la page est masquee pour un membre (MEMBER_BOOT).
+  const hydrated = useHydrated();
+  if (!hydrated) return "public";
 
   if (user && hasSession) return "app";
   // Un délai d'authentification ne doit jamais masquer une page publique :

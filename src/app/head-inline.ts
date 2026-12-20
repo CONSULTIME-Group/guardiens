@@ -11,3 +11,10 @@ export const SITE_DESCRIPTION = "Faites garder maison et animaux par un gardien 
 export const OG_IMAGE = "https://guardiens.fr/og-default.jpg";
 export const OG_URL = "https://guardiens.fr";
 export const OG_IMAGE_ALT = "Un golden retriever assis dans un jardin fleuri devant une maison en pierre, au soleil couchant";
+
+// Lot SSR-B : un membre (jeton de session range dans le navigateur) qui ouvre une page publique
+// recoit le HTML rendu pour un visiteur. Ce script, execute avant l'affichage, masque la page
+// jusqu'a l'hydratation : le membre ne voit pas la coquille visiteur un instant avant la sienne.
+// Garde-fou de 4 s si le JavaScript de l'application n'arrive pas.
+export const MEMBER_BOOT_SCRIPT = "(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){var d=document.documentElement;d.setAttribute('data-member-boot','1');setTimeout(function(){d.removeAttribute('data-member-boot')},4000);break;}}}catch(e){}})();";
+export const MEMBER_BOOT_STYLE = "html[data-member-boot] body{visibility:hidden}";

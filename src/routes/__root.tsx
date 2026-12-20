@@ -43,6 +43,8 @@ import {
 import {
   BOOT_HERO_SCRIPT,
   BOOT_HERO_STYLE,
+  MEMBER_BOOT_SCRIPT,
+  MEMBER_BOOT_STYLE,
   BOOTSTRAP_CANONICAL_SCRIPT,
   NOSCRIPT_HTML,
   OG_IMAGE,
@@ -199,8 +201,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "dns-prefetch", href: SUPABASE_ORIGIN },
       ...pageLinks(pageHead),
     ],
-    styles: [{ children: BOOT_HERO_STYLE }],
+    styles: [{ children: BOOT_HERO_STYLE }, { children: MEMBER_BOOT_STYLE }],
     scripts: [
+      // Lot SSR-B : membre sur une page rendue pour un visiteur, page masquee jusqu'a l'hydratation.
+      { children: MEMBER_BOOT_SCRIPT },
       // Prerender.io : capture bloquee tant que PageMeta n'a pas ecrit le canonical.
       { children: PRERENDER_READY_SCRIPT },
       // Domaine de preview : noindex et canonique vers le domaine de production.
