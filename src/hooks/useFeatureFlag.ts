@@ -9,7 +9,8 @@
  * aux consommateurs de scoper l'effet du flag à une population précise
  * (par exemple, uniquement les comptes créés après cette date).
  */
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { QueryClient, QueryClientContext, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 const TTL_MS = 60_000;
@@ -77,17 +78,41 @@ export async function getFlag(key: string): Promise<FlagValue> {
   return p;
 }
 
+/** Hors de tout QueryClientProvider (tests de composants isoles) : client inerte, aucune lecture. */
+const detachedClient = new QueryClient();
+
 export function useFeatureFlag(key: string): {
   enabled: boolean;
   appliesSince: string | null;
   loading: boolean;
 } {
   const cached = cache.get(key);
-  const [state, setState] = useState(() => ({
-    enabled: cached?.value.enabled ?? false,
-    appliesSince: cached?.value.appliesSince ?? null,
-    loading: !cached || Date.now() - cached.fetchedAt >= TTL_MS,
-  }));
+  // Lot SSR-B : le serveur lit le drapeau pendant le rendu (lecture useQuery, executee par le
+  // serveur), et le navigateur reprend cette valeur pour son premier rendu. Une page derriere
+  // un drapeau est ainsi rendue par le serveur, et les deux rendus concordent. Dans le
+  // navigateur, la lecture reste celle de l'effet ci-dessous (cache du module, 60 s).
+  const contextClient = useContext(QueryClientContext);
+  const { data: fromServer } = useQuery(
+    {
+      queryKey: ["feature-flag", key],
+      queryFn: () => getFlag(key),
+      enabled: typeof window === "undefined" && !!contextClient,
+      staleTime: TTL_MS,
+    },
+    contextClient ?? detachedClient,
+  );
+  const [state, setState] = useState(() => {
+    const fresh = !!cached && Date.now() - cached.fetchedAt < TTL_MS;
+    if (typeof window !== "undefined" && fresh) {
+      return { enabled: cached!.value.enabled, appliesSince: cached!.value.appliesSince, loading: false };
+    }
+    if (fromServer) return { enabled: fromServer.enabled, appliesSince: fromServer.appliesSince, loading: false };
+    return {
+      enabled: cached?.value.enabled ?? false,
+      appliesSince: cached?.value.appliesSince ?? null,
+      loading: true,
+    };
+  });
 
   useEffect(() => {
     let cancelled = false;

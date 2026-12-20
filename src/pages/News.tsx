@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import { useTranslation } from "@/i18n/react";
@@ -86,6 +87,8 @@ function isNew(publishedAt: string | null): boolean {
   return diff >= 0 && diff < 7 * 24 * 60 * 60 * 1000;
 }
 
+const EMPTY_COUNTS: Record<string, number> = {};
+
 export default function News() {
   // Lot LIS13 (14/12/2026, lot C « À lire ») : 7,7 écrans mesurés. Au téléphone, un article par
   // ligne (vignette, titre, rubrique et date) au lieu des grandes cartes avec extrait.
@@ -94,11 +97,6 @@ export default function News() {
   const tCat = (key: string) => t(`news.categories.${key}`, { defaultValue: key });
   // Résultat étiqueté par la clé de lecture (page, catégorie, recherche) :
   // une réponse ancienne ne s'affiche jamais sous une autre page.
-  const [result, setResult] = useState<{ key: string; articles: Article[]; total: number; error: boolean } | null>(null);
-  // Vitrine « Vie locale » : null tant qu'elle n'est pas lue (lue une fois,
-  // indépendante du numéro de page).
-  const [vieLocaleLoaded, setVieLocaleLoaded] = useState<Article[] | null>(null);
-  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { page: pageParam } = useParams<{ page?: string }>();
@@ -109,8 +107,48 @@ export default function News() {
   const currentPage = parsedPage ?? 1;
   const urlSearch = searchParams.get("q") || "";
   const [retryTick, setRetryTick] = useState(0);
-  const fetchKey = `${currentPage}|${activeCategory}|${urlSearch.trim()}|${retryTick}`;
-  const current = result && result.key === fetchKey ? result : null;
+  // Lot SSR-B : lectures par useQuery, rendues par le serveur. Le résultat reste attaché à sa
+  // clé (page, catégorie, recherche) : une réponse ancienne ne s'affiche jamais sous une autre page.
+  const { data: current = null } = useQuery({
+    queryKey: ["news-list", currentPage, activeCategory, urlSearch.trim(), retryTick],
+    enabled: parsedPage !== null,
+    queryFn: async (): Promise<{ articles: Article[]; total: number; error: boolean }> => {
+      try {
+        const from = (currentPage - 1) * PAGE_SIZE;
+        const to = from + PAGE_SIZE - 1;
+        const nowIso = new Date().toISOString();
+
+        let query = supabase
+          .from("articles")
+          .select("id, title, slug, excerpt, cover_image_url, category, tags, city, region, author_name, published_at", { count: "exact" })
+          .eq("published", true)
+          .lte("published_at", nowIso)
+          .or("noindex.is.null,noindex.eq.false")
+          .order("published_at", { ascending: false })
+          // Clé unique en second : ordre stable entre pages à date égale.
+          .order("id", { ascending: false })
+          .range(from, to);
+
+        if (activeCategory !== "all") {
+          query = query.eq("category", activeCategory);
+        }
+
+        if (urlSearch.trim()) {
+          const escaped = urlSearch.trim().replace(/[%_]/g, "\\$&");
+          query = query.or(`title.ilike.%${escaped}%,excerpt.ilike.%${escaped}%`);
+        }
+
+        const { data, count, error: qError } = await query;
+        // Plage au-delà du total (PostgREST PGRST103, HTTP 416) : page hors
+        // limite, donc 404, pas une panne.
+        if (qError && (qError as { code?: string }).code === "PGRST103") return { articles: [], total: 0, error: false };
+        if (qError) return { articles: [], total: 0, error: true };
+        return { articles: (data as Article[]) || [], total: count || 0, error: false };
+      } catch {
+        return { articles: [], total: 0, error: true };
+      }
+    },
+  });
   const loading = current === null;
   const error = current?.error ? t("news.error") : null;
   const articles = current?.articles ?? [];
@@ -136,84 +174,32 @@ export default function News() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInput]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const key = fetchKey;
-    const fetchArticles = async () => {
-      const from = (currentPage - 1) * PAGE_SIZE;
-      const to = from + PAGE_SIZE - 1;
-      const nowIso = new Date().toISOString();
-
-      let query = supabase
-        .from("articles")
-        .select("id, title, slug, excerpt, cover_image_url, category, tags, city, region, author_name, published_at", { count: "exact" })
-        .eq("published", true)
-        .lte("published_at", nowIso)
-        .or("noindex.is.null,noindex.eq.false")
-        .order("published_at", { ascending: false })
-        // Clé unique en second : ordre stable entre pages à date égale.
-        .order("id", { ascending: false })
-        .range(from, to);
-
-      if (activeCategory !== "all") {
-        query = query.eq("category", activeCategory);
-      }
-
-      if (urlSearch.trim()) {
-        const escaped = urlSearch.trim().replace(/[%_]/g, "\\$&");
-        query = query.or(`title.ilike.%${escaped}%,excerpt.ilike.%${escaped}%`);
-      }
-
-      const { data, count, error: qError } = await query;
-      if (cancelled) return;
-      // Plage au-delà du total (PostgREST PGRST103, HTTP 416) : page hors
-      // limite, donc 404, pas une panne.
-      if (qError && (qError as { code?: string }).code === "PGRST103") {
-        setResult({ key, articles: [], total: 0, error: false });
-      } else if (qError) {
-        setResult({ key, articles: [], total: 0, error: true });
-      } else {
-        setResult({ key, articles: (data as Article[]) || [], total: count || 0, error: false });
-      }
-    };
-
-    if (parsedPage === null) return () => { cancelled = true; };
-    void fetchArticles().catch(() => {
-      if (!cancelled) setResult({ key, articles: [], total: 0, error: true });
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeCategory, currentPage, urlSearch, parsedPage, retryTick]);
-
   const showVieLocale = activeCategory === "all" && !urlSearch.trim();
+  // Vitrine « Vie locale » : lue une fois, indépendante du numéro de page.
+  const { data: vieLocaleLoaded = null } = useQuery({
+    queryKey: ["news-vie-locale"],
+    enabled: showVieLocale,
+    queryFn: async (): Promise<Article[]> => {
+      try {
+        const nowIso = new Date().toISOString();
+        const { data, error: vError } = await supabase
+          .from("articles")
+          .select("id, title, slug, excerpt, cover_image_url, category, tags, city, region, author_name, published_at")
+          .eq("published", true)
+          .eq("category", "vie_locale")
+          .lte("published_at", nowIso)
+          .or("noindex.is.null,noindex.eq.false")
+          .order("published_at", { ascending: false })
+          .order("id", { ascending: false })
+          .limit(3);
+        // Vitrine facultative : une panne la masque sans bloquer la page.
+        return vError ? [] : ((data as Article[]) || []);
+      } catch {
+        return [];
+      }
+    },
+  });
   const vieLoaded = vieLocaleLoaded !== null;
-  useEffect(() => {
-    if (!showVieLocale || vieLoaded) return;
-    let cancelled = false;
-    (async () => {
-      const nowIso = new Date().toISOString();
-      const { data, error: vError } = await supabase
-        .from("articles")
-        .select("id, title, slug, excerpt, cover_image_url, category, tags, city, region, author_name, published_at")
-        .eq("published", true)
-        .eq("category", "vie_locale")
-        .lte("published_at", nowIso)
-        .or("noindex.is.null,noindex.eq.false")
-        .order("published_at", { ascending: false })
-        .order("id", { ascending: false })
-        .limit(3);
-      if (cancelled) return;
-      // Vitrine facultative : une panne la masque sans bloquer la page.
-      setVieLocaleLoaded(vError ? [] : ((data as Article[]) || []));
-    })().catch(() => {
-      if (!cancelled) setVieLocaleLoaded([]);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [showVieLocale, vieLoaded]);
   const vieLocaleArticles = showVieLocale ? vieLocaleLoaded ?? [] : [];
 
   // Retour en haut à chaque changement de page.
@@ -221,31 +207,29 @@ export default function News() {
     if (typeof window !== "undefined") window.scrollTo({ top: 0 });
   }, [currentPage]);
 
-  // Fetch category counts once (only categories that have at least one article are shown)
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const nowIso = new Date().toISOString();
-      const { data } = await supabase
-        .from("articles")
-        .select("category")
-        .eq("published", true)
-        .lte("published_at", nowIso)
-        .or("noindex.is.null,noindex.eq.false");
-      if (cancelled || !data) return;
-      const counts: Record<string, number> = {};
-      (data as { category: string }[]).forEach((row) => {
-        if (!row.category) return;
-        counts[row.category] = (counts[row.category] || 0) + 1;
-      });
-      setCategoryCounts(counts);
-    })().catch(() => {
-      if (!cancelled) setCategoryCounts({});
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  // Category counts, read once (only categories that have at least one article are shown)
+  const { data: categoryCounts = EMPTY_COUNTS } = useQuery({
+    queryKey: ["news-category-counts"],
+    queryFn: async (): Promise<Record<string, number>> => {
+      try {
+        const nowIso = new Date().toISOString();
+        const { data } = await supabase
+          .from("articles")
+          .select("category")
+          .eq("published", true)
+          .lte("published_at", nowIso)
+          .or("noindex.is.null,noindex.eq.false");
+        const counts: Record<string, number> = {};
+        ((data ?? []) as { category: string }[]).forEach((row) => {
+          if (!row.category) return;
+          counts[row.category] = (counts[row.category] || 0) + 1;
+        });
+        return counts;
+      } catch {
+        return {};
+      }
+    },
+  });
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
   const pageList = useMemo(() => buildPageList(currentPage, totalPages), [currentPage, totalPages]);

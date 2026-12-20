@@ -41,7 +41,15 @@ describe("SSR-B, rendu serveur des pages publiques", () => {
   });
 
   it("les pages converties lisent leurs données par useQuery", () => {
-    for (const file of ["src/pages/BreedPage.tsx", "src/pages/ArticleDetail.tsx", "src/pages/AuthorPage.tsx"]) {
+    for (const file of [
+      "src/pages/BreedPage.tsx",
+      "src/pages/BreedsListing.tsx",
+      "src/pages/ArticleDetail.tsx",
+      "src/pages/AuthorPage.tsx",
+      "src/pages/News.tsx",
+      "src/pages/Sorties.tsx",
+      "src/pages/EntraideHub.tsx",
+    ]) {
       expect(read(file)).toContain("useQuery(");
     }
   });
@@ -56,6 +64,27 @@ describe("SSR-B, rendu serveur des pages publiques", () => {
     expect(sit).toContain("loadSitBundle(param!, null)");
     // La mesure d'ouverture de fiche part aussi quand la fiche vient du serveur.
     expect(sit).toContain('fireSitView(serverBundle.sit.id, "anonymous")');
+  });
+});
+
+describe("SSR-B, largeur d'écran, allure et drapeaux pendant le premier rendu", () => {
+  it("useIsMobile part de la valeur devinée par le serveur, les robots reçoivent la variante ordinateur", () => {
+    expect(read("src/hooks/use-mobile.tsx")).toContain("initialIsMobile(MOBILE_BREAKPOINT)");
+    const server = read("src/server.ts");
+    expect(server).toContain("guessMobile(request)");
+    expect(server).toContain("CRAWLER_RE.test(ua)) return false");
+    expect(read("src/routes/__root.tsx")).toContain("markHydrationDone()");
+  });
+
+  it("l'allure servie à tous est posée dès le HTML", () => {
+    expect(read("src/routes/__root.tsx")).toContain('data-look={LOOK_LIVE ? "pinceau" : undefined}');
+    expect(read("src/lib/lookPreview.ts")).toContain('if (typeof document === "undefined") return LOOK_LIVE;');
+  });
+
+  it("un drapeau de fonctionnalité est lu par le serveur pendant le rendu", () => {
+    const flag = read("src/hooks/useFeatureFlag.ts");
+    expect(flag).toContain('queryKey: ["feature-flag", key]');
+    expect(flag).toContain('enabled: typeof window === "undefined" && !!contextClient');
   });
 });
 

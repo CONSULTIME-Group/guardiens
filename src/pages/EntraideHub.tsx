@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -156,14 +157,14 @@ interface MemberProfile {
   available_for_help: boolean;
 }
 
+const EMPTY_NEEDS: EntraideNeed[] = [];
+const EMPTY_HELPERS: PublicHelper[] = [];
+
 const EntraideHub = () => {
   const { isAuthenticated, user } = useAuth();
   const { enabled: outingsOn } = useOutingsEnabled();
   const { canApplyMissions } = useAccessLevel();
   const navigate = useNavigate();
-  const [needs, setNeeds] = useState<EntraideNeed[]>([]);
-  const [helpers, setHelpers] = useState<PublicHelper[]>([]);
-  const [loading, setLoading] = useState(true);
   const [city, setCity] = useState("");
   const [searchedOrigin, setSearchedOrigin] = useState<Origin>(null);
   const [searchedCity, setSearchedCity] = useState<string | null>(null);
@@ -187,11 +188,11 @@ const EntraideHub = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [placeOpen, setPlaceOpen] = useState(false);
   const radiusKm = useMutualAidRadiusKm(!isAuthenticated ? false : profileLoaded ? profile?.available_for_help === true : null);
-  const [counts, setCounts] = useState<Map<string, { given_count: number | null; received_count: number | null }>>(new Map());
-  const [badges, setBadges] = useState<Map<string, MissionBadgeRow[]>>(new Map());
 
-  useEffect(() => {
-    const load = async () => {
+  // Lot SSR-B : lecture par useQuery (la meme pour tous les visiteurs), rendue par le serveur.
+  const { data: hubData, isPending: loading } = useQuery({
+    queryKey: ["entraide-hub"],
+    queryFn: async (): Promise<{ needs: EntraideNeed[]; helpers: PublicHelper[] }> => {
       const [needsResult, helpersResult, countsResult] = await Promise.all([
         supabase.from("public_small_missions").select("id, user_id, slug, title, description, city, category, date_needed, end_date, latitude, longitude, photos, sit_mode").eq("status", "open").eq("mission_type", "besoin").order("created_at", { ascending: false }),
         supabase.from("public_helpers").select("id, first_name, avatar_url, city, latitude_approx, longitude_approx, helps_with, competences, last_active_on"),
@@ -214,15 +215,17 @@ const EntraideHub = () => {
         const { data: authorRows } = await supabase.from("public_profiles").select("id, first_name, avatar_url").in("id", authorIds);
         for (const row of authorRows || []) if (row.id) authors.set(row.id, { avatar_url: row.avatar_url, first_name: row.first_name });
       }
-      setNeeds(openNeeds.map((row) => {
-        const author = row.user_id ? authors.get(row.user_id) : undefined;
-        return { ...row, response_count: responseCounts.get(row.id) || 0, author_avatar_url: author?.avatar_url ?? null, author_first_name: author?.first_name ?? null };
-      }) as EntraideNeed[]);
-      setHelpers((helpersResult.data || []).flatMap((row) => row.id && row.first_name ? [{ ...row, id: row.id, first_name: row.first_name }] : []) as PublicHelper[]);
-      setLoading(false);
-    };
-    void load();
-  }, []);
+      return {
+        needs: openNeeds.map((row) => {
+          const author = row.user_id ? authors.get(row.user_id) : undefined;
+          return { ...row, response_count: responseCounts.get(row.id) || 0, author_avatar_url: author?.avatar_url ?? null, author_first_name: author?.first_name ?? null };
+        }) as EntraideNeed[],
+        helpers: (helpersResult.data || []).flatMap((row) => row.id && row.first_name ? [{ ...row, id: row.id, first_name: row.first_name }] : []) as PublicHelper[],
+      };
+    },
+  });
+  const needs = hubData?.needs ?? EMPTY_NEEDS;
+  const helpers = hubData?.helpers ?? EMPTY_HELPERS;
 
   // Membre connecté : origine et réponses déjà données, deux lectures.
   useEffect(() => {
@@ -277,26 +280,30 @@ const EntraideHub = () => {
 
   // Compteurs et écussons des personnes affichées, une requête groupée chacune.
   const visibleHelperIds = useMemo(() => visibleHelpers.map((helper) => helper.id).join(","), [visibleHelpers]);
-  useEffect(() => {
-    const ids = visibleHelperIds ? visibleHelperIds.split(",") : [];
-    if (ids.length === 0) return;
-    let cancelled = false;
-    const load = async () => {
+  const { data: helperExtras } = useQuery({
+    queryKey: ["entraide-hub-helper-extras", visibleHelperIds],
+    enabled: visibleHelperIds.length > 0,
+    queryFn: async () => {
+      const ids = visibleHelperIds.split(",");
       const [countsResult, badgesResult] = await Promise.all([
         supabase.from("public_help_counts").select("user_id, given_count, received_count").in("user_id", ids),
         supabase.from("profile_mission_badges" as never).select("user_id, badge_key, earned_count, last_earned_at").in("user_id", ids),
       ]);
-      if (cancelled) return;
-      setCounts(new Map((countsResult.data || []).map((row) => [row.user_id as string, { given_count: row.given_count, received_count: row.received_count }])));
-      const grouped = new Map<string, MissionBadgeRow[]>();
-      for (const row of (badgesResult.data || []) as unknown as (MissionBadgeRow & { user_id: string })[]) {
-        grouped.set(row.user_id, [...(grouped.get(row.user_id) || []), row]);
-      }
-      setBadges(grouped);
-    };
-    void load();
-    return () => { cancelled = true; };
-  }, [visibleHelperIds]);
+      return {
+        counts: (countsResult.data || []).map((row) => ({ user_id: row.user_id as string, given_count: row.given_count, received_count: row.received_count })),
+        badges: (badgesResult.data || []) as unknown as (MissionBadgeRow & { user_id: string })[],
+      };
+    },
+  });
+  const counts = useMemo(
+    () => new Map((helperExtras?.counts ?? []).map((row) => [row.user_id, { given_count: row.given_count, received_count: row.received_count }])),
+    [helperExtras],
+  );
+  const badges = useMemo(() => {
+    const grouped = new Map<string, MissionBadgeRow[]>();
+    for (const row of helperExtras?.badges ?? []) grouped.set(row.user_id, [...(grouped.get(row.user_id) || []), row]);
+    return grouped;
+  }, [helperExtras]);
 
   // Lot E4 : besoins proches d'abord, les autres repliés sous « Plus loin ».
   const nearNeeds = useMemo(

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
@@ -20,6 +21,8 @@ import { capitalizeFirstName } from "@/lib/displayName";
 import { trackEvent } from "@/lib/analytics";
 import { SECTION_OG_IMAGES } from "@/data/siteConstants";
 
+const EMPTY_OUTINGS: PublicOuting[] = [];
+
 /** Lot SORT1 : onglet Sorties de la rubrique « Entraide & sorties ». */
 const Sorties = () => {
   // Lot LIS12 : au téléphone avec l'allure, idées, pourquoi et articles repliés.
@@ -27,25 +30,22 @@ const Sorties = () => {
   const { enabled, loading: gateLoading, preview } = useOutingsEnabled();
   const { user, isAuthenticated } = useAuth();
   const { data: profile } = useMyProfile(user?.id);
-  const [outings, setOutings] = useState<PublicOuting[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  // Lot SSR-B : lecture par useQuery, rendue par le serveur.
+  const { data: outingsResult, isPending } = useQuery({
+    queryKey: ["upcoming-outings"],
+    enabled,
+    queryFn: () => fetchUpcomingOutings(),
+  });
+  const outings = outingsResult?.data ?? EMPTY_OUTINGS;
+  const loading = enabled && isPending;
+  const failed = !!outingsResult?.error;
   const [category, setCategory] = useState<OutingCategory | "all">("all");
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
-    setLoading(true);
-    fetchUpcomingOutings().then(({ data, error }) => {
-      if (cancelled) return;
-      setOutings(data);
-      setFailed(!!error);
-      setLoading(false);
-      if (!error) trackEvent("outings_list_viewed", { metadata: { count: data.length } });
-    });
-    return () => { cancelled = true; };
-  }, [enabled]);
+    if (!outingsResult || outingsResult.error) return;
+    trackEvent("outings_list_viewed", { metadata: { count: outingsResult.data.length } });
+  }, [outingsResult]);
 
   const memberCity = capitalizeFirstName(profile?.city) || null;
   const memberPostal = profile?.postal_code || "";

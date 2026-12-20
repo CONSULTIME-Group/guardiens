@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import LookFold from "@/components/look/LookFold";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -24,23 +25,27 @@ const CANONICAL = "https://guardiens.fr/races";
 const breedSlug = (b: Pick<BreedListingEntry, "species" | "breed">) =>
   `${b.species.toLowerCase()}-${slugify(b.breed)}`;
 
+const EMPTY_BREEDS: BreedListingEntry[] = [];
+
 const BreedsListing = () => {
   // Lot LIS13 (14/12/2026, lot C « À lire ») : 12,4 écrans mesurés. Au téléphone, une espèce par
   // ligne repliée ; une recherche ou une espèce choisie affiche les fiches directement.
   const lookPhone = useIsMobile() && isLookOn();
   const { t } = useTranslation();
-  const [breeds, setBreeds] = useState<BreedListingEntry[]>([]);
+  // Lot SSR-B : lecture par useQuery, rendue par le serveur.
+  const { data: breeds = EMPTY_BREEDS } = useQuery({
+    queryKey: ["breeds-listing"],
+    queryFn: async (): Promise<BreedListingEntry[]> => {
+      const { data } = await supabase
+        .from("breed_profiles")
+        .select("species, breed, image_url, image_alt, difficulty_level")
+        .order("species")
+        .order("breed");
+      return (data as BreedListingEntry[]) || [];
+    },
+  });
   const [query, setQuery] = useState("");
   const [speciesFilter, setSpeciesFilter] = useState<string>("all");
-
-  useEffect(() => {
-    supabase
-      .from("breed_profiles")
-      .select("species, breed, image_url, image_alt, difficulty_level")
-      .order("species")
-      .order("breed")
-      .then(({ data }) => setBreeds((data as BreedListingEntry[]) || []));
-  }, []);
 
   // Doublons fusionnés exclus (gris du gabon, jack russel) : une seule
   // entrée visible par animal.
