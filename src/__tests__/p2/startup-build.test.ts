@@ -66,12 +66,17 @@ beforeAll(() => {
   clientDir = clientOf(dir)!;
   const manifest = readFileSync(join(dir, "server", manifestFile(dir)!), "utf8");
   // Première liste `preloads` du manifeste : celle de la racine, chargée par toutes les pages.
+  // Le manifeste est écrit en clair (build local) ou minifié (publication Lovable,
+  // LOVABLE_SERVER_MINIFY : liste en une chaîne entre accents graves). On lit donc les chemins
+  // .js entre « preloads: » et la fin du bloc de la racine, quelle que soit la ponctuation.
   const rootBlock = manifest.slice(manifest.indexOf("__root__"));
-  const list = rootBlock.match(/preloads:\s*\[([^\]]*)\]/)?.[1] ?? "";
-  rootPreloads = [...list.matchAll(/"(\/[^"]+\.js)"/g)].map((m) => m[1]);
+  const afterPreloads = rootBlock.slice(rootBlock.indexOf("preloads:") + "preloads:".length);
+  const ends = [afterPreloads.indexOf("scripts:"), afterPreloads.indexOf("}")].filter((i) => i >= 0);
+  const list = afterPreloads.slice(0, ends.length ? Math.min(...ends) : 0);
+  rootPreloads = [...list.matchAll(/\/[^\s"'`,[\]]+?\.js/g)].map((m) => m[0]);
   // L'entrée est le script module de la racine (son nom varie selon l'environnement de build).
   entryFile =
-    rootBlock.match(/scripts:\s*\[[^\]]*?src:\s*"([^"]+\.js)"/)?.[1] ??
+    rootBlock.match(/scripts:\s*\[[^\]]*?src:\s*["'`]([^"'`]+\.js)/)?.[1] ??
     rootPreloads.find((p) => /\/index-[^/]+\.js$/.test(p)) ??
     "";
   rootCode = rootPreloads.map((p) => readFileSync(fileOf(p), "utf8")).join("\n");
