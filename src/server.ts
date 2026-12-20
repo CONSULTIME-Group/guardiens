@@ -125,10 +125,21 @@ function guessMobile(request: Request): boolean {
   return /Mobi|iPhone|iPod|Android.+Mobile/i.test(ua);
 }
 
+/**
+ * Domaine d'aperçu (pages en noindex). Constat du 20/12/2026 en production : l'hébergement
+ * Lovable remplace x-forwarded-host par guardiens.lovable.app, l'ancienne règle « tout
+ * .lovable.app » mettait donc tout guardiens.fr en noindex dans le HTML du serveur. Seuls les
+ * domaines d'aperçu de l'éditeur comptent : preview--…, id-preview--…, *.lovableproject.com.
+ */
+export function isPreviewHost(host: string): boolean {
+  const h = host.toLowerCase().split(":")[0];
+  return /^(?:id-)?preview--[^.]+\.lovable\.app$/.test(h) || /\.lovableproject\.com$/.test(h);
+}
+
 async function renderDocument(handler: ServerEntry, request: Request, env: unknown, ctx: unknown): Promise<Response> {
   const url = new URL(request.url);
   const host = request.headers.get("x-forwarded-host") ?? url.host;
-  const store: SsrStore = { previewHost: /\.lovable\.app$/i.test(host), mobile: guessMobile(request) };
+  const store: SsrStore = { previewHost: isPreviewHost(host), mobile: guessMobile(request) };
   const attempted = new Set<string>();
   let response: Response | undefined;
   let html = "";
