@@ -112,6 +112,7 @@ describe("perf8, tout appel de traduction vise un espace écrit dans son fichier
     const preload = readFileSync("scripts/vite-plugin-route-preload.mjs", "utf8");
     expect(preload).not.toMatch(/common\.json/);
     const cfg = readFileSync("vite.config.ts", "utf8");
-    expect(cfg).toMatch(/plugins: \[\s*\/\/[^\n]*\n\s*i18nNamespacesPlugin\(\),/);
+    // Lot SSR (20/12/2026) : configuration passée par le cadre, le greffon reste branché.
+    expect(cfg).toMatch(/plugins: \[i18nNamespacesPlugin\(\)\]/);
   });
 });

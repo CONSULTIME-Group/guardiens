@@ -126,7 +126,11 @@ describe("chargement et relais (lot perf 4)", () => {
     expect(plugin).toMatch(/script\.replace\(\/\\n\/g, ""\) \+ "\\n    " \+ sit \+ "\\n    " \+ city \+ "\\n    " \+ bootInlineScript\(boot\) \+ "\\n    " \+ html\.slice\(at\)/);
     expect(plugin).not.toMatch(/emitFile/);
     const cfg = readFileSync("vite.config.ts", "utf8");
-    expect(cfg.indexOf("listingsPrefetchPlugin(),")).toBeLessThan(cfg.indexOf("routePreloadPlugin(),"));
+    // Lot SSR (20/12/2026) : plus de index.html à compléter au build. Le premier affichage vient
+    // du rendu serveur (src/server.ts), les greffons d'écriture dans la page sont débranchés.
+    expect(cfg).not.toContain("listingsPrefetchPlugin");
+    expect(cfg).not.toContain("routePreloadPlugin");
+    expect(readFileSync("src/server.ts", "utf8")).toContain("__GUARDIENS_SSR__");
   });
 
   it("la vraie page retire le premier affichage", () => {

@@ -48,16 +48,13 @@ describe("entrée du site allégée (lot perf 6)", () => {
     expect(sitDetail).not.toContain("@/components/sits/views/SitterSitView");
   });
 
-  it("build : groupes hors de l'entrée, icônes avec leurs pages, React Router en version de production", () => {
+  it("build : le découpage revient au cadre, aucun groupe écrit à la main", () => {
+    // Lot SSR (20/12/2026) : TanStack Start découpe par route et précharge par page. Les groupes
+    // manuels de l'ancien build (vendor-base, vendor-react) n'existent plus ; le poids de l'entrée
+    // reste mesuré sur le vrai build par src/__tests__/p2/startup-build.test.ts.
     const cfg = read("vite.config.ts");
-    expect(cfg).not.toMatch(/return "vendor-ui"/);
-    expect(cfg).not.toMatch(/return "vendor-icons"/);
-    // Dépendances de l'entrée nommées avant tout groupe de pages.
-    expect(cfg.indexOf('return "vendor-base"')).toBeGreaterThan(0);
-    expect(cfg.indexOf('return "vendor-base"')).toBeLessThan(cfg.indexOf("lazyVendorFamily(p, match)"));
-    expect(cfg).toMatch(/if \(match\("lucide-react"\)\) return;/);
-    expect(cfg).toMatch(/\\0commonjsHelpers"\)\) return "vendor-react"/);
-    expect(cfg).not.toMatch(/\(accordion\|alert\|alert-dialog/);
-    expect(cfg).toMatch(/react-router\/dist\/production\/index\.mjs/);
+    expect(cfg).not.toMatch(/manualChunks/);
+    expect(cfg).not.toMatch(/return "vendor-/);
+    expect(cfg).toContain("@lovable.dev/vite-tanstack-config");
   });
 });

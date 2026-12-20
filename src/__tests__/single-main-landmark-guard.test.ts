@@ -1,3 +1,4 @@
+import { legacyAppSource } from "@/test/legacyAppSource";
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, extname, join, normalize } from "node:path";
@@ -22,7 +23,7 @@ const resolveSourcePath = (specifier: string): string => {
 };
 
 const getShellMountedPages = (): string[] => {
-  const app = readFileSync(APP_PATH, "utf8");
+  const app = legacyAppSource();
   const imports = new Map<string, string>();
   const lazyImportPattern = /const\s+(\w+)\s*=\s*lazy\(\s*\(\)\s*=>\s*import\(["']([^"']+)["']\)/g;
   for (const match of app.matchAll(lazyImportPattern)) imports.set(match[1], match[2]);

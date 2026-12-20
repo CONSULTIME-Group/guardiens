@@ -222,7 +222,7 @@ export async function buildBootListings(root) {
     format: "iife",
     target: ["es2019"],
     platform: "browser",
-    tsconfig: path.join(root, "tsconfig.app.json"),
+    tsconfig: path.join(root, "tsconfig.json"),
     define: { __BOOT_TEXTS__: JSON.stringify(bootTexts(dict)), __BOOT_SIT_TEXTS__: JSON.stringify(bootSitTexts(dict)) },
     legalComments: "none",
   });
