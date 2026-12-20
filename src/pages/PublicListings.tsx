@@ -2,7 +2,12 @@
 // Réutilise le moteur de recherche complet (SearchSitter), filtres,
 // département/ville/critères + carte live, mais dans un shell public
 // (header + footer), sans la sidebar dashboard.
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { handOverListingsSeed, useListingsSeed } from "@/lib/listingsSeed";
+import { BOOT_VISIBLE, bootCardHtml, buildBootModel } from "@/boot/bootListingsView";
+import { itemListPlace, itemListSpecies } from "@/lib/itemListFacts";
+import { parisTodayIso } from "@/lib/sitSearchRules";
 import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import PageMeta from "@/components/PageMeta";
@@ -37,32 +42,50 @@ export default function PublicListings() {
   const [listState, setListState] = useState<ShownListState | null>(null);
   const onListChange = useCallback((s: ShownListState) => setListState(s), []);
   const listError = listState?.status === "error";
-  const shownAll = listState?.status === "ready" ? listState.items : [];
+  // Lot SSR-D (20/12/2026) : annonces lues par le serveur. Tant que la recherche du navigateur
+  // n'a pas rendu ses cartes, la page montre celles-ci (cartes, compteurs, ItemList) : le HTML
+  // servi porte la liste, pour un moteur comme pour un visiteur.
+  const { seed, readAt } = useListingsSeed();
+  const seedModel = useMemo(() => (seed ? buildBootModel(seed, parisTodayIso()) : null), [seed]);
+  const seedPending = !listState || listState.status === "loading";
+  const seedShown = useMemo(() => (seedModel?.active ?? []).slice(0, BOOT_VISIBLE), [seedModel]);
+  const seedCardsHtml = useMemo(() => {
+    if (seedShown.length === 0) return undefined;
+    const today = parisTodayIso();
+    return seedShown.map((s, i) => bootCardHtml(s, i, today)).join("");
+  }, [seedShown]);
+  const seedItems = useMemo<ShownListState["items"]>(
+    () => seedShown.map((s: any) => ({ id: s.id, path: `/annonces/${encodeURIComponent(s.slug || s.id)}`, title: s.title ?? null, place: itemListPlace(s), species: itemListSpecies(s) })),
+    [seedShown],
+  );
+  // Remise à la recherche avant sa première lecture (elle part dans un effet, après ce rendu).
+  useState(() => handOverListingsSeed(seed, readAt));
+  const shownAll = listState?.status === "ready" ? listState.items : seedPending ? seedItems : [];
   // Lot RCH10 (30/11/2026) : l'ItemList ne cite que les fiches indexables, même
   // règle de richesse que la fiche et le sitemap (src/lib/sitIndexability) :
   // une fiche en noindex citée dans la liste envoyait un signal contradictoire.
   // null = lecture en cours ; en cas d'échec, la liste reste entière.
   const shownIdsKey = shownAll.map((s) => s.id ?? "").join(",");
-  const [rich, setRich] = useState<{ key: string; ids: Set<string> } | null>(null);
-  useEffect(() => {
-    const ids = shownAll.map((s) => s.id).filter((v): v is string => !!v);
-    if (ids.length === 0) { setRich({ key: shownIdsKey, ids: new Set() }); return; }
-    let cancelled = false;
-    (async () => {
-      let keep = new Set(ids);
+  // Lot SSR-D : lecture par useQuery, le serveur l'exécute aussi (ItemList dans le HTML).
+  const { data: richIds } = useQuery({
+    queryKey: ["annonces-rich", shownIdsKey],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<string[]> => {
+      const ids = shownAll.map((s) => s.id).filter((v): v is string => !!v);
+      if (ids.length === 0) return [];
       try {
         const { data, error } = await supabase
           .from("sits")
           .select("id, title, owner_message, daily_routine, specific_expectations")
           .in("id", ids);
         if (error) throw error;
-        keep = new Set((data || []).filter((r: any) => isSitRichEnough(r)).map((r: any) => r.id as string));
-      } catch { /* liste entière */ }
-      if (!cancelled) setRich({ key: shownIdsKey, ids: keep });
-    })();
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownIdsKey]);
+        return (data || []).filter((r: any) => isSitRichEnough(r)).map((r: any) => r.id as string);
+      } catch {
+        return ids; // liste entière
+      }
+    },
+  });
+  const rich = useMemo(() => (richIds ? { key: shownIdsKey, ids: new Set(richIds) } : null), [richIds, shownIdsKey]);
   // La liste n'est prête qu'avec le tri de richesse de ces cartes-là, jamais
   // celui d'une liste précédente (prérendu).
   const richCurrent = rich && rich.key === shownIdsKey ? rich.ids : null;
@@ -72,12 +95,12 @@ export default function PublicListings() {
   // saut de la page à son arrivée, lot perf 4).
   // Lot perf 4 : compteurs du premier affichage, s'il a eu lieu (visiteur).
   const [bootCounts] = useState(() => takeBootListingsCounts());
-  const [intlCount, setIntlCount] = useState<number | null | undefined>(bootCounts?.intlCount);
+  const [intlCount, setIntlCount] = useState<number | null | undefined>(bootCounts?.intlCount ?? seedModel?.intlCount);
   const intlPending = intlCount === undefined;
-  const [openCount, setOpenCount] = useState<number>(bootCounts?.openCount ?? 0);
-  const [citiesCount, setCitiesCount] = useState<number>(bootCounts?.citiesCount ?? 0);
+  const [openCount, setOpenCount] = useState<number>(bootCounts?.openCount ?? seedModel?.openCount ?? 0);
+  const [citiesCount, setCitiesCount] = useState<number>(bootCounts?.citiesCount ?? seedModel?.citiesCount ?? 0);
   // Lot RCH7 : ouvertes publiées depuis 7 jours (surtitre).
-  const [weekCount, setWeekCount] = useState<number>(bootCounts?.weekCount ?? 0);
+  const [weekCount, setWeekCount] = useState<number>(bootCounts?.weekCount ?? seedModel?.weekCount ?? 0);
 
   const TITLE = t("public_listings.meta_title");
   const DESCRIPTION = t("public_listings.meta_description");
@@ -285,7 +308,7 @@ export default function PublicListings() {
             </div>
           }
         >
-          <SearchSitter mode="public" onShownListChange={onListChange} />
+          <SearchSitter mode="public" onShownListChange={onListChange} seedCardsHtml={seedCardsHtml} />
         </Suspense>
 
         <PastListingsSection />

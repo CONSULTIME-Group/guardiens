@@ -195,6 +195,17 @@ const PageMeta = ({
       document.head
         .querySelectorAll('script[type="application/ld+json"][data-page-meta="true"]')
         .forEach((node) => retireHeadNode(node));
+      // Lot SSR-D (20/12/2026) : les blocs rendus par le serveur pour cette page (ceux de PageMeta,
+      // transmis dans la charge utile) sont neutralisés avant l'écriture, comme ceux dont le
+      // texte est celui d'un bloc à écrire. Sans cela, chaque bloc existait en double après
+      // l'hydratation (deux FAQPage, deux ItemList).
+      const canon = (text: string) => { try { return JSON.stringify(JSON.parse(text)); } catch { return text; } };
+      const known = new Set<string>(blocks.map((block) => JSON.stringify(block)));
+      const served = (window as { __GUARDIENS_SSR__?: { head?: { meta?: { jsonLd?: object[] } } } }).__GUARDIENS_SSR__?.head?.meta?.jsonLd ?? [];
+      served.forEach((block) => known.add(JSON.stringify(block)));
+      document.head
+        .querySelectorAll('script[type="application/ld+json"]:not([data-dom-owned])')
+        .forEach((node) => { if (known.has(canon(node.textContent ?? ""))) retireHeadNode(node); });
       blocks.forEach((block) => {
         const script = document.createElement("script");
         script.setAttribute("type", "application/ld+json");

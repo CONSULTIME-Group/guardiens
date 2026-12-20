@@ -185,6 +185,11 @@ interface SearchSitterProps {
    * Permet à /annonces d'aligner sa liste JSON-LD sur les cartes visibles.
    */
   onShownListChange?: (state: ShownListState) => void;
+  /**
+   * Lot SSR-D (20/12/2026) : cartes des annonces lues par le serveur (HTML de bootCardHtml),
+   * montrées à la place des formes d'attente tant que la première recherche n'a pas abouti.
+   */
+  seedCardsHtml?: string;
 }
 
 export type ShownListState = {
@@ -193,7 +198,7 @@ export type ShownListState = {
   items: { id?: string; path: string; title: string | null; place?: string | null; species?: string | null }[];
 };
 
-const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProps = {}) => {
+const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: SearchSitterProps = {}) => {
   const isPublic = mode === "public";
  const { user, loading: authLoading } = useAuth();
  const { hasAccess } = useSubscriptionAccess();
@@ -308,7 +313,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  const [resultCoords, setResultCoords] = useState<Map<string, { lat: number; lng: number }>>(new Map());
  // Lot H3 : annonces dont la carte attend ses coordonnées (recherche sans point).
  const deferredMapItemsRef = useRef<any[] | null>(null);
- const [loading, setLoading] = useState(false);
+ const [searching, setLoading] = useState(false);
  // Lot perf 19c : réserve des gardes ouvertes les plus proches hors du rayon.
  const [nearestPool, setNearestPool] = useState<any[]>([]);
  // Lot perf 19d : en rayon, le département de référence arrive après la liste ;
@@ -592,6 +597,9 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  // État courant des cartes réellement rendues, relayé au parent après
  // commit à chaque changement (Voir plus, filtre, nouvelle recherche).
  const [firstSearchSettled, setFirstSearchSettled] = useState(false);
+ // Lot SSR-D (20/12/2026) : avant la première recherche aboutie, la liste est en attente, jamais
+ // vide. Le rendu serveur s'arrête à cet état : il écrivait « Aucune annonce » dans le HTML.
+ const loading = searching || !firstSearchSettled;
 
  // Auto-search when filters change (debounced)
  const doSearch = useCallback(async () => {
@@ -2676,6 +2684,13 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
  >
  {searchError ? (
    <SearchErrorAlert message={searchError} onRetry={() => { void doSearch(); }} />
+ ) : loading && !refreshing && !firstSearchSettled && seedCardsHtml && tab === "sits" ? (
+  <div
+    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 lg:gap-x-8 gap-y-8 sm:gap-y-10"
+    data-testid="search-seed-cards"
+    suppressHydrationWarning
+    dangerouslySetInnerHTML={{ __html: seedCardsHtml }}
+  />
  ) : loading && !refreshing ? (
   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-6 sm:gap-y-10">
     {Array.from({ length: 6 }).map((_, i) => (

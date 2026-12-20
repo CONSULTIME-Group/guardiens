@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 const src = readFileSync("src/components/landing/LiveListingsStrip.tsx", "utf8");
-const skeleton = src.slice(src.indexOf("if (sitsLoading || loadingMissions || !outingReady) {"), src.indexOf("  return (\n    <section id=\"en-ce-moment\""));
+const skeleton = src.slice(src.indexOf("if (sitsLoading || loadingMissions || outingLoading) {"), src.indexOf("  return (\n    <section id=\"en-ce-moment\""));
 
 describe("perf 16, squelette de la vitrine de l'accueil", () => {
   it("même section, mêmes marges verticales que la vitrine chargée", () => {

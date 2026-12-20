@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useRecentPublishedSits } from "@/hooks/useRecentPublishedSits";
@@ -218,24 +219,24 @@ const OUTING_INVITATION: HomeListing = {
  * `profileOrigin` : ville du profil d'un membre connecté, qui sert seulement à
  * afficher la distance sans changer l'ordre de la vitrine nationale.
  */
+const NO_MISSIONS: HomeListing[] = [];
+
 export default function LiveListingsStrip({ origin = null, profileOrigin = null, isAuthenticated = false }: { origin?: HomeOrigin | null; profileOrigin?: HomeOrigin | null; isAuthenticated?: boolean }) {
   const { data: sits = [], isLoading: sitsLoading } = useRecentPublishedSits();
-  const [missions, setMissions] = useState<HomeListing[]>([]);
-  const [loadingMissions, setLoadingMissions] = useState(true);
-  const [outing, setOuting] = useState<HomeListing>(OUTING_INVITATION);
-  // La vitrine attend la lecture des sorties : une carte posée puis remplacée ferait clignoter la quatrième place.
-  const [outingReady, setOutingReady] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    // Une lecture en échec laisse la carte d'invitation en place.
-    void Promise.resolve().then(fetchUpcomingOutings).catch(() => ({ data: [] })).then(({ data }) => {
-      if (!active) return;
-      setOutingReady(true);
+  // Lot SSR-D (20/12/2026) : sorties et coups de main lus par useQuery, comme les gardes. Le
+  // serveur rend ainsi la vitrine et ses données structurées (ItemList) dans le HTML. La vitrine
+  // attend toujours les trois lectures : une carte posée puis remplacée ferait clignoter la
+  // quatrième place.
+  const { data: nextOuting = null, isLoading: outingLoading } = useQuery({
+    queryKey: ["home-next-outing"],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<HomeListing | null> => {
+      // Une lecture en échec laisse la carte d'invitation en place.
+      const { data } = await Promise.resolve().then(fetchUpcomingOutings).catch(() => ({ data: [] as Awaited<ReturnType<typeof fetchUpcomingOutings>>["data"] }));
       // La prochaine sortie où il reste une place.
       const next = data.find((o) => o.capacity > o.taken);
-      if (!next) return;
-      setOuting({
+      if (!next) return null;
+      return {
         id: next.id,
         kind: "sortie",
         title: next.title,
@@ -249,43 +250,41 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
         latitude: null,
         longitude: null,
         distance: null,
-      });
-    });
-    return () => { active = false; };
-  }, []);
+      };
+    },
+  });
+  const outing = nextOuting ?? OUTING_INVITATION;
 
-  useEffect(() => {
-    let active = true;
-    void supabase
-      .from("public_small_missions")
-      .select("id, slug, title, description, city, postal_code, date_needed, photos, latitude, longitude, created_at")
-      .eq("status", "open")
-      .eq("mission_type", "besoin")
-      .order("created_at", { ascending: false })
-      .limit(40)
-      .then(({ data }) => {
-        if (!active) return;
-        // Lot ES-S : la vitrine de l'accueil est publique, un besoin qui dit une détresse personnelle n'y figure pas.
-        setMissions((data ?? []).filter((mission) => visibleToPublic(mission, false)).map((mission) => ({
-          id: String(mission.id),
-          kind: "besoin",
-          title: mission.title || "Coup de main",
-          city: mission.city,
-          place: homeListingPlace({ city: mission.city, postalCode: mission.postal_code }),
-          date: mission.date_needed,
-          endDate: null,
-          photo: mission.photos?.[0] ?? null,
-          photoCount: (mission.photos ?? []).filter(Boolean).length,
-          createdAt: mission.created_at,
-          href: `/petites-missions/${mission.slug || mission.id}`,
-          latitude: mission.latitude,
-          longitude: mission.longitude,
-          distance: null,
-        })));
-        setLoadingMissions(false);
-      });
-    return () => { active = false; };
-  }, []);
+  const { data: missions = NO_MISSIONS, isLoading: loadingMissions } = useQuery({
+    queryKey: ["home-open-needs"],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<HomeListing[]> => {
+      const { data } = await supabase
+        .from("public_small_missions")
+        .select("id, slug, title, description, city, postal_code, date_needed, photos, latitude, longitude, created_at")
+        .eq("status", "open")
+        .eq("mission_type", "besoin")
+        .order("created_at", { ascending: false })
+        .limit(40);
+      // Lot ES-S : la vitrine de l'accueil est publique, un besoin qui dit une détresse personnelle n'y figure pas.
+      return (data ?? []).filter((mission) => visibleToPublic(mission, false)).map((mission) => ({
+        id: String(mission.id),
+        kind: "besoin" as const,
+        title: mission.title || "Coup de main",
+        city: mission.city,
+        place: homeListingPlace({ city: mission.city, postalCode: mission.postal_code }),
+        date: mission.date_needed,
+        endDate: null,
+        photo: mission.photos?.[0] ?? null,
+        photoCount: (mission.photos ?? []).filter(Boolean).length,
+        createdAt: mission.created_at,
+        href: `/petites-missions/${mission.slug || mission.id}`,
+        latitude: mission.latitude,
+        longitude: mission.longitude,
+        distance: null,
+      }));
+    },
+  });
 
   const listings = useMemo(() => {
     const guards: HomeListing[] = sits.map((sit) => ({
@@ -324,7 +323,7 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
     ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(date))
     : null;
 
-  if (sitsLoading || loadingMissions || !outingReady) {
+  if (sitsLoading || loadingMissions || outingLoading) {
     // Squelette à la même hauteur que la vitrine chargée (lot perf 16, 04/11/2026) :
     // un bandeau réduit à une barre poussait tout le reste de l'accueil (sommaire,
     // « Comment ça marche », pied de page) au moment de l'arrivée des annonces.
