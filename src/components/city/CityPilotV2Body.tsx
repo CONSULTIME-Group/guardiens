@@ -17,6 +17,7 @@ import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { trackEvent } from "@/lib/analytics";
 import { departmentIn } from "@/lib/departmentGrammar";
 import { wikimediaThumb } from "@/lib/wikimediaThumb";
+import CityPhotoCredit from "@/components/city/CityPhotoCredit";
 import { LEGAL_HOME_OWNER_ARTICLE_SLUG } from "@/components/articles/ArticleRenderer";
 import { cityAt, cityOf } from "@/lib/cityGrammar";
 import { pilotProofLine, type PilotGuide } from "@/data/cityPilotV2";
@@ -132,6 +133,7 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
             className="w-full h-48 md:h-72 object-cover rounded-2xl mt-8 shadow-sm"
           />
         )}
+        {cover && <CityPhotoCredit url={cover.original || cover.src} />}
       </section>
 
       {/* Gardiens */}

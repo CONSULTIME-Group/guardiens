@@ -6,6 +6,8 @@ import NotFound from "@/pages/NotFound";
 import { useQuery } from "@tanstack/react-query";
 import { takeCityPrefetch } from "@/lib/cityPrefetch";
 import { wikimediaThumb } from "@/lib/wikimediaThumb";
+import { wikimediaCredit } from "@/lib/wikimediaCredit";
+import CityPhotoCredit from "@/components/city/CityPhotoCredit";
 import { supabase } from "@/integrations/supabase/client";
 
 import { Button } from "@/components/ui/button";
@@ -986,8 +988,13 @@ const CityPage = () => {
                 }
                 img.style.display = "none";
               }}
-              className="w-full h-56 md:h-80 object-cover rounded-2xl mb-8 shadow-sm"
+              className="w-full h-56 md:h-80 object-cover rounded-2xl shadow-sm"
             />
+          )}
+          {dbPage.cover_image_url && (
+            wikimediaCredit(dbPage.cover_image_url)
+              ? <CityPhotoCredit url={dbPage.cover_image_url} className="mb-6" />
+              : <div className="mb-8" aria-hidden="true" />
           )}
           <h1 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-6">
             {dbPage.h1_title}
