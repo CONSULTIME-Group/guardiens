@@ -1,5 +1,6 @@
 import { travelZoneLabels, countryName } from "@/lib/travelZones";
-import { envLabel } from "@/lib/environments";
+import { envLabel, envPlaceLine } from "@/lib/environments";
+import { cardsForFacet } from "@/lib/keysCardInfo";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -1702,7 +1703,7 @@ export default function PublicSitterProfile() {
             identityVerified={!!profile?.identity_verified}
             grade={publicGrade}
             menagerie={isSitterFacet ? publicMenagerie : null}
-            cards={publicCards}
+            cards={cardsForFacet(publicCards, isSitterFacet ? "sitter" : activeTab === "entraide" ? "entraide" : "owner")}
             hasActiveSubscription={isSitterFacet && hasActiveSubscription}
             emergencyActive={isSitterFacet && emergencyActive}
             cta={heroCta}
@@ -2225,15 +2226,16 @@ export default function PublicSitterProfile() {
         // Lot de nuit (17/12/2026) : la variable locale portait le nom de la
         // fonction importée et se lisait elle-même avant d'exister (« Cannot access
         // before initialization » sur /gardiens/:id depuis RCH16).
-        const ownerEnvText = (ownerProfile?.environments ?? [])
-          .map((e) => envLabel(e))
-          .join(', ');
-        if (ownerEnvText || city) {
+        // Lot INF2 : le cadre en phrase (« En ville, près de la forêt »), la
+        // commune est déjà dans l'en-tête (« Habite à Lyon »). Sans cadre déclaré,
+        // pas de tuile : « Ville à Lyon » se lisait mal et répétait l'en-tête.
+        const ownerEnvLine = envPlaceLine(ownerProfile?.environments ?? []);
+        if (ownerEnvLine) {
           tiles.push({
             key: 'env',
             Icon: Home,
-            title: ownerEnvText && city ? `${ownerEnvText} à ${city}` : (ownerEnvText || (city as string)),
-            detail: null,
+            title: ownerEnvLine,
+            detail: 'Le cadre de la maison',
           });
         }
         if (profile?.created_at) {
@@ -2390,7 +2392,7 @@ export default function PublicSitterProfile() {
                         finished: { label: 'Terminée', style: 'bg-muted text-foreground/60' },
                         cancelled: { label: 'Annulée', style: 'bg-destructive/10 text-destructive' },
                         draft: { label: 'Brouillon', style: 'bg-muted text-foreground/40' },
-                        archived: { label: 'Archivée', style: 'bg-muted text-foreground/40' },
+                        archived: { label: 'Terminée', style: 'bg-muted text-foreground/40' },
                         pending: { label: 'En attente', style: 'bg-muted text-foreground/60' },
                       };
                       const s = statusMap[sit.status] ?? { label: sit.status, style: 'bg-muted text-foreground/40' };
@@ -2482,7 +2484,8 @@ export default function PublicSitterProfile() {
 
                           </div>
                           <span className="text-xs font-medium px-2.5 py-1 rounded-full shrink-0 font-body whitespace-nowrap bg-muted text-foreground/60">
-                            Archivée
+                            {/* Lot INF2 : le mot de la base se lisait comme « supprimée ». */}
+                            Terminée
                           </span>
                         </Link>
                       );

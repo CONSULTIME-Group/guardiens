@@ -8,6 +8,8 @@ import { formatFirstName } from "@/lib/formatFirstName";
 export interface PublicCard {
   code: string;
   titre: string;
+  /** keys_cards.famille (garder, recevoir, entraider, sortir, partager, constance). */
+  famille?: string | null;
   /** keys_cards.condition_text ; null tant que le catalogue n'est pas lu. */
   condition?: string | null;
 }
@@ -38,4 +40,21 @@ export function cardTriggerLabel(card: PublicCard): string {
 /** Fusionne les cartes d'un profil et le catalogue (code vers condition). */
 export function withCardConditions(cards: Array<{ code: string; titre: string }>, catalog: Record<string, string> | null | undefined): PublicCard[] {
   return cards.map((c) => ({ ...c, condition: catalog?.[c.code] ?? null }));
+}
+
+/**
+ * Lot INF2 (20/12/2026) : familles de cartes montrées sur chaque onglet du
+ * profil. Une carte de gardien (« Les longues vacances ») s'affichait sous
+ * « Fait garder sa maison ». Partager et constance vont partout.
+ */
+export const CARD_FAMILIES_BY_FACET: Record<"sitter" | "owner" | "entraide", readonly string[]> = {
+  sitter: ["garder", "partager", "constance"],
+  owner: ["recevoir", "partager", "constance"],
+  entraide: ["entraider", "sortir", "partager", "constance"],
+};
+
+/** Cartes de l'onglet ; une carte sans famille connue reste visible partout. */
+export function cardsForFacet<T extends { famille?: string | null }>(cards: T[], facet: "sitter" | "owner" | "entraide"): T[] {
+  const allowed = CARD_FAMILIES_BY_FACET[facet];
+  return cards.filter((c) => !c.famille || allowed.includes(c.famille));
 }
