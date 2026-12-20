@@ -23,18 +23,29 @@ const ROOT_PRELOAD_MAX_FILES = 32;
 const ROOT_PRELOAD_MAX_BYTES = 880 * 1024;
 const ENTRY_MAX_BYTES = 390 * 1024;
 
-let dir = process.env.P2_BUILD_DIR ? resolve(process.env.P2_BUILD_DIR) : "";
+// Le build peut se trouver dans .output (build local, publicDir `public`) ou dans dist (build de
+// publication de Lovable, LOVABLE_SANDBOX : `dist/server` et `dist/client`). Constat du 20/12/2026 :
+// la garde cherchait seulement .output, relançait un build dans l'environnement de Lovable et
+// bloquait la publication.
+let dir = "";
+let clientDir = "";
 let rootPreloads: string[] = [];
 let rootCode = "";
 let allCode = "";
 
 const manifestFile = (d: string) =>
   existsSync(join(d, "server")) ? readdirSync(join(d, "server")).find((n) => n.startsWith("_tanstack-start-manifest")) : undefined;
-const size = (p: string) => statSync(join(dir, "public", p)).size;
+const clientOf = (d: string) => ["public", "client"].map((n) => join(d, n)).find((c) => existsSync(join(c, "assets")));
+const findBuild = () =>
+  [process.env.P2_BUILD_DIR, "dist", ".output"]
+    .filter((d): d is string => Boolean(d))
+    .map((d) => resolve(d))
+    .find((d) => manifestFile(d) && clientOf(d));
+const size = (p: string) => statSync(join(clientDir, p)).size;
 
 beforeAll(() => {
-  if (!dir || !manifestFile(dir)) {
-    dir = resolve(".output");
+  let found = findBuild();
+  if (!found) {
     execSync("npx vite build --logLevel error", {
       stdio: "ignore",
       timeout: 290_000,
@@ -42,13 +53,17 @@ beforeAll(() => {
       // développement (outils de diagnostic, entrée gonflée) et le test mesure un faux build.
       env: { ...process.env, NODE_ENV: "production" },
     });
+    found = findBuild();
   }
+  if (!found) throw new Error("Build introuvable : ni dist ni .output ne contiennent server/_tanstack-start-manifest et des fichiers navigateur.");
+  dir = found;
+  clientDir = clientOf(dir)!;
   const manifest = readFileSync(join(dir, "server", manifestFile(dir)!), "utf8");
   // Première liste `preloads` du manifeste : celle de la racine, chargée par toutes les pages.
   const list = manifest.slice(manifest.indexOf("__root__")).match(/preloads:\s*\[([^\]]*)\]/)?.[1] ?? "";
   rootPreloads = [...list.matchAll(/"(\/assets\/[^"]+\.js)"/g)].map((m) => m[1]);
-  rootCode = rootPreloads.map((p) => readFileSync(join(dir, "public", p), "utf8")).join("\n");
-  const assets = join(dir, "public", "assets");
+  rootCode = rootPreloads.map((p) => readFileSync(join(clientDir, p), "utf8")).join("\n");
+  const assets = join(clientDir, "assets");
   allCode = readdirSync(assets).filter((f) => f.endsWith(".js")).map((f) => readFileSync(join(assets, f), "utf8")).join("\n");
 }, 300_000);
 
