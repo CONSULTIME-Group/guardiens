@@ -4,6 +4,7 @@
  * plaît, go ») : la présentation se lit comme une lettre, le quotidien
  * déclaré tient dans une carte, chaque chiffre n'apparaît qu'une fois.
  */
+import { InfoBubble, BubbleText, BubbleTitle } from "@/components/keys/InfoBubble";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { avatarImageUrl } from "@/lib/storageImage";
@@ -83,7 +84,9 @@ export const SitterLetter = ({
 };
 
 /* ── Son quotidien : ce que le gardien a déclaré ──────────────────── */
-export type DailyRow = { label: string; chips?: string[]; text?: string; spots?: string[] };
+/** Lot INF1 : une gouache dit ce qu'elle montre (bulle au survol, au toucher, au clavier). */
+export type DailySpot = { src: string; label: string; detail?: string };
+export type DailyRow = { label: string; chips?: string[]; text?: string; spots?: DailySpot[] };
 
 export const SitterDailyCard = ({
   firstName,
@@ -114,11 +117,28 @@ export const SitterDailyCard = ({
             <dt className="text-[12.5px] font-semibold text-secondary">{r.label}</dt>
             <dd className="mt-1.5">
               {r.spots && r.spots.length > 0 && (
-                <span className="mb-1 flex items-center gap-1" aria-hidden="true">
+                <ul className="mb-1 flex items-center gap-1" aria-label={`${r.label}, en images`}>
                   {r.spots.map((s) => (
-                    <img key={s} src={s} alt="" width={34} height={34} loading="lazy" decoding="async" className="h-[34px] w-[34px] object-contain" />
+                    <li key={s.src}>
+                      <InfoBubble
+                        testId="daily-spot-bubble"
+                        trigger={
+                          <button
+                            type="button"
+                            aria-label={s.label}
+                            className="flex h-11 w-11 cursor-help items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            data-testid="daily-spot"
+                          >
+                            <img src={s.src} alt="" width={34} height={34} loading="lazy" decoding="async" className="h-[34px] w-[34px] object-contain" />
+                          </button>
+                        }
+                      >
+                        <BubbleTitle>{s.label}</BubbleTitle>
+                        {s.detail && <BubbleText>{s.detail}.</BubbleText>}
+                      </InfoBubble>
+                    </li>
                   ))}
-                </span>
+                </ul>
               )}
               {r.chips && r.chips.length > 0 ? (
                 <ul className="flex flex-wrap gap-1.5">

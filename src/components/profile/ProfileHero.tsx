@@ -18,6 +18,8 @@ import FavoriteButton from "@/components/shared/FavoriteButton";
 import ResponsivenessBadge from "@/components/profile/ResponsivenessBadge";
 import IdentityVerifiedMark from "@/components/profile/IdentityVerifiedMark";
 import { GradeBadgeOnPhoto, GradeLine } from "@/components/keys/GradeInfo";
+import { InfoBubble, BubbleText, BubbleTitle } from "@/components/keys/InfoBubble";
+import { cardInfoText, cardTriggerLabel, type PublicCard } from "@/lib/keysCardInfo";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { lastVisitLabel } from "@/lib/profileSignals";
@@ -71,8 +73,8 @@ export interface ProfileHeroProps {
   grade?: { level: number; commune: string | null } | null;
   /** Lot CLE4c : « N animaux gardés · N races » (member_menagerie_public). */
   menagerie?: { animals: number; breeds: number; since?: string | null } | null;
-  /** Lot CLE4b : cartes choisies par le membre, trois au plus (member_cards_public). */
-  cards?: Array<{ code: string; titre: string }>;
+  /** Lot CLE4b : cartes choisies par le membre, trois au plus (member_cards_public). Lot INF1 : avec leur condition. */
+  cards?: PublicCard[];
 }
 
 /** Faits de la ligne secondaire, purs et testables. */
@@ -89,8 +91,10 @@ export function heroFactLine(input: {
     : null;
   const sits = input.facet === "sitter" ? input.completedSits ?? 0 : 0;
   const visit = lastVisitLabel(input.lastSeenAt ?? null, input.now);
+  // Lot INF2 : côté propriétaire, l'ancienneté est dans la tuile « Membre depuis »
+  // sous le hero ; elle ne s'écrit plus deux fois.
   return [
-    sinceLabel ? `Membre depuis ${sinceLabel}` : null,
+    sinceLabel && input.facet !== "owner" ? `Membre depuis ${sinceLabel}` : null,
     sits > 0 ? `${sits} garde${sits > 1 ? "s réalisées" : " réalisée"}` : null,
     visit ? `Dernière visite ${visit}` : null,
   ].filter((x): x is string => !!x);
@@ -242,7 +246,7 @@ const ProfileHero = (p: ProfileHeroProps) => {
                 </span>
               )}
             </Button>
-            <GradeBadgeOnPhoto level={p.grade?.level} city={p.grade?.commune} />
+            <GradeBadgeOnPhoto level={p.grade?.level} city={p.grade?.commune} firstName={p.firstName} />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs uppercase text-secondary font-body font-semibold">{eyebrow}</p>
@@ -262,13 +266,36 @@ const ProfileHero = (p: ProfileHeroProps) => {
                 <p className="mt-1 text-[13.5px] font-semibold text-[#8A5D3B] font-body" data-testid="hero-menagerie">{menagerieLine}</p>
               )}
               {(p.cards?.length ?? 0) > 0 && (
-                <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Cartes choisies" data-testid="hero-cards">
-                  {p.cards!.slice(0, 3).map((c) => (
-                    <li key={c.code} className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D3BF] bg-[#F6EFE6] py-0.5 pl-1 pr-2.5 text-[12.5px] text-foreground">
-                      <img src={cardImage(c.code)} alt="" loading="lazy" width={400} height={400} className="h-6 w-6 object-contain" />
-                      {c.titre}
-                    </li>
-                  ))}
+                <ul className="mt-1.5 flex flex-wrap gap-x-1.5 gap-y-2" aria-label="Cartes choisies" data-testid="hero-cards">
+                  {p.cards!.slice(0, 3).map((c) => {
+                    // Lot INF1 : chaque carte dit comment elle se gagne (survol, toucher, clavier).
+                    const info = cardInfoText(c, p.firstName);
+                    return (
+                      <li key={c.code}>
+                        <InfoBubble
+                          testId={`hero-card-bubble-${c.code}`}
+                          trigger={
+                            <button
+                              type="button"
+                              aria-label={cardTriggerLabel(c)}
+                              className="relative inline-flex cursor-help items-center gap-1.5 rounded-full border border-[#E4D3BF] bg-[#F6EFE6] py-1 pl-1 pr-2.5 text-[12.5px] text-foreground hover:border-[#CDB596] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']"
+                              data-testid={`hero-card-${c.code}`}
+                            >
+                              <img src={cardImage(c.code)} alt="" loading="lazy" width={400} height={400} className="h-6 w-6 object-contain" />
+                              {c.titre}
+                            </button>
+                          }
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <img src={cardImage(c.code)} alt="" loading="lazy" width={400} height={400} className="h-9 w-9 shrink-0 rounded-md bg-background/95 object-contain p-0.5" />
+                            <BubbleTitle>{info.title}</BubbleTitle>
+                          </div>
+                          {info.condition && <BubbleText>{info.condition}</BubbleText>}
+                          <BubbleText>{info.line}</BubbleText>
+                        </InfoBubble>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
               {place && <p className="mt-1 text-[15px] text-foreground font-body" data-hero-place>{place}</p>}

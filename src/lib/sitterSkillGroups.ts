@@ -14,6 +14,9 @@ export interface SkillGroup {
   spot: SkillSpot;
 }
 
+/** Lot INF1 : groupes dont la gouache montre des animaux (« Animaux gardés » du profil). */
+export const ANIMAL_SPOT_GROUPS: ReadonlySet<SkillGroupKey> = new Set<SkillGroupKey>(["chats", "chiens", "ferme"]);
+
 interface Entry {
   /** Valeurs de compétences (competences + specialSkills). */
   skills?: string[];
@@ -155,4 +158,20 @@ export function skillsHeadline(animalTypes: string[] | null | undefined, hasSoin
   if (uniq.length === 0) return `Ce que ${firstName} fait volontiers.`;
   const joined = uniq.length === 1 ? uniq[0] : `${uniq.slice(0, -1).join(", ")} et ${uniq[uniq.length - 1]}`;
   return `${cap(joined)}${end}`;
+}
+
+/**
+ * Lot INF1 : gouaches de la ligne « Animaux gardés » du profil public. Seulement
+ * les groupes d'animaux (chats, chiens, ferme) ; « Tous les animaux » montre les
+ * trois. Le détail vient des savoir-faire déclarés, jamais inventé.
+ */
+export function animalSpotGroups(
+  groups: SkillGroup[],
+  animalTypes?: string[] | null,
+): Array<{ key: SkillGroupKey; label: string; spot: SkillSpot; detail: string }> {
+  const all = (animalTypes ?? []).some((a) => typeof a === "string" && a.trim().toLowerCase() === "tous");
+  const byKey = new Map(groups.filter((g) => ANIMAL_SPOT_GROUPS.has(g.key)).map((g) => [g.key, g] as const));
+  return GROUPS
+    .filter((g) => ANIMAL_SPOT_GROUPS.has(g.key) && (all || byKey.has(g.key)))
+    .map((g) => ({ key: g.key, label: g.label, spot: g.spot, detail: byKey.get(g.key)?.detail ?? "" }));
 }

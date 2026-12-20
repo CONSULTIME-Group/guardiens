@@ -45,8 +45,9 @@ describe("projection", () => {
 describe("composants", () => {
   it("la carte pose un point par commune de la métropole", () => {
     render(<FranceStampsMap stamps={[{ commune: "Lyon", lat: 45.76, lng: 4.83 }, { commune: "Écully", lat: 45.77, lng: 4.77 }]} />);
-    const img = screen.getByRole("img", { name: /2 communes marquées : Lyon, Écully/ });
-    expect(img.querySelectorAll("circle")).toHaveLength(2);
+    // Lot INF1 : la carte est un groupe, chaque point un bouton (point visible et zone de toucher).
+    const map = screen.getByRole("group", { name: /2 communes marquées : Lyon, Écully/ });
+    expect(map.querySelectorAll("circle[data-dot]")).toHaveLength(2);
   });
 
   it("« Ses timbres » absent sans timbre, présent avec la carte sinon", () => {
