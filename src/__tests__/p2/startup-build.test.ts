@@ -13,7 +13,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { execSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { MISSIONS_CITIES } from "@/data/missionsCityContent";
 import { MISSIONS_CITY_INDEX } from "@/data/missionsCityIndex";
 import * as siteRoutes from "@/data/siteRoutes";
@@ -41,7 +41,13 @@ const findBuild = () =>
     .filter((d): d is string => Boolean(d))
     .map((d) => resolve(d))
     .find((d) => manifestFile(d) && clientOf(d));
-const size = (p: string) => statSync(join(clientDir, p)).size;
+// Chemin d'un fichier du manifeste dans le dossier navigateur, quel que soit le préfixe d'adresse.
+const fileOf = (p: string) => {
+  const direct = join(clientDir, p);
+  return existsSync(direct) ? direct : join(clientDir, "assets", basename(p));
+};
+const size = (p: string) => statSync(fileOf(p)).size;
+let entryFile = "";
 
 beforeAll(() => {
   let found = findBuild();
@@ -60,9 +66,15 @@ beforeAll(() => {
   clientDir = clientOf(dir)!;
   const manifest = readFileSync(join(dir, "server", manifestFile(dir)!), "utf8");
   // Première liste `preloads` du manifeste : celle de la racine, chargée par toutes les pages.
-  const list = manifest.slice(manifest.indexOf("__root__")).match(/preloads:\s*\[([^\]]*)\]/)?.[1] ?? "";
-  rootPreloads = [...list.matchAll(/"(\/assets\/[^"]+\.js)"/g)].map((m) => m[1]);
-  rootCode = rootPreloads.map((p) => readFileSync(join(clientDir, p), "utf8")).join("\n");
+  const rootBlock = manifest.slice(manifest.indexOf("__root__"));
+  const list = rootBlock.match(/preloads:\s*\[([^\]]*)\]/)?.[1] ?? "";
+  rootPreloads = [...list.matchAll(/"(\/[^"]+\.js)"/g)].map((m) => m[1]);
+  // L'entrée est le script module de la racine (son nom varie selon l'environnement de build).
+  entryFile =
+    rootBlock.match(/scripts:\s*\[[^\]]*?src:\s*"([^"]+\.js)"/)?.[1] ??
+    rootPreloads.find((p) => /\/index-[^/]+\.js$/.test(p)) ??
+    "";
+  rootCode = rootPreloads.map((p) => readFileSync(fileOf(p), "utf8")).join("\n");
   const assets = join(clientDir, "assets");
   allCode = readdirSync(assets).filter((f) => f.endsWith(".js")).map((f) => readFileSync(join(assets, f), "utf8")).join("\n");
 }, 300_000);
@@ -70,12 +82,12 @@ beforeAll(() => {
 describe("P2, build de production", () => {
   it("la racine déclare ses fichiers de démarrage", () => {
     expect(rootPreloads.length).toBeGreaterThan(0);
-    expect(rootPreloads.some((p) => /\/index-[^/]+\.js$/.test(p))).toBe(true);
+    expect(entryFile, "script module de la racine introuvable dans le manifeste").not.toBe("");
   });
 
   it("fichier d'entrée sous le plafond constaté", () => {
-    const entry = rootPreloads.find((p) => /\/index-[^/]+\.js$/.test(p))!;
-    expect(size(entry), `entrée à ${size(entry)} octets`).toBeLessThanOrEqual(ENTRY_MAX_BYTES);
+    const entry = entryFile;
+    expect(size(entry), `entrée ${entry} à ${size(entry)} octets`).toBeLessThanOrEqual(ENTRY_MAX_BYTES);
   });
 
   it("démarrage : nombre et poids des fichiers chargés par toutes les pages", () => {
