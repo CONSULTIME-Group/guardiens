@@ -55,9 +55,12 @@ function forcedReload(request: Request): boolean {
   return /no-cache|no-store/i.test(request.headers.get("cache-control") ?? "") || /no-cache/i.test(request.headers.get("pragma") ?? "");
 }
 
-function stamped(response: Response, state: HtmlCacheState, ageSeconds?: number): Response {
+function stamped(response: Response, state: HtmlCacheState, ageSeconds?: number, why?: string): Response {
   const headers = new Headers(response.headers);
   headers.set("x-ssr-cache", state);
+  // Motif d'un rendu a neuf (forced, empty, expired, puis kept ou lost en diagnostic) : sert a
+  // lire, depuis un navigateur, pourquoi une page n'est pas sortie du cache.
+  if (why) headers.set("x-ssr-cache-why", why);
   if (ageSeconds !== undefined) headers.set("x-ssr-cache-age", String(ageSeconds));
   // L'entree gardee porte une duree longue pour l'API de cache : le navigateur, lui, revalide.
   headers.set("cache-control", "private, no-cache");
@@ -98,7 +101,9 @@ export async function withHtmlCache(
     return fresh;
   };
 
+  let why = "forced";
   if (!forcedReload(request)) {
+    why = "empty";
     let cached: Response | undefined;
     try {
       cached = await cache.match(new Request(key));
@@ -114,7 +119,18 @@ export async function withHtmlCache(
         waiter.waitUntil(renderAndStore().catch((error) => console.error("[ssr-cache] rafraichissement", error)));
         return stamped(cached, "stale", age);
       }
+      why = "expired";
     }
   }
-  return stamped(await renderAndStore(), "miss");
+  const fresh = await renderAndStore();
+  // Diagnostic a la demande (en-tete x-ssr-debug) : l'entree ecrite est-elle relue aussitot ?
+  // Certains hebergements exposent l'API de cache sans rien garder.
+  if (request.headers.has("x-ssr-debug")) {
+    try {
+      why += (await cache.match(new Request(key))) ? ",kept" : ",lost";
+    } catch {
+      why += ",error";
+    }
+  }
+  return stamped(fresh, "miss", undefined, why);
 }
