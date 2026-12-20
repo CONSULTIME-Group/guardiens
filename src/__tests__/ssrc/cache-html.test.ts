@@ -1,7 +1,7 @@
 /** Lot SSR-C (20/12/2026) : cache HTML court des pages publiques rendues par le serveur. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { HTML_CACHE_FRESH_SECONDS, HTML_CACHE_STALE_SECONDS, htmlCacheKey, withHtmlCache } from "@/lib/ssr/htmlCache.server";
+import { HTML_CACHE_FRESH_SECONDS, HTML_CACHE_STALE_SECONDS, MEMORY_MAX_ENTRIES, htmlCacheKey, resetHtmlCacheForTests, withHtmlCache } from "@/lib/ssr/htmlCache.server";
 
 const req = (path: string, headers: Record<string, string> = {}) => new Request(`https://guardiens.fr${path}`, { headers });
 const page = (text: string, extra: Record<string, string> = {}, status = 200) =>
@@ -12,6 +12,7 @@ let background: Promise<unknown>[];
 const ctx = { waitUntil: (p: Promise<unknown>) => { background.push(p); } };
 
 beforeEach(() => {
+  resetHtmlCacheForTests();
   entries = new Map();
   background = [];
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -118,17 +119,49 @@ describe("service depuis le cache", () => {
     expect(mobile.headers.get("x-ssr-cache")).toBe("miss");
     expect(await (await withHtmlCache(req("/tarifs"), false, ctx, async () => page("x"))).text()).toBe("ordinateur");
   });
-  it("sans API de cache ou page hors liste : rendu direct", async () => {
-    expect((await withHtmlCache(req("/dashboard"), false, ctx, async () => page("d"))).headers.get("x-ssr-cache")).toBe("bypass");
-    delete (globalThis as { caches?: unknown }).caches;
-    expect((await withHtmlCache(req("/tarifs"), false, ctx, async () => page("t"))).headers.get("x-ssr-cache")).toBe("off");
+  it("page hors liste : rendu direct ; page gardable : marquée pour un relais", async () => {
+    const off = await withHtmlCache(req("/dashboard"), false, ctx, async () => page("d"));
+    expect(off.headers.get("x-ssr-cache")).toBe("bypass");
+    expect(off.headers.has("x-ssr-cacheable")).toBe(false);
+    const on = await withHtmlCache(req("/tarifs"), true, ctx, async () => page("t"));
+    expect(on.headers.get("x-ssr-cacheable")).toBe(String(HTML_CACHE_FRESH_SECONDS));
+    expect(on.headers.get("x-ssr-variant")).toBe("m");
+    expect(on.headers.get("x-ssr-cache-store")).toBe("edge");
+    const partial = await withHtmlCache(req("/guides/x"), false, ctx, async () => page("p", { "x-ssr-failed": "1" }));
+    expect(partial.headers.has("x-ssr-cacheable")).toBe(false);
   });
-  it("une panne du cache laisse passer le rendu", async () => {
-    (globalThis as { caches?: unknown }).caches = { default: { match: async () => { throw new Error("panne"); }, put: async () => { throw new Error("panne"); } } };
+  it("sans API de cache : la mémoire du worker prend le relais", async () => {
+    delete (globalThis as { caches?: unknown }).caches;
+    const render = vi.fn(async () => page("t"));
+    expect((await withHtmlCache(req("/tarifs"), false, ctx, render)).headers.get("x-ssr-cache")).toBe("miss");
+    const second = await withHtmlCache(req("/tarifs"), false, ctx, render);
+    expect(second.headers.get("x-ssr-cache")).toBe("hit");
+    expect(second.headers.get("x-ssr-cache-store")).toBe("memory");
+    expect(await second.text()).toBe("t");
+    expect(render).toHaveBeenCalledTimes(1);
+  });
+  it("API de cache en panne (cas de l'hébergement Lovable) : bascule sur la mémoire, une seule alerte", async () => {
+    const match = vi.fn(async () => { throw new Error("panne"); });
+    (globalThis as { caches?: unknown }).caches = { default: { match, put: async () => { throw new Error("panne"); } } };
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await withHtmlCache(req("/tarifs"), false, ctx, async () => page("ok"));
-    expect(await res.text()).toBe("ok");
+    const render = vi.fn(async () => page("ok"));
+    const first = await withHtmlCache(req("/tarifs"), false, ctx, render);
+    expect(await first.text()).toBe("ok");
+    const second = await withHtmlCache(req("/tarifs"), false, ctx, render);
+    expect(second.headers.get("x-ssr-cache")).toBe("hit");
+    expect(second.headers.get("x-ssr-cache-store")).toBe("memory");
+    await withHtmlCache(req("/faq"), false, ctx, render);
+    expect(match).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
     spy.mockRestore();
+  });
+  it("mémoire bornée : la plus ancienne entrée sort la première", async () => {
+    delete (globalThis as { caches?: unknown }).caches;
+    for (let n = 0; n <= MEMORY_MAX_ENTRIES; n++) await withHtmlCache(req(`/guides/ville-${n}`), false, ctx, async () => page(`v${n}`));
+    const oldest = await withHtmlCache(req("/guides/ville-0"), false, ctx, async () => page("neuf"));
+    expect(oldest.headers.get("x-ssr-cache")).toBe("miss");
+    const recent = await withHtmlCache(req(`/guides/ville-${MEMORY_MAX_ENTRIES}`), false, ctx, async () => page("x"));
+    expect(recent.headers.get("x-ssr-cache")).toBe("hit");
   });
 });
 
