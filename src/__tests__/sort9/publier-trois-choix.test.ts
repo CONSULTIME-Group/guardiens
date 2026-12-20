@@ -41,9 +41,9 @@ describe("entrées", () => {
     expect(nav).not.toContain('"Publier une annonce"');
     expect(PUBLISH_PATH).toBe("/publier");
   });
-  it("téléphone : « Publier » du propriétaire mène au choix, le gardien garde ses disponibilités", () => {
+  it("téléphone : « Publier » mène au choix dans les deux espaces (lot PUB-R2)", () => {
     expect(bottomNavFab("/dashboard", true).to).toBe("/publier");
-    expect(bottomNavFab("/dashboard", false).label).toBe("Dispo");
+    expect(bottomNavFab("/dashboard", false).label).toBe("Publier");
     expect(bottomNavFab("/sorties", true).to).toBe("/sorties/proposer");
     expect(bottomNavFab("/petites-missions", false).to).toBe("/petites-missions/creer");
     expect(isFabHidden("/publier")).toBe(true);

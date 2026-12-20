@@ -1,5 +1,6 @@
 import { travelZoneLabels, countryName } from "@/lib/travelZones";
-import { envLabel } from "@/lib/environments";
+import { envLabel, envPlaceLine } from "@/lib/environments";
+import { cardsForFacet } from "@/lib/keysCardInfo";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -111,7 +112,7 @@ import { glanceItems as buildGlanceItems, lifestylePublicLabel, readProfileSourc
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { trackEvent } from "@/lib/analytics";
 import ProposeSitDialog from "@/components/sits/owner/ProposeSitDialog";
-import { groupSitterSkills } from "@/lib/sitterSkillGroups";
+import { animalSpotGroups, groupSitterSkills } from "@/lib/sitterSkillGroups";
 import { usePublicGrade } from "@/hooks/useKeysGrades";
 import { usePublicCards, usePublicMenagerie, usePublicStamps } from "@/hooks/useKeysRewards";
 import ProfileStamps from "@/components/keys/ProfileStamps";
@@ -1765,7 +1766,7 @@ export default function PublicSitterProfile() {
             identityVerified={!!profile?.identity_verified}
             grade={publicGrade}
             menagerie={isSitterFacet ? publicMenagerie : null}
-            cards={publicCards}
+            cards={cardsForFacet(publicCards, isSitterFacet ? "sitter" : activeTab === "entraide" ? "entraide" : "owner")}
             hasActiveSubscription={isSitterFacet && hasActiveSubscription}
             emergencyActive={isSitterFacet && emergencyActive}
             cta={heroCta}
@@ -1882,10 +1883,11 @@ export default function PublicSitterProfile() {
         const { groups: skillGroups } = groupSitterSkills({
           animalTypes, competences, specialSkills,
         });
-        const animalSpots = skillGroups
-          .map((g) => SPOTS[g.spot])
-          .filter((src, i, all): src is string => !!src && all.indexOf(src) === i)
-          .slice(0, 4);
+        // Lot INF1 : seules les gouaches d'animaux vont sous « Animaux gardés »
+        // (jardin, maison et soins se lisaient comme des animaux), chacune avec son nom.
+        const animalSpots = animalSpotGroups(skillGroups, animalTypes)
+          .map((g) => ({ src: SPOTS[g.spot], label: g.label, detail: g.detail || undefined }))
+          .filter((x): x is { src: string; label: string; detail: string | undefined } => !!x.src);
 
         // Avis
         const sortedSitterReviews = [...sitterRoleReviews].sort((a: any, b: any) =>
@@ -2287,15 +2289,16 @@ export default function PublicSitterProfile() {
         // Lot de nuit (17/12/2026) : la variable locale portait le nom de la
         // fonction importée et se lisait elle-même avant d'exister (« Cannot access
         // before initialization » sur /gardiens/:id depuis RCH16).
-        const ownerEnvText = (ownerProfile?.environments ?? [])
-          .map((e) => envLabel(e))
-          .join(', ');
-        if (ownerEnvText || city) {
+        // Lot INF2 : le cadre en phrase (« En ville, près de la forêt »), la
+        // commune est déjà dans l'en-tête (« Habite à Lyon »). Sans cadre déclaré,
+        // pas de tuile : « Ville à Lyon » se lisait mal et répétait l'en-tête.
+        const ownerEnvLine = envPlaceLine(ownerProfile?.environments ?? []);
+        if (ownerEnvLine) {
           tiles.push({
             key: 'env',
             Icon: Home,
-            title: ownerEnvText && city ? `${ownerEnvText} à ${city}` : (ownerEnvText || (city as string)),
-            detail: null,
+            title: ownerEnvLine,
+            detail: 'Le cadre de la maison',
           });
         }
         if (profile?.created_at) {
@@ -2452,7 +2455,7 @@ export default function PublicSitterProfile() {
                         finished: { label: 'Terminée', style: 'bg-muted text-foreground/60' },
                         cancelled: { label: 'Annulée', style: 'bg-destructive/10 text-destructive' },
                         draft: { label: 'Brouillon', style: 'bg-muted text-foreground/40' },
-                        archived: { label: 'Archivée', style: 'bg-muted text-foreground/40' },
+                        archived: { label: 'Terminée', style: 'bg-muted text-foreground/40' },
                         pending: { label: 'En attente', style: 'bg-muted text-foreground/60' },
                       };
                       const s = statusMap[sit.status] ?? { label: sit.status, style: 'bg-muted text-foreground/40' };
@@ -2544,7 +2547,8 @@ export default function PublicSitterProfile() {
 
                           </div>
                           <span className="text-xs font-medium px-2.5 py-1 rounded-full shrink-0 font-body whitespace-nowrap bg-muted text-foreground/60">
-                            Archivée
+                            {/* Lot INF2 : le mot de la base se lisait comme « supprimée ». */}
+                            Terminée
                           </span>
                         </Link>
                       );

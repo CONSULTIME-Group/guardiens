@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, onTestFinished, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { render, screen, fireEvent } from "@testing-library/react";
 
@@ -111,9 +111,11 @@ describe("écran express", () => {
     expect(screen.getByTestId("express-photo-done")).toBeTruthy();
   });
   it("dates de Noël : une phrase et « Modifier », raccourcis dans la feuille (lot L5)", () => {
-    // Le premier raccourci (19 décembre) sort de la liste une fois sa date passée : horloge figée.
+    // Lot INF1 (20/12/2026) : raccourcis calculés depuis la date du jour ; le test
+    // échouait dès le 20/12 (dates de Noël commencées). Date fixée avant les fêtes.
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-12-10T10:00:00"));
+    vi.setSystemTime(new Date("2026-12-10T10:00:00+01:00"));
+    onTestFinished(() => { vi.useRealTimers(); });
     const onDates = vi.fn();
     render(<CreateSitExpress {...props({ onDates })} />);
     expect(screen.getByTestId("express-dates-summary").textContent).toContain("Du 19 décembre au 3 janvier · 15 nuits");

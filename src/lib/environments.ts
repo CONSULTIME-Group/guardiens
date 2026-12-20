@@ -79,3 +79,25 @@ export function sitEnvKeys(
   if (fromOwner.length > 0) return fromOwner;
   return toEnvKeys([propertyEnv]);
 }
+
+/**
+ * Lot INF2 (20/12/2026) : le cadre dit en phrase, pour la tuile du profil
+ * propriétaire (« Ville à Lyon » se lisait mal et répétait « Habite à Lyon »).
+ */
+export const ENV_PLACE_PHRASES: Record<EnvKey, string> = {
+  ville: "en ville",
+  campagne: "à la campagne",
+  montagne: "à la montagne",
+  lac: "au bord d'un lac",
+  mer: "au bord de la mer",
+  vignes: "dans les vignes",
+  foret: "près de la forêt",
+};
+
+/** « En ville, près de la forêt » ; null sans environnement connu. */
+export function envPlaceLine(values: ReadonlyArray<string | null | undefined> | null | undefined): string | null {
+  const keys = toEnvKeys(values);
+  if (keys.length === 0) return null;
+  const line = keys.map((k) => ENV_PLACE_PHRASES[k]).join(", ");
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}

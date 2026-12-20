@@ -13,8 +13,9 @@ describe("Lot de nuit du 17/12/2026", () => {
   it("/gardiens/:id : aucune variable locale ne porte le nom de la fonction envLabel", () => {
     const src = read("src/pages/PublicSitterProfile.tsx");
     expect(src).not.toMatch(/const envLabel\b/);
-    expect(src).toContain("const ownerEnvText = (ownerProfile?.environments ?? [])");
-    expect(src).toContain('import { envLabel } from "@/lib/environments";');
+    // Lot INF2 (20/12/2026) : la tuile du cadre passe par envPlaceLine.
+    expect(src).toContain("const ownerEnvLine = envPlaceLine(ownerProfile?.environments ?? []);");
+    expect(src).toContain('import { envLabel, envPlaceLine } from "@/lib/environments";');
   });
 
   it("récit du tableau de bord : avec l'allure au téléphone, le bouton suit le texte, avant la frise et le choix de période", () => {

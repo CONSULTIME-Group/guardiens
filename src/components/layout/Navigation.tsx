@@ -1,3 +1,4 @@
+import { trackEvent } from "@/lib/analytics";
 import { NavLink, Link, useLocation, useNavigate } from "@/lib/router-compat";
 import { MemberSidebarSeason, MemberSidebarSnow } from "@/components/season/HeroSnow";
 import {
@@ -384,9 +385,8 @@ export const BottomNav = () => {
   const path = location.pathname;
 
   // FAB contextuel : libellé et destination s'adaptent à la section et au rôle.
-  // Propriétaire : publier une garde, ou un coup de main sur l'entraide.
-  // Gardien : ses disponibilités (lot M2, décision du 12/10/2026), et un coup
-  // de main seulement depuis l'entraide.
+  // « Publier » pour les deux rôles (lot PUB-R2, 20/12/2026) ; un coup de main
+  // sur l'entraide, une sortie sur l'onglet Sorties.
   const fab = bottomNavFab(path, isOwnerView);
 
   // 2 onglets à gauche du FAB
@@ -518,7 +518,14 @@ export const BottomNav = () => {
           <div className="relative flex-1 flex justify-center -mt-7">
             <button
               type="button"
-              onClick={() => navigate(fab.to)}
+              onClick={() => {
+                // Lot PUB-R1 : base de comparaison du rond central (« Dispo » puis « Publier »).
+                void trackEvent("bottom_nav_fab_clicked", {
+                  source: "bottom_nav",
+                  metadata: { label: fab.label, to: fab.to, role: isOwnerView ? "owner" : "sitter", path },
+                });
+                navigate(fab.to);
+              }}
               aria-label={fab.ariaLabel}
               className="group flex flex-col items-center justify-center"
             >

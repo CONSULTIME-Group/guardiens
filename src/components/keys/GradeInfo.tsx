@@ -5,11 +5,12 @@
  *   alternatif complet (titre et nom de la clé).
  * - GradeInfoButton : le « i » à côté du titre, bulle qui dit ce que montre le
  *   grade et renvoie vers la page publique « Les grades Guardiens ».
+ * - GradeBadgeOnPhoto : la pastille de la photo ouvre la même bulle (lot INF1).
  * - GradeLine : titre du grade et « i », sous le prénom d'un profil.
  * - GradeShort : clé de 22 px et titre court, dans les listes.
  */
 import { Link } from "@/lib/router-compat";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { InfoBubble } from "@/components/keys/InfoBubble";
 import {
   GRADES_PAGE_PATH,
   emblemAlt,
@@ -67,6 +68,27 @@ export function gradeInfoText(level: number, firstName?: string | null): string 
   return `${who} a des gardes et des coups de main confirmés par les membres concernés. Le grade est un repère : la présentation, les avis et vos échanges vous en disent plus.`;
 }
 
+/** Contenu de la bulle du grade, partagé par le « i » et la pastille de la photo (lot INF1). */
+export function GradeBubbleBody({ level, city, firstName }: { level: number; city?: string | null; firstName?: string | null }) {
+  return (
+    <>
+      <p className="text-[12px] font-bold uppercase tracking-[0.08em] opacity-80">{gradeTitle(level, city)}</p>
+      <p className="mt-2 text-[14px] leading-relaxed">{gradeInfoText(level, firstName)}</p>
+      <Link
+        to={GRADES_PAGE_PATH}
+        className="mt-2 inline-flex min-h-[44px] items-center text-[14px] font-semibold underline underline-offset-4"
+      >
+        Les grades Guardiens
+      </Link>
+    </>
+  );
+}
+
+/** Libellé lu par un lecteur d'écran sur la pastille de la photo. */
+export function gradeBadgeLabel(level: number, city?: string | null): string {
+  return `Grade : ${gradeTitle(level, city)}, voir ce qu'il montre`;
+}
+
 export function GradeInfoButton({
   level,
   city,
@@ -78,9 +100,11 @@ export function GradeInfoButton({
   firstName?: string | null;
   label?: string;
 }) {
+  // Lot INF1 : même bulle, ouverte aussi au survol sur ordinateur.
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <InfoBubble
+      testId="grade-info-bubble"
+      trigger={
         <button
           type="button"
           aria-label={label}
@@ -92,22 +116,10 @@ export function GradeInfoButton({
             <path d="M12 11v6M12 7.5v.5" />
           </svg>
         </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="w-[300px] rounded-2xl border-0 bg-foreground p-[18px] text-background shadow-lg"
-        data-testid="grade-info-bubble"
-      >
-        <p className="text-[12px] font-bold uppercase tracking-[0.08em] opacity-80">{gradeTitle(level, city)}</p>
-        <p className="mt-2 text-[14px] leading-relaxed">{gradeInfoText(level, firstName)}</p>
-        <Link
-          to={GRADES_PAGE_PATH}
-          className="mt-2 inline-flex min-h-[44px] items-center text-[14px] font-semibold underline underline-offset-4"
-        >
-          Les grades Guardiens
-        </Link>
-      </PopoverContent>
-    </Popover>
+      }
+    >
+      <GradeBubbleBody level={level} city={city} firstName={firstName} />
+    </InfoBubble>
   );
 }
 
@@ -139,12 +151,42 @@ export function GradeShort({ level, className = "" }: { level: number | null | u
   );
 }
 
-/** Pastille posée sur la photo de profil. */
-export function GradeBadgeOnPhoto({ level, city, size = 44 }: { level: number | null | undefined; city?: string | null; size?: number }) {
+/**
+ * Pastille posée sur la photo de profil. Lot INF1 : elle ouvre la bulle du
+ * grade au survol, au toucher et au clavier (elle laissait passer les clics à
+ * la photo et ne disait rien). Un toucher sur le reste de la photo l'agrandit
+ * toujours.
+ */
+export function GradeBadgeOnPhoto({
+  level,
+  city,
+  firstName,
+  size = 44,
+}: {
+  level: number | null | undefined;
+  city?: string | null;
+  firstName?: string | null;
+  size?: number;
+}) {
   if (!isPublicLevel(level)) return null;
   return (
-    <span className="pointer-events-none absolute -bottom-1 -right-2" data-testid="grade-photo-badge">
-      <GradeEmblem level={level} city={city} size={size} className="drop-shadow-[0_2px_4px_rgba(29,27,22,0.18)]" />
+    <span className="absolute -bottom-1 -right-2" data-testid="grade-photo-badge">
+      <InfoBubble
+        testId="grade-photo-bubble"
+        trigger={
+          <button
+            type="button"
+            aria-label={gradeBadgeLabel(level, city)}
+            className="block cursor-help rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            style={{ minWidth: 44, minHeight: 44 }}
+            data-testid="grade-photo-badge-button"
+          >
+            <GradeEmblem level={level} city={city} size={size} decorative className="drop-shadow-[0_2px_4px_rgba(29,27,22,0.18)]" />
+          </button>
+        }
+      >
+        <GradeBubbleBody level={level} city={city} firstName={firstName} />
+      </InfoBubble>
     </span>
   );
 }

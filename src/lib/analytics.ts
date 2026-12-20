@@ -17,6 +17,9 @@ export type EventType =
   | "outing_propose_clicked"
   | "publish_chooser_viewed"
   | "publish_chooser_clicked"
+  // Lot PUB-R1 : base avant le passage du rond « Dispo » à « Publier ».
+  | "bottom_nav_fab_clicked"           // rond central du téléphone (label, to, role, path)
+  | "sitter_availability_toggled"      // interrupteur « Je suis disponible » (on, source)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
   | "outing_submit_blocked"            // Lot SORT-CH1 : « Publier » refusé par la validation (fields)
