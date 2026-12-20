@@ -1,3 +1,4 @@
+import { trackEvent } from "@/lib/analytics";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { MemberSidebarSeason, MemberSidebarSnow } from "@/components/season/HeroSnow";
 import {
@@ -518,7 +519,14 @@ export const BottomNav = () => {
           <div className="relative flex-1 flex justify-center -mt-7">
             <button
               type="button"
-              onClick={() => navigate(fab.to)}
+              onClick={() => {
+                // Lot PUB-R1 : base de comparaison du rond central (« Dispo » puis « Publier »).
+                void trackEvent("bottom_nav_fab_clicked", {
+                  source: "bottom_nav",
+                  metadata: { label: fab.label, to: fab.to, role: isOwnerView ? "owner" : "sitter", path },
+                });
+                navigate(fab.to);
+              }}
               aria-label={fab.ariaLabel}
               className="group flex flex-col items-center justify-center"
             >
