@@ -798,22 +798,24 @@ export default function PublicSitterProfile() {
   const { data: communityPulse } = useCommunityPulse();
 
   // Ligne « ce que je propose » (vue public_helpers, lisible par les visiteurs).
-  const [helpsWith, setHelpsWith] = useState<string | null>(null);
-  useEffect(() => {
-    // Reset immédiat : jamais la ligne du profil précédent pendant le chargement.
-    setHelpsWith(null);
-    if (!id) return;
-    let cancelled = false;
-    (supabase as any)
-      .from("public_helpers")
-      .select("helps_with")
-      .eq("id", id)
-      .maybeSingle()
-      .then(({ data }: any) => {
-        if (!cancelled) setHelpsWith((data?.helps_with as string | null) ?? null);
-      }, () => {});
-    return () => { cancelled = true; };
-  }, [id]);
+  // Lot SSR-F (20/12/2026) : lecture par useQuery, le serveur l'exécute aussi. Lue dans un effet,
+  // la ligne arrivait après le premier affichage : le serveur rendait le profil sans sa facette
+  // entraide (onglets, « Qui est … », aperçu de la galerie). La clé porte l'identifiant : jamais
+  // la ligne du profil précédent pendant le chargement.
+  const { data: helpsWithData } = useQuery({
+    queryKey: ["public-helper-line", id ?? ""],
+    enabled: !!id,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<string | null> => {
+      try {
+        const { data } = await (supabase as any).from("public_helpers").select("helps_with").eq("id", id).maybeSingle();
+        return (data?.helps_with as string | null) ?? null;
+      } catch {
+        return null;
+      }
+    },
+  });
+  const helpsWith = helpsWithData ?? null;
 
   // Offre d'entraide déclarée (opt-in available_for_help), distincte des missions réalisées.
   const helpOffer = useMemo(

@@ -121,3 +121,11 @@ describe("lot SSR-E : fiche d'un coup de main lue par le serveur", () => {
     expect(lib).toContain('.from("public_small_missions")');
   });
 });
+
+describe("lot SSR-F : facette entraide du profil dans le HTML du serveur", () => {
+  it("la ligne « ce que je propose » est une lecture que le serveur exécute", () => {
+    const page = read("src/pages/PublicSitterProfile.tsx");
+    expect(page).toContain('queryKey: ["public-helper-line", id ?? ""]');
+    expect(page).not.toContain("setHelpsWith(");
+  });
+});
