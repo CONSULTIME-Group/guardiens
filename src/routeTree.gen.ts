@@ -21,6 +21,7 @@ import { Route as ArriveeSplatRouteImport } from './routes/arrivee/$'
 import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
 import { Route as AssociationsIndexRouteImport } from './routes/associations/index'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
+import { Route as BaladesIndexRouteImport } from './routes/balades/index'
 import { Route as BienvenueIndexRouteImport } from './routes/bienvenue/index'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as CgsIndexRouteImport } from './routes/cgs/index'
@@ -271,6 +272,11 @@ const AssociationsIndexRoute = AssociationsIndexRouteImport.update({
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/auth/',
   path: '/auth/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BaladesIndexRoute = BaladesIndexRouteImport.update({
+  id: '/balades/',
+  path: '/balades/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BienvenueIndexRoute = BienvenueIndexRouteImport.update({
@@ -1309,6 +1315,7 @@ export interface FileRoutesByFullPath {
   '/articles/': typeof ArticlesIndexRoute
   '/associations/': typeof AssociationsIndexRoute
   '/auth/': typeof AuthIndexRoute
+  '/balades/': typeof BaladesIndexRoute
   '/bienvenue/': typeof BienvenueIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/cgs/': typeof CgsIndexRoute
@@ -1514,6 +1521,7 @@ export interface FileRoutesByTo {
   '/articles': typeof ArticlesIndexRoute
   '/associations': typeof AssociationsIndexRoute
   '/auth': typeof AuthIndexRoute
+  '/balades': typeof BaladesIndexRoute
   '/bienvenue': typeof BienvenueIndexRoute
   '/blog': typeof BlogIndexRoute
   '/cgs': typeof CgsIndexRoute
@@ -1722,6 +1730,7 @@ export interface FileRoutesById {
   '/articles/': typeof ArticlesIndexRoute
   '/associations/': typeof AssociationsIndexRoute
   '/auth/': typeof AuthIndexRoute
+  '/balades/': typeof BaladesIndexRoute
   '/bienvenue/': typeof BienvenueIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/cgs/': typeof CgsIndexRoute
@@ -1929,6 +1938,7 @@ export interface FileRouteTypes {
     | '/articles/'
     | '/associations/'
     | '/auth/'
+    | '/balades/'
     | '/bienvenue/'
     | '/blog/'
     | '/cgs/'
@@ -2134,6 +2144,7 @@ export interface FileRouteTypes {
     | '/articles'
     | '/associations'
     | '/auth'
+    | '/balades'
     | '/bienvenue'
     | '/blog'
     | '/cgs'
@@ -2341,6 +2352,7 @@ export interface FileRouteTypes {
     | '/articles/'
     | '/associations/'
     | '/auth/'
+    | '/balades/'
     | '/bienvenue/'
     | '/blog/'
     | '/cgs/'
@@ -2549,6 +2561,7 @@ export interface RootRouteChildren {
   ArticlesIndexRoute: typeof ArticlesIndexRoute
   AssociationsIndexRoute: typeof AssociationsIndexRoute
   AuthIndexRoute: typeof AuthIndexRoute
+  BaladesIndexRoute: typeof BaladesIndexRoute
   BienvenueIndexRoute: typeof BienvenueIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CgsIndexRoute: typeof CgsIndexRoute
@@ -2761,6 +2774,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth/'
       preLoaderRoute: typeof AuthIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/balades/': {
+      id: '/balades/'
+      path: '/balades'
+      fullPath: '/balades/'
+      preLoaderRoute: typeof BaladesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bienvenue/': {
@@ -4286,6 +4306,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArticlesIndexRoute: ArticlesIndexRoute,
   AssociationsIndexRoute: AssociationsIndexRoute,
   AuthIndexRoute: AuthIndexRoute,
+  BaladesIndexRoute: BaladesIndexRoute,
   BienvenueIndexRoute: BienvenueIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   CgsIndexRoute: CgsIndexRoute,

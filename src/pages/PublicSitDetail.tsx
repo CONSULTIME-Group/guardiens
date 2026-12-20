@@ -29,6 +29,7 @@ import { sortReviewsNewestFirst } from "@/lib/reviewDates";
 import NearbySitsModule from "@/components/sits/NearbySitsModule";
 import { DEFAULT_OG_IMAGE } from "@/data/siteRoutes";
 import LegacyProjetRedirect from "@/components/seo/LegacyProjetRedirect";
+import { movedSlug, sitIdRange, sitSlugSuffix } from "@/lib/sitSlugSuffix";
 
 
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
@@ -121,7 +122,17 @@ async function loadSitBundle(
   if (!stillWanted()) return bundle;
   if (sitErr) throw sitErr;
   const sitData = (sitRows as any[])?.[0];
-  if (!sitData) return bundle;
+  if (!sitData) {
+    // Lot SLUG1 : ancienne adresse d'une annonce renommée, retrouvée par ses 6 derniers signes.
+    const suffix = isUuid ? null : sitSlugSuffix(param);
+    if (suffix) {
+      const [lo, hi] = sitIdRange(suffix);
+      const { data: moved } = await supabase.from("sits").select("slug").gte("id", lo).lte("id", hi).limit(2);
+      if (!stillWanted()) return bundle;
+      bundle.redirectSlug = movedSlug(param, moved as { slug: string | null }[] | null);
+    }
+    return bundle;
+  }
   bundle.sit = sitData;
 
 
@@ -462,6 +473,10 @@ const PublicSitDetail = () => {
       try {
         const bundle = await loadSitBundle(param, user ? { id: user.id } : null, () => active);
         if (!active) return;
+        if (!bundle.sit && bundle.redirectSlug) {
+          commit(() => setCanonicalRedirect(`/annonces/${bundle.redirectSlug}${window.location.search}${window.location.hash}`));
+          return;
+        }
         if (!bundle.sit) {
           commit(() => setLoadError("not_found"));
           return;
