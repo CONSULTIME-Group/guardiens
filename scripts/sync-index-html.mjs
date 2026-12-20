@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
- * Synchronise index.html (titre, description, OG, Twitter, <noscript>) depuis la source
- * unique de vérité : src/data/siteRoutes.ts (route "/" + DEFAULT_OG_IMAGE).
+ * Synchronise la tête du document par défaut (titre, description, OG, Twitter, <noscript>)
+ * depuis la source unique de vérité : src/data/siteRoutes.ts (route "/" + DEFAULT_OG_IMAGE).
+ *
+ * Lot SSR (20/12/2026) : index.html a disparu avec le passage au rendu serveur. La tête par
+ * défaut vit dans src/app/head-inline.ts (constantes lues par src/routes/__root.tsx) ; c'est ce
+ * fichier que le script contrôle et réécrit. Le nom du script est gardé pour les appels existants.
  *
  * Modes :
- *   node scripts/sync-index-html.mjs            # écrit index.html si divergence
+ *   node scripts/sync-index-html.mjs            # écrit head-inline.ts si divergence
  *   node scripts/sync-index-html.mjs --check    # CI : exit 1 si divergence, aucune écriture
  *
  * Exécuté automatiquement au build (cf. package.json "build").
@@ -16,7 +20,7 @@ import { dirname, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
-const INDEX_PATH = resolve(ROOT, "index.html");
+const INDEX_PATH = resolve(ROOT, "src/app/head-inline.ts");
 const ROUTES_PATH = resolve(ROOT, "src/data/siteRoutes.ts");
 
 const CHECK_ONLY = process.argv.includes("--check");
@@ -118,13 +122,6 @@ function loadSiteDescriptionLong() {
 // 2. Encodage HTML pour écriture sans casser le document
 // ──────────────────────────────────────────────────────────────
 
-function attrEncode(s) {
-  // Pour un attribut content="...", il faut échapper & et ". On laisse les
-  // apostrophes droites telles quelles (elles sont valides à l'intérieur de
-  // guillemets doubles).
-  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-}
-
 function textEncode(s) {
   return s
     .replace(/&/g, "&amp;")
@@ -133,49 +130,27 @@ function textEncode(s) {
 }
 
 // ──────────────────────────────────────────────────────────────
-// 3. Réécriture ciblée d'index.html
+// 3. Réécriture ciblée de src/app/head-inline.ts
 // ──────────────────────────────────────────────────────────────
 
-/**
- * Remplace le contenu d'une balise meta identifiée par property="…" ou name="…".
- * Ne crée pas de nouvelle balise, on exige qu'elle existe déjà, pour éviter
- * les doublons côté bots sociaux (FB prend la dernière occurrence).
- */
-function replaceMetaContent(html, { attr, key, value }) {
-  // Accepte les deux ordres d'attributs et gère les apostrophes droites
-  // DANS les valeurs (ex : "Partez l'esprit tranquille").
-  // Astuce : on utilise `.*?` avec backref sur le délimiteur capturé,
-  // et `[^>]*` ne traverse pas de chevron donc on reste dans la balise.
-  const re = new RegExp(
-    `(<meta\\s+[^>]*\\b${attr}=(["'])${key}\\2[^>]*\\bcontent=)(["'])(.*?)\\3([^>]*>)`,
-    "i",
-  );
-  const reReverse = new RegExp(
-    `(<meta\\s+[^>]*\\bcontent=)(["'])(.*?)\\2([^>]*\\b${attr}=(["'])${key}\\5[^>]*>)`,
-    "i",
-  );
-
-  const encoded = attrEncode(value);
-  if (re.test(html)) {
-    return { html: html.replace(re, `$1$3${encoded}$3$5`), replaced: true };
-  }
-  if (reReverse.test(html)) {
-    return { html: html.replace(reReverse, `$1$2${encoded}$2$4`), replaced: true };
-  }
-  return { html, replaced: false };
+/** Lit `export const NOM = "…";` (chaîne JSON sur une ligne). */
+function readConstant(source, name) {
+  const m = source.match(new RegExp(`^export const ${name} = (".*");$`, "m"));
+  return m ? JSON.parse(m[1]) : null;
 }
 
-function replaceDocumentTitle(html, value) {
-  const re = /(<title>)([\s\S]*?)(<\/title>)/i;
-  if (!re.test(html)) return { html, replaced: false };
-  return { html: html.replace(re, `$1${textEncode(value)}$3`), replaced: true };
+/** Remplace la valeur d'une constante existante. On exige qu'elle existe déjà. */
+function replaceConstant(source, name, value) {
+  const re = new RegExp(`^(export const ${name} = )(".*")(;)$`, "m");
+  if (!re.test(source)) return { html: source, replaced: false };
+  return { html: source.replace(re, (_m, a, _b, c) => `${a}${JSON.stringify(value)}${c}`), replaced: true };
 }
 
 function replaceNoscriptHero(html, { title, description }) {
-  // Cible le premier <noscript> du document (celui de la home).
-  // Titre en <p><strong>, jamais en <h1> (lot NOS1) : Prerender sert ce bloc
-  // sur toutes les pages, un <h1> y ferait un second titre partout.
-  const re = /(<noscript>[\s\S]*?<p><strong>)([\s\S]*?)(<\/strong><\/p>\s*<p>)([\s\S]*?)(<\/p>[\s\S]*?<\/noscript>)/i;
+  // Titre en <p><strong>, jamais en <h1> (lot NOS1) : ce bloc est servi sur toutes
+  // les pages, un <h1> y ferait un second titre partout.
+  // Cible : (<p><strong>)titre(</strong></p> <p>)description(</p>)
+  const re = /^(\s*<p><strong>)([\s\S]*?)(<\/strong><\/p>\s*<p>)([\s\S]*?)(<\/p>)/i;
   if (!re.test(html)) return { html, replaced: false };
   return {
     html: html.replace(re, `$1${textEncode(title)}$3${textEncode(description)}$5`),
@@ -184,7 +159,7 @@ function replaceNoscriptHero(html, { title, description }) {
 }
 
 function replaceNoscriptDescription(html, descriptionLong) {
-  const re = /(<noscript>[\s\S]*?<\/nav>\s*<p>)([\s\S]*?)(<\/p>\s*<\/noscript>)/i;
+  const re = /(<\/nav>\s*<p>)([\s\S]*?)(<\/p>\s*)$/i;
   if (!re.test(html)) return { html, replaced: false };
   return {
     html: html.replace(re, `$1${textEncode(descriptionLong)}$3`),
@@ -192,22 +167,26 @@ function replaceNoscriptDescription(html, descriptionLong) {
   };
 }
 
+function replaceNoscript(source, truth) {
+  const current = readConstant(source, "NOSCRIPT_HTML");
+  if (current === null) return { html: source, replaced: false };
+  const hero = replaceNoscriptHero(current, truth);
+  const long = replaceNoscriptDescription(hero.html, truth.descriptionLong);
+  if (!hero.replaced || !long.replaced) return { html: source, replaced: false };
+  return replaceConstant(source, "NOSCRIPT_HTML", long.html);
+}
+
 // ──────────────────────────────────────────────────────────────
 // 4. Orchestration
 // ──────────────────────────────────────────────────────────────
 
 function syncIndexHtml(html, truth) {
+  // Les balises og:title, og:description, twitter:* de __root.tsx lisent ces mêmes constantes.
   const patches = [
-    { kind: "title", apply: (h) => replaceDocumentTitle(h, truth.title) },
-    { kind: "description", apply: (h) => replaceMetaContent(h, { attr: "name", key: "description", value: truth.description }) },
-    { kind: "og:title", apply: (h) => replaceMetaContent(h, { attr: "property", key: "og:title", value: truth.title }) },
-    { kind: "og:description", apply: (h) => replaceMetaContent(h, { attr: "property", key: "og:description", value: truth.description }) },
-    { kind: "og:image", apply: (h) => replaceMetaContent(h, { attr: "property", key: "og:image", value: truth.image }) },
-    { kind: "twitter:title", apply: (h) => replaceMetaContent(h, { attr: "name", key: "twitter:title", value: truth.title }) },
-    { kind: "twitter:description", apply: (h) => replaceMetaContent(h, { attr: "name", key: "twitter:description", value: truth.description }) },
-    { kind: "twitter:image", apply: (h) => replaceMetaContent(h, { attr: "name", key: "twitter:image", value: truth.image }) },
-    { kind: "noscript", apply: (h) => replaceNoscriptHero(h, truth) },
-    { kind: "noscript-description", apply: (h) => replaceNoscriptDescription(h, truth.descriptionLong) },
+    { kind: "SITE_TITLE", apply: (h) => replaceConstant(h, "SITE_TITLE", truth.title) },
+    { kind: "SITE_DESCRIPTION", apply: (h) => replaceConstant(h, "SITE_DESCRIPTION", truth.description) },
+    { kind: "OG_IMAGE", apply: (h) => replaceConstant(h, "OG_IMAGE", truth.image) },
+    { kind: "noscript", apply: (h) => replaceNoscript(h, truth) },
   ];
 
   let current = html;
@@ -227,8 +206,8 @@ function main() {
   const { html: updated, unreplaced } = syncIndexHtml(original, truth);
 
   if (unreplaced.length > 0) {
-    console.error("❌ Balises introuvables dans index.html :", unreplaced.join(", "));
-    console.error("   Impossible de synchroniser sans casser le document.");
+    console.error("❌ Constantes introuvables dans src/app/head-inline.ts :", unreplaced.join(", "));
+    console.error("   Impossible de synchroniser sans casser la tête du document.");
     process.exit(2);
   }
 
@@ -236,24 +215,24 @@ function main() {
 
   if (CHECK_ONLY) {
     if (changed) {
-      console.error("❌ index.html diverge de siteRoutes.ts (route /).");
+      console.error("❌ src/app/head-inline.ts diverge de siteRoutes.ts (route /).");
       console.error('   Lancez `node scripts/sync-index-html.mjs` pour corriger.');
       process.exit(1);
     }
-    console.log("✅ index.html synchronisé avec siteRoutes.ts.");
+    console.log("✅ Tête du document synchronisée avec siteRoutes.ts.");
     return;
   }
 
   if (!changed) {
-    console.log("✅ index.html déjà à jour, aucun changement.");
+    console.log("✅ Tête du document déjà à jour, aucun changement.");
     return;
   }
 
   writeFileSync(INDEX_PATH, updated, "utf8");
-  console.log("✅ index.html synchronisé depuis siteRoutes.ts :");
-  console.log(`   • title/og:title/twitter:title : ${truth.title}`);
-  console.log(`   • og:description/twitter:description : ${truth.description}`);
-  console.log(`   • og:image/twitter:image : ${truth.image}`);
+  console.log("✅ Tête du document synchronisée depuis siteRoutes.ts :");
+  console.log(`   • titre : ${truth.title}`);
+  console.log(`   • description : ${truth.description}`);
+  console.log(`   • image : ${truth.image}`);
   console.log(`   • noscript description : ${truth.descriptionLong}`);
 }
 

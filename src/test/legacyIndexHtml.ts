@@ -22,7 +22,7 @@ let cache: string | null = null;
 
 export function legacyIndexHtml(): string {
   if (cache) return cache;
-  const head = (RootRoute.options as { head: (ctx: unknown) => Record<string, Attrs[]> }).head({ matches: [{ pathname: "/" }] });
+  const head = (RootRoute.options as unknown as { head: (ctx: unknown) => Record<string, Attrs[]> }).head({ matches: [{ pathname: "/" }] });
   const lines: string[] = [];
   for (const m of head.meta ?? []) {
     if ("title" in m) lines.push(`<title>${String(m.title)}</title>`);

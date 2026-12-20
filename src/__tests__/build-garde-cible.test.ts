@@ -11,9 +11,12 @@ import { BUILD_GUARD_FILES } from "../../scripts/test-guard/build-guard.mjs";
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 
 describe("garde ciblée du build", () => {
-  it("le build se termine par la garde ciblée, sur dist", () => {
+  it("le build se termine par la garde ciblée, sur le dossier produit", () => {
     const pkg = JSON.parse(read("package.json"));
-    expect(pkg.scripts.build).toMatch(/vite build && P2_BUILD_DIR=dist npm run test:guard:build$/);
+    // Lot SSR (20/12/2026) : le build produit .output (serveur et fichiers navigateur).
+    expect(pkg.scripts.build).toMatch(/vite build && P2_BUILD_DIR=\.output npm run test:guard:build$/);
+    expect(pkg.scripts.build).toMatch(/^node scripts\/sync-index-html\.mjs && node scripts\/generate-robots\.mjs && node scripts\/generate-sitemap\.mjs && /);
+    expect(pkg.scripts.prebuild).toBeUndefined();
     expect(pkg.scripts["test:guard:build"]).toBe("node scripts/test-guard/build-guard.mjs");
     expect(pkg.scripts["test:guard"]).toBe("node scripts/test-guard/diff-guard.mjs");
   });

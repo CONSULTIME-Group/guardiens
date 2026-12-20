@@ -9,7 +9,7 @@
  * fait seulement quand la CI de main est verte.
  *
  * Le build rejoue ici les tests qui lisent ce qu'il produit ou sert :
- * llms.txt, sitemap, robots.txt, index.html, fichiers de public/, dist
+ * llms.txt, sitemap, robots.txt, tête du document, fichiers de public/, .output
  * (P2_BUILD_DIR). Un test rouge bloque toujours la publication.
  */
 import { existsSync } from "node:fs";

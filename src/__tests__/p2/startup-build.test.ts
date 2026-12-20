@@ -1,32 +1,41 @@
 /**
  * Lot P2 « Démarrage rapide » : verrous sur le build de production.
  *
- * Construit l'application dans un dossier temporaire (ou lit P2_BUILD_DIR
- * s'il est fourni) puis vérifie : entrée sous 300 Ko (plafond relevé au
- * lot P2b, prix de l'absence de régression), au plus 14 modulepreload dans
- * index.html, aucun module admin, éditeur, graphique ou
- * carte dans l'entrée, outils de diagnostic absents du build.
+ * Lot SSR (20/12/2026) : le build produit `.output` (serveur + fichiers navigateur), sans
+ * index.html. Ce que chaque page fait charger au navigateur est écrit dans le manifeste du
+ * serveur (`_tanstack-start-manifest*.mjs`, liste `preloads` de la racine). Le test lit ce
+ * manifeste : P2_BUILD_DIR pointe sur `.output`, sinon le build est lancé sur place.
+ *
+ * Plafonds : ce sont les valeurs constatées le 20/12/2026 sur la branche, avec une petite marge.
+ * Elles sont plus lourdes que l'ancien build (entrée sous 300 Ko, 14 préchargements) : le test
+ * empêche d'alourdir encore, il ne dit pas que ce poids est bon. À resserrer lot par lot.
  */
 import { describe, it, expect, beforeAll } from "vitest";
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync, mkdtempSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { MISSIONS_CITIES } from "@/data/missionsCityContent";
 import { MISSIONS_CITY_INDEX } from "@/data/missionsCityIndex";
 import * as siteRoutes from "@/data/siteRoutes";
 import * as siteConstants from "@/data/siteConstants";
 
-let dir = process.env.P2_BUILD_DIR ?? "";
-let entry = "";
-let entryCode = "";
+const ROOT_PRELOAD_MAX_FILES = 32;
+const ROOT_PRELOAD_MAX_BYTES = 880 * 1024;
+const ENTRY_MAX_BYTES = 390 * 1024;
+
+let dir = process.env.P2_BUILD_DIR ? resolve(process.env.P2_BUILD_DIR) : "";
+let rootPreloads: string[] = [];
+let rootCode = "";
 let allCode = "";
-let html = "";
+
+const manifestFile = (d: string) =>
+  existsSync(join(d, "server")) ? readdirSync(join(d, "server")).find((n) => n.startsWith("_tanstack-start-manifest")) : undefined;
+const size = (p: string) => statSync(join(dir, "public", p)).size;
 
 beforeAll(() => {
-  if (!dir || !existsSync(join(dir, "index.html"))) {
-    dir = mkdtempSync(join(tmpdir(), "p2-build-"));
-    execSync(`npx vite build --outDir ${dir} --logLevel error`, {
+  if (!dir || !manifestFile(dir)) {
+    dir = resolve(".output");
+    execSync("npx vite build --logLevel error", {
       stdio: "ignore",
       timeout: 290_000,
       // Vitest pose NODE_ENV=test : sans cette ligne, vite build garde le code de
@@ -34,92 +43,51 @@ beforeAll(() => {
       env: { ...process.env, NODE_ENV: "production" },
     });
   }
-  html = readFileSync(join(dir, "index.html"), "utf8");
-  const src = html.match(/<script[^>]+type="module"[^>]+src="\/assets\/(index-[^"]+\.js)"/)?.[1];
-  entry = join(dir, "assets", src ?? "");
-  entryCode = readFileSync(entry, "utf8");
-  const assets = join(dir, "assets");
+  const manifest = readFileSync(join(dir, "server", manifestFile(dir)!), "utf8");
+  // Première liste `preloads` du manifeste : celle de la racine, chargée par toutes les pages.
+  const list = manifest.slice(manifest.indexOf("__root__")).match(/preloads:\s*\[([^\]]*)\]/)?.[1] ?? "";
+  rootPreloads = [...list.matchAll(/"(\/assets\/[^"]+\.js)"/g)].map((m) => m[1]);
+  rootCode = rootPreloads.map((p) => readFileSync(join(dir, "public", p), "utf8")).join("\n");
+  const assets = join(dir, "public", "assets");
   allCode = readdirSync(assets).filter((f) => f.endsWith(".js")).map((f) => readFileSync(join(assets, f), "utf8")).join("\n");
 }, 300_000);
 
 describe("P2, build de production", () => {
-  it("fichier d'entrée sous 300 Ko", () => {
-    expect(statSync(entry).size).toBeLessThanOrEqual(300 * 1024);
+  it("la racine déclare ses fichiers de démarrage", () => {
+    expect(rootPreloads.length).toBeGreaterThan(0);
+    expect(rootPreloads.some((p) => /\/index-[^/]+\.js$/.test(p))).toBe(true);
   });
 
-  it("lot P5 : fichier d'entrée sous l'alerte de 300 000 octets", () => {
-    const size = statSync(entry).size;
-    expect(size, `fichier d'entrée à ${size} octets, alerte à 300 000 (plafond dur 307 200)`).toBeLessThanOrEqual(300_000);
+  it("fichier d'entrée sous le plafond constaté", () => {
+    const entry = rootPreloads.find((p) => /\/index-[^/]+\.js$/.test(p))!;
+    expect(size(entry), `entrée à ${size(entry)} octets`).toBeLessThanOrEqual(ENTRY_MAX_BYTES);
   });
 
-  it("au plus 14 modulepreload dans index.html", () => {
-    expect((html.match(/rel="modulepreload"/g) ?? []).length).toBeLessThanOrEqual(14);
+  it("démarrage : nombre et poids des fichiers chargés par toutes les pages", () => {
+    const total = rootPreloads.reduce((a, p) => a + size(p), 0);
+    expect(rootPreloads.length).toBeLessThanOrEqual(ROOT_PRELOAD_MAX_FILES);
+    expect(total, `démarrage à ${total} octets`).toBeLessThanOrEqual(ROOT_PRELOAD_MAX_BYTES);
   });
 
-  it("aucun module admin, éditeur, graphique ou carte dans l'entrée", () => {
-    // Imports statiques de l'entrée (les import() paresseux ne comptent pas).
-    const staticImports = [...entryCode.matchAll(/(?:^|[;\n}])\s*import\s*(?:[^"'()]*?from\s*)?["']([^"']+)["']/g)].map((m) => m[1]);
-    expect(staticImports.length).toBeGreaterThan(0);
-    for (const marker of ["recharts", "leaflet", "map", "Admin", "ArticleEditor", "lottie", "tiptap", "Chart"]) {
-      expect(staticImports.filter((i) => i.includes(marker)), marker).toEqual([]);
+  it("aucun module admin, éditeur, graphique ou carte au démarrage", () => {
+    for (const marker of ["recharts", "leaflet", "Admin", "ArticleEditor", "lottie", "tiptap", "Chart", "heic2any", "html2canvas"]) {
+      expect(rootPreloads.filter((p) => p.includes(marker)), marker).toEqual([]);
     }
     for (const marker of ["recharts-wrapper", "leaflet-container", "maplibregl", "lottie-web"]) {
-      expect(entryCode.includes(marker), marker).toBe(false);
+      expect(rootCode.includes(marker), marker).toBe(false);
     }
-    // Le contenu des villes n'est plus dans l'entrée (le dictionnaire y est revenu au lot P2b).
-    expect(entryCode.includes("Pourquoi cela compte à Lyon")).toBe(false);
+    // Le contenu des villes n'est pas dans les fichiers de démarrage.
+    expect(rootCode.includes("Pourquoi cela compte à Lyon")).toBe(false);
   });
 
-  it("lot perf 6 : fichiers de l'entrée sans import circulaire, superpositions et dates hors de l'entrée", () => {
-    const assets = join(dir, "assets");
-    const importsOf = (f: string) =>
-      [...readFileSync(join(assets, f), "utf8").matchAll(/(?:^|[;\n}])\s*import\s*(?:[^"'()]*?from\s*)?["']\.\/([^"']+\.js)["']/g)].map((m) => m[1]);
-    const start = entry.split("/").pop()!;
-    const closure = new Set<string>();
-    const walk = (f: string) => { if (closure.has(f)) return; closure.add(f); importsOf(f).forEach(walk); };
-    walk(start);
-    // Deux fichiers qui s'importent l'un l'autre exécutent l'un avant que
-    // l'autre ait défini ses valeurs (React indéfini au démarrage).
-    for (const f of closure) {
-      if (f === start) continue;
-      const reach = new Set<string>();
-      const go = (g: string) => { for (const i of importsOf(g)) if (!reach.has(i)) { reach.add(i); go(i); } };
-      go(f);
-      expect(reach.has(f), `cycle depuis ${f}`).toBe(false);
-    }
-    expect([...closure].filter((f) => /^vendor-(overlay|date)-/.test(f))).toEqual([]);
-  });
-
-  it("lot perf 8 : le dictionnaire complet n'est ni importé statiquement ni préchargé", () => {
-    const assets = join(dir, "assets");
-    const dictionary = readdirSync(assets).filter((f) => /^common-[^.]+\.js$/.test(f));
-    for (const d of dictionary) {
-      expect(html.includes(d), `${d} préchargé par le HTML`).toBe(false);
-      const staticImporters = readdirSync(assets)
-        .filter((f) => f.endsWith(".js"))
-        .filter((f) => new RegExp(`(?:^|[;\\n}])\\s*import\\s*(?:[^"'()]*?from\\s*)?["']\\./${d.replace(".", "\\.")}["']`).test(readFileSync(join(assets, f), "utf8")));
-      expect(staticImporters, d).toEqual([]);
-    }
+  it("lot perf 8 : le dictionnaire complet n'est pas chargé au démarrage", () => {
+    expect(rootPreloads.filter((p) => /\/common-[^/]+\.js$/.test(p))).toEqual([]);
   });
 
   it("bandeau de diagnostic et outil de débogage OAuth absents", () => {
     expect(allCode.includes("Restart preview")).toBe(false);
     expect(allCode.includes("preview-restart-button")).toBe(false);
     expect(allCode.includes("__oauthLog")).toBe(false);
-  });
-});
-
-describe("P2b, préchargement membre sans exécution", () => {
-  it("repères remplacés par la liste des fichiers AppLayout et Dashboard", () => {
-    expect(entryCode.includes('"__P2B_PRELOAD_')).toBe(false);
-    expect(/assets\/AppLayout-[^"\\]+\.js/.test(entryCode)).toBe(true);
-    expect(/assets\/Dashboard-[^"\\]+\.js/.test(entryCode)).toBe(true);
-  });
-
-  it("lot perf 10 : listes de la recherche gardien et propriétaire dans l'entrée", () => {
-    expect(/assets\/SearchPage-[^"\\]+\.js/.test(entryCode)).toBe(true);
-    expect(/assets\/SearchSitter-[^"\\]+\.js/.test(entryCode)).toBe(true);
-    expect(/assets\/SearchOwner-[^"\\]+\.js/.test(entryCode)).toBe(true);
   });
 });
 

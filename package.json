@@ -9,7 +9,7 @@
     "generate-sitemap": "node scripts/generate-sitemap.mjs",
     "generate-robots": "node scripts/generate-robots.mjs",
     "generate-robots:check": "node scripts/generate-robots.mjs --check",
-    "build": "vite build",
+    "build": "node scripts/sync-index-html.mjs && node scripts/generate-robots.mjs && node scripts/generate-sitemap.mjs && vite build && P2_BUILD_DIR=.output npm run test:guard:build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -54,8 +54,7 @@
     "test:sql:cle11": "node scripts/test-cle11-menagerie-balades.mjs",
     "test:sql:fin4": "node scripts/test-fin4-garde-a-eu-lieu.mjs",
     "test:sql:vid1": "node scripts/test-vid1-appels-video.mjs",
-    "format": "prettier --write .",
-    "prebuild": "node scripts/generate-robots.mjs && node scripts/generate-sitemap.mjs"
+    "format": "prettier --write ."
   },
   "overrides": {
     "rolldown": "1.2.1",

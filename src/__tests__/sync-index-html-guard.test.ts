@@ -13,20 +13,18 @@ import { resolve } from "node:path";
  */
 describe("sync-index-html — garde-fou SEO", () => {
   const ROUTES_PATH = resolve(process.cwd(), "src/data/siteRoutes.ts");
-  const INDEX_PATH = resolve(process.cwd(), "index.html");
+  const INDEX_PATH = resolve(process.cwd(), "src/app/head-inline.ts");
   const SCRIPT = resolve(process.cwd(), "scripts/sync-index-html.mjs");
 
   it("passe en --check quand siteRoutes.ts est conforme", () => {
     const out = execSync(`node ${SCRIPT} --check`, { encoding: "utf8" });
-    expect(out).toMatch(/synchronisé/);
+    expect(out).toMatch(/synchronisée/);
   });
 
-  it("contrôle la meta description principale de index.html", () => {
+  it("contrôle la description principale de la tête du document", () => {
     const original = readFileSync(INDEX_PATH, "utf8");
-    const patched = original.replace(
-      /(<meta\s+name=["']description["']\s+content=["'])(.*?)(["']\s*\/>)/i,
-      "$1Description incohérente$3",
-    );
+    // Lot SSR (20/12/2026) : la tête par défaut vit dans src/app/head-inline.ts.
+    const patched = original.replace(/^(export const SITE_DESCRIPTION = ").*(";)$/m, "$1Description incohérente$2");
     expect(patched).not.toBe(original);
 
     let exitCode = 0;
