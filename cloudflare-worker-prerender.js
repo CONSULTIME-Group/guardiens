@@ -312,7 +312,7 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v9 (prêt le 20/12/2026 ; en ligne avant lui : v8, version 71db4793). Variables : SSR_HTML_CACHE = 1 ; SSR_BOT_FAMILIES n'est plus lue (robots toujours au rendu serveur). Retour arrière : version 71db4793 ═══
+// ═══ CODE DÉPLOYÉ : v9 (en ligne le 20/12/2026, version 1dff4139 ; avant lui : v8, version 71db4793). Variables : SSR_HTML_CACHE = 1 ; SSR_BOT_FAMILIES n'est plus lue (robots toujours au rendu serveur). Retour arrière : version 71db4793 ═══
 /**
  * guardiens-prerender, v9 (20/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
