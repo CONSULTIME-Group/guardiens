@@ -46,19 +46,18 @@ exports[`NearestListingHero > snapshot — annonce ancienne (>48h), avec photo, 
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
-                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                  d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
                 />
                 <path
-                  d="M20 3v4"
+                  d="M20 2v4"
                 />
                 <path
-                  d="M22 5h-4"
+                  d="M22 4h-4"
                 />
-                <path
-                  d="M4 17v2"
-                />
-                <path
-                  d="M5 18H3"
+                <circle
+                  cx="4"
+                  cy="20"
+                  r="2"
                 />
               </svg>
               Annonce la plus proche
@@ -209,19 +208,18 @@ exports[`NearestListingHero > snapshot — annonce nouvelle (<48h), pas urgente,
               xmlns="http://www.w3.org/2000/svg"
             >
               <path
-                d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
               />
               <path
-                d="M20 3v4"
+                d="M20 2v4"
               />
               <path
-                d="M22 5h-4"
+                d="M22 4h-4"
               />
-              <path
-                d="M4 17v2"
-              />
-              <path
-                d="M5 18H3"
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
               />
             </svg>
           </div>
@@ -256,19 +254,18 @@ exports[`NearestListingHero > snapshot — annonce nouvelle (<48h), pas urgente,
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
-                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                  d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
                 />
                 <path
-                  d="M20 3v4"
+                  d="M20 2v4"
                 />
                 <path
-                  d="M22 5h-4"
+                  d="M22 4h-4"
                 />
-                <path
-                  d="M4 17v2"
-                />
-                <path
-                  d="M5 18H3"
+                <circle
+                  cx="4"
+                  cy="20"
+                  r="2"
                 />
               </svg>
               Annonce la plus proche
@@ -419,19 +416,18 @@ exports[`NearestListingHero > snapshot — annonce urgente (badge Urgent priorit
               xmlns="http://www.w3.org/2000/svg"
             >
               <path
-                d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
               />
               <path
-                d="M20 3v4"
+                d="M20 2v4"
               />
               <path
-                d="M22 5h-4"
+                d="M22 4h-4"
               />
-              <path
-                d="M4 17v2"
-              />
-              <path
-                d="M5 18H3"
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
               />
             </svg>
           </div>
@@ -466,19 +462,18 @@ exports[`NearestListingHero > snapshot — annonce urgente (badge Urgent priorit
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
-                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                  d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
                 />
                 <path
-                  d="M20 3v4"
+                  d="M20 2v4"
                 />
                 <path
-                  d="M22 5h-4"
+                  d="M22 4h-4"
                 />
-                <path
-                  d="M4 17v2"
-                />
-                <path
-                  d="M5 18H3"
+                <circle
+                  cx="4"
+                  cy="20"
+                  r="2"
                 />
               </svg>
               Annonce la plus proche
@@ -602,6 +597,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue ACTIVE (profil
     class="flex items-center gap-1 rounded-full border border-dashed border-amber-400/60 bg-background/80 backdrop-blur px-2 py-1 mb-2 text-[11px] w-fit"
   >
     <svg
+      aria-hidden="true"
       class="lucide lucide-eye h-3 w-3 text-amber-600"
       fill="none"
       height="24"
@@ -667,6 +663,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue ACTIVE (profil
           class="inline-flex items-center justify-center h-9 w-9 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow"
         >
           <svg
+            aria-hidden="true"
             class="lucide lucide-zap h-4 w-4"
             fill="currentColor"
             height="24"
@@ -747,6 +744,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue ACTIVE (profil
       class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 font-body border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-pill h-9 px-4 gap-1.5 w-full"
     >
       <svg
+        aria-hidden="true"
         class="lucide lucide-settings h-3.5 w-3.5"
         fill="none"
         height="24"
@@ -759,7 +757,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue ACTIVE (profil
         xmlns="http://www.w3.org/2000/svg"
       >
         <path
-          d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+          d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
         />
         <circle
           cx="12"
@@ -779,6 +777,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue ELIGIBLE (tous
     class="flex items-center gap-1 rounded-full border border-dashed border-amber-400/60 bg-background/80 backdrop-blur px-2 py-1 mb-2 text-[11px] w-fit"
   >
     <svg
+      aria-hidden="true"
       class="lucide lucide-eye h-3 w-3 text-amber-600"
       fill="none"
       height="24"
@@ -841,6 +840,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue ELIGIBLE (tous
         class="inline-flex items-center justify-center h-9 w-9 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow"
       >
         <svg
+          aria-hidden="true"
           class="lucide lucide-zap h-4 w-4"
           fill="currentColor"
           height="24"
@@ -892,6 +892,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue LOCKED (critè
     class="flex items-center gap-1 rounded-full border border-dashed border-amber-400/60 bg-background/80 backdrop-blur px-2 py-1 mb-2 text-[11px] w-fit"
   >
     <svg
+      aria-hidden="true"
       class="lucide lucide-eye h-3 w-3 text-amber-600"
       fill="none"
       height="24"
@@ -954,6 +955,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue LOCKED (critè
         class="inline-flex items-center justify-center h-9 w-9 rounded-full bg-muted"
       >
         <svg
+          aria-hidden="true"
           class="lucide lucide-zap h-4 w-4 text-amber-500"
           fill="none"
           height="24"
@@ -990,6 +992,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue LOCKED (critè
         class="flex items-center gap-2 text-sm"
       >
         <svg
+          aria-hidden="true"
           class="lucide lucide-circle-x h-4 w-4 text-muted-foreground/60 shrink-0"
           fill="none"
           height="24"
@@ -1023,6 +1026,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue LOCKED (critè
         class="flex items-center gap-2 text-sm"
       >
         <svg
+          aria-hidden="true"
           class="lucide lucide-circle-x h-4 w-4 text-muted-foreground/60 shrink-0"
           fill="none"
           height="24"
@@ -1056,6 +1060,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue LOCKED (critè
         class="flex items-center gap-2 text-sm"
       >
         <svg
+          aria-hidden="true"
           class="lucide lucide-circle-x h-4 w-4 text-muted-foreground/60 shrink-0"
           fill="none"
           height="24"
@@ -1089,6 +1094,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue LOCKED (critè
         class="flex items-center gap-2 text-sm"
       >
         <svg
+          aria-hidden="true"
           class="lucide lucide-circle-x h-4 w-4 text-muted-foreground/60 shrink-0"
           fill="none"
           height="24"
@@ -1122,6 +1128,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue LOCKED (critè
         class="flex items-center gap-2 text-sm"
       >
         <svg
+          aria-hidden="true"
           class="lucide lucide-circle-check h-4 w-4 text-primary shrink-0"
           fill="none"
           height="24"
@@ -1161,6 +1168,7 @@ exports[`SitterEmergencyCard — modes aperçu > snapshot — vue LOCKED (critè
     >
       En savoir plus 
       <svg
+        aria-hidden="true"
         class="lucide lucide-chevron-right h-3 w-3"
         fill="none"
         height="24"
