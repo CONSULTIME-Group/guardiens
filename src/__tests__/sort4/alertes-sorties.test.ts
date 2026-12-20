@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { EMAIL_CATEGORY_MAP } from "../../../supabase/functions/_shared/email-categories";
 import { OUTING_ALERT_COPY, OUTING_ALERT_RADII } from "@/lib/outings";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const sql = read("drizzle/migrations/0148_sort4_alertes_sorties.sql");
@@ -64,7 +65,7 @@ describe("arrêt des seules alertes sorties", () => {
     expect(page).not.toContain("useEffect");
     expect(page).toContain('onClick={stop}');
     expect(page).toContain('onClick={resume}');
-    const app = read("src/App.tsx");
+    const app = legacyAppSource();
     expect(app.indexOf('path="/sorties/alertes"')).toBeLessThan(app.indexOf('path="/sorties/:slug"'));
   });
 });

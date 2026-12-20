@@ -13,6 +13,7 @@ import {
   organizerAway,
   type AdminOutingRow,
 } from "@/lib/admin/outingsAdmin";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const sql = read("drizzle/migrations/0149_sort5_admin_sorties.sql");
@@ -87,7 +88,7 @@ describe("règles de lecture", () => {
 
 describe("écran", () => {
   it("route, entrée de menu au quotidien, titre", () => {
-    expect(read("src/App.tsx")).toContain('<Route path="/admin/sorties" element={<AdminOutings />} />');
+    expect(legacyAppSource()).toContain('<Route path="/admin/sorties" element={<AdminOutings />} />');
     expect(read("src/components/admin/AdminSidebar.tsx")).toContain('{ to: "/admin/sorties", icon: CalendarHeart, label: "Sorties" }');
   });
   it("masquer et rétablir passent par une confirmation et le journal", () => {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 /**
  * Garde-fou : tous les `actionHref` déclarés dans WelcomeBackDigest doivent
@@ -12,7 +13,7 @@ describe("WelcomeBackDigest - actionHref link integrity", () => {
     resolve(__dirname, "../components/ai/alma/WelcomeBackDigest.tsx"),
     "utf-8",
   );
-  const appSrc = readFileSync(resolve(__dirname, "../App.tsx"), "utf-8");
+  const appSrc = legacyAppSource();
 
   // Extraire toutes les routes déclarées dans App.tsx (path="/...").
   const routeRegex = /path="([^"]+)"/g;

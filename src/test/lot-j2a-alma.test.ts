@@ -29,13 +29,14 @@ import { readFormPrefill } from "@/lib/formPrefill";
 import { readAlmaAction, readAlmaChips } from "@/lib/alma/conversation-store";
 import { applyDeepLinkTarget } from "@/lib/alma/applyDeepLink";
 import { howSitWorksStarter, promptStarters } from "@/lib/alma/prompt-starters";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const TODAY = "2026-09-29";
 const read = (p: string) => readFileSync(p, "utf8");
 
 /** Routes de App.tsx : chemin et redirection. */
 function appRoutes(): Array<{ path: string; redirect: boolean }> {
-  const chunks = read("src/App.tsx").split("<Route").slice(1);
+  const chunks = legacyAppSource().split("<Route").slice(1);
   const out: Array<{ path: string; redirect: boolean }> = [];
   for (const c of chunks) {
     const m = c.match(/^\s+path="([^"]+)"/);

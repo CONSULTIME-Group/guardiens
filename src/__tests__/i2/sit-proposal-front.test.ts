@@ -13,6 +13,7 @@ import {
   proposalPeriod,
   proposalTimeLeft,
 } from "@/lib/sitProposal";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 /**
  * Lot I2 : proposer une garde sans la publier. Logique pure des textes et
@@ -82,7 +83,7 @@ describe("Lot I2, textes et règles d'affichage", () => {
 describe("Lot I2, structure des écrans", () => {
   const dialog = readFileSync("src/components/sits/owner/ProposeSitDialog.tsx", "utf8");
   const page = readFileSync("src/pages/SitProposal.tsx", "utf8");
-  const app = readFileSync("src/App.tsx", "utf8");
+  const app = legacyAppSource();
   const edit = readFileSync("src/pages/EditSit.tsx", "utf8");
 
   it("le propriétaire est guidé quand le brouillon est incomplet, et la garde reste privée", () => {

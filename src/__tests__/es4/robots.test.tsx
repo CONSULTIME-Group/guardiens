@@ -9,6 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 import fs from "node:fs";
 import Head from "@/components/seo/Head";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const ldScripts = () => [...document.head.querySelectorAll('script[type="application/ld+json"]')];
 
@@ -19,7 +20,7 @@ describe("ES4, robots", () => {
   });
 
   it("/entraide : 301 vers /petites-missions déclaré à Prerender", () => {
-    const app = fs.readFileSync("src/App.tsx", "utf-8");
+    const app = legacyAppSource();
     const block = app.slice(app.indexOf("const RedirectEntraide"), app.indexOf("const PublicOnlyRoute"));
     expect(block).toContain('target="/petites-missions"');
     expect(block).toContain("browserTarget={`/petites-missions${location.search}${location.hash}`}");

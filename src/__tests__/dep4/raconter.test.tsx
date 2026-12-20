@@ -12,6 +12,7 @@ import {
 } from "@/lib/sitStory";
 import { storyTarget } from "@/lib/sitStoryRoute";
 import { ALL_EXPRESS_REASONS } from "@/lib/sitExpress";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const base: StoryInput = {
   pets: [
@@ -94,7 +95,7 @@ describe("DEP4, enchaînement après la publication", () => {
     expect(storyTarget("abc", "/arrivee/affinites?sit=abc")).toBe("/arrivee/affinites?sit=abc");
     const src = readFileSync("src/pages/CreateSit.tsx", "utf8");
     expect(src).toContain("navigate(storyTarget(sitId, target))");
-    expect(readFileSync("src/App.tsx", "utf8")).toContain('path="/sits/:id/raconter"');
+    expect(legacyAppSource()).toContain('path="/sits/:id/raconter"');
   });
 });
 

@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { liveMergedBreedTarget, mergedBreedTarget } from "@/lib/breedFicheMerges";
 import { visibleBreeds } from "@/lib/breedsListingModel";
 import { asciiSlug } from "@/lib/asciiSlug";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
@@ -55,6 +56,6 @@ describe("adresses de pages locales", () => {
     expect(page).toContain('if (current.startsWith("/")) break;');
   });
   it("l'ancien article passe par la table redirects", () => {
-    expect(read("src/App.tsx")).not.toContain("gardes-longue-duree-guide");
+    expect(legacyAppSource()).not.toContain("gardes-longue-duree-guide");
   });
 });

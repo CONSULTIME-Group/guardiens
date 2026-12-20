@@ -17,6 +17,7 @@ import {
   settleEnrichment,
   reportEnrichmentFailures,
 } from "@/lib/sitterEnrichment";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (f: string) => readFileSync(resolve(process.cwd(), f), "utf8");
 
@@ -140,7 +141,7 @@ describe("(c) éléments du bas d'écran adossés au bandeau", () => {
   });
 
   it("/entraide mène à /petites-missions, paramètres gardés", () => {
-    const app = read("src/App.tsx");
+    const app = legacyAppSource();
     expect(app).toContain('<Route path="/entraide" element={<RedirectEntraide />} />');
     expect(app).toContain("`/petites-missions${location.search}${location.hash}`");
   });

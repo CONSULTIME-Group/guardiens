@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const { updateSpy, fromSpy, rpcSpy, LIVE } = vi.hoisted(() => {
   const LIVE = { animals: 25, home: 25, mutual_aid: 25, village: 25 };
@@ -51,7 +52,7 @@ describe("menu : groupe EMAILS", () => {
 
   it("Poids des hero hors menu, route gardée (lot ADM14, décision 1)", () => {
     expect(items.map((i) => i.to)).not.toContain("/admin/hero-weights");
-    expect(read("src/App.tsx")).toContain('path="/admin/hero-weights"');
+    expect(legacyAppSource()).toContain('path="/admin/hero-weights"');
   });
 
   it("Abonnements absent quand PRICING_IS_ACTIVE vaut false", () => {
@@ -121,7 +122,7 @@ describe("poids des hero : confirmation obligatoire", () => {
 });
 
 describe("routes retirées (lot A11 : redirections mortes purgées)", () => {
-  const src = read("src/App.tsx");
+  const src = legacyAppSource();
   for (const path of [
     "/admin/audit-tarifs", "/admin/seo-debug", "/admin/relance-incomplet",
     "/admin/test-sitter-fields", "/admin/articles/refresh-post-pivot",

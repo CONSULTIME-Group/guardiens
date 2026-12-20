@@ -2160,7 +2160,7 @@ const CreateSit = () => {
       }
       // Lot DEP4 : « Racontez la journée » juste après la publication ; la page
       // passe d'elle-même à la suite quand tout est déjà connu.
-      navigate(storyTarget(sitId as string, target));
+      navigate(storyTarget(sitId, target));
     } catch (err: any) {
       // Le texte renvoyé par la base est technique et en anglais : il reste en
       // console, l'utilisateur reçoit une phrase compréhensible.

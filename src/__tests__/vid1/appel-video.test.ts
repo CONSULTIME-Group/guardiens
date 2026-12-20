@@ -15,6 +15,7 @@ import {
   type VideoCallRow,
 } from "@/lib/videoCall";
 import { jitsiRoomName, jitsiRoomUrl, joinUrl, ruleReason } from "../../../supabase/functions/_shared/video-room";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const MIN = 60_000;
@@ -167,7 +168,7 @@ describe("VID1 : site", () => {
 
   it("bandeau du jour J et page /appel/:callId", () => {
     expect(messages).toContain('data-testid="video-call-banner"');
-    expect(read("src/App.tsx")).toContain('<Route path="/appel/:callId" element={<VideoCall />} />');
+    expect(legacyAppSource()).toContain('<Route path="/appel/:callId" element={<VideoCall />} />');
     expect(read("supabase/functions/_shared/alma-site-knowledge.ts")).toContain('"/appel/:callId"');
   });
 

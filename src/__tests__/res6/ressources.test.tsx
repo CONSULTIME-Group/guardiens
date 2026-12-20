@@ -5,6 +5,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Ressources from "@/pages/Ressources";
 import { ALL_RESSOURCES, RESSOURCES, RESSOURCE_UNIVERS, ressourcesJsonLd, visibleRessources } from "@/data/ressources";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const DIR = resolve(process.cwd(), "public/telechargements");
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
@@ -72,7 +73,7 @@ describe("RES6, page /ressources", () => {
   });
 
   it("la page est déclarée : route, routes indexables, pied de page, llms.txt", () => {
-    expect(read("src/App.tsx")).toContain('path="/ressources"');
+    expect(legacyAppSource()).toContain('path="/ressources"');
     expect(read("src/data/siteRoutes.ts")).toContain('path: "/ressources",');
     expect(read("src/components/layout/PublicFooter.tsx")).toContain('to="/ressources"');
     expect(read("public/llms.txt")).toContain("](/ressources)");

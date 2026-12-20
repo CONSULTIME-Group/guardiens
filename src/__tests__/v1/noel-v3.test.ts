@@ -31,6 +31,7 @@ import {
 import { isOwnerV2Holdout } from "../../../supabase/functions/_shared/owner-departure-logic.ts";
 import { excludeNoelV3Recipients, isNoelPeriodKey } from "../../../supabase/functions/send-seasonal-nurture/cohort.ts";
 import { nextStep, photoExt, publishHref, readyNearbyLine, stepLabel } from "@/lib/annonceNoel";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 // Verrous du lot V1 « Email de Noël v3 » (14/10/2026) : un email, un geste.
 
@@ -219,7 +220,7 @@ describe("V1.3 Jeton et photo par la page", () => {
   });
 
   it("route sans connexion, publication automatique sur la fiche après connexion", () => {
-    expect(read("src/App.tsx")).toContain('<Route path="/annonce-noel/:token" element={<AnnonceNoel />} />');
+    expect(legacyAppSource()).toContain('<Route path="/annonce-noel/:token" element={<AnnonceNoel />} />');
     const view = read("src/components/sits/views/OwnerSitView.tsx");
     expect(view).toContain('publishParams.get("publier") === "1"');
     expect(view).toMatch(/if \(!isDraft \|\| publishNeedsForm \|\| !canPublish \|\| publishing\) return;/);

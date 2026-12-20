@@ -8,6 +8,7 @@ import { ROLE_SWITCH_INTENT } from "../../../supabase/functions/_shared/alma-nex
 import { measureCompanion } from "@/lib/alma/companionMetrics";
 import { openingRepetition } from "@/lib/admin/alma-conversations";
 import EmailClickRedirect from "@/pages/EmailClickRedirect";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -95,7 +96,7 @@ describe("Admin Alma, une seule définition de la répétition", () => {
 
 describe("/go, route critique hors chargement différé", () => {
   it("import direct dans App et redirection sûre", () => {
-    const app = readFileSync("src/App.tsx", "utf8");
+    const app = legacyAppSource();
     expect(app).toMatch(/import EmailClickRedirect from "\.\/pages\/EmailClickRedirect"/);
     expect(app).not.toMatch(/lazy\(\(\) => import\("\.\/pages\/EmailClickRedirect"\)/);
     const replace = vi.fn();

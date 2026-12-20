@@ -15,6 +15,7 @@ import { isParisQuietHour } from "../../supabase/functions/_shared/paris-hour";
 import { looksLikeMultiDaySit } from "@/lib/missionSitRedirect";
 import { waveAudienceMessage } from "@/lib/missionAudienceMessage";
 import { HELPS_WITH_ANCHOR } from "@/components/dashboard/HelpsWithReminder";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (relativePath: string) => readFileSync(resolve(process.cwd(), relativePath), "utf8");
 
@@ -146,6 +147,6 @@ describe("ancre du tableau de bord", () => {
   });
 
   it("la connexion conserve le fragment demandé", () => {
-    expect(read("src/App.tsx")).toContain("${location.pathname}${location.search}${location.hash}");
+    expect(legacyAppSource()).toContain("${location.pathname}${location.search}${location.hash}");
   });
 });

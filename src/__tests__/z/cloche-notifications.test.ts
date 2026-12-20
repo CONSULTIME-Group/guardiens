@@ -19,6 +19,7 @@ import {
   notificationCategory,
   notificationTone,
 } from "@/lib/notificationKinds";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const calls = vi.hoisted(() => ({
   rpc: [] as Array<{ name: string; args: any }>,
@@ -286,7 +287,7 @@ describe("lot Z, lecture des notifications", () => {
 });
 
 describe("lot Z, liens et code mort", () => {
-  const app = read("src/App.tsx");
+  const app = legacyAppSource();
 
   it("les routes visées existent", () => {
     expect(app).toContain('path="/notifications"');

@@ -18,6 +18,7 @@ import {
   quebecJsonLd,
 } from "@/lib/quebecPage";
 import { staticRoutes as SITE_ROUTES } from "@/data/siteRoutes";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const allText = [
   QUEBEC_TITLE,
@@ -54,7 +55,7 @@ describe("QC1, textes", () => {
 
 describe("QC1, page et référencement", () => {
   it("route déclarée et page dans le plan du site", () => {
-    const app = readFileSync("src/App.tsx", "utf8");
+    const app = legacyAppSource();
     expect(app).toContain(`path="${QUEBEC_PATH}"`);
     const route = SITE_ROUTES.find((r) => r.path === QUEBEC_PATH);
     expect(route?.h1).toBe(QUEBEC_H1);

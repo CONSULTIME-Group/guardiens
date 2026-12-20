@@ -24,6 +24,7 @@ import {
   takenLine,
   type OutingDraft,
 } from "@/lib/outings";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const NOW = new Date("2026-11-12T10:00:00Z");
@@ -159,7 +160,7 @@ describe("textes membres", () => {
 });
 
 describe("câblage", () => {
-  const app = read("src/App.tsx");
+  const app = legacyAppSource();
   it("trois adresses, la fiche lisible sans compte, la publication réservée aux membres", () => {
     expect(app).toContain('<Route path="/sorties" element={<PublicShellRoute><Sorties /></PublicShellRoute>} />');
     expect(app).toContain('<Route path="/sorties/proposer" element={<ProtectedRoute><SortieCreate /></ProtectedRoute>} />');

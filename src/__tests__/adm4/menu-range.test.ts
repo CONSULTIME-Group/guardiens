@@ -10,9 +10,10 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, logout: () => {} }) }));
 
 import { adminNavGroups_export, isToolPath } from "@/components/admin/AdminSidebar";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
-const APP = read("src/App.tsx");
+const APP = legacyAppSource();
 const routeExists = (path: string) => APP.includes(`<Route path="${path}" `);
 
 // Les 38 entrées du menu avant le lot ADM4 (18/10/2026, commit 261a93f).

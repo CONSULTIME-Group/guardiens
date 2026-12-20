@@ -15,6 +15,7 @@ import {
   walkTags,
 } from "@/lib/walks";
 import { autoCheckLine, waitingLabel } from "@/pages/admin/AdminWalks";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const sql = read("drizzle/migrations/0218_cle5b2_balades_membres.sql");
@@ -90,7 +91,7 @@ describe("migration 0218", () => {
 
 describe("branchements", () => {
   it("routes, guide, avis, admin", () => {
-    const app = read("src/App.tsx");
+    const app = legacyAppSource();
     expect(app).toContain('path="/guides/:slug/balades/:walkSlug"');
     expect(app).toContain('path="/balades/partager" element={<ProtectedRoute><ShareWalk /></ProtectedRoute>}');
     expect(app).toContain('path="/admin/balades"');

@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { sameProfile, stableProfile } from "@/lib/profileIdentity";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (f: string) => readFileSync(f, "utf8");
 
@@ -41,7 +42,7 @@ describe("RCH13 fiche d'annonce membre", () => {
 
 describe("RCH13 pied de page des pages publiques", () => {
   it("le contenu occupe au moins la hauteur de l'écran", () => {
-    expect(read("src/App.tsx")).toContain('<main id="main-content" className="flex-1 min-w-0 min-h-[100dvh]">{children}</main>');
+    expect(legacyAppSource()).toContain('<main id="main-content" className="flex-1 min-w-0 min-h-[100dvh]">{children}</main>');
     expect(read("src/pages/PublicListings.tsx")).toContain('className="flex-1 min-w-0 min-h-[100dvh]" role="main"');
   });
 });

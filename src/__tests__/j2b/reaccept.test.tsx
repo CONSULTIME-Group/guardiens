@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import sqlSrc from "../../../supabase/prepared-migrations/20261014150000_j2b_versions_legales.sql?raw";
-import appSrc from "@/App.tsx?raw";
+const appSrc = legacyAppSource();
 import mountSrc from "@/components/legal/LegalReacceptMount.tsx?raw";
 import gateSrc from "@/components/legal/LegalReacceptGate.tsx?raw";
 
@@ -22,6 +22,7 @@ import LegalReacceptGate from "@/components/legal/LegalReacceptGate";
 import { LEGAL_VERSIONS, firstReacceptEffectiveOn, reacceptCheckDue } from "@/config/legalVersions";
 import { applyPendingLegalAcceptance, rememberLegalAcceptance } from "@/lib/legalAcceptance";
 import { CLOSE_ACCOUNT_PATH, isReacceptExemptPath, reacceptCheckboxLabel } from "@/lib/legalReaccept";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const BEFORE = new Date("2026-11-15T21:00:00Z"); // 15/11 22 h à Paris
 const AFTER = new Date("2026-11-15T23:30:00Z"); // 16/11 0 h 30 à Paris

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 /**
  * Garde-fou : un lien mort dans un email est invisible côté serveur.
@@ -12,7 +13,7 @@ import { resolve } from "node:path";
  */
 const read = (p: string) => readFileSync(resolve(__dirname, p), "utf-8");
 
-const appSrc = read("../App.tsx");
+const appSrc = legacyAppSource();
 const profileSrc = read("../pages/SitterProfile.tsx");
 
 const declaredRoutes = new Set<string>(

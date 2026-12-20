@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { preloadList } from "@/lib/bootSchedule";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
@@ -26,7 +27,7 @@ describe("P2b, premier rendu sans attente réseau", () => {
   });
 
   it("en-tête et pied de page publics dans l'entrée, coquille membre à la demande", () => {
-    const app = read("src/App.tsx");
+    const app = legacyAppSource();
     expect(app).toMatch(/^import PublicHeader from/m);
     expect(app).toMatch(/^import PublicFooter from/m);
     expect(app).not.toMatch(/^import AppLayout from/m);

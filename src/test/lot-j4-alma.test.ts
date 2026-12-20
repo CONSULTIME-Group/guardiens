@@ -15,6 +15,7 @@ import {
 import { ALMA_SYSTEM_PROMPT } from "../../supabase/functions/_shared/alma-system-prompt";
 import { parseAlmaMessage } from "@/components/ai/alma/AlmaConversation";
 import { checkReplayAnswer, isClosingMessage } from "@/lib/alma/replayChecks";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const QUESTION = "je cherche de l'aide pour mes chevaux !!!";
@@ -48,7 +49,7 @@ describe("J4, point 1 : aucun vide à la place d'un chemin", () => {
 });
 
 describe("J4, point 2 : libellés des pages", () => {
-  const app = read("src/App.tsx");
+  const app = legacyAppSource();
   it.each(Object.entries(ALMA_PAGE_LABELS))("%s existe et porte un nom lisible", (path, label) => {
     // Lot A2 : une rubrique (/settings?section=spaces) se vérifie par sa route.
     expect(app).toContain(`path="${path.split("?")[0]}"`);

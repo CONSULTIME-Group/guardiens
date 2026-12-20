@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { PUBLISH_COPY, PUBLISH_PATH, publishChoices } from "@/lib/publishChoices";
 import { bottomNavFab, isFabHidden } from "@/lib/bottomNavFab";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
@@ -48,7 +49,7 @@ describe("entrées", () => {
     expect(isFabHidden("/publier")).toBe(true);
   });
   it("route protégée", () => {
-    expect(read("src/App.tsx")).toContain('<Route path="/publier" element={<ProtectedRoute><AppLayout><Publier /></AppLayout></ProtectedRoute>} />');
+    expect(legacyAppSource()).toContain('<Route path="/publier" element={<ProtectedRoute><AppLayout><Publier /></AppLayout></ProtectedRoute>} />');
   });
 });
 

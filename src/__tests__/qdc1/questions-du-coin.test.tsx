@@ -20,6 +20,7 @@ import {
   searchResultLine,
 } from "@/lib/communityQuestions";
 import { questHref, questWhy } from "@/lib/keysQuests";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const SQL = read("drizzle/migrations/0210_qdc1_questions_du_coin.sql");
@@ -78,7 +79,7 @@ describe("QDC1, règles de la page", () => {
 
 describe("QDC1, place dans le site", () => {
   it("/questions est la page, /questions/nouvelle ouvre la feuille avec ses paramètres", () => {
-    const app = read("src/App.tsx");
+    const app = legacyAppSource();
     expect(app).toContain('<Route path="/questions" element={<PublicShellRoute><QuestionsHub /></PublicShellRoute>} />');
     expect(app).toContain('<Route path="/questions/nouvelle" element={<RedirectAskQuestion />} />');
     expect(app).toContain('params.set("poser", "1");');

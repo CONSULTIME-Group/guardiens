@@ -14,15 +14,16 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unkno
 
 import { isGateAlwaysOpenPath } from "@/lib/onboardingGateRules";
 import { ensureOwnerSpace, needsOwnerSpace } from "@/lib/ownerSpace";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 describe("X2, liens réparés", () => {
   it("/devenir-home-sitter redirige vers l'article (lot DHS1)", () => {
-    const app = readFileSync("src/App.tsx", "utf8");
+    const app = legacyAppSource();
     expect(app).toContain('<Route path="/devenir-home-sitter" element={<RedirectDevenirHomeSitter />} />');
     expect(app).not.toContain('to="/auth?role=sitter"');
   });
   it("les anciens liens diffusés sont redirigés", () => {
-    const app = readFileSync("src/App.tsx", "utf8");
+    const app = legacyAppSource();
     expect(app).toContain('<Route path="/auth" element={<RegisterRedirect />} />');
     expect(app).toContain('<Route path="/gardes" element={<Navigate to="/annonces" replace />} />');
   });

@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const { rpcSpy, updates, toastSuccess, newsReads, newsCounts } = vi.hoisted(() => ({
   rpcSpy: vi.fn(),
@@ -72,7 +73,7 @@ import {
 } from "../../../supabase/functions/_shared/admin-work-list.ts";
 
 const read = (p: string) => readFileSync(p, "utf8");
-const APP = read("src/App.tsx");
+const APP = legacyAppSource();
 const MIGRATION = read("drizzle/migrations/0127_adm14_files_completes.sql");
 
 const sig = (id: string, type: string, severity = "warning") => ({

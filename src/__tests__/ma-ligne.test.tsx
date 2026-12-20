@@ -15,6 +15,7 @@ import { trackEvent } from "@/lib/analytics";
 import HelpsWithLineForm, {
   HELPS_WITH_AVAILABILITY_NOTE, HELPS_WITH_CONFIRMATION, HELPS_WITH_EXAMPLES, HELPS_WITH_HELP_TEXT, HELPS_WITH_MONEY_MESSAGE,
 } from "@/components/entraide/HelpsWithLineForm";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const now = new Date("2026-09-27T10:00:00Z");
@@ -67,7 +68,7 @@ describe("jeton de la ligne d'entraide", () => {
     expect(validateHelpsWith("")).toEqual({ ok: false, reason: "empty" });
   });
   it("route publique, noindex, hors sitemap", () => {
-    expect(read("src/App.tsx")).toContain('path="/ma-ligne/:token"');
+    expect(legacyAppSource()).toContain('path="/ma-ligne/:token"');
     expect(read("src/pages/MaLigne.tsx")).toContain("noindex");
     expect(read("scripts/generate-sitemap.mjs")).not.toContain("ma-ligne");
     expect(read("supabase/functions/sitemap/index.ts")).not.toContain("ma-ligne");

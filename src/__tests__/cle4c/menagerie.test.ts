@@ -16,6 +16,7 @@ import {
 } from "@/lib/keysMenagerie";
 import { buildUserMenuEntries, type UserMenuItem } from "@/lib/userMenuModel";
 import { groupStamps } from "@/pages/Recompenses";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const sql = read("drizzle/migrations/0217_cle4c_menagerie.sql");
@@ -138,7 +139,7 @@ describe("branchements du site", () => {
   });
 
   it("route, profil public et réglages", () => {
-    expect(read("src/App.tsx")).toContain('<Route path="/recompenses" element={<Recompenses />} />');
+    expect(legacyAppSource()).toContain('<Route path="/recompenses" element={<Recompenses />} />');
     const profile = read("src/pages/PublicSitterProfile.tsx");
     expect(profile).toContain("menagerie={isSitterFacet ? publicMenagerie : null}");
     expect(read("src/components/profile/ProfileHero.tsx")).toContain('data-testid="hero-menagerie"');

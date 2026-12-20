@@ -6,6 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const ARTICLE = "/actualites/comment-devenir-home-sitter-france-guide-debutant";
 
@@ -23,7 +24,7 @@ function walk(dir: string, out: string[] = []): string[] {
 describe("DHS1, une seule page pour devenir home sitter", () => {
   it("la page statique est retirée et l'ancienne adresse redirige en 301 vers l'article", () => {
     expect(existsSync("src/pages/DevenirHomeSitter.tsx")).toBe(false);
-    const app = readFileSync("src/App.tsx", "utf8");
+    const app = legacyAppSource();
     expect(app).toContain(`const DEVENIR_HOME_SITTER_ARTICLE = "${ARTICLE}";`);
     expect(app).toContain('<Route path="/devenir-home-sitter" element={<RedirectDevenirHomeSitter />} />');
     const block = app.slice(app.indexOf("const RedirectDevenirHomeSitter"), app.indexOf("const PublicOnlyRoute"));

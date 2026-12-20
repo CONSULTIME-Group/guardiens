@@ -9,6 +9,7 @@ import {
 } from "@/lib/admin/labels";
 import { resolveEmailTab, MUTUAL_AID_PILOT_ROUTE } from "@/lib/admin/emailSections";
 import { nextPublishedState, ARTICLE_CATEGORIES } from "@/lib/admin/articleCategories";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const walk = (dir: string): string[] =>
@@ -18,7 +19,7 @@ const walk = (dir: string): string[] =>
   });
 
 describe("A11, gabarit : un h1 égal au libellé du menu", () => {
-  const app = read("src/App.tsx");
+  const app = legacyAppSource();
   const lazyPath = (name: string): string | null => {
     const m = app.match(new RegExp(`const ${name} = lazy\\(\\(\\) => import\\("\\./([^"]+)"\\)`));
     return m ? `src/${m[1]}.tsx` : null;
@@ -103,17 +104,17 @@ describe("A11, dictionnaire de libellés", () => {
 
 describe("A11, redirections", () => {
   it("/admin/lifecycle mène à /admin/nurturing", () => {
-    expect(read("src/App.tsx")).toContain('<Route path="/admin/lifecycle" element={<Navigate to="/admin/nurturing" replace />} />');
+    expect(legacyAppSource()).toContain('<Route path="/admin/lifecycle" element={<Navigate to="/admin/nurturing" replace />} />');
   });
   it("?tab=mutual-aid mène au pilotage entraide, les anciens onglets restent valides", () => {
     expect(resolveEmailTab("mutual-aid")).toEqual({ redirect: MUTUAL_AID_PILOT_ROUTE });
     expect(resolveEmailTab("logs")).toEqual({ section: "envois", tab: "logs" });
     expect(resolveEmailTab("sitter-digest")).toEqual({ section: "resumes", tab: "sitter-digest" });
     expect(resolveEmailTab(null)).toEqual({ section: "modeles", tab: "templates" });
-    expect(read("src/App.tsx")).toContain('<Route path="/admin/pilotage-entraide" element={<AdminMutualAidPilot />} />');
+    expect(legacyAppSource()).toContain('<Route path="/admin/pilotage-entraide" element={<AdminMutualAidPilot />} />');
   });
   it("hero-weights est dans le cadre admin", () => {
-    const app = read("src/App.tsx");
+    const app = legacyAppSource();
     const inLayout = app.slice(app.indexOf("<Route element={<AdminLayout />}>"), app.indexOf("{/* App routes */}"));
     expect(inLayout).toContain('path="/admin/hero-weights"');
   });

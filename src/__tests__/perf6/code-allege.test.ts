@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 // Imports de valeur seulement (un « import type » disparaît à la compilation).
@@ -12,12 +13,12 @@ const staticImports = (src: string) => [...src.matchAll(/^import\s(?!type\s)[^;]
 
 describe("entrée du site allégée (lot perf 6)", () => {
   it("App.tsx : ni fournisseur d'infobulles, ni zones de messages, ni sonner en import statique", () => {
-    const imports = staticImports(read("src/App.tsx"));
+    const imports = staticImports(legacyAppSource());
     for (const banned of ["@/components/ui/tooltip", "@/components/ui/toaster", "@/components/ui/sonner", "sonner"]) {
       expect(imports, banned).not.toContain(banned);
     }
-    expect(read("src/App.tsx")).toMatch(/optionalLazy\(\(\) => import\("@\/components\/ui\/toaster"\)/);
-    expect(read("src/App.tsx")).toMatch(/optionalLazy\(\(\) => import\("@\/components\/ui\/sonner"\)/);
+    expect(legacyAppSource()).toMatch(/optionalLazy\(\(\) => import\("@\/components\/ui\/toaster"\)/);
+    expect(legacyAppSource()).toMatch(/optionalLazy\(\(\) => import\("@\/components\/ui\/sonner"\)/);
   });
 
   it("en-tête public : menu du compte et menu mobile chargés à la demande", () => {

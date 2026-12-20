@@ -7,6 +7,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { SITTER_APPLICATIONS_PATH } from "@/lib/sitterApplicationsLink";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
@@ -14,7 +15,7 @@ describe("B-16, une seule adresse pour les candidatures du gardien", () => {
   it("l'adresse est celle de la barre de navigation gardien", () => {
     expect(SITTER_APPLICATIONS_PATH).toBe("/mes-candidatures");
     expect(read("src/lib/navModel.ts")).toContain('to: "/mes-candidatures"');
-    expect(read("src/App.tsx")).toContain('path="/mes-candidatures"');
+    expect(legacyAppSource()).toContain('path="/mes-candidatures"');
   });
 
   it("« À faire » du tableau de bord gardien", () => {

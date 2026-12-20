@@ -17,6 +17,7 @@ import { ENTRAIDE_IDEAS } from "@/lib/entraideIdeas";
 import CanHelpDialog from "@/components/entraide/CanHelpDialog";
 import RelatedMissionCard from "@/components/missions/RelatedMissionCard";
 import MissionPublishedBanner from "@/components/missions/MissionPublishedBanner";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 const NB = " ";
@@ -271,7 +272,7 @@ describe("textes vrais", () => {
     expect(ENTRAIDE_IDEAS.map((i) => i.label)).toContain("Un trajet");
     expect(ENTRAIDE_IDEAS.map((i) => i.label)).not.toContain("Nourrir le chat");
     // Lot QDC1 (08/12/2026) : /questions redevient une page, « Questions du coin », quatrième onglet de l'entraide.
-    expect(read("src/App.tsx")).toContain('<Route path="/questions" element={<PublicShellRoute><QuestionsHub /></PublicShellRoute>} />');
+    expect(legacyAppSource()).toContain('<Route path="/questions" element={<PublicShellRoute><QuestionsHub /></PublicShellRoute>} />');
     expect(read("src/pages/CreateSmallMission.tsx")).not.toContain("/questions/nouvelle");
     expect(read("src/pages/QuestionDetail.tsx")).not.toContain("tab=questions");
   });

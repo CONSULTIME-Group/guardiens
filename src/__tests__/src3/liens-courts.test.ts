@@ -15,6 +15,7 @@ import {
   buildSignupSource, captureSignupSource, getSignupSource, deriveSignupChannel,
   __resetSignupSourceForTests,
 } from "@/lib/signupSource";
+import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (f: string) => readFileSync(resolve(process.cwd(), f), "utf8");
 
@@ -83,7 +84,7 @@ describe("canal d'inscription", () => {
 
 describe("branchement", () => {
   it("App.tsx déclare une route par lien court", () => {
-    const app = read("src/App.tsx");
+    const app = legacyAppSource();
     expect(app).toContain("Object.keys(SHORT_LINKS)");
     expect(app).toContain("<ShortLinkRedirect slug={slug} />");
   });

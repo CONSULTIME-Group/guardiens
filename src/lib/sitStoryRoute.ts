@@ -5,7 +5,7 @@
  */
 export const SIT_STORY_SEGMENT = "raconter";
 
-export function storyTarget(sitId: string, target: string): string {
+export function storyTarget(sitId: string | null | undefined, target: string): string {
   if (!sitId || target.startsWith("/arrivee")) return target;
   return `/sits/${encodeURIComponent(sitId)}/${SIT_STORY_SEGMENT}?next=${encodeURIComponent(target)}`;
 }
