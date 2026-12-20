@@ -372,6 +372,13 @@ export function useSitterProfile() {
           if (error) throw error;
           if (newProfile) setSitterProfileId(newProfile.id);
         }
+        // Lot PUB-R1 : la bascule de disponibilité n'était mesurée nulle part.
+        if ("is_available" in sitterUpdate && !!sitterUpdate.is_available !== !!previousData.is_available) {
+          void trackEvent("sitter_availability_toggled", {
+            source: "profile",
+            metadata: { on: !!sitterUpdate.is_available, source: "profile" },
+          });
+        }
       }
 
       // Recompute canonical completion server-side and refresh local + global state

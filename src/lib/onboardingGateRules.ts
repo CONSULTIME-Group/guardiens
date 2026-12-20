@@ -45,6 +45,10 @@ const ALWAYS_OPEN_PREFIXES = [
   // 125 membres, délai médian 0,5 s : la page se chargeait puis disparaissait.
   // Le questionnaire reste demandé depuis les autres pages (recherche, profil).
   "/dashboard",
+  // Lot PUB-R1 (20/12/2026) : l'écran « Que souhaitez-vous publier ? ». Ses
+  // quatre destinations sont déjà ouvertes (/sits, /petites-missions, /sorties,
+  // /projets) ; seul l'écran de choix renvoyait vers le questionnaire.
+  "/publier",
 ];
 
 function matchesPrefix(path: string, prefix: string): boolean {
