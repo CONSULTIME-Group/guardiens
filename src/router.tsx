@@ -5,6 +5,31 @@ import { registerAppQueryClient } from "@/lib/appQueryClient";
 import { reportError } from "@/lib/errorLogger";
 import { getSsrStore, readClientDehydratedState } from "@/lib/ssr/sink";
 
+/**
+ * Paramètres d'adresse écrits et lus comme sur l'ancien site (react-router) : des chaînes, sans
+ * JSON. Par défaut, TanStack Router écrit les valeurs en JSON, et une chaîne qui ressemble à un
+ * nombre part entre guillemets (`?periode=%2230%22`) ; les pages relisent la chaîne brute et ne
+ * reconnaissent plus la valeur (constat du 20/12/2026 sur /admin/traffic, « 30 j » sans effet).
+ */
+export function parsePlainSearch(searchStr: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  new URLSearchParams(searchStr.startsWith("?") ? searchStr.slice(1) : searchStr).forEach((value, key) => {
+    out[key] = value;
+  });
+  return out;
+}
+
+export function stringifyPlainSearch(search: Record<string, unknown>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(search ?? {})) {
+    if (value === undefined || value === null) continue;
+    if (Array.isArray(value)) value.forEach((item) => params.append(key, String(item)));
+    else params.set(key, typeof value === "object" ? JSON.stringify(value) : String(value));
+  }
+  const text = params.toString();
+  return text ? `?${text}` : "";
+}
+
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
   const queryClient = new QueryClient({
@@ -45,6 +70,8 @@ export const getRouter = () => {
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
+    parseSearch: parsePlainSearch,
+    stringifySearch: stringifyPlainSearch,
   });
 
   return router;
