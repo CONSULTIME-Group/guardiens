@@ -18,6 +18,23 @@
  *         ou `npx wrangler deploy`
  * Route:  guardiens.fr/* + *guardiens.fr/*
  *
+ * ══ v10 (2026-12-20) : CACHE DES FICHIERS PUBLICS ET DU SITEMAP ══
+ *
+ *  Audit Cloudflare du 20/12 (claude/tech/audit-cloudflare-20-decembre-2026.md) :
+ *  le Worker est branché en domaine personnalisé, les règles de page de la zone
+ *  (cache de /fonts, /assets, hero) ne s'appliquent pas. /assets était déjà gardé
+ *  par le Worker ; polices et images publiques sortaient sans durée de cache et
+ *  repassaient par l'origine à chaque fois.
+ *  1. Polices et images publiques (sans empreinte) : gardées un jour dans le cache
+ *     edge, navigateur un jour puis réutilisation pendant 7 jours le temps de
+ *     revérifier. Seul un 200 de type image ou police est gardé (une page HTML de
+ *     repli n'est jamais figée). Paramètres conservés dans la clé (?v= reste un
+ *     moyen de forcer une nouvelle version).
+ *  2. /sitemap.xml : copie valide gardée une heure dans le cache edge (1,8 s par
+ *     lecture auparavant). Une erreur de l'amont n'est jamais gardée.
+ *  3. La redirection www passe désormais par une règle de redirection de la zone
+ *     (301). Celle du Worker reste en secours.
+ *
  * ══ v9 (2026-12-20) : PLUS DE PRERENDER, AUDIT DU CODE ══
  *
  *  Prerender n'est plus appelé (robots basculés le 20/12 à 21 h 55, jeton supprimé
@@ -312,9 +329,9 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v9 (en ligne le 20/12/2026, version 1dff4139 ; avant lui : v8, version 71db4793). Variables : SSR_HTML_CACHE = 1 ; SSR_BOT_FAMILIES n'est plus lue (robots toujours au rendu serveur). Retour arrière : version 71db4793 ═══
+// ═══ CODE DÉPLOYÉ : v10 (prêt le 20/12/2026 ; en ligne avant lui : v9, version 1dff4139). Variables : SSR_HTML_CACHE = 1. Retour arrière : version 1dff4139 ═══
 /**
- * guardiens-prerender, v9 (20/12/2026)
+ * guardiens-prerender, v10 (20/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
  *
  * Historique détaillé, mesures et audits : dépôt Lovable, cloudflare-worker-prerender.js.
@@ -329,6 +346,8 @@
  *     entrée par adresse et par variante, et seulement s'il est complet (règles de l'origine,
  *     src/lib/ssr/htmlCache.server.ts). Aucune purge n'existe : la durée bornée en tient lieu.
  *  4. Les fichiers à empreinte (/assets/, /lovable-uploads/) sont gardés un an.
+ *  4 bis. Polices et images publiques sans empreinte : un jour au plus (edge et navigateur),
+ *     seulement un 200 de type image ou police. Sitemap : une heure, seulement s'il est valide.
  *  5. Une origine qui ne répond pas en 25 s donne une page d'attente 503, jamais un blocage.
  */
 
@@ -550,7 +569,11 @@ async function serveImmutableAsset(request, ctx) {
   const cache = caches.default;
 
   const cached = await cache.match(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    const hit = new Response(cached.body, cached);
+    hit.headers.set('x-guardiens-asset-cache', 'hit');
+    return hit;
+  }
 
   // La seule présence d'un cookie ou d'une autorisation suffit à faire basculer
   // Cloudflare en BYPASS.
@@ -577,6 +600,63 @@ async function serveImmutableAsset(request, ctx) {
 
   const out = new Response(originResponse.body, originResponse);
   out.headers.set('cache-control', `public, max-age=${IMMUTABLE_TTL}, immutable`);
+  out.headers.delete('set-cookie');
+  out.headers.set('x-guardiens-asset-cache', 'stored');
+  ctx.waitUntil(cache.put(cacheKey, out.clone()));
+  return out;
+}
+
+// === v10 : polices et images publiques (sans empreinte) ===
+// Le dossier public de l'application sert ses fichiers sans cache-control. Leur
+// nom ne change pas quand le contenu change : un jour au plus, jamais un an.
+const STATIC_PUBLIC_RE = /\.(woff2?|ttf|otf|webp|avif|png|jpe?g|gif|svg|ico)$/i;
+const STATIC_PUBLIC_TYPE_RE = /^(image\/|font\/|application\/(font|x-font|vnd\.ms-fontobject))/i;
+const STATIC_PUBLIC_TTL = 86400;
+const STATIC_PUBLIC_SWR = 604800;
+
+function isStaticPublic(pathname) {
+  return STATIC_PUBLIC_RE.test(canonicalPath(pathname));
+}
+
+async function serveStaticPublic(request, ctx) {
+  const url = new URL(request.url);
+  const originUrl = `https://${LOVABLE_ORIGIN_HOST}${canonicalPath(url.pathname)}${url.search}`;
+  const cacheKey = new Request(originUrl, { method: 'GET' });
+  const cache = caches.default;
+
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    const hit = new Response(cached.body, cached);
+    hit.headers.set('x-guardiens-asset-cache', 'hit');
+    return hit;
+  }
+
+  const headers = new Headers(request.headers);
+  headers.delete('cookie');
+  headers.delete('authorization');
+  headers.delete('host');
+  headers.delete('range');
+  headers.set('x-forwarded-host', CANONICAL_ORIGIN);
+  headers.set('x-forwarded-proto', 'https');
+  headers.set('x-lovable-skip-redirect', '1');
+
+  let originResponse;
+  try {
+    originResponse = await fetch(originUrl, { method: 'GET', headers, redirect: 'manual' });
+  } catch (err) {
+    return fetchOrigin(request);
+  }
+
+  // Seul un vrai fichier est gardé : une page HTML de repli en 200 ou une 404
+  // pendant une publication ne doivent pas être figées.
+  const type = originResponse.headers.get('content-type') || '';
+  if (originResponse.status !== 200 || !STATIC_PUBLIC_TYPE_RE.test(type)) return originResponse;
+
+  const out = new Response(originResponse.body, originResponse);
+  out.headers.set(
+    'cache-control',
+    `public, max-age=${STATIC_PUBLIC_TTL}, stale-while-revalidate=${STATIC_PUBLIC_SWR}`,
+  );
   out.headers.delete('set-cookie');
   out.headers.set('x-guardiens-asset-cache', 'stored');
   ctx.waitUntil(cache.put(cacheKey, out.clone()));
@@ -647,6 +727,34 @@ async function serveLiveSitemap(request, fetchImpl = fetch) {
       'x-sitemap-urls': String(locs.length),
     },
   });
+}
+
+// === v10 : sitemap gardé une heure ===
+// Une lecture de la fonction Supabase coûte environ 1,8 s. Seule une réponse
+// validée par serveLiveSitemap (200, XML complet, adresses du site) est gardée.
+const SITEMAP_CACHE_KEY = `https://${LOVABLE_ORIGIN_HOST}/__guardiens-edge/sitemap.xml?v=1`;
+const SITEMAP_TTL = 3600;
+
+async function serveCachedSitemap(request, ctx, fetchImpl = fetch) {
+  const method = request.method;
+  if (method !== 'GET' && method !== 'HEAD') return serveLiveSitemap(request, fetchImpl);
+  const cache = caches.default;
+  const key = new Request(SITEMAP_CACHE_KEY, { method: 'GET' });
+  const cached = await cache.match(key);
+  if (cached) {
+    const hit = new Response(method === 'HEAD' ? null : cached.body, cached);
+    hit.headers.set('x-sitemap-cache', 'hit');
+    return hit;
+  }
+  const live = await serveLiveSitemap(new Request(request.url, { method: 'GET' }), fetchImpl);
+  if (live.status !== 200) {
+    return method === 'HEAD' ? new Response(null, live) : live;
+  }
+  const out = new Response(live.body, live);
+  out.headers.set('cache-control', `public, max-age=${SITEMAP_TTL}`);
+  out.headers.set('x-sitemap-cache', 'miss');
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return method === 'HEAD' ? new Response(null, out) : out;
 }
 
 // === v7.4 : anciennes variantes ?lang= ===
@@ -852,13 +960,16 @@ const guardiensWorker = {
     }
 
     // === v7.4 : sitemap vivant, puis redirection des variantes ?lang= ===
-    if (pathname === '/sitemap.xml') return serveLiveSitemap(request);
+    if (pathname === '/sitemap.xml') return serveCachedSitemap(request, ctx);
     const langResponse = langRedirect(urlObj, request.method);
     if (langResponse) return langResponse;
 
     // Fichiers à empreinte : GET sans Range uniquement, jamais de réponse partielle stockée.
     if (request.method === 'GET' && !request.headers.get('range') && isImmutableAsset(pathname)) {
       return serveImmutableAsset(request, ctx);
+    }
+    if (request.method === 'GET' && !request.headers.get('range') && isStaticPublic(pathname)) {
+      return serveStaticPublic(request, ctx);
     }
 
     // Adresse canonique d'un robot : sans paramètre, sans barre finale.
@@ -868,7 +979,7 @@ const guardiensWorker = {
     const diag = (status) =>
       debug
         ? {
-            'X-Worker-Version': 'guardiens-prerender-v9',
+            'X-Worker-Version': 'guardiens-prerender-v10',
             'X-Worker-Status': status,
             'X-Worker-Bot': String(isBot),
             'X-Worker-UA': ua || '(empty)',
