@@ -1,3 +1,4 @@
+import { trackEvent } from "@/lib/analytics";
 import { fetchMySitterProfile } from "@/lib/myProfile";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -55,6 +56,8 @@ const ActiveRolesSection = () => {
       return;
     }
     setIsAvailable(next);
+    // Lot PUB-R1 : bascule mesurée, quelle que soit la page.
+    void trackEvent("sitter_availability_toggled", { source: "settings", metadata: { on: next, source: "settings" } });
     toast.success(
       next
         ? "Vous êtes désormais visible comme disponible."

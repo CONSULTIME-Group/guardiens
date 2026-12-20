@@ -18,7 +18,9 @@ export interface MissionsCityContent {
   faq: MissionsCityFAQ[];
 }
 
-const LYON_IMAGE = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/articles-inline/hero-lyon.webp";
+// Même photo que la page ville de Lyon (vraie photo, Wikimedia Commons, voir CityHero.tsx).
+const LYON_IMAGE =
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/01._Panorama_de_Lyon_pris_depuis_le_toit_de_la_Basilique_de_Fourvi%C3%A8re.jpg/960px-01._Panorama_de_Lyon_pris_depuis_le_toit_de_la_Basilique_de_Fourvi%C3%A8re.jpg";
 
 export const MISSIONS_CITIES: Record<string, MissionsCityContent> = {
   lyon: {
