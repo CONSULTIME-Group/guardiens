@@ -94,3 +94,30 @@ describe("accueil et données structurées", () => {
     expect(src).toContain("__GUARDIENS_SSR__?.head?.meta?.jsonLd");
   });
 });
+
+describe("lot SSR-E : fiche d'un coup de main lue par le serveur", () => {
+  it("classement des coups de main proches : proches d'abord, distance absente en null (JSON)", async () => {
+    const { rankRelatedMissions } = await import("@/lib/needVisitorBundle");
+    const here = { latitude: 45.75, longitude: 4.85 };
+    const pool = [
+      { id: "loin", latitude: 48.85, longitude: 2.35 },
+      { id: "sans-point", latitude: null, longitude: null },
+      { id: "proche", latitude: 45.76, longitude: 4.86 },
+    ];
+    const ranked = rankRelatedMissions(here, pool);
+    expect(ranked.map((r) => r.id)).toEqual(["proche"]);
+    const far = rankRelatedMissions(here, pool.filter((r) => r.id !== "proche"));
+    expect(far.map((r) => r.id)).toEqual(["loin", "sans-point"]);
+    expect(far[1].__distance_km).toBeNull();
+    expect(JSON.parse(JSON.stringify(far))[1].__distance_km).toBeNull();
+  });
+  it("la page part de la lecture du serveur et ne la refait pas pour un visiteur", () => {
+    const page = read("src/pages/SmallMissionDetail.tsx");
+    expect(page).toContain("const seed = useNeedVisitorSeed(id);");
+    expect(page).toContain("const [loading, setLoading] = useState(!seed);");
+    expect(page).toContain("if (!user && id && seedSkip.current === id) { seedSkip.current = \"\"; return; }");
+    const lib = read("src/lib/needVisitorBundle.ts");
+    expect(lib).toContain('enabled: typeof window === "undefined" && !!id && !id.startsWith("demo-")');
+    expect(lib).toContain('.from("public_small_missions")');
+  });
+});

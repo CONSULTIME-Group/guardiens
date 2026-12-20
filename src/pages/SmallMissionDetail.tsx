@@ -35,6 +35,7 @@ import { buildMissionTitle, formatCityName } from "@/lib/seoTitle";
 import { buildOgImageUrl } from "@/lib/ogImage";
 import LegacyProjetRedirect from "@/components/seo/LegacyProjetRedirect";
 import { legacyProjetRedirectTarget } from "@/lib/projetSeo";
+import { useNeedVisitorSeed } from "@/lib/needVisitorBundle";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import Head from "@/components/seo/Head";
 const entraideHeader = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/misc/entraide-header.webp";
@@ -231,13 +232,18 @@ const SmallMissionDetail = () => {
   const { level: accessLevel, profileCompletion, canApplyMissions, identityRecommended } = useAccessLevel();
   const { toast } = useToast();
 
-  const [mission, setMission] = useState<any>(null);
-  const [author, setAuthor] = useState<any>(null);
+  // Lot SSR-E (20/12/2026) : lecture du serveur, faite comme un visiteur. La page part de ce
+  // résultat (fiche dans le HTML, au lieu de l'écran « Chargement du besoin » en noindex) ; sa
+  // propre lecture reprend la main pour un membre connecté ou une navigation dans le site.
+  const seed = useNeedVisitorSeed(id);
+  const seedSkip = useRef(seed ? seed.id : "");
+  const [mission, setMission] = useState<any>(seed?.need ?? null);
+  const [author, setAuthor] = useState<any>(seed?.author ?? null);
   const [responses, setResponses] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!seed);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [canonicalRedirect, setCanonicalRedirect] = useState<string | null>(null);
-  const [projetRedirect, setProjetRedirect] = useState<string | null>(null);
+  const [canonicalRedirect, setCanonicalRedirect] = useState<string | null>(seed?.canonicalRedirect ?? null);
+  const [projetRedirect, setProjetRedirect] = useState<string | null>(seed?.projetRedirect ?? null);
   const [submitting, setSubmitting] = useState(false);
   const [hasResponded, setHasResponded] = useState(false);
   const [closeModalOpen, setCloseModalOpen] = useState(false);
@@ -256,7 +262,7 @@ const SmallMissionDetail = () => {
   const [feedbackSent, setFeedbackSent] = useState<Record<string, boolean>>({});
   // Received feedbacks
   const [receivedFeedbacks, setReceivedFeedbacks] = useState<any[]>([]);
-  const [relatedMissions, setRelatedMissions] = useState<any[]>([]);
+  const [relatedMissions, setRelatedMissions] = useState<any[]>(seed?.related ?? []);
 
   // Current user's response
   const myResponse = responses.find(r => r.responder_id === user?.id);
@@ -266,6 +272,9 @@ const SmallMissionDetail = () => {
     const version = ++loadVersion.current;
     const current = () => version === loadVersion.current;
     const commit = (update: () => void) => { if (current()) update(); };
+    // Lot SSR-E : première lecture d'un visiteur déjà faite par le serveur pour cette fiche.
+    if (!user && id && seedSkip.current === id) { seedSkip.current = ""; return; }
+    seedSkip.current = "";
     try {
     commit(() => setLoading(true)); commit(() => setLoadFailed(false)); commit(() => setMission(null)); commit(() => setProjetRedirect(null)); commit(() => setCanonicalRedirect(null));
     if (!id) { commit(() => setLoading(false)); return; }
@@ -794,7 +803,7 @@ const SmallMissionDetail = () => {
   };
 
   if (loadFailed) return <PublicLoadError />;
-  if (canonicalRedirect) return <LegacyProjetRedirect target={`${canonicalRedirect}${window.location.search}${window.location.hash}`} title="Besoin déplacé" description="Ce besoin est à son adresse actuelle." />;
+  if (canonicalRedirect) return <LegacyProjetRedirect target={`${canonicalRedirect}${typeof window === "undefined" ? "" : `${window.location.search}${window.location.hash}`}`} title="Besoin déplacé" description="Ce besoin est à son adresse actuelle." />;
 
   if (projetRedirect) {
     return <LegacyProjetRedirect target={projetRedirect} />;
