@@ -136,6 +136,18 @@ export function isPreviewHost(host: string): boolean {
   return /^(?:id-)?preview--[^.]+\.lovable\.app$/.test(h) || /\.lovableproject\.com$/.test(h);
 }
 
+/** Chemin de redirection du meme site (jamais une autre origine), ou null. */
+export function sameSiteTarget(to: string, base: URL): string | null {
+  try {
+    const target = new URL(to, base);
+    if (target.origin !== base.origin) return null;
+    const path = `${target.pathname}${target.search}${target.hash}`;
+    return path === `${base.pathname}${base.search}` ? null : path;
+  } catch {
+    return null;
+  }
+}
+
 async function renderDocument(handler: ServerEntry, request: Request, env: unknown, ctx: unknown): Promise<Response> {
   const url = new URL(request.url);
   const host = request.headers.get("x-forwarded-host") ?? url.host;
@@ -152,6 +164,7 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
     store.client = undefined;
     store.meta = undefined;
     store.extras = undefined;
+    store.redirect = undefined;
     const pass = await ssrContext.run(store, async () => {
       const res = await handler.fetch(request.clone(), env, ctx);
       const type = res.headers.get("content-type") ?? "";
@@ -209,6 +222,17 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
     headers.delete("content-type");
     return new Response(null, { status: meta.statusCode, headers });
   }
+
+  // Redirection rendue par la derniere passe (composant Navigate) : 302 vers une adresse du site.
+  const target = store.redirect ? sameSiteTarget(store.redirect, url) : null;
+  if (target && (response!.status === 200 || response!.status === 404)) {
+    headers.set("location", target);
+    headers.delete("content-type");
+    return new Response(null, { status: 302, headers });
+  }
+  // Page sans balises declarees (coquille d'un ecran rendu seulement dans le navigateur) :
+  // hors index. Les 867 pages du sitemap declarent toutes leurs balises (releve du 20/12/2026).
+  if (!meta) headers.set("x-robots-tag", "noindex");
 
   const payload = `<script>window.__GUARDIENS_SSR__=${safeJson({ rq: store.dehydrated, head: store.head, path: url.pathname, mobile: store.mobile })}</script>`;
   const at = html.indexOf("</head>");

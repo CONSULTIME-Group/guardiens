@@ -2,6 +2,7 @@
  * Router-compat shim, bridges React Router v6 call sites to
  * @tanstack/react-router without hand-rewriting every component.
  */
+import { reportSsrRedirect } from "@/lib/ssr/sink";
 import {
   useNavigate as tsNavigate,
   useLocation as tsLocation,
@@ -173,6 +174,9 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 // ---------- Navigate ----------
 
 export function Navigate({ to, replace, state }: { to: string; replace?: boolean; state?: unknown }) {
+  // Rendu serveur : la redirection devient une vraie reponse 302 (src/server.ts). Avant le
+  // 20/12/2026, le serveur rendait une coquille vide en 200 et seul le navigateur redirigeait.
+  if (typeof window === "undefined") reportSsrRedirect(to);
   // La redirection part une seule fois, avec la cible du premier rendu. Le composant du routeur
   // la relance a chaque rendu : la garde d'acces, qui lit l'adresse en cours, se rendait a
   // nouveau des le depart de la navigation (l'adresse lue devient aussitot celle de la cible),

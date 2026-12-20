@@ -52,6 +52,11 @@ export type SsrStore = {
   extras?: SsrHeadTag[];
   /** Balises de la passe precedente : ce sont elles que la racine ecrit dans le head. */
   head?: SsrHead;
+  /**
+   * Redirection rendue pendant la passe en cours (composant Navigate). Seule celle de la derniere
+   * passe compte : une page qui redirige en attendant ses donnees ne redirige plus une fois servie.
+   */
+  redirect?: string;
 };
 
 type ClientPayload = { rq?: unknown; head?: SsrHead; path?: string; mobile?: boolean };
@@ -71,6 +76,11 @@ export function getSsrStore(): SsrStore | undefined {
 export function reportSsrPageMeta(meta: SsrPageMeta): void {
   const store = getSsrStore();
   if (store) store.meta = meta;
+}
+
+export function reportSsrRedirect(to: string): void {
+  const store = getSsrStore();
+  if (store && store.redirect === undefined) store.redirect = to;
 }
 
 export function reportSsrHeadTags(tags: SsrHeadTag[]): void {

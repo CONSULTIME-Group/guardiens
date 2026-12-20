@@ -3,6 +3,7 @@ import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, lavisProps } from "@/lib/lookPreview";
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { HUB_SHELL, HUB_TABS, HubArticles, HubBody, HubHeader, HubIdeas, HubSettingsLine, HubStat, HubWhy, type HubIdea } from "@/components/outings/HubHeader";
 import spotJardin from "@/assets/missions/spot-jardin-160.webp";
@@ -132,35 +133,34 @@ const ProjetsListing = () => {
   };
   const [placeOpen, setPlaceOpen] = useState(false);
   const { isAuthenticated } = useAuth();
-  const [projets, setProjets] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
   const [sort, setSort] = useState<"distance" | "recent">("distance");
 
+  // Lot SSR (20/12/2026) : lecture en useQuery, rendue par le serveur. Dans un effet, le serveur
+  // rendait le hub sans projets et le declarait indexable, quel que soit son contenu.
+  const projetsQuery = useQuery({
+    queryKey: ["projets-hub"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("public_small_missions")
+        .select("*")
+        .eq("category", "projet")
+        .eq("status", "open")
+        .order("created_at", { ascending: false })
+        .limit(60);
+      // Une lecture en échec n'est pas « aucun projet » : sinon le hub
+      // serait servi « ne pas indexer » et mis en cache sur une panne.
+      if (error) throw error;
+      return (data || []) as any[];
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+  const projets = useMemo(() => projetsQuery.data ?? [], [projetsQuery.data]);
+  const loading = projetsQuery.isPending;
+  const loadError = projetsQuery.isError;
   useEffect(() => {
-    const load = async () => {
-      try {
-        const { data, error } = await (supabase as any)
-          .from("public_small_missions")
-          .select("*")
-          .eq("category", "projet")
-          .eq("status", "open")
-          .order("created_at", { ascending: false })
-          .limit(60);
-        // Une lecture en échec n'est pas « aucun projet » : sinon le hub
-        // serait servi « ne pas indexer » et mis en cache sur une panne.
-        if (error) throw error;
-        setProjets((data || []) as any[]);
-      } catch (e) {
-        reportError(e, { component: "ProjetsListing", source: "load" });
-        setProjets([]);
-        setLoadError(true);
-      } finally {
-        setLoading(false);
-      }
-    };
-    void load();
-  }, []);
+    if (projetsQuery.error) reportError(projetsQuery.error, { component: "ProjetsListing", source: "load" });
+  }, [projetsQuery.error]);
 
   // Liste stable passée au calcul de distance : coordonnées du projet quand
   // elles existent, repli sur le code postal ou la ville sinon.
