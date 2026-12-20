@@ -28,13 +28,13 @@ interface State {
  * permet à l'utilisateur de retenter ou signaler.
  */
 export class DashboardErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false, error: null, errorId: null, reportSent: false };
+  override state: State = { hasError: false, error: null, errorId: null, reportSent: false };
 
   static getDerivedStateFromError(error: Error): Partial<State> {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     if (isStaleChunkError(error) && reloadOnceForStaleChunk()) return; // lot F1
     const errorId = Math.random().toString(36).slice(2, 10).toUpperCase();
     this.setState({ errorId });
@@ -96,7 +96,7 @@ export class DashboardErrorBoundary extends Component<Props, State> {
     this.setState({ reportSent: true });
   };
 
-  render() {
+  override render() {
     if (!this.state.hasError) return this.props.children;
 
     const label = this.props.label ?? "Cette section";

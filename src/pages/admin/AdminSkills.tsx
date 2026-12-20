@@ -186,7 +186,7 @@ const AdminSkills = () => {
     const { error } = await supabase.rpc("admin_update_skill_status", {
       p_skill_id: skill.id,
       p_new_status: "approved",
-      p_new_label: newLabel || null,
+      p_new_label: (newLabel || null) as never,
     });
     if (error) { toast({ description: "Erreur lors de l'approbation." }); return; }
     setEditingId(null);
@@ -199,7 +199,7 @@ const AdminSkills = () => {
     const { error } = await supabase.rpc("admin_update_skill_status", {
       p_skill_id: skill.id,
       p_new_status: "rejected",
-      p_new_label: null,
+      p_new_label: null as never,
     });
     if (error) { toast({ description: "Erreur lors du refus." }); return; }
     toast({ description: `Compétence "${skill.label}" refusée.` });

@@ -37,8 +37,8 @@ export function useUserBadges(userId: string | undefined) {
       if (error) throw error
 
       const grouped = (data || []).reduce((acc, b) => {
-        if (!acc[b.badge_id]) acc[b.badge_id] = { badge_id: b.badge_id, created_at: b.created_at, count: 0 }
-        acc[b.badge_id].count++
+        if (!acc[b.badge_id as string]) acc[b.badge_id as string] = { badge_id: b.badge_id as string, created_at: b.created_at as string, count: 0 }
+        acc[b.badge_id as string].count++
         return acc
       }, {} as Record<string, { badge_id: string; created_at: string; count: number }>)
 

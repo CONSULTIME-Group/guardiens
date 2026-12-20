@@ -120,7 +120,7 @@ const QuietLeafSvg = () => (
   </svg>
 );
 
-export const SVG_FALLBACKS: Record<IllustrationKey, () => JSX.Element> = {
+export const SVG_FALLBACKS: Record<IllustrationKey, () => React.JSX.Element> = {
   sleepingCat: SleepingCatSvg,
   emptyMailbox: EmptyMailboxSvg,
   walkingDog: WalkingDogSvg,

@@ -137,7 +137,7 @@ const MissionResponseCard = ({
       .select("id, helps_with")
       .eq("id", r.responder_id)
       .maybeSingle()
-      .then(({ data }) => { if (!cancelled) setHelpsWith((data as any)?.helps_with ?? null); });
+      .then(({ data }: { data: unknown }) => { if (!cancelled) setHelpsWith((data as any)?.helps_with ?? null); });
     return () => { cancelled = true; };
   }, [isAuthor, r.responder_id]);
 

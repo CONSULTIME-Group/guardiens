@@ -23,7 +23,7 @@ const at = (day: string) => new Date(`${day}T10:00:00Z`);
 const BEFORE = "2026-10-20"; // v9 et v3 publiées, pas encore en vigueur
 const AFTER = "2026-11-20"; // v9 et v3 en vigueur
 
-function renderAt(day: string, Page: () => JSX.Element, url: string) {
+function renderAt(day: string, Page: () => React.JSX.Element, url: string) {
   vi.setSystemTime(at(day));
   return render(
     <MemoryRouter initialEntries={[url]}>

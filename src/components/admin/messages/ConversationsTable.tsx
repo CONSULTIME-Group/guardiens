@@ -127,11 +127,11 @@ export const ConversationsTable = ({
   const load = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase.rpc("admin_list_conversations", {
-      p_since: periodSince(period),
-      p_context: context === "all" ? null : context,
-      p_user_id: activeUserId,
+      p_since: (periodSince(period)) as never,
+      p_context: (context === "all" ? null : context) as never,
+      p_user_id: (activeUserId) as never,
       p_only_unanswered: onlyUnanswered,
-      p_unread_days: unreadDays === "none" ? null : Number(unreadDays),
+      p_unread_days: (unreadDays === "none" ? null : Number(unreadDays)) as never,
       p_sort: sort,
       p_limit: PAGE_SIZE,
       p_offset: page * PAGE_SIZE,

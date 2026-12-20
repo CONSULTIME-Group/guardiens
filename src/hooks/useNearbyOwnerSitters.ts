@@ -103,7 +103,7 @@ export function useNearbyOwnerSitters(currentUserId: string | undefined) {
       if (readError) throw readError;
 
       const ratingMap = new Map<string, number[]>();
-      (reviewsRes.data || []).forEach((r: { reviewee_id: string; overall_rating: number }) => {
+      ((reviewsRes.data || []) as { reviewee_id: string; overall_rating: number }[]).forEach((r: { reviewee_id: string; overall_rating: number }) => {
         if (!ratingMap.has(r.reviewee_id)) ratingMap.set(r.reviewee_id, []);
         ratingMap.get(r.reviewee_id)!.push(r.overall_rating);
       });

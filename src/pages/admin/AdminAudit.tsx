@@ -180,7 +180,7 @@ const AdminAudit = () => {
           ]);
           if (!cancelled) {
             const emailMap: Record<string, string> = {};
-            for (const e of (emails as any[] ?? [])) emailMap[e.user_id ?? e.id] = e.email;
+            for (const e of ((emails as unknown as any[]) ?? [])) emailMap[e.user_id ?? e.id] = e.email;
             const next: Record<string, AdminInfo> = { ...admins };
             for (const p of (profs as any[] ?? [])) {
               next[p.id] = { id: p.id, first_name: p.first_name, last_name: p.last_name, email: emailMap[p.id] ?? p.email ?? null };

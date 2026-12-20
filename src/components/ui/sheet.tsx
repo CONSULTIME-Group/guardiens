@@ -64,7 +64,7 @@ interface SheetContentProps
  * Monté seulement feuille ouverte (lot L1) : clavier mobile (même règle que
  * les fenêtres, lot CLAVIER1) et geste « Retour » qui referme la feuille.
  */
-const SheetOpenEffects = ({ closeOnBack, closeRef }: { closeOnBack: boolean; closeRef: React.RefObject<HTMLButtonElement> }) => {
+const SheetOpenEffects = ({ closeOnBack, closeRef }: { closeOnBack: boolean; closeRef: React.RefObject<HTMLButtonElement | null> }) => {
   useKeyboardViewport();
   useCloseOnBack(closeOnBack, () => closeRef.current?.click());
   return null;

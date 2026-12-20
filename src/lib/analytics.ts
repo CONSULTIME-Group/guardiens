@@ -803,7 +803,7 @@ export async function trackFirstAction(
     if (typeof window !== "undefined" && localStorage.getItem(flagKey)) return;
     if (typeof window !== "undefined") localStorage.setItem(flagKey, "1");
     await trackEventWithUserId(user.id, "first_action", {
-      source: typeof window !== "undefined" ? window.location.pathname : null,
+      source: (typeof window !== "undefined" ? window.location.pathname : null) as never,
       metadata: { kind, ...extraMetadata },
     });
   } catch {

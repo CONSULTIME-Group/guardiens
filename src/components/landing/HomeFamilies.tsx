@@ -42,7 +42,7 @@ export function familyCountLine(key: FamilyKey, count: number | null): string | 
  * l'accueil garde son budget de lectures au chargement (verrou src/__tests__/p3/).
  * Une lecture en échec laisse la ligne vide, jamais un zéro.
  */
-function useFamilyCounts(target: React.RefObject<HTMLElement>): FamilyCounts {
+function useFamilyCounts(target: React.RefObject<HTMLElement | null>): FamilyCounts {
   const [counts, setCounts] = useState<FamilyCounts>({ garde: null, entraide: null, sorties: null });
   const [visible, setVisible] = useState(false);
   useEffect(() => {

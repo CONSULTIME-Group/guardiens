@@ -79,14 +79,14 @@ const FacebookReferralFeedback = () => {
   }, [visible]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined") return undefined;
     try {
-      if (sessionStorage.getItem(FLAG_KEY) !== "1") return;
+      if (sessionStorage.getItem(FLAG_KEY) !== "1") return undefined;
 
       const seenRaw = localStorage.getItem(SEEN_KEY);
       if (seenRaw) {
         const seenAt = parseInt(seenRaw, 10);
-        if (!Number.isNaN(seenAt) && Date.now() - seenAt < SEEN_TTL_MS) return;
+        if (!Number.isNaN(seenAt) && Date.now() - seenAt < SEEN_TTL_MS) return undefined;
       }
 
       const t = setTimeout(() => setVisible(true), SHOW_DELAY_MS);
@@ -94,6 +94,7 @@ const FacebookReferralFeedback = () => {
     } catch {
       /* silencieux */
     }
+    return undefined;
   }, []);
 
   const markSeen = () => {

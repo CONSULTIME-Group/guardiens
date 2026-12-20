@@ -141,7 +141,7 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
       {onboardingMounted && (
         <Suspense fallback={null}>
           <OnboardingModal
-            open={showOnboarding}
+            open={!!showOnboarding}
 
             onClose={() => {
               setDismissed(true);

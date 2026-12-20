@@ -43,8 +43,8 @@ export async function startConversation(
     const { data, error } = await supabase.rpc("get_or_create_conversation", {
       p_other_user_id: opts.otherUserId,
       p_context_type: opts.context,
-      p_sit_id: opts.sitId ?? null,
-      p_small_mission_id: opts.smallMissionId ?? null,
+      p_sit_id: (opts.sitId ?? null) as never,
+      p_small_mission_id: (opts.smallMissionId ?? null) as never,
     });
 
     if (error) {

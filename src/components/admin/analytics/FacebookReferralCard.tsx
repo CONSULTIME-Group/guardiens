@@ -62,7 +62,7 @@ const FacebookReferralCard = ({ rangeDays }: Props) => {
     const comments: { text: string; at: string }[] = [];
     for (const f of feedbacks) {
       const r = f.metadata?.reaction;
-      if (r === "useful" || r === "meh" || r === "comment") reactions[r]++;
+      if (r === "useful" || r === "meh" || r === "comment") reactions[r as keyof typeof reactions]++;
       if (r === "comment" && f.metadata?.comment) {
         comments.push({ text: f.metadata.comment, at: f.created_at });
       }

@@ -1846,13 +1846,14 @@ const CreateSit = () => {
       metadata: { sit_id: draftId, step: currentStep, blockers: blockerIds },
     });
     const first = publishBlockers[0];
-    if (!first) return;
+    if (!first) return undefined;
     void trackEvent("sit_publish_blocked", {
       source: "create_sit_page",
       metadata: { sit_id: draftId, step: currentStep, blockers: blockerIds },
     });
     toast({ variant: "destructive", title: "Il manque quelque chose pour publier", description: first.label });
     goToBlocker(first);
+    return undefined;
   };
 
   const nDays = (startDate && endDate && !dateError)
@@ -2117,7 +2118,7 @@ const CreateSit = () => {
           .from("sits")
           .select("id", { count: "exact", head: true })
           .eq("user_id", user.id)
-          .neq("id", sitId)
+          .neq("id", sitId as string)
           .or("status.neq.draft,published_at.not.is.null,unpublished_at.not.is.null");
         if ((alreadyPublished ?? 0) === 0) {
           const signupMs = profileCreatedAt ? Date.parse(profileCreatedAt) : NaN;
@@ -2148,7 +2149,7 @@ const CreateSit = () => {
       invalidateMySits(user.id);
       void getAppQueryClient()?.invalidateQueries({ queryKey: ["owner-departure", user.id] });
       const target = afterPublishTarget({
-        sitId,
+        sitId: sitId as string,
         express: expressActiveRef.current,
         arrivalSignup: arrivalV2Account && expressActiveRef.current && searchParams.get("source") === "signup",
         phone: !isDesktopViewport(),
@@ -2159,7 +2160,7 @@ const CreateSit = () => {
       }
       // Lot DEP4 : « Racontez la journée » juste après la publication ; la page
       // passe d'elle-même à la suite quand tout est déjà connu.
-      navigate(storyTarget(sitId, target));
+      navigate(storyTarget(sitId as string, target));
     } catch (err: any) {
       // Le texte renvoyé par la base est technique et en anglais : il reste en
       // console, l'utilisateur reçoit une phrase compréhensible.
@@ -3293,7 +3294,7 @@ const CreateSit = () => {
       {currentStep === 1 && (
         <div className="px-4 max-w-3xl mx-auto space-y-6">
           {/* Lieu de la garde */}
-          <details className="rounded-lg border border-border bg-muted/30 group" open={!!(sitCity) || (sitCountry && sitCountry !== "FR")}>
+          <details className="rounded-lg border border-border bg-muted/30 group" open={!!(sitCity) || (!!sitCountry && sitCountry !== "FR")}>
             <summary className="cursor-pointer list-none p-4 flex items-center justify-between hover:bg-muted/40 transition-colors rounded-lg">
               <div>
                 <p className="text-sm font-medium">Lieu de la garde <span className="text-muted-foreground font-normal">(optionnel)</span></p>

@@ -465,7 +465,7 @@ const SitterProfile = () => {
             city={mergedData.city}
             avatarUrl={mergedData.avatar_url || user?.avatarUrl}
             score={liveScore}
-            sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels }))}
+            sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels })) as never}
             petNames={[]}
             galleryCount={galleryCount}
             publicUrl={user ? `/gardiens/${user.id}` : "#"}

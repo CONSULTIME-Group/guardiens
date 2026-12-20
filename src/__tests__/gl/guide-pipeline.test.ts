@@ -201,7 +201,7 @@ describe("GL4, passages successifs (Saint-Ludger)", () => {
     expect(resent).toHaveLength(2);
     expect(resent[1].mirror).toBe(1);
     const row = db.tables.guide_osm_requests.find((x) => first.query.includes(x.statement));
-    expect(row.tries).toBe(2);
+    expect(row!.tries).toBe(2);
   });
 
   it("rayon vide : élargit aux seules catégories manquantes, puis termine avec des lieux sourcés", async () => {

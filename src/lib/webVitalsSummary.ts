@@ -64,7 +64,7 @@ export function summarizeVitals(rows: VitalRow[], topN = 10): { paths: PathSumma
       const val = entry?.value;
       if (typeof val !== "number" || !Number.isFinite(val)) continue;
       // Lot perf 20 : l'INP compte pour la page où le geste a eu lieu.
-      const page = k === "INP" ? inpPage(m.metrics.INP?.attr?.page, m.path) : m.path;
+      const page: string = k === "INP" ? inpPage(m.metrics.INP?.attr?.page, m.path) : m.path;
       if (page === m.path) (e.v[`${m.device}:${k}`] ??= []).push(val);
       else {
         const other = acc.get(page) ?? { total: 0, v: {}, empty: { mobile: 0, tablet: 0, desktop: 0 } };

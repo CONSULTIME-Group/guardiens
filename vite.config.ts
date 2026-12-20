@@ -8,7 +8,6 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-// @ts-expect-error greffon JS sans types
 import { i18nNamespacesPlugin } from "./scripts/vite-plugin-i18n-namespaces.mjs";
 
 // Version du paquet affichee sur /admin/build-info.

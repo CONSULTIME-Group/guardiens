@@ -140,36 +140,36 @@ const AdminAnalytics = ({ days, periodPhrase, hideActivation = false }: AdminAna
         const countsRolePromise = supabase.rpc("admin_analytics_event_counts", {
           _since: since.toISOString(),
           _until: until.toISOString(),
-          _role: rpcRole,
+          _role: (rpcRole) as never,
         });
         // ── 3. RPC : counts events sans filtre (pour role-agnostic) ──
         const countsAllPromise = supabase.rpc("admin_analytics_event_counts", {
           _since: since.toISOString(),
           _until: until.toISOString(),
-          _role: null,
+          _role: null as never,
         });
         // ── 4. RPC : période précédente (filtrée) ──
         const prevCountsPromise = supabase.rpc("admin_analytics_event_counts", {
           _since: sincePrev.toISOString(),
           _until: since.toISOString(),
-          _role: rpcRole,
+          _role: (rpcRole) as never,
         });
         const prevCountsAllPromise = supabase.rpc("admin_analytics_event_counts", {
           _since: sincePrev.toISOString(),
           _until: since.toISOString(),
-          _role: null,
+          _role: null as never,
         });
         // ── 5. RPC : daily ──
         const dailyPromise = supabase.rpc("admin_analytics_daily_events", {
           _since: since.toISOString(),
           _until: until.toISOString(),
-          _role: rpcRole,
+          _role: (rpcRole) as never,
         });
         // ── 6. RPC : top sources (toujours non filtré par rôle car page_view est role-agnostic) ──
         const topPromise = supabase.rpc("admin_analytics_top_sources", {
           _since: since.toISOString(),
           _until: until.toISOString(),
-          _role: null,
+          _role: null as never,
           _limit: 15,
         });
         // ── 7. RPC : breakdown par rôle ──

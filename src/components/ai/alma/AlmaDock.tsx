@@ -340,6 +340,7 @@ function AlmaDockInner() {
       return () => clearTimeout(t);
     }
     lastAlmaCountRef.current = almaCount;
+    return undefined;
   }, [conversation.messages]);
 
   const playPlayful = useCallback(() => {
@@ -780,7 +781,7 @@ function AlmaDockInner() {
   const conversationAction = whisper?.primaryAction
     ? {
         label: whisper.primaryAction.label,
-        onClick: () => handleAction(whisper.primaryAction.onClick, whisper.primaryAction.actionId),
+        onClick: () => handleAction(whisper.primaryAction!.onClick, whisper.primaryAction!.actionId),
       }
     : proposition
       ? {

@@ -26,7 +26,7 @@ export const AssociationNeedsHighlight = ({ associations }: AssociationNeedsHigh
       const details = association.needs_details ?? [];
       const matched = details.find((d) => ELIGIBLE_NEEDS.includes(d.need as (typeof ELIGIBLE_NEEDS)[number]));
       if (!matched) continue;
-      eligible.push({ association, need: matched.need, detail: matched.detail ?? null });
+      eligible.push({ association, need: matched.need as string, detail: matched.detail ?? null });
     }
 
     return eligible

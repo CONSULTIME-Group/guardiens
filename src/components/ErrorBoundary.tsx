@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     // Lot F1 : chunk d'une version remplacée. Rechargement unique (60 s),
     // sans journaliser ; sinon l'écran d'erreur s'affiche comme avant.
     if (isStaleChunkError(error) && reloadOnceForStaleChunk()) return;
@@ -88,7 +88,7 @@ export class ErrorBoundary extends Component<Props, State> {
     }
   };
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
 

@@ -188,7 +188,7 @@ describe("VE-6 D : diffuser seulement quand le propriétaire est là", () => {
   });
 
   it("recette 7 : vu il y a 5 jours ou sans date, le bouton reste « Diffuser l'annonce »", async () => {
-    for (const lastSeen of [{ longvic: ago(5) }, {}]) {
+    for (const lastSeen of [{ longvic: ago(5) }, {}] as Record<string, string | null>[]) {
       state.lastSeen = lastSeen;
       const view = mount([noApp]);
       await waitFor(() => expect(sitsSpy).toHaveBeenCalled());

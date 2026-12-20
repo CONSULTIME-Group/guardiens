@@ -42,7 +42,7 @@ const CompetenceAutocomplete = ({
   const [focused, setFocused] = useState(false);
   const [validationError, setValidationError] = useState("");
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const atLimit = competences.length >= maxItems;
 

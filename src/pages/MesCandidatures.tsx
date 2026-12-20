@@ -297,7 +297,7 @@ const MesCandidatures = () => {
     const showContent = canShowSitContent(app.sit_status) && app.content_visible;
     const cover = showContent ? app.cover_photo : null;
     const city = showContent ? app.sit_city || app.owner?.city : null;
-    const period = showContent ? formatSitPeriod(app.sit_start_date, app.sit_end_date, null) : null;
+    const period = showContent ? formatSitPeriod(app.sit_start_date, app.sit_end_date, undefined) : null;
     const badge = appStatusBadge[app.status] || appStatusBadge.pending;
     // Lot X3a (B-04) : une clôture système n'est jamais lue comme un retrait.
     const badgeLabel = app.status === "cancelled"

@@ -944,7 +944,7 @@ const EngagementTab = () => {
 };
 
 // ── Main page ──
-const TAB_CONTENT: Record<string, () => JSX.Element> = {
+const TAB_CONTENT: Record<string, () => React.JSX.Element> = {
   templates: () => <TemplatesTab />,
   confirmations: () => <ConfirmationsTab />,
   delivery: () => <DeliveryTab />,

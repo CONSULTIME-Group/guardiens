@@ -526,7 +526,7 @@ export function useOwnerProfile() {
       });
       return;
     }
-    setPets(prev => [...prev, { ...pet, ...sanitizePet(pet), id: created.id, property_id: currentPropId! }]);
+    setPets(prev => [...prev, { ...pet, ...sanitizePet(pet), id: created.id, property_id: currentPropId! } as Pet]);
     if (user) clearViewerOwnerCache(user.id);
   }, [propertyId, user, toast]);
 
@@ -544,7 +544,7 @@ export function useOwnerProfile() {
       });
       return;
     }
-    setPets(prev => prev.map(p => p.id === pet.id ? { ...pet, ...payload } : p));
+    setPets(prev => prev.map(p => p.id === pet.id ? ({ ...pet, ...payload } as Pet) : p));
     if (user) clearViewerOwnerCache(user.id);
   }, [toast, user]);
 

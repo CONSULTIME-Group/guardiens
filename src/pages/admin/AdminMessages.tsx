@@ -102,13 +102,13 @@ export default function AdminMessages() {
 
       // 1) Server-side aggregate (no row limit, accurate)
       const { data: statsData, error: statsErr } = await supabase.rpc("admin_message_stats", {
-        _since: since,
+        _since: (since) as never,
       });
       if (statsErr) reportAdminReadError("Messagerie : statistiques", statsErr);
 
       // 2) Top users, RPC admin (contourne RLS, classement fiable)
       const { data: topData, error: topErr } = await supabase.rpc("admin_top_message_users", {
-        _since: since,
+        _since: (since) as never,
         _limit: 20,
       });
       if (topErr) reportAdminReadError("Messagerie : membres les plus actifs", topErr);

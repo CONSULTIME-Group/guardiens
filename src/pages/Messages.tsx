@@ -504,7 +504,7 @@ const Messages = () => {
       sit_id: activeConv.sit_id,
       source: "guardiens",
       city: activeConv.sit.city ?? null,
-      caption: null,
+      caption: null as never,
     });
     setSavingGalleryUrl(null);
     if (error) {

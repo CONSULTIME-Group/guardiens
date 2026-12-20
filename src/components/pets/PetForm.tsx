@@ -94,7 +94,7 @@ const PetForm = ({ initialValues, onSubmit, onCancel, submitLabel = "Enregistrer
     formState: { errors },
     reset,
   } = useForm<PetFormValues>({
-    resolver: zodResolver(petSchema),
+    resolver: zodResolver(petSchema) as never,
     defaultValues: (() => {
       const stored = draftKey ? readFormDraft<PetFormValues>(draftKey) : null;
       return stored ? { ...baseValues(), ...stored } : baseValues();
@@ -185,7 +185,7 @@ const PetForm = ({ initialValues, onSubmit, onCancel, submitLabel = "Enregistrer
   const submit = handleSubmit(async (values) => {
     setSubmitting(true);
     try {
-      await onSubmit(values);
+      await onSubmit(values as PetFormValues);
       if (draftKey) clearFormDraft(draftKey);
       dirtyRef.current = false;
       onDirtyChange?.(false);

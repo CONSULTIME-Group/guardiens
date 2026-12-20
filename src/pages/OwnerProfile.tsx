@@ -380,7 +380,7 @@ const OwnerProfilePage = () => {
             city={mergedData.city}
             avatarUrl={mergedData.avatar_url || user?.avatarUrl}
             score={liveScore}
-            sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels }))}
+            sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels })) as never}
             petNames={pets.map((p: any) => p?.name ?? "")}
             galleryCount={galleryCount}
             publicUrl={user ? `/gardiens/${user.id}?tab=proprio` : "#"}

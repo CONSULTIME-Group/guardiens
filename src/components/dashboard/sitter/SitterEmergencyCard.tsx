@@ -73,7 +73,7 @@ const SitterEmergencyCard = ({ hasEmergencyProfile }: SitterEmergencyCardProps) 
       avgRating: Math.round(avgRating * 10) / 10,
       recentCancellations: cancellationsRes.data?.length || 0,
       identityVerified: profileRes.data?.identity_verified || false,
-      hasSubscription,
+      hasSubscription: !!hasSubscription,
     });
     if (emRes.data) {
       setProfile(emRes.data);

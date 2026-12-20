@@ -308,7 +308,7 @@ const PublicMissionView = ({
                 {registrationOpen && (
                   <div className="mt-5 lg:hidden">
                     <Button asChild className="w-full h-auto py-4 rounded-full font-bold text-base whitespace-normal">
-                      <a href={registrationUrl} target="_blank" rel="noopener noreferrer">S'inscrire au chantier</a>
+                      <a href={registrationUrl ?? undefined} target="_blank" rel="noopener noreferrer">S'inscrire au chantier</a>
                     </Button>
                     <p className="mt-2 text-center text-xs text-muted-foreground">Sur le formulaire de l'organisateur</p>
                   </div>
@@ -540,7 +540,7 @@ const PublicMissionView = ({
                 ) : registrationOpen ? (
                   <div className="space-y-3">
                     <Button asChild className="w-full h-auto py-4 rounded-full font-bold text-base whitespace-normal shadow-lg shadow-primary/20">
-                      <a href={registrationUrl} target="_blank" rel="noopener noreferrer">
+                      <a href={registrationUrl ?? undefined} target="_blank" rel="noopener noreferrer">
                         S'inscrire au chantier
                       </a>
                     </Button>

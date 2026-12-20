@@ -65,11 +65,11 @@ export function useSearchAlert({ city, cityPostalCode, userPostalCode, radius, s
       const { error } = await supabase.rpc("create_alert_preference", {
         p_label: place ? `Gardes · ${place} · ${usedRadius} km` : `Gardes · ${usedRadius} km de chez moi`,
         p_zone_type: "rayon",
-        p_city: place || null,
-        p_postal_code: (city ? cityPostalCode : userPostalCode) ?? null,
+        p_city: (place || null) as never,
+        p_postal_code: ((city ? cityPostalCode : userPostalCode) ?? null) as never,
         p_radius_km: usedRadius,
-        p_departement: null,
-        p_region_code: null,
+        p_departement: null as never,
+        p_region_code: null as never,
         p_alert_types: ["gardes"],
         p_heure_envoi: "08:00",
         p_frequence: "quotidien",
@@ -99,11 +99,11 @@ export function useSearchAlert({ city, cityPostalCode, userPostalCode, radius, s
       const { error } = await supabase.rpc("create_alert_preference", {
         p_label: `Gardes · Département ${deptCode}`,
         p_zone_type: "departement",
-        p_city: null,
-        p_postal_code: null,
-        p_radius_km: null,
+        p_city: null as never,
+        p_postal_code: null as never,
+        p_radius_km: null as never,
         p_departement: deptCode,
-        p_region_code: null,
+        p_region_code: null as never,
         p_alert_types: ["gardes"],
         p_heure_envoi: "08:00",
         p_frequence: "quotidien",
@@ -119,7 +119,7 @@ export function useSearchAlert({ city, cityPostalCode, userPostalCode, radius, s
     const usedRadius = snapToAllowedRadius(Math.max(radius[0], 100));
     const { error } = await supabase.rpc("create_alert_from_search", {
       p_city: city,
-      p_postal_code: cityPostalCode ?? null,
+      p_postal_code: (cityPostalCode ?? null) as never,
       p_radius_km: usedRadius,
     });
     return { error, usedRadius, label: `${city} (${usedRadius} km)` };

@@ -450,12 +450,12 @@ async function send(payload: {
       _message: payload.message.slice(0, 2000),
       // Lot F4 : la source (event.filename) et la pile reprennent l'adresse
       // de la page, jetons de connexion compris : elles sont nettoyées aussi.
-      _stack: sanitizeUrlSecrets(payload.stack?.slice(0, 5000) ?? null),
-      _source: sanitizeUrlSecrets(payload.source ?? null)?.slice(0, 500) ?? null,
-      _line_no: payload.line_no ?? null,
-      _col_no: payload.col_no ?? null,
-      _url: typeof window !== "undefined" ? sanitizeUrlSecrets(window.location.href)?.slice(0, 500) ?? null : null,
-      _user_agent: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 300) : null,
+      _stack: (sanitizeUrlSecrets(payload.stack?.slice(0, 5000) ?? null)) as never,
+      _source: (sanitizeUrlSecrets(payload.source ?? null)?.slice(0, 500) ?? null) as never,
+      _line_no: (payload.line_no ?? null) as never,
+      _col_no: (payload.col_no ?? null) as never,
+      _url: (typeof window !== "undefined" ? sanitizeUrlSecrets(window.location.href)?.slice(0, 500) ?? null : null) as never,
+      _user_agent: (typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 300) : null) as never,
       _severity: severity,
       _context: context as any,
       _user_email: user?.email ?? null,

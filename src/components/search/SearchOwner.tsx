@@ -206,13 +206,13 @@ const SearchOwner = () => {
   const [openPop, setOpenPop] = useState<string | null>(null);
 
   // Debounce ref
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Autocomplétion selon le pays : France = geo.api.gouv.fr, autre pays =
   // Photon (OpenStreetMap) restreint à ce pays, tous pays = les deux. Chaque
   // suggestion porte son pays. Numéro de requête : une réponse tardive
   // n'écrase jamais une frappe plus récente.
-  const cityDebounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const cityDebounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const suggestSeqRef = useRef(0);
   const fetchCitySuggestions = useCallback((q: string) => {
     clearTimeout(cityDebounceRef.current);

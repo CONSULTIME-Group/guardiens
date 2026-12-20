@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
  * par carte, pas 50 events spammés au mount).
  */
 export function useImpressionOnce(
-  ref: React.RefObject<Element>,
+  ref: React.RefObject<Element | null>,
   dedupeKey: string | null,
   onSeen: () => void,
   options: { threshold?: number; rootMargin?: string } = {},

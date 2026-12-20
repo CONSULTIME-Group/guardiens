@@ -133,7 +133,7 @@ const ArticleEditor = () => {
     if (isNew) {
       ({ error } = await supabase.from("articles").insert(record));
     } else {
-      ({ error } = await supabase.from("articles").update(record).eq("id", id));
+      ({ error } = await supabase.from("articles").update(record).eq("id", id as string));
     }
 
     setSaving(false);

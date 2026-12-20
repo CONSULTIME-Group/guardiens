@@ -98,7 +98,7 @@ export function activityCountLine(key: HomeActivity["key"], counts: ActivityCoun
   return counts.guides === 1 ? "1 guide de ville" : `${counts.guides} guides de ville`;
 }
 
-function useActivityCounts(target: React.RefObject<HTMLElement>): ActivityCounts {
+function useActivityCounts(target: React.RefObject<HTMLElement | null>): ActivityCounts {
   const [counts, setCounts] = useState<ActivityCounts>({ garde: null, entraide: null, sorties: null, guides: null });
   const [visible, setVisible] = useState(false);
   useEffect(() => {

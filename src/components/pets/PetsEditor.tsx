@@ -182,7 +182,7 @@ const PetsEditor = ({ propertyId, onChange }: Props) => {
           </DialogHeader>
           <Suspense fallback={<div className="h-64 rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />}>
           <PetForm
-            initialValues={editing ?? undefined}
+            initialValues={(editing ?? undefined) as never}
             draftKey={`pet-form:${propertyId}:${editing?.id ?? "new"}`}
             onDirtyChange={setFormDirty}
             onSubmit={handleSubmit}

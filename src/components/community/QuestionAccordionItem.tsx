@@ -62,7 +62,7 @@ const QuestionAccordionItem = ({ question, open, onToggle, onChanged }: {
 const QuestionPanel = ({ id, question, anchor, onChanged }: {
   id: string;
   question: QuestionListItem;
-  anchor: React.RefObject<HTMLLIElement>;
+  anchor: React.RefObject<HTMLLIElement | null>;
   onChanged: () => void;
 }) => {
   const { user } = useAuth();

@@ -10,7 +10,7 @@ const source = readFileSync("supabase/functions/geocode-profile/index.ts", "utf8
   .replace(/import\s[\s\S]*?\sfrom\s+"[^"]+";/g, "");
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
-function harness({ admin = false, user = true, roleError = null, city = "", country = "FR", postal = "", latitude = null as number | null, longitude = null as number | null, secret = "trigger-secret", fetchResponse = undefined as undefined | ((url: string) => Promise<any>) } = {}) {
+function harness({ admin = false, user = true, roleError = null as null | { message: string }, city = "", country = "FR", postal = "", latitude = null as number | null, longitude = null as number | null, secret = "trigger-secret", fetchResponse = undefined as undefined | ((url: string) => Promise<any>) } = {}) {
   let handler: (req: Request) => Promise<Response>;
   const profileRead = vi.fn().mockResolvedValue({ data: { city, postal_code: postal, country, latitude, longitude }, error: null });
   // .eq() se termine (await) ou se prolonge par .or() (lot META4, ville depuis le code postal).

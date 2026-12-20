@@ -51,8 +51,8 @@ const RealMembersStrip = () => {
           const day = new Date().getDate();
           const shuffled = [...data].sort(
             (a, b) =>
-              ((a.id.charCodeAt(0) + day) % 53) -
-              ((b.id.charCodeAt(0) + day) % 53)
+              (((a.id ?? "").charCodeAt(0) + day) % 53) -
+              (((b.id ?? "").charCodeAt(0) + day) % 53)
           );
           setMembers(shuffled.slice(0, STRIP_SIZE) as Member[]);
         }

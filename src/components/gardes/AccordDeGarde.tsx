@@ -105,7 +105,7 @@ export default function AccordDeGarde({ garde, role = "proprio", onClose }: Acco
   p_garde_id: garde.gardeId,
   p_document_hash: hash,
   p_document_content: garde as any,
-  p_ip_address: ipAddress,
+  p_ip_address: (ipAddress) as never,
   });
   if (error) throw error;
   toast("Accord signé, merci !");
@@ -120,7 +120,7 @@ export default function AccordDeGarde({ garde, role = "proprio", onClose }: Acco
   p_garde_id: garde.gardeId,
   p_document_hash: hash,
   p_document_content: garde as any,
-  p_ip_address: null,
+  p_ip_address: null as never,
   });
   if (error) throw error;
   // Aucun PDF n'est envoyé : la signature prévient le gardien

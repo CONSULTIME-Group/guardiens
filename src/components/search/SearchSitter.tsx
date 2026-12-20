@@ -2322,7 +2322,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
           isCreatingAlert={isCreatingAlert}
           handleCreateAlert={handleCreateAlert}
           navigate={navigate}
-          trackEvent={trackEvent}
+          trackEvent={trackEvent as (name: string, payload: any) => void}
         />
       ) : null;
     })()}
@@ -2897,7 +2897,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
         handleCreateAlert={handleCreateAlert}
         sitterProfile={sitterProfile}
         handleActivateAvailable={handleActivateAvailable}
-        trackEvent={trackEvent}
+        trackEvent={trackEvent as (name: string, payload: any) => void}
       />
     </>
   ) : (
@@ -2991,7 +2991,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
                 // avec compteurs (au-dessus de la liste) ; la ligne d'alerte prend
                 // toute la largeur après la première rangée, la ligne
                 // propriétaire après la deuxième.
-                const cells: JSX.Element[] = [];
+                const cells: React.JSX.Element[] = [];
                 const shownCards = visibleActive;
                 let alertPlaced = false;
                 let ownerPlaced = false;
@@ -3054,7 +3054,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange }: SearchSitterProp
        trackEvent("search_outofzone_click", { source: "nearest_outside", metadata: { action: "expand_zone", to: "france", previous_mode: zoneMode, count_radius: densityCounts.radius, count_france: densityCounts.france } });
        setZoneModeByUser("france");
      }}
-     trackEvent={trackEvent}
+     trackEvent={trackEvent as (name: string, payload: any) => void}
    />
  )}
  </div>

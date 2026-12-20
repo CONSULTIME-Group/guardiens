@@ -7,17 +7,17 @@ import { Component, type ReactNode } from "react";
  * journalisé en erreur bloquante : c'est un repli silencieux.
  */
 export class MapErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
-  componentDidCatch(error: Error) {
+  override componentDidCatch(error: Error) {
     if (import.meta.env.DEV) console.warn("[MapErrorBoundary] carte retirée :", error?.message);
   }
 
-  render() {
+  override render() {
     return this.state.failed ? (this.props.fallback ?? null) : this.props.children;
   }
 }

@@ -506,7 +506,7 @@ const ApplicationModal = ({
       p_other_user_id: ownerId,
       p_context_type: "sit_application",
       p_sit_id: sitId,
-      p_small_mission_id: null,
+      p_small_mission_id: null as never,
     });
 
     if (!convErr && convId) {

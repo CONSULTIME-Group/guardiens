@@ -31,7 +31,7 @@ function matches(row: Row, filter: string): boolean {
   const match = filter.match(/^(.+?)\.(eq|in)\.(.*)$/);
   if (!match) throw new Error(`Unsupported fixture filter: ${filter}`);
   const [, field, operator, expected] = match;
-  const actual = field.split("->>").reduce((value, part) => value?.[part], row);
+  const actual = field.split("->>").reduce((value: any, part) => value?.[part], row) as unknown as string;
   return operator === "eq" ? actual === expected : terms(expected.slice(1, -1)).includes(actual);
 }
 

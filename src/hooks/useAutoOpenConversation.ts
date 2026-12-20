@@ -112,8 +112,8 @@ export function useAutoOpenConversation<C extends ConvLike>({
         const { data: newConvId, error } = await supabase.rpc("get_or_create_conversation", {
           p_other_user_id: gardienId,
           p_context_type: "sitter_inquiry",
-          p_sit_id: null,
-          p_small_mission_id: null,
+          p_sit_id: null as never,
+          p_small_mission_id: null as never,
         });
         if (cancelled || error || !newConvId) return;
 

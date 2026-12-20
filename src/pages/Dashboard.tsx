@@ -167,7 +167,7 @@ const Dashboard = () => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       setDisplayedRole(activeRole);
-      return;
+      return undefined;
     }
     if (activeRole !== displayedRole) {
       setRoleSwitched(true);
@@ -178,6 +178,7 @@ const Dashboard = () => {
       }, 200);
       return () => clearTimeout(timeout);
     }
+    return undefined;
   }, [activeRole]);
 
   return (

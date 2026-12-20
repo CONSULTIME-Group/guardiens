@@ -418,7 +418,7 @@ const AdminVerifications = () => {
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Document d'identité</p>
                         {assets[user.id]?.docUrl ? (
                           <img
-                            src={assets[user.id]?.docUrl}
+                            src={assets[user.id]?.docUrl ?? undefined}
                             alt="Document"
                             className="w-full h-48 object-contain rounded-lg border bg-muted cursor-pointer hover:opacity-80 transition-opacity"
                             onClick={() => setDocModal({
@@ -447,7 +447,7 @@ const AdminVerifications = () => {
                       <div className="space-y-1">
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Selfie</p>
                         {assets[user.id]?.selfieUrl ? (
-                          <img src={assets[user.id]?.selfieUrl} alt="Selfie" className="w-full h-48 object-contain rounded-lg border bg-muted" />
+                          <img src={assets[user.id]?.selfieUrl ?? undefined} alt="Selfie" className="w-full h-48 object-contain rounded-lg border bg-muted" />
                         ) : (
                           <div className="w-full h-48 rounded-lg border bg-muted flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground px-2 text-center">
                             {user.identity_selfie_url && assets[user.id] && !assets[user.id].loading ? (
