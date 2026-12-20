@@ -1,4 +1,5 @@
 // Page publique partagée d'une annonce, accessible sans compte, indexable.
+import { useQuery } from "@tanstack/react-query";
 // Utilisée pour le partage externe (Facebook, LinkedIn, WhatsApp, lien direct).
 // Les meta og:* sont injectées impérativement par PageMeta ; les caches sociaux liront index.html
 // après prerender (Prerender.io / Cloudflare Worker, TODO infra).
@@ -59,6 +60,259 @@ import { useAccessLevel } from "@/hooks/useAccessLevel";
 
 type ViewerType = "anonymous" | "gardien" | "proprio" | "owner_of_sit" | "admin";
 
+// ─── Lecture de la fiche (lot SSR-B) ───
+// La lecture est separee de son application aux etats de la page : le serveur l'execute pour
+// rendre la fiche d'un visiteur, le navigateur l'execute comme avant et applique le resultat.
+type SitBundle = {
+  param: string;
+  sit: any | null;
+  /** Adresse en UUID alors qu'une adresse lisible existe : la fiche redirige vers elle. */
+  redirectSlug: string | null;
+  owner: any | null;
+  property: any | null;
+  pets: any[];
+  ownerProfile: any | null;
+  hasHouseGuide: boolean;
+  badges: { badge_key: string; count: number }[];
+  avgRating: string | null;
+  reviewCount: number;
+  latestReviews: { overall_rating: number; comment: string; created_at: string; sit_start_date?: string | null; sit_end_date?: string | null }[];
+  applied: boolean;
+  accepted: boolean;
+  liveAppCount: number | null;
+  isAdmin: boolean;
+};
+
+const emptySitBundle = (param: string): SitBundle => ({
+  param,
+  sit: null,
+  redirectSlug: null,
+  owner: null,
+  property: null,
+  pets: [],
+  ownerProfile: null,
+  hasHouseGuide: false,
+  badges: [],
+  avgRating: null,
+  reviewCount: 0,
+  latestReviews: [],
+  applied: false,
+  accepted: false,
+  liveAppCount: null,
+  isAdmin: false,
+});
+
+async function loadSitBundle(param: string, user: { id: string } | null): Promise<SitBundle> {
+  const bundle = emptySitBundle(param);
+  // Param peut être un UUID (URL legacy) ou un slug SEO.
+  // Les dates sont masquées côté serveur par get_public_sit (fuite réseau).
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const isUuid = UUID_RE.test(param);
+  // Lot perf 5 : un visiteur reprend les lectures lancées par le HTML.
+  const pre = typeof window === "undefined" ? null : await takeSitPrefetch(param, !user);
+  const { data: sitRows, error: sitErr } = pre
+    ? { data: pre.sit as any, error: null }
+    : await supabase.rpc("get_public_sit", { p_param: param });
+  if (sitErr) throw sitErr;
+  const sitData = (sitRows as any[])?.[0];
+  if (!sitData) return bundle;
+  bundle.sit = sitData;
+
+
+  // 301-like : si on est arrivés via UUID mais qu'un slug existe, on
+  // remplace l'URL par la version slug (mieux pour SEO, partages, CTR).
+  if (isUuid && sitData.slug && sitData.slug !== param) {
+    bundle.redirectSlug = sitData.slug;
+    return bundle;
+  }
+  const id = sitData.id;
+
+
+  // Lot perf 2 : toutes les lectures de la fiche partent ensemble, dès
+  // l'annonce connue (elles ne dépendent que d'elle et du membre). Six
+  // salves en série auparavant : la fiche attendait 3,6 s sans ralenti.
+  const propertyId = sitData.property_id ?? null;
+  // Même lecture que maybeSingle : une ligne, sinon rien.
+  const single = (rows: any[] | undefined) => (rows && rows.length === 1 ? rows[0] : null);
+  const ownerProfileLoad = async (): Promise<any> => {
+    if (!propertyId) return null;
+    if (pre) return single(pre.ownerProfile);
+    try {
+      if (!user) {
+        // Visiteur : seule la vue publique lui est ouverte.
+        const { data: publicRow } = await supabase
+          .from("public_owner_profiles" as any)
+          .select("presence_expected, welcome_notes, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
+          .eq("user_id", sitData.user_id)
+          .maybeSingle();
+        return (publicRow as any) || null;
+      }
+      const { data: opRow } = await supabase
+        .from("owner_profiles")
+        .select("presence_expected, visits_allowed, overnight_guest, space_usage, smoker_accepted, rules_notes, meeting_preference, handover_preference, welcome_notes, news_frequency, news_format, communication_notes, competences, competences_disponible, specific_expectations, experience_required, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
+        .eq("user_id", sitData.user_id)
+        .maybeSingle();
+      // SEC1 : owner_profiles complet pour le propriétaire, l'admin et le
+      // gardien en discussion ou accepté. Les autres membres lisent la vue
+      // membre (sans foyer ni habitudes de contact), les visiteurs la vue publique.
+      const { data: memberRow } = opRow
+        ? { data: null }
+        : await supabase
+            .from("member_owner_profiles" as any)
+            .select("presence_expected, visits_allowed, overnight_guest, space_usage, smoker_accepted, rules_notes, meeting_preference, handover_preference, welcome_notes, news_frequency, news_format, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
+            .eq("user_id", sitData.user_id)
+            .maybeSingle();
+      if (opRow || memberRow) return opRow || memberRow;
+      const { data: publicRow } = await supabase
+        .from("public_owner_profiles" as any)
+        .select("presence_expected, welcome_notes, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
+        .eq("user_id", sitData.user_id)
+        .maybeSingle();
+      return (publicRow as any) || null;
+    } catch (e) { logger.warn("[PublicSitDetail] owner_profile load failed", { error: (e as any)?.message }); return null; }
+  };
+  const petsLoad = async (): Promise<any[] | null> => {
+    if (!propertyId) return null;
+    if (pre) return pre.pets ?? [];
+    try {
+      const { data: petsData } = await supabase.from("public_pets" as any).select("*").eq("property_id", propertyId);
+      return (petsData as any[]) || [];
+    } catch (e) { logger.warn("[PublicSitDetail] pets load failed", { error: (e as any)?.message }); return null; }
+  };
+  const houseGuideLoad = async (): Promise<boolean | null> => {
+    if (!propertyId) return null;
+    if (pre) return !!single(pre.houseGuide);
+    try {
+      const { data: hgRow } = await supabase
+        .from("house_guides")
+        .select("id")
+        .eq("property_id", propertyId)
+        .maybeSingle();
+      return !!hgRow;
+    } catch (e) { logger.warn("[PublicSitDetail] house_guide load failed", { error: (e as any)?.message }); return null; }
+  };
+  const applicationLoad = async (): Promise<{ applied: boolean; accepted: boolean }> => {
+    if (!user) return { applied: false, accepted: false };
+    try {
+      const { data: appRows } = await supabase.from("applications").select("id, status").eq("sit_id", id!).eq("sitter_id", user.id).limit(1);
+      return { applied: !!appRows?.[0], accepted: appRows?.[0]?.status === "accepted" };
+    } catch (e) { logger.warn("[PublicSitDetail] applications check failed", { error: (e as any)?.message }); return { applied: false, accepted: false }; }
+  };
+  // Lot Y1 : « Candidatures complètes » se calcule à l'écran à partir
+  // du nombre de candidatures vivantes et du plafond (membre connecté,
+  // la fonction de décompte est fermée aux visiteurs anonymes).
+  const appCountLoad = async (): Promise<number | null> => {
+    if (!user || !(sitData.max_applications && sitData.status === "published" && sitData.accepting_applications !== false)) return null;
+    try {
+      const { data: countRows } = await supabase.rpc("get_sit_application_counts", { p_sit_id: sitData.id });
+      return (countRows as any)?.[0]?.app_count ?? 0;
+    } catch (e) { logger.warn("[PublicSitDetail] application counts failed", { error: (e as any)?.message }); return null; }
+  };
+  const adminLoad = async (): Promise<boolean> => {
+    if (!user || sitData.user_id === user.id) return false;
+    try {
+      const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").limit(1);
+      return !!roleRows?.[0];
+    } catch { return false; }
+  };
+
+  const asRes = (data: any[] | undefined) => Promise.resolve({ data: data ?? [], error: null } as any);
+  const [ownerRes, propRes, reviewsRes, badgeRes, galleryRes, petsData, ownerProfileRow, hasGuide, appState, liveCount, isAdmin] = await Promise.all([
+    ...(pre
+      ? [asRes(pre.owner), asRes(pre.property), asRes(pre.reviews), asRes(pre.badges), asRes(pre.gallery)]
+      : [
+    supabase.from("public_profiles").select("id, first_name, city, postal_code, avatar_url, identity_verified, bio, completed_sits_count, is_founder").eq("id", sitData.user_id).limit(1),
+    supabase.from("properties").select("*").eq("id", sitData.property_id).limit(1),
+    // Lot J2d (CGU 9.7) : fonction publique, ouverte aux visiteurs, qui
+    // porte les dates de la garde et écarte les avis d'annulation (lot Z).
+    supabase.rpc("public_profile_reviews", { p_user_id: sitData.user_id }),
+    supabase.from("public_badge_attributions").select("badge_id").eq("user_id", sitData.user_id),
+    supabase.from("owner_gallery").select("photo_url, position, width, height").eq("user_id", sitData.user_id).order("position", { ascending: true }),
+      ]),
+    petsLoad(),
+    ownerProfileLoad(),
+    houseGuideLoad(),
+    applicationLoad(),
+    appCountLoad(),
+    adminLoad(),
+  ]);
+
+  const ownerData = ownerRes.data?.[0] ?? null;
+  const propertyData = propRes.data?.[0] ?? null;
+  const galleryRows = (galleryRes.data || []) as any[];
+  const galleryUrls = galleryRows.map((g) => g.photo_url).filter(Boolean);
+  // Photos « qualité indexation » : largeur connue ≥ 800px
+  const galleryHiQualityCount = galleryRows.filter((g) => (g.width || 0) >= 800 && (g.height || 0) >= 600).length;
+  const enrichedProperty = propertyData
+    ? { ...propertyData, photos: galleryUrls.length > 0 ? galleryUrls : (propertyData as any).photos, _hiQualityCount: galleryHiQualityCount }
+    : propertyData;
+
+  if (!ownerData) {
+    logger.warn("[PublicSitDetail] public_profiles vide", { sit_id: sitData.id, user_id: sitData.user_id, error: ownerRes.error?.message });
+  }
+  if (galleryUrls.length === 0) {
+    logger.warn("[PublicSitDetail] owner_gallery vide", {
+      sit_id: sitData.id,
+      user_id: sitData.user_id,
+      property_id: sitData.property_id,
+      property_photos_count: Array.isArray((propertyData as any)?.photos) ? (propertyData as any).photos.length : 0,
+      error: galleryRes.error?.message,
+    });
+  }
+
+  // Lot L1 : aucune commune n'est déduite d'un code postal (un code
+  // postal couvre souvent plusieurs communes). Libellé de repli partagé.
+  let enrichedOwner: any = ownerData;
+
+  // Override : si l'annonce porte une ville/pays spécifiques (résidence secondaire,
+  // garde à l'étranger), ils priment sur la ville du profil propriétaire.
+  const sitCity = (sitData as any).city?.trim();
+  const sitCountry = (sitData as any).country?.trim();
+  if (enrichedOwner && (sitCity || (sitCountry && sitCountry !== "FR"))) {
+    enrichedOwner = {
+      ...enrichedOwner,
+      city: sitCity || enrichedOwner.city,
+      country: sitCountry || (enrichedOwner as any).country || "FR",
+    } as any;
+  }
+  const locationLabel = await loadSitLocationLabel(sitData as any, ownerData as any);
+  if (enrichedOwner) enrichedOwner = { ...enrichedOwner, location_label: locationLabel };
+
+  bundle.owner = enrichedOwner;
+  bundle.property = enrichedProperty;
+
+  const reviewsRaw = sortReviewsNewestFirst((reviewsRes.data || []) as any[]);
+  const seenIds = new Set<string>();
+  const reviews = reviewsRaw.filter((r: any) => {
+    if (!r?.id || seenIds.has(r.id)) return false;
+    seenIds.add(r.id);
+    return true;
+  });
+  bundle.reviewCount = reviews.length;
+  if (reviews.length > 0) {
+    bundle.avgRating = (reviews.reduce((s: number, r: any) => s + r.overall_rating, 0) / reviews.length).toFixed(1);
+  }
+  const withComment = reviews
+    .filter((r: any) => typeof r.comment === "string" && r.comment.trim().length > 0)
+    .slice(0, 2);
+  bundle.latestReviews = withComment as any;
+
+  const badgeMap = new Map<string, number>();
+  (badgeRes.data || []).forEach((b: any) => badgeMap.set(b.badge_id, (badgeMap.get(b.badge_id) || 0) + 1));
+  bundle.badges = Array.from(badgeMap.entries()).map(([badge_key, count]) => ({ badge_key, count })).sort((a, b) => b.count - a.count);
+
+  if (propertyData) {
+    if (petsData) bundle.pets = petsData;
+    bundle.ownerProfile = ownerProfileRow;
+    if (hasGuide !== null) bundle.hasHouseGuide = hasGuide;
+  }
+  bundle.applied = appState.applied;
+  bundle.accepted = appState.accepted;
+  bundle.liveAppCount = liveCount;
+  bundle.isAdmin = isAdmin;
+  return bundle;
+}
+
 const PublicSitDetail = () => {
  const { id: rawParam } = useParams<{ id: string }>();
  const param = rawParam?.replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, "") || undefined;
@@ -71,19 +325,33 @@ const PublicSitDetail = () => {
  const access = useAccessLevel();
  const [fiche1Gate, setFiche1Gate] = useState<{ applied: boolean; invited: boolean; sitId: string } | null>(null);
  const [applyQuestions, setApplyQuestions] = useState<string[]>([]);
- const [sit, setSit] = useState<any>(null);
- const [owner, setOwner] = useState<any>(null);
- const [property, setProperty] = useState<any>(null);
- const [pets, setPets] = useState<any[]>([]);
- const [ownerProfile, setOwnerProfile] = useState<any>(null);
- const [hasHouseGuide, setHasHouseGuide] = useState(false);
- const [badges, setBadges] = useState<{ badge_key: string; count: number }[]>([]);
- const [avgRating, setAvgRating] = useState<string | null>(null);
- const [reviewCount, setReviewCount] = useState(0);
- const [latestReviews, setLatestReviews] = useState<{ overall_rating: number; comment: string; created_at: string; sit_start_date?: string | null; sit_end_date?: string | null }[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [canonicalRedirect, setCanonicalRedirect] = useState<string | null>(null);
+  // Lot SSR-B : le serveur lit la fiche comme un visiteur et la rend complete. Le navigateur
+  // reprend cette lecture (meme cache) pour ses etats de depart, sans la refaire. Hors de ce
+  // cas (navigation dans le site, membre connecte), la lecture se fait dans l'effet plus bas.
+  const { data: serverBundle } = useQuery({
+    queryKey: ["public-sit-ssr", param],
+    enabled: typeof window === "undefined" && !!param && stripGluedText(param) === param,
+    staleTime: Infinity,
+    queryFn: () => loadSitBundle(param!, null),
+  });
+  const serverBundleUsed = useRef(false);
+  const initial = serverBundle && serverBundle.param === param ? serverBundle : null;
+  const initialShown = initial && initial.sit && !initial.redirectSlug ? initial : null;
+ const [sit, setSit] = useState<any>(initial?.sit ?? null);
+ const [owner, setOwner] = useState<any>(initialShown?.owner ?? null);
+ const [property, setProperty] = useState<any>(initialShown?.property ?? null);
+ const [pets, setPets] = useState<any[]>(initialShown?.pets ?? []);
+ const [ownerProfile, setOwnerProfile] = useState<any>(initialShown?.ownerProfile ?? null);
+ const [hasHouseGuide, setHasHouseGuide] = useState(initialShown?.hasHouseGuide ?? false);
+ const [badges, setBadges] = useState<{ badge_key: string; count: number }[]>(initialShown?.badges ?? []);
+ const [avgRating, setAvgRating] = useState<string | null>(initialShown?.avgRating ?? null);
+ const [reviewCount, setReviewCount] = useState(initialShown?.reviewCount ?? 0);
+ const [latestReviews, setLatestReviews] = useState<{ overall_rating: number; comment: string; created_at: string; sit_start_date?: string | null; sit_end_date?: string | null }[]>(initialShown?.latestReviews ?? []);
+  const [loading, setLoading] = useState(!initial);
+  const [loadError, setLoadError] = useState<string | null>(initial && !initial.sit ? "not_found" : null);
+  const [canonicalRedirect, setCanonicalRedirect] = useState<string | null>(
+    initial?.redirectSlug ? `/annonces/${initial.redirectSlug}` : null,
+  );
  const [applyOpen, setApplyOpen] = useState(false);
  const [hasApplied, setHasApplied] = useState(false);
  const [isAcceptedSitter, setIsAcceptedSitter] = useState(false);
@@ -113,9 +381,62 @@ const PublicSitDetail = () => {
     }
   }, [loading, loadError, sit]);
 
+  // Mesure d'ouverture de la fiche, une fois par fiche affichee.
+  const fireSitView = (id: string, resolvedViewer: ViewerType) => {
+    if (!sitViewFired.current) {
+      sitViewFired.current = true;
+      const attr = captureDigestAttribution(id);
+      try {
+        trackEvent("sit_view", {
+          source: "/annonces/:id",
+          metadata: {
+            sit_id: id,
+            viewer_type: resolvedViewer,
+            from: viewFromState(location.state),
+            from_digest: !!attr,
+            digest_email_id: attr?.email_id ?? null,
+          },
+        });
+      } catch {}
+      if (attr) {
+        try {
+          trackEvent("sitter_digest_cta_clicked", {
+            source: "/annonces/:id",
+            metadata: { sit_id: id, email_id: attr.email_id ?? null },
+          });
+        } catch {}
+      }
+    }
+  };
+
+  const applySitBundle = (b: SitBundle) => {
+    setSit(b.sit);
+    if (b.redirectSlug) return;
+    setOwner(b.owner);
+    setProperty(b.property);
+    setReviewCount(b.reviewCount);
+    setAvgRating(b.avgRating);
+    setLatestReviews(b.latestReviews);
+    setBadges(b.badges);
+    setPets(b.pets);
+    setOwnerProfile(b.ownerProfile);
+    setHasHouseGuide(b.hasHouseGuide);
+    if (b.applied) setHasApplied(true);
+    if (b.accepted) setIsAcceptedSitter(true);
+    if (b.liveAppCount !== null) setLiveAppCount(b.liveAppCount);
+  };
+
   useLayoutEffect(() => {
     let active = true;
     const commit = (update: () => void) => { if (active) update(); };
+    // Lot SSR-B : fiche deja rendue par le serveur pour un visiteur, les etats sont poses
+    // depuis sa lecture (voir serverBundle plus haut). Aucune seconde lecture.
+    if (!serverBundleUsed.current && serverBundle && serverBundle.param === param && !user) {
+      serverBundleUsed.current = true;
+      if (serverBundle.sit && !serverBundle.redirectSlug) fireSitView(serverBundle.sit.id, "anonymous");
+      return;
+    }
+    serverBundleUsed.current = true;
     setLoading(true); setLoadError(null); setCanonicalRedirect(null); setSit(null); setOwner(null); setProperty(null);
     setPets([]); setOwnerProfile(null); setHasHouseGuide(false); setBadges([]);
     setAvgRating(null); setReviewCount(0); setLatestReviews([]); setHasApplied(false);
@@ -131,218 +452,21 @@ const PublicSitDetail = () => {
     }
     const load = async () => {
       try {
-        // Param peut être un UUID (URL legacy) ou un slug SEO.
-        // Les dates sont masquées côté serveur par get_public_sit (fuite réseau).
-        const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-        const isUuid = UUID_RE.test(param);
-        // Lot perf 5 : un visiteur reprend les lectures lancées par le HTML.
-        const pre = await takeSitPrefetch(param, !user);
-        const { data: sitRows, error: sitErr } = pre
-          ? { data: pre.sit as any, error: null }
-          : await supabase.rpc("get_public_sit", { p_param: param });
+        const bundle = await loadSitBundle(param, user ? { id: user.id } : null);
         if (!active) return;
-        if (sitErr) throw sitErr;
-        const sitData = (sitRows as any[])?.[0];
-        if (!sitData) {
+        if (!bundle.sit) {
           commit(() => setLoadError("not_found"));
           return;
         }
-        commit(() => setSit(sitData));
-
-
-        // 301-like : si on est arrivés via UUID mais qu'un slug existe, on
-        // remplace l'URL par la version slug (mieux pour SEO, partages, CTR).
-        if (isUuid && sitData.slug && sitData.slug !== param) {
-          commit(() => setCanonicalRedirect(`/annonces/${sitData.slug}${window.location.search}${window.location.hash}`));
+        const sitData = bundle.sit;
+        commit(() => applySitBundle(bundle));
+        if (bundle.redirectSlug) {
+          commit(() => setCanonicalRedirect(`/annonces/${bundle.redirectSlug}${window.location.search}${window.location.hash}`));
           return;
         }
         const id = sitData.id;
-
-
-        // Lot perf 2 : toutes les lectures de la fiche partent ensemble, dès
-        // l'annonce connue (elles ne dépendent que d'elle et du membre). Six
-        // salves en série auparavant : la fiche attendait 3,6 s sans ralenti.
-        const propertyId = sitData.property_id ?? null;
-        // Même lecture que maybeSingle : une ligne, sinon rien.
-        const single = (rows: any[] | undefined) => (rows && rows.length === 1 ? rows[0] : null);
-        const ownerProfileLoad = async (): Promise<any> => {
-          if (!propertyId) return null;
-          if (pre) return single(pre.ownerProfile);
-          try {
-            if (!user) {
-              // Visiteur : seule la vue publique lui est ouverte.
-              const { data: publicRow } = await supabase
-                .from("public_owner_profiles" as any)
-                .select("presence_expected, welcome_notes, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
-                .eq("user_id", sitData.user_id)
-                .maybeSingle();
-              return (publicRow as any) || null;
-            }
-            const { data: opRow } = await supabase
-              .from("owner_profiles")
-              .select("presence_expected, visits_allowed, overnight_guest, space_usage, smoker_accepted, rules_notes, meeting_preference, handover_preference, welcome_notes, news_frequency, news_format, communication_notes, competences, competences_disponible, specific_expectations, experience_required, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
-              .eq("user_id", sitData.user_id)
-              .maybeSingle();
-            // SEC1 : owner_profiles complet pour le propriétaire, l'admin et le
-            // gardien en discussion ou accepté. Les autres membres lisent la vue
-            // membre (sans foyer ni habitudes de contact), les visiteurs la vue publique.
-            const { data: memberRow } = opRow
-              ? { data: null }
-              : await supabase
-                  .from("member_owner_profiles" as any)
-                  .select("presence_expected, visits_allowed, overnight_guest, space_usage, smoker_accepted, rules_notes, meeting_preference, handover_preference, welcome_notes, news_frequency, news_format, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
-                  .eq("user_id", sitData.user_id)
-                  .maybeSingle();
-            if (opRow || memberRow) return opRow || memberRow;
-            const { data: publicRow } = await supabase
-              .from("public_owner_profiles" as any)
-              .select("presence_expected, welcome_notes, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
-              .eq("user_id", sitData.user_id)
-              .maybeSingle();
-            return (publicRow as any) || null;
-          } catch (e) { logger.warn("[PublicSitDetail] owner_profile load failed", { error: (e as any)?.message }); return null; }
-        };
-        const petsLoad = async (): Promise<any[] | null> => {
-          if (!propertyId) return null;
-          if (pre) return pre.pets ?? [];
-          try {
-            const { data: petsData } = await supabase.from("public_pets" as any).select("*").eq("property_id", propertyId);
-            return (petsData as any[]) || [];
-          } catch (e) { logger.warn("[PublicSitDetail] pets load failed", { error: (e as any)?.message }); return null; }
-        };
-        const houseGuideLoad = async (): Promise<boolean | null> => {
-          if (!propertyId) return null;
-          if (pre) return !!single(pre.houseGuide);
-          try {
-            const { data: hgRow } = await supabase
-              .from("house_guides")
-              .select("id")
-              .eq("property_id", propertyId)
-              .maybeSingle();
-            return !!hgRow;
-          } catch (e) { logger.warn("[PublicSitDetail] house_guide load failed", { error: (e as any)?.message }); return null; }
-        };
-        const applicationLoad = async (): Promise<{ applied: boolean; accepted: boolean }> => {
-          if (!user) return { applied: false, accepted: false };
-          try {
-            const { data: appRows } = await supabase.from("applications").select("id, status").eq("sit_id", id!).eq("sitter_id", user.id).limit(1);
-            return { applied: !!appRows?.[0], accepted: appRows?.[0]?.status === "accepted" };
-          } catch (e) { logger.warn("[PublicSitDetail] applications check failed", { error: (e as any)?.message }); return { applied: false, accepted: false }; }
-        };
-        // Lot Y1 : « Candidatures complètes » se calcule à l'écran à partir
-        // du nombre de candidatures vivantes et du plafond (membre connecté,
-        // la fonction de décompte est fermée aux visiteurs anonymes).
-        const appCountLoad = async (): Promise<number | null> => {
-          if (!user || !(sitData.max_applications && sitData.status === "published" && sitData.accepting_applications !== false)) return null;
-          try {
-            const { data: countRows } = await supabase.rpc("get_sit_application_counts", { p_sit_id: sitData.id });
-            return (countRows as any)?.[0]?.app_count ?? 0;
-          } catch (e) { logger.warn("[PublicSitDetail] application counts failed", { error: (e as any)?.message }); return null; }
-        };
-        const adminLoad = async (): Promise<boolean> => {
-          if (!user || sitData.user_id === user.id) return false;
-          try {
-            const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").limit(1);
-            return !!roleRows?.[0];
-          } catch { return false; }
-        };
-
-        const asRes = (data: any[] | undefined) => Promise.resolve({ data: data ?? [], error: null } as any);
-        const [ownerRes, propRes, reviewsRes, badgeRes, galleryRes, petsData, ownerProfileRow, hasGuide, appState, liveCount, isAdmin] = await Promise.all([
-          ...(pre
-            ? [asRes(pre.owner), asRes(pre.property), asRes(pre.reviews), asRes(pre.badges), asRes(pre.gallery)]
-            : [
-          supabase.from("public_profiles").select("id, first_name, city, postal_code, avatar_url, identity_verified, bio, completed_sits_count, is_founder").eq("id", sitData.user_id).limit(1),
-          supabase.from("properties").select("*").eq("id", sitData.property_id).limit(1),
-          // Lot J2d (CGU 9.7) : fonction publique, ouverte aux visiteurs, qui
-          // porte les dates de la garde et écarte les avis d'annulation (lot Z).
-          supabase.rpc("public_profile_reviews", { p_user_id: sitData.user_id }),
-          supabase.from("public_badge_attributions").select("badge_id").eq("user_id", sitData.user_id),
-          supabase.from("owner_gallery").select("photo_url, position, width, height").eq("user_id", sitData.user_id).order("position", { ascending: true }),
-            ]),
-          petsLoad(),
-          ownerProfileLoad(),
-          houseGuideLoad(),
-          applicationLoad(),
-          appCountLoad(),
-          adminLoad(),
-        ]);
-
-        if (!active) return;
-        const ownerData = ownerRes.data?.[0] ?? null;
-        const propertyData = propRes.data?.[0] ?? null;
-        const galleryRows = (galleryRes.data || []) as any[];
-        const galleryUrls = galleryRows.map((g) => g.photo_url).filter(Boolean);
-        // Photos « qualité indexation » : largeur connue ≥ 800px
-        const galleryHiQualityCount = galleryRows.filter((g) => (g.width || 0) >= 800 && (g.height || 0) >= 600).length;
-        const enrichedProperty = propertyData
-          ? { ...propertyData, photos: galleryUrls.length > 0 ? galleryUrls : (propertyData as any).photos, _hiQualityCount: galleryHiQualityCount }
-          : propertyData;
-
-        if (!ownerData) {
-          logger.warn("[PublicSitDetail] public_profiles vide", { sit_id: sitData.id, user_id: sitData.user_id, error: ownerRes.error?.message });
-        }
-        if (galleryUrls.length === 0) {
-          logger.warn("[PublicSitDetail] owner_gallery vide", {
-            sit_id: sitData.id,
-            user_id: sitData.user_id,
-            property_id: sitData.property_id,
-            property_photos_count: Array.isArray((propertyData as any)?.photos) ? (propertyData as any).photos.length : 0,
-            error: galleryRes.error?.message,
-          });
-        }
-
-        // Lot L1 : aucune commune n'est déduite d'un code postal (un code
-        // postal couvre souvent plusieurs communes). Libellé de repli partagé.
-        let enrichedOwner: any = ownerData;
-
-        // Override : si l'annonce porte une ville/pays spécifiques (résidence secondaire,
-        // garde à l'étranger), ils priment sur la ville du profil propriétaire.
-        const sitCity = (sitData as any).city?.trim();
-        const sitCountry = (sitData as any).country?.trim();
-        if (enrichedOwner && (sitCity || (sitCountry && sitCountry !== "FR"))) {
-          enrichedOwner = {
-            ...enrichedOwner,
-            city: sitCity || enrichedOwner.city,
-            country: sitCountry || (enrichedOwner as any).country || "FR",
-          } as any;
-        }
-        const locationLabel = await loadSitLocationLabel(sitData as any, ownerData as any);
-        if (!active) return;
-        if (enrichedOwner) enrichedOwner = { ...enrichedOwner, location_label: locationLabel };
-
-        commit(() => setOwner(enrichedOwner));
-        commit(() => setProperty(enrichedProperty));
-
-        const reviewsRaw = sortReviewsNewestFirst((reviewsRes.data || []) as any[]);
-        const seenIds = new Set<string>();
-        const reviews = reviewsRaw.filter((r: any) => {
-          if (!r?.id || seenIds.has(r.id)) return false;
-          seenIds.add(r.id);
-          return true;
-        });
-        commit(() => setReviewCount(reviews.length));
-        if (reviews.length > 0) {
-          commit(() => setAvgRating((reviews.reduce((s: number, r: any) => s + r.overall_rating, 0) / reviews.length).toFixed(1)));
-        }
-        const withComment = reviews
-          .filter((r: any) => typeof r.comment === "string" && r.comment.trim().length > 0)
-          .slice(0, 2);
-        commit(() => setLatestReviews(withComment as any));
-
-        const badgeMap = new Map<string, number>();
-        (badgeRes.data || []).forEach((b: any) => badgeMap.set(b.badge_id, (badgeMap.get(b.badge_id) || 0) + 1));
-        commit(() => setBadges(Array.from(badgeMap.entries()).map(([badge_key, count]) => ({ badge_key, count })).sort((a, b) => b.count - a.count)));
-
-        if (propertyData) {
-          if (petsData) commit(() => setPets(petsData));
-          commit(() => setOwnerProfile(ownerProfileRow));
-          if (hasGuide !== null) commit(() => setHasHouseGuide(hasGuide));
-        }
-
-        if (appState.applied) commit(() => setHasApplied(true));
-        if (appState.accepted) commit(() => setIsAcceptedSitter(true));
-        if (liveCount !== null) commit(() => setLiveAppCount(liveCount));
+        const appState = { applied: bundle.applied, accepted: bundle.accepted };
+        const isAdmin = bundle.isAdmin;
 
         let resolvedViewer: ViewerType = "anonymous";
         if (user) {
@@ -383,30 +507,7 @@ const PublicSitDetail = () => {
           return;
         }
 
-        if (!sitViewFired.current) {
-          sitViewFired.current = true;
-          const attr = captureDigestAttribution(id);
-          try {
-            trackEvent("sit_view", {
-              source: "/annonces/:id",
-              metadata: {
-                sit_id: id,
-                viewer_type: resolvedViewer,
-                from: viewFromState(location.state),
-                from_digest: !!attr,
-                digest_email_id: attr?.email_id ?? null,
-              },
-            });
-          } catch {}
-          if (attr) {
-            try {
-              trackEvent("sitter_digest_cta_clicked", {
-                source: "/annonces/:id",
-                metadata: { sit_id: id, email_id: attr.email_id ?? null },
-              });
-            } catch {}
-          }
-        }
+        fireSitView(id, resolvedViewer);
       } catch (e: any) {
         logger.warn("[PublicSitDetail] load failed", { sit_param: param, error: e?.message });
         commit(() => setLoadError("error"));

@@ -2,6 +2,7 @@ import { travelZoneLabels, countryName } from "@/lib/travelZones";
 import { envLabel } from "@/lib/environments";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import LookFold from "@/components/look/LookFold";
@@ -214,6 +215,250 @@ interface OwnerProfileData {
   competences_disponible: boolean | null;
 }
 
+// ─── Lecture de la fiche (lot SSR-B) ───
+// La lecture est separee de son application aux etats de la page : le serveur l'execute pour
+// rendre la fiche d'un visiteur, le navigateur l'execute comme avant et applique le resultat.
+const PROFILE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type ProfileViewer = { userId: string | null; hasSession: boolean; signedIn: boolean };
+
+type ProfileBundle = {
+  id: string;
+  profile: any | null;
+  sitterProfile: any | null;
+  ownerProfile: OwnerProfileData | null;
+  gallery: any[];
+  galleryCount: number;
+  emergencyActive: boolean;
+  hasActiveSubscription: boolean;
+  targetOwnerAffinity: any | null;
+  targetPets: { species: string | null; special_needs: string | null }[];
+  missionCount: number;
+  externalExperiences: any[];
+  reviews: any[];
+  reviewCount: number;
+  avgRating: number;
+  badgesBySitId: Record<string, string[]>;
+};
+
+const emptyProfileBundle = (id: string): ProfileBundle => ({
+  id,
+  profile: null,
+  sitterProfile: null,
+  ownerProfile: null,
+  gallery: [],
+  galleryCount: 0,
+  emergencyActive: false,
+  hasActiveSubscription: false,
+  targetOwnerAffinity: null,
+  targetPets: [],
+  missionCount: 0,
+  externalExperiences: [],
+  reviews: [],
+  reviewCount: 0,
+  avgRating: 0,
+  badgesBySitId: {},
+});
+
+async function loadPublicProfileBundle(id: string, viewer: ProfileViewer): Promise<ProfileBundle> {
+  const bundle = emptyProfileBundle(id);
+  // Colonnes explicites : évite un select("*") qui exposerait/rapatrierait
+  // des colonnes non utilisées côté client (privacy + payload).
+  // La vue publique `public_profiles` est lisible par tout visiteur ;
+  // `profiles` reste réservé au propriétaire du profil.
+  const PUBLIC_PROFILE_COLS =
+    "id, role, first_name, avatar_url, bio, city, postal_code, created_at, identity_verified, is_founder, completed_sits_count, last_seen_at, departement_code, certifications, country, available_for_help, skill_categories";
+  // `last_name` retiré du select, jamais rendu publiquement.
+  const BASE_PROFILE_COLS =
+    "id, role, first_name, avatar_url, bio, city, postal_code, created_at, identity_verified, is_founder, profile_completion, completed_sits_count, cancellation_count, hero_image_index";
+  const PUBLIC_EXTRA_COLS = "id, cancellation_count, hero_image_index";
+
+  // Vue publique : alignée sur les entrées scorées du moteur (symétrie
+  // du 23/08/2026), sauf sensitivities (donnée de santé, jamais exposée).
+  const PUBLIC_SITTER_COLS =
+    "user_id, motivation, sitter_type, accompanied_by, lifestyle, animal_types, has_vehicle, has_license, geographic_radius, min_stay_duration, is_available, competences, special_animal_skills, preferred_frequency, min_notice, preferred_environments, farm_animals_ok, own_animals, reply_median_minutes, travels_with_children, travels_with_own_animals, work_during_sit, availability_during, experience_years, languages, interests, life_pace, meeting_preference, travel_zones";
+  const [profileRes, baseProfileRes, sitterRes, reviewsRes, galleryRes, emergencyRes, subRes, ownerRes, missionsRes, extExpRes, guardExpRes, sitterPassionsRes, ownerPassionsRes] =
+    await Promise.all([
+      supabase.from("public_profiles").select(PUBLIC_PROFILE_COLS).eq("id", id).maybeSingle(),
+      // Lot Y2 (P3-12) : profiles n'est lisible que du titulaire. Un
+      // visiteur lit annulations et image d'en-tête dans public_profiles
+      // (colonnes ajoutées par 20261013200100_y2_droits.sql) ; avant
+      // application, l'erreur de colonne laisse les valeurs par défaut.
+      viewer.userId === id
+        ? supabase.from("profiles").select(BASE_PROFILE_COLS).eq("id", id).maybeSingle()
+        : (supabase as any).from("public_profiles").select(PUBLIC_EXTRA_COLS).eq("id", id).maybeSingle(),
+      (supabase as any).from("public_sitter_profiles").select(PUBLIC_SITTER_COLS).eq("user_id", id).maybeSingle(),
+
+      // Avis publiés + rôle calculé côté serveur : un visiteur ne lit pas
+      // les gardes terminées, l'attribution garde/proprio/entraide vient
+      // donc de la fonction public_profile_reviews (migration 0028).
+      supabase.rpc("public_profile_reviews", { p_user_id: id }),
+      // Galerie réservée aux membres connectés (décision produit, août
+      // 2026) : un visiteur anonyme ne reçoit jamais les URLs des photos.
+      // La policy RLS anon a été supprimée, côté serveur comme côté client.
+      viewer.hasSession
+        ? supabase
+            .from("sitter_gallery")
+            .select("id, photo_url, caption, created_at, source")
+            .eq("user_id", id)
+            .order("created_at", { ascending: false })
+        : Promise.resolve({ data: null as any[] | null }),
+      (supabase as any).from("public_emergency_sitter_profiles").select("is_active").eq("user_id", id).maybeSingle(),
+      // Chip Abonné : fonction booléenne (vague 39) pour ne jamais exposer subscriptions à anon.
+      (supabase as any).rpc("has_active_subscription", { p_user_id: id }),
+      (supabase as any)
+        .from("public_owner_profiles")
+        .select("user_id, welcome_notes, environments, competences, competences_disponible, preferred_sitter_types, home_ambiance, languages, interests, life_pace, presence_expected")
+        .eq("user_id", id)
+        .maybeSingle(),
+
+      supabase
+        .from(viewer.signedIn ? "small_missions" : ("public_small_missions" as any))
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", id),
+      supabase
+        .from("external_experiences")
+        .select("id, platform_name, summary, animal_types, city, country, duration, experience_date, verification_status")
+        .eq("user_id", id)
+        .eq("verification_status", "verified"),
+      // Lot SC2 : gardes réalisées, lues à part. Avant l'application de
+      // la migration 0131, la colonne manque et la fiche reste entière.
+      (supabase as any).from("public_sitter_profiles").select("guard_experience").eq("user_id", id).maybeSingle(),
+      // Lot SC5 : autres passions, lues à part. Avant l'application de la
+      // migration 0134, la colonne manque et la fiche reste entière.
+      (supabase as any).from("public_sitter_profiles").select("other_passions").eq("user_id", id).maybeSingle(),
+      (supabase as any).from("public_owner_profiles").select("other_passions").eq("user_id", id).maybeSingle(),
+    ]);
+  if (profileRes.error) throw profileRes.error;
+
+  // ⚠️ `public_profiles` (vue publique) ne contient PAS `hero_image_index` ,
+  // on doit donc le merger explicitement depuis `profiles` pour que la
+  // sélection manuelle survive au reload.
+  const publicData = (profileRes?.data as any) ?? null;
+  const baseData = (baseProfileRes?.data as any) ?? null;
+  const fetchedPublicProfile = publicData
+    ? {
+        ...publicData,
+        hero_image_index: baseData?.hero_image_index ?? null,
+        cancellation_count: baseData?.cancellation_count ?? 0,
+      }
+    : baseData;
+
+  if (!fetchedPublicProfile) return bundle;
+
+  const fetchedSitterProfile = sitterRes?.data
+    ? {
+        ...sitterRes.data,
+        guard_experience: guardExpRes?.data?.guard_experience ?? null,
+        other_passions: passionsOf(sitterPassionsRes?.data),
+      }
+    : null;
+  const fetchedOwnerProfile = ownerRes?.data
+    ? ({ ...ownerRes.data, other_passions: passionsOf(ownerPassionsRes?.data) } as OwnerProfileData)
+    : null;
+  const fetchedEmergencyProfile = emergencyRes?.data ?? null;
+
+  bundle.profile = fetchedPublicProfile;
+  bundle.sitterProfile = fetchedSitterProfile;
+  if (galleryRes.data) bundle.gallery = galleryRes.data;
+  // Le NOMBRE de photos est toujours chargé, y compris pour un visiteur
+  // anonyme (fonction security definer), car il sert deux usages : l'encart
+  // « photos réservées aux membres » et le calcul d'indexabilité SEO. Les
+  // URLs des photos, elles, ne sont jamais servies à un anonyme.
+  {
+    const { data: cnt, error: countError } = await (supabase as any).rpc("gallery_photo_count", { p_user_id: id });
+    if (countError) throw countError;
+    bundle.galleryCount = typeof cnt === "number" ? cnt : 0;
+  }
+
+  if (fetchedEmergencyProfile) bundle.emergencyActive = fetchedEmergencyProfile.is_active;
+  bundle.hasActiveSubscription = Boolean((subRes as any)?.data);
+  bundle.ownerProfile = fetchedOwnerProfile;
+  // Entrée d'affinité (parité verrouillée par affinity-input-parity.test.ts).
+  // Pas de contexte annonce sur un profil public : les politiques
+  // accompagnants ne sont pas évaluables. null explicite, neutre dans le
+  // moteur, jamais pénalisant.
+  bundle.targetOwnerAffinity = fetchedOwnerProfile
+    ? { ...fetchedOwnerProfile, accepts_sitter_pets: null, accepts_sitter_children: null }
+    : null;
+  // Charge les animaux du propriétaire cible (via ses properties) pour permettre le calcul d'affinité côté gardien visitant l'onglet propriétaire.
+  if (fetchedOwnerProfile) {
+    try {
+      const { data: propsData } = await supabase
+        .from("properties")
+        .select("car_required, pets:pets(species, special_needs, breed)")
+        .eq("user_id", id);
+      bundle.targetPets = (propsData || []).flatMap((p: any) => p.pets || []);
+      // Voiture requise : critère d'affinité (direction gardien → propriétaire).
+      // Toujours écrite (true ou false), jamais laissée absente.
+      if (bundle.targetOwnerAffinity?.user_id === id) {
+        bundle.targetOwnerAffinity = {
+          ...bundle.targetOwnerAffinity,
+          car_required: (propsData || []).some((p: any) => p.car_required === true),
+        };
+      }
+    } catch {
+      bundle.targetPets = [];
+    }
+  }
+  bundle.missionCount = missionsRes?.count ?? 0;
+  bundle.externalExperiences = extExpRes?.data || [];
+
+  if (reviewsRes.data) {
+    // Lot J2d (CGU 9.7) : du plus récent au plus ancien, quelle que soit
+    // la note ; dates de la garde portées par public_profile_reviews.
+    bundle.reviews = await hydrateReviewers(sortReviewsNewestFirst(reviewsRes.data as any[]));
+    bundle.reviewCount = reviewsRes.data.length;
+    if (reviewsRes.data.length > 0) {
+      const sum = reviewsRes.data.reduce((a: number, r: any) => a + (r.overall_rating || 0), 0);
+      bundle.avgRating = Math.round((sum / reviewsRes.data.length) * 10) / 10;
+    }
+
+    const sitIdsFromReviews = reviewsRes.data
+      .map((r: any) => r.sit_id)
+      .filter((sid: string | null): sid is string => sid !== null);
+    if (sitIdsFromReviews.length > 0) {
+      const { data: badgeAttrData } = await supabase
+        .from("public_badge_attributions")
+        .select("badge_id, sit_id")
+        .in("sit_id", sitIdsFromReviews)
+        .eq("user_id", id);
+      const grouped: Record<string, string[]> = {};
+      (badgeAttrData || []).forEach((b: any) => {
+        if (!grouped[b.sit_id]) grouped[b.sit_id] = [];
+        grouped[b.sit_id].push(b.badge_id);
+      });
+      bundle.badgesBySitId = grouped;
+    }
+  }
+  return bundle;
+}
+
+const PROFILE_TAB_LABELS: Record<ProfileTab, string> = {
+  gardien: 'Gardien',
+  proprio: 'Propriétaire',
+  entraide: 'Entraide',
+};
+
+/** Onglet ouvert a l'arrivee : celui demande s'il existe pour ce profil, sinon le premier disponible. */
+function resolveProfileTab(bundle: ProfileBundle, requested: ProfileTab | null): { tab: ProfileTab; unavailable: boolean } {
+  const availability: Record<ProfileTab, boolean> = {
+    gardien: bundle.sitterProfile !== null,
+    proprio: bundle.ownerProfile !== null,
+    entraide: hasEntraideFacet(
+      declaredHelpOffer({
+        availableForHelp: bundle.profile?.available_for_help,
+        skillCategories: bundle.profile?.skill_categories,
+        helpsWith: null,
+      }),
+      bundle.missionCount,
+    ),
+  };
+  if (requested && availability[requested]) return { tab: requested, unavailable: false };
+  const tab: ProfileTab = availability.gardien ? 'gardien' : availability.proprio ? 'proprio' : availability.entraide ? 'entraide' : 'gardien';
+  return { tab, unavailable: !!requested && availability[requested] === false };
+}
+
 export default function PublicSitterProfile() {
   const { id } = useParams<{ id: string }>();
   const prerenderProfileId = useRef<string | null | undefined>(null);
@@ -264,10 +509,22 @@ export default function PublicSitterProfile() {
   // Lot CLE4d : timbres et carte de France (réglage, visibilité du profil, drapeau).
   const publicStamps = usePublicStamps(id);
 
-  const [loading, setLoading] = useState(true);
-  const [resolvedProfileId, setResolvedProfileId] = useState<string | undefined>(undefined);
-  const [profile, setProfile] = useState<any>(null);
-  const [sitterProfile, setSitterProfile] = useState<any>(null);
+  // Lot SSR-B : le serveur lit la fiche comme un visiteur et la rend complete. Le navigateur
+  // reprend cette lecture (meme cache) pour ses etats de depart, sans la refaire. Hors de ce
+  // cas (navigation dans le site, membre connecte), la lecture se fait dans l'effet plus bas.
+  const { data: serverBundle } = useQuery({
+    queryKey: ["public-sitter-profile-ssr", id],
+    enabled: typeof window === "undefined" && !!id && PROFILE_ID_RE.test(id),
+    staleTime: Infinity,
+    queryFn: () => loadPublicProfileBundle(id!, { userId: null, hasSession: false, signedIn: false }),
+  });
+  const serverBundleUsed = useRef(false);
+  const initial = serverBundle && serverBundle.id === id ? serverBundle : null;
+
+  const [loading, setLoading] = useState(!initial);
+  const [resolvedProfileId, setResolvedProfileId] = useState<string | undefined>(initial ? id : undefined);
+  const [profile, setProfile] = useState<any>(initial?.profile ?? null);
+  const [sitterProfile, setSitterProfile] = useState<any>(initial?.sitterProfile ?? null);
   // Localisation lisible : nom du département, région, et slugs de pages
   // réellement publiées. Aucun slug n'est fabriqué : sans ligne publiée,
   // le libellé reste du texte simple.
@@ -318,19 +575,19 @@ export default function PublicSitterProfile() {
       animal_species: (sitterProfile as any)?.animal_types?.[0] ?? undefined,
     },
   });
-  const [ownerProfile, setOwnerProfile] = useState<OwnerProfileData | null>(null);
-  const [targetOwnerAffinity, setTargetOwnerAffinity] = useState<any | null>(null);
-  const [targetPets, setTargetPets] = useState<{ species: string | null; special_needs: string | null }[]>([]);
-  const [missionCount, setMissionCount] = useState<number>(0);
+  const [ownerProfile, setOwnerProfile] = useState<OwnerProfileData | null>(initial?.ownerProfile ?? null);
+  const [targetOwnerAffinity, setTargetOwnerAffinity] = useState<any | null>(initial?.targetOwnerAffinity ?? null);
+  const [targetPets, setTargetPets] = useState<{ species: string | null; special_needs: string | null }[]>(initial?.targetPets ?? []);
+  const [missionCount, setMissionCount] = useState<number>(initial?.missionCount ?? 0);
   
-  const [reviews, setReviews] = useState<any[]>([]);
-  const [reviewCount, setReviewCount] = useState(0);
-  const [gallery, setGallery] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>(initial?.reviews ?? []);
+  const [reviewCount, setReviewCount] = useState(initial?.reviewCount ?? 0);
+  const [gallery, setGallery] = useState<any[]>(initial?.gallery ?? []);
   // Nombre de photos affiché aux visiteurs déconnectés (jamais les images).
-  const [galleryCount, setGalleryCount] = useState(0);
-  const [avgRating, setAvgRating] = useState(0);
-  const [emergencyActive, setEmergencyActive] = useState(false);
-  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
+  const [galleryCount, setGalleryCount] = useState(initial?.galleryCount ?? 0);
+  const [avgRating, setAvgRating] = useState(initial?.avgRating ?? 0);
+  const [emergencyActive, setEmergencyActive] = useState(initial?.emergencyActive ?? false);
+  const [hasActiveSubscription, setHasActiveSubscription] = useState(initial?.hasActiveSubscription ?? false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const lightboxRef = useRef<HTMLDivElement>(null);
   // Jeu d'images de la visionneuse : l'avatar en tête (s'il existe), puis la
@@ -340,8 +597,10 @@ export default function PublicSitterProfile() {
   const visibleGallery = gallery.slice(0, 9);
   const lightboxItems = buildProfileLightboxItems(profile?.avatar_url, visibleGallery);
   const [heroPickerOpen, setHeroPickerOpen] = useState(false);
-  const [badgesBySitId, setBadgesBySitId] = useState<Record<string, string[]>>({});
-  const [activeTab, setActiveTab] = useState<ProfileTab>('gardien');
+  const [badgesBySitId, setBadgesBySitId] = useState<Record<string, string[]>>(initial?.badgesBySitId ?? {});
+  const [activeTab, setActiveTab] = useState<ProfileTab>(() =>
+    initial?.profile ? resolveProfileTab(initial, tabParam as ProfileTab | null).tab : 'gardien',
+  );
   const [pets, setPets] = useState<any[]>([]);
   const [ownerSits, setOwnerSits] = useState<any[]>([]);
   const [ownerSitsTotal, setOwnerSitsTotal] = useState<number>(0);
@@ -357,7 +616,7 @@ export default function PublicSitterProfile() {
   const [activateProprioIntent, setActivateProprioIntent] = useState<ContactIntentContext | null>(null);
   const [activateGardienOpen, setActivateGardienOpen] = useState(false);
 
-  const [externalExperiences, setExternalExperiences] = useState<any[]>([]);
+  const [externalExperiences, setExternalExperiences] = useState<any[]>(initial?.externalExperiences ?? []);
   const [ownerGalleryPhotos, setOwnerGalleryPhotos] = useState<any[]>([]);
 
   // Show-more states for list truncation
@@ -567,269 +826,68 @@ export default function PublicSitterProfile() {
 
   const [loadError, setLoadError] = useState<null | 'error'>(null);
   const [loadNonce, setLoadNonce] = useState(0);
+  const applyProfileBundle = (b: ProfileBundle) => {
+    setProfile(b.profile);
+    setSitterProfile(b.sitterProfile);
+    setOwnerProfile(b.ownerProfile);
+    setGallery(b.gallery);
+    setGalleryCount(b.galleryCount);
+    setReviews(b.reviews);
+    setReviewCount(b.reviewCount);
+    setAvgRating(b.avgRating);
+    setBadgesBySitId(b.badgesBySitId);
+    setEmergencyActive(b.emergencyActive);
+    setHasActiveSubscription(b.hasActiveSubscription);
+    setExternalExperiences(b.externalExperiences);
+    setMissionCount(b.missionCount);
+    setTargetPets(b.targetPets);
+    setTargetOwnerAffinity(b.targetOwnerAffinity);
+  };
   useEffect(() => {
     let active = true;
-    setProfile(null);
-    setSitterProfile(null);
-    setOwnerProfile(null);
-    setGallery([]);
-    setGalleryCount(0);
-    setReviews([]);
-    setReviewCount(0);
-    setAvgRating(0);
-    setBadgesBySitId({});
-    setEmergencyActive(false);
-    setHasActiveSubscription(false);
-    setExternalExperiences([]);
-    setMissionCount(0);
-    setTargetPets([]);
-    setTargetOwnerAffinity(null);
+    // Lot SSR-B : fiche deja rendue par le serveur pour un visiteur, les etats sont poses
+    // depuis sa lecture (voir serverBundle plus haut). Aucune seconde lecture.
+    if (!serverBundleUsed.current && serverBundle && serverBundle.id === id && !auth?.hasSession && loadNonce === 0) {
+      serverBundleUsed.current = true;
+      return;
+    }
+    serverBundleUsed.current = true;
+    applyProfileBundle(emptyProfileBundle(id ?? ""));
     setLoadError(null);
-    if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) { setResolvedProfileId(id); setLoading(false); return; }
+    if (!id || !PROFILE_ID_RE.test(id)) { setResolvedProfileId(id); setLoading(false); return; }
     const load = async () => {
       window.prerenderMetaPending = true;
       window.prerenderReady = false;
       setLoading(true);
       setLoadError(null);
       try {
-      // Colonnes explicites : évite un select("*") qui exposerait/rapatrierait
-      // des colonnes non utilisées côté client (privacy + payload).
-      // La vue publique `public_profiles` est lisible par tout visiteur ;
-      // `profiles` reste réservé au propriétaire du profil.
-      const PUBLIC_PROFILE_COLS =
-        "id, role, first_name, avatar_url, bio, city, postal_code, created_at, identity_verified, is_founder, completed_sits_count, last_seen_at, departement_code, certifications, country, available_for_help, skill_categories";
-      // `last_name` retiré du select, jamais rendu publiquement.
-      const BASE_PROFILE_COLS =
-        "id, role, first_name, avatar_url, bio, city, postal_code, created_at, identity_verified, is_founder, profile_completion, completed_sits_count, cancellation_count, hero_image_index";
-      const PUBLIC_EXTRA_COLS = "id, cancellation_count, hero_image_index";
-
-      // Vue publique : alignée sur les entrées scorées du moteur (symétrie
-      // du 23/08/2026), sauf sensitivities (donnée de santé, jamais exposée).
-      const PUBLIC_SITTER_COLS =
-        "user_id, motivation, sitter_type, accompanied_by, lifestyle, animal_types, has_vehicle, has_license, geographic_radius, min_stay_duration, is_available, competences, special_animal_skills, preferred_frequency, min_notice, preferred_environments, farm_animals_ok, own_animals, reply_median_minutes, travels_with_children, travels_with_own_animals, work_during_sit, availability_during, experience_years, languages, interests, life_pace, meeting_preference, travel_zones";
-      const [profileRes, baseProfileRes, sitterRes, reviewsRes, galleryRes, emergencyRes, subRes, ownerRes, missionsRes, extExpRes, guardExpRes, sitterPassionsRes, ownerPassionsRes] =
-        await Promise.all([
-          supabase.from("public_profiles").select(PUBLIC_PROFILE_COLS).eq("id", id).maybeSingle(),
-          // Lot Y2 (P3-12) : profiles n'est lisible que du titulaire. Un
-          // visiteur lit annulations et image d'en-tête dans public_profiles
-          // (colonnes ajoutées par 20261013200100_y2_droits.sql) ; avant
-          // application, l'erreur de colonne laisse les valeurs par défaut.
-          auth?.user?.id === id
-            ? supabase.from("profiles").select(BASE_PROFILE_COLS).eq("id", id).maybeSingle()
-            : (supabase as any).from("public_profiles").select(PUBLIC_EXTRA_COLS).eq("id", id).maybeSingle(),
-          (supabase as any).from("public_sitter_profiles").select(PUBLIC_SITTER_COLS).eq("user_id", id).maybeSingle(),
-
-          // Avis publiés + rôle calculé côté serveur : un visiteur ne lit pas
-          // les gardes terminées, l'attribution garde/proprio/entraide vient
-          // donc de la fonction public_profile_reviews (migration 0028).
-          supabase.rpc("public_profile_reviews", { p_user_id: id }),
-          // Galerie réservée aux membres connectés (décision produit, août
-          // 2026) : un visiteur anonyme ne reçoit jamais les URLs des photos.
-          // La policy RLS anon a été supprimée, côté serveur comme côté client.
-          auth?.hasSession
-            ? supabase
-                .from("sitter_gallery")
-                .select("id, photo_url, caption, created_at, source")
-                .eq("user_id", id)
-                .order("created_at", { ascending: false })
-            : Promise.resolve({ data: null as any[] | null }),
-          (supabase as any).from("public_emergency_sitter_profiles").select("is_active").eq("user_id", id).maybeSingle(),
-          // Chip Abonné : fonction booléenne (vague 39) pour ne jamais exposer subscriptions à anon.
-          (supabase as any).rpc("has_active_subscription", { p_user_id: id }),
-          (supabase as any)
-            .from("public_owner_profiles")
-            .select("user_id, welcome_notes, environments, competences, competences_disponible, preferred_sitter_types, home_ambiance, languages, interests, life_pace, presence_expected")
-            .eq("user_id", id)
-            .maybeSingle(),
-
-          supabase
-            .from(auth?.user ? "small_missions" : ("public_small_missions" as any))
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", id),
-          supabase
-            .from("external_experiences")
-            .select("id, platform_name, summary, animal_types, city, country, duration, experience_date, verification_status")
-            .eq("user_id", id)
-            .eq("verification_status", "verified"),
-          // Lot SC2 : gardes réalisées, lues à part. Avant l'application de
-          // la migration 0131, la colonne manque et la fiche reste entière.
-          (supabase as any).from("public_sitter_profiles").select("guard_experience").eq("user_id", id).maybeSingle(),
-          // Lot SC5 : autres passions, lues à part. Avant l'application de la
-          // migration 0134, la colonne manque et la fiche reste entière.
-          (supabase as any).from("public_sitter_profiles").select("other_passions").eq("user_id", id).maybeSingle(),
-          (supabase as any).from("public_owner_profiles").select("other_passions").eq("user_id", id).maybeSingle(),
-        ]);
-
-      if (!active) return;
-      if (profileRes.error) throw profileRes.error;
-
-      // Store in local variables before setState.
-      // ⚠️ `public_profiles` (vue publique) ne contient PAS `hero_image_index` ,       // on doit donc le merger explicitement depuis `profiles` pour que la
-      // sélection manuelle survive au reload.
-      const publicData = (profileRes?.data as any) ?? null;
-      const baseData = (baseProfileRes?.data as any) ?? null;
-      const fetchedPublicProfile = publicData
-        ? {
-            ...publicData,
-            hero_image_index: baseData?.hero_image_index ?? null,
-            cancellation_count: baseData?.cancellation_count ?? 0,
-          }
-        : baseData;
-
-      if (!fetchedPublicProfile) return;
-
-      const fetchedSitterProfile = sitterRes?.data
-        ? {
-            ...sitterRes.data,
-            guard_experience: guardExpRes?.data?.guard_experience ?? null,
-            other_passions: passionsOf(sitterPassionsRes?.data),
-          }
-        : null;
-      const fetchedOwnerProfile = ownerRes?.data
-        ? ({ ...ownerRes.data, other_passions: passionsOf(ownerPassionsRes?.data) } as OwnerProfileData)
-        : null;
-      const fetchedEmergencyProfile = emergencyRes?.data ?? null;
-      const fetchedMissionCount = missionsRes?.count ?? 0;
-
-      if (fetchedPublicProfile) setProfile(fetchedPublicProfile);
-      if (fetchedSitterProfile) setSitterProfile(fetchedSitterProfile);
-      if (galleryRes.data) setGallery(galleryRes.data);
-      // Le NOMBRE de photos est toujours chargé, y compris pour un visiteur
-      // anonyme (fonction security definer), car il sert deux usages : l'encart
-      // « photos réservées aux membres » et le calcul d'indexabilité SEO. Les
-      // URLs des photos, elles, ne sont jamais servies à un anonyme.
-      {
-        const { data: cnt, error: countError } = await (supabase as any).rpc("gallery_photo_count", { p_user_id: id });
+        const bundle = await loadPublicProfileBundle(id, {
+          userId: auth?.user?.id ?? null,
+          hasSession: !!auth?.hasSession,
+          signedIn: !!auth?.user,
+        });
         if (!active) return;
-        if (countError) throw countError;
-        setGalleryCount(typeof cnt === "number" ? cnt : 0);
-      }
+        applyProfileBundle(bundle);
+        if (!bundle.profile) return;
 
-      if (fetchedEmergencyProfile) setEmergencyActive(fetchedEmergencyProfile.is_active);
-      setHasActiveSubscription(Boolean((subRes as any)?.data));
-      setOwnerProfile(fetchedOwnerProfile);
-      // Entrée d'affinité (parité verrouillée par affinity-input-parity.test.ts).
-      // Pas de contexte annonce sur un profil public : les politiques
-      // accompagnants ne sont pas évaluables. null explicite, neutre dans le
-      // moteur, jamais pénalisant.
-      setTargetOwnerAffinity(
-        fetchedOwnerProfile
-          ? { ...fetchedOwnerProfile, accepts_sitter_pets: null, accepts_sitter_children: null }
-          : null,
-      );
-      // Charge les animaux du propriétaire cible (via ses properties) pour permettre le calcul d'affinité côté gardien visitant l'onglet propriétaire.
-      if (fetchedOwnerProfile && id) {
-        try {
-          const { data: propsData } = await supabase
-            .from("properties")
-            .select("car_required, pets:pets(species, special_needs, breed)")
-            .eq("user_id", id);
-          if (!active) return;
-          const flat = (propsData || []).flatMap((p: any) => p.pets || []);
-          setTargetPets(flat);
-          // Voiture requise : critère d'affinité (direction gardien → propriétaire).
-          // Toujours écrite (true ou false), jamais laissée absente.
-          setTargetOwnerAffinity((current: any) =>
-            current?.user_id === id
-              ? { ...current, car_required: (propsData || []).some((p: any) => p.car_required === true) }
-              : current,
-          );
-        } catch {
-          if (!active) return;
-          setTargetPets([]);
-        }
-      } else {
-        setTargetPets([]);
-      }
-      setMissionCount(fetchedMissionCount);
-      setExternalExperiences(extExpRes?.data || []);
-
-
-
-
-      if (reviewsRes.data) {
-        // Lot J2d (CGU 9.7) : du plus récent au plus ancien, quelle que soit
-        // la note ; dates de la garde portées par public_profile_reviews.
-        const enrichedReviews = await hydrateReviewers(sortReviewsNewestFirst(reviewsRes.data as any[]));
-        if (!active) return;
-        setReviews(enrichedReviews);
-        setReviewCount(reviewsRes.data.length);
-        if (reviewsRes.data.length > 0) {
-          const sum = reviewsRes.data.reduce((a: number, r: any) => a + (r.overall_rating || 0), 0);
-          setAvgRating(Math.round((sum / reviewsRes.data.length) * 10) / 10);
-        }
-
-        const sitIdsFromReviews = reviewsRes.data
-          .map((r: any) => r.sit_id)
-          .filter((sid: string | null): sid is string => sid !== null);
-        if (sitIdsFromReviews.length > 0) {
-          const { data: badgeAttrData } = await supabase
-            .from("public_badge_attributions")
-            .select("badge_id, sit_id")
-            .in("sit_id", sitIdsFromReviews)
-            .eq("user_id", id);
-          if (!active) return;
-          const grouped: Record<string, string[]> = {};
-          (badgeAttrData || []).forEach((b: any) => {
-            if (!grouped[b.sit_id]) grouped[b.sit_id] = [];
-            grouped[b.sit_id].push(b.badge_id);
-          });
-          setBadgesBySitId(grouped);
-        }
-      }
-
-      // Calculate default tab from fetched data
-      const hasSitterProfile = fetchedSitterProfile !== null;
-      const hasOwnerProfile = fetchedOwnerProfile !== null;
-      const fetchedPublic: any = (profileRes as any)?.data ?? null;
-      const hasEntraide = hasEntraideFacet(
-        declaredHelpOffer({
-          availableForHelp: fetchedPublic?.available_for_help,
-          skillCategories: fetchedPublic?.skill_categories,
-          helpsWith: null,
-        }),
-        fetchedMissionCount,
-      );
-      const currentTabParam = searchParams.get('tab');
-
-      const tabAvailability: Record<ProfileTab, boolean> = {
-        gardien: hasSitterProfile,
-        proprio: hasOwnerProfile,
-        entraide: hasEntraide,
-      };
-      const tabLabels: Record<ProfileTab, string> = {
-        gardien: 'Gardien',
-        proprio: 'Propriétaire',
-        entraide: 'Entraide',
-      };
-
-      let defaultTab: ProfileTab = 'gardien';
-      const requested = currentTabParam as ProfileTab | null;
-      if (requested && tabAvailability[requested]) {
-        defaultTab = requested;
-      } else {
-        if (hasSitterProfile) defaultTab = 'gardien';
-        else if (hasOwnerProfile) defaultTab = 'proprio';
-        else if (hasEntraide) defaultTab = 'entraide';
-
+        // Onglet d'arrivee, calcule sur les donnees lues.
+        const requested = searchParams.get('tab') as ProfileTab | null;
+        const { tab: defaultTab, unavailable } = resolveProfileTab(bundle, requested);
         // Toast si l'onglet demandé n'est pas disponible
-        if (requested && tabAvailability[requested] === false) {
+        if (requested && unavailable) {
           import('sonner').then(({ toast }) => {
             if (!active) return;
-            toast.info(`L'onglet « ${tabLabels[requested]} » n'est pas disponible pour ce profil.`);
+            toast.info(`L'onglet « ${PROFILE_TAB_LABELS[requested]} » n'est pas disponible pour ce profil.`);
           });
           // Nettoie l'URL pour éviter de re-déclencher
           const sp = new URLSearchParams(searchParams);
           sp.delete('tab');
           setSearchParams(sp, { replace: true });
         }
-      }
+        setActiveTab(defaultTab);
 
-      setActiveTab(defaultTab);
-
-      // Pas de `prerenderReady` ici : à cet instant `loading` vaut encore true
-      // et le DOM ne porte que le squelette. PageMeta est seul maître du drapeau.
-
+        // Pas de `prerenderReady` ici : à cet instant `loading` vaut encore true
+        // et le DOM ne porte que le squelette. PageMeta est seul maître du drapeau.
       } catch (e: any) {
         if (!active) return;
         console.error('[PublicSitterProfile] load failed', e);
