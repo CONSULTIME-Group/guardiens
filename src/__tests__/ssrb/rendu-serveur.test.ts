@@ -112,3 +112,20 @@ describe("SSR-B, assainisseur HTML du serveur", () => {
     expect(out).toContain('colspan="2"');
   });
 });
+
+// Recette du 20/12/2026 : trois defauts de la couche de compatibilite du routeur, vus en
+// ouvrant une page sous session sans session (page figee, adresse de retour perdue).
+describe("couche de compatibilite du routeur", () => {
+  const compat = read("src/lib/router-compat.tsx");
+
+  it("la redirection part une seule fois et ne passe plus par le composant du routeur", () => {
+    expect(compat).not.toMatch(/Navigate as TSNavigate/);
+    expect(compat).toMatch(/if \(sent\.current\) return;/);
+  });
+
+  it("la recherche et l'ancre gardent la forme de l'ancien routeur", () => {
+    expect(compat).toMatch(/search: withPrefix\(loc\.searchStr, "\?"\)/);
+    expect(compat).toMatch(/hash: withPrefix\(loc\.hash, "#"\)/);
+    expect(compat).not.toContain("`?${loc.searchStr}`");
+  });
+});

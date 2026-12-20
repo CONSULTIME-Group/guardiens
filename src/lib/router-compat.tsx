@@ -10,12 +10,13 @@ import {
   useRouter,
   useLinkProps,
   Link as TSLink,
-  Navigate as TSNavigate,
   Outlet as TSOutlet,
 } from "@tanstack/react-router";
 import {
   useMemo,
   useCallback,
+  useLayoutEffect,
+  useRef,
   forwardRef,
   type ComponentProps,
   type CSSProperties,
@@ -34,6 +35,11 @@ function parseTo(to: string): { pathname: string; search?: Record<string, string
     ...(searchStr ? { search: Object.fromEntries(new URLSearchParams(searchStr)) } : {}),
     ...(hashStr ? { hash: hashStr } : {}),
   };
+}
+
+function withPrefix(value: string | undefined | null, prefix: "?" | "#"): string {
+  const bare = (value ?? "").replace(prefix === "?" ? /^\?+/ : /^#+/, "");
+  return bare ? prefix + bare : "";
 }
 
 // ---------- useNavigate ----------
@@ -71,8 +77,11 @@ export function useLocation() {
   return useMemo(
     () => ({
       pathname: loc.pathname,
-      search: loc.searchStr ? `?${loc.searchStr}` : "",
-      hash: loc.hash ?? "",
+      // Meme forme que l'ancien routeur : "?a=1" et "#ancre", ou chaine vide. Le routeur actuel
+      // donne deja le "?" et donne l'ancre sans "#" ; sans cette mise en forme, les adresses
+      // recomposees portaient "??" et perdaient le "#".
+      search: withPrefix(loc.searchStr, "?"),
+      hash: withPrefix(loc.hash, "#"),
       state: (loc.state ?? null) as unknown,
       key: loc.pathname + (loc.searchStr ?? ""),
     }),
@@ -164,16 +173,23 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 // ---------- Navigate ----------
 
 export function Navigate({ to, replace, state }: { to: string; replace?: boolean; state?: unknown }) {
-  const { pathname, search, hash } = parseTo(to);
-  return (
-    <TSNavigate
-      to={pathname as never}
-      {...(search ? { search: search as never } : {})}
-      {...(hash ? { hash } : {})}
-      {...(state !== undefined ? { state: state as never } : {})}
-      {...(replace !== undefined ? { replace } : {})}
-    />
-  );
+  // La redirection part une seule fois, avec la cible du premier rendu. Le composant du routeur
+  // la relance a chaque rendu : la garde d'acces, qui lit l'adresse en cours, se rendait a
+  // nouveau des le depart de la navigation (l'adresse lue devient aussitot celle de la cible),
+  // relancait la redirection, annulait la precedente, et la page restait figee (tableau de bord,
+  // messagerie et toute page sous session ouverte sans session). Une cible recalculee pendant
+  // la navigation est ignoree : elle perdait l'adresse de retour (?redirect=).
+  const navigate = useNavigate();
+  const sent = useRef(false);
+  useLayoutEffect(() => {
+    if (sent.current) return;
+    sent.current = true;
+    navigate(to, {
+      ...(replace !== undefined ? { replace } : {}),
+      ...(state !== undefined ? { state } : {}),
+    });
+  }, [to, replace, state, navigate]);
+  return null;
 }
 
 // ---------- Outlet ----------
