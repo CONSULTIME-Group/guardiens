@@ -109,6 +109,11 @@ describe("écran express", () => {
     expect(screen.getByTestId("express-photo-done")).toBeTruthy();
   });
   it("dates de Noël : une phrase et « Modifier », raccourcis dans la feuille (lot L5)", () => {
+    // Les raccourcis de Noël se calculent depuis le jour même : le test échouait
+    // à partir du 20/12/2026. Date figée avant la saison (lot PUB-R1).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T10:00:00+01:00"));
+    try {
     const onDates = vi.fn();
     render(<CreateSitExpress {...props({ onDates })} />);
     expect(screen.getByTestId("express-dates-summary").textContent).toContain("Du 19 décembre au 3 janvier · 15 nuits");
@@ -119,6 +124,9 @@ describe("écran express", () => {
     fireEvent.click(radios[1]);
     fireEvent.click(screen.getByTestId("express-dates-validate"));
     expect(onDates).toHaveBeenCalledWith("2026-12-20", "2026-12-27", "preset");
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it("autres périodes sans dates : les deux champs dans la carte", () => {
     render(<CreateSitExpress {...props({ period: "ete", startDate: "", endDate: "" })} />);
