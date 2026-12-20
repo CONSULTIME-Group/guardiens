@@ -12,7 +12,8 @@
  * llms.txt, sitemap, robots.txt, tête du document, fichiers de public/, .output
  * (P2_BUILD_DIR). Un test rouge bloque toujours la publication.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,10 +52,35 @@ if (isMain) {
     process.exit(1);
   }
   const bin = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "vitest.cmd" : "vitest");
-  const run = spawnSync(bin, ["run", ...BUILD_GUARD_FILES], { cwd: ROOT, stdio: "inherit", env: process.env });
+  // Rapport JSON en plus de l'affichage habituel : Lovable tronque le milieu du journal de
+  // publication, on réécrit donc les tests rouges juste avant la ligne d'échec (20/12/2026).
+  const report = join(tmpdir(), `garde-build-${process.pid}.json`);
+  const run = spawnSync(
+    bin,
+    ["run", ...BUILD_GUARD_FILES, "--reporter=default", "--reporter=json", `--outputFile.json=${report}`],
+    { cwd: ROOT, stdio: "inherit", env: process.env },
+  );
   if (run.status !== 0) {
+    try {
+      const results = JSON.parse(readFileSync(report, "utf8")).testResults ?? [];
+      const lines = [];
+      for (const file of results) {
+        const name = String(file.name ?? "").replace(`${ROOT}/`, "");
+        const failed = (file.assertionResults ?? []).filter((a) => a.status === "failed");
+        if (!failed.length && file.status === "failed") lines.push(`   ${name} : ${String(file.message ?? "").split("\n")[0].slice(0, 240)}`);
+        for (const a of failed) {
+          const why = String(a.failureMessages?.[0] ?? "").split("\n").filter(Boolean).slice(0, 2).join(" | ").slice(0, 300);
+          lines.push(`   ${name} > ${a.fullName ?? a.title} : ${why}`);
+        }
+      }
+      if (lines.length) console.error(`Tests rouges :\n${lines.slice(0, 12).join("\n")}`);
+    } catch {
+      // Rapport illisible : l'affichage habituel au-dessus reste la référence.
+    }
+    rmSync(report, { force: true });
     console.error("❌ Garde du build : un test rouge bloque la publication.");
     process.exit(run.status ?? 1);
   }
+  rmSync(report, { force: true });
   console.log(`✅ Garde du build : ${BUILD_GUARD_FILES.length} fichiers de tests au vert.`);
 }
