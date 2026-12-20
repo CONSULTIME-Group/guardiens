@@ -9,7 +9,7 @@
     "generate-sitemap": "node scripts/generate-sitemap.mjs",
     "generate-robots": "node scripts/generate-robots.mjs",
     "generate-robots:check": "node scripts/generate-robots.mjs --check",
-    "build": "vite build",
+    "build": "node scripts/sync-index-html.mjs && node scripts/generate-robots.mjs && node scripts/generate-sitemap.mjs && vite build && P2_BUILD_DIR=.output npm run test:guard:build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
