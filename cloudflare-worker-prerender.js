@@ -289,7 +289,7 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE À DÉPLOYER : v8 (v7.8 en production au 20/12/2026) ═══
+// ═══ CODE DÉPLOYÉ : v8, version 71db4793 (20/12/2026, 18h15), variable SSR_HTML_CACHE = 1 ; retour arrière : version 1322ac83 (v7.8) ═══
 /**
  * guardiens-prerender, v7.5 (12/11/2026)
  * Proxy Prerender.io pour guardiens.fr. Route : guardiens.fr/* et *guardiens.fr/*
