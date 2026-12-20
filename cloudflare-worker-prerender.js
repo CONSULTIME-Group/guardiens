@@ -18,6 +18,35 @@
  *         ou `npx wrangler deploy`
  * Route:  guardiens.fr/* + *guardiens.fr/*
  *
+ * ══ v8 (2026-12-20) : CACHE HTML DU RENDU SERVEUR, BASCULE DES ROBOTS ══
+ *
+ *  CONTEXTE : depuis le 20/12/2026 (vers 17 h 25), l'origine Lovable rend les
+ *  pages publiques côté serveur (TanStack Start). Son cache HTML vit dans la
+ *  mémoire de chaque instance (l'API de cache lève une erreur sur
+ *  l'hébergement Lovable) : mesuré le 20/12 à 17 h 50, /house-sitting/lyon
+ *  revenait en « miss » à chaque requête, 1,5 à 2,4 s au premier rendu.
+ *
+ *  1. CACHE HTML (variable SSR_HTML_CACHE = '1'). Une page gardable par
+ *     l'origine (en-têtes x-ssr-cacheable et x-ssr-variant) est gardée dans le
+ *     cache edge, une entrée par adresse et par variante (ordinateur,
+ *     téléphone), mêmes règles que l'origine : familles publiques, aucun
+ *     paramètre hors mesure, 200 complets seulement. Fraîche 5 minutes ;
+ *     de 5 minutes à 1 heure, servie pendant qu'un rafraîchissement part en
+ *     arrière-plan ; au-delà, rendue à neuf. Un rechargement forcé du
+ *     navigateur rend à neuf. Le navigateur reçoit toujours
+ *     « private, no-cache ». En-tête de lecture : x-guardiens-html.
+ *  2. BASCULE DES ROBOTS (variable SSR_BOT_FAMILIES, liste de premiers
+ *     segments séparés par des virgules, « accueil » pour /, « * » pour
+ *     tout). Un robot sur une famille listée reçoit le HTML du rendu serveur
+ *     (variante ordinateur, comme la copie Prerender) au lieu de Prerender.
+ *     Une 404 ou une redirection de l'origine est relayée ; une 5xx ou une
+ *     panne repart vers Prerender tant qu'il est abonné.
+ *  3. INVARIANT 4 AJUSTÉ : le HTML de Prerender n'entre toujours pas dans le
+ *     cache edge. Celui du rendu serveur y entre, avec une durée bornée
+ *     (1 heure au plus) au lieu d'une purge.
+ *
+ *  Variables vides : comportement identique au v7.8.
+ *
  * ══ v7.6 (2026-11-13) : BALISE GOOGLEBOT RETIRÉE DES COPIES SERVIES AUX ROBOTS ══
  *
  *  MESURE du 13/11/2026 : Googlebot pour smartphone reçoit encore la balise
@@ -260,7 +289,7 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ (f6ea93ce) ═══
+// ═══ CODE À DÉPLOYER : v8 (v7.8 en production au 20/12/2026) ═══
 /**
  * guardiens-prerender, v7.5 (12/11/2026)
  * Proxy Prerender.io pour guardiens.fr. Route : guardiens.fr/* et *guardiens.fr/*
@@ -276,8 +305,9 @@
  *     shell React vide en 200, que Google dédoublonne.
  *  3. 403, 429 et 5xx sont des incidents de rendu, pas un verdict sur l'URL :
  *     repli sur l'origine, jamais de 404 dur.
- *  4. Le HTML prérendu n'entre jamais dans le cache edge Cloudflare : le
- *     pipeline seo_dirty_at ne sait pas le purger.
+ *  4. Le HTML prérendu par Prerender n'entre jamais dans le cache edge
+ *     Cloudflare : le pipeline seo_dirty_at ne sait pas le purger. Le HTML du
+ *     rendu serveur y entre (v8), pour 1 heure au plus, fraîcheur 5 minutes.
  *  5. Le compte Prerender est partagé avec onchercheunemaison.fr.
  *  6. Le HTML servi aux robots cite la feuille de style en ligne et ne porte
  *     aucun modulepreload : une copie Prerender vit jusqu'à 7 jours, l'origine
@@ -812,6 +842,158 @@ function langRedirect(urlObj, method) {
   });
 }
 
+// === v8 : cache HTML du rendu serveur et bascule des robots (20/12/2026) ===
+// Mêmes règles que l'origine (src/lib/ssr/htmlCache.server.ts et guessMobile
+// de src/server.ts). Une page n'est stockée que si l'origine confirme la même
+// variante : un écart de règles ne garde donc rien de faux.
+const SSR_PUBLIC_FAMILIES =
+  /^\/(?:$|(?:tarifs|faq|contact|a-propos|manifeste|gardien-urgence|grades|associations|actualites|guides|house-sitting|departement|races|auteurs|gardiens|annonces|petites-missions|sorties|projets|pros)(?:\/|$))/;
+const SSR_PRIVATE_LEAF = /\/(?:creer|proposer|publier|alertes|modifier|edit|demo)(?:\/|$)/;
+const SSR_TRACKING_PARAM = /^(?:utm_[a-z]+|fbclid|gclid|msclkid|ref)$/i;
+const SSR_CRAWLER_RE =
+  /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|whatsapp\/|telegrambot|prerender|bingpreview|linkedinbot|embedly|quora link|pinterestbot|pinterest\/0|vkshare|yandex|baidu|duckduck|applebot|gptbot|claude|perplexity|anthropic|ccbot|bytespider|amazonbot|mistral|google-inspectiontool|googleother/i;
+const HTML_FRESH_MS = 5 * 60 * 1000;
+const HTML_KEEP_S = 60 * 60;
+const HTML_STORED_AT = 'x-guardiens-html-stored-at';
+
+function ssrMobile(request) {
+  const ua = request.headers.get('user-agent') || '';
+  if (!ua || SSR_CRAWLER_RE.test(ua)) return false;
+  if (request.headers.get('sec-ch-ua-mobile') === '?1') return true;
+  if (/iPad|Tablet/i.test(ua)) return false;
+  return /Mobi|iPhone|iPod|Android.+Mobile/i.test(ua);
+}
+
+/** Clé de cache, ou null si la page n'est pas gardable. */
+function htmlCacheKey(request, urlObj) {
+  if (request.method !== 'GET') return null;
+  const path = canonicalPath(urlObj.pathname);
+  if (!SSR_PUBLIC_FAMILIES.test(path) || SSR_PRIVATE_LEAF.test(path)) return null;
+  for (const name of urlObj.searchParams.keys()) if (!SSR_TRACKING_PARAM.test(name)) return null;
+  const variant = ssrMobile(request) ? 'm' : 'd';
+  return {
+    variant,
+    key: new Request(`https://${CANONICAL_ORIGIN}${path}?__ssr=${variant}`, { method: 'GET' }),
+  };
+}
+
+function forcedReload(request) {
+  const cc = (request.headers.get('cache-control') || '').toLowerCase();
+  const pragma = (request.headers.get('pragma') || '').toLowerCase();
+  return cc.includes('no-cache') || pragma.includes('no-cache');
+}
+
+// L'hébergement Lovable pose un cookie technique Cloudflare (__cf_bm, domaine
+// lovable.app) sur chaque réponse (constat du 20/12/2026). Il est retiré de la
+// copie gardée ; tout autre cookie interdit le stockage.
+const CF_TECH_COOKIE_RE = /^\s*(?:__cf_bm|_cfuvid|cf_clearance)=/i;
+
+function setCookies(headers) {
+  if (typeof headers.getSetCookie === 'function') return headers.getSetCookie();
+  const raw = headers.get('set-cookie');
+  return raw ? [raw] : [];
+}
+
+function isStorableHtml(response, variant) {
+  const h = response.headers;
+  return (
+    response.status === 200 &&
+    (h.get('content-type') || '').includes('text/html') &&
+    h.has('x-ssr-cacheable') &&
+    !h.has('x-ssr-failed') &&
+    setCookies(h).every((c) => CF_TECH_COOKIE_RE.test(c)) &&
+    h.get('x-ssr-variant') === variant
+  );
+}
+
+/** Copie stockée : l'API de cache refuse une réponse « private, no-cache ». */
+function toStored(response) {
+  const out = new Response(response.body, response);
+  out.headers.set('cache-control', `public, max-age=${HTML_KEEP_S}`);
+  out.headers.set(HTML_STORED_AT, String(Date.now()));
+  out.headers.delete('content-length');
+  out.headers.delete('set-cookie');
+  // Copie gardée en clair : avec « content-encoding » conservé, le cache rend
+  // des octets déjà compressés que le Worker compresse une seconde fois
+  // (constaté dans workerd le 20/12/2026). Cloudflare recompresse en sortie.
+  out.headers.delete('content-encoding');
+  return out;
+}
+
+/** Réponse au navigateur : jamais gardée hors du Worker. */
+function toClient(response, state) {
+  const out = new Response(NO_BODY_STATUSES.has(response.status) ? null : response.body, response);
+  if ((out.headers.get('content-type') || '').includes('text/html')) {
+    out.headers.set('cache-control', 'private, no-cache');
+  }
+  out.headers.delete(HTML_STORED_AT);
+  out.headers.set('x-guardiens-html', state);
+  return out;
+}
+
+/**
+ * HTML du rendu serveur, depuis le cache edge quand c'est possible. Une panne
+ * de lecture du cache retombe sur l'origine, une panne d'écriture est ignorée.
+ */
+async function serveSsrHtml(request, urlObj, ctx, cache) {
+  const slot = htmlCacheKey(request, urlObj);
+  if (!slot || !cache) return toClient(await fetchOrigin(request), 'bypass');
+  const canWait = Boolean(ctx && typeof ctx.waitUntil === 'function');
+  const forced = forcedReload(request);
+
+  if (!forced) {
+    let cached;
+    try {
+      cached = await cache.match(slot.key);
+    } catch (_e) {
+      cached = undefined;
+    }
+    if (cached) {
+      const age = Date.now() - Number(cached.headers.get(HTML_STORED_AT) || 0);
+      if (age < HTML_FRESH_MS) return toClient(cached, 'hit');
+      if (canWait) {
+        // Rafraîchissement en arrière-plan, sans cookie ni en-tête conditionnel.
+        const headers = new Headers(request.headers);
+        for (const h of ['cookie', 'authorization', 'if-none-match', 'if-modified-since', 'cache-control', 'pragma']) headers.delete(h);
+        ctx.waitUntil(
+          fetchOrigin(new Request(request.url, { method: 'GET', headers }))
+            .then((fresh) => (isStorableHtml(fresh, slot.variant) ? cache.put(slot.key, toStored(fresh)) : null))
+            .catch(() => {}),
+        );
+        return toClient(cached, 'stale');
+      }
+    }
+  }
+
+  const response = await fetchOrigin(request);
+  if (isStorableHtml(response, slot.variant)) {
+    const forClient = response.clone();
+    const put = cache.put(slot.key, toStored(response)).catch(() => {});
+    if (canWait) ctx.waitUntil(put);
+    return toClient(forClient, forced ? 'forced' : 'miss');
+  }
+  return toClient(response, 'bypass');
+}
+
+/** Famille du chemin pour SSR_BOT_FAMILIES : premier segment, « accueil » pour /. */
+function botFamilyOn(env, pathname) {
+  const raw = (env && env.SSR_BOT_FAMILIES) || '';
+  if (!raw.trim()) return false;
+  const list = raw.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+  if (list.includes('*')) return true;
+  const p = canonicalPath(pathname).toLowerCase();
+  const family = p === '/' ? 'accueil' : p.split('/')[1];
+  return list.includes(family);
+}
+
+function edgeCache() {
+  try {
+    return typeof caches !== 'undefined' && caches.default ? caches.default : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
 const guardiensWorker = {
   async fetch(request, env, ctx) {
     const urlObj = new URL(request.url);
@@ -826,7 +1008,7 @@ const guardiensWorker = {
         'cache-control': 'public, max-age=3600',
       };
       if (debug) {
-        headers['x-prerender-worker'] = 'guardiens-prerender-v7.5';
+        headers['x-prerender-worker'] = 'guardiens-prerender-v8';
         headers['x-prerender-status'] = 'www-to-apex-308';
       }
       return new Response(null, { status: 308, headers });
@@ -858,7 +1040,7 @@ const guardiensWorker = {
 
     const baseDiag = debug
       ? {
-          'X-Prerender-Worker': 'guardiens-prerender-v7.5',
+          'X-Prerender-Worker': 'guardiens-prerender-v8',
           'X-Prerender-Bot-Detected': String(isBot),
           'X-Prerender-UA': ua || '(empty)',
           'X-Prerender-Skip-Reasons': reasons.join(',') || 'none',
@@ -898,10 +1080,38 @@ const guardiensWorker = {
         o.headers.set('x-robots-tag', 'noindex');
         return o;
       }
+      // v8 : un humain reçoit le rendu serveur depuis le cache edge.
+      if (!isBot && env && env.SSR_HTML_CACHE === '1') {
+        try {
+          return await serveSsrHtml(request, urlObj, ctx, edgeCache());
+        } catch (_e) {
+          return serveOrigin('bypass');
+        }
+      }
       return serveOrigin('bypass');
     }
 
+    // v8 : un robot sur une famille basculée reçoit le rendu serveur. Une 5xx
+    // ou une panne de l'origine repart vers Prerender.
+    if (botFamilyOn(env, normalizedPath)) {
+      try {
+        // Adresse canonique, comme pour Prerender : un paramètre ne crée pas de variante.
+        const canonical = new Request(url, request);
+        const ssr = await serveSsrHtml(canonical, new URL(url), ctx, edgeCache());
+        // Une lecture en échec pendant le rendu (x-ssr-failed) : page peut-être
+        // incomplète, Prerender reprend.
+        if (ssr.status < 500 && !ssr.headers.has('x-ssr-failed')) {
+          const out = new Response(NO_BODY_STATUSES.has(ssr.status) ? null : ssr.body, ssr);
+          out.headers.set('x-guardiens-bot', 'ssr');
+          return withDiagHeaders(out, { ...baseDiag, 'X-Prerender-Status': 'ssr' }, debug);
+        }
+      } catch (_e) {
+        // Prerender reprend ci-dessous.
+      }
+    }
+
     if (debug) console.log('[Prerender] Bot, UA: "' + ua + '", URL: ' + url);
+
 
     try {
       const token = env && env.PRERENDER_TOKEN;
