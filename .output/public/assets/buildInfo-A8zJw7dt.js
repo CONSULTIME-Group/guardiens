@@ -1,1 +1,0 @@
-var e=`2026-12-21T08-41-41-714Z`,t=`2026-12-21T08:41:41.714Z`,n=`production`;function r(){if(typeof document>`u`)return null;let e=Array.from(document.querySelectorAll(`script[src]`));for(let t of e){let e=t.src.match(/\/assets\/index-([A-Za-z0-9_-]+)\.js/);if(e)return e[1]}return null}export{r as i,n,t as r,e as t};

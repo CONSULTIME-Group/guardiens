@@ -1,5 +1,0 @@
-import { i as i18n } from "./_ssr/react-DN1aXhBb.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/_i18n-ns_application_cap-ToPiA1Of.js
-i18n.addResourceBundle("fr", "common", JSON.parse("{\"application_cap\":{\"badge\":\"Candidatures complètes\",\"sitter_message\":\"Cette annonce a reçu les {{max}} candidatures souhaitées par le propriétaire. Elle reste visible, et le propriétaire peut en accueillir davantage à tout moment.\",\"owner_eyebrow\":\"Candidatures complètes\",\"owner_title\":\"Votre annonce a reçu les {{max}} candidatures prévues, elle reste visible.\",\"owner_description\":\"Répondez aux candidats, ou relevez ce nombre pour en accueillir davantage.\",\"owner_review_cta\":\"Voir les candidatures\",\"owner_raise_label\":\"Recevoir plus de candidatures\",\"owner_raise_option\":\"{{value}} candidatures\",\"owner_raise_success\":\"Votre annonce peut maintenant recevoir {{max}} candidatures.\",\"owner_raise_error\":\"La modification n'a pas pu être enregistrée, réessayez.\"}}"), true, true);
-//#endregion
-export {};

@@ -39,6 +39,13 @@ assert.equal(Number((await db.query('SELECT count(*) c FROM admin_signal_snoozes
 // fermeture automatique : pas de silence
 await db.exec(`UPDATE admin_signals SET resolved_at=now(),action_taken='auto_resolved'`);
 assert.equal(Number((await db.query('SELECT count(*) c FROM admin_signal_snoozes')).rows[0].c),0);passed.push('une fermeture automatique ne pose aucun silence');
+await db.exec(`UPDATE admin_signals SET resolved_at=NULL,action_taken=NULL,admin_id=NULL`);
+await db.exec(`UPDATE admin_signals SET resolved_at=now(),action_taken='auto_resolved_sit_started'`);
+assert.equal(Number((await db.query('SELECT count(*) c FROM admin_signal_snoozes')).rows[0].c),0);passed.push('auto_resolved_sit_started ne pose aucun silence');
+await db.exec(`UPDATE admin_signals SET resolved_at=NULL,action_taken=NULL,admin_id=NULL`);
+await db.exec(`UPDATE admin_signals SET resolved_at=now(),action_taken='resolved_sit_group',admin_id='${A}'`);
+assert.equal(Number((await db.query('SELECT count(*) c FROM admin_signal_snoozes')).rows[0].c),1);passed.push('Annonce traitée (resolved_sit_group) pose le silence');
+await db.exec(`DELETE FROM admin_signal_snoozes`);
 // silence expiré
 await db.exec(`DELETE FROM admin_signals`);
 await db.exec(`INSERT INTO admin_signal_snoozes(signal_type,entity_id,entity_type,gesture,snoozed_until) VALUES('no_applications','${S}','sit','dismissed',now()-interval '1 minute')`);

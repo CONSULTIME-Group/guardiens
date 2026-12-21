@@ -7,8 +7,8 @@
 -- renes dans les 3 jours.
 -- Correctif : fenetre de silence de 72 h apres un geste humain.
 --  * table admin_signal_snoozes (un silence par signal_type et entity_id) ;
---  * trigger apres mise a jour : un signal ferme par un admin avec un geste (dismissed,
---    owner_written, member_written, broadcast_sent, email_sent) pose 72 h de silence ;
+--  * trigger apres mise a jour : un signal ferme par un admin (tout geste humain, hors
+--    fermeture automatique auto_resolved*) pose 72 h de silence ;
 --    reouvrir le signal (annuler dans les 10 s) retire le silence ;
 --  * trigger avant insertion : un signal du meme type et de la meme entite n'est pas recree
 --    pendant le silence, sauf depart de la garde dans moins de 48 h ;
@@ -78,9 +78,15 @@ CREATE OR REPLACE FUNCTION public.admin_signals_snooze_after_gesture()
  SET search_path TO 'public'
 AS $function$
 BEGIN
+  -- Geste humain : fermeture par un admin, hors fermeture automatique et hors "Reporter"
+  -- (admin_snooze_signals pose lui-meme son silence). Couvre aussi resolved_sit_group,
+  -- email_sent_manual, relance_cp_manquant_sent et les decisions des cartes.
   IF NEW.resolved_at IS NOT NULL AND OLD.resolved_at IS NULL
+     AND NEW.entity_id IS NOT NULL
      AND NEW.admin_id IS NOT NULL
-     AND NEW.action_taken IN ('dismissed', 'owner_written', 'member_written', 'broadcast_sent', 'email_sent') THEN
+     AND NEW.action_taken IS NOT NULL
+     AND NEW.action_taken NOT LIKE 'auto_resolved%'
+     AND NEW.action_taken <> 'snoozed' THEN
     INSERT INTO public.admin_signal_snoozes
       (signal_type, entity_id, entity_type, gesture, admin_id, metadata, created_at, snoozed_until)
     VALUES
@@ -95,7 +101,10 @@ BEGIN
       SET gesture = EXCLUDED.gesture, admin_id = EXCLUDED.admin_id, metadata = EXCLUDED.metadata,
           created_at = EXCLUDED.created_at, snoozed_until = EXCLUDED.snoozed_until;
   ELSIF NEW.resolved_at IS NULL AND OLD.resolved_at IS NOT NULL
-     AND OLD.action_taken IN ('dismissed', 'owner_written', 'member_written', 'broadcast_sent', 'email_sent') THEN
+     AND NEW.entity_id IS NOT NULL
+     AND OLD.admin_id IS NOT NULL
+     AND OLD.action_taken IS NOT NULL
+     AND OLD.action_taken NOT LIKE 'auto_resolved%' THEN
     DELETE FROM public.admin_signal_snoozes
      WHERE signal_type = NEW.signal_type AND entity_id = NEW.entity_id;
   END IF;
@@ -118,7 +127,7 @@ AS $function$
 DECLARE
   v_start date;
 BEGIN
-  IF NOT EXISTS (
+  IF NEW.entity_id IS NULL OR NOT EXISTS (
     SELECT 1 FROM public.admin_signal_snoozes z
      WHERE z.signal_type = NEW.signal_type AND z.entity_id = NEW.entity_id AND z.snoozed_until > now()
   ) THEN

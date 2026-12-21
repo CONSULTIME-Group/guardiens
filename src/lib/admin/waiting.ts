@@ -6,6 +6,9 @@ export const GESTURE_WORDS: Record<string, string> = {
   member_written: "Écrit au membre",
   broadcast_sent: "Annonce diffusée",
   email_sent: "Email envoyé",
+  email_sent_manual: "Email envoyé",
+  resolved_sit_group: "Annonce traitée",
+  relance_cp_manquant_sent: "Relance du lieu envoyée",
   dismissed: "Traité",
   snoozed: "Reporté",
 };
@@ -20,11 +23,11 @@ const TYPE_WORDS: Record<string, string> = {
 const dayMonth = (iso: string): string =>
   new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", timeZone: "Europe/Paris" }).format(new Date(iso));
 
-/** « Écrit au propriétaire le 20/12 par vous, revient le 23/12 » : une ligne du journal. */
+/** « Écrit au propriétaire le 20/12 par vous, retour le 23/12 en cas de silence » : une ligne du journal. */
 export function waitingJournal(w: WaitingLine, meId?: string | null): string {
   const gesture = GESTURE_WORDS[w.gesture] ?? "Traité";
   const by = w.admin_id && meId && w.admin_id === meId ? " par vous" : "";
-  return `${gesture} le ${dayMonth(w.at)}${by}, revient le ${dayMonth(w.until)} si rien ne change`;
+  return `${gesture} le ${dayMonth(w.at)}${by}, retour le ${dayMonth(w.until)} en cas de silence`;
 }
 
 export function waitingTitle(w: WaitingLine): string {

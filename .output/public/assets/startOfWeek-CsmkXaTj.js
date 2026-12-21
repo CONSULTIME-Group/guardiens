@@ -1,1 +1,0 @@
-import{n as e}from"./normalizeDates-C-t1-zTf.js";import{r as t}from"./fr-BX7MVuAF.js";function n(n,r){let i=t(),a=r?.weekStartsOn??r?.locale?.options?.weekStartsOn??i.weekStartsOn??i.locale?.options?.weekStartsOn??0,o=e(n,r?.in),s=o.getDay(),c=(s<a?7:0)+s-a;return o.setDate(o.getDate()-c),o.setHours(0,0,0,0),o}export{n as t};

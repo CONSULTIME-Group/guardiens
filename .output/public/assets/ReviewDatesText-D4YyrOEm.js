@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-NZYk81nU.js";import{n as t}from"./reviewDates-CqjA5RiO.js";var n=e(),r=({review:e,className:r})=>{let{period:i,deposit:a}=t(e);return(0,n.jsxs)(`span`,{className:r,children:[i&&(0,n.jsxs)(`span`,{"data-review-period":``,children:[i,` · `]}),(0,n.jsx)(`span`,{"data-review-deposit":``,children:a})]})};export{r as t};

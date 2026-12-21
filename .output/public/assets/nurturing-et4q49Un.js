@@ -1,1 +1,0 @@
-import{k as e}from"./route-kit-DCJW8VbS.js";var t=e;export{t as component};

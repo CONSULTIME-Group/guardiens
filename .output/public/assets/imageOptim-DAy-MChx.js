@@ -1,1 +1,0 @@
-function e(e,t=800,n=75){if(!e)return``;if(!e.includes(`/storage/v1/object/public/`))return e;let r=e.replace(`/storage/v1/object/public/`,`/storage/v1/render/image/public/`);return`${r}${r.includes(`?`)?`&`:`?`}width=${t}&quality=${n}`}export{e as t};
