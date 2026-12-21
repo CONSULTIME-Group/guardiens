@@ -1072,6 +1072,34 @@
       "when": 1797674155837,
       "tag": "0152_sec5_une_home_lecture_bornee",
       "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1797852479574,
+      "tag": "0153_adm22_cron_suspects_retire",
+      "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1797852535214,
+      "tag": "0154_adm23_attente_reponse",
+      "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1797852555669,
+      "tag": "0155_adm29_pays_annonce",
+      "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1797852575117,
+      "tag": "0156_adm30_brouillon_depart_passe",
+      "breakpoints": true
     }
   ]
 }

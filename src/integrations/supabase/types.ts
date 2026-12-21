@@ -471,6 +471,76 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_signal_snoozes: {
+        Row: {
+          admin_id: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          gesture: string
+          metadata: NonNullable<Json>
+          signal_type: string
+          snoozed_until: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          gesture: string
+          metadata?: NonNullable<Json>
+          signal_type: string
+          snoozed_until: string
+        }
+        Update: {
+          admin_id?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          gesture?: string
+          metadata?: NonNullable<Json>
+          signal_type?: string
+          snoozed_until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_signal_snoozes_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "admin_signal_snoozes_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_signal_snoozes_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_signal_snoozes_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_signal_snoozes_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       admin_signals: {
         Row: {
           action_taken: string | null
@@ -13665,6 +13735,10 @@ export type Database = {
         Args: { p_metadata: Json; p_type: string }
         Returns: boolean
       }
+      admin_signal_sit_start: {
+        Args: { p_entity_id: string; p_entity_type: string; p_metadata: Json }
+        Returns: string
+      }
       admin_signup_sources: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -13693,6 +13767,10 @@ export type Database = {
       }
       admin_sit_view_paths: { Args: { p_sit_id: string }; Returns: string[] }
       admin_site_health: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_snooze_signals: {
+        Args: { p_days: number; p_ids: string[] }
+        Returns: number
+      }
       admin_top_message_users: {
         Args: { _limit?: number; _since?: string }
         Returns: Json
