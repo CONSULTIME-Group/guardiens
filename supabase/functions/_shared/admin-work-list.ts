@@ -41,7 +41,20 @@ export interface HealthCheck { key: string; label: string; state: string; detail
 export type WorkSource = 'signals' | 'sits' | 'queues' | 'relances' | 'health'
 
 /** Ce que renvoie public.admin_work_list(). */
+/** Lot ADM23 : ligne en attente de réponse (geste fait, silence en cours). */
+export interface WaitingLine {
+  signal_type: string
+  entity_type: string
+  entity_id: string
+  gesture: string
+  at: string
+  until: string
+  admin_id: string | null
+  metadata?: Record<string, string | null> | null
+}
+
 export interface WorkListRaw {
+  waiting?: WaitingLine[] | null
   generated_at?: string
   sources?: Partial<Record<WorkSource, boolean>>
   /** Message d'erreur de chaque source en échec (SQLERRM, 200 caractères). */
@@ -122,6 +135,8 @@ export interface WorkListModel extends PilotageModel {
   items: WorkItem[]
   /** Sources en échec : la liste est incomplète et le dit. */
   unavailable: WorkSource[]
+  /** Lot ADM23 : lignes en attente de réponse, hors de la liste à faire. */
+  waiting: WaitingLine[]
   sits: Map<string, PilotageSit>
   /** Lot ADM14 : voyants lus dans la même lecture, affichés par l'état du site. */
   health: HealthCheck[]
@@ -639,6 +654,7 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
     ...pilotage,
     items: items.sort((a, b) => WORK_FAMILY_ORDER.indexOf(a.family) - WORK_FAMILY_ORDER.indexOf(b.family)),
     unavailable,
+    waiting: Array.isArray(raw?.waiting) ? raw!.waiting! : [],
     sits,
     health: Array.isArray(raw?.health) ? raw!.health! : [],
     generatedAt: typeof raw?.generated_at === 'string' ? raw.generated_at : null,

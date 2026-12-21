@@ -2719,6 +2719,28 @@
           "sql": "SELECT position('nudge-suspicious-accounts' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) = 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0237_adm23_attente_reponse.sql",
+      "description": "Lot ADM23 du 21/12/2026 : fenêtre de silence de 72 h après un geste humain, état En attente de réponse, Reporter 3 ou 7 jours",
+      "checks": [
+        {
+          "name": "table_silences",
+          "sql": "SELECT to_regclass('public.admin_signal_snoozes') IS NOT NULL AS ok"
+        },
+        {
+          "name": "triggers_poses",
+          "sql": "SELECT (SELECT count(*) FROM pg_trigger WHERE tgname IN ('trg_admin_signals_snooze_after_gesture','trg_admin_signals_respect_snooze') AND NOT tgisinternal) = 2 AS ok"
+        },
+        {
+          "name": "work_list_rend_waiting",
+          "sql": "SELECT position('adm23_waiting' IN pg_get_functiondef('public.admin_work_list()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "reporter_ferme_a_anon",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_snooze_signals(uuid[],integer)','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
