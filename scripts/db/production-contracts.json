@@ -2741,6 +2741,62 @@
           "sql": "SELECT NOT has_function_privilege('anon','public.admin_snooze_signals(uuid[],integer)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0153_adm22_cron_suspects_retire.sql",
+      "description": "Copie de registre de 0236_adm22_cron_suspects_retire.sql (appliquee par l'agent Lovable le 21/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "tache_retiree_non_suivie",
+          "sql": "SELECT position('nudge-suspicious-accounts' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) = 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0154_adm23_attente_reponse.sql",
+      "description": "Copie de registre de 0237_adm23_attente_reponse.sql (appliquee par l'agent Lovable le 21/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "table_silences",
+          "sql": "SELECT to_regclass('public.admin_signal_snoozes') IS NOT NULL AS ok"
+        },
+        {
+          "name": "triggers_poses",
+          "sql": "SELECT (SELECT count(*) FROM pg_trigger WHERE tgname IN ('trg_admin_signals_snooze_after_gesture','trg_admin_signals_respect_snooze') AND NOT tgisinternal) = 2 AS ok"
+        },
+        {
+          "name": "work_list_rend_waiting",
+          "sql": "SELECT position('adm23_waiting' IN pg_get_functiondef('public.admin_work_list()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "reporter_ferme_a_anon",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_snooze_signals(uuid[],integer)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0155_adm29_pays_annonce.sql",
+      "description": "Copie de registre de 0238_adm29_pays_annonce.sql (appliquee par l'agent Lovable le 21/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "work_list_renvoie_le_pays",
+          "sql": "SELECT position('''country'', si.country' IN pg_get_functiondef('public.admin_work_list()'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0156_adm30_brouillon_depart_passe.sql",
+      "description": "Copie de registre de 0239_adm30_brouillon_depart_passe.sql (appliquee par l'agent Lovable le 21/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "detection_au_depart",
+          "sql": "SELECT position('s.start_date::date >= current_date' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "fermeture_au_depart",
+          "sql": "SELECT position('AND si.start_date::date < current_date)' IN pg_get_functiondef('public.auto_resolve_admin_signals()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
