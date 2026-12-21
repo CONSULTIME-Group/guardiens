@@ -10,7 +10,7 @@
  * par la constante `CROISE_PREFIX` exportée par `breedFicheMatch.ts`, celle
  * là même qu'utilise le résolveur. Aucune regex recopiée ici.
  */
-import { CROISE_PREFIX, breedFicheKey, normalizeBreedName } from "./breedFicheMatch.ts";
+import { CROISE_PREFIX, breedFicheKey, hasCroiseWord, normalizeBreedName } from "./breedFicheMatch.ts";
 
 /** Saisies réelles qui ne désignent aucune race (clés normalisées). */
 const NON_BREED_TERMS: ReadonlySet<string> = new Set([
@@ -25,6 +25,11 @@ const NON_BREED_TERMS: ReadonlySet<string> = new Set([
   "mixte",
   "croise dog",
   "x berger",
+  // Saisies observées dans l'admin le 21/12.
+  "croiser",
+  "au un",
+  "royal bourbon",
+  "tropicaux",
 ]);
 
 /**
@@ -84,7 +89,7 @@ const COAT_PATTERN_KEYS: ReadonlySet<string> = new Set([
 export const isPlausibleBreedInput = (raw: string | null | undefined): boolean => {
   const trimmed = (raw ?? "").trim();
   if (trimmed.length < 3) return false;
-  if (/[0-9!?,;]/.test(trimmed)) return false;
+  if (/[0-9!?,;/]/.test(trimmed)) return false;
   const normalized = normalizeBreedName(trimmed);
   if (normalized.length < 3) return false;
   if (/^(le|la|les) plus /.test(normalized)) return false;
@@ -93,7 +98,7 @@ export const isPlausibleBreedInput = (raw: string | null | undefined): boolean =
 
   const key = breedFicheKey(trimmed);
   // Croisement : une seule définition, partagée avec resolveBreedFiche.
-  if (CROISE_PREFIX.test(key)) return false;
+  if (CROISE_PREFIX.test(key) || hasCroiseWord(key)) return false;
   if (GENERIC_SPECIES_KEYS.has(key)) return false;
   if (COAT_PATTERN_KEYS.has(key)) return false;
   return true;
