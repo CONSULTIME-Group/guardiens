@@ -1,1 +1,0 @@
-var e=`--cookie-banner-h`,t=`guardiens:cookie-banner-height`;export{e as n,t};

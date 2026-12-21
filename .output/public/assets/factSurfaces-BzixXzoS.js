@@ -1,1 +1,0 @@
-var e=`animal_humor`,t=`alma_humor_shown_visit`;function n(){try{return sessionStorage.getItem(t)===`1`}catch{return!1}}function r(){try{sessionStorage.setItem(t,`1`)}catch{}}export{n,r,e as t};

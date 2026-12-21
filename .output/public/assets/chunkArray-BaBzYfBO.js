@@ -1,1 +1,0 @@
-function e(e,t){if(!Number.isInteger(t)||t<1)throw Error(`La taille du lot doit être un entier positif.`);let n=[];for(let r=0;r<e.length;r+=t)n.push(e.slice(r,r+t));return n}export{e as t};

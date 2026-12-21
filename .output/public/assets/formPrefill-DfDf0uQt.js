@@ -1,3 +1,0 @@
-import{t as e}from"./sanitizeTitle-CdfZFhsz.js";function t(e,t,n){if(!e)return``;let r=e.replace(/<[^>]*>/g,``).replace(/[<>]/g,``).replace(n?/[\u0000-\u0009\u000B-\u001F\u007F]/g:/[\u0000-\u001F\u007F]/g,` `).replace(/[\u2014\u2013]/g,`,`);return r=n?r.replace(/[ \t]+/g,` `).replace(/\n{3,}/g,`
-
-`).trim():r.replace(/\s+/g,` `).trim(),r.slice(0,t).trim()}function n(n,r){let i=e(t(n.get(`titre`),r.titleMax,!1)).slice(0,r.titleMax),a=t(n.get(`description`),r.descriptionMax,!0),o=(n.get(`categorie`)||``).trim();return{title:i,description:a,category:r.categories&&r.categories.includes(o)?o:null}}var r=[`alma`,`recherche_gardiens`,`annonces`,`ville`,`guide`];function i(e){let t=(e.get(`via`)||``).trim();return r.includes(t)?t:null}export{i as n,n as t};

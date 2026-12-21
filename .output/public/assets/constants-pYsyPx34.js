@@ -1,1 +1,0 @@
-var e=`https://g.page/r/CcG68dHWYoHIEAE/review`;export{e as t};

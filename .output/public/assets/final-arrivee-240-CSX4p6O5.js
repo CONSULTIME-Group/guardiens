@@ -1,1 +1,0 @@
-var e=`/assets/final-arrivee-240-BjAXIRiy.webp`;export{e as t};

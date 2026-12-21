@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-hePW80VL.js";var t=e({clearAppQueryCache:()=>o,getAppQueryClient:()=>s,onAppQueryCacheClear:()=>a,registerAppQueryClient:()=>r}),n=null;function r(e){n=e}var i=[];function a(e){i.push(e)}function o(){n?.clear(),i.forEach(e=>{try{e()}catch{}})}function s(){return n}export{r as a,a as i,o as n,s as r,t};
