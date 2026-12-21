@@ -102,6 +102,8 @@ const profileOf = (s: PilotageSignal) => str(s.metadata?.profile_id) || (s.entit
 const isToday = (i: WorkItem) => i.tone !== "normal" || i.deadline.startsWith("Aujourd") || i.deadline.startsWith("Avant");
 /** Lot ADM24 : une candidature restée sans réponse 14 jours remonte dans « Aujourd'hui », même loin du départ. */
 export const UNANSWERED_APPLICATION_DAYS = 2 * 7;
+/** Lot ADM31 : « Aujourd'hui » porte les départs dans les 3 jours (72 h). */
+export const TODAY_DEPARTURE_DAYS = 3;
 
 /** Jours sans réponse de la plus ancienne candidature d'une ligne : âge relevé à la détection plus le temps écoulé depuis. */
 export function unansweredDays(signals: PilotageSignal[], now: number): number {
@@ -488,8 +490,23 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
     });
   }
 
+  // Lot ADM31 (décision de Jérémie, maquette du lot B) : « Aujourd'hui » ne garde que les départs sous 72 h,
+  // pour les lignes d'annonce ; les alertes du site, les membres qui attendent et les candidatures sans réponse
+  // depuis 14 jours y restent. Une annonce qui part plus tard passe sous « Cette semaine ».
+  const startOfGesture = (g: Gesture): string => {
+    const fromSit = g.sitId ? str(model.sits.get(g.sitId)?.start_date) : "";
+    return fromSit || g.signals.map((x) => str(x.metadata?.start_date)).find(Boolean) || "";
+  };
+  const narrowed = out.map((g) => {
+    // Une ligne sans annonce (membre qui attend, Alma) garde sa place : décision VE-1.
+    if (g.bucket !== "today" || !g.sitId || g.family === "site" || g.chip.startsWith("Sans réponse depuis")) return g;
+    const d = daysUntilStart(startOfGesture(g), now);
+    if (d !== null && d <= TODAY_DEPARTURE_DAYS) return g;
+    // L'échéance dit le départ, la couleur d'urgence reste à « Aujourd'hui ».
+    return { ...g, bucket: "week" as const, daysToStart: g.daysToStart ?? d, tone: "normal" as const, chip: d !== null ? `Départ ${departureLabel(d)}` : g.chip };
+  });
   // Lot ADM27 : « Cette semaine » ne garde que ce qui part sous 7 jours ou n'a pas de date ; le reste passe sous « Plus tard ».
-  const dated = out.map((g) => (g.bucket === "week" && g.daysToStart != null && g.daysToStart > 7 ? { ...g, bucket: "later" as const } : g));
+  const dated = narrowed.map((g) => (g.bucket === "week" && g.daysToStart != null && g.daysToStart > 7 ? { ...g, bucket: "later" as const } : g));
   return dated.sort(byUrgency);
 }
 
