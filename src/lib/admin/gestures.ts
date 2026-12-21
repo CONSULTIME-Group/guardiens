@@ -23,7 +23,7 @@ import { daysUntilStart, SIGNAL_TYPES, SIT_ACTION_PRIORITY } from "../../../supa
 import type { MemberDraftTopic } from "./memberMessageDrafts";
 import { ownerAbsenceLabel, ownerAbsentDays } from "./ownerAbsence";
 
-export type GestureKind = "write" | "broadcast" | "card" | "link" | "more";
+export type GestureKind = "write" | "broadcast" | "card" | "link" | "more" | "group";
 export type GestureBucket = "today" | "week" | "later";
 
 export interface GestureWrite {
@@ -507,7 +507,69 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
   });
   // Lot ADM27 : « Cette semaine » ne garde que ce qui part sous 7 jours ou n'a pas de date ; le reste passe sous « Plus tard ».
   const dated = narrowed.map((g) => (g.bucket === "week" && g.daysToStart != null && g.daysToStart > 7 ? { ...g, bucket: "later" as const } : g));
-  return dated.sort(byUrgency);
+  return foldForPilotage(dated).sort(byUrgency);
+}
+
+const TONE_ORDER: DeadlineTone[] = ["urgent", "late", "normal"];
+
+/**
+ * Lot ADM35 (21/12/2026, « encore trop d'actions » de Jérémie, maquette du lot B) : une ligne par geste.
+ * 1. Les annonces sans candidature (lignes lointaines comprises) forment un seul geste groupé,
+ *    « Diffuser les N annonces », qui ouvre la diffusion groupée ; chaque annonce reste dépliable.
+ * 2. Les deux lignes d'erreurs du site (nouvelles, ouvertes depuis plus de 24 h) n'en font qu'une.
+ * 3. Les annonces hors de France tiennent en une ligne dépliable.
+ * La pastille du menu compte ces lignes (workListBadgeText lit buildGestures).
+ */
+export function foldForPilotage(list: Gesture[]): Gesture[] {
+  let out = list;
+
+  // 1. Diffusion groupée.
+  const isBroadcast = (g: Gesture) => g.kind === "broadcast";
+  const lines = out.flatMap((g) => (g.key === "sit:far" ? (g.children ?? []) : isBroadcast(g) ? [g] : []));
+  if (lines.length >= 2) {
+    lines.sort((a, b) => (a.daysToStart ?? 99) - (b.daysToStart ?? 99) || a.sort - b.sort);
+    // Le palier suit le départ le plus proche, comme une ligne d'annonce (lots ADM27 et ADM31).
+    const first = lines[0].daysToStart;
+    const bucket: GestureBucket = first == null ? lines[0].bucket : first <= TODAY_DEPARTURE_DAYS ? "today" : first <= 7 ? "week" : "later";
+    const tone = bucket === "today" ? (TONE_ORDER.find((t) => lines.some((l) => l.tone === t)) ?? "normal") : "normal";
+    const places = lines.map((l) => properName(l.title.replace(/ : aucune candidature$/, "").replace(/^.*, à /, ""))).slice(0, 5);
+    out = out.filter((g) => g.key !== "sit:far" && !isBroadcast(g));
+    out.push({
+      key: "broadcast:group", bucket, family: lines[0].family,
+      title: `Diffuser les ${lines.length} annonces sans candidature`,
+      detail: `${places.join(" · ")}${lines.length > places.length ? "…" : ""}.`,
+      chip: lines[0].chip, tone, kind: "group", actionLabel: "Choisir et diffuser",
+      links: [], signals: [], children: lines, sort: Math.min(...lines.map((l) => l.sort)),
+    });
+  }
+
+  // 2. Erreurs du site.
+  const fresh = out.find((g) => g.key === "site:errors");
+  const old = out.find((g) => g.key === "site:errorsOld");
+  if (fresh && old) {
+    out = out.filter((g) => g !== fresh && g !== old);
+    out.push({
+      ...fresh, key: "site:errors-all", title: "Traiter les erreurs du site",
+      detail: `${fresh.detail}, ${old.title.replace(/^Corriger /, "")}. ${old.detail}`.replace(/\.\./g, "."),
+      actionLabel: "Traiter", link: fresh.link ?? old.link, sort: Math.min(fresh.sort, old.sort),
+    });
+  }
+
+  // 3. Annonces hors de France.
+  const abroad = out.filter((g) => g.key.startsWith("abroad:"));
+  if (abroad.length >= 2) {
+    abroad.sort((a, b) => a.sort - b.sort);
+    const names = abroad.map((g) => g.title.replace(/^Vérifier l'annonce hors de France : /, ""));
+    out = out.filter((g) => !g.key.startsWith("abroad:"));
+    out.push({
+      key: "abroad:all", bucket: "week", family: abroad[0].family,
+      title: `Vérifier ${abroad.length} annonces hors de France`,
+      detail: `${names.join(" · ")}. À retirer ou à voir avec les propriétaires.`,
+      chip: "Cette semaine", tone: "normal", kind: "more", actionLabel: `Afficher les ${abroad.length}`,
+      links: [], signals: abroad.flatMap((g) => g.signals), children: abroad, sort: abroad[0].sort,
+    });
+  }
+  return out;
 }
 
 /** Lot ADM25 : nom court d'une famille, pour les pastilles du filtre. */
@@ -562,7 +624,7 @@ export interface GroupBroadcastTarget {
  * explicite, annonce par annonce).
  */
 export function groupBroadcastTargets(gestures: Gesture[], clampRadius: (v: unknown) => number, needsConfirmation: (km: number) => boolean): GroupBroadcastTarget[] {
-  const flat = gestures.flatMap((g) => (g.kind === "more" ? g.children ?? [] : [g]));
+  const flat = gestures.flatMap((g) => (g.kind === "more" || g.kind === "group" ? g.children ?? [] : [g]));
   const out: GroupBroadcastTarget[] = [];
   for (const g of flat) {
     if (g.kind !== "broadcast" || !g.sitId || g.ownerAbsentDays != null) continue;

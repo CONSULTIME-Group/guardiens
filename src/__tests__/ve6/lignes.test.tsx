@@ -76,6 +76,8 @@ const mount = (signals: unknown[]) => {
   return render(<QueryClientProvider client={qc}><MemoryRouter><TodaySection /></MemoryRouter></QueryClientProvider>);
 };
 const lineOf = (text: string) => screen.getAllByTestId("pilotage-line").find((l) => l.textContent?.includes(text))!;
+/** Lot ADM35 (maquette du lot B) : les gestes secondaires passent sous « … ». */
+const openMenu = (line: HTMLElement) => fireEvent.click(within(line).getByRole("button", { name: "Plus de gestes" }));
 
 beforeEach(() => {
   rpcSpy.mockReset(); updateSpy.mockReset(); inSpy.mockReset(); invokeSpy.mockReset(); sitsSpy.mockReset();
@@ -90,6 +92,7 @@ describe("VE-6 B : écrire au propriétaire depuis la ligne", () => {
     const line = lineOf("Aider le propriétaire à confirmer son gardien");
     expect(screen.getAllByTestId("pilotage-line").filter((l) => l.textContent?.includes("Aïko"))).toHaveLength(1);
     expect(line.textContent).toContain("Aussi : 1 discussion à l'arrêt.");
+    openMenu(line);
     expect(within(line).getByRole("button", { name: "Autres gestes" })).toBeTruthy();
 
     fireEvent.click(button);
@@ -126,6 +129,7 @@ describe("VE-6 B : écrire au propriétaire depuis la ligne", () => {
   it("« Autres gestes » déplie la carte de l'annonce avec tous ses signaux", async () => {
     mount([unconfirmed, stalled]);
     const line = lineOf((await screen.findByRole("button", { name: "Écrire à Eliane" })) && "Aider le propriétaire");
+    openMenu(line);
     fireEvent.click(within(line).getByRole("button", { name: "Autres gestes" }));
     const card = within(line).getByTestId("sit-signal-group");
     expect(card.textContent).toContain("1 discussion à l'arrêt, garde à confirmer");
@@ -134,7 +138,7 @@ describe("VE-6 B : écrire au propriétaire depuis la ligne", () => {
 });
 
 describe("VE-6 C : « Marquer comme traité » sur la ligne", () => {
-  it("recette 6 : chaque ligne à signaux le porte sans dépliage, les files restent telles quelles", async () => {
+  it("recette 6 : chaque ligne à signaux le porte sous « … » (lot ADM35), les files restent telles quelles", async () => {
     mount([unconfirmed, stalled, noApp]);
     await screen.findByRole("button", { name: "Écrire à Eliane" });
     const lines = screen.getAllByTestId("pilotage-line");
@@ -142,7 +146,7 @@ describe("VE-6 C : « Marquer comme traité » sur la ligne", () => {
     const queues = lines.filter((l) => l.getAttribute("data-kind") === "link");
     expect(withSignals).toHaveLength(2);
     expect(queues).toHaveLength(1);
-    for (const l of withSignals) expect(within(l).getByRole("button", { name: "Marquer comme traité" })).toBeTruthy();
+    for (const l of withSignals) { openMenu(l); expect(within(l).getByRole("button", { name: "Marquer comme traité" })).toBeTruthy(); }
     for (const l of queues) expect(within(l).queryByRole("button", { name: "Marquer comme traité" })).toBeNull();
     expect(screen.queryByText("Classer sans agir")).toBeNull();
     expect(screen.getByTestId("pilotage-count").textContent).toBe("3 choses à faire");
@@ -151,6 +155,7 @@ describe("VE-6 C : « Marquer comme traité » sur la ligne", () => {
   it("le clic ferme tous les signaux de la ligne après confirmation", async () => {
     mount([unconfirmed, stalled]);
     await screen.findByRole("button", { name: "Écrire à Eliane" });
+    openMenu(lineOf("Aider le propriétaire"));
     fireEvent.click(within(lineOf("Aider le propriétaire")).getByRole("button", { name: "Marquer comme traité" }));
     expect(updateSpy).not.toHaveBeenCalled();
     const dialog = await screen.findByRole("alertdialog");
@@ -179,6 +184,7 @@ describe("VE-6 D : diffuser seulement quand le propriétaire est là", () => {
     const write = within(line).getAllByRole("button", { name: "Écrire au propriétaire" });
     expect(write).toHaveLength(1);
     expect(write[0].className).toContain("rounded-full");
+    openMenu(line);
     const link = within(line).getByTestId("pilotage-broadcast-link");
     expect(link.textContent).toBe("Diffuser l'annonce");
 
@@ -206,6 +212,7 @@ describe("VE-6 D : diffuser seulement quand le propriétaire est là", () => {
     await waitFor(() => expect(sitsSpy).toHaveBeenCalled());
     const line = lineOf("aucune candidature");
     expect(within(line).getByRole("button", { name: "Diffuser l'annonce" })).toBeTruthy();
+    openMenu(line);
     expect(within(line).getByRole("button", { name: "Écrire au propriétaire" }).className).not.toContain("rounded-full");
   });
 });

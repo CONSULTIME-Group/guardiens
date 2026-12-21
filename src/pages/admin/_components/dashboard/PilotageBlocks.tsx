@@ -26,7 +26,7 @@ import type { AdminSignalBase } from "@/components/admin/signals/signalGrouping"
 import type { SitInfo } from "@/components/admin/signals/SitSignalGroupCard";
 import { AUTO_RELANCE_TEMPLATES } from "../../../../../supabase/functions/_shared/admin-signal-config.ts";
 import { renderEntry } from "./signalEntries";
-import { GroupBroadcast } from "./GroupBroadcast";
+import { GroupBroadcastDialog } from "./GroupBroadcast";
 import { applyOwnerAbsence, broadcastSitIds, buildGestures, familyCounts, FAMILY_SHORT, filterGestures, gesturesSentence, type Gesture, type GestureWrite } from "@/lib/admin/gestures";
 import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
 import { ownerMessageDraft } from "@/lib/admin/ownerMessageDrafts";
@@ -167,10 +167,19 @@ async function closeAsOwnerWritten(ids: string[]): Promise<boolean> {
   return !error;
 }
 
+/** Lot ADM35 : pastille d'échéance au-dessus du titre (maquette du lot B). */
+const CHIP_CLASS: Record<WorkItem["tone"], string> = {
+  urgent: "bg-destructive/10 text-destructive",
+  late: "bg-secondary/15 text-secondary",
+  normal: "bg-primary/10 text-primary",
+};
+const MENU_BUTTON_CLASS = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-background text-lg leading-none text-foreground hover:bg-muted";
+
 /**
- * Lot VE-1 : une ligne = une personne ou une annonce. Le bouton porte le
- * verbe et fait le geste sur place : écrire (message prêt), prévenir les
- * gardiens (diffusion), ouvrir la file, ou déplier la carte d'action du signal.
+ * Lot VE-1 : une ligne = une personne ou une annonce. Lot ADM35 (maquette du
+ * lot B, validée le 21/12/2026) : un seul bouton principal par ligne, qui fait
+ * le geste ; les autres gestes (l'annonce, écrire, marquer comme traité,
+ * reporter, la carte d'action) passent sous « … ».
  */
 const GestureRow = ({ g, sitMap, last, onWrite, onOwnerWrite }: {
   g: Gesture;
@@ -181,60 +190,76 @@ const GestureRow = ({ g, sitMap, last, onWrite, onOwnerWrite }: {
 }) => {
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [broadcast, setBroadcast] = useState(false);
+  const [group, setGroup] = useState(false);
   const qc = useQueryClient();
   const id = `pilotage-${g.key.replace(/[^a-z0-9_-]/gi, "-")}`;
-  // Lot VE-6 : propriétaire absent, le bouton écrit et la diffusion passe en lien.
+  // Lot VE-6 : propriétaire absent, le bouton écrit et la diffusion passe dans les autres gestes.
   const ownerAway = g.kind === "broadcast" && g.ownerAbsentDays != null && !!g.secondaryWrite;
-  // Lot VE-6 : toute ligne qui porte des signaux se ferme d'un mot, sur la ligne.
-  const closable = g.signals.length > 0 && g.kind !== "more";
+  // Lot VE-6 : toute ligne qui porte des signaux se ferme d'un mot.
+  const closable = g.signals.length > 0 && g.kind !== "more" && g.kind !== "group";
+  const hasMenu = g.links.length > 0 || !!g.secondaryWrite || !!g.moreActions || closable || g.kind === "group";
+  const showChildren = (g.kind === "more" && open) || (g.kind === "group" && more);
   return (
     <li className={last ? "" : "border-b border-border/70"} data-testid="pilotage-line" data-family={g.family} data-kind={g.kind}>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 sm:px-5">
-        <div className="min-w-0 flex-[1_1_320px]">
-          <p className="text-[15px] font-semibold text-foreground">{g.title}</p>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">{g.detail}</p>
-          {g.quote && <p className="mt-1.5 inline-block rounded-lg bg-muted/60 px-3 py-2 text-sm text-foreground">« {g.quote.slice(0, 200)} »</p>}
-          {(g.links.length > 0 || g.secondaryWrite || g.moreActions || closable) && (
-            <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0" data-testid="pilotage-elements">
-              {g.links.slice(0, ELEMENT_LINKS_SHOWN).map((l) => (
-                <li key={l.to + l.label}><Link to={l.to} className={LINK_CLASS}>{l.label}</Link></li>
-              ))}
-              {g.secondaryWrite && !ownerAway && (
-                <li><button type="button" className={LINK_CLASS} onClick={() => onWrite(g, g.secondaryWrite!, false)}>{g.secondaryWrite.label}</button></li>
-              )}
-              {ownerAway && (
-                <li><button type="button" className={LINK_CLASS} data-testid="pilotage-broadcast-link" onClick={() => setBroadcast(true)}>Diffuser l'annonce</button></li>
-              )}
-              {g.moreActions && (
-                <li><button type="button" className={LINK_CLASS} aria-expanded={more} onClick={() => setMore((v) => !v)}>{more ? "Replier" : "Autres gestes"}</button></li>
-              )}
-              {closable && (
-                <li data-testid="pilotage-close"><IgnoreSignalsButton ids={g.signals.map((s) => s.id)} label="Marquer comme traité" className={CLOSE_CLASS} done /></li>
-              )}
-              {closable && (
-                <li data-testid="pilotage-snooze"><SnoozeLink ids={g.signals.map((s) => s.id)} /></li>
-              )}
-            </ul>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-5">
+        <div className="min-w-0 flex-[1_1_320px] space-y-1.5">
+          <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${CHIP_CLASS[g.tone]}`}>{g.chip}</span>
+          <p className="font-heading text-lg font-medium leading-snug text-foreground">{g.title}</p>
+          <p className="text-sm text-muted-foreground">{g.detail}</p>
+          {g.quote && <p className="inline-block rounded-lg bg-muted/60 px-3 py-2 text-sm text-foreground">« {g.quote.slice(0, 200)} »</p>}
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          {g.kind === "link" ? (
+            <Button asChild variant="outline" className={PRIMARY_CLASS}><Link to={g.link ?? "/admin"}>{g.actionLabel}</Link></Button>
+          ) : g.kind === "write" ? (
+            <Button className={PRIMARY_CLASS} onClick={() => (g.ownerWrite ? onOwnerWrite(g) : g.write && onWrite(g, g.write, true))}>{g.actionLabel}</Button>
+          ) : ownerAway ? (
+            <Button className={PRIMARY_CLASS} onClick={() => onWrite(g, g.secondaryWrite!, false)}>{g.actionLabel}</Button>
+          ) : g.kind === "broadcast" ? (
+            <Button className={PRIMARY_CLASS} onClick={() => setBroadcast(true)}>{g.actionLabel}</Button>
+          ) : g.kind === "group" ? (
+            <Button className={PRIMARY_CLASS} data-testid="pilotage-group-broadcast" onClick={() => setGroup(true)}>{g.actionLabel}</Button>
+          ) : (
+            <Button variant="outline" className={PRIMARY_CLASS} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+              {open ? "Replier" : g.actionLabel}
+            </Button>
+          )}
+          {hasMenu && (
+            <div data-testid="pilotage-elements">
+              <button type="button" className={MENU_BUTTON_CLASS} aria-label="Plus de gestes" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>…</button>
+            </div>
           )}
         </div>
-        <span className={`text-[13px] ${TONE_CLASS[g.tone]}`}>{g.chip}</span>
-        {g.kind === "link" ? (
-          <Button asChild variant="outline" className={PRIMARY_CLASS}><Link to={g.link ?? "/admin"}>{g.actionLabel}</Link></Button>
-        ) : g.kind === "write" ? (
-          <Button className={PRIMARY_CLASS} onClick={() => (g.ownerWrite ? onOwnerWrite(g) : g.write && onWrite(g, g.write, true))}>{g.actionLabel}</Button>
-        ) : ownerAway ? (
-          <Button className={PRIMARY_CLASS} onClick={() => onWrite(g, g.secondaryWrite!, false)}>{g.actionLabel}</Button>
-        ) : g.kind === "broadcast" ? (
-          <Button className={PRIMARY_CLASS} onClick={() => setBroadcast(true)}>{g.actionLabel}</Button>
-        ) : (
-          <Button variant="outline" className={PRIMARY_CLASS} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-            {open ? "Replier" : g.actionLabel}
-          </Button>
-        )}
       </div>
+      {menu && (
+        <ul className="flex flex-wrap gap-x-4 gap-y-0 border-t border-border/50 bg-muted/20 px-4 py-1 sm:px-5" data-testid="pilotage-elements">
+          {g.links.slice(0, ELEMENT_LINKS_SHOWN).map((l) => (
+            <li key={l.to + l.label}><Link to={l.to} className={LINK_CLASS}>{l.label}</Link></li>
+          ))}
+          {g.secondaryWrite && !ownerAway && (
+            <li><button type="button" className={LINK_CLASS} onClick={() => onWrite(g, g.secondaryWrite!, false)}>{g.secondaryWrite.label}</button></li>
+          )}
+          {ownerAway && (
+            <li><button type="button" className={LINK_CLASS} data-testid="pilotage-broadcast-link" onClick={() => setBroadcast(true)}>Diffuser l'annonce</button></li>
+          )}
+          {g.kind === "group" && (
+            <li><button type="button" className={LINK_CLASS} aria-expanded={more} onClick={() => setMore((v) => !v)}>{more ? "Replier les annonces" : "Voir les annonces une par une"}</button></li>
+          )}
+          {g.moreActions && (
+            <li><button type="button" className={LINK_CLASS} aria-expanded={more} onClick={() => setMore((v) => !v)}>{more ? "Replier" : "Autres gestes"}</button></li>
+          )}
+          {closable && (
+            <li data-testid="pilotage-close"><IgnoreSignalsButton ids={g.signals.map((s) => s.id)} label="Marquer comme traité" className={CLOSE_CLASS} done /></li>
+          )}
+          {closable && (
+            <li data-testid="pilotage-snooze"><SnoozeLink ids={g.signals.map((s) => s.id)} /></li>
+          )}
+        </ul>
+      )}
       {((g.kind === "card" && open) || (g.moreActions && more)) && <div id={id}><LineDetail signals={g.signals} sitMap={sitMap} /></div>}
-      {g.kind === "more" && open && (
+      {showChildren && (
         <ul id={id} className="border-t border-border/70 bg-muted/20">
           {(g.children ?? []).map((c, i) => <GestureRow key={c.key} g={c} sitMap={sitMap} last={i === (g.children?.length ?? 0) - 1} onWrite={onWrite} onOwnerWrite={onOwnerWrite} />)}
         </ul>
@@ -247,6 +272,7 @@ const GestureRow = ({ g, sitMap, last, onWrite, onOwnerWrite }: {
           onSent={() => { void qc.invalidateQueries({ queryKey: ["admin_dashboard_snapshot"] }); }}
         />
       )}
+      {g.kind === "group" && <GroupBroadcastDialog open={group} onOpenChange={setGroup} lines={g.children ?? []} />}
     </li>
   );
 };
@@ -266,7 +292,7 @@ const SnoozeLink = ({ ids }: { ids: string[] }) => {
   return (
     <span className="inline-flex gap-x-2">
       <button type="button" className={CLOSE_CLASS} disabled={busy} onClick={() => void snooze(3)}>Reporter 3 jours</button>
-      <button type="button" className={CLOSE_CLASS} disabled={busy} onClick={() => void snooze(7)}>7 jours</button>
+      <button type="button" className={CLOSE_CLASS} disabled={busy} onClick={() => void snooze(7)}>Reporter 7 jours</button>
     </span>
   );
 };
@@ -293,6 +319,7 @@ const WaitingBlock = ({ waiting }: { waiting: WaitingLine[] }) => {
 };
 
 const BUCKET_LABELS = { today: "Aujourd'hui", week: "Cette semaine", later: "Plus tard" } as const;
+const BUCKET_HINTS = { today: "Départs dans les 72 h et membres qui attendent", week: "Départs dans les 7 jours", later: "Départs plus lointains" } as const;
 
 const GestureGroup = ({ bucket, rows, sitMap, onWrite, onOwnerWrite }: {
   bucket: "today" | "week" | "later";
@@ -302,9 +329,10 @@ const GestureGroup = ({ bucket, rows, sitMap, onWrite, onOwnerWrite }: {
   onOwnerWrite: (g: Gesture) => void;
 }) => (
   <div className="overflow-hidden rounded-2xl border border-border bg-card" data-testid="pilotage-group" data-bucket={bucket}>
-    <p className={`border-b border-border/70 px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] sm:px-5 ${bucket === "today" ? "bg-destructive/5 text-destructive" : "text-muted-foreground"}`}>
-      {BUCKET_LABELS[bucket]}
-    </p>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border/70 px-4 pb-3 pt-4 sm:px-5">
+      <h3 className={`font-heading text-xl font-semibold ${bucket === "today" ? "text-primary" : "text-foreground"}`}>{BUCKET_LABELS[bucket]}</h3>
+      <p className="text-[13px] text-muted-foreground">{BUCKET_HINTS[bucket]}</p>
+    </div>
     <ul>{rows.map((g, i) => <GestureRow key={g.key} g={g} sitMap={sitMap} last={i === rows.length - 1} onWrite={onWrite} onOwnerWrite={onOwnerWrite} />)}</ul>
   </div>
 );
@@ -418,7 +446,6 @@ export const TodaySection = () => {
           {model.unavailable.length > 0 && (
             <p className="text-sm font-semibold text-destructive" data-testid="pilotage-unavailable">{unavailableSentence(model.unavailable)}</p>
           )}
-          <GroupBroadcast gestures={gestures} />
           {(["today", "week", "later"] as const).map((bucket) => {
             const rows = gestures.filter((g) => g.bucket === bucket);
             return rows.length === 0 ? null : <GestureGroup key={bucket} bucket={bucket} rows={rows} sitMap={sitMap} onWrite={onWrite} onOwnerWrite={onOwnerWrite} />;
@@ -446,8 +473,8 @@ export const ProgressSection = () => {
     err ? <span className="text-base text-destructive">{UNAVAILABLE_LABEL}</span> : loading ? "…" : v;
   return (
     <section aria-labelledby="pilotage-progress" className="space-y-3.5">
-      <h2 id="pilotage-progress" className="font-heading text-2xl font-semibold">Guardiens avance ?</h2>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="overview-key-figures">
+      <h2 id="pilotage-progress" className="font-heading text-2xl font-semibold lg:text-xl">Guardiens avance ?</h2>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-2" data-testid="overview-key-figures">
         <KpiTile
           label="Annonces publiées, 7 jours"
           value={val(flow.isLoading, flow.error, flow.data?.publishedLast7d)}
