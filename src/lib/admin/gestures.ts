@@ -99,6 +99,22 @@ const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
 const clean = (s: string) => s.replace(/[\u2014\u2013]/g, ",").replace(/\s+/g, " ").trim();
 const profileOf = (s: PilotageSignal) => str(s.metadata?.profile_id) || (s.entity_type === "profile" ? str(s.entity_id) : "");
 const isToday = (i: WorkItem) => i.tone !== "normal" || i.deadline.startsWith("Aujourd") || i.deadline.startsWith("Avant");
+/** Lot ADM24 : une candidature restée sans réponse 14 jours remonte dans « Aujourd'hui », même loin du départ. */
+export const UNANSWERED_APPLICATION_DAYS = 2 * 7;
+
+/** Jours sans réponse de la plus ancienne candidature d'une ligne : âge relevé à la détection plus le temps écoulé depuis. */
+export function unansweredDays(signals: PilotageSignal[], now: number): number {
+  let max = 0;
+  for (const s of signals) {
+    if (s.signal_type !== "pending_application") continue;
+    const hours = Number(s.metadata?.hours_since_created);
+    const seen = new Date(s.detected_at).getTime();
+    if (!Number.isFinite(hours) || Number.isNaN(seen)) continue;
+    max = Math.max(max, Math.floor((hours * 3_600_000 + Math.max(0, now - seen)) / DAY));
+  }
+  return max;
+}
+
 const toneRank = (t: DeadlineTone) => (t === "urgent" ? 0 : t === "late" ? 1 : 2);
 const ROLE: Record<string, string> = { owner: "propriétaire", sitter: "gardien", both: "membre" };
 const PAGE: Record<string, string> = {
@@ -397,12 +413,14 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
         });
         continue;
       }
+      const stale = item.type === "pending_application" ? unansweredDays(signals, now) : 0;
+      const overdue = stale >= UNANSWERED_APPLICATION_DAYS;
       built.push({
-        key: `${item.key}:${key}`, bucket: isToday(item) ? "today" : "week", family: item.family,
+        key: `${item.key}:${key}`, bucket: isToday(item) || overdue ? "today" : "week", family: item.family,
         sitId: sitId ?? undefined, type: item.type,
         title: LINE_TITLES[item.type] ?? (single ? item.title : workCopy(item.type).title(1)),
         detail: [label, single ? item.detail : ""].filter(Boolean).map(sentence).join(" "),
-        chip: item.deadline, tone: item.tone, kind: "card", actionLabel: item.action || "Traiter",
+        chip: overdue ? `Sans réponse depuis ${stale} jours` : item.deadline, tone: overdue && item.tone === "normal" ? "late" : item.tone, kind: "card", actionLabel: item.action || "Traiter",
         links: own ? [{ label: sitId ? "L'annonce" : "Sa fiche", to: own }] : [],
         signals, sort: new Date(signals[0].detected_at).getTime(),
         // Lot VE-5 : compte à examiner, un mot de bienvenue en second geste.
