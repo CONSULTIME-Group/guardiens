@@ -46,7 +46,7 @@ describe("ASSUR1, message type à l'assureur", () => {
   });
 });
 
-describe("ASSUR1, migration de l'article (préparée, non appliquée)", () => {
+describe("ASSUR1, migration de l'article (appliquée le 21/12/2026)", () => {
   const sec = migration.slice(migration.indexOf("$s$") + 3, migration.indexOf("$s$", migration.indexOf("$s$") + 3));
   const faq = migration.slice(migration.indexOf("$f$") + 3, migration.indexOf("$f$", migration.indexOf("$f$") + 3));
 

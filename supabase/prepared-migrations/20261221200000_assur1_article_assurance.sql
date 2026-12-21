@@ -1,9 +1,13 @@
 -- Lot ASSUR1 (21/12/2026) : l'assurance expliquée dans l'article
 -- /actualites/house-sitting-cadre-juridique-france, avec le message type à l'assureur (RES, 21/12/2026).
 --
--- PRÉPARÉ, NON APPLIQUÉ. À appliquer après relecture et fusion de la branche
--- assur1-assurance-garde, puis publication du site (le fichier Word du lien
--- doit exister en production avant le texte).
+-- APPLIQUÉE le 21/12/2026 à 22h33 (Paris) en production, après fusion de la
+-- pull request #741 et publication du site. Article passé de 7 443 à 10 033
+-- caractères ; sauvegarde dans public._backup_articles_assur1_20261221 (1 ligne).
+-- Écart avec ce fichier à l'exécution : le journal seo_action_log refuse le type
+-- « contenu » (types admis : titre_description, indexnow, redirection, noindex,
+-- fusion, traite, gabarit) ; l'exécution a utilisé « traite ». Ce fichier est
+-- corrigé en conséquence, ne pas le rejouer (la garde de version l'arrêterait).
 --
 -- Ce que fait la transaction, sur le seul champ content d'un article :
 --  1. la section « Quelle assurance vérifier avant la garde ? » devient
@@ -120,7 +124,7 @@ BEGIN
    WHERE id = a.id;
 
   INSERT INTO public.seo_action_log (kind, path, note, before, after)
-  VALUES ('contenu', '/actualites/house-sitting-cadre-juridique-france',
+  VALUES ('traite', '/actualites/house-sitting-cadre-juridique-france',
           'Lot ASSUR1 : section « Qui paie en cas de problème pendant une garde ? », FAQ, carte de téléchargement du message type à l''assureur. Titre et adresse inchangés.',
           to_jsonb(length(a.content)), to_jsonb(length(v_content)));
 END
