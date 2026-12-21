@@ -80,6 +80,15 @@ const BREED_ALIASES: Record<string, Record<string, string>> = {
     "europeen-black-smoke": "européen",
     // Faute de frappe fréquente.
     charteux: "chartreux",
+    // Saisies de chats sans race (relevé admin du 21/12) : même renvoi vers
+    // l'européen que « gouttière ».
+    "chat-de-goutiere": "européen",
+    euopeen: "européen",
+    "chat-noir-europeen": "européen",
+    "chatte-europeen": "européen",
+    "chat-domestique": "européen",
+    domestique: "européen",
+    "de-rue": "européen",
   },
   dog: {
     // Fautes et abréviations observées en base.
@@ -102,6 +111,16 @@ const BREED_ALIASES: Record<string, Record<string, string>> = {
     // Coquille réelle : la race s'écrit Jack Russell (deux l). La fiche
     // absorbée « jack russel » redirige vers la fiche canonique.
     "jack-russel": "jack russell",
+    // Fautes observées dans l'admin le 21/12 : « shi tzu », « shitzu »,
+    // « chiwawa ». Les cibles existent déjà.
+    "shi-tzu": "shih tzu",
+    shitzu: "shih tzu",
+    shitsu: "shih tzu",
+    chiwawa: "chihuahua",
+    // « Loulou », « spitz nain » : même chien que le loulou de Poméranie.
+    // Inactif tant que cette fiche n'existe pas (aucun lien affiché).
+    loulou: "loulou de poméranie",
+    "spitz-nain": "loulou de poméranie",
   },
   bird: {
     // « Gris du Gabon » seul : le nom courant du perroquet gris du gabon.
@@ -118,7 +137,12 @@ const isWordPrefix = (short: string, long: string): boolean =>
 const MIN_PREFIX_KEY_LENGTH = 5;
 
 /** « croisé … » / « x … » : la fiche visée est celle de la race citée. */
-export const CROISE_PREFIX = /^(croise|x)-/;
+export const CROISE_PREFIX = /^(croise|croisee|croiser|x)-/;
+
+/** « bosseron croisé border collie » : croisement cité au milieu de la saisie. */
+const CROISE_WORDS: ReadonlySet<string> = new Set(["croise", "croisee", "croiser"]);
+export const hasCroiseWord = (key: string): boolean =>
+  key.split("-").some((w) => CROISE_WORDS.has(w));
 
 /** Retourne le candidat uniquement si tous mènent à la même fiche. */
 const uniqueMatch = <T extends BreedFicheCandidate>(

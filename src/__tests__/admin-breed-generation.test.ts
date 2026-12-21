@@ -155,3 +155,43 @@ describe("computeMissingBreeds", () => {
     ]);
   });
 });
+
+describe("nettoyage de la liste admin du 21/12 (alias et saisies parasites)", () => {
+  const fichesNettoyage = [
+    { species: "dog", breed: "shih tzu" },
+    { species: "dog", breed: "chihuahua" },
+    { species: "cat", breed: "européen" },
+  ];
+
+  it.each([
+    ["dog", "Shi tzu", "shih tzu"],
+    ["dog", "Shitzu", "shih tzu"],
+    ["dog", "Chiwawa", "chihuahua"],
+    ["cat", "Euopeen", "européen"],
+    ["cat", "Chat de goutiere", "européen"],
+    ["cat", "Chatte europeenne", "européen"],
+    ["cat", "Chats domestiques", "européen"],
+    ["cat", "de rue", "européen"],
+  ])("« %s %s » rejoint la fiche « %s »", (species, declared, expected) => {
+    expect(findDuplicateFiche(species, declared, fichesNettoyage)?.breed).toBe(expected);
+  });
+
+  it.each([
+    "Au un",
+    "Croiser",
+    "Croisée border collie",
+    "Bosseron croisé bordel collie",
+    "Griffon / Teckel / Malinois",
+    "Royal Bourbon",
+    "Tropicaux",
+  ])("« %s » n'est pas une race", (declared) => {
+    expect(isPlausibleBreedInput(declared)).toBe(false);
+  });
+
+  it.each(["Westie", "Samoyede", "Cairn terrier", "Cochon d'inde"])(
+    "« %s » reste une race plausible",
+    (declared) => {
+      expect(isPlausibleBreedInput(declared)).toBe(true);
+    },
+  );
+});
