@@ -5,6 +5,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { isInAppBrowser } from "@/lib/inAppBrowser";
+import { isStaleChunkNoise } from "@/lib/staleChunk";
 
 const SENT_FINGERPRINTS = new Map<string, number>();
 const THROTTLE_MS = 30_000; // n'envoie pas le même fp plus d'1x toutes les 30s
@@ -388,6 +389,9 @@ async function send(payload: {
 }) {
   if (sessionCount >= MAX_PER_SESSION) return;
   if (shouldIgnore(payload.message)) return;
+  // Lot ERRFIX du 21/12/2026 : fichier d'une version remplacée, rechargement déjà parti
+  // (« reading 'component' » sur /, /gardiens/:id, /messages : dossiers du 20 et 21/12).
+  if (isStaleChunkNoise(payload.message)) return;
 
   // Détection JS tiers (WebViews FB/IG, extensions, pixels…) : on n'abandonne
   // pas silencieusement, on enregistre avec une sévérité dédiée et un motif,

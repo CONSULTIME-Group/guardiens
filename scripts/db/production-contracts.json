@@ -2697,6 +2697,20 @@
       ]
     },
     {
+      "migration": "0240_errfix_arrivees_rapides.sql",
+      "description": "Lot ERRFIX du 21/12/2026 : admin_landing_outcomes dédoublonne les visites avant de calculer leur source et lit les admins une fois (délai dépassé sur /admin/traffic, onglet SEO)",
+      "checks": [
+        {
+          "name": "arrivees_rapides",
+          "sql": "SELECT position('errfix_arrivees_rapides' IN pg_get_functiondef('public.admin_landing_outcomes(date,date,text)'::regprocedure)) > 0 AND position('trf2_page_view_source(e.metadata)' IN pg_get_functiondef('public.admin_landing_outcomes(date,date,text)'::regprocedure)) = 0 AS ok"
+        },
+        {
+          "name": "lecture_admin_seulement",
+          "sql": "SELECT has_function_privilege('authenticated', to_regprocedure('public.admin_landing_outcomes(date,date,text)'), 'EXECUTE') AND NOT coalesce(has_function_privilege('anon', to_regprocedure('public.admin_landing_outcomes(date,date,text)'), 'EXECUTE'), false) AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0239_adm30_brouillon_depart_passe.sql",
       "description": "Lot ADM30 du 21/12/2026 : un brouillon dont le depart est passe n'est plus detecte et son signal se ferme",
       "checks": [
