@@ -2695,6 +2695,20 @@
           "sql": "SELECT position('''country'', si.country' IN pg_get_functiondef('public.admin_work_list()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0239_adm30_brouillon_depart_passe.sql",
+      "description": "Lot ADM30 du 21/12/2026 : un brouillon dont le depart est passe n'est plus detecte et son signal se ferme",
+      "checks": [
+        {
+          "name": "detection_au_depart",
+          "sql": "SELECT position('s.start_date::date >= current_date' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "fermeture_au_depart",
+          "sql": "SELECT position('AND si.start_date::date < current_date)' IN pg_get_functiondef('public.auto_resolve_admin_signals()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
