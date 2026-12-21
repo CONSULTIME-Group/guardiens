@@ -54,7 +54,8 @@ describe("VE-6 A : une ligne par annonce", () => {
     expect(g.signals.map((s) => s.id)).toEqual(["u1", "d1"]);
     expect(g.sitId).toBe("aiko");
     // Avant le lot : deux lignes. Le total baisse de 1, la phrase et la pastille suivent.
-    expect(gesturesSentence(both)).toBe("1 geste aujourd'hui.");
+    // Lot ADM31 : départ dans 4 jours, la ligne passe sous « Cette semaine ».
+    expect(gesturesSentence(both)).toBe("1 geste cette semaine.");
   });
 
   it("recette 1 : trois discussions se disent au pluriel", () => {
@@ -72,9 +73,9 @@ describe("VE-6 A : une ligne par annonce", () => {
     expect(g.actionLabel).toBe("Corriger");
     expect(g.detail).toContain("Aussi : zéro gardien touché.");
     expect(g.signals.map((s) => s.id)).toEqual(["c1", "z1"]);
-    // L'annonce garde l'échéance du signal le plus pressé.
-    expect(g.bucket).toBe("today");
-    expect(g.tone).toBe("urgent");
+    // Lot ADM31 : départ à plus de 72 h, la ligne quitte « Aujourd'hui » et dit son départ.
+    expect(g.bucket).toBe("later");
+    expect(g.chip).toMatch(/^Départ /);
   });
 
   it("recette 3 : la ligne « aucune candidature » absorbe les autres signaux et reste une diffusion", () => {

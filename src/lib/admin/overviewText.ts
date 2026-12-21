@@ -44,3 +44,12 @@ export function shortDetectedAt(iso: string): string {
   const m = parts.find((p) => p.type === "minute")?.value ?? "";
   return `${date} à ${Number(h)} h ${m}`;
 }
+
+/**
+ * Lot ADM28 : les signaux éditoriaux (contenu) ne comptent plus dans « signaux
+ * techniques » : ils forment leur propre ligne, avec leur date de repérage.
+ */
+export function splitTechnical<T extends { signal_type: string }>(signals: T[]): { technical: T[]; content: T[] } {
+  const content = signals.filter((s) => signalConfig(s.signal_type)?.family === "editorial");
+  return { technical: signals.filter((s) => !content.includes(s)), content };
+}
