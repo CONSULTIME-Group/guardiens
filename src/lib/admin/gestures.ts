@@ -24,7 +24,7 @@ import type { MemberDraftTopic } from "./memberMessageDrafts";
 import { ownerAbsenceLabel, ownerAbsentDays } from "./ownerAbsence";
 
 export type GestureKind = "write" | "broadcast" | "card" | "link" | "more";
-export type GestureBucket = "today" | "week";
+export type GestureBucket = "today" | "week" | "later";
 
 export interface GestureWrite {
   userId: string;
@@ -252,7 +252,7 @@ const LINE_TITLES: Record<string, string> = {
   owner_missing_coordinates: "Corriger le lieu du propriétaire à situer sur la carte",
 };
 
-const bucketRank = (b: GestureBucket) => (b === "today" ? 0 : 1);
+const bucketRank = (b: GestureBucket) => (b === "today" ? 0 : b === "week" ? 1 : 2);
 const byUrgency = (a: Gesture, b: Gesture) => bucketRank(a.bucket) - bucketRank(b.bucket) || toneRank(a.tone) - toneRank(b.tone) || a.sort - b.sort;
 const sentence = (s: string) => (/[.!?…]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 
@@ -429,11 +429,23 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
       }
       const stale = item.type === "pending_application" ? unansweredDays(signals, now) : 0;
       const overdue = stale >= UNANSWERED_APPLICATION_DAYS;
+      // Lot ADM27 : un brouillon dit son âge et sa date de départ (la liste ne porte que les départs sous 7 jours,
+      // la garde commencée est déjà écartée en amont par la règle ADM1).
+      let draftDetail = "";
+      if (item.type === "stale_draft") {
+        const start = str(sit?.start_date) || str(m.start_date);
+        const toStart = start ? daysUntilStart(start, now) : null;
+        const age = Number(m.days_since_created ?? 0) || 0;
+        draftDetail = [
+          age > 0 ? `Brouillon créé il y a ${age} ${age > 1 ? "jours" : "jour"}.` : "",
+          start && toStart !== null ? `Départ le ${dayMonth(start)}, ${departureLabel(toStart)}.` : "",
+        ].filter(Boolean).join(" ");
+      }
       built.push({
         key: `${item.key}:${key}`, bucket: isToday(item) || overdue ? "today" : "week", family: item.family,
         sitId: sitId ?? undefined, type: item.type,
         title: LINE_TITLES[item.type] ?? (single ? item.title : workCopy(item.type).title(1)),
-        detail: [label, single ? item.detail : ""].filter(Boolean).map(sentence).join(" "),
+        detail: [label, draftDetail || (single ? item.detail : "")].filter(Boolean).map(sentence).join(" "),
         chip: overdue ? `Sans réponse depuis ${stale} jours` : item.deadline, tone: overdue && item.tone === "normal" ? "late" : item.tone, kind: "card", actionLabel: item.action || "Traiter",
         links: own ? [{ label: sitId ? "L'annonce" : "Sa fiche", to: own }] : [],
         signals, sort: new Date(signals[0].detected_at).getTime(),
@@ -458,7 +470,7 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
     far.sort((a, b) => a.sort - b.sort);
     const cities = far.map((g) => g.title.replace(/ : aucune candidature$/, "")).slice(0, 6);
     out.push({
-      key: "sit:far", bucket: "week", family: far[0].family,
+      key: "sit:far", bucket: "later", family: far[0].family,
       title: `${far.length} autres annonces sans candidature`,
       detail: `Départs ${far[0].chip.replace(/^Départ /, "")} et au-delà : ${cities.join(" · ")}${far.length > cities.length ? "…" : ""}.`,
       chip: `${far[0].chip} et plus`, tone: "normal", kind: "more", actionLabel: `Afficher les ${far.length}`,
@@ -466,7 +478,9 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
     });
   }
 
-  return out.sort(byUrgency);
+  // Lot ADM27 : « Cette semaine » ne garde que ce qui part sous 7 jours ou n'a pas de date ; le reste passe sous « Plus tard ».
+  const dated = out.map((g) => (g.bucket === "week" && g.daysToStart != null && g.daysToStart > 7 ? { ...g, bucket: "later" as const } : g));
+  return dated.sort(byUrgency);
 }
 
 /** Lot ADM25 : nom court d'une famille, pour les pastilles du filtre. */
@@ -492,10 +506,14 @@ export function familyCounts(gestures: Gesture[]): { family: WorkFamily; count: 
 
 /** « 3 gestes aujourd'hui, 2 cette semaine. » */
 export function gesturesSentence(gestures: Gesture[]): string {
-  const today = gestures.filter((g) => g.bucket === "today").length;
-  const week = gestures.length - today;
   if (gestures.length === 0) return "Tout est à jour aujourd'hui.";
-  const t = `${today} ${today > 1 ? "gestes" : "geste"} aujourd'hui`;
-  const w = `${week} cette semaine`;
-  return today > 0 && week > 0 ? `${t}, ${w}.` : today > 0 ? `${t}.` : `${week} ${week > 1 ? "gestes" : "geste"} cette semaine.`;
+  const today = gestures.filter((g) => g.bucket === "today").length;
+  const later = gestures.filter((g) => g.bucket === "later").length;
+  const week = gestures.length - today - later;
+  const parts = [
+    today > 0 ? `${today} ${today > 1 ? "gestes" : "geste"} aujourd'hui` : "",
+    week > 0 ? (today > 0 ? `${week} cette semaine` : `${week} ${week > 1 ? "gestes" : "geste"} cette semaine`) : "",
+    later > 0 ? (today + week > 0 ? `${later} plus tard` : `${later} ${later > 1 ? "gestes" : "geste"} plus tard`) : "",
+  ].filter(Boolean);
+  return `${parts.join(", ")}.`;
 }
