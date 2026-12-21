@@ -130,10 +130,23 @@ const longDay = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
 };
-const dayMonth = (iso: string) => {
+/** Lot ADM26 : « 1 janvier » s'écrit « 1er janvier ». */
+export const dayMonth = (iso: string) => {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" }).replace(/^1 /, "1er ");
 };
+
+/**
+ * Lot ADM26 : un prénom ou une ville saisi en capitales (« PAULINE ») ou tout en
+ * minuscules (« claudia cano », « barjols ») s'affiche avec ses majuscules ;
+ * une saisie déjà mêlée (« Jean-Pierre », « Saint-Cyr ») reste telle quelle.
+ */
+export function properName(raw: string): string {
+  const v = raw.trim();
+  if (!v || (v !== v.toUpperCase() && v !== v.toLowerCase())) return v;
+  const small = new Set(["de", "du", "des", "la", "le", "les", "sur", "sous", "en", "au", "aux", "et", "d", "l"]);
+  return v.toLowerCase().replace(/[\p{L}]+/gu, (w, i: number) => (i > 0 && small.has(w) ? w : w[0].toUpperCase() + w.slice(1)));
+}
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** « Aujourd'hui », « Depuis hier », « Depuis 4 jours ». */
@@ -148,7 +161,7 @@ function almaGesture(profileId: string, signals: PilotageSignal[], family: WorkF
   const types = new Set(signals.map((s) => s.signal_type));
   const meta = signals.map((s) => s.metadata ?? {});
   const pick = (k: string) => meta.map((m) => str(m[k])).find(Boolean) ?? "";
-  const first = pick("first_name");
+  const first = properName(pick("first_name"));
   const role = ROLE[pick("role")] ?? "";
   const city = pick("city");
   const messages = meta.flatMap((m) => (Array.isArray(m.messages) ? (m.messages as { text?: string; bug_item?: string; page_path?: string }[]) : []));
@@ -188,7 +201,7 @@ function noApplicationGesture(sitId: string, signals: PilotageSignal[], model: W
   const m = signals[0].metadata ?? {};
   const sit = model.sits.get(sitId);
   const title = clean(str(sit?.title) || str(m.sit_title) || "Annonce sans titre");
-  const city = str(sit?.city) || str(m.sit_city) || str(m.city);
+  const city = properName(str(sit?.city) || str(m.sit_city) || str(m.city));
   const start = str(sit?.start_date) || str(m.start_date);
   const days = start ? daysUntilStart(start, now) : null;
   const eligible = Number(m.eligible_sitters_count ?? 0) || 0;
@@ -312,7 +325,7 @@ function withOwnerWrite(g: Gesture, model: WorkListModel): Gesture {
   if (!g.sitId || g.kind !== "card" || !g.type || !OWNER_WRITE_TYPES.has(g.type)) return g;
   const withOwner = g.signals.find((s) => str(s.metadata?.owner_id));
   if (!withOwner) return g;
-  const first = g.signals.map((s) => str(s.metadata?.owner_first_name)).find(Boolean) ?? "";
+  const first = properName(g.signals.map((s) => str(s.metadata?.owner_first_name)).find(Boolean) ?? "");
   const sit = model.sits.get(g.sitId);
   const meta = (k: string) => g.signals.map((s) => str(s.metadata?.[k])).find(Boolean) ?? "";
   return {
@@ -393,12 +406,12 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
       const m = signals[0].metadata ?? {};
       const sit = sitId ? model.sits.get(sitId) : undefined;
       const label = sitId
-        ? sitLabel(str(sit?.title) || str(m.sit_title), str(sit?.city) || str(m.city))
-        : clean(str(m.first_name) || str(m.title) || str(m.excerpt));
+        ? sitLabel(str(sit?.title) || str(m.sit_title), properName(str(sit?.city) || str(m.city)))
+        : clean(properName(str(m.first_name)) || str(m.title) || str(m.excerpt));
       const single = groups.size === 1;
       const own = elementLinkOf(signals[0]);
       const profile = profileOf(signals[0]);
-      const first = str(m.first_name);
+      const first = properName(str(m.first_name));
       // Lot VE-5 : meilleur gardien endormi, le bouton écrit ; le boost reste sous « Autres gestes ».
       if (item.type === "dormant_top_sitter" && profile) {
         const quiet = Number(m.days_since_last_application ?? 0) || 0;
