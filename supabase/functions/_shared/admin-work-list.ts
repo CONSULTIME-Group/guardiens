@@ -598,7 +598,10 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
   // Lot ADM29 : une ligne par annonce hors de France, seul vous pouvez décider (retirer ou garder).
   for (const [sitId, arr] of abroadBySit) {
     const sit = sits.get(sitId)
-    const label = [clean(sit?.title ?? ''), clean(sit?.city ?? '')].filter(Boolean).join(', ') || 'Annonce sans titre'
+    // La ville n'est dite qu'une fois (« Garde de la maison, à Essaouira », relevé du 21/12 en production).
+    const title = clean(sit?.title ?? '')
+    const city = clean(sit?.city ?? '')
+    const label = [title, city && !title.toLowerCase().includes(city.toLowerCase()) ? city : ''].filter(Boolean).join(', ') || 'Annonce sans titre'
     const oldest = oldestOfSignals(arr)
     items.push({
       key: `abroad:${sitId}`, family: 'vous', type: 'listing_abroad',
