@@ -43,12 +43,12 @@ DECLARE
 | Situation | Contrat qui intervient en premier | À vérifier avant le départ |
 |---|---|---|
 | Incendie, dégât des eaux ou tempête | Assurance habitation du propriétaire | La clause de villégiature et l’information de l’assureur sur les dates |
-| Dommage causé au logement par le gardien | Responsabilité civile vie privée du gardien | Que le contrat couvre les dommages au logement prêté |
+| Dommage causé au logement par le gardien | Responsabilité civile du gardien, si son contrat le prévoit | Que le contrat couvre les dommages au logement prêté (certains contrats excluent les biens confiés) |
 | Dommage causé par un animal | Assurance du propriétaire de l’animal ou de la personne qui s’en sert, selon les circonstances (article 1243) | La responsabilité civile de chacun |
 | Blessure du gardien | Couverture accidents personnelle du gardien | Garantie accidents de la vie ou équivalent |
 | Vol | Assurance habitation du propriétaire, selon ses conditions de vol | Objets de valeur rangés dans un endroit fermé avant l’arrivée |
 
-Le Code civil demande au gardien de veiller à la conservation du logement prêté (article 1880). L’usure due au seul usage normal reste à la charge du propriétaire (article 1884).
+Le Code civil demande au gardien de veiller à la conservation du logement prêté (article 1880). L’usure due au seul usage normal, hors faute du gardien, reste à la charge du propriétaire (article 1884).
 
 ### Trois questions à poser à son assureur
 
@@ -60,7 +60,7 @@ Le Code civil demande au gardien de veiller à la conservation du logement prêt
 
 **Le gardien**
 
-1. Ma responsabilité civile vie privée couvre-t-elle les dommages causés au logement que j’occupe ?
+1. Ma responsabilité civile vie privée couvre-t-elle les dommages causés au logement que j’occupe, ou exclut-elle les biens confiés ?
 2. Puis-je recevoir une attestation de responsabilité civile à remettre au propriétaire ?
 3. Un animal confié pendant la garde est-il couvert ?
 
@@ -73,7 +73,7 @@ L’[accord de garde](/actualites/commodat-garde-guardiens) reprend ces points p
 
 $s$;
   v_faq_new text := $f$### Qui paie si le gardien casse quelque chose ?
-La responsabilité civile vie privée du gardien intervient pour les dommages qu’il cause. L’usure due au seul usage normal reste à la charge du propriétaire (articles 1880 et 1884 du Code civil).
+La responsabilité civile du gardien peut intervenir pour les dommages qu’il cause, selon son contrat : certains contrats excluent les biens confiés, d’où la question à poser à son assureur avant le départ. L’usure due au seul usage normal, hors faute du gardien, reste à la charge du propriétaire (articles 1880 et 1884 du Code civil).
 
 ### Le propriétaire doit-il prévenir son assureur avant une garde ?
 Oui. Il informe son assureur des dates de la garde et vérifie la clause de villégiature de son contrat (Service Public, fiche F21509).
