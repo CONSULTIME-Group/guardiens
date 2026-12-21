@@ -13705,7 +13705,6 @@ export type Database = {
         Args: { p_name: string; p_value: string }
         Returns: string
       }
-      admin_snooze_signals: { Args: { p_ids: string[]; p_days: number }; Returns: number }
       admin_work_list: { Args: Record<PropertyKey, never>; Returns: Json }
       alma_answer_acted: {
         Args: { p_conversation_id: string }
