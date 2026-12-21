@@ -1,1 +1,0 @@
-async function e(e,t={}){let n=t.pageSize??1e3,r=t.cap??5e4,i=[],a=0;for(;i.length<r;){let t=i.length,o=Math.min(t+n,r)-1,{data:s,error:c}=await e(t,o);if(c)throw c;a++;let l=s??[];if(i.push(...l),l.length<o-t+1)return{rows:i,truncated:!1,pages:a}}return{rows:i,truncated:!0,pages:a}}export{e as t};

@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-NZYk81nU.js";import{J as t,vn as n,wn as r}from"./route-kit-Bh0RJKTM.js";var i=e(),a=()=>(0,i.jsx)(n,{children:(0,i.jsx)(t,{children:(0,i.jsx)(r,{})})});export{a as component};

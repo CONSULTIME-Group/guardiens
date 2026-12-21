@@ -1,1 +1,0 @@
-var e=`/assets/spot-chien-480-Br6po9zL.webp`,t=`/assets/spot-jardin-480-BqEKKWo5.webp`,n=`/assets/spot-bienetre-480-aJVN9ca-.webp`,r=`/assets/spot-courses-480-Bsp8yxMz.webp`,i=`/assets/spot-trajet-480-DE42s5vV.webp`;export{e as a,t as i,r as n,n as r,i as t};

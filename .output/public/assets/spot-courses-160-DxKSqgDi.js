@@ -1,1 +1,0 @@
-var e=`/assets/spot-courses-160-BYKDgxbd.webp`;export{e as t};

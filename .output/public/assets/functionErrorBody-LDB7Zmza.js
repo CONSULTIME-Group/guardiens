@@ -1,1 +1,0 @@
-async function e(e){let t=e?.context;if(!t||typeof t!=`object`)return{};let n={},r=t.status;typeof r==`number`&&(n.status=r);try{let e=t,r=typeof e.clone==`function`?e.clone():e;if(typeof r.json!=`function`)return n;let i=await r.json();i&&typeof i==`object`&&(typeof i.code==`string`&&(n.code=i.code),typeof i.error==`string`&&(n.error=i.error))}catch{}return n}export{e as t};

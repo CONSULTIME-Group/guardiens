@@ -1,1 +1,0 @@
-import{i as e}from"./react-BJPk99u0.js";e.addResourceBundle(`fr`,`common`,JSON.parse(`{"upload":{"photo_failed":"L'envoi de la photo a été interrompu. Réessayez dans un instant."}}`),!0,!0);
