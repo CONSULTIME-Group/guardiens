@@ -56,23 +56,23 @@ describe("VE-1 : une ligne, un geste", () => {
     expect(g.write).toEqual({ userId: "p1", firstName: "Ludmila", topic: "alma_help" });
   });
 
-  it("une annonce sans candidature par ligne, rangée par date de départ", () => {
-    const a = byKey("sit:a");
-    // Lot ADM31 : départ dans 8 jours, hors de « Aujourd'hui ».
-    expect(a.bucket).toBe("later");
+  it("les annonces sans candidature forment un seul geste groupé, chacune reste dépliable (lot ADM35)", () => {
+    expect(gestures.some((g) => g.key === "sit:far" || g.kind === "broadcast")).toBe(false);
+    const grp = byKey("broadcast:group");
+    expect(grp.kind).toBe("group");
+    expect(grp.title).toBe("Diffuser les 4 annonces sans candidature");
+    expect(grp.actionLabel).toBe("Choisir et diffuser");
+    expect(grp.bucket).toBe("later");
+    expect(grp.signals).toEqual([]);
+    expect(grp.children?.map((c) => c.key)).toEqual(["sit:a", "sit:b", "sit:c", "sit:d"]);
+    const a = grp.children![0];
     expect(a.kind).toBe("broadcast");
     expect(a.actionLabel).toBe("Diffuser l'annonce");
     expect(a.detail).toContain("2 gardiens à proximité");
     expect(a.chip).toBe("Départ dans 8 jours");
+    expect(grp.chip).toBe("Départ dans 8 jours");
     expect(a.secondaryWrite?.userId).toBe("o-a");
-    // Lot ADM27 : un départ à plus de 7 jours passe sous « Plus tard ».
-    expect(byKey("sit:b").bucket).toBe("later");
-    const far = byKey("sit:far");
-    expect(far.kind).toBe("more");
-    expect(far.children?.map((c) => c.key)).toEqual(["sit:c", "sit:d"]);
-    expect(far.actionLabel).toBe("Afficher les 2");
-    expect(far.children?.[1].actionLabel).toBe("Diffuser l'annonce");
-    expect(far.children?.[1].detail).toContain("Rayon de diffusion à élargir");
+    expect(grp.children![3].detail).toContain("Rayon de diffusion à élargir");
   });
 
   it("une file sans signal garde sa phrase, le bouton reprend son verbe", () => {
@@ -84,7 +84,7 @@ describe("VE-1 : une ligne, un geste", () => {
   it("aujourd'hui d'abord, et la phrase de tête compte les deux temps", () => {
     const buckets = gestures.map((g) => g.bucket);
     expect(buckets.indexOf("later")).toBeGreaterThan(buckets.lastIndexOf("today"));
-    expect(gesturesSentence(gestures)).toBe("2 gestes aujourd'hui, 3 plus tard.");
+    expect(gesturesSentence(gestures)).toBe("2 gestes aujourd'hui, 1 plus tard.");
     expect(gesturesSentence([])).toBe("Tout est à jour aujourd'hui.");
     expect(sinceLabel("2026-11-14T14:22:28Z", NOW)).toBe("Depuis hier");
   });

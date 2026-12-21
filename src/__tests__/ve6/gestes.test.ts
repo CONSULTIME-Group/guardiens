@@ -103,12 +103,12 @@ describe("VE-6 A : une ligne par annonce", () => {
     expect(list.filter((g) => g.sitId).map((g) => g.sitId).sort()).toEqual(["aiko", "puy"]);
   });
 
-  it("une annonce lointaine fusionnée reste rangée avec les annonces lointaines", () => {
+  it("une annonce lointaine fusionnée reste rangée avec les annonces à diffuser (geste groupé, lot ADM35)", () => {
     const far1 = { id: "f1", start_date: "2027-02-06", title: "Garde f1", city: "Ville f1" };
     const far2 = { id: "f2", start_date: "2027-03-06", title: "Garde f2", city: "Ville f2" };
     const list = gesturesOf([noApp("n8", "f1", "2027-02-06"), coords("c8", "f1"), noApp("n9", "f2", "2027-03-06")], [far1, far2]);
     expect(list).toHaveLength(1);
-    expect(list[0].kind).toBe("more");
+    expect(list[0].kind).toBe("group");
     expect(list[0].children?.map((c) => c.key)).toEqual(["sit:f1", "sit:f2"]);
     expect(list[0].children?.[0].signals.map((s) => s.id)).toEqual(["n8", "c8"]);
   });
@@ -200,7 +200,7 @@ describe("VE-6 D : diffuser seulement quand le propriétaire est là", () => {
     const list = gesturesOf([noApp("n1", "longvic", "2026-12-01"), noApp("n8", "f1", "2027-02-06"), noApp("n9", "f2", "2027-03-06")], [LONGVIC, far1, far2]);
     expect(broadcastSitIds(list)).toEqual(["f1", "f2", "longvic"]);
     const out = applyOwnerAbsence(list, new Map([["f2", ago(43)]]), NOW);
-    expect(out.find((g) => g.kind === "more")?.children?.map((c) => c.ownerAbsentDays)).toEqual([undefined, 43]);
+    expect(out.find((g) => g.kind === "group")?.children?.map((c) => c.ownerAbsentDays)).toEqual([undefined, undefined, 43]);
   });
 
   it("recette 7, détail : le compte dit qu'il inclut les gardiens déjà prévenus", () => {

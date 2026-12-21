@@ -22,16 +22,21 @@ const build = (signals: unknown[], sits: { id: string; start_date: string; title
 const sit = (id: string, startIn: number) => ({ id, start_date: iso(startIn), title: `Garde ${id}`, city: `Ville ${id}` });
 
 describe("ADM27, lignes du poste de pilotage", () => {
-  it("un brouillon dit son âge et sa date de départ", () => {
-    const g = build([draft("1", "a", 5)], [sit("a", 5)]);
+  it("un brouillon qui part sous 72 h dit son âge et sa date de départ", () => {
+    const g = build([draft("1", "a", 2)], [sit("a", 2)]);
     expect(g).toHaveLength(1);
     expect(g[0].detail).toContain("Brouillon créé il y a 16 jours.");
     expect(g[0].detail).toMatch(/Départ le \d+/);
   });
-  it("une annonce sans candidature à 11 jours passe sous Plus tard, à 5 jours elle reste cette semaine", () => {
+  it("lot ADM35 : un brouillon qui part dans 5 jours reste à la relance automatique", () => {
+    expect(build([draft("1", "a", 5)], [sit("a", 5)])).toHaveLength(0);
+  });
+  it("les annonces à 5 et 11 jours forment un geste groupé, rangé sous Cette semaine", () => {
     const g = build([noApp("1", "a", 11), noApp("2", "b", 5)], [sit("a", 11), sit("b", 5)]);
-    expect(g.find((x) => x.sitId === "a")?.bucket).toBe("later");
-    expect(g.find((x) => x.sitId === "b")?.bucket).not.toBe("later");
+    expect(g).toHaveLength(1);
+    expect(g[0].kind).toBe("group");
+    expect(g[0].bucket).toBe("week");
+    expect(g[0].children?.map((x) => x.sitId)).toEqual(["b", "a"]);
   });
   it("la phrase compte les trois paliers", () => {
     const base = { bucket: "today" } as never;

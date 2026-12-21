@@ -382,7 +382,10 @@ export function buildPilotage(
     // Garde commencée : plus aucune action avant le départ (règle ADM1).
     if (sitIdOf(s) && SIT_TIMED_TYPES.has(s.signal_type) && isSitStarted(start, now)) continue
     const imminent = (nature === 'auto' || nature === 'vous') && !!sitIdOf(s) && isSitImminent(start, now)
-    if (imminent) {
+    // Lot ADM35 (21/12/2026, « trop de lignes » de Jérémie) : un brouillon dont le départ est à plus de
+    // 72 h reste à la relance automatique (nudge-stale-draft) ; il compte dans « Le site s'en charge ».
+    const draftFollowed = s.signal_type === 'stale_draft' && (daysUntilStart(start, now) ?? 99) > DRAFT_HUMAN_DAYS
+    if (imminent && !draftFollowed) {
       const arr = urgentByType.get(s.signal_type) ?? []
       arr.push(s)
       urgentByType.set(s.signal_type, arr)
@@ -390,7 +393,7 @@ export function buildPilotage(
       const arr = vousByType.get(s.signal_type) ?? []
       arr.push(s)
       vousByType.set(s.signal_type, arr)
-    } else if (nature === 'auto') {
+    } else if (nature === 'auto' || draftFollowed) {
       autoByType.set(s.signal_type, (autoByType.get(s.signal_type) ?? 0) + 1)
     } else if (nature === 'technique') {
       technique.push(s)
@@ -522,6 +525,9 @@ export function countryName(code: string): string {
   } catch { /* code inconnu */ }
   return `dans le pays ${c}`
 }
+
+/** Lot ADM35 : un brouillon devient une ligne humaine à 3 jours du départ (72 h). */
+export const DRAFT_HUMAN_DAYS = 3
 
 export function buildWorkList(raw: WorkListRaw | null | undefined, now: number = Date.now()): WorkListModel {
   const sources = raw?.sources ?? {}

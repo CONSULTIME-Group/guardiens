@@ -15,6 +15,7 @@ import { AnimateCard } from "./_components/dashboard/AnimateCard";
 import { followCronsCard } from "@/lib/admin/followCronsCard";
 import { SiteHealthStrip } from "./_components/dashboard/SiteHealthStrip";
 import { useWorkList } from "@/hooks/useWorkList";
+import { useAuth } from "@/contexts/AuthContext";
 import { isListFirstOnPhone } from "@/lib/admin/overviewOrder";
 import { ProgressSection, SystemSection, TechnicalSignalsLine, TodaySection } from "./_components/dashboard/PilotageBlocks";
 
@@ -79,26 +80,28 @@ const AdminOverview = () => {
   useEffect(() => {
     if (focusCrons) setMoreOpened(true);
   }, [focusCrons]);
+  const { user } = useAuth();
+  const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).replace(/^1 /, "1er ").replace(/ 1 /, " 1er ");
+  const hello = user?.firstName ? `Bonjour ${user.firstName}, nous sommes ${today}.` : `Nous sommes ${today}.`;
+  // Lot ADM35 (maquette du lot B) : sur grand écran, la liste à gauche, le site, les chiffres et les
+  // relances à droite ; sur téléphone et tablette, l'ordre des blocs reste celui du lot ADM21.
   return (
-    <div className="mx-auto max-w-[1080px] flex flex-col gap-6 md:gap-10" data-list-first={listFirst ? "true" : "false"}>
-      <AdminPageHeader
-        title="Vue d'ensemble"
-        description="Le site fonctionne, ce qui attend votre main, puis ce qui avance."
-      />
+    <div className="mx-auto max-w-[1280px] flex flex-col gap-6 md:gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_auto_1fr_auto] lg:items-start lg:gap-x-8 lg:gap-y-6" data-list-first={listFirst ? "true" : "false"}>
+      <div className="lg:col-span-2"><AdminPageHeader title="Vue d'ensemble" description={hello} /></div>
 
-      <section data-block="site" aria-labelledby="pilotage-site" className={`space-y-2 ${listFirst ? "order-1 md:order-none" : ""}`}>
+      <section data-block="site" aria-labelledby="pilotage-site" className={`space-y-2 lg:col-start-2 lg:row-start-2 ${listFirst ? "order-1 md:order-none" : ""}`}>
         <h2 id="pilotage-site" className="text-[13px] font-semibold text-muted-foreground">Le site fonctionne ?</h2>
         <SiteHealthStrip />
         <TechnicalSignalsLine />
       </section>
 
-      <div data-block="a-faire"><TodaySection /></div>
+      <div data-block="a-faire" className="lg:col-start-1 lg:row-start-2 lg:row-span-3"><TodaySection /></div>
 
-      <div data-block="avance" className={listFirst ? "order-2 md:order-none" : ""}><ProgressSection /></div>
+      <div data-block="avance" className={`lg:col-start-2 lg:row-start-3 ${listFirst ? "order-2 md:order-none" : ""}`}><ProgressSection /></div>
 
-      <div data-block="systeme" className={listFirst ? "order-2 md:order-none" : ""}><SystemSection /></div>
+      <div data-block="systeme" className={`lg:col-start-2 lg:row-start-4 ${listFirst ? "order-2 md:order-none" : ""}`}><SystemSection /></div>
 
-      <div data-block="plus" className={listFirst ? "order-2 md:order-none" : ""}>
+      <div data-block="plus" className={`lg:col-span-2 lg:row-start-5 ${listFirst ? "order-2 md:order-none" : ""}`}>
         <CollapsibleSection
           key={focusCrons ? "plus-ouvert" : "plus"}
           title="Pour aller plus loin : activité récente, animation, tendances, tâches planifiées, analyse IA"
