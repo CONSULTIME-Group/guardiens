@@ -1,7 +1,0 @@
-import { t as require_jsx_runtime } from "../_libs/react2.mjs";
-import { Fn as Register, bn as PublicOnlyRoute } from "./route-kit-CcUWchpE.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/inscription-icHxWQgb.js
-var import_jsx_runtime = require_jsx_runtime();
-var SplitComponent = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PublicOnlyRoute, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Register, {}) });
-//#endregion
-export { SplitComponent as component };

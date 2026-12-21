@@ -1,1 +1,0 @@
-var e=`/assets/inventaire-guardiens-france-B9YNl0dn.jpg`;export{e as t};

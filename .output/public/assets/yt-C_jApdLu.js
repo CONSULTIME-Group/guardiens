@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-NZYk81nU.js";import{t}from"./ShortLinkRedirect-D_SPh1Zl.js";var n=e(),r=()=>(0,n.jsx)(t,{slug:`yt`});export{r as component};

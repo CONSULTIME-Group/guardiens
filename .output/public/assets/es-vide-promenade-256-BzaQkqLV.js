@@ -1,1 +1,0 @@
-var e=`/assets/es-vide-promenade-256-Dm_0Qslo.webp`;export{e as t};

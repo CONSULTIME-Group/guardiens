@@ -1,1 +1,0 @@
-var e=`/assets/spot-verger-160-LAUu5KLF.webp`;export{e as t};
