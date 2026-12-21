@@ -1,0 +1,1 @@
+function e(e){let t=new URLSearchParams;return t.set(`title`,e.title.slice(0,120)),e.subtitle&&t.set(`subtitle`,e.subtitle.slice(0,180)),t.set(`kind`,e.kind||`generic`),`https://erhccyqevdyevpyctsjj.supabase.co/functions/v1/og-page?${t.toString()}`}export{e as t};

@@ -1,0 +1,1 @@
+function e(e){return e?e.toString().toLowerCase().normalize(`NFD`).replace(/[\u0300-\u036f]/g,``).trim():``}function t(t){return e(t).replace(/œ/g,`oe`).replace(/æ/g,`ae`).replace(/ß/g,`ss`).replace(/ø/g,`o`).replace(/ð/g,`d`).replace(/þ/g,`th`)}function n(e){return t(e).replace(/[^a-z0-9]+/g,`-`).replace(/^-+|-+$/g,``)}export{t as n,n as r,e as t};

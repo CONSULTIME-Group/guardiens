@@ -1,0 +1,1 @@
+function e(e,t=Date.now()){if(!e)return null;let n=new Date(e).getTime();if(!Number.isFinite(n))return null;let r=Math.floor((t-n)/864e5);return r>14?r:null}function t(e){return`Propriétaire absent depuis ${e} jours`}export{e as n,t};

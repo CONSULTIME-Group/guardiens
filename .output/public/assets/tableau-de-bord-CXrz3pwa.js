@@ -1,0 +1,1 @@
+import{r as e}from"./router-compat-kHtYEGqk.js";import{t}from"./jsx-runtime-NZYk81nU.js";var n=t(),r=()=>(0,n.jsx)(e,{to:`/dashboard`,replace:!0});export{r as component};

@@ -1,0 +1,1 @@
+var e=`/assets/arrivee-bonjour-360-Bg00T-PD.webp`;export{e as t};

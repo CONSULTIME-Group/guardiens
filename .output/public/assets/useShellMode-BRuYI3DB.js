@@ -1,0 +1,1 @@
+import{l as e}from"./sink-55G5tkCs.js";import{n as t}from"./AuthContext-B0FvMiUJ.js";var n=()=>{let{hasSession:n,authChecked:r,loading:i,user:a,authTimeout:o}=t();return e()?a&&n?`app`:o||!n&&!r||r&&!n||r&&!i&&!a?`public`:`pending`:`public`};export{n as t};

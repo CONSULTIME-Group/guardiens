@@ -1,0 +1,1 @@
+function e(e,t){return!e.enabled||!e.appliesSince||!t?!1:new Date(t).getTime()>=new Date(e.appliesSince).getTime()}var t=`arrival_v2`,n=e=>e.enabled&&!!e.appliesSince;export{n,e as r,t};

@@ -1,0 +1,1 @@
+import{a as e}from"./analytics-BUzMNAQk.js";var t={shown:`alma_cowrite_shown`,used:`alma_cowrite_used`,sent:`alma_cowrite_sent`};function n(e,t){let n=e=>(e??``).replace(/\s+/g,` `).trim();return n(e)!==n(t)}function r(n,r,i={}){try{e(t[n],{metadata:{moment:r,...i}})}catch{}}export{r as n,n as t};

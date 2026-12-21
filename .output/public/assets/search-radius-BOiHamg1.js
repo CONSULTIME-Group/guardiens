@@ -1,0 +1,1 @@
+var e=[10,15,20,25,40,50,75,100],t=e=>typeof e==`number`&&Number.isFinite(e)&&e>0&&e!==30,n=e=>t(e)?e:100,r=e=>e===30?35:e;export{t as i,r as n,n as r,e as t};

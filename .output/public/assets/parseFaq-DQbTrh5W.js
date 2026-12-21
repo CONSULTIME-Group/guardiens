@@ -1,0 +1,3 @@
+var e=/:::faq\s*\n([\s\S]*?):::/g,t=/^(?:\*\*(.+?)\*\*|#{2,4}\s+(.+?))\s*$/;function n(n){let r=[],i;for(;(i=e.exec(n))!==null;){let e=i[1].split(`
+`),n=``,a=[],o=()=>{if(n&&a.length>0){let e=a.join(`
+`).trim();e&&r.push({question:n,answer:e})}n=``,a=[]};for(let r of e){let e=r.trim().match(t);e?(o(),n=(e[1]??e[2]).trim()):n&&a.push(r)}o()}return r}function r(e){return e.length===0?null:{"@context":`https://schema.org`,"@type":`FAQPage`,mainEntity:e.map(e=>({"@type":`Question`,name:e.question,acceptedAnswer:{"@type":`Answer`,text:e.answer.replace(/\*\*/g,``).replace(/\[([^\]]+)\]\([^)]+\)/g,`$1`).trim()}}))}}export{n,r as t};

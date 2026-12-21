@@ -1,0 +1,1 @@
+var e=e=>typeof e==`number`&&Number.isFinite(e)&&e>0?Math.floor(e):0;function t(t){return{houses:37+e(t?.maisons_gardees),animals:234+e(t?.animaux_accompagnes)}}export{t};

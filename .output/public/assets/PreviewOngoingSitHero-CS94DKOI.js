@@ -1,0 +1,1 @@
+import"./rolldown-runtime-hePW80VL.js";import{r as e}from"./router-compat-kHtYEGqk.js";import{t}from"./jsx-runtime-NZYk81nU.js";var n=t();function r(){return(0,n.jsx)(e,{to:`/`,replace:!0})}export{r as default};

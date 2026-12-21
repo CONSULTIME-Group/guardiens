@@ -1,0 +1,1 @@
+var e={home_life:0,garden:0,neighborhood:1,seasonal:1,animals_life:3},t=t=>e[t??``]??2;function n(e){return e.map((e,t)=>({p:e,i:t})).sort((e,n)=>t(e.p.category)-t(n.p.category)||e.i-n.i).map(({p:e})=>e)}function r(e){return n(e.filter(e=>!!e?.photo_url))[0]?.photo_url??null}function i(e){return e.filter(e=>e?.category!==`animals_life`)}export{n,i as r,r as t};

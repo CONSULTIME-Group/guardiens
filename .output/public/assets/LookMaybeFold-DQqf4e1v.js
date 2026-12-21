@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-NZYk81nU.js";import{t}from"./LookFold-CASnYsn2.js";var n=e();function r({on:e,id:r,title:i,sub:a,last:o=!1,children:s}){return e?(0,n.jsx)(t,{id:r,title:i,sub:a,last:o,children:s}):(0,n.jsx)(n.Fragment,{children:s})}export{r as t};

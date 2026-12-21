@@ -1,0 +1,1 @@
+import{u as e}from"./sitSearchRules-qqpr1j5f.js";var t=`Garde déjà commencée, arrivée possible en cours de séjour`,n=e=>{if(typeof e!=`string`)return null;let t=e.trim().slice(0,10);return/^\d{4}-\d{2}-\d{2}$/.test(t)?t:null};function r(t,r=e()){if(!t||t.status!==`published`)return!1;let i=n(t.start_date);if(!i||i>=r)return!1;let a=n(t.end_date);return!(a&&a<r)}export{r as n,t};

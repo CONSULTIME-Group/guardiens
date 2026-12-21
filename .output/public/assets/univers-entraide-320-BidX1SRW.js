@@ -1,0 +1,1 @@
+var e=`/assets/univers-entraide-320-DtQTJspM.webp`;export{e as t};

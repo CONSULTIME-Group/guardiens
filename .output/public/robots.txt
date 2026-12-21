@@ -1,0 +1,102 @@
+# AUTO-GENERE par scripts/generate-robots.mjs, NE PAS EDITER A LA MAIN.
+# Source : src/data/siteRoutes.ts (privateDisallowPaths).
+# robots.txt regle l'exploration seulement : il n'empeche pas l'indexation
+# et ne protege aucune page (l'authentification s'en charge).
+#
+# Un robot applique le seul groupe le plus specifique qui le nomme, les
+# groupes ne fusionnent pas. Tous les robots autorises partagent donc un
+# groupe unique avec * : memes regles pour tous.
+
+# Scrapers sans valeur SEO/GEO
+User-agent: ByteSpider
+User-agent: cohere-ai
+Disallow: /
+
+# Moteurs, IA (politique AI/GEO juillet 2026) et outils SEO, plus tous les autres
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Googlebot-Video
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Yandex
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: MistralAI-User
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: CCBot
+User-agent: Meta-ExternalAgent
+User-agent: FacebookBot
+User-agent: DataForSeoBot
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: *
+Allow: /
+Disallow: /*?*utm_
+Disallow: /*?*sessionid=
+# Espace authentifie et endpoints systeme
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /mon-abonnement
+Disallow: /notifications
+Disallow: /sits
+Disallow: /review/
+Disallow: /house-guide/
+Disallow: /profile
+Disallow: /owner-profile
+Disallow: /favoris
+Disallow: /mes-avis
+Disallow: /settings
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /unsubscribe
+Disallow: /test-accord
+Disallow: /auth/
+
+# Apercus de liens (reseaux et messageries) : memes regles, liens de campagne
+# (utm_) explorables, sinon l'apercu d'un lien balise sort vide.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: WhatsApp
+User-agent: Slackbot
+User-agent: TelegramBot
+User-agent: Discordbot
+User-agent: Pinterestbot
+Allow: /
+Disallow: /*?*sessionid=
+# Espace authentifie et endpoints systeme
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /mon-abonnement
+Disallow: /notifications
+Disallow: /sits
+Disallow: /review/
+Disallow: /house-guide/
+Disallow: /profile
+Disallow: /owner-profile
+Disallow: /favoris
+Disallow: /mes-avis
+Disallow: /settings
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /unsubscribe
+Disallow: /test-accord
+Disallow: /auth/
+
+# Pages publiques noindex (/login, /inscription, /search, /recherche,
+# /recherche-gardiens, fiches /gardiens/:id non eligibles) : volontairement
+# explorables, sinon leur balise noindex ne serait jamais lue.
+
+Sitemap: https://guardiens.fr/sitemap.xml

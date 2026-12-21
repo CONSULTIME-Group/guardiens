@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./normalizeDates-C-t1-zTf.js";function n(n,r,i){let a=e(n,i?.in);return isNaN(r)?t(i?.in||n,NaN):(r&&a.setDate(a.getDate()+r),a)}export{n as t};

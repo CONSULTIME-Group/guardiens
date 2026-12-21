@@ -1,0 +1,1 @@
+import{t as e}from"./fr-BX7MVuAF.js";import{t}from"./format-Dns0ILkL.js";function n(n){if(!n)return null;let r=new Date(n);return Number.isNaN(r.getTime())?null:`Membre depuis ${t(r,`MMMM yyyy`,{locale:e})}`}function r(e){return{verified:e?.identity_verified===!0,memberSince:n(e?.created_at??null)}}export{r as n,n as t};

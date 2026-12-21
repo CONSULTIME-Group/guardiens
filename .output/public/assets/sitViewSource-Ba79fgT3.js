@@ -1,0 +1,1 @@
+var e=[`search`];function t(t){if(!t||typeof t!=`object`)return null;let n=t.from;return typeof n==`string`&&e.includes(n)?n:null}export{t};

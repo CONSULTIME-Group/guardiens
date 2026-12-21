@@ -15,6 +15,7 @@ import {
   hebdoBreakdown,
   unavailableSentence,
   type PilotageSignal,
+  type WorkFamily,
   type WorkItem,
 } from "@/lib/admin/pilotage";
 import { buildActionQueue } from "@/components/admin/signals/actionQueue";
@@ -22,7 +23,7 @@ import type { AdminSignalBase } from "@/components/admin/signals/signalGrouping"
 import type { SitInfo } from "@/components/admin/signals/SitSignalGroupCard";
 import { AUTO_RELANCE_TEMPLATES } from "../../../../../supabase/functions/_shared/admin-signal-config.ts";
 import { renderEntry } from "./signalEntries";
-import { applyOwnerAbsence, broadcastSitIds, buildGestures, gesturesSentence, type Gesture, type GestureWrite } from "@/lib/admin/gestures";
+import { applyOwnerAbsence, broadcastSitIds, buildGestures, familyCounts, FAMILY_SHORT, filterGestures, gesturesSentence, type Gesture, type GestureWrite } from "@/lib/admin/gestures";
 import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
 import { ownerMessageDraft } from "@/lib/admin/ownerMessageDrafts";
 import { BroadcastSitDialog } from "@/components/admin/signals/BroadcastSitDialog";
@@ -293,11 +294,16 @@ export const TodaySection = () => {
   // Lot VE-6 : signaux à fermer quand le message au propriétaire est parti.
   const [ownerSignalIds, setOwnerSignalIds] = useState<string[]>([]);
   const qc = useQueryClient();
+  // Lot ADM25 : filtre par famille, une pastille active à la fois.
+  const [family, setFamily] = useState<WorkFamily | null>(null);
   const built = useMemo(() => buildGestures(model), [model]);
   const sitIds = useMemo(() => broadcastSitIds(built), [built]);
   const lastSeen = useSitOwnersLastSeen(sitIds);
   if (flagLoading) return null;
-  const gestures = applyOwnerAbsence(built, lastSeen.data);
+  const all = applyOwnerAbsence(built, lastSeen.data);
+  const counts = familyCounts(all);
+  const activeFamily = family && counts.some((c) => c.family === family) ? family : null;
+  const gestures = filterGestures(all, activeFamily);
   const membresWaiting = (model?.items ?? []).some((i) => i.family === "membres");
   const onWrite = (g: Gesture, w: GestureWrite, closes: boolean) => {
     setOwnerSignalIds([]);
@@ -322,6 +328,18 @@ export const TodaySection = () => {
         {model && <p className="text-sm text-muted-foreground" data-testid="pilotage-count">{workListCountText(gestures.length)}</p>}
       </div>
       {model && !error && <p className="text-[15px] text-foreground" data-testid="pilotage-sentence">{gesturesSentence(gestures)}</p>}
+      {model && !error && counts.length > 1 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrer par famille" data-testid="pilotage-family-filter">
+          <Button type="button" size="sm" variant={activeFamily === null ? "default" : "outline"} className="min-h-11 rounded-full" aria-pressed={activeFamily === null} onClick={() => setFamily(null)}>
+            Tout ({all.length})
+          </Button>
+          {counts.map((c) => (
+            <Button key={c.family} type="button" size="sm" variant={activeFamily === c.family ? "default" : "outline"} className="min-h-11 rounded-full" aria-pressed={activeFamily === c.family} onClick={() => setFamily(c.family)}>
+              {FAMILY_SHORT[c.family]} ({c.count})
+            </Button>
+          ))}
+        </div>
+      )}
 
       {!flagEnabled && (
         <p className="text-sm text-foreground" data-testid="signals-disabled">

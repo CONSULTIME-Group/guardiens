@@ -1,0 +1,1 @@
+var e=`sorties`;export{e as t};
