@@ -132,6 +132,19 @@ const longDay = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
 };
+/**
+ * Lot ADM37 : dans un titre d'annonce saisi par un propriétaire, un mot de 4 lettres ou plus écrit tout
+ * en capitales (« à BIDART ») prend ses majuscules (« à Bidart »). Les sigles courts (SPA, TGV) restent.
+ */
+export function softenShouting(text: string): string {
+  return text.replace(/[\p{Lu}][\p{Lu}'-]{3,}/gu, (w) => (/[\p{Ll}]/u.test(w) ? w : properName(w)));
+}
+
+/** Lot ADM37 : titre et précision d'une ligne, et de ses lignes dépliables. */
+function softenGesture(g: Gesture): Gesture {
+  return { ...g, title: softenShouting(g.title), detail: softenShouting(g.detail), children: g.children?.map(softenGesture) };
+}
+
 /** Lot ADM26 : « 1 janvier » s'écrit « 1er janvier ». */
 export const dayMonth = (iso: string) => {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
@@ -507,7 +520,7 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
   });
   // Lot ADM27 : « Cette semaine » ne garde que ce qui part sous 7 jours ou n'a pas de date ; le reste passe sous « Plus tard ».
   const dated = narrowed.map((g) => (g.bucket === "week" && g.daysToStart != null && g.daysToStart > 7 ? { ...g, bucket: "later" as const } : g));
-  return foldForPilotage(dated).sort(byUrgency);
+  return foldForPilotage(dated.map(softenGesture)).sort(byUrgency);
 }
 
 const TONE_ORDER: DeadlineTone[] = ["urgent", "late", "normal"];
