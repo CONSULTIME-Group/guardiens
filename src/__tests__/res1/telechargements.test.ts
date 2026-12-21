@@ -19,6 +19,7 @@ const EXPECTED = [
   "fiche-animal-guardiens.docx",
   "grille-yams-guardiens.pdf",
   "livret-maison-guardiens.docx",
+  "message-assureur-guardiens.docx",
 ];
 
 describe("RES1, ressources à télécharger", () => {

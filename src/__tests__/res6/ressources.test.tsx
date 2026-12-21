@@ -26,7 +26,7 @@ describe("RES6, catalogue des ressources", () => {
     expect(has("2026-12-02", "aide-de-jeu-poker-guardiens.pdf")).toBe(true);
     expect(has("2026-12-02", "feuille-score-skyjo-guardiens.pdf")).toBe(false);
     expect(has("2026-12-03", "feuille-score-skyjo-guardiens.pdf")).toBe(true);
-    expect(visibleRessources("2026-11-29")).toHaveLength(11);
+    expect(visibleRessources("2026-11-29")).toHaveLength(12);
   });
 
   it("chaque univers a au moins une ressource et les formats suivent l'extension", () => {

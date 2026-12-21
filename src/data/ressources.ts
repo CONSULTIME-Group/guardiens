@@ -97,6 +97,16 @@ export const ALL_RESSOURCES: Ressource[] = [
     articleTitle: "L'accord de garde sur Guardiens",
   },
   {
+    file: "message-assureur-guardiens.docx",
+    title: "Message type à son assureur",
+    description: "Deux messages prêts à envoyer, l'un du propriétaire à son assureur habitation, l'autre du gardien à son assureur, et un tableau pour noter les réponses reçues avant la garde.",
+    format: "Word",
+    pages: 1,
+    univers: "garde-proprietaires",
+    articleSlug: "house-sitting-cadre-juridique-france",
+    articleTitle: "Confier sa maison en confiance",
+  },
+  {
     file: "carnet-gardien-guardiens.docx",
     title: "Carnet du gardien",
     description: "Les consignes à l'arrivée, les nouvelles de chaque jour, les imprévus et le départ.",
