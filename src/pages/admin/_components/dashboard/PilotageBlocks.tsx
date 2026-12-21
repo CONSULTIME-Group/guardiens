@@ -23,6 +23,7 @@ import type { AdminSignalBase } from "@/components/admin/signals/signalGrouping"
 import type { SitInfo } from "@/components/admin/signals/SitSignalGroupCard";
 import { AUTO_RELANCE_TEMPLATES } from "../../../../../supabase/functions/_shared/admin-signal-config.ts";
 import { renderEntry } from "./signalEntries";
+import { GroupBroadcast } from "./GroupBroadcast";
 import { applyOwnerAbsence, broadcastSitIds, buildGestures, familyCounts, FAMILY_SHORT, filterGestures, gesturesSentence, type Gesture, type GestureWrite } from "@/lib/admin/gestures";
 import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
 import { ownerMessageDraft } from "@/lib/admin/ownerMessageDrafts";
@@ -370,6 +371,7 @@ export const TodaySection = () => {
           {model.unavailable.length > 0 && (
             <p className="text-sm font-semibold text-destructive" data-testid="pilotage-unavailable">{unavailableSentence(model.unavailable)}</p>
           )}
+          <GroupBroadcast gestures={gestures} />
           {(["today", "week", "later"] as const).map((bucket) => {
             const rows = gestures.filter((g) => g.bucket === bucket);
             return rows.length === 0 ? null : <GestureGroup key={bucket} bucket={bucket} rows={rows} sitMap={sitMap} onWrite={onWrite} onOwnerWrite={onOwnerWrite} />;
