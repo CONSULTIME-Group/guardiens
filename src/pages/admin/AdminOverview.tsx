@@ -16,6 +16,7 @@ import { followCronsCard } from "@/lib/admin/followCronsCard";
 import { SiteHealthStrip } from "./_components/dashboard/SiteHealthStrip";
 import { useWorkList } from "@/hooks/useWorkList";
 import { useAuth } from "@/contexts/AuthContext";
+import { properName } from "@/lib/admin/gestures";
 import { isListFirstOnPhone } from "@/lib/admin/overviewOrder";
 import { ProgressSection, SystemSection, TechnicalSignalsLine, TodaySection } from "./_components/dashboard/PilotageBlocks";
 
@@ -82,7 +83,7 @@ const AdminOverview = () => {
   }, [focusCrons]);
   const { user } = useAuth();
   const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).replace(/^1 /, "1er ").replace(/ 1 /, " 1er ");
-  const hello = user?.firstName ? `Bonjour ${user.firstName}, nous sommes ${today}.` : `Nous sommes ${today}.`;
+  const hello = user?.firstName ? `Bonjour ${properName(user.firstName)}, nous sommes ${today}.` : `Nous sommes ${today}.`;
   // Lot ADM35 (maquette du lot B) : sur grand écran, la liste à gauche, le site, les chiffres et les
   // relances à droite ; sur téléphone et tablette, l'ordre des blocs reste celui du lot ADM21.
   return (

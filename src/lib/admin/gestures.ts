@@ -537,7 +537,7 @@ export function foldForPilotage(list: Gesture[]): Gesture[] {
     out.push({
       key: "broadcast:group", bucket, family: lines[0].family,
       title: `Diffuser les ${lines.length} annonces sans candidature`,
-      detail: `${places.join(" · ")}${lines.length > places.length ? "…" : ""}.`,
+      detail: `${places.join(" · ")}${lines.length > places.length ? "…" : "."}`,
       chip: lines[0].chip, tone, kind: "group", actionLabel: "Choisir et diffuser",
       links: [], signals: [], children: lines, sort: Math.min(...lines.map((l) => l.sort)),
     });
