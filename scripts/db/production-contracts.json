@@ -2711,6 +2711,48 @@
       ]
     },
     {
+      "migration": "0157_errfix_arrivees_rapides.sql",
+      "description": "Copie de registre de 0240_errfix_arrivees_rapides.sql (appliquee par l'agent Lovable le 21/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "arrivees_rapides",
+          "sql": "SELECT position('errfix_arrivees_rapides' IN pg_get_functiondef('public.admin_landing_outcomes(date,date,text)'::regprocedure)) > 0 AND position('trf2_page_view_source(e.metadata)' IN pg_get_functiondef('public.admin_landing_outcomes(date,date,text)'::regprocedure)) = 0 AS ok"
+        },
+        {
+          "name": "lecture_admin_seulement",
+          "sql": "SELECT has_function_privilege('authenticated', to_regprocedure('public.admin_landing_outcomes(date,date,text)'), 'EXECUTE') AND NOT coalesce(has_function_privilege('anon', to_regprocedure('public.admin_landing_outcomes(date,date,text)'), 'EXECUTE'), false) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0151_vid1_appels_video.sql",
+      "description": "Copie de registre de 0235_vid1_appels_video.sql (journal de l'agent Lovable) : memes controles",
+      "checks": [
+        {
+          "name": "table_appels",
+          "sql": "SELECT to_regclass('public.video_calls') IS NOT NULL AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.video_calls'::regclass) AND NOT has_table_privilege('anon', 'public.video_calls', 'SELECT') AND has_table_privilege('authenticated', 'public.video_calls', 'SELECT') AS ok"
+        },
+        {
+          "name": "fonctions_membres",
+          "sql": "SELECT has_function_privilege('authenticated', 'public.video_call_propose(uuid,timestamptz,boolean,text)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.video_call_answer(uuid,text,timestamptz,text)', 'EXECUTE') AND has_function_privilege('authenticated', 'public.video_call_room_context(uuid)', 'EXECUTE') AND NOT has_function_privilege('anon', 'public.video_call_propose(uuid,timestamptz,boolean,text)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.video_call_set_room(uuid,text,text)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.video_call_insert(uuid,uuid,timestamptz,boolean,text)', 'EXECUTE') AS ok"
+        },
+        {
+          "name": "rappels_planifies",
+          "sql": "SELECT position('vid1_appels_video' in pg_get_functiondef('public.video_call_send_reminders()'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM cron.job WHERE command LIKE '%video_call_send_reminders%') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0152_sec5_une_home_lecture_bornee.sql",
+      "description": "Lot SEC5 (journal de l'agent Lovable) : l'annonce a la une de l'accueil n'est lisible que pour une annonce en ligne",
+      "checks": [
+        {
+          "name": "une_home_lecture_bornee",
+          "sql": "SELECT (SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'home_featured_sit' AND policyname = 'home_featured_sit annonces en ligne') = 1 AND (SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'home_featured_sit' AND policyname = 'home_featured_sit lisible par tous') = 0 AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0239_adm30_brouillon_depart_passe.sql",
       "description": "Lot ADM30 du 21/12/2026 : un brouillon dont le depart est passe n'est plus detecte et son signal se ferme",
       "checks": [
