@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-NZYk81nU.js";import{er as t}from"./route-kit-DCJW8VbS.js";var n=e(),r=()=>(0,n.jsx)(`div`,{className:`p-6 bg-background min-h-screen`,children:(0,n.jsx)(t,{})});export{r as component};

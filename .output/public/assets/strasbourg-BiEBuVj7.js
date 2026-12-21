@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-NZYk81nU.js";import{Zt as t}from"./route-kit-DCJW8VbS.js";var n=e(),r=()=>(0,n.jsx)(t,{citySlug:`strasbourg`});export{r as component};
