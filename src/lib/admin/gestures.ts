@@ -375,6 +375,16 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
   const alma = new Map<string, { signals: PilotageSignal[]; family: WorkFamily; today: boolean }>();
 
   for (const item of model.items) {
+    // Lot ADM29 : annonce hors de France, le bouton ouvre l'annonce, « Marquer comme traité » ferme ses signaux.
+    if (item.type === "listing_abroad") {
+      built.push({
+        key: item.key, bucket: "week", family: item.family,
+        title: item.title, detail: item.detail, chip: item.deadline, tone: item.tone,
+        kind: "link", actionLabel: "Ouvrir l'annonce", link: item.link,
+        links: [], signals: item.signals, sort: item.waitingSince ? new Date(item.waitingSince).getTime() : now,
+      });
+      continue;
+    }
     if (item.signals.length === 0) {
       built.push({
         key: item.key, bucket: isToday(item) ? "today" : "week", family: item.family,

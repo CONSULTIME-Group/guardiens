@@ -2685,6 +2685,16 @@
           "sql": "SELECT position('rej1_choix_autre_personne' in pg_get_functiondef(to_regprocedure('public.notify_application_rejected()'))) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0238_adm29_pays_annonce.sql",
+      "description": "Lot ADM29 du 21/12/2026 : admin_work_list renvoie le pays de chaque annonce citee (annonces hors de France regroupees en une ligne)",
+      "checks": [
+        {
+          "name": "work_list_renvoie_le_pays",
+          "sql": "SELECT position('''country'', si.country' IN pg_get_functiondef('public.admin_work_list()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
