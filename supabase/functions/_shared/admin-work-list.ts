@@ -32,7 +32,7 @@ export interface PilotageSignal {
   metadata: Record<string, unknown> | null
 }
 
-export interface PilotageSit { id: string; start_date: string | null; title?: string | null; city?: string | null }
+export interface PilotageSit { id: string; start_date: string | null; title?: string | null; city?: string | null; country?: string | null }
 
 export interface HumanQueue { key: string; count: number; oldest: string | null }
 
@@ -504,7 +504,18 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
   const queues = Array.isArray(raw?.queues) ? raw!.queues! : []
 
   // Une file humaine qui porte déjà ces éléments les compte une seule fois.
-  const pilotageSignals = queuesOk ? signals.filter((s) => !QUEUE_COVERED_TYPES.has(s.signal_type)) : signals
+  // Lot ADM29 : une annonce hors de France (Essaouira, Maroc) ne se diffuse à personne : ses signaux
+  // (lieu à situer, zéro gardien touché, aucune candidature) ne sont que des effets de cette cause,
+  // ils se regroupent en une seule ligne.
+  const abroadBySit = new Map<string, PilotageSignal[]>()
+  const domestic = signals.filter((s) => {
+    const id = sitIdOf(s)
+    const country = id ? sits.get(id)?.country : null
+    if (!id || !country || country.toUpperCase() === 'FR') return true
+    abroadBySit.set(id, [...(abroadBySit.get(id) ?? []), s])
+    return false
+  })
+  const pilotageSignals = queuesOk ? domestic.filter((s) => !QUEUE_COVERED_TYPES.has(s.signal_type)) : domestic
   const pilotage = buildPilotage(pilotageSignals, sits, now)
   const items: WorkItem[] = []
 
@@ -549,6 +560,21 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
       })),
       count: l.signals.length,
       elements: elementsOf(l.signals, sits, c.link),
+    })
+  }
+
+  // Lot ADM29 : une ligne par annonce hors de France, seul vous pouvez décider (retirer ou garder).
+  for (const [sitId, arr] of abroadBySit) {
+    const sit = sits.get(sitId)
+    const label = [clean(sit?.title ?? ''), clean(sit?.city ?? '')].filter(Boolean).join(', ') || 'Annonce sans titre'
+    const oldest = oldestOfSignals(arr)
+    items.push({
+      key: `abroad:${sitId}`, family: 'vous', type: 'listing_abroad',
+      title: `Vérifier l'annonce hors de France : ${label}`,
+      detail: `Pays de l'annonce : ${sit?.country}. Guardiens couvre la France, aucun gardien ne peut la recevoir.`,
+      deadline: 'Cette semaine', tone: 'normal', action: 'Vérifier', signals: arr,
+      link: `/admin/listings?sit=${encodeURIComponent(sitId)}`, waitingSince: oldest, startDate: sit?.start_date ?? null,
+      count: 1, elements: [{ label, link: `/admin/listings?sit=${encodeURIComponent(sitId)}` }],
     })
   }
 
