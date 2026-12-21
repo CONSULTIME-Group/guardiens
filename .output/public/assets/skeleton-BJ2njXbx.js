@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-hePW80VL.js";import{t}from"./react-CuOmR4mE.js";import{t as n}from"./jsx-runtime-NZYk81nU.js";import{t as r}from"./utils-_-3Ly2n9.js";var i=e(t(),1),a=n(),o=(0,i.forwardRef)(({className:e,...t},n)=>(0,a.jsx)(`div`,{ref:n,className:r(`animate-pulse rounded-md bg-muted`,e),...t}));o.displayName=`Skeleton`;export{o as t};

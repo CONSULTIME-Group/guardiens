@@ -1,0 +1,1 @@
+var e=`/assets/spot-chat-480-BQghx2m7.webp`;export{e as t};

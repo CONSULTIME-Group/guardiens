@@ -1,0 +1,1 @@
+function e(e){return typeof e!=`string`||e.length===0?``:e.split(/([\s\-'’]+)/u).map(e=>{if(!/\p{L}/u.test(e))return e;let t=e.toLocaleLowerCase(`fr-FR`),n=e.toLocaleUpperCase(`fr-FR`);return e!==t&&e!==n?e:t.charAt(0).toLocaleUpperCase(`fr-FR`)+t.slice(1)}).join(``)}export{e as t};

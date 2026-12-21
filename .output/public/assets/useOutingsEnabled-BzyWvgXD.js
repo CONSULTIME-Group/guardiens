@@ -1,0 +1,1 @@
+import{r as e}from"./useFeatureFlag-faQaiIPM.js";import{t}from"./useAdmin-Da7nQm6h.js";import{t as n}from"./outingsFlag-B1Z4NRd5.js";function r(){let r=e(n),i=t(),a=r.enabled===!0,o=i.isAdmin===!0;return{enabled:a||o,loading:r.loading===!0||i.loading===!0,preview:!a&&o}}export{r as t};

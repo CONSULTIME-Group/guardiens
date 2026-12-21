@@ -1,0 +1,1 @@
+var e=`/assets/univers-gardes-320-BSZwtJ8M.webp`;export{e as t};

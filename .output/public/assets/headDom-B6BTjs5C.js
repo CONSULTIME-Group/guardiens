@@ -1,0 +1,1 @@
+var e=`data-dom-owned`;function t(t){t.setAttribute(e,`1`)}function n(t){if(t.hasAttribute(e)){t.remove();return}t.removeAttribute(`name`),t.removeAttribute(`property`),t.removeAttribute(`rel`),t.removeAttribute(`data-page-meta`),t.removeAttribute(`data-head-key`),t.tagName===`SCRIPT`&&t.setAttribute(`type`,`text/plain`)}export{n,t};

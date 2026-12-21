@@ -1,0 +1,1 @@
+var e=/[\u{2600}-\u{27BF}\u{1F000}-\u{1FAFF}\u{FE0F}\u{200D}\u{2705}\u{2713}\u{2714}\u{270C}]/gu;function t(t){return t?t.replace(e,``).replace(/\s+/g,` `).trim():``}export{t};

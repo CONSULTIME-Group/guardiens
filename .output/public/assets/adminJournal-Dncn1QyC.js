@@ -1,0 +1,1 @@
+import{t as e}from"./client-8U7Evg0l.js";async function t(t){try{let{data:n}=await e.auth.getUser(),r=n?.user?.id;if(!r)return{ok:!1};let{error:i}=await e.from(`admin_action_logs`).insert({admin_id:r,action:t.action,target_type:t.targetType,target_id:t.targetId,metadata:t.metadata??{}});return{ok:!i}}catch{return{ok:!1}}}export{t};

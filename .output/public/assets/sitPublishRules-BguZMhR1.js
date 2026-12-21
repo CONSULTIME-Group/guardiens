@@ -1,0 +1,1 @@
+import{r as e}from"./sit-publish-rules-CEvQ8APT.js";import{t}from"./localDate-B9RESVsC.js";var n=(n,r={})=>e(n,{...r,today:r?.today??t()});export{n as t};

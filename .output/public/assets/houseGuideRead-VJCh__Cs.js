@@ -1,0 +1,1 @@
+import{t as e}from"./client-8U7Evg0l.js";async function t(t){try{let{data:n,error:r}=await e.rpc.bind(e)(`mark_house_guide_read`,{p_property_id:t});return!r&&n===!0}catch{return!1}}export{t};

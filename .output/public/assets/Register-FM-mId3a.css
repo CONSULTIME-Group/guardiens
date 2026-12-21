@@ -1,0 +1,1 @@
+@media (width<=767px){[data-registration] [data-registration-content]{margin-bottom:var(--cookie-banner-h,0px);align-items:flex-start}}@media (width<=767px) and (height<=799px){body:has([data-registration]) [data-testid=cookie-banner][data-compact=true]>div{gap:.375rem;padding:.5rem}}

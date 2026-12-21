@@ -1,0 +1,2 @@
+function e(e){let t=e==null?``:String(e);return/^[=+\-@]/.test(t)&&(t=`'${t}`),`"${t.replace(/"/g,`""`)}"`}function t(t,n,r=`,`){return`﻿`+[t,...n].map(t=>t.map(e).join(r)).join(`
+`)}function n(e,t){let n=new Blob([e],{type:`text/csv;charset=utf-8`}),r=URL.createObjectURL(n),i=document.createElement(`a`);i.href=r,i.download=t,i.click(),URL.revokeObjectURL(r)}var r=`Données partielles, plus de 50 000 lignes sur la période`;export{t as n,n as r,r as t};

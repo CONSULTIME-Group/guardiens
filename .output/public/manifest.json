@@ -1,0 +1,73 @@
+{
+  "name": "Guardiens, garde de maison et entraide",
+  "short_name": "Guardiens",
+  "description": "Garde d'animaux, de maison et de jardin entre particuliers de confiance en France.",
+  "id": "/",
+  "scope": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#2d6a4f",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Publier une annonce",
+      "short_name": "Publier",
+      "url": "/sits/create",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Annonces en cours",
+      "short_name": "Annonces",
+      "url": "/annonces",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-narrow.jpg",
+      "sizes": "1088x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Guardiens, garde d'animaux, de maison et de jardin entre particuliers de confiance"
+    },
+    {
+      "src": "/screenshot-wide.jpg",
+      "sizes": "1920x1088",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Guardiens, garde d'animaux, de maison et de jardin entre particuliers de confiance"
+    }
+  ]
+}

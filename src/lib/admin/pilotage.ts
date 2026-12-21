@@ -25,4 +25,5 @@ export {
   type WorkItem,
   type WorkListModel,
   type WorkListRaw,
+  type WaitingLine,
 } from "../../../supabase/functions/_shared/admin-work-list.ts";

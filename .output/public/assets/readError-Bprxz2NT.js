@@ -1,0 +1,1 @@
+import{r as e}from"./dist-wxDE2WII.js";var t=`Chiffre indisponible`,n=new Set;function r(r,i){typeof console<`u`&&console.warn(`[admin] ${r}`,i),!n.has(r)&&(n.add(r),e.error(t,{description:r}))}export{r as n,t};

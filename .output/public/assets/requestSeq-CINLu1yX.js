@@ -1,0 +1,1 @@
+function e(){let e=0;return{next:()=>++e,isCurrent:t=>t===e}}function t(e){return`%${e.replace(/\\/g,`\\\\`).replace(/%/g,`\\%`).replace(/_/g,`\\_`)}%`}export{t as n,e as t};

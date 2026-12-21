@@ -1,0 +1,1 @@
+import{t as e}from"./client-8U7Evg0l.js";async function t(t,n,r){try{await e.rpc(`admin_log_message_failure`,{p_target_user_id:t,p_content:n,p_error_message:r||`Erreur inconnue`})}catch{}}export{t};

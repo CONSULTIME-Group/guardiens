@@ -1,0 +1,1 @@
+var e=`/assets/fallback-marrakech-ArQ93kRi.webp`;export{e as t};

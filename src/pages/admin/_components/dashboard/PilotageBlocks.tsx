@@ -6,6 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KpiTile } from "@/components/admin/ui";
+import { useAuth } from "@/contexts/AuthContext";
+import { waitingJournal, waitingTitle } from "@/lib/admin/waiting";
+import type { WaitingLine } from "@/lib/admin/pilotage";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { useWorkList, workListCountText, WORK_LIST_QUERY_KEY } from "@/hooks/useWorkList";
 import { isMondayInParis, technicalFamiliesText } from "@/lib/admin/overviewText";
@@ -207,6 +210,9 @@ const GestureRow = ({ g, sitMap, last, onWrite, onOwnerWrite }: {
               {closable && (
                 <li data-testid="pilotage-close"><IgnoreSignalsButton ids={g.signals.map((s) => s.id)} label="Marquer comme traité" className={CLOSE_CLASS} done /></li>
               )}
+              {closable && (
+                <li data-testid="pilotage-snooze"><SnoozeLink ids={g.signals.map((s) => s.id)} /></li>
+              )}
             </ul>
           )}
         </div>
@@ -240,6 +246,47 @@ const GestureRow = ({ g, sitMap, last, onWrite, onOwnerWrite }: {
         />
       )}
     </li>
+  );
+};
+
+/** Lot ADM23 : « Reporter » ferme la ligne et la rend muette 3 ou 7 jours. */
+const SnoozeLink = ({ ids }: { ids: string[] }) => {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const snooze = async (days: 3 | 7) => {
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_snooze_signals", { p_ids: ids, p_days: days });
+    setBusy(false);
+    if (error) { toast.error("Report impossible : la ligne reste dans la liste."); return; }
+    toast.success(`Ligne reportée de ${days} jours.`);
+    void qc.invalidateQueries({ queryKey: ["admin_dashboard_snapshot"] });
+  };
+  return (
+    <span className="inline-flex gap-x-2">
+      <button type="button" className={CLOSE_CLASS} disabled={busy} onClick={() => void snooze(3)}>Reporter 3 jours</button>
+      <button type="button" className={CLOSE_CLASS} disabled={busy} onClick={() => void snooze(7)}>7 jours</button>
+    </span>
+  );
+};
+
+/** Lot ADM23 : « En attente de réponse », les lignes dont le geste est fait. */
+const WaitingBlock = ({ waiting }: { waiting: WaitingLine[] }) => {
+  const { user } = useAuth();
+  if (waiting.length === 0) return null;
+  return (
+    <details className="rounded-2xl border border-border bg-card" data-testid="pilotage-waiting">
+      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold sm:px-5">
+        En attente de réponse ({waiting.length})
+      </summary>
+      <ul className="border-t border-border/70">
+        {waiting.map((w) => (
+          <li key={`${w.signal_type}-${w.entity_id}`} className="border-b border-border/70 px-4 py-3 last:border-b-0 sm:px-5">
+            <p className="text-[15px] text-foreground">{waitingTitle(w)}</p>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">{waitingJournal(w, user?.id)}</p>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 };
 
@@ -343,6 +390,7 @@ export const TodaySection = () => {
             const rows = gestures.filter((g) => g.bucket === bucket);
             return rows.length === 0 ? null : <GestureGroup key={bucket} bucket={bucket} rows={rows} sitMap={sitMap} onWrite={onWrite} onOwnerWrite={onOwnerWrite} />;
           })}
+          <WaitingBlock waiting={model.waiting} />
           {!membresWaiting && !model.unavailable.includes("queues") && (
             <p className="text-sm text-muted-foreground" data-testid="waiting-members">
               Tous les membres ont leur réponse.

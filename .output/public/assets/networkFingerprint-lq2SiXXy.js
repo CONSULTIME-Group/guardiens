@@ -1,0 +1,1 @@
+var e=(e,t,n)=>{let r=t;try{r=new URL(t,`https://guardiens.fr`).pathname}catch{r=t.split(/[?#]/)[0]}return r=r.replace(/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=\/|$)/gi,`/:id`),`network|${e}|${r}|${n}`};export{e as t};
