@@ -544,3 +544,33 @@ export function gesturesSentence(gestures: Gesture[]): string {
   ].filter(Boolean);
   return `${parts.join(", ")}.`;
 }
+
+/** Lot ADM32 : une annonce à diffuser dans le geste groupé. */
+export interface GroupBroadcastTarget {
+  key: string;
+  sitId: string;
+  signalId: string;
+  label: string;
+  chip: string;
+  radiusKm: number;
+}
+
+/**
+ * Lot ADM32 (maquette du lot B, « Gestes en groupe ») : les annonces sans candidature
+ * diffusables d'un geste, au rayon proposé par le signal. Restent hors du groupe : un
+ * propriétaire absent (on lui écrit d'abord) et un rayon de plus de 200 km (confirmation
+ * explicite, annonce par annonce).
+ */
+export function groupBroadcastTargets(gestures: Gesture[], clampRadius: (v: unknown) => number, needsConfirmation: (km: number) => boolean): GroupBroadcastTarget[] {
+  const flat = gestures.flatMap((g) => (g.kind === "more" ? g.children ?? [] : [g]));
+  const out: GroupBroadcastTarget[] = [];
+  for (const g of flat) {
+    if (g.kind !== "broadcast" || !g.sitId || g.ownerAbsentDays != null) continue;
+    const signal = g.signals.find((x) => x.signal_type === "no_applications") ?? g.signals[0];
+    if (!signal) continue;
+    const radiusKm = clampRadius(signal.metadata?.eligible_radius_km ?? 150);
+    if (needsConfirmation(radiusKm)) continue;
+    out.push({ key: g.key, sitId: g.sitId, signalId: signal.id, label: g.title.replace(/ : aucune candidature$/, ""), chip: g.chip, radiusKm });
+  }
+  return out;
+}
