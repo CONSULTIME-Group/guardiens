@@ -37,6 +37,7 @@ describe("ADM29, annonce hors de France", () => {
     expect(g.kind).toBe("link");
     expect(g.link).toBe(`/admin/listings?sit=${SIT}`);
     expect(g.detail).toContain("au Maroc");
+    expect(g.title).toBe("Vérifier l'annonce hors de France : Garde de la maison, Essaouira");
   });
   it("la Guadeloupe et la Polynésie française restent dans le traitement normal", () => {
     for (const c of ["GP", "PF", "FR"]) expect(build(c).gestures.some((g) => g.title.includes("hors de France"))).toBe(false);
