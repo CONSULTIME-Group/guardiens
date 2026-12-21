@@ -58,13 +58,15 @@ describe("VE-1 : une ligne, un geste", () => {
 
   it("une annonce sans candidature par ligne, rangée par date de départ", () => {
     const a = byKey("sit:a");
-    expect(a.bucket).toBe("today");
+    // Lot ADM31 : départ dans 8 jours, hors de « Aujourd'hui ».
+    expect(a.bucket).toBe("later");
     expect(a.kind).toBe("broadcast");
     expect(a.actionLabel).toBe("Diffuser l'annonce");
     expect(a.detail).toContain("2 gardiens à proximité");
     expect(a.chip).toBe("Départ dans 8 jours");
     expect(a.secondaryWrite?.userId).toBe("o-a");
-    expect(byKey("sit:b").bucket).toBe("week");
+    // Lot ADM27 : un départ à plus de 7 jours passe sous « Plus tard ».
+    expect(byKey("sit:b").bucket).toBe("later");
     const far = byKey("sit:far");
     expect(far.kind).toBe("more");
     expect(far.children?.map((c) => c.key)).toEqual(["sit:c", "sit:d"]);
@@ -81,8 +83,8 @@ describe("VE-1 : une ligne, un geste", () => {
 
   it("aujourd'hui d'abord, et la phrase de tête compte les deux temps", () => {
     const buckets = gestures.map((g) => g.bucket);
-    expect(buckets.indexOf("week")).toBeGreaterThan(buckets.lastIndexOf("today"));
-    expect(gesturesSentence(gestures)).toBe("3 gestes aujourd'hui, 2 cette semaine.");
+    expect(buckets.indexOf("later")).toBeGreaterThan(buckets.lastIndexOf("today"));
+    expect(gesturesSentence(gestures)).toBe("2 gestes aujourd'hui, 3 plus tard.");
     expect(gesturesSentence([])).toBe("Tout est à jour aujourd'hui.");
     expect(sinceLabel("2026-11-14T14:22:28Z", NOW)).toBe("Depuis hier");
   });

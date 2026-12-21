@@ -8,13 +8,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { KpiTile } from "@/components/admin/ui";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { useWorkList, workListCountText, WORK_LIST_QUERY_KEY } from "@/hooks/useWorkList";
-import { isMondayInParis, technicalFamiliesText } from "@/lib/admin/overviewText";
+import { isMondayInParis, shortDetectedAt, splitTechnical, technicalFamiliesText } from "@/lib/admin/overviewText";
 import { UNAVAILABLE_LABEL, reportAdminReadError } from "@/lib/admin/readError";
 import {
   autoBreakdown,
   hebdoBreakdown,
   unavailableSentence,
   type PilotageSignal,
+  type WorkFamily,
   type WorkItem,
 } from "@/lib/admin/pilotage";
 import { buildActionQueue } from "@/components/admin/signals/actionQueue";
@@ -22,7 +23,8 @@ import type { AdminSignalBase } from "@/components/admin/signals/signalGrouping"
 import type { SitInfo } from "@/components/admin/signals/SitSignalGroupCard";
 import { AUTO_RELANCE_TEMPLATES } from "../../../../../supabase/functions/_shared/admin-signal-config.ts";
 import { renderEntry } from "./signalEntries";
-import { applyOwnerAbsence, broadcastSitIds, buildGestures, gesturesSentence, type Gesture, type GestureWrite } from "@/lib/admin/gestures";
+import { GroupBroadcast } from "./GroupBroadcast";
+import { applyOwnerAbsence, broadcastSitIds, buildGestures, familyCounts, FAMILY_SHORT, filterGestures, gesturesSentence, type Gesture, type GestureWrite } from "@/lib/admin/gestures";
 import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
 import { ownerMessageDraft } from "@/lib/admin/ownerMessageDrafts";
 import { BroadcastSitDialog } from "@/components/admin/signals/BroadcastSitDialog";
@@ -243,10 +245,10 @@ const GestureRow = ({ g, sitMap, last, onWrite, onOwnerWrite }: {
   );
 };
 
-const BUCKET_LABELS = { today: "Aujourd'hui", week: "Cette semaine" } as const;
+const BUCKET_LABELS = { today: "Aujourd'hui", week: "Cette semaine", later: "Plus tard" } as const;
 
 const GestureGroup = ({ bucket, rows, sitMap, onWrite, onOwnerWrite }: {
-  bucket: "today" | "week";
+  bucket: "today" | "week" | "later";
   rows: Gesture[];
   sitMap: Map<string, SitInfo>;
   onWrite: (g: Gesture, w: GestureWrite, closes: boolean) => void;
@@ -263,7 +265,6 @@ const GestureGroup = ({ bucket, rows, sitMap, onWrite, onOwnerWrite }: {
 /** Question 1, suite de l'état du site : les signaux techniques, repliés. */
 export const TechnicalSignalsLine = () => {
   const { model, sitMap, loading, error } = usePilotage();
-  const [open, setOpen] = useState(false);
   if (loading) return null;
   // Lot ADM14 (lot A V10) : une lecture en échec se dit, la ligne ne disparaît pas.
   if (error || !model || model.unavailable.includes("signals")) {
@@ -274,14 +275,28 @@ export const TechnicalSignalsLine = () => {
     );
   }
   if (model.technique.length === 0) return null;
-  const k = model.technique.length;
+  const { technical, content } = splitTechnical(model.technique);
+  const oldest = content.map((c) => c.detected_at).sort()[0];
   return (
-    <div className="mt-2 rounded-xl border border-border bg-card" data-testid="pilotage-technique">
+    <>
+      {technical.length > 0 && <TechnicalLine signals={technical} sitMap={sitMap} testId="pilotage-technique"
+        text={`${technical.length} ${technical.length > 1 ? "signaux techniques ouverts" : "signal technique ouvert"} : ${technicalFamiliesText(technical)}.`} />}
+      {content.length > 0 && <TechnicalLine signals={content} sitMap={sitMap} testId="pilotage-contenu"
+        text={`${content.length} ${content.length > 1 ? "signaux de contenu ouverts" : "signal de contenu ouvert"}${oldest ? `, le plus ancien repéré le ${shortDetectedAt(oldest)}` : ""}.`} />}
+    </>
+  );
+};
+
+/** Lot ADM28 : une ligne repliée de signaux, technique ou contenu. */
+const TechnicalLine = ({ signals, sitMap, text, testId }: { signals: PilotageSignal[]; sitMap: Map<string, SitInfo>; text: string; testId: string }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-2 rounded-xl border border-border bg-card" data-testid={testId}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <p className="text-sm text-foreground">{k} {k > 1 ? "signaux techniques ouverts" : "signal technique ouvert"} : {technicalFamiliesText(model.technique)}.</p>
+        <p className="text-sm text-foreground">{text}</p>
         <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{open ? "Replier" : "Voir"}</Button>
       </div>
-      {open && <LineDetail signals={model.technique} sitMap={sitMap} />}
+      {open && <LineDetail signals={signals} sitMap={sitMap} />}
     </div>
   );
 };
@@ -293,11 +308,16 @@ export const TodaySection = () => {
   // Lot VE-6 : signaux à fermer quand le message au propriétaire est parti.
   const [ownerSignalIds, setOwnerSignalIds] = useState<string[]>([]);
   const qc = useQueryClient();
+  // Lot ADM25 : filtre par famille, une pastille active à la fois.
+  const [family, setFamily] = useState<WorkFamily | null>(null);
   const built = useMemo(() => buildGestures(model), [model]);
   const sitIds = useMemo(() => broadcastSitIds(built), [built]);
   const lastSeen = useSitOwnersLastSeen(sitIds);
   if (flagLoading) return null;
-  const gestures = applyOwnerAbsence(built, lastSeen.data);
+  const all = applyOwnerAbsence(built, lastSeen.data);
+  const counts = familyCounts(all);
+  const activeFamily = family && counts.some((c) => c.family === family) ? family : null;
+  const gestures = filterGestures(all, activeFamily);
   const membresWaiting = (model?.items ?? []).some((i) => i.family === "membres");
   const onWrite = (g: Gesture, w: GestureWrite, closes: boolean) => {
     setOwnerSignalIds([]);
@@ -322,6 +342,18 @@ export const TodaySection = () => {
         {model && <p className="text-sm text-muted-foreground" data-testid="pilotage-count">{workListCountText(gestures.length)}</p>}
       </div>
       {model && !error && <p className="text-[15px] text-foreground" data-testid="pilotage-sentence">{gesturesSentence(gestures)}</p>}
+      {model && !error && counts.length > 1 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrer par famille" data-testid="pilotage-family-filter">
+          <Button type="button" size="sm" variant={activeFamily === null ? "default" : "outline"} className="min-h-11 rounded-full" aria-pressed={activeFamily === null} onClick={() => setFamily(null)}>
+            Tout ({all.length})
+          </Button>
+          {counts.map((c) => (
+            <Button key={c.family} type="button" size="sm" variant={activeFamily === c.family ? "default" : "outline"} className="min-h-11 rounded-full" aria-pressed={activeFamily === c.family} onClick={() => setFamily(c.family)}>
+              {FAMILY_SHORT[c.family]} ({c.count})
+            </Button>
+          ))}
+        </div>
+      )}
 
       {!flagEnabled && (
         <p className="text-sm text-foreground" data-testid="signals-disabled">
@@ -339,7 +371,8 @@ export const TodaySection = () => {
           {model.unavailable.length > 0 && (
             <p className="text-sm font-semibold text-destructive" data-testid="pilotage-unavailable">{unavailableSentence(model.unavailable)}</p>
           )}
-          {(["today", "week"] as const).map((bucket) => {
+          <GroupBroadcast gestures={gestures} />
+          {(["today", "week", "later"] as const).map((bucket) => {
             const rows = gestures.filter((g) => g.bucket === bucket);
             return rows.length === 0 ? null : <GestureGroup key={bucket} bucket={bucket} rows={rows} sitMap={sitMap} onWrite={onWrite} onOwnerWrite={onOwnerWrite} />;
           })}

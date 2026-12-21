@@ -16,6 +16,7 @@ import {
   type WorkFamily,
   type WorkItem,
   type WorkListModel,
+  WORK_FAMILY_ORDER,
 } from "./pilotage";
 import { elementLinkOf, workCopy } from "../../../supabase/functions/_shared/admin-work-list.ts";
 import { daysUntilStart, SIGNAL_TYPES, SIT_ACTION_PRIORITY } from "../../../supabase/functions/_shared/admin-signal-config.ts";
@@ -23,7 +24,7 @@ import type { MemberDraftTopic } from "./memberMessageDrafts";
 import { ownerAbsenceLabel, ownerAbsentDays } from "./ownerAbsence";
 
 export type GestureKind = "write" | "broadcast" | "card" | "link" | "more";
-export type GestureBucket = "today" | "week";
+export type GestureBucket = "today" | "week" | "later";
 
 export interface GestureWrite {
   userId: string;
@@ -99,6 +100,24 @@ const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
 const clean = (s: string) => s.replace(/[\u2014\u2013]/g, ",").replace(/\s+/g, " ").trim();
 const profileOf = (s: PilotageSignal) => str(s.metadata?.profile_id) || (s.entity_type === "profile" ? str(s.entity_id) : "");
 const isToday = (i: WorkItem) => i.tone !== "normal" || i.deadline.startsWith("Aujourd") || i.deadline.startsWith("Avant");
+/** Lot ADM24 : une candidature restée sans réponse 14 jours remonte dans « Aujourd'hui », même loin du départ. */
+export const UNANSWERED_APPLICATION_DAYS = 2 * 7;
+/** Lot ADM31 : « Aujourd'hui » porte les départs dans les 3 jours (72 h). */
+export const TODAY_DEPARTURE_DAYS = 3;
+
+/** Jours sans réponse de la plus ancienne candidature d'une ligne : âge relevé à la détection plus le temps écoulé depuis. */
+export function unansweredDays(signals: PilotageSignal[], now: number): number {
+  let max = 0;
+  for (const s of signals) {
+    if (s.signal_type !== "pending_application") continue;
+    const hours = Number(s.metadata?.hours_since_created);
+    const seen = new Date(s.detected_at).getTime();
+    if (!Number.isFinite(hours) || Number.isNaN(seen)) continue;
+    max = Math.max(max, Math.floor((hours * 3_600_000 + Math.max(0, now - seen)) / DAY));
+  }
+  return max;
+}
+
 const toneRank = (t: DeadlineTone) => (t === "urgent" ? 0 : t === "late" ? 1 : 2);
 const ROLE: Record<string, string> = { owner: "propriétaire", sitter: "gardien", both: "membre" };
 const PAGE: Record<string, string> = {
@@ -113,10 +132,23 @@ const longDay = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
 };
-const dayMonth = (iso: string) => {
+/** Lot ADM26 : « 1 janvier » s'écrit « 1er janvier ». */
+export const dayMonth = (iso: string) => {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" }).replace(/^1 /, "1er ");
 };
+
+/**
+ * Lot ADM26 : un prénom ou une ville saisi en capitales (« PAULINE ») ou tout en
+ * minuscules (« claudia cano », « barjols ») s'affiche avec ses majuscules ;
+ * une saisie déjà mêlée (« Jean-Pierre », « Saint-Cyr ») reste telle quelle.
+ */
+export function properName(raw: string): string {
+  const v = raw.trim();
+  if (!v || (v !== v.toUpperCase() && v !== v.toLowerCase())) return v;
+  const small = new Set(["de", "du", "des", "la", "le", "les", "sur", "sous", "en", "au", "aux", "et", "d", "l"]);
+  return v.toLowerCase().replace(/[\p{L}]+/gu, (w, i: number) => (i > 0 && small.has(w) ? w : w[0].toUpperCase() + w.slice(1)));
+}
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** « Aujourd'hui », « Depuis hier », « Depuis 4 jours ». */
@@ -131,7 +163,7 @@ function almaGesture(profileId: string, signals: PilotageSignal[], family: WorkF
   const types = new Set(signals.map((s) => s.signal_type));
   const meta = signals.map((s) => s.metadata ?? {});
   const pick = (k: string) => meta.map((m) => str(m[k])).find(Boolean) ?? "";
-  const first = pick("first_name");
+  const first = properName(pick("first_name"));
   const role = ROLE[pick("role")] ?? "";
   const city = pick("city");
   const messages = meta.flatMap((m) => (Array.isArray(m.messages) ? (m.messages as { text?: string; bug_item?: string; page_path?: string }[]) : []));
@@ -171,7 +203,7 @@ function noApplicationGesture(sitId: string, signals: PilotageSignal[], model: W
   const m = signals[0].metadata ?? {};
   const sit = model.sits.get(sitId);
   const title = clean(str(sit?.title) || str(m.sit_title) || "Annonce sans titre");
-  const city = str(sit?.city) || str(m.sit_city) || str(m.city);
+  const city = properName(str(sit?.city) || str(m.sit_city) || str(m.city));
   const start = str(sit?.start_date) || str(m.start_date);
   const days = start ? daysUntilStart(start, now) : null;
   const eligible = Number(m.eligible_sitters_count ?? 0) || 0;
@@ -222,7 +254,7 @@ const LINE_TITLES: Record<string, string> = {
   owner_missing_coordinates: "Corriger le lieu du propriétaire à situer sur la carte",
 };
 
-const bucketRank = (b: GestureBucket) => (b === "today" ? 0 : 1);
+const bucketRank = (b: GestureBucket) => (b === "today" ? 0 : b === "week" ? 1 : 2);
 const byUrgency = (a: Gesture, b: Gesture) => bucketRank(a.bucket) - bucketRank(b.bucket) || toneRank(a.tone) - toneRank(b.tone) || a.sort - b.sort;
 const sentence = (s: string) => (/[.!?…]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 
@@ -295,7 +327,7 @@ function withOwnerWrite(g: Gesture, model: WorkListModel): Gesture {
   if (!g.sitId || g.kind !== "card" || !g.type || !OWNER_WRITE_TYPES.has(g.type)) return g;
   const withOwner = g.signals.find((s) => str(s.metadata?.owner_id));
   if (!withOwner) return g;
-  const first = g.signals.map((s) => str(s.metadata?.owner_first_name)).find(Boolean) ?? "";
+  const first = properName(g.signals.map((s) => str(s.metadata?.owner_first_name)).find(Boolean) ?? "");
   const sit = model.sits.get(g.sitId);
   const meta = (k: string) => g.signals.map((s) => str(s.metadata?.[k])).find(Boolean) ?? "";
   return {
@@ -345,6 +377,16 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
   const alma = new Map<string, { signals: PilotageSignal[]; family: WorkFamily; today: boolean }>();
 
   for (const item of model.items) {
+    // Lot ADM29 : annonce hors de France, le bouton ouvre l'annonce, « Marquer comme traité » ferme ses signaux.
+    if (item.type === "listing_abroad") {
+      built.push({
+        key: item.key, bucket: "week", family: item.family,
+        title: item.title, detail: item.detail, chip: item.deadline, tone: item.tone,
+        kind: "link", actionLabel: "Ouvrir l'annonce", link: item.link,
+        links: [], signals: item.signals, sort: item.waitingSince ? new Date(item.waitingSince).getTime() : now,
+      });
+      continue;
+    }
     if (item.signals.length === 0) {
       built.push({
         key: item.key, bucket: isToday(item) ? "today" : "week", family: item.family,
@@ -376,12 +418,12 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
       const m = signals[0].metadata ?? {};
       const sit = sitId ? model.sits.get(sitId) : undefined;
       const label = sitId
-        ? sitLabel(str(sit?.title) || str(m.sit_title), str(sit?.city) || str(m.city))
-        : clean(str(m.first_name) || str(m.title) || str(m.excerpt));
+        ? sitLabel(str(sit?.title) || str(m.sit_title), properName(str(sit?.city) || str(m.city)))
+        : clean(properName(str(m.first_name)) || str(m.title) || str(m.excerpt));
       const single = groups.size === 1;
       const own = elementLinkOf(signals[0]);
       const profile = profileOf(signals[0]);
-      const first = str(m.first_name);
+      const first = properName(str(m.first_name));
       // Lot VE-5 : meilleur gardien endormi, le bouton écrit ; le boost reste sous « Autres gestes ».
       if (item.type === "dormant_top_sitter" && profile) {
         const quiet = Number(m.days_since_last_application ?? 0) || 0;
@@ -397,12 +439,26 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
         });
         continue;
       }
+      const stale = item.type === "pending_application" ? unansweredDays(signals, now) : 0;
+      const overdue = stale >= UNANSWERED_APPLICATION_DAYS;
+      // Lot ADM27 : un brouillon dit son âge et sa date de départ (la liste ne porte que les départs sous 7 jours,
+      // la garde commencée est déjà écartée en amont par la règle ADM1).
+      let draftDetail = "";
+      if (item.type === "stale_draft") {
+        const start = str(sit?.start_date) || str(m.start_date);
+        const toStart = start ? daysUntilStart(start, now) : null;
+        const age = Number(m.days_since_created ?? 0) || 0;
+        draftDetail = [
+          age > 0 ? `Brouillon créé il y a ${age} ${age > 1 ? "jours" : "jour"}.` : "",
+          start && toStart !== null ? `Départ le ${dayMonth(start)}, ${departureLabel(toStart)}.` : "",
+        ].filter(Boolean).join(" ");
+      }
       built.push({
-        key: `${item.key}:${key}`, bucket: isToday(item) ? "today" : "week", family: item.family,
+        key: `${item.key}:${key}`, bucket: isToday(item) || overdue ? "today" : "week", family: item.family,
         sitId: sitId ?? undefined, type: item.type,
         title: LINE_TITLES[item.type] ?? (single ? item.title : workCopy(item.type).title(1)),
-        detail: [label, single ? item.detail : ""].filter(Boolean).map(sentence).join(" "),
-        chip: item.deadline, tone: item.tone, kind: "card", actionLabel: item.action || "Traiter",
+        detail: [label, draftDetail || (single ? item.detail : "")].filter(Boolean).map(sentence).join(" "),
+        chip: overdue ? `Sans réponse depuis ${stale} jours` : item.deadline, tone: overdue && item.tone === "normal" ? "late" : item.tone, kind: "card", actionLabel: item.action || "Traiter",
         links: own ? [{ label: sitId ? "L'annonce" : "Sa fiche", to: own }] : [],
         signals, sort: new Date(signals[0].detected_at).getTime(),
         // Lot VE-5 : compte à examiner, un mot de bienvenue en second geste.
@@ -426,7 +482,7 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
     far.sort((a, b) => a.sort - b.sort);
     const cities = far.map((g) => g.title.replace(/ : aucune candidature$/, "")).slice(0, 6);
     out.push({
-      key: "sit:far", bucket: "week", family: far[0].family,
+      key: "sit:far", bucket: "later", family: far[0].family,
       title: `${far.length} autres annonces sans candidature`,
       detail: `Départs ${far[0].chip.replace(/^Départ /, "")} et au-delà : ${cities.join(" · ")}${far.length > cities.length ? "…" : ""}.`,
       chip: `${far[0].chip} et plus`, tone: "normal", kind: "more", actionLabel: `Afficher les ${far.length}`,
@@ -434,15 +490,87 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
     });
   }
 
-  return out.sort(byUrgency);
+  // Lot ADM31 (décision de Jérémie, maquette du lot B) : « Aujourd'hui » ne garde que les départs sous 72 h,
+  // pour les lignes d'annonce ; les alertes du site, les membres qui attendent et les candidatures sans réponse
+  // depuis 14 jours y restent. Une annonce qui part plus tard passe sous « Cette semaine ».
+  const startOfGesture = (g: Gesture): string => {
+    const fromSit = g.sitId ? str(model.sits.get(g.sitId)?.start_date) : "";
+    return fromSit || g.signals.map((x) => str(x.metadata?.start_date)).find(Boolean) || "";
+  };
+  const narrowed = out.map((g) => {
+    // Une ligne sans annonce (membre qui attend, Alma) garde sa place : décision VE-1.
+    if (g.bucket !== "today" || !g.sitId || g.family === "site" || g.chip.startsWith("Sans réponse depuis")) return g;
+    const d = daysUntilStart(startOfGesture(g), now);
+    if (d !== null && d <= TODAY_DEPARTURE_DAYS) return g;
+    // L'échéance dit le départ, la couleur d'urgence reste à « Aujourd'hui ».
+    return { ...g, bucket: "week" as const, daysToStart: g.daysToStart ?? d, tone: "normal" as const, chip: d !== null ? `Départ ${departureLabel(d)}` : g.chip };
+  });
+  // Lot ADM27 : « Cette semaine » ne garde que ce qui part sous 7 jours ou n'a pas de date ; le reste passe sous « Plus tard ».
+  const dated = narrowed.map((g) => (g.bucket === "week" && g.daysToStart != null && g.daysToStart > 7 ? { ...g, bucket: "later" as const } : g));
+  return dated.sort(byUrgency);
+}
+
+/** Lot ADM25 : nom court d'une famille, pour les pastilles du filtre. */
+export const FAMILY_SHORT: Record<WorkFamily, string> = {
+  site: "Site",
+  depart: "Départs",
+  membres: "Membres",
+  vous: "À trancher",
+  relances: "Relances",
+};
+
+/** Lot ADM25 : filtre de la liste par famille de geste ; null garde tout. */
+export function filterGestures(gestures: Gesture[], family: WorkFamily | null): Gesture[] {
+  return family ? gestures.filter((g) => g.family === family) : gestures;
+}
+
+/** Lot ADM25 : familles présentes dans la liste, dans l'ordre d'affichage, avec leur nombre de lignes. */
+export function familyCounts(gestures: Gesture[]): { family: WorkFamily; count: number }[] {
+  return WORK_FAMILY_ORDER
+    .map((family) => ({ family, count: gestures.filter((g) => g.family === family).length }))
+    .filter((f) => f.count > 0);
 }
 
 /** « 3 gestes aujourd'hui, 2 cette semaine. » */
 export function gesturesSentence(gestures: Gesture[]): string {
-  const today = gestures.filter((g) => g.bucket === "today").length;
-  const week = gestures.length - today;
   if (gestures.length === 0) return "Tout est à jour aujourd'hui.";
-  const t = `${today} ${today > 1 ? "gestes" : "geste"} aujourd'hui`;
-  const w = `${week} cette semaine`;
-  return today > 0 && week > 0 ? `${t}, ${w}.` : today > 0 ? `${t}.` : `${week} ${week > 1 ? "gestes" : "geste"} cette semaine.`;
+  const today = gestures.filter((g) => g.bucket === "today").length;
+  const later = gestures.filter((g) => g.bucket === "later").length;
+  const week = gestures.length - today - later;
+  const parts = [
+    today > 0 ? `${today} ${today > 1 ? "gestes" : "geste"} aujourd'hui` : "",
+    week > 0 ? (today > 0 ? `${week} cette semaine` : `${week} ${week > 1 ? "gestes" : "geste"} cette semaine`) : "",
+    later > 0 ? (today + week > 0 ? `${later} plus tard` : `${later} ${later > 1 ? "gestes" : "geste"} plus tard`) : "",
+  ].filter(Boolean);
+  return `${parts.join(", ")}.`;
+}
+
+/** Lot ADM32 : une annonce à diffuser dans le geste groupé. */
+export interface GroupBroadcastTarget {
+  key: string;
+  sitId: string;
+  signalId: string;
+  label: string;
+  chip: string;
+  radiusKm: number;
+}
+
+/**
+ * Lot ADM32 (maquette du lot B, « Gestes en groupe ») : les annonces sans candidature
+ * diffusables d'un geste, au rayon proposé par le signal. Restent hors du groupe : un
+ * propriétaire absent (on lui écrit d'abord) et un rayon de plus de 200 km (confirmation
+ * explicite, annonce par annonce).
+ */
+export function groupBroadcastTargets(gestures: Gesture[], clampRadius: (v: unknown) => number, needsConfirmation: (km: number) => boolean): GroupBroadcastTarget[] {
+  const flat = gestures.flatMap((g) => (g.kind === "more" ? g.children ?? [] : [g]));
+  const out: GroupBroadcastTarget[] = [];
+  for (const g of flat) {
+    if (g.kind !== "broadcast" || !g.sitId || g.ownerAbsentDays != null) continue;
+    const signal = g.signals.find((x) => x.signal_type === "no_applications") ?? g.signals[0];
+    if (!signal) continue;
+    const radiusKm = clampRadius(signal.metadata?.eligible_radius_km ?? 150);
+    if (needsConfirmation(radiusKm)) continue;
+    out.push({ key: g.key, sitId: g.sitId, signalId: signal.id, label: g.title.replace(/ : aucune candidature$/, ""), chip: g.chip, radiusKm });
+  }
+  return out;
 }

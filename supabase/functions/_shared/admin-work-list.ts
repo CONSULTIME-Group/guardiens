@@ -32,7 +32,7 @@ export interface PilotageSignal {
   metadata: Record<string, unknown> | null
 }
 
-export interface PilotageSit { id: string; start_date: string | null; title?: string | null; city?: string | null }
+export interface PilotageSit { id: string; start_date: string | null; title?: string | null; city?: string | null; country?: string | null }
 
 export interface HumanQueue { key: string; count: number; oldest: string | null }
 
@@ -493,6 +493,21 @@ const minDate = (arr: (string | null | undefined)[]) =>
  * familles (WORK_FAMILY_ORDER). Même résultat pour la vue d'ensemble et
  * pour l'email du matin.
  */
+/** Lot ADM29 : codes pays de la France, métropole et outre-mer. */
+export const FRENCH_COUNTRY_CODES = new Set(['FR', 'GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF', 'WF', 'PF', 'NC'])
+
+/** « au Maroc » : le pays d'une annonce en mots, le code ISO à défaut. */
+export function countryName(code: string): string {
+  const c = code.toUpperCase()
+  const known: Record<string, string> = { MA: 'au Maroc', TN: 'en Tunisie', US: 'aux États-Unis', CA: 'au Canada', CL: 'au Chili', BE: 'en Belgique', CH: 'en Suisse', ES: 'en Espagne', IT: 'en Italie', PT: 'au Portugal' }
+  if (known[c]) return known[c]
+  try {
+    const name = new Intl.DisplayNames(['fr'], { type: 'region' }).of(c)
+    if (name && name !== c) return `dans le pays ${name}`
+  } catch { /* code inconnu */ }
+  return `dans le pays ${c}`
+}
+
 export function buildWorkList(raw: WorkListRaw | null | undefined, now: number = Date.now()): WorkListModel {
   const sources = raw?.sources ?? {}
   const unavailable = WORK_SOURCES.filter((k) => sources[k] === false)
@@ -504,7 +519,20 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
   const queues = Array.isArray(raw?.queues) ? raw!.queues! : []
 
   // Une file humaine qui porte déjà ces éléments les compte une seule fois.
-  const pilotageSignals = queuesOk ? signals.filter((s) => !QUEUE_COVERED_TYPES.has(s.signal_type)) : signals
+  // Lot ADM29 : une annonce hors de France (Essaouira, Maroc) ne se diffuse à personne : ses signaux
+  // (lieu à situer, zéro gardien touché, aucune candidature) ne sont que des effets de cette cause,
+  // ils se regroupent en une seule ligne.
+  // Relecture du 21/12 : la base compte aussi des annonces en Guadeloupe (GP) et en Polynésie
+  // française (PF), territoires français, qui restent dans le traitement normal.
+  const abroadBySit = new Map<string, PilotageSignal[]>()
+  const domestic = signals.filter((s) => {
+    const id = sitIdOf(s)
+    const country = id ? sits.get(id)?.country : null
+    if (!id || !country || FRENCH_COUNTRY_CODES.has(country.toUpperCase())) return true
+    abroadBySit.set(id, [...(abroadBySit.get(id) ?? []), s])
+    return false
+  })
+  const pilotageSignals = queuesOk ? domestic.filter((s) => !QUEUE_COVERED_TYPES.has(s.signal_type)) : domestic
   const pilotage = buildPilotage(pilotageSignals, sits, now)
   const items: WorkItem[] = []
 
@@ -549,6 +577,21 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
       })),
       count: l.signals.length,
       elements: elementsOf(l.signals, sits, c.link),
+    })
+  }
+
+  // Lot ADM29 : une ligne par annonce hors de France, seul vous pouvez décider (retirer ou garder).
+  for (const [sitId, arr] of abroadBySit) {
+    const sit = sits.get(sitId)
+    const label = [clean(sit?.title ?? ''), clean(sit?.city ?? '')].filter(Boolean).join(', ') || 'Annonce sans titre'
+    const oldest = oldestOfSignals(arr)
+    items.push({
+      key: `abroad:${sitId}`, family: 'vous', type: 'listing_abroad',
+      title: `Vérifier l'annonce hors de France : ${label}`,
+      detail: `Annonce située ${countryName(sit?.country ?? '')}, hors de la zone de Guardiens : à retirer ou à voir avec le propriétaire.`,
+      deadline: 'Cette semaine', tone: 'normal', action: 'Vérifier', signals: arr,
+      link: `/admin/listings?sit=${encodeURIComponent(sitId)}`, waitingSince: oldest, startDate: sit?.start_date ?? null,
+      count: 1, elements: [{ label, link: `/admin/listings?sit=${encodeURIComponent(sitId)}` }],
     })
   }
 
