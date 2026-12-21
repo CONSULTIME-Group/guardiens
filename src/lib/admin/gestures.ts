@@ -16,6 +16,7 @@ import {
   type WorkFamily,
   type WorkItem,
   type WorkListModel,
+  WORK_FAMILY_ORDER,
 } from "./pilotage";
 import { elementLinkOf, workCopy } from "../../../supabase/functions/_shared/admin-work-list.ts";
 import { daysUntilStart, SIGNAL_TYPES, SIT_ACTION_PRIORITY } from "../../../supabase/functions/_shared/admin-signal-config.ts";
@@ -453,6 +454,27 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
   }
 
   return out.sort(byUrgency);
+}
+
+/** Lot ADM25 : nom court d'une famille, pour les pastilles du filtre. */
+export const FAMILY_SHORT: Record<WorkFamily, string> = {
+  site: "Site",
+  depart: "Départs",
+  membres: "Membres",
+  vous: "À trancher",
+  relances: "Relances",
+};
+
+/** Lot ADM25 : filtre de la liste par famille de geste ; null garde tout. */
+export function filterGestures(gestures: Gesture[], family: WorkFamily | null): Gesture[] {
+  return family ? gestures.filter((g) => g.family === family) : gestures;
+}
+
+/** Lot ADM25 : familles présentes dans la liste, dans l'ordre d'affichage, avec leur nombre de lignes. */
+export function familyCounts(gestures: Gesture[]): { family: WorkFamily; count: number }[] {
+  return WORK_FAMILY_ORDER
+    .map((family) => ({ family, count: gestures.filter((g) => g.family === family).length }))
+    .filter((f) => f.count > 0);
 }
 
 /** « 3 gestes aujourd'hui, 2 cette semaine. » */
