@@ -1,1 +1,0 @@
-function e(e,t){return!t||t<=0?null:e/t}function t(t,n){let r=e(t,n);return r===null?null:Math.round(r*1e3)/10}function n(e,n){let r=t(e,n);return r===null?`·`:`${r.toLocaleString(`fr-FR`,{maximumFractionDigits:1})} %`}export{t as n,n as t};

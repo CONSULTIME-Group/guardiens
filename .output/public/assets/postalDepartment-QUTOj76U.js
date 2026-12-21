@@ -1,1 +1,0 @@
-function e(e){let t=(e??``).trim();return t===``?null:t.startsWith(`97`)||t.startsWith(`98`)?t.slice(0,3):t.slice(0,2)}function t(t,n){let r=e(t),i=(n??``).trim().toUpperCase();return r===null||i===``||r===i||r===`20`&&(i===`2A`||i===`2B`)}export{t as n,e as t};

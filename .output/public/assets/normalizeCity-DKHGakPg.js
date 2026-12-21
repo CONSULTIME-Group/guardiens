@@ -1,1 +1,0 @@
-var e=e=>e.replace(/\([^)]*\)/g,` `).replace(/[()]/g,` `).replace(/\b\d{5}\b/g,` `),t=t=>e(t).replace(/\s+/g,` `).trim();export{e as n,t};
