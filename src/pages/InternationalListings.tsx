@@ -5,15 +5,13 @@
 // recherche vit dans l'adresse (copier, recharger, retour arrière).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { publicSitPeriod } from "@/lib/publicOpenSits";
-import MapErrorBoundary from "@/components/shared/MapErrorBoundary";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { Globe2, MapPin, X } from "lucide-react";
 import { useTranslation } from "@/i18n/react";
-import "leaflet/dist/leaflet.css";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
-import { LeafletUnmountGuard } from "@/components/shared/LeafletUnmountGuard";
-import L from "leaflet";
+// Lot ERRFIX du 21/12/2026 : Leaflet hors de la page (il lit window dès son import et
+// faisait échouer le rendu serveur), carte chargée dans le navigateur seulement.
+import IntlListingsMapLazy, { type IntlMapPoint, type IntlPt } from "@/components/search/IntlListingsMapLazy";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +20,7 @@ import DestinationCountrySelect from "@/components/search/DestinationCountrySele
 import { geocodeCity } from "@/lib/geocode";
 import { getCountryName, isValidCountryCode } from "@/lib/countries";
 import { communeDeptFromCoords, checkGeocodedPoint, pointUsable } from "@/lib/sitSearchRules";
-import { fromPhoton, computeMapViewport, type PlaceSuggestion } from "@/lib/sitterSearch";
+import { fromPhoton, type PlaceSuggestion } from "@/lib/sitterSearch";
 import {
   fetchIntlOpenSits,
   intlCountryCounts,
@@ -42,7 +40,6 @@ import {
   DEST_ABROAD,
   type IntlSit,
 } from "@/lib/intlSitSearch";
-import { MAP_TILE_WORLD_URL, MAP_TILE_WORLD_ATTRIBUTION, MAP_TILE_WORLD_MAX_ZOOM } from "@/lib/mapTiles";
 import fallbackMarrakech from "@/assets/fallback-marrakech.webp";
 // Lot Z2 (A-12) : liste issue de fetchIntlOpenSits, annonces publiées seulement.
 import { STARTED_SIT_NOTICE, isStartedOpenSit } from "@/lib/sitStarted";
@@ -51,52 +48,8 @@ const CANONICAL = "https://guardiens.fr/annonces/international";
 const RADII = [25, 50, 100, 200];
 const SPECIES = SPECIES_LABELS;
 
-const pinIcon = L.divIcon({
-  className: "",
-  iconSize: [30, 30],
-  iconAnchor: [15, 15],
-  html: `<span style="display:block;width:30px;height:30px;border-radius:9999px;background:hsl(var(--primary));border:3px solid hsl(var(--background));box-shadow:0 8px 20px hsl(var(--foreground) / .22);"></span>`,
-});
-
-type Pt = { lat: number; lng: number };
-
-function FitView({ bounds, center, zoom }: { bounds: Array<[number, number]> | null; center: [number, number]; zoom: number }) {
-  const map = useMap();
-  useEffect(() => {
-    if (bounds && bounds.length >= 2) map.fitBounds(bounds, { padding: [34, 34], maxZoom: 10 });
-    else map.setView(center, zoom, { animate: false });
-  }, [map, bounds, center, zoom]);
-  return null;
-}
-
-type MapPoint = Pt & { id: string; title: string; place: string; href: string };
-function IntlMap({ points, country, center }: { points: MapPoint[]; country: string | null; center: Pt | null }) {
-  const vp = computeMapViewport({ country, center, points });
-  // Clé = recherche courante : la carte est recréée, aucun ancien repère ni cadrage.
-  const key = `${country ?? "all"}|${center ? `${center.lat},${center.lng}` : "-"}|${points.map((p) => p.id).join(",")}`;
-  return (
-    <div className="rounded-2xl overflow-hidden border border-border bg-card shadow-sm h-[320px] md:h-[420px]">
-      <MapErrorBoundary>
-        <MapContainer key={key} center={vp.center} zoom={vp.zoom} className="h-full w-full" scrollWheelZoom={false}>
-          <LeafletUnmountGuard />
-          <FitView bounds={vp.bounds} center={vp.center} zoom={vp.zoom} />
-          <TileLayer url={MAP_TILE_WORLD_URL} attribution={MAP_TILE_WORLD_ATTRIBUTION} maxZoom={MAP_TILE_WORLD_MAX_ZOOM} />
-          {points.map((p) => (
-            <Marker key={p.id} position={[p.lat, p.lng]} icon={pinIcon} title={p.title}>
-              <Popup>
-                <div className="space-y-1">
-                  <p className="font-medium text-foreground">{p.title}</p>
-                  <p className="text-xs text-muted-foreground">{p.place}</p>
-                  <Link to={p.href} className="text-xs font-semibold text-primary">Voir l'annonce</Link>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
-        </MapContainer>
-      </MapErrorBoundary>
-    </div>
-  );
-}
+type Pt = IntlPt;
+type MapPoint = IntlMapPoint;
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -487,7 +440,7 @@ export default function InternationalListings() {
 
               {view === "carte" && (
                 <>
-                  <IntlMap points={mapPoints} country={country} center={city ? cityCenter : null} />
+                  <IntlListingsMapLazy points={mapPoints} country={country} center={city ? cityCenter : null} />
                   <p className="text-xs text-muted-foreground">
                     {pointsPending ? "Placement des annonces sur la carte…" : `${located} annonce${located > 1 ? "s" : ""} située${located > 1 ? "s" : ""} sur ${sorted.length}${sorted.length - located > 0 ? `, ${sorted.length - located} lieu${sorted.length - located > 1 ? "x" : ""} à préciser` : ""}. Positions approximatives à l'échelle de la commune.`}
                   </p>

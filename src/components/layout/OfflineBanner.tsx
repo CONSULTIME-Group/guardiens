@@ -4,9 +4,15 @@ import { useTranslation } from "@/i18n/react";
 
 const OfflineBanner = () => {
   const { t } = useTranslation();
-  const [offline, setOffline] = useState(typeof navigator !== "undefined" && navigator.onLine === false);
+  // Lot ERRFIX du 21/12/2026 : le serveur ne connaît pas l'état du réseau du
+  // visiteur. Lu ici à l'initialisation, navigator.onLine donnait un bandeau que
+  // le HTML du serveur n'a pas (React #418 pour tout visiteur hors ligne, robots
+  // compris) : on part de « en ligne », comme le serveur, et on lit l'état réel
+  // une fois la page hydratée.
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
+    if (navigator.onLine === false) setOffline(true);
     const goOffline = () => setOffline(true);
     const goOnline = () => setOffline(false);
     window.addEventListener("offline", goOffline);

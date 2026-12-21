@@ -8,8 +8,12 @@ const WINDOW_MS = 60_000;
 
 // Lot F2 : « _result.default » et « reading 'default' » sont la signature d'un
 // React.lazy dont l'import a été résolu à vide par Vite après vite:preloadError.
+// Lot ERRFIX du 21/12/2026 : même signature côté routeur. Un composant de route
+// découpé par TanStack (lazyRouteComponent) lit module[« component »] (ou
+// errorComponent, notFoundComponent, pendingComponent) sur l'import résolu à vide :
+// « Cannot read properties of undefined (reading 'component') ».
 const STALE_RE =
-  /dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|Unable to preload CSS|_result\.default|reading 'default'\)/i;
+  /dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|Unable to preload CSS|_result\.default|reading '(?:default|component|errorComponent|notFoundComponent|pendingComponent)'\)/i;
 
 export const isStaleChunkError = (error: unknown): boolean => {
   const message = error instanceof Error ? error.message : String(error ?? "");
@@ -25,6 +29,19 @@ export const reloadOnceForStaleChunk = (): boolean => {
   } catch {
     return false; // sans stockage, aucun garde-fou anti-boucle : on ne recharge pas
   }
+  reloadInFlight = true;
   window.location.reload();
   return true;
 };
+
+let reloadInFlight = false;
+
+/**
+ * Vrai quand cette page a déjà demandé son rechargement pour un fichier d'une version
+ * remplacée. Entre vite:preloadError (qui recharge) et le départ de la page, l'import
+ * résolu à vide fait encore tomber le rendu : ces erreurs ne sont pas journalisées.
+ */
+export const staleReloadInFlight = (): boolean => reloadInFlight;
+
+/** Erreur d'un fichier périmé dont le rechargement est déjà parti : rien à journaliser. */
+export const isStaleChunkNoise = (error: unknown): boolean => reloadInFlight && isStaleChunkError(error);
