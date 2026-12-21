@@ -244,10 +244,10 @@ const GestureRow = ({ g, sitMap, last, onWrite, onOwnerWrite }: {
   );
 };
 
-const BUCKET_LABELS = { today: "Aujourd'hui", week: "Cette semaine" } as const;
+const BUCKET_LABELS = { today: "Aujourd'hui", week: "Cette semaine", later: "Plus tard" } as const;
 
 const GestureGroup = ({ bucket, rows, sitMap, onWrite, onOwnerWrite }: {
-  bucket: "today" | "week";
+  bucket: "today" | "week" | "later";
   rows: Gesture[];
   sitMap: Map<string, SitInfo>;
   onWrite: (g: Gesture, w: GestureWrite, closes: boolean) => void;
@@ -357,7 +357,7 @@ export const TodaySection = () => {
           {model.unavailable.length > 0 && (
             <p className="text-sm font-semibold text-destructive" data-testid="pilotage-unavailable">{unavailableSentence(model.unavailable)}</p>
           )}
-          {(["today", "week"] as const).map((bucket) => {
+          {(["today", "week", "later"] as const).map((bucket) => {
             const rows = gestures.filter((g) => g.bucket === bucket);
             return rows.length === 0 ? null : <GestureGroup key={bucket} bucket={bucket} rows={rows} sitMap={sitMap} onWrite={onWrite} onOwnerWrite={onOwnerWrite} />;
           })}
