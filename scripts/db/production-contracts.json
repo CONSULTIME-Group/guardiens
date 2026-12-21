@@ -2685,6 +2685,16 @@
           "sql": "SELECT position('rej1_choix_autre_personne' in pg_get_functiondef(to_regprocedure('public.notify_application_rejected()'))) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0236_adm22_cron_suspects_retire.sql",
+      "description": "Lot ADM22 du 21/12/2026 : admin_cron_health ne suit plus nudge-suspicious-accounts, tâche retirée le 08/12 (SUSP1)",
+      "checks": [
+        {
+          "name": "tache_retiree_non_suivie",
+          "sql": "SELECT position('nudge-suspicious-accounts' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) = 0 AS ok"
+        }
+      ]
     }
   ]
 }
