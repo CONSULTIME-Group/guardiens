@@ -1,1 +1,0 @@
-import{r as e}from"./normalize-kKqT1mEY.js";var t=(t,n)=>`/races/${t}-${e(n)}`;export{t};

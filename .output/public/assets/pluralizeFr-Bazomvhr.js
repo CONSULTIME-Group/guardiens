@@ -1,1 +1,0 @@
-var e=/al$/i,t=/[sxz]$/i,n=(n,r)=>r<=1||t.test(n)?n:e.test(n)?`${n.slice(0,-2)}aux`:`${n}s`,r=(e,t)=>`${e} ${t.split(` `).map(t=>n(t,e)).join(` `)}`;export{r as t};

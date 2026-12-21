@@ -1,1 +1,0 @@
-var e=`/assets/spot-chat-160-s2wOrL_6.webp`,t=`/assets/spot-chien-160-EspzJhL7.webp`;export{e as n,t};

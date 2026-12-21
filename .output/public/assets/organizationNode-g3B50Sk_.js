@@ -1,1 +1,0 @@
-var e={"@type":`Organization`,"@id":`https://guardiens.fr/#organization`,name:`Guardiens`,url:`https://guardiens.fr`,logo:{"@type":`ImageObject`,url:`https://guardiens.fr/icons/icon-512.png`,width:512,height:512}};function t(t){let{"@context":n,...r}=t;return{"@context":`https://schema.org`,"@graph":[e,r]}}export{t as n,e as t};

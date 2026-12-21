@@ -1,1 +1,0 @@
-function e(e){if(!e)return``;let t=e.replace(/(\d)([a-zA-ZÀ-ÿ])/g,`$1 $2`).replace(/([a-zA-ZÀ-ÿ])(\d)/g,`$1 $2`).replace(/\s+/g,` `).trim();return t=t.replace(/\bchez\s+soit\b/gi,`chez soi`),t.length>0&&(t=t.charAt(0).toLocaleUpperCase(`fr-FR`)+t.slice(1)),t}export{e as t};
