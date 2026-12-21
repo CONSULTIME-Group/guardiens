@@ -2709,6 +2709,16 @@
           "sql": "SELECT position('AND si.start_date::date < current_date)' IN pg_get_functiondef('public.auto_resolve_admin_signals()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0236_adm22_cron_suspects_retire.sql",
+      "description": "Lot ADM22 du 21/12/2026 : admin_cron_health ne suit plus nudge-suspicious-accounts, tâche retirée le 08/12 (SUSP1)",
+      "checks": [
+        {
+          "name": "tache_retiree_non_suivie",
+          "sql": "SELECT position('nudge-suspicious-accounts' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) = 0 AS ok"
+        }
+      ]
     }
   ]
 }
