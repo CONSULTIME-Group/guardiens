@@ -32,6 +32,15 @@ describe("ADM29, annonce hors de France", () => {
     expect(gestures[0].signals).toHaveLength(3);
     expect(model.technique).toHaveLength(0);
   });
+  it("la ligne ouvre l'annonce, dit le pays en mots et reste fermable", () => {
+    const g = build("MA").gestures[0];
+    expect(g.kind).toBe("link");
+    expect(g.link).toBe(`/admin/listings?sit=${SIT}`);
+    expect(g.detail).toContain("au Maroc");
+  });
+  it("la Guadeloupe et la Polynésie française restent dans le traitement normal", () => {
+    for (const c of ["GP", "PF", "FR"]) expect(build(c).gestures.some((g) => g.title.includes("hors de France"))).toBe(false);
+  });
   it("une annonce en France garde son traitement", () => {
     const { gestures } = build("FR");
     expect(gestures.some((g) => g.title.includes("hors de France"))).toBe(false);

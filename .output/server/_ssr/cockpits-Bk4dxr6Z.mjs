@@ -1,0 +1,7 @@
+import { t as require_jsx_runtime } from "../_libs/react2.mjs";
+import { bt as DevOnly, un as PreviewCockpits } from "./route-kit-5sf3RsVi.mjs";
+//#region node_modules/.nitro/vite/services/ssr/assets/cockpits-Bk4dxr6Z.js
+var import_jsx_runtime = require_jsx_runtime();
+var SplitComponent = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DevOnly, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PreviewCockpits, {}) });
+//#endregion
+export { SplitComponent as component };
