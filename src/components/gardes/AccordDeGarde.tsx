@@ -366,8 +366,15 @@ export default function AccordDeGarde({ garde, role = "proprio", onClose }: Acco
  <p className="text-sm mt-3" data-testid="accord-assurance-deja">
  Ces garanties figurent déjà dans la plupart des contrats d'assurance habitation : un message à son assureur suffit pour les confirmer, chacun de son côté.
  </p>
- <p className="text-sm mt-3">
- Si un animal causait un dommage à une tierce personne pendant la garde, c'est l'assurance habitation de {p} qui a vocation à intervenir, pas la responsabilité de {g}. Un point à vérifier avec son assureur avant de partir.
+ {/* Lot ASSUR1 / ACC3 (21/12/2026) : article 1243 du code civil (propriétaire de l'animal ou personne qui s'en sert), franchise, objets de valeur. */}
+ <p className="text-sm mt-3" data-testid="accord-assurance-animal">
+ Si un animal causait un dommage à une tierce personne pendant la garde, la responsabilité revient au propriétaire de l'animal ou à la personne qui s'en sert pendant la garde (article 1243 du code civil). Selon les circonstances, l'assurance de {p} et celle de {g} peuvent intervenir : un point à vérifier avec son assureur avant de partir.
+ </p>
+ <p className="text-sm mt-3" data-testid="accord-assurance-franchise">
+ Si une franchise s'applique après un sinistre, {p} et {g} décident ensemble de sa répartition. Le plus simple est de l'écrire dans la messagerie avant la garde.
+ </p>
+ <p className="text-sm mt-3" data-testid="accord-assurance-valeurs">
+ Les objets de valeur et les papiers importants se rangent dans un endroit fermé avant l'arrivée de {g}.
  </p>
  <p className="text-sm mt-3">
  Si {g} se blessait dans le logement, chaque partie reste couverte par sa propre assurance. On recommande à {g} de vérifier sa couverture accidents personnelle avant la garde.
