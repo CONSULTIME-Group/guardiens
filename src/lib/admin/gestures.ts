@@ -504,6 +504,27 @@ export function familyCounts(gestures: Gesture[]): { family: WorkFamily; count: 
     .filter((f) => f.count > 0);
 }
 
+/** Lot ADM25 : nom court d'une famille, pour les pastilles du filtre. */
+export const FAMILY_SHORT: Record<WorkFamily, string> = {
+  site: "Site",
+  depart: "Départs",
+  membres: "Membres",
+  vous: "À trancher",
+  relances: "Relances",
+};
+
+/** Lot ADM25 : filtre de la liste par famille de geste ; null garde tout. */
+export function filterGestures(gestures: Gesture[], family: WorkFamily | null): Gesture[] {
+  return family ? gestures.filter((g) => g.family === family) : gestures;
+}
+
+/** Lot ADM25 : familles présentes dans la liste, dans l'ordre d'affichage, avec leur nombre de lignes. */
+export function familyCounts(gestures: Gesture[]): { family: WorkFamily; count: number }[] {
+  return WORK_FAMILY_ORDER
+    .map((family) => ({ family, count: gestures.filter((g) => g.family === family).length }))
+    .filter((f) => f.count > 0);
+}
+
 /** « 3 gestes aujourd'hui, 2 cette semaine. » */
 export function gesturesSentence(gestures: Gesture[]): string {
   if (gestures.length === 0) return "Tout est à jour aujourd'hui.";
