@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { KpiTile } from "@/components/admin/ui";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { useWorkList, workListCountText, WORK_LIST_QUERY_KEY } from "@/hooks/useWorkList";
-import { isMondayInParis, technicalFamiliesText } from "@/lib/admin/overviewText";
+import { isMondayInParis, shortDetectedAt, splitTechnical, technicalFamiliesText } from "@/lib/admin/overviewText";
 import { UNAVAILABLE_LABEL, reportAdminReadError } from "@/lib/admin/readError";
 import {
   autoBreakdown,
@@ -264,7 +264,6 @@ const GestureGroup = ({ bucket, rows, sitMap, onWrite, onOwnerWrite }: {
 /** Question 1, suite de l'état du site : les signaux techniques, repliés. */
 export const TechnicalSignalsLine = () => {
   const { model, sitMap, loading, error } = usePilotage();
-  const [open, setOpen] = useState(false);
   if (loading) return null;
   // Lot ADM14 (lot A V10) : une lecture en échec se dit, la ligne ne disparaît pas.
   if (error || !model || model.unavailable.includes("signals")) {
@@ -275,14 +274,28 @@ export const TechnicalSignalsLine = () => {
     );
   }
   if (model.technique.length === 0) return null;
-  const k = model.technique.length;
+  const { technical, content } = splitTechnical(model.technique);
+  const oldest = content.map((c) => c.detected_at).sort()[0];
   return (
-    <div className="mt-2 rounded-xl border border-border bg-card" data-testid="pilotage-technique">
+    <>
+      {technical.length > 0 && <TechnicalLine signals={technical} sitMap={sitMap} testId="pilotage-technique"
+        text={`${technical.length} ${technical.length > 1 ? "signaux techniques ouverts" : "signal technique ouvert"} : ${technicalFamiliesText(technical)}.`} />}
+      {content.length > 0 && <TechnicalLine signals={content} sitMap={sitMap} testId="pilotage-contenu"
+        text={`${content.length} ${content.length > 1 ? "signaux de contenu ouverts" : "signal de contenu ouvert"}${oldest ? `, le plus ancien repéré le ${shortDetectedAt(oldest)}` : ""}.`} />}
+    </>
+  );
+};
+
+/** Lot ADM28 : une ligne repliée de signaux, technique ou contenu. */
+const TechnicalLine = ({ signals, sitMap, text, testId }: { signals: PilotageSignal[]; sitMap: Map<string, SitInfo>; text: string; testId: string }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-2 rounded-xl border border-border bg-card" data-testid={testId}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <p className="text-sm text-foreground">{k} {k > 1 ? "signaux techniques ouverts" : "signal technique ouvert"} : {technicalFamiliesText(model.technique)}.</p>
+        <p className="text-sm text-foreground">{text}</p>
         <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{open ? "Replier" : "Voir"}</Button>
       </div>
-      {open && <LineDetail signals={model.technique} sitMap={sitMap} />}
+      {open && <LineDetail signals={signals} sitMap={sitMap} />}
     </div>
   );
 };
