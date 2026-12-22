@@ -122,3 +122,29 @@ describe("REL6, expéditeur", () => {
     for (const f of LIST) expect(transactionalSender(f, "Guardiens", "guardiens.fr").from, f).not.toContain(FOUNDER_SENDER_NAME);
   });
 });
+
+describe("REL7, restes de la revue", () => {
+  it("les rappels d'avis J+10 et J+20 transmettent le portrait et les dates", () => {
+    const src = read(`${F}/_shared/review-followup.ts`);
+    expect(src).toContain('.select("id, title, start_date, end_date, user_id")');
+    expect(src).toContain("revieweeAvatarUrl: (party.isOwner ? sitterProfile?.avatar_url : ownerProfile?.avatar_url) ?? null");
+    expect(src).toContain("dateRange: shortRange(sit.start_date, sit.end_date)");
+  });
+  it("le brouillon presque prêt reçoit les visages à proximité, lecture facultative", () => {
+    const sweep = read(`${F}/_shared/rel1-sweeps.ts`);
+    expect(sweep).toContain("top_3_sitters: near.cards");
+    expect(sweep).toContain("catch { near = null }");
+    const fn = read(`${F}/send-sit-draft-reminder/index.ts`);
+    expect(fn).toContain("loadNearby,");
+    expect(fn).toContain("near.cards.filter((c) => !!c.avatar_url)");
+  });
+});
+
+describe("REL8, relevé de la relance de brouillon", () => {
+  it("le relevé garde les motifs des écartés en une ligne simple, avant les objets", () => {
+    const fn = read(`${F}/send-sit-draft-reminder/index.ts`);
+    expect(fn).toContain("skip_summary: skipSummary(skipReasons)");
+    expect(fn.indexOf("skip_summary:")).toBeLessThan(fn.indexOf("skip_reasons: skipReasons"));
+    expect(read(`${F}/_shared/cron-run-log.ts`)).toContain('typeof v === "string"');
+  });
+});
