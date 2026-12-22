@@ -72,6 +72,7 @@ describe("MC1, règles", () => {
     const f = (kind: string) => ({ ...normalizeFacts({ id: "m", first_name: null, email_confirmed: false, created_at: ago(1), gesture: { kind, at: ago(0) } })!, group: "confirm" as const });
     expect(helpLine(f("member_set_aside"))!.waiting).toBe(true);
     expect(helpLine(f("member_back_in_list"))!.waiting).toBe(false);
+    expect(helpLine({ ...f("member_back_in_list"), gesture: { kind: "member_back_in_list", at: ago(-0.01) } })!.waiting).toBe(false);
   });
 });
 
