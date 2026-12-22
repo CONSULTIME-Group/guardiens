@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import OutingMapSlot from "@/components/outings/OutingMapSlot";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,8 @@ import { capitalizeFirstName } from "@/lib/displayName";
 import { trackEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
+import { useMyProfile } from "@/lib/myProfile";
+import { directionsUrl, distanceLabel, outingDistanceKm, outingPoint } from "@/lib/outingPlace";
 
 const JOIN_PARAM = "je-viens";
 
@@ -61,18 +64,13 @@ const Banner = ({ tone, title, children }: { tone: "ok" | "info"; title: string;
   </div>
 );
 
-const Fact = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-[14px] border border-border bg-card px-3.5 py-3">
-    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
-    <dd className="mt-1 text-[15px] font-semibold leading-snug">{value}</dd>
-  </div>
-);
-
 /** Lot SORT1 : fiche d'une sortie, lisible sans compte et hors index. */
 const SortieDetail = () => {
   const { slug = "" } = useParams();
   const { enabled, loading: gateLoading } = useOutingsEnabled();
   const { user, isAuthenticated } = useAuth();
+  const { data: profile } = useMyProfile(user?.id);
+  const [mapOpen, setMapOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -179,6 +177,10 @@ const SortieDetail = () => {
   const setting = settingLabel(outing.setting);
   const going = myStatus === "going";
   const shareUrl = outingShareUrl(outing.slug, window.location.origin);
+  const point = outingPoint(outing);
+  const away = isOrganizer ? null : distanceLabel(outingDistanceKm(outing, profile), outing.place_exact === true);
+  const route = directionsUrl(outing);
+  const mapPoints = point ? [{ id: outing.id, lat: point[0], lng: point[1], exact: outing.place_exact === true, label: outingPlaceLine(outing) }] : [];
 
   const leave = async () => {
     if (busy) return;
@@ -229,7 +231,7 @@ const SortieDetail = () => {
   const bars = Array.from({ length: outing.capacity }, (_, i) => i < outing.taken);
 
   let stickyLabel = `${placesLine(outing)} · ${feeLabel(outing.participation_eur)}`;
-  let stickySub = outingDateLabel(outing.starts_at);
+  let stickySub = [outingDateLabel(outing.starts_at), away].filter(Boolean).join(", ");
   if (state === "cancelled") { stickyLabel = "Sortie annulée"; }
   else if (state === "past") { stickyLabel = "Sortie passée"; }
   else if (going) { stickyLabel = OUTING_COPY.going; }
@@ -264,22 +266,35 @@ const SortieDetail = () => {
           </Banner>
         )}
 
-        <div className="flex justify-center rounded-[20px] bg-accent/30 p-3">
-          <img src={category.art} alt={category.alt} width={240} height={240} className="h-60 w-60 object-contain" />
-        </div>
+        <header className="flex items-start gap-3.5">
+          <img src={category.art} alt="" width={76} height={76} className="h-[76px] w-[76px] shrink-0 rounded-2xl bg-accent/30 object-contain p-1.5" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{outingTagLabel(outing)}</p>
+            <h1 className="font-heading text-[28px] font-bold leading-tight">{outing.title}</h1>
+          </div>
+        </header>
 
-        <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sortie · {outingTagLabel(outing)}</p>
-          <h1 className="font-heading text-[30px] font-bold leading-tight">{outing.title}</h1>
-          {outing.description && <p className="whitespace-pre-line text-base leading-relaxed">{outing.description}</p>}
-        </div>
+        <section className="flex flex-col gap-3" aria-label="Quand et où">
+          <div className="flex flex-col gap-1">
+            <p className="text-[17px] font-semibold">{outingDateLabel(outing.starts_at)}</p>
+            <p className="text-[17px]">{outingPlaceLine(outing)}</p>
+            {away && <p className="text-[15px] text-muted-foreground" data-testid="outing-distance">{away.charAt(0).toUpperCase()}{away.slice(1)} de chez vous</p>}
+          </div>
+          {point && (
+            <>
+                <OutingMapSlot points={mapPoints} height={230} still label={outing.place_exact ? `Plan : ${outingPlaceLine(outing)}` : `Plan du quartier : ${outingPlaceLine(outing)}`} />
+              {!outing.place_exact && (
+                <p className="text-sm leading-relaxed text-muted-foreground">{outing.place_kind === "home" ? OUTING_COPY.mapHome(organizerName) : OUTING_COPY.mapArea}</p>
+              )}
+              <div className="grid auto-cols-fr grid-flow-col gap-2">
+                {route && <Button asChild variant="outline" className="h-12 rounded-2xl"><a href={route} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("outing_directions_clicked", { metadata: { outing: outing.id } })}>Itinéraire</a></Button>}
+                <Button type="button" variant="outline" onClick={() => setMapOpen(true)} className="h-12 rounded-2xl">Agrandir la carte</Button>
+              </div>
+            </>
+          )}
+        </section>
 
-        <dl className="grid grid-cols-2 gap-2.5">
-          <Fact label="Quand" value={outingDateLabel(outing.starts_at)} />
-          <Fact label="Où" value={outingPlaceLine(outing)} />
-          <Fact label="Participation" value={feeLabel(outing.participation_eur).replace("Participation : ", "")} />
-          {setting && <Fact label="Cadre" value={setting} />}
-        </dl>
+        {outing.description && <p className="whitespace-pre-line text-base leading-relaxed">{outing.description}</p>}
 
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
           <div className="flex items-baseline justify-between gap-3">
@@ -291,6 +306,7 @@ const SortieDetail = () => {
               <span key={i} className={`h-2.5 rounded-full ${taken ? "bg-primary" : "border border-dashed border-input bg-card"}`} />
             ))}
           </div>
+          <p className="text-sm">{[feeLabel(outing.participation_eur), setting?.toLowerCase()].filter(Boolean).join(", ")}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -352,7 +368,7 @@ const SortieDetail = () => {
         {!isOrganizer && (
           <div className="flex flex-col gap-1.5 rounded-2xl bg-accent/30 p-4">
             <p className="text-[15px] font-semibold">Comment ça se passe</p>
-            <p className="text-sm leading-relaxed">{isAuthenticated ? OUTING_COPY.how : `${OUTING_COPY.how} ${OUTING_COPY.guest}`}</p>
+            <p className="text-sm leading-relaxed">{isAuthenticated ? OUTING_COPY.how(organizerName) : `${OUTING_COPY.how(organizerName)} ${OUTING_COPY.guest}`}</p>
           </div>
         )}
 
@@ -382,6 +398,18 @@ const SortieDetail = () => {
           )}
         </div>
       )}
+
+      <Dialog open={mapOpen} onOpenChange={setMapOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{outingPlaceLine(outing)}</DialogTitle>
+            <DialogDescription>{outingDateLabel(outing.starts_at)}</DialogDescription>
+          </DialogHeader>
+          {mapOpen && (
+              <OutingMapSlot points={mapPoints} height="60vh" label={`Plan agrandi : ${outingPlaceLine(outing)}`} />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <DialogContent>

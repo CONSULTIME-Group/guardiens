@@ -30,6 +30,7 @@ export type EventType =
   | "outing_joined"
   | "outing_left"
   | "outing_link_shared"
+  | "outing_directions_clicked"        // Lot SORT15 : « Itinéraire » vers le lieu choisi
   | "outing_attendee_removed"
   | "outing_cancelled"
   | "outing_updated"

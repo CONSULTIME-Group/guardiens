@@ -72,6 +72,7 @@ export function targetHref(targetType: string, targetId: string, conversationId?
     case "listing": return `/admin/listings?sit=${targetId}`;
     case "small_mission": return `/admin/small-missions?mission=${targetId}`;
     case "mission_question": return `/admin/small-missions`;
+    case "outing": return `/admin/small-missions?tab=sorties&sortie=${targetId}`;
     case "review": return `/admin/reviews`;
     case "message": return conversationId ? `/admin/messages?conversation=${conversationId}` : `/admin/messages`;
     default: return null;

@@ -34,13 +34,16 @@ import { proximityBlockReason } from "@/lib/admin/missionDiffusion";
 import { missionKind } from "@/lib/admin/missionKind";
 import { reportAdminReadError } from "@/lib/admin/readError";
 import { createSeqGuard } from "@/lib/admin/requestSeq";
+import { outingLine } from "@/lib/admin/outingBoard";
+import { useAdminOutings } from "@/hooks/useAdminOutings";
 import { missionCategoryLabel } from "@/lib/missionCategories";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { EntraideBoard, type MissionRow } from "./_components/entraide/EntraideBoard";
+import { OutingsTab } from "./_components/entraide/OutingsTab";
 import { MakeKnownDialog, type MakeKnownTarget } from "./_components/entraide/MakeKnownDialog";
 import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
 
-type Tab = "encours" | "termines" | "projets";
+type Tab = "encours" | "sorties" | "termines" | "projets";
 /** `!isEndedOffer`, écrit pour un filtre de lecture. */
 const NOT_ENDED_OFFER = () => `mission_type.neq.offre,end_date.is.null,end_date.gte.${format(new Date(), "yyyy-MM-dd")}`;
 const PAGE_SIZE = 25;
@@ -73,10 +76,13 @@ const AdminSmallMissions = () => {
   const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTab = searchParams.get("tab");
-  const tab: Tab = urlTab === "projets" || urlTab === "termines" ? urlTab : "encours";
+  const tab: Tab = urlTab === "projets" || urlTab === "termines" || urlTab === "sorties" ? urlTab : "encours";
   const projets = tab === "projets";
+  const sorties = tab === "sorties";
+  const { data: outings } = useAdminOutings();
   // Lot ADM16 (lot A E5) : ?mission= mène au besoin, quel que soit son état.
   const focusMissionId = searchParams.get("mission");
+  const focusOutingId = searchParams.get("sortie");
 
   const [missions, setMissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -185,6 +191,7 @@ const AdminSmallMissions = () => {
   const switchTab = (next: Tab) => {
     const params = new URLSearchParams(searchParams);
     params.delete("mission");
+    params.delete("sortie");
     if (next === "encours") params.delete("tab"); else params.set("tab", next);
     setSearchParams(params, { replace: true });
   };
@@ -412,10 +419,16 @@ const AdminSmallMissions = () => {
   const projetCount = projets ? (listOk ? missions.length : undefined) : otherCount?.total;
   const TABS: { key: Tab; label: string; count?: number }[] = [
     { key: "encours", label: "En cours", count: liveCount },
+    { key: "sorties", label: "Sorties", count: outings?.counters.upcoming_open },
     { key: "termines", label: "Terminés", count: endedCount },
     { key: "projets", label: "Projets", count: projetCount },
   ];
-  const description = projets ? "Les projets participatifs publiés par les membres."
+  const outingTodo = (outings?.outings ?? []).filter((o) => outingLine(o).group === "todo").length;
+  const outingsUpcoming = outings?.counters.upcoming_open ?? 0;
+  const description = sorties
+    ? !outings ? "Les sorties proposées par les membres."
+      : `${outingTodo === 0 ? "Tout est à jour." : `${outingTodo} sortie${outingTodo > 1 ? "s demandent" : " demande"} un geste.`} ${outingsUpcoming === 0 ? "Aucune sortie à venir." : `${outingsUpcoming} sortie${outingsUpcoming > 1 ? "s" : ""} à venir.`}`
+    : projets ? "Les projets participatifs publiés par les membres."
     : tab === "termines" ? "Ce que les besoins sont devenus."
       : !listOk || !follow ? "Les besoins publiés par les membres."
         : todoCount === 0 ? "Tout est à jour." : `${todoCount} besoin${todoCount > 1 ? "s demandent" : " demande"} un geste.`;
@@ -423,18 +436,18 @@ const AdminSmallMissions = () => {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title={tab === "projets" ? "Projets" : "Entraide"}
+        title={tab === "projets" ? "Projets" : "Entraide & sorties"}
         description={description}
       />
       {missionsTruncated && <p role="status" className="text-sm text-warning">{TRUNCATED_NOTICE}</p>}
 
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border">
-        <div className="flex gap-5" role="tablist" aria-label="États des besoins">
+        <div className="flex max-w-full gap-5 overflow-x-auto" role="tablist" aria-label="Entraide et sorties">
           {TABS.map((t) => {
             const on = tab === t.key;
             return (
               <button key={t.key} type="button" role="tab" aria-selected={on} onClick={() => switchTab(t.key)}
-                className={`-mb-px min-h-11 border-b-[3px] text-[15px] ${on ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+                className={`-mb-px min-h-11 whitespace-nowrap border-b-[3px] text-[15px] ${on ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
                 {t.label}{t.count !== undefined ? ` · ${t.count}` : ""}
               </button>
             );
@@ -442,13 +455,13 @@ const AdminSmallMissions = () => {
         </div>
         <div className="relative mb-2 w-full sm:w-72">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" aria-label="Rechercher" placeholder="Besoin, prénom ou ville" value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-11 rounded-full pl-10" />
+          <Input type="search" aria-label="Rechercher" placeholder={sorties ? "Sortie, prénom ou ville" : "Besoin, prénom ou ville"} value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-11 rounded-full pl-10" />
         </div>
       </div>
 
-      {loadError && <ErrorState detail={`Liste : ${loadError}`} onRetry={fetchMissions} />}
-      {followError && <ErrorState detail="Suivi des besoins" onRetry={() => setFollowNonce((n) => n + 1)} />}
-      {focusMissionId && (
+      {!sorties && loadError && <ErrorState detail={`Liste : ${loadError}`} onRetry={fetchMissions} />}
+      {!sorties && followError && <ErrorState detail="Suivi des besoins" onRetry={() => setFollowNonce((n) => n + 1)} />}
+      {!sorties && focusMissionId && (
         <UrlFilterNotice
           label="Filtré sur un besoin"
           notFound={listOk && !missions.some((m) => m.id === focusMissionId)}
@@ -456,7 +469,7 @@ const AdminSmallMissions = () => {
           onClear={clearFocusMission}
         />
       )}
-      {suspects.length > 0 && (
+      {!sorties && suspects.length > 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-warning-border bg-warning-soft p-4 text-sm" data-testid="mission-money">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
           <p>Mention d'argent à vérifier : {suspects.map((m, i) => (
@@ -500,7 +513,19 @@ const AdminSmallMissions = () => {
         </section>
       )}
 
-      {loading || (showBoard && !follow && !followError) ? (
+      {sorties ? (
+        <>
+          {focusOutingId && (
+            <UrlFilterNotice
+              label="Filtré sur une sortie"
+              notFound={!!outings && !outings.outings.some((o) => o.id === focusOutingId)}
+              notFoundText="Cette sortie a été supprimée."
+              onClear={() => switchTab("sorties")}
+            />
+          )}
+          <OutingsTab search={search} isMobile={isMobile} focusId={focusOutingId} />
+        </>
+      ) : loading || (showBoard && !follow && !followError) ? (
         <p role="status" className="py-8 text-center text-muted-foreground">Chargement…</p>
       ) : loadError || (showBoard && followError) ? null : showBoard ? (
         <EntraideBoard rows={rows} isMobile={isMobile} renderMenu={(r) => renderMenu(r.mission)} onAction={onAction} />
@@ -534,7 +559,7 @@ const AdminSmallMissions = () => {
       )}
       <div className="flex flex-wrap gap-x-6">
         {!projets && <Button variant="link" className="min-h-11 px-0" onClick={() => navigate("/admin/pilotage-entraide")}>Chiffres de l'entraide</Button>}
-        <Button variant="link" className="min-h-11 px-0" onClick={exportCsv} disabled={!follow || !listOk}><Download className="mr-2 h-4 w-4" /> Exporter en CSV</Button>
+        {!sorties && <Button variant="link" className="min-h-11 px-0" onClick={exportCsv} disabled={!follow || !listOk}><Download className="mr-2 h-4 w-4" /> Exporter en CSV</Button>}
       </div>
 
       <WriteToMemberDialog

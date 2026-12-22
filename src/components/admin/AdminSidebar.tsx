@@ -3,7 +3,7 @@ import { NavLink, useNavigate, useLocation } from "@/lib/router-compat";
 import {
   LayoutDashboard, Users, Megaphone, CalendarCheck, Star, Flag,
   ShieldCheck, Mail, FileText, LogOut, ArrowLeft, MapPin, HelpCircle,
-  Compass, Handshake, CalendarHeart, CreditCard, MessageSquare, ScrollText, Settings,
+  Compass, Handshake, CreditCard, MessageSquare, ScrollText, Settings,
   Lightbulb, AlertTriangle, Bug, Stethoscope, Sprout, BarChart3, Send,
   Sparkles, UserX, HeartHandshake, Building2, Award, MailCheck, Inbox, PawPrint, Scale,
   ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
@@ -49,9 +49,7 @@ const adminNavGroups: NavGroup[] = [
       { to: "/admin", icon: LayoutDashboard, label: "Vue d'ensemble", end: true, workList: true },
       // Annonces et Entraide : les annonces du site, lues chaque jour (Jérémie, 09/11/2026).
       { to: "/admin/listings", icon: Megaphone, label: "Annonces", news: "listings" },
-      { to: "/admin/small-missions", icon: Handshake, label: "Entraide", news: "entraide" },
-      // Lot SORT5 : les sorties se lisent à côté de l'entraide (rubrique « Entraide & sorties »).
-      { to: "/admin/sorties", icon: CalendarHeart, label: "Sorties" },
+      { to: "/admin/small-missions", icon: Handshake, label: "Entraide & sorties", news: "entraide" },
       // Lot CLE5b2a : relecture des balades partagées.
       { to: "/admin/balades", icon: Footprints, label: "Balades" },
       { to: "/admin/users", icon: Users, label: "Utilisateurs" },

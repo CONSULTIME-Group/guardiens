@@ -55,6 +55,7 @@
     "test:sql:cle11": "node scripts/test-cle11-menagerie-balades.mjs",
     "test:sql:fin4": "node scripts/test-fin4-garde-a-eu-lieu.mjs",
     "test:sql:ent8": "node scripts/test-ent8-suivi-entraide.mjs",
+    "test:sql:sort15": "node scripts/test-sort15-sorties.mjs",
     "test:sql:ann8": "node scripts/test-ann8-memoire-des-gestes.mjs",
     "test:sql:vid1": "node scripts/test-vid1-appels-video.mjs",
     "format": "prettier --write ."

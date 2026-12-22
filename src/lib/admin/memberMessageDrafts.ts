@@ -16,7 +16,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "responder_author_away" | "mission_kept_silent" | "mission_kept_waiting" | "review_missing" | "draft_waiting";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "responder_author_away" | "mission_kept_silent" | "mission_kept_waiting" | "review_missing" | "draft_waiting" | "outing_past_alone" | "outing_upcoming";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -52,6 +52,8 @@ export interface MemberDraftContext {
   /** Lot ANN8 : ce qui manque au brouillon (« une photo », « les dates »). */
   missing?: string[] | null;
   reviewRole?: "owner" | "sitter" | null;
+  /** Lot SORT15 : la première sortie publiée sur Guardiens. */
+  firstOuting?: boolean;
 }
 
 const hello = (name?: string | null) => (name?.trim() ? `Bonjour ${name.trim()},` : "Bonjour,");
@@ -799,6 +801,32 @@ const draftWaiting = (c: MemberDraftContext): MemberDraft[] => {
   ];
 };
 
+/** Lot SORT15 : une sortie passée sans inscrit ; otherName porte un retrait resté sans email. */
+const outingPastAlone = (c: MemberDraftContext): MemberDraft[] => {
+  const title = c.missionTitle?.trim() ? `« ${clean(c.missionTitle)} »` : "votre sortie";
+  const thanks = c.firstOuting ? `Merci d'avoir proposé la toute première sortie de Guardiens, ${title}.` : `Merci d'avoir proposé ${title}.`;
+  const left = c.otherName?.trim()
+    ? `${c.otherName.trim()} avait pris une place${c.startedOn ? ` le ${c.startedOn}` : ""}, puis l'a libérée. Vous avez reçu l'email de son inscription, et celui de son retrait est resté chez nous. J'en suis désolé, et je tenais à vous le dire moi-même.`
+    : `Elle est restée sans inscrit${c.datesLabel ? ` ce ${c.datesLabel}` : ""}, et je tenais à vous écrire moi-même.`;
+  const again = "Si l'envie est toujours là, votre sortie est prête à repartir : tout est déjà rempli, il suffit de choisir une nouvelle date avec le lien ci-dessous.";
+  return [
+    { subject: "Votre sortie sur Guardiens", body: join([hello(c.name), thanks, left, again, CLOSING]) },
+    { subject: "Et si on choisissait une autre date ?", body: join([hello(c.name), `${thanks} Les sorties démarrent tout juste, et la vôtre donne le ton.`, left, `${again} Une dizaine de jours d'avance laisse à chacun le temps de s'organiser.`, CLOSING]) },
+    { subject: "Un mot sur votre sortie", body: join([hello(c.name), `Je suis Jérémie, l'un des deux fondateurs de Guardiens. ${thanks}`, left, "Dites-moi ce qui vous ferait plaisir : la reproposer, l'adapter, ou en imaginer une autre.", READ_YOU, CLOSING]) },
+  ];
+};
+
+/** Lot SORT15 : prendre des nouvelles avant une sortie à venir. */
+const outingUpcoming = (c: MemberDraftContext): MemberDraft[] => {
+  const title = c.missionTitle?.trim() ? `« ${clean(c.missionTitle)} »` : "votre sortie";
+  const when = c.datesLabel ? `, ${c.datesLabel}` : "";
+  return [
+    { subject: `Votre sortie${when}`, body: join([hello(c.name), `Votre sortie ${title}${when}, approche. Est-elle toujours d'actualité ?`, "Le lien ci-dessous ouvre votre fiche : vous y voyez les places, et vous pouvez l'envoyer à des proches ou dans un groupe du coin.", READ_YOU, CLOSING]) },
+    { subject: "Un petit point sur votre sortie", body: join([hello(c.name), `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Merci d'avoir proposé ${title}${when}.`, "Si vos plans ont changé, vous pouvez choisir une autre date ou annuler depuis votre fiche : chaque personne inscrite est prévenue.", CLOSING]) },
+    { subject: "Tout est prêt pour votre sortie ?", body: join([hello(c.name), `Plus que quelques jours avant ${title}${when}. Un message aux personnes inscrites, avec le point de rendez-vous, les aide à s'organiser.`, READ_YOU, CLOSING]) },
+  ];
+};
+
 const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[]> = {
   alma_help: almaHelp,
   alma_churn: almaChurn,
@@ -822,6 +850,8 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   mission_kept_waiting: missionKeptWaiting,
   review_missing: reviewMissing,
   draft_waiting: draftWaiting,
+  outing_past_alone: outingPastAlone,
+  outing_upcoming: outingUpcoming,
 };
 
 /** Les trois versions d'un sujet, la première proposée à l'ouverture. */

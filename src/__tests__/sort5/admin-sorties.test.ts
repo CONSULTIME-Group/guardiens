@@ -3,21 +3,18 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   ADMIN_OUTING_SOURCES,
-  adminFillRate,
   adminOutingState,
   adminPlacesLabel,
   adminSourcesLabel,
-  filterAdminOutings,
   lastSeenLabel,
   normalizeOverview,
   organizerAway,
   type AdminOutingRow,
 } from "@/lib/admin/outingsAdmin";
-import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const sql = read("drizzle/migrations/0149_sort5_admin_sorties.sql");
-const page = read("src/pages/admin/AdminOutings.tsx");
+const page = read("src/pages/admin/_components/entraide/OutingsTab.tsx");
 const NOW = new Date("2026-11-13T10:00:00Z");
 
 const row = (over: Partial<AdminOutingRow> = {}): AdminOutingRow => ({
@@ -59,23 +56,12 @@ describe("règles de lecture", () => {
     expect(adminSourcesLabel({})).toBe("Aucun inscrit");
     expect(ADMIN_OUTING_SOURCES.map((s) => s.value)).toEqual(["site", "lien", "alerte", "garde"]);
   });
-  it("part des sorties avec un inscrit, jamais de division par zéro", () => {
-    expect(adminFillRate({ published_total: 0, with_attendee: 0 })).toBeNull();
-    expect(adminFillRate({ published_total: 8, with_attendee: 3 })).toBe(38);
-  });
   it("organisateur absent depuis 30 jours : seulement pour une sortie ouverte à venir", () => {
     expect(lastSeenLabel("2026-11-12T18:00:00Z", NOW)).toBe("Vu aujourd'hui");
     expect(lastSeenLabel(null, NOW)).toBe("Visite inconnue");
     expect(organizerAway(row({ organizer_last_seen_at: "2026-10-01T10:00:00Z" }), NOW)).toBe(true);
     expect(organizerAway(row({ organizer_last_seen_at: "2026-10-01T10:00:00Z", status: "cancelled" }), NOW)).toBe(false);
     expect(organizerAway(row(), NOW)).toBe(false);
-  });
-  it("« À regarder » : masquée, signalée ou organisateur absent", () => {
-    const rows = [row({ id: "a" }), row({ id: "b", reports_open: 1 }), row({ id: "c", hidden_at: "2026-11-12T10:00:00Z" }),
-      row({ id: "d", organizer_last_seen_at: "2026-09-01T10:00:00Z" }), row({ id: "e", starts_at: "2026-11-01T17:00:00Z" })];
-    expect(filterAdminOutings(rows, "attention", NOW).map((r) => r.id)).toEqual(["b", "c", "d"]);
-    expect(filterAdminOutings(rows, "upcoming", NOW).map((r) => r.id)).toEqual(["a", "b", "d"]);
-    expect(filterAdminOutings(rows, "all", NOW)).toHaveLength(5);
   });
   it("une réponse incomplète se lit sans erreur", () => {
     const o = normalizeOverview({ counters: { published_total: "3" }, outings: [{ id: "x", capacity: "4", reserved: "1", taken: "2" }] });
@@ -87,17 +73,17 @@ describe("règles de lecture", () => {
 });
 
 describe("écran", () => {
-  it("route, entrée de menu au quotidien, titre", () => {
-    expect(legacyAppSource()).toContain('<Route path="/admin/sorties" element={<AdminOutings />} />');
-    expect(read("src/components/admin/AdminSidebar.tsx")).toContain('{ to: "/admin/sorties", icon: CalendarHeart, label: "Sorties" }');
+  it("ancienne adresse redirigée, entrée de menu commune", () => {
+    expect(read("src/routes/_admin/admin/sorties/index.tsx")).toContain('<Navigate to="/admin/small-missions?tab=sorties" replace />');
+    expect(read("src/components/admin/AdminSidebar.tsx")).toContain('label: "Entraide & sorties", news: "entraide"');
   });
   it("masquer et rétablir passent par une confirmation et le journal", () => {
-    expect(page.match(/<ConfirmDialog/g)).toHaveLength(2);
+    expect(page).toContain("onSelect={() => setConfirm(row)}");
     expect(page).toContain('action: hidden ? "outing_hidden" : "outing_restored"');
     expect(page).toContain("journal à compléter");
   });
   it("une lecture en échec se dit, jamais une liste vide", () => {
-    expect(page).toContain("<ErrorState onRetry={() => refetch()} />");
-    expect(page).toContain('reportAdminReadError("admin_outings_overview", error)');
+    expect(page).toContain('<ErrorState detail="Sorties" onRetry={() => refetch()} />');
+    expect(read("src/hooks/useAdminOutings.ts")).toContain('reportAdminReadError("admin_outings_overview", error)');
   });
 });

@@ -157,7 +157,7 @@ describe("menu", () => {
 
   it("Vue d'ensemble, Annonces, Entraide, Utilisateurs, puis Chaque semaine, puis Outils sans pastille", () => {
     expect(daily.map((g) => g.label)).toEqual(["AU QUOTIDIEN", "CHAQUE SEMAINE"]);
-    expect(daily[0].items.map((i) => i.label)).toEqual(["Vue d'ensemble", "Annonces", "Entraide", "Sorties", "Balades", "Utilisateurs", "Messages contact", "Erreurs"]); // lot ADM20, CLE5b2a
+    expect(daily[0].items.map((i) => i.label)).toEqual(["Vue d'ensemble", "Annonces", "Entraide & sorties", "Balades", "Utilisateurs", "Messages contact", "Erreurs"]); // lot ADM20, CLE5b2a
     expect(daily[1].items.map((i) => i.label)).toEqual(["Trafic", "Alma", "Pilotage entraide"]); // lot ADM20 : Affinité aux outils
     expect(all.filter((i) => i.workList).map((i) => i.to)).toEqual(["/admin"]);
     for (const g of tools) for (const i of g.items) expect(i.workList, i.label).toBeFalsy();
@@ -173,7 +173,7 @@ describe("menu", () => {
 
   it("onglet du navigateur juste sur une page hors menu", () => {
     expect(resolveAdminTitle("/admin/small-missions", "?tab=projets")).toBe("Projets");
-    expect(resolveAdminTitle("/admin/small-missions", "")).toBe("Entraide");
+    expect(resolveAdminTitle("/admin/small-missions", "")).toBe("Entraide & sorties");
     expect(resolveAdminTitle("/admin/analysis-requests")).toBe("Demandes d'analyse");
     expect(resolveAdminTitle("/admin/hero-weights")).toBe("Poids des hero");
   });

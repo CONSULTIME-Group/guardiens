@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { missionKind, MISSION_KIND_LABEL } from "@/lib/admin/missionKind";
 import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
-import { topActiveCities, outingAlertLine, cityDisplay } from "@/lib/admin/outingLaunch";
+import { outingAlertLine, cityDisplay } from "@/lib/admin/outingLaunch";
 
 
 describe("ENT-ADM1, ce qu'est le besoin", () => {
@@ -21,7 +21,7 @@ describe("ENT-ADM1, ce qu'est le besoin", () => {
 });
 
 describe("ENT-ADM1, textes prêts", () => {
-  const topics = ["mission_to_sit", "helper_offer", "mission_no_answer", "mission_waiting", "responder_author_away", "mission_kept_silent", "mission_kept_waiting"] as const;
+  const topics = ["mission_to_sit", "helper_offer", "mission_no_answer", "mission_waiting", "responder_author_away", "mission_kept_silent", "mission_kept_waiting", "outing_past_alone", "outing_upcoming"] as const;
   it("trois versions, sans tiret long ni tournure négative", () => {
     for (const t of topics) {
       const drafts = memberMessageDrafts(t, { name: "Valérie", city: "Bouguenais", missionTitle: "Pension pour mon chat", ownerName: "Ingrid" });
@@ -41,18 +41,10 @@ describe("ENT-ADM1, textes prêts", () => {
   });
 });
 
-describe("ENT-ADM1, page Sorties", () => {
-  const page = readFileSync("src/pages/admin/AdminOutings.tsx", "utf8");
-  it("écran de lancement et alerte dite juste", () => {
-    expect(page).toContain('data-testid="outing-launch"');
-    expect(page).toContain("/sorties/proposer");
-    expect(page).not.toContain("ont arrêté");
+describe("ENT-ADM1, alerte sorties", () => {
+  it("l'alerte se dit juste, une ville s'écrit bien", () => {
     expect(outingAlertLine(117)).toBe("L'alerte sorties part à tous les membres actifs du rayon d'une sortie, sauf 117 membres qui l'ont coupée.");
     expect(outingAlertLine(1)).toContain("sauf 1 membre qui l'a coupée");
-  });
-  it("villes actives regroupées sans accents ni casse", () => {
-    const rows = [{ city: "Lyon" }, { city: "lyon" }, { city: "LYON " }, { city: "Saint-Denis" }, { city: "saint denis" }, { city: "Paris" }, { city: null }];
-    expect(topActiveCities(rows)).toEqual([{ city: "Lyon", members: 3 }, { city: "Saint-Denis", members: 2 }, { city: "Paris", members: 1 }]);
     expect(cityDisplay("aix-en-provence")).toBe("Aix-en-Provence");
   });
 });

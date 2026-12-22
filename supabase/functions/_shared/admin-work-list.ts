@@ -170,6 +170,7 @@ const L = {
   users: '/admin/users',
   verifications: '/admin/verifications',
   missions: '/admin/small-missions',
+  outings: '/admin/small-missions?tab=sorties',
   alma: '/admin/alma',
   contact: '/admin/contact-messages',
   messages: '/admin/messages',
@@ -202,6 +203,7 @@ export const WORK_COPY: Record<string, WorkCopy> = {
   suspicious_account: { title: (k) => `Examiner ${k} ${n(k, 'compte suspect', 'comptes suspects')}`, action: 'Examiner', link: L.users },
   sit_like_mission: { title: (k) => `Vérifier ${k} ${n(k, 'coup de main qui ressemble à une garde', 'coups de main qui ressemblent à une garde')}`, action: 'Vérifier', link: L.missions },
   mission_no_audience: { title: (k) => `Relayer ${k} ${n(k, 'coup de main', 'coups de main')} : tout le monde à 30 km a été prévenu`, action: 'Relayer', link: L.missions },
+  outing_alone: { title: (k) => `Relayer ${k} ${n(k, 'sortie proche qui attend', 'sorties proches qui attendent')} ${n(k, 'son', 'leur')} premier inscrit`, action: 'Relayer', link: L.outings },
   animal_rehoming_listing: { title: (k) => `Vérifier ${k} ${n(k, 'annonce de cession d\'animal', 'annonces de cession d\'animal')}`, action: 'Vérifier', link: L.listings },
   contact_details_in_public_content: { title: (k) => `Vérifier ${k} ${n(k, 'contenu public qui donne des coordonnées', 'contenus publics qui donnent des coordonnées')}`, action: 'Vérifier', link: L.listings },
   undeclared_pricing: { title: (k) => `Vérifier ${k} ${n(k, 'message qui cite un tarif', 'messages qui citent un tarif')}`, action: 'Vérifier', link: L.messages },
@@ -485,6 +487,7 @@ export function elementLinkOf(s: PilotageSignal): string | null {
   if (sitId) return `/admin/listings?sit=${enc(sitId)}`
   if (!s.entity_id) return null
   if (s.entity_type === 'small_mission' || s.entity_type === 'mission') return `/admin/small-missions?mission=${enc(s.entity_id)}`
+  if (s.entity_type === 'outing') return `/admin/small-missions?tab=sorties&sortie=${enc(s.entity_id)}`
   if (s.entity_type === 'profile') return `/admin/users?user=${enc(s.entity_id)}`
   return null
 }
