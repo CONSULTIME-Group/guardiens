@@ -338,3 +338,59 @@ export function annoncesFromProps(
     distanceKm: typeof s.distanceKm === 'number' ? s.distanceKm : null,
   }))
 }
+
+/* ── Lot REL5 : la fiche du membre, emplacements vides en pointillés ─────── */
+
+const dashed = { border: '2px dashed #C9B8A5', backgroundColor: RELANCE_CREAM, color: '#8A5D3B', fontFamily: RELANCE_SANS, fontWeight: 600 }
+
+/**
+ * « Votre fiche aujourd'hui » : prénom, ville, photo et présentation du
+ * destinataire lui-même. Une donnée absente devient un emplacement en
+ * pointillés. `gallery` ajoute trois cases vides, une idée par case.
+ */
+export const FichePreview = ({ firstName, city, avatarUrl, bio, gallery }: {
+  firstName?: string | null; city?: string | null; avatarUrl?: string | null; bio?: string | null; gallery?: readonly string[] | null
+}) => {
+  const name = (firstName || '').trim()
+  const place = (city || '').trim()
+  const photo = emailImage(avatarUrl, 152, 152)
+  return (
+    <Section style={{ ...facesCard, padding: '18px' }}>
+      <Text style={facesTitle}>Votre fiche aujourd'hui</Text>
+      <Row>
+        <Column style={{ width: '76px', verticalAlign: 'middle' }}>
+          {photo
+            ? <Img src={photo} width="76" height="76" alt={name ? `Portrait de ${name}` : 'Votre portrait'} style={{ display: 'block', borderRadius: '50%', border: '3px solid #FFFFFF' }} />
+            : <div style={{ ...dashed, width: '72px', height: '72px', borderRadius: '50%', fontSize: '13px', lineHeight: '1.2', textAlign: 'center' as const }}><span style={{ display: 'block', paddingTop: '20px' }}>Votre<br />photo</span></div>}
+        </Column>
+        <Column style={{ paddingLeft: '14px', verticalAlign: 'middle' }}>
+          <Text style={{ fontFamily: RELANCE_SERIF, fontWeight: 600, fontSize: '21px', color: RELANCE_INK, margin: 0, lineHeight: '1.25' }}>{name || 'Vous'}</Text>
+          {place ? <Text style={{ fontFamily: RELANCE_SANS, fontSize: '15px', fontWeight: 500, color: PINE_DARK, margin: '2px 0 0', lineHeight: '1.3' }}>{place}</Text> : null}
+        </Column>
+      </Row>
+      {bio
+        ? <Text style={{ fontFamily: RELANCE_SANS, fontSize: '15.5px', color: RELANCE_TEXT, margin: '14px 0 0', lineHeight: '1.5' }}>«&nbsp;{bio}&nbsp;»</Text>
+        : <div style={{ ...dashed, borderRadius: '12px', padding: '12px 14px', margin: '14px 0 0', fontSize: '14.5px', fontWeight: 500, lineHeight: '1.4' }}>Vos trois lignes de présentation</div>}
+      {gallery && gallery.length > 0 ? (
+        <Row style={{ marginTop: '14px' }}>
+          {gallery.slice(0, 3).map((idea, i) => (
+            <Column key={idea} style={{ width: '33%', paddingLeft: i === 0 ? 0 : '4px', paddingRight: i === 2 ? 0 : '4px', verticalAlign: 'top' }}>
+              <div style={{ ...dashed, borderRadius: '12px', height: '58px', padding: '8px 6px', fontSize: '13px', lineHeight: '1.25', textAlign: 'center' as const }}>{idea}</div>
+            </Column>
+          ))}
+        </Row>
+      ) : null}
+    </Section>
+  )
+}
+
+/** Conseils courts, un par ligne. */
+export const TipsList = ({ tips }: { tips: readonly string[] }) => (
+  <Section style={{ margin: '4px 0 14px' }}>
+    {tips.map((tip) => (
+      <Text key={tip} style={{ fontFamily: RELANCE_SANS, fontSize: '16px', color: RELANCE_TEXT, margin: '0 0 6px', lineHeight: '1.45' }}>
+        <span style={{ color: RELANCE_PINE, fontWeight: 700 }}>•</span>&nbsp;&nbsp;{tip}
+      </Text>
+    ))}
+  </Section>
+)

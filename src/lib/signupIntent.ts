@@ -87,6 +87,21 @@ export function resolveGuardChoice(owner: boolean, sitter: boolean): GuardChoice
   return { choice: "none", role: roleForSignupIntent("entraide") ?? "both", entraide: true, recapKey: "arrival.c2.entraide_recap" };
 }
 
+/**
+ * Lot ARR1 (22/12/2026) : rappel de l'étape 2 quand aucune case de garde n'est
+ * cochée. Une seule envie : son titre ; deux ou aucune : « Entraide & sorties ».
+ */
+export function entraideRecapKey(wishes: { aide: boolean; sortie: boolean }): string {
+  if (wishes.aide && !wishes.sortie) return "arrival.c1.aide_title";
+  if (wishes.sortie && !wishes.aide) return "arrival.c1.sortie_title";
+  return "arrival.c2.entraide_recap";
+}
+
+/** Envies présumées d'après la page d'origine (« Modifier » ramène à des cases justes). */
+export function wishesFromRedirect(redirectTarget: string | null | undefined): { aide: boolean; sortie: boolean } {
+  return { aide: !!redirectTarget?.startsWith("/petites-missions"), sortie: !!redirectTarget?.startsWith("/sorties") };
+}
+
 /** Cases à l'état voulu quand on revient à l'étape 1 avec un rôle déjà posé. */
 export function guardBoxesFor(role: SignupRole | null, entraide: boolean): { owner: boolean; sitter: boolean } {
   if (entraide || !role) return { owner: false, sitter: false };
