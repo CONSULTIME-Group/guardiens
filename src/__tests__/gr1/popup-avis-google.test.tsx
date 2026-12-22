@@ -137,7 +137,7 @@ describe("lot GR1, pop-up avis Google", () => {
   });
 
   it("branchement : monté dans AppLayout, Alma s'efface devant le pop-up, bouton de remerciement mesuré, migration présente", () => {
-    expect(read("src/components/layout/AppLayout.tsx")).toContain("<GoogleReviewPopup paused={!!showOnboarding} />");
+    expect(read("src/components/layout/AppLayout.tsx")).toContain("<GoogleReviewPopup paused={!!showOnboarding || surveyActive} />");
     expect(read("src/components/ai/alma/wiring/AlmaGoogleReviewWhisper.tsx")).toContain('from("google_review_prompts")');
     expect(read("src/pages/LeaveReview.tsx")).toContain('source: "review_thanks"');
     const mig = read("supabase/migrations/20261129190500_gr1_google_review_prompts.sql");

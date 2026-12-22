@@ -24,6 +24,8 @@ const InstallAppWelcome = lazy(() => import("@/components/settings/InstallAppWel
 const GoogleReviewPopup = lazy(() => import("@/components/reviews/GoogleReviewPopup"));
 // Lot LANC1 : fenêtre d'annonce du centre de récompenses, une fois après la connexion.
 const KeysWelcome = lazy(() => import("@/components/keys/KeysWelcome"));
+// Lot ENQ1 : enquête des premiers membres, sur le tableau de bord, jusqu'au 10 janvier 2027.
+const MemberSurvey = lazy(() => import("@/components/survey/MemberSurvey"));
 import { afterIdle } from "@/lib/alma/weatherCache";
 import { prefetchMemberSearch } from "@/lib/bootSchedule";
 import { isMessagesFullHeight } from "@/lib/messagesInbox";
@@ -61,6 +63,7 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
   // Lot P1 : le dock Alma et l'invitation d'installation se montent une fois
   // la page affichée (temps libre du navigateur, 2 s au plus).
   const [idleReady, setIdleReady] = useState(false);
+  const [surveyActive, setSurveyActive] = useState(false);
   useEffect(() => {
     let alive = true;
     void afterIdle(2000).then(() => { if (alive) setIdleReady(true); });
@@ -158,8 +161,9 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
         <Suspense fallback={null}>
           <AlmaDock />
           <AlmaGoogleReviewWhisper />
-          <GoogleReviewPopup paused={!!showOnboarding} />
-          <KeysWelcome paused={!!showOnboarding} />
+          <MemberSurvey paused={!!showOnboarding} onActiveChange={setSurveyActive} />
+          <GoogleReviewPopup paused={!!showOnboarding || surveyActive} />
+          <KeysWelcome paused={!!showOnboarding || surveyActive} />
         </Suspense>
       )}
       {/* DuplicateAccountGuard mont\u00e9 globalement dans App.tsx */}
