@@ -2924,7 +2924,7 @@
         },
         {
           "name": "gestes_en_lecture_admin",
-          "sql": "SELECT relrowsecurity AND NOT has_table_privilege('authenticated','public.admin_listing_gestures','INSERT') AS ok FROM pg_class WHERE oid='public.admin_listing_gestures'::regclass"
+          "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_listing_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_listing_gestures'::regclass"
         },
         {
           "name": "retour_la_veille_du_depart",
