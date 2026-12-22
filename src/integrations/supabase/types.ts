@@ -650,6 +650,91 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_mission_gestures: {
+        Row: {
+          admin_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          mission_id: string
+          target_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          mission_id: string
+          target_ids?: string[]
+        }
+        Update: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          mission_id?: string
+          target_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "public_entraide_proofs"
+            referencedColumns: ["mission_id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "public_small_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "small_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_signal_snoozes: {
         Row: {
           admin_id: string | null
@@ -13968,9 +14053,40 @@ export type Database = {
         }
         Returns: string
       }
+      admin_log_mission_gesture: {
+        Args: { p_kind: string; p_mission_id: string; p_target_ids?: string[] }
+        Returns: number
+      }
       admin_member_survey_results: { Args: { p_survey: string }; Returns: Json }
       admin_menu_badges: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_message_stats: { Args: { _since?: string }; Returns: Json }
+      admin_missions_follow: {
+        Args: { p_mission_ids: string[] }
+        Returns: {
+          discussing_count: number
+          gesture_at: string
+          gesture_count: number
+          gesture_kind: string
+          gesture_names: string[]
+          helpers_left: number
+          kept_at: string
+          kept_id: string
+          kept_name: string
+          kept_seen_at: string
+          last_word: string
+          last_word_at: string
+          mission_id: string
+          newest_waiting_at: string
+          notified_count: number
+          oldest_waiting_at: string
+          response_count: number
+          return_at: string
+          silent_since: string
+          to_notify_ids: string[]
+          waiting_count: number
+          waiting_names: string[]
+        }[]
+      }
       admin_outing_set_hidden: {
         Args: { p_hidden: boolean; p_outing: string }
         Returns: Json
@@ -15400,6 +15516,13 @@ export type Database = {
           owner_id: string
           responder_id: string
           response_id: string
+        }[]
+      }
+      mission_helpers_left: {
+        Args: { p_mission_id: string }
+        Returns: {
+          distance_km: number
+          helper_id: string
         }[]
       }
       mission_link_for: {
