@@ -3113,6 +3113,28 @@
       ]
     },
     {
+      "migration": "0249_mc1_messages_contact.sql",
+      "description": "Lot MC1 : messages de contact, tri a l'arrivee, preuve de reponse, retour dans la liste A aider",
+      "checks": [
+        {
+          "name": "tri_a_l_arrivee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='trg_contact_message_intake' AND tgenabled <> 'D') AND position('mc1_arrivee' IN pg_get_functiondef('public.contact_message_intake()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('mc1_tableau' IN pg_get_functiondef('public.admin_contact_board()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_contact_board()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_contact_board()','EXECUTE') AS ok"
+        },
+        {
+          "name": "suivi_alma",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='trg_contact_message_settled' AND tgenabled <> 'D') AS ok"
+        },
+        {
+          "name": "retour_dans_la_liste",
+          "sql": "SELECT position('member_back_in_list' IN pg_get_functiondef('public.admin_member_facts(uuid[])'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0247_uti1_utilisateurs.sql",
       "description": "Lot UTI1 : alerte des emails d'inscription, liste A aider, etapes des membres, recherche par ville",
       "checks": [

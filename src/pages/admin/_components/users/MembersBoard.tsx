@@ -15,6 +15,8 @@ interface Props {
   onAction: (f: MemberFacts, a: MemberAction) => void;
   onOpen: (id: string) => void;
   onSetAside: (f: MemberFacts) => void;
+  /** Lot MC1 : une mise de côté se reprend. */
+  onBack: (f: MemberFacts) => void;
 }
 const FIRST = 5;
 
@@ -22,7 +24,7 @@ const Portrait = ({ f }: { f: MemberFacts }) => (
   <Avatar className="h-11 w-11 shrink-0"><AvatarImage src={f.avatar_url || undefined} alt="" /><AvatarFallback className="font-heading">{(f.first_name || "M")[0].toUpperCase()}</AvatarFallback></Avatar>
 );
 
-export const MembersBoard = ({ rows, onAction, onOpen, onSetAside }: Props) => {
+export const MembersBoard = ({ rows, onAction, onOpen, onSetAside, onBack }: Props) => {
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const lines = rows.map((f) => ({ f, l: helpLine(f) })).filter((x): x is { f: MemberFacts; l: HelpLine } => !!x.l);
   const waiting = lines.filter((x) => x.l.waiting);
@@ -54,6 +56,7 @@ export const MembersBoard = ({ rows, onAction, onOpen, onSetAside }: Props) => {
             <DropdownMenuItem onSelect={() => { setTimeout(() => onOpen(f.id), 0); }}>Ouvrir sa fiche</DropdownMenuItem>
             {l.action.kind === "open_twin" && <DropdownMenuItem onSelect={() => onAction(f, { kind: "resend", label: "Renvoyer l'email" })}>Renvoyer l'email de confirmation</DropdownMenuItem>}
             {!rest && <DropdownMenuItem onSelect={() => onSetAside(f)}>Mettre de côté 60 jours</DropdownMenuItem>}
+            {rest && <DropdownMenuItem onSelect={() => onBack(f)}>Remettre dans la liste</DropdownMenuItem>}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
