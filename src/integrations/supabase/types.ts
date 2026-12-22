@@ -8635,6 +8635,70 @@ export type Database = {
           },
         ]
       }
+      public_survey_answers: {
+        Row: {
+          answered_at: string
+          choice: string
+          other_text: string | null
+          question: string
+          run_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string
+          choice: string
+          other_text?: string | null
+          question: string
+          run_id: string
+        }
+        Update: {
+          answered_at?: string
+          choice?: string
+          other_text?: string | null
+          question?: string
+          run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "public_survey_answers_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "public_survey_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      public_survey_runs: {
+        Row: {
+          completed_at: string | null
+          id: string
+          source: string
+          started_at: string
+          survey: string
+          token: string
+          word: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          id?: string
+          source?: string
+          started_at?: string
+          survey: string
+          token?: string
+          word?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          source?: string
+          started_at?: string
+          survey?: string
+          token?: string
+          word?: string | null
+        }
+        Relationships: []
+      }
       push_delivery_jobs: {
         Row: {
           attempts: number
@@ -14256,6 +14320,7 @@ export type Database = {
         Args: { p_days: number; p_ids: string[] }
         Returns: number
       }
+      admin_survey_rows: { Args: { p_survey: string }; Returns: Json }
       admin_top_message_users: {
         Args: { _limit?: number; _since?: string }
         Returns: Json
@@ -15904,6 +15969,23 @@ export type Database = {
           welcome_rating: number
           would_recommend: boolean
         }[]
+      }
+      public_survey_answer: {
+        Args: {
+          p_choice: string
+          p_other?: string
+          p_question: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      public_survey_complete: {
+        Args: { p_token: string; p_word?: string }
+        Returns: Json
+      }
+      public_survey_start: {
+        Args: { p_source?: string; p_survey: string }
+        Returns: Json
       }
       publish_stale_reviews: { Args: { p_days?: number }; Returns: number }
       purge_cron_run_details: {

@@ -3203,6 +3203,24 @@
           "sql": "SELECT NOT has_function_privilege('anon','public.admin_survey_rows(text)','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_survey_rows(text)'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0165_enq4_enquete_publique_et_resultats.sql",
+      "description": "Copie de registre de 0248_enq4_enquete_publique_et_resultats.sql (appliquee par l'agent Lovable le 22/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "tables_fermees",
+          "sql": "SELECT NOT has_table_privilege('anon','public.public_survey_answers','SELECT') AND NOT has_table_privilege('authenticated','public.public_survey_runs','SELECT') AS ok"
+        },
+        {
+          "name": "parcours_ouvert_aux_visiteurs",
+          "sql": "SELECT has_function_privilege('anon','public.public_survey_answer(uuid,text,text,text)','EXECUTE') AND position('QUESTION_UNKNOWN' IN pg_get_functiondef('public.public_survey_answer(uuid,text,text,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "lecture_reservee_equipe",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_survey_rows(text)','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_survey_rows(text)'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
