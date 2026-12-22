@@ -153,6 +153,7 @@ Deno.serve(withCronRunLog("send-sit-draft-reminder", async (req) => {
       // Lieu : celui du profil du propriétaire. Échec de lecture : l'email part sans phrase.
       let nearbySittersCount = 0;
       let nearbySittersLabel: string | null = null;
+      let nearbyCards: unknown[] = [];
       try {
         if (sitterPool === null) sitterPool = await loadOwnerSitterPool(supabase);
         const near = ownerNearbyContext({
@@ -160,6 +161,7 @@ Deno.serve(withCronRunLog("send-sit-draft-reminder", async (req) => {
         }, sitterPool);
         nearbySittersCount = near.count;
         nearbySittersLabel = near.label;
+        nearbyCards = near.cards.filter(c => !!c.avatar_url);
       } catch (nearErr) {
         console.warn("[sit-draft-reminder] nearby lookup failed", nearErr);
       }
@@ -181,6 +183,10 @@ Deno.serve(withCronRunLog("send-sit-draft-reminder", async (req) => {
             profileUrl: "https://guardiens.fr/owner-profile",
             nearbySittersCount,
             nearbySittersLabel,
+            top_3_sitters: nearbyCards,
+            city: draft.city ?? decision.owner.city ?? "",
+            startDate: draft.start_date ?? null,
+            reminderStage: decision.stage,
             daysSinceCreated,
             resumeUrl: draftReminderUrl(draft.id, missingItems),
           },

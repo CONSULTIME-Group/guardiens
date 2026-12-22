@@ -43,6 +43,8 @@ export const FOUNDER_CAMPAIGN_TEMPLATES: readonly string[] = [
   "reactivation-d60",
   // Lot CLE7b : annonce de « Les clés », une fois, signée Elisa et Jérémie.
   "lancement-les-cles",
+  // Lot REL2 : relance de brouillon signée Elisa et Jérémie, réponse lue par les fondateurs.
+  "sit-draft-reminder",
 ];
 export const FOUNDER_SENDER_NAME = "Elisa et Jérémie, Guardiens";
 

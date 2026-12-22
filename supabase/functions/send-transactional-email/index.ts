@@ -131,7 +131,6 @@ import { applicationDeepLinkPath, withApplicationIdFromKey } from '../_shared/ap
 const ALMA_SIGNED_TEMPLATES = new Set<string>([
   'sitter-daily-digest',
   'mission-daily-digest',
-  'sit-draft-reminder',
   'sit-draft-almost-ready',
   'owner-no-sit-j3',
   'owner-no-sit-j21',

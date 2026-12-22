@@ -71,6 +71,8 @@ export interface SitterRow {
   longitude: number | null;
   profile_completion: number | null;
   identity_verified: boolean | null;
+  /** Dernière visite du membre, pour montrer d'abord les gardiens actifs. */
+  last_seen_at?: string | null;
 }
 export interface OwnerGeo { id: string; first_name?: string | null; city?: string | null; latitude?: number | null; longitude?: number | null }
 
@@ -129,18 +131,31 @@ export function nearbySitters(owner: OwnerGeo, pool: SitterRow[]): NearbySitter[
   return out;
 }
 
-/** Les 3 plus proches avec photo et profil à 60 % ou plus, complétés par les plus proches restants. */
-export function pickThree(nearby: NearbySitter[]): NearbySitter[] {
-  const good = nearby.filter((n) => !!(n.row.avatar_url || "").trim() && (n.row.profile_completion ?? 0) >= NOEL_MIN_COMPLETION);
-  const picked = good.slice(0, 3);
-  if (picked.length < 3) {
-    const ids = new Set(picked.map((p) => p.row.id));
-    for (const n of nearby) {
-      if (picked.length >= 3) break;
-      if (!ids.has(n.row.id)) picked.push(n);
-    }
-  }
-  return picked;
+/** Lot REL2 : un gardien montré dans un email a toujours une photo. */
+export const FACE_ACTIVE_DAYS = 30;
+export const FACE_RECENT_DAYS = 90;
+function faceTier(row: SitterRow, now: number): number {
+  const seen = Date.parse(String(row.last_seen_at ?? ""));
+  if (!Number.isFinite(seen)) return 2;
+  const days = (now - seen) / 86400000;
+  return days <= FACE_ACTIVE_DAYS ? 0 : days <= FACE_RECENT_DAYS ? 1 : 2;
+}
+/**
+ * Les trois gardiens montrés en carte : photo obligatoire (jamais de carte
+ * sans visage), les membres vus depuis 30 jours d'abord, puis 90 jours, puis
+ * les autres ; à activité égale, profil à 60 % d'abord, puis le plus proche.
+ * Moins de trois gardiens avec photo : on en montre moins.
+ */
+export function pickThree(nearby: NearbySitter[], now = Date.now()): NearbySitter[] {
+  return nearby
+    .map((n, i) => ({ n, i }))
+    .filter(({ n }) => !!(n.row.avatar_url || "").trim())
+    .sort((a, b) =>
+      faceTier(a.n.row, now) - faceTier(b.n.row, now)
+      || Number((b.n.row.profile_completion ?? 0) >= NOEL_MIN_COMPLETION) - Number((a.n.row.profile_completion ?? 0) >= NOEL_MIN_COMPLETION)
+      || a.i - b.i)
+    .slice(0, 3)
+    .map(({ n }) => n);
 }
 
 /** Écusson reçu le plus souvent (égalité : libellé alphabétique). */
@@ -232,7 +247,7 @@ export async function loadSitterPool(client: Client): Promise<SitterRow[]> {
   const now = Date.now();
   const rows = await pageAll<SitterRow & { suspended_at: string | null; suspended_until: string | null }>((f, t) =>
     client.from("profiles")
-      .select("id, first_name, city, avatar_url, latitude, longitude, profile_completion, identity_verified, suspended_at, suspended_until")
+      .select("id, first_name, city, avatar_url, latitude, longitude, profile_completion, identity_verified, last_seen_at, suspended_at, suspended_until")
       .in("role", ["sitter", "both"])
       .eq("account_status", "active")
       .not("latitude", "is", null)
