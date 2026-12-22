@@ -14,7 +14,7 @@ import {
   walkSummarySentence,
   walkTags,
 } from "@/lib/walks";
-import { autoCheckLine, waitingLabel } from "@/pages/admin/AdminWalks";
+import { autoCheckLine, walkWait } from "@/lib/admin/walksAdmin";
 import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -58,11 +58,11 @@ describe("formulaire d'une balade de membre", () => {
 
 describe("relecture", () => {
   it("âge de l'attente et contrôle automatique", () => {
-    const now = new Date("2026-12-09T20:00:00Z");
-    expect(waitingLabel("2026-12-09T01:00:00Z", now)).toBe("il y a 19 h");
-    expect(waitingLabel("2026-12-06T20:00:00Z", now)).toBe("il y a 3 j");
-    expect(autoCheckLine({ auto_flags: ["coordonnees_retirees"], body: "x" })).toMatch(/^À vérifier/);
-    expect(autoCheckLine({ auto_flags: [], body: "x".repeat(158) })).toBe("Contrôle automatique : rien à signaler (158 caractères).");
+    const now = Date.parse("2026-12-09T20:00:00Z");
+    expect(walkWait("2026-12-09T01:00:00Z", now).label).toBe("Reçue aujourd'hui");
+    expect(walkWait("2026-12-06T20:00:00Z", now)).toEqual({ label: "Attend depuis 3 jours", urgent: true });
+    expect(autoCheckLine({ auto_flags: ["coordonnees_retirees"] })).toMatch(/à relire$/);
+    expect(autoCheckLine({ auto_flags: [] })).toBe("Texte sans numéro, sans adresse et sans lien");
   });
 });
 
@@ -99,10 +99,12 @@ describe("branchements", () => {
     // Lot CLE11 : le bloc vit dans WalkAfterSit, branché par la page d'avis.
     expect(read("src/pages/LeaveReview.tsx")).toContain("<WalkAfterSit sitId={sitId} />");
     expect(read("src/components/walks/WalkAfterSit.tsx")).toContain('data-testid="review-share-walk"');
-    expect(read("src/components/admin/AdminSidebar.tsx")).toContain('to: "/admin/balades"');
+    // Lot BAL2 : un onglet de la page Entraide & sorties.
+    expect(read("src/routes/_admin/admin/balades/index.tsx")).toContain("/admin/small-missions?tab=balades");
+    expect(read("src/components/admin/AdminSidebar.tsx")).not.toContain("/admin/balades");
   });
   it("aucun tiret cadratin ni demi-cadratin", () => {
-    for (const f of ["src/pages/ShareWalk.tsx", "src/pages/WalkDetail.tsx", "src/pages/admin/AdminWalks.tsx", "src/components/walks/GuideWalksBlock.tsx"]) {
+    for (const f of ["src/pages/ShareWalk.tsx", "src/pages/WalkDetail.tsx", "src/pages/admin/_components/entraide/WalksTab.tsx", "src/components/walks/GuideWalksBlock.tsx"]) {
       expect(read(f)).not.toMatch(/[–—]/);
     }
   });

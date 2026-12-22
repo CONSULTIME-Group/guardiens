@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { sanitizeRedirect } from "@/lib/safeRedirect";
 import { alsoNextSteps } from "@/lib/arrival";
+import { storyThenSit } from "@/lib/sitStoryRoute";
 import { ArrivalWishLinks } from "@/components/arrival/ArrivalDoors";
 import { ArrivalShell, Eyebrow, SaveError, trackArrival, useArrivalT, useArrivalViewed } from "@/components/arrival/ArrivalUI";
 const gouacheGarde = new URL("../../assets/aquarelles/final-arrivee-240.webp", import.meta.url).href;
@@ -24,7 +25,7 @@ const ArriveeAussi = () => {
   const [params] = useSearchParams();
   const sitId = params.get("sit");
   const redirect = sanitizeRedirect(params.get("redirect"));
-  const sitPath = sitId ? `/sits/${sitId}` : redirect || "/dashboard";
+  const sitPath = sitId ? storyThenSit(sitId) : redirect || "/dashboard";
   const sitRef = sitId ?? null;
   const [garder, setGarder] = useState(false);
   const [aide, setAide] = useState(false);

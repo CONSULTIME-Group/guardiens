@@ -230,7 +230,7 @@ describe("N1 application et notifications", () => {
     R(<N1 />);
     expect(await screen.findByText("Soyez prévenu dès qu'un gardien candidate.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Plus tard" }));
-    expect(navigateMock).toHaveBeenCalledWith("/sits/s1");
+    expect(navigateMock).toHaveBeenCalledWith("/sits/s1/raconter?next=%2Fsits%2Fs1");
   });
 
   it("non pris en charge : écran sauté", async () => {

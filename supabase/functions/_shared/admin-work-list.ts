@@ -150,7 +150,7 @@ const n = (k: number, one: string, many: string) => (k > 1 ? many : one)
 /** Verbes autorisés en tête d'une ligne : la ligne dit quoi faire. */
 export const WORK_VERBS = [
   'Aider', 'Contrôler', 'Corriger', 'Diffuser', 'Écrire', 'Examiner', 'Lire', 'Regarder',
-  'Relancer', 'Relayer', 'Répondre', 'Reproduire', 'Trancher', 'Traiter', 'Valider', 'Vérifier',
+  'Relancer', 'Relayer', 'Relire', 'Répondre', 'Reproduire', 'Trancher', 'Traiter', 'Valider', 'Vérifier',
 ] as const
 
 interface WorkCopy {
@@ -270,6 +270,8 @@ export const QUEUE_COPY: Record<string, { title: (k: number) => string; link: st
   verifications: { title: (k) => `Contrôler ${k} ${n(k, 'pièce d\'identité', 'pièces d\'identité')}`, link: '/admin/verifications' },
   // Lot ADM20 : annonce encore publiée, garde commencée, candidats en attente (drizzle 0139).
   startedWaiting: { title: (k) => `Décider du sort de ${k} ${n(k, 'annonce commencée', 'annonces commencées')} dont les candidats attendent`, link: '/admin/listings?filter=started_waiting' },
+  // Lot BAL2 (22/12/2026) : balade envoyée, son auteur attend la relecture (drizzle 0246).
+  walks: { title: (k) => `Relire ${k} ${n(k, 'balade', 'balades')}`, link: '/admin/small-missions?tab=balades', family: 'membres' },
   // Lot ADM14 : files que seule une pastille du menu signalait (drizzle 0127).
   reviewsModeration: { title: (k) => `Valider ${k} ${n(k, 'avis d\'annulation', 'avis d\'annulation')}`, link: '/admin/reviews' },
   experiences: { title: (k) => `Vérifier ${k} ${n(k, 'expérience déclarée', 'expériences déclarées')}`, link: '/admin/experiences' },
@@ -292,6 +294,16 @@ export const QUEUE_COVERED_BY: Record<string, string> = {
   alma_contact_request: 'contactMessages',
 }
 export const QUEUE_COVERED_TYPES = new Set(Object.keys(QUEUE_COVERED_BY))
+
+/** Une balade se relit dans la semaine, et devient urgente après 48 h d'attente. Les autres files sont du jour. */
+export const WALK_LATE_HOURS = 48
+function queueDeadline(q: HumanQueue, now: number): Pick<WorkItem, 'deadline' | 'tone'> {
+  if (q.key !== 'walks' || !q.oldest) return { deadline: 'Aujourd\'hui', tone: 'normal' }
+  const hours = (now - new Date(q.oldest).getTime()) / 3_600_000
+  return hours >= WALK_LATE_HOURS
+    ? { deadline: `Attend depuis ${Math.floor(hours / 24)} jours`, tone: 'urgent' }
+    : { deadline: 'Cette semaine', tone: 'normal' }
+}
 
 // ── Rangement par nature (lot ADM10) ─────────────────────────────────────────
 
@@ -635,7 +647,7 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
       detail: family !== 'membres'
         ? (q.oldest ? `La plus ancienne date du ${shortDate(q.oldest)}.` : 'À lire dans le journal des erreurs.')
         : q.oldest ? `Le plus ancien attend depuis le ${shortDate(q.oldest)}.` : 'Un membre attend votre réponse.',
-      deadline: 'Aujourd\'hui', tone: 'normal', action: 'Répondre', signals: [],
+      ...queueDeadline(q, now), action: 'Répondre', signals: [],
       link: def.link, waitingSince: q.oldest ?? null, startDate: null, count, elements: elementsOf(covered, sits, def.link),
     })
   }

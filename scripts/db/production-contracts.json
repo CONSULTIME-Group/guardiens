@@ -3089,6 +3089,28 @@
           "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_outing_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_outing_gestures'::regclass"
         }
       ]
+    },
+    {
+      "migration": "0246_bal2_balades.sql",
+      "description": "Lot BAL2 : balades a relire dans la file, onglet Balades, lien de precision, une ville par bassin",
+      "checks": [
+        {
+          "name": "file_balades",
+          "sql": "SELECT position('bal2_balades_a_relire' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AND position('errorsOld' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "onglet_reserve_equipe",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_walks_overview()','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_walks_overview()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "precision_chien",
+          "sql": "SELECT position('/balades/partager?chien=' IN pg_get_functiondef('public.walk_review(uuid,text,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "un_bassin_une_ville",
+          "sql": "SELECT position('bal2_un_bassin_une_ville' IN pg_get_functiondef('public.admin_outing_cities(integer)'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

@@ -93,6 +93,8 @@ export interface StoryInput {
   equipments: string[] | null;
   carAnswered: boolean;
   handover: string | null;
+  /** Lot BAL2 : la balade du chien est déjà décrite (ou illisible) ; absent, la question ne se pose pas. */
+  dogWalkKnown?: boolean;
 }
 
 export interface PetQuestions {
@@ -114,7 +116,9 @@ export interface StoryPlan {
   car: boolean;
   tasks: boolean;
   handover: boolean;
-  screens: Array<"animaux" | "maison" | "garde">;
+  /** Lot BAL2 : « La balade préférée de … », premier écran d'une annonce avec chien. */
+  dogWalk: boolean;
+  screens: Array<"balade" | "animaux" | "maison" | "garde">;
   count: number;
 }
 
@@ -144,13 +148,15 @@ export function planStory(i: StoryInput): StoryPlan {
   const animauxCount = petCount + Number(meals);
   const maisonCount = Number(environments) + Number(equipments) + Number(car);
   const gardeCount = Number(tasks) + Number(handover);
+  const dogWalk = i.dogWalkKnown === false && i.pets.some((p) => p.species === "dog");
   const screens: StoryPlan["screens"] = [];
+  if (dogWalk) screens.push("balade");
   if (animauxCount > 0) screens.push("animaux");
   if (maisonCount > 0) screens.push("maison");
   if (gardeCount > 0) screens.push("garde");
   return {
-    pets, meals, environments, knownEnvironments, equipments, knownEquipments, car, tasks, handover,
-    screens, count: animauxCount + maisonCount + gardeCount,
+    pets, meals, environments, knownEnvironments, equipments, knownEquipments, car, tasks, handover, dogWalk,
+    screens, count: Number(dogWalk) + animauxCount + maisonCount + gardeCount,
   };
 }
 

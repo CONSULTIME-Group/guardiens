@@ -24,6 +24,8 @@ import { trackEvent } from "@/lib/analytics";
 import { formatCityLabel } from "@/lib/cityLabel";
 import { cityOf } from "@/lib/cityGrammar";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
+import DogWalkCard from "@/components/walks/DogWalkCard";
+import { formatFirstName } from "@/lib/formatFirstName";
 import WalkGuidePicker from "@/components/walks/WalkGuidePicker";
 import { fetchWalkGuides, fetchWalkHome, guideForHome, type WalkGuide, type WalkHome } from "@/lib/walkGuide";
 import spotChien from "@/assets/missions/spot-chien-480.webp";
@@ -45,6 +47,7 @@ import {
   draftFromMemberWalk,
   emptyMemberWalk,
   fetchMyMemberWalks,
+  fetchPropertyWalk,
   fetchStartPlaces,
   memberWalkErrors,
   memberWalkPayload,
@@ -56,6 +59,18 @@ import {
   type MemberWalkError,
   type WalkStartPlace,
 } from "@/lib/walks";
+
+interface DogWalkContext { propertyId: string; dogName: string; city: string; note: string | null }
+
+/** La balade du chien d'un logement, lue par son propriétaire. */
+async function loadDogWalk(propertyId: string): Promise<DogWalkContext | null> {
+  const [walk, pets] = await Promise.all([
+    fetchPropertyWalk(propertyId),
+    supabase.from("pets").select("name").eq("property_id", propertyId).eq("species", "dog").order("name").limit(1),
+  ]);
+  if (!walk || walk.viewer !== "owner") return null;
+  return { propertyId, dogName: formatFirstName(pets.data?.[0]?.name) || "votre chien", city: walk.city, note: walk.status === "a_corriger" ? walk.review_note ?? null : null };
+}
 
 const WalkStartMap = lazy(() => import("@/components/walks/WalkStartMap"), "WalkStartMap");
 const PLACES_SHOWN = 5;
@@ -109,11 +124,20 @@ export default function ShareWalk() {
   const guideParam = params.get("ville");
   const sitParam = params.get("garde");
   const editParam = params.get("modifier");
+  /** Lot BAL2 : précision demandée sur la balade d'un chien, reprise par son logement. */
+  const dogParam = params.get("chien");
+  const [dog, setDog] = useState<DogWalkContext | null>(null);
 
   // Contexte : guide, garde ou balade à reprendre.
   useEffect(() => {
     let alive = true;
     (async () => {
+      if (dogParam) {
+        const found = await loadDogWalk(dogParam).catch(() => null);
+        if (!alive) return;
+        if (found) setDog(found); else setLoadError("Cette balade est introuvable.");
+        return;
+      }
       if (editParam) {
         const mine = await fetchMyMemberWalks();
         const w = mine.find((x) => x.id === editParam && (x.status === "a_corriger" || x.status === "en_relecture"));
@@ -150,7 +174,7 @@ export default function ShareWalk() {
       }
     })();
     return () => { alive = false; };
-  }, [editParam, sitParam, guideParam, userId]);
+  }, [dogParam, editParam, sitParam, guideParam, userId]);
 
   const source = editParam ? "correction" : sitParam ? "garde" : guideParam ? "guide" : "recompenses";
   const formShown = !!ctx;
@@ -223,6 +247,17 @@ export default function ShareWalk() {
         <PageMeta title="Partager une balade" description="Partagez une balade avec les membres du coin." noindex nofollow />
         <p className="font-heading text-xl font-semibold">{loadError}</p>
         <Button asChild variant="outline" className="mt-4 min-h-11"><Link to="/guides">Voir les guides de ville</Link></Button>
+      </div>
+    );
+  }
+  if (dog) {
+    return (
+      <div className="mx-auto max-w-xl space-y-5 px-4 pb-12 pt-5" data-testid="walk-dog-edit">
+        <PageMeta title="La balade de votre chien" description="Reprenez la balade de votre chien." noindex nofollow />
+        {dog.note && (
+          <div role="status" className="rounded-xl border border-[#E4D3BF] bg-[#F6EFE6] p-3 text-base"><strong>Le mot de l'équipe :</strong> {dog.note}</div>
+        )}
+        <DogWalkCard propertyId={dog.propertyId} dogName={dog.dogName} city={dog.city} startOpen onSaved={() => setDog({ ...dog, note: null })} />
       </div>
     );
   }

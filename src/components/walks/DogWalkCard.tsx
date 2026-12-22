@@ -60,9 +60,12 @@ interface Props {
   dogName: string;
   city: string;
   departementCode?: string | null;
+  /** Lot BAL2 : formulaire ouvert d'emblée (reprise d'une balade à préciser). */
+  startOpen?: boolean;
+  onSaved?: () => void;
 }
 
-export default function DogWalkCard({ propertyId, dogName, city, departementCode }: Props) {
+export default function DogWalkCard({ propertyId, dogName, city, departementCode, startOpen = false, onSaved }: Props) {
   const keys = useKeysEnabled();
   const [walk, setWalk] = useState<PropertyWalk | null>(null);
   const [draft, setDraft] = useState<DogWalkDraft>(() => draftFromWalk(null));
@@ -70,7 +73,7 @@ export default function DogWalkCard({ propertyId, dogName, city, departementCode
   const [showAllPlaces, setShowAllPlaces] = useState(false);
   const [otherPlace, setOtherPlace] = useState(false);
   const [center, setCenter] = useState<[number, number] | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<DogWalkError[]>([]);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -127,6 +130,7 @@ export default function DogWalkCard({ propertyId, dogName, city, departementCode
       setWalk(saved);
       setDraft(draftFromWalk(saved));
       setOpen(false);
+      onSaved?.();
       try {
         void trackEvent("dog_walk_saved", { metadata: { shared: draft.shareInGuide, start_from_guide: !!draft.startPlaceId } });
       } catch { /* mesure facultative */ }
