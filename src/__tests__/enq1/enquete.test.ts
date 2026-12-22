@@ -156,4 +156,11 @@ describe("ENQ1, migration", () => {
     const contracts = JSON.parse(read("scripts/db/production-contracts.json")).contracts as Array<{ migration: string }>;
     expect(contracts.some((c) => c.migration === "0241_enq1_enquete_premiers_membres.sql")).toBe(true);
   });
+
+  it("compte les membres comme l'accueil du site (lot ENQ1b)", () => {
+    const fix = read("drizzle/migrations/0242_enq1b_nombre_de_membres.sql");
+    expect(fix).toContain("p.account_status IS NULL OR p.account_status::text <> 'deleted'");
+    const contracts = JSON.parse(read("scripts/db/production-contracts.json")).contracts as Array<{ migration: string }>;
+    expect(contracts.some((c) => c.migration === "0242_enq1b_nombre_de_membres.sql")).toBe(true);
+  });
 });
