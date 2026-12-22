@@ -7,6 +7,7 @@ import type { SsrStore } from "./lib/ssr/sink";
 import { sanitizeHtmlOnServer } from "./lib/ssr/sanitize.server";
 import { renderErrorPage } from "./lib/error-page";
 import { withHtmlCache } from "./lib/ssr/htmlCache.server";
+import { relayAuthEmail } from "./lib/authEmailRelay.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -247,6 +248,9 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // Lot HOOK1 : emails de compte, relayés à la fonction auth-email-hook.
+      const relayed = await relayAuthEmail(request);
+      if (relayed) return relayed;
       const handler = await getServerEntry();
       if (isDocumentRequest(request)) {
         // Lot SSR-C : cache HTML court des pages publiques (regles dans htmlCache.server.ts).
