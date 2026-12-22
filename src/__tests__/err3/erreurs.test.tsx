@@ -2,7 +2,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "@/lib/router-compat";
+import { MemoryRouter } from "react-router-dom";
 
 const { rpc, update } = vi.hoisted(() => ({ rpc: vi.fn(), update: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({
