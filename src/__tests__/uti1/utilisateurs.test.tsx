@@ -99,7 +99,7 @@ describe("UTI1, règles", () => {
   it("messages prêts : ton affirmatif, sans tiret long ni promesse", () => {
     for (const t of ["member_publish", "member_finish"] as const) for (const d of memberMessageDrafts(t, { name: "Claire", city: "Lyon", petsLabel: "1 chien" })) {
       expect(d.body).toMatch(/^Bonjour Claire,/);
-      expect(d.subject + d.body).not.toMatch(/[\u2013\u2014]|voisin|chercher un gardien|trouver un gardien/);
+      expect(d.subject + d.body).not.toMatch(/[\u2013\u2014]|voisin|chercher un gardien|trouver un gardien|Vous êtes passé|vous a freiné/);
     }
   });
 });
