@@ -5977,6 +5977,62 @@ export type Database = {
         }
         Relationships: []
       }
+      member_survey_answers: {
+        Row: {
+          answered_at: string
+          choice: string
+          other_text: string | null
+          question: string
+          role: string
+          survey: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string
+          choice: string
+          other_text?: string | null
+          question: string
+          role: string
+          survey: string
+          user_id: string
+        }
+        Update: {
+          answered_at?: string
+          choice?: string
+          other_text?: string | null
+          question?: string
+          role?: string
+          survey?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      member_survey_runs: {
+        Row: {
+          completed_at: string | null
+          started_at: string
+          survey: string
+          user_id: string
+          word: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          started_at?: string
+          survey: string
+          user_id: string
+          word?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          started_at?: string
+          survey?: string
+          user_id?: string
+          word?: string | null
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           content: string
@@ -13801,6 +13857,7 @@ export type Database = {
         }
         Returns: string
       }
+      admin_member_survey_results: { Args: { p_survey: string }; Returns: Json }
       admin_menu_badges: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_message_stats: { Args: { _since?: string }; Returns: Json }
       admin_outing_set_hidden: {
@@ -15191,6 +15248,21 @@ export type Database = {
         Returns: number
       }
       mark_user_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
+      member_survey_answer: {
+        Args: {
+          p_choice: string
+          p_other?: string
+          p_question: string
+          p_survey: string
+        }
+        Returns: Json
+      }
+      member_survey_complete: {
+        Args: { p_survey: string; p_word?: string }
+        Returns: Json
+      }
+      member_survey_context: { Args: { p_survey: string }; Returns: Json }
+      member_survey_is_open: { Args: { p_survey: string }; Returns: boolean }
       mission_audience: {
         Args: {
           p_category: string
