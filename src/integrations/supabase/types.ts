@@ -14257,6 +14257,7 @@ export type Database = {
         Args: { p_name: string; p_value: string }
         Returns: string
       }
+      admin_walks_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_work_list: { Args: Record<PropertyKey, never>; Returns: Json }
       alma_answer_acted: {
         Args: { p_conversation_id: string }
