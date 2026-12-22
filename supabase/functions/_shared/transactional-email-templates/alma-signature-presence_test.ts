@@ -15,8 +15,6 @@ const TEMPLATES_DIR = new URL('./', import.meta.url)
 const ALMA_SIGNED = [
   'sitter-daily-digest.tsx',
   'mission-daily-digest.tsx',
-  'sit-draft-almost-ready.tsx',
-  'owner-no-sit-j3.tsx',
   // owner-no-sit-j21 retiré au lot W0 (14/10/2026) : message personnel de
   // Jérémie, une seule signature, la sienne.
 ]

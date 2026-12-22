@@ -117,6 +117,76 @@ export const FoundersSignature = () => (
   </Section>
 )
 
+/** Styles de texte communs aux relances signées des fondateurs. */
+export const relanceMain = { backgroundColor: RELANCE_CREAM, fontFamily: RELANCE_SANS, margin: 0, padding: '16px 0' }
+export const relanceContainer = { padding: '20px 22px 24px', maxWidth: '560px', margin: '0 auto', backgroundColor: RELANCE_CREAM }
+export const relanceEyebrow = {
+  fontSize: '13px', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase' as const,
+  color: '#8A5D3B', textAlign: 'center' as const, margin: '0 0 8px',
+}
+export const relanceH1 = {
+  fontFamily: RELANCE_SERIF, fontSize: '30px', fontWeight: 600, color: RELANCE_INK,
+  lineHeight: '1.18', textAlign: 'center' as const, margin: '0 0 16px',
+}
+export const relanceText = { fontSize: '17px', color: RELANCE_TEXT, lineHeight: '1.55', textAlign: 'center' as const, margin: '0 0 18px' }
+export const relanceSmall = { fontSize: '16px', color: RELANCE_SOFT, lineHeight: '1.55', textAlign: 'center' as const, margin: '0 0 12px' }
+export const relanceRule = { borderColor: '#E5DED3', width: '70%', margin: '6px auto 16px' }
+export const relanceLink = { color: RELANCE_PINE, fontWeight: 500, textDecoration: 'underline' }
+
+/** Étapes numérotées (bienvenue du propriétaire). */
+export const StepsCard = ({ steps }: { steps: Array<{ title: string; line: string }> }) => (
+  <Section style={{ ...facesCard, padding: '8px 18px' }}>
+    {steps.map((step, i) => (
+      <Row key={step.title} style={{ margin: '10px 0' }}>
+        <Column style={{ width: '40px', verticalAlign: 'middle' }}>
+          <div style={{ width: '40px', height: '40px', lineHeight: '40px', borderRadius: '50%', backgroundColor: '#E6EFE9', color: PINE_DARK, fontFamily: RELANCE_SERIF, fontWeight: 700, fontSize: '20px', textAlign: 'center' as const }}>{i + 1}</div>
+        </Column>
+        <Column style={{ paddingLeft: '14px', verticalAlign: 'middle' }}>
+          <Text style={{ fontFamily: RELANCE_SANS, fontSize: '17px', fontWeight: 600, color: RELANCE_INK, margin: 0, lineHeight: '1.3' }}>{step.title}</Text>
+          <Text style={{ fontFamily: RELANCE_SANS, fontSize: '15px', color: RELANCE_SOFT, margin: '1px 0 0', lineHeight: '1.4' }}>{step.line}</Text>
+        </Column>
+      </Row>
+    ))}
+  </Section>
+)
+
+/** Ce que Guardiens propose en plus de la garde : coups de main, sorties, guides de balades. */
+export const ALSO_NEARBY = [
+  { key: 'entraide', title: 'Un coup de main', line: 'Jardin, potager, courses, trajets : demandez ou proposez.', path: '/petites-missions' },
+  { key: 'sorties', title: 'Une sortie', line: 'Jeux de société, balade : rejoignez les membres à proximité.', path: '/sorties' },
+  { key: 'guides', title: 'Où promener son chien', line: 'Les guides de balades, ville par ville.', path: '/guides' },
+] as const
+export const alsoHref = (path: string, utm?: string) => `https://guardiens.fr${path}${utm ? `?${utm}` : ''}`
+
+export const AlsoNearby = ({ utm }: { utm?: string }) => (
+  <Section style={{ margin: '4px 0 14px' }}>
+    <Text style={facesTitle}>Et aussi, près de chez vous</Text>
+    {ALSO_NEARBY.map(item => (
+      <Section key={item.key} style={{ borderTop: `1px solid ${LINE}`, padding: '12px 0' }}>
+        <a href={alsoHref(item.path, utm)} style={{ textDecoration: 'none' }}>
+          <Text style={{ fontFamily: RELANCE_SANS, fontSize: '17px', fontWeight: 600, color: RELANCE_INK, margin: 0, lineHeight: '1.3' }}>{item.title}</Text>
+          <Text style={{ fontFamily: RELANCE_SANS, fontSize: '15px', color: RELANCE_SOFT, margin: '1px 0 0', lineHeight: '1.4' }}>{item.line}</Text>
+        </a>
+      </Section>
+    ))}
+  </Section>
+)
+
+/** Signature d'une lettre écrite par Jérémie seul. */
+export const JeremieSignature = () => (
+  <Section style={{ margin: '10px 0 0' }}>
+    <Row style={{ width: 'auto' }}>
+      <Column style={{ width: '54px' }}>
+        <Img src={`${IMG}/jeremie.jpg`} width="54" height="54" alt="Jérémie" style={{ borderRadius: '50%', display: 'block', border: '2px solid #FFFFFF' }} />
+      </Column>
+      <Column style={{ paddingLeft: '12px', verticalAlign: 'middle' }}>
+        <Text style={{ fontFamily: RELANCE_SERIF, fontStyle: 'italic' as const, fontSize: '22px', color: RELANCE_INK, margin: 0, lineHeight: '1.2' }}>Jérémie</Text>
+        <Text style={{ fontFamily: RELANCE_SANS, fontSize: '14px', color: RELANCE_SOFT, margin: '1px 0 0', lineHeight: '1.3' }}>Cofondateur de Guardiens</Text>
+      </Column>
+    </Row>
+  </Section>
+)
+
 const facesCard = { backgroundColor: '#FFFFFF', border: `1px solid ${LINE}`, borderRadius: '20px', padding: '18px 14px', margin: '0 0 14px' }
 const facesTitle = {
   fontFamily: RELANCE_SERIF, fontStyle: 'italic' as const, fontSize: '19px', color: PINE_DARK, textAlign: 'center' as const,

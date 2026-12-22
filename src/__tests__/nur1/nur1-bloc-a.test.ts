@@ -74,7 +74,7 @@ describe("textes", () => {
     const s = read(T + "onboarding-j1.tsx");
     expect(s).not.toContain("votre première annonce est en ligne");
     expect(s).not.toContain("est prête à être publiée");
-    expect(s).toContain("c'est tout ce qu'il faut pour publier votre première annonce");
+    expect(s).toContain("Votre première annonce tient en trois étapes.");
     expect(s).toContain("${SITE_URL}/sits/create?${utm}");
     expect(s).not.toContain("intent=draft_from_prompt");
   });

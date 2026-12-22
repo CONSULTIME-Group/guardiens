@@ -45,6 +45,9 @@ export const FOUNDER_CAMPAIGN_TEMPLATES: readonly string[] = [
   "lancement-les-cles",
   // Lot REL2 : relance de brouillon signée Elisa et Jérémie, réponse lue par les fondateurs.
   "sit-draft-reminder",
+  // Lot REL3 : J+3 et brouillon presque prêt, signés Elisa et Jérémie.
+  "owner-no-sit-j3",
+  "sit-draft-almost-ready",
 ];
 export const FOUNDER_SENDER_NAME = "Elisa et Jérémie, Guardiens";
 

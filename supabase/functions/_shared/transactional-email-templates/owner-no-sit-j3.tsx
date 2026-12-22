@@ -1,14 +1,18 @@
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Container, Heading, Html, Preview, Text, Button, Hr, Section,
+  Body, Container, Heading, Html, Preview, Text, Hr,
 } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
-import { AlmaSignature } from './_alma-signature.tsx'
-import { AlmaSignoff } from './_alma-signoff.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
-import { j3CardsIntro, j3Preheader } from '../owner-sequence-rules.ts'
+import { j3Preheader } from '../owner-sequence-rules.ts'
+import { nearbyOthersLine } from '../rel2-copy.ts'
+import {
+  EmailArt, FoundersSignature, NearbyFaces, PaintedButton,
+  relanceContainer, relanceEyebrow, relanceH1, relanceLink, relanceMain, relanceRule, relanceSmall, relanceText,
+  type RelanceFace,
+} from './_relance-parts.tsx'
 
 const SITE_URL = "https://guardiens.fr"
 
@@ -41,86 +45,78 @@ interface Props {
   resumeUrl?: string
 }
 
-const SitterCard = ({ sitter }: { sitter: OwnerTopSitter }) => {
-  const name = (sitter.first_name || '').trim()
-  const initial = name ? name.charAt(0).toUpperCase() : 'G'
-  const href = sitter.url || `${SITE_URL}/gardiens/${sitter.id}`
-  return (
-    <Section style={card}>
-      {sitter.avatar_url ? (
-        <img src={sitter.avatar_url} alt={name} width="48" height="48" style={avatar} />
-      ) : (
-        <Text style={avatarFallback}>{initial}</Text>
-      )}
-      <Text style={cardTitle}>
-        <a href={href} style={inlineLink}>{name || 'Gardien'}</a>
-      </Text>
-      <Text style={cardLine}>
-        {sitter.city ? sitter.city : ''}
-        {typeof sitter.distance_km === 'number'
-          ? `${sitter.city ? ', ' : ''}à ${Math.round(sitter.distance_km)} km`
-          : ''}
-      </Text>
-    </Section>
-  )
-}
-
 const Email = ({
-  firstName, nearbySittersLabel, top_3_sitters, hasDraft, resumeUrl,
+  firstName, city, nearby_sitters_count, nearbySittersLabel, top_3_sitters, hasDraft, resumeUrl,
 }: Props) => {
-  const name = firstName || ''
-  const cards = Array.isArray(top_3_sitters) ? top_3_sitters.slice(0, 3) : []
+  const name = (firstName || '').trim()
   const label = typeof nearbySittersLabel === 'string' && nearbySittersLabel.trim() ? nearbySittersLabel.trim() : null
-  const intro = label ? j3CardsIntro(cards.length) : null
-  const publishUrl = `${SITE_URL}/sits/create?utm_source=email&utm_campaign=owner_no_sit&utm_medium=j3`
-  const draftUrl = resumeUrl || `${SITE_URL}/dashboard?utm_source=email&utm_campaign=owner_no_sit&utm_medium=j3`
+  const faces = (label && Array.isArray(top_3_sitters) ? top_3_sitters : [])
+    .filter((s) => s && s.avatar_url && (s.first_name || '').trim())
+    .slice(0, 3)
+    .map((s, i) => ({
+      id: String(s.id ?? i), first_name: (s.first_name || '').trim(), avatar_url: s.avatar_url || undefined,
+      distance_km: typeof s.distance_km === 'number' ? Math.round(s.distance_km) : 0, url: s.url || undefined,
+    })) as RelanceFace[]
+  const count = typeof nearby_sitters_count === 'number' ? Math.floor(nearby_sitters_count) : 0
+  const others = nearbyOthersLine(count, faces.length, label)
+  const place = typeof city === 'string' && city.trim() ? `Autour de ${city.trim()}` : 'Autour de vous'
+  const utm = 'utm_source=email&utm_campaign=owner_no_sit&utm_medium=j3'
+  const publishUrl = `${SITE_URL}/sits/create?${utm}`
+  const draftUrl = resumeUrl || `${SITE_URL}/dashboard?${utm}`
+  const hello = name ? `Bonjour ${name},` : 'Bonjour,'
 
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>{j3Preheader(label ? cards.length : 0)}</Preview>
-      <Body style={main}>
-        <Container style={container}>
+      <Preview>{j3Preheader(label ? faces.length : 0)}</Preview>
+      <Body style={relanceMain}>
+        <Container style={relanceContainer} className="em-container">
           <BrandHeader />
-          <AlmaSignature />
-          <Heading style={h1}>{name ? `Bonjour ${name},` : 'Bonjour,'}</Heading>
+          <EmailArt name="rencontre" />
+          <Text style={relanceEyebrow}>{place}</Text>
+          <Heading style={relanceH1}>
+            {label && count > 0
+              ? (count === 1 ? 'Un gardien à proximité de chez vous' : `${count} gardiens à proximité de chez vous`)
+              : 'Votre première annonce se prépare depuis votre téléphone'}
+          </Heading>
 
           {label ? (
-            <Text style={text}>
-              Autour de vous&nbsp;: {label}.{intro ? ` ${intro}` : ''}
+            <Text style={relanceText}>
+              {faces.length > 0
+                ? `${hello} ${faces.length === 1 ? 'voici l’un d’entre eux' : `voici ${faces.length === 2 ? 'deux' : 'trois'} d’entre eux`}. Ils gardent des maisons et des animaux près de chez vous.`
+                : `${hello} autour de vous : ${label}.`}
             </Text>
           ) : (
-            <Text style={text}>
-              Votre première annonce se prépare depuis votre téléphone.
-            </Text>
+            <Text style={relanceText}>{hello} vos dates, votre logement, une photo : votre annonce tient en trois étapes.</Text>
           )}
 
-          {label ? cards.map((s) => <SitterCard key={s.id} sitter={s} />) : null}
+          <NearbyFaces faces={faces} others={faces.length > 0 ? others : null} />
 
-          <Text style={text}>
-            Votre annonce permet aux gardiens de vous écrire. Vous décrivez vos animaux, vos dates et ce
-            qui compte pour vous, puis vous échangez avec les candidats avant de choisir.
+          <Text style={relanceText}>
+            Votre annonce leur permet de vous écrire. Vous échangez avec les candidats, et c'est vous qui choisissez.
           </Text>
 
-          <Section style={ctaSection}>
-            <Button style={button} href={publishUrl}>
-              Publier mon annonce
-            </Button>
-          </Section>
+          <PaintedButton href={publishUrl}>Publier mon annonce</PaintedButton>
 
           {hasDraft ? (
-            <Text style={textSmall}>
+            <Text style={relanceSmall}>
               Votre annonce commencée vous attend&nbsp;:{' '}
-              <a href={draftUrl} style={inlineLink}>Reprendre mon brouillon</a>
+              <a href={draftUrl} style={relanceLink}>reprendre mon brouillon</a>.
             </Text>
           ) : null}
 
-          {/* Lot NUR2 : une seule signature, celle d'Alma (en tête et en fin). */}
-          <AlmaSignoff />
-          <Hr style={hr} />
+          <Hr style={relanceRule} />
+          <Text style={relanceSmall}>
+            Vous restez chez vous cet hiver&nbsp;?{' '}
+            <a href={`${SITE_URL}/petites-missions?${utm}`} style={relanceLink}>Demandez un coup de main</a> ou{' '}
+            <a href={`${SITE_URL}/sorties?${utm}`} style={relanceLink}>rejoignez une sortie</a> près de chez vous.
+          </Text>
+          <Text style={relanceSmall}>Guardiens est gratuit. Une question&nbsp;? Répondez à cet email, nous lisons tout.</Text>
+          <FoundersSignature />
           <LegalFooter
             purpose="l'accompagnement à la prise en main de votre compte"
             basis="6.1.f"
+            signoff={false}
             extra="Vous recevez ce message en tant que membre de Guardiens. Vos préférences d'email se règlent depuis votre espace personnel."
           />
         </Container>
@@ -147,38 +143,11 @@ export const template = {
     radius_km: 50,
     top_3_sitter_names: ['Théo (Lyon)', 'Marie (Villeurbanne)', 'Sofia (Bron)'],
     top_3_sitters: [
-      { id: '11111111-1111-1111-1111-111111111111', first_name: 'Théo', city: 'Lyon', avatar_url: null, distance_km: 3, url: 'https://guardiens.fr/gardiens/11111111-1111-1111-1111-111111111111' },
-      { id: '22222222-2222-2222-2222-222222222222', first_name: 'Marie', city: 'Villeurbanne', avatar_url: null, distance_km: 6, url: 'https://guardiens.fr/gardiens/22222222-2222-2222-2222-222222222222' },
-      { id: '33333333-3333-3333-3333-333333333333', first_name: 'Sofia', city: 'Bron', avatar_url: null, distance_km: 9, url: 'https://guardiens.fr/gardiens/33333333-3333-3333-3333-333333333333' },
+      { id: '11111111-1111-1111-1111-111111111111', first_name: 'Théo', city: 'Lyon', avatar_url: 'https://guardiens.fr/email/exemple-giulia.jpg', distance_km: 3, url: 'https://guardiens.fr/gardiens/11111111-1111-1111-1111-111111111111' },
+      { id: '22222222-2222-2222-2222-222222222222', first_name: 'Marie', city: 'Villeurbanne', avatar_url: 'https://guardiens.fr/email/exemple-nadia.jpg', distance_km: 6, url: 'https://guardiens.fr/gardiens/22222222-2222-2222-2222-222222222222' },
+      { id: '33333333-3333-3333-3333-333333333333', first_name: 'Sofia', city: 'Bron', avatar_url: 'https://guardiens.fr/email/exemple-rania.jpg', distance_km: 9, url: 'https://guardiens.fr/gardiens/33333333-3333-3333-3333-333333333333' },
     ],
     hasDraft: true,
     resumeUrl: 'https://guardiens.fr/sits/create?resume=00000000-0000-0000-0000-000000000000&utm_source=email&utm_campaign=owner_no_sit&utm_medium=j3',
   },
 } satisfies TemplateEntry
-
-const main = { backgroundColor: '#ffffff', fontFamily: "'Outfit', Arial, sans-serif" }
-const container = { padding: '24px 28px', maxWidth: '560px', margin: '0 auto' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#2C6D50', margin: '0 0 20px' }
-const text = { fontSize: '14px', color: '#756F66', lineHeight: '1.6', margin: '0 0 16px' }
-const textSmall = { fontSize: '13px', color: '#756F66', lineHeight: '1.6', margin: '16px 0 8px' }
-const hr = { borderColor: '#E9E4DD', margin: '20px 0' }
-const ctaSection = { textAlign: 'center' as const, margin: '24px 0' }
-const button = {
-  backgroundColor: '#2C6D50', color: '#ffffff', padding: '12px 28px',
-  borderRadius: '8px', fontSize: '15px', fontWeight: '600' as const,
-  textDecoration: 'none', display: 'inline-block',
-}
-const inlineLink = { color: '#2C6D50', textDecoration: 'underline' }
-const card = {
-  backgroundColor: '#F8F6F2',
-  borderLeft: '3px solid #2C6D50',
-  padding: '12px 16px', borderRadius: '6px', margin: '0 0 10px',
-}
-const avatar = { borderRadius: '24px', display: 'block', marginBottom: '8px' }
-const avatarFallback = {
-  width: '48px', height: '48px', lineHeight: '48px', textAlign: 'center' as const,
-  borderRadius: '24px', backgroundColor: '#2C6D50', color: '#ffffff',
-  fontSize: '18px', fontWeight: 'bold' as const, margin: '0 0 8px',
-}
-const cardTitle = { fontSize: '16px', fontWeight: 'bold' as const, color: '#2C6D50', margin: '0 0 2px' }
-const cardLine = { fontSize: '13px', color: '#756F66', lineHeight: '1.5', margin: 0 }

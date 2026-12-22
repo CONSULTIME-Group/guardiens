@@ -1,11 +1,15 @@
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Container, Heading, Html, Preview, Text, Button, Hr, Section,
+  Body, Container, Heading, Html, Preview, Text, Section,
 } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
+import {
+  EmailArt, JeremieSignature, relanceContainer, relanceLink, relanceMain,
+  RELANCE_INK, RELANCE_SERIF, RELANCE_SOFT, RELANCE_TEXT,
+} from './_relance-parts.tsx'
 
 const SITE_URL = "https://guardiens.fr"
 
@@ -33,7 +37,8 @@ const Email = ({ firstName, nearbySittersLabel, unsubscribeAllUrl, communityHous
   const gardes = gardesSentence(communityHouses, communityAnimals)
   const name = firstName || ''
   const label = typeof nearbySittersLabel === 'string' && nearbySittersLabel.trim() ? nearbySittersLabel.trim() : null
-  const publishUrl = `${SITE_URL}/sits/create?utm_source=email&utm_campaign=owner_no_sit&utm_medium=j21`
+  const utm = 'utm_source=email&utm_campaign=owner_no_sit&utm_medium=j21'
+  const publishUrl = `${SITE_URL}/sits/create?${utm}`
   // Lien à jeton : un clic désinscrit vraiment. En aperçu, la page des
   // préférences prend le relais.
   const unsubUrl = unsubscribeAllUrl || `${SITE_URL}/email-preferences`
@@ -42,9 +47,10 @@ const Email = ({ firstName, nearbySittersLabel, unsubscribeAllUrl, communityHous
     <Html lang="fr" dir="ltr">
       <BrandedHead />
       <Preview>Votre réponse nous aide à construire Guardiens.</Preview>
-      <Body style={main}>
-        <Container style={container}>
+      <Body style={relanceMain}>
+        <Container style={relanceContainer} className="em-container">
           <BrandHeader />
+          <EmailArt name="lettre" />
           <Heading style={h1}>{name ? `Bonjour ${name},` : 'Bonjour,'}</Heading>
 
           <Text style={text}>
@@ -60,32 +66,35 @@ const Email = ({ firstName, nearbySittersLabel, unsubscribeAllUrl, communityHous
             comme quelqu'un pour nourrir le chat un soir&nbsp;?
           </Text>
 
+          <Section style={replyBox}>
+            <Text style={replyText}>
+              Répondez simplement à cet email, je lis chaque réponse moi-même.
+            </Text>
+          </Section>
+
           <Text style={text}>
-            Répondez simplement à cet email, je lis chaque réponse moi-même.
+            Guardiens, c'est la garde de maison, et aussi les coups de main entre membres
+            (jardin, courses, trajets) et les sorties près de chez vous.
+            {label ? ` Autour de vous : ${label}.` : ''}
           </Text>
 
-          {label ? (
-            <>
-              <Text style={text}>
-                Au passage, autour de vous&nbsp;: {label}.
-              </Text>
-              <Section style={ctaSection}>
-                <Button style={button} href={publishUrl}>Publier mon annonce</Button>
-              </Section>
-            </>
-          ) : null}
+          <Text style={text}>
+            <a href={publishUrl} style={relanceLink}>Publier mon annonce</a>{' · '}
+            <a href={`${SITE_URL}/petites-missions?${utm}`} style={relanceLink}>Demander un coup de main</a>{' · '}
+            <a href={`${SITE_URL}/sorties?${utm}`} style={relanceLink}>Voir les sorties</a>
+          </Text>
+
+          <JeremieSignature />
 
           <Text style={textSmall}>
             Et si vous préférez vous arrêter là, un clic suffit&nbsp;:{' '}
             <a href={unsubUrl} style={inlineLink}>Me désinscrire de ces emails</a>
           </Text>
 
-          <Text style={sig}>Jérémie</Text>
-
-          <Hr style={hr} />
           <LegalFooter
             purpose="l'accompagnement à la prise en main de votre compte"
             basis="6.1.f"
+            signoff={false}
             extra="Vous recevez ce message en tant que membre de Guardiens. Vos préférences d'email se règlent depuis votre espace personnel."
           />
         </Container>
@@ -109,17 +118,9 @@ export const template = {
   },
 } satisfies TemplateEntry
 
-const main = { backgroundColor: '#ffffff', fontFamily: "'Outfit', Arial, sans-serif" }
-const container = { padding: '24px 28px', maxWidth: '560px', margin: '0 auto' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#2C6D50', margin: '0 0 20px' }
-const text = { fontSize: '14px', color: '#756F66', lineHeight: '1.6', margin: '0 0 16px' }
-const textSmall = { fontSize: '13px', color: '#756F66', lineHeight: '1.6', margin: '16px 0 8px' }
-const sig = { fontSize: '14px', color: '#524E47', fontStyle: 'italic' as const, margin: '20px 0 0' }
-const hr = { borderColor: '#E9E4DD', margin: '20px 0' }
-const ctaSection = { textAlign: 'center' as const, margin: '24px 0' }
-const button = {
-  backgroundColor: '#2C6D50', color: '#ffffff', padding: '12px 28px',
-  borderRadius: '8px', fontSize: '15px', fontWeight: '600' as const,
-  textDecoration: 'none', display: 'inline-block',
-}
-const inlineLink = { color: '#2C6D50', textDecoration: 'underline' }
+const h1 = { fontFamily: RELANCE_SERIF, fontSize: '28px', fontWeight: 600, color: RELANCE_INK, lineHeight: '1.2', margin: '8px 0 16px' }
+const text = { fontSize: '17px', color: RELANCE_TEXT, lineHeight: '1.6', margin: '0 0 16px' }
+const textSmall = { fontSize: '15px', color: RELANCE_SOFT, lineHeight: '1.5', margin: '18px 0 0' }
+const inlineLink = { color: RELANCE_SOFT, textDecoration: 'underline' }
+const replyBox = { backgroundColor: '#E6EFE9', borderRadius: '16px', padding: '14px 18px', margin: '0 0 16px' }
+const replyText = { fontSize: '17px', fontWeight: 600, color: '#235741', lineHeight: '1.5', margin: 0 }

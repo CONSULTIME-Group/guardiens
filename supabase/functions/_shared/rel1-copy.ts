@@ -49,8 +49,9 @@ export interface AlmostReadyInput {
 
 export const ALMOST_READY_SUBJECT = 'Votre annonce est presque prête'
 export const ALMOST_READY_PREVIEW = 'Vos dates et votre texte sont enregistrés. Il reste une étape.'
+// Lot REL3 (22/12/2026) : email signé des fondateurs, réponse lue.
 export const ALMOST_READY_CLOSING =
-  'Votre projet a changé ? Vous modifiez vos dates ou vous supprimez ce brouillon depuis votre espace.'
+  'Vos plans ont changé ? Répondez à cet email, nous lisons tout.'
 
 export function almostReadyCopy(input: AlmostReadyInput) {
   const missing = (input.missing ?? []).map(m => m.label.trim()).filter(Boolean)
@@ -67,8 +68,7 @@ export function almostReadyCopy(input: AlmostReadyInput) {
       ? `Pour la publier, il reste à ajouter : ${missing.map(lowerFirst).join(', ')}.`
       : 'Tout est renseigné. Il reste à la relire et à la publier.',
     body: `Une fois publiée, elle est visible par les gardiens à proximité${city ? ` de ${city}` : ''}. `
-      + 'Vous recevez leurs candidatures, vous échangez avec eux et vous choisissez vous-même la personne qui vous convient. '
-      + 'Une rencontre avant la garde est possible si vous le souhaitez, elle reste facultative. Guardiens est gratuit.',
+      + "Vous recevez leurs candidatures, et c'est vous qui choisissez. Guardiens est gratuit.",
     button: missing.length > 0 ? 'Terminer mon annonce' : 'Relire et publier mon annonce',
     closing: ALMOST_READY_CLOSING,
   }
