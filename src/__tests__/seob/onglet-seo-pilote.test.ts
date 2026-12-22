@@ -103,14 +103,14 @@ describe("SEO-B, arrivées", () => {
 
 describe("SEO-B, écran", () => {
   const seo = read("src/pages/admin/AdminSEO.tsx");
-  it("ordre (lot TRF-6) : synthèse, actions, articles jamais vus, journal, puis le détail replié et les outils", () => {
-    const order = ['testid="seo-synthesis"', "<PriorityActions", "<NoImpressionActionable", "<SeoActionJournal", "<SeoGoogleKpis", "<SeoTemplatesCard", 'channel="recherche_naturelle"', 'data-testid="seo-ai"', 'channel="ia"', "<StrikingQueriesCard", 'data-testid="seo-tools"'];
+  it("ordre (lot TRF-7) : inscrits, actions, articles jamais vus, journal, puis le détail replié et les outils", () => {
+    const order = ["<ArrivalsCards", "<PriorityActions", "<NoImpressionActionable", "<SeoActionJournal", "<SeoGoogleKpis", "<SeoTemplatesCard", 'channel="recherche_naturelle"', 'data-testid="seo-ai"', 'channel="ia"', "<StrikingQueriesCard", 'testid="seo-tools"'];
     const idx = order.map((k) => seo.indexOf(k));
     idx.forEach((i) => expect(i).toBeGreaterThan(-1));
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });
   it("Bing, IndexNow et GA4 vivent dans les outils repliés", () => {
-    const tools = seo.slice(seo.indexOf('data-testid="seo-tools"'));
+    const tools = seo.slice(seo.indexOf('testid="seo-tools"'));
     for (const k of ["<BingKpiRow", "<BingVisibilityCard", "<IndexNowPanel", "<UrlInspectionCard", "{extraTools}"]) expect(tools).toContain(k);
     expect(read("src/pages/admin/AdminTraffic.tsx")).toContain("<AdminSEO extraTools={<SeoSynthesis />} />");
   });
@@ -132,7 +132,9 @@ describe("SEO-B, écran", () => {
 describe("SEO-B2, téléphone", () => {
   it("les actions prioritaires s'empilent sous 640 px avec un bouton de 44 px", () => {
     const src = read("src/components/admin/seo/PriorityActions.tsx");
-    expect(src).toContain("flex flex-col sm:flex-row");
-    expect(src).toContain("min-h-11 sm:min-h-9");
+    expect(src).toContain("<TodoRow");
+    const row = read("src/components/admin/traffic/TrafficParts.tsx");
+    expect(row).toContain("flex flex-col gap-3 md:flex-row");
+    expect(row).toContain("[&>*]:min-h-11");
   });
 });

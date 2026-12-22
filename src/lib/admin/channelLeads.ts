@@ -30,7 +30,7 @@ export interface ChannelLeads {
  */
 export const LEADS_TRACKING_START = "2026-11-12";
 export const LEADS_PERIODS = ["suivi", 7, 30, 90] as const;
-export type LeadsPeriod = (typeof LEADS_PERIODS)[number];
+export type LeadsPeriod = "suivi" | number;
 /** Période d'ouverture : depuis le début du suivi, où la source est connue. */
 export const DEFAULT_LEADS_PERIOD: LeadsPeriod = "suivi";
 

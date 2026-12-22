@@ -1,19 +1,20 @@
 /**
- * Lot TRF-6 (15/11/2026, maquette « Guardiens admin Trafic : actions et
- * lecture en un écran », validée par Jérémie) : une seule période pour les
- * trois onglets de /admin/traffic, portée par l'adresse (?periode=).
+ * Lot TRF-6, repris par TRF-7 (22/12/2026) : la période de /admin/traffic,
+ * portée par l'adresse (?periode=). Deux fenêtres comparables à celle d'avant,
+ * ou tout depuis le premier jour où la source est enregistrée.
  */
-import { LEADS_PERIODS, LEADS_TRACKING_START, DEFAULT_LEADS_PERIOD, type LeadsPeriod } from "@/lib/admin/channelLeads";
+import { LEADS_TRACKING_START } from "@/lib/admin/channelLeads";
 
-export type TrafficPeriod = LeadsPeriod;
-export const TRAFFIC_PERIODS = LEADS_PERIODS;
-export const DEFAULT_TRAFFIC_PERIOD: TrafficPeriod = DEFAULT_LEADS_PERIOD;
+export const TRAFFIC_PERIODS = [14, 28, "suivi"] as const;
+export type TrafficPeriod = (typeof TRAFFIC_PERIODS)[number];
 export const TRAFFIC_PERIOD_PARAM = "periode";
 
-export function trafficPeriodFromParam(param: string | null): TrafficPeriod {
+/** Les anciens liens restent lus : 7 jours ouvre 14, 30 ouvre 28, 90 ouvre tout le suivi. */
+export function trafficPeriodFromParam(param: string | null, fallback: TrafficPeriod = 14): TrafficPeriod {
   if (param === "suivi") return "suivi";
   const n = Number(param);
-  return (TRAFFIC_PERIODS as readonly (string | number)[]).includes(n) ? (n as TrafficPeriod) : DEFAULT_TRAFFIC_PERIOD;
+  if (!param || !Number.isInteger(n) || n <= 0) return fallback;
+  return n <= 14 ? 14 : n <= 31 ? 28 : "suivi";
 }
 
 /** Nombre de jours de la période : « suivi » compte du 12/11/2026 à aujourd'hui, bornes comprises. */
@@ -34,12 +35,6 @@ export function trafficPeriodSpanDays(p: TrafficPeriod, now = new Date()): numbe
   return Math.max(1 / 24, (now.getTime() - start) / 86_400_000);
 }
 
-export function trafficPeriodShortLabel(p: TrafficPeriod): string {
-  return p === "suivi" ? "Depuis le suivi" : `${p} j`;
-}
-
-/** « en 4 jours », « en 30 jours » : complément de phrase des synthèses. */
-export function trafficPeriodPhrase(p: TrafficPeriod, now = new Date()): string {
-  const d = trafficPeriodDays(p, now);
-  return p === "suivi" ? `depuis le 12/11 (${d} jour${d > 1 ? "s" : ""})` : `en ${d} jours`;
+export function trafficPeriodLabel(p: TrafficPeriod): string {
+  return p === "suivi" ? "Depuis le 12 novembre" : `${p} jours`;
 }

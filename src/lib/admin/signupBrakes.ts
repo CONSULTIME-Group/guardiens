@@ -5,7 +5,7 @@
 export interface BrakeInput {
   blocked: { reason: string; volume: number }[];
   failed: { code: string; volume: number }[];
-  sitAbandons: number;
+  sitAbandons?: number;
 }
 
 export interface Brake { key: string; title: string; volume: number; detail: string; action: string; href: string }
@@ -35,7 +35,7 @@ export function buildBrakes(input: BrakeInput): Brake[] {
   };
   for (const b of input.blocked) add(`blocked:${b.reason}`, Number(b.volume), `Blocage du formulaire (${b.reason})`);
   for (const f of input.failed) add(`failed:${f.code}`, Number(f.volume), `Échec à l'envoi (${f.code})`);
-  if (input.sitAbandons > 0) {
+  if (input.sitAbandons && input.sitAbandons > 0) {
     merged.set("annonce", {
       key: "annonce", volume: input.sitAbandons,
       title: "Création d'annonce quittée à l'étape « L'essentiel »",

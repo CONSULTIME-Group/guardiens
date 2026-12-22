@@ -14,8 +14,6 @@ import { format, subDays, startOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import FacebookReferralCard from "@/components/admin/analytics/FacebookReferralCard";
 import ProfileCompletionCohortsCard from "@/components/admin/analytics/ProfileCompletionCohortsCard";
-import TabSynthesis from "@/components/admin/traffic/TabSynthesis";
-import { funnelPhrase } from "@/lib/admin/trafficSynthesis";
 import { measureBreakNotice } from "@/lib/admin/measureBreak";
 import { distinctCohortPeople, rateOf, ONBOARDING_DEFINITION, ONBOARDING_END_EVENT_TYPES, isOnboardingEndEvent } from "@/lib/admin/trueCounts";
 
@@ -36,9 +34,8 @@ const FUNNEL_STEPS = [
   { key: "signup_role_selected", label: "2. Rôle choisi" },
   { key: "signup_form_submitted", label: "3. Formulaire envoyé" },
   { key: "signup_email_confirmed", label: "4. Email confirmé" },
-  { key: "onboarding_started", label: "5. Onboarding ouvert" },
-  { key: "onboarding_completed", label: "6. Onboarding terminé" },
-  { key: "first_action", label: "7. 1ère action" },
+  { key: "onboarding_completed", label: "5. Accueil terminé" },
+  { key: "first_action", label: "6. 1ère action" },
 ] as const;
 
 // Events qui n'ont pas (ou rarement) de metadata.role rattaché.
@@ -65,13 +62,11 @@ interface TopPage { path: string; views: number; }
 interface AdminAnalyticsProps {
   /** Lot TRF-6 : période commune de /admin/traffic, en jours. */
   days?: number;
-  /** Lot TRF-6 : phrase de synthèse en tête, à la place du titre. */
-  periodPhrase?: string;
   /** Lot TRF-6 : profils remplis et installation de l'application se lisent dans « Vue d'ensemble ». */
   hideActivation?: boolean;
 }
 
-const AdminAnalytics = ({ days, periodPhrase, hideActivation = false }: AdminAnalyticsProps = {}) => {
+const AdminAnalytics = ({ days, hideActivation = false }: AdminAnalyticsProps = {}) => {
   const [ownRange, setRange] = useState<Range>(7);
   const range = days ?? ownRange;
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
@@ -324,30 +319,8 @@ const AdminAnalytics = ({ days, periodPhrase, hideActivation = false }: AdminAna
       // Lot ADM9 : numérateur en personnes distinctes de la cohorte, aucun plafond.
       activationRate: rateOf(onboardedPeople, realSignups),
       deepActivationRate: onboardingCompleted > 0 ? clamp(Math.round((firstAction / onboardingCompleted) * 100)) : 0,
-      globalConversion: started > 0 ? clamp(Math.round((firstAction / started) * 100)) : 0,
     };
   }, [funnelCounts, totalInscrits, onboardedPeople]);
-
-  const funnelChartData = useMemo(() => {
-    const colors = [
-      "hsl(var(--muted-foreground))",
-      "hsl(var(--primary) / 0.5)",
-      "hsl(var(--primary) / 0.65)",
-      "hsl(var(--primary) / 0.8)",
-      "hsl(var(--primary) / 0.85)",
-      "hsl(var(--primary) / 0.9)",
-      "hsl(var(--primary))",
-    ];
-    return [
-      { etape: "1. Inscription démarrée", count: funnelCounts.signup_started || 0, color: colors[0] },
-      { etape: "2. Rôle choisi", count: funnelCounts.signup_role_selected || 0, color: colors[1] },
-      { etape: "3. Formulaire envoyé", count: funnelCounts.signup_form_submitted || 0, color: colors[2] },
-      { etape: "4. Compte créé (réel)", count: totalInscrits, color: colors[3] },
-      { etape: "5. Onboarding ouvert", count: funnelCounts.onboarding_started || 0, color: colors[4] },
-      { etape: "6. Onboarding terminé", count: funnelCounts.onboarding_completed || 0, color: colors[5] },
-      { etape: "7. 1ère action", count: funnelCounts.first_action || 0, color: colors[6] },
-    ];
-  }, [funnelCounts, totalInscrits]);
 
   return (
     <div className="space-y-6">
@@ -419,19 +392,8 @@ const AdminAnalytics = ({ days, periodPhrase, hideActivation = false }: AdminAna
         </div>
       ) : (
         <>
-          {periodPhrase && (
-            <TabSynthesis
-              testid="funnel-synthesis"
-              phrase={funnelPhrase(funnelCounts.signup_started || 0, totalInscrits, funnelCounts.first_action || 0, periodPhrase)}
-              kpis={[
-                { label: "Démarrées", value: String(funnelCounts.signup_started || 0), hint: "inscriptions" },
-                { label: "Comptes créés", value: String(totalInscrits), hint: `${kpis.signupConversionRate} % des démarrées` },
-                { label: "Première action", value: String(funnelCounts.first_action || 0), hint: `${kpis.globalConversion} % des démarrées` },
-              ]}
-            />
-          )}
           {/* Stat cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <StatCard
               label="Inscrits (réels)"
               value={totalInscrits}
@@ -450,13 +412,6 @@ const AdminAnalytics = ({ days, periodPhrase, hideActivation = false }: AdminAna
               value={funnelCounts.signup_started || 0}
               delta={delta(funnelCounts.signup_started, previousFunnel.signup_started)}
               icon={TrendingUp}
-            />
-            <StatCard
-              label="Conversion globale"
-              value={`${kpis.globalConversion}%`}
-              delta={null}
-              icon={TrendingUp}
-              hint={`${funnelCounts.first_action || 0} ont fait une 1ère action`}
             />
           </div>
 

@@ -23,15 +23,12 @@ import {
 } from "@/lib/admin/channelLeads";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import TabSynthesis from "@/components/admin/traffic/TabSynthesis";
 import { SHORT_LINK_BY_CHANNEL, publicationShortLink } from "@/lib/admin/seoActionLog";
-import { leadsPhrase, totalVisits } from "@/lib/admin/trafficSynthesis";
-import { trafficPeriodPhrase } from "@/lib/admin/trafficPeriod";
 
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
 
 /** Lot TRF-5 : lien court d'une publication, à coller dans la publication (guardiens.fr/fb?utm_campaign=…). */
-function ShortLinkBuilder({ channel, label }: { channel: string; label: string }) {
+export function ShortLinkBuilder({ channel, label }: { channel: string; label: string }) {
   const [name, setName] = useState("");
   const link = publicationShortLink(channel, name);
   const copy = async () => {
@@ -107,20 +104,11 @@ export function ChannelLeadsCard({ period }: { period?: LeadsPeriod } = {}) {
         <p className="py-6 text-center text-sm text-destructive">{UNAVAILABLE_LABEL}</p>
       ) : (
         <div className="space-y-4">
-          <TabSynthesis
-            testid="leads-synthesis"
-            phrase={leadsPhrase(data.channels, trafficPeriodPhrase(days))}
-            kpis={[
-              { label: "Inscrits", value: fmt(coverage.signups), hint: `source connue : ${Math.round(coverage.share * 100)} %` },
-              { label: "Annonces de garde", value: fmt(data.sitsPublished), hint: "publiées sur la période" },
-              { label: "Visites", value: fmt(totalVisits(data.channels)), hint: "suivies depuis le 13/11" },
-            ]}
-          />
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">D'où viennent les nouveaux membres</CardTitle>
+              <CardTitle className="text-base">Publications, candidatures et coups de main, par source</CardTitle>
               <p className="text-xs text-muted-foreground">
-                Visites : première page de chaque visite, tous visiteurs (suivi des visites depuis le 13/11/2026). Inscrits : comptes créés, canal enregistré à l'inscription. Touchez un réseau pour voir ses publications.
+                Jours entiers, aujourd'hui compris. Visites : première page de chaque visite, depuis le 13/11/2026. Inscrits : comptes créés, canal enregistré à l'inscription. Touchez un réseau pour voir ses publications.
               </p>
               <p className="text-xs font-medium text-foreground" data-testid="leads-coverage">
                 {`Source enregistrée pour ${fmt(coverage.known)} inscrit${coverage.known > 1 ? "s" : ""} sur ${fmt(coverage.signups)} (${Math.round(coverage.share * 100)} %). La source s'enregistre depuis le 12/11/2026.`}

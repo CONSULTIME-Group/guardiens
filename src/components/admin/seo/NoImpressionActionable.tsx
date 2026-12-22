@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -13,6 +11,7 @@ import {
 } from "@/lib/admin/seoMetrics";
 import { SEO_KEEP_DAYS, articleAgeDays, recentActionsByPath, type SeoLogEntry } from "@/lib/admin/seoActionLog";
 import { useLogSeoAction } from "@/hooks/useSeoActionLog";
+import { TodoRow } from "@/components/admin/traffic/TrafficParts";
 
 interface Props {
   /** Lot SEO-A : articles publiés avec leur statut Google (useSeoArticles). */
@@ -29,6 +28,8 @@ interface Props {
 
 /** Lot TRF-5 : sous 30 jours, pousser l'adresse a du sens ; au-delà, le geste utile est éditorial. */
 export const PUSH_MAX_AGE_DAYS = 30;
+/** Lot TRF-7 : une adresse signalée quitte la liste deux semaines, le temps que les moteurs passent. */
+export const PUSH_REST_DAYS = 14;
 
 /**
  * Articles indexables publiés depuis plus de 7 jours, jamais affichés par
@@ -39,6 +40,7 @@ export const PUSH_MAX_AGE_DAYS = 30;
 export default function NoImpressionActionable({ publishedArticles, pages, totals, log = [], onChanged }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [list, setList] = useState<"fresh" | "old" | null>(null);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [target, setTarget] = useState("");
   const [done, setDone] = useState<Set<string>>(new Set());
@@ -64,7 +66,10 @@ export default function NoImpressionActionable({ publishedArticles, pages, total
   }, [publishedArticles, pages, kept, done]);
   const asideTotal = setAside.redirige + setAside.noindex + setAside.canonique_ailleurs;
 
-  const fresh = orphans.filter((a) => articleAgeDays(a.published_at, a.created_at) < PUSH_MAX_AGE_DAYS);
+  const pushed = useMemo(() => recentActionsByPath(log.filter((e) => e.kind === "indexnow"), PUSH_REST_DAYS), [log]);
+  const young = orphans.filter((a) => articleAgeDays(a.published_at, a.created_at) < PUSH_MAX_AGE_DAYS);
+  const fresh = young.filter((a) => !pushed.has(`/actualites/${a.slug}`));
+  const waiting = young.length - fresh.length;
   const old = orphans.filter((a) => articleAgeDays(a.published_at, a.created_at) >= PUSH_MAX_AGE_DAYS);
 
   // Cibles de redirection : articles indexables vus par Google, les plus vus d'abord.
@@ -101,11 +106,14 @@ export default function NoImpressionActionable({ publishedArticles, pages, total
   const pushAll = async () => {
     if (fresh.length === 0) return;
     // Lot A10 : confirmation avant l'envoi groupé.
-    const ok = window.confirm(`Envoyer ${fresh.length} adresse${fresh.length > 1 ? "s" : ""} à IndexNow (Bing, Yandex) ?`);
+    const ok = window.confirm(`Envoyer ${fresh.length} adresse${fresh.length > 1 ? "s" : ""} à Bing et aux moteurs qui suivent IndexNow ?`);
     if (!ok) return;
     setBulkBusy(true);
     try {
-      const data = await pushSlugs(fresh.map((o) => o.slug), "no-impression-bulk");
+      const slugs = fresh.map((o) => o.slug);
+      const data = await pushSlugs(slugs, "no-impression-bulk");
+      if (data?.ok === false) throw new Error("Échec de l'envoi");
+      for (const slug of slugs) await logAction.mutateAsync({ kind: "indexnow", path: `/actualites/${slug}` });
       toast.success(`${(data?.submitted ?? 0).toLocaleString("fr-FR")} adresses envoyées à Bing et Yandex.`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erreur IndexNow");
@@ -165,53 +173,41 @@ export default function NoImpressionActionable({ publishedArticles, pages, total
     } finally { setBusy(null); }
   };
 
-  if (orphans.length === 0 && keptCount === 0) return null;
+  if (orphans.length === 0) return null;
 
-  const dateOf = (a: SeoArticle) => (a.published_at ? new Date(a.published_at).toLocaleDateString("fr-FR") : "·");
+  const dateOf = (a: SeoArticle) => (a.published_at ? new Date(a.published_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "·");
+
+  const many = (n: number, one: string, more: string) => `${n.toLocaleString("fr-FR")} ${n > 1 ? more : one}`;
+  const aside = [`${setAside.redirige} redirigé${setAside.redirige > 1 ? "s" : ""}`, `${setAside.noindex} hors index`, `${setAside.canonique_ailleurs} rattaché${setAside.canonique_ailleurs > 1 ? "s" : ""} à une autre page`, ...(keptCount > 0 ? [`${keptCount} gardé${keptCount > 1 ? "s" : ""} ou traité${keptCount > 1 ? "s" : ""} depuis moins de 90 jours`] : [])].join(", ");
 
   return (
-    <Card data-testid="no-impression-card">
-      <CardHeader>
-        <CardTitle className="text-lg">
-          {orphans.length.toLocaleString("fr-FR")} article{orphans.length > 1 ? "s" : ""} jamais vu{orphans.length > 1 ? "s" : ""} par Google
-        </CardTitle>
-        <p className="text-xs text-muted-foreground mt-1">
-          Articles indexables publiés depuis plus de 7 jours, sans aucun affichage sur la période. Le geste dépend de l'âge de l'article.
-        </p>
-        {(asideTotal > 0 || keptCount > 0) && (
-          <p className="text-xs text-muted-foreground mt-1" data-testid="no-impression-set-aside">
-            Hors liste, par choix : {setAside.redirige} redirigé{setAside.redirige > 1 ? "s" : ""}, {setAside.noindex} en noindex, {setAside.canonique_ailleurs} canonique{setAside.canonique_ailleurs > 1 ? "s" : ""} vers une autre page{keptCount > 0 ? `, ${keptCount} traité${keptCount > 1 ? "s" : ""} depuis moins de 90 jours` : ""}.
-          </p>
-        )}
-      </CardHeader>
-      <CardContent className="space-y-5">
-        {fresh.length > 0 && (
-          <section data-testid="no-impression-fresh">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <h3 className="text-sm font-semibold">Moins de {PUSH_MAX_AGE_DAYS} jours : {fresh.length} · pousser l'adresse aux moteurs</h3>
-              <Button onClick={pushAll} disabled={bulkBusy} size="sm" className="min-h-11 sm:min-h-9">
-                <Send className="h-3.5 w-3.5 mr-1.5" />
-                {bulkBusy ? "Envoi…" : "Tout pousser via IndexNow"}
-              </Button>
-            </div>
-            <ul className="text-sm">
+    <>
+      {fresh.length > 0 && (
+        <TodoRow testid="no-impression-fresh" title={`${many(fresh.length, "article récent", "articles récents")} à signaler aux moteurs`}
+          text={`Publié${fresh.length > 1 ? "s" : ""} depuis 7 à ${PUSH_MAX_AGE_DAYS} jours, premier affichage attendu.${waiting > 0 ? ` ${many(waiting, "autre déjà signalé", "autres déjà signalés")}.` : ""}`}
+          below={list === "fresh" && (
+            <ul className="mt-4 text-sm">
               {fresh.map((a) => (
                 <li key={a.slug} className="flex items-center justify-between gap-2 border-b border-border/40 py-1.5">
                   <a href={`https://guardiens.fr/actualites/${a.slug}`} target="_blank" rel="noreferrer" className="font-mono text-xs truncate hover:underline flex-1 min-w-0">/actualites/{a.slug}</a>
                   <span className="text-xs text-muted-foreground shrink-0">{dateOf(a)}</span>
                   <Button size="sm" variant="outline" onClick={() => pushOne(a.slug)} disabled={busy === a.slug || bulkBusy} className="min-h-11 sm:min-h-9">
-                    {busy === a.slug ? "…" : "Pousser"}
+                    {busy === a.slug ? "…" : "Signaler"}
                   </Button>
                 </li>
               ))}
             </ul>
-          </section>
-        )}
+          )}>
+          <Button onClick={pushAll} disabled={bulkBusy}>{bulkBusy ? "Envoi…" : fresh.length > 1 ? `Signaler les ${fresh.length}` : "Signaler"}</Button>
+          <Button variant="outline" aria-expanded={list === "fresh"} onClick={() => setList(list === "fresh" ? null : "fresh")}>{list === "fresh" ? "Replier" : "Voir"}</Button>
+        </TodoRow>
+      )}
 
-        {old.length > 0 && (
-          <section data-testid="no-impression-old">
-            <h3 className="text-sm font-semibold mb-1">Plus de {PUSH_MAX_AGE_DAYS} jours : {old.length} · rediriger, sortir de l'index ou garder</h3>
-            <p className="text-xs text-muted-foreground mb-2">Touchez un article pour choisir. Chaque geste se confirme d'un clic et s'inscrit au journal.</p>
+      {old.length > 0 && (
+        <TodoRow testid="no-impression-old" title={`${many(old.length, "article ancien", "articles anciens")} encore à découvrir par Google`} text="À rediriger, à sortir de l'index ou à garder : un choix par article."
+          below={list === "old" && (
+            <div className="mt-4">
+            <p className="mb-2 text-sm text-muted-foreground" data-testid="no-impression-set-aside">Touchez un article pour choisir. {(asideTotal > 0 || keptCount > 0) && `Hors liste, par choix : ${aside}.`}</p>
             <ul className="text-sm max-h-[28rem] overflow-y-auto">
               {old.map((a) => {
                 const open = openSlug === a.slug;
@@ -249,9 +245,11 @@ export default function NoImpressionActionable({ publishedArticles, pages, total
                 );
               })}
             </ul>
-          </section>
-        )}
-      </CardContent>
-    </Card>
+            </div>
+          )}>
+          <Button variant="outline" aria-expanded={list === "old"} onClick={() => setList(list === "old" ? null : "old")}>{list === "old" ? "Replier" : "Les trier"}</Button>
+        </TodoRow>
+      )}
+    </>
   );
 }
