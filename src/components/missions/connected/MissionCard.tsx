@@ -1,3 +1,4 @@
+import { calendarDate } from "@/lib/calendarDate";
 import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { formatCity, ModeFilter, DURATION_LABELS } from "./constants";
@@ -38,7 +39,7 @@ const MissionCard = ({ mission: m, currentUserId, isAuthenticated, canApplyMissi
   const formatDateNeeded = (d?: string | null) => {
     if (!d) return null;
     try {
-      return new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
+      return calendarDate(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
     } catch { return null; }
   };
 

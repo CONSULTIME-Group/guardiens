@@ -8,7 +8,6 @@ import {
   hostingNoise,
   errorFamilyKey,
   priorResolutions,
-  errorViewStats,
   type ErrorRecord,
 } from "@/lib/admin/errorPresentation";
 import { buildFixBrief } from "@/lib/admin/errorFixBrief";
@@ -41,7 +40,6 @@ describe("lecture des dossiers", () => {
     expect(hostingNoise(base)).toMatch(/hébergeur/);
     const row = presentError(base);
     expect(row.hostingReason).toBeTruthy();
-    expect(errorViewStats([row]).hosting).toBe(1);
   });
 
   it("donne la même famille à deux mises en ligne d'une erreur d'application", () => {

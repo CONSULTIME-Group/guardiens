@@ -3,6 +3,7 @@
  * Mobile-first 2026 : dates sur une ligne avec durée mise en valeur,
  * texte hiérarchisé, cibles tactiles généreuses.
  */
+import { calendarDate } from "@/lib/calendarDate";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { getEnvMeta } from "./sitMeta";
@@ -16,7 +17,7 @@ interface SitQuickFactsProps {
   durationDays: number | null;
 }
 
-const fmtShort = (d: string) => format(new Date(d), "d MMM yyyy", { locale: fr });
+const fmtShort = (d: string) => format(calendarDate(d), "d MMM yyyy", { locale: fr });
 
 const Card = ({
   label,

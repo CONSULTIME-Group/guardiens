@@ -1,3 +1,4 @@
+import { calendarDate } from "@/lib/calendarDate";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
@@ -320,7 +321,7 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
   }, [isAuthenticated, missions, origin, outing, profileOrigin, sits]);
 
   const formatDate = (date: string | null) => date
-    ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(date))
+    ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(calendarDate(date))
     : null;
 
   if (sitsLoading || loadingMissions || outingLoading) {

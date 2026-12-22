@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getHomeSocialProof, hasEnoughHomeSocialProof } from "@/lib/homeSocialProof";
 import { displayName, proofExcerpt } from "@/lib/socialProofDisplay";
 
-const formatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+const formatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
 
 export function LivedItSection() {
   const { data = [], isLoading, isError } = useQuery({

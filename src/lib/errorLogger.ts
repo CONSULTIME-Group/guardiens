@@ -353,6 +353,9 @@ function collectRuntimeContext(): Record<string, unknown> {
   try {
     if (typeof document !== "undefined") {
       ctx.visibility = document.visibilityState;
+      // Lot ERR3 : page traduite par le navigateur (il réécrit le HTML avant React).
+      const { className, lang } = document.documentElement;
+      if (/translated-(ltr|rtl)/.test(className) || (lang && lang !== "fr")) ctx.translated = lang || true;
       // Nom de la page tel qu'affiché (utile pour identifier le contexte)
       if (document.title) ctx.page_title = document.title.slice(0, 200);
     }

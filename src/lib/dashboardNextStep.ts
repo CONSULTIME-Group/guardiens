@@ -9,6 +9,7 @@
  * Priorité gardien : une garde confirmée à venir prime toujours (info la
  * plus utile au quotidien), puis les étapes de profil, puis l'identité.
  */
+import { calendarDate } from "@/lib/calendarDate";
 import { ALMA_PROFILE_NUDGE_THRESHOLD } from "@/lib/alma/profileNudge";
 import { formatCityLabel } from "@/lib/cityLabel";
 
@@ -93,7 +94,7 @@ const dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long"
 const safeFmt = (d?: string | null): string | null => {
   if (!d) return null;
   try {
-    return dateFmt.format(new Date(d));
+    return dateFmt.format(calendarDate(d));
   } catch {
     return null;
   }

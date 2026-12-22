@@ -1760,7 +1760,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
   setRawResults([]);
  };
 
- const formatDate = (d: string | null) => d ? format(new Date(d), "d MMM", { locale: fr }) : "";
+ const formatDate = (d: string | null) => d ? format(calendarDate(d), "d MMM", { locale: fr }) : "";
 
 
  const handleActivateAvailable = async () => {

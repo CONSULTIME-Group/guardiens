@@ -1,3 +1,4 @@
+import { calendarDate } from "@/lib/calendarDate";
 import { gradeShortTitle, isPublicLevel } from "@/lib/keysGrades";
 /**
  * Hero photos d'une annonce, version mosaïque moderne (style Airbnb).
@@ -57,7 +58,7 @@ function heroIsDesktop(): boolean {
 }
 
 const fmtDate = (d: string) =>
-  format(new Date(d), "d MMM", { locale: fr });
+  format(calendarDate(d), "d MMM", { locale: fr });
 
 const SitHero = ({
   photos,

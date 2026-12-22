@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
-import { errorViewStats, expectedRefusal, filterErrors, presentError, type ErrorRecord } from "./errorPresentation";
+import { expectedRefusal, presentError, type ErrorRecord } from "./errorPresentation";
 
 const fixture = (overrides: Partial<ErrorRecord> = {}): ErrorRecord => ({
   id: "one", user_id: null, user_email: null, message: "Incident", stack: null,
@@ -37,20 +37,5 @@ describe("Présentation admin des dossiers JS et réseau", () => {
     expect(JSON.stringify(row)).toBe(before);
     expect(presentError(fixture({ url: "https://example.test/admin" })).safeHref).toBe("https://example.test/admin");
     expect(presentError(fixture({ url: "javascript:alert(1)" })).safeHref).toBeNull();
-  });
-
-  it("compte les mêmes neuf dossiers et treize occurrences dans les deux listes puis suit la recherche", () => {
-    const rows = Array.from({ length: 9 }, (_, index) => presentError(fixture({
-      id: String(index), source: index === 0 ? "app" : "NetworkErrorMonitor",
-      occurrences: index < 4 ? 2 : 1, message: index < 4 ? "refus" : "incident",
-      user_id: index < 2 ? "account" : null, user_email: index < 3 ? "person@example.test" : null,
-    })));
-    rows.push(presentError(fixture({ severity: "ignored_third_party" })));
-    const filters = { state: "unresolved", severity: "all", period: "all" as const, search: "" };
-    const view = filterErrors(rows, filters);
-    expect(errorViewStats(view)).toMatchObject({ unresolved: 9, totalOcc: 13, app: 1, network: 8, affected: 1 });
-    expect(errorViewStats(filterErrors(rows, { ...filters, search: "incident" })).unresolved).toBe(5);
-    expect(filterErrors(rows, { ...filters, state: "resolved" })).toHaveLength(0);
-    expect(filterErrors(rows, { ...filters, period: "24h" }, Date.parse("2026-10-12T12:00:00Z"))).toHaveLength(0);
   });
 });

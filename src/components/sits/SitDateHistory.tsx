@@ -1,3 +1,4 @@
+import { calendarDate } from "@/lib/calendarDate";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -21,7 +22,7 @@ interface Props {
 }
 
 const formatDate = (d: string | null) =>
-  d ? format(new Date(d), "d MMM yyyy", { locale: fr }) : ",";
+  d ? format(calendarDate(d), "d MMM yyyy", { locale: fr }) : ",";
 
 const roleLabel = (role: string | null) => {
   switch (role) {

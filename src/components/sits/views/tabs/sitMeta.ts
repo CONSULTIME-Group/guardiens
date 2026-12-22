@@ -3,6 +3,7 @@
  * Extrait de SitImmersiveContent.tsx pour alléger le composant.
  * Aucune icône Lucide ici (mem://constraints/no-icons-in-content), labels seuls.
  */
+import { calendarDate } from "@/lib/calendarDate";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -59,4 +60,4 @@ export const AMENITY_META: Record<string, { label: string }> = {
 };
 
 export const formatDate = (d: string | null) =>
-  d ? format(new Date(d), "d MMMM yyyy", { locale: fr }) : "";
+  d ? format(calendarDate(d), "d MMMM yyyy", { locale: fr }) : "";

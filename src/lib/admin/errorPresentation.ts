@@ -157,29 +157,3 @@ export function priorResolutions(rows: Array<{ id: string; familyKey: string; re
 }
 
 export type PresentedError = ReturnType<typeof presentError>;
-export type ErrorPeriod = "all" | "24h" | "7d" | "30d";
-export function filterErrors(rows: PresentedError[], filters: { state: string; severity: string; period: ErrorPeriod; search: string }, now = Date.now()) {
-  const hours = { all: null, "24h": 24, "7d": 168, "30d": 720 }[filters.period];
-  const query = filters.search.trim().toLowerCase();
-  return rows.filter(row =>
-    (filters.state === "all" || (filters.state === "unresolved" ? !row.resolved_at : !!row.resolved_at)) &&
-    (filters.severity === "all" ? row.severity !== "ignored_third_party" : row.severity === filters.severity) &&
-    (hours === null || new Date(row.last_seen_at).getTime() >= now - hours * 3600_000) &&
-    (!query || [row.message, row.url, row.source, row.user_email, JSON.stringify(row.context)].some(text => text?.toLowerCase().includes(query)))
-  );
-}
-
-export function errorViewStats(rows: PresentedError[], now = Date.now()) {
-  const idsByEmail = new Map(rows.filter(r => r.user_id && r.user_email).map(r => [r.user_email?.toLowerCase(), r.user_id]));
-  const accounts = new Set(rows.map(r => r.user_id || (r.user_email ? idsByEmail.get(r.user_email.toLowerCase()) || `email:${r.user_email.toLowerCase()}` : null)).filter(Boolean));
-  return {
-    unresolved: rows.filter(r => !r.resolved_at).length,
-    totalOcc: rows.reduce((sum, r) => sum + (r.occurrences ?? 1), 0),
-    last24h: rows.filter(r => new Date(r.last_seen_at).getTime() > now - 86400_000).length,
-    affected: accounts.size,
-    app: rows.filter(r => r.source !== "NetworkErrorMonitor").length,
-    network: rows.filter(r => r.source === "NetworkErrorMonitor").length,
-    expected: rows.filter(r => r.refusalReason).length,
-    hosting: rows.filter(r => r.hostingReason).length,
-  };
-}

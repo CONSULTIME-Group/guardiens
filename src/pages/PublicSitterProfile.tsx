@@ -1,3 +1,4 @@
+import { calendarDate } from "@/lib/calendarDate";
 import { travelZoneLabels, countryName } from "@/lib/travelZones";
 import { envLabel, envPlaceLine } from "@/lib/environments";
 import { cardsForFacet } from "@/lib/keysCardInfo";
@@ -2459,7 +2460,7 @@ export default function PublicSitterProfile() {
                         pending: { label: 'En attente', style: 'bg-muted text-foreground/60' },
                       };
                       const s = statusMap[sit.status] ?? { label: sit.status, style: 'bg-muted text-foreground/40' };
-                      const fmt = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+                      const fmt = (d: string) => calendarDate(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
                       const isPast = ['completed', 'finished', 'cancelled', 'archived'].includes(sit.status);
                       const sitHref = `/annonces/${sit.slug && String(sit.slug).trim().length > 0 ? sit.slug : sit.id}`;
                       return (

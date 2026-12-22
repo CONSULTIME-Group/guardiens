@@ -56,11 +56,10 @@ describe("A10, SEO", () => {
 
 describe("A10, lectures non plafonnées et erreurs visibles", () => {
   it("libellé d'erreur commun", () => expect(UNAVAILABLE_LABEL).toBe("Chiffre indisponible"));
-  it("Erreurs : plus de plafond à 200, réseau exclu", () => {
+  it("Erreurs (lot ERR3) : la page lit admin_error_board, les closes gardent leur total", () => {
     const s = read("src/pages/admin/AdminErrors.tsx");
-    expect(s).not.toContain(".limit(200)");
-    expect(s).toContain("fetchAllRows");
-    expect(s).toContain("NetworkErrorMonitor");
+    expect(s).toContain("admin_error_board");
+    expect(s).toContain("closedTotal");
   });
   it("Entraide : lectures paginées, clôtures automatiques sans migrations", () => {
     const s = read("src/pages/admin/_components/MutualAidDashboardTab.tsx");

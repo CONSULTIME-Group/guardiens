@@ -101,3 +101,29 @@ describe("verrou : dates du calendrier lues par calendarDate", () => {
     expect(REMAINING).toEqual({});
   });
 });
+
+// Lot ERR3 (22/12/2026) : ces fonctions d'affichage passaient sous le verrou (paramètre nommé « d » ou « date »).
+// Un membre à Halifax lisait la veille, et l'accueil se réaffichait d'un coup (React #418).
+describe("les fonctions d'affichage lisent un jour du calendrier", () => {
+  const FILES = [
+    "src/components/sits/SitDateHistory.tsx", "src/components/sits/views/useSitDerived.ts", "src/components/sits/views/tabs/sitMeta.ts",
+    "src/components/sits/views/SitDetailHeader.tsx", "src/components/sits/views/tabs/SitQuickFacts.tsx", "src/components/sits/views/tabs/SitHero.tsx",
+    "src/components/search/SearchSitter.tsx", "src/components/missions/connected/MissionCard.tsx", "src/components/messages/ConversationHeader.tsx",
+    "src/components/favorites/SitCard.tsx", "src/pages/PublicSitterProfile.tsx", "src/lib/dashboardNextStep.ts", "src/components/landing/LiveListingsStrip.tsx",
+  ];
+  it.each(FILES)("%s", (f) => {
+    const src = readFileSync(f, "utf8");
+    expect(src).not.toMatch(/new Date\((d|date)\)/);
+    expect(src).toContain("calendarDate(");
+  });
+  it("le même jour à Paris, Halifax, Papeete et Nouméa", () => {
+    const tz = process.env.TZ;
+    const day = (v: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(calendarDate(v));
+    for (const zone of ["UTC", "Europe/Paris", "America/Halifax", "Pacific/Tahiti", "Pacific/Noumea"]) {
+      process.env.TZ = zone;
+      expect(calendarDate("2026-12-24").getDate(), zone).toBe(24);
+    }
+    process.env.TZ = tz;
+    expect(day("2026-12-24")).toMatch(/^24 déc/);
+  });
+});
