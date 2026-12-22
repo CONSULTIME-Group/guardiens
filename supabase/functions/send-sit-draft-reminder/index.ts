@@ -38,8 +38,18 @@ async function almostReadyPass(supabase: any, now: number, alreadyServed: Readon
       });
       return classifyTransactionalResponse(res.ok, await res.json().catch(() => null));
     };
+    // Lot REL7 : mêmes visages à proximité que la relance de brouillon.
+    let pool: SitterRow[] | null = null;
+    const loadNearby = async (draft: { user_id: string }) => {
+      const { data: owner } = await supabase.from("profiles").select("city, latitude, longitude").eq("id", draft.user_id).maybeSingle();
+      if (!owner) return null;
+      if (pool === null) pool = await loadOwnerSitterPool(supabase);
+      const near = ownerNearbyContext({ id: draft.user_id, city: owner.city, latitude: owner.latitude, longitude: owner.longitude }, pool);
+      return { count: near.count, label: near.label, cards: near.cards.filter((c) => !!c.avatar_url) };
+    };
     return await runAlmostReadySweep({
       client: supabase,
+      loadNearby,
       enabled: await readFlag(supabase, REL1_FLAG_DRAFT),
       send,
       loadMissing: (draft) => loadMissingDraftItems(supabase, draft as unknown as Record<string, unknown>),
