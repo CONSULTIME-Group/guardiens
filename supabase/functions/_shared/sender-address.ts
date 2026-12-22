@@ -48,6 +48,12 @@ export const FOUNDER_CAMPAIGN_TEMPLATES: readonly string[] = [
   // Lot REL3 : J+3 et brouillon presque prêt, signés Elisa et Jérémie.
   "owner-no-sit-j3",
   "sit-draft-almost-ready",
+  // Lot REL4 (22/12/2026) : emails gardien refondus, signés des fondateurs.
+  "onboarding-j1",
+  "availability-nudge",
+  "sitter-encourage-candidature",
+  "dormant-sitter-nudge",
+  "reactivation-d30",
 ];
 export const FOUNDER_SENDER_NAME = "Elisa et Jérémie, Guardiens";
 

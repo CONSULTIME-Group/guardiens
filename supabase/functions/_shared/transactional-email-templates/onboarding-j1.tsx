@@ -1,14 +1,16 @@
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Container, Head, Heading, Html, Preview, Text, Button, Hr, Section, Row, Column, Img,
+  Body, Container, Heading, Html, Preview, Text,
 } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
 import { onboardingJ1Subject } from '../onboarding-j1-subject.ts'
+import { annoncesAreNear, type AnnonceCard } from '../nearby-annonces.ts'
+import { J1_SITTER_H1, J1_SITTER_INTRO, J1_SITTER_PREVIEW, J1_SITTER_STEPS } from '../rel4-copy.ts'
 import {
-  AlsoNearby, EmailArt, FoundersSignature, PaintedButton, StepsCard,
+  AlsoNearby, AnnonceList, BrushTitle, EmailArt, FoundersSignature, PaintedButton, StepsCard,
   relanceContainer, relanceEyebrow, relanceH1, relanceMain, relanceSmall, relanceText,
 } from './_relance-parts.tsx'
 
@@ -44,6 +46,8 @@ interface OnboardingJ1Props {
   topSitters?: TopSitter[]
   /** cartes gardiens transmises par evaluate-journeys (owner-nearby.ts, lot NUR2) */
   top_3_sitters?: TopSitter[]
+  /** Lot REL4 : annonces du moment montrées au gardien (nearby-annonces.ts). */
+  annonces?: AnnonceCard[]
 }
 
 const utm = 'utm_source=email&utm_campaign=onboarding_j1&utm_medium=lifecycle'
@@ -53,6 +57,7 @@ const OnboardingJ1Email = ({
   isOwner,
   nearbySittersCount,
   nearbySittersLabel,
+  annonces,
 }: OnboardingJ1Props) => {
   const name = firstName || ''
   const nearbyLabel = typeof nearbySittersLabel === 'string' && nearbySittersLabel.trim() ? nearbySittersLabel.trim() : null
@@ -89,38 +94,33 @@ const OnboardingJ1Email = ({
     )
   }
 
+  // Lot REL4 (22/12/2026) : bienvenue du gardien. Le profil en trois étapes,
+  // puis les annonces du moment (garde, coup de main, sortie ou balade).
+  const cards = (Array.isArray(annonces) ? annonces : []).slice(0, 3)
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>{`Votre profil ${SITE_NAME} vous attend`}</Preview>
-      <Body style={main}>
-        <Container style={container}>
+      <Preview>{J1_SITTER_PREVIEW}</Preview>
+      <Body style={relanceMain}>
+        <Container style={relanceContainer} className="em-container">
           <BrandHeader />
-          <Heading style={h1}>{name ? `Bonjour ${name},` : 'Bonjour,'}</Heading>
-
-          <>
-              <Text style={text}>
-                Votre inscription sur {SITE_NAME} date d'hier, bienvenue dans la communauté.
-              </Text>
-              <Text style={text}>
-                Pour accéder aux annonces de garde et aux petites missions près de chez vous,
-                ou ailleurs en France si vous élargissez votre rayon,
-                votre profil s'ouvre aux annonces à partir de 40 % : une photo et une
-                courte présentation suffisent souvent.
-              </Text>
-              <Section style={ctaSection}>
-                <Button style={button} href={`${SITE_URL}/profile?${utm}`}>
-                  Compléter mon profil
-                </Button>
-              </Section>
-          </>
-
-          <Hr style={hr} />
-
-          <LegalFooter
-            purpose="la bonne marche de votre compte"
-            basis="6.1.f"
-          />
+          <EmailArt name="arrivee" />
+          <Text style={relanceEyebrow}>{name ? `Bienvenue, ${name}` : 'Bienvenue'}</Text>
+          <Heading style={relanceH1}>{J1_SITTER_H1}</Heading>
+          <Text style={relanceText}>{J1_SITTER_INTRO}</Text>
+          <StepsCard steps={[...J1_SITTER_STEPS]} />
+          <PaintedButton href={`${SITE_URL}/profile?${utm}`}>Compléter mon profil</PaintedButton>
+          {cards.length > 0 ? (
+            <>
+              <BrushTitle>{annoncesAreNear(cards) ? 'En ce moment, près de chez vous' : 'En ce moment sur Guardiens'}</BrushTitle>
+              <AnnonceList cards={cards} compact />
+            </>
+          ) : (
+            <AlsoNearby utm={utm} />
+          )}
+          <Text style={relanceSmall}>Guardiens est gratuit.</Text>
+          <FoundersSignature />
+          <LegalFooter purpose="la bonne marche de votre compte" basis="6.1.f" signoff={false} />
         </Container>
       </Body>
     </Html>
@@ -144,41 +144,3 @@ export const template = {
     ],
   },
 } satisfies TemplateEntry
-
-const main = { backgroundColor: '#ffffff', fontFamily: "'Outfit', Arial, sans-serif" }
-const container = { padding: '24px 28px', maxWidth: '560px', margin: '0 auto' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#2C6D50', margin: '0 0 20px' }
-const h2 = { fontSize: '16px', fontWeight: '600' as const, color: '#494236', margin: '24px 0 12px' }
-const text = { fontSize: '14px', color: '#756F66', lineHeight: '1.6', margin: '0 0 16px' }
-const textStrong = { ...text, color: '#494236', fontWeight: '600' as const }
-const textMuted = { fontSize: '13px', color: '#948E84', lineHeight: '1.6', margin: '12px 0 0', textAlign: 'center' as const }
-const textSmall = { fontSize: '12px', color: '#888277', lineHeight: '1.5', margin: '0 0 12px' }
-const link = { color: '#2C6D50', textDecoration: 'underline' }
-const hr = { borderColor: '#E9E4DD', margin: '20px 0' }
-const ctaSection = { textAlign: 'center' as const, margin: '28px 0 8px' }
-const button = {
-  backgroundColor: '#2C6D50',
-  color: '#ffffff',
-  padding: '14px 28px',
-  borderRadius: '8px',
-  fontSize: '15px',
-  fontWeight: '600' as const,
-  textDecoration: 'none',
-  display: 'inline-block',
-}
-const cardsSection = { margin: '8px 0 20px' }
-const cardRow = {
-  borderTop: '1px solid #EFECE6',
-  padding: '10px 0',
-}
-const cardAvatarCol = { width: '60px', verticalAlign: 'middle' as const }
-const cardBodyCol = { verticalAlign: 'middle' as const }
-const avatarImg = { borderRadius: '50%', display: 'block' }
-const avatarFallback = {
-  width: '48px', height: '48px', borderRadius: '50%',
-  backgroundColor: '#E2F3EB', color: '#2C6D50',
-  textAlign: 'center' as const, lineHeight: '48px', fontWeight: '600' as const,
-}
-const cardName = { fontSize: '14px', fontWeight: '600' as const, color: '#3B352B', margin: 0 }
-const cardMeta = { fontSize: '12px', color: '#888277', margin: '2px 0 0' }
-const cardScore = { fontSize: '12px', color: '#2C6D50', margin: '2px 0 0', fontWeight: '600' as const }

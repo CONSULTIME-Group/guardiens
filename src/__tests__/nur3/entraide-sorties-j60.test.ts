@@ -158,8 +158,10 @@ describe("gabarits", () => {
 
     const d60 = read(`${TPL}/reactivation-d60.tsx`);
     expect(d60).toContain("Une question pour vous");
-    expect(d60).toContain("Envie de faire une pause ? Votre compte reste ouvert, à retrouver quand vous le souhaitez.");
-    expect(d60).toContain("Qu'est-ce qui vous ferait revenir ?");
+    // Lot REL4 (22/12/2026) : mise en lettre, phrases communes dans rel4-copy.ts.
+    expect(read("supabase/functions/_shared/rel4-copy.ts")).toContain("Envie de faire une pause ? Votre compte reste ouvert, à retrouver quand vous le souhaitez.");
+    expect(d60).toContain("{PAUSE_LINE}");
+    expect(d60).toContain("Qu'est-ce qui vous ferait revenir&nbsp;?");
     expect(d60).toContain("Préparer ma prochaine annonce");
     expect(d60).toContain("En ce moment sur Guardiens");
   });

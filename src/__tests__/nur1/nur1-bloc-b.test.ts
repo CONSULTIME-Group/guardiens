@@ -58,7 +58,9 @@ describe("B3, réactivation en deux versions", () => {
   const tpl = read(`${TPL}/reactivation-d30.tsx`);
   const ej = read(`${FN}/evaluate-journeys/index.ts`);
   it("gardien : annonces ouvertes réelles, sans affirmation non vérifiée", () => {
-    expect(tpl).toContain("<NearbySitsBlock sits={nearbySits} />");
+    // Lot REL4 (22/12/2026) : cartes d'annonce mélangées, repli sur nearbySits.
+    expect(tpl).toContain("const cards = annoncesFromProps(annonces, nearbySits)");
+    expect(tpl).toContain("<AnnonceList cards={cards} />");
     expect(tpl).not.toContain("attendent encore une bonne âme");
     expect(tpl).not.toContain("Republier votre annonce si vous cherchez un gardien");
     // Lot NUR3 : le J+60 (reactivation-d60) suit la même règle (REACTIVATION_TEMPLATES).
@@ -67,14 +69,16 @@ describe("B3, réactivation en deux versions", () => {
   });
   it("propriétaire : prochaine absence, gardiens à proximité réels, bouton vers /sits/create", () => {
     expect(tpl).toContain("if (isOwner)");
-    expect(tpl).toContain("`${SITE_URL}/sits/create`");
+    expect(tpl).toContain("`${SITE_URL}/sits/create?${UTM}`");
     expect(ej).toContain("((template === 'onboarding-j1' || REACTIVATION_TEMPLATES.has(template)) && isOwnerRecipient)");
   });
   it("objets : question avec son point, distance réelle sinon phrase sans chiffre", async () => {
     // Le gabarit importe des modules npm: de Deno, l'objet est relu dans le source.
-    expect(tpl).toContain("`${name}, une absence en vue ?`");
-    expect(tpl).toContain("'Une absence en vue ?'");
-    expect(tpl).toContain("`une garde ouverte à ${km} km de chez vous`");
+    // Lot REL4 (22/12/2026) : objets dans rel4-copy.ts (d30Subject).
+    const copy = read(`${FN}/_shared/rel4-copy.ts`);
+    expect(tpl).toContain("subject: (d: Record<string, any>) => d30Subject(d ?? {})");
+    expect(copy).toContain("if (d?.isOwner) return withName(d?.firstName, 'une absence en vue ?')");
+    expect(copy).toContain("'les annonces du moment sur Guardiens'");
   });
   it("aucune tournure négative ni tiret dans le texte visible", () => {
     const visible = tpl.split("\n").filter((l) => !/^\s*(import|\/\/|const \w+ = \{|\w+:)/.test(l)).join("\n");

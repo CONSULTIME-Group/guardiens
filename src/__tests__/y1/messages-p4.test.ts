@@ -238,7 +238,8 @@ describe("Y1, P4-07 : gratuité dite simplement", () => {
 describe("Y1, P4-08 : rencontre toujours facultative", () => {
   it("aucun gabarit ne présente la rencontre comme une étape", () => {
     expect(read(`${TPL}/sitter-encourage-candidature.tsx`)).not.toMatch(/vous vous rencontrez\s+avant de vous engager/);
-    expect(read(`${TPL}/sitter-encourage-candidature.tsx`)).toMatch(/vous pouvez vous\s+rencontrer avant de vous engager si vous le souhaitez tous les deux/);
+    // Lot REL4 (22/12/2026, décision de Jérémie) : les emails se taisent sur la rencontre.
+    expect(read(`${TPL}/sitter-encourage-candidature.tsx`)).not.toMatch(/rencontr/i);
     expect(read(`${TPL}/sit-reminder-j7.tsx`)).not.toContain("prévoir une rencontre");
     expect(read(`${TPL}/sit-reminder-j7.tsx`)).toContain("si vous le souhaitez");
     expect(read(`${TPL}/seasonal-nurture.tsx`)).not.toContain("de rencontrer la personne");

@@ -61,11 +61,10 @@ describe('lot N2, vocabulaire des gabarits réécrits', () => {
   });
 
   it('les phrases clés sont recopiées à l\'identique', () => {
-    expect(read('sitter-encourage-candidature')).toContain(
-      'Une première candidature se prépare simplement',
-    );
+    // Lot REL4 (22/12/2026) : le J+14 porte sur le premier message, textes dans rel4-copy.ts.
+    expect(read('sitter-encourage-candidature')).toContain('{J14_H1}');
     expect(read('dormant-sitter-nudge')).toContain('Nous avons pensé à vous.');
-    expect(read('availability-nudge')).toContain('Votre profil peut faire la différence.');
+    expect(read('availability-nudge')).toContain('<Preview>{j7Preview(cards)}</Preview>');
     // Lot NUR1 : l'ancien objet promettait une visibilité à 60 %, fausse depuis le 10/10/2026.
     expect(read('relance-profil-incomplet')).toContain(
       'Une photo et trois lignes, et les propriétaires vous reconnaissent',
@@ -79,7 +78,8 @@ describe('lot N2, vocabulaire des gabarits réécrits', () => {
     expect(read('seasonal-nurture')).toContain(
       'Vous restez chez vous cette fois',
     );
-    expect(read('reactivation-d30')).toContain('Envie de faire une pause');
+    // Lot REL4 (22/12/2026) : phrase commune dans rel4-copy.ts.
+    expect(read('reactivation-d30')).toContain('{PAUSE_LINE}');
   });
 
   it('le pied de page des relances est uniformisé', () => {

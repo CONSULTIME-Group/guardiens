@@ -218,7 +218,8 @@ describe("Y3 · fondateurs, comparaisons, chiffres et fonctions réelles", () =>
   it("seuil de profil : 40 %, dans le code, l'email d'accueil et la base d'Alma", () => {
     expect(read("src/hooks/useAccessLevel.ts")).toContain("export const MIN_COMPLETION_TO_APPLY = 40;");
     const j1 = read(T + "onboarding-j1.tsx");
-    expect(j1).toContain("à partir de 40 %");
+    // Lot REL4 (22/12/2026) : l'accueil du gardien parle de trois étapes, sans pourcentage.
+    expect(j1).not.toContain("à partir de");
     expect(j1).not.toMatch(/60\s*%/);
     expect(read("supabase/functions/_shared/alma-site-knowledge.ts")).not.toMatch(/60\s*%/);
   });

@@ -36,6 +36,9 @@ export interface MissionRow {
   hidden_at?: string | null
   moderation_hidden_at?: string | null
   author_first_name?: string | null
+  /** Lot REL4 : première photo du besoin et date de dépôt. */
+  photos?: string[] | null
+  created_at?: string | null
 }
 
 export interface OutingRow {
@@ -62,6 +65,8 @@ export interface MissionCard {
   distanceKm: number
   dates: string | null
   url: string
+  imageUrl?: string | null
+  createdAt?: string | null
 }
 
 export interface OutingCard {
@@ -179,6 +184,8 @@ export function selectNearbyMissions(
       city: cityName(m.city),
       distanceKm: Math.max(1, Math.round(km)),
       dates: missionDates(m.date_needed, m.end_date),
+      imageUrl: Array.isArray(m.photos) && typeof m.photos[0] === 'string' ? m.photos[0] : null,
+      createdAt: m.created_at ?? null,
       url: `${SITE_URL}/petites-missions/${m.id}?utm_source=email&utm_medium=nurturing&utm_campaign=entraide_sorties`,
     })
   }
@@ -225,7 +232,7 @@ interface Client { from: (t: string) => any }
 export async function fetchOpenMissions(supabase: Client): Promise<MissionRow[]> {
   const { data, error } = await supabase
     .from('small_missions')
-    .select('id, user_id, title, description, category, mission_type, status, city, latitude, longitude, date_needed, end_date, hidden_at, moderation_hidden_at')
+    .select('id, user_id, title, description, category, mission_type, status, city, latitude, longitude, date_needed, end_date, hidden_at, moderation_hidden_at, photos, created_at')
     .eq('status', 'open')
     .limit(500)
   if (error) throw error
