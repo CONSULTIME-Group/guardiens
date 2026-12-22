@@ -4135,10 +4135,12 @@ export type Database = {
           fix_requested_at: string | null
           fix_requested_by: string | null
           id: string
+          last_person_at: string | null
           last_seen_at: string
           line_no: number | null
           message: string
           occurrences: number
+          people: string[]
           resolved_at: string | null
           resolved_by: string | null
           severity: string
@@ -4148,8 +4150,9 @@ export type Database = {
           user_agent: string | null
           user_email: string | null
           user_id: string | null
+          error_audience: string | null
         }
-        ComputedFields: never
+        ComputedFields: "error_audience"
         Insert: {
           admin_notes?: string | null
           col_no?: number | null
@@ -4162,10 +4165,12 @@ export type Database = {
           fix_requested_at?: string | null
           fix_requested_by?: string | null
           id?: string
+          last_person_at?: string | null
           last_seen_at?: string
           line_no?: number | null
           message: string
           occurrences?: number
+          people?: string[]
           resolved_at?: string | null
           resolved_by?: string | null
           severity?: string
@@ -4188,10 +4193,12 @@ export type Database = {
           fix_requested_at?: string | null
           fix_requested_by?: string | null
           id?: string
+          last_person_at?: string | null
           last_seen_at?: string
           line_no?: number | null
           message?: string
           occurrences?: number
+          people?: string[]
           resolved_at?: string | null
           resolved_by?: string | null
           severity?: string
@@ -13901,6 +13908,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      admin_error_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_gesture_return_at: {
         Args: { p_at: string; p_start: string }
         Returns: string
@@ -14478,6 +14486,7 @@ export type Database = {
           sitter_id: string
         }[]
       }
+      close_quiet_errors: { Args: Record<PropertyKey, never>; Returns: number }
       complete_onboarding: {
         Args: {
           p_animal_experience?: string
@@ -14886,6 +14895,26 @@ export type Database = {
         Returns: Json
       }
       enqueue_seo_url: { Args: { p_path: string }; Returns: undefined }
+      error_audience: {
+        Args: {
+          e: Omit<
+            Database["public"]["Tables"]["error_logs"]["Row"],
+            Database["public"]["Tables"]["error_logs"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      error_audience_of: {
+        Args: {
+          p_context: Json
+          p_message: string
+          p_severity: string
+          p_url: string
+          p_user: string
+          p_user_agent: string
+        }
+        Returns: string
+      }
       filter_blocked_partners: {
         Args: { p_other_ids: string[] }
         Returns: string[]
