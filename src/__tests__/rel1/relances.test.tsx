@@ -71,9 +71,9 @@ describe("REL1, textes validés au mot près", () => {
     expect(c.hello).toBe("Bonjour Camille,");
     expect(c.intro).toBe("Votre annonce « Garde de notre maison à Lyon » est enregistrée, avec vos dates (du 19 décembre 2026 au 3 janvier 2027) et votre texte.");
     expect(c.step).toBe("Pour la publier, il reste à ajouter : une photo de votre logement ou de votre galerie.");
-    expect(c.body).toBe("Une fois publiée, elle est visible par les gardiens à proximité de Lyon. Vous recevez leurs candidatures, vous échangez avec eux et vous choisissez vous-même la personne qui vous convient. Une rencontre avant la garde est possible si vous le souhaitez, elle reste facultative. Guardiens est gratuit.");
+    expect(c.body).toBe("Une fois publiée, elle est visible par les gardiens à proximité de Lyon. Vous recevez leurs candidatures, et c'est vous qui choisissez. Guardiens est gratuit.");
     expect(c.button).toBe("Terminer mon annonce");
-    expect(c.closing).toBe("Votre projet a changé ? Vous modifiez vos dates ou vous supprimez ce brouillon depuis votre espace.");
+    expect(c.closing).toBe("Vos plans ont changé ? Répondez à cet email, nous lisons tout.");
   });
   it("email 1, tout est renseigné", () => {
     const c = almostReadyCopy({ firstName: "Camille", title: "Garde", city: "Lyon", startDate: "2026-12-01", endDate: "2026-12-08", missing: [] });
@@ -137,22 +137,24 @@ describe("REL1, textes validés au mot près", () => {
     expect(all.toLowerCase()).not.toMatch(/voisin/);
     expect(all).not.toMatch(/nous (vous )?(cherch|trouv)/i);
     expect(all).toContain("Guardiens est gratuit.");
-    expect(all).toContain("elle reste facultative");
+    // Lot REL3 (décision de Jérémie du 22/12) : l'email du brouillon ne rappelle plus la rencontre.
+    expect(read("supabase/functions/_shared/rel1-copy.ts").slice(0, read("supabase/functions/_shared/rel1-copy.ts").indexOf("// ── Email 2"))).not.toMatch(/rencontre|facultati/);
     expect(all).toContain("gardiens à proximité");
   });
 });
 
 describe("REL1, gabarits rendus", () => {
-  it("email 1 : bouton vers la reprise du brouillon, signature Alma", () => {
+  it("email 1 : bouton vers la reprise du brouillon, signature des fondateurs", () => {
     const out = html("sit-draft-almost-ready", {
       firstName: "Camille", title: "Garde à Lyon", city: "Lyon", startDate: "2026-12-19", endDate: "2027-01-03",
       missingItems: [], resumeUrl: "https://guardiens.fr/sits/create?resume=x",
     });
-    expect(out).toContain("Votre annonce est presque prête");
+    expect(out).toContain("Votre annonce est prête");
     expect(out).toContain("Tout est renseigné. Il reste à la relire et à la publier.");
     expect(out).toContain("Relire et publier mon annonce");
     expect(out).toContain('href="https://guardiens.fr/sits/create?resume=x"');
-    expect(read(`${T}sit-draft-almost-ready.tsx`)).toMatch(/<AlmaSignature \/>[\s\S]*<AlmaSignoff \/>/);
+    expect(read(`${T}sit-draft-almost-ready.tsx`)).toMatch(/<FoundersSignature \/>/);
+    expect(read(`${T}sit-draft-almost-ready.tsx`)).not.toMatch(/AlmaSignature|AlmaSignoff/);
     expect(subject("sit-draft-almost-ready", {})).toBe("Votre annonce est presque prête");
   });
   it("email 2 : liens seconds pour une seule candidature, absents pour plusieurs", () => {
@@ -195,7 +197,7 @@ describe("REL1, gabarits rendus", () => {
     expect(isReminderLog(SECOND_NUDGE_TEMPLATE, "pending-apps-second-x")).toBe(true);
     expect(REMINDER_TEMPLATES.has(OWNER_SILENT_TEMPLATE)).toBe(false);
     expect(notificationPreferenceFor(SECOND_NUDGE_TEMPLATE)).toBe("email_new_application");
-    expect(read("supabase/functions/send-transactional-email/index.ts")).toMatch(/ALMA_SIGNED_TEMPLATES[\s\S]{0,300}'sit-draft-almost-ready'/);
+    expect(read("supabase/functions/send-transactional-email/index.ts")).not.toMatch(/ALMA_SIGNED_TEMPLATES = new Set<string>\(\[[^\]]*'sit-draft-almost-ready'/);
   });
 });
 

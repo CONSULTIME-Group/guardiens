@@ -96,17 +96,19 @@ describe("contenus", () => {
 
   it("J+1 propriétaire : cartes gardiens transmises par le parcours", () => {
     const src = read(`${TPL}/onboarding-j1.tsx`);
+    // Lot REL3 : les cartes de gardiens partent à J+3, le J+1 montre les trois étapes et « Et aussi ».
     expect(src).toContain("top_3_sitters");
-    expect(src).toContain("sitters.slice(0, 3)");
+    expect(src).toContain("<StepsCard steps={OWNER_STEPS} />");
+    expect(src).toContain("<AlsoNearby utm={utm} />");
     expect(src).not.toContain("vos animaux, une photo");
   });
 
   it("J+3 propriétaire : un seul accueil, une seule signature", () => {
     const src = read(`${TPL}/owner-no-sit-j3.tsx`);
     expect(src).not.toContain("Bienvenue sur Guardiens");
-    expect(src).not.toContain("Elisa et Jérémie");
-    expect(src).toMatch(/<AlmaSignature\s*\/>/);
-    expect(src).toMatch(/<AlmaSignoff\s*\/>/);
+    // Lot REL3 : une seule signature, celle des fondateurs.
+    expect(src).not.toMatch(/AlmaSignature|AlmaSignoff/);
+    expect((src.match(/<FoundersSignature \/>/g) ?? []).length).toBe(1);
   });
 
   it("J+21 propriétaire : expéditeur au nom de Jérémie, réponse vers contact@", () => {

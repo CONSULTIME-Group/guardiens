@@ -196,8 +196,8 @@ describe("W0.3 gabarits J+3, J+21 et textes affirmatifs", () => {
 
   it("J+3 : brouillon fourni par evaluate-journeys, bloc « Reprendre mon brouillon » vers le brouillon", () => {
     const tpl = read(`${TPL}/owner-no-sit-j3.tsx`);
-    expect(tpl).toContain("<a href={draftUrl} style={inlineLink}>Reprendre mon brouillon</a>");
-    expect(tpl).toContain("<Preview>{j3Preheader(label ? cards.length : 0)}</Preview>");
+    expect(tpl).toContain("<a href={draftUrl} style={relanceLink}>reprendre mon brouillon</a>");
+    expect(tpl).toContain("<Preview>{j3Preheader(label ? faces.length : 0)}</Preview>");
     const ev = read(`${FN}/evaluate-journeys/index.ts`);
     expect(ev).toContain("hasDraft: true, resumeUrl: draftResumeUrl(draft.id as string)");
     expect(draftResumeUrl("abc")).toMatch(/^https:\/\/guardiens\.fr\/sits\/create\?resume=abc&/);
@@ -208,7 +208,7 @@ describe("W0.3 gabarits J+3, J+21 et textes affirmatifs", () => {
     expect(tpl).not.toContain("scope=all");
     expect(tpl).toContain("const unsubUrl = unsubscribeAllUrl ||");
     expect(tpl).not.toMatch(/<AlmaSignature|<AlmaSignoff/);
-    expect((tpl.match(/style=\{sig\}/g) ?? []).length).toBe(1);
+    expect((tpl.match(/<JeremieSignature \/>/g) ?? []).length).toBe(1);
     const ste = read(`${FN}/send-transactional-email/index.ts`);
     expect(ste).toContain("templateData = { ...templateData, unsubscribeAllUrl: `${SITE_URL}/unsubscribe?token=${unsubscribeToken}` }");
     expect(ste).toContain("new Set(['owner-no-sit-j21'])");
