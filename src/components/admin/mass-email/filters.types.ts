@@ -46,6 +46,8 @@ export interface MassEmailFilters {
   exclude_admins?: boolean;          // exclut les comptes administrateurs
   min_helps_with_profiles?: number;  // garde : refuse l'envoi sous ce vivier
   template_name?: string;            // gabarit transactionnel de référence
+  seen_within_days?: number;         // lot ENQ2 : vus depuis N jours au plus
+  exclude_survey_started?: boolean;  // lot ENQ2 : enquête des premiers membres déjà commencée
   received_mass_email_id?: string;   // relance : destinataires d'une campagne donnée
   prioritize_opened?: boolean;       // relance : ouvreurs en tête
   // Lot N3, Noël 2026

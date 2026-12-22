@@ -43,6 +43,8 @@ export const FOUNDER_CAMPAIGN_TEMPLATES: readonly string[] = [
   "reactivation-d60",
   // Lot CLE7b : annonce de « Les clés », une fois, signée Elisa et Jérémie.
   "lancement-les-cles",
+  // Lot ENQ2 : annonce de l'enquête des premiers membres, signée Elisa et Jérémie.
+  "enquete-premiers-membres",
   // Lot REL2 : relance de brouillon signée Elisa et Jérémie, réponse lue par les fondateurs.
   "sit-draft-reminder",
   // Lot REL3 : J+3 et brouillon presque prêt, signés Elisa et Jérémie.
