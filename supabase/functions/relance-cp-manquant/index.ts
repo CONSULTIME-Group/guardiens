@@ -2,6 +2,9 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { requireCronCaller } from "../_shared/require-cron-caller.ts";
 import { withCronRunLog } from "../_shared/cron-run-log.ts";
+import { fetchOpenSits, selectNearbyOpenSits } from "../_shared/nearby-open-sits.ts";
+import { fetchOpenMissions, isOpenMission } from "../_shared/local-discovery.ts";
+import { gardeCard, type AnnonceCard } from "../_shared/nearby-annonces.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -100,6 +103,23 @@ serve(withCronRunLog("relance-cp-manquant", async (req) => {
       openSitsCount = count ?? 0;
     }
 
+    // Lot REL5 : deux gardes récentes (aucune distance, le membre attend son
+    // secteur) et le nombre de coups de main ouverts. Lectures facultatives.
+    let recentAnnonces: AnnonceCard[] = [];
+    let openMissionsCount = 0;
+    try {
+      const recent = selectNearbyOpenSits(await fetchOpenSits(supabase), {}, { limit: 2 }).sits;
+      recentAnnonces = recent.map((s) => gardeCard(s, "utm_source=email&utm_medium=nurturing&utm_campaign=code_postal"));
+    } catch (annErr) {
+      console.warn("relance-cp-manquant: annonces lookup failed", annErr);
+    }
+    try {
+      const today = new Date().toISOString();
+      openMissionsCount = (await fetchOpenMissions(supabase)).filter((m) => isOpenMission(m, today)).length;
+    } catch (misErr) {
+      console.warn("relance-cp-manquant: missions lookup failed", misErr);
+    }
+
     const now = new Date();
     const processedIds: string[] = [];
     let emailsSent = 0;
@@ -141,6 +161,8 @@ serve(withCronRunLog("relance-cp-manquant", async (req) => {
                 rang,
                 open_sits_count: openSitsCount,
                 open_sits_zone: "en France",
+                open_missions_count: openMissionsCount,
+                annonces: recentAnnonces,
               },
             },
           }

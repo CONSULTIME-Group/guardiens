@@ -196,6 +196,18 @@ Deno.serve(withCronRunLog("nudge-sitter-gallery-photo", async (req) => {
       });
     }
 
+    // Lot REL5 : ville, portrait et présentation du destinataire, pour la fiche
+    // montrée dans l'email. Lecture facultative, l'email part aussi en son absence.
+    const fiches = new Map<string, { city: string | null; avatar_url: string | null; bio: string | null }>();
+    try {
+      for (const idBatch of chunk(targets.map((t) => t.id), 100)) {
+        const { data: rows } = await service.from("profiles").select("id, city, avatar_url, bio").in("id", idBatch);
+        for (const r of (rows ?? []) as any[]) fiches.set(r.id, { city: r.city ?? null, avatar_url: r.avatar_url ?? null, bio: r.bio ?? null });
+      }
+    } catch (ficheErr) {
+      console.warn("[nudge-sitter-gallery-photo] fiche lookup failed", ficheErr);
+    }
+
     // Mode send.
     let sent = 0;
     let errors = 0;
@@ -213,7 +225,12 @@ Deno.serve(withCronRunLog("nudge-sitter-gallery-photo", async (req) => {
             templateName: TEMPLATE_NAME,
             recipientEmail: t.email,
             idempotencyKey: `nudge-sitter-gallery-photo-${t.id}`,
-            templateData: { firstName: t.first_name || "" },
+            templateData: {
+              firstName: t.first_name || "",
+              city: fiches.get(t.id)?.city ?? null,
+              avatarUrl: fiches.get(t.id)?.avatar_url ?? null,
+              bio: fiches.get(t.id)?.bio ?? null,
+            },
           }),
         });
         if (res.ok) {

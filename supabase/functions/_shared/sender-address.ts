@@ -54,6 +54,11 @@ export const FOUNDER_CAMPAIGN_TEMPLATES: readonly string[] = [
   "sitter-encourage-candidature",
   "dormant-sitter-nudge",
   "reactivation-d30",
+  // Lot REL5 (22/12/2026) : relances de profil, signées des fondateurs.
+  "relance-profil-incomplet",
+  "nudge-missing-photo",
+  "nudge-sitter-gallery-photo",
+  "relance-cp-manquant",
 ];
 export const FOUNDER_SENDER_NAME = "Elisa et Jérémie, Guardiens";
 
@@ -69,8 +74,6 @@ export const FOUNDER_SIGNED_TEMPLATES: readonly string[] = [
   "owner-activation-nudge",
   "owner-no-sit-j3",
   "owner-no-sit-j21",
-  "relance-cp-manquant",
-  "relance-profil-incomplet",
   "sitter-encourage-candidature",
 ];
 

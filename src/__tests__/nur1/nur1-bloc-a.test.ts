@@ -81,7 +81,8 @@ describe("textes", () => {
   it("relance profil gardien : seuil réel, sans code postal", () => {
     const s = read(T + "relance-profil-incomplet.tsx");
     expect(s).not.toMatch(/60\s*(&nbsp;)?%/);
-    expect(s).toContain("40&nbsp;%");
+    // Lot REL5 (22/12/2026) : la relance montre la fiche, sans pourcentage.
+    expect(s).not.toMatch(/\d+\s*(&nbsp;)?%/);
     expect(s).not.toContain("code postal");
     expect(s).toContain("/profile?section=identite");
   });
