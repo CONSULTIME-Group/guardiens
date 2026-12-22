@@ -9,6 +9,7 @@ import arrivalFr from "@/i18n/locales/fr/arrival.json";
 import { trackEvent } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
 import type { ArrivalStep } from "@/lib/arrival";
+import type { ArrivalDoor } from "@/lib/arrivalDoors";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import "./arrival.css";
 
@@ -74,7 +75,16 @@ function StepBar({ keys, current, ns }: { keys: string[]; current: string; ns: s
 
 export const OwnerStepBar = ({ current }: { current: OwnerStepKey }) => <StepBar keys={OWNER_STEPS} current={current} ns="steps" />;
 
-export function ArrivalShell({ header, children, stepBar, sitterStep, wide = false }: {
+/** Lot ARR1 : les étapes suivent la porte ouverte. */
+export function doorSteps(door: ArrivalDoor | null, flow: "owner" | "entraide"): string[] {
+  if (door === "garde") return flow === "owner" ? [...OWNER_STEPS] : ["you", "departure", "listing"];
+  return ["you", "departure", door === "aide" ? "request" : door === "sortie" ? "outing" : "next"];
+}
+
+export function ArrivalShell({ header, children, stepBar, sitterStep, doorStep, wide = false, doors = false }: {
+  doorStep?: { door: ArrivalDoor | null; flow: "owner" | "entraide" };
+  /** Lot ARR1 : largeur ordinateur de 1000 px (trois portes côte à côte). */
+  doors?: boolean;
   header: string; children: ReactNode; stepBar?: OwnerStepKey; sitterStep?: { current: SitterStepKey; entraide?: boolean };
   /** Lot G-ENT2 : largeur ordinateur de 1120 px (premier pas en deux colonnes). */
   wide?: boolean;
@@ -85,9 +95,10 @@ export function ArrivalShell({ header, children, stepBar, sitterStep, wide = fal
   useHideBottomNav(true);
   return (
     <main className="arrival-root min-h-screen min-w-0">
-      <div className={`mx-auto w-full max-w-md px-5 pb-16 pt-6 space-y-6${wide ? " lg:max-w-[1120px]" : ""}`}>
+      <div className={`mx-auto w-full max-w-md px-5 pb-16 pt-6 space-y-6${wide ? " lg:max-w-[1120px]" : ""}${doors ? " lg:max-w-[1040px]" : ""}`}>
         <p className="text-center text-sm text-muted-foreground">{header}</p>
         {stepBar && <OwnerStepBar current={stepBar} />}
+        {doorStep && <StepBar keys={doorSteps(doorStep.door, doorStep.flow)} current="departure" ns="steps" />}
         {sitterStep && <div className={wide ? "lg:max-w-[520px]" : undefined}><StepBar keys={sitterStep.entraide ? ENTRAIDE_STEPS : SITTER_STEPS} current={sitterStep.current} ns="steps_sitter" /></div>}
         {children}
       </div>

@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { sanitizeRedirect } from "@/lib/safeRedirect";
 import { alsoNextSteps } from "@/lib/arrival";
+import { ArrivalWishLinks } from "@/components/arrival/ArrivalDoors";
 import { ArrivalShell, Eyebrow, SaveError, trackArrival, useArrivalT, useArrivalViewed } from "@/components/arrival/ArrivalUI";
 const gouacheGarde = new URL("../../assets/aquarelles/final-arrivee-240.webp", import.meta.url).href;
 const gouacheEntraide = new URL("../../assets/aquarelles/univers-entraide-320.webp", import.meta.url).href;
@@ -79,6 +80,7 @@ const ArriveeAussi = () => {
       </div>
       <SaveError show={failed} />
       <button type="button" className="arrival-primary" disabled={(!garder && !aide) || saving} onClick={go}>{t("arrival.continue")}</button>
+      <ArrivalWishLinks />
       <p className="text-center"><Link to={sitPath} className="arrival-link text-sm">{t("arrival.p4.later")}</Link></p>
     </ArrivalShell>
   );

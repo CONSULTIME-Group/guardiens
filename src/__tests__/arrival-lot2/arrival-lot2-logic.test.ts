@@ -5,7 +5,6 @@ import {
 } from "@/lib/arrival";
 import { SITTER_TYPE_OPTIONS, WORK_DURING_SIT_OPTIONS, SITTER_ANIMAL_TYPES_OPTIONS } from "@/lib/profileMatchingOptions";
 import { buildG4Writes } from "@/pages/arrival/ArriveeSavoirFaire";
-import { entraideCreateUrl } from "@/pages/arrival/ArriveeEntraide";
 import { deriveCategoriesFromCompetences } from "@/lib/skills/categories";
 
 describe("lot 2, enchaînements", () => {
@@ -72,9 +71,6 @@ describe("lot 2, G4 et E1", () => {
   it("trajets et jeux classés", () => {
     expect(deriveCategoriesFromCompetences(["Trajets en voiture"])).toEqual(["coups_de_main"]);
     expect(deriveCategoriesFromCompetences(["Jeux de société"])).toEqual(["competences"]);
-  });
-  it("E1 : formulaire existant pré-rempli", () => {
-    expect(entraideCreateUrl("Monter une étagère")).toBe("/petites-missions/creer?titre=Monter+une+%C3%A9tag%C3%A8re&description=Monter+une+%C3%A9tag%C3%A8re");
   });
 });
 

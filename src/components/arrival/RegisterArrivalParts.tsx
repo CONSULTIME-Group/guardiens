@@ -6,74 +6,60 @@ import { Link } from "@/lib/router-compat";
 import { Trans } from "@/i18n/react";
 import { mailboxFor } from "@/lib/arrival";
 import { trackEvent } from "@/lib/analytics";
+import { Button } from "@/components/ui/button";
 import { Eyebrow, Gouache, useArrivalT, useArrivalViewed } from "./ArrivalUI";
 const gouacheAnnonce = new URL("../../assets/aquarelles/univers-gardes-320.webp", import.meta.url).href;
 const gouacheGarde = new URL("../../assets/aquarelles/final-arrivee-240.webp", import.meta.url).href;
 // Lot INS1 étape 1 : illustration déjà présente dans le dépôt (gouache « jeux » de l'entraide).
 const gouacheJeux = new URL("../../assets/missions/spot-jeux-160.webp", import.meta.url).href;
+const gouacheAide = new URL("../../assets/aquarelles/univers-entraide-320.webp", import.meta.url).href;
 const mailbox = new URL("../../assets/aquarelles/arrivee-email-360.webp", import.meta.url).href;
 
-export function ArrivalC1({ owner, sitter, onToggle, onContinue, loginHref }: {
-  owner: boolean; sitter: boolean; onToggle: (r: "owner" | "sitter") => void; onContinue: () => void; loginHref: string;
+export type C1Box = "owner" | "aide" | "sitter" | "sortie";
+
+/** Lot ARR1 (22/12/2026) : quatre cases à égalité, la garde en tête (avant : l'entraide « incluse, rien à cocher »). */
+export function ArrivalC1({ checked, onToggle, onContinue, loginHref }: {
+  checked: Record<C1Box, boolean>; onToggle: (b: C1Box) => void; onContinue: () => void; loginHref: string;
 }) {
   const t = useArrivalT();
   useArrivalViewed("C1");
-  const cards: { role: "owner" | "sitter"; checked: boolean; title: string; text: string; img: string }[] = [
-    { role: "owner", checked: owner, title: t("arrival.c1.owner_title"), text: t("arrival.c1.owner_text"), img: gouacheAnnonce },
-    { role: "sitter", checked: sitter, title: t("arrival.c1.sitter_title"), text: t("arrival.c1.sitter_text"), img: gouacheGarde },
+  const cards: { box: C1Box; img: string }[] = [
+    { box: "owner", img: gouacheAnnonce },
+    { box: "aide", img: gouacheAide },
+    { box: "sitter", img: gouacheGarde },
+    { box: "sortie", img: gouacheJeux },
   ];
   return (
-    <div className="space-y-4" data-testid="arrival-c1">
+    <div className="space-y-3 md:space-y-4" data-testid="arrival-c1">
       <p className="text-center text-sm text-muted-foreground">{t("arrival.c1.header")}</p>
-      <h2 className="text-3xl font-semibold">{t("arrival.c1.title")}</h2>
-
-      {/* Lot INS1 étape 1 : la garde se coche (une case, les deux, ou aucune). */}
-      <div role="group" aria-labelledby="arrival-c1-guard" aria-describedby="arrival-c1-guard-hint" className="space-y-2.5">
-        <div>
-          <p id="arrival-c1-guard" className="arrival-eyebrow">{t("arrival.c1.guard_eyebrow")}</p>
-          <p id="arrival-c1-guard-hint" className="mt-1 text-[15px] leading-snug text-foreground/80">{t("arrival.c1.guard_hint")}</p>
-        </div>
-        <div className="space-y-2.5">
-          {cards.map((c) => (
-            <label key={c.role} htmlFor={`arrival-c1-${c.role}`} data-checked={c.checked ? "true" : "false"}
-              className="arrival-card arrival-check-card flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left">
-              <input
-                id={`arrival-c1-${c.role}`}
-                type="checkbox"
-                checked={c.checked}
-                onChange={() => onToggle(c.role)}
-                aria-labelledby={`arrival-c1-${c.role}-title`}
-                aria-describedby={`arrival-c1-${c.role}-text`}
-                className="arrival-checkbox mx-1 h-6 w-6 shrink-0"
-              />
-              <span className="min-w-0 flex-1">
-                <span id={`arrival-c1-${c.role}-title`} className="block text-[17px] font-semibold">{c.title}</span>
-                <span id={`arrival-c1-${c.role}-text`} className="block text-sm leading-snug text-muted-foreground">{c.text}</span>
-              </span>
-              <img src={c.img} alt="" aria-hidden="true" width={56} height={56} className="illustration-blend h-14 w-14 shrink-0 object-contain" />
-            </label>
-          ))}
-        </div>
+      <div className="space-y-1">
+        <h2 id="arrival-c1-title" className="text-[26px] font-semibold leading-tight md:text-[28px]">{t("arrival.c1.title")}</h2>
+        <p id="arrival-c1-hint" className="text-base leading-snug text-foreground/80">{t("arrival.c1.hint")}</p>
       </div>
-
-      {/* Entraide et sorties : acquises à tout membre, rien à cocher. */}
-      <div className="space-y-2" data-testid="arrival-c1-included">
-        <p className="arrival-eyebrow arrival-eyebrow-green">{t("arrival.c1.all_eyebrow")}</p>
-        <div className="arrival-included flex items-center gap-3 px-3 py-3">
-          <span role="img" aria-label={t("arrival.c1.included_badge")} className="arrival-included-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-semibold">{t("arrival.c1.included_title")}</span>
-            <span className="arrival-included-text block text-sm leading-snug">{t("arrival.c1.included_text")}</span>
-          </span>
-          <img src={gouacheJeux} alt="" aria-hidden="true" width={56} height={56} className="illustration-blend h-14 w-14 shrink-0 object-contain" />
-        </div>
+      <div role="group" aria-labelledby="arrival-c1-title" aria-describedby="arrival-c1-hint" className="space-y-2 md:space-y-2.5">
+        {cards.map((c) => (
+          <label key={c.box} htmlFor={`arrival-c1-${c.box}`} data-checked={checked[c.box] ? "true" : "false"}
+            className="arrival-card arrival-check-card flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left">
+            <input
+              id={`arrival-c1-${c.box}`}
+              type="checkbox"
+              checked={checked[c.box]}
+              onChange={() => onToggle(c.box)}
+              aria-labelledby={`arrival-c1-${c.box}-title`}
+              aria-describedby={`arrival-c1-${c.box}-text`}
+              className="arrival-checkbox mx-1 h-6 w-6 shrink-0"
+            />
+            <span className="min-w-0 flex-1">
+              <span id={`arrival-c1-${c.box}-title`} className="block text-[17px] font-semibold leading-tight">{t(`arrival.c1.${c.box}_title`)}</span>
+              <span id={`arrival-c1-${c.box}-text`} className="mt-0.5 block text-sm leading-snug text-muted-foreground">{t(`arrival.c1.${c.box}_text`)}</span>
+            </span>
+            <img src={c.img} alt="" aria-hidden="true" width={56} height={56} className="illustration-blend h-14 w-14 shrink-0 object-contain" />
+          </label>
+        ))}
       </div>
-
-      <button type="button" className="arrival-primary" onClick={onContinue}>
+      <Button type="button" size="xl" className="w-full" onClick={onContinue}>
         {t("arrival.continue")}
-      </button>
+      </Button>
       <p className="text-center text-sm text-muted-foreground">
         {t("arrival.c1.have_account")} <Link to={loginHref} className="arrival-link">{t("arrival.c1.sign_in")}</Link>
       </p>

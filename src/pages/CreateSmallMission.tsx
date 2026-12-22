@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { inferMissionCategory } from "@/lib/missionCategories";
 import { readFormPrefill, readPublishVia } from "@/lib/formPrefill";
+import { isStartedRequest } from "@/lib/arrivalDoors";
 import { useTranslation } from "@/i18n/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,6 +98,9 @@ import { durationMismatch, DURATION_LABEL } from "@/lib/missionDurationCoherence
 
 /** Longueurs minimales pour éviter les annonces vides ou illisibles. */
 const MIN_TITLE_LEN = 10;
+/** Lot ARR1 : étape 2 d'une demande commencée à l'arrivée. */
+const NEED_STARTED_TITLE = "Votre demande est déjà commencée";
+const NEED_STARTED_LEAD = "Adaptez-la avec vos mots, puis continuez.";
 /** Lot DEP-E1 : deux lignes suffisent (60 caractères avant). */
 const MIN_DESC_LEN = NEED_DESC_MIN;
 const MAX_TITLE_LEN = 100;
@@ -189,7 +193,6 @@ const CreateSmallMission = () => {
     { value: "weekend", label: tp("dur_weekend") },
   ], [t]);
 
-  const [step, setStep] = useState(1);
   const lookPhone = useIsMobile() && isLookOn();
   // Lot DEP-E1 : la barre du bas de l'espace membre se retire pendant les trois étapes (comme l'avis, FIN2b).
   useHideBottomNav(lookPhone);
@@ -219,6 +222,9 @@ const CreateSmallMission = () => {
   const [pickedCategory, setPickedCategory] = useState<MissionCategory | null>(null);
   const category = useMemo(() => pickedCategory ?? inferMissionCategory(title, description), [pickedCategory, title, description]);
   const [descTouched, setDescTouched] = useState(false);
+  // Lot ARR1 : demande déjà écrite depuis le parcours d'arrivée, ouverte à l'étape 2, besoin et détail relus ensemble.
+  const started = useMemo(() => isStartedRequest(searchParams, prefill.title, prefill.description, { title: MIN_TITLE_LEN, description: MIN_DESC_LEN }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [step, setStep] = useState(started ? 2 : 1);
   // Lot E18 (décision de Jérémie du 25/10/2026) : ligne facultative
   // « En retour, je propose », suggestions à toucher et texte libre, stockée
   // dans small_missions.exchange_offer. Vide : la fiche affiche la ligne
@@ -314,7 +320,7 @@ const CreateSmallMission = () => {
   useEffect(() => {
     // Lot M2 : page d'origine et titre prérempli, pour lire les sorties rapides.
     const from = previousPath(window.location.pathname);
-    try { trackEvent("mission_composer_opened", { metadata: { type: missionType, from, prefilled: !!prefill.title } }); } catch {}
+    try { trackEvent("mission_composer_opened", { metadata: { type: missionType, from, prefilled: !!prefill.title, started } }); } catch {}
     return () => {
       if (!submittedRef.current) {
         const titleLen = titleLenRef.current;
@@ -422,6 +428,11 @@ const CreateSmallMission = () => {
       toast({ title: tp("photo_uploading") });
       return;
     }
+    if (!step1Valid) {
+      // Lot ARR1 : le besoin se corrige ici, sans retour à l'étape 1.
+      document.getElementById("mission-field-title")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (step2Valid) {
       setStep(3);
       try { trackEvent("mission_composer_step2_completed"); } catch {}
@@ -449,7 +460,10 @@ const CreateSmallMission = () => {
     () => shouldAskSitMode({ missionType, multiDay: multiDaySit, titleCategory, sitLike: !!sitLike }),
     [missionType, multiDaySit, titleCategory, sitLike],
   );
-  const [sitMode, setSitMode] = useState<MissionSitMode | null>(null);
+  const [sitMode, setSitMode] = useState<MissionSitMode | null>(() => {
+    const mode = started ? searchParams.get("deroulement") : null;
+    return isMissionSitMode(mode) ? mode : null;
+  });
   // Question refermée par une modification du texte : le choix repart de zéro.
   useEffect(() => {
     if (!askSitMode) setSitMode(null);
@@ -959,8 +973,8 @@ const CreateSmallMission = () => {
             {step === 2 && (
               <>
                 <div className="space-y-1">
-                  <h2 className={lookPhone ? "m-0 font-heading text-[28px] font-semibold leading-tight" : "font-heading font-semibold text-lg"}>{NEED_STEP2_TITLE}</h2>
-                  <p className={lookPhone ? "m-0 text-[17px] leading-relaxed text-muted-foreground" : "m-0 text-sm text-muted-foreground"}>{NEED_STEP2_LEAD}</p>
+                  <h2 className={lookPhone ? "m-0 font-heading text-[28px] font-semibold leading-tight" : "font-heading font-semibold text-lg"}>{started ? NEED_STARTED_TITLE : NEED_STEP2_TITLE}</h2>
+                  <p className={lookPhone ? "m-0 text-[17px] leading-relaxed text-muted-foreground" : "m-0 text-sm text-muted-foreground"}>{started ? NEED_STARTED_LEAD : NEED_STEP2_LEAD}</p>
                 </div>
 
                 {/* Garde-fous éditoriaux, non bloquants */}
@@ -985,6 +999,16 @@ const CreateSmallMission = () => {
                     <p className="text-xs text-muted-foreground">
                       Guardiens publie des coups de main et des gardes. Si vous publiez, notre équipe relira votre besoin.
                     </p>
+                  </div>
+                )}
+
+                {started && (
+                  <div id="mission-field-title" className="space-y-2">
+                    <Label htmlFor="mission-title-input" className="text-sm font-medium">Votre besoin</Label>
+                    <Input id="mission-title-input" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => setTitleTouched(true)} maxLength={120} className="h-12 text-base" />
+                    {titleLength < MIN_TITLE_LEN && (
+                      <p className="m-0 text-sm text-destructive">Encore quelques mots ({titleLength}/{MIN_TITLE_LEN} caractères).</p>
+                    )}
                   </div>
                 )}
 
@@ -1377,7 +1401,7 @@ const CreateSmallMission = () => {
                 )}
                 {!lookPhone && title.trim() && description.trim() && (
                   <div className="space-y-2" data-testid="need-preview">
-                    <p className="m-0 text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">Ce que vos voisins verront</p>
+                    <p className="m-0 text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">Ce que les membres verront</p>
                     <article className="rounded-2xl border border-border bg-card p-4 space-y-1">
                       <p className="m-0 font-heading text-lg font-semibold leading-snug text-foreground">{title.trim()}</p>
                       <p className="m-0 text-sm leading-relaxed text-foreground/80 line-clamp-3">{description.trim()}</p>

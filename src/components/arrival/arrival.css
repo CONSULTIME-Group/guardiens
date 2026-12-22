@@ -66,6 +66,11 @@
 .arrival-included { background: #E6EFE9; border-radius: 1rem; }
 .arrival-included-badge { background: var(--arrival-green); }
 .arrival-included-text { color: #2F4A3D; }
+/* Lot ARR1 : trois portes et leurs idées. */
+.arrival-door { border-color: #C9C2B6; }
+.arrival-door[data-open="true"] { border-color: var(--arrival-green); box-shadow: 0 0 0 1px var(--arrival-green); }
+.arrival-idea { border-color: #C9C2B6; }
+.arrival-idea[aria-checked="true"] { background: #E6EFE9; }
 .arrival-primary {
   background: var(--arrival-green); color: #fff;
   min-height: 48px; border-radius: 9999px; font-weight: 600; width: 100%;

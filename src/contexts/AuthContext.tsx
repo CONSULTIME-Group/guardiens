@@ -46,7 +46,7 @@ interface AuthContextType {
   switchRole: (role: ActiveRole, source?: RoleSwitchSource) => void;
   setActiveRole: (role: ActiveRole, source?: RoleSwitchSource) => void;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, role: Role, nextPath?: string, arrivalIntent?: string | null) => Promise<any>;
+  register: (email: string, password: string, role: Role, nextPath?: string, arrivalIntent?: string | null, arrivalWishes?: string) => Promise<any>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
 }
@@ -426,7 +426,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [clearInvalidSession, fetchProfile]);
 
-  const register = useCallback(async (email: string, password: string, role: Role, nextPath?: string, arrivalIntent?: string | null) => {
+  const register = useCallback(async (email: string, password: string, role: Role, nextPath?: string, arrivalIntent?: string | null, arrivalWishes?: string) => {
     const signupSource = getSignupSource();
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -442,6 +442,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           role,
           legal_accepted: LEGAL_ACCEPTED_SIGNUP,
           ...(arrivalIntent ? { arrival_intent: arrivalIntent } : {}),
+          // Lot ARR1 : envies cochées (coup de main, sortie), relues par le parcours d'arrivée.
+          ...(arrivalWishes ? { arrival_wishes: arrivalWishes } : {}),
           ...(signupSource ? { signup_source: signupSource } : {}),
         },
       },

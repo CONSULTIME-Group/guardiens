@@ -1,28 +1,30 @@
 {
   "steps": {
     "you": "Vous",
-    "departure": "Votre départ",
+    "departure": "Votre choix",
     "listing": "Votre annonce",
-    "affinities": "Affinités"
+    "affinities": "Affinités",
+    "request": "Votre demande",
+    "outing": "Votre sortie",
+    "next": "La suite"
   },
   "error_save": "L'enregistrement n'a pas abouti. Vos réponses sont gardées, réessayez.",
   "continue": "Continuer",
   "c1": {
     "header": "Inscription · 1 sur 2",
     "eyebrow": "Inscription",
-    "title": "Qu'est-ce qui vous amène ?",
-    "guard_eyebrow": "La garde",
-    "guard_hint": "Cochez ce qui vous concerne : une case, les deux, ou aucune.",
+    "title": "Qu'est-ce qui vous amène ?",
     "owner_title": "Je cherche un gardien",
-    "owner_text": "Pour ma maison, mes animaux, pendant mes absences.",
+    "owner_text": "Pendant mes absences, avec ou sans animaux.",
     "sitter_title": "Je veux garder",
     "sitter_text": "Des maisons et des animaux près de chez moi, ou plus loin.",
-    "all_eyebrow": "Pour tous les membres",
-    "included_title": "Entraide & sorties",
-    "included_text": "Un coup de main, une belote, une balade près de chez vous. C'est inclus, rien à cocher.",
-    "included_badge": "Inclus",
     "have_account": "Déjà membre ?",
-    "sign_in": "Se connecter"
+    "sign_in": "Se connecter",
+    "hint": "Cochez tout ce qui vous parle.",
+    "aide_title": "J'ai besoin d'un coup de main",
+    "aide_text": "Une visite au chat, des courses, un trajet, le potager.",
+    "sortie_title": "J'ai envie de sorties",
+    "sortie_text": "Une belote, une balade, un repas partagé."
   },
   "c2": {
     "header": "Inscription · 2 sur 2",
@@ -66,7 +68,7 @@
     "start_tag": "Votre point de départ",
     "next_owner": "Ensuite, quelques questions pour faire connaissance, puis votre annonce.",
     "next_sitter": "Ensuite, quelques questions pour faire connaissance, puis les gardes près de chez vous.",
-    "next_entraide": "Ensuite, une question pour faire connaissance, puis les coups de main près de chez vous.",
+    "next_entraide": "Ensuite, une question pour faire connaissance, puis votre premier pas.",
     "hero_alt": "Aquarelle : deux personnes devant une porte, l'une tend des clés à l'autre, un chien assis entre elles."
   },
   "p1": {
@@ -91,16 +93,10 @@
     "country": "Pays"
   },
   "p2": {
-    "header": "Ensuite, votre annonce",
-    "eyebrow": "Votre départ",
-    "title": "Quand partez-vous, {{name}} ?",
-    "title_noname": "Quand partez-vous ?",
-    "text": "Une période suffit pour commencer. Votre annonce se prépare ensuite, une photo d'abord.",
     "custom": "Je choisis mes dates",
-    "later": "Ma date reste à préciser",
     "cta": "Préparer mon annonce",
-    "nearby": "<1>{{count}} gardiens</1> sont inscrits à moins de {{radius}} km de {{city}}.",
-    "dashboard": "Aller à mon espace"
+    "dashboard": "Aller à mon espace",
+    "later": "Date à préciser"
   },
   "p3": {
     "header": "Vos affinités",
@@ -280,25 +276,36 @@
     "help_cta": "Proposer un coup de main"
   },
   "e1": {
-    "eyebrow": "Premier pas",
-    "title": "De quoi auriez-vous besoin, {{name}} ?",
-    "title_noname": "De quoi auriez-vous besoin ?",
-    "lead": "Demander, c'est offrir à quelqu'un du coin l'occasion d'aider.",
-    "nearby_one": "<1>{{count}} personne</1> donne volontiers un coup de main à moins de {{radius}} km de {{city}}.",
-    "nearby_other": "<1>{{count}} personnes</1> donnent volontiers un coup de main à moins de {{radius}} km de {{city}}.",
-    "need_label": "Votre besoin, en une phrase",
-    "need_placeholder": "Arroser mes tomates ce week-end",
-    "ideas": "Des idées",
-    "idea1": "Arroser mes plantes",
-    "idea2": "Nourrir mon chat un soir",
-    "idea3": "Un trajet jusqu'à la gare",
-    "idea4": "Une partie de belote",
-    "publish": "Écrire ma demande",
-    "how": "Votre demande part aux personnes disponibles les plus proches. Vous choisissez qui vous répond.",
     "offer_title": "Vous aussi, vous rendez service ?",
-    "offer_text": "Dites ce que vous aimez faire, les gens du coin vous écrivent.",
+    "offer_text": "Dites ce que vous aimez faire, les membres proches vous écrivent.",
     "projects_title": "Les projets participatifs près de chez vous",
     "projects_text": "Un abri, une haie, un potager, à plusieurs.",
     "dashboard": "Aller à mon espace"
+  },
+  "doors": {
+    "header": "Votre premier pas",
+    "title": "Par quoi commence-t-on, {{name}} ?",
+    "title_noname": "Par quoi commence-t-on ?",
+    "text": "Choisissez une porte. Les autres vous attendent dans votre espace.",
+    "garde_title": "Je pars, je cherche une garde",
+    "garde_text": "Quelqu'un s'installe chez vous, avec ou sans animaux.",
+    "aide_title": "J'ai besoin d'un coup de main",
+    "aide_text": "Une visite au chat, une promenade, des courses, un trajet.",
+    "sortie_title": "J'ai envie d'une sortie",
+    "sortie_text": "Une belote, une balade, un repas à plusieurs.",
+    "period": "Quand partez-vous ?",
+    "aide_ideas": "C'est plutôt",
+    "sortie_ideas": "Plutôt",
+    "garde_near_one": "<1>{{count}} gardien</1> à moins de {{radius}} km {{de}}.",
+    "garde_near_other": "<1>{{count}} gardiens</1> à moins de {{radius}} km {{de}}.",
+    "aide_near_one": "<1>{{count}} personne prête à aider</1> à moins de {{radius}} km {{de}}.",
+    "aide_near_other": "<1>{{count}} personnes prêtes à aider</1> à moins de {{radius}} km {{de}}.",
+    "sortie_near_one": "<1>{{count}} membre</1> à moins de {{radius}} km {{de}}, et vos proches grâce au lien à partager.",
+    "sortie_near_other": "<1>{{count}} membres</1> à moins de {{radius}} km {{de}}, et vos proches grâce au lien à partager.",
+    "aide_cta": "Écrire ma demande",
+    "sortie_cta": "Proposer ma sortie",
+    "alert": "Me prévenir des prochaines sorties",
+    "alert_done": "C'est noté : les prochaines sorties près de chez vous arrivent dans votre boîte mail.",
+    "wishes_title": "Et vos autres envies ?"
   }
 }
