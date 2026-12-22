@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchMyProfile } from "@/lib/myProfile";
 import { trackEvent } from "@/lib/analytics";
 import { PERIOD_LABEL, arrivalCreateUrl, publishViaFromNext, resolveProximity, safeNext, upcomingPeriods } from "@/lib/arrival";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { initialDoor, type ArrivalDoor } from "@/lib/arrivalDoors";
 import { useArrivalNearby } from "@/hooks/useArrivalNearby";
 import { ArrivalDoors, type NearbyCount } from "@/components/arrival/ArrivalDoors";
@@ -41,7 +42,7 @@ const ArriveeDepart = () => {
       const { data } = await fetchMyProfile(user.id, { fresh: true });
       const p = (data ?? {}) as { first_name?: string; city?: string; latitude?: number | null; longitude?: number | null };
       if (cancelled) return;
-      setName(p.first_name || user.firstName || "");
+      setName(formatFirstName(p.first_name || user.firstName));
       setCity(p.city || "");
       if (p.latitude != null && p.longitude != null) {
         const res = await resolveProximity(async (r) => {

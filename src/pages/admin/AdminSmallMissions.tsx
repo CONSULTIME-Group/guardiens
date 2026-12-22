@@ -41,6 +41,8 @@ import { MakeKnownDialog, type MakeKnownTarget } from "./_components/entraide/Ma
 import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
 
 type Tab = "encours" | "termines" | "projets";
+/** `!isEndedOffer`, écrit pour un filtre de lecture. */
+const NOT_ENDED_OFFER = () => `mission_type.neq.offre,end_date.is.null,end_date.gte.${format(new Date(), "yyyy-MM-dd")}`;
 const PAGE_SIZE = 25;
 /** Sous ce nombre de projets publiés, des médianes et des taux ne disent rien. */
 const PROJET_KPI_MIN = 5;
@@ -157,7 +159,8 @@ const AdminSmallMissions = () => {
     const count = (live: boolean) => {
       let q = supabase.from("small_missions").select("id", { count: "exact", head: true });
       q = projets ? q.neq("category", "projet" as any) : q.eq("category", "projet" as any);
-      return live ? q.in("status", ["open", "in_progress"] as any) : q;
+      // Même règle que `live` plus bas : une offre finie compte avec les terminés.
+      return live ? q.in("status", ["open", "in_progress"] as any).or(NOT_ENDED_OFFER()) : q;
     };
     void Promise.all([count(true), count(false)]).then(([live, total]) => {
       if (!cancelled && !live.error && !total.error) setOtherCount({ live: live.count ?? 0, total: total.count ?? 0 });

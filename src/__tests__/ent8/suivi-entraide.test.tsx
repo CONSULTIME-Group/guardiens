@@ -115,6 +115,10 @@ describe("ENT8, serveur", () => {
     expect(s).toContain("mission_type.eq.besoin,end_date.not.is.null");
     expect(s).toContain("m.mission_type === 'offre' && !(m.end_date && m.end_date < today)");
   });
+  it("l'offre finie compte avec les terminés, aussi depuis l'onglet Projets ; prénom avec sa capitale à l'arrivée", () => {
+    expect(readFileSync("src/pages/admin/AdminSmallMissions.tsx", "utf8")).toContain('.or(NOT_ENDED_OFFER())');
+    for (const f of ["Entraide", "Depart"]) expect(readFileSync(`src/pages/arrival/Arrivee${f}.tsx`, "utf8")).toContain("formatFirstName(");
+  });
   it("une seule liste de besoins : Pilotage garde les chiffres", () => {
     expect(readFileSync("src/pages/admin/_components/MutualAidDashboardTab.tsx", "utf8")).not.toMatch(/dormant/i);
   });
