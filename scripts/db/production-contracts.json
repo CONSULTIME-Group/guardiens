@@ -3287,6 +3287,28 @@
           "sql": "SELECT position('error_audience' IN pg_get_functiondef('public.admin_menu_badges()'::regprocedure)) > 0 AND position('error_audience' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AND position('error_audience' IN pg_get_functiondef('public.admin_site_health()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0167_err3_erreurs.sql",
+      "description": "Copie de registre de 0250_err3_erreurs.sql (appliquee par l'agent Lovable le 22/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "essais_ignores_personne_prioritaire",
+          "sql": "SELECT position('err3_une_personne_l_emporte' IN pg_get_functiondef('public.log_client_error(text,text,text,text,integer,integer,text,text,text,jsonb,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "page_reservee_equipe",
+          "sql": "SELECT position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_error_board()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_error_board()','EXECUTE') AS ok"
+        },
+        {
+          "name": "cloture_planifiee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='close-quiet-errors' AND active) AS ok"
+        },
+        {
+          "name": "pastille_personnes_seulement",
+          "sql": "SELECT position('error_audience' IN pg_get_functiondef('public.admin_menu_badges()'::regprocedure)) > 0 AND position('error_audience' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AND position('error_audience' IN pg_get_functiondef('public.admin_site_health()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
