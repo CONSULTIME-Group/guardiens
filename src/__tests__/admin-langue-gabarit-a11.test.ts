@@ -37,7 +37,7 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
       expect(src.replace(/`[^`]*`/g, "")).not.toMatch(/<h1[\s>]/);
       const titleOk =
         src.includes(`title="${item.label}"`) ||
-        src.includes(`title={tab === "projets" ? "Projets" : "Entraide"}`);
+        src.includes(`title={tab === "projets" ? "Projets" : "Entraide & sorties"}`);
       expect(titleOk, `titre ${item.label}`).toBe(true);
     });
   }

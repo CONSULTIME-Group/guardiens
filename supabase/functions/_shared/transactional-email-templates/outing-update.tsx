@@ -32,6 +32,10 @@ interface Props {
   link?: string
   cta?: string
   actor?: Actor
+  /** Lot SORT15 : précision sous le rendez-vous, et second lien discret. */
+  after?: string
+  moreLabel?: string
+  moreLink?: string
 }
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
@@ -76,6 +80,9 @@ const Email = ({
   link = 'https://guardiens.fr/sorties',
   cta = 'Voir la sortie',
   actor,
+  after,
+  moreLabel,
+  moreLink,
 }: Props) => (
   <Html lang="fr" dir="ltr">
     <BrandedHead />
@@ -91,9 +98,11 @@ const Email = ({
             <Text style={itemText}>{whenWhere}</Text>
           </Section>
         ) : null}
+        {after ? <Text style={text}>{after}</Text> : null}
         <Section style={ctaWrap}>
           <Link href={link} style={button}>{cta}</Link>
         </Section>
+        {moreLabel && moreLink ? <Text style={text}><Link href={moreLink} style={profileLink}>{moreLabel}</Link></Text> : null}
         <Text style={small}>
           Vous recevez cet email parce que vous organisez cette sortie ou que vous y avez pris une place.
         </Text>
