@@ -264,6 +264,33 @@ const CAMPAIGN_PRESETS: CampaignPreset[] = [
     utmContent: "annonce",
   },
   {
+    // Lot ENQ3 (22/12/2026, « envoie aux 824 aussi » de Jérémie) : deuxième
+    // vague de la même annonce, vers les membres dont la dernière visite date
+    // de plus de 90 jours. Même gabarit : l'anti-doublon des envois groupés
+    // retire ceux qui l'ont déjà reçue. seen_within_days large : toute visite
+    // enregistrée compte, les comptes sans aucune visite restent de côté.
+    key: "enquete_premiers_membres_vague_2",
+    label: "Enquête des premiers membres, deuxième vague : membres vus il y a plus de 90 jours",
+    segment: "tous",
+    filters: {
+      comptes_actifs: true,
+      exclude_suspended: true,
+      exclude_admins: true,
+      respect_product_optout: true,
+      seen_within_days: 3650,
+      exclude_survey_started: true,
+      template_name: "enquete-premiers-membres",
+    },
+    subject: "Sept questions pour dessiner Guardiens en 2027",
+    body: "Même gabarit que l'annonce du 22 décembre. Les membres qui l'ont déjà reçue sont retirés par l'anti-doublon ; restent ceux dont la dernière visite date de plus de 90 jours.",
+    ctaEnabled: true,
+    ctaLabel: "J'offre mon avis",
+    ctaUrl: "https://guardiens.fr/dashboard?utm_source=email&utm_medium=email&utm_campaign=enquete_premiers_membres&utm_content=vague_2",
+    utmEnabled: false,
+    utmCampaign: "enquete_premiers_membres",
+    utmContent: "vague_2",
+  },
+  {
     // Lot LANC1 (13/12/2026) : annonce du centre de récompenses, envoi sur
     // accord de Jérémie. Grade et points calculés pour chaque destinataire au
     // lancement par send-mass-email ; bouton vers la visite d'Alma.
