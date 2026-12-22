@@ -39,6 +39,16 @@ describe("ENQ2, envoi", () => {
     expect(read(`${F}/_shared/email-categories.ts`)).toContain("'enquete-premiers-membres'");
     expect(transactionalSender("enquete-premiers-membres", "Guardiens", "guardiens.fr").from).toContain(FOUNDER_SENDER_NAME);
   });
+  it("lot ENQ3, deuxième vague : même gabarit pour l'anti-doublon, toute visite enregistrée, mêmes exclusions", () => {
+    const preset = read("src/pages/admin/AdminMassEmails.tsx");
+    const block = preset.slice(preset.indexOf('key: "enquete_premiers_membres_vague_2"'), preset.indexOf('key: "lancement_les_cles"'));
+    for (const line of ["comptes_actifs: true", "exclude_suspended: true", "exclude_admins: true", "respect_product_optout: true", "seen_within_days: 3650", "exclude_survey_started: true", 'template_name: "enquete-premiers-membres"', 'utmContent: "vague_2"']) {
+      expect(block, line).toContain(line);
+    }
+    // L'anti-doublon retire les destinataires de la première vague : la clé est le gabarit.
+    const dedupe = read(`${F}/_shared/mass-email-dedupe.ts`);
+    expect(dedupe).toContain('if (tpl) return { kind: "template", value: tpl };');
+  });
   it("la cible : actifs, vus depuis 90 jours, enquête pas commencée, emails produit respectés", () => {
     const preset = read("src/pages/admin/AdminMassEmails.tsx");
     const block = preset.slice(preset.indexOf('key: "enquete_premiers_membres"'), preset.indexOf('key: "lancement_les_cles"'));
