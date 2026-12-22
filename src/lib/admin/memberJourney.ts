@@ -188,7 +188,7 @@ export function helpLine(f: MemberFacts, now: number = Date.now()): HelpLine | n
     return { ...base, title: f.first_name ? "Commune à renseigner, pour voir les annonces proches" : "Prénom et commune à renseigner", detail: done ?? autoLine(f), action: { kind: "write_finish", label: name ? `Écrire à ${name}` : "Écrire" } };
   }
   const pets = petsLabel(f.pets);
-  const tried = f.publish_visits > 0 && f.publish_last_at ? `a ouvert « Publier » ${f.publish_visits > 1 ? `${f.publish_visits} fois` : "une fois"}, ${whenLabel(f.publish_last_at, now)}` : "";
+  const tried = f.publish_visits > 0 && f.publish_last_at ? `a ouvert « Publier » ${f.publish_visits > 1 ? `${f.publish_visits} fois` : "une fois"}, ${whenLabel(f.publish_last_at, now)}` : "";
   return {
     ...base,
     title: cap([`profil à ${f.completion} %`, pets, tried].filter(Boolean).join(", ")),

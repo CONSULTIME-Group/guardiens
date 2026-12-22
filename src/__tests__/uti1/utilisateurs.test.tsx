@@ -117,7 +117,7 @@ describe("UTI1, page", () => {
     await page("/admin/users");
     const b = await screen.findByTestId("members-board");
     expect(within(b).getByText("Claire")).toBeTruthy();
-    expect(within(b).getByText(/Profil à 85 %, 1 chien et 2 chats, a ouvert « Publier » 2 fois, hier/)).toBeTruthy();
+    expect(within(b).getByText(/Profil à 85 %, 1 chien et 2 chats, a ouvert «\sPublier\s» 2 fois, hier/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "À aider · 2" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("button", { name: /^Tous · 2\s104$/ })).toBeTruthy();
     expect(rpcCalls.some(([n]) => n === "admin_member_facts_for")).toBe(false);

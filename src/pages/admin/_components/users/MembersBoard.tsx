@@ -28,7 +28,7 @@ export const MembersBoard = ({ rows, onAction, onOpen, onSetAside }: Props) => {
   const waiting = lines.filter((x) => x.l.waiting);
 
   const line = ({ f, l }: { f: MemberFacts; l: HelpLine }, rest = false): ReactNode => (
-    <li key={f.id} className="grid gap-3 border-t border-border py-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.5fr)_auto] md:items-center md:gap-6" data-testid="help-line">
+    <li key={f.id} className="grid gap-3 border-t border-border py-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.5fr)_240px] md:items-center md:gap-6" data-testid="help-line">
       <div className="flex min-w-0 items-center gap-3">
         <Portrait f={f} />
         <div className="min-w-0">

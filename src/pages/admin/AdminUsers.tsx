@@ -881,10 +881,10 @@ const AdminUsers = () => {
         </div>
       </div>
 
-      <nav aria-label="Utilisateurs" className="-mx-1 flex gap-x-5 overflow-x-auto border-b border-border px-1 [scrollbar-width:none]" data-testid="users-tabs">
+      <nav aria-label="Utilisateurs" className="-mx-1 flex gap-x-3.5 overflow-x-auto border-b border-border px-1 sm:gap-x-5 [scrollbar-width:none]" data-testid="users-tabs">
         {([["aider", "À aider", toHelp], ["nouveaux", "Nouveaux", board.data?.new_7d], ["actifs", "Actifs", board.data?.active_30d], ["tous", "Tous", board.data?.members]] as const).map(([key, label, n]) => (
           <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => selectTab(key)}
-            className={`min-h-11 shrink-0 border-b-[3px] text-base ${tab === key ? "border-primary font-semibold text-primary" : "border-transparent text-foreground"}`}>
+            className={`min-h-11 shrink-0 border-b-[3px] text-[15px] sm:text-base ${tab === key ? "border-primary font-semibold text-primary" : "border-transparent text-foreground"}`}>
             {label}{n === undefined ? "" : ` · ${n.toLocaleString("fr-FR")}`}
           </button>
         ))}
@@ -931,7 +931,7 @@ const AdminUsers = () => {
           <SelectContent>{SORTS.map((x) => <SelectItem key={x.value} value={x.value}>{x.label}</SelectItem>)}</SelectContent>
         </Select>
         <Select value={filterRole} onValueChange={(v) => { setFilterRole(v); setPage(0); }}>
-          <SelectTrigger className="w-full sm:w-[160px]" aria-label="Rôle"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="min-h-11 w-full sm:w-[160px]" aria-label="Rôle"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous rôles</SelectItem>
             <SelectItem value="owner">Propriétaire</SelectItem>
@@ -1034,7 +1034,7 @@ const AdminUsers = () => {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{nameOf(user, "Membre")}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {[user.city ? properName(user.city) : null, roleLabels[user.role] || adminLabel(user.role), `visite : ${seenLabel(user.last_seen_at).toLowerCase()}`].filter(Boolean).join(" · ")}
+                        {[user.city ? properName(user.city) : null, roleLabels[user.role] || adminLabel(user.role), user.last_seen_at ? `visite ${seenLabel(user.last_seen_at).toLowerCase()}` : "première visite à venir"].filter(Boolean).join(" · ")}
                       </p>
                       <div className="mt-1.5"><Stage user={user} facts={facts.get(user.id)} /></div>
                     </div>

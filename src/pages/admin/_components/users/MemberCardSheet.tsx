@@ -201,7 +201,7 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote, onActio
                   <h3 className="mb-2 text-base font-semibold text-foreground">Ses derniers emails</h3>
                   <ul className="space-y-1 text-sm text-foreground">
                     {journey.emails.map((e, i) => (
-                      <li key={i}>{fmtShort(e.at)}, {templateWords(e.template).toLowerCase()}{e.clicked ? ", lien suivi" : e.opened ? ", ouvert" : ""}</li>
+                      <li key={i}>{fmtShort(e.at)}, {templateWords(e.template).toLowerCase()}{e.clicked ? ", lien suivi" : e.opened ? ", lu" : ""}</li>
                     ))}
                   </ul>
                 </section>
