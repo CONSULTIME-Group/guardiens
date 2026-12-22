@@ -26,7 +26,7 @@ import ContextHeaderCard from "./ContextHeaderCard";
 import PresenceBadge from "./PresenceBadge";
 import ProAvatarBadge from "@/components/badges/ProAvatarBadge";
 import { avatarImageUrl } from "@/lib/storageImage";
-import { daysFromToday } from "@/lib/calendarDate";
+import { calendarDate, daysFromToday } from "@/lib/calendarDate";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
 import { otherCandidatesNotice, ACCEPT_UNDO_LINE } from "@/lib/acceptCopy";
 
@@ -56,7 +56,7 @@ const capitalize = (s?: string | null) => {
 };
 
 const formatShortDate = (d: string) => {
-  try { return format(new Date(d), "d MMM", { locale: fr }); } catch { return d; }
+  try { return format(calendarDate(d), "d MMM", { locale: fr }); } catch { return d; }
 };
 
 /** Lot CONV1 : « Sylvie gardera votre maison du 3 octobre 2027 au 15 octobre 2027. La garde est alors confirmée. » */

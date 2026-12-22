@@ -8,6 +8,7 @@
  * - `formatDate`, formateur date français court ("d MMMM yyyy"), tolérant aux nulls.
  * - `matchingBadges`, badges affichés au gardien (compatibilité animaux, proximité).
  */
+import { calendarDate } from "@/lib/calendarDate";
 import { useMemo, useCallback } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -49,7 +50,7 @@ export function useSitDerived({
 
   const formatDate = useCallback(
     (d: string | null) =>
-      d ? format(new Date(d), "d MMMM yyyy", { locale: fr }) : "",
+      d ? format(calendarDate(d), "d MMMM yyyy", { locale: fr }) : "",
     [],
   );
 

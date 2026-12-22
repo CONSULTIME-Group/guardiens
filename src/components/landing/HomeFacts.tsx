@@ -39,7 +39,8 @@ export function HomeFacts({ members }: { members: number }) {
           {facts.map((fact) => (
             <div key={fact.term} className="border-t border-border pb-4 pt-3.5">
               <dt className="font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-terra">{fact.term}</dt>
-              <dd className="mt-1.5 font-body text-base leading-relaxed text-foreground">
+              {/* Lot ERR3 : la page gardée en cache peut dater d'avant minuit, son jour reste affiché tel quel. */}
+              <dd suppressHydrationWarning={fact.term === "Qui"} className="mt-1.5 font-body text-base leading-relaxed text-foreground">
                 {fact.term === "Vu dans" ? (
                   <a href={PRESS_ARTICLE_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{fact.text}</a>
                 ) : fact.text}

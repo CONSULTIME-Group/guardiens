@@ -10,6 +10,7 @@
  *
  * Reste 100% présentationnel : aucune logique métier ici, on reçoit tout via props.
  */
+import { calendarDate } from "@/lib/calendarDate";
 import { Link } from "@/lib/router-compat";
 import { useState } from "react";
 import { ArrowLeft, Calendar, MapPin, Star, Pencil, ExternalLink, MoreHorizontal, Share2 } from "lucide-react";
@@ -68,7 +69,7 @@ interface SitDetailHeaderProps {
 }
 
 const formatDate = (d: string | null) =>
-  d ? format(new Date(d), "d MMMM yyyy", { locale: fr }) : "";
+  d ? format(calendarDate(d), "d MMMM yyyy", { locale: fr }) : "";
 
 const SitDetailHeader = ({
   sitId,

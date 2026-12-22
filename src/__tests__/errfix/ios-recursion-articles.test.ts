@@ -42,7 +42,7 @@ describe("récursion d'un script de Chrome sur iPhone", () => {
   it("enregistrée en « script tiers », hors du voyant Erreurs du site, avec son explication à l'écran", () => {
     const logger = read("src/lib/errorLogger.ts");
     expect(logger).toContain('? "browser_injected"');
-    expect(read("src/pages/admin/AdminErrors.tsx")).toContain("Script du navigateur (Chrome sur iPhone)");
+    expect(read("src/lib/admin/errorBoard.ts")).toContain("Script du navigateur (Chrome sur iPhone)");
   });
 });
 

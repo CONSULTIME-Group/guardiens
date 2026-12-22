@@ -1,3 +1,4 @@
+import { calendarDate } from "@/lib/calendarDate";
 import { Link } from "@/lib/router-compat";
 import FavoriteButton from "@/components/shared/FavoriteButton";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +26,7 @@ interface SitCardProps {
 }
 
 const formatDate = (d: string, locale: string) =>
-  new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
+  calendarDate(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
 
 const SitCard = ({ sit, fallbackLabel, locale }: SitCardProps) => {
   const { t } = useTranslation();
