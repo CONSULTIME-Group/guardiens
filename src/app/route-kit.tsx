@@ -204,6 +204,9 @@ export const MaLigne = lazy(() => import("@/pages/MaLigne"), "MaLigne");
 export const MaPeriode = lazy(() => import("@/pages/MaPeriode"), "MaPeriode");
 export const AnnonceNoel = lazy(() => import("@/pages/AnnonceNoel"), "AnnonceNoel");
 export const EmailPreferences = lazy(() => import("@/pages/EmailPreferences"), "EmailPreferences");
+// Lot ENQ4 : formulaire public de l'enquête et page de résultats de l'admin.
+export const PublicSurveyPage = lazy(() => import("@/pages/PublicSurveyPage"), "PublicSurveyPage");
+export const AdminSurvey = lazy(() => import("@/pages/admin/AdminSurvey"), "AdminSurvey");
 export const CityPage = lazy(() => import("@/pages/CityPage"), "CityPage");
 export const HouseSittingHub = lazy(() => import("@/pages/HouseSittingHub"), "HouseSittingHub");
 export const DepartmentsIndex = lazy(() => import("@/pages/DepartmentsIndex"), "DepartmentsIndex");

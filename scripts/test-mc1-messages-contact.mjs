@@ -30,7 +30,7 @@ const spamText = 'La garde de chien chez un gardien proche de chez soi. Le proje
 // Avant la migration : l'état relevé en production.
 await db.query(`INSERT INTO public.contact_messages(id, name, email, message, status) VALUES ($1, 'David', 'd1@lemail.my.id', $2, 'replied'), ($3, 'Cat', 'cat@mail.fr', 'Bonjour', 'resolved'), ($4, 'Membre supprimé', 'deleted+x@guardiens.invalid', '[message effacé avec le compte]', 'replied')`, [U(1), spamText, U(2), U(3)]);
 await db.query(`INSERT INTO public.admin_signals(signal_type, metadata) VALUES ('alma_contact_request', jsonb_build_object('contact_message_id', $1::text))`, [U(2)]);
-const mig = read('0248_mc1_messages_contact.sql');
+const mig = read('0249_mc1_messages_contact.sql');
 await db.exec(mig); await db.exec(mig);
 const passed = ['migration rejouable'];
 const status = async (n) => (await one('SELECT status s FROM public.contact_messages WHERE id = $1', [U(n)])).s;

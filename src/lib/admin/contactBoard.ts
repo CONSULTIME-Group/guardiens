@@ -1,6 +1,6 @@
 /**
  * Lot MC1 (22/12/2026) : Messages contact, qui attend vraiment une réponse.
- * Module pur : lit public.admin_contact_board (drizzle 0248).
+ * Module pur : lit public.admin_contact_board (drizzle 0249).
  */
 import { dayMonth, properName } from "./gestures";
 import { whenLabel } from "./memberJourney";
