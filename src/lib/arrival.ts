@@ -2,6 +2,7 @@
  * Lot 1, parcours d'arrivée v2 : logique pure partagée par les écrans
  * C1 à C4 et P1 à P4. Aucune lecture réseau ici, tout est testable.
  */
+import { storyThenSit } from "@/lib/sitStoryRoute";
 import { finishUrl, type DeparturePeriod } from "../../supabase/functions/_shared/owner-departure-logic.ts";
 import { PRESENCE_EXPECTED_OPTIONS, PRESENCE_EXPECTED_LABELS } from "./profileMatchingOptions";
 import { readPublishVia, type PublishVia } from "./formPrefill";
@@ -177,7 +178,7 @@ export function afterG3(c: ArrivalCarry): string {
 export const afterG4 = (c: ArrivalCarry) => arrivalUrl("/arrivee/application", c);
 /** Après N1 : premier pas pour un gardien, l'annonce ou le tableau de bord pour un propriétaire. */
 export function afterN1(c: ArrivalCarry): string {
-  if (c.flow === "owner") return c.sit ? `/sits/${c.sit}` : "/dashboard";
+  if (c.flow === "owner") return c.sit ? storyThenSit(c.sit) : "/dashboard";
   if (c.flow === "entraide") return c.next ?? "/arrivee/entraide";
   return c.next ?? "/arrivee/premier-pas";
 }

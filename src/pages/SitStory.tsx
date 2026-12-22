@@ -4,6 +4,8 @@
  * ceux qui ont une question. Ordinateur : une page, l'annonce en direct à
  * droite. Aucune question n'est reposée quand sa réponse est connue ; sans
  * question, la page passe directement à la suite (paramètre next).
+ * Lot BAL2 (22/12/2026) : une annonce avec chien commence par « La balade
+ * préférée de … », enregistrée dès qu'on avance ; laissée vide, elle se passe.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
@@ -27,6 +29,11 @@ import {
   type StoryAnswers, type StoryPet, type StoryPlan,
 } from "@/lib/sitStory";
 import type { EnvKey } from "@/lib/environments";
+import { startsWithVowelSound } from "@/lib/cityGrammar";
+import DogWalkQuestion, { DogWalkMap, dogWalkEmpty } from "@/components/walks/DogWalkQuestion";
+import { fetchWalkGuides, fetchWalkHome, guideForHome } from "@/lib/walkGuide";
+import { EMPTY_DOG_WALK, dogWalkErrors, dogWalkPayload, fetchPropertyWalk, saveDogWalk, walkDurationLabel, walkErrorMessage, type DogWalkDraft, type DogWalkError } from "@/lib/walks";
+import spotChien from "@/assets/missions/spot-chien-480.webp";
 
 /** Suite après l'écran : seulement un chemin interne. */
 export function storyNext(raw: string | null, sitId: string): string {
@@ -39,9 +46,11 @@ type Loaded = {
   dailyRoutine: string;
   plan: StoryPlan;
   propertyId: string;
+  city: string;
 };
 
 const SCREEN_TITLES: Record<StoryPlan["screens"][number], string> = {
+  balade: "la balade",
   animaux: "les animaux",
   maison: "la maison",
   garde: "pendant la garde",
@@ -103,6 +112,11 @@ const SitStory = () => {
   const [editing, setEditing] = useState(false);
   const [edited, setEdited] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [walk, setWalk] = useState<DogWalkDraft>({ ...EMPTY_DOG_WALK });
+  const [walkErrors, setWalkErrors] = useState<DogWalkError[]>([]);
+  const [walkServerError, setWalkServerError] = useState<string | null>(null);
+  const [walkSaved, setWalkSaved] = useState(false);
+  const [guideCity, setGuideCity] = useState<string | null>(null);
   const seenRef = useRef(false);
   // DEP4b : écran de tâche, sans barre du bas (même règle que l'express).
   useHideBottomNav(true);
@@ -119,7 +133,7 @@ const SitStory = () => {
       try {
         const { data: sit } = await supabase
           .from("sits")
-          .select("id, user_id, title, daily_routine, environments, property_id")
+          .select("id, user_id, title, daily_routine, environments, property_id, city")
           .eq("id", id)
           .maybeSingle();
         if (!sit || sit.user_id !== user.id) { if (alive) navigate(next, { replace: true }); return; }
@@ -128,7 +142,17 @@ const SitStory = () => {
           supabase.from("pets").select("id, name, species, alone_duration, walk_duration, activity_level, medication, special_needs").eq("property_id", sit.property_id).order("name"),
           supabase.from("owner_profiles").select("environments, handover_preference").eq("user_id", user.id).maybeSingle(),
         ]);
+        const hasDog = ((pets ?? []) as StoryPet[]).some((p) => p.species === "dog");
+        // La commune du départ : celle de l'annonce, sinon celle du profil. Une lecture muette laisse la question de côté.
+        const [home, known] = hasDog
+          ? await Promise.all([
+              fetchWalkHome(user.id).catch(() => null),
+              fetchPropertyWalk(sit.property_id).then((w) => !!w, () => true),
+            ])
+          : [null, true];
+        const city = ((sit as any).city ?? home?.city ?? "").trim();
         const plan = planStory({
+          dogWalkKnown: known || !city,
           pets: (pets ?? []) as StoryPet[],
           dailyRoutine: sit.daily_routine,
           sitEnvironments: sit.environments,
@@ -140,7 +164,12 @@ const SitStory = () => {
         });
         if (!alive) return;
         if (plan.count === 0) { navigate(next, { replace: true }); return; }
-        setData({ sitId: sit.id, title: sit.title, dailyRoutine: sit.daily_routine ?? "", plan, propertyId: sit.property_id });
+        setData({ sitId: sit.id, title: sit.title, dailyRoutine: sit.daily_routine ?? "", plan, propertyId: sit.property_id, city });
+        if (plan.dogWalk) {
+          void fetchWalkGuides().then((guides) => {
+            if (alive) setGuideCity(guideForHome(guides, { city, latitude: home?.latitude ?? null, longitude: home?.longitude ?? null })?.city ?? null);
+          }, () => undefined);
+        }
         setAnswers(emptyAnswers(plan));
       } catch {
         if (alive) navigate(next, { replace: true });
@@ -178,9 +207,35 @@ const SitStory = () => {
     navigate(next);
   };
 
+  const dogs = plan.pets.filter((q) => q.pet.species === "dog").map((q) => petName(q.pet));
+  const dogsLine = dogs.length <= 1 ? dogs.join("") : `${dogs.slice(0, -1).join(", ")} et ${dogs[dogs.length - 1]}`;
+  const walkTitle = `La balade préférée ${startsWithVowelSound(dogsLine) ? "d'" : "de "}${dogsLine}`;
+  const patchWalk = (patch: Partial<DogWalkDraft>) => { setWalk((w) => ({ ...w, ...patch })); setWalkErrors([]); setWalkServerError(null); setWalkSaved(false); };
+
+  /** Vrai quand on peut avancer : balade vide, déjà enregistrée, ou enregistrée à l'instant. */
+  const saveWalk = async (): Promise<boolean> => {
+    if (!plan.dogWalk || walkSaved || dogWalkEmpty(walk)) return true;
+    const found = dogWalkErrors(walk);
+    setWalkErrors(found);
+    if (found.length) {
+      requestAnimationFrame(() => document.querySelector('[data-testid="story-dog-walk"] [aria-invalid="true"]')?.scrollIntoView?.({ behavior: "smooth", block: "center" }));
+      return false;
+    }
+    try {
+      await saveDogWalk(data.propertyId, dogWalkPayload(walk, data.city));
+      setWalkSaved(true);
+      void trackEvent("dog_walk_saved", { metadata: { shared: walk.shareInGuide, start_from_guide: !!walk.startPlaceId, source: "sit_story" } });
+      return true;
+    } catch (e) {
+      setWalkServerError(walkErrorMessage(e));
+      return false;
+    }
+  };
+
   const save = async () => {
     if (saving) return;
     setSaving(true);
+    if (!(await saveWalk())) { setSaving(false); return; }
     const failures: string[] = [];
     const fields: string[] = [];
     const run = async (name: string, q: PromiseLike<{ error: unknown }>) => {
@@ -225,7 +280,27 @@ const SitStory = () => {
     navigate(next);
   };
 
+  const skipWalk = () => {
+    patchWalk({ ...EMPTY_DOG_WALK });
+    if (isMobile && screen < plan.screens.length - 1) { setScreen(screen + 1); window.scrollTo({ top: 0 }); }
+  };
+  const forward = async () => {
+    if (saving) return;
+    if (plan.screens[screen] === "balade") {
+      setSaving(true);
+      const ok = await saveWalk();
+      setSaving(false);
+      if (!ok) return;
+    }
+    setScreen(screen + 1);
+    window.scrollTo({ top: 0 });
+  };
+
   // ----- Blocs -----
+  const walkBlock = plan.dogWalk && (
+    <DogWalkQuestion key="walk" city={data.city} draft={walk} onChange={patchWalk} errors={walkErrors} serverError={walkServerError}
+      guideCity={guideCity} showMap={isMobile} onSkip={skipWalk} />
+  );
   const petBlocks = plan.pets.filter((q) => q.alone || q.walk || q.activity || q.care).map((q) => {
     const p = answers.pets[q.pet.id] ?? {};
     const species = PET_SPECIES_LABELS[q.pet.species] ?? "Animal";
@@ -324,6 +399,7 @@ const SitStory = () => {
   );
 
   const byScreen: Record<StoryPlan["screens"][number], ReactNode[]> = {
+    balade: [walkBlock].filter(Boolean),
     animaux: [...petBlocks, mealsBlock].filter(Boolean),
     maison: [envBlock, equipBlock, carBlock].filter(Boolean),
     garde: [tasksBlock, handoverBlock].filter(Boolean),
@@ -341,7 +417,7 @@ const SitStory = () => {
     const current = screens[Math.min(screen, screens.length - 1)];
     const last = screen >= screens.length - 1;
     const nextLabel = last ? primaryLabel : `Suivant : ${SCREEN_TITLES[screens[screen + 1]]}`;
-    const heading = current === "animaux" ? `Racontez la journée de ${namesLine}` : current === "maison" ? "Votre maison, en quelques touches" : "Pendant la garde";
+    const heading = current === "balade" ? walkTitle : current === "animaux" ? `Racontez la journée de ${namesLine}` : current === "maison" ? "Votre maison, en quelques touches" : "Pendant la garde";
     return (
       <div className="min-h-[100dvh] bg-background pb-32" data-testid="sit-story" data-screen={current}>
         <main className="mx-auto w-full max-w-[640px] space-y-4 px-4 pt-4">
@@ -355,17 +431,23 @@ const SitStory = () => {
               <p className="text-[14px] text-muted-foreground">{screen + 1} sur {screens.length} · {SCREEN_TITLES[current]}</p>
             </div>
           )}
-          <h1 className="font-heading text-[26px] leading-tight text-foreground">{heading}</h1>
+          <div className="flex items-center gap-3">
+            <div className="flex-1 space-y-1.5">
+              <h1 className="font-heading text-[26px] leading-tight text-foreground">{heading}</h1>
+              {current === "balade" && <p className="text-[16px] text-foreground/80">Son gardien saura par où commencer.</p>}
+            </div>
+            {current === "balade" && <img src={spotChien} alt="" className="h-24 w-24 shrink-0 object-contain" />}
+          </div>
           {current === "animaux" && <p className="text-[16px] text-foreground/80">Vos réponses restent sur leur profil, pour toutes vos prochaines annonces.</p>}
           {current === "maison" && <p className="text-[16px] text-foreground/80">Les gardiens qui aiment la mer, la montagne ou la ville la trouvent plus vite.</p>}
           {byScreen[current]}
-          {last && preview}
+          {last && current !== "balade" && preview}
         </main>
         <footer className="fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] z-40 border-t border-border bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur" data-testid="story-footer">
           <div className="mx-auto w-full max-w-[640px] space-y-1.5">
             {done > 0 && <p className="text-center text-[13px] text-foreground/75" data-testid="story-count">{answeredLine(done)}</p>}
             <Button type="button" className="h-[50px] w-full rounded-full text-[16px]" disabled={saving} {...pinceauProps(nextLabel)}
-              onClick={() => { if (last) void save(); else { setScreen(screen + 1); window.scrollTo({ top: 0 }); } }}>
+              onClick={() => void (last ? save() : forward())}>
               {saving ? "Enregistrement…" : nextLabel}
             </Button>
           </div>
@@ -383,6 +465,18 @@ const SitStory = () => {
             {plan.screens.includes("animaux") ? `Racontez la journée de ${namesLine}` : "Racontez la garde et votre maison"}
           </h1>
           <p className="text-[17px] text-foreground/80">Vos réponses restent sur votre profil, pour toutes vos prochaines annonces.</p>
+          {plan.dogWalk && (
+            <section className="space-y-5 rounded-2xl border border-border bg-card p-6">
+              <div className="flex items-center gap-4">
+                <div className="flex-1 space-y-1">
+                  <h2 className="font-heading text-[26px] leading-tight text-foreground">{walkTitle}</h2>
+                  <p className="text-[16px] text-foreground/80">Son gardien saura par où commencer.</p>
+                </div>
+                <img src={spotChien} alt="" className="h-24 w-24 shrink-0 object-contain" />
+              </div>
+              {walkBlock}
+            </section>
+          )}
           <div className="columns-1 gap-4 lg:columns-2 [&>section]:mb-4 [&>section]:break-inside-avoid">
             {[...byScreen.animaux, ...byScreen.maison, ...byScreen.garde]}
           </div>
@@ -397,6 +491,14 @@ const SitStory = () => {
         <aside className="sticky top-6 self-start space-y-3 rounded-[22px] border border-border bg-card p-5">
           <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">Votre annonce, en direct</p>
           <p className="font-heading text-[21px] leading-tight text-foreground">{data.title}</p>
+          {plan.dogWalk && walk.startLat != null && (
+            <div className="space-y-2" data-testid="story-walk-preview">
+              <p className="font-semibold text-foreground">{walkTitle}</p>
+              <DogWalkMap draft={walk} height={170} />
+              <p className="text-[15px]">Départ : <strong className="font-semibold">{walk.startLabel}</strong>{walk.durationMin ? ` · ${walkDurationLabel(walk.durationMin)}` : ""}</p>
+              {walk.body.trim() && <p className="text-[15px] leading-relaxed">{walk.body.trim()}</p>}
+            </div>
+          )}
           {preview}
         </aside>
       </main>

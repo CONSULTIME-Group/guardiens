@@ -9,7 +9,7 @@
 
 const H_MUET = new Set(["hyères", "hérouville-saint-clair", "hénin-beaumont", "hendaye", "houilles"]);
 
-function startsWithVowelSound(city: string): boolean {
+export function startsWithVowelSound(city: string): boolean {
   if (/^[aeiouyàâäéèêëîïôöûüœ]/i.test(city)) return true;
   return H_MUET.has(city.toLowerCase());
 }
