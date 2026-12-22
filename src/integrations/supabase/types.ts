@@ -650,6 +650,166 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_mission_gestures: {
+        Row: {
+          admin_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          mission_id: string
+          target_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          mission_id: string
+          target_ids?: string[]
+        }
+        Update: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          mission_id?: string
+          target_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "public_entraide_proofs"
+            referencedColumns: ["mission_id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "public_small_missions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_mission_gestures_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "small_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_outing_gestures: {
+        Row: {
+          admin_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          outing_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          outing_id: string
+        }
+        Update: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          outing_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_outing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "admin_outing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_outing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_outing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_outing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "admin_outing_gestures_outing_id_fkey"
+            columns: ["outing_id"]
+            isOneToOne: false
+            referencedRelation: "outings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_outing_gestures_outing_id_fkey"
+            columns: ["outing_id"]
+            isOneToOne: false
+            referencedRelation: "public_outings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_signal_snoozes: {
         Row: {
           admin_id: string | null
@@ -7036,10 +7196,12 @@ export type Database = {
           longitude: number | null
           organizer_id: string
           participation_eur: number | null
+          place_exact: boolean
           place_kind: string
           place_label: string
           postal_code: string
           reminder_sent_at: string | null
+          repropose_sent_at: string | null
           reserved: number
           setting: string | null
           slug: string
@@ -7066,10 +7228,12 @@ export type Database = {
           longitude?: number | null
           organizer_id: string
           participation_eur?: number | null
+          place_exact?: boolean
           place_kind?: string
           place_label?: string
           postal_code?: string
           reminder_sent_at?: string | null
+          repropose_sent_at?: string | null
           reserved?: number
           setting?: string | null
           slug: string
@@ -7095,10 +7259,12 @@ export type Database = {
           longitude?: number | null
           organizer_id?: string
           participation_eur?: number | null
+          place_exact?: boolean
           place_kind?: string
           place_label?: string
           postal_code?: string
           reminder_sent_at?: string | null
+          repropose_sent_at?: string | null
           reserved?: number
           setting?: string | null
           slug?: string
@@ -12803,8 +12969,11 @@ export type Database = {
           organizer_identity_verified: boolean | null
           organizer_member_since: string | null
           participation_eur: number | null
+          place_exact: boolean | null
           place_kind: string | null
           place_label: string | null
+          place_lat: number | null
+          place_lng: number | null
           postal_code: string | null
           reserved: number | null
           setting: string | null
@@ -13968,9 +14137,52 @@ export type Database = {
         }
         Returns: string
       }
+      admin_log_mission_gesture: {
+        Args: { p_kind: string; p_mission_id: string; p_target_ids?: string[] }
+        Returns: number
+      }
+      admin_log_outing_gesture: {
+        Args: { p_kind: string; p_outing: string }
+        Returns: number
+      }
       admin_member_survey_results: { Args: { p_survey: string }; Returns: Json }
       admin_menu_badges: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_message_stats: { Args: { _since?: string }; Returns: Json }
+      admin_missions_follow: {
+        Args: { p_mission_ids: string[] }
+        Returns: {
+          discussing_count: number
+          gesture_at: string
+          gesture_count: number
+          gesture_kind: string
+          gesture_names: string[]
+          helpers_left: number
+          kept_at: string
+          kept_id: string
+          kept_name: string
+          kept_seen_at: string
+          last_word: string
+          last_word_at: string
+          mission_id: string
+          newest_waiting_at: string
+          notified_count: number
+          oldest_waiting_at: string
+          response_count: number
+          return_at: string
+          silent_since: string
+          to_notify_ids: string[]
+          waiting_count: number
+          waiting_names: string[]
+        }[]
+      }
+      admin_outing_cities: {
+        Args: { p_limit?: number }
+        Returns: {
+          active: number
+          city: string
+          reach: number
+        }[]
+      }
       admin_outing_set_hidden: {
         Args: { p_hidden: boolean; p_outing: string }
         Returns: Json
@@ -14045,6 +14257,7 @@ export type Database = {
         Args: { p_name: string; p_value: string }
         Returns: string
       }
+      admin_walks_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_work_list: { Args: Record<PropertyKey, never>; Returns: Json }
       alma_answer_acted: {
         Args: { p_conversation_id: string }
@@ -14401,6 +14614,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      detect_outings_alone: { Args: { p_now?: string }; Returns: number }
       detect_pending_applications: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -15402,6 +15616,13 @@ export type Database = {
           response_id: string
         }[]
       }
+      mission_helpers_left: {
+        Args: { p_mission_id: string }
+        Returns: {
+          distance_km: number
+          helper_id: string
+        }[]
+      }
       mission_link_for: {
         Args: { p_category: string; p_id: string; p_slug: string }
         Returns: string
@@ -15511,6 +15732,19 @@ export type Database = {
         Args: { p_response_id: string }
         Returns: string
       }
+      outing_alert_audience: {
+        Args: {
+          p_exclude?: string
+          p_lat: number
+          p_lng: number
+          p_postal: string
+        }
+        Returns: {
+          distance_km: number
+          user_id: string
+          widened: boolean
+        }[]
+      }
       outing_alert_enqueue: { Args: { p_outing: string }; Returns: number }
       outing_alert_recipients: {
         Args: { p_now?: string; p_outing: string }
@@ -15552,12 +15786,17 @@ export type Database = {
         Returns: number
       }
       outing_enqueue_reminders: { Args: { p_now?: string }; Returns: number }
+      outing_enqueue_repropose: { Args: { p_now?: string }; Returns: number }
       outing_join: {
         Args: { p_outing: string; p_source?: string }
         Returns: Json
       }
       outing_leave: { Args: { p_outing: string }; Returns: Json }
       outing_my_status: { Args: { p_outing: string }; Returns: string }
+      outing_reach: {
+        Args: { p_lat: number; p_lng: number; p_postal?: string }
+        Returns: Json
+      }
       outing_remove_attendee: {
         Args: { p_outing: string; p_user: string }
         Returns: Json

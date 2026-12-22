@@ -107,6 +107,12 @@ export const OUTING_PLACE_KINDS: ReadonlyArray<{ value: OutingPlaceKind; label: 
   { value: "online", label: "En ligne", help: "Vous envoyez le lien par message aux inscrits." },
 ];
 
+/** « balade à Cassel » s'affiche « Balade à Cassel ». */
+export const outingTitle = (title: unknown): string => {
+  const t = String(title ?? "").trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : t;
+};
+
 /** Ligne de la vue public_outings. */
 export interface PublicOuting {
   id: string;
@@ -134,6 +140,10 @@ export interface PublicOuting {
   organizer_identity_verified: boolean;
   activity?: OutingActivity | null;
   activity_note?: string | null;
+  /** Lot SORT15 : point choisi (place_exact), ou point arrondi à 1 km environ ; null en ligne ou inconnu. */
+  place_lat?: number | null;
+  place_lng?: number | null;
+  place_exact?: boolean;
 }
 
 export type OutingState = "open" | "full" | "cancelled" | "past";
@@ -213,6 +223,10 @@ export interface OutingDraft {
   placeLabel: string;
   city: string;
   postalCode: string;
+  /** Lot SORT15 : point choisi pour un lieu public, et repère ajouté au nom du lieu. */
+  placeLat: number | null;
+  placeLng: number | null;
+  placeNote: string;
   setting: OutingSetting | "";
   capacity: number;
   reserved: number;
@@ -233,6 +247,9 @@ export const EMPTY_OUTING_DRAFT: OutingDraft = {
   placeLabel: "",
   city: "",
   postalCode: "",
+  placeLat: null,
+  placeLng: null,
+  placeNote: "",
   setting: "",
   capacity: 4,
   reserved: 1,
@@ -292,10 +309,20 @@ export function outingDraftErrors(draft: OutingDraft, now: Date = new Date()): P
   return errors;
 }
 
+export const OUTING_PLACE_LABEL_MAX = 120;
+
+/** « Grand Place, devant la mairie » : le repère suit le nom du lieu public. */
+export function placeLabelWithNote(draft: Pick<OutingDraft, "placeKind" | "placeLabel" | "placeNote">): string {
+  const label = draft.placeLabel.trim();
+  const note = draft.placeKind === "public" ? draft.placeNote.trim() : "";
+  return (note ? `${label}, ${note}` : label).slice(0, OUTING_PLACE_LABEL_MAX);
+}
+
 /** Ligne à insérer dans public.outings. */
 export function outingInsertFromDraft(draft: OutingDraft, organizerId: string) {
   const startsAt = draftStartsAt(draft);
   if (!startsAt || !draft.category || !draft.placeKind) throw new Error("outing_draft_incomplete");
+  const pointed = draft.placeKind === "public" && draft.placeLat !== null && draft.placeLng !== null;
   return {
     organizer_id: organizerId,
     title: draft.title.trim().replace(/\s+/g, " "),
@@ -305,9 +332,12 @@ export function outingInsertFromDraft(draft: OutingDraft, organizerId: string) {
     activity_note: draft.activity === "autre" ? draft.activityNote.trim().replace(/\s+/g, " ") : null,
     starts_at: startsAt.toISOString(),
     place_kind: draft.placeKind,
-    place_label: draft.placeKind === "online" ? "" : draft.placeLabel.trim(),
+    place_label: draft.placeKind === "online" ? "" : placeLabelWithNote(draft),
     city: draft.placeKind === "online" ? "" : draft.city.trim(),
     postal_code: draft.placeKind === "online" ? "" : draft.postalCode.trim(),
+    latitude: pointed ? draft.placeLat : null,
+    longitude: pointed ? draft.placeLng : null,
+    place_exact: pointed,
     setting: draft.placeKind === "online" ? null : draft.setting || null,
     capacity: draft.capacity,
     reserved: draft.reserved,
@@ -337,6 +367,9 @@ export function draftFromOuting(outing: PublicOuting, opts: { keepDate: boolean 
     placeLabel: outing.place_label,
     city: outing.city,
     postalCode: outing.postal_code,
+    placeLat: outing.place_exact ? outing.place_lat ?? null : null,
+    placeLng: outing.place_exact ? outing.place_lng ?? null : null,
+    placeNote: "",
     setting: outing.setting ?? "",
     capacity: outing.capacity,
     reserved: outing.reserved,
@@ -436,7 +469,9 @@ export const OUTING_COPY = {
   leave: "Libérer ma place",
   write: "Écrire",
   going: "Votre place est réservée",
-  how: "Vous dites « Je viens », votre place est réservée. L'organisateur vous donne le rendez-vous par message, en personne ou en ligne. Un empêchement ? « Libérer ma place » la rend aux gens du coin.",
+  how: (name: string) => `Vous dites « Je viens », votre place est réservée et ${name} reçoit un email. Un empêchement ? « Libérer ma place » la rend aux gens du coin, et ${name} l'apprend tout de suite.`,
+  mapHome: (name: string) => `La carte montre le quartier. ${name} donne l'adresse par message aux personnes inscrites.`,
+  mapArea: "La carte montre le secteur, à 1 km près.",
   emptyTitle: (city: string | null) => (city ? `La première sortie à ${city}, c'est la vôtre` : "La première sortie près de chez vous, c'est la vôtre"),
   emptyBody: "Une balade, une belote, un café au marché : vous fixez le jour et le nombre de places. Vous recevez un lien à envoyer à vos proches.",
   formIntro: "Choisissez l'activité, le jour, le lieu et le nombre de places. Vous recevez un lien à envoyer à vos proches, et chaque « Je viens » prend une place.",

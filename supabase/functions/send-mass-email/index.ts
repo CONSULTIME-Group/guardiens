@@ -33,6 +33,9 @@ import {
 } from "../_shared/owner-noel-v3-audience.ts";
 // Lot LANC1 : nom du gabarit (sans importer le gabarit et ses dépendances React ici).
 const LANCEMENT_CLES_TEMPLATE = "lancement-les-cles";
+// Lot ENQ2 : annonce de l'enquête des premiers membres.
+const ENQUETE_TEMPLATE = "enquete-premiers-membres";
+const ENQUETE_SURVEY_ID = "premiers_membres_2026";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -73,6 +76,10 @@ interface MassEmailFilters {
   min_helps_with_profiles?: number;
   /** Gabarit transactionnel utilisé pour le rendu, sans effet sur le ciblage. */
   template_name?: string;
+  /** Lot ENQ2 : vus sur le site depuis N jours au plus (profiles.last_seen_at). */
+  seen_within_days?: number;
+  /** Lot ENQ2 : écarte les membres qui ont déjà commencé l'enquête des premiers membres. */
+  exclude_survey_started?: boolean;
   /** Relance : seulement les destinataires d'une campagne donnée. */
   received_mass_email_id?: string;
   /** Relance : ceux qui ont ouvert la campagne passent en tête. */
@@ -502,6 +509,12 @@ async function fetchTargetedProfiles(
     query = query.lte("created_at", before);
   }
 
+  // Lot ENQ2b : vus sur le site depuis N jours au plus. Filtré dans la requête :
+  // les lignes retenues plus bas ne gardent que id, email et prénom.
+  if (filters.seen_within_days && filters.seen_within_days > 0) {
+    query = query.gte("last_seen_at", new Date(Date.now() - filters.seen_within_days * 86400000).toISOString());
+  }
+
   // has_completed_sits
   if (filters.has_completed_sits === "yes") {
     query = query.gt("completed_sits_count", 0);
@@ -692,6 +705,19 @@ async function fetchTargetedProfiles(
       if (!data || data.length < 1000) break;
     }
     result = result.filter((p) => published.has(p.id) && !upcoming.has(p.id));
+  }
+
+  // Lot ENQ2 : enquête pas encore commencée (« vus récemment » est filtré dans la requête, plus haut).
+  if (filters.exclude_survey_started) {
+    const started = new Set<string>();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await serviceClient.from("member_survey_runs").select("user_id")
+        .eq("survey", ENQUETE_SURVEY_ID).order("user_id", { ascending: true }).range(from, from + 999);
+      if (error) throw new Error(`member_survey_runs lookup failed: ${error.message}`);
+      for (const r of data ?? []) started.add((r as { user_id: string }).user_id);
+      if (!data || data.length < 1000) break;
+    }
+    result = result.filter((p) => !started.has(p.id));
   }
 
   // Suivi fondateur (lot N3)
@@ -1253,6 +1279,14 @@ Deno.serve(async (req) => {
         }
       }
 
+      // Lot ENQ2 : nombre de membres actifs lu une fois au lancement (même compte que le site).
+      let enqueteMemberCount: number | null = null;
+      if (filters.template_name === ENQUETE_TEMPLATE) {
+        const { count, error } = await serviceClient.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "active");
+        if (error) throw new Error(`member count failed: ${error.message}`);
+        enqueteMemberCount = typeof count === "number" ? count : null;
+      }
+
       // Question de départ (lot N4) : un lien à jeton /ma-periode par destinataire.
       const periodUrlByEmail = new Map<string, string>();
       if (filters.template_name === DEPARTURE_TEMPLATE) {
@@ -1297,6 +1331,7 @@ Deno.serve(async (req) => {
                   ...(periodUrlByEmail.has(email.toLowerCase()) ? { periodBaseUrl: periodUrlByEmail.get(email.toLowerCase()) } : {}),
                   ...(noelByProfile ? ((noelByProfile.get(idByEmail.get(email.toLowerCase()) ?? "") ?? { variant: "B" }) as unknown as Record<string, unknown>) : {}),
                   ...(launchByProfile ? (launchByProfile.get(idByEmail.get(email.toLowerCase()) ?? "") ?? { level: 1, points: 0 }) : {}),
+                  ...(enqueteMemberCount !== null ? { memberCount: enqueteMemberCount } : {}),
                 }
               : {},
           } as any,

@@ -133,7 +133,7 @@ describe("formulaire « Proposer une sortie »", () => {
 
 describe("textes membres", () => {
   const texts = [
-    ...Object.values(OUTING_COPY).flatMap((v) => (typeof v === "function" ? [v("Crest"), v(null)] : typeof v === "string" ? [v] : Object.values(v))),
+    ...Object.values(OUTING_COPY).flatMap((v) => (typeof v === "function" ? [v("Crest"), (v as (x: string | null) => string)(null)] : typeof v === "string" ? [v] : Object.values(v))),
     ...Object.values(JOIN_REFUSAL),
     ...OUTING_CATEGORIES.map((c) => c.label),
     ...OUTING_PLACE_KINDS.flatMap((p) => [p.label, p.help]),

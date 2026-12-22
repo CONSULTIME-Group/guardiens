@@ -1,22 +1,34 @@
 import * as React from 'npm:react@18.3.1'
-import {
-  Body, Container, Heading, Html, Preview, Text, Button, Section, Hr, Link,
-} from 'npm:@react-email/components@0.0.22'
+import { Body, Container, Heading, Html, Preview, Text, Link } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
+import { cleanName, helloLine } from '../rel4-copy.ts'
 
+import { UNCONFIRMED_BENEFITS_TITLE, UNCONFIRMED_OTHER, personLine, shortRange, unconfirmedBenefits } from '../rel6-copy.ts'
+import {
+  DepartureTile, PaintedButton, PersonCard, TipsList,
+  relanceContainer, relanceEyebrow, relanceH1, relanceLink, relanceMain, relanceSmall, relanceText,
+} from './_relance-parts.tsx'
+
+// Lot REL6 (22/12/2026) : garde à confirmer. La date de départ en page de
+// calendrier, puis ce que la confirmation apporte.
 interface Props {
   ownerFirstName?: string
   sitTitle?: string
   dateRange?: string
+  /** Date de départ (AAAA-MM-JJ), pour la page de calendrier. */
+  startDate?: string | null
+  endDate?: string | null
   sitterNames?: string[]
   lastExchange?: string
   daysUntilStart?: number
   urgency?: 'imminent' | 'stale'
   ctaUrl?: string
   unpublishUrl?: string
+  sitterAvatarUrl?: string | null
+  sitterCity?: string | null
 }
 
 function joinNames(names: string[]): string {
@@ -25,86 +37,72 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`
 }
 
-const OwnerSitUnconfirmedEmail = ({
-  ownerFirstName,
-  sitTitle,
-  dateRange,
-  sitterNames,
-  lastExchange,
-  daysUntilStart,
-  urgency,
-  ctaUrl,
-  unpublishUrl,
-}: Props) => {
+const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+function tileDate(iso: unknown): { day: string; month: string } | null {
+  const m = typeof iso === 'string' ? /^(\d{4})-(\d{2})-(\d{2})/.exec(iso) : null
+  if (!m) return null
+  const month = MONTHS[Number(m[2]) - 1]
+  return month ? { day: String(Number(m[3])), month } : null
+}
+const capital = (s: string) => s.charAt(0).toLocaleUpperCase('fr-FR') + s.slice(1)
+
+function headingOf(d: Record<string, any>): string {
+  const names = Array.isArray(d?.sitterNames) ? d.sitterNames.filter(Boolean) : []
+  if (d?.urgency === 'imminent') {
+    const days = typeof d?.daysUntilStart === 'number' ? d.daysUntilStart : null
+    return days !== null && days > 0 ? `Votre garde commence dans ${days} jour${days > 1 ? 's' : ''}` : 'Votre garde commence bientôt'
+  }
+  return `Prêt à confirmer avec ${joinNames(names)} ?`
+}
+
+const OwnerSitUnconfirmedEmail = (props: Props) => {
+  const { ownerFirstName, sitTitle, dateRange, startDate, endDate, sitterNames, lastExchange, daysUntilStart, urgency, ctaUrl, unpublishUrl, sitterAvatarUrl, sitterCity } = props
   const names = Array.isArray(sitterNames) ? sitterNames.filter(Boolean) : []
   const who = joinNames(names)
-  const plural = names.length > 1
   const imminent = urgency === 'imminent'
   const days = typeof daysUntilStart === 'number' ? daysUntilStart : null
-
-  const heading = imminent
-    ? days !== null && days > 0
-      ? `Votre garde commence dans ${days} jour${days > 1 ? 's' : ''}`
-      : 'Votre garde commence bientôt'
-    : `Votre échange avec ${who} est resté en suspens`
-
-  const preview = imminent
-    ? 'Il reste une étape pour que tout soit en place.'
-    : 'Il reste une étape pour officialiser cette garde.'
-
+  const tile = tileDate(startDate)
+  const range = shortRange(startDate, endDate) || dateRange
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>{preview}</Preview>
-      <Body style={main}>
-        <Container style={container} className="em-container">
+      <Preview>{names.length > 0 ? `Confirmez la garde avec ${who}.` : 'Il reste un geste : confirmer la garde.'}</Preview>
+      <Body style={relanceMain}>
+        <Container style={relanceContainer} className="em-container">
           <BrandHeader />
-
-          <Heading style={h1} className="em-h1">{heading}</Heading>
-
-          <Text style={text} className="em-text">
-            Bonjour{ownerFirstName ? ` ${ownerFirstName}` : ''},
+          <Text style={relanceEyebrow}>Votre garde</Text>
+          <Heading style={relanceH1}>{headingOf(props)}</Heading>
+          <Text style={relanceText}>
+            {helloLine(ownerFirstName)} vous échangez avec {who} pour «&nbsp;{sitTitle || 'votre annonce'}&nbsp;». Il reste un geste : confirmer la garde.
           </Text>
-
-          <Text style={text} className="em-text">
-            Votre annonce «&nbsp;{sitTitle || 'votre annonce'}&nbsp;»
-            {dateRange ? ` (${dateRange})` : ''} est toujours publiée, et vous
-            échangez avec {who}. Tout est presque bouclé, il ne manque qu'un
-            geste : confirmer la garde.
-          </Text>
-
-          {lastExchange ? (
-            <Text style={meta} className="em-text">
-              Dernier échange : {lastExchange}.
-              {plural ? ` Gardiens en discussion : ${who}.` : ''}
-            </Text>
+          {tile && range ? (
+            <DepartureTile
+              day={tile.day}
+              month={tile.month}
+              title={capital(range)}
+              line={days !== null && days > 0 ? `Départ dans ${days} jour${days > 1 ? 's' : ''}.` : 'Le départ approche.'}
+              urgent={imminent}
+            />
           ) : null}
-
-          <Section style={ctaSection}>
-            <Button href={ctaUrl || 'https://guardiens.fr/sits'} style={button}>
-              Confirmer la garde
-            </Button>
-          </Section>
-
-          <Text style={text} className="em-text">
-            Vous vous êtes peut-être déjà mis d'accord par téléphone ou par
-            message, et vous pensez que c'est réglé. Tant que la garde n'est pas
-            confirmée sur Guardiens, {plural ? 'vos gardiens n\u2019ont' : 'votre gardien n\u2019a'} pas
-            accès au Guide de la maison, {plural ? 'ils ne reçoivent' : 'il ne reçoit'} aucun
-            rappel avant la garde, et aucun avis ne pourra être échangé après.
+          {names.length === 1 ? (
+            <PersonCard
+              name={names[0]}
+              avatarUrl={sitterAvatarUrl}
+              line={personLine(sitterCity, null, lastExchange ? `Dernier échange ${lastExchange}` : null)}
+            />
+          ) : lastExchange ? (
+            <Text style={relanceSmall}>Dernier échange {lastExchange}{names.length > 1 ? `, avec ${who}` : ''}.</Text>
+          ) : null}
+          <PaintedButton href={ctaUrl || 'https://guardiens.fr/sits'}>Confirmer la garde</PaintedButton>
+          <Text style={{ ...relanceSmall, textAlign: 'left' as const, fontWeight: 600, color: '#453F38', margin: '8px 0 6px' }}>{UNCONFIRMED_BENEFITS_TITLE}</Text>
+          <TipsList tips={unconfirmedBenefits(names)} />
+          <Text style={relanceSmall}>
+            <Link href={unpublishUrl || 'https://guardiens.fr/sits'} style={relanceLink}>{UNCONFIRMED_OTHER}</Link>
           </Text>
-
-          <Text style={secondary} className="em-text">
-            <Link href={unpublishUrl || 'https://guardiens.fr/sits'} style={secondaryLink}>
-              J'ai finalement trouvé autrement
-            </Link>
-          </Text>
-
-          <Hr style={hr} />
-
           <LegalFooter
             purpose="le suivi des gardes que vous organisez sur Guardiens"
             basis="6.1.b"
+            signoff={false}
             extra="Cet email est envoyé depuis une adresse qui ne reçoit pas de réponse."
           />
         </Container>
@@ -113,45 +111,23 @@ const OwnerSitUnconfirmedEmail = ({
   )
 }
 
-const main = { backgroundColor: '#f7f5f0', fontFamily: "'Outfit', Arial, sans-serif" }
-const container = { padding: '32px 28px', maxWidth: '560px', margin: '0 auto', backgroundColor: '#ffffff', borderRadius: '14px' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#255B42', margin: '0 0 18px', fontFamily: "'Playfair Display', Georgia, serif" }
-const text = { fontSize: '15px', color: '#44413B', lineHeight: '1.65', margin: '0 0 16px' }
-const meta = { fontSize: '14px', color: '#736D64', lineHeight: '1.6', margin: '0 0 16px' }
-const secondary = { fontSize: '13px', color: '#888277', margin: '18px 0 0' }
-const secondaryLink = { color: '#888277', textDecoration: 'underline' }
-const ctaSection = { textAlign: 'center' as const, margin: '28px 0 12px' }
-const button = {
-  backgroundColor: '#2C6D50',
-  color: '#ffffff',
-  padding: '14px 32px',
-  borderRadius: '10px',
-  fontSize: '15px',
-  fontWeight: '600' as const,
-  textDecoration: 'none',
-  display: 'inline-block',
-}
-const hr = { borderColor: '#E9E4DD', margin: '24px 0 16px' }
-
 export const template = {
   component: OwnerSitUnconfirmedEmail,
   subject: (data: Record<string, any>) => {
     const names = Array.isArray(data?.sitterNames) ? data.sitterNames.filter(Boolean) : []
-    if (data?.urgency === 'imminent') {
-      const d = typeof data?.daysUntilStart === 'number' ? data.daysUntilStart : null
-      return d !== null && d > 0
-        ? `Votre garde commence dans ${d} jour${d > 1 ? 's' : ''}, il reste une étape`
-        : 'Votre garde commence bientôt, il reste une étape'
-    }
+    if (data?.urgency === 'imminent') return `${headingOf(data)}, il reste une étape`
     return `Vous discutez avec ${joinNames(names)}, prêt à confirmer ?`
   },
-  displayName: 'Garde non confirmée, relance propriétaire',
+  displayName: 'Garde à confirmer, relance propriétaire',
   previewData: {
     ownerFirstName: 'Claire',
     sitTitle: 'Garde de deux chats à Annecy',
-    dateRange: 'du 20 au 27 août 2026',
+    dateRange: 'du 14 au 21 janvier 2027',
+    startDate: '2027-01-14',
+    endDate: '2027-01-21',
     sitterNames: ['Camille'],
-    lastExchange: 'le 2 août 2026',
+    sitterCity: 'Annecy',
+    lastExchange: 'le 2 janvier 2027',
     daysUntilStart: 9,
     urgency: 'imminent',
     ctaUrl: 'https://guardiens.fr/sits/exemple#candidatures',

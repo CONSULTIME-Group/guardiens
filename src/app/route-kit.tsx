@@ -157,7 +157,6 @@ export const GradesGuardiens = lazy(() => import("@/pages/GradesGuardiens"), "Gr
 export const Recompenses = lazy(() => import("@/pages/Recompenses"), "Recompenses");
 export const ShareWalk = lazy(() => import("@/pages/ShareWalk"), "ShareWalk");
 export const WalkDetail = lazy(() => import("@/pages/WalkDetail"), "WalkDetail");
-export const AdminWalks = lazy(() => import("@/pages/admin/AdminWalks"), "AdminWalks");
 export const ProjetsListing = lazy(() => import("@/pages/ProjetsListing"), "ProjetsListing");
 export const ProjetDetail = lazy(() => import("@/pages/ProjetDetail"), "ProjetDetail");
 export const CreateProjet = lazy(() => import("@/pages/CreateProjet"), "CreateProjet");
@@ -243,7 +242,6 @@ export const AdminSubscriptions = lazy(() => import("@/pages/admin/AdminSubscrip
 export const AdminLegal = lazy(() => import("@/pages/admin/AdminLegal"), "AdminLegal");
 export const AdminSettings = lazy(() => import("@/pages/admin/AdminSettings"), "AdminSettings");
 export const AdminContactMessages = lazy(() => import("@/pages/admin/AdminContactMessages"), "AdminContactMessages");
-export const AdminOutings = lazy(() => import("@/pages/admin/AdminOutings"), "AdminOutings");
 export const AdminMutualAidPilot = lazy(() => import("@/pages/admin/AdminMutualAidPilot"), "AdminMutualAidPilot");
 export const AdminSkills = lazy(() => import("@/pages/admin/AdminSkills"), "AdminSkills");
 export const AdminMassEmails = lazy(() => import("@/pages/admin/AdminMassEmails"), "AdminMassEmails");

@@ -72,6 +72,8 @@ Deno.serve(async (req) => {
       email: string;
       firstName: string | null;
       senderFirstName: string;
+      senderAvatarUrl: string | null;
+      senderCity: string | null;
       triggerId: string;
       triggerAt: string;
       contextLabel: string | null;
@@ -153,7 +155,7 @@ Deno.serve(async (req) => {
       }
 
       const [{ data: sender }, { data: recipient }, { data: recipientAccount }] = await Promise.all([
-        supabase.from("profiles").select("first_name").eq("id", triggerMsg.sender_id).maybeSingle(),
+        supabase.from("profiles").select("first_name, avatar_url, city").eq("id", triggerMsg.sender_id).maybeSingle(),
         supabase.from("profiles").select("email, first_name").eq("id", recipientId).maybeSingle(),
         supabase.from("profiles").select("account_status").eq("id", recipientId).maybeSingle(),
       ]);
@@ -199,6 +201,8 @@ Deno.serve(async (req) => {
         email: recipient.email,
         firstName: recipient.first_name ?? null,
         senderFirstName: sender?.first_name ?? "Un membre",
+        senderAvatarUrl: sender?.avatar_url ?? null,
+        senderCity: sender?.city ?? null,
         triggerId: triggerMsg.id,
         triggerAt: triggerMsg.created_at,
         contextLabel,
@@ -241,6 +245,8 @@ Deno.serve(async (req) => {
             conversationUrl: single ? `https://guardiens.fr/messages/${lead.convId}` : "https://guardiens.fr/messages",
             contextLabel: single ? lead.contextLabel : null,
             messagePreview: lead.messagePreview,
+            senderAvatarUrl: lead.senderAvatarUrl,
+            senderCity: lead.senderCity,
           },
         }),
       });

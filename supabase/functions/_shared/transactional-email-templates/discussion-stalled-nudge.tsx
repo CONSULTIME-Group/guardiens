@@ -1,13 +1,18 @@
 import * as React from 'npm:react@18.3.1'
-import {
-  Body, Container, Heading, Html, Preview, Text, Hr,
-} from 'npm:@react-email/components@0.0.22'
+import { Body, Container, Heading, Html, Preview, Text } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
-import { QuickActions } from './_quick-actions.tsx'
 import type { TemplateEntry } from './registry.ts'
+import { cleanName, helloLine } from '../rel4-copy.ts'
 
+import { QUICK_CHANGED, QUICK_INTRO, QUICK_NOTE, QUICK_THINKING, STALLED_PREVIEW, STALLED_WHY, personLine, stalledSubject } from '../rel6-copy.ts'
+import {
+  PaintedButton, PersonCard, QuickReplies,
+  relanceContainer, relanceEyebrow, relanceH1, relanceMain, relanceText,
+} from './_relance-parts.tsx'
+
+// Lot REL6 (22/12/2026) : échange engagé, candidature à confirmer.
 interface Props {
   ownerFirstName?: string
   sitterFirstName?: string
@@ -19,66 +24,39 @@ interface Props {
   deepLinkUrl?: string
   declineUrl?: string
   thinkingUrl?: string
+  sitterAvatarUrl?: string | null
+  sitterCity?: string | null
+  sitterDistanceKm?: number | null
 }
 
-const DiscussionStalledNudgeEmail = ({
-  ownerFirstName,
-  sitterFirstName,
-  sitTitle,
-  daysSince,
-  msgCount,
-  ctaUrl,
-  deepLinkUrl,
-  declineUrl,
-  thinkingUrl,
-}: Props) => {
-  const sitter = sitterFirstName || 'votre gardien'
-  const days = typeof daysSince === 'number' && daysSince > 0 ? daysSince : 2
+const DiscussionStalledNudgeEmail = ({ ownerFirstName, sitterFirstName, sitTitle, msgCount, ctaUrl, deepLinkUrl, declineUrl, thinkingUrl, sitterAvatarUrl, sitterCity, sitterDistanceKm }: Props) => {
+  const named = cleanName(sitterFirstName)
+  const sitter = named || 'votre gardien'
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>{`Où en êtes-vous avec ${sitter} ?`}</Preview>
-      <Body style={main}>
-        <Container style={container} className="em-container">
+      <Preview>{STALLED_PREVIEW}</Preview>
+      <Body style={relanceMain}>
+        <Container style={relanceContainer} className="em-container">
           <BrandHeader />
-
-          <Heading style={h1} className="em-h1">Où en êtes-vous avec {sitter} ?</Heading>
-
-          <Text style={text} className="em-text">
-            Bonjour{ownerFirstName ? ` ${ownerFirstName}` : ''},
+          <Text style={relanceEyebrow}>Votre échange</Text>
+          <Heading style={relanceH1}>Où en êtes-vous avec {sitter} ?</Heading>
+          <Text style={relanceText}>
+            {helloLine(ownerFirstName)} vous échangez avec {sitter} au sujet de «&nbsp;{sitTitle || 'votre annonce'}&nbsp;»
+            {typeof msgCount === 'number' && msgCount > 1 ? ` (${msgCount} messages)` : ''}.
           </Text>
-
-          <Text style={text} className="em-text">
-            Vous échangez avec {sitter} au sujet de votre annonce
-            «&nbsp;{sitTitle || 'votre annonce'}&nbsp;»
-            {typeof msgCount === 'number' && msgCount > 1 ? ` (${msgCount} messages)` : ''},
-            mais la candidature n'a pas encore été confirmée.
-          </Text>
-
-          <Text style={text} className="em-text">
-            Si vous vous êtes mis d'accord, peut-être déjà par téléphone, il ne reste qu'une
-            étape sur Guardiens : confirmer la candidature de {sitter}. La garde devient alors
-            officielle et votre accord de garde (commodat) est prêt à signer en ligne,
-            chacun de votre côté.
-          </Text>
-
-          <Text style={text} className="em-text">
-            Si vos plans ont changé, un simple clic le lui fait savoir : {sitter} pourra
-            s'organiser de son côté.
-          </Text>
-
-          <QuickActions
-            primaryHref={deepLinkUrl || ctaUrl || 'https://guardiens.fr/dashboard'}
-            primaryLabel={`Confirmer la candidature de ${sitter}`}
-            declineUrl={declineUrl}
-            thinkingUrl={thinkingUrl}
+          {named ? <PersonCard name={named} avatarUrl={sitterAvatarUrl} line={personLine(sitterCity, sitterDistanceKm)} /> : null}
+          <Text style={relanceText}>{STALLED_WHY}</Text>
+          <PaintedButton href={deepLinkUrl || ctaUrl || 'https://guardiens.fr/dashboard'}>Confirmer la candidature</PaintedButton>
+          <QuickReplies
+            intro={QUICK_INTRO}
+            note={QUICK_NOTE}
+            replies={[{ href: thinkingUrl, label: QUICK_THINKING }, { href: declineUrl, label: QUICK_CHANGED }]}
           />
-
-          <Hr style={hr} />
-
           <LegalFooter
             purpose="le suivi des candidatures reçues sur vos annonces"
             basis="6.1.b"
+            signoff={false}
             extra="Cet email est envoyé depuis une adresse qui ne reçoit pas de réponse."
           />
         </Container>
@@ -87,23 +65,18 @@ const DiscussionStalledNudgeEmail = ({
   )
 }
 
-const main = { backgroundColor: '#f7f5f0', fontFamily: "'Outfit', Arial, sans-serif" }
-const container = { padding: '32px 28px', maxWidth: '560px', margin: '0 auto', backgroundColor: '#ffffff', borderRadius: '14px' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#255B42', margin: '0 0 18px', fontFamily: "'Playfair Display', Georgia, serif" }
-const text = { fontSize: '15px', color: '#44413B', lineHeight: '1.65', margin: '0 0 16px' }
-const hr = { borderColor: '#E9E4DD', margin: '24px 0 16px' }
-
 export const template = {
   component: DiscussionStalledNudgeEmail,
-  subject: (data: Record<string, any>) =>
-    `Où en êtes-vous avec ${data?.sitterFirstName || 'votre gardien'} ?`,
-  displayName: 'Discussion engagée sans confirmation, relance propriétaire',
+  subject: (data: Record<string, any>) => stalledSubject(data ?? {}),
+  displayName: 'Échange engagé, candidature à confirmer, relance propriétaire',
   previewData: {
     ownerFirstName: 'Claire',
     sitterFirstName: 'Camille',
     sitTitle: 'Garde de deux chats à Annecy',
     daysSince: 3,
     msgCount: 6,
+    sitterCity: 'Annecy',
+    sitterDistanceKm: 4,
     ctaUrl: 'https://guardiens.fr/dashboard',
     declineUrl: 'https://guardiens.fr/candidature/reponse?t=exemple-decline',
     thinkingUrl: 'https://guardiens.fr/candidature/reponse?t=exemple-attente',

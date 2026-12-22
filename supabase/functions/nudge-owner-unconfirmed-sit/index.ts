@@ -19,6 +19,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { startCronRun, describeError } from "../_shared/cron-run-log.ts";
 import { requireCronCaller } from "../_shared/require-cron-caller.ts";
+import { fetchPersonCard } from "../_shared/person-card.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -202,6 +203,22 @@ Deno.serve(async (req) => {
       const ctaUrl = `https://guardiens.fr/sits/${row.sit_id}#candidatures`;
       const unpublishUrl = `https://guardiens.fr/sits/${row.sit_id}#depublier`;
 
+      // Lot REL6 : un seul gardien en discussion, son portrait et sa ville
+      // (lecture facultative, par la conversation la plus récente).
+      let person = { avatarUrl: null as string | null, city: null as string | null };
+      if (names.length === 1) {
+        try {
+          const { data: conv } = await service
+            .from("conversations")
+            .select("sitter_id")
+            .eq("sit_id", row.sit_id)
+            .order("last_message_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (conv?.sitter_id) person = await fetchPersonCard(service, conv.sitter_id);
+        } catch { /* carte sans portrait */ }
+      }
+
       const resp = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
         method: "POST",
         headers: {
@@ -218,6 +235,10 @@ Deno.serve(async (req) => {
             ownerFirstName: row.owner_first_name || "",
             sitTitle: row.sit_title || "",
             dateRange: formatRange(row.start_date, row.end_date),
+            startDate: row.start_date,
+            endDate: row.end_date,
+            sitterAvatarUrl: person.avatarUrl,
+            sitterCity: person.city,
             sitterNames: names,
             lastExchange: formatDate(row.last_message_at),
             daysUntilStart: row.days_until_start,

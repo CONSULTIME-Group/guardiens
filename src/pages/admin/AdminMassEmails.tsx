@@ -239,6 +239,31 @@ Elisa et Jérémie`;
 
 const CAMPAIGN_PRESETS: CampaignPreset[] = [
   {
+    // Lot ENQ2 (22/12/2026) : annonce de la grande enquête des premiers
+    // membres, envoi unique sur accord de Jérémie. Membres actifs vus depuis
+    // 90 jours, enquête pas encore commencée ; nombre de membres lu au lancement.
+    key: "enquete_premiers_membres",
+    label: "Annonce de l'enquête des premiers membres (22/12/2026)",
+    segment: "tous",
+    filters: {
+      comptes_actifs: true,
+      exclude_suspended: true,
+      exclude_admins: true,
+      respect_product_optout: true,
+      seen_within_days: 90,
+      exclude_survey_started: true,
+      template_name: "enquete-premiers-membres",
+    },
+    subject: "Sept questions pour dessiner Guardiens en 2027",
+    body: "Gabarit dédié enquete-premiers-membres : lettre d'Elisa et Jérémie, nombre de membres lu au lancement, sept questions jusqu'au 10 janvier, bouton vers le tableau de bord où l'enquête s'ouvre.",
+    ctaEnabled: true,
+    ctaLabel: "J'offre mon avis",
+    ctaUrl: "https://guardiens.fr/dashboard?utm_source=email&utm_medium=email&utm_campaign=enquete_premiers_membres&utm_content=annonce",
+    utmEnabled: false,
+    utmCampaign: "enquete_premiers_membres",
+    utmContent: "annonce",
+  },
+  {
     // Lot LANC1 (13/12/2026) : annonce du centre de récompenses, envoi sur
     // accord de Jérémie. Grade et points calculés pour chaque destinataire au
     // lancement par send-mass-email ; bouton vers la visite d'Alma.

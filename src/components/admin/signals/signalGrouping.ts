@@ -77,6 +77,8 @@ export function signalListLink(s: AdminSignalBase): string {
     case "mission":
     case "small_mission":
       return "/admin/small-missions";
+    case "outing":
+      return "/admin/small-missions?tab=sorties";
     case "profile":
       return "/admin/users";
     case "review":
@@ -113,6 +115,8 @@ export function signalAdminLink(s: AdminSignalBase): string {
     case "mission":
     case "small_mission":
       return id ? `/admin/small-missions?mission=${id}` : "/admin/small-missions";
+    case "outing":
+      return id ? `/admin/small-missions?tab=sorties&sortie=${id}` : "/admin/small-missions?tab=sorties";
     case "profile":
       return id ? `/admin/users?user=${id}` : "/admin/users";
     case "message":

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   NEARBY_DENSE_MIN,
-  NEARBY_MEMBERS_RADIUS_KM,
   OUTING_HOUR_CHIPS,
   outingNearbyCopy,
   projetNearbyCopy,
@@ -34,23 +33,20 @@ describe("SORT-CH1 : raccourcis de jour et d'heure", () => {
 });
 
 describe("SORT-CH1 : membres proches", () => {
-  it("zone dense : le chiffre et le rayon", () => {
-    const c = outingNearbyCopy(121, "Caluire-et-Cuire");
+  it("zone dense : le chiffre et le rayon de l'alerte", () => {
+    const c = outingNearbyCopy(113, "Lyon", 15);
     expect(c.dense).toBe(true);
-    expect(c.figure).toBe("121 membres");
-    expect(c.title).toBe(`habitent à moins de ${NEARBY_MEMBERS_RADIUS_KM} km de Caluire-et-Cuire.`);
-    expect(c.footer).toBe("121 membres à moins de 30 km");
+    expect(c.figure).toBe("113 membres");
+    expect(c.title).toBe("à moins de 15 km de Lyon recevront votre sortie par email.");
+    expect(c.footer).toBe("113 membres à moins de 15 km recevront votre sortie");
   });
 
   it("zone peu dense : les proches d'abord, au singulier quand il faut", () => {
-    const one = outingNearbyCopy(1, "Loriol-sur-Drôme");
-    expect(one.dense).toBe(false);
-    expect(one.title).toBe("Votre sortie peut lancer le mouvement");
-    expect(one.body).toContain("près de Loriol-sur-Drôme : 1 membre habite à moins de 30 km");
-    expect(one.body).toContain("envoyez-le à vos proches et voisins");
-    expect(outingNearbyCopy(0, "Chailley").body).toMatch(/^Guardiens démarre près de Chailley\. /);
-    expect(outingNearbyCopy(NEARBY_DENSE_MIN - 1, "").dense).toBe(false);
-    expect(outingNearbyCopy(NEARBY_DENSE_MIN, "").dense).toBe(true);
+    expect(outingNearbyCopy(1, "Cassel", 30).body).toMatch(/^1 membre à moins de 30 km recevra votre sortie\. /);
+    expect(outingNearbyCopy(4, "Cassel", 30).body).toMatch(/^4 membres à moins de 30 km recevront votre sortie\. /);
+    expect(outingNearbyCopy(0, "Chailley", 30).body).toMatch(/^Dès la publication/);
+    expect(outingNearbyCopy(NEARBY_DENSE_MIN - 1, "", 15).dense).toBe(false);
+    expect(outingNearbyCopy(NEARBY_DENSE_MIN, "", 15).dense).toBe(true);
   });
 
   it("chantier : même seuil", () => {

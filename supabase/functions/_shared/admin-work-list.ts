@@ -150,7 +150,7 @@ const n = (k: number, one: string, many: string) => (k > 1 ? many : one)
 /** Verbes autorisés en tête d'une ligne : la ligne dit quoi faire. */
 export const WORK_VERBS = [
   'Aider', 'Contrôler', 'Corriger', 'Diffuser', 'Écrire', 'Examiner', 'Lire', 'Regarder',
-  'Relancer', 'Relayer', 'Répondre', 'Reproduire', 'Trancher', 'Traiter', 'Valider', 'Vérifier',
+  'Relancer', 'Relayer', 'Relire', 'Répondre', 'Reproduire', 'Trancher', 'Traiter', 'Valider', 'Vérifier',
 ] as const
 
 interface WorkCopy {
@@ -170,6 +170,7 @@ const L = {
   users: '/admin/users',
   verifications: '/admin/verifications',
   missions: '/admin/small-missions',
+  outings: '/admin/small-missions?tab=sorties',
   alma: '/admin/alma',
   contact: '/admin/contact-messages',
   messages: '/admin/messages',
@@ -202,6 +203,7 @@ export const WORK_COPY: Record<string, WorkCopy> = {
   suspicious_account: { title: (k) => `Examiner ${k} ${n(k, 'compte suspect', 'comptes suspects')}`, action: 'Examiner', link: L.users },
   sit_like_mission: { title: (k) => `Vérifier ${k} ${n(k, 'coup de main qui ressemble à une garde', 'coups de main qui ressemblent à une garde')}`, action: 'Vérifier', link: L.missions },
   mission_no_audience: { title: (k) => `Relayer ${k} ${n(k, 'coup de main', 'coups de main')} : tout le monde à 30 km a été prévenu`, action: 'Relayer', link: L.missions },
+  outing_alone: { title: (k) => `Relayer ${k} ${n(k, 'sortie proche qui attend', 'sorties proches qui attendent')} ${n(k, 'son', 'leur')} premier inscrit`, action: 'Relayer', link: L.outings },
   animal_rehoming_listing: { title: (k) => `Vérifier ${k} ${n(k, 'annonce de cession d\'animal', 'annonces de cession d\'animal')}`, action: 'Vérifier', link: L.listings },
   contact_details_in_public_content: { title: (k) => `Vérifier ${k} ${n(k, 'contenu public qui donne des coordonnées', 'contenus publics qui donnent des coordonnées')}`, action: 'Vérifier', link: L.listings },
   undeclared_pricing: { title: (k) => `Vérifier ${k} ${n(k, 'message qui cite un tarif', 'messages qui citent un tarif')}`, action: 'Vérifier', link: L.messages },
@@ -268,6 +270,8 @@ export const QUEUE_COPY: Record<string, { title: (k: number) => string; link: st
   verifications: { title: (k) => `Contrôler ${k} ${n(k, 'pièce d\'identité', 'pièces d\'identité')}`, link: '/admin/verifications' },
   // Lot ADM20 : annonce encore publiée, garde commencée, candidats en attente (drizzle 0139).
   startedWaiting: { title: (k) => `Décider du sort de ${k} ${n(k, 'annonce commencée', 'annonces commencées')} dont les candidats attendent`, link: '/admin/listings?filter=started_waiting' },
+  // Lot BAL2 (22/12/2026) : balade envoyée, son auteur attend la relecture (drizzle 0246).
+  walks: { title: (k) => `Relire ${k} ${n(k, 'balade', 'balades')}`, link: '/admin/small-missions?tab=balades', family: 'membres' },
   // Lot ADM14 : files que seule une pastille du menu signalait (drizzle 0127).
   reviewsModeration: { title: (k) => `Valider ${k} ${n(k, 'avis d\'annulation', 'avis d\'annulation')}`, link: '/admin/reviews' },
   experiences: { title: (k) => `Vérifier ${k} ${n(k, 'expérience déclarée', 'expériences déclarées')}`, link: '/admin/experiences' },
@@ -290,6 +294,16 @@ export const QUEUE_COVERED_BY: Record<string, string> = {
   alma_contact_request: 'contactMessages',
 }
 export const QUEUE_COVERED_TYPES = new Set(Object.keys(QUEUE_COVERED_BY))
+
+/** Une balade se relit dans la semaine, et devient urgente après 48 h d'attente. Les autres files sont du jour. */
+export const WALK_LATE_HOURS = 48
+function queueDeadline(q: HumanQueue, now: number): Pick<WorkItem, 'deadline' | 'tone'> {
+  if (q.key !== 'walks' || !q.oldest) return { deadline: 'Aujourd\'hui', tone: 'normal' }
+  const hours = (now - new Date(q.oldest).getTime()) / 3_600_000
+  return hours >= WALK_LATE_HOURS
+    ? { deadline: `Attend depuis ${Math.floor(hours / 24)} jours`, tone: 'urgent' }
+    : { deadline: 'Cette semaine', tone: 'normal' }
+}
 
 // ── Rangement par nature (lot ADM10) ─────────────────────────────────────────
 
@@ -485,6 +499,7 @@ export function elementLinkOf(s: PilotageSignal): string | null {
   if (sitId) return `/admin/listings?sit=${enc(sitId)}`
   if (!s.entity_id) return null
   if (s.entity_type === 'small_mission' || s.entity_type === 'mission') return `/admin/small-missions?mission=${enc(s.entity_id)}`
+  if (s.entity_type === 'outing') return `/admin/small-missions?tab=sorties&sortie=${enc(s.entity_id)}`
   if (s.entity_type === 'profile') return `/admin/users?user=${enc(s.entity_id)}`
   return null
 }
@@ -632,7 +647,7 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
       detail: family !== 'membres'
         ? (q.oldest ? `La plus ancienne date du ${shortDate(q.oldest)}.` : 'À lire dans le journal des erreurs.')
         : q.oldest ? `Le plus ancien attend depuis le ${shortDate(q.oldest)}.` : 'Un membre attend votre réponse.',
-      deadline: 'Aujourd\'hui', tone: 'normal', action: 'Répondre', signals: [],
+      ...queueDeadline(q, now), action: 'Répondre', signals: [],
       link: def.link, waitingSince: q.oldest ?? null, startDate: null, count, elements: elementsOf(covered, sits, def.link),
     })
   }

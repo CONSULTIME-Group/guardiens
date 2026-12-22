@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import OutingMapSlot from "@/components/outings/OutingMapSlot";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
@@ -19,6 +20,7 @@ import { fetchUpcomingOutings } from "@/lib/outingsData";
 import { OUTING_CATEGORIES, OUTING_COPY, outingCategory, type OutingCategory, type PublicOuting } from "@/lib/outings";
 import { capitalizeFirstName } from "@/lib/displayName";
 import { trackEvent } from "@/lib/analytics";
+import { distanceLabel, isNearOuting, outingDistanceKm, outingPoint } from "@/lib/outingPlace";
 import { SECTION_OG_IMAGES } from "@/data/siteConstants";
 
 const EMPTY_OUTINGS: PublicOuting[] = [];
@@ -50,16 +52,23 @@ const Sorties = () => {
   const memberCity = capitalizeFirstName(profile?.city) || null;
   const memberPostal = profile?.postal_code || "";
 
-  // Les sorties de la commune du membre d'abord, puis les autres par date.
+  // Lot SORT15 : à 30 km ou moins d'abord (le département quand la distance manque), puis les autres par date.
   const { near, far } = useMemo(() => {
     const filtered = category === "all" ? outings : outings.filter((o) => o.category === category);
     if (!memberPostal) return { near: filtered, far: [] as PublicOuting[] };
-    const dept = memberPostal.slice(0, 2);
     return {
-      near: filtered.filter((o) => o.place_kind === "online" || o.postal_code.slice(0, 2) === dept),
-      far: filtered.filter((o) => o.place_kind !== "online" && o.postal_code.slice(0, 2) !== dept),
+      near: filtered.filter((o) => isNearOuting(o, profile, memberPostal)),
+      far: filtered.filter((o) => !isNearOuting(o, profile, memberPostal)),
     };
-  }, [outings, category, memberPostal]);
+  }, [outings, category, memberPostal, profile]);
+  // Les numéros de la carte sont ceux de la liste.
+  const onMap = near.filter((o) => outingPoint(o));
+  const mapPoints = onMap.map((o, i) => {
+    const [lat, lng] = outingPoint(o)!;
+    return { id: o.id, lat, lng, exact: o.place_exact === true, number: onMap.length > 1 ? i + 1 : undefined, label: o.title };
+  });
+  const numberOf = (o: PublicOuting) => (onMap.length > 1 ? onMap.indexOf(o) + 1 || undefined : undefined);
+  const awayOf = (o: PublicOuting) => distanceLabel(outingDistanceKm(o, profile), o.place_exact === true);
 
   const usedCategories = useMemo(() => OUTING_CATEGORIES.filter((c) => outings.some((o) => o.category === c.value)), [outings]);
 
@@ -158,9 +167,15 @@ const Sorties = () => {
       )}
 
       {!loading && !failed && near.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-2">
-          {near.map((o) => <OutingCard key={o.id} outing={o} />)}
-        </div>
+        <>
+          {mapPoints.length > 0 && (
+            <OutingMapSlot points={mapPoints} height={220} still label="Plan des sorties à venir"
+                onSelect={(id) => document.getElementById(`sortie-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })} />
+          )}
+          <div className="grid gap-3 md:grid-cols-2">
+            {near.map((o) => <OutingCard key={o.id} outing={o} distance={awayOf(o)} number={numberOf(o)} />)}
+          </div>
+        </>
       )}
 
       {empty && (
@@ -173,8 +188,8 @@ const Sorties = () => {
 
       {!loading && !failed && far.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-[17px] font-semibold">Un peu plus loin</h2>
-          {far.map((o) => <OutingCard key={o.id} outing={o} />)}
+          <h2 className="text-[17px] font-semibold">Plus loin</h2>
+          {far.map((o) => <OutingCard key={o.id} outing={o} distance={awayOf(o)} />)}
         </section>
       )}
       </div>

@@ -5,6 +5,7 @@
  * migration 0149 n'est pas en base, d'où le client non typé de ce seul fichier.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { outingTitle } from "@/lib/outings";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -31,6 +32,13 @@ export interface AdminOutingRow {
   organizer_id: string;
   organizer_first_name: string | null;
   organizer_last_seen_at: string | null;
+  /** Lot SORT15 : dernière place libérée, et si l'organisateur en a reçu l'email. */
+  last_left_name?: string | null;
+  last_left_at?: string | null;
+  left_told?: boolean;
+  gesture_kind?: "organizer_written" | "shared" | null;
+  gesture_at?: string | null;
+  return_at?: string | null;
 }
 
 export interface AdminOutingCounters {
@@ -49,6 +57,10 @@ export interface AdminOutingCounters {
   alerts_stopped: number;
   alerts_radius: Partial<Record<"quartier" | "5" | "15", number>>;
   reports_open: number;
+  /** Lot SORT15 : membres hors équipe, de la visite du formulaire à l'inscription. */
+  forms_opened: number;
+  members_published: number;
+  members_joined: number;
   flags: Partial<Record<"sorties" | "sorties_emails" | "sorties_alertes", boolean>>;
 }
 
@@ -107,12 +119,6 @@ export function adminSourcesLabel(sources: AdminOutingRow["sources"]): string {
   return parts.length ? parts.join(", ") : "Aucun inscrit";
 }
 
-/** Part des sorties qui ont au moins un inscrit, en pourcentage entier. */
-export function adminFillRate(counters: Pick<AdminOutingCounters, "published_total" | "with_attendee">): number | null {
-  if (!counters.published_total) return null;
-  return Math.round((counters.with_attendee / counters.published_total) * 100);
-}
-
 /** Dernière visite de l'organisateur, en jours pleins. */
 export function daysSince(iso: string | null, now: Date = new Date()): number | null {
   if (!iso) return null;
@@ -135,19 +141,6 @@ export function organizerAway(row: Pick<AdminOutingRow, "organizer_last_seen_at"
   if (new Date(row.starts_at).getTime() <= now.getTime()) return false;
   const d = daysSince(row.organizer_last_seen_at, now);
   return d === null || d >= 30;
-}
-
-export type AdminOutingFilter = "all" | "upcoming" | "attention";
-
-/** « À regarder » : masquée, signalée, ou organisateur absent d'une sortie à venir. */
-export function filterAdminOutings(rows: AdminOutingRow[], filter: AdminOutingFilter, now: Date = new Date()): AdminOutingRow[] {
-  if (filter === "upcoming") {
-    return rows.filter((r) => ["open", "full"].includes(adminOutingState(r, now)));
-  }
-  if (filter === "attention") {
-    return rows.filter((r) => Boolean(r.hidden_at) || r.reports_open > 0 || organizerAway(r, now));
-  }
-  return rows;
 }
 
 function toNumber(v: unknown): number {
@@ -177,10 +170,14 @@ export function normalizeOverview(raw: unknown): AdminOutingsOverview {
       alerts_stopped: toNumber(c.alerts_stopped),
       alerts_radius: (c.alerts_radius ?? {}) as AdminOutingCounters["alerts_radius"],
       reports_open: toNumber(c.reports_open),
+      forms_opened: toNumber(c.forms_opened),
+      members_published: toNumber(c.members_published),
+      members_joined: toNumber(c.members_joined),
       flags: (c.flags ?? {}) as AdminOutingCounters["flags"],
     },
     outings: rows.map((r) => ({
       ...(r as unknown as AdminOutingRow),
+      title: outingTitle(r.title),
       capacity: toNumber(r.capacity),
       reserved: toNumber(r.reserved),
       taken: toNumber(r.taken),
@@ -195,6 +192,22 @@ export async function fetchAdminOutingsOverview(): Promise<AdminOutingsOverview>
   const { data, error } = await db.rpc("admin_outings_overview", { p_limit: 200 });
   if (error) throw error;
   return normalizeOverview(data);
+}
+
+export interface AdminOutingCity { city: string; reach: number; active: number }
+
+/** Lot SORT15 : où l'alerte préviendrait le plus de monde à 15 km, et combien sont venus ce mois-ci. */
+export async function fetchAdminOutingCities(): Promise<AdminOutingCity[]> {
+  const { data, error } = await db.rpc("admin_outing_cities", { p_limit: 6 });
+  if (error) throw error;
+  return ((data ?? []) as Record<string, unknown>[]).map((r) => ({ city: String(r.city ?? ""), reach: toNumber(r.reach), active: toNumber(r.active) }));
+}
+
+/** Inscrit le geste et ferme l'alerte de la sortie. */
+export async function logOutingGesture(outingId: string, kind: "organizer_written" | "shared"): Promise<boolean> {
+  const { error } = await db.rpc("admin_log_outing_gesture", { p_outing: outingId, p_kind: kind });
+  if (error) console.error("admin_log_outing_gesture:", error);
+  return !error;
 }
 
 export async function setAdminOutingHidden(outingId: string, hidden: boolean): Promise<{ ok: boolean }> {

@@ -9,6 +9,7 @@ import { Link, useNavigate } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useAuth } from "@/contexts/AuthContext";
 import { arrivalUrl } from "@/lib/arrival";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { initialDoor, type ArrivalDoor } from "@/lib/arrivalDoors";
 import { useArrivalNearby } from "@/hooks/useArrivalNearby";
 import { ArrivalDoors, useArrivalWishes } from "@/components/arrival/ArrivalDoors";
@@ -27,7 +28,7 @@ const ArriveeEntraide = () => {
   useArrivalViewed("E1", !!user);
 
   if (!user || !wishes) return null;
-  const name = user.firstName;
+  const name = formatFirstName(user.firstName);
   const leave = (to: string) => { trackArrival("completed", "E1"); navigate(to); };
 
   return (

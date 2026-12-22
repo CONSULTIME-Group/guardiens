@@ -190,7 +190,7 @@ const ReportButton = ({
           className={`inline-flex items-center gap-2 min-h-[44px] w-full px-1 text-[13px] text-slate-500 underline underline-offset-4 hover:text-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md ${className || ""}`}
         >
           <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Signaler ce profil
+          Signaler {config.label}
         </button>
       ) : (
         <button

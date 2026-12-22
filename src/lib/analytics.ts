@@ -30,6 +30,7 @@ export type EventType =
   | "outing_joined"
   | "outing_left"
   | "outing_link_shared"
+  | "outing_directions_clicked"        // Lot SORT15 : « Itinéraire » vers le lieu choisi
   | "outing_attendee_removed"
   | "outing_cancelled"
   | "outing_updated"
@@ -436,6 +437,7 @@ export type EventType =
   | "keys_tour_end_clicked"                     // Lot LANC1 : bouton de fin de visite (metadata.target)
   | "keys_profile_cards_set"                    // Lot CLE4b : cartes choisies pour le profil (nombre)
   | "walk_share_opened"                         // Lot CLE5b2a : ouverture de « Partager une balade » (source guide ou review_thanks)
+  | "walk_share_form_shown"                     // Lot BAL1 : formulaire de balade affiché (metadata.source : recompenses, guide, garde, correction)
   | "walk_shared"                               // Lot CLE5b2a : balade envoyée en relecture
   | "walk_thanked"                              // Lot CLE5b2a : « Merci pour la balade »
   | "fiche2_conversation_opened"                // Lot FICHE2 : « Relire mon message », « Écrire à {prénom} » (metadata.state)

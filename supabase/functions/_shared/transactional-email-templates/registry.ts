@@ -117,6 +117,7 @@ import { template as entraideLigneHelpsWith } from './entraide-ligne-helps-with.
 import { template as entraideLigneRelance } from './entraide-ligne-relance.tsx'
 import { template as lettreMembresNovembre } from './lettre-membres-novembre.tsx'
 import { template as lancementLesCles } from './lancement-les-cles.tsx'
+import { template as enquetePremiersMembres } from './enquete-premiers-membres.tsx'
 import { template as ownerNoel2026 } from './owner-noel-2026.tsx'
 import { template as ownerNoelV3Pret } from './owner-noel-v3-pret.tsx'
 import { template as ownerNoelV3Photo } from './owner-noel-v3-photo.tsx'
@@ -252,6 +253,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'entraide-ligne-relance': entraideLigneRelance,
   'lettre-membres-novembre': lettreMembresNovembre,
   'lancement-les-cles': lancementLesCles,
+  'enquete-premiers-membres': enquetePremiersMembres,
   'owner-noel-2026': ownerNoel2026,
   'owner-noel-v3-pret': ownerNoelV3Pret,
   'owner-noel-v3-photo': ownerNoelV3Photo,

@@ -39,7 +39,9 @@ import { trackEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { formatCityLabel } from "@/lib/cityLabel";
-import { OUTING_HOUR_CHIPS, outingNearbyCopy, useNearbyMembersCount, weekendChips } from "@/lib/nearbyMembers";
+import OutingPlaceField from "@/components/outings/OutingPlaceField";
+import { useOutingReach } from "@/hooks/useOutingReach";
+import { OUTING_HOUR_CHIPS, outingNearbyCopy, weekendChips } from "@/lib/nearbyMembers";
 
 const chip = (on: boolean) =>
   `min-h-11 rounded-full border px-3.5 py-2 text-sm ${on ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-card font-medium text-foreground"}`;
@@ -71,7 +73,9 @@ const SortieCreate = () => {
   const weekend = useRef(weekendChips()).current;
   const [otherDay, setOtherDay] = useState(false);
   const [otherTime, setOtherTime] = useState(false);
-  const nearby = useNearbyMembersCount(profile?.latitude, profile?.longitude);
+  const home = typeof profile?.latitude === "number" && typeof profile?.longitude === "number" ? { lat: profile.latitude, lng: profile.longitude } : null;
+  // Lot SORT15 : le compte suit le lieu choisi, et lit la même règle que l'alerte.
+  const nearby = useOutingReach(draft, profile);
   const lastField = useRef<string | null>(null);
   const published = useRef(false);
   const abandonSent = useRef(false);
@@ -140,13 +144,17 @@ const SortieCreate = () => {
   const showDateInput = otherDay || (!!draft.date && !dayIsChip);
   const showTimeInput = otherTime || (!!draft.time && !timeIsChip);
   const profileCity = formatCityLabel(profile?.city);
-  const nearbyCopy = !editing && nearby !== null ? outingNearbyCopy(nearby, profileCity) : null;
+  const nearbyCopy = !editing && nearby !== null ? outingNearbyCopy(nearby.members, draft.placeKind === "public" ? formatCityLabel(draft.city) || profileCity : profileCity, nearby.radiusKm) : null;
   const openSeats = Math.max(1, draft.capacity - draft.reserved);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting || !user) return;
     const found = outingDraftErrors(draft);
+    // Lot SORT15 : un nom de lieu sans point ni commune laisse les membres chercher.
+    if (draft.placeKind === "public" && !found.placeLabel && draft.placeLat === null && !draft.city.trim()) {
+      found.placeLabel = "Choisissez un lieu dans la liste, ou touchez la carte.";
+    }
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
@@ -294,9 +302,14 @@ const SortieCreate = () => {
         <FieldError id="outing-placeKind-error" message={errors.placeKind} />
         {draft.placeKind && draft.placeKind !== "online" && (
           <div className="flex flex-col gap-3">
+            {draft.placeKind === "public" ? (
+              <OutingPlaceField draft={draft} home={home} error={errors.placeLabel} cityError={errors.city}
+                onChange={(patch) => { lastField.current = "place"; setDraft((d) => ({ ...d, ...patch })); }} />
+            ) : (
+              <>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="outing-placeLabel" className="text-sm font-semibold">{draft.placeKind === "home" ? "Votre quartier" : "Le lieu du rendez-vous"}</Label>
-              <Input id="outing-placeLabel" value={draft.placeLabel} maxLength={120} placeholder={draft.placeKind === "home" ? "Lyon 5e, Saint-Just" : "Parc de la Tête d'Or, entrée des Enfants du Rhône"}
+              <Label htmlFor="outing-placeLabel" className="text-sm font-semibold">Votre quartier</Label>
+              <Input id="outing-placeLabel" value={draft.placeLabel} maxLength={120} placeholder="Lyon 5e, Saint-Just"
                 onChange={(e) => set("placeLabel", e.target.value)} className="h-12 text-base" />
               <FieldError id="outing-placeLabel-error" message={errors.placeLabel} />
             </div>
@@ -311,6 +324,8 @@ const SortieCreate = () => {
               </div>
               <div className="col-span-2"><FieldError id="outing-city-error" message={errors.city} /></div>
             </div>
+              </>
+            )}
             <div className="flex gap-2" role="group" aria-label="Cadre">
               {([["indoor", "En intérieur"], ["outdoor", "En extérieur"]] as const).map(([value, label]) => (
                 <button key={value} type="button" aria-pressed={draft.setting === value} onClick={() => set("setting", draft.setting === value ? "" : value)} className={chip(draft.setting === value)}>{label}</button>

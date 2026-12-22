@@ -4,21 +4,27 @@
  * d'où le client non typé de ce seul fichier.
  */
 import { supabase } from "@/integrations/supabase/client";
-import type { OutingSource, PublicOuting } from "@/lib/outings";
+import { outingTitle, type OutingSource, type PublicOuting } from "@/lib/outings";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
 
 const LIST_LIMIT = 60;
 
+const numberOrNull = (v: unknown): number | null => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
+
 function normalize(row: Record<string, unknown>): PublicOuting {
   return {
     ...(row as unknown as PublicOuting),
+    title: outingTitle(row.title),
     capacity: Number(row.capacity),
     reserved: Number(row.reserved),
     taken: Number(row.taken),
     participation_eur: row.participation_eur === null || row.participation_eur === undefined ? null : Number(row.participation_eur),
     organizer_identity_verified: row.organizer_identity_verified === true,
+    place_lat: numberOrNull(row.place_lat),
+    place_lng: numberOrNull(row.place_lng),
+    place_exact: row.place_exact === true,
   };
 }
 
@@ -91,6 +97,13 @@ export async function createOuting(row: Record<string, unknown>): Promise<{ slug
   const { data, error } = await db.from("outings").insert(row).select("slug").single();
   if (error) return { slug: null, error: error.message, hint: error.hint ?? null };
   return { slug: (data as { slug: string }).slug, error: null, hint: null };
+}
+
+/** Lot SORT15 : membres que l'alerte préviendrait pour une sortie posée ici. */
+export async function fetchOutingReach(lat: number | null, lng: number | null, postalCode: string): Promise<{ members: number; radiusKm: number } | null> {
+  const { data, error } = await db.rpc("outing_reach", { p_lat: lat, p_lng: lng, p_postal: postalCode });
+  if (error || !data) return null;
+  return { members: Number(data.members) || 0, radiusKm: Number(data.radius_km) || 15 };
 }
 
 // ── Lot SORT4 : alerte « nouvelle sortie » ──

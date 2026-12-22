@@ -16,6 +16,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { startCronRun, type CronRun } from "../_shared/cron-run-log.ts";
 import { requireAdminOrServiceRole } from "../_shared/require-admin.ts";
 import { createReminderSlot } from "../_shared/reminder-daily-slot.ts";
+import { fetchApplicationMessage, fetchPersonCard } from "../_shared/person-card.ts";
 import {
   readFlag, REL1_FLAG_SILENT, runOwnerSilentSweep, runSecondNudgeSweep, type SendRequest,
 } from "../_shared/rel1-sweeps.ts";
@@ -126,6 +127,12 @@ async function sendReminderEmail(params: {
     console.error("[nudge-owner-pending-application] token issue failed", e);
   }
 
+  // Lot REL6 : portrait, ville et extrait de la candidature (lecture facultative).
+  const [person, applicationMessage] = await Promise.all([
+    fetchPersonCard(serviceClient, app.sitter_id, app.owner_id),
+    fetchApplicationMessage(serviceClient, app.application_id),
+  ]);
+
   // Envoi via send-transactional-email : cap, suppression, opt-out, en-tetes
   // List-Unsubscribe, pied de page tokenise et journalisation centralises.
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -145,6 +152,10 @@ async function sendReminderEmail(params: {
         ownerFirstName: app.owner_first_name || "",
         sitterFirstName: app.sitter_first_name || "",
         sitTitle: app.sit_title,
+        sitterAvatarUrl: person.avatarUrl,
+        sitterCity: person.city,
+        sitterDistanceKm: person.distanceKm,
+        applicationExcerpt: applicationMessage,
         daysSince,
         daysUntilStart,
         ctaUrl,
@@ -236,6 +247,9 @@ async function sendStalledDiscussionEmail(params: {
     console.error("[nudge-owner-pending-application] stalled token issue failed", e);
   }
 
+  // Lot REL6 : portrait et ville du gardien (lecture facultative).
+  const person = await fetchPersonCard(serviceClient, disc.sitter_id, disc.owner_id);
+
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
@@ -253,6 +267,9 @@ async function sendStalledDiscussionEmail(params: {
         ownerFirstName: disc.owner_first_name || "",
         sitterFirstName: disc.sitter_first_name || "",
         sitTitle: disc.sit_title,
+        sitterAvatarUrl: person.avatarUrl,
+        sitterCity: person.city,
+        sitterDistanceKm: person.distanceKm,
         daysSince,
         msgCount: disc.msg_count,
         ctaUrl,

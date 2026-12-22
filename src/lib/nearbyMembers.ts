@@ -44,25 +44,27 @@ export interface NearbyCopy {
 const membres = (n: number) => `${n} ${n > 1 ? "membres" : "membre"}`;
 const habitent = (n: number) => (n > 1 ? "habitent" : "habite");
 
-/** Textes du bloc « Qui recevra votre sortie », selon le nombre de membres proches. */
-export function outingNearbyCopy(count: number, city: string): NearbyCopy {
+/**
+ * Textes du bloc « Qui recevra votre sortie ». Lot SORT15 : le compte est celui
+ * des membres que l'alerte prévient vraiment (outing_reach), à 15 ou 30 km.
+ */
+export function outingNearbyCopy(count: number, city: string, radiusKm: number): NearbyCopy {
   const where = city ? `de ${city}` : "de chez vous";
   if (count >= NEARBY_DENSE_MIN) {
     return {
       dense: true,
       figure: membres(count),
-      title: `${habitent(count)} à moins de ${NEARBY_MEMBERS_RADIUS_KM} km ${where}.`,
-      body: "Ceux qui suivent les sorties la reçoivent dès sa publication. Vous recevez aussi son lien, à envoyer à vos proches : ils prennent leur place gratuitement.",
-      footer: `${membres(count)} à moins de ${NEARBY_MEMBERS_RADIUS_KM} km`,
+      title: `à moins de ${radiusKm} km ${where} recevront votre sortie par email.`,
+      body: "Vous recevez aussi son lien, à envoyer à vos proches : ils prennent leur place gratuitement.",
+      footer: `${membres(count)} à moins de ${radiusKm} km ${count > 1 ? "recevront" : "recevra"} votre sortie`,
     };
   }
-  const near = city ? `près de ${city}` : "près de chez vous";
-  const people = count === 0 ? "" : ` : ${membres(count)} ${habitent(count)} à moins de ${NEARBY_MEMBERS_RADIUS_KM} km`;
+  const people = count === 0 ? "" : `${membres(count)} à moins de ${radiusKm} km ${count > 1 ? "recevront" : "recevra"} votre sortie. `;
   return {
     dense: false,
     figure: null,
     title: "Votre sortie peut lancer le mouvement",
-    body: `Guardiens démarre ${near}${people}. Dès la publication, vous recevez le lien de votre sortie : envoyez-le à vos proches et voisins, ils prennent leur place gratuitement.`,
+    body: `${people}Dès la publication, vous recevez son lien : envoyez-le à vos proches et voisins, ils prennent leur place gratuitement.`,
     footer: "Vous recevez son lien à partager",
   };
 }

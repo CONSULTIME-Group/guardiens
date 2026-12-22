@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminOutings } from "@/app/route-kit";
+import { Navigate } from "@/app/route-kit";
 
+// Lot SORT15 : les sorties sont un onglet de la page Entraide & sorties.
 export const Route = createFileRoute("/_admin/admin/sorties/")({
-  component: AdminOutings,
+  component: () => (
+    <Navigate to="/admin/small-missions?tab=sorties" replace />
+  ),
 });

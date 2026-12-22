@@ -2969,6 +2969,148 @@
           "sql": "SELECT position('admin_gesture_return_at' IN pg_get_functiondef('public.admin_signals_snooze_after_gesture()'::regprocedure)) > 0 AND position('ann8_retour_la_veille' IN pg_get_functiondef('public.admin_signals_respect_snooze()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0244_ent8_suivi_entraide.sql",
+      "description": "ENT8 : suivi des besoins d'entraide, memoire des gestes, personnes qui restent a prevenir, alerte reparee",
+      "checks": [
+        {
+          "name": "suivi_des_besoins",
+          "sql": "SELECT to_regprocedure('public.admin_missions_follow(uuid[])') IS NOT NULL AND to_regprocedure('public.admin_log_mission_gesture(uuid,text,uuid[])') IS NOT NULL AND to_regprocedure('public.mission_helpers_left(uuid)') IS NOT NULL AS ok"
+        },
+        {
+          "name": "suivi_ferme_a_anon",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_missions_follow(uuid[])','EXECUTE') AND NOT has_function_privilege('anon','public.admin_log_mission_gesture(uuid,text,uuid[])','EXECUTE') AND NOT has_function_privilege('authenticated','public.mission_helpers_left(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "gestes_en_lecture_admin",
+          "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_mission_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_mission_gestures'::regclass"
+        },
+        {
+          "name": "alerte_sur_les_personnes_restantes",
+          "sql": "SELECT position('mission_helpers_left' IN pg_get_functiondef('public.detect_missions_without_audience()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "date_du_besoin",
+          "sql": "SELECT position('ent8_date_du_besoin' IN pg_get_functiondef('public.admin_signal_sit_start(text,uuid,jsonb)'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0161_ent8_suivi_entraide.sql",
+      "description": "Copie de registre de 0244_ent8_suivi_entraide.sql (appliquee par l'agent Lovable le 22/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "suivi_des_besoins",
+          "sql": "SELECT to_regprocedure('public.admin_missions_follow(uuid[])') IS NOT NULL AND to_regprocedure('public.admin_log_mission_gesture(uuid,text,uuid[])') IS NOT NULL AND to_regprocedure('public.mission_helpers_left(uuid)') IS NOT NULL AS ok"
+        },
+        {
+          "name": "suivi_ferme_a_anon",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_missions_follow(uuid[])','EXECUTE') AND NOT has_function_privilege('anon','public.admin_log_mission_gesture(uuid,text,uuid[])','EXECUTE') AND NOT has_function_privilege('authenticated','public.mission_helpers_left(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "gestes_en_lecture_admin",
+          "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_mission_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_mission_gestures'::regclass"
+        },
+        {
+          "name": "alerte_sur_les_personnes_restantes",
+          "sql": "SELECT position('mission_helpers_left' IN pg_get_functiondef('public.detect_missions_without_audience()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "date_du_besoin",
+          "sql": "SELECT position('ent8_date_du_besoin' IN pg_get_functiondef('public.admin_signal_sit_start(text,uuid,jsonb)'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0245_sort15_sorties.sql",
+      "description": "SORT15 : lieu d'une sortie sur la carte, alerte a 15 ou 30 km, emails a l'organisateur, suivi admin",
+      "checks": [
+        {
+          "name": "vue_avec_lieu",
+          "sql": "SELECT count(*) = 3 AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_outings' AND column_name IN ('place_lat', 'place_lng', 'place_exact')"
+        },
+        {
+          "name": "domicile_arrondi",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.public_outings v WHERE NOT v.place_exact AND v.place_lat IS NOT NULL AND (v.place_lat <> round(v.place_lat, 2) OR v.place_lng <> round(v.place_lng, 2))) AND NOT EXISTS (SELECT 1 FROM public.outings o WHERE o.place_exact AND o.place_kind <> 'public') AS ok"
+        },
+        {
+          "name": "point_pose_par_declencheur",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.outings'::regclass AND tgname = 'trg_outings_place_point' AND tgenabled <> 'D') AS ok"
+        },
+        {
+          "name": "alerte_et_compte_meme_regle",
+          "sql": "SELECT position('outing_alert_audience' IN pg_get_functiondef('public.outing_alert_recipients(uuid,timestamptz)'::regprocedure)) > 0 AND position('outing_alert_audience' IN pg_get_functiondef('public.outing_reach(numeric,numeric,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "destinataires_fermes",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.outing_alert_audience(numeric,numeric,text,uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.outing_reach(numeric,numeric,text)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_outing_cities(integer)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_log_outing_gesture(uuid,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "organisateur_prevenu",
+          "sql": "SELECT position('sort15_organisateur_prevenu' IN pg_get_functiondef('public.outing_email_enqueue(text,uuid,uuid,text,text)'::regprocedure)) > 0 AND position('sort15_organisateur_prevenu' IN pg_get_functiondef('public.outing_email_on_attendee()'::regprocedure)) > 0 AND position('sort15_suivi_horaire' IN pg_get_functiondef('public.outing_enqueue_reminders(timestamptz)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "gestes_en_lecture_admin",
+          "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_outing_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_outing_gestures'::regclass"
+        }
+      ]
+    },
+    {
+      "migration": "0162_sort15_sorties.sql",
+      "description": "Copie de registre de 0245_sort15_sorties.sql (appliquee par l'agent Lovable le 22/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "vue_avec_lieu",
+          "sql": "SELECT count(*) = 3 AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_outings' AND column_name IN ('place_lat', 'place_lng', 'place_exact')"
+        },
+        {
+          "name": "domicile_arrondi",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.public_outings v WHERE NOT v.place_exact AND v.place_lat IS NOT NULL AND (v.place_lat <> round(v.place_lat, 2) OR v.place_lng <> round(v.place_lng, 2))) AND NOT EXISTS (SELECT 1 FROM public.outings o WHERE o.place_exact AND o.place_kind <> 'public') AS ok"
+        },
+        {
+          "name": "point_pose_par_declencheur",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.outings'::regclass AND tgname = 'trg_outings_place_point' AND tgenabled <> 'D') AS ok"
+        },
+        {
+          "name": "alerte_et_compte_meme_regle",
+          "sql": "SELECT position('outing_alert_audience' IN pg_get_functiondef('public.outing_alert_recipients(uuid,timestamptz)'::regprocedure)) > 0 AND position('outing_alert_audience' IN pg_get_functiondef('public.outing_reach(numeric,numeric,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "destinataires_fermes",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.outing_alert_audience(numeric,numeric,text,uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.outing_reach(numeric,numeric,text)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_outing_cities(integer)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_log_outing_gesture(uuid,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "organisateur_prevenu",
+          "sql": "SELECT position('sort15_organisateur_prevenu' IN pg_get_functiondef('public.outing_email_enqueue(text,uuid,uuid,text,text)'::regprocedure)) > 0 AND position('sort15_organisateur_prevenu' IN pg_get_functiondef('public.outing_email_on_attendee()'::regprocedure)) > 0 AND position('sort15_suivi_horaire' IN pg_get_functiondef('public.outing_enqueue_reminders(timestamptz)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "gestes_en_lecture_admin",
+          "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_outing_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_outing_gestures'::regclass"
+        }
+      ]
+    },
+    {
+      "migration": "0246_bal2_balades.sql",
+      "description": "Lot BAL2 : balades a relire dans la file, onglet Balades, lien de precision, une ville par bassin",
+      "checks": [
+        {
+          "name": "file_balades",
+          "sql": "SELECT position('bal2_balades_a_relire' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AND position('errorsOld' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "onglet_reserve_equipe",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_walks_overview()','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_walks_overview()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "precision_chien",
+          "sql": "SELECT position('/balades/partager?chien=' IN pg_get_functiondef('public.walk_review(uuid,text,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "un_bassin_une_ville",
+          "sql": "SELECT position('bal2_un_bassin_une_ville' IN pg_get_functiondef('public.admin_outing_cities(integer)'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

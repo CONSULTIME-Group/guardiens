@@ -147,6 +147,8 @@ const PRODUCT: ReadonlyArray<string> = [
   'lettre-membres-novembre',
   // Annonce de « Les clés » (lot CLE7b), une fois, sur accord de Jérémie
   'lancement-les-cles',
+  // Annonce de l'enquête des premiers membres (lot ENQ2), une fois, sur accord de Jérémie
+  'enquete-premiers-membres',
   // Campagne saisonnière propriétaires (lot N3)
   'owner-noel-2026',
   // Email de Noël v3 (lot V1)

@@ -10,7 +10,10 @@
 //    laisser un retour. L'email de nudge feedback est laissé au cron dédié.
 //
 // 2) AUTO-CLOSE : les missions BESOIN 'open' dormantes passent en 'cancelled'
-//    selon les mêmes règles qu'avant. Les OFFRES ne périment jamais par date.
+//    selon les mêmes règles qu'avant.
+//
+// Lot ENT8 : une OFFRE se clôt aussi quand sa date de fin est passée (Désertines,
+// ouverte depuis août). Sans date de fin, elle reste en ligne sans limite.
 //
 // Body accepté : { dry_run?: boolean, mission_id?: string }
 import { createClient } from 'npm:@supabase/supabase-js@2.45.0'
@@ -54,13 +57,13 @@ Deno.serve(async (req) => {
     const { data: acceptedCandidates } = await admin
       .from('small_missions')
       .select('id, user_id, title, mission_type, date_needed, end_date, status')
-      .eq('mission_type', 'besoin')
       .in('status', ['open', 'in_progress'])
+      .or('mission_type.eq.besoin,end_date.not.is.null')
       .limit(500)
 
     let completedCount = 0
     const completeErrors: Array<{ mission_id: string; reason: string }> = []
-    const toComplete: Array<{ id: string; user_id: string; title: string; helper_id: string }> = []
+    const toComplete: Array<{ id: string; user_id: string; title: string; helper_id: string; offer: boolean; notify: boolean }> = []
 
     for (const m of (acceptedCandidates ?? [])) {
       if (body.mission_id && m.id !== body.mission_id) continue
@@ -93,6 +96,9 @@ Deno.serve(async (req) => {
         user_id: m.user_id,
         title: m.title || 'Votre coup de main',
         helper_id: acc.responder_id,
+        offer: m.mission_type === 'offre',
+        // Un coup de main fini depuis plus d'un mois se range sans déranger personne.
+        notify: !m.end_date || m.end_date >= new Date(now.getTime() - 30 * 86400_000).toISOString().slice(0, 10),
       })
     }
 
@@ -105,6 +111,7 @@ Deno.serve(async (req) => {
           .in('status', ['open', 'in_progress'])
         if (updErr) { completeErrors.push({ mission_id: m.id, reason: updErr.message }); continue }
         completedCount++
+        if (!m.notify) continue
 
         // Notifications idempotentes (une par couple mission_id + type)
         try {
@@ -120,7 +127,9 @@ Deno.serve(async (req) => {
               user_id: m.user_id,
               type: 'mission_auto_completed',
               title: 'Votre coup de main est terminé',
-              body: `« ${m.title} » vient d'être marqué comme terminé. Prenez un instant pour laisser un retour à la personne qui vous a aidé.`,
+              body: m.offer
+                ? `« ${m.title} » vient d'être marqué comme terminé. Merci pour votre aide.`
+                : `« ${m.title} » vient d'être marqué comme terminé. Prenez un instant pour laisser un retour à la personne qui vous a aidé.`,
               link: `/petites-missions/${m.id}`,
               actor_name: 'Système',
             })
@@ -137,8 +146,10 @@ Deno.serve(async (req) => {
             await admin.from('notifications').insert({
               user_id: m.helper_id,
               type: 'mission_auto_completed',
-              title: 'Mission terminée, merci pour votre aide',
-              body: `Le coup de main « ${m.title} » vient de se clore. Vous recevrez peut-être un mot de remerciement, et la personne peut vous décerner un écusson.`,
+              title: m.offer ? 'Votre coup de main est terminé' : 'Mission terminée, merci pour votre aide',
+              body: m.offer
+                ? `« ${m.title} » vient d'être marqué comme terminé. Prenez un instant pour laisser un retour à la personne qui vous a aidé.`
+                : `Le coup de main « ${m.title} » vient de se clore. Vous recevrez peut-être un mot de remerciement, et la personne peut vous décerner un écusson.`,
               link: `/petites-missions/${m.id}`,
               actor_name: 'Système',
             })
@@ -168,7 +179,7 @@ Deno.serve(async (req) => {
     const toClose: Array<{ id: string; user_id: string; title: string; ageDays: number; reason: string }> = []
 
     for (const m of filtered) {
-      if (m.mission_type === 'offre') continue
+      if (m.mission_type === 'offre' && !(m.end_date && m.end_date < today)) continue
 
       const ageDays = Math.floor((now.getTime() - new Date(m.created_at).getTime()) / 86400_000)
       const push = (reason: string) => toClose.push({

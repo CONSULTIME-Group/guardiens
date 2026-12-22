@@ -65,6 +65,8 @@ export interface AlmostReadyDeps {
   departureHeld: (ownerId: string) => Promise<boolean>
   /** Adresses déjà servies par la relance de brouillon dans ce passage. */
   alreadyServed?: ReadonlySet<string>
+  /** Lot REL7 : gardiens à proximité du propriétaire (visages avec photo). Lecture facultative. */
+  loadNearby?: (draft: AlmostReadyDraft) => Promise<{ count: number; label: string | null; cards: unknown[] } | null>
 }
 
 export async function runAlmostReadySweep(deps: AlmostReadyDeps) {
@@ -93,6 +95,9 @@ export async function runAlmostReadySweep(deps: AlmostReadyDeps) {
     if (attempted >= REL1_MAX_PER_RUN) break
     try {
       const missing = await deps.loadMissing(draft)
+      // Une lecture en échec laisse partir l'email sans les visages.
+      let near: { count: number; label: string | null; cards: unknown[] } | null = null
+      try { near = deps.loadNearby ? await deps.loadNearby(draft) : null } catch { near = null }
       attempted += 1
       const { outcome } = await deps.send({
         templateName: ALMOST_READY_TEMPLATE,
@@ -103,6 +108,7 @@ export async function runAlmostReadySweep(deps: AlmostReadyDeps) {
           firstName: draft.owner_first_name ?? '', sitId: draft.id, title: draft.title ?? '', city: draft.city ?? '',
           startDate: draft.start_date, endDate: draft.end_date,
           missingItems: missing, resumeUrl: deps.resumeUrl(draft.id, missing),
+          ...(near ? { nearbySittersCount: near.count, nearbySittersLabel: near.label, top_3_sitters: near.cards } : {}),
         },
       })
       if (outcome === 'sent') sent += 1

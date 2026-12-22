@@ -25,7 +25,8 @@ describe("lot 2, enchaînements", () => {
   });
   it("propriétaire : G3 vers N1 sans coup de main, N1 vers l'annonce", () => {
     expect(afterG3({ flow: "owner", sit: "s1" })).toBe("/arrivee/application?flow=owner&sit=s1");
-    expect(afterN1({ flow: "owner", sit: "s1" })).toBe("/sits/s1");
+    // Lot BAL2 : « Racontez la journée » avant l'annonce.
+    expect(afterN1({ flow: "owner", sit: "s1" })).toBe("/sits/s1/raconter?next=%2Fsits%2Fs1");
     expect(afterN1({ flow: "owner" })).toBe("/dashboard");
   });
 });

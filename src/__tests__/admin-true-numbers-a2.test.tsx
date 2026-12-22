@@ -111,7 +111,7 @@ describe("menu admin : un seul élément actif", () => {
     expect(actives("/admin/emails", "")).toEqual(["Santé email"]);
   });
   it("Entraide reste active sur l'onglet Projets", () => {
-    expect(actives("/admin/small-missions", "?tab=projets")).toEqual(["Entraide"]);
+    expect(actives("/admin/small-missions", "?tab=projets")).toEqual(["Entraide & sorties"]);
   });
 });
 
