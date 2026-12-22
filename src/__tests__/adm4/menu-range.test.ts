@@ -46,7 +46,8 @@ describe("Menu rangé", () => {
     for (const to of removed) expect(all, to).not.toContain(to);
     // Lot SORT15 : « Sorties » rejoint Entraide, une entrée de moins.
     // Lot BAL2 : « Balades » devient un onglet d'Entraide & sorties.
-    expect(all).toHaveLength(35);
+    // Lot ENQ4 : « Enquête » (résultats de l'enquête des premiers membres) s'ajoute aux outils.
+    expect(all).toHaveLength(36);
   });
 
   it("chaque entrée du menu correspond à une route", () => {

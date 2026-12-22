@@ -91,6 +91,8 @@ jobs:
         run: npm run test:sql:fin4
       - name: Chaîne SQL VID1 (appels vidéo)
         run: npm run test:sql:vid1
+      - name: Formulaire public de l'enquête (ENQ4)
+        run: npm run test:sql:enq4
       - name: Aucun DELETE ni UPDATE sans WHERE dans une fonction
         run: node scripts/test-no-unbounded-dml.mjs
       - name: Onglet Leads de Trafic, lot TRF2 (Postgres local)
