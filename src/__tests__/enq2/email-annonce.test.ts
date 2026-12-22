@@ -46,7 +46,11 @@ describe("ENQ2, envoi", () => {
       expect(block, line).toContain(line);
     }
     const fn = read(`${F}/send-mass-email/index.ts`);
-    expect(fn).toContain("filters.seen_within_days");
+    // Lot ENQ2b : le filtre vit dans la requête. Posé après coup sur les lignes
+    // (réduites à id, email, prénom), il écartait tout le monde : 0 destinataire vu en ligne le 22/12.
+    expect(fn).toContain('query = query.gte("last_seen_at", new Date(Date.now() - filters.seen_within_days * 86400000).toISOString());');
+    expect(fn.indexOf('query.gte("last_seen_at"')).toBeLessThan(fn.indexOf("const all: { id: string; email: string; first_name: string | null }[] = [];"));
+    expect(fn).not.toContain("(p as { last_seen_at");
     expect(fn).toContain('.from("member_survey_runs")');
     expect(fn).toContain("memberCount: enqueteMemberCount");
   });
