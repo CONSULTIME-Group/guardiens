@@ -1,9 +1,9 @@
 /**
- * ProximityCampaignCard, envoi ciblé d'une annonce d'entraide de proximité.
+ * ProximityCampaignCard, envoi ciblé d'un projet participatif aux inscrits du coin
+ * (les besoins d'entraide passent par MakeKnownDialog depuis le lot ENT8).
  *
- * Flux : saisie mission_id + rayon, "Prévisualiser" (compte + liste), puis clic
- * explicite "Envoyer" pour déclencher l'edge function send-mass-email-proximity.
- * Aucun envoi n'a jamais lieu sans clic sur "Envoyer" après aperçu.
+ * Flux : rayon, "Prévisualiser" (compte + liste), puis clic explicite "Envoyer"
+ * pour déclencher send-mass-email-proximity. Aucun envoi sans aperçu.
  */
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,7 +36,6 @@ interface PreviewRecipient {
   first_name: string;
   city: string;
   distance_km: number;
-  email: string;
 }
 interface PreviewData {
   count: number;
@@ -54,12 +53,10 @@ interface PreviewData {
   truncated: boolean;
 }
 
-// Pré-remplissage par défaut : offre de Béryl.
-const DEFAULT_MISSION_ID = "eeaf2091-e5db-49b8-9402-2513abf316db";
 const DEFAULT_RADIUS = 50;
 
 interface ProximityCampaignCardProps {
-  initialMissionId?: string;
+  initialMissionId: string;
   initialRadiusKm?: number;
   /** Lance l'aperçu automatiquement au montage (utilisé pour les ouvertures pré-remplies). */
   autoPreview?: boolean;
@@ -75,8 +72,8 @@ const ProximityCampaignCard = ({
   autoPreview = false,
   hideHeader = false,
   maxRadiusKm = 500,
-}: ProximityCampaignCardProps = {}) => {
-  const [missionId, setMissionId] = useState(initialMissionId ?? DEFAULT_MISSION_ID);
+}: ProximityCampaignCardProps) => {
+  const missionId = initialMissionId;
   const [radiusKm, setRadiusKm] = useState<number>(Math.min(initialRadiusKm ?? DEFAULT_RADIUS, maxRadiusKm));
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -88,10 +85,6 @@ const ProximityCampaignCard = ({
   const previewSeq = useRef(0);
 
   const handlePreview = async () => {
-    if (!missionId.trim()) {
-      toast.error("Renseignez un mission_id");
-      return;
-    }
     const seq = ++previewSeq.current;
     setLoading(true);
     setPreview(null);
@@ -99,7 +92,7 @@ const ProximityCampaignCard = ({
       const { data, error } = await supabase.functions.invoke(
         "send-mass-email-proximity",
         {
-          body: { mode: "preview", mission_id: missionId.trim(), radius_km: radiusKm },
+          body: { mode: "preview", mission_id: missionId, radius_km: radiusKm },
         },
       );
       if (error) throw error;
@@ -123,7 +116,7 @@ const ProximityCampaignCard = ({
         {
           body: {
             mode: "send",
-            mission_id: missionId.trim(),
+            mission_id: missionId,
             radius_km: radiusKm,
             expected_count: preview.count,
           },
@@ -172,7 +165,6 @@ const ProximityCampaignCard = ({
   const autoPreviewRef = useRef(false);
   useEffect(() => {
     if (!autoPreview || autoPreviewRef.current) return;
-    if (!missionId.trim()) return;
     autoPreviewRef.current = true;
     void handlePreview();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -200,19 +192,7 @@ const ProximityCampaignCard = ({
         </CardHeader>
       )}
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr,140px,auto] gap-3 items-end">
-          <div className="space-y-1.5">
-            <Label htmlFor="prox-mission-id">ID de la mission</Label>
-            <Input
-              id="prox-mission-id"
-              value={missionId}
-              onChange={(e) => {
-                setMissionId(e.target.value);
-                invalidatePreview();
-              }}
-              placeholder="uuid de la small_mission"
-            />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-[140px,auto] gap-3 items-end">
           <div className="space-y-1.5">
             <Label htmlFor="prox-radius">Rayon (km)</Label>
             <Input
@@ -289,16 +269,14 @@ const ProximityCampaignCard = ({
                         <TableHead>Prénom</TableHead>
                         <TableHead>Ville</TableHead>
                         <TableHead className="text-right">Distance</TableHead>
-                        <TableHead>Email</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {preview.recipients.map((r) => (
-                        <TableRow key={r.email}>
+                      {preview.recipients.map((r, i) => (
+                        <TableRow key={i}>
                           <TableCell className="text-xs">{r.first_name || "(sans prénom)"}</TableCell>
                           <TableCell className="text-xs">{r.city || "·"}</TableCell>
                           <TableCell className="text-xs text-right">{r.distance_km} km</TableCell>
-                          <TableCell className="text-xs font-mono">{r.email}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

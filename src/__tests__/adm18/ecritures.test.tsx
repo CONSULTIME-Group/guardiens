@@ -30,7 +30,7 @@ describe("ADM18, journal commun", () => {
     const { logAdminMessageFailure } = await import("@/lib/admin/adminMessageFailure");
     await logAdminMessageFailure("u-1", "Bonjour", "boom");
     expect(inserts[0]).toEqual({ table: "rpc:admin_log_message_failure", row: { p_target_user_id: "u-1", p_content: "Bonjour", p_error_message: "boom" } });
-    expect(src("src/pages/admin/AdminSmallMissions.tsx")).toContain("logAdminMessageFailure(mission.user_id, content, error.message)");
+    expect(src("src/pages/admin/_components/users/WriteToMemberDialog.tsx")).toContain("logAdminMessageFailure(target.userId, body.trim(), error.message)");
     expect(src("src/pages/admin/_components/associations/VolunteersTab.tsx")).toContain("logAdminMessageFailure(contact.user_id, content, error.message)");
   });
 

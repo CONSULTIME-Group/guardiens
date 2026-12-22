@@ -9,9 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, RefreshCw, XCircle, Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { Download, RefreshCw } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { trackEvent } from "@/lib/analytics";
@@ -40,15 +38,6 @@ interface EmailStats {
   delivered: number;
   opened: number;
   clicked: number;
-}
-
-interface DormantMission {
-  id: string;
-  title: string;
-  city: string | null;
-  created_at: string;
-  user_id: string;
-  category: string;
 }
 
 interface AutoClosedMission {
@@ -134,12 +123,10 @@ const MutualAidDashboardTab = () => {
   });
   const [funnel, setFunnel] = useState<FunnelMetrics | null>(null);
   const [emailStats, setEmailStats] = useState<EmailStats[]>([]);
-  const [dormant, setDormant] = useState<DormantMission[]>([]);
   const [loadError, setLoadError] = useState(false);
   // Lot ADM17 (lot C PE1) : tunnel en échec dit, il ne disparaît plus.
   const [funnelError, setFunnelError] = useState(false);
   const [autoClosed, setAutoClosed] = useState<AutoClosedMission[]>([]);
-  const [closingId, setClosingId] = useState<string | null>(null);
   const seenRef = useRef(false);
 
   useEffect(() => {
@@ -156,8 +143,6 @@ const MutualAidDashboardTab = () => {
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
-    const dormantThreshold = new Date();
-    dormantThreshold.setDate(dormantThreshold.getDate() - 30);
 
     // Les projets participatifs sortent de l'entraide partout : ils ont leur
     // propre onglet d'administration et leurs propres indicateurs.
@@ -175,7 +160,6 @@ const MutualAidDashboardTab = () => {
       feedbacksRes,
       thanksRes,
       logsRes,
-      dormantRes,
       autoRes,
     ] = await Promise.all([
       supabase.from("small_missions").select("id", { count: "exact", head: true }).gte("created_at", start).neq("category", "projet" as any),
@@ -191,15 +175,6 @@ const MutualAidDashboardTab = () => {
         .select("id,template_name,status,message_id,delivered_at,open_count,click_count,created_at")
         .in("template_name", EMAIL_TEMPLATES.map((t) => t.key))
         .gte("created_at", start)
-        .order("id")
-        .range(f, t)),
-      all<any>((f, t) => supabase
-        .from("small_missions")
-        .select("id,title,city,created_at,user_id,category")
-        .eq("status", "open")
-        .neq("category", "projet" as any)
-        .lte("created_at", dormantThreshold.toISOString())
-        .order("created_at", { ascending: true })
         .order("id")
         .range(f, t)),
       // Lot A10 : seules les vraies clôtures automatiques, sans les migrations.
@@ -263,7 +238,6 @@ const MutualAidDashboardTab = () => {
     });
     setEmailStats(stats);
 
-    setDormant((dormantRes.data || []) as DormantMission[]);
     setAutoClosed((autoRes.data || []) as AutoClosedMission[]);
 
     // Funnel, s'appuie sur la RPC dédiée. Silencieux si erreur pour ne pas
@@ -290,41 +264,6 @@ const MutualAidDashboardTab = () => {
 
   useEffect(() => { void load(); }, [load]);
 
-  const closeManually = async (id: string) => {
-    setClosingId(id);
-    const { error } = await supabase
-      .from("small_missions")
-      .update({
-        status: "completed",
-        closed_at: new Date().toISOString(),
-        close_reason: "manual_admin",
-      } as any)
-      .eq("id", id);
-    setClosingId(null);
-    if (error) {
-      toast.error(`Fermeture impossible : ${error.message}`);
-      return;
-    }
-    // Lot A9 : la fermeture manuelle est tracée dans le journal d'audit.
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      const { error: logErr } = await supabase.from("admin_action_logs").insert({
-        admin_id: user.id, action: "small_mission_close_manual", target_type: "small_mission", target_id: id,
-      } as any);
-      if (logErr) console.error("admin_action_logs close", logErr);
-    }
-    toast.success("Mission fermée manuellement.");
-    setDormant((prev) => prev.filter((m) => m.id !== id));
-  };
-
-  const exportDormantCsv = () => {
-    const rows: string[][] = [
-      ["id", "title", "city", "category", "created_at", "user_id"],
-      ...dormant.map((m) => [m.id, m.title, m.city || "", m.category, m.created_at, m.user_id]),
-    ];
-    downloadCsv(`entraide-missions-dormantes-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-  };
-
   const exportAutoClosedCsv = () => {
     const rows: string[][] = [
       ["id", "title", "city", "category", "closed_at", "close_reason"],
@@ -340,7 +279,7 @@ const MutualAidDashboardTab = () => {
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h2 className="font-heading text-lg font-semibold">Pilotage entraide</h2>
-              <p className="text-sm text-muted-foreground">Cycle de vie des missions, engagement des emails et missions dormantes.</p>
+              <p className="text-sm text-muted-foreground">Les chiffres de l'entraide. Les besoins à suivre sont dans l'onglet Entraide.</p>
             </div>
             <div className="flex items-center gap-2">
               <Select value={range} onValueChange={(v) => setRange(v as Range)}>
@@ -440,65 +379,6 @@ const MutualAidDashboardTab = () => {
               ))}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="pt-6 space-y-3">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h3 className="font-heading text-base font-semibold">Missions dormantes</h3>
-              <p className="text-xs text-muted-foreground">Missions ouvertes depuis 30 jours ou plus.</p>
-            </div>
-            <Button size="sm" variant="outline" onClick={exportDormantCsv} disabled={dormant.length === 0}>
-              <Download className="h-3.5 w-3.5 mr-1" /> Exporter CSV
-            </Button>
-          </div>
-          {loadError ? (
-            <ErrorState detail="Missions dormantes" onRetry={() => void load()} />
-          ) : dormant.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">Aucune mission dormante. Bien joué.</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Titre</TableHead>
-                  <TableHead>Ville</TableHead>
-                  <TableHead>Catégorie</TableHead>
-                  <TableHead>Créée le</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {dormant.map((m) => (
-                  <TableRow key={m.id}>
-                    <TableCell className="font-medium max-w-[24rem]"><span className="line-clamp-1">{m.title}</span></TableCell>
-                    <TableCell>{m.city || "·"}</TableCell>
-                    <TableCell>{missionCategoryLabel(m.category)}</TableCell>
-                    <TableCell>{format(new Date(m.created_at), "d MMM yyyy", { locale: fr })}</TableCell>
-                    <TableCell className="text-right">
-                      <ConfirmDialog
-                        title="Fermer cette demande ?"
-                        description={<>« {m.title} » passe au statut terminée. La fermeture est définitive et tracée dans le journal d'audit.</>}
-                        confirmLabel="Fermer la demande"
-                        destructive
-                        onConfirm={() => closeManually(m.id)}
-                        trigger={
-                          <Button size="sm" variant="ghost" disabled={closingId === m.id}>
-                            {closingId === m.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <><XCircle className="h-3.5 w-3.5 mr-1" /> Fermer</>
-                            )}
-                          </Button>
-                        }
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
         </CardContent>
       </Card>
 

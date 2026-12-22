@@ -101,19 +101,15 @@ describe("Détails retiré, une action utile à la place", () => {
     expect(LISTINGS).toContain("Fiche du propriétaire");
   });
 
-  it("Entraide : plus de fiche Détails, Diffuser sur un besoin ouvert sans envoi réussi, sinon Voir", () => {
+  it("Entraide : plus de fiche Détails, la fiche du membre reste au menu", () => {
     expect(MISSIONS).not.toContain("Détails");
     expect(MISSIONS).not.toContain("DossierDetailSheet");
     expect(MISSIONS).not.toContain("detailMission");
-    const row = MISSIONS.slice(MISSIONS.indexOf('data-testid="row-broadcast-mission"') - 260, MISSIONS.indexOf('data-testid="row-view-mission"') + 40);
-    expect(row).toContain('m.status === "open" && notified === 0 && !blocked');
-    expect(row).toContain("setProximityMission");
-    expect(row).toContain("/petites-missions/");
     expect(MISSIONS).toContain("Fiche de l'auteur");
   });
 
   it("le lien ?mission= filtre toujours la liste sur le besoin cité", () => {
-    expect(MISSIONS).toContain("if (focusMissionId) return list.filter((m) => m.id === focusMissionId);");
+    expect(MISSIONS).toContain("if (focusMissionId) return m.id === focusMissionId;");
   });
 });
 
@@ -170,7 +166,7 @@ describe("Nouveautés depuis la dernière visite", () => {
     expect(LISTINGS).toContain('data-testid="row-new"');
     expect(LISTINGS).toContain("isNewListing(listing, newSince)");
     expect(LISTINGS).toContain('readNewsVisitSince("listings", adminUser.id)');
-    expect(MISSIONS).toContain('data-testid="row-new"');
+    expect(read("src/pages/admin/_components/entraide/EntraideBoard.tsx")).toContain("r.isNew &&");
     expect(MISSIONS).toContain("isNewMission(m, newSince)");
     expect(MISSIONS).toContain('readNewsVisitSince("entraide", adminUser.id)');
   });

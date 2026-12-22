@@ -16,7 +16,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "mission_date_past" | "responder_author_away" | "review_missing" | "draft_waiting";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "responder_author_away" | "mission_kept_silent" | "mission_kept_waiting" | "review_missing" | "draft_waiting";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -606,40 +606,6 @@ const missionWaiting = (c: MemberDraftContext): MemberDraft[] => {
   ];
 };
 
-/** Lot ENT-ADM2 : la date du besoin est passée et il est resté ouvert. */
-const missionDatePast = (c: MemberDraftContext): MemberDraft[] => {
-  const t = titled(c.missionTitle);
-  return [
-    {
-      subject: "Votre demande d'entraide est-elle toujours d'actualité ?",
-      body: join([
-        hello(c.name),
-        `La date de votre demande${t} est passée et elle est encore en ligne.`,
-        "Si c'est réglé, vous pouvez la clore depuis sa fiche. Si vous avez toujours besoin d'un coup de main, indiquez de nouvelles dates : elle repart auprès des membres du coin.",
-        CLOSING,
-      ]),
-    },
-    {
-      subject: "Des nouvelles de votre coup de main",
-      body: join([
-        hello(c.name),
-        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Votre demande${t} avait une date, désormais passée.`,
-        "Dites-nous si elle est pourvue : nous la clorons, ou nous la relançons avec de nouvelles dates.",
-        CLOSING,
-      ]),
-    },
-    {
-      subject: "Votre demande, à mettre à jour ?",
-      body: join([
-        hello(c.name),
-        `Petit point sur votre demande${t} : sa date est passée.`,
-        `Mettez-la à jour depuis sa fiche si le besoin demeure, sinon un mot nous suffit pour la clore. ${READ_YOU}`,
-        CLOSING,
-      ]),
-    },
-  ];
-};
-
 /** Lot ENT-ADM1 : à une personne qui a répondu, quand l'auteur ne revient plus. */
 const responderAuthorAway = (c: MemberDraftContext): MemberDraft[] => {
   const author = c.ownerName?.trim() ? c.ownerName.trim() : "l'auteur de la demande";
@@ -670,6 +636,79 @@ const responderAuthorAway = (c: MemberDraftContext): MemberDraft[] => {
         hello(c.name),
         `Merci d'avoir répondu à la demande${t}.`,
         `${cap1(author)} prend le temps de revenir sur Guardiens. Nous lui avons écrit, et la suite se décide entre vous. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
+/** Lot ENT8 : une personne est retenue et son dernier message se fait attendre ; mot à l'auteur. */
+const missionKeptSilent = (c: MemberDraftContext): MemberDraft[] => {
+  const helper = c.otherName?.trim() || "la personne que vous avez choisie";
+  const soon = c.datesLabel?.trim() ? `Votre coup de main approche (${c.datesLabel.trim()})` : "Vous avez trouvé de l'aide sur Guardiens";
+  const relaunch = `Sinon, un mot ici suffit : je vous aide à relancer votre demande${c.city?.trim() ? ` autour ${/^[aeiouyhàâéèêîôû]/i.test(c.city.trim()) ? `d'${c.city.trim()}` : `de ${c.city.trim()}`}` : ""}.`;
+  return [
+    {
+      subject: "Votre coup de main approche",
+      body: join([
+        hello(c.name),
+        `${soon}, et votre message à ${helper} attend encore sa réponse.`,
+        "Vous êtes-vous parlé autrement ? Si oui, tout est en ordre.",
+        relaunch,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Tout est calé de votre côté ?",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Je regardais votre demande${titled(c.missionTitle)} et je voulais m'assurer que tout est calé avec ${helper}.`,
+        `Si vous êtes en contact par téléphone, c'est parfait. ${relaunch}`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Un point sur votre demande",
+      body: join([
+        hello(c.name),
+        `Petit point sur votre demande${titled(c.missionTitle)} : êtes-vous d'accord avec ${helper} sur le jour et l'heure ?`,
+        relaunch,
+        CLOSING,
+      ]),
+    },
+  ];
+};
+
+/** Lot ENT8 : la personne retenue a écrit en dernier et attend l'auteur. */
+const missionKeptWaiting = (c: MemberDraftContext): MemberDraft[] => {
+  const helper = c.otherName?.trim() || "La personne que vous avez choisie";
+  const t = titled(c.missionTitle);
+  return [
+    {
+      subject: `${helper} attend votre réponse`,
+      body: join([
+        hello(c.name),
+        `Vous avez trouvé de l'aide pour votre demande${t}. ${helper} vous a écrit et attend votre retour pour s'organiser.`,
+        "Un message suffit pour caler le jour et l'heure, la conversation est dans votre messagerie.",
+        `Si vos plans ont changé, dites-le simplement. ${READ_YOU}`,
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Votre coup de main, à caler",
+      body: join([
+        hello(c.name),
+        `Je suis Jérémie, l'un des deux fondateurs de Guardiens. ${helper} a répondu à votre demande${t}, il reste à fixer le moment ensemble.`,
+        "Sa dernière réponse vous attend dans votre messagerie.",
+        CLOSING,
+      ]),
+    },
+    {
+      subject: "Un mot pour votre coup de main ?",
+      body: join([
+        hello(c.name),
+        `Petit point sur votre demande${t} : ${helper} attend votre message.`,
+        `Si c'est déjà réglé entre vous, un mot ici me suffit et je classe la demande.`,
         CLOSING,
       ]),
     },
@@ -778,8 +817,9 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   helper_offer: helperOffer,
   mission_no_answer: missionNoAnswer,
   mission_waiting: missionWaiting,
-  mission_date_past: missionDatePast,
   responder_author_away: responderAuthorAway,
+  mission_kept_silent: missionKeptSilent,
+  mission_kept_waiting: missionKeptWaiting,
   review_missing: reviewMissing,
   draft_waiting: draftWaiting,
 };

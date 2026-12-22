@@ -2969,6 +2969,32 @@
           "sql": "SELECT position('admin_gesture_return_at' IN pg_get_functiondef('public.admin_signals_snooze_after_gesture()'::regprocedure)) > 0 AND position('ann8_retour_la_veille' IN pg_get_functiondef('public.admin_signals_respect_snooze()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0244_ent8_suivi_entraide.sql",
+      "description": "ENT8 : suivi des besoins d'entraide, memoire des gestes, personnes qui restent a prevenir, alerte reparee",
+      "checks": [
+        {
+          "name": "suivi_des_besoins",
+          "sql": "SELECT to_regprocedure('public.admin_missions_follow(uuid[])') IS NOT NULL AND to_regprocedure('public.admin_log_mission_gesture(uuid,text,uuid[])') IS NOT NULL AND to_regprocedure('public.mission_helpers_left(uuid)') IS NOT NULL AS ok"
+        },
+        {
+          "name": "suivi_ferme_a_anon",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_missions_follow(uuid[])','EXECUTE') AND NOT has_function_privilege('anon','public.admin_log_mission_gesture(uuid,text,uuid[])','EXECUTE') AND NOT has_function_privilege('authenticated','public.mission_helpers_left(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "gestes_en_lecture_admin",
+          "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_mission_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_mission_gestures'::regclass"
+        },
+        {
+          "name": "alerte_sur_les_personnes_restantes",
+          "sql": "SELECT position('mission_helpers_left' IN pg_get_functiondef('public.detect_missions_without_audience()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "date_du_besoin",
+          "sql": "SELECT position('ent8_date_du_besoin' IN pg_get_functiondef('public.admin_signal_sit_start(text,uuid,jsonb)'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
