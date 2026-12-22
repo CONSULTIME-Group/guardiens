@@ -65,7 +65,7 @@ describe("ADM18, écritures confirmées", () => {
     const page = src("src/pages/admin/AdminContactMessages.tsx");
     expect(page).toContain("contact_message_${status}");
     const sheet = src("src/pages/admin/_components/contact/ContactReplySheet.tsx");
-    expect(sheet.slice(sheet.indexOf("useEffect("), sheet.indexOf("const templateData"))).not.toContain("update(");
+    expect(sheet.slice(sheet.indexOf("const Reply = "), sheet.indexOf("const templateData"))).not.toContain("update(");
     expect(sheet).toContain('action: "contact_message_replied"');
   });
 

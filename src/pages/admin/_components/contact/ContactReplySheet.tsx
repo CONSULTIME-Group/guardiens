@@ -1,5 +1,5 @@
 /** Lot MC1 : lire un message, savoir ce que la personne vit, répondre. */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/lib/router-compat";
@@ -51,7 +51,6 @@ const Reply = ({ row, onClose, onStatus, onChanged }: Props & { row: ContactRow 
   const extra = row.message.slice(written.length).trim();
   const onSite = refused && !!row.member;
   const blocked = refused && !row.member;
-  useEffect(() => { setPreview(null); }, [body, hello]);
 
   const templateData = { firstName: hello.trim(), originalMessage: written, originalDate: dayMonth(row.created_at), replyBody: body.trim(), subject: replySubject(row) };
 
@@ -151,11 +150,11 @@ const Reply = ({ row, onClose, onStatus, onChanged }: Props & { row: ContactRow 
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Label htmlFor="contact-hello" className="shrink-0 text-base font-semibold">Bonjour</Label>
-          <Input id="contact-hello" value={hello} maxLength={60} onChange={(e) => setHello(e.target.value)} className="h-11 max-w-[240px] text-base" />
+          <Input id="contact-hello" value={hello} maxLength={60} onChange={(e) => { setHello(e.target.value); setPreview(null); }} className="h-11 max-w-[240px] text-base" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="contact-reply" className="text-base font-semibold">Votre réponse</Label>
-          <Textarea id="contact-reply" value={body} maxLength={5000} onChange={(e) => setBody(e.target.value)} className="min-h-[340px] text-base sm:min-h-[260px] leading-relaxed" placeholder="Une ligne vide sépare deux paragraphes." />
+          <Textarea id="contact-reply" value={body} maxLength={5000} onChange={(e) => { setBody(e.target.value); setPreview(null); }} className="min-h-[340px] text-base sm:min-h-[260px] leading-relaxed" placeholder="Une ligne vide sépare deux paragraphes." />
           <p className="text-sm text-muted-foreground">Signé « {REPLY_SIGNATURE} ». {onSite ? "Son adresse refuse nos emails : le message part dans sa messagerie Guardiens." : blocked ? "Son adresse refuse nos emails, et aucun compte n'y est rattaché." : "Envoyé par email."}</p>
         </div>
         {preview && <iframe title="Aperçu de l'email" srcDoc={preview} sandbox="" className="h-[60vh] w-full rounded-2xl border border-border bg-background" />}
