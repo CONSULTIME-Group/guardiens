@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     const cutoff = new Date(Date.now() - 2 * 86400000).toISOString();
     const { data: profiles, error: pErr } = await service
       .from("profiles")
-      .select("id, email, first_name, profile_completion, created_at, role")
+      .select("id, email, first_name, profile_completion, created_at, role, city, avatar_url, bio")
       .lte("created_at", cutoff)
       .or("profile_completion.is.null,profile_completion.eq.0")
       .not("email", "is", null)
@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
             templateName: "relance-profil-incomplet",
             recipientEmail: p.email,
             idempotencyKey: `relance-incomplet-j2-${p.id}`,
-            templateData: { firstName: p.first_name || "" },
+            templateData: { firstName: p.first_name || "", city: p.city ?? null, avatarUrl: p.avatar_url ?? null, bio: p.bio ?? null },
           }),
         });
         if (res.ok) {

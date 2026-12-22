@@ -44,6 +44,9 @@ interface Candidate {
   id: string;
   email: string;
   first_name: string | null;
+  /** Lot REL5 : ville et présentation, pour la fiche montrée dans l'email. */
+  city?: string | null;
+  bio?: string | null;
 }
 
 Deno.serve(withCronRunLog("nudge-missing-photo", async (req) => {
@@ -108,7 +111,7 @@ Deno.serve(withCronRunLog("nudge-missing-photo", async (req) => {
 
     const { data: profiles, error: pErr } = await service
       .from("profiles")
-      .select("id, email, first_name, avatar_url, profile_completion, account_status, role, created_at")
+      .select("id, email, first_name, avatar_url, profile_completion, account_status, role, created_at, city, bio")
       .in("role", ["sitter", "both"])
       .or("avatar_url.is.null,avatar_url.eq.")
       .gt("profile_completion", 0)
@@ -126,6 +129,8 @@ Deno.serve(withCronRunLog("nudge-missing-photo", async (req) => {
         id: p.id as string,
         email: (p.email as string).trim().toLowerCase(),
         first_name: (p.first_name as string | null) ?? null,
+        city: (p.city as string | null) ?? null,
+        bio: (p.bio as string | null) ?? null,
       }));
 
     if (candidates.length === 0) {
@@ -226,7 +231,7 @@ Deno.serve(withCronRunLog("nudge-missing-photo", async (req) => {
             templateName: TEMPLATE_NAME,
             recipientEmail: t.email,
             idempotencyKey: `nudge-missing-photo-${t.id}`,
-            templateData: { firstName: t.first_name || "" },
+            templateData: { firstName: t.first_name || "", city: t.city ?? null, bio: t.bio ?? null },
           }),
         });
         if (res.ok) {

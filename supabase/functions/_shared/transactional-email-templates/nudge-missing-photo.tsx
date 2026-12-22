@@ -1,72 +1,47 @@
 import * as React from 'npm:react@18.3.1'
-import {
-  Body, Container, Head, Heading, Html, Preview, Text, Button, Hr, Section,
-} from 'npm:@react-email/components@0.0.22'
+import { Body, Container, Heading, Html, Preview, Text, Hr } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
+import { helloLine } from '../rel4-copy.ts'
+import { PHOTO_H1, PHOTO_TIPS, REL5_ASK, bioExcerpt, photoIntro, photoSubject } from '../rel5-copy.ts'
+import {
+  FichePreview, FoundersSignature, PaintedButton, TipsList,
+  relanceContainer, relanceEyebrow, relanceH1, relanceMain, relanceRule, relanceSmall, relanceText,
+} from './_relance-parts.tsx'
 
-const SITE_NAME = 'Guardiens'
+// Lot REL5 (22/12/2026) : photo de profil manquante. Le membre voit sa fiche
+// avec l'emplacement de la photo en pointillés, puis trois conseils.
 const SITE_URL = 'https://guardiens.fr'
+const UTM = 'utm_source=email&utm_medium=nurturing&utm_campaign=photo_profil'
 
-interface NudgeMissingPhotoProps {
-  firstName?: string
-}
+interface Props { firstName?: string; city?: string | null; bio?: string | null }
 
-const NudgeMissingPhotoEmail = ({ firstName }: NudgeMissingPhotoProps) => {
-  const name = firstName?.trim() || ''
-
+const NudgeMissingPhotoEmail = ({ firstName, city, bio }: Props) => {
+  const excerpt = bioExcerpt(bio)
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>Une photo pour inspirer confiance aux gens du coin</Preview>
-      <Body style={main}>
-        <Container style={container}>
+      <Preview>{excerpt ? 'Votre présentation est en ligne, il manque votre photo.' : 'Il manque votre photo sur votre fiche.'}</Preview>
+      <Body style={relanceMain}>
+        <Container style={relanceContainer} className="em-container">
           <BrandHeader />
-          <Heading style={h1}>{name ? `Bonjour ${name},` : 'Bonjour,'}</Heading>
-
-          <Text style={text}>
-            Merci d'avoir rejoint <strong>{SITE_NAME}</strong>. Votre profil est
-            presque prêt à circuler auprès des propriétaires près de chez vous.
-          </Text>
-
-          <Section style={highlightBox}>
-            <Text style={highlightTitle}>Il manque votre photo de profil</Text>
-            <Text style={highlightText}>
-              Les propriétaires confient leur maison et leurs animaux à une personne :
-              ils aiment voir son visage avant d'écrire. Une photo claire et souriante
-              les aide à vous choisir.
-            </Text>
-          </Section>
-
-          <Text style={text}>
-            Vous ajoutez la vôtre depuis votre profil.
-          </Text>
-
-          <Section style={ctaSection}>
-            <Button style={button} href={`${SITE_URL}/profile`}>
-              Ajouter ma photo maintenant
-            </Button>
-          </Section>
-
-          <Text style={subtext}>
-            Conseil : privilégiez une photo récente, visage dégagé, en lumière
-            naturelle. Pas besoin de studio, l'authenticité prime.
-          </Text>
-
-          <Hr style={hr} />
-
-          <Text style={text}>
-            Une question ou un blocage ? Répondez à cet email, nous lisons tout.
-          </Text>
-
+          <Text style={relanceEyebrow}>Votre photo</Text>
+          <Heading style={relanceH1}>{PHOTO_H1}</Heading>
+          <Text style={relanceText}>{helloLine(firstName)} {photoIntro(!!excerpt)}</Text>
+          <FichePreview firstName={firstName} city={city} bio={excerpt} />
+          <PaintedButton href={`${SITE_URL}/profile?${UTM}`}>Ajouter ma photo</PaintedButton>
+          <TipsList tips={PHOTO_TIPS} />
+          <Hr style={relanceRule} />
+          <Text style={relanceSmall}>{REL5_ASK}</Text>
+          <FoundersSignature />
           <LegalFooter
             purpose="l'accompagnement de votre activation en tant que gardien"
             basis="6.1.f"
-            extra="Vous recevez ce message parce que votre profil gardien n'a pas encore de photo. Vous pouvez ajuster vos préférences d'email depuis votre espace personnel."
+            signoff={false}
+            extra="Vous recevez ce message parce que votre profil gardien attend sa photo. Vos préférences d'email se règlent depuis votre espace personnel."
           />
-
         </Container>
       </Body>
     </Html>
@@ -75,34 +50,7 @@ const NudgeMissingPhotoEmail = ({ firstName }: NudgeMissingPhotoProps) => {
 
 export const template = {
   component: NudgeMissingPhotoEmail,
-  subject: 'Une photo pour inspirer confiance aux propriétaires',
-  displayName: 'Nudge photo manquante (gardien)',
-  previewData: { firstName: 'Camille' },
+  subject: (d: Record<string, any>) => photoSubject(d ?? {}),
+  displayName: 'Photo de profil manquante (gardien)',
+  previewData: { firstName: 'Camille', city: 'Annecy', bio: "Retraitée, j'ai toujours vécu avec des chats. Disponible en semaine, à Annecy et autour du lac." },
 } satisfies TemplateEntry
-
-const main = { backgroundColor: '#ffffff', fontFamily: "'Outfit', Arial, sans-serif" }
-const container = { padding: '24px 28px', maxWidth: '560px', margin: '0 auto' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#2C6D50', margin: '0 0 20px' }
-const text = { fontSize: '14px', color: '#756F66', lineHeight: '1.6', margin: '0 0 16px' }
-const subtext = { fontSize: '13px', color: '#948E84', lineHeight: '1.5', margin: '12px 0 0', fontStyle: 'italic' as const }
-const hr = { borderColor: '#E9E4DD', margin: '24px 0' }
-const ctaSection = { textAlign: 'center' as const, margin: '28px 0 8px' }
-const button = {
-  backgroundColor: '#2C6D50',
-  color: '#ffffff',
-  padding: '14px 32px',
-  borderRadius: '8px',
-  fontSize: '15px',
-  fontWeight: '600' as const,
-  textDecoration: 'none',
-  display: 'inline-block',
-}
-const highlightBox = {
-  backgroundColor: '#F8F6F1',
-  border: '1px solid #E1DBD0',
-  borderRadius: '10px',
-  padding: '16px 18px',
-  margin: '20px 0',
-}
-const highlightTitle = { fontSize: '14px', fontWeight: '600' as const, color: '#B35919', margin: '0 0 6px' }
-const highlightText = { fontSize: '13px', color: '#68625A', lineHeight: '1.55', margin: '0' }

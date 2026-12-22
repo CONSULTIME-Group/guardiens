@@ -473,7 +473,7 @@ async function runEvaluation(
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('email, first_name, last_seen_at, role, city, latitude, longitude, sitter_profiles(geographic_radius)')
+        .select('email, first_name, last_seen_at, role, city, latitude, longitude, avatar_url, bio, sitter_profiles(geographic_radius)')
         .eq('id', j.user_id)
         .maybeSingle()
       if (!profile?.email) {
@@ -752,6 +752,10 @@ async function runEvaluation(
             // Rôle du destinataire pour cette séquence : un template dont le
             // contenu ou le sujet dépend du rôle ne doit jamais se tromper.
             isOwner: isOwnerRecipient,
+            // Lot REL5 : la relance de profil montre la fiche du destinataire.
+            ...(template === 'relance-profil-incomplet'
+              ? { city: (profile as any).city ?? null, avatarUrl: (profile as any).avatar_url ?? null, bio: (profile as any).bio ?? null }
+              : {}),
             ...nearbyData,
             ...annoncesData,
             ...localData,
