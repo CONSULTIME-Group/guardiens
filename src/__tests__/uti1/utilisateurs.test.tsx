@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { helpLine, memberStage, nextStep, normalizeBoard, normalizeFacts, petsLabel, whenLabel, type MemberFacts } from "@/lib/admin/memberJourney";
 import { memberSearchOr } from "@/lib/admin/memberJourneyData";
 import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
+import { buildGestures } from "@/lib/admin/gestures";
 import { buildWorkList, isVerbFirst } from "../../../supabase/functions/_shared/admin-work-list";
 
 configure({ asyncUtilTimeout: 8000 });
@@ -108,6 +109,8 @@ describe("UTI1, alerte d'inscription", () => {
     const m = buildWorkList({ sources: {}, signals: [{ id: "x", signal_type: "signup_email_down", severity: "critical", entity_type: "system", entity_id: "e", detected_at: "2026-12-22T16:00:00Z", metadata: { summary: "2 personnes attendent leur confirmation." } }] } as any, NOW);
     expect(m.items).toHaveLength(1);
     expect(isVerbFirst(m.items[0].title)).toBe(true);
+    const [g] = buildGestures(m, NOW);
+    expect(g).toMatchObject({ kind: "link", chip: "En panne", link: "/admin/users", detail: "2 personnes attendent leur confirmation.", sort: 0 });
     expect(m.items[0]).toMatchObject({ family: "site", tone: "urgent", link: "/admin/users", detail: "2 personnes attendent leur confirmation." });
   });
 });

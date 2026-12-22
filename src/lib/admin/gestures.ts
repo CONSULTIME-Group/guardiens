@@ -409,6 +409,15 @@ export function buildGestures(model: WorkListModel | null | undefined, now: numb
       });
       continue;
     }
+    // Lot UTI1 : plus personne n'entre par email. En tête de la liste, avec le nombre de personnes, vers « À aider ».
+    if (item.type === "signup_email_down") {
+      built.push({
+        key: item.key, bucket: "today", family: item.family, type: item.type,
+        title: item.title, detail: item.detail, chip: "En panne", tone: "urgent",
+        kind: "link", actionLabel: item.action, link: item.link, links: [], signals: item.signals, sort: 0,
+      });
+      continue;
+    }
     const groups = new Map<string, PilotageSignal[]>();
     for (const s of item.signals) {
       const profile = profileOf(s);
