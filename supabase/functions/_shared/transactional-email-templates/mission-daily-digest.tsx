@@ -1,9 +1,9 @@
-/// <reference types="npm:@types/react@18.3.1" />
+/// <reference types="npm:@types/react@19.3.4" />
 // Digest quotidien envoyé aux membres du coin : jusqu'à 3 nouvelles petites
 // missions (entraide) publiées dans les 24 dernières heures, dans un rayon de
 // 30 km autour du domicile. Vouvoiement, ton factuel, sans tiret cadratin.
 
-import * as React from 'npm:react@18.3.1'
+import * as React from 'npm:react@19.3.1'
 import {
   Body, Container, Head, Heading, Html, Preview, Text, Button, Section, Hr, Link, Img,
 } from 'npm:@react-email/components@0.0.22'

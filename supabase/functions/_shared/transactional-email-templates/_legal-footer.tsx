@@ -1,4 +1,4 @@
-/// <reference types="npm:@types/react@18.3.1" />
+/// <reference types="npm:@types/react@19.3.4" />
 //
 // `<LegalFooter />` — footer légal RGPD partagé pour TOUS les templates
 // transactionnels. Mirroir du helper auth (`_shared/email-templates/_legal-footer.tsx`),
@@ -16,7 +16,7 @@
 // Garde-fou : voir `legal-footer-presence_test.ts` (chaque template doit
 // importer ET utiliser `<LegalFooter />`).
 
-import * as React from 'npm:react@18.3.1'
+import * as React from 'npm:react@19.3.1'
 import { Hr, Section, Text } from 'npm:@react-email/components@0.0.22'
 import { cadreDe } from '../legal-purpose.ts'
 

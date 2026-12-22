@@ -1,4 +1,4 @@
-/// <reference types="npm:@types/react@18.3.1" />
+/// <reference types="npm:@types/react@19.3.4" />
 // Email de Noël v3 (lot V1, 14/10/2026) : parties communes des gabarits
 // owner-noel-v3-pret, owner-noel-v3-photo, owner-noel-v3-logement et de la
 // relance owner-noel-v3-relance. Maquettes Claude Design « Guardiens · Email
@@ -7,7 +7,7 @@
 // Un email, un geste : chaque variante porte un seul bouton principal vers la
 // page à jeton /annonce-noel/:jeton. Aucune coordonnée, aucune adresse.
 
-import * as React from 'npm:react@18.3.1'
+import * as React from 'npm:react@19.3.1'
 import { Button, Column, Img, Link, Row, Section, Text } from 'npm:@react-email/components@0.0.22'
 import { formatFirstName } from '../format-first-name.ts'
 import {

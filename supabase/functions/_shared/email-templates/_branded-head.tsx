@@ -1,4 +1,4 @@
-/// <reference types="npm:@types/react@18.3.1" />
+/// <reference types="npm:@types/react@19.3.4" />
 //
 // `<BrandedHead />` — En-tête HTML partagé pour TOUS les emails Guardiens.
 //
@@ -23,7 +23,7 @@
 // Au lieu de :
 //   <Html><Head /><Body>...</Body></Html>
 
-import * as React from 'npm:react@18.3.1'
+import * as React from 'npm:react@19.3.1'
 import { Head } from 'npm:@react-email/components@0.0.22'
 
 const MSO_RESET = `

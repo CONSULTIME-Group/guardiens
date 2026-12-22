@@ -1,4 +1,4 @@
-/// <reference types="npm:@types/react@18.3.1" />
+/// <reference types="npm:@types/react@19.3.4" />
 //
 // `<AlmaSignature />` — bloc identité Alma (avatar PNG 56px + prénom + baseline),
 // rendu sous le wordmark <BrandHeader /> pour incarner l'assistante Guardiens.
@@ -14,7 +14,7 @@
 //
 // Garde-fou : aucun tiret cadratin, aucun emoji (mem://style/no-em-dash + no-icons).
 
-import * as React from 'npm:react@18.3.1'
+import * as React from 'npm:react@19.3.1'
 import { Img, Section, Text } from 'npm:@react-email/components@0.0.22'
 
 const wrap = {

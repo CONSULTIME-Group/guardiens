@@ -1,4 +1,4 @@
-import * as React from 'npm:react@18.3.1'
+import * as React from 'npm:react@19.3.1'
 import { Section, Text } from 'npm:@react-email/components@0.0.22'
 
 /** Encadré preuve « 3 sur 4 », partagé par la question de départ et Noël 2026. */

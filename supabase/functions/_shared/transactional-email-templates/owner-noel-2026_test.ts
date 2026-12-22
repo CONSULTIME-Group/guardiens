@@ -1,4 +1,4 @@
-import * as React from 'npm:react@18.3.1'
+import * as React from 'npm:react@19.3.1'
 import { render } from 'npm:@react-email/components@0.0.22'
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
 import { template, ownerNoelPreheader } from './owner-noel-2026.tsx'

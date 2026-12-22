@@ -1,6 +1,6 @@
-/// <reference types="npm:@types/react@18.3.1" />
+/// <reference types="npm:@types/react@19.3.4" />
 
-import * as React from 'npm:react@18.3.1'
+import * as React from 'npm:react@19.3.1'
 
 import {
   Body,
