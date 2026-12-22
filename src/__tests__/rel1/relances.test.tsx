@@ -175,9 +175,9 @@ describe("REL1, gabarits rendus", () => {
     expect(subject("owner-pending-applications-second-nudge", { count: 3 })).toBe("3 gardiens attendent votre réponse");
     expect(subject("owner-pending-applications-second-nudge", { count: 1, sitterFirstName: "Camille" })).toBe("Camille attend toujours votre réponse");
   });
-  it("les libellés d'origine des actions rapides restent ceux de la première relance", () => {
+  it("les actions rapides de la première relance portent les libellés du lot REL6", () => {
     const out = html("owner-pending-application-nudge", { sitterFirstName: "Camille", declineUrl: "https://x.test/d", thinkingUrl: "https://x.test/t" });
-    expect(out).toContain("Pas encore décidé");
+    expect(out).toContain("Je réfléchis encore");
     expect(out).toContain("Décliner poliment");
   });
   it("message au candidat : bouton vers les gardes à proximité", () => {

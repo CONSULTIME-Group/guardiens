@@ -60,6 +60,8 @@ function harness(options: { admin?: boolean; flag?: boolean; roleError?: boolean
     if (specifier.includes("reminder-daily-slot")) return { createReminderSlot: () => ({ isTaken: async () => false, take: () => {} }) };
     // Lot REL1 : balayages réels, sans cible dans ce harnais.
     if (specifier.includes("rel1-sweeps")) return rel1Sweeps;
+    // Lot REL6 : carte du gardien, vide dans ce harnais (lecture facultative).
+    if (specifier.includes("person-card")) return { fetchPersonCard: async () => ({ avatarUrl: null, city: null, distanceKm: null }), fetchApplicationMessage: async () => null };
     throw new Error(`Unexpected import ${specifier}`);
   });
   return { invoke: (req: Request) => handler(req), from, rpc, getUser, createClient, startCronRun, finish, fail, fetch };

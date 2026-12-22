@@ -1,13 +1,19 @@
 import * as React from 'npm:react@18.3.1'
-import {
-  Body, Container, Heading, Html, Preview, Text, Button, Section, Hr,
-} from 'npm:@react-email/components@0.0.22'
+import { Body, Container, Heading, Html, Preview, Text } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
-import { QuickActions } from './_quick-actions.tsx'
 import type { TemplateEntry } from './registry.ts'
+import { cleanName, helloLine } from '../rel4-copy.ts'
 
+import { QUICK_DECLINE, QUICK_INTRO, QUICK_NOTE, QUICK_THINKING, msgExcerpt, pendingPreview, pendingSubject, personLine } from '../rel6-copy.ts'
+import {
+  PaintedButton, PersonCard, QuickReplies,
+  relanceContainer, relanceEyebrow, relanceH1, relanceMain, relanceText,
+} from './_relance-parts.tsx'
+
+// Lot REL6 (22/12/2026) : candidature en attente de réponse. Le gardien vient
+// en tête, avec l'extrait de sa candidature.
 interface Props {
   ownerFirstName?: string
   sitterFirstName?: string
@@ -16,57 +22,47 @@ interface Props {
   ctaUrl?: string
   declineUrl?: string
   thinkingUrl?: string
-  /** Lien profond authentifie, depose directement dans le fil concerne. */
+  /** Lien profond authentifié, dépose dans le fil concerné. */
   deepLinkUrl?: string
+  sitterAvatarUrl?: string | null
+  sitterCity?: string | null
+  sitterDistanceKm?: number | null
+  applicationExcerpt?: string | null
 }
 
-const OwnerPendingApplicationNudgeEmail = ({
-  ownerFirstName,
-  sitterFirstName,
-  sitTitle,
-  daysSince,
-  ctaUrl,
-  declineUrl,
-  thinkingUrl,
-  deepLinkUrl,
-}: Props) => {
-  const sitter = sitterFirstName || 'Un gardien'
+const OwnerPendingApplicationNudgeEmail = (props: Props) => {
+  const { ownerFirstName, sitterFirstName, sitTitle, daysSince, ctaUrl, declineUrl, thinkingUrl, deepLinkUrl, sitterAvatarUrl, sitterCity, sitterDistanceKm, applicationExcerpt } = props
+  const sitter = cleanName(sitterFirstName) || 'Un gardien'
   const days = typeof daysSince === 'number' && daysSince > 0 ? daysSince : 2
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>{`${sitter} attend votre réponse`}</Preview>
-      <Body style={main}>
-        <Container style={container} className="em-container">
+      <Preview>{pendingPreview(props)}</Preview>
+      <Body style={relanceMain}>
+        <Container style={relanceContainer} className="em-container">
           <BrandHeader />
-
-          <Heading style={h1} className="em-h1">{sitter} attend votre réponse</Heading>
-
-          <Text style={text} className="em-text">
-            Bonjour{ownerFirstName ? ` ${ownerFirstName}` : ''},
+          <Text style={relanceEyebrow}>Candidature reçue</Text>
+          <Heading style={relanceH1}>{sitter} attend votre réponse</Heading>
+          <Text style={relanceText}>
+            {helloLine(ownerFirstName)} {sitter} a candidaté à votre annonce «&nbsp;{sitTitle || 'votre annonce'}&nbsp;» il y a{' '}
+            {days} jour{days > 1 ? 's' : ''}. Un mot de votre part l'aide à s'organiser.
           </Text>
-
-          <Text style={text} className="em-text">
-            {sitter} a candidaté à votre annonce «&nbsp;{sitTitle || 'votre annonce'}&nbsp;» il y a{' '}
-            {days} jour{days > 1 ? 's' : ''}, et vous n'avez pas encore répondu.
-          </Text>
-
-          <Text style={text} className="em-text">
-            Une réponse rapide, même brève, aide {sitter} à s'organiser. Prenez un moment pour lui écrire.
-          </Text>
-
-          <QuickActions
-            primaryHref={deepLinkUrl || ctaUrl || 'https://guardiens.fr/dashboard'}
-            primaryLabel={`Répondre à ${sitter}`}
-            declineUrl={declineUrl}
-            thinkingUrl={thinkingUrl}
+          <PersonCard
+            name={sitter}
+            avatarUrl={sitterAvatarUrl}
+            line={personLine(sitterCity, sitterDistanceKm)}
+            quote={msgExcerpt(applicationExcerpt)}
           />
-
-          <Hr style={hr} />
-
+          <PaintedButton href={deepLinkUrl || ctaUrl || 'https://guardiens.fr/dashboard'}>Répondre à {sitter}</PaintedButton>
+          <QuickReplies
+            intro={QUICK_INTRO}
+            note={QUICK_NOTE}
+            replies={[{ href: thinkingUrl, label: QUICK_THINKING }, { href: declineUrl, label: QUICK_DECLINE }]}
+          />
           <LegalFooter
             purpose="le suivi des candidatures reçues sur vos annonces"
             basis="6.1.b"
+            signoff={false}
             extra="Cet email est envoyé depuis une adresse qui ne reçoit pas de réponse."
           />
         </Container>
@@ -75,33 +71,18 @@ const OwnerPendingApplicationNudgeEmail = ({
   )
 }
 
-const main = { backgroundColor: '#f7f5f0', fontFamily: "'Outfit', Arial, sans-serif" }
-const container = { padding: '32px 28px', maxWidth: '560px', margin: '0 auto', backgroundColor: '#ffffff', borderRadius: '14px' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#255B42', margin: '0 0 18px', fontFamily: "'Playfair Display', Georgia, serif" }
-const text = { fontSize: '15px', color: '#44413B', lineHeight: '1.65', margin: '0 0 16px' }
-const ctaSection = { textAlign: 'center' as const, margin: '28px 0 12px' }
-const button = {
-  backgroundColor: '#2C6D50',
-  color: '#ffffff',
-  padding: '14px 32px',
-  borderRadius: '10px',
-  fontSize: '15px',
-  fontWeight: '600' as const,
-  textDecoration: 'none',
-  display: 'inline-block',
-}
-const hr = { borderColor: '#E9E4DD', margin: '24px 0 16px' }
-
 export const template = {
   component: OwnerPendingApplicationNudgeEmail,
-  subject: (data: Record<string, any>) =>
-    `${data?.sitterFirstName || 'Un gardien'} attend votre réponse sur Guardiens`,
-  displayName: 'Candidature sans réponse, relance propriétaire',
+  subject: (data: Record<string, any>) => pendingSubject(data ?? {}),
+  displayName: 'Candidature en attente de réponse, relance propriétaire',
   previewData: {
     ownerFirstName: 'Claire',
     sitterFirstName: 'Camille',
     sitTitle: 'Garde de deux chats à Annecy',
     daysSince: 3,
+    sitterCity: 'Annecy',
+    sitterDistanceKm: 4,
+    applicationExcerpt: 'J’ai toujours vécu avec des chats, et je connais bien le quartier. Je suis libre du 14 au 21 janvier.',
     ctaUrl: 'https://guardiens.fr/dashboard',
     declineUrl: 'https://guardiens.fr/candidature/reponse?t=exemple-decline',
     thinkingUrl: 'https://guardiens.fr/candidature/reponse?t=exemple-attente',
