@@ -65,6 +65,8 @@ function harness(logs: Row[], options: { signalError?: string; sendStatus?: numb
     if(name.includes("reminder-daily-slot")) return { createReminderSlot: () => ({ isTaken: async () => false, take: () => {} }) };
     // Lot REL1 : balayages réels, sans cible dans ce harnais (detect_unanswered_applications vide).
     if(name.includes("rel1-sweeps")) return rel1Sweeps;
+    // Lot REL6 : carte du gardien, vide dans ce harnais (lecture facultative).
+    if(name.includes("person-card")) return { fetchPersonCard: async () => ({ avatarUrl: null, city: null, distanceKm: null }), fetchApplicationMessage: async () => null };
     throw new Error(name);
   } });
   return { fetch, finish, invoke: () => handler(new Request("https://fixture.invalid", {method:"POST",body:"{}"})),

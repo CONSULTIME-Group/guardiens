@@ -175,7 +175,7 @@ export const AlsoNearby = ({ utm }: { utm?: string }) => (
 )
 
 /** Signature d'une lettre écrite par Jérémie seul. */
-export const JeremieSignature = () => (
+export const JeremieSignature = ({ role }: { role?: string } = {}) => (
   <Section style={{ margin: '10px 0 0' }}>
     <Row style={{ width: 'auto' }}>
       <Column style={{ width: '54px' }}>
@@ -183,7 +183,7 @@ export const JeremieSignature = () => (
       </Column>
       <Column style={{ paddingLeft: '12px', verticalAlign: 'middle' }}>
         <Text style={{ fontFamily: RELANCE_SERIF, fontStyle: 'italic' as const, fontSize: '22px', color: RELANCE_INK, margin: 0, lineHeight: '1.2' }}>Jérémie</Text>
-        <Text style={{ fontFamily: RELANCE_SANS, fontSize: '14px', color: RELANCE_SOFT, margin: '1px 0 0', lineHeight: '1.3' }}>Cofondateur de Guardiens</Text>
+        <Text style={{ fontFamily: RELANCE_SANS, fontSize: '14px', color: RELANCE_SOFT, margin: '1px 0 0', lineHeight: '1.3' }}>{role || 'Cofondateur de Guardiens'}</Text>
       </Column>
     </Row>
   </Section>
@@ -394,3 +394,62 @@ export const TipsList = ({ tips }: { tips: readonly string[] }) => (
     ))}
   </Section>
 )
+
+/* ── Lot REL6 : la personne en tête des emails d'échanges ───────────────── */
+
+/**
+ * Carte d'un membre : portrait (ou initiale), prénom, ligne de lieu, et
+ * l'extrait de ce qu'il a écrit. Chaque donnée absente raccourcit la carte.
+ */
+export const PersonCard = ({ name, line, avatarUrl, quote }: {
+  name?: string | null; line?: string | null; avatarUrl?: string | null; quote?: string | null
+}) => {
+  const who = (name || '').trim() || 'Un membre'
+  const photo = emailImage(avatarUrl, 136, 136)
+  return (
+    <Section style={{ ...facesCard, padding: '16px 18px' }}>
+      <Row>
+        <Column style={{ width: '68px', verticalAlign: 'middle' }}>
+          {photo
+            ? <Img src={photo} width="64" height="64" alt={`Portrait de ${who}`} style={{ display: 'block', borderRadius: '50%', border: '3px solid #FFFFFF' }} />
+            : <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#E6EFE9', color: PINE_DARK, fontFamily: RELANCE_SERIF, fontWeight: 600, fontSize: '28px', lineHeight: '64px', textAlign: 'center' as const }}>{who.charAt(0).toLocaleUpperCase('fr-FR')}</div>}
+        </Column>
+        <Column style={{ paddingLeft: '14px', verticalAlign: 'middle' }}>
+          <Text style={{ fontFamily: RELANCE_SERIF, fontWeight: 600, fontSize: '21px', color: RELANCE_INK, margin: 0, lineHeight: '1.25' }}>{who}</Text>
+          {line ? <Text style={{ fontFamily: RELANCE_SANS, fontSize: '15px', fontWeight: 500, color: PINE_DARK, margin: '2px 0 0', lineHeight: '1.35' }}>{line}</Text> : null}
+        </Column>
+      </Row>
+      {quote ? (
+        <Text style={{ fontFamily: RELANCE_SANS, fontSize: '16px', color: RELANCE_TEXT, backgroundColor: '#F4EFE8', borderRadius: '4px 16px 16px 16px', padding: '12px 14px', margin: '12px 0 0', lineHeight: '1.5' }}>
+          «&nbsp;{quote}&nbsp;»
+        </Text>
+      ) : null}
+    </Section>
+  )
+}
+
+const quickBtn = {
+  display: 'block', textAlign: 'center' as const, textDecoration: 'none', padding: '12px 6px', borderRadius: '12px',
+  border: '1.5px solid #CFC6B8', backgroundColor: '#FFFFFF', color: RELANCE_TEXT, fontFamily: RELANCE_SANS, fontSize: '15.5px', fontWeight: 600, lineHeight: '1.3',
+}
+
+/** Deux réponses en un clic, sous le bouton principal. Chaque lien ouvre une page de confirmation. */
+export const QuickReplies = ({ intro, note, replies }: {
+  intro: string; note: string; replies: Array<{ href?: string | null; label: string }>
+}) => {
+  const shown = replies.filter((r) => typeof r.href === 'string' && r.href)
+  if (shown.length === 0) return null
+  return (
+    <Section style={{ margin: '6px 0 14px' }}>
+      <Text style={{ ...relanceSmall, margin: '0 0 8px' }}>{intro}</Text>
+      <Row>
+        {shown.map((r, i) => (
+          <Column key={r.label} style={{ width: `${100 / shown.length}%`, paddingLeft: i === 0 ? 0 : '5px', paddingRight: i === shown.length - 1 ? 0 : '5px', verticalAlign: 'top' }}>
+            <a href={r.href as string} style={quickBtn}>{r.label}</a>
+          </Column>
+        ))}
+      </Row>
+      <Text style={{ fontFamily: RELANCE_SANS, fontSize: '13.5px', color: '#6B645A', textAlign: 'center' as const, margin: '8px 0 0', lineHeight: '1.45' }}>{note}</Text>
+    </Section>
+  )
+}

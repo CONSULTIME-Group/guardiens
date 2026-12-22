@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { startCronRun } from "../_shared/cron-run-log.ts";
 import { requireCronCaller } from "../_shared/require-cron-caller.ts";
 import { recordReviewSendFailure } from "../_shared/review-send-failure.ts";
+import { shortRange } from "../_shared/rel6-copy.ts";
 
 
 const corsHeaders = {
@@ -34,7 +35,7 @@ Deno.serve(async (req) => {
 
     const { data: sits } = await supabase
       .from("sits")
-      .select("id, title, end_date, user_id, status")
+      .select("id, title, start_date, end_date, user_id, status")
       .in("status", ["confirmed", "in_progress", "completed"])
       .eq("review_j1_sent", false)
       .gte("end_date", d4ago)
@@ -55,12 +56,12 @@ Deno.serve(async (req) => {
 
         const { data: ownerProfile } = await supabase
           .from("profiles")
-          .select("first_name, email")
+          .select("first_name, email, avatar_url")
           .eq("id", sit.user_id)
           .single();
 
         const sitterProfile = sitterId
-          ? (await supabase.from("profiles").select("first_name, email").eq("id", sitterId).single()).data
+          ? (await supabase.from("profiles").select("first_name, email, avatar_url").eq("id", sitterId).single()).data
           : null;
 
         // Forcage du statut final pour les gardes restees en 'confirmed'
@@ -76,6 +77,7 @@ Deno.serve(async (req) => {
             isOwner: true,
             idempotencyKey: `review-j1-owner-${sit.id}`,
             revieweeName: sitterProfile?.first_name || "",
+            revieweeAvatarUrl: sitterProfile?.avatar_url ?? null,
           },
           ...(sitterId && sitterProfile
             ? [{
@@ -84,6 +86,7 @@ Deno.serve(async (req) => {
                 isOwner: false,
                 idempotencyKey: `review-j1-sitter-${sit.id}`,
                 revieweeName: ownerProfile?.first_name || "",
+                revieweeAvatarUrl: ownerProfile?.avatar_url ?? null,
               }]
             : []),
         ];
@@ -111,6 +114,8 @@ Deno.serve(async (req) => {
                   firstName: party.profile.first_name || "",
                   sitTitle: sit.title || "",
                   revieweeName: party.revieweeName,
+                  revieweeAvatarUrl: party.revieweeAvatarUrl,
+                  dateRange: shortRange(sit.start_date, sit.end_date),
                   sitId: sit.id,
                   isOwner: party.isOwner,
                   stage: "j1",

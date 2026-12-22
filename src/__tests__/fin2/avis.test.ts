@@ -36,7 +36,9 @@ describe("FIN2 : email de rappel juste", () => {
     expect(tpl).not.toMatch(/se ferme/);
   });
   it("dit la règle de publication réelle (14 jours)", () => {
-    expect(tpl).toMatch(/14 jours après le vôtre/);
+    // Lot REL6 : la phrase vit dans les textes partagés, appelée par le gabarit.
+    expect(read("supabase/functions/_shared/rel6-copy.ts")).toMatch(/14 jours après le vôtre/);
+    expect(tpl).toContain("reviewAfter(revieweeName)");
   });
   it("FIN3 : cinq étoiles cliquables avec ?note=N", () => {
     expect(tpl).toMatch(/note=\$\{n\}/);
