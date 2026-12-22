@@ -115,16 +115,23 @@ describe("ENQ1, ouverture", () => {
     expect(surveyIsOpen(SURVEY_CLOSES_AT)).toBe(false);
   });
 
-  it("s'ouvre sur le tableau de bord seulement", () => {
-    expect(surveyRoute("/dashboard")).toBe(true);
-    expect(surveyRoute("/messages")).toBe(false);
-    expect(surveyRoute("/sits/create")).toBe(false);
-    expect(surveyRoute("/dashboard/autre")).toBe(false);
+  it("s'ouvre partout pour un membre, sauf sur les pages calmes (lot ENQ1c)", () => {
+    for (const p of ["/", "/dashboard", "/search", "/mes-candidatures", "/annonces", "/annonces/garde-a-frejus-854c5b", "/sits", "/sits/854c5b04", "/profile", "/settings", "/recompenses", "/gardiens/abc", "/petites-missions", "/sorties", "/guides/lyon"]) {
+      expect(surveyRoute(p), p).toBe(true);
+    }
+    for (const p of ["/messages", "/messages/1", "/appel/1", "/review/1", "/candidatures/1", "/propositions/1", "/sits/create", "/sits/1/edit", "/sits/1/raconter", "/petites-missions/creer", "/sorties/proposer", "/questions/nouvelle", "/projets/publier", "/publier", "/bienvenue", "/arrivee/depart", "/login", "/acces", "/unsubscribe", "/admin", "/admin/listings"]) {
+      expect(surveyRoute(p), p).toBe(false);
+    }
+    expect(surveyRoute("/annonces/x", "?postuler=1")).toBe(false);
+    expect(surveyRoute("/recompenses", "?visite=1")).toBe(false);
+    expect(surveyRoute("/annonces/x", "?utm_source=email")).toBe(true);
   });
 
-  it("est montée dans l'espace membre et fait attendre les autres fenêtres", () => {
+  it("est montée à la racine, une seule fois, et fait attendre les autres fenêtres", () => {
     const layout = read("src/components/layout/AppLayout.tsx");
-    expect(layout).toContain("<MemberSurvey paused={!!showOnboarding} onActiveChange={setSurveyActive} />");
+    expect(read("src/routes/__root.tsx")).toContain("<MemberSurveyMount />");
+    expect(layout).not.toContain("<MemberSurvey");
+    expect(layout).toContain("const { active: surveyActive } = useSurveyGate();");
     expect(layout).toContain("<GoogleReviewPopup paused={!!showOnboarding || surveyActive} />");
     expect(layout).toContain("<KeysWelcome paused={!!showOnboarding || surveyActive} />");
   });

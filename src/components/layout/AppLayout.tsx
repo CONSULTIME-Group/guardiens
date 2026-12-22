@@ -24,8 +24,8 @@ const InstallAppWelcome = lazy(() => import("@/components/settings/InstallAppWel
 const GoogleReviewPopup = lazy(() => import("@/components/reviews/GoogleReviewPopup"));
 // Lot LANC1 : fenêtre d'annonce du centre de récompenses, une fois après la connexion.
 const KeysWelcome = lazy(() => import("@/components/keys/KeysWelcome"));
-// Lot ENQ1 : enquête des premiers membres, sur le tableau de bord, jusqu'au 10 janvier 2027.
-const MemberSurvey = lazy(() => import("@/components/survey/MemberSurvey"));
+// Lot ENQ1c : l'enquête est montée à la racine (MemberSurveyMount), ce relais ordonne les fenêtres.
+import { setSurveyGate, useSurveyGate } from "@/lib/surveyGate";
 import { afterIdle } from "@/lib/alma/weatherCache";
 import { prefetchMemberSearch } from "@/lib/bootSchedule";
 import { isMessagesFullHeight } from "@/lib/messagesInbox";
@@ -63,7 +63,7 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
   // Lot P1 : le dock Alma et l'invitation d'installation se montent une fois
   // la page affichée (temps libre du navigateur, 2 s au plus).
   const [idleReady, setIdleReady] = useState(false);
-  const [surveyActive, setSurveyActive] = useState(false);
+  const { active: surveyActive } = useSurveyGate();
   useEffect(() => {
     let alive = true;
     void afterIdle(2000).then(() => { if (alive) setIdleReady(true); });
@@ -111,6 +111,12 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
   const arrivalV2 = useArrivalV2Account(user?.id);
   const isArrivalPath = location.pathname.startsWith("/bienvenue") || location.pathname.startsWith("/arrivee/");
   const showOnboarding = !dismissed && !isProContext && !isSitCreateTunnel && arrivalV2.ready && !arrivalV2.isV2 && !isArrivalPath && (isTour || needsMinimal || needsOnboarding);
+
+  // Lot ENQ1c : l'enquête attend la fin de l'arrivée.
+  useLayoutEffect(() => {
+    setSurveyGate({ onboarding: !!showOnboarding });
+    return () => setSurveyGate({ onboarding: false });
+  }, [showOnboarding]);
 
   // La modale reste montée une fois qu'elle a été nécessaire, même après
   // fermeture. Démonter l'arbre du dialogue alors que Radix le croit encore
@@ -161,7 +167,6 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
         <Suspense fallback={null}>
           <AlmaDock />
           <AlmaGoogleReviewWhisper />
-          <MemberSurvey paused={!!showOnboarding} onActiveChange={setSurveyActive} />
           <GoogleReviewPopup paused={!!showOnboarding || surveyActive} />
           <KeysWelcome paused={!!showOnboarding || surveyActive} />
         </Suspense>

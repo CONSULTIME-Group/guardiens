@@ -16,6 +16,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { openGoogleReview } from "@/lib/alma/googleReview";
+import { surveyHoldsGoogle } from "@/lib/surveyRules";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -43,14 +44,14 @@ function Star() {
 
 export function GoogleReviewPopup({ paused }: { paused: boolean }) {
   const { user } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const userId = user?.id ?? null;
   const [open, setOpen] = useState(false);
   const checkedRef = useRef<string | null>(null);
   const actedRef = useRef(false);
   const reminderRef = useRef(false);
 
-  const eligibleNow = !!userId && !paused && !isQuietRouteForGoogleReview(pathname);
+  const eligibleNow = !!userId && !paused && !isQuietRouteForGoogleReview(pathname) && !surveyHoldsGoogle(pathname, search);
 
   useEffect(() => {
     if (!eligibleNow || !userId || checkedRef.current === userId) return;
