@@ -39,6 +39,7 @@ describe("MAI1 : maillage des pages villes", () => {
     );
     const breeds = screen.getByTestId("city-v2-breeds");
     expect(within(breeds).getByRole("heading").textContent).toBe("Les animaux des annonces dans le Rhône");
+    expect(within(breeds).getByText("Chat européen")).toBeTruthy();
     const hrefs = within(breeds).getAllByRole("link").map((a) => a.getAttribute("href"));
     for (const b of breedsForDepartment("69")) expect(hrefs).toContain(breedFicheHref(b));
   });

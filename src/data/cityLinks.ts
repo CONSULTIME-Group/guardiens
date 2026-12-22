@@ -53,6 +53,11 @@ export const DEPARTMENT_BREEDS: Readonly<Record<string, readonly BreedRef[]>> = 
 export const breedsForDepartment = (code: string | null | undefined): readonly BreedRef[] =>
   (code && DEPARTMENT_BREEDS[code]) || [];
 
+/** « Européen » ou « Écaille de tortue » seuls ne disent pas l'animal. */
+const CAT_PREFIXED = new Set(["européen", "écaille de tortue"]);
+export const breedChipLabel = ({ species, breed }: BreedRef): string =>
+  species === "cat" && CAT_PREFIXED.has(breed) ? `Chat ${breed}` : breed.charAt(0).toUpperCase() + breed.slice(1);
+
 export interface CityArticle {
   slug: string;
   title: string;

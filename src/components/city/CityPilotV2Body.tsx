@@ -20,7 +20,7 @@ import { wikimediaThumb } from "@/lib/wikimediaThumb";
 import CityPhotoCredit from "@/components/city/CityPhotoCredit";
 import { LEGAL_HOME_OWNER_ARTICLE_SLUG } from "@/components/articles/ArticleRenderer";
 import { cityAt, cityOf } from "@/lib/cityGrammar";
-import { breedsForDepartment, type CityArticle } from "@/data/cityLinks";
+import { breedChipLabel, breedsForDepartment, type CityArticle } from "@/data/cityLinks";
 import { breedFicheHref } from "@/data/breedLinks";
 import { pilotProofLine, type PilotGuide } from "@/data/cityPilotV2";
 
@@ -270,7 +270,7 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
                   to={breedFicheHref(b)}
                   className="inline-flex items-center min-h-11 rounded-full border border-border bg-card px-4 text-sm text-foreground hover:border-primary/60 hover:text-primary transition-colors"
                 >
-                  {b.breed.charAt(0).toUpperCase() + b.breed.slice(1)}
+                  {breedChipLabel(b)}
                 </Link>
               ))}
               <Link to="/races" className="inline-flex items-center min-h-11 px-2 text-sm text-primary hover:underline">
