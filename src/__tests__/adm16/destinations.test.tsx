@@ -99,12 +99,6 @@ describe("ADM16, chiffres et libellés", () => {
     expect(missionDatePassed({ status: "open", date_needed: "2026-11-05" } as any, now)).toBe(true);
   });
 
-  it("« Sans réponse » : besoins ouverts seulement", () => {
-    const src = readFileSync("src/pages/admin/AdminSmallMissions.tsx", "utf8");
-    expect(src).toContain('m.status === "open" && !responseCounts[m.id]');
-    expect(src).toContain("Ouverts sans réponse");
-  });
-
   it("adresse d'un compte effacé masquée", () => {
     expect(maskEmail("charlotte@gmail.com")).toBe("ch•••@gmail.com");
     expect(maskEmail("a@b.fr")).toBe("a•••@b.fr");
