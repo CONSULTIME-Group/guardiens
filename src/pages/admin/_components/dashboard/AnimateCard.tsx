@@ -7,7 +7,7 @@ import { SIGNAL_TYPES, ANIMATE_TYPES } from "../../../../../supabase/functions/_
 
 /** Lien vers la liste de chaque type à animer. */
 export const ANIMATE_LINKS: Record<string, string> = {
-  dormant_sitter: "/admin/users",
+  dormant_sitter: "/admin/users?tab=tous&signal=dormant_sitter",
   affinity_onboarding_stale: "/admin/affinity",
 };
 

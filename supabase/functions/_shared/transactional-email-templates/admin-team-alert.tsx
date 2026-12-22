@@ -34,7 +34,7 @@ const Email = ({ title = 'Une alerte à regarder', action = '', link = 'https://
           <Link href={link} style={linkStyle}>Ouvrir dans l'administration</Link>
         </Section>
         <Text style={small}>
-          Vous recevez cet email parce que vous avez activé cette alerte dans Paramètres, Notifications, Alertes de l'équipe.
+          Alerte automatique de l'administration de Guardiens. Vos choix : Paramètres, Notifications, Alertes de l'équipe.
         </Text>
         <LegalFooter purpose="du pilotage de Guardiens" signoff={false} />
       </Container>

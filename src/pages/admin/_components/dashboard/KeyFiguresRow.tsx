@@ -36,8 +36,8 @@ export const KeyFiguresRow = () => {
         hint="Complets, jamais retirés par le propriétaire"
         onClick={() => navigate("/admin/listings?filter=ready")}
       />
-      <KpiTile label="Inscrits" value={val(kf.isLoading, kf.error, kf.data?.totalUsers)} hint="Comptes actifs, supprimés exclus" onClick={() => navigate("/admin/users")} />
-      <KpiTile label="Nouveaux cette semaine" value={val(kf.isLoading, kf.error, kf.data?.newThisWeek)} hint="Depuis 7 jours" onClick={() => navigate("/admin/users")} />
+      <KpiTile label="Inscrits" value={val(kf.isLoading, kf.error, kf.data?.totalUsers)} hint="Comptes actifs, supprimés exclus" onClick={() => navigate("/admin/users?tab=tous")} />
+      <KpiTile label="Nouveaux cette semaine" value={val(kf.isLoading, kf.error, kf.data?.newThisWeek)} hint="Depuis 7 jours" onClick={() => navigate("/admin/users?tab=nouveaux")} />
       <KpiTile label="Annonces en ligne" value={val(liq.isLoading, liq.error, listings?.value)} hint={listings?.sub} onClick={() => navigate("/admin/listings?filter=published")} />
       <KpiTile
         label="Gardes en cours"

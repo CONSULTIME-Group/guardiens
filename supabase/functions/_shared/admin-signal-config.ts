@@ -54,6 +54,8 @@ export const SIGNAL_TYPES: Record<string, SignalTypeConfig> = {
   repeated_republish: { label: 'Republications répétées', family: 'annonces', defaultSeverity: 'warning', destinations: Q, autoResolve: false },
   repeated_cancellations: { label: 'Annulations répétées', family: 'annonces', defaultSeverity: 'warning', destinations: Q, autoResolve: false },
   // Emails et notifications
+  // Lot UTI1 (22/12/2026) : inscription par email sans confirmation envoyée (detect_signup_email_outage, drizzle 0247).
+  signup_email_down: { label: 'Emails d\'inscription à l\'arrêt', family: 'emails', defaultSeverity: 'critical', destinations: ['action_queue', 'daily_email', 'immediate_email'], autoResolve: true },
   digest_queue_stalled: { label: 'File d\'attente des digests bloquée', family: 'emails', defaultSeverity: 'warning', destinations: Q, autoResolve: true, queueGroup: 'digest_queue' },
   digest_queue_morning_backlog: { label: 'File des digests encore chargée après le dernier passage', family: 'emails', defaultSeverity: 'critical', destinations: Q, autoResolve: true, queueGroup: 'digest_queue' },
   email_delivery_low: { label: 'Livraison email dégradée', family: 'emails', defaultSeverity: 'warning', destinations: Q, autoResolve: false },
@@ -157,6 +159,7 @@ export const SIGNAL_ACTIONS: Record<string, string> = {
   stale_draft: 'Proposer au propriétaire de terminer et publier son annonce.',
   no_applications: 'Diffuser l\'annonce auprès des gardiens proches.',
   nurturing_run_anomaly: 'Vérifier le dernier passage des séquences email.',
+  signup_email_down: 'Vérifier l\'envoi des emails d\'inscription, puis renvoyer leur confirmation aux personnes en attente.',
   digest_queue_stalled: 'Vérifier l\'envoi des digests gardiens.',
   digest_queue_morning_backlog: 'Vérifier l\'envoi du digest du matin.',
   email_delivery_low: 'Vérifier la délivrabilité des emails.',

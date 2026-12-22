@@ -19,6 +19,10 @@ import {
   REPORT_STATUS_LABELS, ROLE_LABELS, SIT_STATUS_LABELS, VERIFICATION_STATUS_LABELS,
 } from "@/lib/admin/labels";
 import { normalizeMemberCard, sumCounts, type CountByStatus, type MemberCard } from "@/lib/admin/memberCard";
+import { journeySteps, nextStep, ROLE_WORDS, seenLabel, templateWords, whenLabel, type MemberAction, type MemberFacts } from "@/lib/admin/memberJourney";
+import { fetchMemberJourney } from "@/lib/admin/memberJourneyData";
+import { reportAdminReadError } from "@/lib/admin/readError";
+import { properName } from "@/lib/admin/gestures";
 import { MemberActionsMenu, type MemberActionsHandlers } from "./MemberActionsMenu";
 
 const ACCOUNT_STATUS: Record<string, string> = {
@@ -70,15 +74,29 @@ interface Props {
   handlers: MemberActionsHandlers;
   /** Même écriture que NoteUserDialog (handleSaveNote). */
   onSaveNote: (userId: string, note: string) => Promise<boolean>;
+  /** Lot UTI1 : le prochain pas, même geste que dans « À aider ». */
+  onAction?: (f: MemberFacts, a: MemberAction) => void;
+  onOpenMember?: (id: string) => void;
 }
 
-export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props) => {
+export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote, onAction, onOpenMember }: Props) => {
   const q = useQuery({
     queryKey: ["admin-member-card", userId],
     enabled: !!userId,
     queryFn: () => fetchMemberCard(userId as string),
     retry: false,
   });
+  // À part de la fiche : en échec, la fiche s'affiche quand même, sans son prochain pas.
+  const jq = useQuery({
+    queryKey: ["admin-member-journey", userId],
+    enabled: !!userId,
+    retry: false,
+    queryFn: async () => {
+      try { return await fetchMemberJourney(userId as string); } catch (error) { reportAdminReadError("Fiche membre : parcours", error); throw error; }
+    },
+  });
+  const journey = jq.data ?? null;
+  const step = journey ? nextStep(journey) : null;
   const card = q.data;
   const id = card?.identity;
   const name = id ? `${id.first_name ?? ""} ${id.last_name ?? ""}`.trim() || id.email || "Membre" : "Membre";
@@ -133,33 +151,63 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <SheetTitle className="font-heading text-2xl leading-tight text-foreground">{name}</SheetTitle>
                     <SheetDescription className="sr-only">Fiche admin du membre</SheetDescription>
+                    <p className="text-base text-foreground">{[ROLE_WORDS[id.role ?? ""] ?? adminLabel(id.role, ROLE_LABELS), id.city ? properName(id.city) : "commune à renseigner"].join(", ")}</p>
+                    <p className="text-base text-muted-foreground">{id.last_seen_at ? `Dernière visite : ${seenLabel(id.last_seen_at).toLowerCase()}` : "Première visite à venir"}{id.created_at ? `, inscription ${whenLabel(id.created_at)}` : ""}</p>
                     <div className="flex flex-wrap gap-1.5">
-                      <Badge variant="outline">{adminLabel(id.role, ROLE_LABELS)}</Badge>
-                      <Badge variant={id.account_status === "suspended" ? "destructive" : "secondary"}>{ACCOUNT_STATUS[id.account_status] ?? adminLabel(id.account_status)}</Badge>
-                      <Badge variant={id.identity_verified ? "default" : "outline"}>{adminLabel(id.identity_verification_status, VERIFICATION_STATUS_LABELS)}</Badge>
+                      {id.account_status !== "active" && <Badge variant={id.account_status === "suspended" ? "destructive" : "secondary"}>{ACCOUNT_STATUS[id.account_status] ?? adminLabel(id.account_status)}</Badge>}
+                      {id.email_confirmed === false && <Badge variant="secondary">Email à confirmer</Badge>}
+                      {id.identity_verified && <Badge variant="outline">Identité vérifiée</Badge>}
                       {id.is_manual_super && <Badge variant="secondary">Super gardien</Badge>}
                       {id.is_founder && <Badge variant="secondary">Fondateur</Badge>}
                     </div>
-                    <p className="text-sm text-muted-foreground">{fieldValue(id.city)} · Inscrit le {fmtDate(id.created_at)}</p>
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="truncate text-foreground">{fieldValue(id.email)}</span>
-                      {id.email && (
-                        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={copyEmail} aria-label="Copier l'email">
-                          <Copy className="h-3.5 w-3.5" aria-hidden />
-                        </Button>
-                      )}
-                    </div>
                   </div>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Voir le profil public</a>
-                  <MemberActionsMenu
-                    target={{ id: id.id, name, account_status: id.account_status, identity_verified: id.identity_verified, is_manual_super: id.is_manual_super, email_confirmed: id.email_confirmed, has_identity_documents: id.has_identity_documents }}
-                    handlers={handlers}
-                  />
                 </div>
               </SheetHeader>
 
+              {journey && step && (
+                <section className="rounded-2xl bg-primary/10 p-5" data-testid="member-next-step">
+                  <p className="text-sm font-semibold text-primary">Le prochain pas</p>
+                  <h3 className="mt-1 font-heading text-xl font-bold text-foreground">{step.title}</h3>
+                  <p className="mt-1.5 text-base text-foreground">{step.detail}</p>
+                  {step.action && onAction && (
+                    <Button className="mt-4 min-h-12 w-full rounded-full text-base" onClick={() => onAction(journey, step.action as MemberAction)}>{step.action.label}</Button>
+                  )}
+                </section>
+              )}
+
+              {journey?.twin && (
+                <p className="rounded-xl border border-border px-4 py-3 text-sm text-foreground" data-testid="member-twin">
+                  Sans doute la même personne : {journey.twin.email}.{" "}
+                  <button type="button" className="min-h-11 font-semibold text-primary underline underline-offset-4" onClick={() => onOpenMember?.(journey.twin!.id)}>Ouvrir ce compte</button>
+                </p>
+              )}
+
+              {journey && (
+                <section>
+                  <h3 className="mb-3 text-base font-semibold text-foreground">Son parcours</h3>
+                  <ul className="space-y-3">
+                    {journeySteps(journey).map((x) => (
+                      <li key={x.label} className="flex items-start gap-3">
+                        <span aria-hidden className={`mt-0.5 h-5 w-5 shrink-0 rounded-full ${x.done ? "bg-primary" : "border-2 border-secondary bg-card"}`} />
+                        <span className="text-base leading-snug text-foreground">{x.label}<span className="sr-only">{x.done ? " (fait)" : " (à faire)"}</span><span className="block text-sm text-muted-foreground">{x.detail}</span></span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {journey && journey.emails.length > 0 && (
+                <section>
+                  <h3 className="mb-2 text-base font-semibold text-foreground">Ses derniers emails</h3>
+                  <ul className="space-y-1 text-sm text-foreground">
+                    {journey.emails.map((e, i) => (
+                      <li key={i}>{fmtShort(e.at)}, {templateWords(e.template).toLowerCase()}{e.clicked ? ", lien suivi" : e.opened ? ", lu" : ""}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {(id.has_identity_documents || id.identity_verification_status !== "not_submitted") && (
               <Section title="Vérification">
                 <Row label="Statut">{adminLabel(id.identity_verification_status, VERIFICATION_STATUS_LABELS)}</Row>
                 <Row label="Validée le">{fmtDate(id.identity_verified_at)}</Row>
@@ -170,7 +218,9 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   <p className="text-muted-foreground">Aucune pièce déposée pour l'instant.</p>
                 )}
               </Section>
+              )}
 
+              {sumCounts(card.owner.sits_by_status) + card.owner.recent_sits.length > 0 && (
               <Section title="Propriétaire">
                 <Counts counts={card.owner.sits_by_status} dict={SIT_STATUS_LABELS} empty="Aucune annonce publiée par ce membre." />
                 {card.owner.recent_sits.length > 0 && (
@@ -184,7 +234,9 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   </ul>
                 )}
               </Section>
+              )}
 
+              {sumCounts(card.sitter.applications_by_status) + card.sitter.completed_sits > 0 && (
               <Section title="Gardien">
                 <Row label="Gardes réalisées">{card.sitter.completed_sits}</Row>
                 <Row label="Disponibilité">{card.sitter.is_available == null ? EMPTY_FIELD_VALUE : card.sitter.is_available ? "Disponible" : "Indisponible"}</Row>
@@ -200,14 +252,18 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   </ul>
                 )}
               </Section>
+              )}
 
+              {sumCounts(card.mutual_aid.missions_by_status) + sumCounts(card.mutual_aid.responses_by_status) > 0 && (
               <Section title="Entraide">
                 <p className="text-xs text-muted-foreground">Demandes publiées</p>
                 <Counts counts={card.mutual_aid.missions_by_status} dict={MISSION_STATUS_LABELS} empty="Aucune demande d'entraide publiée." />
                 <p className="text-xs text-muted-foreground">Réponses envoyées</p>
                 <Counts counts={card.mutual_aid.responses_by_status} dict={MISSION_RESPONSE_STATUS_LABELS} empty="Aucune réponse envoyée." />
               </Section>
+              )}
 
+              {card.reviews.received_count + card.reviews.given_count + card.reviews.hidden_count > 0 && (
               <Section title="Avis">
                 {card.reviews.received_count + card.reviews.given_count + card.reviews.hidden_count === 0 ? (
                   <EmptyState className="py-4">Aucun avis reçu ni donné pour l'instant.</EmptyState>
@@ -219,7 +275,9 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   </>
                 )}
               </Section>
+              )}
 
+              {sumCounts(card.reports.targeting_by_status) + card.reports.made_count > 0 && (
               <Section title="Signalements">
                 {sumCounts(card.reports.targeting_by_status) + card.reports.made_count === 0 ? (
                   <EmptyState className="py-4">Aucun signalement lié à ce membre.</EmptyState>
@@ -232,7 +290,9 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   </>
                 )}
               </Section>
+              )}
 
+              {card.messaging.conversations_count > 0 && (
               <Section title="Messagerie">
                 {card.messaging.conversations_count === 0 ? (
                   <EmptyState className="py-4">Aucune conversation pour l'instant.</EmptyState>
@@ -246,7 +306,9 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   </>
                 )}
               </Section>
+              )}
 
+              {card.team_messages.length > 0 && (
               <Section title="Messages de l'équipe">
                 {card.team_messages.length === 0 ? (
                   <EmptyState className="py-4">Aucun message de l'équipe pour l'instant.</EmptyState>
@@ -262,6 +324,7 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   </ul>
                 )}
               </Section>
+              )}
 
               <Section title="Note interne">
                 {card.moderation.suspension_reason && (
@@ -275,6 +338,7 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                 </div>
               </Section>
 
+              {card.history.length > 0 && (
               <Section title="Historique">
                 {card.history.length === 0 ? (
                   <EmptyState className="py-4">Aucune action d'équipe sur ce compte.</EmptyState>
@@ -289,6 +353,25 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote }: Props
                   </ul>
                 )}
               </Section>
+              )}
+
+              <div className="space-y-3 border-t border-border pt-4">
+                <p className="break-all text-sm text-foreground">{fieldValue(id.email)}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="outline" className="min-h-11 rounded-full" asChild><a href={publicUrl} target="_blank" rel="noopener noreferrer">Voir son profil</a></Button>
+                  {id.email && (
+                    <Button variant="outline" className="min-h-11 rounded-full" onClick={copyEmail}>
+                      <Copy className="mr-2 h-4 w-4" aria-hidden /> Copier l'email
+                    </Button>
+                  )}
+                  <MemberActionsMenu
+                    large
+                    target={{ id: id.id, name, account_status: id.account_status, identity_verified: id.identity_verified, is_manual_super: id.is_manual_super, email_confirmed: id.email_confirmed, has_identity_documents: id.has_identity_documents }}
+                    handlers={handlers}
+                  />
+                </div>
+                <p className="text-sm text-muted-foreground">Actions : rôle, lieu, vérification, suspension, suppression.</p>
+              </div>
             </>
           )}
         </div>

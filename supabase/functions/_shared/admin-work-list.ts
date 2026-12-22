@@ -218,6 +218,7 @@ export const WORK_COPY: Record<string, WorkCopy> = {
   sit_published_zero_reach: { title: (k) => `Vérifier la diffusion de ${k} ${n(k, 'annonce publiée', 'annonces publiées')} : zéro gardien touché`, action: 'Vérifier', link: L.listings },
   listing_proximity_large_broadcast: { title: (k) => `Vérifier ${k} ${n(k, 'diffusion très large', 'diffusions très larges')}`, action: 'Vérifier', link: L.listings },
   sit_notification_claim_starvation: { title: () => 'Vérifier la diffusion des annonces aux gardiens', action: 'Vérifier', link: L.emails },
+  signup_email_down: { title: () => 'Vérifier les emails d\'inscription : ils sont à l\'arrêt', action: 'Voir les personnes', link: L.users },
   digest_queue_stalled: { title: () => 'Vérifier la file des récapitulatifs gardiens', action: 'Vérifier', link: L.emails },
   digest_queue_morning_backlog: { title: () => 'Vérifier les récapitulatifs gardiens restés en file', action: 'Vérifier', link: L.emails },
   email_delivery_low: { title: () => 'Vérifier la livraison des emails', action: 'Vérifier', link: L.emails },
@@ -594,7 +595,9 @@ export function buildWorkList(raw: WorkListRaw | null | undefined, now: number =
     const oldest = oldestOfSignals(arr)
     items.push({
       key: `site:${type}`, family: 'site', type,
-      title: c.title(arr.length), detail: `Signal ouvert depuis le ${shortDate(oldest)}.`,
+      title: c.title(arr.length),
+      // Lot UTI1 : un signal qui se résume lui-même (combien de personnes, dernier envoi) le dit.
+      detail: arr.length === 1 && typeof arr[0].metadata?.summary === 'string' ? clean(arr[0].metadata.summary) : `Signal ouvert depuis le ${shortDate(oldest)}.`,
       deadline: 'Aujourd\'hui', tone: 'urgent', action: c.action, signals: arr,
       link: c.link, waitingSince: oldest, startDate: null, count: arr.length,
       elements: elementsOf(arr, sits, c.link),
