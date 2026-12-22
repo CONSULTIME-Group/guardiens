@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
   }
 
   // Parse request
-  const { templateName, authType } = await req.json().catch(() => ({ templateName: null, authType: null }))
+  const { templateName, authType, templateData } = await req.json().catch(() => ({ templateName: null, authType: null, templateData: null }))
 
   // Handle auth template preview
   if (authType) {
@@ -101,7 +101,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const previewData = template.previewData || {}
+    // Lot MC1 : aperçu du texte que l'on s'apprête à envoyer, sinon l'exemple du gabarit.
+    const previewData = templateData && typeof templateData === 'object' && !Array.isArray(templateData) ? templateData : template.previewData || {}
     const html = render(React.createElement(template.component, previewData))
     const resolvedSubject = typeof template.subject === 'function'
       ? template.subject(previewData)

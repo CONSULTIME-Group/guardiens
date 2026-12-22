@@ -695,6 +695,12 @@ const AdminUsers = () => {
     refreshBoard();
   };
 
+  const backInList = async (f: MemberFacts) => {
+    const { ok } = await logAdminAction({ action: "member_back_in_list", targetType: "profile", targetId: f.id });
+    if (ok) toast.success("De retour dans la liste."); else toast.error("Geste impossible pour le moment.");
+    refreshBoard();
+  };
+
   // Écriture unique de la note interne, partagée par le dialogue et le panneau
   // (lot A12), avec sa ligne de journal update_admin_note (lot A13).
   const persistNote = async (userId: string, note: string): Promise<boolean> => {
@@ -893,7 +899,7 @@ const AdminUsers = () => {
       {tab === "aider" && (board.isLoading
         ? <p role="status" className="py-8 text-center text-muted-foreground">Chargement…</p>
         : board.isError || !board.data ? <ErrorState detail="Personnes à aider" onRetry={() => board.refetch()} />
-        : <MembersBoard rows={board.data.rows} onAction={runMemberAction} onOpen={openMember} onSetAside={(f) => void setAside(f)} />)}
+        : <MembersBoard rows={board.data.rows} onAction={runMemberAction} onOpen={openMember} onSetAside={(f) => void setAside(f)} onBack={(f) => void backInList(f)} />)}
 
       {tab !== "aider" && (<>
       {signalList && (

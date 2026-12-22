@@ -61,13 +61,12 @@ describe("ADM18, écritures confirmées", () => {
     expect(s).not.toMatch(/onClick=\{\(\) => releaseProjet\(/);
   });
 
-  it("Messages de contact : lire n'écrit plus, « Clore » confirmé et journalisé", () => {
-    const c = src("src/pages/admin/AdminContactMessages.tsx");
-    const view = c.slice(c.indexOf("const handleView"), c.indexOf("const handleSaveNote"));
-    expect(view).not.toContain("updateStatus");
-    expect(c).toContain("Clore le message");
-    expect(c).toContain("contact_message_${status}");
-    expect(c).toContain("Je m'en occupe");
+  it("Messages de contact (MC1) : lire n'écrit rien, chaque classement est journalisé", () => {
+    const page = src("src/pages/admin/AdminContactMessages.tsx");
+    expect(page).toContain("contact_message_${status}");
+    const sheet = src("src/pages/admin/_components/contact/ContactReplySheet.tsx");
+    expect(sheet.slice(sheet.indexOf("useEffect("), sheet.indexOf("const templateData"))).not.toContain("update(");
+    expect(sheet).toContain('action: "contact_message_replied"');
   });
 
   it("Expériences : validation confirmée, notification et journal contrôlés", () => {

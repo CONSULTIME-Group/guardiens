@@ -58,6 +58,7 @@
     "test:sql:sort15": "node scripts/test-sort15-sorties.mjs",
     "test:sql:bal2": "node scripts/test-bal2-balades.mjs",
     "test:sql:uti1": "node scripts/test-uti1-utilisateurs.mjs",
+    "test:sql:mc1": "node scripts/test-mc1-messages-contact.mjs",
     "test:sql:ann8": "node scripts/test-ann8-memoire-des-gestes.mjs",
     "test:sql:vid1": "node scripts/test-vid1-appels-video.mjs",
     "format": "prettier --write ."
