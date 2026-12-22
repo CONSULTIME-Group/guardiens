@@ -139,3 +139,12 @@ describe("REL7, restes de la revue", () => {
     expect(fn).toContain("near.cards.filter((c) => !!c.avatar_url)");
   });
 });
+
+describe("REL8, relevé de la relance de brouillon", () => {
+  it("le relevé garde les motifs des écartés en une ligne simple, avant les objets", () => {
+    const fn = read(`${F}/send-sit-draft-reminder/index.ts`);
+    expect(fn).toContain("skip_summary: skipSummary(skipReasons)");
+    expect(fn.indexOf("skip_summary:")).toBeLessThan(fn.indexOf("skip_reasons: skipReasons"));
+    expect(read(`${F}/_shared/cron-run-log.ts`)).toContain('typeof v === "string"');
+  });
+});
