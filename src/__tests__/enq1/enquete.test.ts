@@ -136,6 +136,11 @@ describe("ENQ1, ouverture", () => {
     expect(layout).toContain("<KeysWelcome paused={!!showOnboarding || surveyActive} />");
   });
 
+  it("efface le bandeau cookies pendant l'enquête, sans décider à la place du membre (lot ENQ1c)", () => {
+    expect(read("src/index.css")).toContain('body:has([data-testid="member-survey"]) [data-testid^="cookie-banner"]');
+    expect(read("src/components/survey/MemberSurvey.tsx")).not.toMatch(/setStoredConsent/);
+  });
+
   it("range l'invitation Google du site quand le membre ouvre l'avis depuis l'enquête", () => {
     const view = read("src/components/survey/MemberSurvey.tsx");
     expect(view).toContain('.from("google_review_prompts" as never)');

@@ -1,0 +1,6 @@
+
+/* Lot ENQ1c : le bandeau cookies couvrait « J'offre mon avis » au téléphone. Il s'efface
+   le temps de l'enquête et revient ensuite, le choix du membre reste à faire. */
+body:has([data-testid="member-survey"]) [data-testid^="cookie-banner"] {
+  display: none;
+}
