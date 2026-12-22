@@ -119,6 +119,6 @@ describe("REL6, objets et textes", () => {
 
 describe("REL6, expéditeur", () => {
   it("les cinq emails partent au nom de « Guardiens »", () => {
-    for (const f of LIST) expect(transactionalSender(f).from, f).not.toContain(FOUNDER_SENDER_NAME);
+    for (const f of LIST) expect(transactionalSender(f, "Guardiens", "guardiens.fr").from, f).not.toContain(FOUNDER_SENDER_NAME);
   });
 });
