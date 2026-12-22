@@ -3055,6 +3055,40 @@
           "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_outing_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_outing_gestures'::regclass"
         }
       ]
+    },
+    {
+      "migration": "0162_sort15_sorties.sql",
+      "description": "Copie de registre de 0245_sort15_sorties.sql (appliquee par l'agent Lovable le 22/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "vue_avec_lieu",
+          "sql": "SELECT count(*) = 3 AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_outings' AND column_name IN ('place_lat', 'place_lng', 'place_exact')"
+        },
+        {
+          "name": "domicile_arrondi",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.public_outings v WHERE NOT v.place_exact AND v.place_lat IS NOT NULL AND (v.place_lat <> round(v.place_lat, 2) OR v.place_lng <> round(v.place_lng, 2))) AND NOT EXISTS (SELECT 1 FROM public.outings o WHERE o.place_exact AND o.place_kind <> 'public') AS ok"
+        },
+        {
+          "name": "point_pose_par_declencheur",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.outings'::regclass AND tgname = 'trg_outings_place_point' AND tgenabled <> 'D') AS ok"
+        },
+        {
+          "name": "alerte_et_compte_meme_regle",
+          "sql": "SELECT position('outing_alert_audience' IN pg_get_functiondef('public.outing_alert_recipients(uuid,timestamptz)'::regprocedure)) > 0 AND position('outing_alert_audience' IN pg_get_functiondef('public.outing_reach(numeric,numeric,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "destinataires_fermes",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.outing_alert_audience(numeric,numeric,text,uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.outing_reach(numeric,numeric,text)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_outing_cities(integer)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_log_outing_gesture(uuid,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "organisateur_prevenu",
+          "sql": "SELECT position('sort15_organisateur_prevenu' IN pg_get_functiondef('public.outing_email_enqueue(text,uuid,uuid,text,text)'::regprocedure)) > 0 AND position('sort15_organisateur_prevenu' IN pg_get_functiondef('public.outing_email_on_attendee()'::regprocedure)) > 0 AND position('sort15_suivi_horaire' IN pg_get_functiondef('public.outing_enqueue_reminders(timestamptz)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "gestes_en_lecture_admin",
+          "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_outing_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_outing_gestures'::regclass"
+        }
+      ]
     }
   ]
 }

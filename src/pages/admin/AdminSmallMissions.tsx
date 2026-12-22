@@ -442,7 +442,7 @@ const AdminSmallMissions = () => {
       {missionsTruncated && <p role="status" className="text-sm text-warning">{TRUNCATED_NOTICE}</p>}
 
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border">
-        <div className="flex max-w-full gap-5 overflow-x-auto" role="tablist" aria-label="Entraide et sorties">
+        <div className="flex max-w-full gap-5 overflow-x-auto overflow-y-hidden pb-px [scrollbar-width:none]" role="tablist" aria-label="Entraide et sorties">
           {TABS.map((t) => {
             const on = tab === t.key;
             return (
