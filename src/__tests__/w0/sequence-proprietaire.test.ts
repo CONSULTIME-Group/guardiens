@@ -238,7 +238,7 @@ describe("W0.3 gabarits J+3, J+21 et textes affirmatifs", () => {
 describe("W0.4 un seul calcul des gardiens à proximité", () => {
   const owner = { id: "o", first_name: "Camille", city: "Lyon", latitude: 45.764, longitude: 4.8357 };
   const sitter = (id: string, lat: number, extra: Record<string, unknown> = {}) => ({
-    id, first_name: id, city: "Ailleurs", avatar_url: null, latitude: lat, longitude: 4.8357,
+    id, first_name: id, city: "Ailleurs", avatar_url: `https://x.test/${id}.jpg`, latitude: lat, longitude: 4.8357,
     profile_completion: 80, identity_verified: false, ...extra,
   });
 
