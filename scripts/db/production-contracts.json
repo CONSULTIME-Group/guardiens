@@ -2697,6 +2697,24 @@
       ]
     },
     {
+      "migration": "0241_enq1_enquete_premiers_membres.sql",
+      "description": "Lot ENQ1 du 22/12/2026 : enquete des premiers membres, reponses par question et fin de parcours, ecriture par fonctions seulement",
+      "checks": [
+        {
+          "name": "tables_enquete",
+          "sql": "SELECT to_regclass('public.member_survey_answers') IS NOT NULL AND to_regclass('public.member_survey_runs') IS NOT NULL AS ok"
+        },
+        {
+          "name": "fonctions_membre",
+          "sql": "SELECT to_regprocedure('public.member_survey_context(text)') IS NOT NULL AND to_regprocedure('public.member_survey_answer(text,text,text,text)') IS NOT NULL AND to_regprocedure('public.member_survey_complete(text,text)') IS NOT NULL AS ok"
+        },
+        {
+          "name": "aucune_ecriture_directe",
+          "sql": "SELECT count(*) = 0 AS ok FROM information_schema.role_table_grants WHERE table_schema = 'public' AND table_name IN ('member_survey_answers', 'member_survey_runs') AND grantee IN ('anon', 'authenticated') AND privilege_type <> 'SELECT'"
+        }
+      ]
+    },
+    {
       "migration": "0240_errfix_arrivees_rapides.sql",
       "description": "Lot ERRFIX du 21/12/2026 : admin_landing_outcomes dédoublonne les visites avant de calculer leur source et lit les admins une fois (délai dépassé sur /admin/traffic, onglet SEO)",
       "checks": [

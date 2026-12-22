@@ -418,6 +418,13 @@ export type EventType =
   | "dog_walk_saved"                             // Lot CLE5b1 : balade du chien enregistrée (shared, start_from_guide)
   | "dog_walk_login_clicked"                     // Lot CLE5b1 : visiteur, « Voir le départ et les conseils de la maison »
   | "keys_rewards_viewed"                       // Lot CLE4b : ouverture de la page Récompenses (cartes, timbres)
+  // Lot ENQ1 : enquête des premiers membres (metadata.question, action, source).
+  | "member_survey_shown"
+  | "member_survey_started"
+  | "member_survey_answered"
+  | "member_survey_later"
+  | "member_survey_completed"
+  | "member_survey_google_clicked"
   | "keys_welcome_shown"                        // Lot CLE7 : accueil de Les clés affiché
   | "keys_welcome_done"                         // Lot CLE7 : accueil fermé (metadata.action : grade ou plus_tard, step)
   | "keys_tour_started"                         // Lot LANC1 : visite d'Alma lancée (metadata.source : annonce, email, relance)
