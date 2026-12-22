@@ -27,12 +27,13 @@ export const MembersBoard = ({ rows, onAction, onOpen, onSetAside }: Props) => {
   const lines = rows.map((f) => ({ f, l: helpLine(f) })).filter((x): x is { f: MemberFacts; l: HelpLine } => !!x.l);
   const waiting = lines.filter((x) => x.l.waiting);
 
+  // Bouton peint réservé à qui attend une réponse de l'équipe ; les autres gestes restent calmes.
   const line = ({ f, l }: { f: MemberFacts; l: HelpLine }, rest = false): ReactNode => (
     <li key={f.id} className="grid gap-3 border-t border-border py-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.5fr)_240px] md:items-center md:gap-6" data-testid="help-line">
       <div className="flex min-w-0 items-center gap-3">
         <Portrait f={f} />
         <div className="min-w-0">
-          <p className="truncate font-semibold text-foreground">{memberName(f)}</p>
+          <button type="button" className="block max-w-full truncate text-left font-semibold text-foreground underline-offset-4 hover:underline" aria-label={`Ouvrir la fiche de ${memberName(f)}`} onClick={() => onOpen(f.id)}>{memberName(f)}</button>
           <p className="truncate text-sm text-muted-foreground">
             {l.group === "confirm" || !f.city ? `${f.email ?? ""} · ${ROLE_WORDS[f.role ?? ""] ?? "Membre"}` : `${properName(f.city)} · ${ROLE_WORDS[f.role ?? ""] ?? "Membre"} · visite ${seenLabel(f.last_seen_at).toLowerCase()}`}
           </p>
@@ -43,13 +44,14 @@ export const MembersBoard = ({ rows, onAction, onOpen, onSetAside }: Props) => {
         <p className="text-sm text-muted-foreground">{l.detail}{rest && l.returnLabel ? `. ${l.returnLabel}` : ""}</p>
       </div>
       <div className="flex items-center gap-1.5 md:justify-end">
-        <Button variant={rest ? "outline" : "default"} className="min-h-11 flex-1 rounded-full md:flex-none" onClick={() => onAction(f, l.action)}>{l.action.label}</Button>
+        <Button variant={!rest && l.action.kind === "read_reply" ? "default" : "outline"} className="min-h-11 flex-1 rounded-full md:flex-none" onClick={() => onAction(f, l.action)}>{l.action.label}</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Autres gestes pour ${memberName(f)}`}><MoreHorizontal className="h-4 w-4" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
-            <DropdownMenuItem onSelect={() => onOpen(f.id)}>Ouvrir sa fiche</DropdownMenuItem>
+            {/* Après la fermeture du menu : ouverte pendant, la feuille ajoute son entrée « Retour » avant la nouvelle adresse, et le routeur la referme. */}
+            <DropdownMenuItem onSelect={() => { setTimeout(() => onOpen(f.id), 0); }}>Ouvrir sa fiche</DropdownMenuItem>
             {l.action.kind === "open_twin" && <DropdownMenuItem onSelect={() => onAction(f, { kind: "resend", label: "Renvoyer l'email" })}>Renvoyer l'email de confirmation</DropdownMenuItem>}
             {!rest && <DropdownMenuItem onSelect={() => onSetAside(f)}>Mettre de côté 60 jours</DropdownMenuItem>}
           </DropdownMenuContent>

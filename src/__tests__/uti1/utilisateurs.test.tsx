@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { helpLine, memberStage, nextStep, normalizeBoard, normalizeFacts, petsLabel, whenLabel, type MemberFacts } from "@/lib/admin/memberJourney";
 import { memberSearchOr } from "@/lib/admin/memberJourneyData";
 import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
+import { buildGestures } from "@/lib/admin/gestures";
 import { buildWorkList, isVerbFirst } from "../../../supabase/functions/_shared/admin-work-list";
 
 configure({ asyncUtilTimeout: 8000 });
@@ -98,7 +99,7 @@ describe("UTI1, règles", () => {
   it("messages prêts : ton affirmatif, sans tiret long ni promesse", () => {
     for (const t of ["member_publish", "member_finish"] as const) for (const d of memberMessageDrafts(t, { name: "Claire", city: "Lyon", petsLabel: "1 chien" })) {
       expect(d.body).toMatch(/^Bonjour Claire,/);
-      expect(d.subject + d.body).not.toMatch(/[\u2013\u2014]|voisin|chercher un gardien|trouver un gardien/);
+      expect(d.subject + d.body).not.toMatch(/[\u2013\u2014]|voisin|chercher un gardien|trouver un gardien|Vous êtes passé|vous a freiné/);
     }
   });
 });
@@ -108,6 +109,8 @@ describe("UTI1, alerte d'inscription", () => {
     const m = buildWorkList({ sources: {}, signals: [{ id: "x", signal_type: "signup_email_down", severity: "critical", entity_type: "system", entity_id: "e", detected_at: "2026-12-22T16:00:00Z", metadata: { summary: "2 personnes attendent leur confirmation." } }] } as any, NOW);
     expect(m.items).toHaveLength(1);
     expect(isVerbFirst(m.items[0].title)).toBe(true);
+    const [g] = buildGestures(m, NOW);
+    expect(g).toMatchObject({ kind: "link", chip: "En panne", link: "/admin/users", detail: "2 personnes attendent leur confirmation.", sort: 0 });
     expect(m.items[0]).toMatchObject({ family: "site", tone: "urgent", link: "/admin/users", detail: "2 personnes attendent leur confirmation." });
   });
 });
