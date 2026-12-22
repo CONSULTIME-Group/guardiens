@@ -114,7 +114,7 @@ describe("l'écran", () => {
   it("balade connue ou lecture muette : la page commence par les animaux", async () => {
     m.fail = true;
     show();
-    expect(await screen.findByText("Racontez la journée d'Oslo".replace("d'", "de "))).toBeTruthy();
+    expect(await screen.findByText("Racontez la journée d'Oslo")).toBeTruthy();
     expect(screen.queryByTestId("story-dog-walk")).toBeNull();
   });
 

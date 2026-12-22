@@ -98,6 +98,9 @@ function Known({ children }: { children: ReactNode }) {
   );
 }
 
+/** « d'Oslo », « de Rex et Resa ». */
+const ofNames = (names: string) => `${startsWithVowelSound(names) ? "d'" : "de "}${names}`;
+
 const SitStory = () => {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
@@ -209,7 +212,7 @@ const SitStory = () => {
 
   const dogs = plan.pets.filter((q) => q.pet.species === "dog").map((q) => petName(q.pet));
   const dogsLine = dogs.length <= 1 ? dogs.join("") : `${dogs.slice(0, -1).join(", ")} et ${dogs[dogs.length - 1]}`;
-  const walkTitle = `La balade préférée ${startsWithVowelSound(dogsLine) ? "d'" : "de "}${dogsLine}`;
+  const walkTitle = `La balade préférée ${ofNames(dogsLine)}`;
   const patchWalk = (patch: Partial<DogWalkDraft>) => { setWalk((w) => ({ ...w, ...patch })); setWalkErrors([]); setWalkServerError(null); setWalkSaved(false); };
 
   /** Vrai quand on peut avancer : balade vide, déjà enregistrée, ou enregistrée à l'instant. */
@@ -417,7 +420,7 @@ const SitStory = () => {
     const current = screens[Math.min(screen, screens.length - 1)];
     const last = screen >= screens.length - 1;
     const nextLabel = last ? primaryLabel : `Suivant : ${SCREEN_TITLES[screens[screen + 1]]}`;
-    const heading = current === "balade" ? walkTitle : current === "animaux" ? `Racontez la journée de ${namesLine}` : current === "maison" ? "Votre maison, en quelques touches" : "Pendant la garde";
+    const heading = current === "balade" ? walkTitle : current === "animaux" ? `Racontez la journée ${ofNames(namesLine)}` : current === "maison" ? "Votre maison, en quelques touches" : "Pendant la garde";
     return (
       <div className="min-h-[100dvh] bg-background pb-32" data-testid="sit-story" data-screen={current}>
         <main className="mx-auto w-full max-w-[640px] space-y-4 px-4 pt-4">
@@ -462,7 +465,7 @@ const SitStory = () => {
         <div className="space-y-4">
           {eyebrow}
           <h1 className="font-heading text-[34px] leading-tight text-foreground">
-            {plan.screens.includes("animaux") ? `Racontez la journée de ${namesLine}` : "Racontez la garde et votre maison"}
+            {plan.screens.includes("animaux") ? `Racontez la journée ${ofNames(namesLine)}` : "Racontez la garde et votre maison"}
           </h1>
           <p className="text-[17px] text-foreground/80">Vos réponses restent sur votre profil, pour toutes vos prochaines annonces.</p>
           {plan.dogWalk && (
