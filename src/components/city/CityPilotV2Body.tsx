@@ -20,6 +20,8 @@ import { wikimediaThumb } from "@/lib/wikimediaThumb";
 import CityPhotoCredit from "@/components/city/CityPhotoCredit";
 import { LEGAL_HOME_OWNER_ARTICLE_SLUG } from "@/components/articles/ArticleRenderer";
 import { cityAt, cityOf } from "@/lib/cityGrammar";
+import { breedsForDepartment, type CityArticle } from "@/data/cityLinks";
+import { breedFicheHref } from "@/data/breedLinks";
 import { pilotProofLine, type PilotGuide } from "@/data/cityPilotV2";
 
 /**
@@ -61,6 +63,8 @@ interface Props {
   departmentCode: string | null;
   departmentPage: { slug: string; department: string } | null;
   cityGuide: { slug: string; city: string } | null;
+  /** Lot MAI1 : articles du journal sur la ville, trois au plus. */
+  articles?: CityArticle[];
   /** Lot CLE6d : blocs du coin (CoinCarnet) et des balades, après les liens. */
   localBlocks?: ReactNode;
 }
@@ -72,10 +76,12 @@ const STEPS = [
   { title: "Partez l'esprit léger", text: "Votre gardien s'installe et suit le guide de la maison." },
 ];
 
-const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, departmentCode, departmentPage, cityGuide, localBlocks }: Props) => {
+const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, departmentCode, departmentPage, cityGuide, articles = [], localBlocks }: Props) => {
   const { user } = useAuth();
   const publishHref = ownerPublishHref(!user, "ville");
   const proof = pilotProofLine(page.city, page.sitter_count ?? 0, page.nearby_sitter_count ?? 0);
+
+  const breeds = breedsForDepartment(departmentCode);
 
   const onPublish = (place: "hero" | "final") => {
     try {
@@ -231,6 +237,48 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
           <LinkCard to="/gardien-urgence" icon={Siren} title="Le réseau des gardiens d'urgence" text="Ouverture prochaine" />
           <LinkCard to={`/actualites/${LEGAL_HOME_OWNER_ARTICLE_SLUG}`} icon={Scale} title="Le cadre juridique du house-sitting" text="Ce que dit le droit français" />
         </div>
+
+        {/* Lot MAI1 : articles sur la ville, absents du gabarit v2 depuis VIL2 */}
+        {articles.length > 0 && (
+          <div className="mt-8" data-testid="city-v2-articles">
+            <h3 className="font-heading text-xl font-semibold text-foreground mb-3">À lire sur {page.city}</h3>
+            <ul className="space-y-1">
+              {articles.map((a) => (
+                <li key={a.slug}>
+                  <Link to={`/actualites/${a.slug}`} className="inline-flex items-center min-h-11 text-primary font-medium hover:underline">
+                    {a.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Lot MAI1 : fiches des races vues dans les annonces du département */}
+        {breeds.length > 0 && page.department && (
+          <div className="mt-8" data-testid="city-v2-breeds">
+            <h3 className="font-heading text-xl font-semibold text-foreground mb-2">
+              Les animaux des annonces {departmentIn(page.department)}
+            </h3>
+            <p className="text-foreground/80 mb-3">
+              Caractère, habitudes et soins : de quoi bien préparer la garde.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {breeds.map((b) => (
+                <Link
+                  key={`${b.species}-${b.breed}`}
+                  to={breedFicheHref(b)}
+                  className="inline-flex items-center min-h-11 rounded-full border border-border bg-card px-4 text-sm text-foreground hover:border-primary/60 hover:text-primary transition-colors"
+                >
+                  {b.breed.charAt(0).toUpperCase() + b.breed.slice(1)}
+                </Link>
+              ))}
+              <Link to="/races" className="inline-flex items-center min-h-11 px-2 text-sm text-primary hover:underline">
+                Toutes les fiches de race
+              </Link>
+            </div>
+          </div>
+        )}
       </section>
 
       {localBlocks && <div className="max-w-5xl mx-auto px-4 py-6" data-testid="city-v2-local">{localBlocks}</div>}

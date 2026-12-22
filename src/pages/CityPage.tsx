@@ -62,6 +62,7 @@ import { trackEvent } from "@/lib/analytics";
 import { useContentStats } from "@/hooks/useContentStats";
 import { interpolatePlaceholders } from "@/lib/contentPlaceholders";
 import { slugify } from "@/lib/normalize";
+import { pickCityArticles } from "@/data/cityLinks";
 import { useDepartmentPageExists } from "@/hooks/useDepartmentPageExists";
 
 /** Lot VIL2 : corps éditorial en base dans le gabarit v2 (intro restante, puis sections locales). */
@@ -228,15 +229,18 @@ const CityPage = () => {
     queryKey: ["city-articles", cityData?.name || dbPage?.city],
     queryFn: async () => {
       const cityName = cityData?.name || dbPage?.city;
+      // Lot MAI1 : articles indexables seulement (un article en noindex ou
+      // fusionné ne reçoit aucun lien), ville exacte ou étiquette de la ville.
       const { data } = await supabase
         .from("articles")
-        .select("slug, title, excerpt")
+        .select("slug, title, excerpt, category, published_at")
         .eq("published", true)
+        .not("noindex", "is", true)
         .or(
-          `city.ilike.%${cityName}%,tags.cs.{${cityName!.toLowerCase()}}`
+          `city.ilike.${cityName},tags.cs.{${cityName!.toLowerCase()}},tags.cs.{${slugify(cityName!)}}`
         )
-        .limit(3);
-      return (data || []) as any[];
+        .limit(40);
+      return pickCityArticles((data || []) as any[]);
     },
     enabled: !!(cityData?.name || dbPage?.city),
   });
@@ -345,6 +349,7 @@ const CityPage = () => {
      departmentCode={cityData.departmentCode}
      departmentPage={departmentPageExists && departmentSlug ? { slug: departmentSlug, department: cityData.department } : null}
      cityGuide={cityGuide ?? null}
+     articles={relatedArticles}
  localBlocks={cityGuide ? (
  <>
  {cityCoin.data && <div data-testid="city-coin"><CoinCarnet stats={cityCoin.data} guideSlug={cityGuide.slug} city={cityGuide.city} variant="city" /></div>}
@@ -955,6 +960,7 @@ const CityPage = () => {
           departmentCode={dbDepartmentCode ?? null}
           departmentPage={departmentPage ?? null}
           cityGuide={cityGuide ?? null}
+          articles={relatedArticles}
  localBlocks={cityGuide ? (
  <>
  {cityCoin.data && <div data-testid="city-coin"><CoinCarnet stats={cityCoin.data} guideSlug={cityGuide.slug} city={cityGuide.city} variant="city" /></div>}
