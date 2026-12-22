@@ -60,7 +60,7 @@ describe("ENQ4, parcours public", () => {
   });
 
   it("écrit ses textes sans tiret long et dit simplement que Guardiens est gratuit", () => {
-    const all = [...Object.values(PUBLIC_COPY).filter((v): v is string => typeof v === "string"), ...publicQuestions({ situation: a("pars") }, true).flatMap((q) => [q.title, q.note, ...q.choices.map((c) => c.label)])].join(" ");
+    const all = [...Object.values(PUBLIC_COPY), ...publicQuestions({ situation: a("pars") }, true).flatMap((q) => [q.title, q.note, ...q.choices.map((c) => c.label)])].join(" ");
     expect(all).not.toMatch(/[—–]/);
     expect(PUBLIC_COPY.boxLine).toContain("Guardiens est gratuit");
   });

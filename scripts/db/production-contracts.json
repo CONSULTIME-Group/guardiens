@@ -3192,7 +3192,7 @@
       "checks": [
         {
           "name": "tables_fermees",
-          "sql": "SELECT NOT has_table_privilege('anon','public.public_survey_answers','SELECT') AND NOT has_table_privilege('authenticated','public.public_survey_runs','INSERT') AS ok"
+          "sql": "SELECT NOT has_table_privilege('anon','public.public_survey_answers','SELECT') AND NOT has_table_privilege('authenticated','public.public_survey_runs','SELECT') AS ok"
         },
         {
           "name": "parcours_ouvert_aux_visiteurs",
