@@ -40,10 +40,12 @@ import { missionCategoryLabel } from "@/lib/missionCategories";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { EntraideBoard, type MissionRow } from "./_components/entraide/EntraideBoard";
 import { OutingsTab } from "./_components/entraide/OutingsTab";
+import { WalksTab } from "./_components/entraide/WalksTab";
+import { toReview, useAdminWalks } from "@/lib/admin/walksAdmin";
 import { MakeKnownDialog, type MakeKnownTarget } from "./_components/entraide/MakeKnownDialog";
 import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
 
-type Tab = "encours" | "sorties" | "termines" | "projets";
+type Tab = "encours" | "sorties" | "balades" | "termines" | "projets";
 /** `!isEndedOffer`, écrit pour un filtre de lecture. */
 const NOT_ENDED_OFFER = () => `mission_type.neq.offre,end_date.is.null,end_date.gte.${format(new Date(), "yyyy-MM-dd")}`;
 const PAGE_SIZE = 25;
@@ -76,10 +78,15 @@ const AdminSmallMissions = () => {
   const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTab = searchParams.get("tab");
-  const tab: Tab = urlTab === "projets" || urlTab === "termines" || urlTab === "sorties" ? urlTab : "encours";
+  const tab: Tab = urlTab === "projets" || urlTab === "termines" || urlTab === "sorties" || urlTab === "balades" ? urlTab : "encours";
   const projets = tab === "projets";
   const sorties = tab === "sorties";
+  const balades = tab === "balades";
+  /** Sorties et balades ont leur propre lecture : la liste des besoins se tait. */
+  const apart = sorties || balades;
   const { data: outings } = useAdminOutings();
+  const { data: walks } = useAdminWalks();
+  const walksToReview = walks?.queue ? toReview(walks.queue).length : undefined;
   // Lot ADM16 (lot A E5) : ?mission= mène au besoin, quel que soit son état.
   const focusMissionId = searchParams.get("mission");
   const focusOutingId = searchParams.get("sortie");
@@ -420,12 +427,16 @@ const AdminSmallMissions = () => {
   const TABS: { key: Tab; label: string; count?: number }[] = [
     { key: "encours", label: "En cours", count: liveCount },
     { key: "sorties", label: "Sorties", count: outings?.counters.upcoming_open },
+    { key: "balades", label: "Balades", count: walksToReview },
     { key: "termines", label: "Terminés", count: endedCount },
     { key: "projets", label: "Projets", count: projetCount },
   ];
   const outingTodo = (outings?.outings ?? []).filter((o) => outingLine(o).group === "todo").length;
   const outingsUpcoming = outings?.counters.upcoming_open ?? 0;
-  const description = sorties
+  const description = balades
+    ? walksToReview === undefined ? "Les balades partagées par les membres."
+      : walksToReview === 0 ? "Aucune balade à relire." : `${walksToReview} balade${walksToReview > 1 ? "s" : ""} à relire.`
+    : sorties
     ? !outings ? "Les sorties proposées par les membres."
       : `${outingTodo === 0 ? "Tout est à jour." : `${outingTodo} sortie${outingTodo > 1 ? "s demandent" : " demande"} un geste.`} ${outingsUpcoming === 0 ? "Aucune sortie à venir." : `${outingsUpcoming} sortie${outingsUpcoming > 1 ? "s" : ""} à venir.`}`
     : projets ? "Les projets participatifs publiés par les membres."
@@ -455,13 +466,13 @@ const AdminSmallMissions = () => {
         </div>
         <div className="relative mb-2 w-full sm:w-72">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" aria-label="Rechercher" placeholder={sorties ? "Sortie, prénom ou ville" : "Besoin, prénom ou ville"} value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-11 rounded-full pl-10" />
+          <Input type="search" aria-label="Rechercher" placeholder={balades ? "Balade, prénom ou ville" : sorties ? "Sortie, prénom ou ville" : "Besoin, prénom ou ville"} value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-11 rounded-full pl-10" />
         </div>
       </div>
 
-      {!sorties && loadError && <ErrorState detail={`Liste : ${loadError}`} onRetry={fetchMissions} />}
-      {!sorties && followError && <ErrorState detail="Suivi des besoins" onRetry={() => setFollowNonce((n) => n + 1)} />}
-      {!sorties && focusMissionId && (
+      {!apart && loadError && <ErrorState detail={`Liste : ${loadError}`} onRetry={fetchMissions} />}
+      {!apart && followError && <ErrorState detail="Suivi des besoins" onRetry={() => setFollowNonce((n) => n + 1)} />}
+      {!apart && focusMissionId && (
         <UrlFilterNotice
           label="Filtré sur un besoin"
           notFound={listOk && !missions.some((m) => m.id === focusMissionId)}
@@ -469,7 +480,7 @@ const AdminSmallMissions = () => {
           onClear={clearFocusMission}
         />
       )}
-      {!sorties && suspects.length > 0 && (
+      {!apart && suspects.length > 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-warning-border bg-warning-soft p-4 text-sm" data-testid="mission-money">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
           <p>Mention d'argent à vérifier : {suspects.map((m, i) => (
@@ -513,7 +524,7 @@ const AdminSmallMissions = () => {
         </section>
       )}
 
-      {sorties ? (
+      {balades ? <WalksTab search={search} /> : sorties ? (
         <>
           {focusOutingId && (
             <UrlFilterNotice
@@ -559,7 +570,7 @@ const AdminSmallMissions = () => {
       )}
       <div className="flex flex-wrap gap-x-6">
         {!projets && <Button variant="link" className="min-h-11 px-0" onClick={() => navigate("/admin/pilotage-entraide")}>Chiffres de l'entraide</Button>}
-        {!sorties && <Button variant="link" className="min-h-11 px-0" onClick={exportCsv} disabled={!follow || !listOk}><Download className="mr-2 h-4 w-4" /> Exporter en CSV</Button>}
+        {!apart && <Button variant="link" className="min-h-11 px-0" onClick={exportCsv} disabled={!follow || !listOk}><Download className="mr-2 h-4 w-4" /> Exporter en CSV</Button>}
       </div>
 
       <WriteToMemberDialog

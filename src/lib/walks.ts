@@ -101,6 +101,7 @@ export interface PropertyWalk {
   body?: string;
   share_in_guide?: boolean;
   status?: string;
+  review_note?: string | null;
 }
 
 export interface DogWalkDraft {

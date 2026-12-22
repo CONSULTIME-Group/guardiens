@@ -155,7 +155,6 @@ export const GradesGuardiens = lazy(() => import("@/pages/GradesGuardiens"), "Gr
 export const Recompenses = lazy(() => import("@/pages/Recompenses"), "Recompenses");
 export const ShareWalk = lazy(() => import("@/pages/ShareWalk"), "ShareWalk");
 export const WalkDetail = lazy(() => import("@/pages/WalkDetail"), "WalkDetail");
-export const AdminWalks = lazy(() => import("@/pages/admin/AdminWalks"), "AdminWalks");
 export const ProjetsListing = lazy(() => import("@/pages/ProjetsListing"), "ProjetsListing");
 export const ProjetDetail = lazy(() => import("@/pages/ProjetDetail"), "ProjetDetail");
 export const CreateProjet = lazy(() => import("@/pages/CreateProjet"), "CreateProjet");
