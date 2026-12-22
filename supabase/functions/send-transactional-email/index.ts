@@ -1,7 +1,7 @@
 import { draftReminderStillRelevant, draftReminderHistoryFilter, draftReminderSendTimeBlock } from '../_shared/draft-reminder-policy.ts'
 import { loadMissingDraftItems, draftReminderUrl } from '../_shared/sit-draft-missing.ts'
 import { ownerHasPublished } from '../_shared/published-sit.ts'
-import * as React from 'npm:react@19.3.1'
+import * as React from 'npm:react@18.3.1'
 // render synchrone, jamais renderAsync : la version en flux découpe la
 // sortie en morceaux et corrompt tout caractère accentué à cheval sur deux
 // morceaux (reproductible, observé le 20/08/2026 sur « Proposée »).

@@ -1,4 +1,4 @@
-/// <reference types="npm:@types/react@19.3.4" />
+/// <reference types="npm:@types/react@18.3.1" />
 // alert-digest : digest ciblé (rayon / département / France) envoyé aux
 // utilisateurs ayant configuré une veille. Remplace l'envoi Resend direct
 // historique afin de bénéficier du cap de fréquence, des suppressions, du
@@ -6,7 +6,7 @@
 //
 // Vouvoiement, sans emoji ni tiret cadratin, sans mention de prix, jamais
 // « voisin ».
-import * as React from 'npm:react@19.3.1'
+import * as React from 'npm:react@18.3.1'
 import {
   Body, Container, Head, Heading, Html, Preview, Text, Button, Section, Img,
 } from 'npm:@react-email/components@0.0.22'

@@ -1,11 +1,11 @@
-/// <reference types="npm:@types/react@19.3.4" />
+/// <reference types="npm:@types/react@18.3.1" />
 //
 // Lot E17 « La boucle tenue » : liste des répondants en attente, partagée par
 // mission-response-received, mission-response-waiting et mission-wave-status.
 // Chaque personne : prénom, distance, ligne « ce que je propose volontiers »,
 // écusson Identité vérifiée, date proposée, bouton « Choisir {prénom} ».
 
-import * as React from 'npm:react@19.3.1'
+import * as React from 'npm:react@18.3.1'
 import { Button, Section, Text } from 'npm:@react-email/components@0.0.22'
 import {
   chooseHint,

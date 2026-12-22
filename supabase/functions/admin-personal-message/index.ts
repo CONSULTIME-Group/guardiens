@@ -2,7 +2,7 @@
 // Réservé aux admins : vérification du jeton et du rôle côté serveur.
 // mode "preview" : rend le gabarit réel, n'envoie rien.
 // mode "send"    : un seul destinataire, via send-transactional-email.
-import * as React from "npm:react@19.3.1";
+import * as React from "npm:react@18.3.1";
 import { render } from "npm:@react-email/components@0.0.22";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { template } from "../_shared/transactional-email-templates/admin-personal-message.tsx";

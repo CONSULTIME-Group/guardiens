@@ -1,4 +1,4 @@
-import * as React from 'npm:react@19.3.1'
+import * as React from 'npm:react@18.3.1'
 import {
   Body, Container, Html, Preview, Text, Button, Hr, Section, Row, Column, Img,
 } from 'npm:@react-email/components@0.0.22'

@@ -1,9 +1,9 @@
-/// <reference types="npm:@types/react@19.3.4" />
+/// <reference types="npm:@types/react@18.3.1" />
 // Digest quotidien envoyé aux gardiens : jusqu'à 3 nouvelles annonces les plus
 // compatibles publiées dans les 24 dernières heures et à leur portée.
 //
 // Aucun tiret cadratin, vouvoiement, ton factuel.
-import * as React from 'npm:react@19.3.1'
+import * as React from 'npm:react@18.3.1'
 import {
   Body, Container, Head, Heading, Html, Preview, Text, Button, Section, Img, Hr, Link,
 } from 'npm:@react-email/components@0.0.22'

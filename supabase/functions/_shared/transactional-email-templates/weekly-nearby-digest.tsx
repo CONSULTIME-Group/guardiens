@@ -1,4 +1,4 @@
-/// <reference types="npm:@types/react@19.3.4" />
+/// <reference types="npm:@types/react@18.3.1" />
 // weekly-nearby-digest : le resume hebdomadaire de proximite.
 // Trois sections, dans cet ordre : gardes ouvertes, entraide, questions sans
 // reponse acceptee. Ce gabarit n'est jamais rendu sans contenu, la fonction
@@ -6,7 +6,7 @@
 //
 // Vouvoiement, aucun emoji, aucun tiret cadratin ni demi-cadratin, jamais le
 // mot voisin, jamais "gratuit" en promesse.
-import * as React from 'npm:react@19.3.1'
+import * as React from 'npm:react@18.3.1'
 import {
   Body, Container, Heading, Html, Preview, Text, Button, Section, Hr, Link,
 } from 'npm:@react-email/components@0.0.22'

@@ -4,7 +4,7 @@
 // du départ, bouton au coup de pinceau, signature Elisa et Jérémie.
 // Images servies par le site (public/email) : PNG, lisibles par Outlook.
 
-import * as React from 'npm:react@19.3.1'
+import * as React from 'npm:react@18.3.1'
 import { Column, Img, Row, Section, Text } from 'npm:@react-email/components@0.0.22'
 import { ANNONCE_TAG, type AnnonceCard, type AnnonceKind } from '../nearby-annonces.ts'
 

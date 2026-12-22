@@ -1,4 +1,4 @@
-/// <reference types="npm:@types/react@19.3.4" />
+/// <reference types="npm:@types/react@18.3.1" />
 //
 // Footer légal partagé pour les emails AUTH (signup, recovery, magic-link,
 // invite, email-change, reauthentication).
@@ -18,7 +18,7 @@
 // d'unsubscribe est volontairement absent ici, contrairement aux
 // transactionnels).
 
-import * as React from 'npm:react@19.3.1'
+import * as React from 'npm:react@18.3.1'
 import { Hr, Section, Text } from 'npm:@react-email/components@0.0.22'
 
 const SITE_NAME = 'Guardiens'
