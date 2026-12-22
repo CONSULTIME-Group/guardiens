@@ -2707,6 +2707,16 @@
       ]
     },
     {
+      "migration": "0159_enq1b_nombre_de_membres.sql",
+      "description": "Copie de registre de 0242_enq1b_nombre_de_membres.sql (appliquee par l'agent Lovable le 22/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "meme_compte_que_l_accueil",
+          "sql": "SELECT position('account_status' IN pg_get_functiondef('public.member_survey_context(text)'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0241_enq1_enquete_premiers_membres.sql",
       "description": "Lot ENQ1 du 22/12/2026 : enquete des premiers membres, reponses par question et fin de parcours, ecriture par fonctions seulement",
       "checks": [
