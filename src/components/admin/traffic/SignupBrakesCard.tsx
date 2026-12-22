@@ -1,66 +1,55 @@
 /**
- * Lot TRF-5 (15/11/2026, maquette validée) : ce qui freine l'inscription et la
- * première annonce, par ordre de volume, chaque ligne menant à l'écran concerné.
- * Sources : get_signup_funnel_metrics (blocages et échecs du formulaire) et
- * sits_create_abandoned (création d'annonce quittée à l'étape « L'essentiel »).
+ * Lot TRF-5, repris par TRF-7 (22/12/2026) : ce qui arrête les gens, chaque
+ * ligne avec son geste. Les comptes viennent d'admin_traffic_board (personnes),
+ * les envois arrêtés du formulaire de get_signup_funnel_metrics.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { reportAdminReadError, UNAVAILABLE_LABEL } from "@/lib/admin/readError";
 import { buildBrakes, type BrakeInput } from "@/lib/admin/signupBrakes";
+import { fmt, some, type TrafficBoard } from "@/lib/admin/trafficBoard";
+import { PANEL, TodoRow } from "./TrafficParts";
 
-export function SignupBrakesCard({ days }: { days: number }) {
-  const { data, isLoading, isError } = useQuery({
+export function SignupBrakesCard({ days, board, onSeeSits, onSeeForm }: { days: number; board: TrafficBoard; onSeeSits: () => void; onSeeForm: () => void }) {
+  const form = useQuery({
     queryKey: ["admin-signup-brakes", days],
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<BrakeInput> => {
-      const since = new Date(Date.now() - days * 86_400_000).toISOString();
-      const [metrics, abandons] = await Promise.all([
-        (supabase.rpc as any)("get_signup_funnel_metrics", { p_period_days: days }),
-        supabase.from("analytics_events").select("id", { count: "exact", head: true }).eq("event_type", "sits_create_abandoned").gte("created_at", since),
-      ]);
-      if (metrics.error) { reportAdminReadError("Freins de l'inscription", metrics.error); throw metrics.error; }
-      if (abandons.error) reportAdminReadError("Abandons de création d'annonce", abandons.error);
-      const m = (metrics.data ?? {}) as { blocked_reasons?: { reason: string; volume: number }[]; failed_by_code?: { code: string; volume: number }[] };
-      return { blocked: m.blocked_reasons ?? [], failed: m.failed_by_code ?? [], sitAbandons: abandons.count ?? 0 };
+      const { data, error } = await (supabase.rpc as any)("get_signup_funnel_metrics", { p_period_days: days });
+      if (error) { reportAdminReadError("Freins de l'inscription", error); throw error; }
+      const m = (data ?? {}) as { blocked_reasons?: { reason: string; volume: number }[]; failed_by_code?: { code: string; volume: number }[] };
+      return { blocked: m.blocked_reasons ?? [], failed: m.failed_by_code ?? [] };
     },
   });
-
-  const brakes = data ? buildBrakes(data) : [];
+  const [first, ...others] = form.data ? buildBrakes(form.data) : [];
+  const toStart = Math.max(0, board.people.owners - board.people.started);
 
   return (
-    <Card data-testid="signup-brakes">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Ce qui freine, par ordre de volume</CardTitle>
-        <p className="text-xs text-muted-foreground">{days} derniers jours. Chaque ligne mène à l'écran concerné.</p>
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <div className="py-8 flex justify-center text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /></div>
-        ) : isError ? (
-          <p className="py-6 text-center text-sm text-destructive">{UNAVAILABLE_LABEL}</p>
-        ) : brakes.length === 0 ? (
-          <p className="py-4 text-sm text-muted-foreground">Aucun frein relevé sur la période.</p>
-        ) : (
-          <ul>
-            {brakes.map((b) => (
-              <li key={b.key} className="py-3 border-b last:border-b-0 space-y-1">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-sm font-semibold">{b.title}</p>
-                  <p className="text-sm font-semibold tabular-nums">{b.volume.toLocaleString("fr-FR")}</p>
-                </div>
-                <p className="text-xs text-muted-foreground">{b.detail}</p>
-                <a href={b.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-2">
-                  {b.action}
-                </a>
-              </li>
-            ))}
-          </ul>
+    <section className="space-y-3" data-testid="signup-brakes">
+      <h2 className="font-heading text-xl font-bold text-foreground">Ce qui arrête les gens</h2>
+      <ul className={PANEL}>
+        {toStart > 0 && (
+          <TodoRow title={`${some(toStart, "propriétaire inscrit a", "propriétaires inscrits ont")} encore leur annonce à commencer`.replace(" a encore leur", " a encore son")}
+            text="Ceux venus ces 14 derniers jours vous attendent dans Utilisateurs, avec un message prêt.">
+            <Button asChild><Link to="/admin/users">Les voir et leur écrire</Link></Button>
+          </TodoRow>
         )}
-      </CardContent>
-    </Card>
+        {board.leftSits > 0 && (
+          <TodoRow title={`${some(board.leftSits, "membre a", "membres ont")} quitté la création d'annonce avant de publier`} text="Anciens et nouveaux inscrits. Le dernier champ touché est relevé.">
+            <Button variant="outline" onClick={onSeeSits}>Voir où ils partent</Button>
+          </TodoRow>
+        )}
+        {form.isError ? <TodoRow title={`Formulaire d'inscription : ${UNAVAILABLE_LABEL.toLowerCase()}`} /> : first && (
+          <TodoRow title={`Formulaire d'inscription, ${some(first.volume, "envoi arrêté", "envois arrêtés")}\u00a0: ${first.title.charAt(0).toLowerCase()}${first.title.slice(1)}`}
+            text={others.length > 0 ? `Puis : ${others.slice(0, 3).map((o) => `${o.title.charAt(0).toLowerCase()}${o.title.slice(1)} (${fmt(o.volume)})`).join(", ")}.` : first.detail}>
+            <Button variant="outline" onClick={onSeeForm}>Voir le détail</Button>
+          </TodoRow>
+        )}
+        {toStart === 0 && board.leftSits === 0 && !form.isLoading && !form.isError && !first && <TodoRow title="Aucun frein relevé sur la période." />}
+      </ul>
+    </section>
   );
 }
 

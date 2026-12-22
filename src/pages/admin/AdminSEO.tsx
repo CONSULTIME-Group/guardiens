@@ -26,9 +26,8 @@ import {
 import { useSeoArticles } from "@/hooks/useSeoArticles";
 import { useSeoActionLog } from "@/hooks/useSeoActionLog";
 import { frDay, nextReview, recentActionsByPath } from "@/lib/admin/seoActionLog";
-import { nonBrandClicks } from "@/lib/admin/seoPilot";
-import { seoPhrase } from "@/lib/admin/trafficSynthesis";
-import TabSynthesis from "@/components/admin/traffic/TabSynthesis";
+import { ArrivalsCards } from "@/components/admin/traffic/ArrivalsCards";
+import { Fold, PANEL, TodoRow } from "@/components/admin/traffic/TrafficParts";
 import SeoActionJournal from "@/components/admin/seo/SeoActionJournal";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -51,7 +50,11 @@ const AdminSEO = ({ extraTools }: { extraTools?: React.ReactNode } = {}) => {
   // Lot SEO-A : articles publiés avec leur statut Google, lus une fois pour tout l'onglet.
   const { articles: seoArticles } = useSeoArticles();
   const { data: actionLog = [] } = useSeoActionLog();
-  const nextReviewDate = nextReview(actionLog);
+  // Le signalement d'une adresse aux moteurs ne se relit pas : il reste hors du compte.
+  const measured = actionLog.filter((e) => e.kind !== "indexnow" && !(e.kind === "traite" && e.note === "Article gardé tel quel"));
+  const treated = recentActionsByPath(measured).size;
+  const nextReviewDate = nextReview(measured);
+  const [showLog, setShowLog] = useState(false);
   const publishedArticles = seoArticles ?? [];
   const [bingPeriod, setBingPeriod] = useState<BingPeriodDays>(28);
 
@@ -109,14 +112,6 @@ const AdminSEO = ({ extraTools }: { extraTools?: React.ReactNode } = {}) => {
 
   return (
     <div className="space-y-6">
-      {/* BLOC 1, Status banner */}
-      <StatusBar
-        data={seoData}
-        loading={loading}
-        refreshing={refreshing}
-        onRefresh={handleRefresh}
-      />
-
       {loading && !seoData && (
         <div className="p-8 text-muted-foreground text-center">Chargement des données SEO…</div>
       )}
@@ -127,55 +122,51 @@ const AdminSEO = ({ extraTools }: { extraTools?: React.ReactNode } = {}) => {
         </Card>
       )}
 
-      {/* Lot TRF-6 (15/11/2026, maquette validée) : une phrase, les chiffres Google, puis ce qu'il y a à faire.
-          Les lectures détaillées (types de page, arrivées, requêtes) se déplient. */}
-      {gscAvailable && gsc && (
-        <TabSynthesis
-          testid="seo-synthesis"
-          phrase={seoPhrase({
-            clicks: gsc.current.clicks,
-            previousClicks: gsc.previous?.clicks ?? null,
-            nonBrand: nonBrandClicks(gsc.current.clicks, gsc.allQueries ?? []),
-            period: gscPeriod,
-            treated: recentActionsByPath(actionLog).size,
-            nextReview: nextReviewDate ? frDay(nextReviewDate) : null,
-          })}
-          kpis={[
-            { label: "Clics", value: fmtInt(gsc.current.clicks) },
-            { label: "Impressions", value: fmtInt(gsc.current.impressions) },
-            { label: "Position", value: gsc.current.position.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) },
-          ]}
-        />
+      {/* Lot TRF-7 (22/12/2026, maquette validée) : les inscrits, puis seulement ce qu'il reste à faire.
+          Ce qui est fait attend sa relecture ; les lectures détaillées se déplient. */}
+      <ArrivalsCards google={gscAvailable && gsc ? { clicks: gsc.current.clicks, previousClicks: gsc.previous?.clicks ?? null, impressions: gsc.current.impressions, position: gsc.current.position } : null} />
+
+      <section className="space-y-3">
+        <h2 className="font-heading text-xl font-bold text-foreground">Ce qu'il y a à faire</h2>
+        <ul className={PANEL} data-testid="seo-todo">
+          {gscAvailable && seoArticles ? <PriorityActions actions={seoActions} log={actionLog} /> : <TodoRow title={loading ? "Lecture de Search Console…" : "Search Console est en attente de réponse."} />}
+          <NoImpressionActionable
+            publishedArticles={publishedArticles}
+            pages={gscAvailable ? allGscPages : undefined}
+            totals={pageTotals}
+            log={actionLog}
+          />
+        </ul>
+      </section>
+
+      {treated > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-heading text-xl font-bold text-foreground">Déjà fait, à relire</h2>
+          <ul className={PANEL}>
+            <TodoRow testid="seo-done" title={`${fmtInt(treated)} page${treated > 1 ? "s" : ""} en cours de mesure`}
+              text={nextReviewDate ? `Première relecture le ${frDay(nextReviewDate)}, quatre semaines après l'action.` : undefined}
+              below={showLog && <div className="mt-4"><SeoActionJournal log={actionLog} /></div>}>
+              <Button variant="outline" aria-expanded={showLog} onClick={() => setShowLog((v) => !v)}>{showLog ? "Replier le journal" : "Voir le journal"}</Button>
+            </TodoRow>
+          </ul>
+        </section>
       )}
 
-      {gscAvailable && seoArticles && <PriorityActions actions={seoActions} log={actionLog} />}
-
-      <NoImpressionActionable
-        publishedArticles={publishedArticles}
-        pages={gscAvailable ? allGscPages : undefined}
-        totals={pageTotals}
-        log={actionLog}
-      />
-
-      <SeoActionJournal log={actionLog} />
-
       {gscAvailable && gsc && (
-        <details className="rounded-2xl border bg-card px-4" data-testid="seo-detail-google">
-          <summary className="min-h-11 flex items-center text-base font-semibold cursor-pointer">Chiffres Google et types de page</summary>
-          <div className="space-y-6 pb-4 pt-2">
+        <Fold title="Chiffres Google et types de page" testid="seo-detail-google">
+          <div className="space-y-6">
             <SeoGoogleKpis current={gsc.current} previous={gsc.previous} period={gscPeriod} queries={gsc.allQueries} />
             <SeoTemplatesCard totals={pageTotals} period={gscPeriod} />
           </div>
-        </details>
+        </Fold>
       )}
 
-      <details className="rounded-2xl border bg-card px-4" data-testid="seo-detail-landings">
-        <summary className="min-h-11 flex items-center text-base font-semibold cursor-pointer">Ce que Google et les assistants IA font venir</summary>
-        <div className="space-y-6 pb-4 pt-2">
+      <Fold title="Ce que Google et les assistants IA font venir" testid="seo-detail-landings">
+        <div className="space-y-6">
           <LandingOutcomesCard
             channel="recherche_naturelle"
             title="Ce que Google fait venir"
-            intro="Visites arrivées depuis Google sur 30 jours et ce qu'elles deviennent, par page d'arrivée (même règle que l'onglet Leads ; visites suivies depuis le 13/11/2026, inscrits depuis le 12/11/2026)."
+            intro="Visites arrivées depuis Google sur 30 jours et ce qu'elles deviennent, par page d'arrivée (même règle que « D'où ils viennent » ; visites suivies depuis le 13/11/2026, inscrits depuis le 12/11/2026)."
             testid="seo-landings-google"
           />
           <section className="space-y-4" data-testid="seo-ai">
@@ -189,22 +180,25 @@ const AdminSEO = ({ extraTools }: { extraTools?: React.ReactNode } = {}) => {
             />
           </section>
         </div>
-      </details>
+      </Fold>
 
       {gscAvailable && gsc && (
-        <details className="rounded-2xl border bg-card px-4" data-testid="seo-detail-queries">
-          <summary className="min-h-11 flex items-center text-base font-semibold cursor-pointer">Requêtes à portée de la première page</summary>
-          <div className="pb-4 pt-2">
+        <Fold title="Requêtes à portée de la première page" testid="seo-detail-queries">
+          <div className="space-y-6">
             <StrikingQueriesCard queries={gsc.allQueries} topPages={gsc.queryTopPages} />
           </div>
-        </details>
+        </Fold>
       )}
 
-      <details className="rounded-2xl border bg-card px-4" data-testid="seo-tools">
-        <summary className="min-h-11 flex items-center text-base font-semibold cursor-pointer">
-          Outils et autres sources : GA4, Bing, IndexNow, inspection d'URL, requêtes et articles détaillés
-        </summary>
-        <div className="space-y-6 pb-4 pt-2">
+      <Fold title="Outils et autres sources : GA4, Bing, IndexNow, inspection d'URL, requêtes et articles détaillés" testid="seo-tools">
+        <div className="space-y-6">
+          <StatusBar
+            data={seoData}
+            loading={loading}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+          />
+
           {extraTools}
 
           <MetricCard
@@ -286,7 +280,7 @@ const AdminSEO = ({ extraTools }: { extraTools?: React.ReactNode } = {}) => {
           <IndexNowPanel />
           <IndexNowHistory />
         </div>
-      </details>
+      </Fold>
 
       {/* Quick links */}
       <div className="flex flex-wrap gap-3 pb-6">
@@ -310,7 +304,7 @@ const AdminSEO = ({ extraTools }: { extraTools?: React.ReactNode } = {}) => {
             Bing Webmaster <ExternalLink className="h-4 w-4 ml-2" />
           </a>
         </Button>
-        <Button variant="default" asChild>
+        <Button variant="outline" asChild>
           <Link to="/admin/prerender">
             Instantanés des pages
           </Link>

@@ -3309,6 +3309,24 @@
           "sql": "SELECT position('error_audience' IN pg_get_functiondef('public.admin_menu_badges()'::regprocedure)) > 0 AND position('error_audience' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AND position('error_audience' IN pg_get_functiondef('public.admin_site_health()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0251_trf7_trafic.sql",
+      "description": "Lot TRF-7 du 22/12/2026 : visites rangees une fois, tableau du trafic en personnes, source en pause",
+      "checks": [
+        {
+          "name": "visites_rangees_une_fois",
+          "sql": "SELECT position('trf7_visites' IN pg_get_functiondef('public.admin_channel_leads(date,date)'::regprocedure)) > 0 AND NOT has_table_privilege('authenticated','public.site_visits','SELECT') AS ok"
+        },
+        {
+          "name": "rangement_planifie",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='record-site-visits' AND active) AS ok"
+        },
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_traffic_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_traffic_board(integer)','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
