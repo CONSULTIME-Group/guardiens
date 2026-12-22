@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate, useLocation } from "@/lib/router-compat";
 import {
+  ClipboardList,
   LayoutDashboard, Users, Megaphone, CalendarCheck, Star, Flag,
   ShieldCheck, Mail, FileText, LogOut, ArrowLeft, MapPin, HelpCircle,
   Compass, Handshake, CreditCard, MessageSquare, ScrollText, Settings,
@@ -80,6 +81,8 @@ const adminNavGroups: NavGroup[] = [
     label: "COMMUNAUTÉ",
     tool: true,
     items: [
+      // Lot ENQ4 : résultats de l'enquête des premiers membres, jusqu'à leur publication.
+      { to: "/admin/enquete", icon: ClipboardList, label: "Enquête" },
       { to: "/admin/associations", icon: Building2, label: "Associations" },
       { to: "/admin/experiences", icon: Award, label: "Expériences" },
       { to: "/admin/skills", icon: Lightbulb, label: "Compétences" },
