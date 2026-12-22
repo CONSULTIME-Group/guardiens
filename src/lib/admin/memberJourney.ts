@@ -145,7 +145,8 @@ export type MemberActionKind = "resend" | "open_twin" | "write_publish" | "write
 export interface MemberAction { kind: MemberActionKind; label: string }
 
 /** Un geste se laisse le temps de porter : la personne revient seule dans la liste ensuite. */
-export const GESTURE_REST_DAYS: Record<MemberGestureKind, number> = { message_sent: 10, email_sent: 10, resend_signup_confirmation: 3, member_set_aside: 60, member_back_in_list: 0 };
+// member_back_in_list : une journée avant, pour revenir aussitôt même si l'horloge du poste retarde sur le serveur.
+export const GESTURE_REST_DAYS: Record<MemberGestureKind, number> = { message_sent: 10, email_sent: 10, resend_signup_confirmation: 3, member_set_aside: 60, member_back_in_list: -1 };
 const GESTURE_DONE: Record<MemberGestureKind, string> = {
   message_sent: "Message envoyé", email_sent: "Email envoyé", resend_signup_confirmation: "Confirmation renvoyée", member_set_aside: "Mis de côté", member_back_in_list: "Remis dans la liste",
 };
