@@ -148,3 +148,17 @@ describe("REL8, relevé de la relance de brouillon", () => {
     expect(read(`${F}/_shared/cron-run-log.ts`)).toContain('typeof v === "string"');
   });
 });
+
+describe("REL9, bouton de test de l'admin et candidature sans prénom", () => {
+  it("la fonction d'envoi accepte les en-têtes de supabase-js, comme l'aperçu", () => {
+    for (const fn of ["send-transactional-email", "admin-preview-email"]) {
+      expect(read(`${F}/${fn}/index.ts`), fn).toContain("x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version");
+    }
+  });
+  it("sans prénom, la candidature en attente s'écrit en phrase et le bouton dit « Voir la candidature »", () => {
+    const src = read(`${T}/owner-pending-application-nudge.tsx`);
+    expect(src).toContain("{named || 'un gardien'} a candidaté");
+    expect(src).toContain("'Voir la candidature'");
+    expect(src).not.toContain("Répondre à {sitter}");
+  });
+});

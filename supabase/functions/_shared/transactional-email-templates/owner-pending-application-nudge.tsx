@@ -32,7 +32,8 @@ interface Props {
 
 const OwnerPendingApplicationNudgeEmail = (props: Props) => {
   const { ownerFirstName, sitterFirstName, sitTitle, daysSince, ctaUrl, declineUrl, thinkingUrl, deepLinkUrl, sitterAvatarUrl, sitterCity, sitterDistanceKm, applicationExcerpt } = props
-  const sitter = cleanName(sitterFirstName) || 'Un gardien'
+  const named = cleanName(sitterFirstName)
+  const sitter = named || 'Un gardien'
   const days = typeof daysSince === 'number' && daysSince > 0 ? daysSince : 2
   return (
     <Html lang="fr" dir="ltr">
@@ -44,16 +45,16 @@ const OwnerPendingApplicationNudgeEmail = (props: Props) => {
           <Text style={relanceEyebrow}>Candidature reçue</Text>
           <Heading style={relanceH1}>{sitter} attend votre réponse</Heading>
           <Text style={relanceText}>
-            {helloLine(ownerFirstName)} {sitter} a candidaté à votre annonce «&nbsp;{sitTitle || 'votre annonce'}&nbsp;» il y a{' '}
-            {days} jour{days > 1 ? 's' : ''}. Un mot de votre part l'aide à s'organiser.
+            {helloLine(ownerFirstName)} {named || 'un gardien'} a candidaté à votre annonce «&nbsp;{sitTitle || 'votre annonce'}&nbsp;» il y a{' '}
+            {days} jour{days > 1 ? 's' : ''}. Un mot de votre part {named ? "l'aide" : 'aide chacun'} à s'organiser.
           </Text>
-          <PersonCard
-            name={sitter}
+          {named || sitterAvatarUrl || applicationExcerpt ? <PersonCard
+            name={named || 'Votre candidat'}
             avatarUrl={sitterAvatarUrl}
             line={personLine(sitterCity, sitterDistanceKm)}
             quote={msgExcerpt(applicationExcerpt)}
-          />
-          <PaintedButton href={deepLinkUrl || ctaUrl || 'https://guardiens.fr/dashboard'}>Répondre à {sitter}</PaintedButton>
+          /> : null}
+          <PaintedButton href={deepLinkUrl || ctaUrl || 'https://guardiens.fr/dashboard'}>{named ? `Répondre à ${named}` : 'Voir la candidature'}</PaintedButton>
           <QuickReplies
             intro={QUICK_INTRO}
             note={QUICK_NOTE}
