@@ -2,6 +2,7 @@
 // La fenêtre de dépôt est de 30 jours après la fin de la garde.
 // La relance ne part qu'à la partie qui n'a pas encore déposé son avis.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { shortRange } from "./rel6-copy.ts";
 import { startCronRun } from "./cron-run-log.ts";
 import { requireCronCaller } from "./require-cron-caller.ts";
 import { recordReviewSendFailure } from "./review-send-failure.ts";
@@ -41,7 +42,7 @@ export function serveReviewFollowup(config: ReviewFollowupConfig) {
 
       const { data: sits } = await supabase
         .from("sits")
-        .select("id, title, end_date, user_id")
+        .select("id, title, start_date, end_date, user_id")
         .eq("status", "completed")
         .eq(config.flagColumn, false)
         .gte("end_date", from)
@@ -63,14 +64,14 @@ export function serveReviewFollowup(config: ReviewFollowupConfig) {
 
           const { data: ownerProfile } = await supabase
             .from("profiles")
-            .select("first_name, email")
+            .select("first_name, email, avatar_url")
             .eq("id", sit.user_id)
             .maybeSingle();
 
           const { data: sitterProfile } = sitterId
             ? await supabase
                 .from("profiles")
-                .select("first_name, email")
+                .select("first_name, email, avatar_url")
                 .eq("id", sitterId)
                 .maybeSingle()
             : { data: null };
@@ -125,6 +126,9 @@ export function serveReviewFollowup(config: ReviewFollowupConfig) {
                     firstName: party.profile.first_name || "",
                     sitTitle: sit.title || "",
                     revieweeName: otherName,
+                    // Lot REL7 : portrait de la personne à noter et dates courtes.
+                    revieweeAvatarUrl: (party.isOwner ? sitterProfile?.avatar_url : ownerProfile?.avatar_url) ?? null,
+                    dateRange: shortRange(sit.start_date, sit.end_date),
                     sitId: sit.id,
                     isOwner: party.isOwner,
                     stage: config.stage,
