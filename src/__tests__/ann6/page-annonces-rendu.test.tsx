@@ -93,7 +93,7 @@ describe("ANN-6, colonne Actions", () => {
 });
 
 describe("ANN-6, tri visible sur tous les filtres", () => {
-  it("le sélecteur existe en ligne (urgence par défaut) et en préparation (modifiée récemment par défaut)", async () => {
+  it("le sélecteur existe en ligne (urgence par défaut) et sur toutes les annonces (création récente par défaut)", async () => {
     rows.sits = [published("p1", "Maison de campagne")];
     stats.push(stat("p1"));
     const a = renderAt("/admin/listings?filter=published");
@@ -101,15 +101,16 @@ describe("ANN-6, tri visible sur tous les filtres", () => {
     expect(sel.textContent).toContain("Trier : urgence");
     a.unmount();
 
+    // Lot ANN8 : les brouillons ont leur propre rangement, par départ.
     rows.sits = [draft("d1", "Un brouillon", "Lyon", ymd(30))];
-    renderAt("/admin/listings?filter=preparing");
+    renderAt("/admin/listings?filter=all");
     const sel2 = await screen.findByTestId("sort-select");
-    expect(sel2.textContent).toContain("Trier : modifiée récemment");
+    expect(sel2.textContent).toContain("Trier : création récente");
   });
 });
 
 describe("ANN-6, brouillons", () => {
-  it("la synthèse compte chaque brouillon une fois et la ligne dit créée le … · modifiée …", async () => {
+  it("la synthèse compte chaque brouillon une fois, puis chacun a son groupe (lot ANN8)", async () => {
     rows.sits = [
       draft("d1", "Sans commune", null, ymd(30)),
       draft("d2", "Dates passées", "Lyon", ymd(-5)),
@@ -121,7 +122,7 @@ describe("ANN-6, brouillons", () => {
     expect(summary.textContent).toContain("1 sans commune");
     expect(summary.textContent).toContain("1 avec date dépassée");
     expect(summary.textContent).toContain("1 à compléter");
-    const created = await screen.findAllByTestId("row-created");
-    expect(created[0].textContent).toMatch(/créée le \d{1,2} .+ · modifiée /);
+    expect(screen.getByTestId("drafts-todo").textContent).toContain("À compléter · 2");
+    expect(screen.getByTestId("drafts-past").textContent).toContain("Départ passé · 1");
   });
 });

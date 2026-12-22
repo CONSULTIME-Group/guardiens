@@ -20,7 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Eye, EyeOff, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star, Users, CalendarClock } from "lucide-react";
+import { Eye, EyeOff, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star, Camera, Users, CalendarClock } from "lucide-react";
 import { useHomeFeatured } from "@/hooks/useHomeFeatured";
 import { HOME_FEATURED_MAX } from "@/lib/homeFeatured";
 import { listingLiveUrl } from "@/lib/admin/listingRowLinks";
@@ -62,6 +62,13 @@ import { isPastDay } from "@/lib/calendarDate";
 import { isListingStartedWaiting } from "@/lib/admin/listingStartedWaiting";
 import { LISTING_SORT_LABELS, compareListings, effectiveSortKey, sortOptionsFor, sortScopeOf, type ListingSortKey } from "@/lib/admin/listingSort";
 import { draftSummaryHead, draftSummaryParts, summarizeDrafts } from "@/lib/admin/draftSummary";
+import { boardLine, compareBoard, datesLabel, readFollow, type ListingFollow, type ListingReach } from "@/lib/admin/listingBoard";
+import { properName } from "@/lib/admin/gestures";
+import { useListingReach } from "@/hooks/useListingReach";
+import { ListingsBoard, type BoardRow } from "./_components/listings/ListingsBoard";
+import { DraftsBoard } from "./_components/listings/DraftsBoard";
+import { NotifyCandidatesDialog, type NotifyTarget } from "./_components/listings/NotifyCandidatesDialog";
+import { BroadcastDialog, GroupListingsBroadcast, type BroadcastTarget, type GroupItem } from "./_components/listings/BroadcastDialogs";
 import { useAuth } from "@/contexts/AuthContext";
 import { isNewListing, readNewsVisitSince } from "@/hooks/useAdminNews";
 
@@ -142,6 +149,15 @@ const AdminListings = () => {
 
   // Envoi de l'annonce aux gardiens du coin
   const [proximityListing, setProximityListing] = useState<any | null>(null);
+  const [proximityStart, setProximityStart] = useState<{ scope: "radius" | "national"; km: number }>({ scope: "radius", km: 30 });
+  const openProximity = (listing: any, scope: "radius" | "national" = "radius", km = 30) => { setProximityStart({ scope, km }); setProximityListing(listing); };
+  // Lot ANN8 : fenêtres du tableau « À vous de jouer ».
+  const [notifyTarget, setNotifyTarget] = useState<NotifyTarget | null>(null);
+  const [broadcastTarget, setBroadcastTarget] = useState<(BroadcastTarget & { listing: any }) | null>(null);
+  const [groupOpen, setGroupOpen] = useState(false);
+  const [sharedListing, setSharedListing] = useState<any | null>(null);
+  /** Geste à inscrire quand le message ouvert est parti. */
+  const [writeGesture, setWriteGesture] = useState<{ sitId: string; kind: "owner_written" | "candidates_notified"; ids: string[] } | null>(null);
 
   // Traffic sheet
   const [trafficOpen, setTrafficOpen] = useState(false);
@@ -329,21 +345,65 @@ const AdminListings = () => {
   }, [listings, statsNonce]);
 
   // Lot ANN-1 : candidatures qui attendent une réponse, et la plus ancienne, par annonce.
-  const [waiting, setWaiting] = useState<Record<string, { count: number; oldest: string | null }> | null>(null);
+  const [waitingRaw, setWaiting] = useState<Record<string, { count: number; oldest: string | null }> | null>(null);
+  const [waitingError, setWaitingError] = useState(false);
   useEffect(() => {
+    setWaitingError(false);
     setWaiting(null);
     const ids = listings.filter((l) => l.status === "published").map((l) => l.id);
     if (!ids.length) { setWaiting({}); return; }
     let cancelled = false;
     supabase.rpc("admin_get_listings_waiting" as any, { p_sit_ids: ids }).then(({ data, error }) => {
       if (cancelled) return;
-      if (error) { console.error("admin_get_listings_waiting:", error); setWaiting({}); return; }
+      if (error) { console.error("admin_get_listings_waiting:", error); setWaitingError(true); return; }
       const map: Record<string, { count: number; oldest: string | null }> = {};
       (data as any[] || []).forEach((r) => { map[r.sit_id] = { count: Number(r.waiting_count) || 0, oldest: r.oldest_waiting_at ?? null }; });
       setWaiting(map);
     });
     return () => { cancelled = true; };
   }, [listings, statsNonce]);
+  /**
+   * Lot ANN8 : attentes, refus, dernier geste et date de retour (migration 0243).
+   * Fonction absente ou réponse partielle : la page garde sa vue précédente.
+   */
+  const [follow, setFollow] = useState<Map<string, ListingFollow> | null>(null);
+  const [followState, setFollowState] = useState<"loading" | "ready" | "absent" | "error">("loading");
+  const [followNonce, setFollowNonce] = useState(0);
+  const followSet = useRef("");
+  useEffect(() => {
+    const ids = listings.filter((l) => l.status === "published").map((l) => l.id);
+    const key = [...ids].sort().join();
+    // Après un geste, la vue reste affichée pendant la relecture.
+    if (followSet.current !== key) { setFollow(null); setFollowState("loading"); }
+    if (!ids.length) { setFollow(new Map()); setFollowState("absent"); return; }
+    let cancelled = false;
+    supabase.rpc("admin_listings_follow" as any, { p_sit_ids: ids }).then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) {
+        console.error("admin_listings_follow:", error);
+        setFollow(null);
+        setFollowState((error as any).code === "PGRST202" ? "absent" : "error");
+        return;
+      }
+      const map = new Map(((data as any[]) || []).map((r) => [r.sit_id as string, readFollow(r)]));
+      const complete = ids.every((id) => map.has(id));
+      followSet.current = complete ? key : "";
+      setFollow(complete ? map : null);
+      setFollowState(complete ? "ready" : "absent");
+    });
+    return () => { cancelled = true; };
+  }, [listings, statsNonce, followNonce]);
+  const waiting = followState === "ready" && follow
+    ? Object.fromEntries([...follow].map(([id, f]) => [id, { count: f.waiting, oldest: f.oldestWaitingAt }]))
+    : waitingRaw;
+  const logGesture = async (sitId: string, kind: "owner_written" | "candidates_notified" | "shared" | "broadcast_sent", ids: string[] = []) => {
+    if (followState === "ready") {
+      const { error } = await supabase.rpc("admin_log_listing_gesture" as any, { p_sit_id: sitId, p_kind: kind, p_target_ids: ids });
+      if (error) { console.error("admin_log_listing_gesture:", error); toast.error("Le geste est fait, mais il n'est pas inscrit : l'annonce reste dans la liste."); }
+    }
+    afterGesture();
+  };
+  const afterGesture = () => { setFollowNonce((n) => n + 1); refreshAdminBadges(); };
   // Lot ANN-6 : choix de tri mémorisé par périmètre ; sans choix, le défaut du filtre.
   const [sortPick, setSortPick] = useState<{ scope: string; key: ListingSortKey } | null>(null);
   const urgencyInput = (l: any): UrgencyInput | null => {
@@ -555,7 +615,7 @@ const AdminListings = () => {
     // Lot ADM20 : garde commencée, candidats toujours en attente (même règle que la liste de travail).
     if (filterStatus === "started_waiting" && !focusSitId && !focusOwnerId) {
       if (!stats[l.id]) return false;
-      if (!isListingStartedWaiting({ ...l, activeApplications: stats[l.id].applications })) return false;
+      if (!isListingStartedWaiting({ ...l, activeApplications: follow?.get(l.id)?.waiting ?? stats[l.id].applications })) return false;
     }
     return true;
   });
@@ -590,7 +650,7 @@ const AdminListings = () => {
     setUrlParams(next, { replace: true });
   };
   const ownerTopicOf = (u: Urgency | null): MemberDraftTopic | null =>
-    !u ? null : u.key === "started" ? "owner_started" : u.gesture === "broadcast" ? "no_applications" : (u.waitingDays !== null ? "owner_waiting" : null);
+    !u ? null : u.key === "started" ? (u.waitingDays === null ? "owner_started_alone" : "owner_started") : u.gesture === "broadcast" ? "no_applications" : (u.waitingDays !== null ? "owner_waiting" : null);
   const MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const frDayOf = (d?: string | null) => {
     if (!d) return null;
@@ -603,6 +663,7 @@ const AdminListings = () => {
   const writeOwner = (listing: any) => {
     const u = urgencyOf(listing);
     const topic = ownerTopicOf(u);
+    if (listing.status === "published") setWriteGesture({ sitId: listing.id, kind: "owner_written", ids: [listing.user_id] });
     const first = (listing.owner?.first_name ?? "").trim();
     const ownerName = `${listing.owner?.first_name || ""} ${listing.owner?.last_name || ""}`.trim();
     const city = listingCity(listing).city || null;
@@ -631,6 +692,7 @@ const AdminListings = () => {
   /** Lot ANN-7 : titre et dates disent deux périodes, le message demande la bonne. */
   const writeOwnerDates = (listing: any) => {
     const gap = titleDatesMismatch(listing.title, listing.start_date, listing.end_date);
+    setWriteGesture({ sitId: listing.id, kind: "owner_written", ids: [listing.user_id] });
     const first = (listing.owner?.first_name ?? "").trim();
     const ownerName = `${listing.owner?.first_name || ""} ${listing.owner?.last_name || ""}`.trim();
     const city = listingCity(listing).city || null;
@@ -647,6 +709,7 @@ const AdminListings = () => {
   /** Lot ANN-2 : écrire à un candidat qui attend, depuis la fenêtre des candidatures. */
   const writeCandidate = (listing: any, c: { sitterId: string; firstName: string }) => {
     const u = urgencyOf(listing);
+    if (listing.status === "published") setWriteGesture({ sitId: listing.id, kind: "candidates_notified", ids: [c.sitterId] });
     setWriteTarget({
       userId: c.sitterId,
       userName: c.firstName || "ce gardien",
@@ -687,22 +750,22 @@ const AdminListings = () => {
    * le choix de couverture ; une couverture absente ou qui montre un animal
    * le dit en clair, et la pastille « À la une » se pose sur la photo.
    */
-  const coverThumb = (listing: any, variant: "row" | "card") => {
+  const coverThumb = (listing: any, variant: "row" | "card" | "board") => {
     const card = variant === "card";
     const coverUrl = (listing.cover_photo_url as string | null) || null;
     const animal = !!coverUrl && animalPhotoUrls.has(coverUrl);
     const featured = homeFeaturedIds.has(listing.id);
-    const size = card ? { width: 720, height: 405 } : { width: 192, height: 136 };
-    const frame = card ? "w-full aspect-[16/9] rounded-xl" : "w-24 h-[68px] rounded-lg";
+    const size = card ? { width: 720, height: 405 } : { width: 208, height: 176 };
+    const frame = card ? "w-full aspect-[16/9] rounded-xl" : variant === "board" ? "h-[88px] w-[88px] rounded-lg md:h-[74px] md:w-[104px]" : "w-24 h-[68px] rounded-lg";
     return (
-      <div className={card ? "relative" : "relative w-24"}>
+      <div className={card ? "relative" : variant === "board" ? "relative w-[88px] shrink-0 md:w-[104px]" : "relative w-24"}>
         <button
           type="button"
           onClick={() => setCoverListing(listing)}
           aria-label={`Photo de couverture de « ${listing.title || "Sans titre"} »`}
           title="Changer la photo de couverture"
           data-testid={card ? "card-cover-thumb" : "row-cover-thumb"}
-          className={`block overflow-hidden ${frame} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+          className={`relative block overflow-hidden ${frame} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
         >
           {coverUrl ? (
             <img
@@ -712,10 +775,14 @@ const AdminListings = () => {
               className={`h-full w-full object-cover ${card ? "rounded-xl" : "rounded-lg"} ${animal ? "border-2 border-warning" : ""}`}
             />
           ) : (
-            <span className={`flex h-full w-full items-center justify-center border-2 border-dashed border-warning bg-warning/10 text-center text-[11px] leading-tight text-foreground ${card ? "rounded-xl text-sm" : "rounded-lg px-1"}`}>
+            <span className={`flex h-full w-full items-center justify-center border-2 border-dashed border-warning bg-warning/10 text-center text-[11px] leading-tight text-foreground ${card ? "rounded-xl text-sm" : "rounded-lg px-1 pb-6"}`}>
               Pas de couverture
             </span>
           )}
+          {/* Lot ANN8, demande de Jérémie du 22/12/2026 : le choix de la photo se voit sans ouvrir de menu. */}
+          <span aria-hidden="true" data-testid="cover-change" className={`absolute flex items-center justify-center gap-1 bg-foreground/80 font-semibold text-background ${card ? "bottom-2 right-2 min-h-9 rounded-full px-3 text-sm" : "inset-x-0 bottom-0 h-6 text-xs"}`}>
+            <Camera className={card ? "h-4 w-4" : "h-3.5 w-3.5"} /> {card ? "Changer la photo" : "Changer"}
+          </span>
         </button>
         {featured && (
           <Badge className={`pointer-events-none absolute left-1.5 top-1.5 px-1.5 py-0 text-[10px] ${card ? "text-xs" : ""}`} data-testid="listing-home-featured">À la une</Badge>
@@ -764,7 +831,7 @@ const AdminListings = () => {
           </Button>
         )}
         {broadcastShown(listing, urg, st) && (
-          <Button variant={datesGap ? "ghost" : "default"} size="sm" className={datesGap ? quiet : big} onClick={() => setProximityListing(listing)} data-testid="row-broadcast">
+          <Button variant={datesGap ? "ghost" : "default"} size="sm" className={datesGap ? quiet : big} onClick={() => openProximity(listing)} data-testid="row-broadcast">
             <Send className="h-4 w-4 mr-1" /> {datesGap ? "Diffuser quand même" : "Diffuser l'annonce"}
           </Button>
         )}
@@ -799,14 +866,18 @@ const AdminListings = () => {
   };
 
   // Lot ANN-6 : sur ordinateur, couverture et version en ligne rejoignent le groupe « Voir » du menu (media non nul).
-  const rowMenu = (listing: any, urg: Urgency | null, st: Stats | undefined, isAdminHidden: boolean, media: { liveUrl: string | null } | null = null) => (
+  const rowMenu = (listing: any, urg: Urgency | null, st: Stats | undefined, isAdminHidden: boolean, media: { liveUrl: string | null } | null = null, board = false) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Autres actions" title="Autres actions">
+        <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={board ? `Autres gestes, ${listingCity(listing).city ?? listing.title ?? "annonce"}` : "Autres actions"} title="Autres actions">
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto" collisionPadding={8}>
+        {board && listing.user_id && (<>
+          <DropdownMenuItem onSelect={() => writeOwner(listing)} data-testid="menu-write-owner"><Mail className="h-4 w-4 mr-2" /> Écrire au propriétaire</DropdownMenuItem>
+          <DropdownMenuSeparator />
+        </>)}
         <DropdownMenuLabel className="text-xs text-muted-foreground">Voir</DropdownMenuLabel>
         <DropdownMenuItem onSelect={() => navigate(`/sits/${listing.id}`)}><Eye className="h-4 w-4 mr-2" /> Vue complète (admin)</DropdownMenuItem>
         {listing.user_id && (
@@ -824,8 +895,8 @@ const AdminListings = () => {
             <DropdownMenuItem disabled data-testid="menu-live-link"><ExternalLink className="h-4 w-4 mr-2" /> Annonce pas en ligne</DropdownMenuItem>
           )}
         </>)}
-        {listing.status === "published" && !broadcastShown(listing, urg, st) && (
-          <DropdownMenuItem onSelect={() => setProximityListing(listing)}><Send className="h-4 w-4 mr-2" /> Diffuser aux gardiens du coin</DropdownMenuItem>
+        {listing.status === "published" && (board || !broadcastShown(listing, urg, st)) && (
+          <DropdownMenuItem onSelect={() => openProximity(listing)}><Send className="h-4 w-4 mr-2" /> Diffuser aux gardiens du coin</DropdownMenuItem>
         )}
         {listing.status === "published" && (<>
           <DropdownMenuSeparator />
@@ -866,6 +937,62 @@ const AdminListings = () => {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+  // Lot ANN8 : le tableau en trois groupes, sur la vue « En ligne ».
+  const plainView = !focusSitId && !focusOwnerId;
+  const boardWanted = filterStatus === "published" && plainView;
+  const boardOn = boardWanted && followState === "ready" && !!follow && !loading && !loadError;
+  const cityName = (l: any) => {
+    const c = properName(listingCity(l).city ?? "") || "Commune à préciser";
+    return l.country && l.country !== "FR" ? `${c}, ${getCountryName(l.country)}` : c;
+  };
+  const lineOf = (l: any, r?: ListingReach) => boardLine(l, follow!.get(l.id)!, r, { datesGap: titleDatesMismatch(l.title, l.start_date, l.end_date)?.label ?? null });
+  const reachIds = boardOn ? listings.filter((l) => follow!.has(l.id) && lineOf(l).action === "broadcast").map((l) => l.id) : [];
+  const reach = useListingReach(reachIds);
+  const boardRows: BoardRow[] = boardOn
+    ? filtered.filter((l) => follow!.has(l.id)).map((l) => ({
+        listing: l, line: lineOf(l, reach.byId[l.id]), city: cityName(l), ownerFirst: properName(l.owner?.first_name ?? ""), views: stats[l.id]?.views ?? null,
+      })).sort((a, b) => compareBoard(a.line, b.line))
+    : [];
+  const boardTodo = boardRows.filter((r) => r.line.group === "todo");
+  const boardSoon = boardTodo.filter((r) => r.line.strong).length;
+  const groupItems: GroupItem[] = boardTodo
+    .filter((r) => r.line.action === "broadcast" && r.line.radiusKm !== null && !r.line.national)
+    .map((r) => ({ sitId: r.listing.id, city: r.city, chip: r.line.chip, km: r.line.radiusKm!, count: r.line.count! }));
+  const draftsOn = filterStatus === "preparing" && plainView && !loading && !loadError && !!draftCtx && !draftCtxError;
+  const boardMenu = (l: any) => rowMenu(l, urgencyOf(l), stats[l.id], false, { liveUrl: listingLiveUrl(l) }, true);
+  const boardAction = (r: BoardRow) => {
+    const l = r.listing;
+    switch (r.line.action) {
+      case "ask_dates": return writeOwnerDates(l);
+      case "notify": return setNotifyTarget({ sitId: l.id, city: r.city, ownerFirst: r.ownerFirst, ownerLastSeenAt: l.owner?.last_seen_at ?? null, datesLabel: datesLabel(l.start_date, l.end_date), sitterIds: follow!.get(l.id)!.toNotifyIds });
+      case "write_owner": return writeOwner(l);
+      case "share": handleShareTo(l, "facebook"); return setSharedListing(l);
+      case "locate": return navigate(`/admin/users?user=${l.user_id}`);
+      case "broadcast": {
+        const known = reach.byId[l.id];
+        if (!known || !r.line.count) return openProximity(l);
+        if (r.line.national) return openProximity(l, "national", 1000);
+        return setBroadcastTarget({ listing: l, sitId: l.id, city: r.city, subtitle: `${r.ownerFirst || "Propriétaire"}, ${datesLabel(l.start_date, l.end_date)} · ${r.line.chip}`, reach: known });
+      }
+    }
+  };
+  /** Brouillon : ce qui manque, ou de nouvelles dates quand le départ est passé. */
+  const writeDraftOwner = (l: any, missing: string[], past: boolean) => {
+    const name = properName(l.owner?.first_name ?? "");
+    const city = properName(listingCity(l).city ?? "") || null;
+    setWriteGesture(null);
+    setWriteTarget({
+      userId: l.user_id, userName: name || "le propriétaire", sitId: l.id, channel: "message",
+      drafts: memberMessageDrafts(past ? "draft_past" : "draft_missing", { name, city, missing }),
+      context: { lines: [`${l.title || "Brouillon sans titre"}${city ? `, ${city}` : ""}.`, past ? `Départ prévu ${datesLabel(l.start_date, l.end_date)}, déjà passé.` : missing.length ? `Il manque : ${missing.join(", ")}.` : ""].filter(Boolean) },
+    });
+  };
+  const TABS: Array<{ filter: ListingFilter; label: string; count: number | undefined }> = [
+    { filter: "published", label: "En ligne", count: kpis?.counts.seeking },
+    { filter: "preparing", label: "Brouillons", count: kpis?.counts.preparing },
+    { filter: "withdrawn", label: "Retirées", count: kpis?.counts.withdrawn },
+    { filter: "all", label: "Toutes", count: kpis?.total },
+  ];
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
   const paginated = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
@@ -973,7 +1100,24 @@ const AdminListings = () => {
       </div>
 
       {/* Lot ANN-1 : ce qui demande un geste, en tête de page. */}
-      {inPublishedScope && !focusSitId && !focusOwnerId && (
+      {plainView && (
+        <nav aria-label="États des annonces" className="-mx-1 flex gap-x-5 overflow-x-auto border-b border-border px-1" data-testid="listing-tabs">
+          {TABS.map((t) => (
+            <button key={t.filter} type="button" aria-current={filterStatus === t.filter ? "page" : undefined} onClick={() => selectFilter(t.filter)}
+              className={`min-h-11 shrink-0 border-b-[3px] text-base ${filterStatus === t.filter ? "border-primary font-semibold text-primary" : "border-transparent text-foreground"}`}>
+              {t.label}{t.count === undefined ? "" : ` · ${t.count}`}
+            </button>
+          ))}
+        </nav>
+      )}
+      {boardOn && (
+        <p className="text-base text-muted-foreground" role="status" data-testid="board-sentence">
+          {boardTodo.length === 0 ? "Aucune annonce à reprendre aujourd'hui." : `${boardTodo.length} annonce${boardTodo.length > 1 ? "s demandent" : " demande"} un geste${boardSoon > 0 ? `, dont ${boardSoon} pour une garde commencée ou qui commence sous 3 jours` : ""}.`}
+        </p>
+      )}
+      {boardWanted && followState === "error" && <ErrorState detail="Suivi des gestes et des attentes" onRetry={() => setFollowNonce((n) => n + 1)} />}
+      {!boardOn && waitingError && <ErrorState detail="Attentes des candidats" onRetry={() => setStatsNonce((n) => n + 1)} />}
+      {inPublishedScope && !boardOn && !focusSitId && !focusOwnerId && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" data-testid="urgency-counters">
           {URGENCY_COUNTERS.map((c) => {
             const n = shownCounts?.[c.filter];
@@ -1022,14 +1166,14 @@ const AdminListings = () => {
             {parts.length > 0 && <> : {parts.map((p, i) => (
               <span key={p.key}>{i > 0 ? ", " : ""}{p.count} {p.label}</span>
             ))}</>}
-            {sum.ready > 0 && filterStatus !== "ready" && (
+            {sum.ready > 0 && filterStatus !== "ready" && !draftsOn && (
               <> · <button type="button" className="underline underline-offset-2 text-foreground" onClick={() => selectFilter("ready")} data-testid="drafts-summary-ready">Voir les prêts à publier</button></>
             )}
           </p>
         );
       })()}
 
-      {filterStatus === "preparing" && !focusSitId && !focusOwnerId && <div className="flex items-center gap-3 text-sm">
+      {filterStatus === "preparing" && !draftsOn && !focusSitId && !focusOwnerId && <div className="flex items-center gap-3 text-sm">
         <label htmlFor="draft-followup-filter">Brouillons</label>
         <Select disabled={!draftFollowups || draftFollowupError} value={draftFocus} onValueChange={value => { setDraftFocus(value); setPage(0); }}>
           <SelectTrigger id="draft-followup-filter" className="w-[280px]"><SelectValue /></SelectTrigger>
@@ -1047,6 +1191,7 @@ const AdminListings = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Titre, propriétaire ou ville" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
+        {!boardOn && !draftsOn && (<>
         <Select value={filterStatus} onValueChange={(v) => {
           setFilterStatus(v as ListingFilter);
           setPage(0);
@@ -1079,10 +1224,36 @@ const AdminListings = () => {
             </SelectContent>
           </Select>
         )}
+        </>)}
       </div>
 
 
-      {isMobile ? (
+      {boardOn ? (
+        <ListingsBoard
+          rows={boardRows}
+          isMobile={isMobile}
+          renderCover={(l) => coverThumb(l, "board")}
+          renderMenu={boardMenu}
+          onAction={boardAction}
+          onOpenCandidates={(l) => openDrill(l, "applications")}
+          onGroupBroadcast={() => setGroupOpen(true)}
+          groupBroadcastCount={groupItems.length}
+        />
+      ) : draftsOn ? (
+        <DraftsBoard
+          drafts={filtered}
+          contexts={draftCtx!}
+          followups={draftFollowups}
+          followupError={draftFollowupError}
+          today={today}
+          cityOf={cityName}
+          renderCover={(l) => coverThumb(l, "board")}
+          renderMenu={(l) => rowMenu(l, null, stats[l.id], false, { liveUrl: null })}
+          onWrite={writeDraftOwner}
+          onPublish={(l) => setPublishModal(l.id)}
+          onRead={(l) => navigate(`/sits/${l.id}`)}
+        />
+      ) : isMobile ? (
         <div className="space-y-3" data-testid="listing-cards">
           {loading ? (
             <p className="text-center py-8 text-muted-foreground">Chargement…</p>
@@ -1275,7 +1446,7 @@ const AdminListings = () => {
       )}
 
       {/* Pagination */}
-      {filtered.length > 0 && (
+      {filtered.length > 0 && !boardOn && !draftsOn && (
         <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
           <span>
             {filtered.length.toLocaleString("fr-FR")} annonce{filtered.length > 1 ? "s" : ""} · page {currentPage + 1}/{totalPages}
@@ -1562,7 +1733,7 @@ const AdminListings = () => {
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-border shrink-0">
             <DialogTitle>
               Envoyer aux gardiens du coin
-              {proximityListing?.title ? ` , ${proximityListing.title}` : ""}
+              {proximityListing?.title ? ` : ${proximityListing.title}` : ""}
             </DialogTitle>
             <DialogDescription>
               Un email personnalisé par gardien, jamais de copie groupée. Aperçu obligatoire avant tout envoi.
@@ -1571,7 +1742,9 @@ const AdminListings = () => {
           {proximityListing && (
             <ListingProximityCard
               sitId={proximityListing.id}
-              initialRadiusKm={30}
+              initialRadiusKm={proximityStart.km}
+              initialScope={proximityStart.scope}
+              onSent={() => { reach.forget(proximityListing.id); void logGesture(proximityListing.id, "broadcast_sent"); }}
               autoPreview
               hideHeader
               onClose={() => setProximityListing(null)}
@@ -1580,7 +1753,29 @@ const AdminListings = () => {
         </DialogContent>
       </Dialog>
 
-      <WriteToMemberDialog target={writeTarget} onClose={() => setWriteTarget(null)} />
+      <WriteToMemberDialog
+        target={writeTarget}
+        onClose={() => { setWriteTarget(null); setWriteGesture(null); }}
+        onSent={() => { if (writeGesture) void logGesture(writeGesture.sitId, writeGesture.kind, writeGesture.ids); }}
+      />
+      <NotifyCandidatesDialog target={notifyTarget} onClose={() => setNotifyTarget(null)} onDone={afterGesture} />
+      <BroadcastDialog
+        target={broadcastTarget}
+        onClose={() => setBroadcastTarget(null)}
+        onDone={() => { if (broadcastTarget) reach.forget(broadcastTarget.sitId); afterGesture(); }}
+        onMore={(scope, km) => { if (broadcastTarget) openProximity(broadcastTarget.listing, scope, km); setBroadcastTarget(null); }}
+      />
+      <GroupListingsBroadcast open={groupOpen} items={groupItems} onClose={() => setGroupOpen(false)} onDone={() => { groupItems.forEach((i) => reach.forget(i.sitId)); afterGesture(); }} />
+      <Dialog open={!!sharedListing} onOpenChange={(o) => !o && setSharedListing(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>L'annonce est partagée ?</DialogTitle></DialogHeader>
+          <DialogDescription>Facebook s'est ouvert dans une autre fenêtre. Une fois le partage publié, l'annonce passe en attente et remonte seule à sa date de retour.</DialogDescription>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" className="min-h-11 rounded-full" onClick={() => setSharedListing(null)}>Pas encore</Button>
+            <Button className="min-h-11 rounded-full" onClick={() => { const l = sharedListing; setSharedListing(null); if (l) void logGesture(l.id, "shared"); }}>Oui, c'est partagé</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
 
   );

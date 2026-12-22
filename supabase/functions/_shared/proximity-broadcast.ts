@@ -127,3 +127,11 @@ export function suggestBroadcastTexts(input: {
   const hook = full.length <= CUSTOM_HOOK_MAX ? full : short.length <= CUSTOM_HOOK_MAX ? short : "";
   return { subject: subject.length <= CUSTOM_SUBJECT_MAX ? subject : "", hook };
 }
+
+/** Lot ANN8 : distances comptées pour proposer une diffusion utile, en km. */
+export const REACH_TIERS_KM = [30, 60, 100, 150, 200] as const;
+
+/** Gardiens encore à prévenir jusqu'à chaque distance ; un lieu inconnu n'entre dans aucune. */
+export function reachTiers(distances: Array<number | null>): Array<{ km: number; count: number }> {
+  return REACH_TIERS_KM.map((km) => ({ km, count: distances.filter((d) => d !== null && d <= km).length }));
+}

@@ -1,3 +1,4 @@
+import { ErrorState } from "@/components/admin/ui";
 import { memberName } from "@/lib/admin/labels";
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "@/lib/router-compat";
@@ -83,6 +84,10 @@ export const ListingDrilldownDialog = ({ open, onOpenChange, sitId, sitTitle, in
   const [convs, setConvs] = useState<Conversation[]>([]);
   const [loadingApps, setLoadingApps] = useState(false);
   const [loadingConvs, setLoadingConvs] = useState(false);
+  // Lot ANN8 : une lecture en échec se dit, jamais « Aucune candidature ».
+  const [appsError, setAppsError] = useState(false);
+  const [convsError, setConvsError] = useState(false);
+  const [msgsError, setMsgsError] = useState(false);
 
   const [activeConv, setActiveConv] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -97,6 +102,7 @@ export const ListingDrilldownDialog = ({ open, onOpenChange, sitId, sitTitle, in
     setLoadingApps(true);
     const { data, error } = await supabase.rpc("admin_get_listing_applications" as any, { p_sit_id: sitId });
     if (error) console.error("admin_get_listing_applications:", error);
+    setAppsError(!!error);
     setApps(((data as Application[]) ?? []));
     setLoadingApps(false);
   }, [sitId]);
@@ -106,6 +112,7 @@ export const ListingDrilldownDialog = ({ open, onOpenChange, sitId, sitTitle, in
     setLoadingConvs(true);
     const { data, error } = await supabase.rpc("admin_get_listing_conversations" as any, { p_sit_id: sitId });
     if (error) console.error("admin_get_listing_conversations:", error);
+    setConvsError(!!error);
     setConvs(((data as Conversation[]) ?? []));
     setLoadingConvs(false);
   }, [sitId]);
@@ -125,6 +132,7 @@ export const ListingDrilldownDialog = ({ open, onOpenChange, sitId, sitTitle, in
       p_conversation_id: c.conversation_id,
     });
     if (error) console.error("admin_get_conversation_messages:", error);
+    setMsgsError(!!error);
     setMessages(((data as Message[]) ?? []));
     setLoadingMsgs(false);
   };
@@ -153,6 +161,8 @@ export const ListingDrilldownDialog = ({ open, onOpenChange, sitId, sitTitle, in
           <TabsContent value="applications" className="space-y-3 mt-4">
             {loadingApps ? (
               [0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full" />)
+            ) : appsError ? (
+              <ErrorState detail="Candidatures de l'annonce" onRetry={() => void loadApps()} />
             ) : apps.length === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">
                 Aucune candidature sur cette annonce.
@@ -224,6 +234,8 @@ export const ListingDrilldownDialog = ({ open, onOpenChange, sitId, sitTitle, in
                 </div>
                 {loadingMsgs ? (
                   [0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full mb-2" />)
+                ) : msgsError ? (
+                  <ErrorState detail="Messages de la conversation" onRetry={() => void openConversation(activeConv)} />
                 ) : messages.length === 0 ? (
                   <p className="text-sm text-muted-foreground py-8 text-center">Aucun message.</p>
                 ) : (
@@ -254,6 +266,8 @@ export const ListingDrilldownDialog = ({ open, onOpenChange, sitId, sitTitle, in
               </div>
             ) : loadingConvs ? (
               [0, 1, 2].map((i) => <Skeleton key={i} className="h-16 w-full" />)
+            ) : convsError ? (
+              <ErrorState detail="Conversations de l'annonce" onRetry={() => void loadConvs()} />
             ) : convs.length === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">
                 Aucune conversation rattachée à cette annonce.

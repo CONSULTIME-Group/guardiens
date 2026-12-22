@@ -4,6 +4,7 @@
  *
  * Modes :
  *  - "preview" : renvoie la liste des destinataires (prénom, ville, distance, email)
+ *                  avec reach: true, gardiens encore à prévenir par distance, sans liste (lot ANN8)
  *  - "send"    : envoie un email personnalisé par destinataire via
  *                `send-transactional-email` (template `nearby-sit-alert`).
  *
@@ -27,7 +28,10 @@ import { clampRadiusKm, MAX_RADIUS_KM, PROXIMITY_DEDUP_DAYS } from "../_shared/p
 import {
   checkCustomHook,
   checkCustomSubject,
+  DEFAULT_AUDIENCE,
   parseAudience,
+  REACH_TIERS_KM,
+  reachTiers,
   recentSeenCutoff,
   type BroadcastAudience,
 } from "../_shared/proximity-broadcast.ts";
@@ -451,6 +455,13 @@ Deno.serve(async (req) => {
 
     const payload = await req.json();
     const mode: "preview" | "send" = payload.mode || "preview";
+    // Lot ANN8 : l'envoi se demande par son nom. Avant, tout mode inconnu partait en envoi réel.
+    if (mode !== "preview" && mode !== "send") {
+      return new Response(JSON.stringify({ error: "mode inconnu" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const sitId: string = payload.sit_id;
     // Plafond serveur : au-delà de MAX_RADIUS_KM l'objet « près de chez vous »
     // devient faux. On ne refuse pas la campagne, on la ramène au plafond et on
@@ -481,6 +492,29 @@ Deno.serve(async (req) => {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // Lot ANN8 : combien de gardiens restent à prévenir selon la distance.
+    // Lecture seule, mêmes exclusions que l'aperçu ; la France entière n'est
+    // comptée que pour une annonce lointaine (audience par défaut de l'écran).
+    if (mode === "preview" && payload.reach === true) {
+      const near = await computeRecipients(serviceClient, sitId, REACH_TIERS_KM[REACH_TIERS_KM.length - 1], "all");
+      const served = await computeAlreadyServed(serviceClient, sitId, { recentWindow: true });
+      const left = near.recipients.filter(
+        (r) => !served.emails.has(r.email.toLowerCase()) && !served.userIds.has(r.user_id),
+      );
+      let national: number | null = null;
+      if (near.ownerFar) {
+        const all = await computeRecipients(serviceClient, sitId, MAX_RADIUS_KM, DEFAULT_AUDIENCE);
+        const servedSit = await computeAlreadyServed(serviceClient, sitId, { recentWindow: false });
+        national = all.recipients.filter(
+          (r) => !servedSit.emails.has(r.email.toLowerCase()) && !servedSit.userIds.has(r.user_id),
+        ).length;
+      }
+      return new Response(
+        JSON.stringify({ tiers: reachTiers(left.map((r) => r.distance_km)), national, owner_far: near.ownerFar }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
     const {

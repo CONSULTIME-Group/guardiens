@@ -99,6 +99,9 @@ interface ListingProximityCardProps {
   autoPreview?: boolean;
   hideHeader?: boolean;
   onClose?: () => void;
+  /** Lot ANN8 : portée ouverte d'emblée, et nombre d'emails partis. */
+  initialScope?: BroadcastScope;
+  onSent?: (queued: number) => void;
 }
 
 const ListingProximityCard = ({
@@ -107,12 +110,14 @@ const ListingProximityCard = ({
   autoPreview = false,
   hideHeader = false,
   onClose,
+  initialScope = "radius",
+  onSent,
 }: ListingProximityCardProps) => {
   const [radiusKm, setRadiusKm] = useState<number>(clampRadiusInput(initialRadiusKm));
   // Lot P2 : au-delà de 200 km, le rayon se confirme explicitement dans le dialogue.
   const [radiusConfirmed, setRadiusConfirmed] = useState(false);
   // Lot ANN-6 : deux modes. « Autour de l'annonce » (rayon) ou « Toute la France » (diffusion nationale ciblée).
-  const [scope, setScope] = useState<BroadcastScope>("radius");
+  const [scope, setScope] = useState<BroadcastScope>(initialScope);
   const [audience, setAudience] = useState<BroadcastAudience>(DEFAULT_AUDIENCE);
   const [customSubject, setCustomSubject] = useState("");
   const [customHook, setCustomHook] = useState("");
@@ -284,6 +289,7 @@ const ListingProximityCard = ({
 
       setPreview(null);
       setConfirmInput("");
+      if (queued > 0) onSent?.(queued);
     } catch (err: unknown) {
       setWarningMessage((err as Error)?.message || "Erreur lors de l'envoi");
     } finally {
@@ -651,7 +657,7 @@ const ListingProximityCard = ({
             >
               {sending ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Envoi,
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Envoi…
                 </>
               ) : (
                 <>

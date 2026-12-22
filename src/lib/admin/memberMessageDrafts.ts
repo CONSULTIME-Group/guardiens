@@ -16,7 +16,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_dates" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "mission_date_past" | "responder_author_away" | "review_missing" | "draft_waiting";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "mission_date_past" | "responder_author_away" | "review_missing" | "draft_waiting";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -47,6 +47,10 @@ export interface MemberDraftContext {
   missionTitle?: string | null;
   /** Lot GAR1 : prénom de l'autre partie de la garde, et rôle du destinataire. */
   otherName?: string | null;
+  /** Lot ANN8 : « 6 décembre », dernière visite du propriétaire. */
+  ownerAwaySince?: string | null;
+  /** Lot ANN8 : ce qui manque au brouillon (« une photo », « les dates »). */
+  missing?: string[] | null;
   reviewRole?: "owner" | "sitter" | null;
 }
 
@@ -355,6 +359,69 @@ const candidateStarted = (c: MemberDraftContext): MemberDraft[] => {
         CLOSING,
       ]),
     },
+  ];
+};
+/** Lot ANN8 : garde commencée, aucune candidature en attente. */
+const ownerStartedAlone = (c: MemberDraftContext): MemberDraft[] => {
+  const where = inCity(c.city);
+  const since = c.startedOn ? ` le ${c.startedOn}` : "";
+  const HOW = "Si quelqu'un est chez vous, vous pouvez dépublier l'annonce depuis votre espace. Si vos dates ont changé, une réponse avec les nouvelles me suffit.";
+  return [
+    {
+      subject: `Votre garde${where} : où en êtes-vous ?`,
+      body: join([hello(c.name), `Votre garde${where} commence${c.startedOn ? "" : " ces jours-ci"}${since} et votre annonce est toujours en ligne. Avez-vous trouvé quelqu'un ?`, HOW, READ_YOU, CLOSING]),
+    },
+    {
+      subject: "Des nouvelles de votre départ",
+      body: join([hello(c.name), `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Je pense à votre garde${where}${since ? `, prévue${since}` : ""}, et je prends de vos nouvelles.`, HOW, CLOSING]),
+    },
+    {
+      subject: "Un petit point sur votre annonce",
+      body: join([hello(c.name), `Votre annonce${where} est encore visible${since ? `, avec un départ${since}` : ""}. Dites-moi si vous avez trouvé une solution, ou si vous cherchez encore.`, HOW, CLOSING]),
+    },
+  ];
+};
+
+/** Lot ANN8 : prévenir en une fois les candidats d'un propriétaire absent. */
+const candidateOwnerAway = (c: MemberDraftContext): MemberDraft[] => {
+  const owner = c.ownerName?.trim() ? c.ownerName.trim() : "le propriétaire";
+  const Owner = cap1(owner);
+  const where = inCity(c.city);
+  const ofOwner = c.ownerName?.trim() ? `de ${c.ownerName.trim()}` : "du propriétaire";
+  const away = c.ownerAwaySince ? `La dernière visite ${ofOwner} remonte au ${c.ownerAwaySince}` : `${Owner} tarde à revenir sur le site`;
+  return [
+    {
+      subject: `Votre candidature${where}`,
+      body: join([hello(c.name), `Votre candidature pour la garde${where} est bien arrivée chez ${owner}. ${away}, et sa réponse se fait attendre.`, "Nous préférons vous le dire dès maintenant, pour que vous restiez libre d'accepter une autre garde. Le choix du gardien lui revient, et votre candidature reste ouverte.", "Merci pour votre proposition,\nL'équipe Guardiens"]),
+    },
+    {
+      subject: "Des nouvelles de votre candidature",
+      body: join([hello(c.name), `Merci d'avoir proposé votre aide pour la garde${where}. Nous attendons nous aussi des nouvelles. ${away}.`, "Gardez vos dates ouvertes à d'autres propositions. Si la réponse arrive, vous la recevrez dans votre messagerie.", "À bientôt,\nL'équipe Guardiens"]),
+    },
+    {
+      subject: "Votre candidature, où en est-on ?",
+      body: join([hello(c.name), `Un mot sur votre candidature${where} : elle est toujours en attente. ${away}.`, "D'autres propriétaires cherchent un gardien en ce moment, et votre profil peut leur plaire. Votre candidature ici reste valable en parallèle.", "Merci pour votre patience,\nL'équipe Guardiens"]),
+    },
+  ];
+};
+const listed = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} et ${a[a.length - 1]}`);
+/** Lot ANN8 : brouillon à compléter, ce qui manque est nommé. */
+const draftMissing = (c: MemberDraftContext): MemberDraft[] => {
+  const where = inCity(c.city);
+  const what = c.missing?.length ? listed(c.missing) : "quelques informations";
+  return [
+    { subject: `Votre annonce${where} est presque prête`, body: join([hello(c.name), `Votre annonce de garde${where} est bien enregistrée. Il reste à ajouter ${what} pour la mettre en ligne.`, "Quelques minutes suffisent depuis votre espace, rubrique Annonces. Et si vous préférez, répondez-moi ici, je vous accompagne.", CLOSING]) },
+    { subject: "Un coup de pouce pour votre annonce", body: join([hello(c.name), `Je suis Jérémie, l'un des deux fondateurs de Guardiens. J'ai vu votre brouillon${where} : pour le publier, il faut encore ${what}.`, `Avez-vous besoin d'aide pour terminer ? ${READ_YOU}`, CLOSING]) },
+    { subject: "Votre garde, toujours d'actualité ?", body: join([hello(c.name), `Votre projet de garde${where} est-il toujours d'actualité ? Si oui, ajoutez ${what} et votre annonce part en ligne.`, READ_YOU, CLOSING]) },
+  ];
+};
+/** Lot ANN8 : brouillon dont le départ est passé, on propose de nouvelles dates. */
+const draftPast = (c: MemberDraftContext): MemberDraft[] => {
+  const where = inCity(c.city);
+  return [
+    { subject: "De nouvelles dates pour votre annonce ?", body: join([hello(c.name), `Votre brouillon d'annonce${where} est toujours là, avec des dates passées. Si vous préparez un autre départ, changez les dates et tout le reste est déjà écrit.`, READ_YOU, CLOSING]) },
+    { subject: "Votre prochain départ", body: join([hello(c.name), `J'espère que votre départ s'est bien passé. Votre annonce${where} est gardée en brouillon : de nouvelles dates suffisent pour la reprendre.`, "Avez-vous une prochaine absence en vue ?", CLOSING]) },
+    { subject: "On garde votre annonce de côté", body: join([hello(c.name), `Votre annonce${where} vous attend dans votre espace. Le jour où vous repartez, choisissez vos dates et publiez-la.`, "Une question d'ici là ? Répondez simplement à ce message.", CLOSING]) },
   ];
 };
 const cap1 = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -702,6 +769,10 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   owner_waiting: ownerWaiting,
   owner_started: ownerStarted,
   candidate_started: candidateStarted,
+  owner_started_alone: ownerStartedAlone,
+  draft_missing: draftMissing,
+  draft_past: draftPast,
+  candidate_owner_away: candidateOwnerAway,
   owner_dates: ownerDates,
   mission_to_sit: missionToSit,
   helper_offer: helperOffer,
