@@ -522,6 +522,91 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_listing_gestures: {
+        Row: {
+          admin_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          sit_id: string
+          target_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          sit_id: string
+          target_ids?: string[]
+        }
+        Update: {
+          admin_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          sit_id?: string
+          target_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_listing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "admin_listing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_listing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_listing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_listing_gestures_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "admin_listing_gestures_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_listing_gestures_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_listing_gestures_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_message_logs: {
         Row: {
           admin_id: string
@@ -13582,6 +13667,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      admin_gesture_return_at: {
+        Args: { p_at: string; p_start: string }
+        Returns: string
+      }
       admin_get_accepted_sitters: {
         Args: { p_sit_ids: string[] }
         Returns: {
@@ -13849,6 +13938,28 @@ export type Database = {
         }[]
       }
       admin_listing_delete_counts: { Args: { p_sit_id: string }; Returns: Json }
+      admin_listings_follow: {
+        Args: { p_sit_ids: string[] }
+        Returns: {
+          discussing_count: number
+          gesture_at: string
+          gesture_by: string
+          gesture_count: number
+          gesture_kind: string
+          gesture_names: string[]
+          newest_waiting_at: string
+          oldest_waiting_at: string
+          refused_count: number
+          return_at: string
+          sit_id: string
+          to_notify_ids: string[]
+          waiting_count: number
+        }[]
+      }
+      admin_log_listing_gesture: {
+        Args: { p_kind: string; p_sit_id: string; p_target_ids?: string[] }
+        Returns: number
+      }
       admin_log_message_failure: {
         Args: {
           p_content: string
@@ -13965,6 +14076,10 @@ export type Database = {
       application_completion_allowed: {
         Args: { p_completion: number }
         Returns: boolean
+      }
+      application_waiting_since: {
+        Args: { p_application_id: string }
+        Returns: string
       }
       apply_referral_reward: {
         Args: { p_referred_id: string }

@@ -2939,6 +2939,36 @@
           "sql": "SELECT position('admin_gesture_return_at' IN pg_get_functiondef('public.admin_signals_snooze_after_gesture()'::regprocedure)) > 0 AND position('ann8_retour_la_veille' IN pg_get_functiondef('public.admin_signals_respect_snooze()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0160_ann8_memoire_des_gestes.sql",
+      "description": "Copie de registre de 0243_ann8_memoire_des_gestes.sql (appliquee par l'agent Lovable le 22/12/2026) : memes controles",
+      "checks": [
+        {
+          "name": "suivi_des_annonces",
+          "sql": "SELECT to_regprocedure('public.admin_listings_follow(uuid[])') IS NOT NULL AND to_regprocedure('public.admin_log_listing_gesture(uuid,text,uuid[])') IS NOT NULL AS ok"
+        },
+        {
+          "name": "suivi_ferme_a_anon",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_listings_follow(uuid[])','EXECUTE') AND NOT has_function_privilege('anon','public.admin_log_listing_gesture(uuid,text,uuid[])','EXECUTE') AND NOT has_function_privilege('authenticated','public.application_waiting_since(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "gestes_en_lecture_admin",
+          "sql": "SELECT relrowsecurity AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename='admin_listing_gestures' AND p.cmd <> 'SELECT') AS ok FROM pg_class WHERE oid='public.admin_listing_gestures'::regclass"
+        },
+        {
+          "name": "retour_la_veille_du_depart",
+          "sql": "SELECT public.admin_gesture_return_at('2026-12-22 03:00+00','2026-12-24') = '2026-12-23 07:00+00'::timestamptz AS ok"
+        },
+        {
+          "name": "gardes_commencees_au_dernier_mot",
+          "sql": "SELECT position('application_waiting_since' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "silence_aligne",
+          "sql": "SELECT position('admin_gesture_return_at' IN pg_get_functiondef('public.admin_signals_snooze_after_gesture()'::regprocedure)) > 0 AND position('ann8_retour_la_veille' IN pg_get_functiondef('public.admin_signals_respect_snooze()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
