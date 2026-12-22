@@ -89,9 +89,10 @@ describe("moteur des parcours", () => {
 describe("contenus", () => {
   it("J+7 gardien : prénom du parcours et titre exact", () => {
     const src = read(`${TPL}/availability-nudge.tsx`);
-    expect(src).toContain("const name = (firstName || sitterFirstName || '').trim()");
+    expect(src).toContain("helloLine(firstName || sitterFirstName)");
     expect(src).not.toContain("attend sa première candidature");
-    expect(src).toContain("Des gardes ouvertes près de chez vous");
+    // Lot REL4 (22/12/2026) : on parle d'annonces, titre dans rel4-copy.ts (j7Copy).
+    expect(src).toContain("<Heading style={relanceH1}>{copy.h1}</Heading>");
   });
 
   it("J+1 propriétaire : cartes gardiens transmises par le parcours", () => {

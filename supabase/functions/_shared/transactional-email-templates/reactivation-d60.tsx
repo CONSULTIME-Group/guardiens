@@ -1,19 +1,22 @@
 import * as React from 'npm:react@18.3.1'
-import {
-  Body, Container, Heading, Html, Preview, Text, Button, Section,
-} from 'npm:@react-email/components@0.0.22'
+import { Body, Container, Heading, Html, Preview, Text, Hr, Section } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
-import type { NearbySitView } from './_nearby-sits.tsx'
 import type { TemplateEntry } from './registry.ts'
+import type { NearbySitView } from './_nearby-sits.tsx'
+import type { AnnonceCard } from '../nearby-annonces.ts'
+import { D60_ASK, PAUSE_LINE, d60Since } from '../rel4-copy.ts'
+import {
+  EmailArt, FoundersSignature, BrushTitle, PaintedButton, annoncesFromProps, emailImage,
+  RELANCE_INK, RELANCE_SERIF, RELANCE_SOFT, RELANCE_TEXT, relanceContainer, relanceMain,
+} from './_relance-parts.tsx'
 
-// Lot NUR3 (30/11/2026) : second email de la réactivation (J+60), à la place
-// du J+30 renvoyé à l'identique. Maquette Claude Design validée le 30/11/2026.
-// Une question des fondateurs, ouverte à la réponse, puis les trois portes de
-// Guardiens : garde, entraide, sorties. Deux versions (isOwner, posé par
-// evaluate-journeys). Chiffres lus à l'envoi, rien d'inventé.
-
+// Lot NUR3 (30/11/2026) : second email de la réactivation (J+60), une
+// question des fondateurs ouverte à la réponse, puis les trois portes de
+// Guardiens. Deux versions (isOwner, posé par evaluate-journeys).
+// Lot REL4 (22/12/2026) : mise en lettre (aquarelle des chaises, question
+// mise en avant, portes en lignes), première porte prise dans les annonces.
 const SITE_URL = 'https://guardiens.fr'
 const UTM = 'utm_source=email&utm_medium=nurturing&utm_campaign=reactivation_d60'
 
@@ -21,168 +24,103 @@ interface Props {
   firstName?: string
   daysSinceLastSeen?: number
   isOwner?: boolean
+  annonces?: AnnonceCard[]
   nearbySits?: NearbySitView[]
   primarySitUrl?: string
   nearbySittersLabel?: string | null
 }
 
-function lastVisitLine(days?: number): string {
-  return typeof days === 'number' && days > 0
-    ? `Votre dernière visite sur Guardiens remonte à ${days} jours.`
-    : 'Votre dernière visite sur Guardiens remonte à quelques semaines.'
-}
+const Door = ({ href, title, line, image, last }: { href: string; title: string; line: string | null; image?: string | null; last?: boolean }) => (
+  <Section style={{ borderTop: '1px solid #EDE7DE', borderBottom: last ? '1px solid #EDE7DE' : undefined, padding: '12px 0' }}>
+    <a href={href} style={{ textDecoration: 'none' }}>
+      {image ? <img src={image} width="64" height="54" alt="" style={{ float: 'left' as const, borderRadius: '8px', marginRight: '12px' }} /> : null}
+      <Text style={{ fontSize: '17px', fontWeight: 600, color: RELANCE_INK, margin: 0, lineHeight: '1.3' }}>{title}</Text>
+      {line ? <Text style={{ fontSize: '15px', color: RELANCE_SOFT, margin: '1px 0 0', lineHeight: '1.4' }}>{line}</Text> : null}
+    </a>
+  </Section>
+)
 
-function sitDoor(sits?: NearbySitView[]): { title: string; detail: string; href: string } {
-  const s = Array.isArray(sits) ? sits[0] : null
-  if (!s) {
-    return { title: 'Les gardes ouvertes', detail: 'Partout en France · Voir les annonces', href: `${SITE_URL}/annonces?${UTM}` }
-  }
-  const where = s.city
-    ? (typeof s.distanceKm === 'number' ? `${s.city}, à ${s.distanceKm} km` : s.city)
-    : null
-  const dates = s.startDate && s.endDate ? `Du ${s.startDate} au ${s.endDate}` : null
-  return {
-    title: where ? `Une garde à ${where}` : s.title,
-    detail: [dates, "Voir l'annonce"].filter(Boolean).join(' · '),
-    href: s.url,
-  }
-}
-
-const ReactivationD60Email = ({
-  firstName, daysSinceLastSeen, isOwner, nearbySits, nearbySittersLabel,
-}: Props) => {
-  const hello = `Bonjour${firstName ? ` ${firstName}` : ''},`
+const ReactivationD60Email = ({ firstName, daysSinceLastSeen, isOwner, annonces, nearbySits, nearbySittersLabel }: Props) => {
+  const name = (firstName || '').trim()
   const label = typeof nearbySittersLabel === 'string' && nearbySittersLabel.trim() ? nearbySittersLabel.trim() : null
-  const door = sitDoor(nearbySits)
-  const tail = (
-    <>
-      <Text style={text} className="em-text">
-        Envie de faire une pause ? Votre compte reste ouvert, à retrouver quand vous le souhaitez.
-      </Text>
-      <Text style={sig}>Elisa et Jérémie</Text>
-      <LegalFooter
-        purpose="la réactivation de votre compte"
-        basis="6.1.f"
-        signoff={false}
-        extra="Vous recevez ce message en tant que membre de Guardiens. Vos préférences d'email se règlent depuis votre espace personnel."
-      />
-    </>
-  )
-
+  const first = annoncesFromProps(annonces, nearbySits).find((c) => c.kind === 'garde') ?? null
+  const since = `Votre dernière visite sur Guardiens ${d60Since(daysSinceLastSeen)}`
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
       <Preview>
         {isOwner ? 'Votre prochaine annonce part en choisissant les dates.' : 'Ce qui vous ferait revenir sur Guardiens nous intéresse.'}
       </Preview>
-      <Body style={main}>
-        <Container style={container} className="em-container">
+      <Body style={relanceMain}>
+        <Container style={relanceContainer} className="em-container">
           <BrandHeader />
-          <Heading style={h1} className="em-h1">Une question pour vous</Heading>
-          <Text style={text} className="em-text">{hello}</Text>
-
+          <EmailArt name="chaises" />
+          <Heading style={letterH1}>{name ? `Bonjour ${name},` : 'Bonjour,'}</Heading>
           {isOwner ? (
             <>
-              <Text style={text} className="em-text">
-                {lastVisitLine(daysSinceLastSeen)} Votre logement et vos animaux restent enregistrés :
-                votre prochaine annonce part en choisissant les dates.
+              <Text style={letter}>
+                {since}. Votre logement et vos animaux restent enregistrés&nbsp;: votre prochaine annonce part en choisissant les dates.
               </Text>
-              <Text style={text} className="em-text">
-                Et entre deux départs, Guardiens sert aussi pour un coup de main ou une sortie près de chez vous.
-              </Text>
-              {label ? (
-                <Section style={green}>
-                  <Text style={greenText}>Aujourd'hui, {label}.</Text>
-                </Section>
-              ) : null}
-              <Section style={ctaSection} className="em-cta">
-                <Button style={button} className="em-btn" href={`${SITE_URL}/sits/create?${UTM}`}>
-                  Préparer ma prochaine annonce
-                </Button>
-                <Text style={secondary}>
-                  <a href={`${SITE_URL}/petites-missions?${UTM}`} style={link}>Voir les coups de main du coin</a>
-                  {'   ·   '}
-                  <a href={`${SITE_URL}/sorties?${UTM}`} style={link}>Voir les sorties</a>
-                </Text>
+              {label ? <Text style={letter}>Aujourd'hui, {label}.</Text> : null}
+              <Section style={ask}>
+                <Text style={askText}>Qu'est-ce qui vous ferait revenir&nbsp;? {D60_ASK}</Text>
               </Section>
-              <Section style={question}>
-                <Text style={questionTitle}>Qu'est-ce qui vous ferait revenir ?</Text>
-                <Text style={cardLine}>
-                  Une date en vue, une question sur les gardiens, une idée pour le site : répondez simplement
-                  à cet email, nous lisons chaque réponse.
-                </Text>
-              </Section>
+              <PaintedButton href={`${SITE_URL}/sits/create?${UTM}`}>Préparer ma prochaine annonce</PaintedButton>
+              <BrushTitle>Et entre deux départs</BrushTitle>
+              <Door href={`${SITE_URL}/petites-missions?${UTM}`} title="Les coups de main du coin" line="Jardin, potager, courses, trajets" />
+              <Door href={`${SITE_URL}/sorties?${UTM}`} title="Les sorties près de chez vous" line="Jeux de société, balades" last />
             </>
           ) : (
             <>
-              <Text style={text} className="em-text">
-                {lastVisitLine(daysSinceLastSeen)} Nous aimerions savoir ce qui vous ferait revenir : des
-                gardes plus proches, d'autres dates, un coup de main ou une sortie dans votre coin ?
+              <Text style={letter}>{since}, et nous aimerions comprendre ce qui vous ferait revenir.</Text>
+              <Text style={letter}>
+                Des annonces plus proches de chez vous&nbsp;? D'autres dates&nbsp;? Un coup de main ou une sortie dans votre coin&nbsp;?
               </Text>
-              <Text style={text} className="em-text">
-                Répondez simplement à cet email. Nous lisons chaque réponse, et elle nous aide à construire Guardiens.
-              </Text>
-              <Section style={doors}>
-                <Text style={doorsTitle}>En ce moment sur Guardiens</Text>
-                <Section style={doorRow}>
-                  <Text style={doorTitle}><a href={door.href} style={doorLink}>{door.title}</a></Text>
-                  <Text style={cardLine}>{door.detail}</Text>
-                </Section>
-                <Section style={doorRow}>
-                  <Text style={doorTitle}><a href={`${SITE_URL}/petites-missions?${UTM}`} style={doorLink}>Les coups de main du coin</a></Text>
-                  <Text style={cardLine}>Jardin, courses, trajets · Voir l'entraide</Text>
-                </Section>
-                <Section style={doorRowLast}>
-                  <Text style={doorTitle}><a href={`${SITE_URL}/sorties?${UTM}`} style={doorLink}>Les sorties près de chez vous</a></Text>
-                  <Text style={cardLine}>Jeux, balades, pique-niques · Voir les sorties</Text>
-                </Section>
+              <Section style={ask}>
+                <Text style={askText}>{D60_ASK}</Text>
               </Section>
+              <BrushTitle>En ce moment sur Guardiens</BrushTitle>
+              {first ? (
+                <Door href={first.url} title={first.title} line={[first.where, first.when].filter(Boolean).join(' · ') || null} image={emailImage(first.imageUrl, 128, 108)} />
+              ) : (
+                <Door href={`${SITE_URL}/annonces?${UTM}`} title="Les annonces ouvertes" line="Partout en France" />
+              )}
+              <Door href={`${SITE_URL}/petites-missions?${UTM}`} title="Les coups de main du coin" line="Jardin, potager, courses, trajets" />
+              <Door href={`${SITE_URL}/sorties?${UTM}`} title="Les sorties près de chez vous" line="Jeux de société, balades" last />
             </>
           )}
-          {tail}
+          <Text style={{ ...letter, fontSize: '16px', color: RELANCE_SOFT, margin: '18px 0 14px' }}>{PAUSE_LINE}</Text>
+          <FoundersSignature />
+          <LegalFooter
+            purpose="la réactivation de votre compte"
+            basis="6.1.f"
+            signoff={false}
+            extra="Vous recevez ce message en tant que membre de Guardiens. Vos préférences d'email se règlent depuis votre espace personnel."
+          />
         </Container>
       </Body>
     </Html>
   )
 }
 
-const main = { backgroundColor: '#ffffff', fontFamily: "'Outfit', Arial, sans-serif" }
-const container = { padding: '24px 28px', maxWidth: '560px', margin: '0 auto' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#2C6D50', margin: '8px 0 16px' }
-const text = { fontSize: '15px', color: '#524E47', lineHeight: '1.6', margin: '0 0 16px' }
-const green = { backgroundColor: '#EAF4EE', borderRadius: '10px', padding: '12px 16px', margin: '4px 0 16px' }
-const greenText = { fontSize: '15px', fontWeight: '600' as const, color: '#2C6D50', margin: 0 }
-const ctaSection = { textAlign: 'center' as const, margin: '20px 0 8px' }
-const button = {
-  backgroundColor: '#2C6D50', color: '#ffffff', padding: '14px 28px', borderRadius: '8px',
-  fontSize: '15px', fontWeight: '600' as const, textDecoration: 'none', display: 'inline-block',
-}
-const secondary = { fontSize: '14px', margin: '14px 0 0', textAlign: 'center' as const }
-const question = { backgroundColor: '#F8F6F1', borderRadius: '10px', padding: '14px 16px', margin: '16px 0' }
-const questionTitle = { fontSize: '15px', fontWeight: '600' as const, color: '#3B352B', margin: '0 0 6px' }
-const doors = { border: '1px solid #E9E4DD', borderRadius: '10px', padding: '12px 14px 4px', margin: '4px 0 20px' }
-const doorsTitle = { fontSize: '13px', fontWeight: '600' as const, color: '#3B352B', margin: '0 0 6px' }
-const doorRow = { borderBottom: '1px solid #F0ECE5', padding: '8px 0' }
-const doorRowLast = { padding: '8px 0' }
-const doorTitle = { fontSize: '14px', fontWeight: '600' as const, margin: '0 0 2px' }
-const doorLink = { color: '#3B352B', textDecoration: 'none' }
-const cardLine = { fontSize: '13px', color: '#6B655C', lineHeight: '20px', margin: '0 0 2px' }
-const link = { color: '#2C6D50', textDecoration: 'underline' }
-const sig = { fontSize: '14px', color: '#524E47', fontStyle: 'italic' as const, margin: '8px 0 0' }
+const letterH1 = { fontFamily: RELANCE_SERIF, fontSize: '28px', fontWeight: 600, color: RELANCE_INK, lineHeight: '1.2', margin: '6px 0 14px' }
+const letter = { fontSize: '17px', color: RELANCE_TEXT, lineHeight: '1.6', margin: '0 0 16px' }
+const ask = { backgroundColor: '#E6EFE9', borderRadius: '16px', padding: '14px 18px', margin: '0 0 18px' }
+const askText = { fontSize: '17px', fontWeight: 600, color: '#235741', lineHeight: '1.5', margin: 0 }
 
 export const template: TemplateEntry = {
   component: ReactivationD60Email,
-  subject: (d: Record<string, any>) => {
-    const name = typeof d?.firstName === 'string' && d.firstName.trim() ? d.firstName.trim() : null
+  subject: (data: Record<string, any>) => {
+    const name = typeof data?.firstName === 'string' && data.firstName.trim() ? data.firstName.trim() : null
     return name ? `Une question pour vous, ${name}` : 'Une question pour vous'
   },
-  displayName: 'Réactivation à 60 jours : une question des fondateurs',
+  displayName: 'Réactivation à 60 jours, la question des fondateurs',
   previewData: {
     firstName: 'Camille',
     daysSinceLastSeen: 62,
     isOwner: false,
-    nearbySits: [
-      { id: 'demo', title: 'Garde de deux chats', city: "Chazay-d'Azergues", startDate: '20 décembre', endDate: '27 décembre', distanceKm: 18, url: 'https://guardiens.fr/sits/demo' },
+    annonces: [
+      { kind: 'garde', title: 'Une présence à la maison, à Annecy', where: 'Annecy · à 12 km de chez vous', when: 'Du 25 janvier au 26 février · 1 chien', imageUrl: 'https://guardiens.fr/email/art/porte.png', url: 'https://guardiens.fr/sits/demo', distanceKm: 12 },
     ],
   },
 }

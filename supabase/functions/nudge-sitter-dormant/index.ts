@@ -27,9 +27,19 @@ import {
 } from "../_shared/dormant-sitter-cap.ts";
 import {
   fetchOpenSits,
+  isOpenSit,
   nearbySitsTemplateData,
   selectNearbyOpenSits,
 } from "../_shared/nearby-open-sits.ts";
+import { ANNONCE_NEAR_KM, buildAnnonces, fetchGuides, selectGuide, type GuideRow } from "../_shared/nearby-annonces.ts";
+import {
+  fetchOpenMissions,
+  fetchOpenOutings,
+  selectNearbyMissions,
+  selectNearbyOuting,
+  type MissionRow,
+  type OutingRow,
+} from "../_shared/local-discovery.ts";
 import { requireCronCaller } from "../_shared/require-cron-caller.ts";
 
 const corsHeaders = {
@@ -178,6 +188,16 @@ Deno.serve(async (req) => {
 
     const openSits = await fetchOpenSits(service);
 
+    // Lot REL4 : coups de main, sorties et guides pour la liste mélangée.
+    // Lecture facultative : en échec, l'email montre les seules gardes.
+    let openMissions: MissionRow[] = [];
+    let openOutings: OutingRow[] = [];
+    let guides: GuideRow[] = [];
+    try { openMissions = await fetchOpenMissions(service); } catch (e) { console.warn("[dormant] missions lookup failed", e); }
+    try { openOutings = await fetchOpenOutings(service); } catch (e) { console.warn("[dormant] outings lookup failed", e); }
+    try { guides = await fetchGuides(service); } catch (e) { console.warn("[dormant] guides lookup failed", e); }
+    const freshSince = nowIsoMinusDays(14);
+
     // Lissage : les gardiens éligibles sont ordonnés par annonce ouverte la
     // plus proche, puis par dernière visite, et 150 au plus partent par
     // passage. Le reste attend le passage suivant, ce report est normal.
@@ -294,6 +314,22 @@ Deno.serve(async (req) => {
             firstName: s.sitter_first_name || "",
             days: s.days_since_signup,
             ...nearbySitsTemplateData(nearby.sits),
+            ...(() => {
+              const geo = geoById.get(s.sitter_id) ?? { latitude: null, longitude: null };
+              const point = { id: s.sitter_id, latitude: geo.latitude, longitude: geo.longitude };
+              const near = selectNearbyMissions(openMissions, point, { limit: 50, maxKm: ANNONCE_NEAR_KM });
+              return {
+                annonces: buildAnnonces({
+                  sits: nearby.sits,
+                  mission: near[0] ?? null,
+                  outing: selectNearbyOuting(openOutings, point, { maxKm: ANNONCE_NEAR_KM }),
+                  guide: selectGuide(guides, point),
+                }),
+                newCount: openSits.filter((r) => r.user_id !== s.sitter_id && isOpenSit(r, now.toISOString()) && String(r.created_at ?? "") > freshSince).length
+                  + near.filter((m) => String(m.createdAt ?? "") > freshSince).length,
+                sendNumber: (sentCounts.get(s.sitter_id) ?? 0) + 1,
+              };
+            })(),
           },
           logMetadata: { sitter_id: s.sitter_id, days_since_signup: s.days_since_signup },
         }),
@@ -366,3 +402,7 @@ Deno.serve(async (req) => {
     );
   }
 });
+
+function nowIsoMinusDays(days: number): string {
+  return new Date(Date.now() - days * 86400_000).toISOString();
+}

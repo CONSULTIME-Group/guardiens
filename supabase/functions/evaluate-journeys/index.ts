@@ -19,6 +19,14 @@ import {
   type MissionRow,
   type OutingRow,
 } from '../_shared/local-discovery.ts'
+import {
+  ANNONCE_NEAR_KM,
+  buildAnnonces,
+  countNewSince,
+  fetchGuides,
+  selectGuide,
+  type GuideRow,
+} from '../_shared/nearby-annonces.ts'
 import { deferDecision } from '../_shared/journey-defer.ts'
 import { journeyIsOwner } from '../_shared/journey-audience.ts'
 import { communityTotals } from '../_shared/community-totals.js'
@@ -50,6 +58,15 @@ const SITTER_APPLY_THRESHOLD = 40
 // données que le premier (annonces proches pour un gardien, gardiens proches
 // pour un propriétaire).
 const REACTIVATION_TEMPLATES = new Set(['reactivation-d30', 'reactivation-d60'])
+
+// Lot REL4 : gabarits gardien qui montrent des annonces mélangées.
+const ANNONCES_TEMPLATES = new Set([
+  'onboarding-j1',
+  'availability-nudge',
+  'sitter-encourage-candidature',
+  'reactivation-d30',
+  'reactivation-d60',
+])
 
 const NEARBY_CONDITIONED_TEMPLATES = new Set([
   'sitter-encourage-candidature',
@@ -337,6 +354,18 @@ async function runEvaluation(
     return openSitsCache
   }
 
+  // Lot REL4 : guides de balades publiés, un chargement par passage. Lecture
+  // en échec : la carte Balade laisse la place à l'invitation à une sortie.
+  let guidesCache: GuideRow[] | null | undefined
+  const loadGuides = async (): Promise<GuideRow[] | null> => {
+    if (guidesCache !== undefined) return guidesCache
+    try { guidesCache = await fetchGuides(supabase) } catch (guideErr) {
+      console.warn('[annonces] guides lookup failed', guideErr)
+      guidesCache = null
+    }
+    return guidesCache
+  }
+
   // Lot NUR3 : coups de main et sorties ouverts, un chargement par passage,
   // pour la séquence « Entraide et sorties ». Lecture en échec : l'email part
   // dans sa variante sans carte (null mémorisé pour le passage).
@@ -615,6 +644,37 @@ async function runEvaluation(
         localData = { nearbyOuting: outings ? selectNearbyOuting(outings, memberPoint) : null }
       }
 
+      // Lot REL4 : les emails gardien montrent des annonces mélangées (garde
+      // la plus proche, coup de main et sortie à moins de 50 km, guide de
+      // balades de la ville). Lecture en échec : l'email part avec les seules
+      // gardes déjà calculées, ou sans carte.
+      let annoncesData: Record<string, unknown> = {}
+      if (ANNONCES_TEMPLATES.has(template) && !isOwnerRecipient) {
+        try {
+          const viewer = {
+            latitude: (profile as any).latitude ?? null,
+            longitude: (profile as any).longitude ?? null,
+            userId: (profile as any).id ?? j.user_id,
+          }
+          const allSits = selectNearbyOpenSits(await loadOpenSits(), viewer, { limit: 500 }).sits
+          const missions = await loadMissions()
+          const outings = await loadOutings()
+          const guides = await loadGuides()
+          const nearMissions = missions ? selectNearbyMissions(missions, memberPoint, { limit: 50, maxKm: ANNONCE_NEAR_KM }) : []
+          annoncesData = {
+            annonces: buildAnnonces({
+              sits: allSits.slice(0, 3),
+              mission: nearMissions[0] ?? null,
+              outing: outings ? selectNearbyOuting(outings, memberPoint, { maxKm: ANNONCE_NEAR_KM }) : null,
+              guide: guides ? selectGuide(guides, memberPoint) : null,
+            }),
+            newCount: countNewSince(allSits, nearMissions, profile.last_seen_at ?? null),
+          }
+        } catch (annErr) {
+          console.warn('[annonces] lookup failed, sending without mixed cards', annErr)
+        }
+      }
+
       // Lot W0 : les relances owner-no-sit-* portent le nom du gabarit dans la
       // clé, pas le rang. La séquence propriétaire a été renumérotée et un
       // ancien rang déjà envoyé (conseils, relance profil) ne doit jamais
@@ -693,6 +753,7 @@ async function runEvaluation(
             // contenu ou le sujet dépend du rôle ne doit jamais se tromper.
             isOwner: isOwnerRecipient,
             ...nearbyData,
+            ...annoncesData,
             ...localData,
             ...ownerContext,
           },

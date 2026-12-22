@@ -6,6 +6,7 @@
 
 import * as React from 'npm:react@18.3.1'
 import { Column, Img, Row, Section, Text } from 'npm:@react-email/components@0.0.22'
+import { ANNONCE_TAG, type AnnonceCard, type AnnonceKind } from '../nearby-annonces.ts'
 
 const IMG = 'https://guardiens.fr/email'
 export const RELANCE_CREAM = '#FAF8F5'
@@ -29,6 +30,7 @@ export const EMAIL_ART = {
   lettre: { w: 270, h: 262, alt: 'Aquarelle : une enveloppe et un bouquet de fleurs des champs' },
   arrivee: { w: 280, h: 276, alt: 'Aquarelle : une personne arrive avec son sac devant une maison, un chien sur le seuil' },
   promenade: { w: 184, h: 280, alt: 'Aquarelle : une personne promène un chien en laisse' },
+  chaises: { w: 280, h: 168, alt: 'Aquarelle : deux chaises de jardin autour d’une table, deux tasses, un chien endormi dessous' },
 } as const
 export type EmailArtKey = keyof typeof EMAIL_ART
 
@@ -213,4 +215,126 @@ const painted = {
   textDecoration: 'none',
   padding: '19px 20px 17px',
   borderRadius: '12px',
+}
+
+/* ── Lot REL4 : cartes d'annonce (garde, coup de main, sortie, balade) ───── */
+
+/**
+ * Photo d'un membre recadrée par le service d'images du stockage : JPEG pour
+ * un lecteur sans WebP (Outlook), poids réduit. Une adresse d'une autre
+ * origine est rendue telle quelle.
+ */
+export function emailImage(url: string | null | undefined, width: number, height: number): string | null {
+  if (typeof url !== 'string' || !/^https:\/\//.test(url)) return null
+  const marker = '/storage/v1/object/public/'
+  if (!url.includes(marker)) return url
+  const base = url.split('?')[0].replace(marker, '/storage/v1/render/image/public/')
+  return `${base}?width=${width}&height=${height}&resize=cover&quality=72`
+}
+
+const TAG_COLORS: Record<AnnonceKind, { bg: string; fg: string }> = {
+  garde: { bg: '#E6EFE9', fg: PINE_DARK },
+  'coup-de-main': { bg: '#F6E7DA', fg: '#7A4A24' },
+  sortie: { bg: '#EFEADF', fg: RELANCE_SOFT },
+  balade: { bg: '#EFEADF', fg: RELANCE_SOFT },
+  'sortie-invite': { bg: '#EFEADF', fg: RELANCE_SOFT },
+}
+
+const AnnonceTag = ({ kind }: { kind: AnnonceKind }) => (
+  <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: '999px', backgroundColor: TAG_COLORS[kind].bg, color: TAG_COLORS[kind].fg, fontFamily: RELANCE_SANS, fontSize: '12.5px', fontWeight: 600, lineHeight: '1.5' }}>
+    {ANNONCE_TAG[kind]}
+  </span>
+)
+
+/** Vignette d'une annonce sans photo de membre : une aquarelle déjà servie par le site. */
+const KIND_ART: Partial<Record<AnnonceKind, { src: string; w: number; h: number }>> = {
+  balade: { src: `${IMG}/art/promenade.png`, w: 54, h: 82 },
+  'sortie-invite': { src: `${IMG}/art/chaises.png`, w: 86, h: 52 },
+}
+
+const annonceWhere = { fontFamily: RELANCE_SANS, fontSize: '15px', color: PINE_DARK, margin: '2px 0 0', lineHeight: '1.35' }
+const annonceWhen = { fontFamily: RELANCE_SANS, fontSize: '15px', color: RELANCE_SOFT, margin: '1px 0 0', lineHeight: '1.35' }
+
+/** La première annonce, en grand : photo, étiquette, titre, lieu, dates. */
+export const AnnonceBig = ({ card }: { card: AnnonceCard }) => {
+  const photo = emailImage(card.imageUrl, 1032, 400)
+  return (
+    <Section style={{ backgroundColor: '#FFFFFF', border: `1px solid ${LINE}`, borderRadius: '20px', margin: '0 0 12px' }}>
+      {photo ? (
+        <a href={card.url} style={{ textDecoration: 'none' }}>
+          <Img src={photo} width="516" alt={`Photo de l’annonce : ${card.title}`} style={{ display: 'block', width: '100%', height: 'auto', borderRadius: '19px 19px 0 0' }} />
+        </a>
+      ) : null}
+      <Section style={{ padding: '14px 18px 16px' }}>
+        <a href={card.url} style={{ textDecoration: 'none' }}>
+          <AnnonceTag kind={card.kind} />
+          <Text style={{ fontFamily: RELANCE_SERIF, fontWeight: 600, fontSize: '20px', color: RELANCE_INK, margin: '6px 0 0', lineHeight: '1.25' }}>{card.title}</Text>
+          {card.where ? <Text style={{ ...annonceWhere, fontSize: '16px', fontWeight: 500 }}>{card.where}</Text> : null}
+          {card.when ? <Text style={{ ...annonceWhen, fontSize: '16px' }}>{card.when}</Text> : null}
+        </a>
+      </Section>
+    </Section>
+  )
+}
+
+/** Une annonce en ligne : vignette, étiquette, titre, lieu, dates. */
+export const AnnonceRow = ({ card }: { card: AnnonceCard }) => {
+  const photo = emailImage(card.imageUrl, 184, 184)
+  const art = KIND_ART[card.kind]
+  return (
+    <Section style={{ backgroundColor: '#FFFFFF', border: `1px solid ${LINE}`, borderRadius: '16px', padding: '10px', margin: '0 0 12px' }}>
+      <Row>
+        {photo || art ? (
+          <Column style={{ width: '92px', verticalAlign: 'middle' }} align="center">
+            <a href={card.url} style={{ textDecoration: 'none' }}>
+              {photo
+                ? <Img src={photo} width="92" height="92" alt={`Photo de l’annonce : ${card.title}`} style={{ display: 'block', borderRadius: '10px' }} />
+                : <Img src={art!.src} width={art!.w} height={art!.h} alt="" style={{ display: 'block', margin: '0 auto' }} />}
+            </a>
+          </Column>
+        ) : null}
+        <Column style={{ paddingLeft: photo || art ? '14px' : '6px', verticalAlign: 'middle' }}>
+          <a href={card.url} style={{ textDecoration: 'none' }}>
+            <AnnonceTag kind={card.kind} />
+            <Text style={{ fontFamily: RELANCE_SANS, fontSize: '16px', fontWeight: 600, color: RELANCE_INK, margin: '4px 0 0', lineHeight: '1.3' }}>{card.title}</Text>
+            {card.where ? <Text style={annonceWhere}>{card.where}</Text> : null}
+            {card.when ? <Text style={annonceWhen}>{card.when}</Text> : null}
+          </a>
+        </Column>
+      </Row>
+    </Section>
+  )
+}
+
+/** Jusqu'à trois annonces : la première en grand (ou toutes en ligne), dans l'ordre reçu. */
+export const AnnonceList = ({ cards, compact }: { cards?: AnnonceCard[] | null; compact?: boolean }) => {
+  const list = (Array.isArray(cards) ? cards : []).filter((c) => c && c.title && c.url).slice(0, 3)
+  if (list.length === 0) return null
+  return (
+    <Section style={{ margin: '0 0 6px' }}>
+      {list.map((card, i) => (i === 0 && !compact
+        ? <AnnonceBig key={`${card.kind}-${i}`} card={card} />
+        : <AnnonceRow key={`${card.kind}-${i}`} card={card} />))}
+    </Section>
+  )
+}
+
+/** Titre de section au trait de pinceau sauge. */
+export const BrushTitle = ({ children }: { children: React.ReactNode }) => <Text style={facesTitle}>{children}</Text>
+
+/** Repli des gabarits gardien : anciennes données `nearbySits` converties en cartes de garde. */
+export function annoncesFromProps(
+  annonces: AnnonceCard[] | null | undefined,
+  nearbySits: Array<{ title?: string; city?: string | null; startDate?: string | null; endDate?: string | null; distanceKm?: number | null; url?: string }> | null | undefined,
+): AnnonceCard[] {
+  if (Array.isArray(annonces) && annonces.length > 0) return annonces.slice(0, 3)
+  return (Array.isArray(nearbySits) ? nearbySits : []).filter((s) => s && s.title && s.url).slice(0, 3).map((s) => ({
+    kind: 'garde' as const,
+    title: s.title as string,
+    where: [s.city, typeof s.distanceKm === 'number' ? `à ${s.distanceKm} km de chez vous` : null].filter(Boolean).join(' · ') || null,
+    when: s.startDate && s.endDate ? `Du ${s.startDate} au ${s.endDate}` : null,
+    imageUrl: null,
+    url: s.url as string,
+    distanceKm: typeof s.distanceKm === 'number' ? s.distanceKm : null,
+  }))
 }

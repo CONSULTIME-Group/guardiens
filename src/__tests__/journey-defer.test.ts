@@ -48,10 +48,10 @@ describe('onboardingJ1Subject', () => {
   });
   it('objet gardien', () => {
     expect(onboardingJ1Subject({ isOwner: false })).toBe(
-      'Bienvenue sur Guardiens, votre profil de gardien vous attend',
+      'Bienvenue sur Guardiens : votre profil en trois étapes',
     );
     expect(onboardingJ1Subject({})).toBe(
-      'Bienvenue sur Guardiens, votre profil de gardien vous attend',
+      'Bienvenue sur Guardiens : votre profil en trois étapes',
     );
   });
 });
