@@ -2005,6 +2005,12 @@ html[data-season="hiver"]:not(.dark) {
   .hero-snow { display: none; }
 }
 
+/* Lot ENQ1c : le bandeau cookies couvrait « J'offre mon avis » au téléphone. Il s'efface
+   le temps de l'enquête et revient ensuite, le choix du membre reste à faire. */
+body:has([data-testid="member-survey"]) [data-testid^="cookie-banner"] {
+  display: none;
+}
+
 /* ==========================================================================
    Lot LIS1 (13/12/2026) : allure « pinceau », posée par applyLook sur html
    (data-look="pinceau", aperçu ?pinceau=1 tant que LOOK_LIVE est fermé).

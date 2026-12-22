@@ -26,6 +26,7 @@ import {
   LangUrlSync,
   LegalReacceptMount,
   MemberOnly,
+  MemberSurveyMount,
   NotFound,
   OfflineBanner,
   PreviewDiagnosticBanner,
@@ -295,6 +296,9 @@ function RootComponent() {
               <AppShellOnly>
                 <Suspense fallback={null}>
                   <GlobalBottomNav />
+                </Suspense>
+                <Suspense fallback={null}>
+                  <MemberSurveyMount />
                 </Suspense>
               </AppShellOnly>
             </ChromeVisibilityProvider>

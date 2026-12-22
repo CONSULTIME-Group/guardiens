@@ -8,16 +8,14 @@
  * Les codes de question et de réponse sont ceux écrits en base
  * (member_survey_answers) : un code publié ne change plus de sens.
  */
+export * from "@/lib/surveyRules";
+
 export const SURVEY_ID = "premiers_membres_2026";
 
-/** Clôture : le 10 janvier 2027 inclus, heure de Paris (même borne en base). */
-export const SURVEY_CLOSES_AT = Date.parse("2027-01-10T23:00:00Z");
 /** Création de Guardiens : l'âge du site se compte depuis ce jour. */
 export const SITE_BIRTH = { year: 2026, month: 5, day: 13 } as const;
 /** Du 26 décembre à la clôture, l'accroche passe aux vœux. */
 export const WISHES_FROM = Date.parse("2026-12-25T23:00:00Z");
-/** « Plus tard » : l'enquête revient à la prochaine connexion (clé de session). */
-export const SURVEY_LATER_KEY = "guardiens_enquete_plus_tard";
 export const OTHER_CHOICE = "autre";
 export const OTHER_LABEL = "Autre réponse, avec vos mots";
 export const OTHER_MAX = 300;
@@ -225,10 +223,6 @@ export function firstUnanswered(questions: SurveyQuestion[], answers: SurveyAnsw
   return i === -1 ? questions.length : i;
 }
 
-export function surveyIsOpen(now: number = Date.now()): boolean {
-  return now < SURVEY_CLOSES_AT;
-}
-
 const NUMBER_WORDS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze"];
 
 /** Âge de Guardiens en mois révolus depuis le 13 mai 2026, en toutes lettres. */
@@ -305,9 +299,4 @@ export function themeLine(firstName: string, theme: string): string {
   const name = firstName.trim();
   if (!name) return theme.charAt(0).toUpperCase() + theme.slice(1);
   return `${name}, ${theme}`;
-}
-
-/** L'enquête s'ouvre sur le tableau de bord, jamais par-dessus un autre écran. */
-export function surveyRoute(pathname: string): boolean {
-  return /^\/dashboard\/?$/.test(pathname);
 }

@@ -52,6 +52,8 @@ export const AppLayout = lazy(
   () => import("@/components/layout/AppLayout").then((m) => ({ default: m.AppLayout })),
   "AppLayout",
 );
+// Lot ENQ1c : chargé pour un membre connecté seulement, hors du démarrage des visiteurs.
+export const MemberSurveyMount = lazy(() => import("@/components/survey/MemberSurveyMount"), "MemberSurveyMount");
 export const GlobalBottomNav = lazy(() => import("@/components/layout/GlobalBottomNav"), "GlobalBottomNav");
 // Lot P2b : traceurs, bandeau cookies et mesure de vitesse réunis dans un
 // seul fichier chargé après le premier affichage. Accessoire : un échec de

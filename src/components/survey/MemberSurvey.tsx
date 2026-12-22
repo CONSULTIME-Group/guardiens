@@ -1,7 +1,7 @@
 /**
  * Lot ENQ1 (22/12/2026) : « La grande enquête des premiers membres ».
- * Fenêtre ouverte sur le tableau de bord d'un membre qui revient, jusqu'au
- * 10 janvier 2027. « Plus tard » ou la croix la rangent jusqu'à la prochaine
+ * Fenêtre ouverte à un membre qui revient, sur toutes ses pages sauf les
+ * pages calmes (surveyRoute, lot ENQ1c), jusqu'au 10 janvier 2027. « Plus tard » ou la croix la rangent jusqu'à la prochaine
  * connexion (clé de session). Chaque réponse part en base au toucher
  * (member_survey_answer) : le membre qui ferme reprend où il s'était arrêté.
  * Site publié avant la migration : member_survey_context échoue, rien ne
@@ -24,6 +24,7 @@ import {
   OTHER_LABEL,
   OTHER_MAX,
   SURVEY_COPY,
+  SURVEY_DONE_KEY,
   SURVEY_ID,
   SURVEY_LATER_KEY,
   WORD_MAX,
@@ -32,10 +33,12 @@ import {
   surveyIsOpen,
   surveyQuestions,
   surveyRoute,
+  surveySettled,
   themeLine,
   welcomeChip,
   welcomeLead,
   welcomeTitle,
+  writeSurveyFlag,
   type SurveyAnswers,
   type SurveyQuestion,
   type SurveyRole,
@@ -62,11 +65,14 @@ interface SurveyContext {
 
 type Step = "welcome" | "merci" | number;
 
-function readLater(): boolean {
-  try { return window.sessionStorage.getItem(SURVEY_LATER_KEY) === "1"; } catch { return false; }
-}
-function writeLater(): void {
-  try { window.sessionStorage.setItem(SURVEY_LATER_KEY, "1"); } catch { /* stockage fermé : la fenêtre se referme quand même */ }
+/** Nouvel essai tant que le membre écrit, regarde une autre fenêtre ou un autre onglet. */
+const RETRY_DELAY_MS = 3000;
+
+function memberIsBusy(): boolean {
+  if (document.visibilityState !== "visible") return true;
+  const el = document.activeElement as HTMLElement | null;
+  if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return true;
+  return !!document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [aria-modal="true"]');
 }
 
 function Dots({ index, count }: { index: number; count: number }) {
@@ -137,7 +143,7 @@ function Signature() {
 
 export default function MemberSurvey({ paused = false, onActiveChange }: { paused?: boolean; onActiveChange?: (active: boolean) => void }) {
   const { user } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const userId = user?.id ?? null;
   const firstName = formatFirstName(user?.firstName);
   const [ctx, setCtx] = useState<SurveyContext | null>(null);
@@ -155,15 +161,17 @@ export default function MemberSurvey({ paused = false, onActiveChange }: { pause
   const checkedRef = useRef<string | null>(null);
   const shownRef = useRef(false);
 
-  const eligible = !!userId && !paused && surveyRoute(pathname) && surveyIsOpen();
+  const onRoute = surveyRoute(pathname, search);
+  const eligible = !!userId && !paused && onRoute && surveyIsOpen();
 
   useEffect(() => {
-    if (!eligible || !userId || checkedRef.current === userId || readLater()) return;
+    if (!eligible || !userId || checkedRef.current === userId || surveySettled()) return;
     let cancelled = false;
-    const timer = window.setTimeout(() => {
+    let timer = 0;
+    const attempt = () => {
+      if (cancelled) return;
+      if (memberIsBusy()) { timer = window.setTimeout(attempt, RETRY_DELAY_MS); return; }
       void (async () => {
-        if (cancelled) return;
-        if (document.visibilityState !== "visible") { setDecided(true); return; }
         const { data: sessionData } = await supabase.auth.getSession();
         const authUser = sessionData?.session?.user;
         if (cancelled) return;
@@ -176,36 +184,38 @@ export default function MemberSurvey({ paused = false, onActiveChange }: { pause
         setDecided(true);
         if (ctxError || !data) return;
         const context = data as unknown as SurveyContext;
+        if (context.completed_at) writeSurveyFlag(SURVEY_DONE_KEY);
         if (!context.open || context.completed_at) return;
         setCtx(context);
         setAnswers(context.answers ?? {});
         setStep("welcome");
         setOpen(true);
       })();
-    }, OPEN_DELAY_MS);
+    };
+    timer = window.setTimeout(attempt, OPEN_DELAY_MS);
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [eligible, userId]);
 
-  const visible = open && !!ctx && !paused;
+  const visible = open && !!ctx && !paused && onRoute;
 
   // Tant que l'enquête n'a pas décidé si elle s'ouvre, les autres fenêtres de l'accueil attendent.
-  const holding = visible || (eligible && !decided && !readLater());
+  const holding = visible || (eligible && !decided && !surveySettled());
   useEffect(() => { onActiveChange?.(holding); }, [holding, onActiveChange]);
 
   useEffect(() => {
     if (visible && !shownRef.current) {
       shownRef.current = true;
-      void trackEvent("member_survey_shown", { metadata: { resumed: Object.keys(ctx?.answers ?? {}).length > 0 } });
+      void trackEvent("member_survey_shown", { metadata: { resumed: Object.keys(ctx?.answers ?? {}).length > 0, path: pathname } });
     }
-  }, [visible, ctx]);
+  }, [visible, ctx, pathname]);
 
   const role = ctx?.role ?? null;
   const questions = useMemo(() => surveyQuestions(role, answers), [role, answers]);
   const started = Object.keys(answers).length > 0;
 
   const leave = useCallback((action: "plus_tard" | "croix" | "fin") => {
+    writeSurveyFlag(SURVEY_LATER_KEY);
     if (action !== "fin") {
-      writeLater();
       void trackEvent("member_survey_later", { metadata: { action, step: typeof step === "number" ? step + 1 : step } });
     }
     setOpen(false);
