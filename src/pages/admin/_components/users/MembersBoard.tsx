@@ -33,7 +33,7 @@ export const MembersBoard = ({ rows, onAction, onOpen, onSetAside }: Props) => {
       <div className="flex min-w-0 items-center gap-3">
         <Portrait f={f} />
         <div className="min-w-0">
-          <p className="truncate font-semibold text-foreground">{memberName(f)}</p>
+          <button type="button" className="block max-w-full truncate text-left font-semibold text-foreground underline-offset-4 hover:underline" aria-label={`Ouvrir la fiche de ${memberName(f)}`} onClick={() => onOpen(f.id)}>{memberName(f)}</button>
           <p className="truncate text-sm text-muted-foreground">
             {l.group === "confirm" || !f.city ? `${f.email ?? ""} · ${ROLE_WORDS[f.role ?? ""] ?? "Membre"}` : `${properName(f.city)} · ${ROLE_WORDS[f.role ?? ""] ?? "Membre"} · visite ${seenLabel(f.last_seen_at).toLowerCase()}`}
           </p>
@@ -50,7 +50,8 @@ export const MembersBoard = ({ rows, onAction, onOpen, onSetAside }: Props) => {
             <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={`Autres gestes pour ${memberName(f)}`}><MoreHorizontal className="h-4 w-4" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
-            <DropdownMenuItem onSelect={() => onOpen(f.id)}>Ouvrir sa fiche</DropdownMenuItem>
+            {/* Après la fermeture du menu : ouverte pendant, la feuille ajoute son entrée « Retour » avant la nouvelle adresse, et le routeur la referme. */}
+            <DropdownMenuItem onSelect={() => { setTimeout(() => onOpen(f.id), 0); }}>Ouvrir sa fiche</DropdownMenuItem>
             {l.action.kind === "open_twin" && <DropdownMenuItem onSelect={() => onAction(f, { kind: "resend", label: "Renvoyer l'email" })}>Renvoyer l'email de confirmation</DropdownMenuItem>}
             {!rest && <DropdownMenuItem onSelect={() => onSetAside(f)}>Mettre de côté 60 jours</DropdownMenuItem>}
           </DropdownMenuContent>
