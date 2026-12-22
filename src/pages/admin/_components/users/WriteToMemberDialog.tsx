@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { logAdminMessageFailure } from "@/lib/admin/adminMessageFailure";
 import { checkLink, prefilledLink } from "@/lib/admin/personalMessageLink";
 
 export interface WriteToMemberTarget {
@@ -87,6 +88,8 @@ export const WriteToMemberDialog = ({ target, onClose, onSent }: Props) => {
     });
     setBusy(false);
     if (error) {
+      // Lot ADM18 : l'échec entre dans l'historique des envois.
+      await logAdminMessageFailure(target.userId, body.trim(), error.message);
       toast.error(error.message || "Envoi non effectué.");
       return;
     }

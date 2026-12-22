@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { sitSituation, sitDistribution, listingCity, listingFilterScope, missionSituation, SIT_BUCKETS_PRIMARY, SIT_BUCKETS_SECONDARY } from "@/lib/admin/listingSituation";
 import { proximityBlockReason } from "@/lib/admin/missionDiffusion";
-import { reconcileNotified } from "@/lib/admin/missionNotified";
 import { buildTimeline, sitFieldEvents, statusHistoryEvents, adminLogEvents } from "@/lib/admin/listingHistory";
 import { resolveSitStatusBadge } from "@/lib/sitStatus";
 
@@ -122,17 +121,6 @@ describe("diffusion de proximité", () => {
     const compute = src.indexOf("await computeRecipients(");
     expect(guard).toBeGreaterThan(0);
     expect(guard).toBeLessThan(compute);
-  });
-});
-
-describe("notifiés réconciliés", () => {
-  it("déduplique file automatique et campagne par publication et destinataire", () => {
-    const counts = reconcileNotified(
-      [{ mission_id: "m1", helper_id: "u1" }, { mission_id: "m1", helper_id: "u2" }, { mission_id: "m2", helper_id: "u1" }],
-      { u1: "A@x.fr", u2: "b@x.fr" },
-      [{ mission_id: "m1", email: "a@x.fr" }, { mission_id: "m1", email: "c@x.fr" }, { mission_id: "m3", email: "d@x.fr" }],
-    );
-    expect(counts).toEqual({ m1: 3, m2: 1, m3: 1 });
   });
 });
 

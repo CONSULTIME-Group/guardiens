@@ -10,6 +10,13 @@
  *  - l'auteur de la mission
  *  - les emails supprimés (suppressed_emails)
  *  - les opt-out product (email_preferences.product_emails = false)
+ *  - les membres qui ont coupé « nouveaux besoins d'entraide » (new_mission_digest)
+ *  - les personnes bloquées par l'auteur, ou qui l'ont bloqué
+ *
+ * Lot ENT8 : hors projets, seules les personnes prêtes à aider dans leur propre
+ * rayon (mission_helpers_left, 30 km au plus) reçoivent le besoin.
+ *
+ * Autres exclusions :
  *  - les comptes non actifs (account_status <> 'active')
  *  - les emails vides / doublons
  *
@@ -289,13 +296,29 @@ async function computeRecipients(
     for (let i = 0; i < ids.length; i += CHUNK) {
       const { data: prefs, error: prefErr } = await serviceClient
         .from("email_preferences")
-        .select("user_id, product_emails")
+        .select("user_id, product_emails, new_mission_digest")
         .in("user_id", ids.slice(i, i + CHUNK));
       if (prefErr) throw new Error(`préférences illisibles : ${prefErr.message}`);
       for (const p of (prefs || []) as any[]) {
-        if (p.product_emails === false) optedOut.add(p.user_id);
+        if (p.product_emails === false || p.new_mission_digest === false) optedOut.add(p.user_id);
       }
     }
+  }
+
+  // Lot ENT8 : blocages dans les deux sens, puis, hors projets, les seules
+  // personnes prêtes à aider. Une lecture en échec bloque l'envoi.
+  const authorId = (mission as any).user_id as string;
+  const { data: blocks, error: blockErr } = await serviceClient
+    .from("blocked_users")
+    .select("blocker_id, blocked_id")
+    .or(`blocker_id.eq.${authorId},blocked_id.eq.${authorId}`);
+  if (blockErr) throw new Error(`blocages illisibles : ${blockErr.message}`);
+  for (const b of (blocks || []) as any[]) optedOut.add(b.blocker_id === authorId ? b.blocked_id : b.blocker_id);
+  let ready: Set<string> | null = null;
+  if (missionKind(mission as any) !== "projet") {
+    const { data: helpers, error: helpErr } = await serviceClient.rpc("mission_helpers_left", { p_mission_id: missionId });
+    if (helpErr || !Array.isArray(helpers)) throw new Error(`personnes prêtes à aider illisibles : ${helpErr?.message ?? "réponse vide"}`);
+    ready = new Set((helpers as any[]).map((h) => h.helper_id as string));
   }
 
   // Suppressed emails (bounces / plaintes)
@@ -324,6 +347,7 @@ async function computeRecipients(
     if (seenEmail.has(key)) continue;
     if (suppressed.has(key)) continue;
     if (optedOut.has(r.user_id)) continue;
+    if (ready && !ready.has(r.user_id)) continue;
     seenEmail.add(key);
     filtered.push(r);
   }
@@ -381,7 +405,14 @@ Deno.serve(async (req) => {
     }
 
     const payload = await req.json();
-    const mode: "preview" | "send" = payload.mode || "preview";
+    const mode: unknown = payload.mode ?? "preview";
+    // Lot ENT8 : un mode inconnu est refusé, il partait en envoi.
+    if (mode !== "preview" && mode !== "send") {
+      return new Response(JSON.stringify({ error: "Mode inconnu" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const missionId: string = payload.mission_id;
     const radiusKm: number = Math.max(1, Math.min(500, Number(payload.radius_km) || 50));
     if (!missionId) {
@@ -449,7 +480,6 @@ Deno.serve(async (req) => {
             first_name: r.first_name,
             city: r.city,
             distance_km: r.distance_km,
-            email: r.email,
           })),
           truncated: fresh.length > PREVIEW_LIMIT,
         }),
