@@ -92,7 +92,8 @@ const PROVIDER_TRACKING_OFF: ReadonlySet<string> = new Set(['outing-update'])
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
+    // Lot REL9 : en-têtes ajoutés par supabase-js 2.108 ; sans eux le navigateur bloque l'appel de l'admin (« Envoyer un test »).
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
 
 /**
