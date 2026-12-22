@@ -13832,6 +13832,7 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: Json
       }
+      admin_contact_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_conversation_hidden_messages: {
         Args: { p_conversation_id: string }
         Returns: {
@@ -14509,6 +14510,7 @@ export type Database = {
       }
       consume_mission_action_token: { Args: { p_token: string }; Returns: Json }
       consume_mission_choose_token: { Args: { p_token: string }; Returns: Json }
+      contact_message_fingerprint: { Args: { p_text: string }; Returns: string }
       count_completed_sits: { Args: { p_user_id: string }; Returns: number }
       count_eligible_sitters: {
         Args: { p_lat: number; p_lng: number; p_radius_km?: number }
