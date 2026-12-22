@@ -21,6 +21,7 @@ let propertyCount = 0;
 let rpcCount: Record<number, number> = {};
 let flag = { enabled: false, appliesSince: null as string | null, loading: false };
 
+vi.mock("@/hooks/useOutingsEnabled", () => ({ useOutingsEnabled: () => ({ enabled: true, loading: false, preview: false }) }));
 vi.mock("react-router-dom", async (orig) => {
   const real: any = await orig();
   return { ...real, useNavigate: () => navigateMock, useSearchParams: () => [search, vi.fn()] };
@@ -87,15 +88,16 @@ describe("Inscription C1", () => {
     expect(await screen.findByText(/Les deux|polyvalent/i)).toBeTruthy();
     expect(screen.queryByTestId("arrival-c1")).toBeNull();
   });
-  // Lot INS1 étape 1 (12/11/2026) : deux cases à cocher, entraide et sorties incluses.
-  it("drapeau allumé : deux cases à cocher, entraide et sorties incluses", async () => {
+  // Lot ARR1 (22/12/2026) : quatre cases à cocher, garde, coup de main et sorties.
+  it("drapeau allumé : quatre cases à cocher", async () => {
     flag = { enabled: true, appliesSince: "2026-10-01T00:00:00Z", loading: false };
     const { default: Register } = await import("@/pages/Register");
     R(<Register />);
     expect(await screen.findByText("Je cherche un gardien")).toBeTruthy();
     expect(screen.getByText("Je veux garder")).toBeTruthy();
     expect(screen.queryByText("Je viens pour un coup de main ou un projet")).toBeNull();
-    expect(screen.getByText("Entraide & sorties")).toBeTruthy();
+    expect(screen.getByText("J'ai besoin d'un coup de main")).toBeTruthy();
+    expect(screen.getByText("J'ai envie de sorties")).toBeTruthy();
     fireEvent.click(screen.getByRole("checkbox", { name: "Je cherche un gardien" }));
     fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
     expect(await screen.findByText("Créez votre compte")).toBeTruthy();
@@ -141,7 +143,7 @@ describe("Parcours propriétaire v2", () => {
     const { default: ArriveeDepart } = await import("@/pages/arrival/ArriveeDepart");
     R(<ArriveeDepart />);
     const box = await screen.findByTestId("arrival-nearby");
-    expect(box.textContent).toBe("8 gardiens sont inscrits à moins de 30 km de Lyon.");
+    expect(box.textContent).toBe("8 gardiens à moins de 30 km de Lyon.");
     expect(rpcCalls.filter((c) => c.fn === "count_eligible_sitters").map((c) => c.args.p_radius_km)).toEqual([20, 30]);
     fireEvent.click(screen.getByRole("radio", { name: "Noël et jour de l'an" }));
     fireEvent.click(screen.getByRole("button", { name: "Préparer mon annonce" }));

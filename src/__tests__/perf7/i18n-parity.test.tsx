@@ -89,8 +89,8 @@ describe("perf7, parité du moteur léger avec i18next", () => {
     const cases: [string, Record<string, unknown> | undefined, unknown][] = [
       ["arrival.c3.text", { email: "a@b.fr" }, undefined],
       ["forgot_password.sent_body", { email: "a@b.fr" }, [strong]],
-      ["arrival.e1.nearby", { count: 12, radius: 30, city: "Lyon" }, { 1: <strong /> }],
-      ["arrival.p2.nearby", { count: 1, radius: 20, city: "Saint-Étienne" }, { 1: <strong /> }],
+      ["arrival.doors.aide_near", { count: 12, radius: 30, de: "de Lyon" }, { 1: <strong /> }],
+      ["arrival.doors.garde_near", { count: 1, radius: 20, de: "d'Annecy" }, { 1: <strong /> }],
       ["register_page.confirmation.body", { email: "a&b@exemple.fr" }, { 1: <span className="font-medium" />, 2: <strong className="x" />, 3: <strong className="x" /> }],
       ["register_page.confirmation.spam_check", undefined, { 1: <strong />, 2: <strong /> }],
       ["register_page.confirmation.spam_hotmail", undefined, { 1: <strong /> }],

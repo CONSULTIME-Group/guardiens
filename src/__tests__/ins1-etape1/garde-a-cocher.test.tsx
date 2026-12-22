@@ -91,21 +91,17 @@ describe("après l'écran de bienvenue : propriétaire d'abord pour un double r�
 });
 
 describe("écran C1", () => {
+  // Lot ARR1 (22/12/2026) : quatre cases à égalité, le bloc « inclus » a disparu.
   it("textes de la spécification, au mot près", () => {
-    expect(texts.c1.title).toBe("Qu'est-ce qui vous amène ?");
-    expect(texts.c1.guard_eyebrow).toBe("La garde");
-    expect(texts.c1.guard_hint).toBe("Cochez ce qui vous concerne : une case, les deux, ou aucune.");
+    expect(texts.c1.title).toBe("Qu'est-ce qui vous amène\u00a0?");
+    expect(texts.c1.hint).toBe("Cochez tout ce qui vous parle.");
     expect(texts.c1.owner_title).toBe("Je cherche un gardien");
-    expect(texts.c1.owner_text).toBe("Pour ma maison, mes animaux, pendant mes absences.");
+    expect(texts.c1.aide_title).toBe("J'ai besoin d'un coup de main");
     expect(texts.c1.sitter_title).toBe("Je veux garder");
-    expect(texts.c1.sitter_text).toBe("Des maisons et des animaux près de chez moi, ou plus loin.");
-    expect(texts.c1.all_eyebrow).toBe("Pour tous les membres");
-    expect(texts.c1.included_title).toBe("Entraide & sorties");
-    expect(texts.c1.included_text).toBe("Un coup de main, une belote, une balade près de chez vous. C'est inclus, rien à cocher.");
+    expect(texts.c1.sortie_title).toBe("J'ai envie de sorties");
+    expect(texts.c1.included_title).toBeUndefined();
     expect(texts.c2.entraide_recap).toBe("Entraide & sorties");
     expect(texts.c2.both_recap).toBe("Je cherche un gardien, et je veux garder");
-    expect(texts.c1.text).toBeUndefined();
-    expect(texts.c1.entraide_link).toBeUndefined();
   });
 
   it("« Continuer » n'est jamais désactivé, sans case cochée on arrive par l'entraide", async () => {
@@ -140,7 +136,7 @@ describe("écran C1", () => {
     expect(selected()[0].meta).toEqual({ role: "both", choice: "both" });
   });
 
-  it("cases natives (Espace les coche, l'état est annoncé), le bloc inclus ne prend pas le focus", async () => {
+  it("cases natives (Espace les coche, l'état est annoncé), quatre cases puis « Continuer »", async () => {
     await R();
     const owner = await screen.findByRole("checkbox", { name: "Je cherche un gardien" }) as HTMLInputElement;
     const sitter = screen.getByRole("checkbox", { name: "Je veux garder" }) as HTMLInputElement;
@@ -155,13 +151,11 @@ describe("écran C1", () => {
     expect(owner.checked).toBe(true);
     fireEvent.click(owner);
     expect(owner.checked).toBe(false);
-    // Ordre de tabulation de l'écran : les deux cases, « Continuer », puis le lien de connexion.
+    // Ordre de tabulation de l'écran : les quatre cases, « Continuer », puis le lien de connexion.
     const c1 = screen.getByTestId("arrival-c1");
     const focusable = Array.from(c1.querySelectorAll("input, button, a, [tabindex]"));
-    expect(focusable.map((el) => el.tagName)).toEqual(["INPUT", "INPUT", "BUTTON", "A"]);
-    const included = screen.getByTestId("arrival-c1-included");
-    expect(included.querySelector("button, a, input, [tabindex], [role='button'], [role='checkbox']")).toBeNull();
-    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    expect(focusable.map((el) => el.tagName)).toEqual(["INPUT", "INPUT", "INPUT", "INPUT", "BUTTON", "A"]);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(4);
   });
 
   it("« Modifier » ramène à l'étape 1 avec les cases dans l'état laissé", async () => {

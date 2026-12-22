@@ -15,6 +15,7 @@ import { stepsToReach } from "@/lib/arrival";
 import AlmaAvatar from "@/components/ai/alma/AlmaAvatar";
 import { ArrivalShell, Eyebrow, Gouache, useArrivalT, useArrivalViewed } from "@/components/arrival/ArrivalUI";
 import { G5Needs, G5OwnerMirror } from "@/components/arrival/G5Entraide";
+import { ArrivalWishLinks } from "@/components/arrival/ArrivalDoors";
 const waitingBench = new URL("../../assets/aquarelles/arrivee-banc-360.webp", import.meta.url).href;
 
 const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
@@ -103,6 +104,7 @@ const ArriveePremierPas = () => {
         </div>
         <div className="space-y-6 pt-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-0">
           <G5Needs data={data} />
+          <ArrivalWishLinks />
         </div>
         <div className="space-y-6 lg:col-start-1">
           {mirror}
@@ -148,6 +150,7 @@ const ArriveePremierPas = () => {
         </div>
       )}
       <G5Needs data={data} className="pt-4" />
+      <ArrivalWishLinks />
       {mirror}
       {score >= MIN_COMPLETION_TO_APPLY && profileCard}
       <p className="text-center"><Link to="/dashboard" className="arrival-link text-sm">{t("arrival.g5.dashboard")}</Link></p>

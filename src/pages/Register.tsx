@@ -29,7 +29,8 @@ import { PASSWORD_RULE, PASSWORD_RULE_SHORT } from "@/components/auth/breachedPa
 import "@/components/auth/registration.css";
 import { lovable } from "@/integrations/lovable";
 import { startOAuthFlow, logOAuthStage, endOAuthFlow } from "@/lib/oauthLogger";
-import { arrivalIntentForGuardChoice, detectSignupIntent, guardBoxesFor, resolveGuardChoice, roleForSignupIntent, signupIntentBannerKey, signupIntentMatchesRole } from "@/lib/signupIntent";
+import { arrivalIntentForGuardChoice, detectSignupIntent, guardBoxesFor, resolveGuardChoice, roleForSignupIntent, signupIntentBannerKey, signupIntentMatchesRole, entraideRecapKey, wishesFromRedirect } from "@/lib/signupIntent";
+import { serializeWishes, storeWishes } from "@/lib/arrivalDoors";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { ARRIVAL_FLAG, arrivalAppliesToNewSignup } from "@/lib/arrivalFlag";
 import { Suspense } from "react";
@@ -181,6 +182,9 @@ const Register = () => {
   // gardent leur état quand on revient par « Modifier ».
   const [guardBoxes, setGuardBoxes] = useState(() => guardBoxesFor(initialRole, detectedIntent === "entraide"));
   const [guardChosen, setGuardChosen] = useState(false);
+  // Lot ARR1 (22/12/2026) : le coup de main et les sorties se cochent aussi.
+  const [wishBoxes, setWishBoxes] = useState(() => wishesFromRedirect(redirectTarget));
+  const wishes = (["aide", "sortie"] as const).filter((w) => wishBoxes[w]);
   const postAuthTarget = resolvePostAuthTarget(selectedRole, redirectTarget, arrivalAppliesToNewSignup(arrivalFlag));
 
  const pwStrength = useMemo(() => getPasswordStrength(password), [password]);
@@ -296,7 +300,7 @@ const Register = () => {
  try {
  const result = await Promise.race([
  // Lot E17 : l'intention d'inscription est écrite sur le compte.
- register(cleanEmail, password, selectedRole, postAuthTarget, arrivalIntentForGuardChoice(entraideIntent, detectedIntent, selectedRole, v2 && guardChosen && guardBoxes.owner && guardBoxes.sitter)),
+ register(cleanEmail, password, selectedRole, postAuthTarget, arrivalIntentForGuardChoice(entraideIntent, detectedIntent, selectedRole, v2 && guardChosen && guardBoxes.owner && guardBoxes.sitter), v2 ? serializeWishes(wishes) : ""),
  timeoutPromise,
  ]) as any;
 
@@ -691,11 +695,11 @@ const Register = () => {
 
   {step === 1 && v2 && (
    <Suspense fallback={<div className="min-h-[620px]" aria-hidden="true" />}><ArrivalC1
-    owner={guardBoxes.owner}
-    sitter={guardBoxes.sitter}
+    checked={{ ...guardBoxes, ...wishBoxes }}
     loginHref={`/login${buildRedirectQuery(redirectTarget)}`}
     onToggle={(r) => {
-     setGuardBoxes((prev) => ({ ...prev, [r]: !prev[r] }));
+     if (r === "aide" || r === "sortie") setWishBoxes((prev) => ({ ...prev, [r]: !prev[r] }));
+     else setGuardBoxes((prev) => ({ ...prev, [r]: !prev[r] }));
      setFormError(null);
     }}
     onContinue={() => {
@@ -709,9 +713,10 @@ const Register = () => {
       if (outcome.entraide) localStorage.setItem("guardiens_signup_intent", "entraide");
       else localStorage.removeItem("guardiens_signup_intent");
      } catch {}
+     storeWishes(wishes);
      trackEvent("signup_role_selected", {
       source: "/inscription",
-      metadata: { role: outcome.role, choice: outcome.choice, ...(outcome.entraide ? { intent: "entraide" } : {}) },
+      metadata: { role: outcome.role, choice: outcome.choice, ...(outcome.entraide ? { intent: "entraide" } : {}), ...(wishes.length ? { wishes } : {}) },
      });
      trackArrival("completed", "C1");
      setStep(2);
@@ -771,7 +776,7 @@ const Register = () => {
   <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5 animate-in fade-in-0 slide-in-from-bottom-4 duration-300">
   {v2 && (
    <Suspense fallback={<div className="min-h-[148px]" aria-hidden="true" />}><ArrivalC2Header
-    recap={entraideIntent ? "arrival.c2.entraide_recap" : selectedRole === "owner" ? "arrival.c1.owner_title" : selectedRole === "sitter" ? "arrival.c1.sitter_title" : selectedRole === "both" ? "arrival.c2.both_recap" : (roles.find((r) => r.value === selectedRole)?.label ?? "")}
+    recap={entraideIntent ? entraideRecapKey(wishBoxes) : selectedRole === "owner" ? "arrival.c1.owner_title" : selectedRole === "sitter" ? "arrival.c1.sitter_title" : selectedRole === "both" ? "arrival.c2.both_recap" : (roles.find((r) => r.value === selectedRole)?.label ?? "")}
     onModify={() => setStep(1)}
    /></Suspense>
   )}

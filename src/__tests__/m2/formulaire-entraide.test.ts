@@ -63,7 +63,7 @@ describe("M2, page d'origine", () => {
   });
   it("ouverture et sortie du formulaire portent la page d'origine", () => {
     const src = readFileSync("src/pages/CreateSmallMission.tsx", "utf8");
-    expect(src).toContain('metadata: { type: missionType, from, prefilled: !!prefill.title }');
+    expect(src).toContain('metadata: { type: missionType, from, prefilled: !!prefill.title, started }');
     expect(src).toContain("title_len: titleLen, from }");
     expect(readFileSync("src/components/analytics/PageViewTracker.tsx", "utf8")).toContain("recordPath(path);");
   });
