@@ -64,6 +64,11 @@ async function almostReadyPass(supabase: any, now: number, alreadyServed: Readon
 }
 
 /** Champs simples du second passage, lisibles dans cron_run_log. */
+/** « reminder_cap:14,owner_inactive:3 », du motif le plus fréquent au plus rare. */
+function skipSummary(reasons: Record<string, number>): string {
+  return Object.entries(reasons).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) => `${k}:${n}`).join(",");
+}
+
 function almostReadyMetrics(r: Record<string, unknown>) {
   return {
     almost_ready_mode: r.mode, almost_ready_detected: r.detected ?? 0, almost_ready_eligible: r.eligible ?? 0,
@@ -221,7 +226,12 @@ Deno.serve(withCronRunLog("send-sit-draft-reminder", async (req) => {
 
   const almostReady = await almostReadyPass(supabase, now, sentToday);
   return new Response(
-    JSON.stringify({ ok: true, sent, deferred, skipped, held, total: drafts.length, errors_count: errors.length, ...almostReadyMetrics(almostReady), errors, skip_reasons: skipReasons, almost_ready: almostReady }),
+    JSON.stringify({
+      ok: true, sent, deferred, skipped, held, total: drafts.length, errors_count: errors.length,
+      // Lot REL8 : motifs des écartés en une ligne, gardée par le journal des tâches (champs simples seulement).
+      skip_summary: skipSummary(skipReasons),
+      ...almostReadyMetrics(almostReady), errors, skip_reasons: skipReasons, almost_ready: almostReady,
+    }),
     { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
   );
 }));
