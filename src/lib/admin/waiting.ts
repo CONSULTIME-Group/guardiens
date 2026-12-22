@@ -5,6 +5,8 @@ export const GESTURE_WORDS: Record<string, string> = {
   owner_written: "Écrit au propriétaire",
   member_written: "Écrit au membre",
   broadcast_sent: "Annonce diffusée",
+  candidates_notified: "Candidats prévenus",
+  shared: "Annonce partagée",
   email_sent: "Email envoyé",
   email_sent_manual: "Email envoyé",
   resolved_sit_group: "Annonce traitée",
