@@ -277,6 +277,7 @@ export const AUDIT_ACTION_LABELS: Dict = {
   suspend_account: "Suspension de compte",
   reactivate_account: "Réactivation de compte",
   resend_signup_confirmation: "Email de confirmation renvoyé",
+  member_set_aside: "Mis de côté 60 jours",
   // Lot ADM18 (lot E H3) : toutes les actions présentes en base et celles du lot.
   view_conversation_thread: "Lecture d'une conversation",
   review_show: "Avis remis en ligne",

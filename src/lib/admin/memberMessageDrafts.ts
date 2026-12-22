@@ -16,7 +16,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "responder_author_away" | "mission_kept_silent" | "mission_kept_waiting" | "review_missing" | "draft_waiting" | "outing_past_alone" | "outing_upcoming";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "responder_author_away" | "mission_kept_silent" | "mission_kept_waiting" | "review_missing" | "draft_waiting" | "outing_past_alone" | "outing_upcoming" | "member_publish" | "member_finish";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -54,6 +54,8 @@ export interface MemberDraftContext {
   reviewRole?: "owner" | "sitter" | null;
   /** Lot SORT15 : la première sortie publiée sur Guardiens. */
   firstOuting?: boolean;
+  /** Lot UTI1 : « un chien et deux chats ». */
+  petsLabel?: string | null;
 }
 
 const hello = (name?: string | null) => (name?.trim() ? `Bonjour ${name.trim()},` : "Bonjour,");
@@ -827,6 +829,23 @@ const outingUpcoming = (c: MemberDraftContext): MemberDraft[] => {
   ];
 };
 
+/** Lot UTI1 : un propriétaire venu récemment, avec une première annonce à écrire. */
+const memberPublish = (c: MemberDraftContext): MemberDraft[] => {
+  const pets = c.petsLabel?.trim() ? ` Vous avez déjà présenté votre petit monde (${c.petsLabel.trim()}), le plus long est fait.` : "";
+  const HOW = "Trois choses suffisent pour publier : vos dates, une photo de la maison et quelques mots sur vos animaux. Tout reste modifiable ensuite.";
+  return [
+    { subject: "Un départ en vue ?", body: join([hello(c.name), `Je suis Jérémie, l'un des deux fondateurs de Guardiens. Vous êtes passé par le site récemment, et je me demandais si un départ se préparait${inCity(c.city)}.${pets}`, HOW, `Le lien ci-dessous ouvre votre annonce. ${READ_YOU}`, CLOSING]) },
+    { subject: "Je peux vous aider à écrire votre annonce", body: join([hello(c.name), "Si vous avez une date en tête, même approximative, répondez-moi simplement avec elle et deux mots sur vos animaux : je vous prépare un début d'annonce, et vous la relisez avant de la publier.", `Vous préférez la main ? Le lien ci-dessous l'ouvre directement. ${HOW}`, CLOSING]) },
+    { subject: "Où en êtes-vous de votre projet ?", body: join([hello(c.name), "Merci d'avoir rejoint Guardiens. Je prends des nouvelles des propriétaires qui préparent leur première annonce.", "Une question sur les gardiens, sur le déroulé d'une garde, ou un écran qui vous a freiné ? Racontez-le-moi, votre retour nous sert à améliorer le site.", READ_YOU, CLOSING]) },
+  ];
+};
+
+/** Lot UTI1 : email confirmé, prénom ou commune à compléter. */
+const memberFinish = (c: MemberDraftContext): MemberDraft[] => [
+  { subject: "Il reste une étape pour voir les annonces proches", body: join([hello(c.name), "Je suis Jérémie, l'un des deux fondateurs de Guardiens. Votre compte est ouvert, il attend votre prénom et votre commune : c'est elle qui fait apparaître les annonces et les gens du coin.", `Le lien ci-dessous ouvre votre profil, une minute suffit. ${READ_YOU}`, CLOSING]) },
+  { subject: "Besoin d'un coup de main pour votre inscription ?", body: join([hello(c.name), "J'ai vu que votre inscription s'est arrêtée en chemin. Si un écran vous a freiné, dites-le-moi en deux mots : je regarde et je vous réponds.", "Et si vous avez une minute, le lien ci-dessous reprend là où vous en étiez.", CLOSING]) },
+];
+
 const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[]> = {
   alma_help: almaHelp,
   alma_churn: almaChurn,
@@ -852,6 +871,8 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   draft_waiting: draftWaiting,
   outing_past_alone: outingPastAlone,
   outing_upcoming: outingUpcoming,
+  member_publish: memberPublish,
+  member_finish: memberFinish,
 };
 
 /** Les trois versions d'un sujet, la première proposée à l'ouverture. */

@@ -3113,6 +3113,32 @@
       ]
     },
     {
+      "migration": "0247_uti1_utilisateurs.sql",
+      "description": "Lot UTI1 : alerte des emails d'inscription, liste A aider, etapes des membres, recherche par ville",
+      "checks": [
+        {
+          "name": "alerte_inscription",
+          "sql": "SELECT position('uti1_alerte_inscription' IN pg_get_functiondef('public.detect_signup_email_outage(timestamptz)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.detect_signup_email_outage(timestamptz)','EXECUTE') AS ok"
+        },
+        {
+          "name": "alerte_planifiee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='detect-signup-email-outage' AND active) AS ok"
+        },
+        {
+          "name": "a_aider_reserve_equipe",
+          "sql": "SELECT NOT has_function_privilege('anon','public.admin_member_board()','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_member_board()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "faits_internes",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.admin_member_facts(uuid[])','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_member_facts_for(uuid[])'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_member_journey(uuid)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "recherche_ville",
+          "sql": "SELECT position('uti1_villes' IN pg_get_functiondef('public.admin_member_cities(text)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_member_cities(text)'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0163_bal2_balades.sql",
       "description": "Copie de registre de 0246_bal2_balades.sql (appliquee par l'agent Lovable le 22/12/2026) : memes controles",
       "checks": [

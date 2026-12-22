@@ -15,10 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
-import { format, formatDistanceToNow } from "date-fns";
-import { fr } from "date-fns/locale";
-import { ChevronLeft, ChevronRight, Download, MessageSquare } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { format } from "date-fns";
+import { ChevronLeft, ChevronRight, Download, MessageSquare, SlidersHorizontal } from "lucide-react";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { AccountMeasureDialog, type AccountMeasureTarget } from "@/components/admin/moderation/AccountMeasureDialog";
 import type { AccountMeasure } from "@/lib/admin/accountMeasure";
@@ -33,6 +31,13 @@ import ChangeRoleDialog from "./_components/users/ChangeRoleDialog";
 import { MemberActionsMenu, type MemberActionsHandlers, type MemberActionsTarget } from "./_components/users/MemberActionsMenu";
 import { MemberCardSheet, fetchMemberCard } from "./_components/users/MemberCardSheet";
 import { MEMBER_PARAM } from "@/lib/admin/memberCard";
+import { MembersBoard } from "./_components/users/MembersBoard";
+import { ErrorState } from "@/components/admin/ui";
+import { logAdminAction } from "@/lib/admin/adminJournal";
+import { memberMessageDrafts } from "@/lib/admin/memberMessageDrafts";
+import { properName } from "@/lib/admin/gestures";
+import { gestureLabel, helpLine, memberStage, petsLabel, seenLabel, type MemberAction, type MemberFacts, type MemberStage } from "@/lib/admin/memberJourney";
+import { fetchMemberBoard, fetchMemberCities, fetchMemberFacts, MEMBER_BOARD_KEY, memberSearchOr } from "@/lib/admin/memberJourneyData";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NOT_DELETED_FILTER } from "./_components/dashboard/useDashboardData";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -81,6 +86,29 @@ import { getCountryName } from "@/lib/countries";
 
 const PAGE_SIZE = 50;
 
+/** Lot UTI1 : quatre onglets, « À aider » d'abord. */
+type UsersTab = "aider" | "nouveaux" | "actifs" | "tous";
+type UsersSort = "seen" | "created";
+const SORTS: { value: UsersSort; label: string }[] = [
+  { value: "seen", label: "Dernière visite" },
+  { value: "created", label: "Inscription récente" },
+];
+/** Signaux qu'un lien de la vue d'ensemble ouvre en liste. */
+const SIGNAL_LISTS: Record<string, string> = { dormant_sitter: "Gardiens à relancer (gardiens endormis)" };
+const STAGE_TONE: Record<MemberStage["tone"], string> = {
+  good: "bg-primary/10 text-primary", soon: "bg-secondary/15 text-foreground", calm: "bg-muted text-foreground", urgent: "bg-destructive/10 text-destructive",
+};
+const Stage = ({ user, facts }: { user: any; facts?: MemberFacts }) => {
+  // Sans les faits, le statut du compte seul : la liste reste lisible.
+  const st = facts ? memberStage(facts) : { chip: statusLabels[user.account_status || "active"]?.label ?? "Actif", tone: "calm" as const, detail: "" };
+  return (
+    <div className="min-w-0" data-testid="member-stage">
+      <span className={`inline-block rounded-xl px-2.5 py-0.5 text-[13px] font-semibold ${STAGE_TONE[st.tone]}`} title={user.account_status === "suspended" && user.suspension_reason ? `Motif : ${user.suspension_reason}` : undefined}>{st.chip}</span>
+      {st.detail && <p className="mt-1 text-sm text-muted-foreground">{st.detail}</p>}
+    </div>
+  );
+};
+
 /** Lot ADM15 : liste en échec, dite et relançable. */
 const ListUnavailable = ({ onRetry }: { onRetry: () => void }) => (
   <div role="status" className="flex flex-col items-center gap-2 py-8 text-center" data-testid="users-list-unavailable">
@@ -110,7 +138,32 @@ const AdminUsers = () => {
   const [urlParams, setUrlParams] = useSearchParams();
   const focusUserId = urlParams.get("user") || urlParams.get("id");
   // Lot VE-5 : ?new=7 montre les inscrits des 7 derniers jours (tuile de la vue d'ensemble).
-  const newDays = Math.min(90, Math.max(0, Number(urlParams.get("new")) || 0));
+  const urlNewDays = Math.min(90, Math.max(0, Number(urlParams.get("new")) || 0));
+  const signalList = SIGNAL_LISTS[urlParams.get("signal") ?? ""] ? urlParams.get("signal") : null;
+  const wanted = urlParams.get("tab");
+  const tab: UsersTab = focusUserId || signalList ? "tous"
+    : wanted === "nouveaux" || wanted === "actifs" || wanted === "tous" ? wanted
+    : urlNewDays > 0 ? "nouveaux" : "aider";
+  const newDays = tab === "nouveaux" ? urlNewDays || 7 : 0;
+  const [sort, setSort] = useState<UsersSort | null>(null);
+  const activeSort: UsersSort = sort ?? (tab === "nouveaux" ? "created" : "seen");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [facts, setFacts] = useState<Map<string, MemberFacts>>(new Map());
+  const board = useQuery({
+    queryKey: MEMBER_BOARD_KEY,
+    staleTime: 60_000,
+    retry: 1,
+    queryFn: async () => {
+      try { return await fetchMemberBoard(); } catch (error) { reportAdminReadError("Membres : à aider", error); throw error; }
+    },
+  });
+  const selectTab = (t: UsersTab) => {
+    const next = new URLSearchParams(urlParams);
+    ["user", "id", "new", "signal"].forEach((k) => next.delete(k));
+    next.set("tab", t);
+    setPage(0); setSort(null);
+    setUrlParams(next, { replace: true });
+  };
   const clearFocus = () => {
     const next = new URLSearchParams(urlParams);
     next.delete("user");
@@ -118,10 +171,7 @@ const AdminUsers = () => {
     setUrlParams(next, { replace: true });
   };
   const usersSeq = useRef(createSeqGuard());
-  const [countryStats, setCountryStats] = useState<{ intl: number | null; codes: string[] }>({ intl: null, codes: [] });
-  const [countryError, setCountryError] = useState(false);
-  const [kpisError, setKpisError] = useState(false);
-  const [kpis, setKpis] = useState<{ deleted: number; members: number; suspended: number; verified: number; newLast7d: number } | null>(null);
+  const [countryCodes, setCountryCodes] = useState<string[]>([]);
   const [exporting, setExporting] = useState(false);
 
   // Modal states
@@ -234,8 +284,10 @@ const AdminUsers = () => {
   };
 
   /** Filtres de la liste, repris tels quels par l'export. */
-  const applyListFilters = (query: any) => {
+  const applyListFilters = (query: any, cities: string[] = [], ids: string[] | null = null) => {
     if (focusUserId) return query.eq("id", focusUserId);
+    if (ids) return query.in("id", ids);
+    if (tab === "actifs") query = query.gte("last_seen_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
     if (newDays > 0) query = query.gte("created_at", new Date(Date.now() - newDays * 86_400_000).toISOString());
     query = applyMemberStatusFilter(query, filterStatus);
     if (filterRole !== "all") query = query.eq("role", filterRole as any);
@@ -252,16 +304,33 @@ const AdminUsers = () => {
       else if (filterDept === "2B") query = query.gte("postal_code", "20200").lte("postal_code", "20999");
       else query = query.like("postal_code", `${filterDept}%`);
     }
-    if (searchDebounced) {
-      const s = searchDebounced.replace(/[%,()]/g, "");
-      if (s) query = query.or(`first_name.ilike.%${s}%,last_name.ilike.%${s}%,email.ilike.%${s}%`);
+    const or = memberSearchOr(searchDebounced, cities);
+    return or ? query.or(or) : query;
+  };
+
+  /** Ce que la liste et l'export lisent avant leur requête : villes de la recherche, membres d'un signal. */
+  const listScope = async (): Promise<{ cities: string[]; ids: string[] | null }> => {
+    if (focusUserId) return { cities: [], ids: null };
+    if (signalList) {
+      const { data, error } = await supabase.from("admin_signals").select("entity_id").eq("signal_type", signalList).is("resolved_at", null).order("detected_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return { cities: [], ids: (data ?? []).map((r: any) => r.entity_id).filter(Boolean) };
     }
-    return query;
+    return { cities: searchDebounced.length >= 2 ? await fetchMemberCities(searchDebounced) : [], ids: null };
   };
 
   const fetchUsers = useCallback(async () => {
     const token = usersSeq.current.next();
+    if (tab === "aider") { setLoading(false); setUsers([]); setTotal(0); return; }
     setLoading(true);
+    let scope: Awaited<ReturnType<typeof listScope>>;
+    try { scope = await listScope(); } catch (error) {
+      if (!usersSeq.current.isCurrent(token)) return;
+      reportAdminReadError("Membres : liste", error);
+      setUsers([]); setListError(true); setLoading(false);
+      return;
+    }
+    if (!usersSeq.current.isCurrent(token)) return;
     const from = page * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
     let query = supabase
@@ -270,9 +339,10 @@ const AdminUsers = () => {
         "id, first_name, last_name, role, city, postal_code, country, avatar_url, bio, profile_completion, created_at, updated_at, last_seen_at, cancellation_count, identity_verified, identity_verification_status, account_status, is_founder, skill_categories, available_for_help, custom_skills, completed_sits_count, cancellations_as_proprio, email, identity_document_url, identity_selfie_url",
         { count: "exact" },
       )
-      .order("created_at", { ascending: false });
+      .order(activeSort === "seen" ? "last_seen_at" : "created_at", { ascending: false, nullsFirst: false })
+      .order("id", { ascending: true });
 
-    query = applyListFilters(query);
+    query = applyListFilters(query, scope.cities, scope.ids);
 
     const { data, error, count } = await query.range(from, to);
     if (!usersSeq.current.isCurrent(token)) return;
@@ -317,7 +387,14 @@ const AdminUsers = () => {
     setUsers(enriched);
     setTotal(count ?? 0);
     setLoading(false);
-  }, [filterRole, filterVerification, filterDept, filterCountry, filterStatus, searchDebounced, page, focusUserId, newDays]);
+    try {
+      const f = await fetchMemberFacts(userIds);
+      if (usersSeq.current.isCurrent(token)) setFacts(f);
+    } catch (e) {
+      reportAdminReadError("Membres : étapes", e);
+      if (usersSeq.current.isCurrent(token)) setFacts(new Map());
+    }
+  }, [filterRole, filterVerification, filterDept, filterCountry, filterStatus, searchDebounced, page, focusUserId, newDays, tab, activeSort, signalList]);
 
   // Debounce search 300ms
   useEffect(() => {
@@ -336,7 +413,13 @@ const AdminUsers = () => {
   // Après chaque action (liste relue), la fiche ouverte est relue aussi.
   useEffect(() => {
     queryClient.invalidateQueries({ queryKey: ["admin-member-card"] });
+    queryClient.invalidateQueries({ queryKey: ["admin-member-journey"] });
   }, [users, queryClient]);
+  const refreshBoard = () => {
+    void queryClient.invalidateQueries({ queryKey: MEMBER_BOARD_KEY });
+    void queryClient.invalidateQueries({ queryKey: ["admin-member-journey"] });
+    void queryClient.invalidateQueries({ queryKey: ["admin-member-card"] });
+  };
 
   // Charge une fois : liste des pays présents (hors FR) + total international pour le badge KPI
   useEffect(() => {
@@ -357,49 +440,24 @@ const AdminUsers = () => {
         ));
       } catch (error) {
         reportAdminReadError("Membres : pays", error);
-        setCountryError(true);
         return;
       }
-      const count = data.length;
       const codes = Array.from(
         new Set(data.map((r: any) => String(r.country || "").toUpperCase()).filter(Boolean)),
       ).sort((a, b) => getCountryName(a).localeCompare(getCountryName(b), "fr"));
-      setCountryStats({ intl: count ?? 0, codes });
+      setCountryCodes(codes);
     })();
   }, []);
 
-  // KPI counts (indépendants des filtres, calculés au montage)
-  useEffect(() => {
-    (async () => {
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-      // Lot ADM15 : mêmes définitions que la vue d'ensemble (comptes supprimés
-      // exclus, nouveaux sur 7 jours glissants) ; les supprimés à part.
-      const res = await Promise.all([
-        supabase.from("profiles").select("id", { count: "exact", head: true }).or(NOT_DELETED_FILTER),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "suspended"),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("identity_verification_status", "verified").or(NOT_DELETED_FILTER),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", sevenDaysAgo).or(NOT_DELETED_FILTER),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "deleted"),
-      ]);
-      const failed = res.find((r) => r.error);
-      if (failed) { reportAdminReadError("Membres : indicateurs", failed.error); setKpisError(true); return; }
-      const [membersRes, suspRes, verifRes, newRes, delRes] = res;
-      setKpis({
-        members: membersRes.count ?? 0,
-        suspended: suspRes.count ?? 0,
-        verified: verifRes.count ?? 0,
-        newLast7d: newRes.count ?? 0,
-        deleted: delRes.count ?? 0,
-      });
-    })();
-  }, []);
-
-
-
+  const toHelp = board.data ? board.data.rows.filter((f) => { const l = helpLine(f); return l && !l.waiting; }).length : undefined;
+  const sentence = board.data
+    ? `${toHelp === 0 ? "Aucune personne" : toHelp === 1 ? "1 personne" : `${toHelp} personnes`} à aider, ${board.data.new_7d} ${board.data.new_7d > 1 ? "inscriptions" : "inscription"} cette semaine, ${board.data.active_30d.toLocaleString("fr-FR")} membres venus depuis 30 jours.`
+    : board.isError ? `Comptes : ${UNAVAILABLE_LABEL.toLowerCase()}.` : "Qui aider, et comment.";
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeFilters = [filterStatus !== DEFAULT_MEMBER_STATUS_FILTER, filterVerification !== "all", filterDept !== "all", filterCountry !== "all"].filter(Boolean).length;
   const deptNames: Record<string, string> = { ...DEPT_NAMES, ...ADMIN_EXTRA_DEPT_NAMES };
   const availableDepts = Object.keys(deptNames).sort((a, b) => a.localeCompare(b, "fr"));
-  const availableCountries = countryStats.codes;
+  const availableCountries = countryCodes;
 
   const handleExportCsv = async () => {
     setExporting(true);
@@ -412,7 +470,13 @@ const AdminUsers = () => {
         .order("created_at", { ascending: false })
         .order("id", { ascending: true });
 
-      query = applyListFilters(query);
+      try {
+        const scope = await listScope();
+        query = applyListFilters(query, scope.cities, scope.ids);
+      } catch {
+        toast.error("Erreur lors de l'export");
+        return;
+      }
 
       let data: any[];
       let truncated = false;
@@ -597,6 +661,38 @@ const AdminUsers = () => {
     else toast.success(`Email de confirmation renvoyé à ${email}`);
     setResending(false);
     setResendModal({ open: false, userId: "", email: "" });
+    refreshBoard();
+  };
+
+  /** Lot UTI1 : le geste conseillé, le même depuis « À aider » et depuis la fiche. */
+  const runMemberAction = (f: MemberFacts, a: MemberAction) => {
+    const name = f.first_name ? properName(f.first_name) : "";
+    switch (a.kind) {
+      case "resend": return setResendModal({ open: true, userId: f.id, email: f.email || "" });
+      case "open_twin": return f.twin ? openMember(f.twin.id) : undefined;
+      case "read_reply": return navigate(`/admin/messages?conversation=${f.replied_conversation}`);
+      case "open_listing": return navigate(`/admin/listings?sit=${f.current_sit?.id ?? ""}`);
+      case "write_finish":
+      case "write_publish": {
+        const publish = a.kind === "write_publish";
+        const line = helpLine({ ...f, group: publish ? "publish" : "finish" });
+        return setWriteTarget({
+          userId: f.id,
+          userName: name || "ce membre",
+          channel: "email",
+          drafts: memberMessageDrafts(publish ? "member_publish" : "member_finish", { name, city: f.city ? properName(f.city) : null, petsLabel: petsLabel(f.pets) }),
+          context: { lines: [line ? `${line.title}.` : "", f.last_seen_at ? `Dernière visite : ${seenLabel(f.last_seen_at).toLowerCase()}.` : "", f.gesture ? `${gestureLabel(f.gesture)}.` : ""].filter(Boolean) },
+          link: publish
+            ? { linkLabel: "Écrire mon annonce", linkUrl: "https://guardiens.fr/sits/create" }
+            : { linkLabel: "Compléter mon profil", linkUrl: "https://guardiens.fr/profile" },
+        });
+      }
+    }
+  };
+  const setAside = async (f: MemberFacts) => {
+    const { ok } = await logAdminAction({ action: "member_set_aside", targetType: "profile", targetId: f.id });
+    if (ok) toast.success("Mis de côté pour 60 jours."); else toast.error("Geste impossible pour le moment.");
+    refreshBoard();
   };
 
   // Écriture unique de la note interne, partagée par le dialogue et le panneau
@@ -645,7 +741,7 @@ const AdminUsers = () => {
     account_status: u.account_status,
     identity_verified: u.identity_verified,
     is_manual_super: u.is_manual_super,
-    email_confirmed: u.email_confirmed,
+    email_confirmed: u.email_confirmed ?? facts.get(u.id)?.email_confirmed,
     has_identity_documents: u.has_identity_documents ?? !!(u.identity_document_url || u.identity_selfie_url),
   });
 
@@ -776,12 +872,8 @@ const AdminUsers = () => {
   return (
     <div className="space-y-6">
       <div className="space-y-0">
-        <AdminPageHeader title="Utilisateurs" description="Membres inscrits, rôles, vérifications et actions de modération." />
+        <AdminPageHeader title="Utilisateurs" description={sentence} />
         <div className="flex flex-wrap items-center justify-end gap-2 -mt-3">
-          <Button variant="outline" size="sm" onClick={handleExportCsv} disabled={exporting}>
-            <Download className="h-4 w-4 mr-2" />
-            {exporting ? "Export…" : "Exporter CSV"}
-          </Button>
           <Button variant="outline" size="sm" onClick={openHistory}>
             <MessageSquare className="h-4 w-4 mr-2" />
             Historique de mes envois
@@ -789,30 +881,25 @@ const AdminUsers = () => {
         </div>
       </div>
 
-      {/* Lot ADM15 : compteurs sur les définitions de la vue d'ensemble. */}
-      <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
-        {[
-          { label: "Membres", value: kpis?.members, failed: kpisError },
-          { label: "Nouveaux 7 jours", value: kpis?.newLast7d, failed: kpisError },
-          { label: "Vérifiés", value: kpis?.verified, failed: kpisError },
-          { label: "Hors France", value: countryStats.intl ?? undefined, failed: countryError },
-          { label: "Suspendus", value: kpis?.suspended, failed: kpisError },
-          { label: "Supprimés", value: kpis?.deleted, failed: kpisError },
-        ].map((k) => (
-          <Card key={k.label} data-testid="users-kpi">
-            <CardContent className="p-3 sm:p-4">
-              <p className="text-xs text-muted-foreground">{k.label}</p>
-              <p className="text-xl sm:text-2xl font-bold text-foreground mt-1">
-                {k.failed ? UNAVAILABLE_LABEL : k.value === undefined ? "…" : k.value.toLocaleString("fr-FR")}
-              </p>
-            </CardContent>
-          </Card>
+      <nav aria-label="Utilisateurs" className="-mx-1 flex gap-x-5 overflow-x-auto border-b border-border px-1 [scrollbar-width:none]" data-testid="users-tabs">
+        {([["aider", "À aider", toHelp], ["nouveaux", "Nouveaux", board.data?.new_7d], ["actifs", "Actifs", board.data?.active_30d], ["tous", "Tous", board.data?.members]] as const).map(([key, label, n]) => (
+          <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => selectTab(key)}
+            className={`min-h-11 shrink-0 border-b-[3px] text-base ${tab === key ? "border-primary font-semibold text-primary" : "border-transparent text-foreground"}`}>
+            {label}{n === undefined ? "" : ` · ${n.toLocaleString("fr-FR")}`}
+          </button>
         ))}
-      </div>
-      <p className="text-xs text-muted-foreground -mt-3">Comptes supprimés comptés à part. Nouveaux : 7 derniers jours glissants.</p>
+      </nav>
 
+      {tab === "aider" && (board.isLoading
+        ? <p role="status" className="py-8 text-center text-muted-foreground">Chargement…</p>
+        : board.isError || !board.data ? <ErrorState detail="Personnes à aider" onRetry={() => board.refetch()} />
+        : <MembersBoard rows={board.data.rows} onAction={runMemberAction} onOpen={openMember} onSetAside={(f) => void setAside(f)} />)}
 
-      {newDays > 0 && !focusUserId && (
+      {tab !== "aider" && (<>
+      {signalList && (
+        <UrlFilterNotice label={SIGNAL_LISTS[signalList]} notFound={false} notFoundText="" onClear={() => selectTab("tous")} />
+      )}
+      {newDays > 0 && newDays !== 7 && !focusUserId && (
         <UrlFilterNotice
           label={`Inscrits depuis ${newDays} jours`}
           notFound={false}
@@ -829,20 +916,19 @@ const AdminUsers = () => {
         />
       )}
 
+      {!focusUserId && !signalList && (<>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:gap-3">
         <Input
-          placeholder="Rechercher par nom ou email…"
+          type="search"
+          aria-label="Rechercher un membre"
+          placeholder="Nom, email, ville ou code postal"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="col-span-2 sm:max-w-xs"
+          className="col-span-2 min-h-11 sm:max-w-sm"
         />
-        <Select value={filterStatus} onValueChange={(v) => { setFilterStatus(v as MemberStatusFilter); setPage(0); }}>
-          <SelectTrigger className="w-full sm:w-[190px]" aria-label="Statut du compte"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {MEMBER_STATUS_FILTERS.map((f) => (
-              <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
-            ))}
-          </SelectContent>
+        <Select value={activeSort} onValueChange={(v) => { setSort(v as UsersSort); setPage(0); }}>
+          <SelectTrigger className="min-h-11 w-full sm:w-[190px]" aria-label="Trier par"><SelectValue /></SelectTrigger>
+          <SelectContent>{SORTS.map((x) => <SelectItem key={x.value} value={x.value}>{x.label}</SelectItem>)}</SelectContent>
         </Select>
         <Select value={filterRole} onValueChange={(v) => { setFilterRole(v); setPage(0); }}>
           <SelectTrigger className="w-full sm:w-[160px]" aria-label="Rôle"><SelectValue /></SelectTrigger>
@@ -851,6 +937,24 @@ const AdminUsers = () => {
             <SelectItem value="owner">Propriétaire</SelectItem>
             <SelectItem value="sitter">Gardien</SelectItem>
             <SelectItem value="both">Les deux</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button variant="outline" className="min-h-11" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
+          <SlidersHorizontal className="h-4 w-4 mr-2" /> Filtres{activeFilters ? ` · ${activeFilters}` : ""}
+        </Button>
+        <Button variant="outline" className="min-h-11" onClick={handleExportCsv} disabled={exporting}>
+          <Download className="h-4 w-4 mr-2" />
+          {exporting ? "Export…" : "Exporter CSV"}
+        </Button>
+      </div>
+      {filtersOpen && (
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:gap-3" data-testid="users-filters">
+        <Select value={filterStatus} onValueChange={(v) => { setFilterStatus(v as MemberStatusFilter); setPage(0); }}>
+          <SelectTrigger className="w-full sm:w-[190px]" aria-label="Statut du compte"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {MEMBER_STATUS_FILTERS.map((f) => (
+              <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <Select value={filterVerification} onValueChange={(v) => { setFilterVerification(v); setPage(0); }}>
@@ -893,6 +997,13 @@ const AdminUsers = () => {
           </SelectContent>
         </Select>
       </div>
+      )}
+      </>)}
+      {!loading && !listError && !focusUserId && (
+        <p className="text-sm text-muted-foreground" role="status" data-testid="users-count">
+          {total.toLocaleString("fr-FR")} {total > 1 ? "membres" : "membre"}{searchDebounced ? ` pour « ${search.trim()} »` : ""}, {activeSort === "seen" ? "du plus récemment venu au plus ancien" : "les inscriptions les plus récentes en premier"}
+        </p>
+      )}
 
       {isMobile ? (
         // Lot ADM15 : sur téléphone, une carte par membre, Actions à portée de pouce.
@@ -905,7 +1016,6 @@ const AdminUsers = () => {
             <p className="p-4 text-center text-sm text-muted-foreground">Liste vide pour ces filtres.</p>
           ) : (
             users.map((user) => {
-              const status = statusLabels[user.account_status || "active"] || statusLabels.active;
               return (
                 <div key={user.id} className="flex items-center gap-3 p-3">
                   <button
@@ -924,8 +1034,9 @@ const AdminUsers = () => {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{nameOf(user, "Membre")}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {roleLabels[user.role] || adminLabel(user.role)} · {status.label} · {format(new Date(user.created_at), "d MMM yyyy", { locale: fr })}
+                        {[user.city ? properName(user.city) : null, roleLabels[user.role] || adminLabel(user.role), `visite : ${seenLabel(user.last_seen_at).toLowerCase()}`].filter(Boolean).join(" · ")}
                       </p>
+                      <div className="mt-1.5"><Stage user={user} facts={facts.get(user.id)} /></div>
                     </div>
                   </button>
                   <MemberActionsMenu target={actionTargetOf(user)} handlers={actionsFor(user)} large />
@@ -939,123 +1050,70 @@ const AdminUsers = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Utilisateur</TableHead>
-              <TableHead>Rôle</TableHead>
-              <TableHead className="hidden md:table-cell">Code postal</TableHead>
-              <TableHead className="hidden md:table-cell">Département</TableHead>
-              <TableHead className="hidden md:table-cell">Pays</TableHead>
-              <TableHead className="hidden md:table-cell">Inscription</TableHead>
-              <TableHead className="hidden md:table-cell">Dernière activité</TableHead>
-              <TableHead className="hidden md:table-cell">Profil</TableHead>
-              <TableHead>Vérification</TableHead>
-              <TableHead>Statut</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="w-[30%]">Membre</TableHead>
+              <TableHead>Lieu</TableHead>
+              <TableHead>Où il en est</TableHead>
+              <TableHead>Dernière visite</TableHead>
+              <TableHead className="text-right"><span className="sr-only">Gestes</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : listError ? (
               <TableRow>
-                <TableCell colSpan={11}>
+                <TableCell colSpan={5}>
                   <ListUnavailable onRetry={fetchUsers} />
                 </TableCell>
               </TableRow>
             ) : users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                   Liste vide pour ces filtres.
                 </TableCell>
               </TableRow>
             ) : (
               users.map((user) => {
 
-                const verif = verificationLabels[user.identity_verification_status || "not_submitted"] || verificationLabels.not_submitted;
-                const status = statusLabels[user.account_status || "active"] || statusLabels.active;
-
+                const country = (user.country || "FR").toUpperCase();
+                const dept = adminDeptLabel(user.postal_code, user.country);
                 return (
                   <TableRow key={user.id}>
                     <TableCell>
-                      <button
-                        type="button"
-                        onClick={() => openMember(user.id)}
-                        aria-label={`Ouvrir la fiche de ${nameOf(user)}`}
-                        className="flex items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <Avatar className="h-8 w-8">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-10 w-10">
                           <AvatarImage src={user.avatar_url || undefined} />
                           <AvatarFallback className="text-xs">
                             {(user.first_name?.[0] || "").toUpperCase()}
                             {(user.last_name?.[0] || "").toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
-                        <div>
-                          <div className="font-medium text-sm flex items-center gap-1.5">
-                            <span className="hover:text-primary underline-offset-4 hover:underline">{user.first_name} {user.last_name}</span>
-                            {user.is_founder && (
-                              <Badge variant="secondary" className="text-[10px] px-1.5 py-0">Fondateur</Badge>
-                            )}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5 font-semibold text-foreground">
+                            <span>{`${user.first_name || ""} ${user.last_name || ""}`.trim() || "Membre"}</span>
+                            {user.is_founder && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">Fondateur</Badge>}
+                            {user.identity_verified && <Badge variant="outline" className="text-[10px] px-1.5 py-0">Identité vérifiée</Badge>}
                           </div>
-                          <div className="text-xs text-muted-foreground">{user.email}</div>
+                          <div className="break-all text-sm text-muted-foreground">{user.email}</div>
+                          <div className="text-sm text-muted-foreground">{roleLabels[user.role] || adminLabel(user.role)}</div>
                         </div>
-                      </button>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{roleLabels[user.role] || adminLabel(user.role)}</Badge>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                      {user.postal_code || "Non renseigné"}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                      {adminDeptLabel(user.postal_code, user.country)}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm">
-                      {(() => {
-                        const c = (user.country || "FR").toUpperCase();
-                        if (c === "FR") return <span className="text-muted-foreground">France</span>;
-                        return <Badge variant="secondary" className="text-xs">{getCountryName(c)}</Badge>;
-                      })()}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                      {format(new Date(user.created_at), "d MMM yyyy", { locale: fr })}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                      {user.last_seen_at
-                        ? formatDistanceToNow(new Date(user.last_seen_at), { addSuffix: true, locale: fr })
-                        : "Jamais connecté"}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-primary rounded-full"
-                            style={{ width: `${user.profile_completion || 0}%` }}
-                          />
-                        </div>
-                        <span className="text-xs text-muted-foreground">{user.profile_completion || 0}%</span>
                       </div>
                     </TableCell>
-                    <TableCell>
-                      <Badge variant={verif.variant}>{verif.label}</Badge>
+                    <TableCell className="text-sm">
+                      <p className="text-foreground">{[user.city ? properName(user.city) : null, user.postal_code].filter(Boolean).join(", ") || "Commune à renseigner"}</p>
+                      <p className="text-muted-foreground">{country === "FR" ? (dept === "·" ? "" : dept) : getCountryName(country)}</p>
                     </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={status.variant}
-                        title={
-                          user.account_status === "suspended" && user.suspension_reason
-                            ? `Motif : ${user.suspension_reason}`
-                            : undefined
-                        }
-                      >
-                        {status.label}
-                      </Badge>
-                    </TableCell>
+                    <TableCell><Stage user={user} facts={facts.get(user.id)} /></TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{seenLabel(user.last_seen_at)}</TableCell>
                     <TableCell className="text-right">
-                      <MemberActionsMenu target={actionTargetOf(user)} handlers={actionsFor(user)} />
+                      <div className="flex items-center justify-end gap-2">
+                        <Button variant="outline" size="sm" className="rounded-full" aria-label={`Ouvrir la fiche de ${nameOf(user)}`} onClick={() => openMember(user.id)}>Ouvrir</Button>
+                        <MemberActionsMenu target={actionTargetOf(user)} handlers={actionsFor(user)} />
+                      </div>
                     </TableCell>
                   </TableRow>
                 );
@@ -1083,7 +1141,9 @@ const AdminUsers = () => {
         </div>
       )}
 
-      <MemberCardSheet userId={memberId} onClose={closeMember} handlers={panelHandlers} onSaveNote={persistNote} />
+      </>)}
+
+      <MemberCardSheet userId={memberId} onClose={closeMember} handlers={panelHandlers} onSaveNote={persistNote} onAction={runMemberAction} onOpenMember={openMember} />
 
       <AlertDialog open={resendModal.open} onOpenChange={(open) => { if (!open && !resending) setResendModal({ open: false, userId: "", email: "" }); }}>
         <AlertDialogContent>
@@ -1135,7 +1195,7 @@ const AdminUsers = () => {
         onConfirm={handleDeleteUser}
       />
 
-      <WriteToMemberDialog target={writeTarget} onClose={() => setWriteTarget(null)} />
+      <WriteToMemberDialog target={writeTarget} onClose={() => setWriteTarget(null)} onSent={refreshBoard} />
 
       <SendMessageDialog
         state={messageModal}

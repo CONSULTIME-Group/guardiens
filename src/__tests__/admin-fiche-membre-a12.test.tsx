@@ -133,7 +133,7 @@ describe("A12, menu d'actions", () => {
 
   it("« Supprimer définitivement » est séparé, destructif, et chaque entrée ouvre le bon dialogue", async () => {
     const Page = await loadPage();
-    wrap("/admin/users", <Page />);
+    wrap("/admin/users?tab=tous", <Page />);
     const openMenu = async () => { const b = (await screen.findAllByRole("button", { name: "Actions pour Camille Durand", hidden: true }))[0]; b.focus(); fireEvent.keyDown(b, { key: "Enter" }); };
 
     await openMenu();
@@ -153,7 +153,7 @@ describe("A12, menu d'actions", () => {
     ];
     for (const [item, title] of cases) {
       cleanup();
-      wrap("/admin/users", <Page />);
+      wrap("/admin/users?tab=tous", <Page />);
       await openMenu();
       fireEvent.click(await screen.findByRole("menuitem", { name: item }));
       const dlg = await screen.findByRole(item === "Supprimer définitivement" ? "alertdialog" : "dialog");
@@ -163,7 +163,7 @@ describe("A12, menu d'actions", () => {
 
   it("au plus 2 boutons par ligne du tableau", async () => {
     const Page = await loadPage();
-    wrap("/admin/users", <Page />);
+    wrap("/admin/users?tab=tous", <Page />);
     await screen.findByRole("button", { name: "Actions pour Camille Durand" });
     const rows = screen.getAllByRole("row").slice(1);
     for (const r of rows) expect(within(r).queryAllByRole("button").length).toBeLessThanOrEqual(2);
@@ -173,16 +173,17 @@ describe("A12, menu d'actions", () => {
 describe("A12, panneau fiche membre", () => {
   it("s'ouvre au clic sur le nom, rend les sections, se ferme en retirant ?membre=", async () => {
     const Page = await loadPage();
-    wrap("/admin/users", <Page />);
+    wrap("/admin/users?tab=tous", <Page />);
     fireEvent.click(await screen.findByRole("button", { name: "Ouvrir la fiche de Camille Durand" }));
     await waitFor(() => expect(lastSearch).toContain("membre=u-1"));
     const panel = await screen.findByRole("dialog");
-    for (const t of ["Vérification", "Propriétaire", "Gardien", "Entraide", "Avis", "Signalements", "Messagerie", "Messages de l'équipe", "Note interne", "Historique"]) {
+    for (const t of ["Vérification", "Propriétaire", "Gardien", "Avis", "Messagerie", "Messages de l'équipe", "Note interne", "Historique"]) {
       expect(within(panel).getByRole("heading", { name: t })).toBeTruthy();
     }
     expect(within(panel).getByText("Garde à Lyon").closest("a")?.getAttribute("href")).toBe("/admin/listings?sit=s-1");
     expect(within(panel).getByText("Super gardien modifié")).toBeTruthy();
-    expect(within(panel).getByText("Aucune demande d'entraide publiée.")).toBeTruthy();
+    // Lot UTI1 : une rubrique vide quitte la fiche.
+    for (const t of ["Entraide", "Signalements"]) expect(within(panel).queryByRole("heading", { name: t })).toBeNull();
     expect(within(panel).getByRole("button", { name: "Actions pour Camille Durand" })).toBeTruthy();
     expect(within(panel).getByRole("button", { name: "Enregistrer la note" })).toBeTruthy();
     expect(panel.textContent ?? "").not.toMatch(/\b[a-z]+_[a-z_]+\b/);

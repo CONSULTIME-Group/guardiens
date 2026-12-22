@@ -69,7 +69,7 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "admin-1", email: "a@b.c" }, isAuthenticated: true, loading: false, logout() {} }),
 }));
 
-const wrap = (ui: React.ReactNode, url = "/admin/users") => {
+const wrap = (ui: React.ReactNode, url = "/admin/users?tab=tous") => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -136,20 +136,12 @@ describe("ADM15, règles pures", () => {
 });
 
 describe("ADM15, page", () => {
-  it("compteurs hors comptes supprimés et liste sans comptes supprimés par défaut", async () => {
+  it("liste sans comptes supprimés par défaut", async () => {
     const { default: Page } = await import("@/pages/admin/AdminUsers");
     wrap(<Page />);
     await waitFor(() => expect(calls.some(isList)).toBe(true));
     const list = calls.find(isList)!;
     expect(has(list, "or", NOT_DELETED_FILTER)).toBe(true);
-    const counts = calls.filter((c) => c.table === "profiles" && c.chain.some(([k, a]) => k === "select" && (a[1] as any)?.head));
-    const newCount = counts.find((c) => c.chain.some(([k]) => k === "gte"))!;
-    expect(has(newCount, "or", NOT_DELETED_FILTER)).toBe(true);
-    const verified = counts.find((c) => has(c, "eq", "identity_verification_status", "verified"))!;
-    expect(has(verified, "or", NOT_DELETED_FILTER)).toBe(true);
-    expect(await screen.findByText("Membres")).toBeTruthy();
-    expect(screen.queryByText("Total inscrits")).toBeNull();
-    expect(screen.getAllByTestId("users-kpi")).toHaveLength(6);
     expect(await screen.findByText("987 Polynésie française")).toBeTruthy();
   });
 
