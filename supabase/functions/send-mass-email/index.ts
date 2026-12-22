@@ -453,7 +453,7 @@ async function fetchTargetedProfiles(
 ): Promise<{ id: string; email: string; first_name: string | null }[]> {
   let query = serviceClient
     .from("profiles")
-    .select("id, email, first_name, postal_code, city, avatar_url, identity_verified, profile_completion, completed_sits_count, is_founder, created_at, role, account_status, available_for_help, helps_with, suspended_at, suspended_until, last_seen_at");
+    .select("id, email, first_name, postal_code, city, avatar_url, identity_verified, profile_completion, completed_sits_count, is_founder, created_at, role, account_status, available_for_help, helps_with, suspended_at, suspended_until");
 
   // Comptes actifs uniquement
   if (filters.comptes_actifs) query = query.eq("account_status", "active");
@@ -507,6 +507,12 @@ async function fetchTargetedProfiles(
   if (filters.inscrits_avant_jours && filters.inscrits_avant_jours > 0) {
     const before = new Date(Date.now() - filters.inscrits_avant_jours * 86400000).toISOString();
     query = query.lte("created_at", before);
+  }
+
+  // Lot ENQ2b : vus sur le site depuis N jours au plus. Filtré dans la requête :
+  // les lignes retenues plus bas ne gardent que id, email et prénom.
+  if (filters.seen_within_days && filters.seen_within_days > 0) {
+    query = query.gte("last_seen_at", new Date(Date.now() - filters.seen_within_days * 86400000).toISOString());
   }
 
   // has_completed_sits
@@ -701,14 +707,7 @@ async function fetchTargetedProfiles(
     result = result.filter((p) => published.has(p.id) && !upcoming.has(p.id));
   }
 
-  // Lot ENQ2 : vus récemment, et enquête pas encore commencée.
-  if (filters.seen_within_days && filters.seen_within_days > 0) {
-    const cutoff = Date.now() - filters.seen_within_days * 86400000;
-    result = result.filter((p) => {
-      const seen = Date.parse(String((p as { last_seen_at?: string | null }).last_seen_at ?? ""));
-      return Number.isFinite(seen) && seen >= cutoff;
-    });
-  }
+  // Lot ENQ2 : enquête pas encore commencée (« vus récemment » est filtré dans la requête, plus haut).
   if (filters.exclude_survey_started) {
     const started = new Set<string>();
     for (let from = 0; ; from += 1000) {
