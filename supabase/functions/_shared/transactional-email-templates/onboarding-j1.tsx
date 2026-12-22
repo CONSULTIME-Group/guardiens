@@ -7,6 +7,17 @@ import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
 import { onboardingJ1Subject } from '../onboarding-j1-subject.ts'
+import {
+  AlsoNearby, EmailArt, FoundersSignature, PaintedButton, StepsCard,
+  relanceContainer, relanceEyebrow, relanceH1, relanceMain, relanceSmall, relanceText,
+} from './_relance-parts.tsx'
+
+/** Lot REL3 : les trois étapes de la première annonce. */
+export const OWNER_STEPS = [
+  { title: 'Vos dates', line: 'Le jour du départ et celui du retour.' },
+  { title: 'Votre logement et vos animaux', line: 'Quelques lignes suffisent.' },
+  { title: 'Une photo', line: 'Prise au téléphone, de chez vous.' },
+]
 
 const SITE_NAME = 'Guardiens'
 const SITE_URL = 'https://guardiens.fr'
@@ -40,102 +51,54 @@ const utm = 'utm_source=email&utm_campaign=onboarding_j1&utm_medium=lifecycle'
 const OnboardingJ1Email = ({
   firstName,
   isOwner,
-  city,
+  nearbySittersCount,
   nearbySittersLabel,
-  topSitters,
-  top_3_sitters,
 }: OnboardingJ1Props) => {
   const name = firstName || ''
   const nearbyLabel = typeof nearbySittersLabel === 'string' && nearbySittersLabel.trim() ? nearbySittersLabel.trim() : null
-  // Lot NUR2 : le parcours transmet top_3_sitters ; le bloc ne s'affichait jamais.
-  const sitters = Array.isArray(topSitters) && topSitters.length > 0 ? topSitters : (Array.isArray(top_3_sitters) ? top_3_sitters : [])
-  const hasSitters = sitters.length > 0
-  const locationLabel = city ? ` près de ${city}` : ' près de chez vous'
+
+  if (isOwner) {
+    const count = typeof nearbySittersCount === 'number' ? Math.floor(nearbySittersCount) : 0
+    return (
+      <Html lang="fr" dir="ltr">
+        <BrandedHead />
+        <Preview>Garde de maison, coups de main, sorties : tout commence ici.</Preview>
+        <Body style={relanceMain}>
+          <Container style={relanceContainer} className="em-container">
+            <BrandHeader />
+            <EmailArt name="arrivee" />
+            <Text style={relanceEyebrow}>{name ? `Bienvenue, ${name}` : 'Bienvenue sur Guardiens'}</Text>
+            <Heading style={relanceH1}>Près de chez vous, il y a toujours quelqu'un</Heading>
+            <Text style={relanceText}>
+              Pour garder la maison et les animaux quand vous partez
+              {nearbyLabel && count > 0 ? `\u00a0: ${nearbyLabel}.` : '.'}{' '}
+              Votre première annonce tient en trois étapes.
+            </Text>
+            <StepsCard steps={OWNER_STEPS} />
+            <PaintedButton href={`${SITE_URL}/sits/create?${utm}`}>Publier mon annonce</PaintedButton>
+            <Text style={relanceSmall}>
+              Décrivez votre absence en une phrase&nbsp;: Alma, votre assistante, prépare l'annonce avec vous.
+            </Text>
+            <AlsoNearby utm={utm} />
+            <Text style={relanceSmall}>Guardiens est gratuit.</Text>
+            <FoundersSignature />
+            <LegalFooter purpose="la bonne marche de votre compte" basis="6.1.f" signoff={false} />
+          </Container>
+        </Body>
+      </Html>
+    )
+  }
 
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
-      <Preview>
-        {isOwner
-          ? `Les gardiens à proximité${locationLabel} attendent votre annonce`
-          : `Votre profil ${SITE_NAME} vous attend`}
-      </Preview>
+      <Preview>{`Votre profil ${SITE_NAME} vous attend`}</Preview>
       <Body style={main}>
         <Container style={container}>
           <BrandHeader />
           <Heading style={h1}>{name ? `Bonjour ${name},` : 'Bonjour,'}</Heading>
 
-          {isOwner ? (
-            <>
-              <Text style={text}>
-                Bienvenue sur {SITE_NAME}. Vos dates, votre logement, une photo :
-                c'est tout ce qu'il faut pour publier votre première annonce.
-                Guardiens est gratuit.
-              </Text>
-
-              {nearbyLabel && (
-                <Text style={textStrong}>
-                  Autour de vous&nbsp;: {nearbyLabel}.
-                </Text>
-              )}
-
-              {hasSitters && (
-                <>
-                  <Heading as="h2" style={h2}>Ces gardiens sont déjà là</Heading>
-                  <Section style={cardsSection}>
-                    {sitters.slice(0, 3).map((s, i) => (
-                      <Row key={i} style={cardRow}>
-                        <Column style={cardAvatarCol}>
-                          {s.avatar_url ? (
-                            <Img
-                              src={s.avatar_url}
-                              alt=""
-                              width="48"
-                              height="48"
-                              style={avatarImg}
-                            />
-                          ) : (
-                            <div style={avatarFallback}>
-                              {(s.first_name || '?').slice(0, 1).toUpperCase()}
-                            </div>
-                          )}
-                        </Column>
-                        <Column style={cardBodyCol}>
-                          <Text style={cardName}>{s.first_name || 'Gardien'}</Text>
-                          <Text style={cardMeta}>
-                            {[s.city, s.distance_km != null ? `à ${Math.round(s.distance_km)} km` : null]
-                              .filter(Boolean).join(' · ')}
-                          </Text>
-                          {typeof s.affinity_score === 'number' && s.affinity_score > 0 && (
-                            <Text style={cardScore}>Affinité {s.affinity_score}/100</Text>
-                          )}
-                        </Column>
-                      </Row>
-                    ))}
-                  </Section>
-                </>
-              )}
-
-              <Section style={ctaSection}>
-                <Button style={button} href={`${SITE_URL}/sits/create?${utm}`}>
-                  Publier mon annonce
-                </Button>
-              </Section>
-
-              <Text style={textMuted}>
-                Astuce : sur le formulaire, décrivez votre absence en une phrase,
-                Alma prépare l'annonce pour vous.
-              </Text>
-
-              <Hr style={hr} />
-
-              <Text style={textSmall}>
-                Vous préférez compléter votre profil d'abord ?{' '}
-                <a href={`${SITE_URL}/profile?${utm}`} style={link}>Compléter mon profil</a>.
-              </Text>
-            </>
-          ) : (
-            <>
+          <>
               <Text style={text}>
                 Votre inscription sur {SITE_NAME} date d'hier, bienvenue dans la communauté.
               </Text>
@@ -150,8 +113,7 @@ const OnboardingJ1Email = ({
                   Compléter mon profil
                 </Button>
               </Section>
-            </>
-          )}
+          </>
 
           <Hr style={hr} />
 
