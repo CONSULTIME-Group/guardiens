@@ -137,7 +137,7 @@ describe("ENQ1, ouverture", () => {
   });
 
   it("efface le bandeau cookies pendant l'enquête, sans décider à la place du membre (lot ENQ1c)", () => {
-    expect(read("src/index.css")).toContain('body:has([data-testid="member-survey"]) [data-testid^="cookie-banner"]');
+    expect(read("src/styles.css")).toContain('body:has([data-testid="member-survey"]) [data-testid^="cookie-banner"]');
     expect(read("src/components/survey/MemberSurvey.tsx")).not.toMatch(/setStoredConsent/);
   });
 
