@@ -4,6 +4,7 @@
  */
 import { dayMonth, properName } from "./gestures";
 import { whenLabel } from "./memberJourney";
+import { calendarDate } from "@/lib/calendarDate";
 import { contactSubjectLabel } from "./labels";
 import { writtenByMember } from "../../../supabase/functions/_shared/contact-reply";
 
@@ -130,7 +131,7 @@ export function replyDraft(r: ContactRow, now: number = Date.now()): string {
   switch (themeOf(r)) {
     case "waiting": {
       const w = r.member!.waiting[0];
-      const soon = w.start_date && new Date(w.start_date).getTime() - now < 5 * DAY;
+      const soon = w.start_date && calendarDate(w.start_date).getTime() - now < 5 * DAY;
       return [
         `Votre déception est légitime : vous avez pris le temps de candidater${w.city ? ` à ${properName(w.city)}` : ""} le ${dayMonth(w.since)}, et cette candidature attend toujours sa réponse. Elle est bien arrivée chez le propriétaire.${soon ? ` Avec un départ prévu le ${dayMonth(w.start_date!)}, le plus sage est de garder vos dates libres pour une autre garde.` : ""}`,
         "Vos retours nous aident à améliorer ce point précis. Dites-moi ce qui vous aurait été utile, je vous lis.",
