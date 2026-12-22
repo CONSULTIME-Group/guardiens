@@ -14145,6 +14145,17 @@ export type Database = {
         Args: { p_kind: string; p_outing: string }
         Returns: number
       }
+      admin_member_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_member_cities: { Args: { p_q: string }; Returns: string[] }
+      admin_member_facts: {
+        Args: { p_ids: string[] }
+        Returns: {
+          facts: Json
+          id: string
+        }[]
+      }
+      admin_member_facts_for: { Args: { p_ids: string[] }; Returns: Json }
+      admin_member_journey: { Args: { p_user_id: string }; Returns: Json }
       admin_member_survey_results: { Args: { p_survey: string }; Returns: Json }
       admin_menu_badges: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_message_stats: { Args: { _since?: string }; Returns: Json }
@@ -14650,6 +14661,7 @@ export type Database = {
           sit_title_pattern: string
         }[]
       }
+      detect_signup_email_outage: { Args: { p_now?: string }; Returns: string }
       detect_stale_digest_queue: {
         Args: Record<PropertyKey, never>
         Returns: number
