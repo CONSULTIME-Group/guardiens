@@ -25,6 +25,8 @@ import * as companion from "../../../supabase/functions/_shared/alma-companion";
 import * as places from "../../../supabase/functions/_shared/alma-places";
 import * as childCare from "../../../supabase/functions/_shared/mission-child-care";
 import * as almaVersion from "../../../supabase/functions/_shared/alma-version";
+import * as almaCorrections from "../../../supabase/functions/_shared/alma-corrections";
+import * as almaPageLabels from "../../../supabase/functions/_shared/alma-page-labels";
 import * as almaUsage from "../../../supabase/functions/_shared/alma-usage";
 import * as almaBond from "../../../supabase/functions/_shared/alma-bond";
 import * as almaSafety from "../../../supabase/functions/_shared/alma-safety";
@@ -83,7 +85,7 @@ function harness(fx: Fixture) {
     "alma-classify.ts": almaClassify, "alma-output.ts": almaOutput, "normalize-contact-message.ts": normalizeContact,
     "alma-owner-question.ts": ownerQuestion, "sit-location.ts": sitLocation, "alma-home-photo.ts": homePhoto,
     "alma-truth.ts": truth, "alma-companion.ts": companion, "alma-places.ts": places, "mission-child-care.ts": childCare,
-    "alma-version.ts": almaVersion, "alma-usage.ts": almaUsage, "alma-bond.ts": almaBond, "alma-safety.ts": almaSafety,
+    "alma-version.ts": almaVersion, "alma-corrections.ts": almaCorrections, "alma-page-labels.ts": almaPageLabels, "alma-usage.ts": almaUsage, "alma-bond.ts": almaBond, "alma-safety.ts": almaSafety,
     "alma-turn-cap.ts": turnCap, "alma-integrity.ts": almaIntegrity, "alma-reply-chip.ts": replyChip,
   };
   runInNewContext(outputText, {

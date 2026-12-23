@@ -29,7 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Download, AlertTriangle, Sparkles, MessageCircle, BookOpen } from "lucide-react";
+import { Download, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -37,7 +37,12 @@ import { AffinityOnboardingFunnelCard } from "@/components/admin/AffinityOnboard
 import { ConversationsTab } from "./_components/alma/ConversationsTab";
 import { MoodsTab } from "./_components/alma/MoodsTab";
 import { DiscoveryFunnelCard } from "./_components/alma/DiscoveryFunnelCard";
-import { CollapsibleSection } from "./_components/dashboard/CollapsibleSection";
+import { Fold } from "@/components/admin/traffic/TrafficParts";
+import { AskedTab } from "@/components/admin/alma/AskedTab";
+import { GivesTab } from "@/components/admin/alma/GivesTab";
+import { CorrectionsList } from "@/components/admin/alma/SettingsTab";
+import { CorrectionPanel, type CorrectionTarget } from "@/components/admin/alma/CorrectionPanel";
+import { ALMA_PERIODS, type AlmaPeriod } from "@/lib/admin/almaBoard";
 
 import { trackEvent } from "@/lib/analytics";
 import { WHISPER_PRIORITY } from "@/lib/alma/whisper-types";
@@ -53,31 +58,36 @@ import {
 
 
 type Range = "7d" | "30d" | "90d";
-
-const RANGE_LABEL: Record<Range, string> = {
-  "7d": "7 derniers jours",
-  "30d": "30 derniers jours",
-  "90d": "90 derniers jours",
-};
+const RANGE_OF: Record<AlmaPeriod, Range> = { 7: "7d", 30: "30d", 90: "90d" };
 
 const fmtPct = (v: number) => `${(v * 100).toFixed(1)} %`;
 const fmtDate = (iso: string | null) =>
   iso ? format(new Date(iso), "d MMM yyyy HH:mm", { locale: fr }) : "·";
 
-const ALMA_TABS = ["conversations", "cultural-facts", "whispers", "bubbles", "moods", "pilotage"];
+export type AlmaTab = "demandes" | "apport" | "reglages";
+const TABS: { value: AlmaTab; label: string }[] = [
+  { value: "demandes", label: "Ce qu'on lui demande" }, { value: "apport", label: "Ce qu'elle apporte" }, { value: "reglages", label: "Réglages" },
+];
+/** Les anciens onglets vivent repliés : leur lien ouvre le bon onglet et déplie le bon bloc. */
+const LEGACY: Record<string, AlmaTab> = {
+  conversations: "demandes", bubbles: "apport", whispers: "apport", "cultural-facts": "reglages", moods: "reglages", pilotage: "reglages",
+};
 
-/** Pilote l'adoption et l'impact d'Alma (bulles + whispers). */
+export function almaTabFromParam(param: string | null): { tab: AlmaTab; fold: string | null } {
+  if (param && LEGACY[param]) return { tab: LEGACY[param], fold: param };
+  return { tab: TABS.some((t) => t.value === param) ? (param as AlmaTab) : "demandes", fold: null };
+}
+
+/**
+ * Lot ALM1 (23/12/2026) : ce que les membres demandent à Alma et les réponses
+ * à corriger d'abord, puis où elle aide, puis les réglages.
+ */
 export default function AdminAlma() {
   const seenRef = useRef(false);
-  const [range, setRange] = useState<Range>("30d");
+  const [period, setPeriod] = useState<AlmaPeriod>(30);
   const [searchParams, setSearchParams] = useSearchParams();
-  const rawTab = searchParams.get("tab");
-  const urlTab = ALMA_TABS.includes(rawTab ?? "") ? (rawTab as string) : "conversations";
-  // Lot J3 : l'onglet actif vit dans l'état local. Avant, il ne dépendait que
-  // de l'adresse : toute réécriture de l'adresse (retour, lien, recalage)
-  // ramenait l'écran sur Conversations et bloquait clic et flèches.
-  const [tab, setTab] = useState<string>(urlTab);
-  useEffect(() => { setTab(urlTab); }, [urlTab]);
+  const { tab, fold } = almaTabFromParam(searchParams.get("tab"));
+  const [correction, setCorrection] = useState<CorrectionTarget | null>(null);
 
   useEffect(() => {
     if (seenRef.current) return;
@@ -85,92 +95,85 @@ export default function AdminAlma() {
     void trackEvent("admin_alma_dashboard_seen");
   }, []);
 
+  const range = RANGE_OF[period];
   const since = useMemo(() => rangeSinceISO(range), [range]);
 
-  const handleTabChange = (next: string) => {
-    setTab(next);
+  const go = (next: string) => {
     const params = new URLSearchParams(searchParams);
-    if (next === "conversations") params.delete("tab");
+    if (next === "demandes") params.delete("tab");
     else params.set("tab", next);
     setSearchParams(params, { replace: true });
   };
+  const foldProps = (key: string, home: AlmaTab) => ({ testid: `alma-fold-${key}`, open: fold === key, onOpenChange: (o: boolean) => go(o ? key : home) });
+  const openTest = () => {
+    go("pilotage");
+    setTimeout(() => document.getElementById("alma-fold-pilotage")?.scrollIntoView?.({ behavior: "smooth", block: "start" }), 100);
+  };
+
+  if (correction) {
+    return (
+      <div className="space-y-6">
+        <AdminPageHeader title="Alma" />
+        <CorrectionPanel target={correction} onClose={() => setCorrection(null)} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader
-        title="Alma"
-        description="Conversations avec Alma, humeurs, whispers, bulles et pilotage du compagnon culturel."
-      />
+      <AdminPageHeader title="Alma" actions={tab === "reglages" ? undefined : (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Période" data-testid="alma-period">
+          {ALMA_PERIODS.map((p) => (
+            <Button key={p} type="button" data-look-btn="aucun" className="min-h-11 rounded-full" variant={p === period ? "default" : "outline"} aria-pressed={p === period} onClick={() => setPeriod(p)}>
+              {p} jours
+            </Button>
+          ))}
+        </div>
+      )} />
 
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-muted-foreground">Période</span>
-        <Select value={range} onValueChange={(v) => setRange(v as Range)}>
-          <SelectTrigger className="w-52">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(["7d", "30d", "90d"] as Range[]).map((r) => (
-              <SelectItem key={r} value={r}>
-                {RANGE_LABEL[r]}
-              </SelectItem>
+      <Tabs value={tab} onValueChange={go}>
+        <div className="overflow-x-auto border-b border-border">
+          <TabsList className="h-auto w-max justify-start gap-5 rounded-none bg-transparent p-0 sm:gap-7">
+            {TABS.map((t) => (
+              <TabsTrigger key={t.value} value={t.value} className="min-h-12 rounded-none border-b-[3px] border-transparent px-0 text-base text-foreground/80 shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none">
+                {t.label}
+              </TabsTrigger>
             ))}
-          </SelectContent>
-        </Select>
-      </div>
+          </TabsList>
+        </div>
 
-      <CollapsibleSection title="Parcours d'affinité à l'inscription">
-        <AffinityOnboardingFunnelCard since={since} />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Entonnoir de découverte d'Alma">
-        <DiscoveryFunnelCard since={since} />
-      </CollapsibleSection>
-
-
-      <Tabs value={tab} onValueChange={handleTabChange}>
-        <div className="overflow-x-auto -mx-1 px-1"><TabsList className="w-max">
-          <TabsTrigger value="bubbles">
-            <Sparkles className="h-4 w-4 mr-2" aria-hidden="true" /> Bulles
-          </TabsTrigger>
-          <TabsTrigger value="whispers">
-            <MessageCircle className="h-4 w-4 mr-2" aria-hidden="true" /> Murmures
-          </TabsTrigger>
-          <TabsTrigger value="cultural-facts">
-            <BookOpen className="h-4 w-4 mr-2" aria-hidden="true" /> Faits culturels
-          </TabsTrigger>
-          <TabsTrigger value="conversations">
-            <MessageCircle className="h-4 w-4 mr-2" aria-hidden="true" /> Conversations
-          </TabsTrigger>
-          <TabsTrigger value="moods">
-            <Sparkles className="h-4 w-4 mr-2" aria-hidden="true" /> Humeurs
-          </TabsTrigger>
-          <TabsTrigger value="pilotage">
-            <Sparkles className="h-4 w-4 mr-2" aria-hidden="true" /> Pilotage
-          </TabsTrigger>
-        </TabsList></div>
-
-        <TabsContent value="bubbles" className="mt-4">
-          <BubblesTab since={since} range={range} />
+        <TabsContent value="demandes" className="mt-7 space-y-6">
+          <AskedTab period={period} onCorrect={(talk) => setCorrection({ talk })} onTest={openTest} />
+          <Fold title="Rechercher et exporter toutes les conversations" {...foldProps("conversations", "demandes")}>
+            <ConversationsTab since={since} />
+          </Fold>
         </TabsContent>
 
-        <TabsContent value="whispers" className="mt-4">
-          <WhispersTab since={since} range={range} />
+        <TabsContent value="apport" className="mt-7 space-y-6">
+          <GivesTab period={period} />
+          <Fold title="Ses bulles : recherche vide, messagerie, guide de la maison" {...foldProps("bubbles", "apport")}>
+            <BubblesTab since={since} range={range} />
+          </Fold>
+          <Fold title="Ses messages spontanés, type par type" {...foldProps("whispers", "apport")}>
+            <WhispersTab since={since} range={range} />
+          </Fold>
         </TabsContent>
 
-        <TabsContent value="cultural-facts" className="mt-4">
-          <CulturalFactsTab since={since} />
-        </TabsContent>
-
-        <TabsContent value="conversations" className="mt-4">
-          <ConversationsTab since={since} />
-        </TabsContent>
-
-        <TabsContent value="moods" className="mt-4">
-          <MoodsTab />
-        </TabsContent>
-
-        <TabsContent value="pilotage" className="mt-4">
-          <PilotageTab range={range} />
+        <TabsContent value="reglages" className="mt-7 space-y-6">
+          <CorrectionsList period={period} onEdit={(c) => setCorrection({ correction: c })} />
+          <Fold title="Le test d'Alma et la qualité de ses réponses" {...foldProps("pilotage", "reglages")}>
+            <PilotageTab range={range} />
+          </Fold>
+          <Fold title="Les textes qu'elle raconte" {...foldProps("cultural-facts", "reglages")}>
+            <CulturalFactsTab since={since} />
+          </Fold>
+          <Fold title="Ses humeurs du jour" {...foldProps("moods", "reglages")}>
+            <MoodsTab />
+          </Fold>
+          <Fold title="Mesures techniques : affinité à l'inscription, étapes de la conversation" testid="alma-fold-technique">
+            <AffinityOnboardingFunnelCard since={since} />
+            <DiscoveryFunnelCard since={since} />
+          </Fold>
         </TabsContent>
       </Tabs>
     </div>
@@ -262,8 +265,7 @@ function BubblesTab({ since, range }: { since: string; range: Range }) {
                   <TableRow key={m.moment}>
                     <TableCell>
                       <div className="font-medium">{m.label}</div>
-                      <div className="text-xs text-muted-foreground">{m.moment}</div>
-                    </TableCell>
+                                          </TableCell>
                     <TableCell>
                       <Badge variant="secondary" className="capitalize">
                         {m.role}
@@ -298,6 +300,12 @@ function BubblesTab({ since, range }: { since: string; range: Range }) {
 export function whisperActionMeasured(t: { emitted: number; actionRate: number }): boolean {
   return t.emitted === 0 || t.actionRate > 0;
 }
+
+const FREQUENCY_LABELS = { silent: "Silencieuse", low: "Peu bavarde", balanced: "Modérée", talkative: "Bavarde" } as const;
+const WHISPER_LABELS: Record<string, string> = {
+  cultural_fact: "Un conseil ou un souvenir", usage_nudge: "Une invitation à agir", community_google_review: "Une invitation à laisser un avis Google",
+  sitter_popular_sit_context: "Une garde très regardée", owner_conversation_stagnant: "Une conversation en attente",
+};
 
 function WhispersTab({ since, range }: { since: string; range: Range }) {
   const { data: whisperRows = [], isLoading, isError: whispersError } = useQuery({
@@ -396,7 +404,7 @@ function WhispersTab({ since, range }: { since: string; range: Range }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <KpiCard label="Murmures émis" value={whispersError ? UNAVAILABLE_LABEL : totals.emitted} />
+        <KpiCard label="Messages spontanés" value={whispersError ? UNAVAILABLE_LABEL : totals.emitted} />
         <KpiCard
           label="Taux d'action"
           value={whispersError ? UNAVAILABLE_LABEL : isLoading ? "…" : whisperActionMeasured(totals) ? fmtPct(totals.actionRate) : "Non mesuré"}
@@ -419,7 +427,7 @@ function WhispersTab({ since, range }: { since: string; range: Range }) {
             return (
               <div key={k}>
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="capitalize">{k}</span>
+                  <span>{FREQUENCY_LABELS[k]}</span>
                   <span className="tabular-nums text-muted-foreground">
                     {c} ({pct.toFixed(1)} %)
                   </span>
@@ -448,14 +456,14 @@ function WhispersTab({ since, range }: { since: string; range: Range }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Type de whisper</TableHead>
+                <TableHead>Type de message</TableHead>
                 <TableHead>Priorité</TableHead>
                 <TableHead className="text-right">Émis</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
                 <TableHead className="text-right">Rejets</TableHead>
                 <TableHead className="text-right">Taux action</TableHead>
-                <TableHead className="text-right">Taux dismiss</TableHead>
-                <TableHead className="text-right">Blacklistés</TableHead>
+                <TableHead className="text-right">Taux de fermeture</TableHead>
+                <TableHead className="text-right">Coupé par</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -468,7 +476,7 @@ function WhispersTab({ since, range }: { since: string; range: Range }) {
               ) : stats.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center text-muted-foreground py-6">
-                    Aucun whisper émis sur cette période.
+                    Aucun message spontané sur cette période.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -476,7 +484,7 @@ function WhispersTab({ since, range }: { since: string; range: Range }) {
                   const noisy = s.dismissRate > 0.5;
                   return (
                     <TableRow key={s.whisperType}>
-                      <TableCell className="font-mono text-xs">{s.whisperType}</TableCell>
+                      <TableCell className="text-sm">{adminLabel(s.whisperType, WHISPER_LABELS)}</TableCell>
                       <TableCell>
                         <Badge
                           variant={
@@ -518,22 +526,22 @@ function WhispersTab({ since, range }: { since: string; range: Range }) {
         <Card>
           <CardContent className="p-6 space-y-3">
             <h3 className="text-sm font-semibold">
-              Types blacklistés par au moins un utilisateur
+              Types coupés par au moins un membre
             </h3>
             <p className="text-xs text-muted-foreground">
-              Utile pour repérer les whispers qui bruitent trop.
+              Pour repérer les messages qui lassent.
             </p>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Type de whisper</TableHead>
+                  <TableHead>Type de message</TableHead>
                   <TableHead className="text-right">Personnes concernées</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {blacklistedRows.map((r) => (
                   <TableRow key={r.whisperType}>
-                    <TableCell className="font-mono text-xs">{r.whisperType}</TableCell>
+                    <TableCell className="text-sm">{adminLabel(r.whisperType, WHISPER_LABELS)}</TableCell>
                     <TableCell className="text-right tabular-nums">
                       {r.blacklistedUsers}
                     </TableCell>

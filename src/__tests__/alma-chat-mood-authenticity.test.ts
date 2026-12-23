@@ -19,6 +19,8 @@ import * as companion from "../../supabase/functions/_shared/alma-companion";
 import * as places from "../../supabase/functions/_shared/alma-places";
 import * as childCare from "../../supabase/functions/_shared/mission-child-care";
 import * as almaVersion from "../../supabase/functions/_shared/alma-version";
+import * as almaCorrections from "../../supabase/functions/_shared/alma-corrections";
+import * as almaPageLabels from "../../supabase/functions/_shared/alma-page-labels";
 import * as almaUsage from "../../supabase/functions/_shared/alma-usage";
 import * as almaBond from "../../supabase/functions/_shared/alma-bond";
 // Lot A4 : sûreté, plafond réservé, intégrité des entrées.
@@ -86,6 +88,8 @@ function harness(options: { rows?: typeof validMood[]; error?: boolean; throws?:
       if (name.endsWith("alma-places.ts")) return places;
       if (name.endsWith("mission-child-care.ts")) return childCare;
       if (name.endsWith("alma-version.ts")) return almaVersion;
+      if (name.endsWith("alma-corrections.ts")) return almaCorrections;
+      if (name.endsWith("alma-page-labels.ts")) return almaPageLabels;
       if (name.endsWith("alma-usage.ts")) return almaUsage;
       if (name.endsWith("alma-bond.ts")) return almaBond;
       if (name.endsWith("alma-safety.ts")) return almaSafety;
