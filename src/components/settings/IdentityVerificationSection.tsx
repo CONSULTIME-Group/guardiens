@@ -370,11 +370,11 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
           </div>
           <div>
             <p className={`text-sm font-medium ${cfg.color}`}>{cfg.label}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{cfg.desc}</p>
-            <p className="text-[11px] text-muted-foreground/80 mt-2 leading-relaxed">
+            <p className="text-sm text-foreground mt-0.5">{cfg.desc}</p>
+            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               Ce que couvre la mention « identité vérifiée » : une pièce d'identité officielle au nom du membre a été fournie et contrôlée. C'est un signal de confiance parmi d'autres : vos échanges et votre rencontre le complètent.
             </p>
-            <p className="text-[11px] text-muted-foreground/80 mt-2 leading-relaxed">
+            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               Un outil d'intelligence artificielle lit la pièce et compare le nom. Si tout est clair, elle est validée tout de suite ; sinon, une personne de l'équipe la relit et décide. La photo et le nom sont effacés 30 jours après la décision. Le badge reste.
             </p>
           </div>

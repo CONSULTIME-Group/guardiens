@@ -3532,7 +3532,7 @@
       "checks": [
         {
           "name": "noms_reserves_a_l_equipe",
-          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.identity_checks'::regclass) AND NOT has_table_privilege('anon','public.identity_checks','SELECT') AND NOT has_table_privilege('authenticated','public.identity_checks','INSERT') AND NOT has_table_privilege('authenticated','public.identity_checks','UPDATE') AS ok"
+          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.identity_checks'::regclass) AND NOT has_table_privilege('anon','public.identity_checks','SELECT') AND (SELECT count(*) = 1 AND bool_and(cmd = 'SELECT' AND position('has_role' IN qual) > 0) FROM pg_policies WHERE schemaname='public' AND tablename='identity_checks') AS ok"
         },
         {
           "name": "effacement_a_30_jours",
