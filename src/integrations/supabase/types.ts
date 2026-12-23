@@ -10205,6 +10205,37 @@ export type Database = {
           },
         ]
       }
+      site_visits: {
+        Row: {
+          campaign: string | null
+          channel: string
+          landing_path: string
+          member: boolean
+          referrer: string | null
+          started_at: string
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign?: string | null
+          channel: string
+          landing_path?: string
+          member?: boolean
+          referrer?: string | null
+          started_at: string
+          visit_id: string
+        }
+        Update: {
+          campaign?: string | null
+          channel?: string
+          landing_path?: string
+          member?: boolean
+          referrer?: string | null
+          started_at?: string
+          visit_id?: string
+        }
+        Relationships: []
+      }
       sits: {
         Row: {
           absence_reason: string | null
@@ -11351,6 +11382,25 @@ export type Database = {
           id?: string
           metadata?: Json | null
           reason?: string
+        }
+        Relationships: []
+      }
+      traffic_source_pauses: {
+        Row: {
+          admin_id: string | null
+          channel: string
+          paused_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          channel: string
+          paused_at?: string
+        }
+        Update: {
+          admin_id?: string | null
+          channel?: string
+          paused_at?: string
         }
         Relationships: []
       }
@@ -14272,6 +14322,10 @@ export type Database = {
         Returns: Json
       }
       admin_outings_overview: { Args: { p_limit?: number }; Returns: Json }
+      admin_pause_traffic_source: {
+        Args: { p_channel: string; p_paused?: boolean }
+        Returns: undefined
+      }
       admin_projet_kpis: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_reject_competence_label: {
         Args: { p_label: string }
@@ -14334,6 +14388,7 @@ export type Database = {
         Args: { _limit?: number; _since?: string }
         Returns: Json
       }
+      admin_traffic_board: { Args: { p_days?: number }; Returns: Json }
       admin_update_skill_status: {
         Args: { p_new_label?: string; p_new_status: string; p_skill_id: string }
         Returns: number
@@ -16244,6 +16299,7 @@ export type Database = {
         Returns: boolean
       }
       record_signup_source: { Args: { p: Json }; Returns: boolean }
+      record_site_visits: { Args: { p_since?: string }; Returns: number }
       refresh_all_sitter_reply_stats: {
         Args: Record<PropertyKey, never>
         Returns: number
