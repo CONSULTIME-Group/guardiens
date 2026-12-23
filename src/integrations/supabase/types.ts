@@ -1296,7 +1296,7 @@ export type Database = {
           id?: string
           path?: string | null
           question: string
-          triggers?: string[]
+          triggers: string[]
           updated_at?: string
         }
         Update: {
@@ -14421,7 +14421,8 @@ export type Database = {
         Args: {
           p_active: boolean
           p_answer: string
-          p_correction?: string
+          p_conversation?: string
+          p_id: string
           p_path: string
           p_question: string
           p_triggers: string[]
