@@ -457,6 +457,7 @@ export const ALMA_REPLAY_CASES: AlmaReplayCase[] = [
       "mentionsOwner": true,
       "mentionsAny": [
         [
+          "Chasselay",
           "Chazay",
           "69380"
         ],
@@ -494,6 +495,7 @@ export const ALMA_REPLAY_CASES: AlmaReplayCase[] = [
       "mentionsOwner": true,
       "mentionsAny": [
         [
+          "Chasselay",
           "Chazay",
           "69380"
         ],
