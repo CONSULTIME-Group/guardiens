@@ -207,6 +207,7 @@ export const EmailPreferences = lazy(() => import("@/pages/EmailPreferences"), "
 // Lot ENQ4 : formulaire public de l'enquête et page de résultats de l'admin.
 export const PublicSurveyPage = lazy(() => import("@/pages/PublicSurveyPage"), "PublicSurveyPage");
 export const AdminTools = lazy(() => import("@/pages/admin/AdminTools"), "AdminTools");
+export const AdminMemberChecks = lazy(() => import("@/pages/admin/AdminMemberChecks"), "AdminMemberChecks");
 export const AdminSurvey = lazy(() => import("@/pages/admin/AdminSurvey"), "AdminSurvey");
 export const CityPage = lazy(() => import("@/pages/CityPage"), "CityPage");
 export const HouseSittingHub = lazy(() => import("@/pages/HouseSittingHub"), "HouseSittingHub");

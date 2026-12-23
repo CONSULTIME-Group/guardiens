@@ -21,6 +21,9 @@ import { avatarImageUrl, storageImageUrl } from "@/lib/storageImage";
 
 type HistoryFilter = "all" | "verified" | "rejected" | "pending" | "needs_review";
 
+/** Lot OUT2 : qui a décidé. Les lignes d'avant le 23/12/2026 restent sans mention. */
+const decidedBy = (log: { channel?: string | null }) => (log.channel === "team" ? " par l'équipe" : log.channel === "auto" ? " automatiquement" : "");
+
 const AdminVerifications = () => {
   const [queue, setQueue] = useState<any[]>([]);
   // ?id= : met en avant la vérification de ce membre (liens depuis les signaux et l'accueil).
@@ -80,18 +83,20 @@ const AdminVerifications = () => {
   };
 
   const runIdentityAction = async (action: "approve" | "reject" | "request_resend" | "revoke" | "remind", userId: string, reason?: string) => {
-    const { error } = await supabase.functions.invoke("admin-manage-identity-verification", {
+    const { data, error } = await supabase.functions.invoke("admin-manage-identity-verification", {
       body: { action, userId, reason },
     });
 
     if (error) throw error;
+    return data as { emailed?: boolean } | null;
   };
 
   const handleRemind = async (userId: string) => {
     setBusyUserId(userId);
     try {
-      await runIdentityAction("remind", userId);
-      toast.success("Relance envoyée au membre");
+      const res = await runIdentityAction("remind", userId);
+      if (res?.emailed) toast.success("Relance envoyée par email et dans l'application");
+      else toast.warning("Relance visible dans l'application. L'email n'est pas parti.");
     } catch (error: any) {
       toast.error(error?.message || "Impossible d'envoyer la relance");
     } finally {
@@ -199,13 +204,13 @@ const AdminVerifications = () => {
   }, [historyFilter, historyPage]);
 
   const [attemptCounts, setAttemptCounts] = useState<Record<string, number>>({});
-  const [userLogs, setUserLogs] = useState<Record<string, Array<{ result: string; rejection_reason: string | null; document_type: string | null; created_at: string }>>>({});
+  const [userLogs, setUserLogs] = useState<Record<string, Array<{ result: string; rejection_reason: string | null; document_type: string | null; channel?: string | null; created_at: string }>>>({});
   useEffect(() => {
     if (!queue.length) return;
     const ids = queue.map(u => u.id);
     supabase
       .from("identity_verification_logs")
-      .select("user_id, result, rejection_reason, document_type, created_at")
+      .select("user_id, result, rejection_reason, document_type, channel, created_at" as "*")
       .in("user_id", ids)
       .order("created_at", { ascending: false })
       .then(({ data }) => {
@@ -485,8 +490,8 @@ const AdminVerifications = () => {
                         events.push({
                           ts: log.created_at,
                           label:
-                            log.result === "verified" ? "Validée par l'admin" :
-                            log.result === "rejected" ? "Refusée" :
+                            log.result === "verified" ? `Validée${decidedBy(log)}` :
+                            log.result === "rejected" ? `Refusée${decidedBy(log)}` :
                             log.result === "needs_review" ? "Mise en revue humaine" :
                             `Décision : ${log.result}`,
                           tone: log.result === "verified" ? "success" : log.result === "rejected" ? "destructive" : "warning",
@@ -522,7 +527,7 @@ const AdminVerifications = () => {
                       <Button size="sm" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => handleApprove(user.id)} title={isIncomplete ? "Dossier incomplet, validation possible sur la base des éléments fournis" : undefined}><ShieldCheck className="h-4 w-4" /> {busyUserId === user.id ? "Validation..." : "Valider"}</Button>
                       <Button size="sm" variant="destructive" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => setRejectModal({ open: true, userId: user.id, reason: "", customReason: "" })} title={isIncomplete ? "Dossier incomplet, décision possible sur la base des éléments fournis" : undefined}><ShieldX className="h-4 w-4" /> Refuser</Button>
                       <Button size="sm" variant="outline" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => handleRequestResend(user.id)}><RotateCcw className="h-4 w-4" /> {isIncomplete ? "Réinitialiser le dossier" : "Demander nouveau document"}</Button>
-                      <Button size="sm" variant="secondary" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => handleRemind(user.id)} title="Renvoyer une notification + email pour relancer le membre"><RotateCcw className="h-4 w-4" /> Relancer</Button>
+                      {isIncomplete && <Button size="sm" variant="secondary" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => handleRemind(user.id)} title="Renvoyer une notification + email pour relancer le membre"><RotateCcw className="h-4 w-4" /> Relancer</Button>}
                     </div>
                   </CardContent>
                 </Card>

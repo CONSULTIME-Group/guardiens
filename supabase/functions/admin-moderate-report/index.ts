@@ -25,10 +25,10 @@ const corsHeaders = {
 }
 
 type Action = 'warn' | 'hide' | 'suspend' | 'delete' | 'none'
-type TargetType = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question'
+type TargetType = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question' | 'outing'
 
 const VALID_ACTIONS: Action[] = ['warn', 'hide', 'suspend', 'delete', 'none']
-const VALID_TARGETS: TargetType[] = ['profile', 'listing', 'review', 'message', 'small_mission', 'mission_question']
+const VALID_TARGETS: TargetType[] = ['profile', 'listing', 'review', 'message', 'small_mission', 'mission_question', 'outing']
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -145,6 +145,13 @@ Deno.serve(async (req) => {
       if (data) { targetExists = true; ownerUserId = data.asker_id; targetLabel = 'question' }
       break
     }
+    case 'outing': {
+      // Lot OUT2 : sortie signalée.
+      const { data } = await service.from('outings')
+        .select('id, organizer_id, title').eq('id', targetId).maybeSingle()
+      if (data) { targetExists = true; ownerUserId = data.organizer_id; targetLabel = data.title ?? 'sortie' }
+      break
+    }
     case 'message': {
       const { data } = await service.from('messages')
         .select('id, sender_id, conversation_id, content').eq('id', targetId).maybeSingle()
@@ -153,7 +160,8 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (!targetExists && action !== 'delete') {
+  // Lot OUT2 : un contenu déjà parti se clôt sans mesure, et le signaleur reçoit sa réponse.
+  if (!targetExists && action !== 'none') {
     return json({ error: 'Target not found' }, 404)
   }
 
@@ -162,7 +170,7 @@ Deno.serve(async (req) => {
   // reste ouvert et l'erreur remonte à l'écran.
   const opMeta: Record<string, unknown> = { target_label: targetLabel }
 
-  const failure = await runModerationMutations(service, {
+  const failure = !targetExists ? null : await runModerationMutations(service, {
     action, targetType, targetId, adminId, now, ownerUserId, adminNote, memberMessage,
     reportReason: report.reason ?? null, opMeta,
   })
@@ -208,7 +216,7 @@ Deno.serve(async (req) => {
   const reporterEmail = report.reporter_id ? await emailOf(service, report.reporter_id) : null
   if (reporterEmail) {
     await sendTemplate('report-resolved', reporterEmail, `report-resolved-${reportId}`,
-      buildReporterEmailData(report.reason, memberMessage))
+      buildReporterEmailData(report.reason, memberMessage, targetExists ? action : 'delete', targetType))
   }
 
   return json({ success: true, action, target_type: targetType, target_id: targetId })

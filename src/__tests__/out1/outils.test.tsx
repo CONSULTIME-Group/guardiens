@@ -35,8 +35,8 @@ describe("état des outils", () => {
     expect(toolsHeadline(x)).toEqual({ lead: "3 choses attendent :", detail: "2 compétences proposées et 1 guide demandé. Le reste tourne seul, et ce qui devient urgent arrive dans la Vue d'ensemble." });
     expect(toolsHeadline(normalizeToolsSummary({ waiting: { reports: 1 } })).lead).toBe("1 chose attend :");
     expect(toolsHeadline(normalizeToolsSummary(null)).lead).toBe("Rien n'attend ici.");
-    expect(lineWaiting(line("Compétences"), x)).toBe("2 compétences proposées");
-    expect(lineWaiting(line("Avis"), normalizeToolsSummary({ waiting: { reviewsModeration: 1, reviewDisputes: 2 } }))).toBe("1 avis à relire, 2 contestations à trancher");
+    expect(lineWaiting(line("Contrôles des membres"), x)).toBe("2 compétences proposées");
+    expect(lineWaiting(line("Contrôles des membres"), normalizeToolsSummary({ waiting: { reviewsModeration: 1, reviewDisputes: 2 } }))).toBe("1 avis à relire, 2 contestations à trancher");
   });
 
   it("accords, mois et parts", () => {
@@ -44,14 +44,15 @@ describe("état des outils", () => {
     expect(sinceMonth("2025-07-12T10:00:00Z", new Date("2026-12-23T10:00:00Z"))).toBe("depuis juillet 2025");
     expect(line("Statistiques de la messagerie").state(x)).toBe("46 % avec réponse, sur 30 jours");
     expect(TOOL_GROUPS[1].intro!(x)).toMatch(/^2\s836 envoyés en 7 jours, 1 échec$/);
-    expect(line("Signalements").state(normalizeToolsSummary({ reports_done: 1 }))).toBe("rien à traiter, 1 résolu");
+    expect(line("Contrôles des membres").state(normalizeToolsSummary(null))).toBe("tout est à jour");
   });
 
   it("recherche sans accents, au pluriel, et pages rares", () => {
     const names = (q: string) => searchTools(q).groups.flatMap((g) => g.lines).map((l) => l.links[0].label);
     expect(names("campagne")).toEqual(["Envois groupés"]);
     expect(names("departement")).toEqual(["Pages villes"]);
-    expect(names("identité")).toEqual(["Pièces d'identité"]);
+    expect(names("identité")).toEqual(["Contrôles des membres"]);
+    expect(searchTools("identité").rare.map((r) => r.to)).toEqual(["/admin/verifications"]);
     expect(searchTools("légales").rare.map((r) => r.to)).toEqual(["/admin/legal"]);
     expect(names("zzz")).toEqual([]);
   });
@@ -79,8 +80,8 @@ describe("page", () => {
     rpcSpy.mockResolvedValue({ data: null, error: { message: "boom" } });
     show(<AdminTools />);
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Signalements" })).toBeTruthy();
-    expect(screen.queryByText(/rien à traiter/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Contrôles des membres" })).toBeTruthy();
+    expect(screen.queryByText(/tout est à jour/)).toBeNull();
     quiet.mockRestore();
   });
 });

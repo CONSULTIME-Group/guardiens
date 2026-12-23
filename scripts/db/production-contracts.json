@@ -3477,6 +3477,20 @@
           "sql": "SELECT position('out1b_pages_servies' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_tools_summary()','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0257_out2_controles.sql",
+      "description": "Lot OUT2 du 23/12/2026 : controles des membres, signalements ouverts, sortie moderee, competences remplacees",
+      "checks": [
+        {
+          "name": "controles_reserves_equipe",
+          "sql": "SELECT position('out2_controles' IN pg_get_functiondef('public.admin_member_checks()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_open_reports()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_member_checks()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_open_reports()','EXECUTE') AND NOT has_function_privilege('authenticated','public.moderate_outing(uuid,boolean)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_replace_competence_label(text,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "auteur_des_decisions",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='identity_verification_logs' AND column_name='channel') AS ok"
+        }
+      ]
     }
   ]
 }

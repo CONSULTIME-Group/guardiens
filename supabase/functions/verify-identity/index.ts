@@ -229,6 +229,7 @@ Rules:
     await supabaseAdmin.from("identity_verification_logs").insert({
       user_id: user.id,
       result: finalStatus,
+      channel: "auto",
       document_type: outcome.documentType,
       rejection_reason: finalStatus === "rejected" ? outcome.memberReason : outcome.reviewReason,
     });

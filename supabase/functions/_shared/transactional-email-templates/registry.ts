@@ -72,6 +72,7 @@ import { template as sitterDailyDigest } from './sitter-daily-digest.tsx'
 import { template as adminDeliveryAlert } from './admin-delivery-alert.tsx'
 import { template as adminSignalsDigest } from './admin-signals-digest.tsx'
 import { template as adminTeamAlert } from './admin-team-alert.tsx'
+import { template as memberCheckUpdate } from './member-check-update.tsx'
 import { template as outingUpdate } from './outing-update.tsx'
 import { template as outingAlert } from './outing-alert.tsx'
 import { template as contentQualityDigest } from './content-quality-digest.tsx'
@@ -205,6 +206,8 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'admin-team-alert': adminTeamAlert,
   // Lot SORT3 : suivi d'une sortie (inscription, changement, annulation, rappel).
   'outing-update': outingUpdate,
+  // Lot OUT2 : décision ou demande sur un dossier du membre.
+  'member-check-update': memberCheckUpdate,
   // Lot SORT4 : alerte « nouvelle sortie ».
   'outing-alert': outingAlert,
   'content-quality-digest': contentQualityDigest,

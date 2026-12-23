@@ -166,6 +166,7 @@ import { Route as AdminAdminBreedsIndexRouteImport } from './routes/_admin/admin
 import { Route as AdminAdminBuildInfoIndexRouteImport } from './routes/_admin/admin/build-info/index'
 import { Route as AdminAdminCityPagesIndexRouteImport } from './routes/_admin/admin/city-pages/index'
 import { Route as AdminAdminContactMessagesIndexRouteImport } from './routes/_admin/admin/contact-messages/index'
+import { Route as AdminAdminControlesIndexRouteImport } from './routes/_admin/admin/controles/index'
 import { Route as AdminAdminDemandesSuppressionIndexRouteImport } from './routes/_admin/admin/demandes-suppression/index'
 import { Route as AdminAdminDepartmentsIndexRouteImport } from './routes/_admin/admin/departments/index'
 import { Route as AdminAdminDiagnosticsIndexRouteImport } from './routes/_admin/admin/diagnostics/index'
@@ -1033,6 +1034,12 @@ const AdminAdminContactMessagesIndexRoute =
     path: '/admin/contact-messages/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminControlesIndexRoute =
+  AdminAdminControlesIndexRouteImport.update({
+    id: '/admin/controles/',
+    path: '/admin/controles/',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminAdminDemandesSuppressionIndexRoute =
   AdminAdminDemandesSuppressionIndexRouteImport.update({
     id: '/admin/demandes-suppression/',
@@ -1478,6 +1485,7 @@ export interface FileRoutesByFullPath {
   '/admin/build-info/': typeof AdminAdminBuildInfoIndexRoute
   '/admin/city-pages/': typeof AdminAdminCityPagesIndexRoute
   '/admin/contact-messages/': typeof AdminAdminContactMessagesIndexRoute
+  '/admin/controles/': typeof AdminAdminControlesIndexRoute
   '/admin/demandes-suppression/': typeof AdminAdminDemandesSuppressionIndexRoute
   '/admin/departments/': typeof AdminAdminDepartmentsIndexRoute
   '/admin/diagnostics/': typeof AdminAdminDiagnosticsIndexRoute
@@ -1687,6 +1695,7 @@ export interface FileRoutesByTo {
   '/admin/build-info': typeof AdminAdminBuildInfoIndexRoute
   '/admin/city-pages': typeof AdminAdminCityPagesIndexRoute
   '/admin/contact-messages': typeof AdminAdminContactMessagesIndexRoute
+  '/admin/controles': typeof AdminAdminControlesIndexRoute
   '/admin/demandes-suppression': typeof AdminAdminDemandesSuppressionIndexRoute
   '/admin/departments': typeof AdminAdminDepartmentsIndexRoute
   '/admin/diagnostics': typeof AdminAdminDiagnosticsIndexRoute
@@ -1899,6 +1908,7 @@ export interface FileRoutesById {
   '/_admin/admin/build-info/': typeof AdminAdminBuildInfoIndexRoute
   '/_admin/admin/city-pages/': typeof AdminAdminCityPagesIndexRoute
   '/_admin/admin/contact-messages/': typeof AdminAdminContactMessagesIndexRoute
+  '/_admin/admin/controles/': typeof AdminAdminControlesIndexRoute
   '/_admin/admin/demandes-suppression/': typeof AdminAdminDemandesSuppressionIndexRoute
   '/_admin/admin/departments/': typeof AdminAdminDepartmentsIndexRoute
   '/_admin/admin/diagnostics/': typeof AdminAdminDiagnosticsIndexRoute
@@ -2110,6 +2120,7 @@ export interface FileRouteTypes {
     | '/admin/build-info/'
     | '/admin/city-pages/'
     | '/admin/contact-messages/'
+    | '/admin/controles/'
     | '/admin/demandes-suppression/'
     | '/admin/departments/'
     | '/admin/diagnostics/'
@@ -2319,6 +2330,7 @@ export interface FileRouteTypes {
     | '/admin/build-info'
     | '/admin/city-pages'
     | '/admin/contact-messages'
+    | '/admin/controles'
     | '/admin/demandes-suppression'
     | '/admin/departments'
     | '/admin/diagnostics'
@@ -2530,6 +2542,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/build-info/'
     | '/_admin/admin/city-pages/'
     | '/_admin/admin/contact-messages/'
+    | '/_admin/admin/controles/'
     | '/_admin/admin/demandes-suppression/'
     | '/_admin/admin/departments/'
     | '/_admin/admin/diagnostics/'
@@ -3828,6 +3841,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminContactMessagesIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/controles/': {
+      id: '/_admin/admin/controles/'
+      path: '/admin/controles'
+      fullPath: '/admin/controles/'
+      preLoaderRoute: typeof AdminAdminControlesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/demandes-suppression/': {
       id: '/_admin/admin/demandes-suppression/'
       path: '/admin/demandes-suppression'
@@ -4209,6 +4229,7 @@ interface AdminRouteChildren {
   AdminAdminBuildInfoIndexRoute: typeof AdminAdminBuildInfoIndexRoute
   AdminAdminCityPagesIndexRoute: typeof AdminAdminCityPagesIndexRoute
   AdminAdminContactMessagesIndexRoute: typeof AdminAdminContactMessagesIndexRoute
+  AdminAdminControlesIndexRoute: typeof AdminAdminControlesIndexRoute
   AdminAdminDemandesSuppressionIndexRoute: typeof AdminAdminDemandesSuppressionIndexRoute
   AdminAdminDepartmentsIndexRoute: typeof AdminAdminDepartmentsIndexRoute
   AdminAdminDiagnosticsIndexRoute: typeof AdminAdminDiagnosticsIndexRoute
@@ -4260,6 +4281,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminBuildInfoIndexRoute: AdminAdminBuildInfoIndexRoute,
   AdminAdminCityPagesIndexRoute: AdminAdminCityPagesIndexRoute,
   AdminAdminContactMessagesIndexRoute: AdminAdminContactMessagesIndexRoute,
+  AdminAdminControlesIndexRoute: AdminAdminControlesIndexRoute,
   AdminAdminDemandesSuppressionIndexRoute:
     AdminAdminDemandesSuppressionIndexRoute,
   AdminAdminDepartmentsIndexRoute: AdminAdminDepartmentsIndexRoute,

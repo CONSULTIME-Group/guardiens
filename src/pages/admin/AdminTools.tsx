@@ -45,8 +45,8 @@ const Panel = ({ group, summary, order }: { group: ToolGroup; summary?: ToolsSum
 );
 
 const Rare = ({ links }: { links: ToolLink[] }) => (
-  <section className={PANEL} aria-label="Pages rares">
-    <h2 className="font-heading text-xl font-semibold text-foreground sm:text-[22px]">Pages rares</h2>
+  <section className={PANEL} aria-label="Pages trouvées">
+    <h2 className="font-heading text-xl font-semibold text-foreground sm:text-[22px]">Pages trouvées</h2>
     <ul className="mt-3 divide-y divide-border border-t border-border">
       {links.map((l) => <li key={l.to} className="flex min-h-14 items-center text-[17px]"><Link to={l.to} className={LINK}>{l.label}</Link></li>)}
     </ul>

@@ -15,7 +15,7 @@
 import { RECOURSE_LINES } from './moderation-rules.ts'
 
 export type ModerationAction = 'warn' | 'hide' | 'suspend' | 'delete' | 'terminate'
-export type ModerationTarget = 'profile' | 'listing' | 'review' | 'message' | 'small_mission'
+export type ModerationTarget = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question' | 'outing'
 export type ModerationOrigin = 'report' | 'initiative'
 export type ModerationAutomation = 'none' | 'detection' | 'decision'
 
@@ -67,6 +67,8 @@ const ABOUT: Record<ModerationTarget, string> = {
   review: 'votre avis',
   message: 'un de vos messages',
   small_mission: "votre demande d'entraide",
+  mission_question: "votre question sur un besoin d'entraide",
+  outing: 'votre sortie',
 }
 
 export function moderationDecisionLine(action?: ModerationAction, target?: ModerationTarget): string {
@@ -77,6 +79,8 @@ export function moderationDecisionLine(action?: ModerationAction, target?: Moder
     review: 'Votre avis a été masqué par la modération.',
     message: 'Un de vos messages a été masqué par la modération.',
     small_mission: "Votre demande d'entraide a été masquée par la modération.",
+    mission_question: "Votre question sur un besoin d'entraide a été masquée par la modération.",
+    outing: 'Votre sortie a été masquée par la modération.',
   }
   const deleted: Record<ModerationTarget, string> = {
     profile: 'Votre profil a été retiré par la modération.',
@@ -84,6 +88,8 @@ export function moderationDecisionLine(action?: ModerationAction, target?: Moder
     review: 'Votre avis a été supprimé par la modération.',
     message: 'Un de vos messages a été supprimé par la modération.',
     small_mission: "Votre demande d'entraide a été supprimée par la modération.",
+    mission_question: "Votre question sur un besoin d'entraide a été supprimée par la modération.",
+    outing: 'Votre sortie a été supprimée par la modération.',
   }
   switch (action) {
     case 'hide': return hidden[t]

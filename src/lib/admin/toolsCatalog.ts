@@ -74,12 +74,12 @@ export const TOOL_GROUPS: ToolGroup[] = [
   {
     title: "Membres à vérifier",
     lines: [
-      { links: [{ to: "/admin/reports", label: "Signalements" }], waits: ["reports"], state: (x) => `rien à traiter, ${fr(x.reports_done)} résolu${s(x.reports_done)}`, words: "modération plainte" },
-      { links: [{ to: "/admin/verifications", label: "Pièces d'identité" }], waits: ["verifications"], state: (x) => `rien à relire, ${fr(x.verified)} validée${s(x.verified)}`, words: "vérifications id carte selfie" },
-      { links: [{ to: "/admin/reviews", label: "Avis" }, { to: "/admin/review-disputes", label: "Contestations" }], waits: ["reviewsModeration", "reviewDisputes"], state: (x) => `rien à traiter, ${fr(x.reviews)} avis publiés`, words: "notes étoiles litige" },
-      { links: [{ to: "/admin/experiences", label: "Expériences" }], waits: ["experiences"], state: (x) => `rien à vérifier, ${fr(x.experiences)} validée${s(x.experiences)}`, words: "gardes ailleurs captures" },
-      { links: [{ to: "/admin/skills", label: "Compétences" }], waits: ["skills"], state: (x) => `rien à relire, ${fr(x.skills)} au référentiel`, words: "savoir-faire" },
-      { links: [{ to: "/admin/demandes-suppression", label: "Demandes RGPD" }], waits: ["deletionRequests"], state: (x) => `rien en attente, ${fr(x.deletions_done)} traitée${s(x.deletions_done)}`, words: "suppression de compte données" },
+      {
+        links: [{ to: "/admin/controles", label: "Contrôles des membres" }],
+        waits: ["reports", "verifications", "reviewsModeration", "reviewDisputes", "experiences", "skills", "deletionRequests"],
+        state: () => "tout est à jour",
+        words: "signalements pièces d'identité avis contestations expériences compétences demandes rgpd suppression modération",
+      },
     ],
   },
   {
@@ -124,6 +124,18 @@ export const TOOL_GROUPS: ToolGroup[] = [
   },
 ];
 
+/** Lot OUT2 : les historiques ouverts depuis « Contrôles des membres », trouvés aussi par la recherche. */
+export const CHECK_PAGES: (ToolLink & { words?: string })[] = [
+  { to: "/admin/reports", label: "Signalements", words: "modération plainte" },
+  { to: "/admin/verifications", label: "Pièces d'identité", words: "vérifications id carte selfie" },
+  { to: "/admin/reviews", label: "Avis", words: "notes étoiles litige" },
+  { to: "/admin/review-disputes", label: "Contestations", words: "avis litige" },
+  { to: "/admin/experiences", label: "Expériences", words: "gardes ailleurs captures" },
+  { to: "/admin/skills", label: "Compétences", words: "savoir-faire" },
+  { to: "/admin/demandes-suppression", label: "Demandes RGPD", words: "suppression de compte données" },
+];
+export const isCheckPath = (pathname: string): boolean => CHECK_PAGES.some((t) => pathname.replace(/\/+$/, "") === t.to);
+
 /** Pages rares : trouvées par la recherche, sans ligne à l'écran. */
 export const RARE_TOOLS: (ToolLink & { words?: string })[] = [
   { to: "/admin/legal", label: "Pages légales", words: "cgu cgs confidentialité mentions" },
@@ -133,7 +145,7 @@ export const RARE_TOOLS: (ToolLink & { words?: string })[] = [
   { to: "/admin/hero-weights", label: "Poids des hero", words: "photo accueil" },
 ];
 
-export const toolLinks = (): ToolLink[] => [...TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links), ...RARE_TOOLS];
+export const toolLinks = (): ToolLink[] => [...TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links), ...CHECK_PAGES, ...RARE_TOOLS];
 
 /** La page courante est-elle un outil ? (allume « Outils » dans le menu, ajoute le lien de retour) */
 export function isToolPath(pathname: string): boolean {
@@ -171,6 +183,6 @@ export function searchTools(query: string): { groups: ToolGroup[]; rare: ToolLin
     groups: TOOL_GROUPS.map((g) => ({
       ...g, lines: g.lines.filter((l) => matches(query, [g.title, ...l.links.map((k) => k.label), l.words ?? ""].join(" "))),
     })).filter((g) => g.lines.length > 0),
-    rare: RARE_TOOLS.filter((t) => matches(query, `${t.label} ${t.words ?? ""}`)),
+    rare: [...CHECK_PAGES, ...RARE_TOOLS].filter((t) => matches(query, `${t.label} ${t.words ?? ""}`)),
   };
 }

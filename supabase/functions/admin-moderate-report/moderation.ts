@@ -1,8 +1,10 @@
 // Lot A9 : mutations de modération vérifiées une par une.
 // Module sans dépendance Deno, testé sous Vitest avec un client factice.
 
+import { reportOutcome } from '../_shared/report-resolved-copy.ts'
+
 export type Action = 'warn' | 'hide' | 'suspend' | 'delete' | 'none'
-export type TargetType = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question'
+export type TargetType = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question' | 'outing'
 
 /** Valeur acceptée par le trigger validate_review_fields pour un avis masqué. */
 export const REVIEW_HIDDEN_STATUS = 'refuse'
@@ -36,6 +38,14 @@ async function check(label: string, p: PromiseLike<Res>): Promise<string | null>
 /** Renvoie null si tout est appliqué, sinon le libellé du premier échec. */
 export async function runModerationMutations(service: any, i: MutationInput): Promise<string | null> {
   const { action, targetType, targetId, adminId, now } = i
+  // Lot OUT2 : une sortie passe par la base, qui prévient les inscrits. Deux signalements
+  // la masquent d'office : « rien à reprocher » ou un avertissement la remettent en ligne.
+  if (targetType === 'outing') {
+    const hidden = action === 'hide' || action === 'delete' || action === 'suspend'
+    const failure = await check(hidden ? 'masquage de la sortie' : 'remise en ligne de la sortie',
+      service.rpc('moderate_outing', { p_outing: targetId, p_hidden: hidden }))
+    if (failure || action !== 'suspend') return failure
+  }
   if (action === 'none') return null
 
   if (action === 'hide') {
@@ -161,7 +171,8 @@ export function buildModerationEmailData(
 /**
  * Données du gabarit report-resolved : jamais la note interne, ni le message
  * rédigé pour la personne signalée (il lui est destiné, pas au signaleur).
+ * Lot OUT2 : la suite donnée est dite (CGU 14.4).
  */
-export function buildReporterEmailData(reason: string | null, _memberMessage?: string | null) {
-  return { reason: reason ?? undefined, status: 'resolved' }
+export function buildReporterEmailData(reason: string | null, _memberMessage?: string | null, action?: Action, targetType?: TargetType) {
+  return { reason: reason ?? undefined, status: 'resolved', outcome: action ? reportOutcome(action, targetType) : undefined }
 }
