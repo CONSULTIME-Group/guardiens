@@ -84,10 +84,15 @@ Deno.serve(async (req) => {
       }
     }
 
-    await run.finish(failed > 0 ? "partial" : "success", {
+    // Lot IDN1 : le nom écrit par le membre et le nom lu partent au même terme.
+    const { data: namesErased, error: namesErr } = await service.rpc("purge_identity_checks", { _retention_days: RETENTION_DAYS });
+    if (namesErr) failures.push({ path: "identity_checks", error: namesErr.message });
+
+    await run.finish(failed > 0 || namesErr ? "partial" : "success", {
       candidates: rows.length,
       removed,
       failed,
+      names_erased: namesErased ?? 0,
       users_touched: users_touched.size,
       retention_days: RETENTION_DAYS,
     });

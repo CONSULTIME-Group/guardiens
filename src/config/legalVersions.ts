@@ -33,6 +33,8 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   // Lot RGPD1 (08/12/2026) : article 3 bis « Ce qui est visible publiquement »,
   // information et protection renforcée (dates exactes réservées aux membres), effet immédiat.
   { document: "privacy", version: "7", publishedOn: "2026-12-08", effectiveOn: "2026-12-08", requiresReaccept: false },
+  // Lot IDN1 (23/12/2026) : nom de la pièce comparé à celui du compte, plus aucun refus automatique, effet immédiat.
+  { document: "privacy", version: "8", publishedOn: "2026-12-23", effectiveOn: "2026-12-23", requiresReaccept: false },
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

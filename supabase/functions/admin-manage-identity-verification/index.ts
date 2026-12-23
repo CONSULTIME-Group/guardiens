@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
 
       const email = await getUserEmail(userId);
       // Lot Y1 (P4-02) : au plus un email de refus par membre et par 24 heures,
-      // refus automatique compris (_shared/identity-review.ts).
+      // y compris après un nouvel envoi (_shared/identity-review.ts).
       const emailAllowed = email ? await identityRejectionEmailAllowed(adminClient, email) : false;
 
       await Promise.allSettled([
@@ -209,6 +209,9 @@ Deno.serve(async (req) => {
       if (profile.identity_selfie_url) {
         await adminClient.storage.from("identity-documents").remove([profile.identity_selfie_url]);
       }
+
+      // Lot IDN1 : les noms lus partent avec la pièce.
+      await adminClient.from("identity_checks").delete().eq("user_id", userId);
 
       const { error } = await adminClient
         .from("profiles")
