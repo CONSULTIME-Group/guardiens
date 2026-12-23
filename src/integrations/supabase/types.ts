@@ -1177,6 +1177,46 @@ export type Database = {
           },
         ]
       }
+      alma_answer_reviews: {
+        Row: {
+          admin_id: string | null
+          conversation_id: string
+          correction_id: string | null
+          reviewed_at: string
+          verdict: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          conversation_id: string
+          correction_id?: string | null
+          reviewed_at?: string
+          verdict: string
+        }
+        Update: {
+          admin_id?: string | null
+          conversation_id?: string
+          correction_id?: string | null
+          reviewed_at?: string
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alma_answer_reviews_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: true
+            referencedRelation: "alma_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alma_answer_reviews_correction_id_fkey"
+            columns: ["correction_id"]
+            isOneToOne: false
+            referencedRelation: "alma_corrections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alma_conversations: {
         Row: {
           active_role: string
@@ -1232,6 +1272,43 @@ export type Database = {
           sources_count?: number | null
           surface?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      alma_corrections: {
+        Row: {
+          active: boolean
+          answer: string
+          created_at: string
+          created_by: string | null
+          id: string
+          path: string | null
+          question: string
+          triggers: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          answer: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          path?: string | null
+          question: string
+          triggers?: string[]
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          answer?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          path?: string | null
+          question?: string
+          triggers?: string[]
+          updated_at?: string
         }
         Relationships: []
       }
@@ -13839,6 +13916,7 @@ export type Database = {
           register: string
         }[]
       }
+      admin_alma_board: { Args: { p_days?: number }; Returns: Json }
       admin_alma_matching_diagnosis: {
         Args: {
           p_context?: Json
@@ -14334,6 +14412,21 @@ export type Database = {
       admin_release_projet: {
         Args: { _mission_id: string }
         Returns: undefined
+      }
+      admin_review_alma_answer: {
+        Args: { p_conversation: string; p_verdict: string }
+        Returns: undefined
+      }
+      admin_save_alma_correction: {
+        Args: {
+          p_active: boolean
+          p_answer: string
+          p_correction?: string
+          p_path: string
+          p_question: string
+          p_triggers: string[]
+        }
+        Returns: string
       }
       admin_send_message_to_user: {
         Args: { p_content: string; p_target_user_id: string }
