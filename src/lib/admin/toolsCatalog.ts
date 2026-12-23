@@ -75,7 +75,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     title: "Membres à vérifier",
     lines: [
       { links: [{ to: "/admin/reports", label: "Signalements" }], waits: ["reports"], state: (x) => `rien à traiter, ${fr(x.reports_done)} résolu${s(x.reports_done)}`, words: "modération plainte" },
-      { links: [{ to: "/admin/verifications", label: "Pièces d'identité" }], waits: ["verifications"], state: (x) => `rien à relire, ${fr(x.verified)} vérifiée${s(x.verified)}`, words: "vérifications id carte selfie" },
+      { links: [{ to: "/admin/verifications", label: "Pièces d'identité" }], waits: ["verifications"], state: (x) => `rien à relire, ${fr(x.verified)} validée${s(x.verified)}`, words: "vérifications id carte selfie" },
       { links: [{ to: "/admin/reviews", label: "Avis" }, { to: "/admin/review-disputes", label: "Contestations" }], waits: ["reviewsModeration", "reviewDisputes"], state: (x) => `rien à traiter, ${fr(x.reviews)} avis publiés`, words: "notes étoiles litige" },
       { links: [{ to: "/admin/experiences", label: "Expériences" }], waits: ["experiences"], state: (x) => `rien à vérifier, ${fr(x.experiences)} validée${s(x.experiences)}`, words: "gardes ailleurs captures" },
       { links: [{ to: "/admin/skills", label: "Compétences" }], waits: ["skills"], state: (x) => `rien à relire, ${fr(x.skills)} au référentiel`, words: "savoir-faire" },
