@@ -182,7 +182,7 @@ export default function AdminMassEmailsStats() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Stats campagnes" description="Envoyés, clics uniques, missions créées, taux de clic et de conversion par campagne." />
+      <AdminPageHeader title="Résultats des envois" description="Envoyés, clics uniques, missions créées, taux de clic et de conversion par campagne." />
       <div className="flex items-center justify-end gap-4 flex-wrap">
         <div className="flex items-center gap-2">
           <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>

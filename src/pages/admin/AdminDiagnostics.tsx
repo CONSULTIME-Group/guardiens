@@ -202,7 +202,7 @@ const AdminDiagnostics = () => {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Diagnostic"
+        title="Vitesse et version en ligne"
         description="Candidatures lisibles par votre compte administrateur, avec les outils techniques de mise en ligne."
         actions={<>
           <Button asChild variant="ghost" size="sm"><Link to="/admin/build-info">Version en ligne</Link></Button>

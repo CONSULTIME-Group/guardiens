@@ -28,50 +28,31 @@ vi.mock("@/hooks/useHeroWeights", () => ({
 vi.mock("@/components/seo/Head", () => ({ default: () => null }));
 
 import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
+import { RARE_TOOLS, TOOL_GROUPS, toolLinks } from "@/lib/admin/toolsCatalog";
 import { useWorkList } from "@/hooks/useWorkList";
 import { PRICING_IS_ACTIVE } from "@/config/pricing";
 import AdminHeroWeights from "@/pages/AdminHeroWeights";
 
 const read = (p: string) => readFileSync(p, "utf8");
-const items = adminNavGroups_export.flatMap((g) => g.items);
+const items = [...adminNavGroups_export.flatMap((g) => g.items), ...toolLinks()];
 
-describe("menu : groupe EMAILS", () => {
-  it("5 entrées dans l'ordre", () => {
-    const g = adminNavGroups_export.find((x) => x.label === "EMAILS")!;
-    expect(g.items.map((i) => i.label)).toEqual([
-      "Santé email", "Emails transactionnels", "Nurturing", "Envois groupés", "Stats campagnes",
+describe("outils : groupe Emails", () => {
+  it("quatre lignes dans l'ordre, dans un seul groupe", () => {
+    const g = TOOL_GROUPS.find((x) => x.title === "Emails")!;
+    expect(g.lines.map((l) => l.links.map((k) => k.label))).toEqual([
+      ["Envois groupés", "Résultats des envois"], ["Emails automatiques"], ["Modèles et tests"], ["État des envois"],
     ]);
-    for (const other of adminNavGroups_export.filter((x) => x.label !== "EMAILS")) {
-      for (const l of ["Santé email", "Emails transactionnels", "Nurturing", "Envois groupés", "Stats campagnes"]) {
-        expect(other.items.map((i) => i.label)).not.toContain(l);
-      }
-    }
-    const week = adminNavGroups_export.find((x) => x.label === "CHAQUE SEMAINE")!;
-    expect(week.items.map((i) => i.label)).toEqual(["Trafic", "Alma"]); // lot PIL1 : le pilotage est un onglet d'Entraide & sorties
   });
 
-  it("Poids des hero hors menu, route gardée (lot ADM14, décision 1)", () => {
-    expect(items.map((i) => i.to)).not.toContain("/admin/hero-weights");
+  it("Poids des hero : page rare, trouvée par la recherche, route gardée", () => {
+    expect(TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links).map((i) => i.to)).not.toContain("/admin/hero-weights");
+    expect(RARE_TOOLS.map((i) => i.to)).toContain("/admin/hero-weights");
     expect(legacyAppSource()).toContain('path="/admin/hero-weights"');
   });
 
   it("Abonnements absent quand PRICING_IS_ACTIVE vaut false", () => {
     expect(PRICING_IS_ACTIVE).toBe(false);
     expect(items.map((i) => i.label)).not.toContain("Abonnements");
-  });
-
-  it("/admin/envois-groupes/stats : seul « Stats campagnes » actif (desktop et mobile)", () => {
-    const navMatch = (to: string, pathname: string, end?: boolean) => {
-      const p = to.split("?")[0];
-      return pathname === p || (!end && pathname.startsWith(p + "/"));
-    };
-    const actives = items
-      .filter((it) => navMatch(it.to, "/admin/envois-groupes/stats", it.end))
-      .map((i) => i.label);
-    expect(actives).toEqual(["Stats campagnes"]);
-    // Le menu mobile passe end au même NavLink.
-    const layout = read("src/components/admin/AdminLayout.tsx");
-    expect(layout).toContain("end={item.end}");
   });
 });
 

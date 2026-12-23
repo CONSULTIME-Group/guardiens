@@ -314,7 +314,7 @@ const AdminVerifications = () => {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Vérifications ID" description="Pièces d'identité envoyées par les membres, à valider ou refuser." />
+      <AdminPageHeader title="Pièces d'identité" description="Pièces envoyées par les membres, à valider ou refuser." />
 
       {/* Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

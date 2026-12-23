@@ -56,7 +56,8 @@ vi.mock("@/lib/admin/readError", async (orig) => ({ ...(await orig<Record<string
 vi.mock("@/components/PageMeta", () => ({ default: () => null }));
 vi.mock("sonner", () => ({ toast: { success: (...a: unknown[]) => toastSuccess(...a), error: vi.fn() } }));
 
-import { AdminSidebar, adminNavGroups_export, isToolPath } from "@/components/admin/AdminSidebar";
+import { AdminSidebar, adminNavGroups_export, } from "@/components/admin/AdminSidebar";
+import { isToolPath, toolLinks } from "@/lib/admin/toolsCatalog";
 import { AdminLayout, resolveAdminTitle } from "@/components/admin/AdminLayout";
 import { workListBadgeText, workListBadgeLabel } from "@/hooks/useWorkList";
 import { markAdminNewsSeen, newsKeyForPath, readNewsSince, NEWS_DEFAULT_WINDOW_MS } from "@/hooks/useAdminNews";
@@ -151,16 +152,13 @@ describe("pastille unique = longueur de la liste", () => {
 });
 
 describe("menu", () => {
-  const daily = adminNavGroups_export.filter((g) => !g.tool);
-  const tools = adminNavGroups_export.filter((g) => g.tool);
   const all = adminNavGroups_export.flatMap((g) => g.items);
 
-  it("Vue d'ensemble, Annonces, Entraide, Utilisateurs, puis Chaque semaine, puis Outils sans pastille", () => {
-    expect(daily.map((g) => g.label)).toEqual(["AU QUOTIDIEN", "CHAQUE SEMAINE"]);
-    expect(daily[0].items.map((i) => i.label)).toEqual(["Vue d'ensemble", "Annonces", "Entraide & sorties", "Utilisateurs", "Messages contact", "Erreurs"]); // lot ADM20, BAL2
-    expect(daily[1].items.map((i) => i.label)).toEqual(["Trafic", "Alma"]); // lot ADM20 : Affinité aux outils
+  it("Vue d'ensemble, Annonces, Gardes, Entraide, Utilisateurs, puis Chaque semaine avec Outils (lot OUT1)", () => {
+    expect(adminNavGroups_export.map((g) => g.label)).toEqual(["AU QUOTIDIEN", "CHAQUE SEMAINE"]);
+    expect(adminNavGroups_export[0].items.map((i) => i.label)).toEqual(["Vue d'ensemble", "Annonces", "Gardes", "Entraide & sorties", "Utilisateurs", "Messages contact", "Erreurs"]);
+    expect(adminNavGroups_export[1].items.map((i) => i.label)).toEqual(["Trafic", "Alma", "Enquête", "Outils"]);
     expect(all.filter((i) => i.workList).map((i) => i.to)).toEqual(["/admin"]);
-    for (const g of tools) for (const i of g.items) expect(i.workList, i.label).toBeFalsy();
   });
 
   it("Projets, Demandes d'analyse et Poids des hero hors menu, routes gardées", () => {
@@ -178,21 +176,19 @@ describe("menu", () => {
     expect(resolveAdminTitle("/admin/hero-weights")).toBe("Poids des hero");
   });
 
-  it("Outils s'ouvre seul sur une page d'outil ; Annonces et Entraide restent au quotidien", () => {
+  it("Outils est allumé sur une page d'outil ; Annonces et Entraide restent au quotidien", () => {
     expect(isToolPath("/admin/small-missions")).toBe(false);
     expect(isToolPath("/admin/listings")).toBe(false);
     expect(isToolPath("/admin/reports")).toBe(true);
     expect(isToolPath("/admin/traffic")).toBe(false);
   });
 
-  it("mode replié : une seule icône Outils, qui déplie le menu sur les outils", async () => {
+  it("mode replié : une icône Outils, qui mène à la page", async () => {
     localStorage.setItem("admin.sidebar.collapsed", "1");
     rpcSpy.mockResolvedValue({ data: RAW, error: null });
     wrap(<AdminSidebar />);
-    const icon = screen.getByTestId("admin-tools-collapsed");
-    expect(screen.queryByText("Santé email")).toBeNull();
-    fireEvent.click(icon);
-    expect(await screen.findByText("Santé email")).toBeTruthy();
+    expect((await screen.findByLabelText("Outils")).getAttribute("href")).toBe("/admin/outils");
+    expect(toolLinks().map((l) => l.to)).toContain("/admin/emails");
   });
 });
 

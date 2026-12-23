@@ -125,7 +125,7 @@ export default function AdminPrerender() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <AdminPageHeader title="Instantanés des pages" breadcrumb={[{ label: "Diagnostic", to: "/admin/diagnostics" }]} description="Demandes de mise à jour des instantanés servis aux moteurs de recherche." />
+      <AdminPageHeader title="Instantanés des pages" breadcrumb={[{ label: "Vitesse et version en ligne", to: "/admin/diagnostics" }]} description="Demandes de mise à jour des instantanés servis aux moteurs de recherche." />
       <p className="text-sm text-muted-foreground mb-6">
         Les pages sélectionnées rejoignent la file de rafraîchissement. Le traitement
         passe toutes les 15 minutes, selon le nombre de demandes et le budget disponible.

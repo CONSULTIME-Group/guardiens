@@ -1,21 +1,17 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate, useLocation } from "@/lib/router-compat";
 import {
-  ClipboardList,
-  LayoutDashboard, Users, Megaphone, CalendarCheck, Star, Flag,
-  ShieldCheck, Mail, FileText, LogOut, ArrowLeft, MapPin, HelpCircle,
-  Compass, Handshake, CreditCard, MessageSquare, ScrollText, Settings,
-  Lightbulb, AlertTriangle, Bug, Stethoscope, Sprout, BarChart3, Send,
-  Sparkles, UserX, HeartHandshake, Building2, Award, MailCheck, Inbox, PawPrint, Scale,
-  ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
-  Map as MapIcon, Wrench,
+  ArrowLeft, BarChart3, Bug, CalendarCheck, ChevronLeft, ChevronRight, ClipboardList, Handshake,
+  LayoutDashboard, LogOut, Mail, Megaphone, Sparkles, Users, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkList, workListBadgeLabel, workListBadgeText } from "@/hooks/useWorkList";
 import { AdminBadgePill, AdminNewsPill } from "./AdminBadgePill";
 import { newsLabel, newsText, useAdminNews, type AdminNewsKey, type AdminNews } from "@/hooks/useAdminNews";
-import { PRICING_IS_ACTIVE } from "@/config/pricing";
+import { isToolPath } from "@/lib/admin/toolsCatalog";
+
+export const TOOLS_PATH = "/admin/outils";
 
 export interface NavItem {
   to: string;
@@ -31,18 +27,13 @@ export interface NavItem {
 export interface NavGroup {
   label: string;
   items: NavItem[];
-  /** Lot ADM4 : groupe rangé sous « Outils », replié par défaut. */
-  tool?: boolean;
 }
 
-// Lot ADM14 (lot 3 du plan de l'arène admin du 09/11/2026, décision 1 validée
-// par Jérémie) : une seule pastille rouge, sur la vue d'ensemble, égale au
-// nombre de choses à faire ; Annonces et Entraide restent au quotidien avec un
-// compteur gris des nouveautés (pas une tâche) ; « Chaque semaine » pour les
-// écrans qu'on lit sans file d'attente ; le reste rangé sous « Outils »,
-// replié, sans pastille. Projets, Demandes d'analyse et Poids des hero quittent le menu,
-// leurs routes restent (Projets est un onglet d'Entraide, les demandes
-// d'analyse entrent dans la liste quand il y en a une).
+// Lot ADM14 : une seule pastille rouge, sur la vue d'ensemble, égale au nombre
+// de choses à faire ; compteur gris des nouveautés sur Annonces et Entraide ;
+// « Chaque semaine » pour les écrans qu'on lit sans file d'attente.
+// Lot OUT1 (23/12/2026) : tout le reste tient dans la page /admin/outils
+// (src/lib/admin/toolsCatalog.ts), une seule entrée, allumée sur chaque page d'outil.
 const adminNavGroups: NavGroup[] = [
   {
     label: "AU QUOTIDIEN",
@@ -50,6 +41,8 @@ const adminNavGroups: NavGroup[] = [
       { to: "/admin", icon: LayoutDashboard, label: "Vue d'ensemble", end: true, workList: true },
       // Annonces et Entraide : les annonces du site, lues chaque jour (Jérémie, 09/11/2026).
       { to: "/admin/listings", icon: Megaphone, label: "Annonces", news: "listings" },
+      // Lot OUT1 : l'outil le plus ouvert (12 fois en 30 jours) passe au quotidien.
+      { to: "/admin/sits-management", icon: CalendarCheck, label: "Gardes" },
       { to: "/admin/small-missions", icon: Handshake, label: "Entraide & sorties", news: "entraide" },
       { to: "/admin/users", icon: Users, label: "Utilisateurs" },
       // Lot ADM20 : ouverts presque chaque jour (25 et 15 vues en 14 jours, audit du 11/11/2026).
@@ -62,83 +55,18 @@ const adminNavGroups: NavGroup[] = [
     items: [
       { to: "/admin/traffic", icon: BarChart3, label: "Trafic" },
       { to: "/admin/alma", icon: Sparkles, label: "Alma" },
-    ],
-  },
-  {
-    label: "MEMBRES ET GARDES",
-    tool: true,
-    items: [
-      { to: "/admin/sits-management", icon: CalendarCheck, label: "Gardes" },
-      { to: "/admin/reports", icon: Flag, label: "Signalements" },
-      { to: "/admin/verifications", icon: ShieldCheck, label: "Vérifications ID" },
-      { to: "/admin/reviews", icon: Star, label: "Avis" },
-      { to: "/admin/review-disputes", icon: AlertTriangle, label: "Contestations" },
-      { to: "/admin/demandes-suppression", icon: UserX, label: "Demandes RGPD" },
-    ],
-  },
-  {
-    label: "COMMUNAUTÉ",
-    tool: true,
-    items: [
       // Lot ENQ4 : résultats de l'enquête des premiers membres, jusqu'à leur publication.
       { to: "/admin/enquete", icon: ClipboardList, label: "Enquête" },
-      { to: "/admin/associations", icon: Building2, label: "Associations" },
-      { to: "/admin/experiences", icon: Award, label: "Expériences" },
-      { to: "/admin/skills", icon: Lightbulb, label: "Compétences" },
-      { to: "/admin/messages", icon: MessageSquare, label: "Messagerie" },
-    ],
-  },
-  {
-    label: "EMAILS",
-    tool: true,
-    items: [
-      { to: "/admin/emails", icon: MailCheck, label: "Santé email" },
-      { to: "/admin/emails-transactionnels", icon: Inbox, label: "Emails transactionnels" },
-      { to: "/admin/nurturing", icon: Sprout, label: "Nurturing" },
-      // end : « Envois groupés » n'est pas actif sur la sous-page des stats.
-      { to: "/admin/envois-groupes", icon: Send, label: "Envois groupés", end: true },
-      { to: "/admin/envois-groupes/stats", icon: BarChart3, label: "Stats campagnes" },
-    ],
-  },
-  {
-    label: "CONTENU ET SYSTÈME",
-    tool: true,
-    items: [
-      { to: "/admin/articles", icon: FileText, label: "Articles" },
-      // Articles longue traîne : module verrouillé depuis le 11/07, hors menu, route conservée.
-      { to: "/admin/faq", icon: HelpCircle, label: "FAQ" },
-      { to: "/admin/guides", icon: Compass, label: "Guides locaux" },
-      { to: "/admin/city-pages", icon: MapPin, label: "Pages villes" },
-      { to: "/admin/departments", icon: MapIcon, label: "Départements" },
-      { to: "/admin/breeds", icon: PawPrint, label: "Fiches de race" },
-      { to: "/admin/legal", icon: Scale, label: "Pages légales" },
-      { to: "/admin/settings", icon: Settings, label: "Paramètres" },
-      { to: "/admin/audit", icon: ScrollText, label: "Journal d'audit" },
-      // Lot ADM20 : Affinité passe aux outils (6 vues en 14 jours).
-      { to: "/admin/affinity", icon: HeartHandshake, label: "Affinité" },
-      { to: "/admin/diagnostics", icon: Stethoscope, label: "Diagnostic" },
+      { to: TOOLS_PATH, icon: Wrench, label: "Outils" },
     ],
   },
 ];
 
-/** Lot ADM4 : la page courante est-elle dans les Outils ? (ouvre le groupe replié) */
-export function isToolPath(pathname: string, groups: NavGroup[] = adminNavGroups): boolean {
-  const daily = groups.filter((g) => !g.tool).flatMap((g) => g.items).map((i) => i.to.split("?")[0]);
-  if (daily.some((p) => pathname === p)) return false;
-  return groups.filter((g) => g.tool).flatMap((g) => g.items).some((i) => {
-    const p = i.to.split("?")[0];
-    return pathname === p || pathname.startsWith(p + "/");
-  });
-}
-
-// « Abonnements » : masqué du menu tant que le pricing est inactif (la route
-// /admin/subscriptions reste accessible par son URL).
-if (PRICING_IS_ACTIVE) {
-  adminNavGroups[adminNavGroups.length - 1].items.push({ to: "/admin/subscriptions", icon: CreditCard, label: "Abonnements" });
-}
+/** Entrée allumée : la sienne, et « Outils » sur chaque page d'outil. */
+export const navItemActive = (item: NavItem, isActive: boolean, pathname: string): boolean =>
+  isActive || (item.to === TOOLS_PATH && isToolPath(pathname));
 
 const STORAGE_KEY = "admin.sidebar.collapsed";
-const TOOLS_KEY = "admin.sidebar.tools-open";
 
 /** Pastille de l'entrée : celle de la liste de travail, sinon rien. */
 export function navItemBadge(item: NavItem, workBadge: string | null): string | null {
@@ -171,17 +99,6 @@ export const AdminSidebar = () => {
     }
   }, [collapsed]);
 
-  const [toolsOpen, setToolsOpen] = useState<boolean>(() => {
-    try { return typeof window !== "undefined" && localStorage.getItem(TOOLS_KEY) === "1"; } catch { return false; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem(TOOLS_KEY, toolsOpen ? "1" : "0"); } catch { /* stockage indisponible */ }
-  }, [toolsOpen]);
-  const dailyGroups = adminNavGroups.filter((g) => !g.tool);
-  const toolGroups = adminNavGroups.filter((g) => g.tool);
-  const onToolPage = isToolPath(location.pathname);
-  const showTools = toolsOpen || onToolPage;
-
   const renderItem = (item: NavItem) => {
     const badge = navItemBadge(item, workBadge);
     const fresh = navItemNews(item, news);
@@ -196,7 +113,7 @@ export const AdminSidebar = () => {
           cn(
             "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             collapsed && "justify-center",
-            isActive
+            navItemActive(item, isActive, location.pathname)
               ? "bg-primary/10 text-primary"
               : "text-muted-foreground hover:bg-accent hover:text-foreground"
           )
@@ -261,42 +178,7 @@ export const AdminSidebar = () => {
       </div>
 
       <nav className="flex-1 px-2 overflow-y-auto" aria-label="Sections d'administration">
-        {dailyGroups.map((group, gi) => renderGroup(group, gi))}
-        {/* Lot ADM4, puis ADM14 : Outils replié, sans pastille. Replié, une seule icône qui ouvre le menu sur les outils. */}
-        <div className="mt-3">
-          {collapsed ? (
-            <>
-              <div className="my-2 border-t border-border/60" />
-              <button
-                type="button"
-                onClick={() => { setCollapsed(false); setToolsOpen(true); }}
-                title="Outils"
-                aria-label="Ouvrir les outils"
-                className={cn(
-                  "flex w-full items-center justify-center px-3 py-2 rounded-lg transition-colors",
-                  onToolPage ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                )}
-                data-testid="admin-tools-collapsed"
-              >
-                <Wrench className="h-4 w-4" aria-hidden />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => setToolsOpen((o) => !o)}
-                aria-expanded={showTools}
-                className="flex w-full items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-semibold tracking-widest text-muted-foreground/80 uppercase hover:bg-accent"
-                data-testid="admin-tools-toggle"
-              >
-                <span className="flex-1 text-left">Outils</span>
-                {showTools ? <ChevronUp className="h-3 w-3" aria-hidden /> : <ChevronDown className="h-3 w-3" aria-hidden />}
-              </button>
-              {showTools && toolGroups.map((group, gi) => renderGroup(group, gi + 1))}
-            </>
-          )}
-        </div>
+        {adminNavGroups.map(renderGroup)}
       </nav>
 
       <div className="p-2 border-t border-border space-y-1">
