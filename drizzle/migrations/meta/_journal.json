@@ -1226,6 +1226,13 @@
       "when": 1798052069325,
       "tag": "0174_out2_controles",
       "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1798053533602,
+      "tag": "0175_out2b_compte_suspendu",
+      "breakpoints": true
     }
   ]
 }
