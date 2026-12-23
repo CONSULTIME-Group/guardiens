@@ -14387,6 +14387,7 @@ export type Database = {
           waiting_names: string[]
         }[]
       }
+      admin_mutual_aid_board: { Args: { p_days?: number }; Returns: Json }
       admin_outing_cities: {
         Args: { p_limit?: number }
         Returns: {
