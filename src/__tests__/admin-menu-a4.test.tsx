@@ -28,7 +28,7 @@ vi.mock("@/hooks/useHeroWeights", () => ({
 vi.mock("@/components/seo/Head", () => ({ default: () => null }));
 
 import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
-import { RARE_TOOLS, TOOL_GROUPS, toolLinks } from "@/lib/admin/toolsCatalog";
+import { EMAIL_PAGES, RARE_TOOLS, TOOL_GROUPS, toolLinks } from "@/lib/admin/toolsCatalog";
 import { useWorkList } from "@/hooks/useWorkList";
 import { PRICING_IS_ACTIVE } from "@/config/pricing";
 import AdminHeroWeights from "@/pages/AdminHeroWeights";
@@ -37,11 +37,13 @@ const read = (p: string) => readFileSync(p, "utf8");
 const items = [...adminNavGroups_export.flatMap((g) => g.items), ...toolLinks()];
 
 describe("outils : groupe Emails", () => {
-  it("quatre lignes dans l'ordre, dans un seul groupe", () => {
+  // Lot OUT3 : une page Emails, les détails se trouvent par elle ou par la recherche.
+  it("deux lignes, les détails dans EMAIL_PAGES", () => {
     const g = TOOL_GROUPS.find((x) => x.title === "Emails")!;
     expect(g.lines.map((l) => l.links.map((k) => k.label))).toEqual([
-      ["Envois groupés", "Résultats des envois"], ["Emails automatiques"], ["Modèles et tests"], ["État des envois"],
+      ["Emails"], ["Préparer un envoi"],
     ]);
+    expect(EMAIL_PAGES.map((p) => p.label)).toEqual(["Résultats des envois", "Emails automatiques", "Modèles et tests", "État des envois"]);
   });
 
   it("Poids des hero : page rare, trouvée par la recherche, route gardée", () => {

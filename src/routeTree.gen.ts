@@ -214,6 +214,7 @@ import { Route as DevPreviewMissionCardsIndexRouteImport } from './routes/dev/pr
 import { Route as DevPreviewOngoingSitHeroIndexRouteImport } from './routes/dev/preview/ongoing-sit-hero/index'
 import { Route as ProsCategorieCatSlugIndexRouteImport } from './routes/pros/categorie/$catSlug/index'
 import { Route as AdminAdminArticlesIdIndexRouteImport } from './routes/_admin/admin/articles/$id/index'
+import { Route as AdminAdminEmailsEtatIndexRouteImport } from './routes/_admin/admin/emails/etat/index'
 import { Route as AdminAdminEnvoisGroupesStatsIndexRouteImport } from './routes/_admin/admin/envois-groupes/stats/index'
 import { Route as MemberSitsIdEditIndexRouteImport } from './routes/_member/sits/$id/edit/index'
 import { Route as MemberSitsIdRaconterIndexRouteImport } from './routes/_member/sits/$id/raconter/index'
@@ -1299,6 +1300,12 @@ const AdminAdminArticlesIdIndexRoute =
     path: '/admin/articles/$id/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminEmailsEtatIndexRoute =
+  AdminAdminEmailsEtatIndexRouteImport.update({
+    id: '/admin/emails/etat/',
+    path: '/admin/emails/etat/',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminAdminEnvoisGroupesStatsIndexRoute =
   AdminAdminEnvoisGroupesStatsIndexRouteImport.update({
     id: '/admin/envois-groupes/stats/',
@@ -1533,6 +1540,7 @@ export interface FileRoutesByFullPath {
   '/dev/preview/ongoing-sit-hero/': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug/': typeof ProsCategorieCatSlugIndexRoute
   '/admin/articles/$id/': typeof AdminAdminArticlesIdIndexRoute
+  '/admin/emails/etat/': typeof AdminAdminEmailsEtatIndexRoute
   '/admin/envois-groupes/stats/': typeof AdminAdminEnvoisGroupesStatsIndexRoute
   '/sits/$id/edit/': typeof MemberSitsIdEditIndexRoute
   '/sits/$id/raconter/': typeof MemberSitsIdRaconterIndexRoute
@@ -1743,6 +1751,7 @@ export interface FileRoutesByTo {
   '/dev/preview/ongoing-sit-hero': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug': typeof ProsCategorieCatSlugIndexRoute
   '/admin/articles/$id': typeof AdminAdminArticlesIdIndexRoute
+  '/admin/emails/etat': typeof AdminAdminEmailsEtatIndexRoute
   '/admin/envois-groupes/stats': typeof AdminAdminEnvoisGroupesStatsIndexRoute
   '/sits/$id/edit': typeof MemberSitsIdEditIndexRoute
   '/sits/$id/raconter': typeof MemberSitsIdRaconterIndexRoute
@@ -1956,6 +1965,7 @@ export interface FileRoutesById {
   '/dev/preview/ongoing-sit-hero/': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug/': typeof ProsCategorieCatSlugIndexRoute
   '/_admin/admin/articles/$id/': typeof AdminAdminArticlesIdIndexRoute
+  '/_admin/admin/emails/etat/': typeof AdminAdminEmailsEtatIndexRoute
   '/_admin/admin/envois-groupes/stats/': typeof AdminAdminEnvoisGroupesStatsIndexRoute
   '/_member/sits/$id/edit/': typeof MemberSitsIdEditIndexRoute
   '/_member/sits/$id/raconter/': typeof MemberSitsIdRaconterIndexRoute
@@ -2168,6 +2178,7 @@ export interface FileRouteTypes {
     | '/dev/preview/ongoing-sit-hero/'
     | '/pros/categorie/$catSlug/'
     | '/admin/articles/$id/'
+    | '/admin/emails/etat/'
     | '/admin/envois-groupes/stats/'
     | '/sits/$id/edit/'
     | '/sits/$id/raconter/'
@@ -2378,6 +2389,7 @@ export interface FileRouteTypes {
     | '/dev/preview/ongoing-sit-hero'
     | '/pros/categorie/$catSlug'
     | '/admin/articles/$id'
+    | '/admin/emails/etat'
     | '/admin/envois-groupes/stats'
     | '/sits/$id/edit'
     | '/sits/$id/raconter'
@@ -2590,6 +2602,7 @@ export interface FileRouteTypes {
     | '/dev/preview/ongoing-sit-hero/'
     | '/pros/categorie/$catSlug/'
     | '/_admin/admin/articles/$id/'
+    | '/_admin/admin/emails/etat/'
     | '/_admin/admin/envois-groupes/stats/'
     | '/_member/sits/$id/edit/'
     | '/_member/sits/$id/raconter/'
@@ -4177,6 +4190,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminArticlesIdIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/emails/etat/': {
+      id: '/_admin/admin/emails/etat/'
+      path: '/admin/emails/etat'
+      fullPath: '/admin/emails/etat/'
+      preLoaderRoute: typeof AdminAdminEmailsEtatIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/envois-groupes/stats/': {
       id: '/_admin/admin/envois-groupes/stats/'
       path: '/admin/envois-groupes/stats'
@@ -4263,6 +4283,7 @@ interface AdminRouteChildren {
   AdminAdminUsersIndexRoute: typeof AdminAdminUsersIndexRoute
   AdminAdminVerificationsIndexRoute: typeof AdminAdminVerificationsIndexRoute
   AdminAdminArticlesIdIndexRoute: typeof AdminAdminArticlesIdIndexRoute
+  AdminAdminEmailsEtatIndexRoute: typeof AdminAdminEmailsEtatIndexRoute
   AdminAdminEnvoisGroupesStatsIndexRoute: typeof AdminAdminEnvoisGroupesStatsIndexRoute
 }
 
@@ -4317,6 +4338,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminUsersIndexRoute: AdminAdminUsersIndexRoute,
   AdminAdminVerificationsIndexRoute: AdminAdminVerificationsIndexRoute,
   AdminAdminArticlesIdIndexRoute: AdminAdminArticlesIdIndexRoute,
+  AdminAdminEmailsEtatIndexRoute: AdminAdminEmailsEtatIndexRoute,
   AdminAdminEnvoisGroupesStatsIndexRoute:
     AdminAdminEnvoisGroupesStatsIndexRoute,
 }

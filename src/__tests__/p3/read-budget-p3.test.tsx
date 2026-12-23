@@ -49,8 +49,9 @@ const TABLE_MAX = 2;
  * Lot P4 : propriétaire 40 sur ce simulateur (qui ignore les filtres) : la
  * lecture des avis du Top 3 attend désormais le classement au lieu de se
  * fondre par hasard avec les autres ; sur le vivier réaliste (p4/), 49 → 43.
+ * Lot OUT3 : une lecture de plus, my_email_status, différée de 2,5 s après l'affichage.
  */
-const P3_TOTAL: Record<string, number> = { "owner-true": 40, "sitter-true": 37, "owner-false": 28, "sitter-false": 30 };
+const P3_TOTAL: Record<string, number> = { "owner-true": 41, "sitter-true": 38, "owner-false": 29, "sitter-false": 31 };
 // Lot VIT1 (13/11/2026) : 11 lectures, la vitrine lit la prochaine sortie ouverte (public_outings).
 const HOME_MAX = 11;
 

@@ -87,13 +87,15 @@ export const TOOL_GROUPS: ToolGroup[] = [
     intro: (x) => `${fr(x.emails.sent)} envoyé${s(x.emails.sent)} en 7 jours, ${x.emails.failed === 0 ? "aucun échec" : `${fr(x.emails.failed)} échec${s(x.emails.failed)}`}`,
     lines: [
       {
-        links: [{ to: "/admin/envois-groupes", label: "Envois groupés" }, { to: "/admin/envois-groupes/stats", label: "Résultats des envois", short: "résultats" }],
-        state: (x) => (x.paused_campaigns > 0 ? `${fr(x.paused_campaigns)} campagne${s(x.paused_campaigns)} en pause ${sinceMonth(x.paused_since)}`.trim() : "aucune campagne en pause"),
-        words: "campagnes newsletter stats",
+        links: [{ to: "/admin/emails", label: "Emails" }],
+        state: (x) => `${fr(x.journeys)} parcours en cours, ${fr(x.blocked_emails)} adresse${s(x.blocked_emails)} bloquée${s(x.blocked_emails)}`,
+        words: "campagnes newsletter nurturing relances modèles rebonds désabonnement santé email stats",
       },
-      { links: [{ to: "/admin/nurturing", label: "Emails automatiques" }], state: (x) => `${fr(x.journeys)} parcours en cours`, words: "nurturing relances séquences" },
-      { links: [{ to: "/admin/emails-transactionnels", label: "Modèles et tests" }], state: () => "aperçu, essai, résumés quotidiens", words: "emails transactionnels gabarits" },
-      { links: [{ to: "/admin/emails", label: "État des envois" }], state: (x) => `${fr(x.blocked_emails)} adresse${s(x.blocked_emails)} bloquée${s(x.blocked_emails)} ou désabonnée${s(x.blocked_emails)}`, words: "santé email rebonds désabonnement" },
+      {
+        links: [{ to: "/admin/envois-groupes", label: "Préparer un envoi" }],
+        state: (x) => (x.paused_campaigns > 0 ? `${fr(x.paused_campaigns)} campagne${s(x.paused_campaigns)} en pause ${sinceMonth(x.paused_since)}`.trim() : "écrire à un groupe de membres"),
+        words: "envois groupés campagnes newsletter",
+      },
     ],
   },
   {
@@ -136,6 +138,15 @@ export const CHECK_PAGES: (ToolLink & { words?: string })[] = [
 ];
 export const isCheckPath = (pathname: string): boolean => CHECK_PAGES.some((t) => pathname.replace(/\/+$/, "") === t.to);
 
+/** Lot OUT3 : les détails ouverts depuis « Emails », trouvés aussi par la recherche. */
+export const EMAIL_PAGES: (ToolLink & { words?: string })[] = [
+  { to: "/admin/envois-groupes/stats", label: "Résultats des envois", words: "campagnes stats clics" },
+  { to: "/admin/nurturing", label: "Emails automatiques", words: "nurturing relances séquences parcours" },
+  { to: "/admin/emails-transactionnels", label: "Modèles et tests", words: "emails transactionnels gabarits essais" },
+  { to: "/admin/emails/etat", label: "État des envois", words: "santé email rebonds désabonnement adresses bloquées" },
+];
+export const isEmailPath = (pathname: string): boolean => ["/admin/envois-groupes", ...EMAIL_PAGES.map((t) => t.to)].includes(pathname.replace(/\/+$/, ""));
+
 /** Pages rares : trouvées par la recherche, sans ligne à l'écran. */
 export const RARE_TOOLS: (ToolLink & { words?: string })[] = [
   { to: "/admin/legal", label: "Pages légales", words: "cgu cgs confidentialité mentions" },
@@ -145,7 +156,7 @@ export const RARE_TOOLS: (ToolLink & { words?: string })[] = [
   { to: "/admin/hero-weights", label: "Poids des hero", words: "photo accueil" },
 ];
 
-export const toolLinks = (): ToolLink[] => [...TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links), ...CHECK_PAGES, ...RARE_TOOLS];
+export const toolLinks = (): ToolLink[] => [...TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links), ...CHECK_PAGES, ...EMAIL_PAGES, ...RARE_TOOLS];
 
 /** La page courante est-elle un outil ? (allume « Outils » dans le menu, ajoute le lien de retour) */
 export function isToolPath(pathname: string): boolean {
@@ -183,6 +194,6 @@ export function searchTools(query: string): { groups: ToolGroup[]; rare: ToolLin
     groups: TOOL_GROUPS.map((g) => ({
       ...g, lines: g.lines.filter((l) => matches(query, [g.title, ...l.links.map((k) => k.label), l.words ?? ""].join(" "))),
     })).filter((g) => g.lines.length > 0),
-    rare: [...CHECK_PAGES, ...RARE_TOOLS].filter((t) => matches(query, `${t.label} ${t.words ?? ""}`)),
+    rare: [...CHECK_PAGES, ...EMAIL_PAGES, ...RARE_TOOLS].filter((t) => matches(query, `${t.label} ${t.words ?? ""}`)),
   };
 }

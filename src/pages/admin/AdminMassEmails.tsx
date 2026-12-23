@@ -25,9 +25,11 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Send, Eye, Loader2, Sparkles, Bold, Link as LinkIcon, MailCheck, Copy, AlertTriangle, Check, User } from "lucide-react";
+import { Send, Loader2, Sparkles, Bold, Link as LinkIcon, MailCheck, Copy, AlertTriangle, Check, User } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+import { AUDIENCES, audienceReady, missingBeforeSend, peopleText, recentText, type Audience, type RecentCounts } from "@/lib/admin/massEmailAudience";
 import { MassEmailFiltersPanel } from "@/components/admin/mass-email/MassEmailFilters";
 import type { MassEmailFilters, Segment } from "@/components/admin/mass-email/filters.types";
 import { SEGMENT_LABELS } from "@/components/admin/mass-email/filters.types";
@@ -652,8 +654,15 @@ export function campaignKey(utmCampaign: string, subject: string): string {
   return utmCampaign.trim() || auto;
 }
 
+const PANEL = "rounded-2xl border border-border bg-card p-4 sm:p-6";
+const H2 = "font-heading text-xl font-semibold text-foreground sm:text-[22px]";
+
 const AdminMassEmails = () => {
   // Lot A8 : page vide au chargement, aucune campagne pré-remplie.
+  // Lot OUT3 : aucun destinataire choisi d'avance, le compte et l'envoi attendent ce choix.
+  const [audience, setAudience] = useState<Audience | null>(null);
+  const [tool, setTool] = useState<"ai" | "old" | null>(null);
+  const [recent, setRecent] = useState<RecentCounts | null>(null);
   const [segment, setSegment] = useState<Segment>("tous");
   const [filters, setFilters] = useState<MassEmailFilters>({});
   const [subject, setSubject] = useState("");
@@ -706,6 +715,7 @@ const AdminMassEmails = () => {
     if (!objective && !points) return;
     if (objective) setAiObjective(objective.slice(0, 400));
     if (points) setAiKeyPoints(points.slice(0, 400));
+    setTool("ai");
     toast.success("Brief pré-rempli depuis l'analyse IA");
     const next = new URLSearchParams(searchParams);
     next.delete("ai_objective");
@@ -843,6 +853,7 @@ const AdminMassEmails = () => {
     setUtmCampaign(p.utmCampaign);
     setUtmContent(p.utmContent);
     setActivePreset(key);
+    setAudience("preset");
   }, []);
 
   // History
@@ -941,27 +952,40 @@ const AdminMassEmails = () => {
   const handleDuplicate = useCallback((row: MassEmail) => {
     // Dupliquer ne reprend que l'objet : le corps d'une campagne à gabarit est
     // une note interne, il ne doit jamais pouvoir repartir.
+    // Lot OUT3 : les destinataires se choisissent à nouveau.
     resetCampaign();
-    setSegment((row.segment as Segment) || "tous");
+    setAudience(null);
+    setSegment("tous");
     setFilters({});
+    setTool(null);
     setSubject((row.subject || "").slice(0, 100));
-    toast.success("Campagne dupliquée : objet repris, corps à écrire");
+    toast.success("Objet repris. Choisissez les destinataires et écrivez le message.");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [resetCampaign]);
 
 
 
 
+  const ready = audienceReady(audience, segment, filters);
+
   // Debounced recipient count
   useEffect(() => {
+    // Lot OUT3 : rien à compter tant que les destinataires ne sont pas choisis.
+    if (!ready) {
+      setRecipientCount(null);
+      setRecent(null);
+      setCountLoading(false);
+      return undefined;
+    }
+    setCountLoading(true);
     const timer = setTimeout(async () => {
-      setCountLoading(true);
       try {
         const { data, error } = await supabase.functions.invoke("send-mass-email", {
           body: { mode: "count", segment, filters, utm_campaign: filters.template_name ? undefined : campaignKey(utmCampaign, subject) },
         });
         if (error) throw error;
         setRecipientCount(data?.count ?? 0);
+        setRecent(data?.recent ?? null);
         setHelpsWithCount(
           typeof data?.helps_with_count === "number" ? data.helps_with_count : null,
         );
@@ -997,13 +1021,14 @@ const AdminMassEmails = () => {
         setNoelV2Counts(null);
         setDepartureCounts(null);
         setRecipientCount(null);
+        setRecent(null);
         setHelpsWithCount(null);
         setVariantCounts(null);
       }
       setCountLoading(false);
     }, 500);
     return () => clearTimeout(timer);
-  }, [segment, filters, utmCampaign, subject]);
+  }, [ready, segment, filters, utmCampaign, subject]);
 
   // Garde de vivier : un email qui renvoie vers la page Entraide n'a de sens
   // que si cette page montre assez de personnes disponibles.
@@ -1015,6 +1040,7 @@ const AdminMassEmails = () => {
   const internalBlock = internalTextBlocking(body, filters.template_name);
 
   const isValid =
+    ready &&
     subject.trim().length > 0 &&
     body.trim().length >= 20 &&
     (recipientCount ?? 0) > 0 &&
@@ -1066,6 +1092,7 @@ const AdminMassEmails = () => {
       const launched = typeof data?.queued === "number" ? data.queued : typeof data?.sent === "number" ? data.sent : 0;
       toast.success(`Envoi lancé, ${launched} emails en cours d'expédition`);
       setSubject(""); setBody(""); setCtaEnabled(false); setCtaLabel(""); setCtaUrl("");
+      setAudience(null); setActivePreset(""); setSegment("tous"); setFilters({});
       loadHistory();
     } catch (err: any) {
       toast.error(err.message || "Erreur lors de l'envoi");
@@ -1083,71 +1110,65 @@ const AdminMassEmails = () => {
   const spamFound = SPAM_TRIGGERS.filter((w) => lowerBody.includes(w.toLowerCase()));
   const hasInsecureLinks = /http:\/\//i.test(body);
 
+  // Lot OUT3 : dernier envoi parti à toute la base, dit avant d'en préparer un autre.
+  const lastToAll = history.find((r) => r.segment === "tous" && (historyCounts?.get(r.id)?.sent ?? 0) >= 300);
+  const chooseAudience = (next: Audience) => {
+    setAudience(next);
+    setActivePreset("");
+    setSegment("tous");
+    setFilters({});
+  };
+  const missing = missingBeforeSend({ ready, subject, body, count: recipientCount, counting: countLoading });
+
   return (
-    <div className="space-y-6">
-      <AdminPageHeader title="Envois groupés" description="Préparez, vérifiez puis envoyez une campagne à un segment de membres." />
-
-
-
-
-      <div className="flex flex-wrap gap-2">
-        {CAMPAIGN_PRESETS.filter((p) => !ARCHIVED_PRESET_KEYS.has(p.key)).map((p) => (
-          <Button
-            key={p.key}
-            variant={activePreset === p.key ? "default" : "outline"}
-            size="sm"
-            onClick={() => applyPreset(p.key)}
-          >
-            {p.label}
-          </Button>
-        ))}
-      </div>
-      <details className="text-xs text-muted-foreground" data-testid="archived-presets">
-        <summary className="cursor-pointer">Archivés</summary>
-        <ul className="mt-2 space-y-1 pl-4">
-          {CAMPAIGN_PRESETS.filter((p) => ARCHIVED_PRESET_KEYS.has(p.key)).map((p) => (
-            <li key={p.key}>{p.label} ({p.utmCampaign}), non sélectionnable pour un envoi</li>
-          ))}
-        </ul>
-      </details>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left column */}
-        <div className="lg:col-span-2 space-y-6">
-          <MassEmailFiltersPanel
-            segment={segment}
-            setSegment={setSegment}
-            filters={filters}
-            setFilters={setFilters}
-            onTargetingPreset={resetCampaign}
-          />
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Estimation</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm font-medium text-primary">
-                {countLoading ? (
-                  <span className="flex items-center gap-1">
-                    <Loader2 className="h-3 w-3 animate-spin" /> Calcul…
-                  </span>
-                ) : (
-                  `→ ${recipientCount ?? "·"} destinataires correspondent à ces critères`
-                )}
+    <div className="mx-auto max-w-[1160px]">
+      <AdminPageHeader title="Préparer un envoi" />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-5">
+          <section className={PANEL} aria-labelledby="envoi-qui">
+            <h2 id="envoi-qui" className={H2}>À qui ?</h2>
+            <fieldset className="mt-2">
+              <legend className="sr-only">Destinataires</legend>
+              <div className="divide-y divide-border">
+                {AUDIENCES.map((a) => (
+                  <label key={a.key} className="flex min-h-14 cursor-pointer items-start gap-3 py-3">
+                    <input type="radio" name="audience" value={a.key} checked={audience === a.key} onChange={() => chooseAudience(a.key)} className="mt-0.5 h-5 w-5 shrink-0 accent-primary" />
+                    <span>
+                      <span className="block text-[17px] font-semibold text-foreground">{a.label}</span>
+                      <span className="block text-[15px] text-muted-foreground">
+                        {a.hint}{a.key === "all" && lastToAll ? ` Dernier envoi à tous : ${format(new Date(lastToAll.created_at), "d MMMM", { locale: fr })}.` : ""}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {audience === "preset" && (
+              <p className="mt-2 rounded-lg bg-muted/50 p-3 text-base text-foreground">
+                Destinataires de la campagne « {CAMPAIGN_PRESETS.find((p) => p.key === activePreset)?.label} ».
               </p>
-            </CardContent>
-          </Card>
+            )}
+            {audience && (
+              <MassEmailFiltersPanel
+                audience={audience}
+                segment={segment}
+                setSegment={setSegment}
+                filters={filters}
+                setFilters={setFilters}
+                onTargetingPreset={resetCampaign}
+              />
+            )}
+          </section>
 
-          {/* Assistant IA */}
-          <div ref={aiPanelRef} />
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary" /> Rédiger avec l'IA
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+          <section className={PANEL} aria-labelledby="envoi-quoi">
+            <h2 id="envoi-quoi" className={H2}>Quel message ?</h2>
+            <div className="mb-4 mt-3 flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" className="min-h-11 rounded-full px-5 text-base" aria-expanded={tool === "ai"} onClick={() => setTool(tool === "ai" ? null : "ai")}>Rédiger avec l'IA</Button>
+              <Button size="sm" variant="outline" className="min-h-11 rounded-full px-5 text-base" aria-expanded={tool === "old"} onClick={() => setTool(tool === "old" ? null : "old")}>Reprendre un ancien envoi</Button>
+            </div>
+            <div ref={aiPanelRef} />
+            {tool === "ai" && (
+            <div className="mb-5 space-y-3 rounded-xl border border-border p-4" data-testid="envoi-ia">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="ai-objective">Objectif</Label>
@@ -1226,13 +1247,40 @@ const AdminMassEmails = () => {
                   </div>
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          {/* Message */}
-          <Card>
-            <CardHeader><CardTitle className="text-base">Message</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
+            </div>
+            )}
+            {tool === "old" && (
+              <div className="mb-5 rounded-xl border border-border p-4" data-testid="envoi-anciens">
+                <h3 className="text-base font-semibold text-foreground">Reprendre l'objet d'un envoi</h3>
+                <ul className="mt-1 divide-y divide-border">
+                  {history.filter((r) => r.segment !== "listing_proximity" && r.segment !== "proximity").slice(0, 6).map((r) => (
+                    <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+                      <span className="min-w-0 text-base text-foreground">{r.subject}, {format(new Date(r.created_at), "d MMMM", { locale: fr })}</span>
+                      <Button size="sm" variant="outline" className="min-h-11" onClick={() => handleDuplicate(r)}>Reprendre</Button>
+                    </li>
+                  ))}
+                </ul>
+                <details className="mt-3">
+                  <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold text-foreground">Campagnes préparées, avec leurs destinataires</summary>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {CAMPAIGN_PRESETS.filter((p) => !ARCHIVED_PRESET_KEYS.has(p.key)).map((p) => (
+                      <Button key={p.key} variant="outline" size="sm" className={cn("h-auto min-h-11 whitespace-normal text-left", activePreset === p.key && "border-primary")} aria-pressed={activePreset === p.key} onClick={() => applyPreset(p.key)}>
+                        {p.label}
+                      </Button>
+                    ))}
+                  </div>
+                </details>
+                <details className="text-sm text-muted-foreground" data-testid="archived-presets">
+                  <summary className="min-h-11 cursor-pointer py-2">Archivés</summary>
+                  <ul className="space-y-1 pl-4">
+                    {CAMPAIGN_PRESETS.filter((p) => ARCHIVED_PRESET_KEYS.has(p.key)).map((p) => (
+                      <li key={p.key}>{p.label} ({p.utmCampaign}), non sélectionnable pour un envoi</li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
+            )}
+            <div className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="subject">Objet</Label>
                 <Input
@@ -1341,22 +1389,26 @@ const AdminMassEmails = () => {
                   </div>
                 </>
               )}
-            </CardContent>
-          </Card>
-
-          <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-5 space-y-3 shadow-sm">
-            <div className="flex items-start gap-3">
-              <div className="flex-1 space-y-1">
-                <p className="text-sm font-semibold text-foreground">
-                  Prêt à envoyer la campagne « {CAMPAIGN_PRESETS.find((p) => p.key === activePreset)?.label || "Personnalisée"} »
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Tout est pré-rempli et tracé (campaign : <code className="font-mono">{effectiveCampaign}</code>).
-                  Cliquez ci-dessous pour ouvrir l'aperçu, puis confirmez l'envoi à{" "}
-                  <strong className="text-foreground">{recipientCount ?? "·"}</strong> destinataires.
-                </p>
-              </div>
             </div>
+          </section>
+        </div>
+
+        <section className={cn(PANEL, "space-y-3 lg:sticky lg:top-4")} aria-labelledby="envoi-avant">
+          <h2 id="envoi-avant" className={H2}>Avant d'envoyer</h2>
+          <div aria-live="polite" className="space-y-2 text-base text-foreground" data-testid="envoi-resume">
+            {!ready ? (
+              <p>Choisissez les destinataires et écrivez le message. Vous verrez ici le nombre de personnes, ce qu'elles ont déjà reçu cette semaine et l'email tel qu'il arrivera.</p>
+            ) : countLoading ? (
+              <p className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Calcul des destinataires…</p>
+            ) : recipientCount === null ? (
+              <p>Le nombre de destinataires n'a pas pu être lu. L'envoi reste fermé.</p>
+            ) : (
+              <>
+                <p className="text-xl font-semibold">{peopleText(recipientCount)}</p>
+                {recentText(recent, recipientCount) && <p>{recentText(recent, recipientCount)}</p>}
+              </>
+            )}
+          </div>
             {internalBlock.length > 0 && (
               <p className="text-xs font-medium text-destructive bg-destructive/10 rounded-lg p-3" data-testid="internal-text-block">
                 Envoi bloqué : le corps contient un texte interne ({internalBlock.join(", ")}). Réécrivez le message avant l'envoi.
@@ -1401,43 +1453,37 @@ const AdminMassEmails = () => {
                 </select>
               </div>
             )}
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              disabled={testLoading || !subject.trim() || body.trim().length < 20}
-              onClick={handleSendTest}
-            >
-              {testLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <MailCheck className="h-4 w-4 mr-2" />}
-              M'envoyer un test
-            </Button>
-            <Button
-              className="w-full h-14 text-base font-semibold shadow-md hover:shadow-lg transition-shadow"
-              size="lg"
-              disabled={!isValid || sending}
-              onClick={() => setPreviewOpen(true)}
-            >
-              <Eye className="h-5 w-5 mr-2" />
-              Aperçu complet & envoi à {recipientCount ?? "…"} destinataires
-            </Button>
-            {!isValid && (
-              <p className="text-xs text-muted-foreground text-center">
-                Renseignez l'objet, un corps d'au moins 20 caractères, et au moins 1 destinataire.
-              </p>
-            )}
-          </div>
-        </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="min-h-12 w-full rounded-full text-base"
+            disabled={testLoading || !subject.trim() || body.trim().length < 20}
+            onClick={handleSendTest}
+          >
+            {testLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <MailCheck className="h-4 w-4 mr-2" />}
+            M'envoyer un essai
+          </Button>
+          <Button
+            size="sm"
+            className="min-h-12 w-full rounded-full text-base font-semibold"
+            disabled={!isValid || sending || countLoading}
+            onClick={() => setPreviewOpen(true)}
+          >
+            {isValid && !countLoading ? "Voir l'email, puis envoyer" : "Envoyer"}
+          </Button>
+          {missing && <p className="text-[15px] text-muted-foreground" data-testid="envoi-manque">{missing}</p>}
+        </section>
+      </div>
 
-        {/* Right column, History */}
-        <div>
-          <Card>
-            <CardHeader><CardTitle className="text-base">Envois précédents</CardTitle></CardHeader>
-            <CardContent>
-              {historyLoading ? (
-                <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
-              ) : history.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-8">Aucun envoi pour l'instant.</p>
-              ) : (
+      <details className={cn(PANEL, "mt-5")} open={history.some((r) => CANCELLABLE_STATUSES.has(r.status) && r.status !== "paused") || undefined}>
+        <summary className={cn(H2, "min-h-11 cursor-pointer")}>Envois précédents</summary>
+        {historyLoading ? (
+          <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+        ) : history.length === 0 ? (
+          <p className="py-6 text-base text-muted-foreground">Aucun envoi pour l'instant.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -1502,9 +1548,9 @@ const AdminMassEmails = () => {
                                 variant="ghost"
                                 className="h-7 text-xs"
                                 onClick={() => handleDuplicate(row)}
-                                title="Dupliquer cette campagne"
+                                title="Reprendre l'objet de cet envoi"
                               >
-                                <Copy className="h-3 w-3 mr-1" /> Dupliquer
+                                <Copy className="h-3 w-3 mr-1" /> Reprendre
                               </Button>
                               {canCancel ? (
                                 <Button
@@ -1523,11 +1569,9 @@ const AdminMassEmails = () => {
                     })}
                   </TableBody>
                 </Table>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+          </div>
+        )}
+      </details>
 
       {/* Écran d'aperçu complet (récap + rendu) avant la confirmation finale */}
       <Dialog
