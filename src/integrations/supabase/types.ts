@@ -3988,6 +3988,64 @@ export type Database = {
         }
         Relationships: []
       }
+      email_retries: {
+        Row: {
+          created_at: string
+          id: string
+          source: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          source: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       email_send_log: {
         Row: {
           bounced_at: string | null
@@ -14136,6 +14194,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      admin_emails_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_error_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_gesture_return_at: {
         Args: { p_at: string; p_start: string }
@@ -14519,6 +14578,10 @@ export type Database = {
       admin_replace_competence_label: {
         Args: { p_from: string; p_to: string }
         Returns: number
+      }
+      admin_retry_member_email: {
+        Args: { p_user_id: string }
+        Returns: boolean
       }
       admin_review_alma_answer: {
         Args: { p_conversation: string; p_verdict: string }
@@ -15101,6 +15164,7 @@ export type Database = {
       }
       detect_unsourced_stats: { Args: { p_content: string }; Returns: string[] }
       effective_search_radius: { Args: { declared: number }; Returns: number }
+      email_bounce_streak: { Args: { p_email: string }; Returns: number }
       email_cap_bypass_counts: {
         Args: { p_days?: number }
         Returns: {
@@ -15130,6 +15194,10 @@ export type Database = {
       email_queue_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      email_retry_now: {
+        Args: { p_source: string; p_user_id: string }
+        Returns: boolean
       }
       email_tracking_start: {
         Args: Record<PropertyKey, never>
@@ -16066,6 +16134,7 @@ export type Database = {
         Returns: string
       }
       my_alma_bond_signals: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_email_status: { Args: Record<PropertyKey, never>; Returns: Json }
       my_mission_meetup_tokens: {
         Args: { p_mission_id: string }
         Returns: Json
@@ -16480,6 +16549,7 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      recipients_recent_emails: { Args: { p_emails: string[] }; Returns: Json }
       reconcile_email_click_events: {
         Args: { p_message_id?: string }
         Returns: {
@@ -16579,10 +16649,15 @@ export type Database = {
         Args: { p_accept: boolean; p_invitation_id: string; p_message?: string }
         Returns: Json
       }
+      retry_full_mailboxes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       retry_missing_geocoding: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      retry_my_email: { Args: Record<PropertyKey, never>; Returns: boolean }
       review_sit_periods: {
         Args: { p_review_ids: string[] }
         Returns: {
