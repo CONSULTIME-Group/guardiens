@@ -47,7 +47,7 @@ export default function BuildInfo() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <AdminPageHeader title="Version en ligne" breadcrumb={[{ label: "Diagnostic", to: "/admin/diagnostics" }]} description="Version du site servie aux visiteurs, comparée à la dernière mise en ligne." />
+      <AdminPageHeader title="Version en ligne" breadcrumb={[{ label: "Vitesse et version en ligne", to: "/admin/diagnostics" }]} description="Version du site servie aux visiteurs, comparée à la dernière mise en ligne." />
       <p className="text-sm text-muted-foreground mb-6">
         Cette page confirme que le bundle servi correspond bien au
         dernier déploiement. Recharger ({" "}

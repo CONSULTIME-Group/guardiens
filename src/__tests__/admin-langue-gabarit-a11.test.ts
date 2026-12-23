@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
+import { toolLinks } from "@/lib/admin/toolsCatalog";
 import {
   adminLabel, cellValue, fieldValue, memberName, EMPTY_TABLE_VALUE,
   SIT_STATUS_LABELS, APPLICATION_STATUS_LABELS, MISSION_STATUS_LABELS, MISSION_RESPONSE_STATUS_LABELS,
@@ -24,7 +25,8 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
     const m = app.match(new RegExp(`const ${name} = lazy\\(\\(\\) => import\\("\\./([^"]+)"\\)`));
     return m ? `src/${m[1]}.tsx` : null;
   };
-  const items = adminNavGroups_export.flatMap((g) => g.items);
+  const menu = adminNavGroups_export.flatMap((g) => g.items);
+  const items: { to: string; label: string }[] = [...menu, ...toolLinks()];
   for (const item of items) {
     const path = item.to.split("?")[0];
     it(`${item.label} (${item.to})`, () => {
@@ -49,10 +51,10 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
     expect(app).toContain('<Route path="/admin/articles-longue-traine"');
   });
   it("icônes distinctes dans le menu", () => {
-    const icons = items.map((i) => i.icon);
+    const icons = menu.map((i) => i.icon);
     const byIcon = new Map<unknown, string[]>();
-    items.forEach((i) => byIcon.set(i.icon, [...(byIcon.get(i.icon) ?? []), i.label]));
-    const dup = [...byIcon.values()].filter((l) => l.length > 1 && !(l.includes("Trafic") && l.includes("Stats campagnes")));
+    menu.forEach((i) => byIcon.set(i.icon, [...(byIcon.get(i.icon) ?? []), i.label]));
+    const dup = [...byIcon.values()].filter((l) => l.length > 1);
     expect(icons.length).toBeGreaterThan(0);
     expect(dup).toEqual([]);
   });

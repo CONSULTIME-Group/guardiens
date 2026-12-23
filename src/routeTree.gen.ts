@@ -183,6 +183,7 @@ import { Route as AdminAdminLifecycleIndexRouteImport } from './routes/_admin/ad
 import { Route as AdminAdminListingsIndexRouteImport } from './routes/_admin/admin/listings/index'
 import { Route as AdminAdminMessagesIndexRouteImport } from './routes/_admin/admin/messages/index'
 import { Route as AdminAdminNurturingIndexRouteImport } from './routes/_admin/admin/nurturing/index'
+import { Route as AdminAdminOutilsIndexRouteImport } from './routes/_admin/admin/outils/index'
 import { Route as AdminAdminPilotageEntraideIndexRouteImport } from './routes/_admin/admin/pilotage-entraide/index'
 import { Route as AdminAdminPrerenderIndexRouteImport } from './routes/_admin/admin/prerender/index'
 import { Route as AdminAdminReportsIndexRouteImport } from './routes/_admin/admin/reports/index'
@@ -1126,6 +1127,11 @@ const AdminAdminNurturingIndexRoute =
     path: '/admin/nurturing/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminOutilsIndexRoute = AdminAdminOutilsIndexRouteImport.update({
+  id: '/admin/outils/',
+  path: '/admin/outils/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminPilotageEntraideIndexRoute =
   AdminAdminPilotageEntraideIndexRouteImport.update({
     id: '/admin/pilotage-entraide/',
@@ -1489,6 +1495,7 @@ export interface FileRoutesByFullPath {
   '/admin/listings/': typeof AdminAdminListingsIndexRoute
   '/admin/messages/': typeof AdminAdminMessagesIndexRoute
   '/admin/nurturing/': typeof AdminAdminNurturingIndexRoute
+  '/admin/outils/': typeof AdminAdminOutilsIndexRoute
   '/admin/pilotage-entraide/': typeof AdminAdminPilotageEntraideIndexRoute
   '/admin/prerender/': typeof AdminAdminPrerenderIndexRoute
   '/admin/reports/': typeof AdminAdminReportsIndexRoute
@@ -1697,6 +1704,7 @@ export interface FileRoutesByTo {
   '/admin/listings': typeof AdminAdminListingsIndexRoute
   '/admin/messages': typeof AdminAdminMessagesIndexRoute
   '/admin/nurturing': typeof AdminAdminNurturingIndexRoute
+  '/admin/outils': typeof AdminAdminOutilsIndexRoute
   '/admin/pilotage-entraide': typeof AdminAdminPilotageEntraideIndexRoute
   '/admin/prerender': typeof AdminAdminPrerenderIndexRoute
   '/admin/reports': typeof AdminAdminReportsIndexRoute
@@ -1908,6 +1916,7 @@ export interface FileRoutesById {
   '/_admin/admin/listings/': typeof AdminAdminListingsIndexRoute
   '/_admin/admin/messages/': typeof AdminAdminMessagesIndexRoute
   '/_admin/admin/nurturing/': typeof AdminAdminNurturingIndexRoute
+  '/_admin/admin/outils/': typeof AdminAdminOutilsIndexRoute
   '/_admin/admin/pilotage-entraide/': typeof AdminAdminPilotageEntraideIndexRoute
   '/_admin/admin/prerender/': typeof AdminAdminPrerenderIndexRoute
   '/_admin/admin/reports/': typeof AdminAdminReportsIndexRoute
@@ -2118,6 +2127,7 @@ export interface FileRouteTypes {
     | '/admin/listings/'
     | '/admin/messages/'
     | '/admin/nurturing/'
+    | '/admin/outils/'
     | '/admin/pilotage-entraide/'
     | '/admin/prerender/'
     | '/admin/reports/'
@@ -2326,6 +2336,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/messages'
     | '/admin/nurturing'
+    | '/admin/outils'
     | '/admin/pilotage-entraide'
     | '/admin/prerender'
     | '/admin/reports'
@@ -2536,6 +2547,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/listings/'
     | '/_admin/admin/messages/'
     | '/_admin/admin/nurturing/'
+    | '/_admin/admin/outils/'
     | '/_admin/admin/pilotage-entraide/'
     | '/_admin/admin/prerender/'
     | '/_admin/admin/reports/'
@@ -3935,6 +3947,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminNurturingIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/outils/': {
+      id: '/_admin/admin/outils/'
+      path: '/admin/outils'
+      fullPath: '/admin/outils/'
+      preLoaderRoute: typeof AdminAdminOutilsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/pilotage-entraide/': {
       id: '/_admin/admin/pilotage-entraide/'
       path: '/admin/pilotage-entraide'
@@ -4207,6 +4226,7 @@ interface AdminRouteChildren {
   AdminAdminListingsIndexRoute: typeof AdminAdminListingsIndexRoute
   AdminAdminMessagesIndexRoute: typeof AdminAdminMessagesIndexRoute
   AdminAdminNurturingIndexRoute: typeof AdminAdminNurturingIndexRoute
+  AdminAdminOutilsIndexRoute: typeof AdminAdminOutilsIndexRoute
   AdminAdminPilotageEntraideIndexRoute: typeof AdminAdminPilotageEntraideIndexRoute
   AdminAdminPrerenderIndexRoute: typeof AdminAdminPrerenderIndexRoute
   AdminAdminReportsIndexRoute: typeof AdminAdminReportsIndexRoute
@@ -4259,6 +4279,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminListingsIndexRoute: AdminAdminListingsIndexRoute,
   AdminAdminMessagesIndexRoute: AdminAdminMessagesIndexRoute,
   AdminAdminNurturingIndexRoute: AdminAdminNurturingIndexRoute,
+  AdminAdminOutilsIndexRoute: AdminAdminOutilsIndexRoute,
   AdminAdminPilotageEntraideIndexRoute: AdminAdminPilotageEntraideIndexRoute,
   AdminAdminPrerenderIndexRoute: AdminAdminPrerenderIndexRoute,
   AdminAdminReportsIndexRoute: AdminAdminReportsIndexRoute,

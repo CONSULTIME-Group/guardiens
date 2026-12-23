@@ -826,7 +826,7 @@ const AdminNurturing = () => {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Nurturing" description="Quels emails automatiques partent, à qui, et lesquels créent de l'action." />
+      <AdminPageHeader title="Emails automatiques" description="Quels emails automatiques partent, à qui, et lesquels créent de l'action." />
       <div className="flex items-start justify-end gap-4 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
           {(["24h", "7d", "30d"] as Range[]).map((r) => (

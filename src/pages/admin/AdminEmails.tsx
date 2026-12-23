@@ -971,7 +971,7 @@ const AdminEmails = () => {
   const Content = TAB_CONTENT[tab];
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Emails transactionnels" description="Modèles, envois, performance et résumés quotidiens des emails automatiques." />
+      <AdminPageHeader title="Modèles et tests" description="Modèles, envois, performance et résumés quotidiens des emails automatiques." />
 
       <Tabs value={section} onValueChange={setTab} className="space-y-4">
         <div className="overflow-x-auto -mx-1 px-1">

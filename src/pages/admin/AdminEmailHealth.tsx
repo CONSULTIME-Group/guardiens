@@ -334,7 +334,7 @@ export default function AdminEmailHealth() {
         <p className="text-xs text-warning">Données partielles : plafond de 50 000 lignes atteint.</p>
       )}
       <AdminPageHeader
-        title="Santé email"
+        title="État des envois"
         description="Délivrabilité, différés, campagnes et désabonnés, en un seul écran."
         actions={<Button variant="outline" size="sm" onClick={refreshAll} disabled={refreshing}>
           {refreshing ? "Rafraîchissement…" : "Rafraîchir"}

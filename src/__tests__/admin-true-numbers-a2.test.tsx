@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { computeAffinityStats } from "@/pages/admin/_components/dashboard/AffinityPilotCard";
 import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
+import { toolLabel } from "@/lib/admin/toolsCatalog";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
@@ -103,12 +104,9 @@ describe("menu admin : un seul élément actif", () => {
   it("?tab=mutual-aid : l'onglet Chiffres d'Entraide & sorties", () => {
     expect(actives("/admin/small-missions", "?tab=chiffres")).toEqual(["Entraide & sorties"]);
   });
-  it("?tab=templates : Emails transactionnels", () => {
-    expect(actives("/admin/emails-transactionnels", "?tab=templates")).toEqual(["Emails transactionnels"]);
-    expect(actives("/admin/emails-transactionnels", "")).toEqual(["Emails transactionnels"]);
-  });
-  it("/admin/emails : Santé email", () => {
-    expect(actives("/admin/emails", "")).toEqual(["Santé email"]);
+  it("les pages d'emails gardent chacune leur nom dans les outils (lot OUT1)", () => {
+    expect(toolLabel("/admin/emails-transactionnels")).toBe("Modèles et tests");
+    expect(toolLabel("/admin/emails")).toBe("État des envois");
   });
   it("Entraide reste active sur l'onglet Projets", () => {
     expect(actives("/admin/small-missions", "?tab=projets")).toEqual(["Entraide & sorties"]);

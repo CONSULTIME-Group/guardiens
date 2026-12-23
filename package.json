@@ -62,6 +62,7 @@
     "test:sql:mc1": "node scripts/test-mc1-messages-contact.mjs",
     "test:sql:trf7": "node scripts/test-trf7-trafic.mjs",
     "test:sql:alm1": "node scripts/test-alm1-alma.mjs",
+    "test:sql:out1": "node scripts/test-out1-outils.mjs",
     "test:sql:pil1": "node scripts/test-pil1-chiffres.mjs",
     "test:sql:err3": "node scripts/test-err3-erreurs.mjs",
     "test:sql:ann8": "node scripts/test-ann8-memoire-des-gestes.mjs",

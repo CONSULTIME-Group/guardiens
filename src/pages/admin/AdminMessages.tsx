@@ -145,7 +145,7 @@ export default function AdminMessages() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Messagerie" description="Statistiques calculées côté serveur, sur toutes les conversations." />
+      <AdminPageHeader title="Statistiques de la messagerie" description="Statistiques calculées côté serveur, sur toutes les conversations." />
       <div className="flex items-center justify-end flex-wrap gap-3">
         {tab === "stats" && (
           <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>

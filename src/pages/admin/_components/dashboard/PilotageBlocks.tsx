@@ -440,7 +440,7 @@ export const TodaySection = () => {
       {loading ? (
         <div className="space-y-2"><Skeleton className="h-16 rounded-2xl" /><Skeleton className="h-16 rounded-2xl" /></div>
       ) : error || !model ? (
-        <p className="text-sm text-destructive" data-testid="pilotage-error">Lecture impossible : les files restent ouvertes dans le menu, sous Outils.</p>
+        <p className="text-sm text-destructive" data-testid="pilotage-error">Lecture impossible : les files restent ouvertes dans la page Outils.</p>
       ) : (
         <>
           {model.unavailable.length > 0 && (
