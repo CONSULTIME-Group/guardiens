@@ -32,8 +32,8 @@ const Skill = ({ skill, library, busy, onAccept, onReplace, onRefuse }: {
           Proposée par {who}. {near.length ? `Dans la liste : ${names(near.map((n) => `«\u00a0${n}\u00a0»`))}.` : "Aucune compétence proche dans la liste."}
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
-        <Button className="h-12 px-4 text-base sm:px-5" disabled={busy} onClick={onAccept}>Accepter</Button>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <Button size="sm" className="h-12 px-4 text-base sm:px-5" disabled={busy} onClick={onAccept}>Accepter</Button>
         <Button variant="outline" className="h-12 px-3.5 text-base sm:px-5" disabled={busy} onClick={onReplace}>Remplacer</Button>
         <ConfirmDialog
           trigger={<Button variant="outline" className="h-12 px-3.5 text-base sm:px-5" disabled={busy}>Refuser</Button>}
@@ -84,7 +84,7 @@ const Waiting = ({ x }: { x: MemberChecks }) => {
         {rows.map((q) => (
           <li key={q.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <span className="text-[17px] font-semibold text-foreground">{q.text}</span>
-            <Button asChild className="h-12 px-6 text-base"><Link to={q.to} aria-label={`${q.action} : ${q.text}`}>{q.action}</Link></Button>
+            <Button asChild size="sm" className="h-12 px-6 text-base"><Link to={q.to} aria-label={`${q.action} : ${q.text}`}>{q.action}</Link></Button>
           </li>
         ))}
       </ul>

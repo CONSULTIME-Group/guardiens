@@ -95,7 +95,7 @@ export const OpenReportCard = ({ report, onDone }: { report: OpenReport; onDone:
     onDone();
   };
 
-  const act = <Button className="h-12 px-6 text-base max-sm:w-full" disabled={!ready || busy} onClick={choice === "suspend" ? undefined : () => void send()}>{busy ? "En cours…" : confirmLabel(choice)}</Button>;
+  const act = <Button size="sm" className="h-12 px-6 text-base max-sm:w-full" disabled={!ready || busy} onClick={choice === "suspend" ? undefined : () => void send()}>{busy ? "En cours…" : confirmLabel(choice)}</Button>;
   return (
     <article className="grid items-start gap-5 lg:grid-cols-2" aria-label={reportTitle(report)} data-testid="open-report">
       <section className={`${PANEL} space-y-3.5 lg:col-start-1`}>
