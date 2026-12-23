@@ -32,15 +32,6 @@ export const DECLINE_LABEL = "Indisponible à ces dates";
 export const DECLINE_PARAM = "invitation";
 export const DECLINE_PARAM_VALUE = "decliner";
 
-// Lot INV2 (05/12/2026) : l'appel reste lié au client. Détaché
-// (« const rpc = supabase.rpc »), il levait « Cannot read properties of
-// undefined (reading 'rest') » avant tout envoi : 8 ouvertures, 0 déclin,
-// aucune requête partie, donc aucune trace.
-const rpc = supabase.rpc.bind(supabase) as unknown as (
-  fn: string,
-  args: Record<string, unknown>,
-) => Promise<{ data: unknown; error: { message: string } | null }>;
-
 /** L'invitation publique du membre connecté sur cette garde, ou null. */
 export async function fetchMySitInvitation(sitId: string, userId: string): Promise<MySitInvitation | null> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- table absente des types générés
@@ -71,12 +62,12 @@ export async function respondSitInvitation(
   invitationId: string,
   message: string,
 ): Promise<{ result: "declined"; conversation_id: string; sit_id: string }> {
-  const { data, error } = await rpc("respond_sit_invitation", {
+  const { data, error } = await supabase.rpc("respond_sit_invitation", {
     p_invitation_id: invitationId,
-    p_message: message.trim() || null,
+    p_message: message.trim() || undefined,
   });
   if (error) throw error;
-  return data as { result: "declined"; conversation_id: string; sit_id: string };
+  return data as unknown as { result: "declined"; conversation_id: string; sit_id: string };
 }
 
 /** Le bandeau s'affiche tant que l'invitation est ouverte, ou juste déclinée. */

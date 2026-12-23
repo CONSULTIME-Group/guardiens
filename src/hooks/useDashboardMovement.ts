@@ -23,14 +23,11 @@ export function useDashboardMovement(userId: string | undefined, enabled: boolea
     retry: false,
     queryFn: async () => {
       try {
-        // Fonction ajoutée par la migration 0124, absente des types générés.
-        const rpc = supabase.rpc.bind(supabase) as unknown as (
-          fn: string,
-          args: Record<string, unknown>,
-        ) => Promise<{ data: unknown; error: unknown }>;
-        const { data, error } = await rpc("get_dashboard_movement", { p_since: previousVisit });
+        const { data, error } = await supabase.rpc("get_dashboard_movement", {
+          p_since: previousVisit ?? undefined,
+        });
         if (error || !data || typeof data !== "object") return null;
-        return data as MovementData;
+        return data as unknown as MovementData;
       } catch {
         return null;
       }
