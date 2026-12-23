@@ -1,6 +1,5 @@
 import { foldText } from "./alma-site-knowledge.ts";
 import { ALMA_PAGE_LABELS } from "./alma-page-labels.ts";
-import type { AlmaAction } from "./alma-next-action.ts";
 
 /**
  * Lot ALM1 (23/12/2026) : les corrections écrites par l'équipe dans l'admin
@@ -71,7 +70,7 @@ export function correctionDirective(c: AlmaCorrection): string {
   ].join("\n");
 }
 
-export function correctionAction(c: AlmaCorrection): AlmaAction | null {
+export function correctionAction(c: AlmaCorrection): { label: string; path: string; reason: string } | null {
   if (!c.path || !(CORRECTION_PATHS as readonly string[]).includes(c.path)) return null;
   return { label: `Ouvrir : ${ALMA_PAGE_LABELS[c.path] ?? c.path}`, path: c.path, reason: "correction_equipe" };
 }
