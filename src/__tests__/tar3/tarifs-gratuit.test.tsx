@@ -5,9 +5,8 @@ import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 
 /**
- * Lot TAR2 (21/11/2026, décision de Jérémie) : la gratuité se dit simplement,
- * « Guardiens est gratuit. », sans aucune mention de durée ni de contribution
- * future. Le JSON-LD FAQPage reprend exactement les questions visibles.
+ * Lot TAR3 (23/12/2026, texte et date validés par Jérémie), remplace TAR2 :
+ * /tarifs dit la date plancher et la suite, seule page à le faire. Le JSON-LD FAQPage reprend exactement les questions visibles.
  */
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: false }) }));
@@ -22,6 +21,8 @@ vi.mock("@/components/seo/Head", () => ({
 }));
 
 import Pricing from "@/pages/Pricing";
+import { FREE_FUTURE_ANSWER } from "@/lib/freeUntil";
+import { rewriteForbiddenWords } from "../../../supabase/functions/_shared/alma-output";
 
 function renderPricing() {
   return render(
@@ -31,27 +32,26 @@ function renderPricing() {
   );
 }
 
-describe("TAR2, /tarifs dit la gratuité sans durée", () => {
+describe("TAR3, /tarifs dit la gratuité et la suite", () => {
   it("titre principal : « Guardiens est gratuit »", () => {
     renderPricing();
     expect(screen.getByRole("heading", { level: 1 }).textContent?.trim()).toBe("Guardiens est gratuit");
   });
 
-  it("le bloc « Et demain » et la question sur une contribution ont disparu", () => {
-    renderPricing();
-    expect(screen.queryByRole("heading", { name: "Et demain" })).toBeNull();
-    expect(screen.queryByText(/contribution/i)).toBeNull();
-    expect(screen.getByText(/Nous prenons entièrement à notre charge le fonctionnement du site/)).toBeTruthy();
-  });
-
-  it("aucun « aujourd'hui », « demain », « un jour » ni tiret long dans le texte rendu (JSON-LD compris)", () => {
+  it("date plancher, contribution, préavis et libre choix", () => {
     const { container } = renderPricing();
     const text = container.textContent ?? "";
-    expect(text.length).toBeGreaterThan(200);
-    expect(text).not.toMatch(/aujourd['\u2019]hui/i);
-    expect(text).not.toMatch(/demain/i);
-    expect(text).not.toMatch(/un jour/i);
-    expect(text).not.toMatch(/[\u2013\u2014]/);
+    expect(screen.getByRole("heading", { level: 2, name: "Pourquoi c'est gratuit, et la suite" })).toBeTruthy();
+    for (const said of ["au moins jusqu'au 30 juin 2027", "Un jour, nous demanderons une contribution à la communauté", "au moins 30 jours avant", "vous choisirez librement d'y souscrire", "Aucune commission sur les gardes"]) expect(text).toContain(said);
+    // Phrases écartées : engagement intenable, ou texte larmoyant.
+    for (const avoid of [/uniquement/i, /nous compris/i, /sans nous/i, /toujours gratuit/i, /reste gratuit/i, /€/, /[\u2013\u2014]/]) expect(text).not.toMatch(avoid);
+  });
+
+  it("FAQ en base et Alma reprennent la même réponse, au mot près", () => {
+    expect(readFileSync("scripts/db/a-appliquer/tar3-faq.sql", "utf8")).toContain(FREE_FUTURE_ANSWER);
+    expect(readFileSync("supabase/functions/_shared/alma-system-prompt.ts", "utf8")).toContain(FREE_FUTURE_ANSWER);
+    // Le filet de sortie d'Alma laisse la réponse intacte.
+    expect(rewriteForbiddenWords(FREE_FUTURE_ANSWER)).toBe(FREE_FUTURE_ANSWER);
   });
 
   it("le JSON-LD FAQPage reprend exactement les questions visibles", () => {
@@ -64,8 +64,8 @@ describe("TAR2, /tarifs dit la gratuité sans durée", () => {
       .map((b) => b.textContent?.trim())
       .filter(Boolean);
     expect(Array.from(new Set(visible))).toEqual(ldQuestions);
-    expect(ldQuestions).not.toContain("Une contribution sera-t-elle demandée un jour ?");
-    expect(ld.mainEntity[0].acceptedAnswer.text).toBe(
+    expect(ld.mainEntity[0].acceptedAnswer.text).toBe(FREE_FUTURE_ANSWER);
+    expect(ld.mainEntity[1].acceptedAnswer.text).toBe(
       "Guardiens est gratuit, pour les propriétaires comme pour les gardiens : publier une annonce, postuler, échanger et s'entraider.",
     );
   });

@@ -108,20 +108,18 @@ describe("Y3 · Guardiens est gratuit, dit simplement", () => {
     });
   }
 
-  // Lot TAR1 (13/11/2026), revu par le lot TAR2 (21/11/2026, décision de
-  // Jérémie) : /tarifs dit que Guardiens est gratuit et ce que coûte la
-  // plateforme, sans durée et sans contribution future. Aucune date, aucun prix.
-  it("/tarifs : gratuit sans durée, coûts expliqués, aucune contribution annoncée (JSON-LD compris)", () => {
+  // Lot TAR3 (23/12/2026, décision de Jérémie) : /tarifs dit la date plancher et
+  // la contribution à venir (src/lib/freeUntil.ts, verrou src/__tests__/tar3/). Aucun prix.
+  it("/tarifs : gratuit, coûts et suite expliqués, aucun prix", () => {
     const src = read("src/pages/Pricing.tsx");
     expect(src).toMatch(/>\s*Guardiens est gratuit\s*<\/h1>/);
     expect(src).toContain(
       'a: "Guardiens est gratuit, pour les propriétaires comme pour les gardiens : publier une annonce, postuler, échanger et s\'entraider."',
     );
-    expect(src).toContain("Nous prenons entièrement à notre charge le fonctionnement du site");
-    expect(src).toContain("la technologie sert à se rencontrer");
+    expect(src).toContain("Depuis le début, nous finançons tout nous-mêmes.");
     expect(src).toContain("Publier mon annonce de garde");
     const code = stripComments(src);
-    for (const re of [/factur/i, /30 jours/, /maintenant/i, /reste gratuit/i, /tant que/i, /€/, /20\d\d/, /contribution/i, /Et demain/, /aujourd'hui/i]) {
+    for (const re of [/factur/i, /maintenant/i, /reste gratuit/i, /tant que/i, /€/, /20\d\d/]) {
       expect(code, String(re)).not.toMatch(re);
     }
   });

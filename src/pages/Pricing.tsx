@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import Head from "@/components/seo/Head";
 import { Link } from "@/lib/router-compat";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Accordion,
   AccordionContent,
@@ -13,32 +12,26 @@ import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
 import { trackEvent } from "@/lib/analytics";
+import { FREE_AT_LEAST_UNTIL, FREE_FUTURE_ANSWER, FREE_FUTURE_QUESTION } from "@/lib/freeUntil";
 import { useAuth } from "@/contexts/AuthContext";
 import { homeCtaTarget, HOME_BTN_PRIMARY } from "@/components/landing/homeCta";
 
-// Lot TAR1 (texte validé par Jérémie le 13 novembre), revu par le lot TAR2
-// (21 novembre) : la page dit pourquoi Guardiens est gratuit et ce que coûte
-// la plateforme, sans aucune mention de durée ni de contribution future.
-// Elle parle de tarifs : une seule phrase rappelle l'esprit du site.
-const INTRO =
-  "Sur Guardiens, la technologie sert à se rencontrer. Entre membres, tout s'échange en temps et en services : une garde de maison, une garde d'animaux, un coup de main, une sortie, une balade.";
-
-const sections: Array<{ id: string; title: string; body: string }> = [
-  {
-    id: "pourquoi",
-    title: "Pourquoi c'est gratuit",
-    body: "Faire tourner Guardiens a un coût : serveurs, messagerie, emails, maintenance, développements, intelligence artificielle. Nous prenons entièrement à notre charge le fonctionnement du site, pour que la communauté grandisse librement.",
-  },
-  {
-    id: "vrai",
-    title: "Ce qui reste vrai",
-    body: "Aucune commission sur les gardes. Vous restez libre à tout moment.",
-  },
+// Lot TAR3 (texte et date validés par Jérémie le 23/12/2026) : la page dit
+// pourquoi Guardiens est gratuit, jusqu'à quand au moins, et la suite. C'est la
+// seule page de référence sur la fin de la gratuité ; la FAQ et Alma la
+// reprennent, le reste du site dit « Guardiens est gratuit ». Remplace TAR2.
+const LETTER: string[] = [
+  "Guardiens est né d'une envie simple : que les gens se rencontrent, se rendent service et partent l'esprit tranquille. Entre membres, tout s'échange en temps et en services. C'est l'esprit du site, et nous y tenons.",
+  `Nous voulions d'abord construire un service dont nous soyons fiers, et parler d'argent ensuite. Guardiens est donc gratuit pour tous, ${FREE_AT_LEAST_UNTIL}.`,
+  "Il y a aussi la réalité : un site comme celui-ci a un coût. L'hébergement, les emails, la sécurité, les développements, les charges, et du temps. Depuis le début, nous finançons tout nous-mêmes.",
+  "Un jour, nous demanderons une contribution à la communauté. Elle servira à faire tourner le site, à l'améliorer, à créer de nouveaux services et à rémunérer celles et ceux qui le font vivre. Nous aimerions que Guardiens devienne une activité à temps plein, au moins pour l'un de nous deux : plus de temps pour vous répondre, et un site qui avance plus vite.",
+  "Le moment venu, vous serez prévenus par email au moins 30 jours avant, et vous choisirez librement d'y souscrire.",
 ];
 
 // Le JSON-LD FAQPage est construit depuis cette même liste : il reprend
 // exactement les questions visibles.
 const faqItems: Array<{ id: string; q: string; a: string }> = [
+  { id: "suite", q: FREE_FUTURE_QUESTION, a: FREE_FUTURE_ANSWER },
   {
     id: "cout",
     q: "Combien coûte Guardiens ?",
@@ -93,31 +86,22 @@ const Pricing = () => {
             <h1 className="font-heading text-3xl md:text-5xl font-bold text-foreground leading-tight mb-4">
               Guardiens est gratuit
             </h1>
-            <p className="text-base md:text-lg font-body text-foreground/80 leading-relaxed">
-              {INTRO}
+            <p className="mx-auto max-w-xl font-body text-lg leading-relaxed text-foreground/80 md:text-xl">
+              Pour les propriétaires comme pour les gardiens, <strong className="font-semibold text-foreground">{FREE_AT_LEAST_UNTIL}</strong>. Aucune commission sur les gardes.
             </p>
           </section>
 
-          <Card className="border-2 border-primary/40">
-            <CardContent className="p-6 md:p-10 space-y-8">
-              {sections.map((section) => (
-                <section key={section.id} aria-labelledby={`tarifs-${section.id}`}>
-                  <h2
-                    id={`tarifs-${section.id}`}
-                    className="font-heading text-2xl md:text-3xl font-semibold mb-3"
-                  >
-                    {section.title}
-                  </h2>
-                  <p className="font-body text-base md:text-lg text-foreground/80 leading-relaxed">
-                    {section.body}
-                  </p>
-                </section>
-              ))}
-              <p className="font-heading text-lg italic text-foreground/80 border-t pt-6">
-                Jérémie et Elisa
-              </p>
-            </CardContent>
-          </Card>
+          <section aria-labelledby="tarifs-suite" className="space-y-5 font-body text-[17px] leading-[1.7] text-foreground/85 md:text-lg">
+            <h2 id="tarifs-suite" className="text-balance font-heading text-2xl font-semibold text-foreground md:text-3xl">
+              Pourquoi c'est gratuit, et la suite
+            </h2>
+            {LETTER.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <p>
+              D'ici là, profitez-en, et{" "}
+              <Link to="/contact" className="text-primary underline underline-offset-4">dites-nous ce que nous pouvons améliorer</Link>.
+            </p>
+            <p className="pt-1 font-heading text-[22px] italic text-foreground">Jérémie et Elisa</p>
+          </section>
 
           <section className="py-10 text-center" aria-label="Commencer">
             <Link
@@ -148,7 +132,7 @@ const Pricing = () => {
             <h2 className="font-heading text-2xl md:text-3xl font-semibold mb-6">
               Questions fréquentes
             </h2>
-            <Accordion type="single" collapsible className="w-full">
+            <Accordion type="single" collapsible defaultValue="suite" className="w-full">
               {faqItems.map((item) => (
                 <AccordionItem key={item.id} value={item.id}>
                   <AccordionTrigger
@@ -159,7 +143,7 @@ const Pricing = () => {
                   >
                     {item.q}
                   </AccordionTrigger>
-                  <AccordionContent className="font-body text-foreground/75">
+                  <AccordionContent className="font-body text-base text-foreground/75">
                     {item.a}
                   </AccordionContent>
                 </AccordionItem>
