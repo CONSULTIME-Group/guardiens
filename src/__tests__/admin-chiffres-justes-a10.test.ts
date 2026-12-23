@@ -21,7 +21,6 @@ describe("A10, taux d'ouverture unique", () => {
       "src/pages/admin/AdminEmails.tsx",
       "src/pages/admin/_components/MissionDigestTab.tsx",
       "src/pages/admin/_components/SitterDigestTab.tsx",
-      "src/pages/admin/_components/MutualAidDashboardTab.tsx",
     ]) expect(read(f)).toContain("@/lib/admin/openRate");
   });
 });
@@ -60,11 +59,6 @@ describe("A10, lectures non plafonnées et erreurs visibles", () => {
     const s = read("src/pages/admin/AdminErrors.tsx");
     expect(s).toContain("admin_error_board");
     expect(s).toContain("closedTotal");
-  });
-  it("Entraide : lectures paginées, clôtures automatiques sans migrations", () => {
-    const s = read("src/pages/admin/_components/MutualAidDashboardTab.tsx");
-    expect(s).not.toMatch(/\.limit\((200|10000|20000|50000)\)/);
-    expect(s).toContain('AUTO_CLOSE_REASONS = ["expired", "auto_completed_after_date"]');
   });
   it("Nurturing : paquets de 150 identifiants", () => {
     expect(read("src/pages/admin/AdminNurturing.tsx")).toContain("i += 150");

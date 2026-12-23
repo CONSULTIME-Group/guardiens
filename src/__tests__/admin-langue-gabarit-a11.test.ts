@@ -52,7 +52,7 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
     const icons = items.map((i) => i.icon);
     const byIcon = new Map<unknown, string[]>();
     items.forEach((i) => byIcon.set(i.icon, [...(byIcon.get(i.icon) ?? []), i.label]));
-    const dup = [...byIcon.values()].filter((l) => l.length > 1 && !(l.includes("Trafic") && l.includes("Stats campagnes")) && !(l.includes("Pilotage entraide")));
+    const dup = [...byIcon.values()].filter((l) => l.length > 1 && !(l.includes("Trafic") && l.includes("Stats campagnes")));
     expect(icons.length).toBeGreaterThan(0);
     expect(dup).toEqual([]);
   });
@@ -106,12 +106,12 @@ describe("A11, redirections", () => {
   it("/admin/lifecycle mène à /admin/nurturing", () => {
     expect(legacyAppSource()).toContain('<Route path="/admin/lifecycle" element={<Navigate to="/admin/nurturing" replace />} />');
   });
-  it("?tab=mutual-aid mène au pilotage entraide, les anciens onglets restent valides", () => {
+  it("?tab=mutual-aid mène aux chiffres de l'entraide, les anciens onglets restent valides", () => {
     expect(resolveEmailTab("mutual-aid")).toEqual({ redirect: MUTUAL_AID_PILOT_ROUTE });
     expect(resolveEmailTab("logs")).toEqual({ section: "envois", tab: "logs" });
     expect(resolveEmailTab("sitter-digest")).toEqual({ section: "resumes", tab: "sitter-digest" });
     expect(resolveEmailTab(null)).toEqual({ section: "modeles", tab: "templates" });
-    expect(legacyAppSource()).toContain('<Route path="/admin/pilotage-entraide" element={<AdminMutualAidPilot />} />');
+    expect(legacyAppSource()).toContain('<Route path="/admin/pilotage-entraide" element={<Navigate to="/admin/small-missions?tab=chiffres" replace />} />');
   });
   it("hero-weights est dans le cadre admin", () => {
     const app = legacyAppSource();

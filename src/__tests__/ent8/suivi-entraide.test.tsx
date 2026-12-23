@@ -119,7 +119,7 @@ describe("ENT8, serveur", () => {
     expect(readFileSync("src/pages/admin/AdminSmallMissions.tsx", "utf8")).toContain('.or(NOT_ENDED_OFFER())');
     for (const f of ["Entraide", "Depart"]) expect(readFileSync(`src/pages/arrival/Arrivee${f}.tsx`, "utf8")).toContain("formatFirstName(");
   });
-  it("une seule liste de besoins : Pilotage garde les chiffres", () => {
-    expect(readFileSync("src/pages/admin/_components/MutualAidDashboardTab.tsx", "utf8")).not.toMatch(/dormant/i);
+  it("une seule liste de besoins : l'onglet Chiffres garde les chiffres", () => {
+    expect(readFileSync("src/pages/admin/_components/entraide/FiguresTab.tsx", "utf8")).not.toMatch(/dormant/i);
   });
 });

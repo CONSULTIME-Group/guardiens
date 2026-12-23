@@ -613,14 +613,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-lyon-guide-complet",
+    "href": "/actualites/ou-faire-garder-chien-lyon-vacances",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-lyon-guide-complet",
+    "href": "/actualites/ou-faire-garder-chien-lyon-vacances",
     "role": "ressource"
   }
 },
@@ -658,14 +658,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-lyon-guide-complet",
+    "href": "/actualites/ou-faire-garder-chien-lyon-vacances",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-lyon-guide-complet",
+    "href": "/actualites/ou-faire-garder-chien-lyon-vacances",
     "role": "ressource"
   }
 },

@@ -100,8 +100,8 @@ describe("menu admin : un seul élément actif", () => {
   const actives = (pathname: string, _search: string) =>
     items.filter((it) => navMatch(it.to, pathname, it.end)).map((it) => it.label);
 
-  it("?tab=mutual-aid : Pilotage entraide", () => {
-    expect(actives("/admin/pilotage-entraide", "")).toEqual(["Pilotage entraide"]);
+  it("?tab=mutual-aid : l'onglet Chiffres d'Entraide & sorties", () => {
+    expect(actives("/admin/small-missions", "?tab=chiffres")).toEqual(["Entraide & sorties"]);
   });
   it("?tab=templates : Emails transactionnels", () => {
     expect(actives("/admin/emails-transactionnels", "?tab=templates")).toEqual(["Emails transactionnels"]);

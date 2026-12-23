@@ -39,13 +39,14 @@ import { useAdminOutings } from "@/hooks/useAdminOutings";
 import { missionCategoryLabel } from "@/lib/missionCategories";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { EntraideBoard, type MissionRow } from "./_components/entraide/EntraideBoard";
+import { FiguresTab } from "./_components/entraide/FiguresTab";
 import { OutingsTab } from "./_components/entraide/OutingsTab";
 import { WalksTab } from "./_components/entraide/WalksTab";
 import { toReview, useAdminWalks } from "@/lib/admin/walksAdmin";
 import { MakeKnownDialog, type MakeKnownTarget } from "./_components/entraide/MakeKnownDialog";
 import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
 
-type Tab = "encours" | "sorties" | "balades" | "termines" | "projets";
+type Tab = "encours" | "sorties" | "balades" | "termines" | "projets" | "chiffres";
 /** `!isEndedOffer`, écrit pour un filtre de lecture. */
 const NOT_ENDED_OFFER = () => `mission_type.neq.offre,end_date.is.null,end_date.gte.${format(new Date(), "yyyy-MM-dd")}`;
 const PAGE_SIZE = 25;
@@ -78,12 +79,13 @@ const AdminSmallMissions = () => {
   const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTab = searchParams.get("tab");
-  const tab: Tab = urlTab === "projets" || urlTab === "termines" || urlTab === "sorties" || urlTab === "balades" ? urlTab : "encours";
+  const tab: Tab = urlTab === "projets" || urlTab === "termines" || urlTab === "sorties" || urlTab === "balades" || urlTab === "chiffres" ? urlTab : "encours";
   const projets = tab === "projets";
   const sorties = tab === "sorties";
   const balades = tab === "balades";
-  /** Sorties et balades ont leur propre lecture : la liste des besoins se tait. */
-  const apart = sorties || balades;
+  const chiffres = tab === "chiffres";
+  /** Sorties, balades et chiffres ont leur propre lecture : la liste des besoins se tait. */
+  const apart = sorties || balades || chiffres;
   const { data: outings } = useAdminOutings();
   const { data: walks } = useAdminWalks();
   const walksToReview = walks?.queue ? toReview(walks.queue).length : undefined;
@@ -194,6 +196,14 @@ const AdminSmallMissions = () => {
     });
     return () => { cancelled = true; };
   }, [projets, projetNonce]);
+
+  // Téléphone : l'onglet ouvert reste visible dans la rangée qui défile.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = tabsRef.current;
+    const on = row?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (row && on) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
+  }, [tab]);
 
   const switchTab = (next: Tab) => {
     const params = new URLSearchParams(searchParams);
@@ -426,14 +436,16 @@ const AdminSmallMissions = () => {
   const projetCount = projets ? (listOk ? missions.length : undefined) : otherCount?.total;
   const TABS: { key: Tab; label: string; count?: number }[] = [
     { key: "encours", label: "En cours", count: liveCount },
+    { key: "termines", label: "Terminés", count: endedCount },
     { key: "sorties", label: "Sorties", count: outings?.counters.upcoming_open },
     { key: "balades", label: "Balades", count: walksToReview },
-    { key: "termines", label: "Terminés", count: endedCount },
     { key: "projets", label: "Projets", count: projetCount },
+    { key: "chiffres", label: "Chiffres" },
   ];
   const outingTodo = (outings?.outings ?? []).filter((o) => outingLine(o).group === "todo").length;
   const outingsUpcoming = outings?.counters.upcoming_open ?? 0;
-  const description = balades
+  const description = chiffres ? "Où les besoins avancent, et où ils s'arrêtent."
+    : balades
     ? walksToReview === undefined ? "Les balades partagées par les membres."
       : walksToReview === 0 ? "Aucune balade à relire." : `${walksToReview} balade${walksToReview > 1 ? "s" : ""} à relire.`
     : sorties
@@ -453,7 +465,7 @@ const AdminSmallMissions = () => {
       {missionsTruncated && <p role="status" className="text-sm text-warning">{TRUNCATED_NOTICE}</p>}
 
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border">
-        <div className="flex max-w-full gap-5 overflow-x-auto overflow-y-hidden pb-px [scrollbar-width:none]" role="tablist" aria-label="Entraide et sorties">
+        <div ref={tabsRef} className="flex max-w-full gap-5 overflow-x-auto overflow-y-hidden pb-px [scrollbar-width:none]" role="tablist" aria-label="Entraide et sorties">
           {TABS.map((t) => {
             const on = tab === t.key;
             return (
@@ -464,10 +476,10 @@ const AdminSmallMissions = () => {
             );
           })}
         </div>
-        <div className="relative mb-2 w-full sm:w-72">
+        {!chiffres && <div className="relative mb-2 w-full sm:w-72">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" aria-label="Rechercher" placeholder={balades ? "Balade, prénom ou ville" : sorties ? "Sortie, prénom ou ville" : "Besoin, prénom ou ville"} value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-11 rounded-full pl-10" />
-        </div>
+        </div>}
       </div>
 
       {!apart && loadError && <ErrorState detail={`Liste : ${loadError}`} onRetry={fetchMissions} />}
@@ -524,7 +536,7 @@ const AdminSmallMissions = () => {
         </section>
       )}
 
-      {balades ? <WalksTab search={search} /> : sorties ? (
+      {chiffres ? <FiguresTab onSeeWaiting={() => switchTab("encours")} /> : balades ? <WalksTab search={search} /> : sorties ? (
         <>
           {focusOutingId && (
             <UrlFilterNotice
@@ -569,7 +581,6 @@ const AdminSmallMissions = () => {
         </>
       )}
       <div className="flex flex-wrap gap-x-6">
-        {!projets && <Button variant="link" className="min-h-11 px-0" onClick={() => navigate("/admin/pilotage-entraide")}>Chiffres de l'entraide</Button>}
         {!apart && <Button variant="link" className="min-h-11 px-0" onClick={exportCsv} disabled={!follow || !listOk}><Download className="mr-2 h-4 w-4" /> Exporter en CSV</Button>}
       </div>
 

@@ -37,7 +37,7 @@ export const EMAIL_SECTIONS: { key: EmailSection; label: string; tabs: { key: st
 ];
 
 /** Onglet Entraide sorti de la page : ?tab=mutual-aid redirige ici. */
-export const MUTUAL_AID_PILOT_ROUTE = "/admin/pilotage-entraide";
+export const MUTUAL_AID_PILOT_ROUTE = "/admin/small-missions?tab=chiffres";
 
 export function resolveEmailTab(raw: string | null): { section: EmailSection; tab: string } | { redirect: string } {
   if (raw === "mutual-aid") return { redirect: MUTUAL_AID_PILOT_ROUTE };

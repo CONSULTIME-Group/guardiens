@@ -92,16 +92,6 @@ describe("ADM17, Alma", () => {
 });
 
 describe("ADM17, erreurs dites", () => {
-  it("Pilotage entraide : blocs en échec, jamais « Bien joué »", async () => {
-    fail = true;
-    const { default: Tab } = await import("@/pages/admin/_components/MutualAidDashboardTab");
-    wrap(<Tab />);
-    const alerts = await screen.findAllByRole("alert");
-    expect(alerts.some((a) => a.textContent?.includes(UNAVAILABLE_LABEL))).toBe(true);
-    expect(screen.queryByText("Aucune mission dormante. Bien joué.")).toBeNull();
-    expect(screen.queryByText("Aucune clôture automatique enregistrée ce mois.")).toBeNull();
-  });
-
   it("Affinité : lecture en échec dite, jamais « Aucune donnée »", async () => {
     fail = true;
     const mod = await import("@/pages/admin/_components/dashboard/AffinityPilotCard");

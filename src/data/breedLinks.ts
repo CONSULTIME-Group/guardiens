@@ -80,11 +80,11 @@ export const SPECIES_ARTICLES: Record<string, readonly ArticleRef[]> = {
     { slug: "vacances-longues-garde-animal-2-semaines", title: "Faire garder ses animaux pendant les vacances : deux semaines ou plus" },
   ],
   horse: [
-    { slug: "s-absenter-avec-animal-guide-solutions-2026", title: "S'absenter quand on a un animal : 8 situations et leurs solutions" },
+    { slug: "bien-etre-animal-pendant-absence", title: "Bien-être animal pendant une absence : préparer une garde adaptée" },
     { slug: "checklist-partir-vacances-animaux", title: "Checklist avant les vacances : vos animaux sont gardés à domicile" },
   ],
   farm_animal: [
-    { slug: "s-absenter-avec-animal-guide-solutions-2026", title: "S'absenter quand on a un animal : 8 situations et leurs solutions" },
+    { slug: "bien-etre-animal-pendant-absence", title: "Bien-être animal pendant une absence : préparer une garde adaptée" },
     { slug: "checklist-partir-vacances-animaux", title: "Checklist avant les vacances : vos animaux sont gardés à domicile" },
   ],
 };

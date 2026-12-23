@@ -16,7 +16,7 @@ export interface MemberDraft {
   body: string;
 }
 
-export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "responder_author_away" | "mission_kept_silent" | "mission_kept_waiting" | "review_missing" | "draft_waiting" | "outing_past_alone" | "outing_upcoming" | "member_publish" | "member_finish";
+export type MemberDraftTopic = "alma_help" | "alma_churn" | "no_applications" | "dormant_sitter" | "account_welcome" | "owner_waiting" | "owner_started" | "candidate_started" | "owner_started_alone" | "candidate_owner_away" | "owner_dates" | "draft_missing" | "draft_past" | "mission_to_sit" | "helper_offer" | "mission_no_answer" | "mission_waiting" | "responder_author_away" | "mission_kept_silent" | "mission_kept_waiting" | "review_missing" | "draft_waiting" | "outing_past_alone" | "outing_upcoming" | "member_publish" | "member_finish" | "mission_stopped";
 
 export interface MemberDraftContext {
   /** Prénom du destinataire ; vide quand il est inconnu. */
@@ -846,6 +846,12 @@ const memberFinish = (c: MemberDraftContext): MemberDraft[] => [
   { subject: "Besoin d'un coup de main pour votre inscription ?", body: join([hello(c.name), "J'ai vu que votre inscription s'est arrêtée en chemin. Si un écran vous a compliqué la tâche, dites-le-moi en deux mots : je regarde et je vous réponds.", "Et si vous avez une minute, le lien ci-dessous reprend là où vous en étiez.", CLOSING]) },
 ];
 
+/** Lot PIL1 : besoin d'entraide rempli jusqu'à la dernière étape, puis laissé là. */
+const missionStopped = (c: MemberDraftContext): MemberDraft[] => [
+  { subject: "Votre demande de coup de main", body: join([hello(c.name), `Je suis Jérémie, l'un des deux fondateurs de Guardiens. J'ai vu que vous aviez commencé à décrire un coup de main${inCity(c.city)}, et que la dernière étape vous attendait.`, "Une question, un écran peu clair ? Racontez-le-moi ici, en deux mots : je vous aide à terminer votre texte, et vous le relisez avant de le publier.", CLOSING]) },
+  { subject: "Votre projet est toujours d'actualité ?", body: join([hello(c.name), `Vous étiez à une étape de publier votre demande de coup de main${inCity(c.city)}. Votre projet est-il toujours d'actualité ?`, `Si oui, dites-moi ce que vous imaginez et pour quand. Sinon, un mot sur ce qui vous a freiné nous aide à améliorer le site. ${READ_YOU}`, CLOSING]) },
+];
+
 const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[]> = {
   alma_help: almaHelp,
   alma_churn: almaChurn,
@@ -873,6 +879,7 @@ const BUILDERS: Record<MemberDraftTopic, (c: MemberDraftContext) => MemberDraft[
   outing_upcoming: outingUpcoming,
   member_publish: memberPublish,
   member_finish: memberFinish,
+  mission_stopped: missionStopped,
 };
 
 /** Les trois versions d'un sujet, la première proposée à l'ouverture. */

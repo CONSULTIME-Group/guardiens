@@ -47,7 +47,7 @@ describe("menu : groupe EMAILS", () => {
       }
     }
     const week = adminNavGroups_export.find((x) => x.label === "CHAQUE SEMAINE")!;
-    expect(week.items.map((i) => i.label)).toContain("Pilotage entraide");
+    expect(week.items.map((i) => i.label)).toEqual(["Trafic", "Alma"]); // lot PIL1 : le pilotage est un onglet d'Entraide & sorties
   });
 
   it("Poids des hero hors menu, route gardée (lot ADM14, décision 1)", () => {
