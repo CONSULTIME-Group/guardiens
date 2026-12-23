@@ -3491,6 +3491,30 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='identity_verification_logs' AND column_name='channel') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0174_out2_controles.sql",
+      "description": "Copie de registre de 0257_out2_controles.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "controles_reserves_equipe",
+          "sql": "SELECT position('out2_controles' IN pg_get_functiondef('public.admin_member_checks()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_open_reports()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_member_checks()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_open_reports()','EXECUTE') AND NOT has_function_privilege('authenticated','public.moderate_outing(uuid,boolean)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_replace_competence_label(text,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "auteur_des_decisions",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='identity_verification_logs' AND column_name='channel') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0258_out2b_compte_suspendu.sql",
+      "description": "Lot OUT2b du 23/12/2026 : un compte suspendu quitte le site",
+      "checks": [
+        {
+          "name": "compte_suspendu_hors_site",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.profiles p JOIN public.reports r ON r.target_id = p.id WHERE r.id = 'a4f3558b-2c31-4910-8256-0e76a5806e6b' AND p.account_status = 'active' AND p.suspended_at IS NOT NULL AND (p.suspended_until IS NULL OR p.suspended_until > now())) AS ok"
+        }
+      ]
     }
   ]
 }

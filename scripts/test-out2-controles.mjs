@@ -50,6 +50,11 @@ const one = async (q, p = []) => (await db.query(q, p)).rows[0];
 const all = async (q, p = []) => (await db.query(q, p)).rows;
 // Le compte visé, lui seul.
 assert.deepEqual((await all(`SELECT account_status s FROM profiles WHERE suspended_at IS NOT NULL ORDER BY id`)).map((r) => r.s), ['suspended', 'active']);
+// OUT2b : une suspension datée compte aussi, une suspension finie non.
+const again = readFileSync(new URL('../drizzle/migrations/0258_out2b_compte_suspendu.sql', import.meta.url), 'utf8');
+assert.equal(readFileSync(new URL('./db/a-appliquer/out2b.sql', import.meta.url), 'utf8'), again);
+const status = async (until) => { await db.query(`UPDATE profiles SET account_status = 'active', suspended_until = now() + $2::interval WHERE id = $1`, [u(4), until]); await db.exec(again); return (await one('SELECT account_status s FROM profiles WHERE id = $1', [u(4)])).s; };
+assert.deepEqual([await status('10 years'), await status('-1 day')], ['suspended', 'active']);
 const can = async (role, fn) => (await one('SELECT has_function_privilege($1,$2,$3) p', [role, `public.${fn}`, 'EXECUTE'])).p;
 for (const fn of ['admin_open_reports()', 'admin_member_checks()', 'admin_replace_competence_label(text,text)', 'admin_reject_competence_label(text)']) {
   assert.deepEqual([await can('anon', fn), await can('authenticated', fn)], [false, true], fn);
