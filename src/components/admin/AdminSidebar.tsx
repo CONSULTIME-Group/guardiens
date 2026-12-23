@@ -8,7 +8,7 @@ import {
   Lightbulb, AlertTriangle, Bug, Stethoscope, Sprout, BarChart3, Send,
   Sparkles, UserX, HeartHandshake, Building2, Award, MailCheck, Inbox, PawPrint, Scale,
   ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
-  Map as MapIcon, LineChart, Wrench,
+  Map as MapIcon, Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -62,7 +62,6 @@ const adminNavGroups: NavGroup[] = [
     items: [
       { to: "/admin/traffic", icon: BarChart3, label: "Trafic" },
       { to: "/admin/alma", icon: Sparkles, label: "Alma" },
-      { to: "/admin/pilotage-entraide", icon: LineChart, label: "Pilotage entraide" },
     ],
   },
   {

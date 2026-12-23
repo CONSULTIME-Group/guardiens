@@ -3409,6 +3409,16 @@
           "sql": "SELECT to_regprocedure('public.admin_save_alma_correction(uuid,text,text[],text,text,boolean,uuid)') IS NOT NULL AND to_regprocedure('public.admin_save_alma_correction(text,text[],text,text,boolean,uuid)') IS NULL AS ok"
         }
       ]
+    },
+    {
+      "migration": "0254_pil1_chiffres_entraide.sql",
+      "description": "Lot PIL1 du 23/12/2026 : chiffres de l'entraide, onglet Chiffres d'Entraide & sorties",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('pil1_tableau' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_mutual_aid_board(integer)','EXECUTE') AND has_function_privilege('authenticated','public.admin_mutual_aid_board(integer)','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }

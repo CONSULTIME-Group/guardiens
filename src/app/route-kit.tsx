@@ -245,7 +245,6 @@ export const AdminSubscriptions = lazy(() => import("@/pages/admin/AdminSubscrip
 export const AdminLegal = lazy(() => import("@/pages/admin/AdminLegal"), "AdminLegal");
 export const AdminSettings = lazy(() => import("@/pages/admin/AdminSettings"), "AdminSettings");
 export const AdminContactMessages = lazy(() => import("@/pages/admin/AdminContactMessages"), "AdminContactMessages");
-export const AdminMutualAidPilot = lazy(() => import("@/pages/admin/AdminMutualAidPilot"), "AdminMutualAidPilot");
 export const AdminSkills = lazy(() => import("@/pages/admin/AdminSkills"), "AdminSkills");
 export const AdminMassEmails = lazy(() => import("@/pages/admin/AdminMassEmails"), "AdminMassEmails");
 export const AdminMassEmailsStats = lazy(() => import("@/pages/admin/AdminMassEmailsStats"), "AdminMassEmailsStats");

@@ -106,12 +106,12 @@ describe("A11, redirections", () => {
   it("/admin/lifecycle mène à /admin/nurturing", () => {
     expect(legacyAppSource()).toContain('<Route path="/admin/lifecycle" element={<Navigate to="/admin/nurturing" replace />} />');
   });
-  it("?tab=mutual-aid mène au pilotage entraide, les anciens onglets restent valides", () => {
+  it("?tab=mutual-aid mène aux chiffres de l'entraide, les anciens onglets restent valides", () => {
     expect(resolveEmailTab("mutual-aid")).toEqual({ redirect: MUTUAL_AID_PILOT_ROUTE });
     expect(resolveEmailTab("logs")).toEqual({ section: "envois", tab: "logs" });
     expect(resolveEmailTab("sitter-digest")).toEqual({ section: "resumes", tab: "sitter-digest" });
     expect(resolveEmailTab(null)).toEqual({ section: "modeles", tab: "templates" });
-    expect(legacyAppSource()).toContain('<Route path="/admin/pilotage-entraide" element={<AdminMutualAidPilot />} />');
+    expect(legacyAppSource()).toContain('<Route path="/admin/pilotage-entraide" element={<Navigate to="/admin/small-missions?tab=chiffres" replace />} />');
   });
   it("hero-weights est dans le cadre admin", () => {
     const app = legacyAppSource();

@@ -1,6 +1,6 @@
 ---
 slug: "guide-house-sitting-lyon"
-canonical_url: "https://guardiens.fr/actualites/pet-sitting-lyon-guide-complet"
+canonical_url: "https://guardiens.fr/actualites/ou-faire-garder-chien-lyon-vacances"
 title: "House-sitting à Lyon : premiers repères pour préparer une garde"
 meta_title: "House-sitting à Lyon : préparer les conditions de garde"
 meta_description: "Dates, présence, accès et animaux éventuels : préparez une garde de maison à Lyon et retrouvez le guide actuel des solutions et conditions à convenir."

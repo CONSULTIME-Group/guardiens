@@ -69,7 +69,7 @@ const ContextualResources = memo(({ annoncesCount, gardesCount, loading }: Conte
   } else if (gardesCount === 0) {
     resTitle = "Préparer votre première garde";
     resItems = [
-      { title: "Accueillir son gardien", description: "Remise des clés, visite, jour du départ.", href: "/actualites/accueillir-gardien-bonnes-pratiques", slug: "accueillir-gardien-bonnes-pratiques" },
+      { title: "Vos animaux avant le départ", description: "La checklist à suivre, semaine après semaine.", href: "/actualites/checklist-partir-vacances-animaux", slug: "checklist-partir-vacances-animaux" },
       { title: "Préparer sa maison avant une garde", description: "Ce qu'on oublie dans le guide de la maison.", href: "/actualites/preparer-maison-avant-garde", slug: "preparer-maison-avant-garde" },
       { title: "Que faire si quelque chose se passe mal", description: "Animal malade, panne, gardien défaillant.", href: "/actualites/confier-sa-maison-absence-risques", slug: "confier-sa-maison-absence-risques" },
     ];
@@ -78,7 +78,7 @@ const ContextualResources = memo(({ annoncesCount, gardesCount, loading }: Conte
     resItems = [
       { title: "Choisir son gardien : les bons critères", description: "Affinez votre sélection à chaque garde.", href: "/actualites/choisir-gardien-bons-criteres", slug: "choisir-gardien-bons-criteres" },
       { title: "Que faire si quelque chose se passe mal", description: "Animal malade, panne, gardien défaillant.", href: "/actualites/confier-sa-maison-absence-risques", slug: "confier-sa-maison-absence-risques" },
-      { title: "Accueillir son gardien", description: "Ce qui fait qu'un gardien prend soin de tout.", href: "/actualites/accueillir-gardien-bonnes-pratiques", slug: "accueillir-gardien-bonnes-pratiques" },
+      { title: "Préparer sa maison et accueillir son gardien", description: "Les clés, la visite, les nouvelles, le retour.", href: "/actualites/preparer-maison-avant-garde", slug: "preparer-maison-avant-garde" },
     ];
   }
 
