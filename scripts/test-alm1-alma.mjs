@@ -36,9 +36,17 @@ const conv = (await one(`INSERT INTO public.conversations(owner_id, sitter_id) V
 await db.query(`INSERT INTO public.messages(conversation_id, sender_id, created_at) VALUES ($1,$2,now()-interval '60 hours')`, [conv, U(99)]);
 await db.query(`INSERT INTO public.alma_replay_runs VALUES ('v1',62,60,2,now()-interval '40 days')`);
 
-const sql = readFileSync(new URL('../drizzle/migrations/0252_alm1_alma.sql', import.meta.url), 'utf8');
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const ok = [];
-await db.exec(sql); await db.exec(sql);
+// La base de production a reçu 0169 (texte retapé par l'agent Lovable) : 0253 doit la remettre au texte de 0252.
+await db.exec(`CREATE FUNCTION public.unaccent(t text) RETURNS text LANGUAGE sql IMMUTABLE AS $$ SELECT t $$; CREATE TABLE public.alma_whisper_history(metadata jsonb, emitted_at timestamptz); CREATE TABLE public.notifications(type text, created_at timestamptz);`);
+await db.exec(read('drizzle/migrations/0169_alm1_alma.sql'));
+const repair = read('drizzle/migrations/0253_alm1b_reparation.sql');
+assert.equal(read('scripts/db/a-appliquer/alm1b.sql'), repair);
+await db.exec(repair); await db.exec(repair); await db.exec(read('drizzle/migrations/0252_alm1_alma.sql'));
+assert.equal((await one(`SELECT count(*)::int n FROM pg_proc WHERE proname = 'admin_save_alma_correction'`)).n, 1);
+assert.equal((await one(`SELECT has_table_privilege('authenticated','public.alma_corrections','SELECT') p`)).p, false);
+assert.ok(!(await one('SELECT answer FROM public.alma_corrections')).answer.includes('en haut de la page')); ok.push('réparation de la copie 0169');
 assert.equal((await one('SELECT count(*)::int n FROM public.alma_corrections')).n, 1); ok.push('migration rejouable, une seule correction de départ');
 await assert.rejects(db.query('SELECT public.admin_alma_board(30)'), /ADMIN_ONLY/); await as(U(1));
 await assert.rejects(db.query('SELECT public.admin_alma_board(30)'), /ADMIN_ONLY/);
