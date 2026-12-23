@@ -3359,6 +3359,38 @@
           "sql": "SELECT NOT has_table_privilege('authenticated','public.alma_corrections','SELECT') AND NOT has_table_privilege('authenticated','public.alma_answer_reviews','SELECT') AND has_table_privilege('service_role','public.alma_corrections','SELECT') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0169_alm1_alma.sql",
+      "description": "Copie de registre de 0252, retapee par l'agent Lovable le 23/12/2026, remise au texte exact par 0253",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('alm1_tableau' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_alma_board(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "corrections_sans_acces_direct",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.alma_corrections','SELECT') AND NOT has_table_privilege('authenticated','public.alma_answer_reviews','SELECT') AND has_table_privilege('service_role','public.alma_corrections','SELECT') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0253_alm1b_reparation.sql",
+      "description": "Lot ALM1b du 23/12/2026 : remet les fonctions et les acces au texte de 0252",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('alm1_tableau' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_alma_board(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "corrections_sans_acces_direct",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.alma_corrections','SELECT') AND NOT has_table_privilege('authenticated','public.alma_answer_reviews','SELECT') AND has_table_privilege('service_role','public.alma_corrections','SELECT') AS ok"
+        },
+        {
+          "name": "une_seule_signature",
+          "sql": "SELECT to_regprocedure('public.admin_save_alma_correction(uuid,text,text[],text,text,boolean,uuid)') IS NOT NULL AND to_regprocedure('public.admin_save_alma_correction(text,text[],text,text,boolean,uuid)') IS NULL AS ok"
+        }
+      ]
     }
   ]
 }
