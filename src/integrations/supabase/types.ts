@@ -5080,7 +5080,9 @@ export type Database = {
       }
       identity_verification_logs: {
         Row: {
+          channel: string | null
           created_at: string
+          decided_by: string | null
           document_type: string | null
           id: string
           rejection_reason: string | null
@@ -5089,7 +5091,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          channel?: string | null
           created_at?: string
+          decided_by?: string | null
           document_type?: string | null
           id?: string
           rejection_reason?: string | null
@@ -5097,7 +5101,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          channel?: string | null
           created_at?: string
+          decided_by?: string | null
           document_type?: string | null
           id?: string
           rejection_reason?: string | null
@@ -14347,6 +14353,7 @@ export type Database = {
         Returns: number
       }
       admin_member_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_member_checks: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_member_cities: { Args: { p_q: string }; Returns: string[] }
       admin_member_facts: {
         Args: { p_ids: string[] }
@@ -14388,6 +14395,7 @@ export type Database = {
         }[]
       }
       admin_mutual_aid_board: { Args: { p_days?: number }; Returns: Json }
+      admin_open_reports: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_outing_cities: {
         Args: { p_limit?: number }
         Returns: {
@@ -14413,6 +14421,10 @@ export type Database = {
       admin_release_projet: {
         Args: { _mission_id: string }
         Returns: undefined
+      }
+      admin_replace_competence_label: {
+        Args: { p_from: string; p_to: string }
+        Returns: number
       }
       admin_review_alma_answer: {
         Args: { p_conversation: string; p_verdict: string }
@@ -15916,6 +15928,10 @@ export type Database = {
       mission_wave_audience_preview: {
         Args: { p_lat: number; p_lng: number }
         Returns: number
+      }
+      moderate_outing: {
+        Args: { p_hidden: boolean; p_outing: string }
+        Returns: Json
       }
       move_to_dlq: {
         Args: {
