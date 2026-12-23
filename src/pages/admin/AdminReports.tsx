@@ -91,6 +91,7 @@ export const OpenReportCard = ({ report, onDone }: { report: OpenReport; onDone:
     setBusy(false);
     if (error) { toast.error(`Mise de côté impossible : ${error.message}`); return; }
     toast.success("Gardé pour plus tard, il reste dans cette liste");
+    refreshAdminBadges();
     onDone();
   };
 
