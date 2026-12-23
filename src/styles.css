@@ -2100,6 +2100,8 @@ html[data-look="pinceau"] [data-look-btn="lavis"]::before { background-image: ur
 html[data-look="pinceau"][data-season="hiver"] [data-look-btn="pinceau"]::before { background-image: url(/look/pinceau-long-hiver.webp); top: -42%; }
 html[data-look="pinceau"][data-season="hiver"] [data-look-btn="pinceau"][data-pinceau="court"]::before { background-image: url(/look/pinceau-court-hiver.webp); top: -30%; }
 html[data-look="pinceau"][data-season="hiver"] [data-look-btn="lavis"]::before { background-image: url(/look/pinceau-sauge-hiver.webp); top: -37%; }
+/* Lot ALM1 : "aucun" garde un bouton simple ; sans cette ligne, son coup de pinceau s'étalait derrière toute la page. */
+html[data-look="pinceau"] [data-look-btn="aucun"]::before { content: none; }
 html[data-look="pinceau"] [data-look-btn]:hover::before { filter: brightness(1.06) saturate(1.05); }
 html[data-look="pinceau"] [data-look-btn]:active { transform: translateY(1px); }
 html[data-look="pinceau"] [data-look-btn]:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; }

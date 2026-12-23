@@ -3345,6 +3345,20 @@
           "sql": "SELECT position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_traffic_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_traffic_board(integer)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0252_alm1_alma.sql",
+      "description": "Lot ALM1 du 23/12/2026 : tableau d'Alma, avis sur une reponse, corrections de l'equipe",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('alm1_tableau' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_alma_board(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "corrections_sans_acces_direct",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.alma_corrections','SELECT') AND NOT has_table_privilege('authenticated','public.alma_answer_reviews','SELECT') AND has_table_privilege('service_role','public.alma_corrections','SELECT') AS ok"
+        }
+      ]
     }
   ]
 }

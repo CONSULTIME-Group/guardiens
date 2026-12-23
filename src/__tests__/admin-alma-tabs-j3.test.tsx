@@ -34,25 +34,25 @@ const activate = (name: RegExp) => {
   fireEvent.click(t);
 };
 
-describe("J3, onglets de /admin/alma", () => {
-  it("chaque onglet s'affiche au clic", () => {
-    renderAt("/admin/alma");
-    expect(screen.getByText("contenu conversations")).toBeTruthy();
-    activate(/Pilotage/);
-    expect(screen.getByTestId("loc").textContent).toBe("?tab=pilotage");
+describe("J3 puis ALM1, onglets de /admin/alma", () => {
+  it("un ancien lien ouvre le bon onglet, bloc déplié", () => {
+    renderAt("/admin/alma?tab=pilotage");
+    expect(screen.getByRole("tab", { name: "Réglages" }).getAttribute("data-state")).toBe("active");
     expect(screen.getByText("Rejouer le jeu de test")).toBeTruthy();
-    activate(/Humeurs/);
+    fireEvent.click(screen.getByRole("button", { name: /Ses humeurs du jour/ }));
+    expect(screen.getByTestId("loc").textContent).toBe("?tab=moods");
     expect(screen.getByText("contenu humeurs")).toBeTruthy();
-    activate(/Conversations/);
+    activate(/Ce qu'on lui demande/);
+    expect(screen.getByTestId("loc").textContent).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: /toutes les conversations/ }));
     expect(screen.getByText("contenu conversations")).toBeTruthy();
   });
   it("les flèches du clavier changent d'onglet", async () => {
-    renderAt("/admin/alma?tab=moods");
-    const moods = screen.getByRole("tab", { name: /Humeurs/ });
-    act(() => moods.focus());
-    fireEvent.keyDown(moods, { key: "ArrowRight" });
+    renderAt("/admin/alma?tab=apport");
+    const t = screen.getByRole("tab", { name: /Ce qu'elle apporte/ });
+    act(() => t.focus());
+    fireEvent.keyDown(t, { key: "ArrowRight" });
     await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
-    expect(screen.getByTestId("loc").textContent).toBe("?tab=pilotage");
-    expect(screen.getByText("Rejouer le jeu de test")).toBeTruthy();
+    expect(screen.getByTestId("loc").textContent).toBe("?tab=reglages");
   });
 });

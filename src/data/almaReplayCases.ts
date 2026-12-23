@@ -1074,5 +1074,36 @@ export const ALMA_REPLAY_CASES: AlmaReplayCase[] = [
         "Publier"
       ]
     }
+  },
+  {
+    "id": "cas-51",
+    "member": "Membre 39",
+    "activeRole": "sitter",
+    "accountRole": "sitter",
+    "surface": "listings",
+    "pagePath": "/profile",
+    "question": "comment me mettre disponible ?",
+    "history": [],
+    "context": "Lot ALM1, 07/12/2026 : Alma répondait qu'aucun bouton n'existe",
+    "expect": {
+      "mentions": [
+        "Je suis disponible"
+      ],
+      "actionPath": "/profile"
+    }
+  },
+  {
+    "id": "cas-52",
+    "member": "Membre 40",
+    "activeRole": "sitter",
+    "accountRole": "sitter",
+    "surface": "listings",
+    "pagePath": "/settings",
+    "question": "pourquoi l'envoi de mon selfie ne se fait pas",
+    "history": [],
+    "context": "Lot ALM1, 07/12/2026 : Alma proposait de postuler à une garde",
+    "expect": {
+      "forbiddenActionPrefix": "Postuler"
+    }
   }
 ];

@@ -247,7 +247,7 @@ export function AlmaDock() {
 }
 
 function AlmaDockInner() {
-  const { currentWhisper, dismissCurrent, requestNextTip } = useAlma();
+  const { currentWhisper, dismissCurrent, requestNextTip, quietToday } = useAlma();
   const { frequency, setFrequency, loading: frequencyLoading } = useAlmaFrequency();
   const { hidden, setHidden, loading: hiddenLoading } = useAlmaHidden();
   const { activeRole, user } = useAuth();
@@ -266,10 +266,12 @@ function AlmaDockInner() {
   const compactHere = /^\/(recherche-gardiens|search|annonces(\/international)?)\/?$/.test(location.pathname);
   // Lot ART1 : pendant la lecture d'un article au téléphone, la pastille se
   // réduit à l'avatar et à la mention IA, et revient entière en remontant.
-  const readingCollapsed = useArticleReadingCollapse(
+  const articleCollapsed = useArticleReadingCollapse(
     !expanded && isArticleReadingPath(location.pathname),
     location.pathname,
   );
+  // Lot ALM1 : même forme réduite le jour de l'inscription ; le panneau ouvert garde tout.
+  const readingCollapsed = articleCollapsed || (quietToday && !expanded);
   const { bond } = useAlmaBond(expanded || !pillHiddenHere);
   const bondLine = bondHeaderLine(bond, todayParis());
   const moment = useAlmaMoment({
@@ -278,7 +280,7 @@ function AlmaDockInner() {
     frequency,
     frequencyLoading,
     role: activeRole === "owner" ? "owner" : "sitter",
-    enabled: !expanded && !pillHiddenHere && !compactHere && !hidden && !hiddenLoading,
+    enabled: !expanded && !pillHiddenHere && !compactHere && !hidden && !hiddenLoading && !quietToday,
   });
   // Vrai quand Alma s'ouvre d'elle-même : le panneau reste alors non bloquant
   // et ne prend pas le curseur de saisie.
@@ -314,7 +316,7 @@ function AlmaDockInner() {
     subscribeAlmaConversation,
     getAlmaConversationState,
   );
-  useAlmaInstallSuggestion(!frequencyLoading && !hiddenLoading && !hidden && frequency !== "silent" && !isModalOpen && !conversation.open);
+  useAlmaInstallSuggestion(!quietToday && !frequencyLoading && !hiddenLoading && !hidden && frequency !== "silent" && !isModalOpen && !conversation.open);
 
   // Humeur du jour. Elle colore la ligne du panneau, l'avatar, et elle est
   // transmise à la conversation pour qu'Alma parle de l'humeur affichée.

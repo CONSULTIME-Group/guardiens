@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join } from "path";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as labels from "@/lib/admin/labels";
@@ -34,40 +34,17 @@ const activate = (name: RegExp) => {
   fireEvent.click(t);
 };
 
-describe("A11, /admin/alma : un onglet monté à la fois", () => {
-  it("seul le contenu de l'onglet actif est monté", () => {
-    renderAlma();
-    expect(screen.getByText("contenu conversations")).toBeTruthy();
+describe("A11 puis ALM1, /admin/alma : un onglet monté à la fois, outils repliés", () => {
+  it("les outils se lisent une fois dépliés", () => {
+    renderAlma("/admin/alma?tab=reglages");
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
     expect(screen.queryByText("contenu humeurs")).toBeNull();
     expect(screen.queryByText("Rejouer le jeu de test")).toBeNull();
-    activate(/Humeurs/);
-    expect(screen.getByText("contenu humeurs")).toBeTruthy();
-    expect(screen.queryByText("contenu conversations")).toBeNull();
-    activate(/Pilotage/);
-    expect(screen.getByText("Rejouer le jeu de test")).toBeTruthy();
-    expect(screen.queryByText("contenu humeurs")).toBeNull();
-  });
-
-  it("les six onglets sont accessibles au clavier", async () => {
-    renderAlma("/admin/alma?tab=bubbles");
-    const tabs = screen.getAllByRole("tab");
-    expect(tabs).toHaveLength(6);
-    for (let i = 0; i < tabs.length - 1; i++) {
-      const current = screen.getAllByRole("tab")[i];
-      act(() => current.focus());
-      fireEvent.keyDown(current, { key: "ArrowRight" });
-      await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
-      expect(screen.getAllByRole("tab")[i + 1].getAttribute("data-state")).toBe("active");
-    }
-    expect(screen.getByText("Rejouer le jeu de test")).toBeTruthy();
-  });
-
-  it("les cartes lourdes sont repliées par défaut, titre cliquable", () => {
-    renderAlma();
-    expect(screen.queryByText("carte affinite")).toBeNull();
     expect(screen.queryByText("carte decouverte")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Entonnoir de découverte/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Mesures techniques/ }));
     expect(screen.getByText("carte decouverte")).toBeTruthy();
+    activate(/Ce qu'elle apporte/);
+    expect(screen.queryByText("carte decouverte")).toBeNull();
   });
 });
 

@@ -132,6 +132,21 @@ const DEPARTURE_INTENT = /(je pars|partir|depart|vacances|faire garder|garde de 
 /** Lot ALMA5 : envie de jouer, de sortir ou de rencontrer du monde. */
 export const OUTING_INTENT = /(jeux? de societe|belote|tarot|scrabble|echecs|partie de cartes|jouer aux cartes|randonnee|une rando|balade a plusieurs|sortir|une sortie|des sorties|rencontrer (du monde|des gens|d'autres)|me faire des amis|je m'ennuie|me sens seule?|faire du sport|partenaires? de)/;
 
+/**
+ * Lot ALM1 (23/12/2026) : la page qui règle la question passe devant la garde
+ * ou l'alerte proposée par défaut (47 réponses relues : « Postuler » sous une
+ * question sur le selfie, « Régler mon alerte » sous « comment répondre »).
+ * Texte replié, première règle qui convient.
+ */
+export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action: AlmaAction }> = [
+  { re: /\b(selfie|(piece|carte|verif\w*|documents?|papiers?)\b[^.?!]{0,20}\bidentite|passeport|ecusson verifie)\b/, action: { label: "Vérifier mon identité", path: "/settings?section=security&src=alma", reason: "page_identite" } },
+  { re: /\b(regler|activer|modifier|changer|couper|arreter|gerer|desactiver)\b[^.?!]{0,25}\b(alertes?|notifications?)\b/, action: { label: "Régler mes alertes", path: "/mon-secteur", reason: "page_alertes" } },
+  { re: /\bphotos? de (mon )?profil\b/, role: "sitter", action: { label: "Ouvrir mon profil", path: "/profile", reason: "page_photo" } },
+  { re: /\bphotos? de (mon )?profil\b/, role: "owner", action: { label: "Ouvrir mon profil", path: "/owner-profile", reason: "page_photo" } },
+  { re: /\b(contacter|joindre|ecrire a|parler a)\b[^.?!]{0,25}\b(administrateur|equipe|jeremie|elisa|support)\b/, action: { label: "Écrire à Jérémie et Elisa", path: "/contact", reason: "page_contact" } },
+  { re: /\b(repondre a|entrer en contact|reponses? a mes messages?|lui (ecrire|repondre)|voir mes messages)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_messagerie" } },
+];
+
 const withTitle = (path: string, title: string) => `${path}?titre=${encodeURIComponent(title)}`;
 
 /** Lot SUPPR2 : retirer, dépublier, masquer ou supprimer son annonce (texte replié, sans accents). */
@@ -318,6 +333,10 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
   const profilePath = input.activeRole === "owner" ? "/owner-profile" : "/profile";
   if (asked) candidates.unshift({ label: "Compléter mon profil", path: profilePath, reason: "profil_demande" });
   else if (invisible) candidates.push({ label: "Compléter mon profil", path: profilePath, reason: "profil_invisible" });
+
+  // Lot ALM1 : la page qui règle la question, devant les propositions par défaut.
+  const topic = input.helpIntent ? undefined : TOPIC_PAGES.find((t) => (!t.role || t.role === input.activeRole) && t.re.test(q));
+  if (topic) candidates.unshift(topic.action);
 
   // Lot L1 : l'annonce consultée passe devant tout, les autres annonces sortent.
   if (input.viewedSit) {

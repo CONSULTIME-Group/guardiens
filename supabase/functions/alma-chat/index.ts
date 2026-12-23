@@ -41,6 +41,8 @@ import { formatInventory, inventoryItemOfSit, loadAlmaInventory } from "../_shar
 import { almaResponseAction, almaResponseChips, applyDraftToAction, computeNextAction, DECLINE_INVITE_INTENT, formatActionDirective, isAnimalEmergency } from "../_shared/alma-next-action.ts";
 import { isChildCareRequest } from "../_shared/mission-child-care.ts";
 import { ALMA_VERSION } from "../_shared/alma-version.ts";
+import { correctionAction, correctionDirective, loadCorrections, parseCorrection, pickCorrection } from "../_shared/alma-corrections.ts";
+import { almaPageKindLabel } from "../_shared/alma-page-labels.ts";
 import {
   isFactId,
   pickReplyFact,
@@ -976,7 +978,7 @@ Deno.serve(async (req) => {
       : prof.profile_completion ?? null;
     // Lot L1 : sur une annonce ouverte, aucune autre annonce n'est proposée.
     if (viewedOpen && inventory) inventory.gardes = [];
-    const next = facts && inventory
+    const computedNext = facts && inventory
       ? computeNextAction({
           viewedSit: viewedAction ? { id: viewedOpen!.facts.id, action: viewedAction } : null,
           viewedSitInvitationOpen: Boolean(viewedOpen?.invitationOpen),
@@ -996,6 +998,14 @@ Deno.serve(async (req) => {
           today: todayIso,
         })
       : null;
+    // Lot ALM1 : la réponse vérifiée par l'équipe, et la page qu'elle ouvre.
+    // En rejeu, une correction à l'essai remplace celles de la base.
+    const trial = isReplay ? parseCorrection(body?.trial_correction) : null;
+    const correction = locked ? null : trial ?? pickCorrection(message, await loadCorrections(adminClient));
+    const fixedAction = correction ? correctionAction(correction) : null;
+    const next = fixedAction
+      ? { action: fixedAction, chips: (computedNext?.chips ?? []).filter((c) => c.path !== fixedAction.path), placement: "end" as const }
+      : computedNext;
     const knowledge = selectKnowledge({ question: message, role: activeRole, both: accountRole === "both" });
 
     // Lot J4 : au dessus de 40 %, le score n'est transmis au modèle que si la
@@ -1010,7 +1020,8 @@ Deno.serve(async (req) => {
       bareme_profil: showProfile ? baremeProfil : null,
       profil_a_completer: showProfile ? profilACompleter : [],
       role_actif: activeRole,
-      ecran_courant: surface,
+      // Lot ALM1 : le nom de la page réelle ; « listings » valait aussi pour le profil, les réglages et la messagerie.
+      ecran_courant: (pagePath && almaPageKindLabel(pagePath)) || surface,
       profil_gardien: rc ? null : sitterRes.data ?? null,
       profil_proprietaire: rc ? null : ownerRes.data ?? null,
       annonces: sits,
@@ -1088,6 +1099,7 @@ Deno.serve(async (req) => {
         ...(bond ? [{ role: "system" as const, content: formatBondBlock(bond, todayIso) }] : []),
         { role: "system" as const, content: companion },
         ...(locked ? [{ role: "system" as const, content: lockedDirective(locked) }] : []),
+        ...(correction ? [{ role: "system" as const, content: correctionDirective(correction) }] : []),
         { role: "system", content: CLASSIFICATION_DIRECTIVE },
         { role: "user", content: message },
     ];
