@@ -65,11 +65,12 @@ describe("menu et mots", () => {
     const daily = nav.slice(nav.indexOf('label: "AU QUOTIDIEN"'), nav.indexOf('label: "CHAQUE SEMAINE"'));
     expect(daily).toContain('"/admin/contact-messages"');
     expect(daily).toContain('"/admin/errors"');
-    const weekly = nav.slice(nav.indexOf('label: "CHAQUE SEMAINE"'), nav.indexOf('label: "MEMBRES ET GARDES"'));
+    const weekly = nav.slice(nav.indexOf('label: "CHAQUE SEMAINE"'));
     expect(weekly).not.toContain('"/admin/affinity"');
     expect((nav.match(/"\/admin\/errors"/g) ?? []).length).toBe(1);
     expect((nav.match(/"\/admin\/contact-messages"/g) ?? []).length).toBe(1);
-    expect((nav.match(/"\/admin\/affinity"/g) ?? []).length).toBe(1);
+    // Lot OUT1 : les outils vivent dans la page /admin/outils.
+    expect((read("src/lib/admin/toolsCatalog.ts").match(/"\/admin\/affinity"/g) ?? []).length).toBe(1);
   });
   it("aucun nom interne à l'écran", () => {
     expect(read("src/pages/admin/AdminTraffic.tsx")).not.toContain("(lot C1)");
