@@ -3515,6 +3515,16 @@
           "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.profiles p JOIN public.reports r ON r.target_id = p.id WHERE r.id = 'a4f3558b-2c31-4910-8256-0e76a5806e6b' AND p.account_status = 'active' AND p.suspended_at IS NOT NULL AND (p.suspended_until IS NULL OR p.suspended_until > now())) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0175_out2b_compte_suspendu.sql",
+      "description": "Copie de registre de 0258_out2b_compte_suspendu.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : meme controle",
+      "checks": [
+        {
+          "name": "compte_suspendu_hors_site",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.profiles p JOIN public.reports r ON r.target_id = p.id WHERE r.id = 'a4f3558b-2c31-4910-8256-0e76a5806e6b' AND p.account_status = 'active' AND p.suspended_at IS NOT NULL AND (p.suspended_until IS NULL OR p.suspended_until > now())) AS ok"
+        }
+      ]
     }
   ]
 }
