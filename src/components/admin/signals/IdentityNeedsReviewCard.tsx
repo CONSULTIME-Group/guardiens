@@ -14,6 +14,7 @@ export interface IdentityNeedsReviewSignal {
     confidence?: number;
     document_type?: string | null;
     red_flags?: string[];
+    review_reason?: string | null;
   };
 }
 
@@ -23,7 +24,6 @@ interface Props {
 
 export const IdentityNeedsReviewCard = ({ signal }: Props) => {
   const m = signal.metadata ?? {};
-  const confidence = typeof m.confidence === "number" ? Math.round(m.confidence * 100) : null;
   const openUrl = `/admin/verifications?id=${signal.entity_id}`;
 
 
@@ -41,7 +41,7 @@ export const IdentityNeedsReviewCard = ({ signal }: Props) => {
               </h3>
             </div>
             <p className="text-sm text-foreground">
-              Le contrôle automatique n'a pas tranché{confidence !== null ? ` (indice de confiance ${confidence} pour cent)` : ""}. Une décision de l'équipe est attendue sous 24 heures, délai annoncé au membre.
+              {m.review_reason ? `${m.review_reason}.` : "L'outil a transmis cette pièce à l'équipe."} Le membre attend votre décision.
             </p>
             {Array.isArray(m.red_flags) && m.red_flags.length > 0 && (
               <p className="text-xs text-muted-foreground line-clamp-2">

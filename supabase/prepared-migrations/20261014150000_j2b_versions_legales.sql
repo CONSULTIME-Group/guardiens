@@ -91,7 +91,9 @@ INSERT INTO public.legal_document_versions (document, version, published_on, eff
   -- Lot CGU10 (14/11/2026) : article 7 bis Sorties.
   ('cgu', '10', DATE '2026-11-14', DATE '2026-12-14', true),
   -- Lot RGPD1 (08/12/2026) : article 3 bis, ce qui est visible publiquement.
-  ('privacy', '7', DATE '2026-12-08', DATE '2026-12-08', false)
+  ('privacy', '7', DATE '2026-12-08', DATE '2026-12-08', false),
+  -- Lot IDN1 : nom de la pièce comparé, aucun refus automatique, effet immédiat (migration 0259).
+  ('privacy', '8', DATE '2026-12-23', DATE '2026-12-23', false)
 ON CONFLICT (document, version) DO UPDATE
   SET published_on = EXCLUDED.published_on,
       effective_on = EXCLUDED.effective_on,
@@ -107,7 +109,8 @@ DELETE FROM public.legal_document_versions
    ('cgs', '3'),
    ('privacy', '6'),
    ('cgu', '10'),
-   ('privacy', '7')
+   ('privacy', '7'),
+   ('privacy', '8')
  );
 
 ALTER TABLE public.legal_document_versions ENABLE ROW LEVEL SECURITY;
@@ -262,7 +265,7 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_rows FROM public.legal_document_versions;
-  IF v_rows <> 8 THEN
+  IF v_rows <> 9 THEN
     RAISE EXCEPTION 'legal_document_versions doit compter 8 lignes, trouvé %', v_rows;
   END IF;
 

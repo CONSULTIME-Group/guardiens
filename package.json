@@ -64,6 +64,7 @@
     "test:sql:alm1": "node scripts/test-alm1-alma.mjs",
     "test:sql:out1": "node scripts/test-out1-outils.mjs",
     "test:sql:out2": "node scripts/test-out2-controles.mjs",
+    "test:sql:idn1": "node scripts/test-idn1-pieces-identite.mjs",
     "test:sql:pil1": "node scripts/test-pil1-chiffres.mjs",
     "test:sql:err3": "node scripts/test-err3-erreurs.mjs",
     "test:sql:ann8": "node scripts/test-ann8-memoire-des-gestes.mjs",

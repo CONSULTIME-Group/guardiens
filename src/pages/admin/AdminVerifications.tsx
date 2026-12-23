@@ -3,21 +3,21 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import { UrlFilterNotice } from "@/components/admin/UrlFilterNotice";
 import { ErrorState } from "@/components/admin/ui";
-import { reportAdminReadError, UNAVAILABLE_LABEL } from "@/lib/admin/readError";
+import { reportAdminReadError } from "@/lib/admin/readError";
+import { IdentityCaseCard } from "./_components/verifications/IdentityCaseCard";
+import { WriteToMemberDialog, type WriteToMemberTarget } from "./_components/users/WriteToMemberDialog";
+import { REFUSAL_REASONS, TOOL_RULES, hasPiece, monthLine, queueTitle, questionDraft, readCase, type IdentityCheckRow } from "@/lib/admin/identityCase";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { format, startOfWeek } from "date-fns";
+import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { ShieldCheck, ShieldX, RotateCcw, Clock, CheckCircle2, XCircle, AlertTriangle, Eye, ExternalLink } from "lucide-react";
+import { ShieldCheck, ShieldX, Eye, ExternalLink } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { avatarImageUrl, storageImageUrl } from "@/lib/storageImage";
 
 type HistoryFilter = "all" | "verified" | "rejected" | "pending" | "needs_review";
 
@@ -40,7 +40,9 @@ const AdminVerifications = () => {
   const [historyError, setHistoryError] = useState(false);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const rejectingRef = useRef(false);
-  const [metrics, setMetrics] = useState({ pending: 0, verifiedWeek: 0, rejectedWeek: 0 });
+  const [monthLogs, setMonthLogs] = useState<{ result: string; channel: string | null }[] | null>(null);
+  const [checks, setChecks] = useState<Record<string, IdentityCheckRow>>({});
+  const [write, setWrite] = useState<WriteToMemberTarget | null>(null);
   const [rejectModal, setRejectModal] = useState<{ open: boolean; userId: string; reason: string; customReason: string }>({
     open: false, userId: "", reason: "", customReason: ""
   });
@@ -82,7 +84,7 @@ const AdminVerifications = () => {
     setDocModal((m) => (m.userId === user.id ? { ...m, docUrl: entry.docUrl, selfieUrl: entry.selfieUrl } : m));
   };
 
-  const runIdentityAction = async (action: "approve" | "reject" | "request_resend" | "revoke" | "remind", userId: string, reason?: string) => {
+  const runIdentityAction = async (action: "approve" | "reject" | "revoke" | "remind", userId: string, reason?: string) => {
     const { data, error } = await supabase.functions.invoke("admin-manage-identity-verification", {
       body: { action, userId, reason },
     });
@@ -139,24 +141,22 @@ const AdminVerifications = () => {
     });
     setQueue(merged);
 
-    const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 }).toISOString();
-    const [verifiedRes, rejectedRes] = await Promise.all([
-      supabase.from("identity_verification_logs").select("id", { count: "exact", head: true }).eq("result", "verified").gte("created_at", weekStart),
-      supabase.from("identity_verification_logs").select("id", { count: "exact", head: true }).eq("result", "rejected").gte("created_at", weekStart),
-    ]);
-    const countFailed = [verifiedRes, rejectedRes].find((r) => r.error);
-    if (countFailed) {
-      reportAdminReadError("Vérifications : compteurs", countFailed.error);
-      setQueueError(true);
-      setLoading(false);
-      return;
-    }
     setQueueError(false);
-    setMetrics({
-      pending: merged.length,
-      verifiedWeek: verifiedRes.count || 0,
-      rejectedWeek: rejectedRes.count || 0,
-    });
+
+    // Lot IDN1 : ce que l'outil a lu, puis ce qu'il a décidé seul sur 30 jours.
+    const [checksRes, monthRes] = await Promise.all([
+      merged.length
+        ? supabase.from("identity_checks" as never).select("*").in("user_id", merged.map((u) => u.id))
+        : Promise.resolve({ data: [], error: null }),
+      supabase.from("identity_verification_logs").select("result, channel" as "*").gte("created_at", new Date(Date.now() - 30 * 86_400_000).toISOString()).limit(1000),
+    ]);
+    if (checksRes.error) {
+      reportAdminReadError("Vérifications : lecture de l'outil", checksRes.error);
+      toast.error("La lecture de l'outil est indisponible : comparez vous-même la photo et le compte.");
+    }
+    setChecks(Object.fromEntries(((checksRes.data ?? []) as unknown as IdentityCheckRow[]).map((c) => [c.user_id, c])));
+    if (monthRes.error) reportAdminReadError("Vérifications : 30 jours", monthRes.error);
+    setMonthLogs(monthRes.error ? null : ((monthRes.data ?? []) as never));
     setLoading(false);
   }, []);
 
@@ -203,7 +203,6 @@ const AdminVerifications = () => {
     }
   }, [historyFilter, historyPage]);
 
-  const [attemptCounts, setAttemptCounts] = useState<Record<string, number>>({});
   const [userLogs, setUserLogs] = useState<Record<string, Array<{ result: string; rejection_reason: string | null; document_type: string | null; channel?: string | null; created_at: string }>>>({});
   useEffect(() => {
     if (!queue.length) return;
@@ -214,14 +213,11 @@ const AdminVerifications = () => {
       .in("user_id", ids)
       .order("created_at", { ascending: false })
       .then(({ data }) => {
-        const counts: Record<string, number> = {};
         const logs: Record<string, any[]> = {};
         data?.forEach((log: any) => {
-          counts[log.user_id] = (counts[log.user_id] || 0) + 1;
           if (!logs[log.user_id]) logs[log.user_id] = [];
           logs[log.user_id].push(log);
         });
-        setAttemptCounts(counts);
         setUserLogs(logs);
       });
   }, [queue]);
@@ -257,7 +253,7 @@ const AdminVerifications = () => {
     try {
       await runIdentityAction("reject", rejectModal.userId, reason);
 
-      toast.success("Document refusé");
+      toast.success("Pièce refusée, une nouvelle photo est demandée");
       setRejectModal({ open: false, userId: "", reason: "", customReason: "" });
       refreshAll();
       window.dispatchEvent(new Event("admin-badges-refresh"));
@@ -265,21 +261,6 @@ const AdminVerifications = () => {
       toast.error(error?.message || "Impossible de refuser cette vérification");
     } finally {
       rejectingRef.current = false;
-      setBusyUserId(null);
-    }
-  };
-
-  const handleRequestResend = async (userId: string) => {
-    setBusyUserId(userId);
-    try {
-      await runIdentityAction("request_resend", userId);
-
-      toast.success("Demande de nouveau document envoyée");
-      refreshAll();
-      window.dispatchEvent(new Event("admin-badges-refresh"));
-    } catch (error: any) {
-      toast.error(error?.message || "Impossible d'envoyer la demande");
-    } finally {
       setBusyUserId(null);
     }
   };
@@ -301,47 +282,28 @@ const AdminVerifications = () => {
     }
   };
 
-  const rejectionReasons = ["Photo floue", "Document expiré", "Selfie ne correspond pas", "Document non conforme", "Autre"];
-
   const statusBadge = (status: string) => {
     switch (status) {
       case "verified": return <Badge className="bg-success-soft text-success border-0">Validée</Badge>;
       case "rejected": return <Badge className="bg-destructive/10 text-destructive border-0">Refusée</Badge>;
       case "pending": return <Badge className="bg-warning-soft text-warning-foreground border-0">En attente</Badge>;
-      case "needs_review": return <Badge className="bg-info/10 text-info border-0">Revue humaine</Badge>;
+      case "needs_review": return <Badge className="bg-info/10 text-info border-0">À relire</Badge>;
       default: return <Badge variant="outline">{status}</Badge>;
     }
   };
 
   const totalPages = Math.ceil(historyTotal / PAGE_SIZE);
 
+  const shown = focusId && queue.some((u) => u.id === focusId) ? queue.filter((u) => u.id === focusId) : queue;
+  const pieces = queue.filter(hasPiece).length;
+  const labelOf = (log: { result: string; rejection_reason: string | null; channel?: string | null }) =>
+    `${log.result === "verified" ? `Validée${decidedBy(log)}` : log.result === "rejected" ? `Refusée${decidedBy(log)}` : "Transmise à l'équipe"}${log.rejection_reason ? ` : ${log.rejection_reason}` : ""}`;
+
   if (loading) return <div className="text-muted-foreground py-8 text-center">Chargement…</div>;
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Pièces d'identité" description="Pièces envoyées par les membres, à valider ou refuser." />
-
-      {/* Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-warning-soft"><Clock className="h-5 w-5 text-warning" /></div>
-            <div><p className="text-2xl font-bold">{queueError ? UNAVAILABLE_LABEL : metrics.pending}</p><p className="text-xs text-muted-foreground">En attente</p></div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-success-soft"><CheckCircle2 className="h-5 w-5 text-success" /></div>
-            <div><p className="text-2xl font-bold">{queueError ? UNAVAILABLE_LABEL : metrics.verifiedWeek}</p><p className="text-xs text-muted-foreground">Validées cette semaine</p></div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-destructive/10"><XCircle className="h-5 w-5 text-destructive" /></div>
-            <div><p className="text-2xl font-bold">{queueError ? UNAVAILABLE_LABEL : metrics.rejectedWeek}</p><p className="text-xs text-muted-foreground">Refusées cette semaine</p></div>
-          </CardContent>
-        </Card>
-      </div>
+      <AdminPageHeader title="Pièces d'identité" description="L'outil valide ce qui est clair et vous transmet le reste. Il ne refuse jamais." />
 
       {focusId && (
         <UrlFilterNotice
@@ -354,188 +316,54 @@ const AdminVerifications = () => {
 
       {queueError && <ErrorState detail="La file des vérifications n'a pas pu être lue." onRetry={() => void fetchQueue()} />}
 
-      {/* Pending Queue */}
-      {queue.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="font-heading text-lg font-semibold">En attente de traitement ({queue.length})</h2>
-          <div className="space-y-6">
-            {(focusId && queue.some((u) => u.id === focusId) ? queue.filter((u) => u.id === focusId) : queue).map((user, idx) => {
-              const attempts = attemptCounts[user.id] || 0;
-              const hasDoc = !!user.identity_document_url;
-              const hasSelfie = !!user.identity_selfie_url;
-              const isIncomplete = user.identity_verification_status === "not_submitted" && (!hasDoc || !hasSelfie);
-              const needsReview = user.identity_verification_status === "needs_review";
-              // Motif renvoyé par l'IA lors de la mise en révision, s'il existe.
-              const reviewReason = needsReview
-                ? (userLogs[user.id] || []).find((l) => l.result === "needs_review")?.rejection_reason || null
-                : null;
-              return (
-                <Card key={user.id} className="overflow-hidden">
-                  <CardContent className="p-5 space-y-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-3 min-w-0">
-                        {user.avatar_url ? (
-                          <img src={avatarImageUrl(user.avatar_url, 40)} alt="" className="w-10 h-10 rounded-full object-cover" />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-bold text-sm">{user.first_name?.charAt(0) || "?"}</div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="font-medium break-words">{user.first_name} {user.last_name}</p>
-                          <p className="text-xs text-muted-foreground break-all">ID: {user.id.slice(0, 8)}…</p>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {needsReview && (
-                          <Badge className="bg-info/10 text-info border-0 text-xs">
-                            <AlertTriangle className="h-3 w-3 mr-1" /> Revue humaine demandée
-                          </Badge>
-                        )}
-                        {isIncomplete && (
-                          <Badge className="bg-warning-soft text-warning-foreground border-0 text-xs">
-                            <AlertTriangle className="h-3 w-3 mr-1" /> Dossier incomplet ({hasSelfie ? "pièce manquante" : "selfie manquant"})
-                          </Badge>
-                        )}
-                        {attempts > 0 && <Badge variant="outline" className="text-xs"><AlertTriangle className="h-3 w-3 mr-1" /> Tentative n°{attempts + 1}</Badge>}
-                        <Badge variant="secondary" className="text-xs"><Clock className="h-3 w-3 mr-1" /> {format(new Date(user.updated_at), "d MMM yyyy HH:mm", { locale: fr })}</Badge>
-                        <span className="text-xs text-muted-foreground font-mono">#{idx + 1}</span>
-                      </div>
-                    </div>
-                    {needsReview && (
-                      <div className="rounded-lg border border-info/30 bg-info/5 p-3">
-                        <p className="text-xs font-medium text-info uppercase tracking-wide">Proposition de l'IA, à confirmer</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {reviewReason
-                            ? `Motif proposé par l'IA : ${reviewReason}`
-                            : "Motif à établir : contrôlez la pièce à l'oeil."}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Dates contrôlées par le code. Le membre lit « Pièce en cours de vérification » et reçoit votre décision : Valider, ou Refuser avec un motif.
-                        </p>
-                      </div>
-                    )}
-                    {(hasDoc || hasSelfie) && !assets[user.id]?.docUrl && !assets[user.id]?.selfieUrl && (
-                      <Button size="sm" variant="outline" disabled={assets[user.id]?.loading} onClick={() => void loadAssets(user.id)}>
-                        <Eye className="h-3.5 w-3.5 mr-1.5" /> {assets[user.id]?.loading ? "Ouverture du dossier…" : "Ouvrir le dossier"}
-                      </Button>
-                    )}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Document d'identité</p>
-                        {assets[user.id]?.docUrl ? (
-                          <img
-                            src={assets[user.id]?.docUrl ?? undefined}
-                            alt="Document"
-                            className="w-full h-48 object-contain rounded-lg border bg-muted cursor-pointer hover:opacity-80 transition-opacity"
-                            onClick={() => setDocModal({
-                              open: true,
-                              userId: user.id,
-                              docUrl: assets[user.id]?.docUrl ?? null,
-                              selfieUrl: assets[user.id]?.selfieUrl ?? null,
-                              name: `${user.first_name} ${user.last_name}`,
-                              status: user.identity_verification_status,
-                            })}
-                          />
-                        ) : (
-                          <div className="w-full h-48 rounded-lg border bg-muted flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground px-2 text-center">
-                            {user.identity_document_url && assets[user.id] && !assets[user.id].loading ? (
-                              <>
-                                <AlertTriangle className="h-4 w-4 text-warning" />
-                                <span>Document déposé mais inaccessible</span>
-                                <span className="text-[10px] opacity-70 break-all">{user.identity_document_url}</span>
-                              </>
-                            ) : (
-                              <span>{user.identity_document_url ? "Pièce déposée, ouvrez le dossier pour la voir" : "Pièce d'identité non fournie"}</span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Selfie</p>
-                        {assets[user.id]?.selfieUrl ? (
-                          <img src={assets[user.id]?.selfieUrl ?? undefined} alt="Selfie" className="w-full h-48 object-contain rounded-lg border bg-muted" />
-                        ) : (
-                          <div className="w-full h-48 rounded-lg border bg-muted flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground px-2 text-center">
-                            {user.identity_selfie_url && assets[user.id] && !assets[user.id].loading ? (
-                              <>
-                                <AlertTriangle className="h-4 w-4 text-warning" />
-                                <span>Selfie déposé mais inaccessible</span>
-                                <span className="text-[10px] opacity-70 break-all">{user.identity_selfie_url}</span>
-                              </>
-                            ) : (
-                              <span>{user.identity_selfie_url ? "Selfie déposé, ouvrez le dossier pour le voir" : "Selfie non fourni"}</span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Photo de profil</p>
-                        {user.avatar_url ? <img src={storageImageUrl(user.avatar_url, { width: 384, height: 384, resize: "contain" })} alt="Profil" className="w-full h-48 object-contain rounded-lg border bg-muted" /> : <div className="w-full h-48 rounded-lg border bg-muted flex items-center justify-center text-xs text-muted-foreground">Aucune photo</div>}
-                      </div>
-                    </div>
-                    {(() => {
-                      const logs = userLogs[user.id] || [];
-                      const events: Array<{ ts: string; label: string; tone: "info" | "success" | "destructive" | "warning" | "muted"; detail?: string }> = [];
-                      events.push({
-                        ts: user.created_at,
-                        label: "Inscription du membre",
-                        tone: "muted",
-                      });
-                      if (user.identity_document_url) {
-                        events.push({ ts: user.updated_at, label: "Pièce d'identité déposée", tone: "info" });
-                      }
-                      if (user.identity_selfie_url) {
-                        events.push({ ts: user.updated_at, label: "Selfie déposé", tone: "info" });
-                      }
-                      logs.forEach((log) => {
-                        events.push({
-                          ts: log.created_at,
-                          label:
-                            log.result === "verified" ? `Validée${decidedBy(log)}` :
-                            log.result === "rejected" ? `Refusée${decidedBy(log)}` :
-                            log.result === "needs_review" ? "Mise en revue humaine" :
-                            `Décision : ${log.result}`,
-                          tone: log.result === "verified" ? "success" : log.result === "rejected" ? "destructive" : "warning",
-                          detail: log.rejection_reason || log.document_type || undefined,
-                        });
-                      });
-                      events.sort((a, b) => new Date(b.ts).getTime() - new Date(a.ts).getTime());
-                      if (!events.length) return null;
-                      const toneClass = (t: string) =>
-                        t === "success" ? "bg-success" :
-                        t === "destructive" ? "bg-destructive" :
-                        t === "warning" ? "bg-warning" :
-                        t === "info" ? "bg-info" : "bg-muted-foreground/40";
-                      return (
-                        <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
-                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Historique du dossier</p>
-                          <ol className="space-y-1.5">
-                            {events.slice(0, 8).map((ev, i) => (
-                              <li key={i} className="flex items-start gap-2 text-xs">
-                                <span className={`mt-1 h-1.5 w-1.5 rounded-full shrink-0 ${toneClass(ev.tone)}`} />
-                                <span className="text-muted-foreground tabular-nums shrink-0 w-36">
-                                  {format(new Date(ev.ts), "d MMM yyyy HH:mm", { locale: fr })}
-                                </span>
-                                <span className="font-medium">{ev.label}</span>
-                                {ev.detail && <span className="text-muted-foreground italic">, {ev.detail}</span>}
-                              </li>
-                            ))}
-                          </ol>
-                        </div>
-                      );
-                    })()}
-                    <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border">
-                      <Button size="sm" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => handleApprove(user.id)} title={isIncomplete ? "Dossier incomplet, validation possible sur la base des éléments fournis" : undefined}><ShieldCheck className="h-4 w-4" /> {busyUserId === user.id ? "Validation..." : "Valider"}</Button>
-                      <Button size="sm" variant="destructive" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => setRejectModal({ open: true, userId: user.id, reason: "", customReason: "" })} title={isIncomplete ? "Dossier incomplet, décision possible sur la base des éléments fournis" : undefined}><ShieldX className="h-4 w-4" /> Refuser</Button>
-                      <Button size="sm" variant="outline" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => handleRequestResend(user.id)}><RotateCcw className="h-4 w-4" /> {isIncomplete ? "Réinitialiser le dossier" : "Demander nouveau document"}</Button>
-                      {isIncomplete && <Button size="sm" variant="secondary" className="gap-1.5" disabled={busyUserId === user.id} onClick={() => handleRemind(user.id)} title="Renvoyer une notification + email pour relancer le membre"><RotateCcw className="h-4 w-4" /> Relancer</Button>}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
+      {!queueError && (
+        <section className="space-y-5" aria-label="À relire">
+          <h2 className="font-heading text-2xl font-semibold">{queueTitle(pieces, queue.length - pieces)}</h2>
+          {queue.length === 0 && <p className="text-base text-muted-foreground">Une pièce qui pose question arrive ici, dans la Vue d'ensemble et dans l'email du matin.</p>}
+          {shown.map((user) => {
+            const check = checks[user.id];
+            const logs = userLogs[user.id] || [];
+            const reading = readCase(user, check);
+            const firstName = user.first_name?.trim() || "ce membre";
+            return (
+              <IdentityCaseCard
+                key={user.id}
+                title={`${user.first_name?.trim() || "Membre sans prénom"}, inscription le ${format(new Date(user.created_at), "d MMMM", { locale: fr })}`}
+                subtitle={`${hasPiece(user) ? "Pièce envoyée" : "Selfie envoyé"} le ${format(new Date(check?.checked_at ?? user.updated_at), "d MMMM 'à' H 'h' mm", { locale: fr })}${logs.length <= 1 ? ", premier envoi" : ""}.`}
+                avatarUrl={user.avatar_url}
+                docPath={user.identity_document_url}
+                selfiePath={user.identity_selfie_url}
+                asset={assets[user.id]}
+                reading={reading}
+                firstName={firstName}
+                busy={busyUserId === user.id}
+                history={logs.slice(1, 9).map((l) => ({ ts: l.created_at, text: `${format(new Date(l.created_at), "d MMM yyyy", { locale: fr })} : ${labelOf(l)}` }))}
+                onOpen={() => void loadAssets(user.id)}
+                onApprove={() => void handleApprove(user.id)}
+                onWrite={() => setWrite({
+                  userId: user.id,
+                  userName: firstName,
+                  draft: questionDraft(user, check?.reasons ?? []),
+                  context: { lines: [hasPiece(user) ? `${reading.title}.` : "La pièce manque."] },
+                  link: { linkLabel: "Ouvrir ma vérification", linkUrl: "https://guardiens.fr/settings?section=security&focus=identity" },
+                })}
+                onReject={() => setRejectModal({ open: true, userId: user.id, reason: "", customReason: "" })}
+                onRemind={() => void handleRemind(user.id)}
+              />
+            );
+          })}
+        </section>
       )}
+
+      <section className="rounded-2xl border border-border bg-card px-4 pb-2 pt-5 sm:px-6">
+        <h2 className="font-heading text-xl font-semibold sm:text-[22px]">Ce que l'outil décide seul</h2>
+        {monthLogs && <p className="mt-1 text-[15px] text-muted-foreground">{monthLine(monthLogs)}</p>}
+        <dl className="mt-3 divide-y divide-border border-t border-border text-base">
+          {TOOL_RULES.map(([when, then]) => (
+            <div key={when} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:justify-between sm:gap-6"><dt>{when}</dt><dd className="font-semibold">{then}</dd></div>
+          ))}
+        </dl>
+      </section>
 
       {/* History */}
       <div className="space-y-4">
@@ -549,7 +377,7 @@ const AdminVerifications = () => {
                 variant={historyFilter === f ? "default" : "outline"}
                 onClick={() => { setHistoryFilter(f); setHistoryPage(0); }}
               >
-                {{ all: "Toutes", verified: "Validées", rejected: "Refusées", pending: "En attente", needs_review: "Revue humaine" }[f]}
+                {{ all: "Toutes", verified: "Validées", rejected: "Refusées", pending: "En attente", needs_review: "À relire" }[f]}
               </Button>
             ))}
           </div>
@@ -674,11 +502,11 @@ const AdminVerifications = () => {
       {/* Reject modal */}
       <Dialog open={rejectModal.open} onOpenChange={(o) => !o && setRejectModal({ open: false, userId: "", reason: "", customReason: "" })}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Refuser le document</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Refuser cette pièce</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Sélectionnez le motif de refus :</p>
+            <p className="text-sm text-muted-foreground">La personne reçoit ce motif par notification et par email, avec une demande de nouvelle photo.</p>
             <div className="flex flex-wrap gap-2">
-              {rejectionReasons.map((r) => (
+              {REFUSAL_REASONS.map((r) => (
                 <Button key={r} variant={rejectModal.reason === r ? "default" : "outline"} size="sm" onClick={() => setRejectModal((s) => ({ ...s, reason: r }))}>{r}</Button>
               ))}
             </div>
@@ -743,6 +571,8 @@ const AdminVerifications = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <WriteToMemberDialog target={write} onClose={() => setWrite(null)} />
 
       {/* Revoke modal */}
       <Dialog open={revokeModal.open} onOpenChange={(o) => !o && setRevokeModal({ open: false, userId: "", name: "", reason: "" })}>

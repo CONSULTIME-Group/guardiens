@@ -133,7 +133,7 @@ describe("Vérifications ID", () => {
     const loader = src.indexOf("const loadAssets");
     expect(loader).toBeGreaterThan(-1);
     expect(preview).toBeGreaterThan(loader);
-    expect(src).toContain("onClick={() => void loadAssets(user.id)}");
+    expect(src).toContain("onOpen={() => void loadAssets(user.id)}");
     expect(src).toContain("onClick={() => void openDocs(user)}");
   });
 });

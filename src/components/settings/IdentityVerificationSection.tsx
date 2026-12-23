@@ -1,8 +1,10 @@
 import { fetchMyProfile } from "@/lib/myProfile";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Upload, CheckCircle2, Clock, AlertCircle, ShieldCheck, History } from "lucide-react";
 import { compressImageFile } from "@/lib/compressImage";
@@ -24,6 +26,13 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
   const [selfiePreview, setSelfiePreview] = useState<string | null>(null);
   const [uploadingSelfie, setUploadingSelfie] = useState(false);
   const [converting, setConverting] = useState(false);
+  // Lot IDN1 : le nom de la pièce est comparé à celui du compte.
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [askNames, setAskNames] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const firstRef = useRef<HTMLInputElement>(null);
+  const lastRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -58,6 +67,8 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
           }
         }
 
+        setFirstName((v) => v || data.first_name?.trim() || "");
+        setLastName((v) => v || data.last_name?.trim() || "");
         setStatus(currentStatus);
         setDocumentUrl(docUrl);
         setSelfieUrl(selfie);
@@ -103,8 +114,19 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
     return null;
   };
 
+  const choosePhoto = () => {
+    if (!firstName.trim() || !lastName.trim()) {
+      setAskNames(true);
+      (firstName.trim() ? lastRef : firstRef).current?.focus();
+      return;
+    }
+    fileRef.current?.click();
+  };
+
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // La même photo peut être choisie une seconde fois.
+    e.target.value = "";
     if (!file || !user) return;
     if (rateLimited) {
       toast.error(quotaMessage(todayAttempts, quotaResetAt));
@@ -192,28 +214,18 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
 
 
       try {
-        const { data: verifyResult, error: verifyError } = await supabase.functions.invoke("verify-identity");
+        const { data: verifyResult, error: verifyError } = await supabase.functions.invoke("verify-identity", { body: { firstName: firstName.trim(), lastName: lastName.trim() } });
         if (verifyError) throw verifyError;
-        const newStatus = verifyResult?.status || (verifyResult?.verified ? "verified" : "rejected");
+        const newStatus = verifyResult?.status || (verifyResult?.verified ? "verified" : "needs_review");
         setStatus(newStatus);
         if (newStatus === "verified") {
           toast.success("Identité vérifiée avec succès !");
           void trackEvent("identity_verified", { source: "settings", metadata: { channel: "auto" } });
-        } else if (newStatus === "needs_review") {
-          toast.info("Document reçu. Votre pièce est en cours de vérification par l'équipe.");
+        } else {
+          toast.info("Pièce reçue. Une personne de l'équipe la relit et vous répond.");
           void trackEvent("identity_auto_check_failed", {
             source: "settings",
             metadata: { status: newStatus, reason_kind: "needs_review" },
-          });
-        } else {
-          toast.error(verifyResult?.rejection_reason || "Nouvelle photo attendue : envoyez une photo nette de votre pièce entière.");
-          void trackEvent("identity_rejected", {
-            source: "settings",
-            metadata: { channel: "auto", reason: String(verifyResult?.rejection_reason || "unspecified").slice(0, 200) },
-          });
-          void trackEvent("identity_auto_check_failed", {
-            source: "settings",
-            metadata: { status: newStatus, reason_kind: "rejected" },
           });
         }
       } catch (verifyErr) {
@@ -324,8 +336,8 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
 
   const statusConfig: Record<string, { icon: React.ElementType; label: string; desc: string; color: string }> = {
     not_submitted: { icon: Upload, label: "Non vérifiée", desc: "Envoyez une pièce d'identité pour afficher le badge Identité vérifiée sur votre profil.", color: "text-muted-foreground" },
-    pending: { icon: Clock, label: "Vérification en cours", desc: "Votre document est en cours de vérification automatique par IA.", color: "text-warning" },
-    needs_review: { icon: Clock, label: "Pièce en cours de vérification", desc: "L'équipe Guardiens vérifie votre pièce. Vous pouvez aussi envoyer une photo plus nette.", color: "text-warning" },
+    pending: { icon: Clock, label: "Vérification en cours", desc: "Votre pièce est bien arrivée, sa vérification est en cours.", color: "text-warning" },
+    needs_review: { icon: Clock, label: "Pièce en cours de vérification", desc: "Une personne de l'équipe relit votre pièce et vous répond. Vous pouvez aussi envoyer une photo plus nette.", color: "text-warning" },
     rejected: { icon: AlertCircle, label: "Nouvelle photo attendue", desc: "Envoyez une photo nette de votre pièce d'identité entière, avec toutes les informations bien lisibles.", color: "text-destructive" },
     verified: { icon: CheckCircle2, label: "Identité vérifiée", desc: "Votre identité a été vérifiée. Le badge Identité vérifiée est affiché sur votre profil.", color: "text-success" },
   };
@@ -360,28 +372,31 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
             <p className={`text-sm font-medium ${cfg.color}`}>{cfg.label}</p>
             <p className="text-xs text-muted-foreground mt-0.5">{cfg.desc}</p>
             <p className="text-[11px] text-muted-foreground/80 mt-2 leading-relaxed">
-              Ce que couvre la mention « identité vérifiée » : une pièce d'identité officielle a été fournie et contrôlée automatiquement. C'est un signal de confiance parmi d'autres : vos échanges et votre rencontre le complètent.
+              Ce que couvre la mention « identité vérifiée » : une pièce d'identité officielle au nom du membre a été fournie et contrôlée. C'est un signal de confiance parmi d'autres : vos échanges et votre rencontre le complètent.
             </p>
             <p className="text-[11px] text-muted-foreground/80 mt-2 leading-relaxed">
-              Votre document est stocké dans un espace sécurisé et privé, et supprimé automatiquement de nos serveurs 30 jours après la vérification. Seule l'équipe Guardiens peut le consulter pendant l'examen.
+              Un outil d'intelligence artificielle lit la pièce et compare le nom. Si tout est clair, elle est validée tout de suite ; sinon, une personne de l'équipe la relit et décide. La photo et le nom sont effacés 30 jours après la décision. Le badge reste.
             </p>
           </div>
         </div>
 
         {status !== "verified" && (
           <div className="space-y-4">
-            <div className="text-xs text-muted-foreground space-y-1">
-              <p className="font-medium text-foreground text-sm">Étape 1, Pièce d'identité</p>
-              <p className="text-xs">Documents acceptés :</p>
-              <ul className="list-disc list-inside space-y-0.5">
-                <li>Carte d'identité (recto)</li>
-                <li>Passeport (page photo)</li>
-                <li>Permis de conduire</li>
-                <li>Titre de séjour</li>
-              </ul>
-              <p className="mt-2">Formats : JPG, PNG, WebP, PDF · Max 10 Mo</p>
-              <p className="text-[11px] text-muted-foreground/80">Les photos HEIC d'iPhone sont converties automatiquement en JPG avant l'envoi.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="identity-first">Votre prénom, comme sur la pièce</Label>
+                <Input id="identity-first" ref={firstRef} value={firstName} maxLength={80} autoComplete="given-name" className="h-12 text-base"
+                  aria-invalid={askNames && !firstName.trim()} aria-describedby="identity-names-help" onChange={(e) => setFirstName(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="identity-last">Votre nom, comme sur la pièce</Label>
+                <Input id="identity-last" ref={lastRef} value={lastName} maxLength={80} autoComplete="family-name" className="h-12 text-base"
+                  aria-invalid={askNames && !lastName.trim()} aria-describedby="identity-names-help" onChange={(e) => setLastName(e.target.value)} />
+              </div>
             </div>
+            {askNames && (!firstName.trim() || !lastName.trim())
+              ? <p id="identity-names-help" role="alert" className="text-sm text-destructive">Écrivez votre prénom et votre nom, puis choisissez votre photo.</p>
+              : <p id="identity-names-help" className="text-sm text-muted-foreground">Votre nom reste entre vous et l'équipe.</p>}
 
             {uploadProgress > 0 && (
               <div className="space-y-1">
@@ -402,22 +417,17 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
               </div>
             )}
 
-            <label className="block">
-              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,image/heic,image/heif,.heic,.heif" onChange={handleUpload} disabled={uploading || converting} className="hidden" />
-              <Button variant={status === "rejected" ? "default" : "outline"} size="sm" className="gap-2 cursor-pointer" disabled={uploading || converting || rateLimited} asChild>
-                <span>
-                  <Upload className="h-4 w-4" />
-                  {rateLimited ? `Quota atteint (${DAILY_VERIFY_LIMIT}/24 h)` :
-                   converting ? "Conversion de la photo..." :
-                   uploading ? "Envoi en cours..." :
-                   status === "pending" ? "Renvoyer un document" :
-                   status === "needs_review" ? "Retirer et renvoyer un document" :
-                   status === "rejected" ? "Soumettre un nouveau document" :
-                   "Envoyer ma pièce d'identité"}
-                </span>
-
-              </Button>
-            </label>
+            <input ref={fileRef} type="file" aria-label="Photo de ma pièce d'identité" tabIndex={-1} accept="image/jpeg,image/png,image/webp,application/pdf,image/heic,image/heif,.heic,.heif" onChange={handleUpload} disabled={uploading || converting} className="hidden" />
+            <Button size="sm" className="h-12 w-full gap-2 px-5 text-base sm:w-auto" disabled={uploading || converting || rateLimited} onClick={choosePhoto}>
+              <Upload className="h-4 w-4" />
+              {rateLimited ? `Quota atteint (${DAILY_VERIFY_LIMIT}/24 h)` :
+               converting ? "Conversion de la photo..." :
+               uploading ? "Envoi en cours..." :
+               status === "not_submitted" ? "Choisir ma photo" : "Choisir une nouvelle photo"}
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              Carte d'identité, passeport, permis ou titre de séjour, en photo ou en PDF, 10 Mo au plus. Un filigrane « Guardiens » est bienvenu.
+            </p>
 
             {rateLimited && (
               <p className="text-xs text-destructive">Vous avez atteint la limite de 5 vérifications par jour. Réessayez demain.</p>
@@ -434,7 +444,7 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
             <p className="text-xs text-muted-foreground">
               {documentUrl
                 ? "Prenez un selfie pour confirmer que la pièce vous appartient. Formats : JPG, PNG, WebP (HEIC converti automatiquement)"
-                : "Envoyez d'abord votre pièce d'identité (étape 1) pour débloquer le selfie."}
+                : "Envoyez d'abord votre pièce d'identité pour débloquer le selfie."}
             </p>
             {selfiePreview && (
               <img src={selfiePreview} alt="Aperçu selfie" className="max-h-32 rounded-lg border border-border object-contain" />
@@ -464,6 +474,7 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
           <div className="space-y-2">
             {logs.map((log: any) => {
               const isVerified = log.result === "verified";
+              const isRefused = log.result === "rejected";
               const docTypeLabels: Record<string, string> = {
                 passport: "Passeport", national_id: "Carte d'identité",
                 drivers_license: "Permis de conduire", residence_permit: "Titre de séjour",
@@ -471,13 +482,13 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
               };
               return (
                 <div key={log.id} className={`flex items-start gap-3 rounded-lg border px-3 py-2.5 text-sm ${
-                  isVerified ? "border-success/30 bg-success/5" : "border-destructive/30 bg-destructive/5"
+                  isVerified ? "border-success/30 bg-success/5" : isRefused ? "border-destructive/30 bg-destructive/5" : "border-warning/30 bg-warning/5"
                 }`}>
-                  {isVerified ? <CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> : <AlertCircle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />}
+                  {isVerified ? <CheckCircle2 className="h-4 w-4 text-success mt-0.5 shrink-0" /> : !isRefused ? <Clock className="h-4 w-4 text-warning mt-0.5 shrink-0" /> : <AlertCircle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`font-medium ${isVerified ? "text-success" : "text-destructive"}`}>
-                        {isVerified ? "Validé" : "Refusé"}
+                      <span className={`font-medium ${isVerified ? "text-success" : isRefused ? "text-destructive" : "text-foreground"}`}>
+                        {isVerified ? "Validée" : isRefused ? "Nouvelle photo demandée" : "Relue par l'équipe"}
                       </span>
                       <span className="text-xs text-muted-foreground shrink-0">
                         {format(new Date(log.created_at), "d MMM yyyy · HH:mm", { locale: fr })}
@@ -486,7 +497,7 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
                     {log.document_type && (
                       <p className="text-xs text-muted-foreground">{docTypeLabels[log.document_type] || log.document_type}</p>
                     )}
-                    {!isVerified && log.rejection_reason && (
+                    {isRefused && log.rejection_reason && (
                       <p className="text-xs text-muted-foreground mt-0.5">{log.rejection_reason}</p>
                     )}
                   </div>

@@ -101,6 +101,8 @@ jobs:
         run: npm run test:sql:sort1
       - name: Contrôles des membres, lot OUT2 (Postgres local)
         run: npm run test:sql:out2
+      - name: Pièces d'identité, lot IDN1 (Postgres local)
+        run: npm run test:sql:idn1
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs
