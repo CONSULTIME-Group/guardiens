@@ -3467,6 +3467,16 @@
           "sql": "SELECT position('out1b_pages_servies' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_tools_summary()','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0173_out1b_pages_servies.sql",
+      "description": "Copie de registre de 0256_out1b_pages_servies.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : meme controle",
+      "checks": [
+        {
+          "name": "pages_servies",
+          "sql": "SELECT position('out1b_pages_servies' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_tools_summary()','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
