@@ -14,7 +14,7 @@ import {
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 const json = (status: number, payload: unknown) =>
@@ -62,8 +62,14 @@ Deno.serve(async (req) => {
   };
 
   if (input.mode === "preview") {
-    const html = render(React.createElement(template.component, templateData));
-    return json(200, { html, subject: input.subject });
+    try {
+      const html = render(React.createElement(template.component, templateData));
+      return json(200, { html, subject: input.subject });
+    } catch (e) {
+      // Sans réponse écrite ici, le navigateur ne voit qu'une erreur réseau (23/12/2026).
+      console.error("admin-personal-message: aperçu", e instanceof Error ? e.message : String(e));
+      return json(500, { error: "L'aperçu n'a pas pu être préparé." });
+    }
   }
 
   let recipientEmail = input.recipientEmail ?? "";
