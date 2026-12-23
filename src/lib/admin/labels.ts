@@ -244,6 +244,11 @@ export function digestToResume(text: string): string {
 }
 
 export const AUDIT_ACTION_LABELS: Dict = {
+  accept_competence_label: "Compétence acceptée",
+  replace_competence_label: "Compétence remplacée",
+  reject_competence_label: "Compétence refusée",
+  experience_refused: "Expérience refusée",
+  experience_complement: "Précision demandée sur une expérience",
   publish_on_behalf: "Publication d'un brouillon à la place du propriétaire",
   hide_listing: "Annonce masquée",
   restore_listing: "Annonce remise en ligne",

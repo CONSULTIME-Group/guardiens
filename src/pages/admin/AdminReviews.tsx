@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { ErrorState } from "@/components/admin/ui";
 import { reportAdminReadError } from "@/lib/admin/readError";
 import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
+import { DecisionFields } from "@/components/admin/moderation/DecisionFields";
+import { findModerationRule } from "../../../supabase/functions/_shared/moderation-rules.ts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -124,6 +126,11 @@ const AdminReviews = () => {
   const [detailReview, setDetailReview] = useState<any | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<any | null>(null);
   const [hideConfirm, setHideConfirm] = useState<any | null>(null);
+  // Lot OUT2 : masquer ou supprimer un avis dit à son auteur la règle et les faits (CGU 14.5).
+  const [ruleId, setRuleId] = useState("");
+  const [facts, setFacts] = useState("");
+  const measureReady = !!ruleId && !!facts.trim();
+  const closeMeasure = () => { setHideConfirm(null); setDeleteConfirm(null); setRuleId(""); setFacts(""); };
   const [validateConfirm, setValidateConfirm] = useState<{ review: any; field: "moderation_status" | "response_status" } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [badgeCounts, setBadgeCounts] = useState<Record<string, number>>({});
@@ -231,6 +238,19 @@ const AdminReviews = () => {
     });
   };
 
+  const tellAuthor = async (review: any, action: "hide" | "delete") => {
+    const sent = await sendTransactionalEmail({
+      templateName: "moderation-decision",
+      recipientUserId: review.reviewer_id,
+      idempotencyKey: `moderation-review-${review.id}-${action}-${Date.now()}`,
+      templateData: {
+        firstName: review.reviewer?.first_name || undefined, action, targetType: "review", origin: "initiative", automated: "none",
+        ruleStatement: findModerationRule(ruleId)?.statement, facts: facts.trim(),
+      },
+    });
+    return sent.success;
+  };
+
   const performTogglePublished = async (review: any) => {
     const willHide = review.published;
     setBusyId(review.id);
@@ -250,10 +270,13 @@ const AdminReviews = () => {
       reviewer_id: review.reviewer_id,
       reviewee_id: review.reviewee_id,
       review_type: review.review_type ?? null,
+      ...(willHide ? { rule_id: ruleId, facts: facts.trim() } : {}),
     });
-    toast.success(willHide ? "Avis masqué" : "Avis publié");
+    if (!willHide) toast.success("Avis publié");
+    else if (await tellAuthor(review, "hide")) toast.success("Avis masqué, son auteur est prévenu");
+    else toast.warning("Avis masqué. L'email à son auteur reste à envoyer.");
     setBusyId(null);
-    setHideConfirm(null);
+    closeMeasure();
     fetchReviews();
   };
 
@@ -269,7 +292,7 @@ const AdminReviews = () => {
     setBusyId(review.id);
     const { error } = await supabase
       .from("reviews")
-      .update({ published: false, comment: "[Supprimé par l'admin]" })
+      .update({ published: false, moderation_status: "refuse", comment: "[Supprimé par l'admin]" })
       .eq("id", review.id);
     if (error) {
       toast.error(`Erreur : ${error.message}`);
@@ -282,10 +305,13 @@ const AdminReviews = () => {
       reviewee_id: review.reviewee_id,
       review_type: review.review_type ?? null,
       original_comment: review.comment ?? null,
+      rule_id: ruleId,
+      facts: facts.trim(),
     });
-    toast.success("Avis supprimé");
+    if (await tellAuthor(review, "delete")) toast.success("Avis supprimé, son auteur est prévenu");
+    else toast.warning("Avis supprimé. L'email à son auteur reste à envoyer.");
     setBusyId(null);
-    setDeleteConfirm(null);
+    closeMeasure();
     fetchReviews();
   };
 
@@ -726,7 +752,7 @@ const AdminReviews = () => {
       </Dialog>
 
       {/* Hide confirmation */}
-      <AlertDialog open={!!hideConfirm} onOpenChange={(o) => !o && setHideConfirm(null)}>
+      <AlertDialog open={!!hideConfirm} onOpenChange={(o) => !o && closeMeasure()}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Masquer cet avis ?</AlertDialogTitle>
@@ -737,15 +763,16 @@ const AdminReviews = () => {
                   {" sur "}
                   <strong>{hideConfirm.reviewee?.first_name} {hideConfirm.reviewee?.last_name}</strong>
                   {" ("}{hideConfirm.overall_rating}/5{"). "}
-                  Il ne sera plus visible publiquement. Vous pourrez le ré-afficher.
+                  Il quitte le site, et son auteur reçoit un email avec la règle et les faits. Vous pourrez le ré-afficher.
                 </>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <DecisionFields id="review-hide" ruleId={ruleId} facts={facts} onRule={setRuleId} onFacts={setFacts} disabled={!!busyId} placeholder="Par exemple : l'avis cite le nom de famille d'un tiers." />
           <AlertDialogFooter>
             <AlertDialogCancel disabled={!!busyId}>Annuler</AlertDialogCancel>
             <AlertDialogAction
-              disabled={!!busyId}
+              disabled={!!busyId || !measureReady}
               onClick={(e) => { e.preventDefault(); if (hideConfirm) performTogglePublished(hideConfirm); }}
             >
               {busyId ? "Masquage…" : "Masquer"}
@@ -755,7 +782,7 @@ const AdminReviews = () => {
       </AlertDialog>
 
       {/* Delete confirmation */}
-      <AlertDialog open={!!deleteConfirm} onOpenChange={(o) => !o && setDeleteConfirm(null)}>
+      <AlertDialog open={!!deleteConfirm} onOpenChange={(o) => !o && closeMeasure()}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Supprimer cet avis ?</AlertDialogTitle>
@@ -765,15 +792,16 @@ const AdminReviews = () => {
                   Avis de <strong>{deleteConfirm.reviewer?.first_name} {deleteConfirm.reviewer?.last_name}</strong>
                   {" sur "}
                   <strong>{deleteConfirm.reviewee?.first_name} {deleteConfirm.reviewee?.last_name}</strong>.
-                  {" "}Cette action est irréversible. Le commentaire sera remplacé par « [Supprimé par l'admin] ».
+                  {" "}Cette action est irréversible. Le commentaire sera remplacé par « [Supprimé par l'admin] », et son auteur reçoit un email avec la règle et les faits.
                 </>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <DecisionFields id="review-delete" ruleId={ruleId} facts={facts} onRule={setRuleId} onFacts={setFacts} disabled={!!busyId} placeholder="Par exemple : l'avis cite le nom de famille d'un tiers." />
           <AlertDialogFooter>
             <AlertDialogCancel disabled={!!busyId}>Annuler</AlertDialogCancel>
             <AlertDialogAction
-              disabled={!!busyId}
+              disabled={!!busyId || !measureReady}
               onClick={(e) => { e.preventDefault(); if (deleteConfirm) deleteReview(deleteConfirm); }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >

@@ -573,7 +573,7 @@ const AdminSkills = () => {
             <AlertDialogDescription>
               Cette compétence sera <strong>retirée de TOUS les profils</strong> qui la portent
               actuellement ({rejectModal.count} soumission{rejectModal.count > 1 ? "s" : ""}).
-              Cette action est irréversible et sera tracée dans le journal d'audit.
+              Chaque personne reçoit une notification, et le refus rejoint le journal d'audit.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -1,66 +1,35 @@
-import { adminLabel } from "@/lib/admin/labels";
-import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import { useState, useEffect, useCallback, useRef } from "react";
-import { refreshAdminBadges } from "@/hooks/useAdminBadges";
-import { createSeqGuard } from "@/lib/admin/requestSeq";
-import { ErrorState, LoadingState } from "@/components/admin/ui";
-import { reportAdminReadError } from "@/lib/admin/readError";
-import { supabase } from "@/integrations/supabase/client";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { ModerationRuleSelect } from "@/components/admin/moderation/ModerationRuleSelect";
+/**
+ * Lot OUT2 : un signalement se lit et se tranche sur un seul écran. Le contenu visé, l'effet de chaque choix,
+ * les deux emails avant leur départ ; en dessous, les signalements clos.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { format } from "date-fns";
-import { fr } from "date-fns/locale";
-import { Eye, CheckCircle, StickyNote, AlertTriangle, ExternalLink, UserX, EyeOff, Trash2, ShieldAlert, ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "@/lib/router-compat";
+import { supabase } from "@/integrations/supabase/client";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { ErrorState, LoadingState, Pager, PAGE_SIZE } from "@/components/admin/ui";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { DecisionFields } from "@/components/admin/moderation/DecisionFields";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { refreshAdminBadges } from "@/hooks/useAdminBadges";
+import { reportAdminReadError } from "@/lib/admin/readError";
+import { createSeqGuard } from "@/lib/admin/requestSeq";
+import { confirmLabel, de, reportChoices, reportContext, reportEmails, reportReasonLabel, reportTitle, type OpenReport, type ReportChoice } from "@/lib/admin/memberChecks";
+import { findModerationRule } from "../../../supabase/functions/_shared/moderation-rules.ts";
 
-const PAGE_SIZE = 50;
+const PANEL = "rounded-2xl border border-border bg-card p-5 sm:p-6";
+const H2 = "font-heading text-xl font-semibold text-foreground sm:text-[22px]";
 
-
-const reasonLabels: Record<string, string> = {
-  inappropriate: "Contenu inapproprié",
-  fake_profile: "Faux profil",
-  harassment: "Harcèlement",
-  fraud: "Annonce frauduleuse",
-  other: "Autre",
-};
-
-// Valeurs réelles de la table : « sit » et « user ». « listing » et
-// « profile » restent en repli pour d'anciens signalements.
+// Valeurs réelles de la table, « listing » et « user » compris (anciens signalements).
 const targetTypeLabels: Record<string, string> = {
-  sit: "Annonce",
-  user: "Profil",
-  profile: "Profil",
-  listing: "Annonce",
-  review: "Avis",
-  message: "Message",
+  sit: "Annonce", listing: "Annonce", user: "Profil", profile: "Profil", review: "Avis", message: "Message",
   small_mission: "Entraide",
   mission_question: "Question d'entraide",
+  outing: "Sortie",
 };
-
-type ActionKey = "warn" | "hide" | "suspend" | "delete" | "none";
-const DESTRUCTIVE_ACTIONS: ActionKey[] = ["suspend", "delete"];
-
 const actionLabels: Record<string, string> = {
-  warn: "Avertissement",
-  hide: "Contenu masqué",
-  suspend: "Compte suspendu",
-  delete: "Contenu supprimé",
-  none: "Aucune action, signalement non fondé",
+  warn: "Avertissement", hide: "Contenu masqué", suspend: "Compte suspendu", delete: "Contenu supprimé", none: "Rien à reprocher",
 };
 
 /** Lot A9 : liens vers les vues admin, jamais vers les pages membres. */
@@ -79,391 +48,192 @@ export function targetHref(targetType: string, targetId: string, conversationId?
   }
 }
 
-const AdminReports = () => {
-  const [reports, setReports] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  // Lot ADM16 (lot B B1) : lecture en échec dite, jamais « Aucun signalement ».
-  const [loadError, setLoadError] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [filterStatus, setFilterStatus] = useState("pending");
-  const [page, setPage] = useState(0);
-  const [total, setTotal] = useState(0);
-  const [reporters, setReporters] = useState<Record<string, { name: string; avatar: string | null }>>({});
-  const [noteModal, setNoteModal] = useState<{ open: boolean; reportId: string; note: string }>({ open: false, reportId: "", note: "" });
-  const [memberMessage, setMemberMessage] = useState("");
-  // Lot J2c : règle des CGU et faits retenus, repris dans l'email de décision.
+const when = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+const LINK = "inline-flex min-h-11 items-center rounded text-base font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+export const OpenReportCard = ({ report, onDone }: { report: OpenReport; onDone: () => void }) => {
+  const [choice, setChoice] = useState<ReportChoice | "">("");
   const [ruleId, setRuleId] = useState("");
   const [facts, setFacts] = useState("");
-  const [msgConversations, setMsgConversations] = useState<Record<string, string>>({});
-  const [actionModal, setActionModal] = useState<{ open: boolean; reportId: string; action: ActionKey | "" }>({ open: false, reportId: "", action: "" });
-  const [confirmDestructive, setConfirmDestructive] = useState<{ open: boolean; action: ActionKey | null }>({ open: false, action: null });
+  const [message, setMessage] = useState("");
+  const [note, setNote] = useState(report.note ?? "");
+  const [busy, setBusy] = useState(false);
+  const measured = choice !== "" && choice !== "none";
+  const ready = choice !== "" && (!measured || (!!ruleId && !!facts.trim()));
+  const emails = reportEmails(report, choice, findModerationRule(ruleId)?.statement ?? null, facts.trim(), message.trim());
+  const href = report.exists ? targetHref(report.type, report.target_id, report.conversation_id) : null;
 
-  const reportsSeq = useRef(createSeqGuard());
-  const fetchReports = useCallback(async () => {
-    const token = reportsSeq.current.next();
-    setLoading(true);
-    const from = page * PAGE_SIZE;
-    const to = from + PAGE_SIZE - 1;
-    let query = supabase
-      .from("reports")
-      .select("*", { count: "exact" })
-      .order("status", { ascending: true })
-      .order("created_at", { ascending: true })
-      .order("id", { ascending: true });
-    if (filterStatus === "pending") query = query.in("status", ["new", "in_progress"]);
-    else if (filterStatus !== "all") query = query.eq("status", filterStatus);
-    const { data, error, count } = await query.range(from, to);
-    // Réponse périmée : une requête plus récente a été lancée entre-temps.
-    if (!reportsSeq.current.isCurrent(token)) return;
-    if (error) {
-      reportAdminReadError("Signalements : liste", error);
-      setReports([]);
-      setLoadError(true);
-    } else {
-      setLoadError(false);
-      setReports(data || []);
-      setTotal(count ?? 0);
-    }
-    setLoading(false);
-  }, [filterStatus, page]);
-
-  useEffect(() => { fetchReports(); }, [fetchReports]);
-
-
-  useEffect(() => {
-    if (!reports.length) return;
-    const ids = [...new Set(reports.map((r) => r.reporter_id))];
-    supabase.from("profiles").select("id, first_name, last_name, avatar_url").in("id", ids).then(({ data }) => {
-      const map: Record<string, { name: string; avatar: string | null }> = {};
-      data?.forEach((p: any) => { map[p.id] = { name: `${p.first_name || ""} ${p.last_name || ""}`.trim(), avatar: p.avatar_url }; });
-      setReporters(map);
-    });
-  }, [reports]);
-
-  // Conversations des messages signalés, pour le lien « Voir la cible ».
-  useEffect(() => {
-    const ids = reports.filter((r) => r.target_type === "message" && r.target_id).map((r) => r.target_id);
-    if (!ids.length) return;
-    supabase.from("messages").select("id, conversation_id").in("id", ids).then(({ data, error }) => {
-      if (error) { console.error("reports message conversations", error); return; }
-      const map: Record<string, string> = {};
-      (data || []).forEach((m: any) => { if (m.conversation_id) map[m.id] = m.conversation_id; });
-      setMsgConversations(map);
-    });
-  }, [reports]);
-
-  const markInProgress = async (id: string) => {
-    const { error } = await supabase.from("reports").update({ status: "in_progress" }).eq("id", id);
-    if (error) { toast.error(`Prise en charge impossible : ${error.message}`); return; }
-    toast.success("Signalement pris en charge"); fetchReports(); refreshAdminBadges();
-  };
-
-  const currentReport = reports.find(r => r.id === actionModal.reportId);
-  const currentTargetLabel = currentReport
-    ? `${targetTypeLabels[currentReport.target_type] || "Contenu"}, motif « ${reasonLabels[currentReport.reason] || "Autre"} »`
-    : "";
-
-  const executeAction = async () => {
-    if (!actionModal.reportId || !actionModal.action) return;
-    setSubmitting(true);
+  const send = async () => {
+    if (!ready || busy) return;
+    setBusy(true);
     try {
       const { data, error } = await supabase.functions.invoke("admin-moderate-report", {
         body: {
-          report_id: actionModal.reportId,
-          action: actionModal.action,
-          admin_note: currentReport?.admin_notes || undefined,
-          member_message: memberMessage.trim() || undefined,
-          rule_id: actionModal.action !== "none" ? ruleId || undefined : undefined,
-          facts: actionModal.action !== "none" ? facts.trim() || undefined : undefined,
+          report_id: report.id, action: choice, admin_note: note.trim() || undefined, member_message: measured ? message.trim() || undefined : undefined,
+          rule_id: measured ? ruleId : undefined, facts: measured ? facts.trim() : undefined,
         },
       });
       if (error) throw error;
-      if ((data as any)?.error) throw new Error((data as any).error);
-      toast.success(`${actionLabels[actionModal.action] || "Décision"} : signalement clos`);
-      setMemberMessage("");
-      setRuleId("");
-      setFacts("");
-      setActionModal({ open: false, reportId: "", action: "" });
-      setConfirmDestructive({ open: false, action: null });
-      fetchReports();
+      if ((data as { error?: string } | null)?.error) throw new Error((data as { error: string }).error);
+      toast.success(`${actionLabels[choice]} : signalement clos, réponse envoyée`);
       refreshAdminBadges();
-    } catch (e: any) {
+      onDone();
+    } catch (e) {
       console.error("admin-moderate-report failed", e);
-      toast.error(`Échec : ${e?.message || "erreur serveur"}`);
+      toast.error(`Échec : ${e instanceof Error ? e.message : "erreur serveur"}. Le signalement reste ouvert.`);
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   };
-
-  const onConfirmClick = () => {
-    if (!actionModal.action) return;
-    if (DESTRUCTIVE_ACTIONS.includes(actionModal.action)) {
-      setConfirmDestructive({ open: true, action: actionModal.action });
-    } else {
-      executeAction();
-    }
+  const later = async () => {
+    setBusy(true);
+    const { error } = await supabase.from("reports").update({ status: "in_progress", admin_notes: note.trim() || null }).eq("id", report.id);
+    setBusy(false);
+    if (error) { toast.error(`Mise de côté impossible : ${error.message}`); return; }
+    toast.success("Gardé pour plus tard, il reste dans cette liste");
+    refreshAdminBadges();
+    onDone();
   };
 
-  const saveNote = async () => {
-    const { error } = await supabase.from("reports").update({ admin_notes: noteModal.note }).eq("id", noteModal.reportId);
-    if (error) { toast.error(`Note non enregistrée : ${error.message}`); return; }
-    toast.success("Note interne enregistrée"); fetchReports();
-    setNoteModal({ open: false, reportId: "", note: "" });
-  };
-
-  const [newCount, setNewCount] = useState(0);
-  useEffect(() => {
-    supabase
-      .from("reports")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "new")
-      .then(({ count }) => setNewCount(count ?? 0));
-  }, [reports]);
-
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-
-  const statusBadge = (status: string) => {
-    if (status === "new") return <Badge variant="destructive">Nouveau</Badge>;
-    if (status === "in_progress") return <Badge variant="secondary">En cours</Badge>;
-    return <Badge variant="default">Traité</Badge>;
-  };
-
-  if (loading && reports.length === 0) return <div className="text-muted-foreground py-8 text-center">Chargement…</div>;
-
+  const act = <Button className="h-12 px-6 text-base max-sm:w-full" disabled={!ready || busy} onClick={choice === "suspend" ? undefined : () => void send()}>{busy ? "En cours…" : confirmLabel(choice)}</Button>;
   return (
-    <div className="space-y-6">
-      <AdminPageHeader
-        title="Signalements"
-        description="Signalements de membres, d'annonces et de messages."
-        actions={newCount > 0 ? <Badge variant="destructive">{newCount} nouveau{newCount > 1 ? "x" : ""}</Badge> : undefined}
-      />
-
-      <Select value={filterStatus} onValueChange={(v) => { setFilterStatus(v); setPage(0); }}>
-        <SelectTrigger className="w-[180px]"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="pending">Non traités</SelectItem>
-          <SelectItem value="new">Nouveaux</SelectItem>
-          <SelectItem value="in_progress">En cours</SelectItem>
-          <SelectItem value="resolved">Traités</SelectItem>
-          <SelectItem value="all">Tous</SelectItem>
-        </SelectContent>
-      </Select>
-
-      {loadError ? (
-        <ErrorState detail="Les signalements n'ont pas pu être lus." onRetry={() => void fetchReports()} />
-      ) : loading && reports.length === 0 ? (
-        <LoadingState />
-      ) : reports.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground">
-          <ShieldAlert className="h-12 w-12 mx-auto mb-3 text-primary/40" />
-          <p className="font-medium">Aucun signalement</p>
+    <article className="grid items-start gap-5 lg:grid-cols-2" aria-label={reportTitle(report)} data-testid="open-report">
+      <section className={`${PANEL} space-y-3.5 lg:col-start-1`}>
+        <div>
+          <h2 className={H2}>{reportTitle(report)}</h2>
+          <p className="mt-1 text-[15px] text-muted-foreground">{reportContext(report)}</p>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {reports.map((report) => {
-            const reporter = reporters[report.reporter_id];
-            const href = targetHref(report.target_type, report.target_id, msgConversations[report.target_id]);
-            return (
-              <Card key={report.id}>
-                <CardContent className="p-5 space-y-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-destructive/10">
-                        <AlertTriangle className="h-5 w-5 text-destructive" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                          <Badge variant="outline" className="text-xs">{targetTypeLabels[report.target_type] || "Contenu"}</Badge>
-                          <span className="text-sm font-medium">{reasonLabels[report.reason] || adminLabel(report.reason)}</span>
-                          {href && (
-                            <a
-                              href={href}
-                              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                            >
-                              Voir la cible <ExternalLink className="h-3 w-3" />
-                            </a>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Signalé par <span className="font-medium">{reporter?.name || "Inconnu"}</span> · {format(new Date(report.created_at), "d MMM yyyy à HH:mm", { locale: fr })}
-                        </p>
-                        {report.action_taken && (
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            Décision : <span className="font-medium">{actionLabels[report.action_taken] || "Décision enregistrée"}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    {statusBadge(report.status)}
-                  </div>
-
-                  {report.details && (
-                    <p className="text-sm bg-muted/50 p-3 rounded-lg">{report.details}</p>
-                  )}
-
-                  {report.admin_notes && (
-                    <div className="text-xs bg-warning-soft p-2 rounded-lg border border-warning-border">
-                      <span className="font-medium">Note interne (jamais envoyée) :</span> {report.admin_notes}
-                    </div>
-                  )}
-                  {report.member_message && (
-                    <div className="text-xs bg-muted/50 p-2 rounded-lg border border-border">
-                      <span className="font-medium">Message envoyé au membre :</span> {report.member_message}
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-2 pt-2 border-t border-border flex-wrap">
-                    {report.status === "new" && (
-                      <Button size="sm" variant="outline" className="gap-1.5" onClick={() => markInProgress(report.id)}>
-                        <Eye className="h-3.5 w-3.5" /> Prendre en charge
-                      </Button>
-                    )}
-                    {report.status !== "resolved" && (
-                      <Button size="sm" className="gap-1.5" onClick={() => { setMemberMessage(""); setActionModal({ open: true, reportId: report.id, action: "" }); }}>
-                        <CheckCircle className="h-3.5 w-3.5" /> Prendre une action
-                      </Button>
-                    )}
-                    <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => setNoteModal({ open: true, reportId: report.id, note: report.admin_notes || "" })}>
-                      <StickyNote className="h-3.5 w-3.5" /> Note interne
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+        {report.content && <p className="max-h-72 overflow-y-auto whitespace-pre-line text-[17px] leading-relaxed text-foreground">{`«\u00a0${report.content.trim()}\u00a0»`}</p>}
+        <p className="text-[17px] leading-normal text-foreground"><strong>Signalé par {report.reporter ?? "un membre"}</strong>, le {when(report.created_at)}. Motif : {reportReasonLabel(report.reason)}.</p>
+        {report.details && <p className="rounded-xl bg-muted/50 p-3 text-base text-foreground">{report.details}</p>}
+        <div className="flex flex-wrap gap-x-6">
+          {href && <Link to={href} className={LINK}>Voir dans l'admin</Link>}
+          {report.owner_id && report.type !== "profile" && <Link to={`/admin/users?user=${report.owner_id}`} className={LINK}>Ouvrir la fiche {report.owner ? de(report.owner) : "de la personne"}</Link>}
         </div>
-      )}
+      </section>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            {total} signalement{total > 1 ? "s" : ""} · page {page + 1}/{totalPages}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled={page === 0 || loading} onClick={() => setPage(p => p - 1)}>
-              <ChevronLeft className="h-4 w-4 mr-1" /> Précédent
-            </Button>
-            <Button variant="outline" size="sm" disabled={page >= totalPages - 1 || loading} onClick={() => setPage(p => p + 1)}>
-              Suivant <ChevronRight className="h-4 w-4 ml-1" />
-            </Button>
-          </div>
-        </div>
-      )}
-
-
-
-      {/* Action modal */}
-      <Dialog open={actionModal.open} onOpenChange={(o) => !o && !submitting && setActionModal({ open: false, reportId: "", action: "" })}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Prendre une action</DialogTitle></DialogHeader>
-          <div className="space-y-2">
-            {[
-              { key: "warn" as const, label: "Avertir l'utilisateur", icon: AlertTriangle },
-              { key: "hide" as const, label: "Masquer le contenu", icon: EyeOff },
-              { key: "suspend" as const, label: "Suspendre le compte", icon: UserX },
-              { key: "delete" as const, label: "Supprimer le contenu", icon: Trash2 },
-              { key: "none" as const, label: "Aucune action (non fondé)", icon: CheckCircle },
-            ].map(({ key, label, icon: Icon }) => (
-              <Button
-                key={key}
-                variant={actionModal.action === key ? "default" : "outline"}
-                className="w-full justify-start gap-2"
-                onClick={() => setActionModal((s) => ({ ...s, action: key }))}
-              >
-                <Icon className="h-4 w-4" /> {label}
-              </Button>
+      <section className={`${PANEL} space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1`} aria-label="Décision">
+        <fieldset disabled={busy}>
+          <legend className="text-lg font-semibold text-foreground">Votre décision</legend>
+          <div className="mt-1 divide-y divide-border">
+            {reportChoices(report).map((c) => (
+              <label key={c.key} className="flex cursor-pointer items-start gap-3 py-3">
+                <input type="radio" name={`d-${report.id}`} value={c.key} checked={choice === c.key} onChange={() => setChoice(c.key)} className="mt-0.5 h-5 w-5 shrink-0 accent-primary" />
+                <span><span className="block text-[17px] font-semibold text-foreground">{c.label}</span><span className="mt-0.5 block text-[15px] leading-snug text-muted-foreground">{c.effect}</span></span>
+              </label>
             ))}
           </div>
-          <div className="space-y-1.5">
-            <label htmlFor="report-member-message" className="text-sm font-medium">Message au membre (envoyé par email)</label>
-            <Textarea
-              id="report-member-message"
-              value={memberMessage}
-              onChange={(e) => setMemberMessage(e.target.value)}
-              rows={3}
-              maxLength={2000}
-              placeholder="Expliquez la décision au membre concerné et au signaleur."
-            />
-            <p className="text-xs text-muted-foreground">La note interne reste dans l'espace admin.</p>
-          </div>
-          {actionModal.action && actionModal.action !== "none" && (
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <label htmlFor="report-rule" className="text-sm font-medium">Règle appliquée (envoyée au membre)</label>
-                <ModerationRuleSelect id="report-rule" value={ruleId} onChange={setRuleId} disabled={submitting} />
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="report-facts" className="text-sm font-medium">Faits retenus, en une phrase (envoyés au membre)</label>
-                <Textarea
-                  id="report-facts"
-                  value={facts}
-                  onChange={(e) => setFacts(e.target.value)}
-                  rows={2}
-                  maxLength={500}
-                  disabled={submitting}
-                  placeholder="Par exemple : l'annonce indiquait un tarif à la nuit."
-                />
-              </div>
+        </fieldset>
+        {measured && (
+          <>
+            <DecisionFields id={`r-${report.id}`} ruleId={ruleId} facts={facts} onRule={setRuleId} onFacts={setFacts} disabled={busy} />
+            <div className="space-y-1.5">
+              <label htmlFor={`m-${report.id}`} className="text-base font-semibold text-foreground">Un mot en plus pour {report.owner ?? "la personne"} (facultatif)</label>
+              <Textarea id={`m-${report.id}`} value={message} onChange={(e) => setMessage(e.target.value)} rows={2} maxLength={2000} disabled={busy} className="text-base" />
             </div>
-          )}
-          <DialogFooter>
-            <Button variant="outline" disabled={submitting} onClick={() => setActionModal({ open: false, reportId: "", action: "" })}>Annuler</Button>
-            <Button
-              onClick={onConfirmClick}
-              disabled={
-                !actionModal.action
-                || submitting
-                || (actionModal.action !== "none" && (!ruleId || !facts.trim()))
-              }
-            >
-              {submitting ? "En cours…" : "Confirmer"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </>
+        )}
+        <details>
+          <summary className="cursor-pointer text-base font-semibold text-foreground">Note interne, pour l'équipe seule</summary>
+          <Textarea aria-label="Note interne" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={4000} disabled={busy} className="mt-2 text-base" />
+        </details>
+        <div className="hidden flex-wrap gap-2.5 lg:flex">
+          {choice === "suspend" ? <ConfirmDialog trigger={act} title="Suspendre ce compte ?" description="La suspension se lève depuis la fiche du membre." confirmLabel="Suspendre" destructive onConfirm={send} /> : act}
+          <Button variant="outline" className="h-12 px-6 text-base" disabled={busy} onClick={() => void later()}>Garder pour plus tard</Button>
+        </div>
+      </section>
 
-      {/* Destructive confirmation */}
-      <AlertDialog
-        open={confirmDestructive.open}
-        onOpenChange={(o) => !o && !submitting && setConfirmDestructive({ open: false, action: null })}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {confirmDestructive.action === "suspend" ? "Suspendre ce compte ?" : "Supprimer ce contenu ?"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirmDestructive.action === "suspend"
-                ? <>Suspension réversible depuis la fiche membre, sur : <strong>{currentTargetLabel}</strong>.<br /></>
-                : <>Action irréversible sur : <strong>{currentTargetLabel}</strong>.<br /></>}
-              Confirmez-vous&nbsp;?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={submitting}>Annuler</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => { e.preventDefault(); executeAction(); }}
-              disabled={submitting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {submitting ? "En cours…" : "Confirmer"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <div className="space-y-5 lg:col-start-1">
+        {emails.length > 0 && (
+          <section className={`${PANEL} space-y-3.5`} aria-label="Emails">
+            <h2 className={H2}>{emails.length > 1 ? "Les deux emails qui partiront" : "L'email qui partira"}</h2>
+            {emails.map((m, i) => (
+              <div key={m.to} className={i > 0 ? "border-t border-border pt-3.5" : ""}>
+                <p className="text-base font-semibold text-foreground">À {m.to}</p>
+                {m.lines.map((l) => <p key={l} className="mt-1 text-base leading-normal text-foreground">{l}</p>)}
+              </div>
+            ))}
+          </section>
+        )}
+        {/* Au téléphone, on relit les emails avant de confirmer. */}
+        <div className="flex flex-col gap-2.5 lg:hidden">
+          {choice === "suspend" ? <ConfirmDialog trigger={act} title="Suspendre ce compte ?" description="La suspension se lève depuis la fiche du membre." confirmLabel="Suspendre" destructive onConfirm={send} /> : act}
+          <Button variant="outline" className="h-12 w-full text-base" disabled={busy} onClick={() => void later()}>Garder pour plus tard</Button>
+        </div>
+      </div>
+    </article>
+  );
+};
 
-      {/* Note modal */}
-      <Dialog open={noteModal.open} onOpenChange={(o) => !o && setNoteModal({ open: false, reportId: "", note: "" })}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Note interne (jamais envoyée)</DialogTitle></DialogHeader>
-          <Textarea value={noteModal.note} onChange={(e) => setNoteModal((s) => ({ ...s, note: e.target.value }))} rows={4} placeholder="Note admin…" />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setNoteModal({ open: false, reportId: "", note: "" })}>Annuler</Button>
-            <Button onClick={saveNote}>Enregistrer</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+interface ClosedReport { id: string; reporter_id: string; target_type: string; target_id: string; reason: string; created_at: string; resolved_at: string | null; action_taken: string | null; admin_notes: string | null }
+
+const AdminReports = () => {
+  const [open, setOpen] = useState<OpenReport[] | null>(null);
+  const [closed, setClosed] = useState<ClosedReport[]>([]);
+  const [who, setWho] = useState<Record<string, string>>({});
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
+  const [openError, setOpenError] = useState(false);
+  const [closedError, setClosedError] = useState(false);
+  const seq = useRef(createSeqGuard());
+
+  const loadOpen = useCallback(async () => {
+    const { data, error } = await supabase.rpc("admin_open_reports" as never);
+    if (error) { reportAdminReadError("Signalements : ouverts", error); setOpenError(true); return; }
+    setOpenError(false);
+    setOpen((data ?? []) as unknown as OpenReport[]);
+  }, []);
+  const loadClosed = useCallback(async () => {
+    const token = seq.current.next();
+    const { data, error, count } = await supabase.from("reports").select("id, reporter_id, target_type, target_id, reason, created_at, resolved_at, action_taken, admin_notes", { count: "exact" })
+      .eq("status", "resolved").order("resolved_at", { ascending: false }).order("id", { ascending: true }).range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+    if (!seq.current.isCurrent(token)) return;
+    if (error) { reportAdminReadError("Signalements : clos", error); setClosedError(true); setClosed([]); return; }
+    setClosedError(false);
+    setClosed((data ?? []) as ClosedReport[]);
+    setTotal(count ?? 0);
+    const ids = [...new Set((data ?? []).map((r) => r.reporter_id))];
+    if (!ids.length) return;
+    const { data: people } = await supabase.from("profiles").select("id, first_name").in("id", ids);
+    if (seq.current.isCurrent(token)) setWho(Object.fromEntries((people ?? []).map((p) => [p.id, p.first_name || ""])));
+  }, [page]);
+  useEffect(() => { void loadOpen(); }, [loadOpen]);
+  useEffect(() => { void loadClosed(); }, [loadClosed]);
+  const reload = () => { void loadOpen(); void loadClosed(); };
+
+  return (
+    <div className="mx-auto max-w-[1160px] space-y-6">
+      <AdminPageHeader title="Signalements" />
+      {openError ? <ErrorState detail="Les signalements n'ont pas pu être lus." onRetry={() => void loadOpen()} />
+        : open === null ? <LoadingState />
+        : open.length === 0 ? <p className="text-lg text-foreground"><strong>Aucun signalement à traiter.</strong> Le prochain arrivera ici et dans la Vue d'ensemble.</p>
+        : (
+          <>
+            <p className="text-lg font-semibold text-foreground" data-testid="reports-headline">{open.length} signalement{open.length > 1 ? "s" : ""} à traiter</p>
+            <div className="space-y-10">{open.map((r) => <OpenReportCard key={r.id} report={r} onDone={reload} />)}</div>
+          </>
+        )}
+
+      <section className="rounded-2xl border border-border bg-card px-4 pb-2 pt-5 sm:px-6" aria-label="Signalements clos">
+        <h2 className={H2}>Déjà clos</h2>
+        {closedError ? <ErrorState detail="Les signalements clos n'ont pas pu être lus." onRetry={() => void loadClosed()} className="my-4" /> : (
+          <ul className="mt-3 divide-y divide-border border-t border-border">
+            {closed.map((r) => {
+              const href = targetHref(r.target_type, r.target_id);
+              return (
+                <li key={r.id} className="space-y-1 py-3.5">
+                  <p className="text-[17px] text-foreground"><strong>{targetTypeLabels[r.target_type] ?? "Contenu"}</strong>, {(r.action_taken && actionLabels[r.action_taken]?.toLowerCase()) || "clos par l'équipe"}{r.resolved_at ? `, le ${when(r.resolved_at)}` : ""}</p>
+                  <p className="line-clamp-3 text-[15px] leading-normal text-muted-foreground">Signalé par {who[r.reporter_id] || "un membre"} : {reportReasonLabel(r.reason)}</p>
+                  {r.admin_notes && <details><summary className="cursor-pointer text-[15px] text-foreground">Note interne</summary><p className="mt-1 whitespace-pre-line text-[15px] text-foreground">{r.admin_notes}</p></details>}
+                  {href && <Link to={href} className={LINK}>Voir dans l'admin</Link>}
+                </li>
+              );
+            })}
+            {closed.length === 0 && <li className="py-4 text-base text-muted-foreground">La liste se remplira avec les premières décisions.</li>}
+          </ul>
+        )}
+        <Pager page={page} total={total} onPage={setPage} />
+      </section>
     </div>
   );
 };

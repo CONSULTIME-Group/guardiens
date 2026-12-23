@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import { useLocation } from "@/lib/router-compat";
-import { isToolPath } from "@/lib/admin/toolsCatalog";
+import { isCheckPath, isToolPath } from "@/lib/admin/toolsCatalog";
 
 interface AdminPageHeaderProps {
   title: string;
@@ -20,6 +20,7 @@ export const AdminPageHeader = ({ title, description, breadcrumb, actions }: Adm
   const items = [
     { label: "Admin", to: "/admin" },
     ...(isToolPath(pathname) ? [{ label: "Outils", to: "/admin/outils" }] : []),
+    ...(isCheckPath(pathname) ? [{ label: "Contrôles des membres", to: "/admin/controles" }] : []),
     ...(breadcrumb ?? []),
     { label: title },
   ].map(({ label, to }: { label: string; to?: string }) => ({ label, href: to }));

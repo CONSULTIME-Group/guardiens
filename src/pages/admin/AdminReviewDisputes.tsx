@@ -17,8 +17,10 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
+import { findModerationRule } from "../../../supabase/functions/_shared/moderation-rules.ts";
 import StarRating from "@/components/reviews/StarRating";
 import { avatarImageUrl } from "@/lib/storageImage";
+import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
 
 type DisputeStatus = "pending" | "accepted" | "rejected";
 
@@ -164,6 +166,22 @@ const AdminReviewDisputes = () => {
       }
     } catch (e) {
       console.error("[dispute-resolved] email send failed", e);
+    }
+
+    // Lot OUT2 : l'avis retiré, son auteur l'apprend aussi (CGU 14.5).
+    if (resolveTarget.action === "accepted" && resolveTarget.dispute.review?.reviewer_id) {
+      const sent = await sendTransactionalEmail({
+        templateName: "moderation-decision",
+        recipientUserId: resolveTarget.dispute.review.reviewer_id,
+        idempotencyKey: `dispute-review-hidden-${resolveTarget.dispute.id}`,
+        templateData: {
+          firstName: resolveTarget.dispute.reviewer?.first_name || undefined, action: "hide", targetType: "review", origin: "report", automated: "none",
+          facts: `La personne concernée a contesté cet avis au motif « ${CATEGORY_LABELS[resolveTarget.dispute.category] || adminLabel(resolveTarget.dispute.category)} ».`,
+          // Règle citée seulement quand le motif la désigne.
+          ruleStatement: ["faux", "diffamation", "inapproprie"].includes(resolveTarget.dispute.category) ? findModerationRule("cgu-10-contenu")?.statement : undefined,
+        },
+      });
+      if (!sent.success) toast.warning("L'email à l'auteur de l'avis reste à envoyer.");
     }
 
     toast.success(

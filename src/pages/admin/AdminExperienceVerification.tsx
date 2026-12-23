@@ -19,6 +19,8 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { avatarImageUrl } from "@/lib/storageImage";
 
+import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
+
 type StatusFilter = "pending" | "verified" | "rejected";
 
 const AdminExperienceVerification = () => {
@@ -112,6 +114,16 @@ const AdminExperienceVerification = () => {
     refreshAdminBadges();
   };
 
+  /** Lot OUT2 : refus ou complément, la personne le lit aussi par email ; le toast dit ce qui manque. */
+  const tellMember = async (exp: any, kind: "experience_refused" | "experience_complement", message: string, notification: { title: string; body: string }) => {
+    const [notif, mail, log] = await Promise.all([
+      supabase.from("notifications").insert({ user_id: exp.user_id, type: kind === "experience_refused" ? "experience_rejected" : "experience_complement", ...notification, link: "/profile" }),
+      sendTransactionalEmail({ templateName: "member-check-update", recipientUserId: exp.user_id, idempotencyKey: `${kind}-${exp.id}-${Date.now()}`, templateData: { kind, firstName: exp.profile?.first_name || undefined, message } }),
+      logAdminAction({ action: kind, targetType: "profile", targetId: exp.user_id, metadata: { experience_id: exp.id, message } }),
+    ]);
+    return [notif.error ? "notification" : "", mail.success ? "" : "email", log.ok ? "" : "journal"].filter(Boolean);
+  };
+
   const handleReject = async () => {
     const reason = rejectModal.reason === "Autre" ? rejectModal.customReason : rejectModal.reason;
     if (!reason) { toast.error("Veuillez préciser un motif"); return; }
@@ -119,33 +131,27 @@ const AdminExperienceVerification = () => {
     const { error } = await supabase.from("external_experiences").update({ verification_status: "rejected", admin_note: reason }).eq("id", rejectModal.id);
     if (error) { toast.error("Erreur"); return; }
     if (exp) {
-      await supabase.from("notifications").insert({
-        user_id: exp.user_id, type: "experience_rejected",
-        title: "Expérience non validée",
-        body: `Votre expérience n'a pas pu être validée. Motif : ${reason}.`,
-        link: "/profile",
-      });
+      const missing = await tellMember(exp, "experience_refused", reason, { title: "Votre expérience attend une autre preuve", body: `Motif : ${reason}.` });
+      if (missing.length) toast.warning(`Expérience refusée. À refaire : ${missing.join(", ")}.`);
+      else toast.success("Expérience refusée, la personne est prévenue.");
     }
     setExperiences(prev => prev.filter(e => e.id !== rejectModal.id));
     setCounts(prev => ({ ...prev, pending: prev.pending - 1, rejected: prev.rejected + 1 }));
     setRejectModal({ open: false, id: "", reason: "", customReason: "" });
-    toast.success("Expérience rejetée.");
     refreshAdminBadges();
   };
 
   const handleComplement = async () => {
     if (!complementModal.message.trim()) { toast.error("Veuillez écrire un message"); return; }
-    await supabase.from("notifications").insert({
-      user_id: complementModal.userId, type: "experience_complement",
-      title: "Complément demandé",
-      body: complementModal.message,
-      link: "/profile",
-    });
-    toast.success("Demande de complément envoyée");
+    const exp = experiences.find((e) => e.id === complementModal.id);
+    if (!exp) return;
+    const missing = await tellMember(exp, "experience_complement", complementModal.message.trim(), { title: "Une précision sur votre expérience", body: complementModal.message.trim() });
+    if (missing.includes("email")) toast.error("La demande n'est pas partie par email, réessayez.");
+    else toast.success("Demande envoyée par email et dans l'application");
     setComplementModal({ open: false, id: "", userId: "", message: "" });
   };
 
-  const rejectionReasons = ["Screenshot illisible", "Contenu incohérent", "Autre"];
+  const rejectionReasons = ["Capture illisible", "Contenu incohérent", "Autre"];
 
   const renderExperienceCard = (exp: any, idx: number) => (
     <Card key={exp.id} className="overflow-hidden">
@@ -221,7 +227,7 @@ const AdminExperienceVerification = () => {
         {exp.screenshot_urls?.length > 0 && (
           <div>
             <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2 flex items-center gap-1">
-              <Image className="h-3 w-3" /> Screenshots ({exp.screenshot_urls.length})
+              <Image className="h-3 w-3" /> Captures ({exp.screenshot_urls.length})
             </p>
             <div className="flex gap-3 overflow-x-auto pb-2">
               {exp.screenshot_urls.map((path: string, i: number) => {
@@ -231,7 +237,7 @@ const AdminExperienceVerification = () => {
                   <img
                     key={i}
                     src={url}
-                    alt={`Screenshot ${i + 1}`}
+                    alt={`Capture ${i + 1}`}
                     className="h-52 rounded-lg border border-border object-contain bg-muted cursor-pointer hover:opacity-80 transition-opacity"
                     onClick={() => setZoomedImg(url)}
                   />
@@ -308,7 +314,7 @@ const AdminExperienceVerification = () => {
         <DialogContent className="max-w-3xl">
           <DialogTitle className="sr-only">Capture d'écran agrandie</DialogTitle>
           <DialogDescription className="sr-only">Aperçu agrandi de la capture d'écran soumise.</DialogDescription>
-          {zoomedImg && <img src={zoomedImg} alt="Screenshot" className="w-full rounded-lg" />}
+          {zoomedImg && <img src={zoomedImg} alt="Capture" className="w-full rounded-lg" />}
         </DialogContent>
       </Dialog>
 
@@ -341,7 +347,7 @@ const AdminExperienceVerification = () => {
       <Dialog open={complementModal.open} onOpenChange={(o) => !o && setComplementModal({ open: false, id: "", userId: "", message: "" })}>
         <DialogContent>
           <DialogHeader><DialogTitle>Demander un complément</DialogTitle></DialogHeader>
-          <Textarea value={complementModal.message} onChange={(e) => setComplementModal((s) => ({ ...s, message: e.target.value }))} placeholder="Que manque-t-il ? Ex : Screenshot plus lisible, dates précises…" rows={3} />
+          <Textarea value={complementModal.message} onChange={(e) => setComplementModal((s) => ({ ...s, message: e.target.value }))} placeholder="Que manque-t-il ? Exemple : une capture plus lisible, des dates précises…" rows={3} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setComplementModal({ open: false, id: "", userId: "", message: "" })}>Annuler</Button>
             <Button onClick={handleComplement} disabled={!complementModal.message.trim()}>Envoyer</Button>

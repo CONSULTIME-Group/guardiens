@@ -84,6 +84,13 @@ Deno.serve(async (req) => {
       if (error) console.error("resolveNeedsReviewSignal failed", error.message);
     };
 
+    // Lot OUT2 : le journal dit qui a décidé.
+    const byTeam = { channel: "team", decided_by: caller.id };
+    const checkEmail = async (uid: string, kind: string, data: Record<string, unknown> = {}) => {
+      const to = await getUserEmail(uid);
+      return to ? await sendEmail("member-check-update", to, `member-check-${kind}-${uid}-${Date.now()}`, { kind, firstName: profile.first_name || undefined, ...data }) : false;
+    };
+
     // Helper: récupère l'email de l'utilisateur depuis auth.users
     const getUserEmail = async (uid: string): Promise<string | null> => {
       const { data, error } = await adminClient.auth.admin.getUserById(uid);
@@ -100,8 +107,10 @@ Deno.serve(async (req) => {
         });
         const _steTxt1 = _steRes.ok ? '' : await _steRes.text().catch(() => '');
         if (!_steRes.ok) console.error('send-transactional-email failed', _steRes.status, _steTxt1);
+        return _steRes.ok;
       } catch (e) {
         console.error("send-transactional-email failed", { templateName, recipientEmail, error: e });
+        return false;
       }
     };
 
@@ -115,7 +124,7 @@ Deno.serve(async (req) => {
       const email = await getUserEmail(userId);
 
       await Promise.allSettled([
-        adminClient.from("identity_verification_logs").insert({ user_id: userId, result: "verified" }),
+        adminClient.from("identity_verification_logs").insert({ user_id: userId, result: "verified", ...byTeam }),
         adminClient.from("notifications").insert({
           user_id: userId,
           type: "identity_verified",
@@ -152,7 +161,7 @@ Deno.serve(async (req) => {
       const emailAllowed = email ? await identityRejectionEmailAllowed(adminClient, email) : false;
 
       await Promise.allSettled([
-        adminClient.from("identity_verification_logs").insert({ user_id: userId, result: "rejected", rejection_reason: reason }),
+        adminClient.from("identity_verification_logs").insert({ user_id: userId, result: "rejected", rejection_reason: reason, ...byTeam }),
         adminClient.from("notifications").insert({
           user_id: userId,
           type: "identity_rejected",
@@ -185,9 +194,10 @@ Deno.serve(async (req) => {
         link: "/settings",
       });
 
+      const emailed = await checkEmail(userId, "identity_resend");
       await resolveNeedsReviewSignal(userId, "request_resend");
 
-      return json({ success: true });
+      return json({ success: true, emailed });
     }
 
     if (action === "revoke") {
@@ -207,7 +217,7 @@ Deno.serve(async (req) => {
       if (error) return json({ error: error.message }, 500);
 
       await Promise.allSettled([
-        adminClient.from("identity_verification_logs").insert({ user_id: userId, result: "rejected", rejection_reason: `Révocation : ${reason}` }),
+        adminClient.from("identity_verification_logs").insert({ user_id: userId, result: "rejected", rejection_reason: `Révocation : ${reason}`, ...byTeam }),
         adminClient.from("notifications").insert({
           user_id: userId,
           type: "identity_rejected",
@@ -217,9 +227,10 @@ Deno.serve(async (req) => {
         }),
       ]);
 
+      const emailed = await checkEmail(userId, "identity_removed", { message: reason });
       await resolveNeedsReviewSignal(userId, "revoke");
 
-      return json({ success: true });
+      return json({ success: true, emailed });
     }
 
     if (action === "remind") {
@@ -233,36 +244,17 @@ Deno.serve(async (req) => {
             ? "votre selfie"
             : null;
 
-      const email = await getUserEmail(userId);
-      const idempotencyKey = `identity-remind-${userId}-${Date.now()}`;
-
-      if (missing) {
-        // Dossier incomplet : on relance pour compléter
-        await Promise.allSettled([
-          adminClient.from("notifications").insert({
-            user_id: userId,
-            type: "identity_remind_complete",
-            title: "Complétez votre vérification d'identité",
-            body: `Il manque ${missing} pour finaliser votre vérification. Rendez-vous dans vos paramètres.`,
-            link: "/settings",
-          }),
-          email ? sendEmail("identity-remind-complete", email, idempotencyKey, { missing }) : Promise.resolve(),
-        ]);
-      } else {
-        // Dossier complet : on informe que la vérification est en cours
-        await Promise.allSettled([
-          adminClient.from("notifications").insert({
-            user_id: userId,
-            type: "identity_remind_review",
-            title: "Vérification d'identité en cours",
-            body: "Votre dossier est bien reçu et en cours d'examen par notre équipe.",
-            link: "/settings",
-          }),
-          email ? sendEmail("identity-remind-review", email, idempotencyKey) : Promise.resolve(),
-        ]);
-      }
-
-      return json({ success: true, missing });
+      // Dossier complet : la décision revient à l'équipe, le membre n'a rien à faire.
+      if (!missing) return json({ error: "Dossier complet : validez ou refusez la pièce." }, 409);
+      await adminClient.from("notifications").insert({
+        user_id: userId,
+        type: "identity_remind_complete",
+        title: "Complétez votre vérification d'identité",
+        body: `Il manque ${missing} pour finaliser votre vérification. Rendez-vous dans vos paramètres.`,
+        link: "/settings?section=security&focus=identity",
+      });
+      const emailed = await checkEmail(userId, "identity_missing", { missing });
+      return json({ success: true, missing, emailed });
     }
 
     return json({ error: "Action inconnue" }, 400);
