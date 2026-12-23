@@ -48,7 +48,8 @@ describe("NextMissionDigestCard", () => {
   it("affiche la carte et émet next_mission_digest_card_seen si opt-in", async () => {
     renderCard();
     await waitFor(() => expect(screen.getByText(/Prochain fil d'entraide/)).toBeInTheDocument());
-    expect(trackEventMock).toHaveBeenCalledWith("next_mission_digest_card_seen", {});
+    // La mesure part dans un effet, parfois juste après le premier rendu.
+    await waitFor(() => expect(trackEventMock).toHaveBeenCalledWith("next_mission_digest_card_seen", {}));
   });
 
   it("masque la carte si alma_frequency = silent", async () => {

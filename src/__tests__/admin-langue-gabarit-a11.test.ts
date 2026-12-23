@@ -52,7 +52,7 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
     const icons = items.map((i) => i.icon);
     const byIcon = new Map<unknown, string[]>();
     items.forEach((i) => byIcon.set(i.icon, [...(byIcon.get(i.icon) ?? []), i.label]));
-    const dup = [...byIcon.values()].filter((l) => l.length > 1 && !(l.includes("Trafic") && l.includes("Stats campagnes")) && !(l.includes("Pilotage entraide")));
+    const dup = [...byIcon.values()].filter((l) => l.length > 1 && !(l.includes("Trafic") && l.includes("Stats campagnes")));
     expect(icons.length).toBeGreaterThan(0);
     expect(dup).toEqual([]);
   });
