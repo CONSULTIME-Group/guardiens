@@ -3419,6 +3419,16 @@
           "sql": "SELECT position('pil1_tableau' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_mutual_aid_board(integer)','EXECUTE') AND has_function_privilege('authenticated','public.admin_mutual_aid_board(integer)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0171_pil1_chiffres_entraide.sql",
+      "description": "Copie de registre de 0254_pil1_chiffres_entraide.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : meme controle",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('pil1_tableau' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_mutual_aid_board(integer)','EXECUTE') AND has_function_privilege('authenticated','public.admin_mutual_aid_board(integer)','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
