@@ -1,5 +1,6 @@
 import { massOpenPixelHtml, withOpenPixel } from "../_shared/open-pixel.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { isNear, nearBox } from "../_shared/near-place.ts";
 import { resendFetch } from "../_shared/resend-guard.ts";
 import { SENDER_FROM, REPLY_TO_ADDRESS } from "../_shared/sender-address.ts";
 import { HELPS_WITH_TOKEN_DAYS, lineUrlForToken } from "../_shared/ma-ligne-logic.ts";
@@ -46,6 +47,8 @@ const corsHeaders = {
 interface MassEmailFilters {
   postal_prefix?: string;
   city?: string;
+  /** Lot OUT3 : autour d'une commune, à km kilomètres au plus. */
+  near?: { label?: string; lat: number; lng: number; km: number };
   abonnes_actifs?: boolean;
   id_verifiee?: boolean;
   onboarding_complete?: boolean;
@@ -453,7 +456,7 @@ async function fetchTargetedProfiles(
 ): Promise<{ id: string; email: string; first_name: string | null }[]> {
   let query = serviceClient
     .from("profiles")
-    .select("id, email, first_name, postal_code, city, avatar_url, identity_verified, profile_completion, completed_sits_count, is_founder, created_at, role, account_status, available_for_help, helps_with, suspended_at, suspended_until");
+    .select("id, email, first_name, postal_code, city, avatar_url, identity_verified, profile_completion, completed_sits_count, is_founder, created_at, role, account_status, available_for_help, helps_with, suspended_at, suspended_until, latitude, longitude");
 
   // Comptes actifs uniquement
   if (filters.comptes_actifs) query = query.eq("account_status", "active");
@@ -472,6 +475,11 @@ async function fetchTargetedProfiles(
   }
   if (filters.city) {
     query = query.ilike("city", `%${filters.city}%`);
+  }
+  // Lot OUT3 : cadre autour du lieu dans la requête, distance exacte plus bas.
+  const near = nearBox(filters.near);
+  if (near) {
+    query = query.gte("latitude", near.south).lte("latitude", near.north).gte("longitude", near.west).lte("longitude", near.east);
   }
 
   // ID vérifiée
@@ -532,6 +540,7 @@ async function fetchTargetedProfiles(
     if (!data || data.length === 0) break;
     for (const p of data as any[]) {
       if (!p.email) continue;
+      if (near && !isNear(filters.near!, p.latitude, p.longitude)) continue;
       // Ligne d'entraide non renseignée (null, vide ou espaces)
       if (filters.helps_with_empty && String(p.helps_with ?? "").trim().length > 0) continue;
       // Lot W0 (point 7) : compte suspendu (sans échéance ou échéance future)
@@ -897,8 +906,14 @@ Deno.serve(async (req) => {
           v3Counts[noelV3Variant({ hasProperty: !!f?.property, photoCount: f?.photoCount ?? 0 })]++;
         }
       }
+      // Lot OUT3 : ce que ces personnes ont déjà reçu cette semaine, pour information.
+      const { data: recent, error: recentErr } = uniqueEmails.size > 0
+        ? await serviceClient.rpc("recipients_recent_emails", { p_emails: [...uniqueEmails] })
+        : { data: null, error: null };
+      if (recentErr) console.error("recipients_recent_emails:", recentErr.message);
       return new Response(JSON.stringify({
         count: uniqueEmails.size,
+        recent: recent ?? null,
         ...(v3Counts ? {
           noel_v3_variants: v3Counts,
           departure_hold_excluded: departure.departureHold ?? 0,

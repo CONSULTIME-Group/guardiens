@@ -21,7 +21,6 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
 import { reportAdminReadError, UNAVAILABLE_LABEL } from "@/lib/admin/readError";
-import { OnboardingReminderCard } from "./_components/dashboard/OnboardingReminderCard";
 
 // ---------------------- Types ----------------------
 interface PipelineHealth {
@@ -459,7 +458,7 @@ export default function AdminEmailHealth() {
       {/* 3. Différés */}
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-          Emails différés (email_deferred_queue)
+          Emails différés
         </h2>
         {deferredPendingLate && (
           <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm">
@@ -510,7 +509,7 @@ export default function AdminEmailHealth() {
                 {showPaused ? "Masquer la liste" : "Voir la liste"}
               </Button>
               <Button asChild size="sm" variant="ghost">
-                <Link to="/admin/envois-groupes">Envois groupés</Link>
+                <Link to="/admin/envois-groupes">Préparer un envoi</Link>
               </Button>
             </div>
           </CardContent>
@@ -611,14 +610,6 @@ export default function AdminEmailHealth() {
             )}
           </CardContent>
         </Card>
-      </section>
-
-      {/* 5. Rappels onboarding (déplacé de la vue d'ensemble) */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-          Rappels onboarding
-        </h2>
-        <OnboardingReminderCard />
       </section>
     </div>
   );

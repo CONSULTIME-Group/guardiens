@@ -106,7 +106,8 @@ describe("menu admin : un seul élément actif", () => {
   });
   it("les pages d'emails gardent chacune leur nom dans les outils (lot OUT1)", () => {
     expect(toolLabel("/admin/emails-transactionnels")).toBe("Modèles et tests");
-    expect(toolLabel("/admin/emails")).toBe("État des envois");
+    expect(toolLabel("/admin/emails")).toBe("Emails");
+    expect(toolLabel("/admin/emails/etat")).toBe("État des envois");
   });
   it("Entraide reste active sur l'onglet Projets", () => {
     expect(actives("/admin/small-missions", "?tab=projets")).toEqual(["Entraide & sorties"]);

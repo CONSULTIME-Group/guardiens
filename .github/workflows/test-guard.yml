@@ -103,6 +103,8 @@ jobs:
         run: npm run test:sql:out2
       - name: Pièces d'identité, lot IDN1 (Postgres local)
         run: npm run test:sql:idn1
+      - name: Adresses coupées et page Emails, lot OUT3 (Postgres local)
+        run: npm run test:sql:out3
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs

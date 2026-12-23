@@ -66,3 +66,19 @@ export function nurturingReasonLabel(reason: string | null | undefined): string 
   if (reason.startsWith(VOLUNTARY_SKIP_PREFIX)) return "Étape sautée";
   return "Autre motif";
 }
+
+/**
+ * Lot OUT3 : un échec suivi d'une autre ligne du même parcours a été repris
+ * (limite de débit le 21/12/2026, erreurs 500 le 22/12 : 49 retards, tous
+ * partis ensuite, affichés en rouge à 82,6 %). Il quitte la liste des échecs.
+ */
+export function withoutRecovered<T extends { journey_id: string; created_at: string; sent: boolean; reason: string | null }>(rows: T[]): { rows: T[]; recovered: number } {
+  const lastGood = new Map<string, number>();
+  for (const r of rows) {
+    if (isNurturingFailure(r)) continue;
+    const at = new Date(r.created_at).getTime();
+    if (at > (lastGood.get(r.journey_id) ?? 0)) lastGood.set(r.journey_id, at);
+  }
+  const kept = rows.filter((r) => !isNurturingFailure(r) || new Date(r.created_at).getTime() >= (lastGood.get(r.journey_id) ?? 0));
+  return { rows: kept, recovered: rows.length - kept.length };
+}

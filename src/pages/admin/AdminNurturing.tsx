@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { TRUNCATED_NOTICE } from "@/lib/admin/csv";
 import { supabase } from "@/integrations/supabase/client";
-import { isNurturingFailure, nurturingOutcome, nurturingReasonLabel } from "@/lib/admin/nurturingOutcome";
+import { isNurturingFailure, nurturingOutcome, nurturingReasonLabel, withoutRecovered } from "@/lib/admin/nurturingOutcome";
 import { formatOpenRate, openRatePct } from "@/lib/admin/openRate";
 import { reportAdminReadError, UNAVAILABLE_LABEL } from "@/lib/admin/readError";
 import { actedOnSend, creditGoalExits, distinctNotSent, pct, type JourneyOutcome } from "@/lib/admin/nurturingActions";
@@ -198,7 +198,9 @@ const AdminNurturing = () => {
     sent: number; enrolled: number; exited: number; skipped: number;
     bySequence?: Record<string, { enrolled: number; sent: number; exited: number; skipped: number }>;
   }>(null);
-  const [logs, setLogs] = useState<LogRow[]>([]);
+  const [allLogs, setLogs] = useState<LogRow[]>([]);
+  // Lot OUT3 : un retard repris ensuite n'est plus un échec.
+  const { rows: logs, recovered } = useMemo(() => withoutRecovered(allLogs), [allLogs]);
   const [journeys, setJourneys] = useState<JourneyRow[]>([]);
   const [queue, setQueue] = useState<QueueRow[]>([]);
   const [engagement, setEngagement] = useState<EngagementRow[]>([]);
@@ -802,7 +804,8 @@ const AdminNurturing = () => {
   // --- Pour l'onglet Vue d'ensemble : Top 3 winners / losers ---
   // Seuil de fiabilité 10 envois ; fallback sur tous les steps quand pas assez de volume.
   const reliableSteps = topSteps.filter((s) => s.sent >= 10);
-  const winnersBase = reliableSteps.length >= 1 ? reliableSteps : topSteps.filter((s) => s.sent > 0);
+  // Lot OUT3 : un email sans aucune action ne figure jamais dans « Ce qui marche le mieux ».
+  const winnersBase = (reliableSteps.length >= 1 ? reliableSteps : topSteps).filter((s) => s.actions > 0);
   const winners = [...winnersBase].sort((a, b) => b.actionRate - a.actionRate || b.sent - a.sent).slice(0, 3);
   const losersBase = reliableSteps.length >= 1
     ? reliableSteps.filter((s) => s.actionRate < 10)
@@ -884,6 +887,7 @@ const AdminNurturing = () => {
               <p className="text-xs text-muted-foreground">Envois réussis</p>
               <p className="text-sm font-medium">
                 {stats.sendable === 0 ? "·" : `${stats.successRate}% (${stats.sent}/${stats.sendable})`}
+                {recovered > 0 && <span className="font-normal text-muted-foreground"> · {recovered} retard{recovered > 1 ? "s" : ""} repris</span>}
               </p>
             </div>
           </div>
@@ -972,7 +976,7 @@ const AdminNurturing = () => {
                 </CardHeader>
                 <CardContent>
                   {winners.length === 0 ? (
-                    <p className="text-sm text-muted-foreground py-4 text-center">Aucun envoi encore enregistré sur la période.</p>
+                    <p className="text-sm text-muted-foreground py-4 text-center">Aucun email suivi d'une action sur la période.</p>
                   ) : (
                     <ul className="space-y-3">
                       {winners.map((s) => (
