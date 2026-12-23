@@ -20,8 +20,8 @@ await db.exec(`
   CREATE TABLE public.mass_emails(status text, created_at timestamptz); CREATE TABLE public.user_journeys(status text);
   CREATE TABLE public.suppressed_emails(email text);
   CREATE TABLE public.email_send_log(id uuid DEFAULT gen_random_uuid(), message_id text, status text, created_at timestamptz DEFAULT now());
-  CREATE TABLE public.city_guides(published boolean); CREATE TABLE public.articles(published boolean);
-  CREATE TABLE public.seo_city_pages(published boolean); CREATE TABLE public.seo_department_pages(published boolean);
+  CREATE TABLE public.city_guides(published boolean); CREATE TABLE public.articles(published boolean, slug text); CREATE TABLE public.redirects(scope text, slug_from text);
+  CREATE TABLE public.seo_city_pages(published boolean, slug text); CREATE TABLE public.seo_department_pages(published boolean);
   CREATE TABLE public.breed_profiles(id int); CREATE TABLE public.animal_associations(status text); CREATE TABLE public.faq_entries(published boolean);
   CREATE TABLE public.messages(conversation_id int, sender_id int, is_system boolean DEFAULT false, created_at timestamptz DEFAULT now());
   CREATE FUNCTION public.admin_human_queues() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $f$
@@ -41,11 +41,16 @@ await db.exec(`
   INSERT INTO email_send_log(message_id, status) VALUES ('a','pending'), ('a','sent'), ('b','failed'), ('b','sent'), ('c','failed'), (NULL,'sent');
   INSERT INTO email_send_log(message_id, status, created_at) VALUES ('old','sent', now() - interval '9 days');
   INSERT INTO messages(conversation_id, sender_id) VALUES (1,1),(1,2),(2,1); INSERT INTO messages VALUES (2,3,true,now()), (3,1,false,now()-interval '40 days');
-  INSERT INTO animal_associations VALUES ('published'), ('draft'); INSERT INTO articles VALUES (true),(false);
+  INSERT INTO animal_associations VALUES ('published'), ('draft'); INSERT INTO articles VALUES (true,'a'),(true,'vieux'),(false,'b');
+  INSERT INTO seo_city_pages VALUES (true,'lyon'),(true,'papeete'); INSERT INTO redirects VALUES ('article','vieux'),('city','papeete'),('article','lyon');
 `);
 const sql = readFileSync(new URL('../drizzle/migrations/0255_out1_outils.sql', import.meta.url), 'utf8');
 assert.equal(readFileSync(new URL('./db/a-appliquer/out1.sql', import.meta.url), 'utf8'), sql);
 await db.exec(sql); await db.exec(sql);
+// OUT1b : une page redirigée ne compte plus comme en ligne.
+const served = readFileSync(new URL('../drizzle/migrations/0256_out1b_pages_servies.sql', import.meta.url), 'utf8');
+assert.equal(readFileSync(new URL('./db/a-appliquer/out1b.sql', import.meta.url), 'utf8'), served);
+await db.exec(served); await db.exec(served);
 const one = async (q, p = []) => (await db.query(q, p)).rows[0];
 const queue = Object.fromEntries((await one('SELECT public.admin_human_queues() r')).r.map((q) => [q.key, q.count]));
 assert.deepEqual(queue, { reports: 0, skills: 2, guideRequests: 1, errorsOld: 4 });
@@ -62,7 +67,7 @@ const r = await read();
 assert.deepEqual(r.waiting, { reports: 0, skills: 3, guideRequests: 1 });
 assert.deepEqual(r.emails, { sent: 3, failed: 1 });
 assert.deepEqual(r.talks, { started: 2, answered: 1 });
-assert.deepEqual([r.reports_done, r.paused_campaigns, r.associations, r.articles], [2, 2, 1, 1]);
+assert.deepEqual([r.reports_done, r.paused_campaigns, r.associations, r.articles, r.cities], [2, 2, 1, 1, 1]);
 assert.ok(String(r.paused_since).startsWith('2026-07-10'));
 await db.close();
 console.log('OUT1 : compétences proposées comptées, résumé des outils réservé à l\'équipe.');
