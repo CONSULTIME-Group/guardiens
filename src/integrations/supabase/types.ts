@@ -5078,6 +5078,100 @@ export type Database = {
         }
         Relationships: []
       }
+      identity_checks: {
+        Row: {
+          checked_at: string
+          declared_first: string | null
+          declared_last: string | null
+          document_country: string | null
+          document_type: string | null
+          expires_on: string | null
+          has_watermark: boolean | null
+          is_complete: boolean | null
+          is_sharp: boolean | null
+          notes: string[]
+          read_at: string | null
+          read_first: string | null
+          read_last: string | null
+          read_usage: string | null
+          reasons: string[]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          declared_first?: string | null
+          declared_last?: string | null
+          document_country?: string | null
+          document_type?: string | null
+          expires_on?: string | null
+          has_watermark?: boolean | null
+          is_complete?: boolean | null
+          is_sharp?: boolean | null
+          notes?: string[]
+          read_at?: string | null
+          read_first?: string | null
+          read_last?: string | null
+          read_usage?: string | null
+          reasons?: string[]
+          user_id: string
+        }
+        Update: {
+          checked_at?: string
+          declared_first?: string | null
+          declared_last?: string | null
+          document_country?: string | null
+          document_type?: string | null
+          expires_on?: string | null
+          has_watermark?: boolean | null
+          is_complete?: boolean | null
+          is_sharp?: boolean | null
+          notes?: string[]
+          read_at?: string | null
+          read_first?: string | null
+          read_last?: string | null
+          read_usage?: string | null
+          reasons?: string[]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       identity_verification_logs: {
         Row: {
           channel: string | null
@@ -16195,6 +16289,10 @@ export type Database = {
         Returns: number
       }
       purge_email_queue: { Args: { queue_name: string }; Returns: number }
+      purge_identity_checks: {
+        Args: { _retention_days?: number }
+        Returns: number
+      }
       push_claim_jobs: {
         Args: { p_limit?: number }
         Returns: {
