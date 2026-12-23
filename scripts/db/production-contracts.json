@@ -3583,6 +3583,28 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='retry-full-mailboxes' AND active) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0177_out3_emails.sql",
+      "description": "Copie de registre de 0260_out3_emails.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "coupure_juste",
+          "sql": "SELECT position('out3_retours' IN pg_get_functiondef('public.email_bounce_streak(text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.email_bounce_streak(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.email_retry_now(uuid,text)','EXECUTE') AND NOT has_table_privilege('authenticated','public.email_retries','SELECT') AS ok"
+        },
+        {
+          "name": "membre_et_equipe",
+          "sql": "SELECT has_function_privilege('authenticated','public.my_email_status()','EXECUTE') AND NOT has_function_privilege('anon','public.my_email_status()','EXECUTE') AND NOT has_function_privilege('anon','public.retry_my_email()','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_emails_overview()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_retry_member_email(uuid)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "adresse_suit_le_compte",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='trg_sync_profile_email' AND tgenabled='O') AS ok"
+        },
+        {
+          "name": "essai_quotidien",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='retry-full-mailboxes' AND active) AS ok"
+        }
+      ]
     }
   ]
 }
