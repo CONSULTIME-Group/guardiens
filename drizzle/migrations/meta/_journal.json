@@ -1212,6 +1212,13 @@
       "when": 1798046001709,
       "tag": "0172_out1_outils",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1798047602639,
+      "tag": "0173_out1b_pages_servies",
+      "breakpoints": true
     }
   ]
 }
