@@ -14479,7 +14479,6 @@ export type Database = {
         Returns: number
       }
       admin_survey_rows: { Args: { p_survey: string }; Returns: Json }
-      admin_tools_summary: { Args: never; Returns: Json }
       admin_top_message_users: {
         Args: { _limit?: number; _since?: string }
         Returns: Json
