@@ -94,3 +94,11 @@ export function createSupabaseMock(rec: Recorder, userId: string) {
     },
   };
 }
+
+/**
+ * Lot HYG5 : le budget compte les lectures de l'ouverture. Alma lit son humeur et la météo
+ * plusieurs secondes après ; elles n'entraient dans le compte que sur une machine lente
+ * (41 au lieu de 39, échecs de CI du 24/12).
+ */
+const LATE_ALMA_READS = ["fn:alma-weather", "rpc:get_alma_mood"];
+export const openingReads = (reads: string[]) => reads.filter((r) => !LATE_ALMA_READS.includes(r));
