@@ -4,6 +4,7 @@
  * Tout est déterministe et lu en base, aucun appel au modèle. Le calcul des
  * entrées vit dans `src/lib/alma/journal.ts`, testé à part.
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchMyProfile } from "@/lib/myProfile";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -197,14 +198,14 @@ export function useAlmaJournal(
 
         if (built.entries.length > 0) {
           const today = new Date().toISOString().slice(0, 10);
-          await supabase.from("alma_journal_shown").upsert(
+          await saveQuietly(supabase.from("alma_journal_shown").upsert(
             built.entries.map((entry) => ({
               user_id: userId,
               rule_key: entry.ruleKey,
               shown_on: today,
             })),
             { onConflict: "user_id,rule_key,shown_on", ignoreDuplicates: true },
-          );
+          ), "alma-journal");
         }
       } catch {
         // Silencieux : sans page du jour, le panneau garde son ouverture habituelle.

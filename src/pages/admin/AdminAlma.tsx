@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { KpiTile, Pager, SearchInput, usePagedSearch } from "@/components/admin/ui";
 import { adminLabel, ALMA_FACT_TYPE_LABELS } from "@/lib/admin/labels";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
@@ -730,13 +731,13 @@ function CulturalFactsTab({ since }: { since: string }) {
       const { data: userData } = await supabase.auth.getUser();
       const adminId = userData.user?.id ?? null;
       if (adminId) {
-        await supabase.from("admin_action_logs").insert({
+        await saveOrWarn(supabase.from("admin_action_logs").insert({
           admin_id: adminId,
           action: "alma_cultural_fact_toggled",
           target_type: "alma_cultural_fact",
           target_id: fact.id,
           metadata: { active: next },
-        });
+        }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
       }
     } catch {
       /* silent : l'audit ne doit pas casser le toggle */

@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { refreshAdminBadges } from "@/hooks/useAdminBadges";
@@ -229,13 +230,13 @@ const AdminReviews = () => {
   ) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    await supabase.from("admin_action_logs").insert({
+    await saveOrWarn(supabase.from("admin_action_logs").insert({
       admin_id: user.id,
       action,
       target_type: "review",
       target_id: targetId,
       metadata,
-    });
+    }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
   };
 
   const tellAuthor = async (review: any, action: "hide" | "delete") => {

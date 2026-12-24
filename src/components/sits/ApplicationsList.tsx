@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useState, useEffect, useMemo } from "react";
 import { getMemberAvatarUrl, getMemberPublicFirstName, getMemberInitial, isMemberLinkable } from "@/lib/memberUtils";
 import { logger } from "@/lib/logger";
@@ -552,7 +553,7 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
                   navigate,
                 );
                 if (convId) {
-                  await supabase.from("applications").update({ status: "discussing" as any }).eq("id", app.id);
+                  await saveQuietly(supabase.from("applications").update({ status: "discussing" as any }).eq("id", app.id), "candidature-en-discussion");
                 }
               }}
               className="border border-primary text-primary rounded-full px-4 py-2 text-sm hover:bg-primary/10 transition-colors"

@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchMySitsIndex, fetchMyProperties, invalidateMyProperties, fetchMyPets, invalidateMyPets } from "@/lib/dashboardShared";
 import { fetchMyOwnerProfile, fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { useState, useEffect, useCallback } from "react";
@@ -380,10 +381,10 @@ export function useOwnerProfile() {
           // part. Avant la migration 0132 la colonne manque : l'écriture
           // échoue sans jamais bloquer l'enregistrement du logement.
           if ("car_required_answered_at" in stepData) {
-            await supabase
+            await saveQuietly(supabase
               .from("properties")
               .update({ car_required_answered_at: (stepData as any).car_required_answered_at } as any)
-              .eq("id", propertyId);
+              .eq("id", propertyId), "voiture-reponse");
           }
         } else {
           const { data: newProp, error } = await supabase
@@ -393,10 +394,10 @@ export function useOwnerProfile() {
           if (newProp) setPropertyId(newProp.id);
           // Lot SC4 : heure de la réponse « voiture nécessaire », comme à la mise à jour.
           if (newProp && "car_required_answered_at" in stepData) {
-            await supabase
+            await saveQuietly(supabase
               .from("properties")
               .update({ car_required_answered_at: (stepData as any).car_required_answered_at } as any)
-              .eq("id", newProp.id);
+              .eq("id", newProp.id), "voiture-reponse");
           }
         }
       }

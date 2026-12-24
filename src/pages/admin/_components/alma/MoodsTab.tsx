@@ -3,6 +3,7 @@
  * Même modèle que l'onglet des faits culturels : liste par humeur, vues sur
  * 30 jours, activation ligne par ligne.
  */
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { adminLabel } from "@/lib/admin/labels";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -103,13 +104,13 @@ export function MoodsTab() {
       const { data: userData } = await supabase.auth.getUser();
       const adminId = userData.user?.id ?? null;
       if (adminId) {
-        await supabase.from("admin_action_logs").insert({
+        await saveOrWarn(supabase.from("admin_action_logs").insert({
           admin_id: adminId,
           action: "alma_mood_toggled",
           target_type: "alma_mood",
           target_id: row.id,
           metadata: { active: next },
-        });
+        }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
       }
     } catch {
       /* la trace d'audit ne bloque jamais l'action */

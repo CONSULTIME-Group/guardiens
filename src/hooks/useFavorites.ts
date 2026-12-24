@@ -50,16 +50,19 @@ export function useToggleFavorite() {
     mutationFn: async ({ targetType, targetId, isFavorite }: { targetType: "sitter" | "sit"; targetId: string; isFavorite: boolean }) => {
       if (!user) throw new Error("Not authenticated");
       if (isFavorite) {
-        await supabase
+        const { error } = await supabase
           .from("favorites")
           .delete()
           .eq("user_id", user.id)
           .eq("target_type", targetType)
           .eq("target_id", targetId);
+        if (error) throw error;
       } else {
-        await supabase
+        const { error } = await supabase
           .from("favorites")
           .insert({ user_id: user.id, target_type: targetType, target_id: targetId });
+        // 23505 : déjà en favori (double toucher), le résultat voulu est là.
+        if (error && error.code !== "23505") throw error;
       }
     },
     onSuccess: () => {

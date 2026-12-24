@@ -1,3 +1,4 @@
+import { saveOrWarn, saveQuietly } from "@/lib/checkedWrite";
 import { fetchMyOwnerProfile, fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { clearPublishIntent, readPublishIntent } from "@/lib/postOnboardingIntent";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -234,7 +235,7 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
     const updates: Record<string, any> = {};
     if (bio.trim().length > 0) updates.bio = bio.trim();
     if (Object.keys(updates).length > 0) {
-      await supabase.from("profiles").update(updates as any).eq("id", user.id);
+      await saveOrWarn(supabase.from("profiles").update(updates as any).eq("id", user.id), "accueil-presentation", "Votre présentation n'a pas été enregistrée. Vous pourrez la compléter dans votre profil.");
     }
   };
 
@@ -270,24 +271,29 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
     if ((safeCompetences.length > 0 || cleanHelpsWith) && !(existing as any)?.available_for_help) {
       profileUpdates.available_for_help = true;
     }
-    await supabase.from("profiles").update(profileUpdates as any).eq("id", user.id);
+    const writes: Array<{ error: unknown }> = [
+      await supabase.from("profiles").update(profileUpdates as any).eq("id", user.id),
+    ];
 
     // Persiste les compétences spécifiques sur la table métier du rôle.
     if (userRole === "sitter" || userRole === "both") {
-      await supabase
+      writes.push(await supabase
         .from("sitter_profiles")
         .upsert(
           { user_id: user.id, competences: safeCompetences, ...(lifestyle.length > 0 ? { lifestyle } : {}) },
           { onConflict: "user_id" },
-        );
+        ));
     }
     if (userRole === "owner" || userRole === "both") {
-      await supabase
+      writes.push(await supabase
         .from("owner_profiles")
         .upsert(
           { user_id: user.id, competences: safeCompetences, competences_disponible: safeCompetences.length > 0 },
           { onConflict: "user_id" },
-        );
+        ));
+    }
+    if (writes.some((w) => w?.error)) {
+      toast.error("Vos savoir-faire n'ont pas été enregistrés. Vous pourrez les compléter dans votre profil.");
     }
   };
 
@@ -398,7 +404,7 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
       if (dontShowRef.current) {
         updates.onboarding_completed = true;
       }
-      await supabase.from("profiles").update(updates as any).eq("id", user.id);
+      await saveQuietly(supabase.from("profiles").update(updates as any).eq("id", user.id), "accueil-ferme");
       refreshProfile();
       try {
         trackEvent(dontShowRef.current ? "onboarding_completed" : "onboarding_dismissed", {
@@ -421,7 +427,7 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
     if (user) {
       // Recalculate completion
       await supabase.rpc("calculate_profile_completion", { p_user_id: user.id });
-      await supabase.from("profiles").update({ onboarding_completed: true }).eq("id", user.id);
+      await saveQuietly(supabase.from("profiles").update({ onboarding_completed: true }).eq("id", user.id), "accueil-termine");
       refreshProfile();
       try {
         trackEvent("onboarding_completed", {

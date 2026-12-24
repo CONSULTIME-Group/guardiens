@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { afterApplyTarget, isDesktopViewport } from "@/lib/afterPublish";
@@ -508,10 +509,11 @@ const ApplicationModal = ({
       p_small_mission_id: null as never,
     });
 
+    // Le mot est aussi dans la candidature : le propriétaire le lit même si la messagerie échoue.
     if (!convErr && convId) {
-      await supabase.from("messages").insert({
+      await saveQuietly(supabase.from("messages").insert({
         conversation_id: convId as string, sender_id: user.id, content: message.trim(),
-      });
+      }), "mot-de-candidature");
     }
 
     setSending(false);

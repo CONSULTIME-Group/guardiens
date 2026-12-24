@@ -6,6 +6,7 @@
  * Mode liste (tableau de bord) : lit la copie partagée fetchMySitsFull,
  * aucune lecture supplémentaire. Mode fiche : reçoit l'annonce en props.
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,7 +52,7 @@ function Row({ sit, applicationsCount, userId, onSaved, showTitle }: {
     setSaving(true);
     const { error } = await supabase.from("sits").update({ city }).eq("id", sit.id).eq("user_id", userId);
     if (!error) {
-      await supabase.from("profiles").update({ city }).eq("id", userId);
+      await saveQuietly(supabase.from("profiles").update({ city }).eq("id", userId), "commune-profil");
       patchMyProfileCache(userId, { city });
     }
     setSaving(false);

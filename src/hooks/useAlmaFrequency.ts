@@ -7,6 +7,7 @@
  * Retourne "balanced" tant que la valeur n'est pas chargée, pour ne pas masquer
  * l'UI par défaut. `silent` = kill switch dur pour toutes les bulles proactives.
  */
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { fetchMyProfile, patchMyProfileCache } from "@/lib/myProfile";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -45,11 +46,13 @@ export function useAlmaFrequency(): {
 
   const setFrequency = async (f: AlmaFrequency) => {
     if (!user?.id) return;
+    const previous = frequency;
     setFrequencyState(f);
-    await supabase
+    const saved = await saveOrWarn(supabase
       .from("profiles")
       .update({ alma_frequency: f } as any)
-      .eq("id", user.id);
+      .eq("id", user.id), "alma-frequence");
+    if (!saved) { setFrequencyState(previous); return; }
     patchMyProfileCache(user.id, { alma_frequency: f });
   };
 

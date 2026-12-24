@@ -177,6 +177,9 @@ const OwnerHouseGuideForm = () => {
     load();
   }, [user]);
 
+  // Lot HYG4 : l'enregistrement au fil de la saisie échouait sans rien dire.
+  const warnNotSaved = () => toast.error("Votre guide n'est pas enregistré. Vérifiez votre connexion, puis modifiez un champ ou touchez « Enregistrer le guide ».", { id: "house-guide-save" });
+
   const saveGuide = useCallback(async () => {
     if (!user) return;
     const current = guideRef.current;
@@ -185,7 +188,7 @@ const OwnerHouseGuideForm = () => {
     if (!pid) {
       const { data: newProp } = await supabase
         .from("properties").insert({ user_id: user.id }).select("id").single();
-      if (!newProp) return;
+      if (!newProp) { warnNotSaved(); return; }
       pid = newProp.id;
       setPropertyId(pid);
       propertyIdRef.current = pid;
@@ -223,13 +226,17 @@ const OwnerHouseGuideForm = () => {
     };
 
     if (guideIdRef.current) {
-      await supabase.from("house_guides").update(payload).eq("id", guideIdRef.current);
+      const { error } = await supabase.from("house_guides").update(payload).eq("id", guideIdRef.current);
+      if (error) { warnNotSaved(); return; }
     } else {
       const { data: created } = await supabase
         .from("house_guides").insert(payload).select("id").single();
       if (created) {
         setGuideId(created.id);
         guideIdRef.current = created.id;
+      } else {
+        warnNotSaved();
+        return;
       }
     }
   }, [user]);

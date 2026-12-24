@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { saveAdminNote } from "@/lib/admin/adminNote";
 import { adminLabel } from "@/lib/admin/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -555,17 +556,17 @@ const AdminUsers = () => {
       return;
     }
     // Retire le motif de suspension (mais préserve admin_notes / is_manual_super).
-    await supabase.from("profile_moderation").upsert({
+    await saveOrWarn(supabase.from("profile_moderation").upsert({
       profile_id: userId,
       suspension_reason: null,
-    }, { onConflict: "profile_id" });
+    }, { onConflict: "profile_id" }), "motif-suspension", "Compte réactivé, ancien motif à retirer.");
     if (adminId) {
-      await supabase.from("admin_action_logs").insert({
+      await saveOrWarn(supabase.from("admin_action_logs").insert({
         admin_id: adminId,
         action: "reactivate_account",
         target_type: "profile",
         target_id: userId,
-      });
+      }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
     }
     toast.success("Compte réactivé");
     setReactivating(false);
@@ -609,13 +610,13 @@ const AdminUsers = () => {
       return;
     }
     if (adminId) {
-      await supabase.from("admin_action_logs").insert({
+      await saveOrWarn(supabase.from("admin_action_logs").insert({
         admin_id: adminId,
         action: "toggle_super_gardien",
         target_type: "profile",
         target_id: userId,
         metadata: { new_value: newValue },
-      });
+      }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
     }
     toast(newValue ? "Super Gardien activé" : "Override retiré");
     setTogglingSuper(false);

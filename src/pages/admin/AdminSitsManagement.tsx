@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
@@ -205,7 +206,7 @@ const AdminSitsManagement = () => {
     const { data: userData } = await supabase.auth.getUser();
     const adminId = userData.user?.id;
     if (adminId) {
-      await supabase.from("admin_action_logs").insert({
+      await saveOrWarn(supabase.from("admin_action_logs").insert({
         admin_id: adminId,
         action: "force_complete_garde",
         target_type: "garde",
@@ -217,7 +218,7 @@ const AdminSitsManagement = () => {
           start_date: sit.start_date ?? null,
           end_date: sit.end_date ?? null,
         },
-      });
+      }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
     }
     toast.success("Garde marquée terminée");
     setForcingComplete(false);
@@ -251,10 +252,10 @@ const AdminSitsManagement = () => {
       const { error: nErr } = await supabase.from("notifications").insert({ user_id: uid, type: "sit_cancelled", title: "Garde annulée par l'équipe", body, link: `/sits/${sit.id}` });
       if (nErr) failed.push(nErr.message);
     }
-    await supabase.from("admin_action_logs").insert({
+    await saveOrWarn(supabase.from("admin_action_logs").insert({
       admin_id: adminId, action: "cancel_garde", target_type: "garde", target_id: sit.id,
       note: cancelModal.reason.trim(), metadata: { previous_status: sit.status ?? null, notified: recipients.length - failed.length },
-    });
+    }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
     if (failed.length) toast.error(`Garde annulée, mais ${failed.length} notification${failed.length > 1 ? "s" : ""} non envoyée${failed.length > 1 ? "s" : ""}.`);
     else toast.success("Garde annulée");
     setCancelling(false);

@@ -11,6 +11,7 @@
  * (« Camille a votre réponse. », B-07), à la liste des candidatures sur
  * ordinateur. Ouvrir la page marque la candidature lue (mark_application_viewed).
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -173,7 +174,7 @@ export default function ApplicationDetail() {
     const { startConversationAndNavigate } = await import("@/lib/conversation");
     const convId = await startConversationAndNavigate({ otherUserId: app!.sitter_id, context: "sit_application", sitId: sit.id }, navigate);
     if (convId && (app!.status === "pending" || app!.status === "viewed")) {
-      await supabase.from("applications").update({ status: "discussing" as never }).eq("id", app!.id);
+      await saveQuietly(supabase.from("applications").update({ status: "discussing" as never }).eq("id", app!.id), "candidature-en-discussion");
       invalidateMyApplications(user.id);
     }
     setBusy(false);

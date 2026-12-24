@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { useState, useEffect, useMemo } from "react";
 import BlockedMembersCard from "@/components/settings/BlockedMembersCard";
 import { useSearchParams } from "@/lib/router-compat";
@@ -1139,11 +1140,13 @@ const AlmaFrequencySection = () => {
 
   const persistMuted = async (next: Set<string>) => {
     if (!user?.id) return;
+    const previous = muted;
     setMuted(next);
-    await supabase
+    const saved = await saveOrWarn(supabase
       .from("profiles")
       .update({ alma_muted_categories: Array.from(next) } as any)
-      .eq("id", user.id);
+      .eq("id", user.id), "alma-sujets");
+    if (!saved) setMuted(previous);
   };
 
   const toggleCategory = (id: string, enabled: boolean) => {

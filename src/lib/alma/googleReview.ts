@@ -9,6 +9,7 @@
  * Règle Google : la demande va à tous les membres qui ont utilisé Guardiens,
  * sans tri par satisfaction (un tri serait de la sélection d'avis).
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { GOOGLE_REVIEW_URL } from "@/lib/constants";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
@@ -53,12 +54,12 @@ export function openGoogleReview(source: GoogleReviewSource): void {
 /** Un clic depuis Alma vaut lecture de l'invitation dans la cloche. */
 export async function markGoogleReviewInviteRead(userId: string): Promise<void> {
   try {
-    await supabase
+    await saveQuietly(supabase
       .from("notifications")
       .update({ read_at: new Date().toISOString() })
       .eq("user_id", userId)
       .eq("type", GOOGLE_REVIEW_NOTIFICATION_TYPE)
-      .is("read_at", null);
+      .is("read_at", null), "invitation-lue");
   } catch {
     /* la cloche reste non lue, sans effet sur l'avis */
   }

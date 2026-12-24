@@ -11,6 +11,7 @@
  * - Réouverture des candidatures (compteur ±)
  * - Bloc "Gérer cette garde" (OwnerSitManagement) + modal d'annulation
  */
+import { saveOrWarn } from "@/lib/checkedWrite";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
@@ -274,7 +275,9 @@ const OwnerSitView = ({
     const payload = pendingOverrides.current;
     if (Object.keys(payload).length === 0) return;
     pendingOverrides.current = {};
-    await supabase.from("sits").update(payload as any).eq("id", sit.id);
+    const saved = await saveOrWarn(supabase.from("sits").update(payload as any).eq("id", sit.id), "annonce-texte", "Votre texte n'est pas enregistré. Il repart à la prochaine modification.");
+    // Ce qui n'est pas parti est gardé, une saisie plus récente l'emporte.
+    if (!saved) pendingOverrides.current = { ...payload, ...pendingOverrides.current };
   }, [sit.id]);
 
   const saveOverride = useCallback(

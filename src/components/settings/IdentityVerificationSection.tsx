@@ -310,7 +310,8 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
         .from("identity-documents")
         .upload(path, toUpload, { upsert: true, contentType: toUpload.type || undefined });
       if (uploadError) throw uploadError;
-      await supabase.from("profiles").update({ identity_selfie_url: path } as any).eq("id", user.id);
+      const { error: selfieError } = await supabase.from("profiles").update({ identity_selfie_url: path } as any).eq("id", user.id);
+      if (selfieError) throw selfieError;
       setSelfieUrl(path);
       toast.success("Selfie envoyé !");
       void trackEvent("identity_selfie_submitted", {

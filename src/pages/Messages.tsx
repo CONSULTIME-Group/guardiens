@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { getMemberAvatarUrl, getMemberDisplayName, getMemberInitial } from "@/lib/memberUtils";
 import Head from "@/components/seo/Head";
@@ -461,12 +462,12 @@ const Messages = () => {
     }
 
     if (user) {
-      await supabase
+      await saveQuietly(supabase
         .from("messages")
         .update({ read_at: new Date().toISOString() })
         .eq("conversation_id", convId)
         .neq("sender_id", user.id)
-        .is("read_at", null);
+        .is("read_at", null), "messages-lus");
       markConversationSeen(convId);
     }
   }, [user, markConversationSeen]);
@@ -1395,7 +1396,7 @@ const Messages = () => {
                   conversation_id: activeConv.id, sender_id: user.id, content: "", photo_url: urlData.publicUrl,
                 });
                 if (insertError) { fail("persist", insertError); return; }
-                await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConv.id);
+                await saveQuietly(supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConv.id), "conversation-date");
                 loadConversations();
               }}
               sending={sending}

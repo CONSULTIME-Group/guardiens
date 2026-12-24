@@ -9,6 +9,7 @@
  *   haut à chaque visite.
  * - `markSeen()` : enregistre et masque tout de suite (bouton principal, ×).
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchMyProfile, patchMyProfileCache } from "@/lib/myProfile";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,10 +48,10 @@ export function useAlmaFirstMeeting() {
     persistedRef.current = true;
     patchMyProfileCache(user.id, { alma_first_meeting_seen: true });
     try {
-      await supabase
+      await saveQuietly(supabase
         .from("profiles")
         .update({ alma_first_meeting_seen: true } as any)
-        .eq("id", user.id);
+        .eq("id", user.id), "alma-rencontre");
     } catch {
       /* silent, l'état optimiste suffit pour la session */
     }

@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { calendarDate, daysBetween } from "@/lib/calendarDate";
 import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
@@ -1764,7 +1765,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
 
  const handleActivateAvailable = async () => {
  if (!user) return;
- await supabase.from("sitter_profiles").update({ is_available: true }).eq("user_id", user.id);
+ const saved = await saveOrWarn(supabase.from("sitter_profiles").update({ is_available: true }).eq("user_id", user.id), "disponibilite");
+ if (!saved) return;
  window.location.reload();
  };
 
