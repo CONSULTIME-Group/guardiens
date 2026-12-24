@@ -127,13 +127,8 @@ describe("ADM9 · 2a. Lieux par guide", () => {
     expect(Object.keys(capped).length).toBeLessThan(107);
   });
 
-  it("l'écran lit city_guide_places par pages, sur un ordre stable", () => {
-    const src = read("src/pages/admin/AdminGuides.tsx");
-    const block = src.slice(src.indexOf("admin-guide-place-counts"), src.indexOf("admin-guide-requests"));
-    expect(block).toContain("fetchAllRows");
-    expect(block).toContain('.order("id", { ascending: true })');
-    expect(block).toContain(".range(from, to)");
-    expect(block).toContain("countPlacesByGuide(rows)");
+  it("OUT4 : les lieux se comptent en base, sans plafond de lecture", () => {
+    expect(read("drizzle/migrations/0262_out4_contenus.sql")).toContain("(SELECT count(*)::int FROM public.city_guide_places p WHERE p.city_guide_id = g.id)");
   });
 });
 

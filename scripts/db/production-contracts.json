@@ -3591,6 +3591,24 @@
       ]
     },
     {
+      "migration": "0262_out4_contenus.sql",
+      "description": "Lot OUT4 du 24/12/2026 : versions gardées, page Contenus, contrôle des textes juste, un seul rappel aux associations",
+      "checks": [
+        {
+          "name": "versions_gardees",
+          "sql": "SELECT (SELECT count(*) FROM pg_trigger WHERE tgname='out4_keep_version' AND NOT tgisinternal) = 6 AND NOT has_table_privilege('authenticated','public.content_versions','SELECT') AND NOT has_function_privilege('anon','public.admin_restore_content_version(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "page_contenus",
+          "sql": "SELECT position('out4_contenus' IN pg_get_functiondef('public.content_pages()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.content_pages()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_contents_board()','EXECUTE') AND has_function_privilege('authenticated','public.admin_contents_board()','EXECUTE') AS ok"
+        },
+        {
+          "name": "alerte_juste",
+          "sql": "SELECT position('out4_alerte_juste' IN pg_get_functiondef('public.detect_content_defects(text)'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='out4_skip_moot') AND NOT EXISTS (SELECT 1 FROM public.v_detector_selftest WHERE verdict='FAIL') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0260_out3_emails.sql",
       "description": "Lot OUT3 du 23/12/2026 : coupure d'une adresse sur trois retours en 30 jours, nouvel essai, adresse du profil qui suit le compte",
       "checks": [

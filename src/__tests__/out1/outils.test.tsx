@@ -50,7 +50,8 @@ describe("état des outils", () => {
   it("recherche sans accents, au pluriel, et pages rares", () => {
     const names = (q: string) => searchTools(q).groups.flatMap((g) => g.lines).map((l) => l.links[0].label);
     expect(names("campagne")).toEqual(["Emails", "Préparer un envoi"]);
-    expect(names("departement")).toEqual(["Pages villes"]);
+    expect(names("departement")).toEqual(["Contenus"]);
+    expect(searchTools("departement").rare.map((r) => r.to)).toEqual(["/admin/departments"]);
     expect(names("identité")).toEqual(["Contrôles des membres"]);
     expect(searchTools("identité").rare.map((r) => r.to)).toEqual(["/admin/verifications"]);
     expect(searchTools("légales").rare.map((r) => r.to)).toEqual(["/admin/legal"]);
@@ -67,7 +68,7 @@ describe("page", () => {
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(expect.arrayContaining(TOOL_GROUPS.map((g) => g.title)));
     const content = screen.getByRole("region", { name: "Contenu du site" });
     expect(within(content).getByText("1 guide demandé")).toBeTruthy();
-    expect(within(content).getByRole("link", { name: "Départements" }).getAttribute("href")).toBe("/admin/departments");
+    expect(within(content).getByRole("link", { name: "Contenus" }).getAttribute("href")).toBe("/admin/contenus");
     fireEvent.change(screen.getByLabelText("Chercher un outil"), { target: { value: "cgu" } });
     expect(screen.queryAllByTestId("tool-line")).toHaveLength(0);
     expect(screen.getByRole("link", { name: "Pages légales" })).toBeTruthy();

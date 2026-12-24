@@ -167,6 +167,7 @@ import { Route as AdminAdminBreedsIndexRouteImport } from './routes/_admin/admin
 import { Route as AdminAdminBuildInfoIndexRouteImport } from './routes/_admin/admin/build-info/index'
 import { Route as AdminAdminCityPagesIndexRouteImport } from './routes/_admin/admin/city-pages/index'
 import { Route as AdminAdminContactMessagesIndexRouteImport } from './routes/_admin/admin/contact-messages/index'
+import { Route as AdminAdminContenusIndexRouteImport } from './routes/_admin/admin/contenus/index'
 import { Route as AdminAdminControlesIndexRouteImport } from './routes/_admin/admin/controles/index'
 import { Route as AdminAdminDemandesSuppressionIndexRouteImport } from './routes/_admin/admin/demandes-suppression/index'
 import { Route as AdminAdminDepartmentsIndexRouteImport } from './routes/_admin/admin/departments/index'
@@ -1041,6 +1042,11 @@ const AdminAdminContactMessagesIndexRoute =
     path: '/admin/contact-messages/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminContenusIndexRoute = AdminAdminContenusIndexRouteImport.update({
+  id: '/admin/contenus/',
+  path: '/admin/contenus/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminControlesIndexRoute =
   AdminAdminControlesIndexRouteImport.update({
     id: '/admin/controles/',
@@ -1499,6 +1505,7 @@ export interface FileRoutesByFullPath {
   '/admin/build-info/': typeof AdminAdminBuildInfoIndexRoute
   '/admin/city-pages/': typeof AdminAdminCityPagesIndexRoute
   '/admin/contact-messages/': typeof AdminAdminContactMessagesIndexRoute
+  '/admin/contenus/': typeof AdminAdminContenusIndexRoute
   '/admin/controles/': typeof AdminAdminControlesIndexRoute
   '/admin/demandes-suppression/': typeof AdminAdminDemandesSuppressionIndexRoute
   '/admin/departments/': typeof AdminAdminDepartmentsIndexRoute
@@ -1711,6 +1718,7 @@ export interface FileRoutesByTo {
   '/admin/build-info': typeof AdminAdminBuildInfoIndexRoute
   '/admin/city-pages': typeof AdminAdminCityPagesIndexRoute
   '/admin/contact-messages': typeof AdminAdminContactMessagesIndexRoute
+  '/admin/contenus': typeof AdminAdminContenusIndexRoute
   '/admin/controles': typeof AdminAdminControlesIndexRoute
   '/admin/demandes-suppression': typeof AdminAdminDemandesSuppressionIndexRoute
   '/admin/departments': typeof AdminAdminDepartmentsIndexRoute
@@ -1926,6 +1934,7 @@ export interface FileRoutesById {
   '/_admin/admin/build-info/': typeof AdminAdminBuildInfoIndexRoute
   '/_admin/admin/city-pages/': typeof AdminAdminCityPagesIndexRoute
   '/_admin/admin/contact-messages/': typeof AdminAdminContactMessagesIndexRoute
+  '/_admin/admin/contenus/': typeof AdminAdminContenusIndexRoute
   '/_admin/admin/controles/': typeof AdminAdminControlesIndexRoute
   '/_admin/admin/demandes-suppression/': typeof AdminAdminDemandesSuppressionIndexRoute
   '/_admin/admin/departments/': typeof AdminAdminDepartmentsIndexRoute
@@ -2140,6 +2149,7 @@ export interface FileRouteTypes {
     | '/admin/build-info/'
     | '/admin/city-pages/'
     | '/admin/contact-messages/'
+    | '/admin/contenus/'
     | '/admin/controles/'
     | '/admin/demandes-suppression/'
     | '/admin/departments/'
@@ -2352,6 +2362,7 @@ export interface FileRouteTypes {
     | '/admin/build-info'
     | '/admin/city-pages'
     | '/admin/contact-messages'
+    | '/admin/contenus'
     | '/admin/controles'
     | '/admin/demandes-suppression'
     | '/admin/departments'
@@ -2566,6 +2577,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/build-info/'
     | '/_admin/admin/city-pages/'
     | '/_admin/admin/contact-messages/'
+    | '/_admin/admin/contenus/'
     | '/_admin/admin/controles/'
     | '/_admin/admin/demandes-suppression/'
     | '/_admin/admin/departments/'
@@ -3874,6 +3886,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminContactMessagesIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/contenus/': {
+      id: '/_admin/admin/contenus/'
+      path: '/admin/contenus'
+      fullPath: '/admin/contenus/'
+      preLoaderRoute: typeof AdminAdminContenusIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/controles/': {
       id: '/_admin/admin/controles/'
       path: '/admin/controles'
@@ -4269,6 +4288,7 @@ interface AdminRouteChildren {
   AdminAdminBuildInfoIndexRoute: typeof AdminAdminBuildInfoIndexRoute
   AdminAdminCityPagesIndexRoute: typeof AdminAdminCityPagesIndexRoute
   AdminAdminContactMessagesIndexRoute: typeof AdminAdminContactMessagesIndexRoute
+  AdminAdminContenusIndexRoute: typeof AdminAdminContenusIndexRoute
   AdminAdminControlesIndexRoute: typeof AdminAdminControlesIndexRoute
   AdminAdminDemandesSuppressionIndexRoute: typeof AdminAdminDemandesSuppressionIndexRoute
   AdminAdminDepartmentsIndexRoute: typeof AdminAdminDepartmentsIndexRoute
@@ -4322,6 +4342,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminBuildInfoIndexRoute: AdminAdminBuildInfoIndexRoute,
   AdminAdminCityPagesIndexRoute: AdminAdminCityPagesIndexRoute,
   AdminAdminContactMessagesIndexRoute: AdminAdminContactMessagesIndexRoute,
+  AdminAdminContenusIndexRoute: AdminAdminContenusIndexRoute,
   AdminAdminControlesIndexRoute: AdminAdminControlesIndexRoute,
   AdminAdminDemandesSuppressionIndexRoute:
     AdminAdminDemandesSuppressionIndexRoute,

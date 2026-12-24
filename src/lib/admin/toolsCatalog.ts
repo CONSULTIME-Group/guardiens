@@ -101,12 +101,12 @@ export const TOOL_GROUPS: ToolGroup[] = [
   {
     title: "Contenu du site",
     lines: [
-      { links: [{ to: "/admin/guides", label: "Guides locaux" }], waits: ["guideRequests"], state: (x) => `${fr(x.guides)} en ligne`, words: "ville balades lieux" },
-      { links: [{ to: "/admin/articles", label: "Articles" }], state: (x) => `${fr(x.articles)} en ligne`, words: "journal seo" },
-      { links: [{ to: "/admin/city-pages", label: "Pages villes" }, { to: "/admin/departments", label: "Départements" }], state: (x) => `${fr(x.cities)} villes, ${fr(x.departments)} départements`, words: "seo référencement" },
-      { links: [{ to: "/admin/breeds", label: "Fiches de race" }], state: (x) => `${fr(x.breeds)} fiches`, words: "chiens chats animaux" },
-      { links: [{ to: "/admin/associations", label: "Associations" }], state: (x) => `${fr(x.associations)} en ligne`, words: "refuges bénévoles" },
-      { links: [{ to: "/admin/faq", label: "FAQ" }], state: (x) => `${fr(x.faq)} réponses en ligne`, words: "questions aide" },
+      {
+        links: [{ to: "/admin/contenus", label: "Contenus" }],
+        waits: ["guideRequests"],
+        state: (x) => `${fr(x.articles + x.cities + x.departments + x.guides + x.breeds + x.associations)} pages en ligne`,
+        words: "articles journal pages villes départements guides locaux fiches de race chiens chats associations refuges faq questions seo référencement textes",
+      },
     ],
   },
   {
@@ -147,6 +147,18 @@ export const EMAIL_PAGES: (ToolLink & { words?: string })[] = [
 ];
 export const isEmailPath = (pathname: string): boolean => ["/admin/envois-groupes", ...EMAIL_PAGES.map((t) => t.to)].includes(pathname.replace(/\/+$/, ""));
 
+/** Lot OUT4 : les listes ouvertes depuis « Contenus », trouvées aussi par la recherche. */
+export const CONTENT_PAGES: (ToolLink & { words?: string })[] = [
+  { to: "/admin/articles", label: "Articles", words: "journal seo" },
+  { to: "/admin/city-pages", label: "Pages villes", words: "seo référencement" },
+  { to: "/admin/guides", label: "Guides locaux", words: "ville balades lieux" },
+  { to: "/admin/departments", label: "Départements", words: "seo référencement" },
+  { to: "/admin/associations", label: "Associations", words: "refuges bénévoles accord photos" },
+  { to: "/admin/breeds", label: "Fiches de race", words: "chiens chats animaux" },
+  { to: "/admin/faq", label: "FAQ", words: "questions aide" },
+];
+export const isContentPath = (pathname: string): boolean => CONTENT_PAGES.some((t) => { const p = pathname.replace(/\/+$/, ""); return p === t.to || p.startsWith(`${t.to}/`); });
+
 /** Pages rares : trouvées par la recherche, sans ligne à l'écran. */
 export const RARE_TOOLS: (ToolLink & { words?: string })[] = [
   { to: "/admin/legal", label: "Pages légales", words: "cgu cgs confidentialité mentions" },
@@ -156,7 +168,7 @@ export const RARE_TOOLS: (ToolLink & { words?: string })[] = [
   { to: "/admin/hero-weights", label: "Poids des hero", words: "photo accueil" },
 ];
 
-export const toolLinks = (): ToolLink[] => [...TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links), ...CHECK_PAGES, ...EMAIL_PAGES, ...RARE_TOOLS];
+export const toolLinks = (): ToolLink[] => [...TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links), ...CHECK_PAGES, ...EMAIL_PAGES, ...CONTENT_PAGES, ...RARE_TOOLS];
 
 /** La page courante est-elle un outil ? (allume « Outils » dans le menu, ajoute le lien de retour) */
 export function isToolPath(pathname: string): boolean {
@@ -194,6 +206,6 @@ export function searchTools(query: string): { groups: ToolGroup[]; rare: ToolLin
     groups: TOOL_GROUPS.map((g) => ({
       ...g, lines: g.lines.filter((l) => matches(query, [g.title, ...l.links.map((k) => k.label), l.words ?? ""].join(" "))),
     })).filter((g) => g.lines.length > 0),
-    rare: [...CHECK_PAGES, ...EMAIL_PAGES, ...RARE_TOOLS].filter((t) => matches(query, `${t.label} ${t.words ?? ""}`)),
+    rare: [...CHECK_PAGES, ...EMAIL_PAGES, ...CONTENT_PAGES, ...RARE_TOOLS].filter((t) => matches(query, `${t.label} ${t.words ?? ""}`)),
   };
 }

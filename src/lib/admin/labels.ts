@@ -292,6 +292,10 @@ export const AUDIT_ACTION_LABELS: Dict = {
   association_publish: "Association publiée",
   association_unpublish: "Association dépubliée",
   association_archive: "Association archivée",
+  // Lot OUT4
+  content_publish: "Page remise en ligne",
+  content_restore: "Ancien texte remis en ligne",
+  content_alert_accept: "Passage signalé gardé tel quel",
   association_consent_requested: "Accord photos demandé",
   association_consent_granted: "Accord photos reçu",
   association_consent_refused: "Accord photos refusé",

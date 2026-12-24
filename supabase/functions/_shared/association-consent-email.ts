@@ -39,8 +39,7 @@ const escapeHtml = (value: string): string =>
 const linkStyle = "color:#1a4d8f;";
 
 /** Lettre sobre : paragraphes, police système, 15 px, fond blanc, 600 px. */
-export const buildAssociationConsentHtml = ({ name, ficheUrl }: AssociationConsentInput): string => {
-  const text = buildAssociationConsentText({ name, ficheUrl });
+const letterHtml = (text: string, subject: string, ficheUrl: string): string => {
   const safeFicheUrl = escapeHtml(ficheUrl);
   const safeGuardiensUrl = escapeHtml("https://guardiens.fr");
 
@@ -60,10 +59,11 @@ export const buildAssociationConsentHtml = ({ name, ficheUrl }: AssociationConse
     )
     .join("");
 
-  const subject = ASSOCIATION_CONSENT_SUBJECT.replace("{name}", escapeHtml(name));
-
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${subject}</title></head><body style="margin:0;padding:24px;background-color:#ffffff;"><div style="max-width:600px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${paragraphs}</div></body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:24px;background-color:#ffffff;"><div style="max-width:600px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${paragraphs}</div></body></html>`;
 };
+
+export const buildAssociationConsentHtml = (input: AssociationConsentInput): string =>
+  letterHtml(buildAssociationConsentText(input), ASSOCIATION_CONSENT_SUBJECT.replace("{name}", input.name), input.ficheUrl);
 
 export const buildAssociationConsentEmail = (input: AssociationConsentInput): {
   subject: string;
@@ -74,3 +74,39 @@ export const buildAssociationConsentEmail = (input: AssociationConsentInput): {
   text: buildAssociationConsentText(input),
   html: buildAssociationConsentHtml(input),
 });
+
+// Lot OUT4 (24/12/2026) : un seul rappel, daté de la première demande. L'admin affiche ce texte même avant l'envoi.
+export const REMINDER_MIN_DAYS = 14;
+export const ASSOCIATION_REMINDER_SUBJECT = "Votre page sur Guardiens, un petit rappel";
+
+export const buildAssociationReminderText = ({ name, ficheUrl, requestedAt }: AssociationConsentInput & { requestedAt: string }): string => {
+  const day = new Date(requestedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" }).replace(/^1 /, "1er ");
+  return `Bonjour,
+
+Je vous ai écrit le ${day} au sujet de la page que nous avons préparée pour ${name} sur Guardiens. Je me permets un rappel, un seul : les messages se perdent vite à cette période.
+
+La page est ici : ${ficheUrl}
+Elle est gratuite. Elle présente ce que vous faites et ce dont vous avez besoin : bénévoles, dons, matériel.
+
+Si elle vous convient, un simple « oui » en réponse nous suffit. Si vous préférez corriger une phrase, ajouter une photo ou retirer la page, dites-le-moi et je m'en occupe.
+
+Merci pour tout ce que vous faites,
+
+Jérémie et Elisa
+guardiens.fr`;
+};
+
+export const buildAssociationReminderEmail = (input: AssociationConsentInput & { requestedAt: string }): { subject: string; text: string; html: string } => {
+  const text = buildAssociationReminderText(input);
+  return { subject: ASSOCIATION_REMINDER_SUBJECT, text, html: letterHtml(text, ASSOCIATION_REMINDER_SUBJECT, input.ficheUrl) };
+};
+
+/** Pourquoi une association ne reçoit pas de rappel ; null quand il peut partir. */
+export function reminderRefusal(a: { status: string; contact_email: string | null; consent_status: string; consent_requested_at: string | null; consent_reminded_at: string | null }, now = Date.now()): string | null {
+  if (a.consent_status !== "requested" || !a.consent_requested_at) return "aucune demande en attente";
+  if (a.status !== "published") return "fiche hors du site";
+  if (!a.contact_email?.trim()) return "adresse absente";
+  if (a.consent_reminded_at) return "rappel déjà envoyé";
+  if (now - Date.parse(a.consent_requested_at) < REMINDER_MIN_DAYS * 86_400_000) return `demande de moins de ${REMINDER_MIN_DAYS} jours`;
+  return null;
+}
