@@ -137,3 +137,7 @@ AS $function$
                     AND (r.answer = 'solution' OR r.answered_at > now() - interval '30 days'))
   ORDER BY s.created_at ASC;
 $function$;
+
+REVOKE ALL ON FUNCTION public.detect_almost_ready_drafts() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.detect_stale_drafts() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.detect_almost_ready_drafts(), public.detect_stale_drafts() TO service_role;
