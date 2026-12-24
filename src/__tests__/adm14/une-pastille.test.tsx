@@ -173,7 +173,7 @@ describe("menu", () => {
     expect(resolveAdminTitle("/admin/small-missions", "?tab=projets")).toBe("Projets");
     expect(resolveAdminTitle("/admin/small-missions", "")).toBe("Entraide & sorties");
     expect(resolveAdminTitle("/admin/analysis-requests")).toBe("Demandes d'analyse");
-    expect(resolveAdminTitle("/admin/hero-weights")).toBe("Poids des hero");
+    expect(resolveAdminTitle("/admin/legal")).toBe("Pages légales");
   });
 
   it("Outils est allumé sur une page d'outil ; Annonces et Entraide restent au quotidien", () => {
