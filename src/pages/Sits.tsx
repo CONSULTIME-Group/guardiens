@@ -20,6 +20,7 @@ export const LOOK_OWNER_EMPTY_TEXT = "Publiez vos dates : les gardiens à proxim
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import { useEffect, useState, useMemo, useCallback } from "react";
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { useAlmaCulturalFact } from "@/hooks/useAlmaCulturalFact";
 import { useAlmaUsageNudge } from "@/hooks/useAlmaUsageNudge";
@@ -1374,12 +1375,7 @@ const Sits = () => {
                   if (error) throw error;
 
                   if (withdrawApp.conversationId) {
-                    await supabase.from("messages").insert({
-                      conversation_id: withdrawApp.conversationId,
-                      sender_id: user.id,
-                      content: "Le gardien a retiré sa candidature.",
-                      is_system: true,
-                    });
+                    await postSitEvent(withdrawApp.conversationId, "application_withdrawn");
                   }
                   toast({ title: "Candidature retirée" });
                   setWithdrawApp(null);

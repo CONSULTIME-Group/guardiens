@@ -20,6 +20,7 @@ import { fr } from "date-fns/locale";
 import { Calendar, MapPin, MessageSquare, Search as SearchIcon, Star } from "lucide-react";
 import { isSitReviewable } from "@/lib/reviewEligibility";
 
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -239,12 +240,7 @@ const MesCandidatures = () => {
         .limit(1)
         .maybeSingle();
       if ((conv as { id?: string } | null)?.id) {
-        await supabase.from("messages").insert({
-          conversation_id: (conv as { id: string }).id,
-          sender_id: user.id,
-          content: "Le gardien a retiré sa candidature.",
-          is_system: true,
-        });
+        await postSitEvent((conv as { id: string }).id, "application_withdrawn");
       }
       toast({ title: "Candidature retirée" });
       setWithdrawApp(null);

@@ -21,6 +21,7 @@
  * qu'une dépublication produit un `draft`. Ce helper est donc la seule
  * occasion de notifier les candidats.
  */
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
@@ -49,9 +50,6 @@ export const pickBulkDeclineMessage = (status?: string): string =>
     : BULK_DECLINE_MESSAGE;
 
 /** Message système déposé dans la conversation, identique au déclin unitaire. */
-export const DECLINE_SYSTEM_MESSAGE =
-  "Votre candidature a été déclinée pour cette garde.";
-
 export interface OpenApplication {
   id: string;
   sitter_id: string;
@@ -145,12 +143,7 @@ export async function declineOpenApplications(params: {
         .maybeSingle();
 
       if (conv?.id) {
-        await supabase.from("messages").insert({
-          conversation_id: conv.id,
-          sender_id: ownerId,
-          content: DECLINE_SYSTEM_MESSAGE,
-          is_system: true,
-        });
+        await postSitEvent(conv.id, "application_declined");
         if (body) {
           await supabase.from("messages").insert({
             conversation_id: conv.id,

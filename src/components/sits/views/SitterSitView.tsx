@@ -41,6 +41,7 @@ import { fr } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
@@ -235,12 +236,7 @@ const SitterSitView = ({
       if (error) throw error;
       const { conversationId } = await startConversation({ otherUserId: sit.user_id, context: "sit_application", sitId: sit.id });
       if (conversationId) {
-        await supabase.from("messages").insert({
-          conversation_id: conversationId,
-          sender_id: currentUserId,
-          content: "Le gardien a retiré sa candidature.",
-          is_system: true,
-        });
+        await postSitEvent(conversationId, "application_withdrawn");
       }
       trackEvent("fiche2_application_withdrawn", { source: "sit_detail", metadata: { sit_id: sit.id } });
       toast.success("Candidature retirée");
