@@ -1,3 +1,4 @@
+import { KINDS, type ContentKind } from "@/lib/admin/contents";
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -35,6 +36,13 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
       const file = lazyPath(m![1]);
       expect(file && existsSync(file), `fichier ${m![1]}`).toBeTruthy();
       const src = read(file!);
+      // Lot OUT4 : les listes de contenus partagent un gabarit, qui pose le titre de KINDS.
+      const shared = src.match(/<ContentTable\s+kind="(\w+)"/);
+      if (shared && !src.includes("<AdminPageHeader")) {
+        expect(read("src/components/admin/contents/ContentTable.tsx")).toContain("<AdminPageHeader title={k.title} />");
+        expect(KINDS[shared[1] as ContentKind].title).toBe(item.label);
+        return;
+      }
       expect(src).toContain("<AdminPageHeader");
       expect(src.replace(/`[^`]*`/g, "")).not.toMatch(/<h1[\s>]/);
       const titleOk =
@@ -143,9 +151,8 @@ describe("A11, éditeur d'article", () => {
 
 describe("A11, confirmations", () => {
   const cases: [string, string][] = [
-    ["src/pages/AdminArticles.tsx", "Lancer le maillage automatique ?"],
-    ["src/pages/admin/AdminCityPages.tsx", "Générer les pages des 150 plus grandes villes ?"],
-    ["src/pages/admin/AdminDepartments.tsx", "Générer les pages des 101 départements ?"],
+    // Lot OUT4 : les créations par lot et les suppressions ont disparu, masquer se confirme.
+    ["src/components/admin/contents/ContentTable.tsx", "Son texte est gardé et se remet en ligne en un geste."],
     ["src/pages/admin/AdminAnalysisRequests.tsx", "Supprimer cette demande ?"],
     ["src/pages/admin/AdminEmails.tsx", "Seconde confirmation"],
     ["src/pages/admin/AdminAssociations.tsx", "Archiver cette association ?"],

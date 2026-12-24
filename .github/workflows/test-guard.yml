@@ -107,6 +107,8 @@ jobs:
         run: npm run test:sql:out3
       - name: Réponses au rappel de brouillon, lot BRO1 (Postgres local)
         run: npm run test:sql:bro1
+      - name: Contenus, versions gardées, lot OUT4 (Postgres local)
+        run: npm run test:sql:out4
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs
