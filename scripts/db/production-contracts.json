@@ -3673,6 +3673,24 @@
       ]
     },
     {
+      "migration": "0184_rgpd4_preuve_un_an.sql",
+      "description": "Copie appliquee par Lovable du lot RGPD4 (24/12/2026)",
+      "checks": [
+        {
+          "name": "purge_reservee_au_service",
+          "sql": "SELECT position('rgpd4_preuve_un_an' IN pg_get_functiondef('public.purge_erasure_proofs(interval)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.purge_erasure_proofs(interval)','EXECUTE') AS ok"
+        },
+        {
+          "name": "tache_quotidienne",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='purge-erasure-proofs-daily' AND active) AS ok"
+        },
+        {
+          "name": "politique_version_9",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.legal_document_versions WHERE document='privacy' AND version='9') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0266_sys1_messages_systeme.sql",
       "description": "Lot SYS1 du 24/12/2026 : messages systeme ecrits par la base seulement, messages envoyes non modifiables, prenoms des comptes effaces",
       "checks": [
