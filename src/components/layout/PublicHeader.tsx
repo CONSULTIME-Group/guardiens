@@ -12,7 +12,8 @@ import UserMenu from "./LazyUserMenu";
 import AppTopBar from "./AppTopBar";
 import BrandWordmark from "./BrandWordmark";
 import { useShellMode } from "./useShellMode";
-import { runAfterFirstPaint } from "@/lib/bootSchedule";
+import { hasStoredSession, runAfterFirstPaint } from "@/lib/bootSchedule";
+import { useHydrated } from "@/lib/ssr/sink";
 
 /** Vrai sous le point de rupture md de Tailwind (768 px). */
 const useIsMobileShell = () => {
@@ -120,6 +121,10 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
   // garantir qu'une seule instance existe. La réserve d'espace reste gérée par
   // la classe globale posée par ce montage unique.
   const hasUnread = msgUnread + notifUnread > 0;
+  // Lot SSR-G : tant que la session n'est pas vérifiée, un visiteur voit déjà ses boutons (le
+  // HTML du serveur les porte, rien ne bouge ensuite). La place réservée ne sert qu'au membre.
+  const hydrated = useHydrated();
+  const memberExpected = !authChecked && hydrated && hasStoredSession();
   const showBells = authChecked && hasSession;
 
   // Hauteur réelle de l'en tête exposée en variable CSS, pour que les barres
@@ -199,9 +204,9 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
         </nav>
 
         <div className="hidden min-[960px]:flex shrink-0 items-center justify-self-end gap-0 xl:gap-1">
-          {!authChecked ? (
+          {memberExpected ? (
             <div className="h-8 w-36 rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />
-          ) : hasSession ? (
+          ) : showBells ? (
             <>
               <Button asChild size="sm" className="min-h-11 whitespace-nowrap px-2 xl:px-3">
                 <Link to="/dashboard">{mySpaceLabel}</Link>
@@ -222,9 +227,9 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
         </div>
 
         <div className="flex min-[960px]:hidden shrink-0 items-center gap-1">
-          {!authChecked ? (
+          {memberExpected ? (
             <div className="h-9 w-9 rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />
-          ) : hasSession ? (
+          ) : showBells ? (
             <UserMenu compact />
           ) : null}
 

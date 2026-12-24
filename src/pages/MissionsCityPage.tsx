@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { initialIsMobile } from "@/lib/ssr/sink";
+import { initialIsMobile, useHydrated } from "@/lib/ssr/sink";
 import { Link, Navigate } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { buildOgImageUrl } from "@/lib/ogImage";
@@ -90,6 +90,7 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
   const [view, setView] = useState<"needs" | "helpers">("needs");
   // Carte par défaut sur ordinateur, liste par défaut sur mobile.
   const [mapOpen, setMapOpen] = useState(() => !initialIsMobile());
+  const hydrated = useHydrated();
 
   useEffect(() => {
     if (!c) return;
@@ -207,9 +208,12 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
               </div>
               {mapOpen && (
                 <div className="mt-5">
+                  {/* Lot SSR-G : la carte ne se rend pas sur le serveur (Leaflet), sa place y est tenue. */}
+                  {!hydrated ? <div className="h-[360px] animate-pulse rounded-lg bg-muted sm:h-[520px]" /> : (
                   <Suspense fallback={<div className="h-[360px] animate-pulse rounded-lg bg-muted sm:h-[520px]" />}>
                     <EntraideMap needs={needs} helpers={helpers} focus={origin} tab={view} />
                   </Suspense>
+                  )}
                 </div>
               )}
               {!loading && !mapOpen && (view === "needs"

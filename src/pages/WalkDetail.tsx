@@ -12,6 +12,7 @@ import { Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
+import { useHydrated } from "@/lib/ssr/sink";
 import PageMeta from "@/components/PageMeta";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export default function WalkDetail() {
   const { slug = "", walkSlug = "" } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const hydrated = useHydrated();
   const [thanks, setThanks] = useState<number | null>(null);
   const [thanked, setThanked] = useState(false);
   const [sending, setSending] = useState(false);
@@ -120,9 +122,12 @@ export default function WalkDetail() {
             </ul>
           </header>
 
+          {/* Lot SSR-G : la carte ne se rend pas sur le serveur (Leaflet), sa place y est tenue. */}
+          {!hydrated ? <div className="h-[260px] rounded-xl bg-muted" /> : (
           <Suspense fallback={<div className="h-[260px] rounded-xl bg-muted" />}>
             <WalkStartMap center={[walk.start_lat, walk.start_lng]} point={[walk.start_lat, walk.start_lng]} height={260} label={walk.start_label} />
           </Suspense>
+          )}
           <p className="-mt-3 text-sm text-muted-foreground">Fond Plan IGN · départ : {walk.start_label}</p>
 
           {walk.photos.length > 0 && (

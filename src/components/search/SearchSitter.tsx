@@ -216,7 +216,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
   return [Number.isFinite(r) && r > 0 && r <= 200 ? r : 15];
  });
  const [zoneMode, setZoneMode] = useState<ZoneMode>(() => {
- if (typeof window === "undefined") return "radius";
+ // Lot SSR-G : même départ sur le serveur et dans le navigateur (l'adresse est connue des deux).
  // Param URL ?zone=france, utilisé depuis le dashboard pour ouvrir la
  // recherche directement en mode élargi (« annonces plus loin »).
  // Aucune persistance localStorage : la zone n'est retenue d'une session à

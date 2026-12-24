@@ -118,6 +118,11 @@ export function markHydrationDone(): void {
   if (typeof document !== "undefined") document.documentElement.removeAttribute("data-member-boot");
 }
 
+/** Vrai dans le navigateur tant que la page rendue par le serveur n'a pas été reprise. */
+export function isServerPagePending(): boolean {
+  return typeof window !== "undefined" && !hydrationDone && window.__GUARDIENS_SSR__?.rq != null;
+}
+
 const noopSubscribe = () => () => {};
 
 /**

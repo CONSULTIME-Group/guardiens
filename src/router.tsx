@@ -3,7 +3,8 @@ import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { registerAppQueryClient } from "@/lib/appQueryClient";
 import { reportError } from "@/lib/errorLogger";
-import { getSsrStore, readClientDehydratedState } from "@/lib/ssr/sink";
+import { getSsrStore, isServerPagePending, readClientDehydratedState } from "@/lib/ssr/sink";
+import { attachFirstPagePreload } from "@/lib/ssr/firstPagePreload";
 
 /**
  * Paramètres d'adresse écrits et lus comme sur l'ancien site (react-router) : des chaînes, sans
@@ -73,6 +74,9 @@ export const getRouter = () => {
     parseSearch: parsePlainSearch,
     stringifySearch: stringifyPlainSearch,
   });
+
+  // Lot SSR-G : la première page est chargée avant que React reprenne le HTML du serveur.
+  if (typeof window !== "undefined") attachFirstPagePreload(Object.values(router.routesById), isServerPagePending);
 
   return router;
 };
