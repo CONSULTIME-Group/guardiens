@@ -27,6 +27,27 @@ export function calendarDate(value: string | Date): Date {
   return new Date(value);
 }
 
+const PARIS = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Paris", hourCycle: "h23",
+  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+});
+
+/**
+ * Lot DATE4 (24/12/2026) : un instant (created_at, published_at…) à afficher en date. Rend une
+ * Date dont le jour et l'heure locaux sont ceux de Paris, à passer à format() ou toLocale…().
+ * Le serveur (en UTC) et le navigateur, où qu'il soit, écrivent ainsi le même jour. Un jour du
+ * calendrier (« AAAA-MM-JJ ») garde son jour, comme calendarDate(). Pour l'affichage seulement :
+ * jamais pour un calcul d'écart.
+ */
+export function parisDate(value: string | Date): Date {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return calendarDate(value);
+  const instant = new Date(value);
+  if (Number.isNaN(instant.getTime())) return instant;
+  const n: Record<string, number> = {};
+  for (const { type, value: v } of PARIS.formatToParts(instant)) if (type !== "literal") n[type] = Number(v);
+  return new Date(n.year, n.month - 1, n.day, n.hour, n.minute, n.second);
+}
+
 /** Numéro de jour indépendant du fuseau et des changements d'heure. */
 function dayNumber(value: string | Date | null | undefined): number | null {
   const x = parseYmd(value);

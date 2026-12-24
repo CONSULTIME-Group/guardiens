@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import Head from "@/components/seo/Head";
 import { Link } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
@@ -173,7 +174,7 @@ export default function ArticleInventaire() {
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
               Compteurs mis à jour en direct. Dernière lecture :{" "}
-              {new Date(c.generated_at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}.
+              {parisDate(c.generated_at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}.
             </p>
           </section>
 
@@ -274,7 +275,7 @@ export default function ArticleInventaire() {
           <div className="mt-10 pt-8 border-t border-border">
             <p className="text-sm text-muted-foreground italic">
               Article rédigé par Jérémie et Elisa, fondateurs de Guardiens. Dernière mise à jour :{" "}
-              {new Date(c.generated_at).toLocaleDateString("fr-FR", { dateStyle: "long" })}.
+              {parisDate(c.generated_at).toLocaleDateString("fr-FR", { dateStyle: "long" })}.
             </p>
           </div>
         </article>

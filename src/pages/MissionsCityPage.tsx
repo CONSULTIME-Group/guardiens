@@ -1,3 +1,4 @@
+import { isPastDay } from "@/lib/calendarDate";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { initialIsMobile, useHydrated } from "@/lib/ssr/sink";
 import { Link, Navigate } from "@/lib/router-compat";
@@ -106,14 +107,12 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
       if (!active) return;
 
       const counts = new Map((countsResult.data || []).map((row) => [row.mission_id, row.response_count || 0]));
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
 
       const localNeeds = (needsResult.data || [])
         .filter((row) => {
           const date = row.end_date || row.date_needed;
           // Lot ES-S : page publique et indexée, un besoin qui dit une détresse personnelle n'y figure pas.
-          return (!date || new Date(date) >= today)
+          return (!date || !isPastDay(date))
             && visibleToPublic(row, false)
             && isInsideRadius(c.coordinates, c.radiusKm, row.latitude, row.longitude);
         })

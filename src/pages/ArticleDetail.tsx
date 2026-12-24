@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import PublicLoadError from "@/components/seo/ErrorPage";
 import { NearbyWalksBlock, useCityWalks, walksPending } from "@/components/walks/GuideWalksBlock";
 import ArticleBreedFiches from "@/components/breeds/ArticleBreedFiches";
@@ -658,7 +659,7 @@ export default function ArticleDetail() {
  {isGuide ? (
  <>
  <p className="text-sm text-muted-foreground" data-testid="article-byline">
-   Par {article.author_name}, mis à jour le {format(new Date(article.updated_at), "d MMMM yyyy", { locale: fr })}
+   Par {article.author_name}, mis à jour le {format(parisDate(article.updated_at), "d MMMM yyyy", { locale: fr })}
  </p>
  {article.excerpt && (
  <p className="mt-5 rounded-xl border-l-4 border-primary bg-primary/5 px-5 py-4 text-base leading-relaxed text-foreground" data-testid="article-summary">
@@ -690,7 +691,7 @@ export default function ArticleDetail() {
    const dfLocale = fr;
    const isUpdated = article.updated_at && article.created_at && new Date(article.updated_at).getTime() - new Date(article.created_at).getTime() > 86400000;
    const d = isUpdated ? article.updated_at : (article.published_at || article.created_at);
-   const formatted = format(new Date(d), "d MMMM yyyy", { locale: dfLocale });
+   const formatted = format(parisDate(d), "d MMMM yyyy", { locale: dfLocale });
    return <span>{t(isUpdated ? "article.updatedOn" : "article.publishedOn", { date: formatted, defaultValue: `${isUpdated ? "Mis à jour le" : "Publié le"} ${formatted}` })}</span>;
  })()}
  </div>
@@ -703,7 +704,7 @@ export default function ArticleDetail() {
  {article.published_at && (
  <span className="flex items-center gap-1">
  <Calendar className="h-3.5 w-3.5" />
- {format(new Date(article.published_at), "d MMMM yyyy", { locale: fr })}
+ {format(parisDate(article.published_at), "d MMMM yyyy", { locale: fr })}
  </span>
  )}
  </div>

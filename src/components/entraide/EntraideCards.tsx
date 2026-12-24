@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
@@ -54,7 +55,7 @@ export interface PublicHelper {
 export const dateLabel = (need: Pick<EntraideNeed, "end_date" | "date_needed">) => {
   const value = need.end_date || need.date_needed;
   if (!value) return "À convenir ensemble";
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(parisDate(value));
 };
 
 const locationLabel = (city: string | null, distance: number | null, showDistance: boolean) => {

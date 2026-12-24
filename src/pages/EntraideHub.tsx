@@ -1,3 +1,4 @@
+import { isPastDay } from "@/lib/calendarDate";
 import LoadFailed from "@/components/shared/LoadFailed";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -201,13 +202,11 @@ const EntraideHub = () => {
       ]);
       if (needsResult.error) throw needsResult.error;
       const responseCounts = new Map((countsResult.data || []).map((row) => [row.mission_id, row.response_count || 0]));
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
       // Les projets participatifs ont leur propre page (/projets).
       const openNeeds = (needsResult.data || []).filter((row) => {
         if (row.category === "projet") return false;
         const date = row.end_date || row.date_needed;
-        return !date || new Date(date) >= today;
+        return !date || !isPastDay(date);
       });
       // Portraits des auteurs d'annonces sans photo : une seule lecture groupée
       // sur la vue publique (l'auteur n'est pas forcément un aidant).

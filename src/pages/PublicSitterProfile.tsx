@@ -1,4 +1,5 @@
-import { calendarDate } from "@/lib/calendarDate";
+import { useHydrated } from "@/lib/ssr/sink";
+import { calendarDate, parisDate } from "@/lib/calendarDate";
 import { travelZoneLabels, countryName } from "@/lib/travelZones";
 import { envLabel, envPlaceLine } from "@/lib/environments";
 import { cardsForFacet } from "@/lib/keysCardInfo";
@@ -190,7 +191,7 @@ const FreshStartStory = ({
       </header>
       <ul className="space-y-2 text-sm text-foreground/80 font-body">
         {createdAt && (
-          <li>Membre depuis {format(new Date(createdAt), "MMMM yyyy", { locale: fr })}.</li>
+          <li>Membre depuis {format(parisDate(createdAt), "MMMM yyyy", { locale: fr })}.</li>
         )}
         {visit && <li>Dernière visite {visit}.</li>}
         {/* Lot L3 : jamais « a rempli son profil », vrai aussi pour un profil à 35 %. */}
@@ -493,6 +494,7 @@ export default function PublicSitterProfile() {
     };
   }, []);
   const auth = useAuth();
+  const hydrated = useHydrated();
   const { sitter: viewerSitter } = useViewerSitterForAffinity();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -1363,7 +1365,9 @@ export default function PublicSitterProfile() {
   // Variante connectée gatée sur la présence réelle du profil, pour ne jamais
   // remplacer le teaser visiteur par des actions inopérantes.
   const isAuthenticated = !!auth?.user;
-  const hasSession = !!auth?.hasSession;
+  // Lot DATE4 : le serveur rend la fiche d'un visiteur. Partir du jeton rangé dans le navigateur
+  // faisait rejeter toute la page à chaque membre arrivé dans un nouvel onglet.
+  const hasSession = hydrated && !!auth?.hasSession;
   const isOwner = auth?.activeRole === "owner";
   const isSitter = auth?.activeRole === "sitter";
   const isAvailable = sitterProfile?.is_available || false;
@@ -1491,7 +1495,7 @@ export default function PublicSitterProfile() {
   // Relative date helper
   const anciennete = (dateStr: string) => {
     const months = Math.floor((Date.now() - new Date(dateStr).getTime()) / (30 * 86400000));
-    if (months < 1) return format(new Date(dateStr), 'MMMM yyyy', { locale: fr });
+    if (months < 1) return format(parisDate(dateStr), 'MMMM yyyy', { locale: fr });
     if (months < 12) return `${months} mois`;
     const y = Math.floor(months / 12);
     return `${y} an${y > 1 ? 's' : ''}`;
@@ -2674,7 +2678,7 @@ export default function PublicSitterProfile() {
                               {fb.positive ? 'Recommande' : 'Mitigé'}
                             </span>
                             <span className="text-xs text-foreground/40 font-body ml-auto">
-                              {new Date(fb.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+                              {parisDate(fb.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
                             </span>
                           </div>
                           {fb.comment && (
@@ -2825,7 +2829,7 @@ export default function PublicSitterProfile() {
                       <p className="text-sm font-medium text-foreground font-body truncate min-w-0">{m?.title || m?.category || 'Coup de main'}</p>
                       {r.created_at && (
                         <p className="text-xs text-foreground/40 font-body ml-auto flex-shrink-0 whitespace-nowrap">
-                          {new Date(r.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+                          {parisDate(r.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
                         </p>
                       )}
                     </div>
@@ -2856,7 +2860,7 @@ export default function PublicSitterProfile() {
                         {fb.positive ? 'Recommande' : 'Mitigé'}
                       </span>
                       <span className="text-xs text-foreground/40 font-body ml-auto">
-                        {new Date(fb.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+                        {parisDate(fb.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
                       </span>
                     </div>
                     {fb.comment && (
