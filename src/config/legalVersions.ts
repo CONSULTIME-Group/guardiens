@@ -35,6 +35,8 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   { document: "privacy", version: "7", publishedOn: "2026-12-08", effectiveOn: "2026-12-08", requiresReaccept: false },
   // Lot IDN1 (23/12/2026) : nom de la pièce comparé à celui du compte, plus aucun refus automatique, effet immédiat.
   { document: "privacy", version: "8", publishedOn: "2026-12-23", effectiveOn: "2026-12-23", requiresReaccept: false },
+  // Lot RGPD4 (24/12/2026) : preuve d'une demande de suppression gardée un an, effet immédiat.
+  { document: "privacy", version: "9", publishedOn: "2026-12-24", effectiveOn: "2026-12-24", requiresReaccept: false },
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

@@ -14,7 +14,7 @@ const Privacy = () => {
 
       <main id="main-content" className="px-6 md:px-12 py-16 max-w-3xl mx-auto">
         <h1 className="font-heading text-3xl md:text-4xl font-bold mb-2">Politique de confidentialité</h1>
-        <p className="text-sm text-muted-foreground mb-8">Version 8, dernière mise à jour : 23 décembre 2026</p>
+        <p className="text-sm text-muted-foreground mb-8">Version 9, dernière mise à jour : 24 décembre 2026</p>
 
         <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
           <p>
@@ -82,6 +82,7 @@ const Privacy = () => {
             <li>Amélioration du service, statistiques anonymisées : intérêt légitime</li>
             <li>Mesure du canal d'arrivée à l'inscription : intérêt légitime. Nous enregistrons le canal par lequel vous êtes arrivé (par exemple un moteur de recherche ou une publicité) pour mesurer nos actions, sans identifiant publicitaire.</li>
             <li>Réponse à « Comment avez-vous connu Guardiens ? » : consentement. Cette question est facultative. Votre réponse sert à savoir où parler de Guardiens et reste réservée à l'équipe.</li>
+            <li>Preuve du traitement d'une demande de suppression et arrêt des envois : intérêt légitime (art. 6.1.f)</li>
             <li>Obligations comptables et fiscales : obligation légale (art. 6.1.c)</li>
           </ul>
 
@@ -89,6 +90,7 @@ const Privacy = () => {
           <ul className="list-disc pl-6 space-y-1">
             <li>Données de compte actif : durée de l'inscription</li>
             <li>Données après suppression : anonymisation immédiate du compte et effacement des documents et fichiers. Les avis et les messages sont conservés sous forme anonymisée, sans lien avec une personne identifiable, pour préserver l'intégrité des échanges entre membres et du système d'évaluation. La purge des sauvegardes techniques intervient dans un délai maximal de 30 jours.</li>
+            <li>Preuve de votre demande de suppression : votre adresse email, la date de la demande et celle de son traitement sont gardées à part pendant un an. Elles servent à prouver que votre demande a été traitée et à arrêter tous nos envois vers cette adresse. Votre adresse est ensuite effacée automatiquement, seules les dates restent.</li>
             <li>Pièce d'identité, nom lu sur la pièce et selfie facultatif : effacement automatique 30 jours après la décision de vérification</li>
             <li>Documents professionnels : effacement 30 jours après la décision, ou sur demande du membre</li>
             <li>Journal des vérifications : conservation du résultat sans le document, 12 mois</li>

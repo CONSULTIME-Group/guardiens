@@ -394,7 +394,7 @@ export default function AdminDeletionRequests() {
                       <TableCell className="text-sm">
                         {r.requester_email
                           ? (r.status === "completed" ? maskEmail(r.requester_email) : r.requester_email)
-                          : (r.user_id ? r.user_id : "·")}
+                          : (r.status === "completed" ? "Adresse effacée après un an" : (r.user_id ?? "·"))}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {SOURCE_LABEL[r.source] ?? adminLabel(r.source)}
