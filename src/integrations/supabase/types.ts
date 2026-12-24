@@ -16590,6 +16590,7 @@ export type Database = {
         Returns: number
       }
       purge_email_queue: { Args: { queue_name: string }; Returns: number }
+      purge_erasure_proofs: { Args: { p_retention?: string }; Returns: number }
       purge_identity_checks: {
         Args: { _retention_days?: number }
         Returns: number
