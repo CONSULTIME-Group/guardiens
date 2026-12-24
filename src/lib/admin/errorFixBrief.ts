@@ -62,7 +62,7 @@ export function buildFixBrief(
   const head = [
     `Demande de correction depuis l'admin Guardiens (/admin/errors), le ${format(now, "dd/MM/yyyy HH:mm", { locale: fr })}.`,
     `Dépôt : ${FIX_BRIEF_REPO}. Base de production : projet Lovable ${FIX_BRIEF_LOVABLE_PROJECT}, lecture seule pour le diagnostic (table error_logs).`,
-    "Méthode : lire AGENTS.md, reproduire ou expliquer chaque dossier, corriger la cause (pas le symptôme), tests, branche et PR. Un dossier hors du code du site se classe sans correctif. Après mise en ligne, écrire la cause et le correctif dans error_logs.admin_notes et marquer le dossier résolu.",
+    "Méthode : lire AGENTS.md (l'historique est dans docs/decisions), reproduire ou expliquer chaque dossier, corriger la cause (pas le symptôme), tests, branche et PR. Un dossier hors du code du site se classe sans correctif. Après mise en ligne, écrire la cause et le correctif dans error_logs.admin_notes et marquer le dossier résolu.",
     "",
     `${rows.length} dossier${rows.length > 1 ? "s" : ""} :`,
   ];

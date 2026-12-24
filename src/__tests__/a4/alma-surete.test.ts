@@ -610,7 +610,7 @@ describe("A4 · chuchotements en silence 2 heures après un gabarit de sûreté"
     expect(read("src/hooks/useAlmaMoment.ts")).toContain("if (isSafetyQuiet()) return;");
   });
 
-  it("AGENTS.md : toute retouche d'un fichier alma-* se termine par déploiement, rejeu et question test le jour même", () => {
-    expect(read("AGENTS.md")).toContain("toute retouche d'un fichier alma-* se termine par déploiement, rejeu et question test le jour même");
+  it("historique : toute retouche d'un fichier alma-* se termine par déploiement, rejeu et question test le jour même", () => {
+    expect(read("docs/decisions/bloc-lovable.md")).toContain("toute retouche d'un fichier alma-* se termine par déploiement, rejeu et question test le jour même");
   });
 });
