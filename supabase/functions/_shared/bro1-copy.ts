@@ -19,6 +19,14 @@ export interface DraftReminderInput {
   today?: string
 }
 
+/** « MASSONGY » devient « Massongy », « lyon » devient « Lyon » ; une commune bien écrite reste telle quelle. */
+export function tidyCity(city: string | null | undefined): string {
+  const c = (city ?? '').trim()
+  if (c !== c.toUpperCase() && c !== c.toLowerCase()) return c
+  const small = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'en', 'sur', 'sous', 'et', 'aux', 'lès'])
+  return c.toLowerCase().split(/([\s'’-]+)/).map((w, i) => (i > 0 && small.has(w)) || w.length < 2 ? (i === 0 ? w.toUpperCase() : w) : w.charAt(0).toUpperCase() + w.slice(1)).join('')
+}
+
 /** « d’Annecy », « de Lyon », « du Havre », « des Angles ». */
 export function ofCity(city: string): string {
   const c = city.trim()
@@ -47,7 +55,7 @@ const SUBJECT_MAX = 60
 const fit = (long: string, short: string) => (long.length <= SUBJECT_MAX ? long : short)
 
 export function draftReminderSubject(input: DraftReminderInput): string {
-  const city = input.city?.trim() || ''
+  const city = tidyCity(input.city)
   if (input.stage === 2) return city ? fit(`Où en êtes-vous pour ${city} ?`, 'Où en êtes-vous de votre annonce ?') : 'Où en êtes-vous de votre annonce ?'
   if (input.stage === 3) return 'Vos dates sont-elles fixées ?'
   const ask = draftAsk(input.missingItems)
@@ -72,7 +80,7 @@ export function draftDates(start?: string | null, end?: string | null): string |
 export function draftReminderCopy(input: DraftReminderInput) {
   const name = input.firstName?.trim()
   const hello = `Bonjour${name ? ` ${name}` : ''},`
-  const city = input.city?.trim() || ''
+  const city = tidyCity(input.city)
   const ask = draftAsk(input.missingItems)
   const days = daysUntilStart(input.startDate, input.today)
   const missing = input.missingItems ?? []
@@ -138,7 +146,7 @@ export const DRAFT_REPLIES = [
 export function nearbyLine(names: string[], count: number | null | undefined, city?: string | null): string | null {
   const total = typeof count === 'number' && Number.isFinite(count) ? Math.floor(count) : 0
   const shown = names.map(n => n.trim()).filter(Boolean).slice(0, 3)
-  const where = `à moins de 50 km ${city?.trim() ? ofCity(city) : 'de chez vous'}.`
+  const where = `à moins de 50 km ${tidyCity(city) ? ofCity(tidyCity(city)) : 'de chez vous'}.`
   if (shown.length === 0) return total <= 0 ? null : total === 1 ? `Un gardien habite ${where}` : `${total} gardiens sont ${where}`
   const others = Math.max(0, total - shown.length)
   if (others > 0) return `${shown.join(', ')} et ${others === 1 ? '1 autre gardien' : `${others} autres gardiens`} sont ${where}`

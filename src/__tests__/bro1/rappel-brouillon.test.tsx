@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { atCity, draftAsk, draftDates, draftReminderCopy, draftReminderSubject, nearbyLine, ofCity } from "../../../supabase/functions/_shared/bro1-copy";
+import { atCity, draftAsk, draftDates, draftReminderCopy, draftReminderSubject, nearbyLine, ofCity, tidyCity } from "../../../supabase/functions/_shared/bro1-copy";
 import { draftReminderKey, draftReminderSendTimeBlock, draftReminderStageDecision, draftReminderStageOfKey, draftReminderStillRelevant } from "../../../supabase/functions/_shared/draft-reminder-policy";
 import { decideStep, draftCoversStep } from "../../../supabase/functions/_shared/owner-sequence-rules";
 import { firstDraftAsk } from "../../../supabase/functions/_shared/sit-draft-missing";
@@ -92,6 +92,8 @@ describe("BRO1, textes", () => {
   it("communes, dates et gardiens accordés", () => {
     expect(["Annecy", "Lyon", "Le Havre", "Les Angles", "Hyères"].map(ofCity)).toEqual(["d’Annecy", "de Lyon", "du Havre", "des Angles", "d’Hyères"]);
     expect(["Lyon", "Le Havre", "Les Angles"].map(atCity)).toEqual(["à Lyon", "au Havre", "aux Angles"]);
+    expect(["MASSONGY", "lyon", "SAINT-CYR-SUR-LOIRE", "L'ISLE-D'ABEAU", "Hitiaa O Te Ra", null].map(tidyCity)).toEqual(["Massongy", "Lyon", "Saint-Cyr-sur-Loire", "L'Isle-d'Abeau", "Hitiaa O Te Ra", ""]);
+    expect(draftReminderSubject({ stage: 2, city: "MASSONGY", today: TODAY })).toBe("Où en êtes-vous pour Massongy ?");
     expect(draftDates("2027-01-14", "2027-01-21")).toBe("Du 14 au 21 janvier");
     expect(draftDates("2026-12-28", "2027-01-03")).toBe("Du 28 décembre au 3 janvier");
     expect(draftDates(null, null)).toBeNull();
