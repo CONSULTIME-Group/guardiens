@@ -124,6 +124,9 @@ describe("executeAdminErasure", () => {
     });
     expect((log?.payload?.metadata as Record<string, unknown>).origin).toBe("admin_users");
     expect((log?.payload?.metadata as Record<string, unknown>).request_id).toBe("req-1");
+    // RGPD3 : aucune adresse email dans le journal de l'équipe.
+    expect(log?.payload?.note).not.toMatch(/@/);
+    expect((log?.payload?.metadata as Record<string, unknown>).email).toBeUndefined();
     // Ordre : trace d'abord, journal ensuite.
     expect(calls.indexOf(upsert!)).toBeLessThan(calls.indexOf(log!));
   });

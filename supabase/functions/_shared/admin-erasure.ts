@@ -166,8 +166,8 @@ export async function recordDeletionRequest(
     action: "gdpr_request_recorded",
     target_type: "profile",
     target_id: input.userId,
-    note: `Demande d'effacement enregistrée pour ${email ?? input.userId ?? "adresse inconnue"}`,
-    metadata: { email, request_id: saved.id ?? existing?.id ?? null },
+    note: `Demande d'effacement enregistrée${email ? ", reçue par email" : ""}`,
+    metadata: { request_id: saved.id ?? existing?.id ?? null },
   });
 
   return {
@@ -294,9 +294,8 @@ export async function executeAdminErasure(
     action: "gdpr_account_erasure",
     target_type: "profile",
     target_id: input.userId,
-    note: `Anonymisation RGPD exécutée pour ${email ?? outcome.email ?? input.userId}`,
+    note: `Anonymisation RGPD exécutée, demande reçue par email`,
     metadata: {
-      email: email ?? outcome.email,
       origin: input.origin,
       request_id: traceId,
       acknowledged: outcome.acknowledged,
