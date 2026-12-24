@@ -3595,6 +3595,24 @@
       ]
     },
     {
+      "migration": "0180_out5_reglages.sql",
+      "description": "Copie de registre de 0263_out5_reglages.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "reglages_traces",
+          "sql": "SELECT position('out5_reglages' IN pg_get_functiondef('public.admin_set_setting(text,boolean,integer,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_set_setting(text,boolean,integer,text)','EXECUTE') AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='feature_flags' AND cmd <> 'SELECT') AND EXISTS (SELECT 1 FROM public.feature_flags WHERE key='member_reminders_active') AS ok"
+        },
+        {
+          "name": "lectures_reservees",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.message_openings(timestamptz)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_speed_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_messaging_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_affinity_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_journal(text,integer)','EXECUTE') AND has_function_privilege('authenticated','public.admin_journal(text,integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "vitesse_sans_instantanes",
+          "sql": "SELECT position('out5_vitesse' IN pg_get_functiondef('public.admin_site_health()'::regprocedure)) > 0 AND position('message_openings' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND position('out5_sans_instantanes' IN pg_get_functiondef('public.enqueue_seo_url(text)'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0261_bro1_rappel_brouillon.sql",
       "description": "Lot BRO1 du 24/12/2026 : réponses au second rappel de brouillon, silence après le second rappel",
       "checks": [
