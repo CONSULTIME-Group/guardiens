@@ -6,11 +6,11 @@
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import {
   draftReminderStageDecision, draftReminderStillRelevant, DRAFT_REMINDER_SKIP_LABELS,
-  type DraftReminderLog, type DraftReminderSkipReason,
+  type DraftReminderLog, type DraftReminderSkipReason, type DraftReminderStage, type DraftReply,
 } from "../../../supabase/functions/_shared/draft-reminder-policy";
 
 export const ATTRIBUTION_WINDOW_MS = 7 * 86400000;
-const MIN_AGE_MS = 24 * 3600_000;
+const MIN_AGE_MS = 6 * 3600_000;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 export interface ReminderLogRow extends DraftReminderLog {
@@ -29,13 +29,15 @@ export interface ConversionInput {
   publishedOwners: Set<string>;
   productEmails: Map<string, boolean>;
   lastSeen: Map<string, string | null>;
+  /** Réponses données depuis le second rappel, par annonce. */
+  replies?: Map<string, DraftReply>;
   now: number;
   periodDays: number | null;
   truncated: boolean;
 }
 
 export interface ReminderDetail {
-  logId: string; sitId: string | null; title: string | null; sentAt: string; stage: 1 | 2; source: "auto" | "admin";
+  logId: string; sitId: string | null; title: string | null; sentAt: string; stage: DraftReminderStage; source: "auto" | "admin";
   deliveredAt: string | null; clickedAt: string | null; bounced: boolean; publishedAt: string | null; sitDeleted: boolean;
   attributed: "after_send" | "after_click" | null; mature: boolean;
 }
@@ -59,9 +61,9 @@ export function reminderSitId(log: Pick<ReminderLogRow, "metadata">): string | n
   return null;
 }
 
-function reminderStage(log: ReminderLogRow): 1 | 2 {
-  const key = String(log.metadata?.idempotency_key ?? "");
-  return Number(log.metadata?.reminder_stage) === 2 || /-2$/.test(key) ? 2 : 1;
+function reminderStage(log: ReminderLogRow): DraftReminderStage {
+  const n = Number(log.metadata?.reminder_stage) || Number(/-([23])$/.exec(String(log.metadata?.idempotency_key ?? ""))?.[1]);
+  return n === 2 || n === 3 ? n : 1;
 }
 
 function reminderSource(log: ReminderLogRow): "auto" | "admin" {
@@ -90,12 +92,12 @@ export function summarizeDraftConversion(input: ConversionInput): DraftConversio
     if (d.status !== "draft" || d.published_at || d.unpublished_at) continue;
     active++;
     let reason: DraftReminderSkipReason | null = null;
-    if (!draftReminderStillRelevant(d, today)) reason = "draft_no_longer_relevant";
+    if (!draftReminderStillRelevant(d, today, input.replies?.get(d.id) ?? null)) reason = "draft_no_longer_relevant";
     else if (now - Date.parse(d.created_at) < MIN_AGE_MS) reason = "too_recent";
     else if (input.publishedOwners.has(d.user_id)) reason = "owner_already_published";
     else if (input.productEmails.get(d.user_id) === false) reason = "product_emails_off";
     else {
-      const stage = draftReminderStageDecision(bySit.get(d.id) ?? [], input.lastSeen.get(d.user_id) ?? null, now);
+      const stage = draftReminderStageDecision(bySit.get(d.id) ?? [], input.lastSeen.get(d.user_id) ?? null, now, { startDate: d.start_date, reply: input.replies?.get(d.id) });
       if (stage.stage === null) reason = stage.reason;
     }
     if (reason) reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
@@ -169,13 +171,15 @@ function chunks<T>(items: T[], size: number): T[][] {
 /** Lectures groupées : journal, brouillons, annonces relancées, propriétaires (aucune lecture par ligne). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function loadDraftConversion(client: any, periodDays: number | null, now = Date.now()): Promise<DraftConversionSummary> {
-  const [logs, drafts] = await Promise.all([
+  const [logs, drafts, replies] = await Promise.all([
     fetchAllRows<ReminderLogRow>((from, to) => client.from("email_send_log")
       .select("id, status, created_at, delivered_at, first_clicked_at, bounced_at, metadata")
       .eq("template_name", "sit-draft-reminder").order("created_at").order("id").range(from, to)),
     fetchAllRows<DraftRow>((from, to) => client.from("sits")
       .select("id, user_id, status, created_at, start_date, published_at, unpublished_at")
       .eq("status", "draft").order("id").range(from, to)),
+    fetchAllRows<DraftReply & { sit_id: string }>((from, to) => client.from("draft_reminder_replies")
+      .select("sit_id, answer, answered_at").order("sit_id").range(from, to)),
   ]);
   const sitIds = [...new Set(logs.rows.map(reminderSitId).filter((id): id is string => !!id))];
   const owners = [...new Set(drafts.rows.filter(d => !d.published_at && !d.unpublished_at).map(d => d.user_id))];
@@ -208,7 +212,8 @@ export async function loadDraftConversion(client: any, periodDays: number | null
   ]);
   return summarizeDraftConversion({
     logs: logs.rows, drafts: drafts.rows, sits, publishedOwners, productEmails, lastSeen, now, periodDays,
-    truncated: logs.truncated || drafts.truncated,
+    replies: new Map(replies.rows.map(r => [r.sit_id, r])),
+    truncated: logs.truncated || drafts.truncated || replies.truncated,
   });
 }
 
@@ -216,11 +221,11 @@ export const DRAFT_ATTRIBUTION_LIMITS =
   "Une publication est rattachée à une relance si elle a lieu dans les 7 jours qui suivent l'envoi. C'est une coïncidence dans le temps, pas une preuve : il n'y a pas de groupe témoin et un propriétaire peut publier sans avoir ouvert l'email. Les clics dépendent du suivi de l'hébergeur d'emails ; « remise » signifie acceptée par la messagerie du destinataire.";
 
 export const DRAFT_STOCK_LIMITS =
-  "Admissibles selon les règles vérifiables ici : brouillon de plus de 24 heures, début à venir, propriétaire jamais publié, relances acceptées, deux relances au plus, 7 jours entre elles, visite sous 30 jours. La liste de suppression, un autre email propriétaire dans les 48 heures et une réponse de départ ne sont vérifiés qu'au moment de l'envoi.";
+  "Admissibles selon les règles vérifiables ici : brouillon de plus de 6 heures, début à venir, propriétaire jamais publié, relances acceptées, deux relances au plus, 3 jours entre elles pour un départ à moins de 3 semaines et 7 jours sinon, visite sous 30 jours. La liste de suppression, un autre email propriétaire dans les 48 heures et une réponse de départ ne sont vérifiés qu'au moment de l'envoi.";
 
 /** Message de l'écran admin après « Relancer », sans adresse email. */
 export function manualDraftReminderMessage(payload: { sent?: boolean; outcome?: string; error?: string | null; stage?: number } | null | undefined): string {
-  if (payload?.sent) return payload.stage === 2 ? "Seconde relance envoyée." : "Relance envoyée.";
+  if (payload?.sent) return (payload.stage ?? 1) >= 2 ? "Seconde relance envoyée." : "Relance envoyée.";
   const reason = payload?.error ?? "";
   if (reason in DRAFT_REMINDER_SKIP_LABELS) return `Aucun envoi : ${DRAFT_REMINDER_SKIP_LABELS[reason as DraftReminderSkipReason].toLowerCase()}.`;
   if (payload?.outcome === "deferred") return "Envoi différé : plafond de fréquence atteint, il partira plus tard.";

@@ -1,5 +1,5 @@
-import { draftReminderStillRelevant, draftReminderHistoryFilter, draftReminderSendTimeBlock } from '../_shared/draft-reminder-policy.ts'
-import { loadMissingDraftItems, draftReminderUrl } from '../_shared/sit-draft-missing.ts'
+import { draftReminderStillRelevant, draftReminderHistoryFilter, draftReminderSendTimeBlock, draftReminderStageOfKey, loadDraftReply } from '../_shared/draft-reminder-policy.ts'
+import { firstDraftAsk, loadMissingDraftItems, draftReminderUrl } from '../_shared/sit-draft-missing.ts'
 import { ownerHasPublished } from '../_shared/published-sit.ts'
 import * as React from 'npm:react@18.3.1'
 // render synchrone, jamais renderAsync : la version en flux découpe la
@@ -602,7 +602,8 @@ Deno.serve(async (req) => {
         .select('id, user_id, status, published_at, unpublished_at, title, city, start_date, end_date, absence_reason, sitter_expectations, cover_photo_url')
         .eq('id', sitId).maybeSingle()
       if (draftError) throw draftError
-      const relevant = !!draft && draftReminderStillRelevant(draft, new Date().toISOString().slice(0, 10))
+      const reply = await loadDraftReply(supabase, sitId)
+      const relevant = !!draft && draftReminderStillRelevant(draft, new Date().toISOString().slice(0, 10), reply)
         && !(await ownerHasPublished(supabase, draft.user_id))
       // Nombre et espacement relus ici, quel que soit le chemin (tâche, admin,
       // drainage d'un report) : deux relances au plus, sept jours entre elles.
@@ -612,7 +613,7 @@ Deno.serve(async (req) => {
           .select('status, created_at, metadata').eq('template_name', templateName)
           .or(draftReminderHistoryFilter(sitId))
         if (historyError) throw historyError
-        abandonReason = draftReminderSendTimeBlock(history ?? [], idempotencyKey)
+        abandonReason = draftReminderSendTimeBlock(history ?? [], idempotencyKey, Date.now(), { startDate: draft?.start_date, reply })
       }
       if (abandonReason) {
         if (sourceQueueId) {
@@ -634,8 +635,21 @@ Deno.serve(async (req) => {
       if (ownerError) throw ownerError
       if (!owner?.email || owner.email.trim().toLowerCase() !== effectiveRecipient.toLowerCase()) throw new Error('draft_recipient_mismatch')
       const missingItems = await loadMissingDraftItems(supabase, draft)
-      templateData = { ...templateData, title: draft.title, missingItems, fieldsRemaining: missingItems.length, resumeUrl: draftReminderUrl(sitId, missingItems) }
-      logMetadata = { ...logMetadata, sit_id: sitId, owner_id: draft.user_id, reminder_stage: idempotencyKey.endsWith('-2') ? 2 : 1 }
+      const stage = draftReminderStageOfKey(idempotencyKey)
+      const ask = firstDraftAsk(missingItems)
+      // Lot BRO1 : le second rappel porte ses réponses, avec un jeton créé à l'envoi.
+      let replyUrl: string | undefined
+      if (stage === 2) {
+        const { data: token, error: tokenError } = await supabase.rpc('draft_reply_token', { p_sit: sitId })
+        if (tokenError || !token) throw tokenError ?? new Error('draft_reply_token_missing')
+        replyUrl = `https://guardiens.fr/brouillon/reponse?t=${token}`
+      }
+      templateData = {
+        ...templateData, title: draft.title, missingItems, fieldsRemaining: missingItems.length, reminderStage: stage, replyUrl,
+        city: draft.city || templateData.city, startDate: draft.start_date, endDate: draft.end_date,
+        resumeUrl: draftReminderUrl(sitId, ask ? [ask] : []),
+      }
+      logMetadata = { ...logMetadata, sit_id: sitId, owner_id: draft.user_id, reminder_stage: stage }
     } catch (error) {
       console.error('Draft reminder verification failed', error)
       return new Response(JSON.stringify({ error: 'draft_verification_unavailable' }), {

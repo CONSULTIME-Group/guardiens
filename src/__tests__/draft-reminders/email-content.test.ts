@@ -9,7 +9,7 @@ import * as React from "react";
 import * as ReactEmail from "@react-email/components";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { draftReminderUrl, missingDraftItems } from "../../../supabase/functions/_shared/sit-draft-missing";
+import { draftReminderUrl, firstDraftAsk, missingDraftItems } from "../../../supabase/functions/_shared/sit-draft-missing";
 import { getEmailCategory } from "../../../supabase/functions/_shared/email-categories";
 
 const cache = new Map<string, Record<string, unknown>>();
@@ -39,27 +39,32 @@ const TODAY = "2026-12-22";
 const SIT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 describe("email de relance de brouillon", () => {
-  it("brouillon incomplet : liste nommée et bouton vers le premier champ manquant", () => {
+  it("brouillon incomplet : une seule demande, la photo avant les textes, et le bouton y mène", () => {
     const missing = missingDraftItems({ title: "Garde à Lyon", start_date: "2099-01-01", end_date: "2099-01-10", city: "Lyon", hasProperty: true, hasPhoto: false, absence_reason: "", sitter_expectations: "" }, "2026-11-07");
-    const ids = missing.map(m => m.id);
-    expect(ids).toEqual(expect.arrayContaining(["desc-reason", "desc-expectations", "photo"]));
-    const url = draftReminderUrl(SIT, missing);
-    const html = render({ firstName: "Camille", title: "Garde à Lyon", missingItems: missing, resumeUrl: url, today: TODAY });
-    expect(html).toContain("Reprenons votre annonce");
-    expect(html).toContain("il reste à compléter");
-    for (const m of missing) expect(html).toContain(m.label.replace(/'/g, "&#x27;"));
-    expect(html).toContain("Compléter mon annonce");
+    expect(missing.map(m => m.id)).toEqual(expect.arrayContaining(["desc-reason", "desc-expectations", "photo"]));
+    const url = draftReminderUrl(SIT, [firstDraftAsk(missing)!]);
+    const html = render({ firstName: "Camille", title: "Garde à Lyon", city: "Lyon", missingItems: missing, resumeUrl: url, today: TODAY });
+    expect(html).toContain("Commençons par une photo");
+    expect(html).toContain("Votre photo ici");
+    expect(html).not.toContain("prête");
+    expect(html).not.toContain("<ul");
     const href = new URL(html.match(/href="([^"]+sits\/create[^"]+)"/)![1].replace(/&amp;/g, "&"));
     expect(href.origin + href.pathname).toBe("https://guardiens.fr/sits/create");
     expect(href.searchParams.get("resume")).toBe(SIT);
-    expect(href.searchParams.get("focus")).toBe(missing[0].id);
-    expect(template.subject({ missingItems: missing, today: TODAY })).toBe("Votre brouillon vous attend : terminez votre annonce");
+    expect(href.searchParams.get("focus")).toBe("photo");
+    expect(template.subject({ city: "Lyon", missingItems: missing, today: TODAY })).toBe("Il manque une photo à votre annonce de Lyon");
+  });
+  it("second rappel : trois réponses, et sans lien de réponse la forme du premier", () => {
+    const props = { firstName: "Camille", title: "Garde", city: "Lyon", missingItems: [{ id: "photo", label: "Une photo" }], reminderStage: 2, resumeUrl: draftReminderUrl(SIT, []), today: TODAY };
+    const html = render({ ...props, replyUrl: "https://guardiens.fr/brouillon/reponse?t=abc" });
+    for (const w of ["Je reprends mon annonce", "Mes dates bougent encore", "J’ai trouvé une solution", "t=abc&amp;r=dates", "t=abc&amp;r=solution"]) expect(html).toContain(w);
+    expect(render(props)).toContain("Votre photo ici");
+    expect(template.subject(props)).toBe("Il manque une photo à votre annonce de Lyon");
   });
   it("brouillon complet : rien à compléter, seulement relire et publier", () => {
     const html = render({ firstName: "Camille", title: "Garde à Lyon", missingItems: [], resumeUrl: draftReminderUrl(SIT, []), today: TODAY });
     expect(html).toContain("Votre annonce est prête");
     expect(html).toContain("Relire et publier");
-    expect(html).not.toContain("il reste à compléter");
     expect(html).not.toContain("<ul");
     expect(html).not.toContain("focus=");
     expect(template.subject({ missingItems: [] })).toBe("Votre annonce est prête : il reste à la publier");

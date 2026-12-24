@@ -3513,6 +3513,18 @@ export type Database = {
         }
         Relationships: []
       }
+      draft_reminder_replies: {
+        Row: { answer: string; answered_at: string; sit_id: string }
+        Insert: { answer: string; answered_at?: string; sit_id: string }
+        Update: { answer?: string; answered_at?: string; sit_id?: string }
+        Relationships: []
+      }
+      draft_reply_tokens: {
+        Row: { created_at: string; sit_id: string; token_hash: string }
+        Insert: { created_at?: string; sit_id: string; token_hash: string }
+        Update: { created_at?: string; sit_id?: string; token_hash?: string }
+        Relationships: []
+      }
       departure_tokens: {
         Row: {
           created_at: string
@@ -16134,6 +16146,8 @@ export type Database = {
         Returns: string
       }
       my_alma_bond_signals: { Args: Record<PropertyKey, never>; Returns: Json }
+      draft_reminder_reply: { Args: { p_answer?: string; p_token: string }; Returns: Json }
+      draft_reply_token: { Args: { p_sit: string }; Returns: string }
       my_email_status: { Args: Record<PropertyKey, never>; Returns: Json }
       my_mission_meetup_tokens: {
         Args: { p_mission_id: string }

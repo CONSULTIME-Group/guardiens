@@ -1,67 +1,21 @@
-// Lot REL2 (22/12/2026) : relance de brouillon refondue. Textes, variantes,
-// règle des visages (photo obligatoire, membres actifs d'abord), expéditeur.
+// Lot REL2 (22/12/2026) : règles communes des relances de propriétaires (les textes du
+// rappel de brouillon sont testés dans src/__tests__/bro1/), règle des visages (photo obligatoire, membres actifs d'abord), expéditeur.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { daysUntilStart, draftReminderCopy, draftReminderSubject, draftReminderVariant, nearbyOthersLine } from "../../../supabase/functions/_shared/rel2-copy";
+import { daysUntilStart, nearbyOthersLine } from "../../../supabase/functions/_shared/rel2-copy";
 import { pickThree, type SitterRow } from "../../../supabase/functions/_shared/owner-noel-audience";
 import { transactionalSender, FOUNDER_SENDER_NAME } from "../../../supabase/functions/_shared/sender-address";
 
 const read = (f: string) => readFileSync(resolve(f), "utf8");
 const TODAY = "2026-12-22";
-const PHOTO = [{ id: "photo", label: "Une photo de votre logement ou de votre galerie" }];
 const T = "supabase/functions/_shared/transactional-email-templates";
 
-describe("REL2, textes de la relance", () => {
-  it("variante selon ce qui manque", () => {
-    expect(draftReminderVariant(undefined)).toBe("unknown");
-    expect(draftReminderVariant([])).toBe("ready");
-    expect(draftReminderVariant(PHOTO)).toBe("photo");
-    expect(draftReminderVariant([{ id: "title", label: "Le titre" }])).toBe("missing");
-    expect(draftReminderVariant([...PHOTO, { id: "title", label: "Le titre" }])).toBe("missing");
-  });
-  it("il manque une photo : le titre, le bouton et l'aquarelle le disent", () => {
-    const c = draftReminderCopy({ firstName: "Camille", title: "Garde de deux chats à Annecy", missingItems: PHOTO, startDate: "2027-01-14", today: TODAY });
-    expect(c.heading).toBe("Une photo, et votre annonce part");
-    expect(c.intro).toBe("Bonjour Camille, votre annonce « Garde de deux chats à Annecy » est presque en ligne. Il lui manque une photo de chez vous.");
-    expect(c.button).toBe("Ajouter une photo");
-    expect(c.art).toBe("porte");
-    expect(c.departure).toEqual({ day: "14", month: "janv.", title: "Départ le 14 janvier", line: "Dans 23 jours. Publiée cette semaine, elle vous laisse le temps de choisir." });
-    expect(c.urgent).toBe(false);
-  });
-  it("annonce prête, seconde relance et départ proche changent de titre et d'aquarelle", () => {
-    expect(draftReminderCopy({ missingItems: [], today: TODAY })).toMatchObject({ heading: "Votre annonce est prête", button: "Relire et publier", art: "cles", departure: null });
-    expect(draftReminderCopy({ missingItems: PHOTO, stage: 2, today: TODAY }).art).toBe("chat");
-    const u = draftReminderCopy({ firstName: "Camille", missingItems: PHOTO, startDate: "2026-12-27", today: TODAY });
-    expect(u).toMatchObject({ urgent: true, art: "sac", heading: "Votre départ est dans 5 jours" });
-    expect(u.departure?.line).toBe("Dans 5 jours. C'est le moment de publier.");
-    expect(u.closing).toContain("Vous avez trouvé une solution ?");
-    expect(draftReminderCopy({ missingItems: PHOTO, startDate: "2026-12-23", today: TODAY }).heading).toBe("Votre départ est demain");
-    expect(draftReminderCopy({ missingItems: PHOTO, startDate: TODAY, today: TODAY }).heading).toBe("Votre départ est aujourd'hui");
-  });
+describe("REL2, règles communes", () => {
   it("départ passé ou date illisible : aucune ligne de départ", () => {
     expect(daysUntilStart("2026-12-01", TODAY)).toBeNull();
     expect(daysUntilStart(null, TODAY)).toBeNull();
     expect(daysUntilStart("2026-12-30", TODAY)).toBe(8);
-    expect(draftReminderCopy({ missingItems: PHOTO, startDate: "2026-12-30", today: TODAY }).departure?.line).toBe("Dans 8 jours.");
-  });
-  it("objet : gardiens à proximité, départ proche, annonce prête", () => {
-    expect(draftReminderSubject({ missingItems: PHOTO, nearbySittersCount: 42, startDate: "2027-01-14", today: TODAY })).toBe("42 gardiens à proximité attendent votre annonce");
-    expect(draftReminderSubject({ missingItems: PHOTO, nearbySittersCount: 1, today: TODAY })).toBe("1 gardien à proximité attend votre annonce");
-    expect(draftReminderSubject({ missingItems: PHOTO, nearbySittersCount: 42, startDate: "2026-12-27", today: TODAY })).toBe("Départ dans 5 jours : terminez votre annonce");
-    expect(draftReminderSubject({ missingItems: [], nearbySittersCount: 42, startDate: "2026-12-27", today: TODAY })).toBe("Votre annonce est prête : il reste à la publier");
-    expect(draftReminderSubject({ missingItems: PHOTO, today: TODAY })).toBe("Votre brouillon vous attend : terminez votre annonce");
-  });
-  it("aucune mention de la rencontre, aucune construction négative, aucun tiret", () => {
-    const all = [undefined, [], PHOTO, [{ id: "title", label: "Le titre" }]].flatMap(m => ["2027-01-14", "2026-12-24", null].map(d =>
-      Object.values(draftReminderCopy({ firstName: "Camille", title: "Garde", missingItems: m as never, startDate: d, today: TODAY })).filter(v => typeof v === "string").join(" ")));
-    for (const text of all) {
-      expect(text).not.toMatch(/rencontre|facultati/i);
-      expect(text).not.toMatch(/\bne\s+(?:\S+\s+){0,2}(pas|plus|jamais|rien)\b/i);
-      expect(text).not.toMatch(/\bn['’]\S+\s+(pas|plus|jamais|rien)\b/i);
-      expect(text).not.toMatch(/[–—]/);
-      expect(text).not.toMatch(/\bvoisin/i);
-    }
   });
   it("« et N autres gardiens » compte les gardiens hors des visages montrés", () => {
     expect(nearbyOthersLine(42, 3, "42 gardiens à moins de 50 km de Lyon")).toEqual({ strong: "et 39 autres gardiens", rest: "à moins de 50 km de Lyon" });

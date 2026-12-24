@@ -198,6 +198,7 @@ export const Unsubscribe = lazy(() => import("@/pages/Unsubscribe"), "Unsubscrib
 // /go : redirection d'e-mail, importée directement (module minuscule, sans
 // dépendance hors React Router) pour ne pas dépendre d'un chunk différé.
 export const EmailDeepLink = lazy(() => import("@/pages/EmailDeepLink"), "EmailDeepLink");
+export const DraftReply = lazy(() => import("@/pages/DraftReply"), "DraftReply");
 export const ApplicationQuickAction = lazy(() => import("@/pages/ApplicationQuickAction"), "ApplicationQuickAction");
 export const MissionChooseHelper = lazy(() => import("@/pages/MissionChooseHelper"), "MissionChooseHelper");
 export const MissionQuickCanHelp = lazy(() => import("@/pages/MissionQuickCanHelp"), "MissionQuickCanHelp");

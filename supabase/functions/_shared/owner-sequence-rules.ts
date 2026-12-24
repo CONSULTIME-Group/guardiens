@@ -120,6 +120,8 @@ export interface StepFacts {
   hasPublished: boolean
   /** Réponse de départ qui suspend les relances « publier ». */
   departureHold: boolean
+  /** Un brouillon en cours a ses propres rappels (lot BRO1). */
+  draftCovers?: boolean
 }
 
 /**
@@ -131,9 +133,33 @@ export function decideStep(f: StepFacts): StepVerdict {
   if (f.exitMet) return { kind: 'exit', reason: 'exit_condition_met' }
   if (sitterVoiceBlocked(f.template, f.role, f.hasPublished)) return { kind: 'exit', reason: 'owner_never_published' }
   if (f.alreadySent && ONCE_PER_PERSON_TEMPLATES.has(f.template)) return { kind: 'skip', reason: 'already_sent_other_path' }
+  if (f.draftCovers) return { kind: 'skip', reason: 'draft_reminder_covers' }
   if (f.skipMet) return { kind: 'skip', reason: 'skip_condition_met' }
   if (f.departureHold && PUBLISH_ASK_TEMPLATES.has(f.template)) return { kind: 'hold', reason: 'departure_hold' }
   return { kind: 'send' }
+}
+
+// ── Brouillon en cours (lot BRO1, 24/12/2026) ───────────────────────────────
+//
+// Le rappel de brouillon part le lendemain matin et prend la place du J+1 et du
+// J+3 : avant, 13 premiers rappels sur 16 étaient repoussés par l'email de
+// bienvenue. « J'ai trouvé une solution » tait aussi le J+21.
+
+export const DRAFT_COVERED_TEMPLATES: ReadonlySet<string> = new Set(['onboarding-j1', 'owner-no-sit-j3', 'owner-no-sit-j21'])
+
+/** Vrai si le brouillon en cours de cette personne tient lieu de cette étape. Lève une erreur si la lecture échoue. */
+export async function draftCoversStep(client: Client, userId: string, template: string, today: string): Promise<boolean> {
+  if (!DRAFT_COVERED_TEMPLATES.has(template)) return false
+  const { data, error } = await client.from('sits').select('id')
+    .eq('user_id', userId).eq('status', 'draft').is('published_at', null).is('unpublished_at', null)
+    .or(`start_date.is.null,start_date.gte.${today}`).limit(20)
+  if (error) throw new Error(`live draft lookup failed: ${error.message}`)
+  const ids = (data ?? []).map((d: { id: string }) => d.id)
+  if (ids.length === 0) return false
+  if (template !== 'owner-no-sit-j21') return true
+  const { data: replies, error: repliesError } = await client.from('draft_reminder_replies').select('sit_id').in('sit_id', ids).eq('answer', 'solution').limit(1)
+  if (repliesError) throw new Error(`draft replies lookup failed: ${repliesError.message}`)
+  return (replies ?? []).length > 0
 }
 
 // ── Gabarit J+3 ─────────────────────────────────────────────────────────────
