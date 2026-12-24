@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
@@ -37,9 +38,9 @@ export default function VisibilityNoticeCard() {
   const markSeen = async () => {
     if (!user?.id) return;
     setShow(false);
-    await supabase
+    await saveQuietly(supabase
       .from("notification_preferences")
-      .upsert({ user_id: user.id, profile_visibility_seen_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      .upsert({ user_id: user.id, profile_visibility_seen_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: "user_id" }), "visibilite-vue");
   };
 
   if (!show) return null;

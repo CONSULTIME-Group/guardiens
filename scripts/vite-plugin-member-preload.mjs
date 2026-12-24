@@ -18,10 +18,20 @@ const ROOTS = {
   __P2B_PRELOAD_SEARCH_OWNER__: ["src/pages/SearchPage.tsx", "src/components/search/SearchOwner.tsx"],
 };
 
+const BUILD_GRAIN = process.env.LOVABLE_BUILD_ID || process.env.COMMIT_SHA || String(Date.now());
+
 export function memberPreloadPlugin() {
   return {
     name: "p2b-member-preload",
     apply: "build",
+    // Lot HYG5 : le build a deux sorties depuis TanStack Start, seule celle du navigateur précharge.
+    applyToEnvironment: (environment) => environment.name === "client",
+    // La liste est écrite après le calcul des noms : sans ce grain, un fichier gardé en cache
+    // sous le même nom demanderait les fichiers d'une version retirée.
+    augmentChunkHash(chunk) {
+      const ids = chunk.moduleIds ?? Object.keys(chunk.modules ?? {});
+      return ids.some((id) => id.endsWith("src/lib/bootSchedule.ts")) ? BUILD_GRAIN : undefined;
+    },
     generateBundle(_opts, bundle) {
       const chunks = Object.values(bundle).filter((c) => c.type === "chunk");
       const entry = chunks.find((c) => c.isEntry);
@@ -45,9 +55,15 @@ export function memberPreloadPlugin() {
           walk(start.fileName);
         }
         const list = JSON.stringify([...seen]);
-        const needle = `"${marker}"`;
-        if (!entry.code.includes(needle)) throw new Error(`[p2b-member-preload] repère absent : ${marker}`);
-        entry.code = entry.code.split(needle).join(JSON.stringify(list));
+        // Le repère suit src/lib/bootSchedule.ts, dans l'entrée ou dans un fichier partagé, et le
+        // minifieur choisit ses guillemets.
+        const needle = new RegExp(`(["'\`])${marker}\\1`, "g");
+        const holders = chunks.filter((c) => c.code.includes(marker));
+        if (holders.length === 0) throw new Error(`[p2b-member-preload] repère absent : ${marker}`);
+        for (const c of holders) {
+          c.code = c.code.replace(needle, () => JSON.stringify(list));
+          if (c.code.includes(marker)) throw new Error(`[p2b-member-preload] repère non remplacé : ${marker}`);
+        }
       }
     },
   };

@@ -115,6 +115,10 @@ jobs:
         run: npm run test:sql:rgpd3
       - name: Aucun code mort nouveau (lot HYG1)
         run: npm run check:dead-code
+      - name: Appels sans contrôle d'échec
+        run: npm run check:unchecked-calls
+      - name: Erreurs de code (ESLint, sans la mise en forme)
+        run: npm run lint:errors
       - name: Messages système écrits par la base, lot SYS1 (Postgres local)
         run: npm run test:sql:sys1
       - name: Preuve d'effacement gardée un an, lot RGPD4 (Postgres local)

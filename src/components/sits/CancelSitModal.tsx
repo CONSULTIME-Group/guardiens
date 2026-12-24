@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useState } from "react";
 import { logger } from "@/lib/logger";
 import { postSitEvent } from "@/lib/sitEvents";
@@ -97,11 +98,11 @@ const CancelSitModal = ({
         outcome = cancelOutcomeFromStatus((afterRows as any[] | null)?.[0]?.status ?? null);
       } else {
         // Propriétaire : la candidature acceptée est close (autorisé au propriétaire).
-        await supabase
+        await saveQuietly(supabase
           .from("applications")
           .update({ status: "cancelled" })
           .eq("sit_id", sitId)
-          .eq("status", "accepted");
+          .eq("status", "accepted"), "candidature-close-annulation");
       }
 
       // Send system message in conversation

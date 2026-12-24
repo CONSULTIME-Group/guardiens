@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -442,8 +443,8 @@ export function useSitterProfile() {
   }, [user, sitterProfileId, toast]);
 
   const removePastAnimal = useCallback(async (id: string) => {
-    await supabase.from("past_animals").delete().eq("id", id);
-    setPastAnimals(prev => prev.filter(a => a.id !== id));
+    const deleted = await saveOrWarn(supabase.from("past_animals").delete().eq("id", id), "animal-suppression", "Animal non supprimé. Réessayez dans un instant.");
+    if (deleted) setPastAnimals(prev => prev.filter(a => a.id !== id));
   }, []);
 
   const uploadAvatar = useCallback(async (file: File): Promise<string | null> => {

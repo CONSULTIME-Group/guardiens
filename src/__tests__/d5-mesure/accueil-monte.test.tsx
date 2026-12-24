@@ -4,6 +4,7 @@
  * téléphone, aucun conteneur vide ne reste visible, et le budget de 40
  * lectures est inchangé (la mesure écrit, elle ne lit pas).
  */
+import { openingReads } from "../p1b/supabaseRecorder";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, cleanup, act, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -126,7 +127,7 @@ describe("D5, blocs mesurés sur l'accueil monté", () => {
     const n = names();
     for (const b of ["cockpit", "star", "alma", "reassurance"]) expect(n.has(b), b).toBe(true);
     noVisibleEmpty();
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
   }, 30000);
 
   it("propriétaire sur téléphone : le récit est un bloc, la colonne de droite aussi", async () => {
@@ -139,7 +140,7 @@ describe("D5, blocs mesurés sur l'accueil monté", () => {
     expect(n.has("cockpit")).toBe(false);
     expect(document.querySelector("[data-dashboard-block='story'] [data-testid='owner-story-home']")).not.toBeNull();
     noVisibleEmpty();
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
   }, 30000);
 
   it("gardien sur ordinateur : accueil et gardes mesurés", async () => {
@@ -151,6 +152,6 @@ describe("D5, blocs mesurés sur l'accueil monté", () => {
     const n = names();
     for (const b of ["cockpit", "match", "alma"]) expect(n.has(b), b).toBe(true);
     noVisibleEmpty();
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
   }, 30000);
 });

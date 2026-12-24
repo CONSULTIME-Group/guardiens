@@ -40,6 +40,13 @@ describe("perf 10, préchargement de la recherche membre", () => {
     expect(page).toContain('import("@/components/search/SearchOwner")');
   });
 
+  it("le greffon est branché, sur la sortie du navigateur, avec un nom de fichier propre à chaque build (lot HYG5)", () => {
+    expect(read("vite.config.ts")).toMatch(/plugins: \[[^\]]*memberPreloadPlugin\(\)/);
+    const plugin = read("scripts/vite-plugin-member-preload.mjs");
+    expect(plugin).toContain('environment.name === "client"');
+    expect(plugin).toContain("augmentChunkHash");
+  });
+
   it("la coquille membre planifie selon l'espace actif, préchargement sans exécution", () => {
     const layout = read("src/components/layout/AppLayout.tsx");
     expect(layout).toMatch(/prefetchMemberSearch\(location\.pathname, activeRole === "sitter" \? "sitter" : "owner"\)/);

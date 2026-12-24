@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { calendarDate, daysBetween } from "@/lib/calendarDate";
 import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
@@ -1676,7 +1677,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
   const getMemberPostalCode = (m: any) => m.postal_code || m.primary_offre?.postal_code;
   const refDept = getDeptCode(getZoneRefPostalCode());
   const refRegion = getRegionCode(refDept);
-  let cityCoords = new Map<string, { lat: number; lng: number }>();
+  const cityCoords = new Map<string, { lat: number; lng: number }>();
   let radiusCount = items.length;
 
   if (zoneMode !== "france" && (zoneMode === "radius" || sort === "closest") && searchCoords) {
@@ -1764,7 +1765,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
 
  const handleActivateAvailable = async () => {
  if (!user) return;
- await supabase.from("sitter_profiles").update({ is_available: true }).eq("user_id", user.id);
+ const saved = await saveOrWarn(supabase.from("sitter_profiles").update({ is_available: true }).eq("user_id", user.id), "disponibilite");
+ if (!saved) return;
  window.location.reload();
  };
 

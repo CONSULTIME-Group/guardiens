@@ -1,3 +1,4 @@
+import LoadFailed from "@/components/shared/LoadFailed";
 import { useState, useEffect, createContext, useContext, useRef } from "react";
 import { useParams, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -137,6 +138,8 @@ const HouseGuide = () => {
   const { user } = useAuth();
   const [guide, setGuide] = useState<GuideData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [access, setAccess] = useState<AccessState>("denied");
   const markedReadRef = useRef<string | null>(null);
@@ -171,10 +174,14 @@ const HouseGuide = () => {
 
 
     const load = async () => {
-      const [{ data: property }, { data }] = await Promise.all([
+      setLoading(true);
+      setLoadFailed(false);
+      const [{ data: property, error: propertyError }, { data, error: guideError }] = await Promise.all([
         supabase.from("properties").select("id, user_id").eq("id", propertyId).maybeSingle(),
         supabase.from("house_guides").select("*").eq("property_id", propertyId).maybeSingle(),
       ]);
+      // Un guide non lu ne s'ouvre jamais vide : l'enregistrer remplacerait le vrai.
+      if (propertyError || guideError) { setLoadFailed(true); setLoading(false); return; }
 
       const isOwner = !!property && property.user_id === user.id;
       const base = emptyGuide(propertyId, user.id);
@@ -260,7 +267,7 @@ const HouseGuide = () => {
     };
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [propertyId, user]);
+  }, [propertyId, user, attempt]);
 
   // Copie locale automatique (400 ms) une fois le guide chargé.
   useEffect(() => {
@@ -328,6 +335,7 @@ const HouseGuide = () => {
   };
 
   if (loading) return <div className="p-6 text-muted-foreground">Chargement...</div>;
+  if (loadFailed) return <LoadFailed className="m-6" what="Ce guide de la maison n'a pas pu s'ouvrir." onRetry={() => setAttempt((n) => n + 1)} />;
   if (!guide) return <div className="p-6">Guide introuvable.</div>;
 
   const isOwner = access === "owner";

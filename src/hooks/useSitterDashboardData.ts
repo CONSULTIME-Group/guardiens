@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { daysFromToday, isOngoingDay } from "@/lib/calendarDate";
 import { reviewReminderDue } from "@/lib/reviewEligibility";
 import { publicProfilesLoader } from "@/lib/batchedReads";
@@ -711,7 +712,8 @@ export function useSitterDashboardData(userId: string | undefined) {
     if (!userId) return;
     const newVal = !data.isAvailable;
     setPartial({ isAvailable: newVal });
-    await supabase.from("sitter_profiles").update({ is_available: newVal }).eq("user_id", userId);
+    const saved = await saveOrWarn(supabase.from("sitter_profiles").update({ is_available: newVal }).eq("user_id", userId), "disponibilite");
+    if (!saved) setPartial({ isAvailable: !newVal });
   }, [userId, data.isAvailable, setPartial]);
 
   return { ...data, setPartial, toggleAvailability, refetchUnread, reload };

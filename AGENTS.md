@@ -40,7 +40,8 @@ Ordre de priorité : la demande en cours de Jérémie, ce fichier, puis l'histor
 
 ## 5. Écriture et retours à l'écran
 
-- Lire `error` après chaque écriture, avant un message de réussite ou un changement d'écran. Supabase ne lève pas d'exception.
+- Lire `error` après chaque écriture, avant un message de réussite ou un changement d'écran. Supabase ne lève pas d'exception. Passer par `saveOrWarn` ou `saveQuietly` (`src/lib/checkedWrite.ts`).
+- Une lecture principale en échec affiche `LoadFailed`. Un formulaire ne s'ouvre jamais vide après une panne. Contrôle : `npm run check:unchecked-calls`.
 - Un message n'annonce un email que s'il est parti.
 - Un état de chargement ou une erreur ne s'affiche jamais comme un résultat vide.
 - Les messages système d'une conversation sont écrits par la base ou une fonction serveur, jamais par le navigateur.

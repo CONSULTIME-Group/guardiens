@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchMyProfile } from "@/lib/myProfile";
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { clearAppQueryCache } from "@/lib/appQueryClient";
@@ -467,21 +468,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       void import("@/lib/analytics").then(({ trackEvent }) => trackEvent("signup_visit_linked", { metadata: { signup_user_id: signupUserId, role }, anonymous: true })).catch(() => undefined);
       // If there's an active session (auto-confirm enabled), update profile now
       if (data.session) {
-        await supabase
+        await saveQuietly(supabase
           .from("profiles")
           .update({ role })
-          .eq("id", data.user.id);
+          .eq("id", data.user.id), "inscription-role");
 
         if (role === "sitter" || role === "both") {
-          await supabase
+          await saveQuietly(supabase
             .from("sitter_profiles")
-            .upsert({ user_id: data.user.id }, { onConflict: "user_id" });
+            .upsert({ user_id: data.user.id }, { onConflict: "user_id" }), "inscription-gardien");
         }
 
         if (role === "owner" || role === "both") {
-          await supabase
+          await saveQuietly(supabase
             .from("owner_profiles")
-            .upsert({ user_id: data.user.id } as any, { onConflict: "user_id" });
+            .upsert({ user_id: data.user.id } as any, { onConflict: "user_id" }), "inscription-proprietaire");
         }
       }
       // If no session (email confirmation required), role is stored in user metadata

@@ -6,6 +6,7 @@
  * (alma_journal_shown, rule_key « moment:<clé> » ou « stade:<stade> »).
  * La décision vient de planCelebration (module partagé, testé à part).
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMyProfile } from "@/lib/myProfile";
@@ -81,10 +82,10 @@ export function useAlmaMoment({ userId, bond, frequency, frequencyLoading, role,
         setDecided(true);
         const toRecord = [...plan.recordSilently, ...(plan.celebrate ? [plan.celebrate.ruleKey] : [])];
         if (toRecord.length) {
-          await supabase.from("alma_journal_shown").upsert(
+          await saveQuietly(supabase.from("alma_journal_shown").upsert(
             toRecord.map((rule_key) => ({ user_id: userId, rule_key, shown_on: today })),
             { onConflict: "user_id,rule_key,shown_on", ignoreDuplicates: true },
-          );
+          ), "alma-moment");
         }
         if (!alive || !plan.celebrate) return;
         markSessionUsed();

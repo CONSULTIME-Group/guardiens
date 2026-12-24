@@ -7,6 +7,7 @@
  * plein « Enregistrer ma zone » (create_alert_preference, gardes et nouvelles
  * annonces). Ses zones actuelles restent en place.
  */
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,7 +68,7 @@ export default function SitterAlertZoneCard({ userId, data, nearestKm }: Props) 
         return;
       }
       // Même geste que l'état sans garde proche : les nouvelles annonces par email.
-      await supabase.from("email_preferences").upsert({ user_id: userId, new_sit_digest: true }, { onConflict: "user_id" });
+      await saveOrWarn(supabase.from("email_preferences").upsert({ user_id: userId, new_sit_digest: true }, { onConflict: "user_id" }), "recap-annonces", "Alerte créée. Le récapitulatif par email reste à activer dans vos paramètres.");
       setDone(alertZoneDone(choice.scope));
       void trackEvent("sitter_alert_subscribed", {
         source: "dashboard_alert_zone",

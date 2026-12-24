@@ -17,6 +17,7 @@
  *    décliné automatiquement ;
  * 5. ouverture de l'accord de garde `AccordDeGarde` (role="proprio").
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchMyProfile, fetchMyOwnerProfile } from "@/lib/myProfile";
 import { buildAccordDeGardeData, fetchAccordHouseGuide } from "@/lib/accordDeGarde";
 import { useCallback, useState, type ReactNode } from "react";
@@ -150,10 +151,10 @@ export function useAcceptApplication(options: Options = {}) {
           .maybeSingle();
         if (acceptedConv) {
           await postSitEvent(acceptedConv.id, "sit_confirmed");
-          await supabase
+          await saveQuietly(supabase
             .from("conversations")
             .update({ updated_at: new Date().toISOString() })
-            .eq("id", acceptedConv.id);
+            .eq("id", acceptedConv.id), "conversation-date");
         }
 
         // Lot Z : la notification sit_confirmed du gardien vient du trigger
@@ -191,10 +192,10 @@ export function useAcceptApplication(options: Options = {}) {
             .maybeSingle();
           if (rejConv) {
             await postSitEvent(rejConv.id, "other_chosen");
-            await supabase
+            await saveQuietly(supabase
               .from("conversations")
               .update({ updated_at: new Date().toISOString() })
-              .eq("id", rejConv.id);
+              .eq("id", rejConv.id), "conversation-date");
           }
           sendTransactionalEmail({
             templateName: "application-declined",

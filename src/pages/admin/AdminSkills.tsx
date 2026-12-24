@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { adminLabel } from "@/lib/admin/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, useCallback } from "react";
@@ -237,13 +238,13 @@ const AdminSkills = () => {
     const { data: userData } = await supabase.auth.getUser();
     const adminId = userData.user?.id;
     if (adminId) {
-      await supabase.from("admin_action_logs").insert({
+      await saveOrWarn(supabase.from("admin_action_logs").insert({
         admin_id: adminId,
         action: "reject_competence_label",
         target_type: "competence",
         target_id: null,
         metadata: { label, affected_profiles: affected, submissions: rejectModal.count },
-      });
+      }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
     }
     toast({ description: `"${label}" refusée et retirée de ${affected} profil(s).` });
     setRejecting(false);

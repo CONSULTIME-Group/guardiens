@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { ListingExitsSection } from "@/components/admin/ListingExitsSection";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -459,9 +460,9 @@ const AdminListings = () => {
     }
     try {
       if (adminId) {
-        await supabase.from("admin_action_logs").insert({
+        await saveOrWarn(supabase.from("admin_action_logs").insert({
           admin_id: adminId, action: "hide_listing", target_type: "sit", target_id: id,
-        } as any);
+        } as any), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
       }
     } catch (e) {
       console.error("admin_action_logs hide:", e);
@@ -483,9 +484,9 @@ const AdminListings = () => {
     }
     try {
       if (adminId) {
-        await supabase.from("admin_action_logs").insert({
+        await saveOrWarn(supabase.from("admin_action_logs").insert({
           admin_id: adminId, action: "restore_listing", target_type: "sit", target_id: id,
-        } as any);
+        } as any), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
       }
     } catch (e) {
       console.error("admin_action_logs restore:", e);

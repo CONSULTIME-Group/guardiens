@@ -1,3 +1,4 @@
+import LoadFailed from "@/components/shared/LoadFailed";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
@@ -190,7 +191,7 @@ const EntraideHub = () => {
   const radiusKm = useMutualAidRadiusKm(!isAuthenticated ? false : profileLoaded ? profile?.available_for_help === true : null);
 
   // Lot SSR-B : lecture par useQuery (la meme pour tous les visiteurs), rendue par le serveur.
-  const { data: hubData, isPending: loading } = useQuery({
+  const { data: hubData, isPending: loading, isError: hubFailed, refetch: reloadHub } = useQuery({
     queryKey: ["entraide-hub"],
     queryFn: async (): Promise<{ needs: EntraideNeed[]; helpers: PublicHelper[] }> => {
       const [needsResult, helpersResult, countsResult] = await Promise.all([
@@ -198,6 +199,7 @@ const EntraideHub = () => {
         supabase.from("public_helpers").select("id, first_name, avatar_url, city, latitude_approx, longitude_approx, helps_with, competences, last_active_on"),
         supabase.from("public_mission_response_counts").select("mission_id, response_count"),
       ]);
+      if (needsResult.error) throw needsResult.error;
       const responseCounts = new Map((countsResult.data || []).map((row) => [row.mission_id, row.response_count || 0]));
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -552,6 +554,8 @@ const EntraideHub = () => {
 
             {pageLoading ? (
               <div className="mt-5 space-y-3" aria-busy="true">{[0, 1, 2, 3].map((item) => <div key={item} className="h-[96px] animate-pulse rounded-lg bg-muted" />)}</div>
+            ) : hubFailed ? (
+              <LoadFailed className="mt-5" what="Les coups de main n'ont pas pu s'afficher." onRetry={() => void reloadHub()} />
             ) : mapOpen ? null : (
               <>
                 {sectorQuiet ? (

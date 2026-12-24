@@ -335,7 +335,7 @@ const Sits = () => {
         }
 
         const propertyIds = [...new Set(data?.map((a: any) => a.sit?.property_id).filter(Boolean) || [])];
-        let petsByProperty: Record<string, any[]> = {};
+        const petsByProperty: Record<string, any[]> = {};
         if (propertyIds.length > 0) {
           // Lot Y2 (P3-10) : pets n'est lisible que du gardien retenu, la vue
           // public_pets sert les annonces publiées (readVisiblePets).
@@ -348,7 +348,7 @@ const Sits = () => {
 
         // Owner affinity profiles (préférences propriétaires) pour permettre le calcul d'affinité sur les cards.
         const ownerIds = [...new Set(data?.map((a: any) => a.sit?.user_id).filter(Boolean) || [])] as string[];
-        let ownerAffinityById: Record<string, any> = {};
+        const ownerAffinityById: Record<string, any> = {};
         if (ownerIds.length > 0) {
           const { data: ownerProfiles } = await supabase
             .from("public_owner_profiles")
@@ -756,7 +756,7 @@ const Sits = () => {
       base = sitterSits.filter((s) => sitterTabOf(s) === activeTab);
     }
     const q = searchQuery.trim().toLowerCase();
-    let searched = q
+    const searched = q
       ? base.filter((s) => {
           const fields = [
             s.title, s.city, s.ownerCity,

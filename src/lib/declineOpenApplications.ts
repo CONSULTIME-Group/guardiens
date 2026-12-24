@@ -21,6 +21,7 @@
  * qu'une dépublication produit un `draft`. Ce helper est donc la seule
  * occasion de notifier les candidats.
  */
+import { saveOrWarn, saveQuietly } from "@/lib/checkedWrite";
 import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
@@ -145,17 +146,17 @@ export async function declineOpenApplications(params: {
       if (conv?.id) {
         await postSitEvent(conv.id, "application_declined");
         if (body) {
-          await supabase.from("messages").insert({
+          await saveOrWarn(supabase.from("messages").insert({
             conversation_id: conv.id,
             sender_id: ownerId,
             content: body,
             is_system: false,
-          });
+          }), "mot-de-refus", "Refus enregistré, un mot n'est pas parti. Vous pouvez l'écrire dans la messagerie.");
         }
-        await supabase
+        await saveQuietly(supabase
           .from("conversations")
           .update({ updated_at: new Date().toISOString() })
-          .eq("id", conv.id);
+          .eq("id", conv.id), "conversation-date");
       }
 
       // Même file d'envoi et même clé d'idempotence que le déclin unitaire.

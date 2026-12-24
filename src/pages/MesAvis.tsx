@@ -1,3 +1,4 @@
+import LoadFailed from "@/components/shared/LoadFailed";
 import { useState, useEffect } from "react";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +21,7 @@ const MesAvis = () => {
   const [received, setReceived] = useState<any[]>([]);
   const [given, setGiven] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [disputes, setDisputes] = useState<Record<string, DisputeInfo>>({});
 
   const loadAll = async () => {
@@ -43,6 +45,9 @@ const MesAvis = () => {
         .select("review_id, status")
         .eq("disputer_id", user.id),
     ]);
+
+    setLoadFailed(!!(recRes.error || givRes.error));
+    if (recRes.error || givRes.error) { setLoading(false); return; }
 
     // Lot J2d (CGU 9.7) : période de la garde de chaque avis, une seule
     // lecture groupée pour les deux listes (review_sit_periods, droits Y2).
@@ -119,6 +124,8 @@ const MesAvis = () => {
         <TabsContent value="received">
           {loading ? (
             <p className="text-sm text-muted-foreground">Chargement…</p>
+          ) : loadFailed ? (
+            <LoadFailed what="Vos avis n'ont pas pu s'afficher." onRetry={() => void loadAll()} />
           ) : received.length === 0 ? (
             <EmptyMessage
               title="Aucun avis reçu pour le moment"
@@ -132,6 +139,8 @@ const MesAvis = () => {
         <TabsContent value="given">
           {loading ? (
             <p className="text-sm text-muted-foreground">Chargement…</p>
+          ) : loadFailed ? (
+            <LoadFailed what="Vos avis n'ont pas pu s'afficher." onRetry={() => void loadAll()} />
           ) : given.length === 0 ? (
             <EmptyMessage
               title="Vous n'avez encore laissé aucun avis"

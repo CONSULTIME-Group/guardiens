@@ -1,3 +1,5 @@
+import LoadFailed from "@/components/shared/LoadFailed";
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useState, useEffect, useMemo } from "react";
 import { getMemberAvatarUrl, getMemberPublicFirstName, getMemberInitial, isMemberLinkable } from "@/lib/memberUtils";
 import { logger } from "@/lib/logger";
@@ -84,6 +86,7 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
   const [sitContext, setSitContext] = useState<{ accepts_sitter_pets: any; accepts_sitter_children: any }>({ accepts_sitter_pets: undefined, accepts_sitter_children: undefined });
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [confirmApp, setConfirmApp] = useState<any>(null);
   const [declineApp, setDeclineApp] = useState<any>(null);
   const [declineMessage, setDeclineMessage] = useState("");
@@ -99,13 +102,14 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
   const declineTemplates = KIND_DECLINE_MESSAGES;
 
   const load = async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("applications")
       .select("*")
       .eq("sit_id", sitId)
       .order("created_at", { ascending: false });
 
-    if (!data) {
+    setLoadFailed(!!error);
+    if (error || !data) {
       setLoading(false);
       return;
     }
@@ -552,7 +556,7 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
                   navigate,
                 );
                 if (convId) {
-                  await supabase.from("applications").update({ status: "discussing" as any }).eq("id", app.id);
+                  await saveQuietly(supabase.from("applications").update({ status: "discussing" as any }).eq("id", app.id), "candidature-en-discussion");
                 }
               }}
               className="border border-primary text-primary rounded-full px-4 py-2 text-sm hover:bg-primary/10 transition-colors"
@@ -679,7 +683,9 @@ const ApplicationsList = ({ sitId, sitTitle, petNames, startDate, endDate, prope
       {/* Header retiré : OwnerSitView encadre déjà la section avec son propre h2 "Candidatures reçues (N)". */}
 
 
-      {applications.length === 0 ? (
+      {loadFailed && applications.length === 0 ? (
+        <LoadFailed what="Vos candidatures n'ont pas pu s'afficher." onRetry={() => { setLoading(true); void load(); }} />
+      ) : applications.length === 0 ? (
         <div className="flex items-center gap-[14px]">
           <img src={emptyApplications} alt="" aria-hidden="true" width={84} height={104} loading="lazy" className="h-[104px] w-[84px] shrink-0 object-contain" />
           <p className="text-[15px] leading-relaxed text-muted-foreground">Chaque candidature s'affiche ici et vous arrive aussi par email.</p>

@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -185,11 +186,13 @@ const SitterGallery = () => {
   };
 
   const handleDelete = async (photo: GalleryPhoto) => {
+    const deleted = await saveOrWarn(supabase.from("sitter_gallery").delete().eq("id", photo.id), "galerie-suppression", "Photo non supprimée. Réessayez dans un instant.");
+    if (!deleted) return;
+    // Le fichier part après la ligne : un échec ne laisse jamais une photo cassée à l'écran.
     const urlParts = photo.photo_url.split("/sitter-gallery/");
     if (urlParts[1]) {
       await supabase.storage.from("sitter-gallery").remove([urlParts[1]]);
     }
-    await supabase.from("sitter_gallery").delete().eq("id", photo.id);
     setPhotos(prev => prev.filter(p => p.id !== photo.id));
     setTiles(prev => prev.filter(tl => tl.photo?.id !== photo.id));
     toast.success("Photo supprimée.");
