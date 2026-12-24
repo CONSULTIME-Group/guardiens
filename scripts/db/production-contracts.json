@@ -3627,6 +3627,24 @@
       ]
     },
     {
+      "migration": "0264_rgpd3_emails_effaces.sql",
+      "description": "Lot RGPD3 du 24/12/2026 : l'effacement d'un compte anonymise aussi l'adresse email dans les journaux d'envoi, rattrapage des comptes deja effaces",
+      "checks": [
+        {
+          "name": "helper_prive",
+          "sql": "SELECT to_regprocedure('public.anonymize_account_email_logs(uuid,text,text)') IS NOT NULL AND NOT has_function_privilege('anon','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "effacement_appelle_helper",
+          "sql": "SELECT position('anonymize_account_email_logs' IN pg_get_functiondef('public.anonymize_user_account(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "plus_aucune_adresse_de_compte_efface",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.email_send_log x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.recipient_email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AND NOT EXISTS (SELECT 1 FROM public.mass_email_sends x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.recipient_email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AND NOT EXISTS (SELECT 1 FROM public.email_unsubscribe_tokens x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0263_out5_reglages.sql",
       "description": "Lot OUT5 du 24/12/2026 : réglages tracés, vitesse, messagerie, affinité et journal lus en base, fin des instantanés",
       "checks": [
