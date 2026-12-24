@@ -48,7 +48,7 @@ describe("SEC2, lectures protégées", () => {
 
   it("aucun écran hors admin ne lit ces deux tables en direct", () => {
     const offenders = walk("src").filter((p) => {
-      if (/src\/pages\/admin\/|src\/pages\/AdminHeroWeights\.tsx$/.test(p)) return false;
+      if (/src\/pages\/admin\//.test(p)) return false;
       return /\.from\(\s*["'](hero_weights|competences_validees)["']/.test(readFileSync(p, "utf8"));
     });
     expect(offenders).toEqual([]);

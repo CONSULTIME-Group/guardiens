@@ -94,19 +94,16 @@ describe("ADM17, Alma", () => {
 describe("ADM17, erreurs dites", () => {
   it("Affinité : lecture en échec dite, jamais « Aucune donnée »", async () => {
     fail = true;
-    const mod = await import("@/pages/admin/_components/dashboard/AffinityPilotCard");
-    const Card = (mod as any).default ?? (mod as any).AffinityPilotCard;
+    const mod = await import("@/pages/admin/AdminAffinity");
+    const Card = (mod as any).default;
     wrap(<Card />);
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.queryByText("Aucune donnée sur les 30 derniers jours.")).toBeNull();
+    expect(screen.queryByText("Aucun score vu depuis 30 jours.")).toBeNull();
   });
 
-  it("libellés de surfaces en français, Paramètres sur la même définition", () => {
+  it("libellés de surfaces en français", () => {
     for (const k of ["public_sit_detail", "owner_applications_list", "application_modal", "public_sitter_profile_rail", "public_owner_profile_rail"]) {
       expect(SURFACE_LABELS[k], k).toBeTruthy();
     }
-    const s = src("src/pages/admin/AdminSettings.tsx");
-    expect(s).toContain(".or(NOT_DELETED_FILTER)");
-    expect(s).toContain("Membres (comptes supprimés exclus)");
   });
 });

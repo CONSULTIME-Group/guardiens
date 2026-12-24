@@ -116,8 +116,6 @@ export const DashboardRouteShell = () => (
 export const AdminLayout = lazy(() => import("@/components/admin/AdminLayout").then((m) => ({ default: m.AdminLayout })));
 export const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"), "ForgotPassword");
 export const ResetPassword = lazy(() => import("@/pages/ResetPassword"), "ResetPassword");
-export const BuildInfo = lazy(() => import("@/pages/BuildInfo"), "BuildInfo");
-export const AdminPrerender = lazy(() => import("@/pages/AdminPrerender"), "AdminPrerender");
 export const Profile = lazy(() => import("@/pages/Profile"), "Profile");
 export const SearchPage = lazy(() => import("@/pages/SearchPage"), "SearchPage");
 export const SearchOwner = lazy(() => import("@/components/search/SearchOwner"), "SearchOwner");
@@ -185,7 +183,6 @@ export const PlancheBadges = lazy(() => import("@/pages/PlancheBadges"), "Planch
 export const TestBadgesLongLabels = lazy(() => import("@/pages/TestBadgesLongLabels"), "TestBadgesLongLabels");
 export const TestHeroGallery = lazy(() => import("@/pages/TestHeroGallery"), "TestHeroGallery");
 export const TestHeroDistribution = lazy(() => import("@/pages/TestHeroDistribution"), "TestHeroDistribution");
-export const AdminHeroWeights = lazy(() => import("@/pages/AdminHeroWeights"), "AdminHeroWeights");
 export const TestErrorBoundary = lazy(() => import("@/pages/TestErrorBoundary"), "TestErrorBoundary");
 export const TestEmptyStates = lazy(() => import("@/pages/TestEmptyStates"), "TestEmptyStates");
 export const MesCandidatures = lazy(() => import("@/pages/MesCandidatures"), "MesCandidatures");

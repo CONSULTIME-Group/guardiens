@@ -1,11 +1,12 @@
 /** Lot OUT4 : une page « Contenus » à la place de sept listes. Ce qui se décide, ce que chaque contenu amène, les textes à relire. */
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { LINK, Panel } from "@/components/admin/Panel";
 import { ErrorState, LoadingState } from "@/components/admin/ui";
 import { DecisionLine, GuideRequestLines, PILL } from "@/components/admin/contents/GuideRequests";
 import { Button } from "@/components/ui/button";
@@ -16,16 +17,6 @@ import {
   alertTarget, boardHeadline, capital, consentText, dayLabel, excerptText, fr, KINDS, ruleLabel, searchRows, STATE_TEXT,
 } from "@/lib/admin/contents";
 import { PET_SPECIES_LABELS } from "@/lib/petLabels";
-
-const PANEL = "rounded-2xl border border-border bg-card px-4 pb-2 pt-4 sm:px-6 sm:pt-5";
-const LINK = "inline-flex min-h-11 items-center rounded text-base font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const Panel = ({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) => (
-  <section className={`${PANEL} min-w-0`} aria-label={title}>
-    <h2 className="font-heading text-xl font-semibold text-foreground sm:text-[22px]">{title}</h2>
-    {intro && <p className="mt-1 text-[15px] text-muted-foreground">{intro}</p>}
-    {children}
-  </section>
-);
 
 const Results = ({ query }: { query: string }) => {
   const { data, isError, refetch } = useContentRows(undefined, true);

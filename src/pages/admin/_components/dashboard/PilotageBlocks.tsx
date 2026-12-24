@@ -432,8 +432,8 @@ export const TodaySection = () => {
 
       {!flagEnabled && (
         <p className="text-sm text-foreground" data-testid="signals-disabled">
-          Les signaux sont désactivés : la file ne se remplit plus et les relances automatiques sont coupées.{" "}
-          <Link to="/admin/settings" className="underline">Réactiver dans Paramètres</Link>.
+          Les alertes de l'équipe sont éteintes : cette liste ne se remplit plus.{" "}
+          <Link to="/admin/settings" className="underline">Rallumer dans Réglages</Link>.
         </p>
       )}
 

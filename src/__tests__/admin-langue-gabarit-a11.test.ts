@@ -157,7 +157,8 @@ describe("A11, confirmations", () => {
     ["src/pages/admin/AdminEmails.tsx", "Seconde confirmation"],
     ["src/pages/admin/AdminAssociations.tsx", "Archiver cette association ?"],
     ["src/pages/admin/_components/alma/MoodsTab.tsx", "window.confirm"],
-    ["src/pages/admin/AdminSettings.tsx", "Désactiver les signaux admin ?"],
+    // Lot OUT5 : chaque réglage se confirme, avec ce que son arrêt change.
+    ["src/pages/admin/AdminSettings.tsx", "setAsked({ setting: s, next })"],
   ];
   for (const [f, needle] of cases) it(`${f} : ${needle}`, () => expect(read(f)).toContain(needle));
 });

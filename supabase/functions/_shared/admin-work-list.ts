@@ -177,7 +177,7 @@ const L = {
   emails: '/admin/emails',
   nurturing: '/admin/nurturing',
   articles: '/admin/articles',
-  prerender: '/admin/prerender',
+  prerender: '/admin/diagnostics',
 }
 
 /**

@@ -149,7 +149,7 @@ describe("alert-admin-signals service authorization", () => {
     const [, init] = h.fetch.mock.calls[0] as unknown as [string, RequestInit];
     const notices: string[] = JSON.parse(String(init.body)).templateData.notices;
     expect(notices).toHaveLength(2);
-    expect(notices.join(" ")).toMatch(/Signaux désactivés/);
+    expect(notices.join(" ")).toMatch(/Alertes de l.équipe éteintes/);
     expect(notices.join(" ")).toMatch(/Lecture impossible : files des membres/);
   });
 
