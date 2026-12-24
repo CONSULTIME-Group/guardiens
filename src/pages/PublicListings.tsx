@@ -348,3 +348,6 @@ export default function PublicListings() {
     </div>
   );
 }
+
+// Lot SSR-G : la recherche fait partie du premier écran, elle se charge avec la page.
+PublicListings.firstScreen = [SearchSitter];
