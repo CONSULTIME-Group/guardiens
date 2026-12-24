@@ -176,7 +176,9 @@ describe("L6, page /candidatures/:id", () => {
     fireEvent.click(screen.getByTestId("decline-confirm"));
     await waitFor(() => expect(where()).toBe(`/dashboard?${REPLIED_PARAM}=Camille`));
     expect(h.updates).toContainEqual({ table: "applications", v: { status: "rejected" } });
-    expect(h.inserts.map((i) => i.v.content)).toEqual(["Votre candidature a été déclinée pour cette garde.", KIND_DECLINE_MESSAGES[0]]);
+    // Lot SYS1 : la base écrit le message système, le site n'envoie que le mot du propriétaire.
+    expect(h.rpcs.filter((r) => r.name === "post_sit_event").map((r) => r.args.p_event)).toEqual(["application_declined"]);
+    expect(h.inserts.map((i) => i.v.content)).toEqual([KIND_DECLINE_MESSAGES[0]]);
   });
 
   it("candidature déjà déclinée : état dit, aucun geste", async () => {

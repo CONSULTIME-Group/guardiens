@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { logger } from "@/lib/logger";
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
 import { useAuth } from "@/contexts/AuthContext";
@@ -117,17 +118,9 @@ const CancelSitModal = ({
         .eq("sitter_id", convSitterId);
 
       if (convs?.length) {
-        const dateRange = startDate && endDate ? ` du ${startDate} au ${endDate}` : "";
-        const msgContent = `La garde${dateRange} a été annulée par ${user.firstName || "l'utilisateur"}. Raison : ${reason.trim()}.`;
-
         await Promise.all(
           convs.map((conv) =>
-            supabase.from("messages").insert({
-              conversation_id: conv.id,
-              sender_id: user.id,
-              content: msgContent,
-              is_system: true,
-            })
+            postSitEvent(conv.id, "sit_cancelled")
           )
         );
       }

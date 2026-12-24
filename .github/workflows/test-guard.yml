@@ -113,6 +113,8 @@ jobs:
         run: npm run test:sql:out5
       - name: Anonymisation des emails des comptes effacés, lot RGPD3 (Postgres local)
         run: npm run test:sql:rgpd3
+      - name: Messages système écrits par la base, lot SYS1 (Postgres local)
+        run: npm run test:sql:sys1
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs
