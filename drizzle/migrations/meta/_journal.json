@@ -1275,6 +1275,13 @@
       "when": 1798100813708,
       "tag": "0181_rgpd3_emails_effaces",
       "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1798102630129,
+      "tag": "0182_rgpd3b_adresses_restantes",
+      "breakpoints": true
     }
   ]
 }
