@@ -2,7 +2,6 @@ import { fetchMyProfile } from "@/lib/myProfile";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 
 /** Ancre historique de l'email Entraide n°1, conservée pour les anciens liens. */
 export const HELPS_WITH_ANCHOR = "ce-que-je-propose";

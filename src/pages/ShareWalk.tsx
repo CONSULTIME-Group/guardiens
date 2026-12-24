@@ -54,7 +54,6 @@ import {
   saveMemberWalk,
   walkDurationLabel,
   walkErrorMessage,
-  walkPlaceSubLabel,
   type MemberWalkDraft,
   type MemberWalkError,
   type WalkStartPlace,

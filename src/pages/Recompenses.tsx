@@ -33,7 +33,6 @@ import {
   cardImage,
   groupStamps,
   stampImage,
-  stampRegionLabel,
   menagerieProfileLine,
   ownerPendantLine,
   recordLines,

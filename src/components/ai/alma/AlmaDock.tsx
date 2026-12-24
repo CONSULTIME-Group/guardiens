@@ -22,7 +22,7 @@ import { useLocation, useNavigate } from "@/lib/router-compat";
 import { isAlmaPillHiddenOn } from "@/lib/alma/dockPillVisibility";
 import { isArticleReadingPath, useArticleReadingCollapse } from "@/lib/alma/readingCollapse";
 
-import { ChevronDown, X, MoreHorizontal, Check, EyeOff, Lightbulb, Route, MessageCircle, Mail } from "lucide-react";
+import { ChevronDown, MoreHorizontal, EyeOff, Lightbulb, Route, MessageCircle, Mail } from "lucide-react";
 import { openAlmaHumanContact, sendAlmaReplyChip } from "@/lib/alma/conversation-store";
 import { AlmaConversation } from "./AlmaConversation";
 import { useAlmaJournal } from "@/hooks/useAlmaJournal";

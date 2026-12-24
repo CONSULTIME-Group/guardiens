@@ -75,7 +75,7 @@ import {
   sitPrefillNote,
 } from "@/lib/missionSitMode";
 import { waveAudienceMessage } from "@/lib/missionAudienceMessage";
-import { NEED_CHIP_PREFIX, NEED_DESC_MIN, NEED_DESC_OK, NEED_STEP2_LEAD, NEED_STEP2_TITLE, NEED_STEP_LABELS, applyChipPrefix, chipPrefixOf, needAudienceTitle, ownTitleText, placeFromProfile } from "@/lib/depEntraide";
+import { NEED_DESC_MIN, NEED_DESC_OK, NEED_STEP2_LEAD, NEED_STEP2_TITLE, NEED_STEP_LABELS, applyChipPrefix, chipPrefixOf, needAudienceTitle, ownTitleText, placeFromProfile } from "@/lib/depEntraide";
 import { useMyProfile } from "@/lib/myProfile";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { AlertCircle, ChevronLeft, CalendarIcon, Check, MapPin } from "lucide-react";
@@ -86,7 +86,6 @@ import { sanitizeUserTitle } from "@/lib/sanitizeTitle";
 import { stripEmojis } from "@/lib/stripEmojis";
 import { EXCHANGE_OFFER_MAX, EXCHANGE_SUGGESTIONS, FIXED_EXCHANGE_OFFER, composeExchangeOffer } from "@/lib/entraideExchange";
 import { publishedReachLine } from "@/lib/entraideCopy";
-import { avatarImageUrl } from "@/lib/storageImage";
 
 import IdentityRecommendedHint from "@/components/missions/IdentityRecommendedHint";
 import {

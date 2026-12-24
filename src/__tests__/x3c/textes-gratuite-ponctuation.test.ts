@@ -125,7 +125,6 @@ describe("P2 · textes visibles", () => {
 
   it("messagerie, carte d'annonce et comparatif", () => {
     expect(read("src/pages/Messages.tsx")).not.toContain("L'abonnement gardien");
-    expect(read("src/components/dashboard/owner/MonAnnonceCard.tsx")).toContain("Ajoutez 2 ou 3 photos");
     const cmp = (fr as any).landing;
     expect(JSON.stringify(cmp)).not.toMatch(/Payant/);
   });

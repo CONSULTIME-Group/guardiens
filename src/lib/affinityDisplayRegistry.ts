@@ -76,13 +76,6 @@ export const AFFINITY_DISPLAY_REGISTRY: AffinitySurfaceDeclaration[] = [
     proof: "full.sortScore",
   },
   {
-    surface: "Fiche publique gardien (AlmaFitGardien)",
-    file: "src/components/ai/alma/AlmaFitGardien.tsx",
-    category: "profil_public",
-    displayKey: "sortScore",
-    proof: "affinity.sortScore",
-  },
-  {
     surface: "Favoris gardiens (SitterCard)",
     file: "src/components/favorites/SitterCard.tsx",
     category: "favoris",

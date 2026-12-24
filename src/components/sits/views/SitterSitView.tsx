@@ -39,7 +39,6 @@ import { CheckCircle2, PawPrint, MapPin, CalendarDays, Users, ArrowLeft } from "
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";

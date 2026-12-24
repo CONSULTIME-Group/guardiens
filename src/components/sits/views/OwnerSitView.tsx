@@ -15,10 +15,9 @@ import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import { calendarDate } from "@/lib/calendarDate";
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { Calendar, MapPin, Send, Star, Home, Users, ChevronDown } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Calendar, MapPin, Star, Home, Users, ChevronDown } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
-import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,

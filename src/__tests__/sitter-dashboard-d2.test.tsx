@@ -25,7 +25,6 @@ import SitterMatchSection from "@/components/dashboard/sitter/SitterMatchSection
 import SitterMissingOpportunities from "@/components/dashboard/sitter/SitterMissingOpportunities";
 import { OwnerEntraideBandView } from "@/components/dashboard/owner/OwnerEntraideBand";
 import { SITTER_ENTRAIDE_HEADLINE } from "@/components/dashboard/SitterDashboard";
-import { sitterDigestLine } from "@/hooks/useOwnerDigestLine";
 
 const src = (p: string) => readFileSync(resolve(__dirname, "..", p), "utf8");
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -95,12 +94,6 @@ describe("Accueil gardien", () => {
     );
     expect(screen.getByTestId("sitter-cockpit-line").textContent).toContain("du 13 au 30 août 2027, à Chassenard.");
     expect(screen.getByRole("link", { name: "Préparer" }).getAttribute("href")).toBe("/sits/g1");
-  });
-  it("avec digest : phrase exacte au singulier et au pluriel", () => {
-    expect(sitterDigestLine({ new_sits_nearby: 1 })).toBe("1 nouvelle garde près de chez vous depuis votre dernière visite.");
-    expect(sitterDigestLine({ new_sits_nearby: 4 })).toBe("4 nouvelles gardes près de chez vous depuis votre dernière visite.");
-    expect(sitterDigestLine({ new_sits_nearby: 0 })).toBeNull();
-    expect(sitterDigestLine({ new_sits_nearby: 3, is_first_visit: true })).toBeNull();
   });
   it("avec actions : 3 pastilles au plus, dans l'ordre", () => {
     wrap(

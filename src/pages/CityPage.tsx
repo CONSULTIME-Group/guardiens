@@ -28,7 +28,6 @@ import {
  Compass,
  Building2,
  Siren,
- CheckCircle2,
 } from "lucide-react";
 
 import { CITIES } from "@/data/cities";

@@ -24,7 +24,6 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Send, Loader2, Sparkles, Bold, Link as LinkIcon, MailCheck, Copy, AlertTriangle, Check, User } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";

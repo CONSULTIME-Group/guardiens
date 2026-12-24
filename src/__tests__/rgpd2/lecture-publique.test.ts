@@ -70,7 +70,6 @@ describe("RGPD2, lectures visiteur", () => {
     for (const f of [
       "src/hooks/useRecentPublishedSits.ts",
       "src/components/sits/NearbySitsModule.tsx",
-      "src/hooks/useInternationalSitsCount.ts",
       "src/lib/intlSitSearch.ts",
       "src/pages/PublicListings.tsx",
     ]) {

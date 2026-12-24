@@ -12,7 +12,6 @@ import type {
   HighlightRow, OnboardingChecks,
 } from "@/components/dashboard/owner/types";
 import type { AffinitySitterInput } from "@/lib/affinityScore";
-import { daysFromToday } from "@/lib/calendarDate";
 
 export interface PendingReview {
   sitId: string;

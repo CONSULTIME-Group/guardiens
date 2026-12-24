@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Key, Wifi, Phone, Info, MapPin } from "lucide-react";
+import { Wifi, Phone, Info, MapPin } from "lucide-react";
 import { withoutUnfilledPlaceholders } from "@/lib/accordDeGarde";
 
 interface HouseGuideBlockProps {

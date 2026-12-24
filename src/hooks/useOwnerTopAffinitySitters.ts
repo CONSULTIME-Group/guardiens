@@ -20,13 +20,11 @@ import { fetchMySitsIndex, fetchMyProperties, fetchMyPets } from "@/lib/dashboar
  */
 import { fetchMyOwnerProfile, fetchMyProfile } from "@/lib/myProfile";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { createYieldBudget } from "@/lib/yieldToMain";
 import { computeAffinityResultFull, type AffinityResult } from "@/lib/affinityScore";
 import { scopeOwnerPoolByDistance, POOL_SCORING_CAP } from "@/lib/ownerSitterPool";
 import { announceOwnerTopIds, fetchOwnerSpaceSitterReads } from "@/lib/ownerSpaceReads";
-import { chunkArray } from "@/lib/chunkArray";
 import { fetchSitterPoolShared } from "@/lib/fetchSitterPool";
 
 export { POOL_SCORING_CAP };

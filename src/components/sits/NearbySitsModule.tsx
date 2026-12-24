@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { sitLocationLabelLocal } from "@/lib/sitLocationLoad";
 import { getDeptsInRegion, getRegionCode } from "@/lib/regions";
-import { applyOpenSitFilter, isFranceSit } from "@/lib/sitSearchRules";
+import { isFranceSit } from "@/lib/sitSearchRules";
 import { applyOpenPublicSitFilter, PUBLIC_OPEN_SITS } from "@/lib/publicOpenSits";
 
 interface NearbySit {

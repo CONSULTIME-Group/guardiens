@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, ArrowRight, Calendar, MapPin, User, Compass, Building2 } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, User, Compass, Building2 } from "lucide-react";
 import PageMeta from "@/components/PageMeta";
 import { logSeoSnapshot } from "@/lib/seoDebugLog";
 import { format } from "date-fns";
@@ -32,7 +32,6 @@ import { resolveAuthors } from "@/data/authors";
 import { trackEvent } from "@/lib/analytics";
 import { useContentStats } from "@/hooks/useContentStats";
 import { findCitySlug } from "@/lib/articleCityLookup";
-import { SITTER_PRICE_NUMERIC, SITTER_PRICE_CURRENCY, SITTER_PRICE_START_ISO } from "@/lib/pricing";
 import { withOrganizationGraph } from "@/lib/seo/organizationNode";
 
 // Les numéros utiles passent avant toute image sur ces pages d’urgence.

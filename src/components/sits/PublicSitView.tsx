@@ -1,6 +1,7 @@
 // Vue publique éditoriale (Modern Minimal), annonces de garde.
 // Cible : visiteurs anonymes ET connectés (hors propriétaire de l'annonce).
 // Objectif : conversion + clarté. Pattern aligné avec PublicMissionView.
+import { hasMedication } from "@/lib/medication";
 import PushMomentOffer from "@/components/notifications/PushMomentOffer";
 import DogWalkBlock from "@/components/walks/DogWalkBlock";
 import { useState } from "react";
@@ -707,7 +708,7 @@ const PublicSitView = ({
                                 <p className="text-foreground/85 whitespace-pre-line">{openPet.food}</p>
                               </div>
                             )}
-                            {openPet.medication && (
+                            {hasMedication(openPet.medication) && (
                               <div>
                                 <p className="font-semibold text-foreground mb-1">{t("sit_detail.pet_medication")}</p>
                                 <p className="text-foreground/85 whitespace-pre-line">{openPet.medication}</p>

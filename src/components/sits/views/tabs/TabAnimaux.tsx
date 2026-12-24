@@ -1,3 +1,4 @@
+import { hasMedication } from "@/lib/medication";
 import { avatarImageUrl } from "@/lib/storageImage";
 
 /**
@@ -113,10 +114,7 @@ const TabAnimaux = ({ safePets, ownerName }: TabAnimauxProps) => {
       )}
 
       {safePets.map((pet, i) => {
-        const hasMedication =
-          typeof pet.medication === "string" &&
-          pet.medication.trim().length > 0 &&
-          !/^aucune?$|^non$|^rien$/i.test(pet.medication.trim());
+        const showMedication = hasMedication(pet.medication);
         const hasFood = typeof pet.food === "string" && pet.food.trim().length > 0;
         const hasSpecialNeeds =
           typeof pet.special_needs === "string" && pet.special_needs.trim().length > 0;
@@ -163,7 +161,7 @@ const TabAnimaux = ({ safePets, ownerName }: TabAnimauxProps) => {
               </div>
             </div>
 
-            {hasMedication && (
+            {showMedication && (
               <div className="rounded-xl border-2 border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/50 p-3 md:p-4 mb-3 flex gap-3">
                 <Pill
                   aria-hidden="true"

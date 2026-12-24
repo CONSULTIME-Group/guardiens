@@ -30,9 +30,7 @@ const EXCLUDED = new Set([
   "src/pages/Parrainage.tsx",
   "src/components/subscription/PricingCards.tsx",
   "src/components/subscription/PricingCardsCheckout.tsx",
-  "src/components/subscription/FreeAccountSection.tsx",
   "src/components/marketing/FreeTickerChip.tsx",
-  "src/components/marketing/FreePeriodBanner.tsx",
 ]);
 
 const EXCLUDED_PREFIXES = [

@@ -46,7 +46,6 @@ const SCAN_PATHS = ["src", "public/llms.txt"];
 const EXCLUDE_CLAIM = new Set([
   "src/test/no-verified-sitter-claim.test.ts",
   "src/components/badges/badge-definitions.ts",
-  "src/lib/shouldShowVerifiedCard.ts",
   "src/lib/trustTier.ts",
   "src/pages/ProsListing.tsx",
   "src/components/dashboard/SitDraftFromPrompt.tsx",

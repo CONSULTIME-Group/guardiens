@@ -5,7 +5,6 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { Button } from "@/components/ui/button";
 import { PricingRecipientNotice } from "@/components/pricing/PricingNotices";
 
 /** Lot UX-V1 : état de lecture en toutes lettres à côté des coches (« Lu » / « Envoyé »). */

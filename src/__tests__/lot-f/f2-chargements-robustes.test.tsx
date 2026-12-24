@@ -61,7 +61,6 @@ describe("F2, import résolu à vide", () => {
   it("plus aucun React.lazy nu dans les fichiers corrigés", () => {
     for (const f of [
       "src/components/analytics/AfterPaintExtrasLazy.ts",
-      "src/components/analytics/DeferredTrackers.tsx",
       "src/components/search/SearchSitter.tsx",
       "src/components/search/SearchOwner.tsx",
       "src/components/guides/GuideMapLazy.tsx",

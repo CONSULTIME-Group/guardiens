@@ -63,9 +63,6 @@ describe("Filtres de la liste des annonces", () => {
   });
 
   it("chaque tuile du flux mène à la liste de même périmètre", () => {
-    const src = read("src/pages/admin/_components/dashboard/KeyFiguresRow.tsx");
-    expect(src).toContain('navigate("/admin/listings?filter=recent")');
-    expect(src).toContain('navigate("/admin/listings?filter=ready")');
     const data = read("src/pages/admin/_components/dashboard/useDashboardData.ts");
     expect(data).toContain('.gte("published_at", d7)');
     expect(data).toContain("loadReadyDrafts(supabase)");

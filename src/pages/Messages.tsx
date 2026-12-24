@@ -666,7 +666,11 @@ const Messages = () => {
     const newArchived = conv.archived_by.includes(user.id)
       ? conv.archived_by.filter(id => id !== user.id)
       : [...conv.archived_by, user.id];
-    await supabase.from("conversations").update({ archived_by: newArchived } as any).eq("id", conv.id);
+    const { error } = await supabase.from("conversations").update({ archived_by: newArchived } as any).eq("id", conv.id);
+    if (error) {
+      toast({ variant: "destructive", title: "Conversation non rangée", description: "Réessayez dans un instant." });
+      return;
+    }
     setConversations(prev => prev.map(c => c.id === conv.id ? { ...c, archived_by: newArchived } : c));
     if (activeConv?.id === conv.id && !conv.archived_by.includes(user.id)) closeConv();
     toast({ title: conv.archived_by.includes(user.id) ? "Conversation désarchivée" : "Conversation archivée" });
@@ -1387,9 +1391,10 @@ const Messages = () => {
                 const { error } = await supabase.storage.from("property-photos").upload(path, toUpload);
                 if (error) { fail("upload", error); return; }
                 const { data: urlData } = supabase.storage.from("property-photos").getPublicUrl(path);
-                await supabase.from("messages").insert({
+                const { error: insertError } = await supabase.from("messages").insert({
                   conversation_id: activeConv.id, sender_id: user.id, content: "", photo_url: urlData.publicUrl,
                 });
+                if (insertError) { fail("persist", insertError); return; }
                 await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConv.id);
                 loadConversations();
               }}

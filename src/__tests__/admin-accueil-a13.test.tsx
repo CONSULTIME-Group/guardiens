@@ -116,7 +116,7 @@ describe("Vue d'ensemble", () => {
     const src = read("src/pages/admin/AdminOverview.tsx");
     expect(src).not.toMatch(/from "recharts"|DashboardCharts/);
     expect(src).toContain(`lazy(() => import("./_components/dashboard/TrendsPanel")`);
-    for (const f of ["PilotageBlocks", "KeyFiguresRow", "RecentActivity", "CronHealthCard", "ActivityAnalysisCard", "useDashboardData", "LiquidityBlock"]) {
+    for (const f of ["PilotageBlocks", "RecentActivity", "CronHealthCard", "ActivityAnalysisCard", "useDashboardData", "LiquidityBlock"]) {
       const p = `src/pages/admin/_components/dashboard/${f}.${f.startsWith("use") ? "ts" : "tsx"}`;
       expect(read(p)).not.toMatch(/recharts|DashboardCharts/);
     }

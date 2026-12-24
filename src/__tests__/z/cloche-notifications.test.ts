@@ -113,12 +113,10 @@ describe("lot Z, aucune notification pour autrui depuis le front", () => {
   it("messagerie, proposition d'échange et acceptation de candidature n'écrivent plus de notification", () => {
     for (const f of [
       "src/components/messages/ConversationHeader.tsx",
-      "src/components/missions/ProposeHelperExchangeDialog.tsx",
       "src/hooks/useAcceptApplication.tsx",
     ]) {
       expect(read(f), f).not.toMatch(/from\(\s*["']notifications["']\s*\)/);
     }
-    expect(read("src/components/missions/ProposeHelperExchangeDialog.tsx")).not.toContain("mission_proposal");
   });
 });
 
