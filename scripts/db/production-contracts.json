@@ -3613,6 +3613,24 @@
       ]
     },
     {
+      "migration": "0181_rgpd3_emails_effaces.sql",
+      "description": "Copie de registre de 0264_rgpd3_emails_effaces.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "helper_prive",
+          "sql": "SELECT to_regprocedure('public.anonymize_account_email_logs(uuid,text,text)') IS NOT NULL AND NOT has_function_privilege('anon','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "effacement_appelle_helper",
+          "sql": "SELECT position('anonymize_account_email_logs' IN pg_get_functiondef('public.anonymize_user_account(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "plus_aucune_adresse_de_compte_efface",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.email_send_log x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.recipient_email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AND NOT EXISTS (SELECT 1 FROM public.mass_email_sends x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.recipient_email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AND NOT EXISTS (SELECT 1 FROM public.email_unsubscribe_tokens x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0261_bro1_rappel_brouillon.sql",
       "description": "Lot BRO1 du 24/12/2026 : réponses au second rappel de brouillon, silence après le second rappel",
       "checks": [
@@ -3623,6 +3641,16 @@
         {
           "name": "silence_apres_rappels",
           "sql": "SELECT position('bro1_reponses' IN pg_get_functiondef('public.detect_almost_ready_drafts()'::regprocedure)) > 0 AND position('bro1_reponses' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0265_rgpd3b_adresses_restantes.sql",
+      "description": "Lot RGPD3b du 24/12/2026 : adresses des comptes effaces retirees des cles techniques, signaux et effacements sans compte",
+      "checks": [
+        {
+          "name": "helper_couvre_tout",
+          "sql": "SELECT position('rgpd3b_adresses_restantes' IN pg_get_functiondef('public.anonymize_account_email_logs(uuid,text,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND has_function_privilege('service_role','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
         }
       ]
     },

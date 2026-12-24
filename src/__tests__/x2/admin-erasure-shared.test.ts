@@ -37,7 +37,12 @@ function fakeClient(respond: Responder = () => ({ data: null, error: null })) {
     };
     return b;
   };
+  const rpcs: Array<{ name: string; args: Record<string, unknown> }> = [];
   const client = {
+    rpc: (name: string, args: Record<string, unknown>) => {
+      rpcs.push({ name, args });
+      return Promise.resolve({ data: null, error: null });
+    },
     from: (table: string) => {
       const start = (op: Call["op"], payload?: Record<string, unknown>, options?: unknown) => {
         const call: Call = { table, op, payload, options, filters: [] };
@@ -53,7 +58,7 @@ function fakeClient(respond: Responder = () => ({ data: null, error: null })) {
       };
     },
   };
-  return { client, calls };
+  return { client, calls, rpcs };
 }
 
 const OUTCOME = {
@@ -173,6 +178,17 @@ describe("executeAdminErasure", () => {
     expect(ins?.payload).toMatchObject({ user_id: null, status: "completed", source: "admin" });
     expect(d.finalize).toHaveBeenCalled();
     expect(d.anonymize).not.toHaveBeenCalled();
+  });
+
+  it("sans compte : les journaux d'envoi perdent l'adresse (RGPD3b)", async () => {
+    const { client, rpcs } = fakeClient((call) =>
+      call.table === ADR && call.op === "insert" ? { data: { id: "req-9" }, error: null } : { data: null, error: null });
+    await executeAdminErasure(client, {
+      userId: null, email: "inconnu@example.fr", callerId: "a", origin: "admin_gdpr_request",
+    }, deps());
+    expect(rpcs).toEqual([{ name: "anonymize_account_email_logs", args: {
+      _user_id: null, _old_email: "inconnu@example.fr", _new_email: "deleted+req-9@guardiens.invalid",
+    } }]);
   });
 });
 
