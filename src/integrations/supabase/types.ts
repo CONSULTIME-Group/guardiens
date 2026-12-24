@@ -3611,6 +3611,88 @@ export type Database = {
         }
         Relationships: []
       }
+      draft_reminder_replies: {
+        Row: {
+          answer: string
+          answered_at: string
+          sit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          answered_at?: string
+          sit_id: string
+        }
+        Update: {
+          answer?: string
+          answered_at?: string
+          sit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "draft_reminder_replies_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: true
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draft_reminder_replies_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: true
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draft_reminder_replies_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: true
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      draft_reply_tokens: {
+        Row: {
+          created_at: string
+          sit_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          sit_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          sit_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "draft_reply_tokens_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draft_reply_tokens_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draft_reply_tokens_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_campaign_events: {
         Row: {
           created_at: string
@@ -15163,6 +15245,11 @@ export type Database = {
         }[]
       }
       detect_unsourced_stats: { Args: { p_content: string }; Returns: string[] }
+      draft_reminder_reply: {
+        Args: { p_answer?: string; p_token: string }
+        Returns: Json
+      }
+      draft_reply_token: { Args: { p_sit: string }; Returns: string }
       effective_search_radius: { Args: { declared: number }; Returns: number }
       email_bounce_streak: { Args: { p_email: string }; Returns: number }
       email_cap_bypass_counts: {
