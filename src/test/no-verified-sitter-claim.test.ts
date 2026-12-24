@@ -150,7 +150,7 @@ export function isPromiseEnumeration(line: string): boolean {
  * - ce fichier de test, pour la même raison que ci-dessus.
  * - src/lib/regions.ts : référentiel technique des régions françaises (libellés
  *   officiels utilisés pour normaliser des adresses), jamais du copy marketing.
- * - src/pages/AdminArticles.tsx et src/pages/EditSit.tsx : ces fichiers portent
+ * - src/lib/admin/articleChecks.ts et src/pages/EditSit.tsx : ces fichiers portent
  *   la regex de vocabulaire proscrit, leur rôle est de définir la liste.
  * - src/lib/__tests__/normalize.test.ts : jeu de test de normalisation
  *   d'adresses, la chaîne y est une donnée d'entrée, pas du contenu affiché.
@@ -160,7 +160,7 @@ export function isPromiseEnumeration(line: string): boolean {
 const EXCLUDE_REGION = new Set([
   "src/test/no-verified-sitter-claim.test.ts",
   "src/lib/regions.ts",
-  "src/pages/AdminArticles.tsx",
+  "src/lib/admin/articleChecks.ts",
   "src/pages/EditSit.tsx",
   "src/lib/__tests__/normalize.test.ts",
   "src/__tests__/sync-index-html-guard.test.ts",
