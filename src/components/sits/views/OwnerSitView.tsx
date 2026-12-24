@@ -366,21 +366,21 @@ const OwnerSitView = ({
   };
 
   const requestUnpublish = async () => {
-    const { count } = await supabase
-      .from("applications")
-      .select("id", { count: "exact", head: true })
-      .eq("sit_id", sit.id)
-      .in("status", [...OPEN_APPLICATION_STATUSES]);
-    setPendingAppsToCancel(count ?? 0);
-
-    const { data: openRows } = await supabase
+    const { data: openRows, error: openError } = await supabase
       .from("applications")
       .select("id, sitter_id, created_at, status")
       .eq("sit_id", sit.id)
       .in("status", [...OPEN_APPLICATION_STATUSES])
       .order("created_at", { ascending: true });
 
+    // Lot HYG4 : sans cette liste, la fenêtre annonçait zéro candidat et la dépublication
+    // fermait leurs candidatures sans un mot.
+    if (openError) {
+      toast({ variant: "destructive", title: "Vos candidatures n'ont pas pu être lues", description: "Votre annonce reste en ligne. Réessayez dans un instant." });
+      return;
+    }
     const rows = (openRows ?? []) as Array<{ id: string; sitter_id: string; created_at: string; status: string }>;
+    setPendingAppsToCancel(rows.length);
 
     const { data: convRows } = await supabase
       .from("conversations")
@@ -606,12 +606,13 @@ const OwnerSitView = ({
     if (accordLoading) return;
     setAccordLoading(true);
     try {
-      const { data: acceptedApp } = await supabase
+      const { data: acceptedApp, error: acceptedError } = await supabase
         .from("applications")
         .select("sitter_id")
         .eq("sit_id", sit.id)
         .eq("status", "accepted")
         .maybeSingle();
+      if (acceptedError) throw acceptedError;
       let gardienPrenom = "Votre gardien";
       if (acceptedApp?.sitter_id) {
         const { data: sp } = await supabase

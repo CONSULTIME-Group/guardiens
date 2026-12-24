@@ -6,6 +6,7 @@
  * Passe 3 · Empty states 3 parties : statut + enseignement + 1 CTA par onglet.
  */
 
+import LoadFailed from "@/components/shared/LoadFailed";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,7 +47,7 @@ const Favorites = () => {
   const lookPhone = useIsMobile() && isLookOn();
   const { t, i18n } = useTranslation();
   const { user, activeRole } = useAuth();
-  const { data: favorites, isLoading: isLoadingFavorites } = useFavorites();
+  const { data: favorites, isLoading: isLoadingFavorites, isError: favoritesFailed, refetch: reloadFavorites } = useFavorites();
 
   // Alma étape 1, compagnon culturel + usage_nudge sur la page favoris.
   useAlmaCulturalFact({ surface: "favorites", context: { role: activeRole } });
@@ -63,7 +64,7 @@ const Favorites = () => {
     i18n.language?.startsWith("en") ? "en-GB"
     : "fr-FR";
 
-  const { data: sitters, isLoading: isLoadingSitters } = useQuery({
+  const { data: sitters, isLoading: isLoadingSitters, isError: sittersFailed, refetch: reloadSitters } = useQuery({
     queryKey: ["favorite-sitters", sitterIds],
     queryFn: async () => {
       if (!sitterIds.length) return [];
@@ -107,7 +108,7 @@ const Favorites = () => {
   });
 
 
-  const { data: sits, isLoading: isLoadingSits } = useQuery({
+  const { data: sits, isLoading: isLoadingSits, isError: sitsFailed, refetch: reloadSits } = useQuery({
     queryKey: ["favorite-sits", sitIds, user?.id],
     queryFn: async () => {
       if (!sitIds.length) return [];
@@ -168,6 +169,19 @@ const Favorites = () => {
 
   /* Chargement initial : on attend au minimum la liste des favoris */
   if (isLoadingFavorites) return <PageSkeleton />;
+  if (favoritesFailed || sittersFailed || sitsFailed) {
+    return (
+      <LoadFailed
+        className="mx-auto my-10 max-w-xl"
+        what="Vos favoris n'ont pas pu s'afficher."
+        onRetry={() => {
+          if (favoritesFailed) void reloadFavorites();
+          if (sittersFailed) void reloadSitters();
+          if (sitsFailed) void reloadSits();
+        }}
+      />
+    );
+  }
 
   const hasSitters = (sitters?.length ?? 0) > 0;
   const hasSits    = (sits?.length ?? 0) > 0;

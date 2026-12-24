@@ -1,3 +1,4 @@
+import LoadFailed from "@/components/shared/LoadFailed";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -98,6 +99,8 @@ const OwnerHouseGuideForm = () => {
   const [propertyId, setPropertyId] = useState<string | null>(null);
   const [guideId, setGuideId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [finalizeLoading, setFinalizeLoading] = useState(false);
   const [unfinalizeLoading, setUnfinalizeLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -135,13 +138,18 @@ const OwnerHouseGuideForm = () => {
   useEffect(() => {
     if (!user) return;
     const load = async () => {
-      const { data: prop } = await supabase
+      setLoading(true);
+      setLoadFailed(false);
+      const { data: prop, error: propError } = await supabase
         .from("properties").select("id").eq("user_id", user.id).limit(1).maybeSingle();
+      // Sans cette lecture, la saisie créerait un second logement ou écraserait le guide.
+      if (propError) { setLoadFailed(true); setLoading(false); return; }
       if (prop) {
         setPropertyId(prop.id);
       }
-      const { data: hg } = await supabase
+      const { data: hg, error: guideError } = await supabase
         .from("house_guides").select("*").eq("user_id", user.id).limit(1).maybeSingle();
+      if (guideError) { setLoadFailed(true); setLoading(false); return; }
       if (hg) {
         setGuideId(hg.id);
         setGuide({
@@ -175,7 +183,7 @@ const OwnerHouseGuideForm = () => {
       setLoading(false);
     };
     load();
-  }, [user]);
+  }, [user, attempt]);
 
   // Lot HYG4 : l'enregistrement au fil de la saisie échouait sans rien dire.
   const warnNotSaved = () => toast.error("Votre guide n'est pas enregistré. Vérifiez votre connexion, puis modifiez un champ ou touchez « Enregistrer le guide ».", { id: "house-guide-save" });
@@ -395,6 +403,7 @@ const OwnerHouseGuideForm = () => {
   }, []);
 
   if (loading) return <div className="text-sm text-muted-foreground">Chargement du guide...</div>;
+  if (loadFailed) return <LoadFailed what="Votre guide de la maison n'a pas pu s'ouvrir." onRetry={() => setAttempt((n) => n + 1)} />;
 
   return (
     <div className="space-y-4">

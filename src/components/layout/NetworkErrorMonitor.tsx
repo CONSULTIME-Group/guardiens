@@ -193,13 +193,8 @@ const NetworkErrorMonitor = () => {
           : input.url;
       const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
 
-      let response: Response;
-      try {
-        response = await originalFetch(...args);
-      } catch (err) {
-        // Erreur réseau pure (offline, DNS…), déjà gérée par OfflineBanner
-        throw err;
-      }
+      // Une erreur réseau pure (hors connexion, DNS) remonte telle quelle, OfflineBanner la montre.
+      const response = await originalFetch(...args);
 
       try {
         const path = pathnameRef.current;

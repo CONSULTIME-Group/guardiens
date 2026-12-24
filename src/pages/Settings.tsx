@@ -1,3 +1,4 @@
+import LoadFailed from "@/components/shared/LoadFailed";
 import { saveOrWarn } from "@/lib/checkedWrite";
 import { useState, useEffect, useMemo } from "react";
 import BlockedMembersCard from "@/components/settings/BlockedMembersCard";
@@ -102,6 +103,8 @@ const Settings = () => {
   const profileHref = (user?.role === "both" ? activeRole : user?.role) === "owner" ? "/owner-profile" : "/profile";
   const [prefs, setPrefs] = useState<NotifPrefs>(defaultPrefs);
   const [loading, setLoading] = useState(true);
+  const [prefsFailed, setPrefsFailed] = useState(false);
+  const [prefsAttempt, setPrefsAttempt] = useState(0);
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [activeSection, setActiveSectionState] = useState<SectionId>("account");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -167,11 +170,14 @@ const Settings = () => {
   useEffect(() => {
     if (!user) return;
     const load = async () => {
-      const { data } = await supabase
+      setPrefsFailed(false);
+      const { data, error } = await supabase
         .from("notification_preferences")
         .select("*")
         .eq("user_id", user.id)
         .maybeSingle();
+      // Sans les réglages réels, toucher un interrupteur enregistrerait les valeurs par défaut.
+      if (error) { setPrefsFailed(true); setLoading(false); return; }
       if (data) {
         setPrefs({
           email_new_application: data.email_new_application,
@@ -187,7 +193,7 @@ const Settings = () => {
       setLoading(false);
     };
     load();
-  }, [user]);
+  }, [user, prefsAttempt]);
 
   // Active commitments check (sits & applications), for the deletion safeguard
   useEffect(() => {
@@ -401,6 +407,9 @@ const Settings = () => {
   }, {});
 
   const renderSection = (id: SectionId) => {
+    if (prefsFailed && (id === "notifications" || id === "privacy")) {
+      return <LoadFailed what="Vos réglages n'ont pas pu s'afficher." onRetry={() => setPrefsAttempt((n) => n + 1)} />;
+    }
     switch (id) {
       case "account": return <AccountSection
         user={user}

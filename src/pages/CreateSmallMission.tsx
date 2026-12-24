@@ -27,7 +27,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import PageMeta from "@/components/PageMeta";
 import { QUESTIONS_COPY } from "@/lib/communityQuestions";
 import { useAccessLevel, MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
-import { canPublishSmallMission, shouldNudgeProfileCompletion } from "@/lib/missionPublishAccess";
+import { canPublishSmallMission } from "@/lib/missionPublishAccess";
 import MissionPhotoUpload from "@/components/missions/MissionPhotoUpload";
 import { geocodeCity } from "@/lib/geocode";
 import { CHILD_CARE_EXCLUDED_MESSAGE, CHILD_CARE_EXCLUDED_TITLE, isChildCareRequest } from "@/lib/missionChildCare";
@@ -176,10 +176,8 @@ const CreateSmallMission = () => {
   // de complétion. Seul prérequis, être connecté. Le seuil de 40 % reste exigé
   // pour répondre au coup de main de quelqu'un d'autre (SmallMissionDetail).
   const canPublish = canPublishSmallMission(!!user);
-  // Lot J1 : le lien « Compléter mon profil » affiché pendant la saisie
-  // faisait quitter le formulaire (cas du 28/09). Il n'apparaît plus avant
-  // la publication : l'onboarding est proposé après.
-  const showCompletionNudge = false && !accessLoading && canPublish && shouldNudgeProfileCompletion(profileCompletion);
+  // Lot J1 : aucun lien « Compléter mon profil » pendant la saisie, il faisait quitter le
+  // formulaire (cas du 28/09). L'onboarding est proposé après la publication.
 
   
 
@@ -794,17 +792,6 @@ const CreateSmallMission = () => {
         </button>
         {lookPhone && (accessLoading || canPublish) && <LookStepper current={step} total={3} />}
 
-
-        {showCompletionNudge && (
-          <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-            <p>
-              Un profil complet reçoit plus de réponses : ajoutez une photo et quelques mots sur vous.
-            </p>
-            <Link to="/profile" className="mt-1 inline-block font-medium text-primary hover:underline">
-              Compléter mon profil
-            </Link>
-          </div>
-        )}
 
         {(accessLoading || canPublish) && (
           <form onSubmit={handleSubmit} className="space-y-5">

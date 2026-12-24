@@ -156,11 +156,12 @@ async function loadSitBundle(
     try {
       if (!user) {
         // Visiteur : seule la vue publique lui est ouverte.
-        const { data: publicRow } = await supabase
+        const { data: publicRow, error: publicError } = await supabase
           .from("public_owner_profiles" as any)
           .select("presence_expected, welcome_notes, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
           .eq("user_id", sitData.user_id)
           .maybeSingle();
+        if (publicError) throw publicError;
         return (publicRow as any) || null;
       }
       const { data: opRow } = await supabase
@@ -179,11 +180,12 @@ async function loadSitBundle(
             .eq("user_id", sitData.user_id)
             .maybeSingle();
       if (opRow || memberRow) return opRow || memberRow;
-      const { data: publicRow } = await supabase
+      const { data: publicRow, error: publicError } = await supabase
         .from("public_owner_profiles" as any)
         .select("presence_expected, welcome_notes, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace")
         .eq("user_id", sitData.user_id)
         .maybeSingle();
+      if (publicError) throw publicError;
       return (publicRow as any) || null;
     } catch (e) { logger.warn("[PublicSitDetail] owner_profile load failed", { error: (e as any)?.message }); return null; }
   };
@@ -191,7 +193,8 @@ async function loadSitBundle(
     if (!propertyId) return null;
     if (pre) return pre.pets ?? [];
     try {
-      const { data: petsData } = await supabase.from("public_pets" as any).select("*").eq("property_id", propertyId);
+      const { data: petsData, error } = await supabase.from("public_pets" as any).select("*").eq("property_id", propertyId);
+      if (error) throw error;
       return (petsData as any[]) || [];
     } catch (e) { logger.warn("[PublicSitDetail] pets load failed", { error: (e as any)?.message }); return null; }
   };
@@ -210,7 +213,8 @@ async function loadSitBundle(
   const applicationLoad = async (): Promise<{ applied: boolean; accepted: boolean }> => {
     if (!user) return { applied: false, accepted: false };
     try {
-      const { data: appRows } = await supabase.from("applications").select("id, status").eq("sit_id", id!).eq("sitter_id", user.id).limit(1);
+      const { data: appRows, error } = await supabase.from("applications").select("id, status").eq("sit_id", id!).eq("sitter_id", user.id).limit(1);
+      if (error) throw error;
       return { applied: !!appRows?.[0], accepted: appRows?.[0]?.status === "accepted" };
     } catch (e) { logger.warn("[PublicSitDetail] applications check failed", { error: (e as any)?.message }); return { applied: false, accepted: false }; }
   };
@@ -220,7 +224,8 @@ async function loadSitBundle(
   const appCountLoad = async (): Promise<number | null> => {
     if (!user || !(sitData.max_applications && sitData.status === "published" && sitData.accepting_applications !== false)) return null;
     try {
-      const { data: countRows } = await supabase.rpc("get_sit_application_counts", { p_sit_id: sitData.id });
+      const { data: countRows, error } = await supabase.rpc("get_sit_application_counts", { p_sit_id: sitData.id });
+      if (error) throw error;
       return (countRows as any)?.[0]?.app_count ?? 0;
     } catch (e) { logger.warn("[PublicSitDetail] application counts failed", { error: (e as any)?.message }); return null; }
   };

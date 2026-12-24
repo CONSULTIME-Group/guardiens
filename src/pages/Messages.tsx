@@ -1,3 +1,4 @@
+import LoadFailed from "@/components/shared/LoadFailed";
 import { saveQuietly } from "@/lib/checkedWrite";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { getMemberAvatarUrl, getMemberDisplayName, getMemberInitial } from "@/lib/memberUtils";
@@ -151,6 +152,9 @@ const Messages = () => {
   const almaDraftRef = useRef<{ convId: string; text: string; moment: CowriteMoment } | null>(null);
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  // Lot HYG4 : une panne se dit, elle ne se lit pas comme « aucune conversation ».
+  const [listFailed, setListFailed] = useState(false);
+  const [threadFailedFor, setThreadFailedFor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   // Lot VID1 : l'appel vidéo se propose dans une feuille, avec un moment et un mot.
   const [videoSheetOpen, setVideoSheetOpen] = useState(false);
@@ -195,13 +199,14 @@ const Messages = () => {
 
   const loadConversations = useCallback(async () => {
     if (!user) return;
-    const { data: convs } = await supabase
+    const { data: convs, error: convsError } = await supabase
       .from("conversations")
       .select("*")
       .or(`owner_id.eq.${user.id},sitter_id.eq.${user.id}`)
       .order("updated_at", { ascending: false });
 
-    if (!convs) { setLoading(false); return; }
+    setListFailed(!!convsError);
+    if (convsError || !convs) { setLoading(false); return; }
 
     // Collecte les IDs des partenaires puis délègue le filtrage à une RPC
     // SECURITY DEFINER : on n'expose jamais l'identité d'un bloqueur non déjà
@@ -211,8 +216,10 @@ const Messages = () => {
     ));
     let hiddenSet = new Set<string>();
     if (otherIdsAll.length > 0) {
-      const { data: hiddenRows } = await (supabase as any)
+      const { data: hiddenRows, error: hiddenError } = await (supabase as any)
         .rpc("filter_blocked_partners", { p_other_ids: otherIdsAll });
+      // Sans la liste des blocages, on n'affiche rien plutôt qu'une personne bloquée.
+      if (hiddenError) { setListFailed(true); setLoading(false); return; }
       hiddenSet = new Set(((hiddenRows as string[] | null) || []));
     }
 
@@ -442,12 +449,14 @@ const Messages = () => {
   // ── Chargement messages avec pagination (50 derniers d'abord) ──
   const loadMessages = useCallback(async (convId: string) => {
     isInitialMessagesLoad.current = true;
-    const { data, count } = await supabase
+    const { data, count, error } = await supabase
       .from("messages")
       .select("*", { count: "exact" })
       .eq("conversation_id", convId)
       .order("created_at", { ascending: false })
       .limit(MESSAGES_PAGE_SIZE);
+    setThreadFailedFor(error ? convId : null);
+    if (error) return;
     const ordered = ((data as Message[]) || []).slice().reverse();
     setMessages(ordered);
     setMessagesLoadedFor(convId);
@@ -1072,7 +1081,11 @@ const Messages = () => {
             role="region"
             aria-label="Liste des conversations"
           >
-            {displayConversations.length === 0 ? (
+            {listFailed && conversations.length === 0 ? (
+              <div className="p-4">
+                <LoadFailed what="Vos conversations n'ont pas pu s'afficher." onRetry={() => { setLoading(true); void loadConversations(); }} />
+              </div>
+            ) : displayConversations.length === 0 ? (
               <div className="p-4">
                 {pill === "archived" ? (
                   <EmptyState illustration="sleepingCat" title="Vos conversations archivées" description="Elles se rangent ici quand vous les archivez." />
@@ -1306,6 +1319,11 @@ const Messages = () => {
             </div>
           ) : (
             <>
+              {threadFailedFor === activeConv.id && messagesLoadedFor !== activeConv.id && (
+                <div className="p-4">
+                  <LoadFailed what="Vos messages n'ont pas pu s'afficher." onRetry={() => void loadMessages(activeConv.id)} />
+                </div>
+              )}
               {messagesLoadedFor === activeConv.id && messages.length === 0 && user && activeConv.other_user?.id && (activeConv.sit_id || activeConv.small_mission_id) && (
                 <AlmaMessageOpener
                   audience={activeConv.owner_id === user.id ? "owner" : "sitter"}

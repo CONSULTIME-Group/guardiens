@@ -293,7 +293,7 @@ export default function AdminEmailHealth() {
   // Pipeline tones
   // Le worker est event-driven : un âge élevé quand les files sont vides est normal.
   // Cette carte reste informative ; seule oldestPendingTone reflète un vrai backlog.
-  const lastRunTone: "muted" = "muted";
+  const lastRunTone = "muted" as const;
 
 
   const failureRateTone = useMemo<"success" | "warning" | "destructive" | "muted">(() => {

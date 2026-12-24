@@ -53,7 +53,7 @@ const systemMessageText = (
   // Fallback : détection par motif du contenu brut (messages legacy sans metadata).
   // On synthétise une action pour retomber sur le mapping ci-dessous.
   let action = metadata?.action;
-  let name = metadata?.actor_name || "";
+  const name = metadata?.actor_name || "";
   const dates = metadata?.dates || "";
   if (!action && fallback) {
     const raw = fallback.trim();

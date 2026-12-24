@@ -12,6 +12,8 @@
     "build": "node scripts/sync-index-html.mjs && node scripts/generate-robots.mjs && node scripts/generate-sitemap.mjs && vite build && P2_BUILD_DIR=.output npm run test:guard:build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
+    "check:unchecked-calls": "node scripts/check-unchecked-calls.mjs",
+    "lint:errors": "eslint src --config eslint.errors.config.js --max-warnings 0",
     "check:dead-code": "node scripts/check-dead-code.mjs",
     "preview": "vite preview",
     "test": "vitest run",
