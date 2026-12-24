@@ -16495,6 +16495,10 @@ export type Database = {
       peek_mission_action_token: { Args: { p_token: string }; Returns: Json }
       peek_mission_choose_token: { Args: { p_token: string }; Returns: Json }
       peek_mission_meetup_token: { Args: { p_token: string }; Returns: Json }
+      post_sit_event: {
+        Args: { p_conversation_id: string; p_event: string }
+        Returns: string
+      }
       prerender_render_budget_status: {
         Args: { p_monthly_budget?: number }
         Returns: {
