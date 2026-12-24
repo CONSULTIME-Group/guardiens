@@ -1254,6 +1254,13 @@
       "when": 1798072986525,
       "tag": "0178_bro1_rappel_brouillon",
       "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1798078350608,
+      "tag": "0179_out4_contenus_versions_et_alertes",
+      "breakpoints": true
     }
   ]
 }

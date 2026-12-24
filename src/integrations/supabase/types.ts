@@ -1759,6 +1759,7 @@ export type Database = {
           consent_email_sent_to: string | null
           consent_granted_at: string | null
           consent_note: string | null
+          consent_reminded_at: string | null
           consent_requested_at: string | null
           consent_status: string
           contact_email: string | null
@@ -1804,6 +1805,7 @@ export type Database = {
           consent_email_sent_to?: string | null
           consent_granted_at?: string | null
           consent_note?: string | null
+          consent_reminded_at?: string | null
           consent_requested_at?: string | null
           consent_status?: string
           contact_email?: string | null
@@ -1848,6 +1850,7 @@ export type Database = {
           consent_email_sent_to?: string | null
           consent_granted_at?: string | null
           consent_note?: string | null
+          consent_reminded_at?: string | null
           consent_requested_at?: string | null
           consent_status?: string
           contact_email?: string | null
@@ -3255,6 +3258,34 @@ export type Database = {
         }
         Relationships: []
       }
+      content_quality_accepted: {
+        Row: {
+          accepted_at: string
+          accepted_by: string | null
+          excerpt: string
+          rule_code: string
+          slug: string
+          source_table: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          accepted_by?: string | null
+          excerpt: string
+          rule_code: string
+          slug: string
+          source_table: string
+        }
+        Update: {
+          accepted_at?: string
+          accepted_by?: string | null
+          excerpt?: string
+          rule_code?: string
+          slug?: string
+          source_table?: string
+        }
+        Relationships: []
+      }
       content_quality_alerts: {
         Row: {
           article_id: string
@@ -3285,6 +3316,37 @@ export type Database = {
           resolved_at?: string | null
           rule_code?: string
           slug?: string
+          source_table?: string
+        }
+        Relationships: []
+      }
+      content_versions: {
+        Row: {
+          id: string
+          reason: string
+          row_id: string
+          saved_at: string
+          saved_by: string | null
+          snapshot: NonNullable<Json>
+          source_table: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          reason?: string
+          row_id: string
+          saved_at?: string
+          saved_by?: string | null
+          snapshot: NonNullable<Json>
+          source_table: string
+        }
+        Update: {
+          id?: string
+          reason?: string
+          row_id?: string
+          saved_at?: string
+          saved_by?: string | null
+          snapshot?: NonNullable<Json>
           source_table?: string
         }
         Relationships: []
@@ -14136,6 +14198,7 @@ export type Database = {
           step: string
         }[]
       }
+      admin_accept_content_alert: { Args: { p_id: number }; Returns: undefined }
       admin_alert_enqueue: {
         Args: {
           p_action: string
@@ -14208,6 +14271,12 @@ export type Database = {
         Returns: Json
       }
       admin_contact_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_content_list: { Args: { p_kind?: string }; Returns: Json }
+      admin_content_versions: {
+        Args: { p_id: string; p_table: string }
+        Returns: Json
+      }
+      admin_contents_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_conversation_hidden_messages: {
         Args: { p_conversation_id: string }
         Returns: {
@@ -14661,6 +14730,10 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: number
       }
+      admin_restore_content_version: {
+        Args: { p_version: string }
+        Returns: undefined
+      }
       admin_retry_member_email: {
         Args: { p_user_id: string }
         Returns: boolean
@@ -14922,6 +14995,37 @@ export type Database = {
       consume_mission_action_token: { Args: { p_token: string }; Returns: Json }
       consume_mission_choose_token: { Args: { p_token: string }; Returns: Json }
       contact_message_fingerprint: { Args: { p_text: string }; Returns: string }
+      content_alert_is_moot: {
+        Args: {
+          p_excerpt: string
+          p_rule: string
+          p_slug: string
+          p_table: string
+        }
+        Returns: boolean
+      }
+      content_landings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ai: number
+          google: number
+          path: string
+          visits: number
+        }[]
+      }
+      content_pages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          detail: string
+          extra: number
+          id: string
+          kind: string
+          label: string
+          path: string
+          state: string
+        }[]
+      }
+      content_version_columns: { Args: { p_table: string }; Returns: string[] }
       count_completed_sits: { Args: { p_user_id: string }; Returns: number }
       count_eligible_sitters: {
         Args: { p_lat: number; p_lng: number; p_radius_km?: number }
