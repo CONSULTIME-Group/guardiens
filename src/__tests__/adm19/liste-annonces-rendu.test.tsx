@@ -3,7 +3,7 @@
  * trois jours, sans candidature, avec des messages échangés.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 
@@ -94,7 +94,8 @@ describe("liste des annonces, rendu", () => {
     const r1 = screen.getByText("Maison à Lyon, chat").closest("tr")!;
     const r2 = screen.getByText("Appartement à Lyon").closest("tr")!;
     // Messages : le nombre ouvre les conversations, le détail dit combien.
-    expect(within(r1).getByTestId("row-messages").textContent).toContain("7");
+    // Les comptes arrivent après les lignes : « · » tient la place en attendant.
+    await waitFor(() => expect(within(r1).getByTestId("row-messages").textContent).toContain("7"));
     expect(within(r1).getByTestId("row-messages").textContent).toContain("2 conversations");
     expect(within(r2).getByTestId("row-messages").textContent).toBe("0");
     // Nouvelle : seulement l'annonce publiée depuis la visite précédente.
