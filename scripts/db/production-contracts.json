@@ -3631,6 +3631,16 @@
       ]
     },
     {
+      "migration": "0182_rgpd3b_adresses_restantes.sql",
+      "description": "Copie de registre de 0265_rgpd3b_adresses_restantes.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "helper_couvre_tout",
+          "sql": "SELECT position('rgpd3b_adresses_restantes' IN pg_get_functiondef('public.anonymize_account_email_logs(uuid,text,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND has_function_privilege('service_role','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0261_bro1_rappel_brouillon.sql",
       "description": "Lot BRO1 du 24/12/2026 : réponses au second rappel de brouillon, silence après le second rappel",
       "checks": [
