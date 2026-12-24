@@ -3673,6 +3673,24 @@
       ]
     },
     {
+      "migration": "0183_sys1_messages_systeme.sql",
+      "description": "Copie appliquee par Lovable du lot SYS1 (24/12/2026)",
+      "checks": [
+        {
+          "name": "evenements_verifies",
+          "sql": "SELECT position('sys1_messages_systeme' IN pg_get_functiondef('public.post_sit_event(uuid,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.post_sit_event(uuid,text)','EXECUTE') AND has_function_privilege('authenticated','public.post_sit_event(uuid,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "ecriture_directe_bornee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid WHERE t.tgrelid='public.messages'::regclass AND t.tgname='aa_messages_member_write_guard' AND t.tgenabled='O' AND NOT p.prosecdef) AS ok"
+        },
+        {
+          "name": "prenoms_effaces",
+          "sql": "SELECT position('rgpd3c_prenoms' IN pg_get_functiondef('public.anonymize_account_email_logs(uuid,text,text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0265_rgpd3b_adresses_restantes.sql",
       "description": "Lot RGPD3b du 24/12/2026 : adresses des comptes effaces retirees des cles techniques, signaux et effacements sans compte",
       "checks": [
