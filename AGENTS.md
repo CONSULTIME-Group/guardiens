@@ -49,6 +49,7 @@ Ordre de priorité : la demande en cours de Jérémie, ce fichier, puis l'histor
 ## 6. Rendu serveur et vitesse
 
 - Aucun état de départ ne lit `window`, `document`, `navigator` ou le stockage du navigateur. Le premier rendu est celui du serveur ; utiliser `useHydrated`.
+- Un instant affiché en date passe par `parisDate()`, un jour du calendrier par `calendarDate()` (`src/lib/calendarDate.ts`) : le serveur est à l'heure UTC, le membre peut être au Québec.
 - Une route cite sa page directement, ou dans une fonction sans hook qui l'entoure. Un morceau chargé à la demande et visible dès le premier écran se déclare par `Page.firstScreen`.
 - `leaflet` et `react-leaflet` ne s'importent jamais dans une page rendue par le serveur : la carte passe par une enveloppe chargée à la demande.
 - Une nouvelle famille de pages publiques s'ajoute à `PUBLIC_FAMILIES`. Une page qui dépend du visiteur ou d'un paramètre d'adresse reste hors du cache.

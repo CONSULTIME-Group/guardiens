@@ -4,6 +4,7 @@
  * Règles pures : chiffres du bandeau, libellés neutres du quotidien,
  * provenance d'une ouverture de fiche (lot FG0).
  */
+import { parisDate } from "@/lib/calendarDate";
 import { formatRatingFr } from "@/lib/formatRatingFr";
 
 export type GlanceItem = { value: string; label: string; anchor?: string };
@@ -39,7 +40,7 @@ export function glanceItems(input: {
   }
   const exp = experienceGlance(input.experience);
   if (exp) out.push(exp);
-  const since = input.memberSince ? new Date(input.memberSince) : null;
+  const since = input.memberSince ? parisDate(input.memberSince) : null;
   if (since && !Number.isNaN(since.getTime())) {
     const label = since.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
     out.push({ value: label.charAt(0).toUpperCase() + label.slice(1), label: "membre depuis" });

@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import { useCallback, useEffect, useRef, useState } from "react";
 import OutingMapSlot from "@/components/outings/OutingMapSlot";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@/lib/router-compat";
@@ -51,7 +52,7 @@ const JOIN_PARAM = "je-viens";
 
 const memberSince = (iso: string | null) => {
   if (!iso) return null;
-  const d = new Date(iso);
+  const d = parisDate(iso);
   if (Number.isNaN(d.getTime())) return null;
   return `Membre depuis ${new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(d)}`;
 };

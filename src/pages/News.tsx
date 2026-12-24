@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -535,7 +536,7 @@ export default function News() {
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
                         <h2 className="m-0 font-body line-clamp-3 text-[17px] font-semibold leading-snug">{article.title}</h2>
                         <span className="text-[15px] text-muted-foreground">
-                          {[tCat(article.category), article.published_at ? format(new Date(article.published_at), "d MMM yyyy", { locale: fr }) : null].filter(Boolean).join(" · ")}
+                          {[tCat(article.category), article.published_at ? format(parisDate(article.published_at), "d MMM yyyy", { locale: fr }) : null].filter(Boolean).join(" · ")}
                         </span>
                       </span>
                     </Link>
@@ -588,7 +589,7 @@ export default function News() {
                               className="flex items-center gap-1 text-xs text-muted-foreground"
                             >
                               <Calendar className="h-3 w-3" aria-hidden="true" />
-                              {format(new Date(article.published_at), "d MMM yyyy", { locale: fr })}
+                              {format(parisDate(article.published_at), "d MMM yyyy", { locale: fr })}
                             </time>
                           )}
                           <span className="flex items-center gap-1 text-xs font-medium text-primary opacity-0 group-hover:opacity-100 transition-opacity">
