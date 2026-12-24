@@ -7,7 +7,6 @@ import { logger } from "@/lib/logger";
 import { useNavigate, Link, useSearchParams, useLocation } from "@/lib/router-compat";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { formatSitPeriod } from "@/lib/dateRange";
-import ReportButton from "@/components/reports/ReportButton";
 import { supabase } from "@/integrations/supabase/client";
 import { geocodeCity } from "@/lib/geocode";
 import {
@@ -20,7 +19,6 @@ import { canComeTo, destinationTokens } from "@/lib/travelZones";
 import { ALLOWED_ALERT_RADII, snapToAllowedRadius } from "@/lib/alertRadius";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -28,23 +26,17 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  MapPin, Star, SlidersHorizontal, MessageCircle, Zap,
-  LayoutGrid, Map as MapIcon, ShieldCheck, Crosshair, CircleDot, Car, Calendar,
-  Loader2, Share2, AlertCircle, RefreshCw
+  MapPin, SlidersHorizontal, Zap,
+  LayoutGrid, Map as MapIcon, Calendar,
+  Share2, AlertCircle, RefreshCw
 } from "lucide-react";
-import FavoriteButton from "@/components/shared/FavoriteButton";
 import { ILLUSTRATIONS } from "@/components/shared/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import VerifiedBadge from "@/components/profile/VerifiedBadge";
-import EmergencyBadge from "@/components/profile/EmergencyBadge";
 import { getDeptCode, DEPT_NAMES, deptToRefPostalCode } from "@/lib/departments";
-import { getRegionCode, getRegionName, REGION_NAMES, DEPT_TO_REGION } from "@/lib/regions";
+import { getRegionCode, REGION_NAMES, DEPT_TO_REGION } from "@/lib/regions";
 import { trackEvent } from "@/lib/analytics";
-import TrustHaloAvatar from "@/components/sitters/TrustHaloAvatar";
-import ReachReassuranceBanner from "@/components/marketing/ReachReassuranceBanner";
 import PresenceBadge from "@/components/messages/PresenceBadge";
-import OwnerToSitterAffinity from "@/components/matching/OwnerToSitterAffinity";
 import OwnerAffinityBanner from "@/components/matching/OwnerAffinityBanner";
 import SitterResultCard from "@/components/search/SitterResultCard";
 import { usePublicGrades } from "@/hooks/useKeysGrades";
@@ -57,7 +49,6 @@ import { isLookOn } from "@/lib/lookPreview";
 import { useViewerOwnerForAffinity } from "@/hooks/useViewerOwnerForAffinity";
 import { computeAffinityResultFull, speciesIntersects, type AffinityOwnerInput, type AffinitySitterInput } from "@/lib/affinityScore";
 
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { chunkArray } from "@/lib/chunkArray";
 import { settleEnrichment, reportEnrichmentFailures } from "@/lib/sitterEnrichment";

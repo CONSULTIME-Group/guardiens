@@ -8,7 +8,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { MarkdownBody } from "@/components/MarkdownBody";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import CitySittersGrid from "@/components/city/CitySittersGrid";
 import NearbyCityLinks from "@/components/seo/NearbyCityLinks";
@@ -16,7 +15,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { trackEvent } from "@/lib/analytics";
 import { departmentIn } from "@/lib/departmentGrammar";
-import { wikimediaThumb } from "@/lib/wikimediaThumb";
 import CityPhotoCredit from "@/components/city/CityPhotoCredit";
 import { LEGAL_HOME_OWNER_ARTICLE_SLUG } from "@/components/articles/ArticleRenderer";
 import { cityAt, cityOf } from "@/lib/cityGrammar";

@@ -3,7 +3,7 @@ import { slugify } from "@/lib/normalize";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "@/lib/router-compat";
-import { CheckCircle2, Circle, BookOpen, MapPin, MessageSquare, Shield, Calendar, Home, Phone } from "lucide-react";
+import { CheckCircle2, Circle, BookOpen, MapPin, MessageSquare, Calendar, Home, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { differenceInDays, parseISO } from "date-fns";

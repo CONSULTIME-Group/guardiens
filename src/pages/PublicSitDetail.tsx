@@ -21,7 +21,6 @@ import {
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { trackEvent } from "@/lib/analytics";
-import { sanitizeUserTitle } from "@/lib/sanitizeTitle";
 import { logger } from "@/lib/logger";
 import { captureDigestAttribution } from "@/lib/digestAttribution";
 import { isSitEndDatePast, isSitRichEnough, parisTodayForIndex } from "@/lib/sitIndexability";

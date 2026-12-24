@@ -242,7 +242,6 @@ const VIEWER_OWNER_CONSUMERS = [
   "src/components/search/SearchOwner.tsx",
   "src/components/matching/OwnerToSitterAffinity.tsx",
   "src/components/matching/OwnerAffinityBanner.tsx",
-  "src/components/ai/alma/AlmaFitGardien.tsx",
   "src/components/dashboard/owner/OwnerStarSection.tsx",
   "src/components/sits/ApplicationsList.tsx",
 ];
@@ -290,7 +289,6 @@ const RELAYS = [
   "src/components/matching/AffinitySection.tsx",
   "src/components/matching/OwnerToSitterAffinity.tsx",
   "src/components/sits/views/SitterAffinitySection.tsx",
-  "src/components/ai/alma/AlmaFitGardien.tsx",
   "src/components/ai/alma/wiring/AlmaPopularSitWhisper.tsx",
   "src/components/dashboard/owner/OwnerStarSection.tsx",
 ];
@@ -482,7 +480,6 @@ describe("parité des entrées du moteur d'affinité", () => {
     ["src/components/sits/ApplicationModal.tsx", /from\("sits"\)\s*\.select\(\s*"accepts_sitter_pets, accepts_sitter_children/, "requête sits dédiée"],
     ["src/lib/dashboardShared.ts", /sit:sits\([^)]*accepts_sitter_pets[^)]*accepts_sitter_children/, "embed sit des candidatures (fetchApplicationsOnMySits, lot P1b)"],
     ["src/components/dashboard/owner/OwnerStarSection.tsx", /accepts_sitter_pets:\s*app\.sit\?\./, "embed sit de chaque candidature"],
-    ["src/components/ai/alma/AlmaFitGardien.tsx", /accepts_sitter_pets:\s*targetSit\.accepts_sitter_pets/, "annonce cible chargée par le composant"],
     ["src/pages/SitDetail.tsx", /accepts_sitter_pets:\s*\(sitData as any\)\?\./, "RPC get_public_sit"],
     ["src/components/sits/PublicSitView.tsx", /accepts_sitter_pets:\s*\(sit as any\)\./, "annonce affichée"],
     ["src/pages/Sits.tsx", /accepts_sitter_pets:\s*sit\.accepts_sitter_pets/, "annonce de la liste"],

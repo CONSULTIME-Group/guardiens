@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Facebook, ThumbsUp, Meh, MessageSquare, X as XIcon } from "lucide-react";
+import { Loader2, Facebook, ThumbsUp, Meh, MessageSquare } from "lucide-react";
 import { format, subDays, startOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cleanLandingPath } from "@/lib/admin/channelLeads";

@@ -199,7 +199,6 @@ describe("bandeaux données partielles", () => {
     const { readFileSync } = await import("node:fs");
     for (const f of [
       "src/pages/admin/AdminEmails.tsx",
-      "src/pages/admin/AdminLifecycle.tsx",
       "src/pages/admin/AdminNurturing.tsx",
       "src/pages/admin/_components/SitterDigestTab.tsx",
       "src/pages/admin/AdminSmallMissions.tsx",

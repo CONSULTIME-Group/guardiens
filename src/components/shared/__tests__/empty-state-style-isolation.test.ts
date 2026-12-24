@@ -46,7 +46,6 @@ const ALLOWED = new Set([
   // Illustrations éditoriales de la landing, fondu local volontaire sur
   // l'image elle-même (pas un EmptyState, aucun token de fond codé en dur).
   "src/components/landing/FinalCtaSection.tsx",
-  "src/components/landing/PretexteSection.tsx",
   // Lot HOME11 (13/12/2026) : lavis d'aquarelle entre les scènes du hero de
   // l'accueil (masque sur la photo elle-même, aucun token de fond).
   "src/components/landing/HeroScenes.tsx",

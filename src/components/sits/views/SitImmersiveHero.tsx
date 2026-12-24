@@ -6,7 +6,6 @@ import { usePublicGrades } from "@/hooks/useKeysGrades";
  * le hero AVANT la barre de candidature et la section rencontre,
  * tout en conservant le reste du contenu immersif après.
  */
-import { slugify } from "@/lib/normalize";
 import { homeListingArea } from "@/lib/homeListingPlace";
 import SitHero from "./tabs/SitHero";
 import { speciesLabel } from "./tabs/sitMeta";

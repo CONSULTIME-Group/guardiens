@@ -23,7 +23,7 @@ import { storageImageUrl } from "@/lib/storageImage";
 import { getImageDimensions } from "@/lib/imageDimensions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { pickPlaceCover, sortForCover } from "@/lib/coverPriority";
+import { pickPlaceCover } from "@/lib/coverPriority";
 import { appendPropertyPhoto } from "@/lib/uploadOwnerPhoto";
 import { readFunctionErrorBody } from "@/lib/functionErrorBody";
 

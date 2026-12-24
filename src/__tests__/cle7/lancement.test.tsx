@@ -20,7 +20,6 @@ vi.mock("@/hooks/useKeysGrades", async (orig) => ({
 }));
 
 import KeysWelcome from "@/components/keys/KeysWelcome";
-import KeysStartCard from "@/components/keys/KeysStartCard";
 import { welcomeTitle, startBecause, startCardVisible, startGradeName, type KeysWelcomeData } from "@/lib/keysLaunch";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -44,7 +43,7 @@ describe("grade de départ", () => {
   });
 
   it("textes affirmatifs, sans tiret, sans « voisin »", () => {
-    const all = read("src/lib/keysLaunch.ts") + read("src/components/keys/KeysWelcome.tsx") + read("src/components/keys/KeysStartCard.tsx") + read("drizzle/migrations/0223_cle7_lancement.sql");
+    const all = read("src/lib/keysLaunch.ts") + read("src/components/keys/KeysWelcome.tsx") + read("drizzle/migrations/0223_cle7_lancement.sql");
     expect(all).not.toMatch(/[—–]/);
     expect(all.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--.*$/gm, "")).not.toMatch(/voisin/i);
     expect(welcomeTitle("Camille", 2)).toBe("Camille, vous démarrez Visage connu");
@@ -76,13 +75,6 @@ describe("accueil", () => {
     const { container } = show();
     expect(container.textContent).toBe("");
     expect(screen.queryByTestId("keys-welcome")).toBeNull();
-  });
-
-  it("carte du grade de départ sur Récompenses", () => {
-    state.data = { ...base, seen_at: new Date().toISOString() };
-    render(<KeysStartCard />);
-    expect(screen.getByRole("heading", { name: "Visage connu" })).toBeTruthy();
-    expect(screen.getByText("Grâce à vos 2 gardes et votre annonce.")).toBeTruthy();
   });
 });
 

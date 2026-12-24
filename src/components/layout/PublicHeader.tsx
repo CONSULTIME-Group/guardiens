@@ -5,7 +5,7 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Link, useLocation } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInAppShell } from "./AppShellContext";
 import UserMenu from "./LazyUserMenu";

@@ -1,8 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { getMemberAvatarUrl, getMemberPublicFirstName, getMemberInitial, isMemberLinkable } from "@/lib/memberUtils";
-import { publicFirstName } from "@/lib/displayName";
 import { logger } from "@/lib/logger";
-import { trackEvent } from "@/lib/analytics";
 
 import { useAcceptApplication } from "@/hooks/useAcceptApplication";
 import { Link } from "@/lib/router-compat";
@@ -34,7 +32,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
-import { format, differenceInDays, parseISO, formatDistanceToNow } from "date-fns";
+import { differenceInDays, parseISO, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { avatarImageUrl } from "@/lib/storageImage";

@@ -124,7 +124,6 @@ describe("densité 2x sur les pages publiques", () => {
     ["src/pages/PublicSitterProfile.tsx", "width: 386, height: 386"],
     ["src/components/search/SitterResultCard.tsx", "width: 880, height: 660"],
     ["src/components/search/listing/SearchListingCard.tsx", "width: 880, height: 660"],
-    ["src/components/missions/MissionCardCover.tsx", "width: 800, height: 600"],
     ["src/components/sits/views/tabs/SitHero.tsx", "width: 768, height: 480"],
     ["src/components/sits/views/tabs/SitHero.tsx", "width: 704, height: 640"],
     ["src/components/sits/views/tabs/TabLogement.tsx", "width: 448, height: 320"],

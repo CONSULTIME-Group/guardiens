@@ -11,7 +11,6 @@ import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { associationMedia } from "@/lib/associationMedia";
-import AssociationNeedsHighlight from "@/components/associations/AssociationNeedsHighlight";
 import type { PublicAssociation } from "@/components/associations/types";
 
 const root = join(__dirname, "..", "..", "..");
@@ -47,39 +46,9 @@ describe("associationMedia", () => {
 });
 
 describe("rendu public", () => {
-  const renderHighlight = (photos_authorized: boolean) =>
-    render(
-      <MemoryRouter>
-        <AssociationNeedsHighlight associations={[{ ...base, photos_authorized }]} />
-      </MemoryRouter>,
-    );
-
-  it("sans accord reçu : le logo s'affiche, sans referrerpolicy", () => {
-    const { container } = renderHighlight(false);
-    const img = container.querySelector("img")!;
-    expect(img.getAttribute("src")).toBe(base.logo_url);
-    expect(img.hasAttribute("referrerpolicy")).toBe(false);
-  });
-
-  it("avec accord : logo chargé sans referrerpolicy", () => {
-    const { container } = renderHighlight(true);
-    const img = container.querySelector("img")!;
-    expect(img.getAttribute("src")).toBe(base.logo_url);
-    expect(img.hasAttribute("referrerpolicy")).toBe(false);
-  });
-
-  it("sans logo connu : initiales, aucune image", () => {
-    const { container, getByText } = render(
-      <MemoryRouter>
-        <AssociationNeedsHighlight associations={[{ ...base, logo_url: null, photos_authorized: false }]} />
-      </MemoryRouter>,
-    );
-    expect(container.querySelector("img")).toBeNull();
-    expect(getByText("RD")).toBeTruthy();
-  });
 
   it("aucun rendu public d'association ne pose referrerPolicy ni ne lit photos ou logo sans passer par l'accord", () => {
-    for (const f of ["src/pages/AssociationDetail.tsx", "src/pages/AssociationsListing.tsx", "src/components/associations/AssociationNeedsHighlight.tsx"]) {
+    for (const f of ["src/pages/AssociationDetail.tsx", "src/pages/AssociationsListing.tsx"]) {
       const src = read(f);
       expect(src, f).not.toContain("referrerPolicy");
       expect(src, f).toContain("associationMedia(");

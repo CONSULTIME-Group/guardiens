@@ -4,7 +4,6 @@ import { Link, useLocation } from "@/lib/router-compat";
 import { storageImageUrl } from "@/lib/storageImage";
 import { useAuth } from "@/contexts/AuthContext";
 
-import EnvironmentPills from "@/components/shared/EnvironmentPills";
 import FavoriteButton from "@/components/shared/FavoriteButton";
 import AffinityBadge from "@/components/matching/AffinityBadge";
 import { useAffinityWithShadow } from "@/hooks/useAffinityWithShadow";

@@ -2,12 +2,11 @@ import { daysFromToday, isOngoingDay } from "@/lib/calendarDate";
 import { reviewReminderDue } from "@/lib/reviewEligibility";
 import { publicProfilesLoader } from "@/lib/batchedReads";
 import { fetchMyBadges, fetchMyEmergencyProfileId, fetchMySmallMissionsIndex, fetchMyConversationsIndex, fetchOpenPublishedSits, fetchMyApplicationsIndex } from "@/lib/dashboardShared";
-import { fetchMyProfile, fetchMyPublicProfile, fetchMySitterProfile } from "@/lib/myProfile";
+import { fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { differenceInDays, differenceInHours } from "date-fns";
+import { differenceInDays } from "date-fns";
 import { haversineDistance } from "@/utils/geo";
-import { chunkArray } from "@/lib/chunkArray";
 
 export interface GroupedBadge {
   badge_id: string;

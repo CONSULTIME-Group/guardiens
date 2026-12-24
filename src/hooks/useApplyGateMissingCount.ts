@@ -6,7 +6,6 @@
  */
 import { fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   APPLY_GATE_FIELDS,

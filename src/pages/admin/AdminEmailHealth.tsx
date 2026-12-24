@@ -3,7 +3,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createSeqGuard, ilikeContains } from "@/lib/admin/requestSeq";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

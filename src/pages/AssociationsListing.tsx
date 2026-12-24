@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import LookFold from "@/components/look/LookFold";
-import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import { Link, useSearchParams } from "@/lib/router-compat";

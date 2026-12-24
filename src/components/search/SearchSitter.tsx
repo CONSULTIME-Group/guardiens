@@ -1,5 +1,5 @@
 import { calendarDate, daysBetween } from "@/lib/calendarDate";
-import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment, cloneElement } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
 import { sitHasPhotos } from "@/lib/cardFacts";
@@ -87,7 +87,7 @@ import { OutOfZoneBanner } from "@/components/search/listing/OutOfZoneBanner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, MapPin, Lock, Sparkles, Globe2, X, AlertCircle, RefreshCw } from "lucide-react";
-import { format, differenceInDays, differenceInHours } from "date-fns";
+import { format, differenceInHours } from "date-fns";
 import { fr } from "date-fns/locale";
 import { geocodeCity, haversineDistance } from "@/lib/geocode";
 import { LOCATE_BUDGET_MS, hasNewCoords, settleWithin } from "@/lib/settleWithin";
@@ -106,11 +106,10 @@ import { itemListPlace, itemListSpecies } from "@/lib/itemListFacts";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { settleComplements, reportComplementFailures } from "@/lib/complementReads";
 import { PUBLIC_OPEN_SITS, VISITOR_OPEN_SIT_COLUMNS } from "@/lib/publicOpenSits";
-import { applyOpenSitFilter, checkGeocodedPoint, communeDeptFromCoords, pointUsable, fetchAllPages, fetchInChunks, isEndedSit, isFrancePlace, isOpenSit, isPastSit, isWithinRadius, parisTodayIso, resolveSitPlace, sitGeocodeKey, sitGeocodeKeyString } from "@/lib/sitSearchRules";
+import { checkGeocodedPoint, communeDeptFromCoords, pointUsable, fetchAllPages, fetchInChunks, isEndedSit, isFrancePlace, isOpenSit, isPastSit, isWithinRadius, parisTodayIso, resolveSitPlace, sitGeocodeKey, sitGeocodeKeyString } from "@/lib/sitSearchRules";
 import { sanitizeBioForCard } from "@/lib/sanitizeBio";
 import { useSubscriptionAccess } from "@/hooks/useSubscriptionAccess";
 import FavoriteButton from "@/components/shared/FavoriteButton";
-import { ILLUSTRATIONS } from "@/components/shared/EmptyState";
 import { getDeptCode, DEPT_NAMES } from "@/lib/departments";
 import { getRegionCode, REGION_NAMES, DEPT_TO_REGION } from "@/lib/regions";
 import { trackEvent } from "@/lib/analytics";

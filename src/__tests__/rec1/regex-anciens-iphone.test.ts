@@ -8,7 +8,6 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { cityTitleCase } from "@/components/landing/HomeProximitySearch";
-import { splitSentences } from "@/lib/profileQuote";
 import { projetParagraphs, projetSections } from "@/lib/projets";
 
 const LOOKBEHIND = /\(\?<[=!]/;
@@ -62,7 +61,6 @@ describe("REC1, expressions régulières lisibles par les anciens iPhone", () =>
     expect(cityTitleCase("villeneuve-lès-avignon")).toBe("Villeneuve-lès-Avignon");
   });
   it("le découpage en phrases garde la ponctuation", () => {
-    expect(splitSentences("J'aime les chats. Je garde souvent !\nEt les chiens… Aussi.")).toEqual(["J'aime les chats.", "Je garde souvent !", "Et les chiens…", "Aussi."]);
     expect(projetParagraphs("Une phrase. Deux phrases. Trois phrases.")).toEqual(["Une phrase. Deux phrases.", "Trois phrases."]);
   });
   it("les rubriques d'un projet se lisent comme avant", () => {

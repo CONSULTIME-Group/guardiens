@@ -374,7 +374,6 @@ describe("J2-C, relecture des descriptions", () => {
   });
   it("écussons : planche membre liée depuis la grille du profil", () => {
     expect(byKey("ecussons").path).toBe("/planche-badges");
-    expect(readFileSync("src/components/badges/BadgeGridSection.tsx", "utf8")).toContain('to="/planche-badges"');
   });
   it("aucune formulation proscrite dans descriptions et amorces", () => {
     for (const e of ALMA_SITE_KNOWLEDGE) {

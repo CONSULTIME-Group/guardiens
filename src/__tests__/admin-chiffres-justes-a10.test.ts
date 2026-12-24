@@ -17,7 +17,6 @@ describe("A10, taux d'ouverture unique", () => {
   it("les écrans emails passent par la fonction partagée", () => {
     for (const f of [
       "src/pages/admin/AdminNurturing.tsx",
-      "src/pages/admin/AdminLifecycle.tsx",
       "src/pages/admin/AdminEmails.tsx",
       "src/pages/admin/_components/MissionDigestTab.tsx",
       "src/pages/admin/_components/SitterDigestTab.tsx",

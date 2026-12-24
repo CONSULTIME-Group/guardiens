@@ -38,7 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { buildAbsoluteUrl } from "@/lib/seo";
 import { galleryPhotoAlt } from "@/lib/galleryPhotoAlt";
 import {
-  MapPin, X,
+  X,
   ChevronLeft, ChevronRight,
   PawPrint,
   Home, KeyRound, Handshake, Heart,
@@ -96,7 +96,6 @@ import {
   EntraideOfferSection,
   SitterContactCard,
   SitterStickyBar,
-  SectionHeading,
   SitterGlanceBand,
   SPOTS,
 } from "@/components/profile/sitter/SitterF1Sections";
@@ -104,7 +103,6 @@ import {
   SitterLetter,
   SitterDailyCard,
   V2Heading,
-  V2Card,
   NearbySitters,
   type DailyRow,
   type NearbySitter,

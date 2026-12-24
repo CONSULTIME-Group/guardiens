@@ -25,14 +25,12 @@ import { Calendar, Home, PawPrint, ShieldCheck, MessageSquare, Users, ArrowLeft,
 import { Checkbox } from "@/components/ui/checkbox";
 import { Link } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
-import { hasMedication } from "@/lib/medication";
 import { trackFirstAction, trackEvent } from "@/lib/analytics";
 import { trackCowrite } from "@/lib/alma/cowrite";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { COUNTRIES } from "@/lib/countries";
 import ImproveListingButton from "@/components/ai/ImproveListingButton";
-import { moderateContent } from "@/lib/moderation";
 import {
   MODERATED_FIELDS,
   moderateSitFields,

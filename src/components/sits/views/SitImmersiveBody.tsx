@@ -12,7 +12,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { slugify } from "@/lib/normalize";
 import { CITIES } from "@/data/cities";
-import { getCityContent } from "@/data/cityContent";
 
 import SitQuickFacts from "./tabs/SitQuickFacts";
 import TabGarde from "./tabs/TabGarde";

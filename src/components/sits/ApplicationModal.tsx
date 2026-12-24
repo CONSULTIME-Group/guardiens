@@ -22,12 +22,11 @@ import { shouldWarnPricing } from "@/lib/pricingDetection";
 import { PricingAuthorWarning } from "@/components/pricing/PricingNotices";
 import { useAccessLevel } from "@/hooks/useAccessLevel";
 import { toast } from "@/hooks/use-toast";
-import { Send, Star, MapPin, Shield, ShieldCheck, CheckCircle2, Calendar } from "lucide-react";
+import { Send, Star, MapPin, Shield, ShieldCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { trackFirstAction, trackEvent } from "@/lib/analytics";
 import { readDigestAttribution, clearDigestAttribution } from "@/lib/digestAttribution";
 
-import { TooltipProvider } from "@/components/ui/tooltip";
 import AlmaBubble from "@/components/ai/alma/AlmaBubble";
 import { cowriteEdited, trackCowrite } from "@/lib/alma/cowrite";
 import { Alert, AlertDescription } from "@/components/ui/alert";

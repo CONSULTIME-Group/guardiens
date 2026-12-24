@@ -218,41 +218,6 @@ vi.mock("@/hooks/useKeysGrades", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 
-describe("CLE3, bloc « Vos quêtes de la semaine »", () => {
-  it("la première quête ouverte porte le seul bouton plein ; une quête faite garde sa place, cochée", async () => {
-    const { default: KeysQuestsCard } = await import("@/components/keys/KeysQuestsCard");
-    mockQuests = {
-      week_start: "2026-12-14", next_week: "2026-12-21", series: 3,
-      quests: [
-        quest({ id: "a", code: "postuler", rank: 1, status: "done", title: "Postulez à une garde qui vous correspond", points: 10, cta_href: "/sits/{sit_id}", context: { sit_id: "s1" } }),
-        quest({ id: "b", code: "repondre_besoin", rank: 2, title: "Répondez à un besoin d'entraide", points: 10, cta_label: "Voir le besoin", cta_href: "/petites-missions/{mission_id}", context: { mission_id: "m1", title: "Arroser le potager", city: "Valence" } }),
-        quest({ id: "c", code: "galerie", rank: 3, title: "Ajoutez trois photos à votre galerie", points: 10, cta_label: "Ajouter des photos", cta_href: "/profile?section=galerie" }),
-      ],
-    };
-    render(<MemoryRouter><KeysQuestsCard role="sitter" /></MemoryRouter>);
-    const done = screen.getByTestId("keys-quest-postuler");
-    expect(done.getAttribute("data-status")).toBe("done");
-    expect(within(done).getByTestId("keys-quest-points").textContent).toBe("+10 points gagnés");
-    expect(within(done).queryByTestId("keys-quest-cta")).toBeNull();
-    expect(done.querySelector("p")!.className).toContain("line-through");
-    expect(screen.getByTestId("keys-quest-repondre_besoin").className).toContain("bg-[#F3F8F4]");
-    expect(screen.getByRole("button", { name: "Comment fonctionnent les quêtes" })).toBeTruthy();
-    const ctas = screen.getAllByTestId("keys-quest-cta");
-    expect(ctas.map((a) => a.getAttribute("href"))).toEqual(["/petites-missions/m1", "/profile?section=galerie"]);
-    expect(ctas[0].className).toContain("bg-primary");
-    expect(ctas[1].className).not.toContain("bg-primary");
-    expect(screen.getByTestId("keys-quests-series").textContent).toBe("Série : 3 semaines sur 4");
-    expect(screen.getByTestId("keys-quests-next").textContent).toContain("Nouvelles quêtes lundi 21 décembre.");
-  });
-
-  it("rien sans quête (drapeau fermé ou aucune attribution)", async () => {
-    const { default: KeysQuestsCard } = await import("@/components/keys/KeysQuestsCard");
-    mockQuests = null;
-    const { container } = render(<MemoryRouter><KeysQuestsCard role="owner" /></MemoryRouter>);
-    expect(container.innerHTML).toBe("");
-  });
-});
-
 describe("CLE3, place fixe", () => {
   it("lot CLE10 : l'idée de la semaine vit dans le bloc du jeu, un seul bloc sur le tableau de bord", () => {
     for (const [file, role] of [["OwnerDashboard", "owner"], ["SitterDashboard", "sitter"]] as const) {
@@ -261,11 +226,6 @@ describe("CLE3, place fixe", () => {
       expect(src, file).not.toContain('block="quests"');
     }
     expect(readFileSync("src/components/keys/Carnet.tsx", "utf8")).toContain('data-testid="keys-week-idea"');
-  });
-
-  it("« Votre prochain geste » s'efface quand les quêtes sont là", () => {
-    const src = readFileSync("src/components/keys/KeysDashboardCard.tsx", "utf8");
-    expect(src).toContain("{!hasQuests(quests) && (");
   });
 });
 

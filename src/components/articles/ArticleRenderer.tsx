@@ -1,12 +1,9 @@
-import { Link } from "@/lib/router-compat";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
 import { marked } from "marked";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { transformDownloadBlocks } from "@/lib/articleDownloads";
 import { transformCardBlocks } from "@/lib/articleCards";
 import { dropEmptyTableHead, labelTableForCards } from "@/lib/articleTableCards";
-import { Search, TreePine, Users, CheckCircle2, Lightbulb, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import { interpolatePlaceholders, type PlaceholderValue } from "@/lib/contentPlaceholders";
 

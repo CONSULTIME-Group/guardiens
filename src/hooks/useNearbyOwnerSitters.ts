@@ -1,6 +1,5 @@
 import { publishedReviewsLoader, sitterAffinityLoader, sitterCompetencesLoader } from "@/lib/batchedReads";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { selectNearbyCandidates, sortNearbyByDistance } from "@/lib/ownerSitterPool";
 import { fetchOwnerSpaceDetailReads } from "@/lib/ownerSpaceReads";
 import type { AffinitySitterInput } from "@/lib/affinityScore";

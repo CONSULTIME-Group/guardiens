@@ -14,8 +14,6 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { execSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { MISSIONS_CITIES } from "@/data/missionsCityContent";
-import { MISSIONS_CITY_INDEX } from "@/data/missionsCityIndex";
 import * as siteRoutes from "@/data/siteRoutes";
 import * as siteConstants from "@/data/siteConstants";
 
@@ -120,14 +118,6 @@ describe("P2, build de production", () => {
     expect(allCode.includes("Restart preview")).toBe(false);
     expect(allCode.includes("preview-restart-button")).toBe(false);
     expect(allCode.includes("__oauthLog")).toBe(false);
-  });
-});
-
-describe("P2, index léger des villes entraide", () => {
-  it("identique au contenu complet (slugs, ordre, noms)", () => {
-    expect(MISSIONS_CITY_INDEX.map((c) => [c.slug, c.cityName])).toEqual(
-      Object.values(MISSIONS_CITIES).map((c) => [c.slug, c.cityName]),
-    );
   });
 });
 

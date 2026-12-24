@@ -1,4 +1,4 @@
-import { adminLabel, eventLabel, reasonLabel } from "@/lib/admin/labels";
+import { adminLabel, reasonLabel } from "@/lib/admin/labels";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

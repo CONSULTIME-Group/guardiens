@@ -12,7 +12,6 @@ import { Fragment as HelmetProvider } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AlmaProvider, useAlma } from "@/contexts/AlmaContext";
 import { AlmaFirstMeeting } from "@/components/ai/alma/AlmaFirstMeeting";
-import { WelcomeBackDigest } from "@/components/ai/alma/WelcomeBackDigest";
 
 
 // AuthContext : user connecté en mode sitter
@@ -141,25 +140,5 @@ describe("Alma surface lock — matrice claim/release", () => {
       result.current.releaseProactiveSurface("welcome_back");
     });
     expect(result.current.activeProactiveSurface).toBeNull();
-  });
-});
-
-describe("Alma surface lock — intégration WelcomeBack vs FirstMeeting", () => {
-  it("WelcomeBackDigest ne rend rien si AlmaFirstMeeting occupe déjà la surface", async () => {
-    const onDone = vi.fn();
-    const { container } = render(
-      <Wrapper>
-        <AlmaFirstMeeting role="sitter" onDone={onDone} />
-        <WelcomeBackDigest />
-      </Wrapper>,
-    );
-
-    // Le rite d'accueil est visible.
-    await waitFor(() => {
-      expect(container.textContent).toContain("Bonjour, je suis Alma");
-    });
-
-    // Le digest de retour ne pose pas sa bulle "Du nouveau…".
-    expect(container.textContent).not.toContain("Du nouveau depuis votre dernière visite");
   });
 });

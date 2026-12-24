@@ -34,7 +34,6 @@ import {
   outingShareText,
   outingShareUrl,
   outingState,
-  placesLeft,
   placesLine,
   settingLabel,
   takenLine,
