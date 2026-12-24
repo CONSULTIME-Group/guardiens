@@ -1268,6 +1268,13 @@
       "when": 1798096455930,
       "tag": "0180_out5_reglages",
       "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1798100813708,
+      "tag": "0181_rgpd3_emails_effaces",
+      "breakpoints": true
     }
   ]
 }

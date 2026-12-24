@@ -14855,6 +14855,10 @@ export type Database = {
         Returns: Json
       }
       alma_weekly_summary: { Args: { p_since?: string }; Returns: Json }
+      anonymize_account_email_logs: {
+        Args: { _new_email: string; _old_email: string; _user_id: string }
+        Returns: undefined
+      }
       anonymize_user_account: {
         Args: { _new_email: string; _user_id: string }
         Returns: Json
