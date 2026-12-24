@@ -110,6 +110,7 @@ import { Route as AuteursSlugIndexRouteImport } from './routes/auteurs/$slug/ind
 import { Route as AuthConfirmIndexRouteImport } from './routes/auth/confirm/index'
 import { Route as BaladesPartagerIndexRouteImport } from './routes/balades/partager/index'
 import { Route as BlogSlugIndexRouteImport } from './routes/blog/$slug/index'
+import { Route as BrouillonReponseIndexRouteImport } from './routes/brouillon/reponse/index'
 import { Route as CandidatureReponseIndexRouteImport } from './routes/candidature/reponse/index'
 import { Route as DepartementSlugIndexRouteImport } from './routes/departement/$slug/index'
 import { Route as EntraideChoisirIndexRouteImport } from './routes/entraide/choisir/index'
@@ -729,6 +730,11 @@ const BaladesPartagerIndexRoute = BaladesPartagerIndexRouteImport.update({
 const BlogSlugIndexRoute = BlogSlugIndexRouteImport.update({
   id: '/blog/$slug/',
   path: '/blog/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrouillonReponseIndexRoute = BrouillonReponseIndexRouteImport.update({
+  id: '/brouillon/reponse/',
+  path: '/brouillon/reponse/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CandidatureReponseIndexRoute = CandidatureReponseIndexRouteImport.update({
@@ -1436,6 +1442,7 @@ export interface FileRoutesByFullPath {
   '/auth/confirm/': typeof AuthConfirmIndexRoute
   '/balades/partager/': typeof BaladesPartagerIndexRoute
   '/blog/$slug/': typeof BlogSlugIndexRoute
+  '/brouillon/reponse/': typeof BrouillonReponseIndexRoute
   '/candidature/reponse/': typeof CandidatureReponseIndexRoute
   '/departement/$slug/': typeof DepartementSlugIndexRoute
   '/entraide/choisir/': typeof EntraideChoisirIndexRoute
@@ -1647,6 +1654,7 @@ export interface FileRoutesByTo {
   '/auth/confirm': typeof AuthConfirmIndexRoute
   '/balades/partager': typeof BaladesPartagerIndexRoute
   '/blog/$slug': typeof BlogSlugIndexRoute
+  '/brouillon/reponse': typeof BrouillonReponseIndexRoute
   '/candidature/reponse': typeof CandidatureReponseIndexRoute
   '/departement/$slug': typeof DepartementSlugIndexRoute
   '/entraide/choisir': typeof EntraideChoisirIndexRoute
@@ -1861,6 +1869,7 @@ export interface FileRoutesById {
   '/auth/confirm/': typeof AuthConfirmIndexRoute
   '/balades/partager/': typeof BaladesPartagerIndexRoute
   '/blog/$slug/': typeof BlogSlugIndexRoute
+  '/brouillon/reponse/': typeof BrouillonReponseIndexRoute
   '/candidature/reponse/': typeof CandidatureReponseIndexRoute
   '/departement/$slug/': typeof DepartementSlugIndexRoute
   '/entraide/choisir/': typeof EntraideChoisirIndexRoute
@@ -2074,6 +2083,7 @@ export interface FileRouteTypes {
     | '/auth/confirm/'
     | '/balades/partager/'
     | '/blog/$slug/'
+    | '/brouillon/reponse/'
     | '/candidature/reponse/'
     | '/departement/$slug/'
     | '/entraide/choisir/'
@@ -2285,6 +2295,7 @@ export interface FileRouteTypes {
     | '/auth/confirm'
     | '/balades/partager'
     | '/blog/$slug'
+    | '/brouillon/reponse'
     | '/candidature/reponse'
     | '/departement/$slug'
     | '/entraide/choisir'
@@ -2498,6 +2509,7 @@ export interface FileRouteTypes {
     | '/auth/confirm/'
     | '/balades/partager/'
     | '/blog/$slug/'
+    | '/brouillon/reponse/'
     | '/candidature/reponse/'
     | '/departement/$slug/'
     | '/entraide/choisir/'
@@ -2699,6 +2711,7 @@ export interface RootRouteChildren {
   AuthConfirmIndexRoute: typeof AuthConfirmIndexRoute
   BaladesPartagerIndexRoute: typeof BaladesPartagerIndexRoute
   BlogSlugIndexRoute: typeof BlogSlugIndexRoute
+  BrouillonReponseIndexRoute: typeof BrouillonReponseIndexRoute
   CandidatureReponseIndexRoute: typeof CandidatureReponseIndexRoute
   DepartementSlugIndexRoute: typeof DepartementSlugIndexRoute
   EntraideChoisirIndexRoute: typeof EntraideChoisirIndexRoute
@@ -3460,6 +3473,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug/'
       preLoaderRoute: typeof BlogSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brouillon/reponse/': {
+      id: '/brouillon/reponse/'
+      path: '/brouillon/reponse'
+      fullPath: '/brouillon/reponse/'
+      preLoaderRoute: typeof BrouillonReponseIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/candidature/reponse/': {
@@ -4489,6 +4509,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthConfirmIndexRoute: AuthConfirmIndexRoute,
   BaladesPartagerIndexRoute: BaladesPartagerIndexRoute,
   BlogSlugIndexRoute: BlogSlugIndexRoute,
+  BrouillonReponseIndexRoute: BrouillonReponseIndexRoute,
   CandidatureReponseIndexRoute: CandidatureReponseIndexRoute,
   DepartementSlugIndexRoute: DepartementSlugIndexRoute,
   EntraideChoisirIndexRoute: EntraideChoisirIndexRoute,

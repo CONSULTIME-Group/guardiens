@@ -8,7 +8,7 @@
 // Module sans dépendance Deno : importé aussi par Vitest.
 import {
   draftReminderHistoryFilter, draftReminderKey, draftReminderStageDecision, draftReminderStillRelevant,
-  type DraftReminderSkipReason,
+  loadDraftReply, type DraftReminderSkipReason, type DraftReminderStage,
 } from './draft-reminder-policy.ts'
 export { DRAFT_REMINDER_SKIP_LABELS, type DraftReminderSkipReason } from './draft-reminder-policy.ts'
 import { ownerHasPublished } from './published-sit.ts'
@@ -17,8 +17,8 @@ import { departureHoldsPublishAsk, loadLastDepartureAnswer } from './owner-seque
 export const DRAFT_REMINDER_TEMPLATE = 'sit-draft-reminder'
 export const DRAFT_REMINDER_SELECT =
   'id, user_id, status, published_at, unpublished_at, title, city, start_date, end_date, absence_reason, sitter_expectations, cover_photo_url, created_at'
-/** Un brouillon n'est relancé qu'après 24 heures. */
-export const DRAFT_REMINDER_MIN_AGE_MS = 24 * 3600_000
+/** Lot BRO1 : la tâche passe à 8 h 06 UTC, un brouillon de la veille est rappelé le lendemain matin. */
+export const DRAFT_REMINDER_MIN_AGE_MS = 6 * 3600_000
 // Lot NUR1 bloc B (08/11/2026) : la relance de brouillon n'attend plus les
 // emails de séquence. Elle fait publier 32 % de ses destinataires, contre 2
 // sur environ 150 pour la séquence. Le plafond d'envoi (un email produit par
@@ -35,7 +35,7 @@ export interface DraftReminderOwner {
   email: string; first_name: string | null; city: string | null; latitude: number | null; longitude: number | null; last_seen_at: string | null
 }
 export type DraftReminderDecision =
-  | { send: true; stage: 1 | 2; idempotencyKey: string; draft: DraftReminderDraft; owner: DraftReminderOwner }
+  | { send: true; stage: DraftReminderStage; idempotencyKey: string; draft: DraftReminderDraft; owner: DraftReminderOwner }
   | { send: false; reason: DraftReminderSkipReason }
 
 export function escapeIlike(value: string): string {
@@ -56,7 +56,8 @@ export async function evaluateDraftReminder(
 ): Promise<DraftReminderDecision> {
   const now = opts.now ?? Date.now()
   const today = new Date(now).toISOString().slice(0, 10)
-  if (!draft || !draftReminderStillRelevant(draft as never, today)) return { send: false, reason: 'draft_no_longer_relevant' }
+  const reply = draft ? await loadDraftReply(client, draft.id) : null
+  if (!draft || !draftReminderStillRelevant(draft as never, today, reply)) return { send: false, reason: 'draft_no_longer_relevant' }
   const created = draft.created_at ? Date.parse(draft.created_at) : NaN
   if (!Number.isFinite(created) || now - created < (opts.minAgeMs ?? DRAFT_REMINDER_MIN_AGE_MS)) return { send: false, reason: 'too_recent' }
   if (await ownerHasPublished(client, draft.user_id)) return { send: false, reason: 'owner_already_published' }
@@ -87,7 +88,7 @@ export async function evaluateDraftReminder(
     .select('status, created_at, metadata').eq('template_name', DRAFT_REMINDER_TEMPLATE)
     .or(draftReminderHistoryFilter(draft.id))
   if (historyError) fail('history', historyError)
-  const stage = draftReminderStageDecision(history ?? [], profile?.last_seen_at ?? null, now)
+  const stage = draftReminderStageDecision(history ?? [], profile?.last_seen_at ?? null, now, { startDate: draft.start_date, reply })
   if (stage.stage === null) return { send: false, reason: stage.reason }
 
   // Plafond par personne : jamais deux relances de brouillon le même jour (UTC).

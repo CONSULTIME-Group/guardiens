@@ -59,6 +59,7 @@ type Options = {
   pendingError?: boolean;
   draftHistory?: Array<Record<string, unknown>>;
   draftHistoryError?: boolean;
+  draftReply?: { answer: string; answered_at: string };
 };
 
 // Execute the actual Edge handler with inert DB, rendering and provider doubles.
@@ -78,6 +79,7 @@ function harness(options: Options = {}) {
       data: options.address === undefined ? privateAddress : options.address,
       error: options.resolutionError ? { message: `DB error ${privateAddress}` } : null,
     };
+    if (name === "draft_reply_token") return { data: "f".repeat(64), error: null };
     throw new Error(`Unexpected RPC ${name}`);
   });
   let activeTemplate = "application-accepted";
@@ -138,6 +140,7 @@ function harness(options: Options = {}) {
           template_data: { ...activeTemplateData, ...(options.legacyOrigin ? {} : { [deferredAuthorization.EMAIL_ORIGIN_FIELD]: options.trustedOrigin ? { version: 1, kind: "trusted" } : { version: 1, kind: "member", callerId, recipientId: self ? callerId : targetId, eventKey: activeEventKey } }) },
         } : null, error: options.queueReadError ? { message: "private queue error" } : null };
       }
+      if (table === "draft_reminder_replies") return { data: options.draftReply ?? null, error: null };
       if (table === "suppressed_emails") return { data: null, error: null };
       if (table === "email_unsubscribe_tokens") return { data: { token: "fixture-token", used_at: null }, error: null };
       throw new Error(`Unexpected table read ${table}`);
@@ -740,6 +743,16 @@ describe("draft reminder verification at actual send time", () => {
       expect(await response.json()).toMatchObject({ abandoned: true, reason });
       expect(h.resendFetch).not.toHaveBeenCalled();
     }
+  });
+  it("BRO1 : le second rappel porte le lien de réponse, une réponse reçue arrête l'envoi", async () => {
+    const first = { status: "sent", created_at: new Date(Date.now() - 8 * 86400000).toISOString(), metadata: { idempotency_key: `sit-draft-reminder-${sitId}`, sit_id: sitId } };
+    const second = { ...extra, idempotencyKey: `sit-draft-reminder-${sitId}-2` };
+    const h = harness({ provider: "success", draftRow: draft, draftHistory: [first] });
+    expect((await h.invoke(serviceKey, ownAddress, "sit-draft-reminder", second)).status).toBe(200);
+    expect((h.createElement.mock.calls as unknown[][])[0][1]).toMatchObject({ reminderStage: 2, city: "Paris", endDate: "2100-01-03", replyUrl: `https://guardiens.fr/brouillon/reponse?t=${"f".repeat(64)}` });
+    const answered = harness({ provider: "success", draftRow: draft, draftHistory: [first], draftReply: { answer: "solution", answered_at: new Date().toISOString() } });
+    expect(await (await answered.invoke(serviceKey, ownAddress, "sit-draft-reminder", second)).json()).toMatchObject({ abandoned: true, reason: "owner_solution" });
+    expect(answered.resendFetch).not.toHaveBeenCalled();
   });
   it("does not send when the reminder history cannot be read", async () => {
     const h = harness({ provider: "success", draftRow: draft, draftHistoryError: true });

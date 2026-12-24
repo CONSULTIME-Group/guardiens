@@ -1,5 +1,5 @@
 // send-sit-draft-reminder
-// Relance les owners ayant un sit en status='draft' créé il y a plus de 24h
+// Relance les owners ayant un sit en status='draft' créé la veille ou avant
 // et jamais publié. Anti-doublon par annonce via email_send_log (template_name +
 // metadata.sit_id, repli sur la clé d'idempotence historique), plus un plafond
 // d'une relance de brouillon par personne et par jour (UTC).
@@ -7,11 +7,12 @@
 // Plafond : 25 envois max par run, les plus anciens d'abord.
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
-import { loadMissingDraftItems, draftReminderUrl } from "../_shared/sit-draft-missing.ts";
+import { firstDraftAsk, loadMissingDraftItems, draftReminderUrl } from "../_shared/sit-draft-missing.ts";
 import { loadOwnerSitterPool, ownerNearbyContext, type SitterRow } from "../_shared/owner-nearby.ts";
 import {
-  classifyTransactionalResponse, DRAFT_REMINDER_SELECT, DRAFT_REMINDER_TEMPLATE, evaluateDraftReminder,
+  classifyTransactionalResponse, DRAFT_REMINDER_MIN_AGE_MS, DRAFT_REMINDER_SELECT, DRAFT_REMINDER_TEMPLATE, evaluateDraftReminder,
 } from "../_shared/draft-reminder-eligibility.ts";
+import { DRAFT_DATES_HOLD_MS } from "../_shared/draft-reminder-policy.ts";
 import { withCronRunLog } from "../_shared/cron-run-log.ts";
 import { departureHoldsPublishAsk, loadLastDepartureAnswer } from "../_shared/owner-sequence-rules.ts";
 import { readFlag, REL1_FLAG_DRAFT, runAlmostReadySweep, type SendRequest } from "../_shared/rel1-sweeps.ts";
@@ -101,10 +102,17 @@ Deno.serve(withCronRunLog("send-sit-draft-reminder", async (req) => {
   );
 
   const now = Date.now();
-  const cutoffDate = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+  const cutoffDate = new Date(now - DRAFT_REMINDER_MIN_AGE_MS).toISOString();
   const today = new Date(now).toISOString().slice(0, 10);
 
-  // Récupérer les drafts créés il y a plus de 24h, les plus anciens d'abord.
+  // Lot BRO1 : « Mes dates bougent encore », un mois après. Le rappel promis
+  // part même si les anciennes dates sont passées.
+  const { data: promised, error: promisedError } = await supabase.from("draft_reminder_replies")
+    .select("sit_id").eq("answer", "dates").lt("answered_at", new Date(now - DRAFT_DATES_HOLD_MS).toISOString()).limit(100);
+  if (promisedError) console.error("[sit-draft-reminder] fetch replies failed", promisedError);
+  const promisedIds = (promised ?? []).map((r: { sit_id: string }) => r.sit_id);
+
+  // Récupérer les drafts créés il y a plus de 6 heures (la veille, donc), les plus anciens d'abord.
   // Filtre dates : on ne relance que les brouillons sans date de début
   // ou dont la garde est encore à venir (start_date strictement après aujourd'hui).
   const { data: drafts, error } = await supabase
@@ -114,7 +122,7 @@ Deno.serve(withCronRunLog("send-sit-draft-reminder", async (req) => {
     .is("published_at", null)
     .is("unpublished_at", null)
     .lt("created_at", cutoffDate)
-    .or(`start_date.is.null,start_date.gte.${today}`)
+    .or(`start_date.is.null,start_date.gte.${today}${promisedIds.length ? `,id.in.(${promisedIds.join(",")})` : ""}`)
     .order("created_at", { ascending: true })
     .order("id", { ascending: true })
     .limit(100);
@@ -201,9 +209,10 @@ Deno.serve(withCronRunLog("send-sit-draft-reminder", async (req) => {
             top_3_sitters: nearbyCards,
             city: draft.city ?? decision.owner.city ?? "",
             startDate: draft.start_date ?? null,
+            endDate: draft.end_date ?? null,
             reminderStage: decision.stage,
             daysSinceCreated,
-            resumeUrl: draftReminderUrl(draft.id, missingItems),
+            resumeUrl: draftReminderUrl(draft.id, [firstDraftAsk(missingItems)].filter(m => m !== null)),
           },
         }),
       });

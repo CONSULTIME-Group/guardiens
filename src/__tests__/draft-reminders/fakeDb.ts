@@ -9,6 +9,7 @@ export interface FakeDbData {
   preferences?: Row[];
   departures?: Row[];
   logs?: Row[];
+  replies?: Row[];
   properties?: Row[];
   galleryCount?: number;
   /** Tables ou requêtes en échec : "profiles", "suppressed_emails", "email_preferences", "history", "journey", "daily", "published", "departures". */
@@ -39,6 +40,10 @@ export function fakeDb(data: FakeDbData) {
       case "suppressed_emails": return { data: (data.suppressed ?? []).includes(String(eq("email"))) ? { id: "s" } : null, error: err("suppressed_emails") };
       case "email_preferences": return { data: (data.preferences ?? []).find(p => p.user_id === eq("user_id")) ?? null, error: err("email_preferences") };
       case "owner_departure_intents": return { data: (data.departures ?? []).filter(d => d.user_id === eq("user_id")), error: err("departures") };
+      case "draft_reminder_replies": {
+        if (has(t, "lt")) return { data: (data.replies ?? []).map(r => ({ sit_id: r.sit_id })), error: null };
+        return { data: (data.replies ?? []).find(r => r.sit_id === eq("sit_id")) ?? null, error: err("replies") };
+      }
       case "email_send_log": {
         const logs = data.logs ?? [];
         const pattern = String(arg(t, "ilike", "recipient_email")?.[1] ?? "").replace(/\\/g, "");

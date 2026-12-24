@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as eligibility from "../../../supabase/functions/_shared/draft-reminder-eligibility";
+import * as policy from "../../../supabase/functions/_shared/draft-reminder-policy";
 import * as missing from "../../../supabase/functions/_shared/sit-draft-missing";
 import * as sequenceRules from "../../../supabase/functions/_shared/owner-sequence-rules";
 import * as rel1Sweeps from "../../../supabase/functions/_shared/rel1-sweeps";
@@ -74,6 +75,7 @@ function load(name: string, db: ReturnType<typeof fakeDb>, send: (body: Row) => 
     require: (spec: string) => {
       if (spec.includes("supabase-js")) return { createClient: () => client };
       if (spec.includes("draft-reminder-eligibility")) return eligibility;
+      if (spec.includes("draft-reminder-policy")) return policy;
       if (spec.includes("sit-draft-missing")) return missing;
       if (spec.includes("require-admin")) return { requireAdminOrServiceRole: async () => null };
       if (spec.includes("cron-run-log")) return { withCronRunLog: (_n: string, h: typeof handler) => h, startCronRun: async () => ({ finish: vi.fn(), fail: vi.fn() }) };

@@ -110,8 +110,8 @@ describe("lectures groupées, sans adresse email", () => {
     const s = await loadDraftConversion(client, 30, NOW);
     expect(s.stock.active).toBe(150);
     for (const c of calls) expect(c.select).not.toMatch(/email/);
-    // journal + brouillons + 1 annonce relancée + 2 lots de 100 propriétaires x 2 tables
-    expect(calls.length).toBe(2 + 1 + 4);
+    // journal + brouillons + réponses + 1 annonce relancée + 2 lots de 100 propriétaires x 2 tables
+    expect(calls.length).toBe(3 + 1 + 4);
     expect(rpcCalls).toHaveLength(1);
   });
   it("une lecture en échec fait échouer tout le tableau, jamais des zéros", async () => {

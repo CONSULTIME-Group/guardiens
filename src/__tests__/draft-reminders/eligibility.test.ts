@@ -26,7 +26,10 @@ describe("admissibilité d'une relance de brouillon", () => {
   it("annonce supprimée : aucune relance", async () => {
     expect(await evaluateDraftReminder(fakeDb(baseData()).client, null, { now: NOW })).toEqual({ send: false, reason: "draft_no_longer_relevant" });
   });
-  it("brouillon de moins de 24 heures : attente", async () => {
+  it("brouillon de la veille au soir : rappelé le lendemain matin (BRO1)", async () => {
+    expect(await run(baseData(), draftRow({ created_at: new Date(NOW - 14 * 3600_000).toISOString() }))).toMatchObject({ send: true, stage: 1 });
+  });
+  it("brouillon de moins de 6 heures : attente", async () => {
     expect(await run(baseData(), draftRow({ created_at: new Date(NOW - 3600_000).toISOString() }))).toEqual({ send: false, reason: "too_recent" });
   });
   it("propriétaire ayant déjà publié une autre annonce", async () => {
@@ -56,7 +59,7 @@ describe("admissibilité d'une relance de brouillon", () => {
     const logs = [sentLog(20, `sit-draft-reminder-${SIT}`), sentLog(10, `stale-draft-manual-${SIT}-1793969626462`)];
     expect(await run(baseData({ logs }))).toEqual({ send: false, reason: "reminder_cap" });
   });
-  it("relance de moins de 7 jours : attente", async () => {
+  it("départ lointain, relance de moins de 7 jours : attente", async () => {
     expect(await run(baseData({ logs: [sentLog(3, `sit-draft-reminder-${SIT}`)] }))).toEqual({ send: false, reason: "reminder_spacing" });
   });
   it("propriétaire sans visite depuis 30 jours : pas de seconde relance", async () => {
@@ -72,7 +75,7 @@ describe("admissibilité d'une relance de brouillon", () => {
     const other = { template_name: "sit-draft-reminder", status: "sent", recipient_email: EMAIL, created_at: new Date(NOW - 3600_000).toISOString(), metadata: { idempotency_key: "sit-draft-reminder-other", sit_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc" } };
     expect(await run(baseData({ logs: [other] }))).toEqual({ send: false, reason: "already_sent_today" });
   });
-  it.each(["published", "profiles", "suppressed_emails", "email_preferences", "departures", "history", "daily"])(
+  it.each(["published", "replies", "profiles", "suppressed_emails", "email_preferences", "departures", "history", "daily"])(
     "lecture %s en échec : erreur, jamais un envoi (fail closed)", async (failing) => {
       await expect(run(baseData({ failing: [failing] }))).rejects.toThrow();
     });
@@ -92,7 +95,7 @@ describe("contrôle au moment réel de l'envoi", () => {
   it("deux autres relances parties : annulée", () => {
     expect(draftReminderSendTimeBlock([sentLog(20, "k1"), sentLog(10, "k2")], key, NOW)).toBe("reminder_cap");
   });
-  it("autre relance de moins de 7 jours (double clic admin, course entre chemins) : annulée", () => {
+  it("autre relance trop récente (double clic admin, course entre chemins) : annulée", () => {
     expect(draftReminderSendTimeBlock([sentLog(1, `stale-draft-manual-${SIT}-1`)], key, NOW)).toBe("reminder_spacing");
   });
   it("le drainage de sa propre clé reportée passe", () => {

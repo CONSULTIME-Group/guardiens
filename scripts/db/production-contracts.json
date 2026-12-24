@@ -3563,6 +3563,20 @@
       ]
     },
     {
+      "migration": "0261_bro1_rappel_brouillon.sql",
+      "description": "Lot BRO1 du 24/12/2026 : réponses au second rappel de brouillon, silence après le second rappel",
+      "checks": [
+        {
+          "name": "reponses_reservees",
+          "sql": "SELECT NOT has_function_privilege('anon','public.draft_reply_token(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.draft_reply_token(uuid)','EXECUTE') AND has_function_privilege('anon','public.draft_reminder_reply(text,text)','EXECUTE') AND NOT has_table_privilege('anon','public.draft_reminder_replies','SELECT') AND NOT has_table_privilege('authenticated','public.draft_reply_tokens','SELECT') AS ok"
+        },
+        {
+          "name": "silence_apres_rappels",
+          "sql": "SELECT position('bro1_reponses' IN pg_get_functiondef('public.detect_almost_ready_drafts()'::regprocedure)) > 0 AND position('bro1_reponses' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0260_out3_emails.sql",
       "description": "Lot OUT3 du 23/12/2026 : coupure d'une adresse sur trois retours en 30 jours, nouvel essai, adresse du profil qui suit le compte",
       "checks": [
