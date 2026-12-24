@@ -12,7 +12,7 @@ const files = (d: string): string[] => readdirSync(d).flatMap((n) => {
 });
 
 describe("SYS1 : messages système", () => {
-  beforeEach(() => h.rpc.mockReset());
+  beforeEach(() => { h.rpc.mockReset(); });
 
   it("le site n'écrit jamais un message système lui-même", () => {
     const bad = files("src").filter((f) => /is_system:\s*true/.test(readFileSync(f, "utf8")));
