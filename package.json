@@ -69,6 +69,7 @@
     "test:sql:bro1": "node scripts/test-bro1-rappel-brouillon.mjs",
     "test:sql:out4": "node scripts/test-out4-contenus.mjs",
     "test:sql:out5": "node scripts/test-out5-reglages.mjs",
+    "test:sql:rgpd3": "node scripts/test-rgpd3-emails.mjs",
     "test:sql:pil1": "node scripts/test-pil1-chiffres.mjs",
     "test:sql:err3": "node scripts/test-err3-erreurs.mjs",
     "test:sql:ann8": "node scripts/test-ann8-memoire-des-gestes.mjs",
