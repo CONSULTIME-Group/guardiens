@@ -45,12 +45,12 @@ Deno.serve(async (req) => {
     const { data: flag } = await service
       .from("feature_flags")
       .select("enabled")
-      .eq("key", "admin_signals_active")
+      .eq("key", "member_reminders_active")
       .maybeSingle();
     if (!flag?.enabled) {
       await run.finish("success", { skipped: "flag_off" });
       return new Response(
-        JSON.stringify({ skipped: "admin_signals_active is off" }),
+        JSON.stringify({ skipped: "member_reminders_active is off" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }

@@ -58,6 +58,14 @@
  *  Ahrefs et Semrush passent en visiteurs et reçoivent la page complète depuis
  *  le cache. Débogage : WORKER_DEBUG = '1' (PRERENDER_DEBUG reste lu).
  *
+ * ══ v11 (2026-12-24) : COPIES GARDÉES 24 HEURES, SI LEUR VERSION EST EN LIGNE ══
+ *
+ *  MESURE du 24/12/2026 (web_vital, téléphone, 75e centile) : attente du serveur de 430 ms
+ *  avant le rendu serveur, 1 233 ms après. Les copies expiraient au bout de 15 minutes : avec
+ *  le trafic du site, 6 visites de l'accueil sur 76 seulement en profitaient.
+ *  CORRIGÉ : 24 heures (1 heure pour annonces, profils, entraide, sorties), rafraîchies en
+ *  arrière-plan dès 5 minutes, avec contrôle du fichier d'entrée à l'origine.
+ *
  * ══ v8 (2026-12-20) : CACHE HTML DU RENDU SERVEUR, BASCULE DES ROBOTS ══
  *
  *  CONTEXTE : depuis le 20/12/2026 (vers 17 h 25), l'origine Lovable rend les
@@ -329,9 +337,9 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v10 (en ligne le 20/12/2026, version 0f3d8481 ; avant lui : v9, version 1dff4139). Variables : SSR_HTML_CACHE = 1. Retour arrière : version 1dff4139 ═══
+// ═══ CODE DÉPLOYÉ : v11 (en ligne le 24/12/2026, version ab1cd4ee ; avant lui : v10, version 0f3d8481). Variables : SSR_HTML_CACHE = 1. Retour arrière : version 0f3d8481 ═══
 /**
- * guardiens-prerender, v10 (20/12/2026)
+ * guardiens-prerender, v11 (24/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
  *
  * Historique détaillé, mesures et audits : dépôt Lovable, cloudflare-worker-prerender.js.
@@ -342,9 +350,10 @@
  *  1. Un robot reçoit l'adresse canonique (sans paramètre ni barre finale) et la variante
  *     ordinateur : un paramètre ne crée pas de page en double.
  *  2. Un robot sur un écran privé (NEVER_PRERENDER_PREFIXES) reçoit x-robots-tag noindex.
- *  3. Le HTML entre dans le cache edge pour 15 minutes au plus (fraîcheur 5 minutes), une
- *     entrée par adresse et par variante, et seulement s'il est complet (règles de l'origine,
- *     src/lib/ssr/htmlCache.server.ts). Aucune purge n'existe : la durée bornée en tient lieu.
+ *  3. Le HTML entre dans le cache edge pour 24 heures au plus (1 heure pour les annonces, les
+ *     profils, l'entraide et les sorties ; fraîcheur 5 minutes), une entrée par adresse et par
+ *     variante, et seulement s'il est complet (src/lib/ssr/htmlCache.server.ts). Passé 5 minutes,
+ *     une copie n'est servie que si son fichier d'entrée existe encore à l'origine (v11).
  *  4. Les fichiers à empreinte (/assets/, /lovable-uploads/) sont gardés un an.
  *  4 bis. Polices et images publiques sans empreinte : un jour au plus (edge et navigateur),
  *     seulement un 200 de type image ou police. Sitemap : une heure, seulement s'il est valide.
@@ -787,8 +796,16 @@ const SSR_TRACKING_PARAM = /^(?:utm_[a-z]+|fbclid|gclid|msclkid|ref)$/i;
 const SSR_CRAWLER_RE =
   /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|whatsapp\/|telegrambot|prerender|bingpreview|linkedinbot|embedly|quora link|pinterestbot|pinterest\/0|vkshare|yandex|baidu|duckduck|applebot|gptbot|claude|perplexity|anthropic|ccbot|bytespider|amazonbot|mistral|google-inspectiontool|googleother/i;
 const HTML_FRESH_MS = 5 * 60 * 1000;
+// v11 : une copie dont la version est toujours en ligne sert bien au-delà de 15 minutes.
+// Annonces, profils, entraide et sorties changent dans la journée : 1 heure. Le reste : 24 heures.
 const HTML_KEEP_S = 15 * 60;
+const HTML_KEEP_LIVE_S = 60 * 60;
+const HTML_KEEP_DAY_S = 24 * 60 * 60;
+const HTML_LIVE_FAMILIES = /^\/(?:annonces|gardiens|petites-missions|sorties|projets)(?:\/|$)/;
 const HTML_STORED_AT = 'x-guardiens-html-stored-at';
+const HTML_ENTRY = 'x-guardiens-html-entry';
+const HTML_ENTRY_RE = /<script\b[^>]*\bsrc="(\/assets\/[A-Za-z0-9_.-]+\.js)"/;
+const ENTRY_CHECK_TIMEOUT_MS = 1500;
 
 function ssrMobile(request) {
   const ua = request.headers.get('user-agent') || '';
@@ -840,11 +857,18 @@ function isStorableHtml(response, variant) {
   );
 }
 
-/** Copie stockée : l'API de cache refuse une réponse « private, no-cache ». */
-function toStored(response) {
-  const out = new Response(response.body, response);
-  out.headers.set('cache-control', `public, max-age=${HTML_KEEP_S}`);
+/**
+ * Copie stockée : l'API de cache refuse une réponse « private, no-cache ». Le nom du fichier
+ * d'entrée est noté avec elle ; sans lui, la copie garde l'ancienne durée de 15 minutes.
+ */
+async function toStored(response, path) {
+  const html = await response.text();
+  const entry = (html.match(HTML_ENTRY_RE) || [])[1];
+  const keep = !entry ? HTML_KEEP_S : HTML_LIVE_FAMILIES.test(path) ? HTML_KEEP_LIVE_S : HTML_KEEP_DAY_S;
+  const out = new Response(html, { status: response.status, headers: response.headers });
+  out.headers.set('cache-control', `public, max-age=${keep}`);
   out.headers.set(HTML_STORED_AT, String(Date.now()));
+  if (entry) out.headers.set(HTML_ENTRY, entry);
   out.headers.delete('content-length');
   out.headers.delete('set-cookie');
   // Copie gardée en clair : avec « content-encoding » conservé, le cache rend
@@ -854,6 +878,28 @@ function toStored(response) {
   return out;
 }
 
+/**
+ * La version de cette copie est-elle toujours en ligne ? Une publication Lovable retire les
+ * fichiers de la version précédente (constat du 24/12/2026 : 404 à l'origine) : une copie qui
+ * les cite s'afficherait avec des boutons sans effet. La question va à l'origine, jamais au
+ * cache des fichiers, qui garde un an des morceaux d'anciennes versions.
+ */
+async function entryIsLive(cached) {
+  const entry = cached.headers.get(HTML_ENTRY);
+  if (!entry) return true; // copie courte, 15 minutes au plus
+  try {
+    const r = await fetch(`https://${LOVABLE_ORIGIN_HOST}${entry}`, {
+      method: 'HEAD',
+      redirect: 'manual',
+      headers: { 'x-forwarded-host': CANONICAL_ORIGIN, 'x-forwarded-proto': 'https', 'x-lovable-skip-redirect': '1' },
+      signal: AbortSignal.timeout(ENTRY_CHECK_TIMEOUT_MS),
+    });
+    return r.status === 200;
+  } catch (_e) {
+    return false;
+  }
+}
+
 /** Réponse au navigateur : jamais gardée hors du Worker. */
 function toClient(response, state) {
   const out = new Response(NO_BODY_STATUSES.has(response.status) ? null : response.body, response);
@@ -861,6 +907,7 @@ function toClient(response, state) {
     out.headers.set('cache-control', 'private, no-cache');
   }
   out.headers.delete(HTML_STORED_AT);
+  out.headers.delete(HTML_ENTRY);
   out.headers.set('x-guardiens-html', state);
   // Cookie technique de l'hébergement (domaine lovable.app) : inutile au navigateur.
   const cookies = setCookies(out.headers);
@@ -880,6 +927,8 @@ async function serveSsrHtml(request, urlObj, ctx, cache) {
   if (!slot || !cache) return toClient(await fetchOrigin(request), 'bypass');
   const canWait = Boolean(ctx && typeof ctx.waitUntil === 'function');
   const forced = forcedReload(request);
+  const path = canonicalPath(urlObj.pathname);
+  const keep = async (r) => cache.put(slot.key, await toStored(r, path));
 
   if (!forced) {
     let cached;
@@ -891,13 +940,13 @@ async function serveSsrHtml(request, urlObj, ctx, cache) {
     if (cached) {
       const age = Date.now() - Number(cached.headers.get(HTML_STORED_AT) || 0);
       if (age < HTML_FRESH_MS) return toClient(cached, 'hit');
-      if (canWait) {
+      if (canWait && (await entryIsLive(cached))) {
         // Rafraîchissement en arrière-plan, sans cookie ni en-tête conditionnel.
         const headers = new Headers(request.headers);
         for (const h of ['cookie', 'authorization', 'if-none-match', 'if-modified-since', 'cache-control', 'pragma']) headers.delete(h);
         ctx.waitUntil(
           fetchOrigin(new Request(request.url, { method: 'GET', headers }))
-            .then((fresh) => (isStorableHtml(fresh, slot.variant) ? cache.put(slot.key, toStored(fresh)) : null))
+            .then((fresh) => (isStorableHtml(fresh, slot.variant) ? keep(fresh) : null))
             .catch(() => {}),
         );
         return toClient(cached, 'stale');
@@ -908,7 +957,7 @@ async function serveSsrHtml(request, urlObj, ctx, cache) {
   const response = await fetchOrigin(request);
   if (isStorableHtml(response, slot.variant)) {
     const forClient = response.clone();
-    const put = cache.put(slot.key, toStored(response)).catch(() => {});
+    const put = keep(response).catch(() => {});
     if (canWait) ctx.waitUntil(put);
     return toClient(forClient, forced ? 'forced' : 'miss');
   }
@@ -979,7 +1028,7 @@ const guardiensWorker = {
     const diag = (status) =>
       debug
         ? {
-            'X-Worker-Version': 'guardiens-prerender-v10',
+            'X-Worker-Version': 'guardiens-prerender-v11',
             'X-Worker-Status': status,
             'X-Worker-Bot': String(isBot),
             'X-Worker-UA': ua || '(empty)',

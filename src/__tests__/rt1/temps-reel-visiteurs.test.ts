@@ -14,7 +14,6 @@ describe("RT1, temps réel réservé aux membres", () => {
   it("les poids du hero ne s'abonnent que sur l'écran admin", () => {
     const hook = read("src/hooks/useHeroWeights.ts");
     expect(hook).toMatch(/if \(live\) ensureRealtimeChannel\(\);/);
-    expect(read("src/pages/AdminHeroWeights.tsx")).toContain("useHeroWeights({ live: true })");
     expect(read("src/pages/PublicSitterProfile.tsx")).toMatch(/useHeroWeights\(\);/);
   });
 

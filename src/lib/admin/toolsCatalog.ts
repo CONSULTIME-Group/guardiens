@@ -112,15 +112,15 @@ export const TOOL_GROUPS: ToolGroup[] = [
   {
     title: "Réglages et technique",
     lines: [
-      { links: [{ to: "/admin/settings", label: "Paramètres" }], state: () => "alertes de l'équipe, options du site", words: "réglages" },
-      { links: [{ to: "/admin/diagnostics", label: "Vitesse et version en ligne" }], state: () => "mesures réelles, outils de mise en ligne", words: "diagnostic performance" },
-      { links: [{ to: "/admin/affinity", label: "Score d'affinité" }], state: () => "où il s'affiche, comment il se répartit", words: "matching" },
+      { links: [{ to: "/admin/settings", label: "Réglages" }], state: () => "ce qui est allumé, ce qui est éteint", words: "paramètres options interrupteur alertes rappels" },
+      { links: [{ to: "/admin/diagnostics", label: "Vitesse" }], state: () => "ce que ressentent les visiteurs", words: "diagnostic performance version en ligne publication" },
+      { links: [{ to: "/admin/affinity", label: "Score d'affinité" }], state: () => "quand il s'affiche, et ses deux seuils", words: "matching" },
       {
-        links: [{ to: "/admin/messages", label: "Statistiques de la messagerie" }],
+        links: [{ to: "/admin/messages", label: "Messagerie" }],
         state: (x) => (x.talks.started > 0 ? `${Math.round((x.talks.answered / x.talks.started) * 100)} % avec réponse, sur 30 jours` : "aucune conversation sur 30 jours"),
-        words: "messages réponses",
+        words: "messages réponses statistiques conversations",
       },
-      { links: [{ to: "/admin/audit", label: "Journal d'audit" }], state: () => "les gestes de l'équipe", words: "historique" },
+      { links: [{ to: "/admin/audit", label: "Journal" }], state: () => "les gestes de l'équipe, jour par jour", words: "historique audit" },
       ...(PRICING_IS_ACTIVE ? [{ links: [{ to: "/admin/subscriptions", label: "Abonnements" }], state: () => "membres abonnés", words: "paiement stripe" }] : []),
     ],
   },
@@ -162,10 +162,7 @@ export const isContentPath = (pathname: string): boolean => CONTENT_PAGES.some((
 /** Pages rares : trouvées par la recherche, sans ligne à l'écran. */
 export const RARE_TOOLS: (ToolLink & { words?: string })[] = [
   { to: "/admin/legal", label: "Pages légales", words: "cgu cgs confidentialité mentions" },
-  { to: "/admin/build-info", label: "Version en ligne", words: "publication" },
-  { to: "/admin/prerender", label: "Instantanés des pages", words: "robots google" },
   { to: "/admin/analysis-requests", label: "Demandes d'analyse" },
-  { to: "/admin/hero-weights", label: "Poids des hero", words: "photo accueil" },
 ];
 
 export const toolLinks = (): ToolLink[] => [...TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links), ...CHECK_PAGES, ...EMAIL_PAGES, ...CONTENT_PAGES, ...RARE_TOOLS];

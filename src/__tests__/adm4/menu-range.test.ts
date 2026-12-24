@@ -43,7 +43,7 @@ describe("Menu rangé", () => {
   it("chaque entrée de l'ancien menu reste dans le menu ou la page Outils, une seule fois, sauf les onglets", () => {
     const all = [...daily, ...tools].map((i) => i.to);
     expect(OLD_MENU).toHaveLength(38);
-    const removed = ["/admin/small-missions?tab=projets", "/admin/pilotage-entraide"];
+    const removed = ["/admin/small-missions?tab=projets", "/admin/pilotage-entraide", "/admin/hero-weights"]; // OUT5 : poids des hero, page retirée
     for (const to of OLD_MENU.filter((x) => !removed.includes(x))) expect(all.filter((x) => x === to), to).toHaveLength(1);
     for (const to of removed) expect(all, to).not.toContain(to);
     expect(daily).toHaveLength(11);

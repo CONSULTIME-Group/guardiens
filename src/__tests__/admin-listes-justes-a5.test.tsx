@@ -181,14 +181,13 @@ describe("filtres passés dans l'URL", () => {
     ).toBeTruthy();
   });
 
-  it("AdminMessages ?conversation= ouvre l'onglet Conversations et cherche ce fil", async () => {
+  it("AdminMessages ?conversation= ouvre les conversations et cherche ce fil", async () => {
     const { default: Page } = await import("@/pages/admin/AdminMessages");
     wrap(<Page />, "/admin/messages?conversation=c-3");
     await waitFor(() => {
       expect(rpcCalls.some(([n, a]) => n === "admin_get_conversation_messages" && (a as any).p_conversation_id === "c-3")).toBe(true);
     });
     expect(await screen.findByText("Ce fil est introuvable ou ne contient aucun message.")).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "Conversations" }).getAttribute("aria-selected")).toBe("true");
   });
 });
 

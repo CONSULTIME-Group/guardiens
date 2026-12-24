@@ -1,13 +1,12 @@
 /**
  * Lot ADM6 : encart « État du site » en tête de la vue d'ensemble. Six
- * voyants (tâches, emails, IA, SEO, erreurs, audience). Lot ADM14 : lus dans
+ * voyants (tâches, emails, IA, vitesse, erreurs, audience). Lot ADM14 : lus dans
  * la liste de travail (admin_work_list), chaque voyant est touchable et mène
  * à sa page ; la phrase d'un voyant rouge est la ligne de la liste.
  */
 import { Link } from "@/lib/router-compat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWorkList } from "@/hooks/useWorkList";
-import { PrerenderResumeLine } from "./PrerenderResumeLine";
 
 export interface SiteHealthCheck {
   key: string;
@@ -59,7 +58,6 @@ export function SiteHealthStrip() {
   }
 
   const alerts = data.filter((c) => c.state === "alert");
-  const seoAlert = alerts.some((c) => c.key === "seo");
 
   return (
     <section aria-label="État du site" data-testid="site-health" className="rounded-lg border border-border bg-card p-3">
@@ -97,7 +95,6 @@ export function SiteHealthStrip() {
           <p className="text-sm text-foreground">
             {alerts.length > 1 ? "Le détail de ces voyants ouvre la liste ci-dessous." : "Le détail de ce voyant ouvre la liste ci-dessous."}
           </p>
-          {seoAlert && <PrerenderResumeLine />}
         </div>
       )}
     </section>

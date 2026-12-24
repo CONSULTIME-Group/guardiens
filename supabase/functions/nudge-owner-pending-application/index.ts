@@ -8,7 +8,7 @@
  *  - manual (body { application_id, admin_id }) : appelé depuis l'admin pour
  *    envoyer une relance manuelle. Bypass la dédup cron (message_id distinct).
  *
- * Respecte : feature flag admin_signals_active et suppressed_emails.
+ * Respecte : feature flag member_reminders_active et suppressed_emails.
  * Le filtrage par categorie est centralise dans send-transactional-email,
  * qui laisse toujours passer les templates transactionnels.
  */
@@ -327,11 +327,11 @@ Deno.serve(async (req) => {
     const { data: flag } = await serviceClient
       .from("feature_flags")
       .select("enabled")
-      .eq("key", "admin_signals_active")
+      .eq("key", "member_reminders_active")
       .maybeSingle();
     if (!flag?.enabled) {
       return new Response(
-        JSON.stringify({ skipped: "admin_signals_active is off" }),
+        JSON.stringify({ skipped: "member_reminders_active is off" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }

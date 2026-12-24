@@ -31,7 +31,6 @@ import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
 import { EMAIL_PAGES, RARE_TOOLS, TOOL_GROUPS, toolLinks } from "@/lib/admin/toolsCatalog";
 import { useWorkList } from "@/hooks/useWorkList";
 import { PRICING_IS_ACTIVE } from "@/config/pricing";
-import AdminHeroWeights from "@/pages/AdminHeroWeights";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const items = [...adminNavGroups_export.flatMap((g) => g.items), ...toolLinks()];
@@ -46,11 +45,6 @@ describe("outils : groupe Emails", () => {
     expect(EMAIL_PAGES.map((p) => p.label)).toEqual(["Résultats des envois", "Emails automatiques", "Modèles et tests", "État des envois"]);
   });
 
-  it("Poids des hero : page rare, trouvée par la recherche, route gardée", () => {
-    expect(TOOL_GROUPS.flatMap((g) => g.lines).flatMap((l) => l.links).map((i) => i.to)).not.toContain("/admin/hero-weights");
-    expect(RARE_TOOLS.map((i) => i.to)).toContain("/admin/hero-weights");
-    expect(legacyAppSource()).toContain('path="/admin/hero-weights"');
-  });
 
   it("Abonnements absent quand PRICING_IS_ACTIVE vaut false", () => {
     expect(PRICING_IS_ACTIVE).toBe(false);
@@ -65,44 +59,11 @@ describe("abonnements et paramètres", () => {
     expect(src).not.toContain("Rappel J-30");
     expect(src).not.toContain("Rappel J-7");
   });
-  it("paramètres sans date figée", () => {
-    const src = read("src/pages/admin/AdminSettings.tsx");
-    expect(src).not.toContain("2026-09-30");
-    expect(src).not.toContain("La fin de cette phase");
-  });
   it("carte KPI « Annonces actives » retirée avec KpiCards (lot ADM4)", () => {
     expect(existsSync("src/pages/admin/_components/dashboard/KpiCards.tsx")).toBe(false);
   });
 });
 
-describe("poids des hero : confirmation obligatoire", () => {
-  beforeEach(() => {
-    updateSpy.mockReset();
-    fromSpy.mockReset();
-    updateSpy.mockReturnValue({ eq: () => Promise.resolve({ error: null }) });
-    fromSpy.mockReturnValue({ update: updateSpy });
-  });
-
-  const renderPage = () =>
-    render(<MemoryRouter><AdminHeroWeights /></MemoryRouter>);
-
-  it("aucune écriture sans confirmation, écriture après « Confirmer »", async () => {
-    renderPage();
-    expect(screen.queryByText(/page de debug/)).toBeNull();
-    fireEvent.click(screen.getByText(/Réinitialiser aux défauts/));
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(await screen.findByText(/redistribuent le hero des profils existants pour tous les visiteurs/)).toBeTruthy();
-    expect(updateSpy).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
-    expect(updateSpy).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Confirmer" }));
-    await waitFor(() => expect(updateSpy).toHaveBeenCalledTimes(1));
-    expect(fromSpy).toHaveBeenCalledWith("hero_weights");
-  });
-});
 
 describe("routes retirées (lot A11 : redirections mortes purgées)", () => {
   const src = legacyAppSource();

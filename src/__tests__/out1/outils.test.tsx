@@ -42,7 +42,7 @@ describe("état des outils", () => {
   it("accords, mois et parts", () => {
     expect(line("Préparer un envoi").state(x)).toBe("6 campagnes en pause depuis juillet");
     expect(sinceMonth("2025-07-12T10:00:00Z", new Date("2026-12-23T10:00:00Z"))).toBe("depuis juillet 2025");
-    expect(line("Statistiques de la messagerie").state(x)).toBe("46 % avec réponse, sur 30 jours");
+    expect(line("Messagerie").state(x)).toBe("46 % avec réponse, sur 30 jours");
     expect(TOOL_GROUPS[1].intro!(x)).toMatch(/^2\s836 envoyés en 7 jours, 1 échec$/);
     expect(line("Contrôles des membres").state(normalizeToolsSummary(null))).toBe("tout est à jour");
   });

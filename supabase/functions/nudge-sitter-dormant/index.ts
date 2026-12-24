@@ -11,7 +11,7 @@
  * passage, priorité à l'annonce ouverte la plus proche puis à la dernière
  * visite. Le reste attend le passage suivant, ce report est un état normal.
  *
- * Respecte : feature flag admin_signals_active, suppressed_emails,
+ * Respecte : feature flag member_reminders_active, suppressed_emails,
  * email_preferences.product_emails.
  */
 
@@ -107,11 +107,11 @@ Deno.serve(async (req) => {
     const { data: flag } = await service
       .from("feature_flags")
       .select("enabled")
-      .eq("key", "admin_signals_active")
+      .eq("key", "member_reminders_active")
       .maybeSingle();
     if (!flag?.enabled) {
       return new Response(
-        JSON.stringify({ skipped: "admin_signals_active is off" }),
+        JSON.stringify({ skipped: "member_reminders_active is off" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }

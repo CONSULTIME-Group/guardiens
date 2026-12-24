@@ -82,22 +82,18 @@ describe("A11b, fonctions de libellé", () => {
 
 describe("A11b, rendu sans snake_case sur données simulées", () => {
   it("Affinité", async () => {
-    tables.analytics_events = [
-      { metadata: { context: "sitter_dashboard", displayed: false, hidden_reason: "no_hard_criterion" } },
-      { metadata: { context: "owner_dashboard", displayed: false, hidden_reason: "sitter_children_not_accepted" } },
-    ];
-    const { AffinityPilotCard } = await import("@/pages/admin/_components/dashboard/AffinityPilotCard");
-    const { container } = wrap(<AffinityPilotCard />);
-    await waitFor(() => expect(container.textContent).toMatch(/Enfants non acceptés/));
+    rpcs.admin_affinity_overview = { shown: 4, reasons: { no_hard_criterion: 3, sitter_children_not_accepted: 1 }, scores: {}, min_criteria: 2, min_score: 35 };
+    const Page = (await import("@/pages/admin/AdminAffinity")).default;
+    const { container } = wrap(<Page />);
+    await waitFor(() => expect(container.textContent).toMatch(/Une incompatibilité est déclarée/));
     expect(container.textContent).not.toMatch(SNAKE);
   });
 
   it("Messagerie", async () => {
-    rpcs.admin_message_stats = { total_human: 3, total_system: 0, conversations_active: 1, conversations_total: 2, conversations_started_period: 1, conversations_with_reply: 1, reply_rate: 50, active_days: 1, avg_per_active_day: 1, last_message_at: null, by_context: { mission_help: 2, helper_inquiry: 1 }, daily: [] };
-    rpcs.admin_top_message_users = [];
+    rpcs.admin_messaging_overview = { started: 3, answered: 2, median_hours: 21, team: { started: 1, answered: 0 }, kinds: { entraide: { started: 3, answered: 2 } }, candidates: [], contacts: [] };
     const AdminMessages = (await import("@/pages/admin/AdminMessages")).default;
     const { container } = wrap(<AdminMessages />);
-    await waitFor(() => expect(container.textContent).toMatch(/Question à un membre entraide/));
+    await waitFor(() => expect(container.textContent).toMatch(/67 %/));
     expect(container.textContent).not.toMatch(SNAKE);
   });
 
@@ -115,11 +111,10 @@ describe("A11b, rendu sans snake_case sur données simulées", () => {
   });
 
   it("Journal d'audit", async () => {
-    tables.admin_action_logs = [
-      { id: "1", admin_id: "admin", action: "gdpr_account_erasure", target_type: "profiles_bulk", target_id: null, note: null, metadata: {}, created_at: "2026-09-01T10:00:00Z" },
-      { id: "2", admin_id: "admin", action: "hide_duplicate_mission", target_type: "small_mission", target_id: null, note: null, metadata: {}, created_at: "2026-09-01T10:00:00Z" },
-    ];
-    tables.profiles = [{ id: "admin", first_name: "Jérémie", last_name: "M", email: "j@x.fr" }];
+    rpcs.admin_journal = { last_90_days: 2, total: 2, rows: [
+      { id: "1", admin: "Jérémie", action: "gdpr_account_erasure", target_type: "profiles_bulk", target_id: null, note: null, name: null, created_at: "2026-09-01T10:00:00Z" },
+      { id: "2", admin: "Jérémie", action: "hide_duplicate_mission", target_type: "small_mission", target_id: null, note: null, name: null, created_at: "2026-09-01T10:00:00Z" },
+    ] };
     const Page = (await import("@/pages/admin/AdminAudit")).default;
     const { container } = wrap(<Page />);
     await waitFor(() => expect(container.textContent).toMatch(/Effacement de compte/), { timeout: 8000 });
