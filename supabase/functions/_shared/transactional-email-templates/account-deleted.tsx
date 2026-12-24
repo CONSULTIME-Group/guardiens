@@ -28,8 +28,8 @@ const AccountDeletedEmail = ({ firstName }: Props) => (
           d'entraide.
         </Text>
         <Text style={text}>
-          Votre adresse email a également été ajoutée à notre liste de blocage, afin de ne
-          plus recevoir aucun message de notre part.
+          Votre adresse email est gardée à part pendant un an, comme preuve de votre demande
+          et pour arrêter tous nos envois. Elle est ensuite effacée automatiquement.
         </Text>
         <Text style={text}>
           Certaines données peuvent être conservées de façon limitée lorsque la loi l'exige

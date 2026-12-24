@@ -1354,7 +1354,7 @@ const DangerSection = ({ user, activeCommitmentsCount, onRequestDelete }: any) =
         <h2 className="font-heading text-lg font-semibold text-destructive">Supprimer mon compte</h2>
       </div>
       <p className="text-sm text-foreground/80 mb-4">
-        La suppression de votre compte est <strong>immédiate et irréversible</strong>. Vos données personnelles sont effacées sur-le-champ.
+        La suppression de votre compte est <strong>immédiate et irréversible</strong>. Vos données personnelles sont effacées sur-le-champ. Votre adresse email est gardée à part pendant un an, comme preuve de votre demande, puis effacée.
       </p>
 
       {activeCommitmentsCount !== null && activeCommitmentsCount > 0 && (
