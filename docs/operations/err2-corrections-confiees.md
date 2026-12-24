@@ -5,7 +5,7 @@ Le bouton « Confier à Claude » de /admin/errors pose `fix_requested_at` sur l
 ## Ce que fait la tâche
 1. Lit les demandes en attente : `fix_requested_at` renseigné, `resolved_at` vide, et `fix_attempted_at` vide ou antérieur à la demande. Aucune demande : fin immédiate, rien n'est écrit.
 2. Clone CONSULTIME-Group/guardiens, lit AGENTS.md, diagnostique chaque dossier (code, base en lecture seule).
-3. Regroupe les correctifs sur une branche `lot-errfix-AAAAMMJJ`, avec tests de verrou dans `src/__tests__/errfix/`, `tsc -b` vert, entrée AGENTS.md, puis ouvre une PR vers `main`.
+3. Regroupe les correctifs sur une branche `lot-errfix-AAAAMMJJ`, avec tests de verrou dans `src/__tests__/errfix/`, `tsc -b` vert, entrée en tête du fichier du mois dans `docs/decisions/`, puis ouvre une PR vers `main`.
 4. Écrit pour chaque dossier traité `fix_attempted_at`, `fix_pr_url` (ou rien si aucun correctif) et la cause dans `admin_notes`.
 
 ## Ce qu'elle ne fait jamais
