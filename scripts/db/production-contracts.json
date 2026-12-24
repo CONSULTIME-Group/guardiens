@@ -3577,6 +3577,24 @@
       ]
     },
     {
+      "migration": "0179_out4_contenus_versions_et_alertes.sql",
+      "description": "Copie de registre de 0262_out4_contenus.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "versions_gardees",
+          "sql": "SELECT (SELECT count(*) FROM pg_trigger WHERE tgname='out4_keep_version' AND NOT tgisinternal) = 6 AND NOT has_table_privilege('authenticated','public.content_versions','SELECT') AND NOT has_function_privilege('anon','public.admin_restore_content_version(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "page_contenus",
+          "sql": "SELECT position('out4_contenus' IN pg_get_functiondef('public.content_pages()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.content_pages()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_contents_board()','EXECUTE') AND has_function_privilege('authenticated','public.admin_contents_board()','EXECUTE') AS ok"
+        },
+        {
+          "name": "alerte_juste",
+          "sql": "SELECT position('out4_alerte_juste' IN pg_get_functiondef('public.detect_content_defects(text)'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='out4_skip_moot') AND NOT EXISTS (SELECT 1 FROM public.v_detector_selftest WHERE verdict='FAIL') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0261_bro1_rappel_brouillon.sql",
       "description": "Lot BRO1 du 24/12/2026 : réponses au second rappel de brouillon, silence après le second rappel",
       "checks": [
