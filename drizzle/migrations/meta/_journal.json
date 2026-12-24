@@ -1261,6 +1261,13 @@
       "when": 1798078350608,
       "tag": "0179_out4_contenus_versions_et_alertes",
       "breakpoints": true
+    },
+    {
+      "idx": 180,
+      "version": "7",
+      "when": 1798096455930,
+      "tag": "0180_out5_reglages",
+      "breakpoints": true
     }
   ]
 }

@@ -14199,6 +14199,10 @@ export type Database = {
         }[]
       }
       admin_accept_content_alert: { Args: { p_id: number }; Returns: undefined }
+      admin_affinity_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_alert_enqueue: {
         Args: {
           p_action: string
@@ -14573,6 +14577,10 @@ export type Database = {
       }
       admin_get_user_email: { Args: { p_user_id: string }; Returns: string }
       admin_human_queues: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_journal: {
+        Args: { p_limit?: number; p_search?: string }
+        Returns: Json
+      }
       admin_landing_outcomes: {
         Args: { p_channel: string; p_from: string; p_to: string }
         Returns: Json
@@ -14671,6 +14679,10 @@ export type Database = {
       admin_member_survey_results: { Args: { p_survey: string }; Returns: Json }
       admin_menu_badges: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_message_stats: { Args: { _since?: string }; Returns: Json }
+      admin_messaging_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_missions_follow: {
         Args: { p_mission_ids: string[] }
         Returns: {
@@ -14762,6 +14774,15 @@ export type Database = {
         Args: { p_on: boolean; p_sit: string }
         Returns: boolean
       }
+      admin_set_setting: {
+        Args: {
+          p_enabled?: boolean
+          p_key: string
+          p_note?: string
+          p_value?: number
+        }
+        Returns: undefined
+      }
       admin_signal_is_expected_noise: {
         Args: { p_metadata: Json; p_type: string }
         Returns: boolean
@@ -14802,6 +14823,7 @@ export type Database = {
         Args: { p_days: number; p_ids: string[] }
         Returns: number
       }
+      admin_speed_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_survey_rows: { Args: { p_survey: string }; Returns: Json }
       admin_tools_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_top_message_users: {
@@ -16216,6 +16238,17 @@ export type Database = {
       }
       member_survey_context: { Args: { p_survey: string }; Returns: Json }
       member_survey_is_open: { Args: { p_survey: string }; Returns: boolean }
+      message_openings: {
+        Args: { p_since: string }
+        Returns: {
+          answered_at: string
+          conversation_id: string
+          kind: string
+          opened_at: string
+          opened_by: string
+          team: boolean
+        }[]
+      }
       mission_audience: {
         Args: {
           p_category: string
