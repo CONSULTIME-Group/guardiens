@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   flag: true, hidden: false, admin: false, draft: null as Record<string, unknown> | null, photos: [] as unknown[],
-  rpc: [] as Array<[string, unknown]>, writes: [] as Array<Record<string, unknown>>, toast: vi.fn(),
+  rpc: [] as Array<[string, unknown]>, writes: [] as Array<Record<string, unknown>>, inserts: 0, slow: 0, gone: false, toast: vi.fn(),
 }));
 const USER = vi.hoisted(() => ({ id: "11111111-1111-4111-8111-111111111111", role: "owner" }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: USER, refreshProfile: vi.fn(), switchRole: vi.fn(), activeRole: "owner" }) }));
@@ -17,8 +17,10 @@ vi.mock("@/hooks/useAlmaHidden", () => ({ useAlmaHidden: () => ({ hidden: h.hidd
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: h.toast }), toast: h.toast }));
 vi.mock("@/integrations/supabase/client", () => {
   const from = (table: string) => {
-    let single = false; let write: Record<string, unknown> | null = null; const eqs: Record<string, unknown> = {};
+    let single = false; let write: Record<string, unknown> | null = null; let op = ""; const eqs: Record<string, unknown> = {};
     const result = () => {
+      if (write && h.gone) return { data: single ? null : [], error: null };
+      if (table === "sits" && !write && single && h.gone && !eqs.status) return { data: { id: "d1", status: "published" }, error: null };
       if (write) { h.writes.push(write); return { data: single ? { id: "d1", updated_at: "2026-12-25T10:00:00Z" } : [{ id: "d1", updated_at: "2026-12-25T10:00:00Z" }], error: null }; }
       if (table === "profiles") return { data: { profile_completion: 60, city: "Lyon", first_name: "Camille", postal_code: "69005", country: "FR", latitude: 45, longitude: 4, created_at: "2026-10-01T00:00:00Z" }, error: null };
       if (table === "properties") return { data: { id: "p1", type: "apartment", photos: h.photos }, error: null };
@@ -28,9 +30,9 @@ vi.mock("@/integrations/supabase/client", () => {
     const c: Record<string, unknown> = {};
     for (const m of ["select", "in", "is", "not", "gte", "lte", "order", "limit", "or", "neq"]) c[m] = () => c;
     c.eq = (k: string, v: unknown) => { eqs[k] = v; return c; };
-    c.insert = c.update = c.upsert = (v: Record<string, unknown>) => { write = v; return c; };
+    for (const m of ["insert", "update", "upsert"]) c[m] = (v: Record<string, unknown>) => { write = v; op = m; if (m === "insert" && table === "sits") h.inserts += 1; return c; };
     c.single = c.maybeSingle = () => { single = true; return c; };
-    c.then = (ok: (v: unknown) => unknown) => Promise.resolve(result()).then(ok);
+    c.then = (ok: (v: unknown) => unknown) => new Promise((r) => setTimeout(r, op === "insert" ? h.slow : 0)).then(result).then(ok);
     return c;
   };
   return { supabase: {
@@ -52,7 +54,7 @@ const draft = (o: Record<string, unknown> = {}) => ({
 });
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-25T17:00:00+01:00"));
-  Object.assign(h, { flag: true, hidden: false, admin: false, draft: null, photos: [], rpc: [], writes: [] }); h.toast.mockClear(); localStorage.clear(); sessionStorage.clear();
+  Object.assign(h, { flag: true, hidden: false, admin: false, draft: null, photos: [], rpc: [], writes: [], inserts: 0, slow: 0, gone: false }); h.toast.mockClear(); localStorage.clear(); sessionStorage.clear();
 });
 afterEach(() => { vi.useRealTimers(); });
 const h1 = async (name: string) => screen.findByRole("heading", { level: 1, name }, { timeout: 8000 });
@@ -84,6 +86,28 @@ describe("ALP1 : /sits/create", () => {
     open("resume=d1");
     await h1("Relisez, puis publiez");
     expect(screen.getByRole("button", { name: "Publier mon annonce" })).toBeEnabled();
+  });
+  it("réseau lent : l'enregistrement automatique et la réponse n'ouvrent qu'une annonce", async () => {
+    h.slow = 2500;
+    open("");
+    await h1("Quand partez-vous\u00a0?");
+    await new Promise((r) => setTimeout(r, 400));
+    fireEvent.click(screen.getByRole("button", { name: "mercredi 30 décembre 2026" })); // l'enregistrement automatique part 1,5 s plus tard
+    fireEvent.click(screen.getByRole("button", { name: "Je ne les connais pas encore" }));
+    fireEvent.click(screen.getByRole("button", { name: "C'est entendu" }));
+    await h1("C'est noté, à vendredi 8 janvier");
+    await new Promise((r) => setTimeout(r, 500));
+    expect(h.inserts).toBe(1);
+  }, 15000);
+  it("annonce publiée depuis un autre appareil : elle le dit, au lieu d'annoncer un enregistrement", async () => {
+    h.draft = draft();
+    open("resume=d1");
+    await h1("Quand partez-vous\u00a0?");
+    h.gone = true;
+    fireEvent.click(screen.getByRole("button", { name: "Je ne les connais pas encore" }));
+    fireEvent.click(screen.getByRole("button", { name: "C'est entendu" }));
+    await waitFor(() => expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Bonne nouvelle, votre annonce est déjà en ligne." })));
+    expect(h.rpc.some(([n]) => n === "draft_set_return")).toBe(false);
   });
   it("formulaire détaillé : brouillon à trous, ou choix du membre", async () => {
     h.photos = ["https://x/p.jpg"];

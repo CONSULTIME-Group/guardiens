@@ -557,6 +557,11 @@ const CreateSit = () => {
   // brouillon existant (lien d'URL ou brouillon repris sans paramètre).
   const exitIntentRef = useRef<ExitIntent | null>(null);
   const draftIdRef = useRef<string | null>(null);
+  // Lot ALP1d : une seule création à la fois. Un second enregistrement, ou la publication,
+  // attend l'identifiant du premier au lieu de créer une annonce en double.
+  const creatingRef = useRef<Promise<string | null> | null>(null);
+  const createdIdRef = useRef<string | null>(null);
+  const publishingRef = useRef(false);
   const markExit = (intent: ExitIntent) => { exitIntentRef.current = intent; };
   const noteStep0Field = useCallback((target: EventTarget | null) => {
     const field = resolveStep0Field(target);
@@ -1470,8 +1475,29 @@ const CreateSit = () => {
 
 
 
+  /** L'annonce n'est plus un brouillon : même message et même destination qu'à l'ouverture d'un ancien lien. */
+  const leaveIfHandled = async (id: string): Promise<boolean> => {
+    if (!user) return false;
+    const { data, error } = await supabase.from("sits").select("id, status").eq("id", id).eq("user_id", user.id).maybeSingle();
+    const current = data as { id: string; status?: string } | null;
+    if (error || !current?.status || current.status === "draft") return false;
+    if (publishedRef.current) return true;
+    publishedRef.current = true;
+    if (localDraftKey) clearFormDraft(localDraftKey);
+    setUnsavedRemote(false);
+    const redirect = resumeRedirectFor(current as Parameters<typeof resumeRedirectFor>[0]);
+    toast({ title: redirect.title, description: redirect.description });
+    markExit("not_a_draft");
+    navigate(redirect.to, { replace: true });
+    return true;
+  };
+
   const saveDraft = async ({ silent = false }: { silent?: boolean } = {}) => {
     if (!user || !property) return null;
+    // La publication écrit la même annonce : rien ne s'enregistre pendant ni après.
+    if (publishingRef.current || publishedRef.current) return createdIdRef.current ?? draftId;
+    if (creatingRef.current) await creatingRef.current;
+    const currentId = draftId ?? createdIdRef.current;
     // Anti-brouillon fantôme : ne pas créer de brouillon vide en base.
     // Si aucun draft existant ET aucun champ utilisateur rempli, on n'écrit rien.
     const today = localTodayIso();
@@ -1484,8 +1510,10 @@ const CreateSit = () => {
       || ownerMessage.trim() || dailyRoutine.trim() || coverPhotoUrl
       || sitCity.trim()
     );
-    if (!draftId && !hasAnyContent) return null;
+    if (!currentId && !hasAnyContent) return null;
     setSavingDraft(true);
+    let endCreation: (id: string | null) => void = () => {};
+    if (!currentId) creatingRef.current = new Promise((resolve) => { endCreation = resolve; });
     try {
       const expectations = specificExpectations;
       const payload: any = {
@@ -1530,17 +1558,23 @@ const CreateSit = () => {
         setUnsavedRemote(false);
         setLastSavedAt(new Date());
       };
-      if (draftId) {
+      if (currentId) {
         const { data: savedRows, error } = await supabase
-          .from("sits").update(payload).eq("id", draftId).eq("status", "draft").select("updated_at");
+          .from("sits").update(payload).eq("id", currentId).eq("status", "draft").select("updated_at");
         if (error) throw error;
+        // Aucune ligne écrite : publiée ou retirée ailleurs (autre onglet, autre appareil), ou session perdue.
+        if (savedRows && (savedRows as unknown[]).length === 0) {
+          if (publishingRef.current || publishedRef.current) return currentId;
+          if (await leaveIfHandled(currentId)) return null;
+          throw new Error("draft_not_written");
+        }
         const savedAt = (savedRows as Array<{ updated_at?: string | null }> | null)?.[0]?.updated_at;
         if (savedAt) {
           remoteBaseRef.current = savedAt;
           rebaseLocalCopy(savedAt);
         }
         markSaved();
-        return draftId;
+        return currentId;
       } else {
         const { data, error } = await supabase.from("sits").insert({ ...payload, status: "draft" as any }).select("id, updated_at").single();
         if (error) throw error;
@@ -1549,6 +1583,8 @@ const CreateSit = () => {
           remoteBaseRef.current = insertedAt;
           rebaseLocalCopy(insertedAt);
         }
+        createdIdRef.current = data.id;
+        endCreation(data.id);
         setDraftId(data.id);
         markSaved();
         grantOwnerSpace();
@@ -1565,7 +1601,7 @@ const CreateSit = () => {
         void trackEvent("sit_draft_autosave_failed", {
           source: "create_sit_page",
           metadata: {
-            sit_id: draftId,
+            sit_id: currentId,
             step: currentStep,
             attempts: saveFailCountRef.current,
             error_message: e instanceof Error ? e.message : String((e as any)?.message ?? e),
@@ -1584,6 +1620,8 @@ const CreateSit = () => {
       }
       return null;
     } finally {
+      endCreation(null);
+      if (!currentId) creatingRef.current = null;
       setSavingDraft(false);
     }
   };
@@ -1977,6 +2015,8 @@ const CreateSit = () => {
         return;
       }
     }
+    if (publishingRef.current || publishedRef.current) return;
+    publishingRef.current = true;
     setPublishing(true);
 
     try {
@@ -2038,6 +2078,10 @@ const CreateSit = () => {
         end_date: endDate,
         flexible_dates: flexibleDates,
         specific_expectations: expectations,
+        // Les deux champs d'origine partent avec le texte : retouchés juste avant la
+        // publication, ils revenaient à l'ancienne version si l'annonce était retirée.
+        absence_reason: absenceReason || null,
+        sitter_expectations: sitterExpectations || null,
         flexibility_notes: flexibleDates && flexibleNotes.trim() ? flexibleNotes.trim() : null,
         open_to: openTo,
         is_urgent: isUrgent,
@@ -2058,14 +2102,17 @@ const CreateSit = () => {
         accepts_sitter_children: acceptsSitterChildren,
       };
 
-      let sitId = draftId;
-      if (draftId) {
+      if (creatingRef.current) await creatingRef.current;
+      const publishId = draftId ?? createdIdRef.current;
+      let sitId = publishId;
+      if (publishId) {
         // On relit la ligne écrite : une mise à jour qui ne touche aucune ligne
         // (brouillon déjà publié ou filtré) ne doit plus passer pour un succès.
         const { data: updated, error } = await supabase
-          .from("sits").update(payload).eq("id", draftId).eq("status", "draft").select("id");
+          .from("sits").update(payload).eq("id", publishId).eq("status", "draft").select("id");
         if (error) throw error;
         if (!updated || updated.length === 0) {
+          if (await leaveIfHandled(publishId)) return;
           throw new Error("Aucun brouillon correspondant n'a été mis à jour.");
         }
       } else {
@@ -2184,7 +2231,10 @@ const CreateSit = () => {
       });
 
     } finally {
+      publishingRef.current = false;
       setPublishing(false);
+      // Publication refusée ou en échec : l'enregistrement suspendu pendant l'envoi repart.
+      if (!publishedRef.current) void saveDraft({ silent: true });
     }
   };
 
@@ -2745,6 +2795,12 @@ const CreateSit = () => {
           publishedSitId={upcomingPublishedSitId}
           alma={almaActive ? {
             pastDates,
+            overlapSitId: overlappingLiveSit?.id ?? null,
+            onComplete: () => {
+              const missing = getBlockingBlockers(publishBlockers).find((b) => !/^(date|photo$|title|desc-)/.test(b.id));
+              const target = missing ?? (elsewhere ? { id: `moderation:${elsewhere}`, label: MODERATED_FIELDS[elsewhere].label, anchor: MODERATED_FIELDS[elsewhere].anchor } : null);
+              void saveDraft({ silent: true }).finally(() => { navigate(expressStepsHref); if (target) goToBlocker(target); });
+            },
             onAddPets: () => setCompletionPanel("pets"),
             textRefused: screenRefused,
             refusedElsewhere: elsewhere ? MODERATED_FIELDS[elsewhere].label.toLowerCase() : null,
