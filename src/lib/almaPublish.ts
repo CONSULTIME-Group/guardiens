@@ -21,9 +21,9 @@ export function nextAlmaStep(blocking: Pick<PublishBlocker, "id">[]): "dates" | 
   return missesDates(blocking) ? "dates" : missesPhoto(blocking) ? "photo" : "relire";
 }
 
-/** Brouillon repris : Alma prend la main quand il ne manque que des dates ou une photo. */
+/** Brouillon repris : Alma prend la main quand il ne manque que des dates ou une photo, ou quand tout est prêt. */
 export function almaResumes(blocking: Pick<PublishBlocker, "id">[]): boolean {
-  return blocking.length > 0 && blocking.every((b) => isDate(b.id) || b.id === "photo");
+  return blocking.every((b) => isDate(b.id) || b.id === "photo");
 }
 
 export function almaStatus(step: AlmaPublishStep, blocking: Pick<PublishBlocker, "id">[]): string {
