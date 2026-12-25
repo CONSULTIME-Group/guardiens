@@ -41,7 +41,7 @@ import { normalizeContactMessage } from "../_shared/normalize-contact-message.ts
 import { foldText, formatKnowledge, selectKnowledge } from "../_shared/alma-site-knowledge.ts";
 import { isMoodLineTruthful, loadVerifiedFacts, moodTruthFromFacts } from "../_shared/alma-facts.ts";
 import { formatInventory, inventoryItemOfSit, loadAlmaInventory } from "../_shared/alma-inventory.ts";
-import { almaResponseAction, almaResponseChips, applyDraftToAction, computeNextAction, DECLINE_INVITE_INTENT, formatActionDirective, isAnimalEmergency } from "../_shared/alma-next-action.ts";
+import { almaResponseAction, almaResponseChips, applyDraftToAction, ASKED_GESTURES, computeNextAction, DECLINE_INVITE_INTENT, formatActionDirective, isAnimalEmergency, isInvitationAnswer } from "../_shared/alma-next-action.ts";
 import { isChildCareRequest } from "../_shared/mission-child-care.ts";
 import { ALMA_VERSION } from "../_shared/alma-version.ts";
 import { correctionAction, correctionDirective, loadCorrections, parseCorrection, pickCorrection } from "../_shared/alma-corrections.ts";
@@ -993,10 +993,26 @@ Deno.serve(async (req) => {
       : prof.profile_completion ?? null;
     // Lot L1 : sur une annonce ouverte, aucune autre annonce n'est proposée.
     if (viewedOpen && inventory) inventory.gardes = [];
+    // Lot ALM5 : invitation ouverte, lue seulement quand la question en parle.
+    let openInvitationSitId: string | null = null;
+    if (!viewed && !rc && activeRole === "sitter" && isInvitationAnswer(message)) {
+      const { data: invites, error: invitesError } = await adminClient
+        .from("sit_invitations")
+        .select("sit_id, created_at, sits!inner(status)")
+        .eq("sitter_id", userId)
+        .eq("kind", "invite")
+        .in("status", ["sent", "viewed"])
+        .eq("sits.status", "published")
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (invitesError) console.error("alma-chat invitations failed", invitesError.message);
+      openInvitationSitId = (invites as any[] | null)?.[0]?.sit_id ?? null;
+    }
     const computedNext = facts && inventory
       ? computeNextAction({
           viewedSit: viewedAction ? { id: viewedOpen!.facts.id, action: viewedAction } : null,
           viewedSitInvitationOpen: Boolean(viewedOpen?.invitationOpen),
+          openInvitationSitId,
           facts,
           inventory,
           accountRole,
@@ -1017,7 +1033,9 @@ Deno.serve(async (req) => {
     // En rejeu, une correction à l'essai remplace celles de la base.
     const trial = isReplay ? parseCorrection(body?.trial_correction) : null;
     const correction = locked ? null : trial ?? pickCorrection(message, await loadCorrections(adminClient));
-    const fixedAction = correction ? correctionAction(correction) : null;
+    // Lot ALM5 : un geste demandé garde sa place, la correction garde son texte.
+    const askedGesture = ASKED_GESTURES.includes(computedNext?.action?.reason ?? "");
+    const fixedAction = correction && !askedGesture ? correctionAction(correction) : null;
     const next = fixedAction
       ? { action: fixedAction, chips: (computedNext?.chips ?? []).filter((c) => c.path !== fixedAction.path), placement: "end" as const }
       : computedNext;

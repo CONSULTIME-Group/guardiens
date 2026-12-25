@@ -43,7 +43,7 @@ describe("ALM1, la page qui règle la question", () => {
   const reason = (q: string, role: "sitter" | "owner" = "sitter") => TOPIC_PAGES.find((t) => (!t.role || t.role === role) && t.re.test(foldText(q)))?.action.reason ?? null;
   it.each([
     ["pourquoi l'envoi de mon selfie ne se fait pas", "page_identite"], ["Comment fonctionne la vérification d'identité", "page_identite"],
-    ["Comment régler mes alertes ?", "page_alertes"], ["Je n'arrive pas à mettre une photo de profil", "page_photo"],
+    ["Comment régler mes alertes ?", "geste_alertes"], ["Comment couper mes alertes ?", "page_alertes"], ["Je n'arrive pas à mettre une photo de profil", "page_photo"],
     ["J'aimerais Contacter l'administrateur du site", "page_contact"], ["Comment répondre à cette personne", "page_messagerie"],
     ["comment je peux voir la réponse à mes messages ?", "page_messagerie"],
     ["Cette garde me correspond ?", null], ["je recherche du home sitting en Gironde", null], ["Je voudrais une photo de ma maison", null],

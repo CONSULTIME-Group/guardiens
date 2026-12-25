@@ -10,7 +10,7 @@ import { AVAILABILITY_GESTURE_COPY as COPY, setMyAvailability } from "@/lib/avai
 type Step = "loading" | "ask" | "done" | "later";
 const linkClass = "inline-flex min-h-11 items-center text-[15px] font-medium text-foreground underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring";
 
-export default function AlmaAvailabilityGesture() {
+export default function AlmaAvailabilityGesture({ onReady }: { onReady?: () => void } = {}) {
   const { user } = useAuth();
   const userId = user?.id;
   const [step, setStep] = useState<Step>("loading");
@@ -28,6 +28,10 @@ export default function AlmaAvailabilityGesture() {
     });
     return () => { cancel = true; };
   }, [userId]);
+  useEffect(() => {
+    if (step === "ask" || step === "done") onReady?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- au changement d'état seulement
+  }, [step]);
 
   const change = async (next: boolean) => {
     if (busy || !userId) return;
