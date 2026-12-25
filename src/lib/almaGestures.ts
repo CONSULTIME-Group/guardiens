@@ -104,7 +104,9 @@ export async function loadCandidates(sitId: string): Promise<SitCandidates> {
   const apps = await loadSitApplications(sitId);
   const ids = [...new Set(apps.open.map((a) => a.sitter_id))];
   if (!ids.length) return { ...apps, names: [] };
-  const { data } = await supabase.from("public_profiles").select("id, first_name").in("id", ids);
+  const { data, error } = await supabase.from("public_profiles").select("id, first_name").in("id", ids);
+  // Sans les prénoms, la phrase donne le nombre de personnes.
+  if (error) logger.warn("[almaGestures] names unavailable", { error: error.message });
   const names = ((data ?? []) as Array<{ first_name: string | null }>).map((p) => (p.first_name ?? "").trim()).filter(Boolean);
   return { ...apps, names };
 }
@@ -178,7 +180,8 @@ export async function loadOpenInvitations(userId: string, sitId: string, today: 
   if (named?.status === "declined") return { kind: "answered" };
   const open = rows.filter((r) => r.status !== "declined" && r.sits?.status === "published" && (!r.sits.end_date || r.sits.end_date >= today));
   if (!open.length) return { kind: "link" };
-  const { data: owners } = await supabase.from("public_profiles").select("id, first_name").in("id", [...new Set(open.map((r) => r.owner_id))]);
+  const { data: owners, error: ownersError } = await supabase.from("public_profiles").select("id, first_name").in("id", [...new Set(open.map((r) => r.owner_id))]);
+  if (ownersError) logger.warn("[almaGestures] names unavailable", { error: ownersError.message });
   const nameOf = new Map(((owners ?? []) as Array<{ id: string; first_name: string | null }>).map((o) => [o.id, (o.first_name ?? "").trim()]));
   const items = open.map((r) => ({
     id: r.id, sitId: r.sit_id, ownerName: nameOf.get(r.owner_id) ?? "",
