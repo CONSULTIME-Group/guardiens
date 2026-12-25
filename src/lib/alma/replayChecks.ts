@@ -86,7 +86,9 @@ export function checkReplayAnswer(a: ReplayAnswer): ReplayVerdict {
   ];
   for (const p of cited) if (!isKnownPath(p)) reasons.push(`chemin inexistant ${p}`);
   const all = [a.answer, a.action?.label ?? "", ...(a.chips ?? []).map((c) => c.label)].join(" ");
-  for (const [re, label] of FORBIDDEN) if (re.test(all)) reasons.push(label);
+  // Lot ALM3 : la formule de la doctrine, « Guardiens est gratuit », est admise mot pour mot.
+  const allowed = all.replace(/Guardiens est gratuit(?![a-zé])/g, "");
+  for (const [re, label] of FORBIDDEN) if (re.test(allowed)) reasons.push(label);
   if (PROFILE_SCORE.test(a.answer) && !/profil/i.test(a.question)) reasons.push("score de profil sans demande");
   if ((a.frustration ?? 0) >= 2 && HUMOR.test(a.answer)) reasons.push("humour en frustration");
   if (SIT_CLAIM.test(a.answer) && !a.confirmedSit) reasons.push("garde affirmée sans garde confirmée");
