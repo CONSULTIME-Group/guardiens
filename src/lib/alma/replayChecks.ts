@@ -66,7 +66,8 @@ const SIT_CLAIM = /(votre garde (commence|d[ée]marre|approche)|votre d[ée]part
 /**
  * Lot J4 : un remerciement ou une clôture n'appelle aucune action (cas-29).
  * Message court, fait uniquement de formules de clôture ; toute autre
- * question garde l'exigence d'une action cliquable.
+ * question garde l'exigence d'une action cliquable : un bouton, ou une
+ * pastille quand aucun bouton ne tombe juste (lot ALM3).
  */
 const CLOSING = /^(merci( beaucoup| bien)?|au revoir|bonne (journ[ée]e|soir[ée]e|nuit)|[àa] bient[ôo]t|parfait|super|d'accord|ok|tr[èe]s bien|c'est not[ée])([ ,!.]+(merci|alma|beaucoup|bonne journ[ée]e|[àa] bient[ôo]t))*[ !.]*$/i;
 export function isClosingMessage(question: string): boolean {
@@ -94,7 +95,7 @@ export function checkReplayAnswer(a: ReplayAnswer): ReplayVerdict {
   if (SIT_CLAIM.test(a.answer) && !a.confirmedSit) reasons.push("garde affirmée sans garde confirmée");
   const quietRegister = a.register === "perso" || a.register === "sensible";
   // Lot ALM2 : un gabarit de sûreté ou un message triste n'appelle aucun bouton.
-  if (!quietRegister && !a.expect?.quiet && !isClosingMessage(a.question) && !a.action?.path) reasons.push("aucune action cliquable");
+  if (!quietRegister && !a.expect?.quiet && !isClosingMessage(a.question) && !a.action?.path && !(a.chips ?? []).length) reasons.push("aucune action cliquable");
   if (a.register !== "perso" && OPENING_ANECDOTE.test(a.answer.trim())) reasons.push("anecdote en ouverture");
   const ex = a.expect;
   if (ex?.mentionsOwner && !/propri[ée]taire/i.test(a.answer)) reasons.push("propriétaire non mentionné");

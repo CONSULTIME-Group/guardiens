@@ -138,6 +138,12 @@ export const OUTING_INTENT = /(jeux? de societe|belote|tarot|scrabble|echecs|par
  * question sur le selfie, « Régler mon alerte » sous « comment répondre »).
  * Texte replié, première règle qui convient.
  */
+/**
+ * Lot ALM3 : l'alerte de secteur ne répond qu'à une recherche de garde. Sous une
+ * autre question, elle tombait à côté (examen du 25/12/2026) : aucun bouton.
+ */
+export const SITTER_SEARCH_WORDS = /\b(cherch\w*|recherch\w*|trouv\w*|alertes?|secteur|annonces?|pres de|proches?|proximite|coin|rien|gardes? (a|en|dans|pour|dispo\w*|proposee?s?)|(des|une|quelles?|quels?|aucune|nouvelles?|premiere) gardes?|garder|postuler|candidater|km|rayon|par ou (je )?commence\w*|commencer|etape suivante|et maintenant|quoi faire|que faire)\b/;
+
 export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action: AlmaAction }> = [
   { re: /\b(selfie|(piece|carte|verif\w*|documents?|papiers?)\b[^.?!]{0,20}\bidentite|passeport|ecusson verifie)\b/, action: { label: "Vérifier mon identité", path: "/settings?section=security&src=alma", reason: "page_identite" } },
   { re: /\b(regler|activer|modifier|changer|couper|arreter|gerer|desactiver)\b[^.?!]{0,25}\b(alertes?|notifications?)\b/, action: { label: "Régler mes alertes", path: "/mon-secteur", reason: "page_alertes" } },
@@ -315,7 +321,7 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
       candidates.push({ label: `Postuler : ${askedPlace.titre}`, path: `/sits/${askedPlace.id}?postuler=1`, reason: "annonce_lieu_demande" });
     } else if (nearby) {
       candidates.push({ label: `Postuler : ${nearby.titre}`, path: `/sits/${nearby.id}?postuler=1`, reason: waiting ? "candidature_sans_reponse" : "annonce_proche" });
-    } else if (!input.helpIntent) {
+    } else if (!input.helpIntent && SITTER_SEARCH_WORDS.test(q)) {
       candidates.push({ label: "Régler mon alerte de secteur", path: "/mon-secteur", reason: "rien_de_proche" });
     }
   }

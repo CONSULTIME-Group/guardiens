@@ -381,7 +381,7 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
     key: "garde_annuler",
     path: "/sits",
     label: "Annuler une garde confirmée",
-    purpose: "Sur la fiche de la garde confirmée. Propriétaire : bouton « Annuler la garde » du bloc « Gérer cette garde » (« Mettre fin à la garde » si elle a commencé). Gardien : bouton « Annuler ma participation » en bas de la fiche. Prévenez d'abord l'autre personne par message. Le motif est demandé, 20 caractères minimum, et relu par l'équipe. L'autre personne est prévenue aussitôt. Un propriétaire dont le gardien annule peut rouvrir son annonce et inviter les gardiens à proximité.",
+    purpose: "Sur la fiche de la garde confirmée. Propriétaire : bouton « Annuler la garde » du bloc « Gérer cette garde » (« Mettre fin à la garde » si elle a commencé). Gardien : bouton « Annuler ma participation » en bas de la fiche. Prévenez d'abord l'autre personne par message. Le motif est demandé, 20 caractères minimum ; il reste entre les deux personnes et l'équipe, hors du profil public. L'autre personne est prévenue aussitôt. Un propriétaire dont le gardien annule peut rouvrir son annonce et inviter les gardiens à proximité.",
     audience: "all",
     triggers: ["annuler la garde", "annule la garde", "annuler une garde", "j'annule", "il annule", "vient d'annuler", "a annule", "voyage est annule", "annulation", "peux plus garder", "reporter la garde", "mettre fin a la garde", "motif d'annulation"],
     opener: "Une garde confirmée s'annule depuis sa fiche, après un mot à l'autre personne.",

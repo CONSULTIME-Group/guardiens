@@ -165,8 +165,8 @@ const CancelSitModal = ({
           <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <p className="text-sm text-amber-800">
-              Votre commentaire sera soumis à validation puis publié sur votre profil.{" "}
-              {otherName} pourra y répondre dans les 7 jours.
+              Votre message est transmis à {otherName} et lu par l'équipe Guardiens.{" "}
+              Il reste entre vous, hors de votre profil public.
             </p>
           </div>
 

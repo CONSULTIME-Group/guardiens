@@ -24,7 +24,7 @@ const CancellationResponsePublishedEmail = ({ responderFirstName, profileUrl }: 
         <BrandHeader />
         <Heading style={h1}>Réponse à votre avis</Heading>
         <Text style={text}>
-          <strong>{responderFirstName || 'Un membre'}</strong> a répondu à votre avis d'annulation. La réponse a été validée et est désormais visible sur son profil.
+          <strong>{responderFirstName || 'Un membre'}</strong> a répondu à votre avis d'annulation. La réponse a été relue par notre équipe et reste entre vous.
         </Text>
         <Button style={button} href={profileUrl || `${SITE_URL}/dashboard`}>
           Voir la réponse
