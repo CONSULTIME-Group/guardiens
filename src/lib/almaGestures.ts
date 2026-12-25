@@ -9,7 +9,8 @@ import { trackEvent } from "@/lib/analytics";
 import { saveOrWarn } from "@/lib/checkedWrite";
 import { declineOpenApplications } from "@/lib/declineOpenApplications";
 import { logger } from "@/lib/logger";
-import { isDeletedByOwner, loadSitApplications, type SitApplicationsSnapshot } from "@/lib/removeSit";
+import { isDeletedByOwner, loadOpenCandidates, loadSitApplications, type SitApplicationsSnapshot } from "@/lib/removeSit";
+import { UNKNOWN_FIRST_NAME, type PlatformCandidate } from "@/lib/platformCandidates";
 import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
 import { alertZoneRpcArgs, type AlertZoneChoice, type AlertZoneData } from "@/lib/alertZoneOptions";
 import { AVAILABILITY_GESTURE_REASON } from "@/lib/availabilityGesture";
@@ -75,7 +76,7 @@ export async function undoAlertZone(userId: string, alertId: string): Promise<bo
 /* ------------------------------ Annonce ------------------------------ */
 
 export interface OwnSit { id: string; title: string | null; start_date: string | null; end_date: string | null }
-export interface SitCandidates extends SitApplicationsSnapshot { names: string[] }
+export interface SitCandidates extends SitApplicationsSnapshot { names: string[]; people: PlatformCandidate[] }
 export type OwnSitsState =
   | { kind: "choose"; sits: OwnSit[] }
   | { kind: "draft" | "removed" }
@@ -102,13 +103,14 @@ export async function loadOwnSits(userId: string, sitId: string, today: string):
 
 export async function loadCandidates(sitId: string): Promise<SitCandidates> {
   const apps = await loadSitApplications(sitId);
-  const ids = [...new Set(apps.open.map((a) => a.sitter_id))];
-  if (!ids.length) return { ...apps, names: [] };
-  const { data, error } = await supabase.from("public_profiles").select("id, first_name").in("id", ids);
-  // Sans les prénoms, la phrase donne le nombre de personnes.
-  if (error) logger.warn("[almaGestures] names unavailable", { error: error.message });
-  const names = ((data ?? []) as Array<{ first_name: string | null }>).map((p) => (p.first_name ?? "").trim()).filter(Boolean);
-  return { ...apps, names };
+  try {
+    const people = await loadOpenCandidates(apps.open);
+    return { ...apps, people, names: people.map((p) => p.firstName).filter((n) => n !== UNKNOWN_FIRST_NAME) };
+  } catch (e) {
+    // Sans les prénoms, la phrase donne le nombre de personnes.
+    logger.warn("[almaGestures] names unavailable", { error: String((e as Error)?.message ?? e) });
+    return { ...apps, people: [], names: [] };
+  }
 }
 
 /** Phrase sur les personnes prévenues, vide sans candidature ouverte. */

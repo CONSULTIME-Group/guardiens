@@ -99,6 +99,8 @@ describe("ALM5 : retirer son annonce", () => {
     expect(await screen.findByText(/Emma a proposé de garder/)).toBeTruthy();
     expect(rpcNames()).toHaveLength(0);
     fireEvent.click(await button("La mettre en brouillon"));
+    // Lot SUPPR2 : avec des candidats, Alma demande d'abord si le gardien est choisi.
+    fireEvent.click(await button("Non, je retire mon annonce"));
     expect(await screen.findByText("Annonce en brouillon")).toBeTruthy();
     const order = db.calls.filter((c) => c[0] === "decline" || c[1] === "unpublish_sit").map((c) => c[1] ?? c[0]);
     expect(order).toEqual(["decline", "unpublish_sit"]);
@@ -106,6 +108,7 @@ describe("ALM5 : retirer son annonce", () => {
   it("supprimer demande une confirmation", async () => {
     db.tables = { sits: [sit()], applications: [] };
     show("annonce", "/sits/s1");
+    await waitFor(() => expect((screen.getByRole("button", { name: "La supprimer définitivement" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(await button("La supprimer définitivement"));
     expect(db.calls.some((c) => c[0] === "delete")).toBe(false);
     await waitFor(() => expect((screen.getByRole("button", { name: "Oui, supprimer" }) as HTMLButtonElement).disabled).toBe(false));

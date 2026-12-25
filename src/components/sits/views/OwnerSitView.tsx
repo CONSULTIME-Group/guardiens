@@ -46,7 +46,6 @@ import {
   type OpenApplication,
 } from "@/lib/declineOpenApplications";
 import { logger } from "@/lib/logger";
-import { avatarImageUrl } from "@/lib/storageImage";
 import { useAcceptApplication } from "@/hooks/useAcceptApplication";
 import { buildPlatformCandidates, type PlatformCandidate } from "@/lib/platformCandidates";
 import { useToast } from "@/hooks/use-toast";
@@ -72,6 +71,7 @@ import { buildAccordDeGardeData, fetchAccordHouseGuide } from "@/lib/accordDeGar
 import CancelSitModal from "@/components/sits/CancelSitModal";
 import OwnerSitManagement from "@/components/sits/shared/OwnerSitManagement";
 import RemoveSitDialog from "@/components/sits/owner/RemoveSitDialog";
+import { CandidateAvatar } from "@/components/sits/owner/ChosenSitterList";
 import { canShowRemoveSit } from "@/lib/removeSit";
 import SitPhotoManager from "@/components/sits/owner/SitPhotoManager";
 import DraftChecklist from "@/components/sits/owner/DraftChecklist";
@@ -132,15 +132,6 @@ interface OwnerSitViewProps {
   currentUserId: string;
 }
 
-
-const CandidateAvatar = ({ c }: { c: PlatformCandidate }) =>
-  c.avatarUrl ? (
-    <img src={avatarImageUrl(c.avatarUrl, 80)} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" loading="lazy" />
-  ) : (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-heading text-foreground" aria-hidden="true">
-      {c.firstName.charAt(0).toUpperCase()}
-    </span>
-  );
 
 const OwnerSitView = ({
   sit,
@@ -1383,9 +1374,10 @@ const OwnerSitView = ({
         <RemoveSitDialog
           open={removeOpen}
           onOpenChange={setRemoveOpen}
-          sit={{ id: sit.id, title: sit.title ?? null, status: sit.status }}
+          sit={{ id: sit.id, title: sit.title ?? null, status: sit.status, start_date: sit.start_date, end_date: sit.end_date }}
           ownerId={currentUserId}
           onRemoved={() => navigate("/sits")}
+          onConfirmed={() => setSit({ ...sit, status: "confirmed", accepting_applications: false } as any)}
           onCancelGarde={canCancel ? () => setCancelOpen(true) : undefined}
         />
       )}
