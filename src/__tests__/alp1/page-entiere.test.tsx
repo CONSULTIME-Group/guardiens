@@ -43,6 +43,7 @@ vi.mock("@/integrations/supabase/client", () => {
   } };
 });
 
+import { prepDestination, prepText } from "@/lib/visitorPrep";
 import CreateSit from "@/pages/CreateSit";
 
 const open = (qs: string) => render(
@@ -68,6 +69,16 @@ describe("ALP1 : /sits/create", () => {
     await waitFor(() => expect(h.rpc.find(([n]) => n === "draft_set_return")?.[1]).toEqual({ p_sit: "d1", p_answer: "dates", p_days: 14 }));
     expect(h.writes[0]).toMatchObject({ status: "draft" });
     await h1("C'est noté, à vendredi 8 janvier");
+  });
+  it("lot ALM11 : ce qu'Alma a préparé avant l'inscription devient l'annonce", async () => {
+    const answers = { what: ["jardin", "chien"], when: "hiver", city: "Annecy" };
+    open(prepDestination("maison", answers).split("?")[1]);
+    await h1("Quand partez-vous\u00a0?");
+    fireEvent.click(screen.getByRole("button", { name: "Je ne les connais pas encore" }));
+    fireEvent.click(screen.getByRole("button", { name: "C'est entendu" }));
+    await waitFor(() => expect(h.writes[0]).toMatchObject({ status: "draft", title: prepText("maison", answers).title }));
+    expect(h.writes[0].title).toBe("Une maison à garder à Annecy");
+    expect(`${h.writes[0].absence_reason} ${h.writes[0].sitter_expectations}`).toBe(prepText("maison", answers).text);
   });
   it("lien de l'email : le brouillon s'ouvre sur ce qui manque, dates passées comprises, sans message en double", async () => {
     h.draft = draft({ start_date: "2026-12-19", end_date: "2027-01-03" });

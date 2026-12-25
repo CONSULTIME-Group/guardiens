@@ -17,6 +17,7 @@ import { fetchMyProfile, patchMyProfileCache } from "@/lib/myProfile";
 import { supabase } from "@/integrations/supabase/client";
 import { afterWelcome, arrivalIntentFor, safeNext, welcomeUsesOrder, type WelcomeUse } from "@/lib/arrival";
 import { Eyebrow, SaveError, trackArrival, useArrivalT, useArrivalViewed } from "@/components/arrival/ArrivalUI";
+import { isEntraideNext } from "@/lib/visitorPrep";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 const accueil880 = new URL("../../assets/aquarelles/accueil-rencontre-880.webp", import.meta.url).href;
 const accueil440 = new URL("../../assets/aquarelles/accueil-rencontre-440.webp", import.meta.url).href;
@@ -45,6 +46,9 @@ const Bienvenue = () => {
 
   let entraideIntent = false;
   try { entraideIntent = localStorage.getItem(SIGNUP_INTENT_KEY) === "entraide"; } catch { /* rien */ }
+  // Lot ALM11 : inscription directe depuis une demande ou une sortie (étape 1 passée, ou email
+  // ouvert ailleurs) : la destination le dit. Sinon un polyvalent partait décrire un logement.
+  if (user?.role === "both" && isEntraideNext(next)) entraideIntent = true;
   const entraideFirst = entraideIntent || /^\/(projets|petites-missions)/.test(next);
   const intent = user ? arrivalIntentFor(user.role, entraideIntent) : null;
 

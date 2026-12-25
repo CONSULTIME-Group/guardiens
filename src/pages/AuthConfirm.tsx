@@ -1,3 +1,4 @@
+import { storedHomeVariant } from "@/lib/homeVariant";
 import { rememberPublishIntent } from "@/lib/postOnboardingIntent";
 import { useEffect, useRef, useState } from "react";
 import Head from "@/components/seo/Head";
@@ -95,7 +96,7 @@ const AuthConfirm = () => {
                 localStorage.setItem(completedKey, "1");
                 trackEventWithUserId(userId, "signup_completed", {
                   source: "/auth/confirm",
-                  metadata: { user_id: userId, role, auto_confirmed: false, via: "email_link" },
+                  metadata: { user_id: userId, role, auto_confirmed: false, via: "email_link", home_variant: storedHomeVariant() },
                 });
               }
             }

@@ -27,6 +27,8 @@ import { HERO_SEASON_SCENES, heroSeasonSrcSet } from "@/lib/heroSeasonScenes";
 import { HeroSnow, HeroSnowdrift } from "@/components/season/HeroSnow";
 import { LookSnowGround } from "@/components/look/LookDecor";
 import { isLookOn } from "@/lib/lookPreview";
+import { shownHomeVariant, type HomeVariant } from "@/lib/homeVariant";
+import { VISITOR_PREP_PATH } from "@/lib/visitorPrep";
 import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
 import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
 import { HomeFacts } from "@/components/landing/HomeFacts";
@@ -75,6 +77,17 @@ const Landing = () => {
   // Session vérifiée et profil chargé : on ne propose plus de créer un compte
   // à quelqu'un qui en a déjà un, on propose son action principale.
   const isMember = shellMode === "app";
+  // Lot ALM11 : le libellé est choisi par la feuille de style avant l'affichage, le lien suit après la reprise de la page.
+  const [variant, setVariant] = useState<HomeVariant>("a");
+  useEffect(() => { setVariant(shownHomeVariant()); }, []);
+  useEffect(() => {
+    if (isMember) return;
+    try {
+      if (sessionStorage.getItem("guardiens_home_variant_seen")) return;
+      sessionStorage.setItem("guardiens_home_variant_seen", "1");
+    } catch { return; }
+    void trackEvent("home_variant_seen", { source: "/", metadata: { variant: shownHomeVariant() } });
+  }, [isMember]);
   const { data: publicStats } = usePublicStats();
   const [homeOrigin, setHomeOrigin] = useState<HomeOrigin | null>(null);
   const [profileOrigin, setProfileOrigin] = useState<HomeOrigin | null>(null);
@@ -276,10 +289,10 @@ const Landing = () => {
                 className="h-14 w-full md:w-auto flex-none font-body text-lg font-semibold tracking-wide rounded-full px-8 sm:px-10 bg-primary text-primary-foreground hover:brightness-95 hover:scale-[1.03] transition-all duration-200 ring-2 ring-primary-foreground/10"
               >
                 <Link
-                  to={isMember ? "/sits/create" : "/inscription"}
-                  onClick={() => { void trackEvent(isMember ? "cta_proprio_clicked" : "cta_signup_clicked", { metadata: { location: "hero" } }); }}
+                  to={isMember ? "/sits/create" : variant === "b" ? VISITOR_PREP_PATH : "/inscription"}
+                  onClick={() => { void trackEvent(isMember ? "cta_proprio_clicked" : "cta_signup_clicked", { metadata: isMember ? { location: "hero" } : { location: "hero", variant } }); }}
                 >
-                  {isMember ? t("landing.hero.cta_owner") : t("landing.hero.cta_signup")}
+                  {isMember ? t("landing.hero.cta_owner") : <><span data-hv="a">{t("landing.hero.cta_signup")}</span><span data-hv="b">{t("landing.hero.cta_alma")}</span></>}
                 </Link>
               </Button>
               <div className="min-w-0 md:max-w-[400px] md:flex-1">

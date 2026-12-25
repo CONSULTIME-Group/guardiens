@@ -205,6 +205,8 @@ export const MaPeriode = lazy(() => import("@/pages/MaPeriode"), "MaPeriode");
 export const AnnonceNoel = lazy(() => import("@/pages/AnnonceNoel"), "AnnonceNoel");
 export const EmailPreferences = lazy(() => import("@/pages/EmailPreferences"), "EmailPreferences");
 // Lot ENQ4 : formulaire public de l'enquête et page de résultats de l'admin.
+/** Lot ALM11 : Alma accueille les visiteurs (/commencer). */
+export const VisitorPrepPage = lazy(() => import("@/pages/VisitorPrepPage"), "VisitorPrepPage");
 export const PublicSurveyPage = lazy(() => import("@/pages/PublicSurveyPage"), "PublicSurveyPage");
 export const AdminTools = lazy(() => import("@/pages/admin/AdminTools"), "AdminTools");
 export const AdminMemberChecks = lazy(() => import("@/pages/admin/AdminMemberChecks"), "AdminMemberChecks");

@@ -28,6 +28,8 @@ export function detectSignupIntent(
   if (redirectTarget.startsWith("/annonces/")) return "sitter";
   if (redirectTarget.startsWith("/projets")) return "entraide";
   if (redirectTarget.startsWith("/petites-missions")) return "entraide";
+  // Lot ALM11 : une sortie déjà préparée mène droit au compte.
+  if (/^\/sorties\/proposer\?(.*&)?prep=sortie(&|$)/.test(redirectTarget)) return "entraide";
   return null;
 }
 
