@@ -56,7 +56,7 @@ describe("ALM4 : l'invitation de l'accueil", () => {
     expect(await screen.findByText(COPY.done)).toBeTruthy();
     expect(db.events.some(([t, o]) => t === "sitter_availability_toggled" && o.metadata.on && o.metadata.source === "alma_accueil")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: COPY.undo }));
-    expect(await screen.findByText(COPY.invite)).toBeTruthy();
+    expect(await screen.findByText(COPY.invite.replace(/\u00a0/g, " "))).toBeTruthy();
     expect(db.updates).toEqual([{ is_available: true }, { is_available: false }]);
     expect(onChange.mock.calls).toEqual([[true], [false]]);
   });
