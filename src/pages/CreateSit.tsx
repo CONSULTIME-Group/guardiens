@@ -2421,8 +2421,8 @@ const CreateSit = () => {
 
 
   // ── Parcours express (lot N5) ──────────────────────────────────────────
-  // Lot ALP1 : un brouillon repris auquel il ne manque que des dates ou une photo
-  // s'ouvre avec Alma. La décision tient toute la visite, même une fois complété.
+  // Lot ALP1 : un brouillon repris auquel il ne manque que des dates ou une photo,
+  // ou déjà prêt (ALP1c), s'ouvre avec Alma. La décision tient toute la visite, même une fois complété.
   if (almaResumeRef.current === null && !loading && !almaPublish.loading && !showSetup && property && draftIdParam && draftId === draftIdParam) {
     almaResumeRef.current = almaPublish.on && !fromSitId && !republishMode && almaResumes(getBlockingBlockers(publishBlockers));
   }

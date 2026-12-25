@@ -60,7 +60,7 @@ const h1 = async (name: string) => screen.findByRole("heading", { level: 1, name
 describe("ALP1 : /sits/create", () => {
   it("annonce neuve : la première question est la date, et le retour choisi est enregistré sur le brouillon", async () => {
     open("");
-    await h1("Quand partez-vous ?");
+    await h1("Quand partez-vous\u00a0?");
     fireEvent.click(screen.getByRole("button", { name: "Je ne les connais pas encore" }));
     fireEvent.click(screen.getByRole("button", { name: "C'est entendu" }));
     await waitFor(() => expect(h.rpc.find(([n]) => n === "draft_set_return")?.[1]).toEqual({ p_sit: "d1", p_answer: "dates", p_days: 14 }));
@@ -70,20 +70,27 @@ describe("ALP1 : /sits/create", () => {
   it("lien de l'email : le brouillon s'ouvre sur ce qui manque, dates passées comprises, sans message en double", async () => {
     h.draft = draft({ start_date: "2026-12-19", end_date: "2027-01-03" });
     open("resume=d1&focus=date-past");
-    await h1("Partez-vous une autre fois ?");
+    await h1("Partez-vous une autre fois\u00a0?");
     expect(h.toast).not.toHaveBeenCalled();
   });
   it("il ne manque que la photo : elle la demande", async () => {
     h.draft = draft({ start_date: "2027-02-13", end_date: "2027-02-21" });
     open("draftId=d1");
-    await h1("Et une photo de chez vous ?");
+    await h1("Et une photo de chez vous\u00a0?");
   });
-  it("formulaire détaillé : brouillon à trous, brouillon complet, ou choix du membre", async () => {
+  it("annonce prête, fermée avant publication : elle rouvre sur la relecture, bouton Publier en vue", async () => {
+    h.photos = ["https://x/p.jpg"];
+    h.draft = draft({ start_date: "2027-02-13", end_date: "2027-02-21" });
+    open("resume=d1");
+    await h1("Relisez, puis publiez");
+    expect(screen.getByRole("button", { name: "Publier mon annonce" })).toBeEnabled();
+  });
+  it("formulaire détaillé : brouillon à trous, ou choix du membre", async () => {
     h.photos = ["https://x/p.jpg"];
     for (const [d, qs] of [
       [draft({ absence_reason: "", sitter_expectations: "", specific_expectations: "" }), "resume=d1"],
-      [draft({ start_date: "2027-02-13", end_date: "2027-02-21" }), "resume=d1"],
       [draft(), "resume=d1&express=0"],
+      [draft({ start_date: "2027-02-13", end_date: "2027-02-21" }), "resume=d1&express=0"],
     ] as const) {
       h.draft = d;
       const { unmount } = open(qs);
@@ -103,6 +110,6 @@ describe("ALP1 : /sits/create", () => {
     b.unmount();
     h.flag = false; h.admin = true;
     open("alma=1");
-    await h1("Quand partez-vous ?");
+    await h1("Quand partez-vous\u00a0?");
   });
 });
