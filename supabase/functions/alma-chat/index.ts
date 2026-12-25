@@ -44,6 +44,7 @@ import { formatInventory, inventoryItemOfSit, loadAlmaInventory } from "../_shar
 import { almaResponseAction, almaResponseChips, applyDraftToAction, ASKED_GESTURES, computeNextAction, DECLINE_INVITE_INTENT, formatActionDirective, isAnimalEmergency, isInvitationAnswer } from "../_shared/alma-next-action.ts";
 import { isChildCareRequest } from "../_shared/mission-child-care.ts";
 import { ALMA_VERSION } from "../_shared/alma-version.ts";
+import { AGENT_FLAG, agentActed, agentAsk, agentDirective, agentFallbackAnswer, agentReaders, agentTrace, agentWorthRunning, runAlmaAgent, withAskedGesture, type AgentOutcome } from "../_shared/alma-agent.ts";
 import { correctionAction, correctionDirective, loadCorrections, parseCorrection, pickCorrection } from "../_shared/alma-corrections.ts";
 import { almaPageKindLabel } from "../_shared/alma-page-labels.ts";
 import {
@@ -1036,7 +1037,7 @@ Deno.serve(async (req) => {
     // Lot ALM5 : un geste demandé garde sa place, la correction garde son texte.
     const askedGesture = ASKED_GESTURES.includes(computedNext?.action?.reason ?? "");
     const fixedAction = correction && !askedGesture ? correctionAction(correction) : null;
-    const next = fixedAction
+    let next = fixedAction
       ? { action: fixedAction, chips: (computedNext?.chips ?? []).filter((c) => c.path !== fixedAction.path), placement: "end" as const }
       : computedNext;
     const knowledge = selectKnowledge({ question: message, role: activeRole, both: accountRole === "both" });
@@ -1106,7 +1107,8 @@ Deno.serve(async (req) => {
       recentOpeners: [...new Set(recentAnswers.map(openerKey).filter((k) => k.split(" ").length >= 3))],
       freeTalk: register === "perso" || isSmallTalk(message),
     });
-    const baseMessages = [
+    const actionMessage = next ? { role: "system" as const, content: formatActionDirective(next) } : null;
+    let baseMessages = [
         { role: "system", content: buildAlmaSystemPrompt(register) },
         ...moodMessages,
         ...sourcesMessages,
@@ -1125,7 +1127,7 @@ Deno.serve(async (req) => {
               content: `FICHE D'ANNONCE CONSULTÉE, ce que l'annonce contient réellement :\n${JSON.stringify(viewed.facts, null, 2)}\nLa personne te parle depuis cette fiche. Une question au « vous » sur le logement, la commune, les animaux, les dates, les horaires ou les consignes s'adresse au propriétaire, pas à toi : donne ce que la fiche contient, puis indique que le propriétaire répondra à sa candidature. Ne raconte jamais ta propre vie (Lyon, Córdoba, Elisa, tes chats), sauf si on t'interroge sur toi par ton nom.${viewed.facts.open ? " Ne propose aucune autre annonce que celle-ci." : ""}`,
             }]
           : []),
-        ...(next ? [{ role: "system" as const, content: formatActionDirective(next) }] : []),
+        ...(actionMessage ? [actionMessage] : []),
         ...(helpDirective ? [{ role: "system" as const, content: helpDirective }] : []),
         { role: "system" as const, content: scopeDirective(publishedRows) },
         ...(messagingAsked ? [{ role: "system" as const, content: MESSAGING_DIRECTIVE }] : []),
@@ -1153,7 +1155,65 @@ Deno.serve(async (req) => {
       recordModelCall(usage, res);
       return res;
     };
-    const r = await askModel();
+    // Lot ALM6 : Alma cherche et prépare. Ouvert aux membres par le drapeau
+    // alma_agent, à l'équipe avant eux ; en rejeu admin, seulement sur trial_agent.
+    // Une fiche consultée, un fait verrouillé, une correction de l'équipe, une
+    // urgence ou une plainte gardent le chemin habituel.
+    const agentFits = !locked && !correction && !viewed && register !== "perso" && !intent.frustration && !intent.leaving &&
+      !isAnimalEmergency(message) && !isChildCareRequest(message) && agentWorthRunning(message, trustedTurns.length > 0);
+    const agentOpen = async (): Promise<boolean> => {
+      if (isReplay) return body?.trial_agent === true;
+      const { data: flag, error: flagError } = await adminClient.from("feature_flags").select("enabled").eq("key", AGENT_FLAG).maybeSingle();
+      if (flagError) return false;
+      if ((flag as any)?.enabled === true) return true;
+      const { data: isAdmin } = await adminClient.rpc("has_role", { _user_id: userId, _role: "admin" });
+      return isAdmin === true;
+    };
+    const runAgent = async (): Promise<AgentOutcome | null> => {
+      if (!agentFits) return null;
+      try {
+        if (!(await agentOpen())) return null;
+        return await runAlmaAgent({
+          ctx: {
+            today: todayIso,
+            activeRole,
+            accountRole,
+            city: prof.city ?? null,
+            departement: inventory?.departement ?? null,
+            departements,
+            ownSits: factsRaw.ownSits.filter((x) => x.status === "published").map((x) => ({ id: x.id, title: x.title ?? null })),
+            completion,
+            openInvitationSitId,
+          },
+          read: agentReaders(adminClient, { userId, latitude: prof.latitude ?? null, longitude: prof.longitude ?? null, today: todayIso, simulated: Boolean(rc) }),
+          ask: agentAsk(callLovableAI, (x) => recordModelCall(usage, x)),
+          message,
+          turns: trustedTurns,
+        });
+      } catch (e) {
+        console.error("alma-chat agent failed", e);
+        return null;
+      }
+    };
+    // La réponse simple s'écrit en même temps : sans outil utile, le membre n'attend rien de plus.
+    const [first, worked] = await Promise.all([askModel(), runAgent()]);
+    let r = first;
+    let outcome: AgentOutcome | null = agentActed(worked) ? withAskedGesture(worked, askedGesture ? next?.action : null) : null;
+    if (outcome && first.ok && judgeDanger) {
+      // Danger ou tristesse : la réponse écrite sans l'agent reste la seule.
+      const mind = mergeClassification(extractClassification(first.data?.choices?.[0]?.message?.content ?? "").classification, intent);
+      if (safetyReplyForKind(mind.danger) || isQuietTone(mind)) outcome = null;
+    }
+    if (outcome) {
+      next = null;
+      baseMessages = [
+        ...baseMessages.slice(0, -1).filter((m) => m !== actionMessage),
+        { role: "system" as const, content: agentDirective(outcome) },
+        baseMessages[baseMessages.length - 1],
+      ];
+      r = await askModel();
+      if (!r.ok) r = { ok: true, data: { choices: [{ message: { content: agentFallbackAnswer(outcome) } }] } };
+    }
 
     if (!r.ok) {
       // Secours : frustration ou départ, la réponse fixe prend le relais.
@@ -1300,6 +1360,7 @@ Deno.serve(async (req) => {
         sources.map((x: any) => `${x.title ?? ""} ${x.snippet ?? ""} ${x.url ?? ""}`).join(" "),
         locked ? locked.facts.map((x) => x.text).join(" ") + " " + locked.template : "",
         next ? JSON.stringify(next) : "",
+        outcome ? outcome.notes.join(" ") : "",
       ].join(" \n ")),
       gazetteer: placeNames,
       noListingPlaces: foreignWordsWithoutListings(publishedRows),
@@ -1374,6 +1435,7 @@ Deno.serve(async (req) => {
     }
     if (guardIssuesBefore.length) (classification as any).output_guard = guardIssuesBefore;
     if (retried) (classification as any).retried = true;
+    if (outcome) (classification as any).agent = agentTrace(outcome);
     (classification as any).usage = usage;
     if (trusted.dropped) (classification as any).history_dropped = trusted.dropped;
     if (issues.some((x) => !x.startsWith("manque:") && !x.startsWith("interdit:")) && !(classification as any).fallback_template) {
@@ -1402,6 +1464,8 @@ Deno.serve(async (req) => {
     // lien secondaire (human_contact), jamais à la place de l'action.
     const action = quietTone ? null : locked?.action ?? (declinesInvite ? drafted.action : viewedAction && (addressedToOwner || !drafted.action) ? viewedAction : drafted.action);
     const chips = quietTone ? [] : drafted.chips;
+    // Lot ALM6 : ce que l'agent a trouvé et préparé, en cartes sous la réponse.
+    const work = outcome && !quietTone ? { results: outcome.results, tasks: outcome.tasks } : null;
     const conversationId = await logConversation({
       user_id: userId,
       surface,
@@ -1424,6 +1488,8 @@ Deno.serve(async (req) => {
       remaining,
       ...(action ? { action: almaResponseAction(action) } : {}),
       ...(chips.length ? { chips: almaResponseChips(chips) } : {}),
+      ...(work?.results.length ? { results: work.results } : {}),
+      ...(work?.tasks.length ? { tasks: work.tasks } : {}),
       ...(human ? { human_contact: true } : {}),
       ...(conversationId ? { conversation_id: conversationId } : {}),
       ...(isReplay

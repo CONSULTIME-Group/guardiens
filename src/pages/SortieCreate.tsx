@@ -11,6 +11,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMyProfile } from "@/lib/myProfile";
 import { useOutingsEnabled } from "@/hooks/useOutingsEnabled";
 import { createOuting, fetchOutingBySlug, updateOuting } from "@/lib/outingsData";
+import { readPublishVia } from "@/lib/formPrefill";
+import { readOutingPrefill } from "@/lib/outingPrefill";
 import {
   EMPTY_OUTING_DRAFT,
   OUTING_CAPACITY_MAX,
@@ -100,6 +102,15 @@ const SortieCreate = () => {
     setDraft((d) => ({ ...d, city: d.city || capitalizeFirstName(profile.city) || "", postalCode: d.postalCode || profile.postal_code || "" }));
   }, [profile]);
 
+  // Lot ALM6 : sortie préparée par Alma, relue ici avant publication.
+  const via = readPublishVia(searchParams);
+  useEffect(() => {
+    if (sourceSlug || via !== "alma") return;
+    const ready = readOutingPrefill(searchParams);
+    setDraft((d) => ({ ...d, ...ready, reserved: Math.min(d.reserved, (ready.capacity ?? d.capacity) - 1) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Lot SORT11 : ?categorie=<valeur> vient des vignettes « Une idée pour commencer ».
   const ideaCategory = searchParams.get("categorie");
   useEffect(() => {
@@ -110,8 +121,8 @@ const SortieCreate = () => {
   useEffect(() => {
     if (!enabled || seen.current) return;
     seen.current = true;
-    trackEvent("outing_form_opened", { metadata: { mode: editSlug ? "edit" : sourceSlug ? "repropose" : "new" } });
-  }, [enabled, editSlug, sourceSlug]);
+    trackEvent("outing_form_opened", { metadata: { mode: editSlug ? "edit" : sourceSlug ? "repropose" : "new", ...(via ? { via } : {}) } });
+  }, [enabled, editSlug, sourceSlug, via]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -192,7 +203,7 @@ const SortieCreate = () => {
       return;
     }
     published.current = true;
-    trackEvent("outing_published", { metadata: { category: draft.category, place_kind: draft.placeKind, capacity: draft.capacity, free: draft.free, reproposed: !!source } });
+    trackEvent("outing_published", { metadata: { category: draft.category, place_kind: draft.placeKind, capacity: draft.capacity, free: draft.free, reproposed: !!source, ...(via ? { via } : {}) } });
     navigate(`${outingPath(slug)}?publiee=1`);
   };
 

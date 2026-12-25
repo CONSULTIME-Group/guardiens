@@ -33,6 +33,7 @@ import * as almaSafety from "../../../supabase/functions/_shared/alma-safety";
 import * as turnCap from "../../../supabase/functions/_shared/alma-turn-cap";
 import * as replyChip from "../../../supabase/functions/_shared/alma-reply-chip";
 import * as almaIntegrity from "../../../supabase/functions/_shared/alma-integrity";
+import * as almaAgent from "../../../supabase/functions/_shared/alma-agent";
 
 const SOURCE = "11111111-1111-4111-8111-111111111111";
 const NEXT = "22222222-2222-4222-8222-222222222222";
@@ -86,7 +87,7 @@ function harness(fx: Fixture) {
     "alma-owner-question.ts": ownerQuestion, "sit-location.ts": sitLocation, "alma-home-photo.ts": homePhoto,
     "alma-truth.ts": truth, "alma-companion.ts": companion, "alma-places.ts": places, "mission-child-care.ts": childCare,
     "alma-version.ts": almaVersion, "alma-corrections.ts": almaCorrections, "alma-page-labels.ts": almaPageLabels, "alma-usage.ts": almaUsage, "alma-bond.ts": almaBond, "alma-safety.ts": almaSafety,
-    "alma-turn-cap.ts": turnCap, "alma-integrity.ts": almaIntegrity, "alma-reply-chip.ts": replyChip,
+    "alma-turn-cap.ts": turnCap, "alma-integrity.ts": almaIntegrity, "alma-agent.ts": almaAgent, "alma-reply-chip.ts": replyChip,
   };
   runInNewContext(outputText, {
     exports: {}, Request, Response, Date, Intl, console: { error: vi.fn(), log: vi.fn() },

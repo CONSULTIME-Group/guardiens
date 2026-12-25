@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ALMA_REPLAY_CASES } from "@/data/almaReplayCases";
 import { ALMA_SAFETY_EXAM } from "@/data/almaSafetyExam";
+import AgentExamCard from "./AgentExamCard";
 import { checkReplayAnswer, sameOpener } from "@/lib/alma/replayChecks";
 import { measureCompanion, SHARED_OPENER_TARGET, type CompanionMeasure } from "@/lib/alma/companionMetrics";
 import { replayFreshness, versionFromReplayMetas } from "@/lib/alma/replayVersion";
@@ -323,6 +324,7 @@ export function PilotageTab({ range }: { range: "7d" | "30d" | "90d" }) {
           )}
         </CardContent>
       </Card>
+      <AgentExamCard />
     </div>
   );
 }
