@@ -33,7 +33,7 @@ const CancellationByOwnerEmail = ({ cancellerFirstName, sitTitle, startDate, rea
           <strong>Raison :</strong> {reason || 'Non précisée'}
         </Text>
         <Text style={text}>
-          Un avis d'annulation sera soumis à modération puis publié sur son profil. Vous pourrez y répondre dans les 7 jours.
+          Ce motif reste entre vous et l'équipe Guardiens. Pour apporter votre version, répondez simplement à cet email.
         </Text>
         <Button style={button} href={`${SITE_URL}/recherche`}>
           Trouver une autre garde

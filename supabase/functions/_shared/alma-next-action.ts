@@ -138,6 +138,12 @@ export const OUTING_INTENT = /(jeux? de societe|belote|tarot|scrabble|echecs|par
  * question sur le selfie, « Régler mon alerte » sous « comment répondre »).
  * Texte replié, première règle qui convient.
  */
+/**
+ * Lot ALM3 : l'alerte de secteur ne répond qu'à une recherche de garde. Sous une
+ * autre question, elle tombait à côté (examen du 25/12/2026) : aucun bouton.
+ */
+export const SITTER_SEARCH_WORDS = /\b(cherch\w*|recherch\w*|trouv\w*|alertes?|secteur|annonces?|pres de|proches?|proximite|coin|rien|gardes? (a|en|dans|pour|dispo\w*|proposee?s?)|(des|une|quelles?|quels?|aucune|nouvelles?|premiere) gardes?|garder|postuler|candidater|km|rayon|par ou (je )?commence\w*|commencer|etape suivante|et maintenant|quoi faire|que faire)\b/;
+
 export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action: AlmaAction }> = [
   { re: /\b(selfie|(piece|carte|verif\w*|documents?|papiers?)\b[^.?!]{0,20}\bidentite|passeport|ecusson verifie)\b/, action: { label: "Vérifier mon identité", path: "/settings?section=security&src=alma", reason: "page_identite" } },
   { re: /\b(regler|activer|modifier|changer|couper|arreter|gerer|desactiver)\b[^.?!]{0,25}\b(alertes?|notifications?)\b/, action: { label: "Régler mes alertes", path: "/mon-secteur", reason: "page_alertes" } },
@@ -145,6 +151,19 @@ export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action:
   { re: /\bphotos? de (mon )?profil\b/, role: "owner", action: { label: "Ouvrir mon profil", path: "/owner-profile", reason: "page_photo" } },
   { re: /\b(contacter|joindre|ecrire a|parler a)\b[^.?!]{0,25}\b(administrateur|equipe|jeremie|elisa|support)\b/, action: { label: "Écrire à Jérémie et Elisa", path: "/contact", reason: "page_contact" } },
   { re: /\b(repondre a|entrer en contact|reponses? a mes messages?|lui (ecrire|repondre)|voir mes messages)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_messagerie" } },
+  // Lot ALM3 (25/12/2026) : formulations sans ambiguïté des sujets ajoutés à la
+  // base. Un mot seul (mari, chat, clés) n'ouvre aucune page.
+  { re: /\b(oublie|perdu|changer|refaire)\b[^.?!]{0,20}\bmot de passe\b|\bdeconnecter\b[^.?!]{0,20}\b(partout|appareils?)\b/, action: { label: "Ouvrir Sécurité et identité", path: "/settings?section=security", reason: "page_securite" } },
+  { re: /\b(retirer|enlever|annuler) ma candidature\b|\bpostule (par erreur|deux fois)\b/, role: "sitter", action: { label: "Voir mes candidatures", path: "/mes-candidatures", reason: "page_candidatures" } },
+  { re: /\bappels? video\b|\bs'appeler en video\b|\ben visio\b|\bune visio\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_appel_video" } },
+  { re: /\b(bloquer|debloquer|signaler) (un |une |ce |cet |cette |la |le )?(membre|personne|profil|gardien|gardienne|proprietaire|utilisateur|quelqu'un)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_signaler" } },
+  { re: /\bmon profil\b[^.?!]{0,25}\b(sur google|visible par)\b|\bqui (peut voir|voit) mon (profil|nom)\b|\b(cacher|masquer) mon (profil|grade|nom)\b/, action: { label: "Régler ma confidentialité", path: "/settings?section=privacy", reason: "page_confidentialite" } },
+  { re: /\bmon affinite\b|\bquestions? d'affinite\b/, role: "sitter", action: { label: "Compléter mon profil", path: "/profile", reason: "page_affinite" } },
+  { re: /\b(installer|telecharger)\b[^.?!]{0,20}\b(guardiens|appli|application)\b|\bl'appli(cation)? (elle )?est ou\b|\becran d'accueil\b|\bplay store\b|\bapp store\b|\bcomme une appli\b/, action: { label: "Installer Guardiens", path: "/settings?section=installation", reason: "page_installer" } },
+  { re: /\btu (parles trop|apparais)\b|\bparles? moins\b|\barrete avec tes blagues\b|\b(te masquer|je t'ai masquee?|fais disparaitre)\b|\bje l'ai masquee\b/, action: { label: "Régler ma présence", path: "/settings?section=alma", reason: "page_alma" } },
+  { re: /\b(mes|des|ses|de) points\b|\bgrades?\b|\bgeste confirme\b|\bvisage connu\b|\bnouvelle tete\b|\bmaire de coeur\b|\bdevien\w* pilier\b/, action: { label: "Voir mes récompenses", path: "/recompenses", reason: "page_recompenses" } },
+  { re: /\bmes favoris\b|\b(un|en) favoris?\b/, action: { label: "Voir mes favoris", path: "/favoris", reason: "page_favoris" } },
+  { re: /\b(laisser?|deposer|contester|corriger|modifier)\b[^.?!]{0,12}\bavis\b|\bmon avis n'apparait\b/, action: { label: "Voir mes avis", path: "/mes-avis", reason: "page_avis" } },
 ];
 
 const withTitle = (path: string, title: string) => `${path}?titre=${encodeURIComponent(title)}`;
@@ -302,7 +321,7 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
       candidates.push({ label: `Postuler : ${askedPlace.titre}`, path: `/sits/${askedPlace.id}?postuler=1`, reason: "annonce_lieu_demande" });
     } else if (nearby) {
       candidates.push({ label: `Postuler : ${nearby.titre}`, path: `/sits/${nearby.id}?postuler=1`, reason: waiting ? "candidature_sans_reponse" : "annonce_proche" });
-    } else if (!input.helpIntent) {
+    } else if (!input.helpIntent && SITTER_SEARCH_WORDS.test(q)) {
       candidates.push({ label: "Régler mon alerte de secteur", path: "/mon-secteur", reason: "rien_de_proche" });
     }
   }

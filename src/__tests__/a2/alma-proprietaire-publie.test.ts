@@ -236,7 +236,7 @@ describe("A2, carte du site", () => {
     expect(almaPageLabel("/settings?section=alerts")).toBe("Alertes annonces");
     expect(almaPageLabel("/settings?section=notifications")).toBe("Notifications email");
     expect(almaPageLabel("/profile?section=savoir-faire")).toBe("Mes savoir-faire");
-    expect(almaPageLabel("/settings?section=security")).toBe("Réglages");
+    expect(almaPageLabel("/settings?section=account")).toBe("Réglages");
     for (const e of ALMA_SITE_KNOWLEDGE.filter((x) => ["mes_espaces", "emails_alertes", "savoir_faire"].includes(x.key))) {
       for (const p of [e.path, ...(e.aliases ?? [])]) expect(ALMA_PAGE_LABELS[p], p).toBeTruthy();
     }

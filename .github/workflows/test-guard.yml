@@ -8,9 +8,19 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Lot CI2 (25/12/2026) : dépôt privé, minutes comptées. Un nouvel envoi arrête
+# le contrôle précédent de la même PR ; un brouillon attend « Ready for review » ;
+# la fusion d'une PR déjà contrôlée ne rejoue rien. Un envoi direct sur main
+# (copies de migration de l'agent Lovable) reste contrôlé.
+concurrency:
+  group: test-guard-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   typecheck-and-test-guard:
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft || github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'Merge pull request') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -132,6 +142,7 @@ jobs:
   # la publication Lovable reste alors sans effet, sans message d'erreur
   # (incident du 13/11 au soir, PR 362 puis 363).
   production-build:
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft || github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'Merge pull request') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

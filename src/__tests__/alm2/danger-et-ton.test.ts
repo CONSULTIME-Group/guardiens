@@ -139,11 +139,10 @@ describe("ALM2 · alma-chat", () => {
     const h = harness(member, line("", "pratique"), true);
     expect((await h.invoke("je cherche une garde près de Lyon")).action).toBeTruthy();
   });
-  it("drapeau éteint : consigne et bouton d'avant", async () => {
+  it("drapeau éteint : consigne d'avant, aucune détection par le modèle", async () => {
     const h = harness(member, line("detresse", "triste"), false);
     const out = await h.invoke(UNSEEN);
     expect(out.safety).toBeUndefined();
-    expect(out.action).toBeTruthy();
     expect(JSON.stringify(h.callLovableAI.mock.calls[0][0].messages)).not.toContain("DANGER ET TON");
   });
   it("examen admin : jugé drapeau éteint, sans écriture ni alerte", async () => {
