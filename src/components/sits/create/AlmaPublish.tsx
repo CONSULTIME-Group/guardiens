@@ -18,6 +18,7 @@ import {
 import { calendarDate } from "@/lib/calendarDate";
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { localTodayIso } from "@/lib/localDate";
+import { useCloseOnBack } from "@/lib/sheetBackClose";
 import { joinPetNames } from "@/lib/sitExpress";
 import { cn } from "@/lib/utils";
 import { datesValid } from "./ExpressDatesCard";
@@ -27,7 +28,11 @@ import type { CreateSitExpressProps } from "./CreateSitExpress";
 export interface AlmaPublishExtras {
   /** Dates du brouillon, retirées parce que passées. */
   pastDates: { start: string; end: string } | null;
+  /** Annonce en ligne ou garde confirmée du membre, aux mêmes dates. */
+  overlapSitId: string | null;
   onAddPets: () => void;
+  /** Ouvre le formulaire détaillé sur ce qui manque hors de cet écran. */
+  onComplete: () => void;
   /** Un des trois textes affichés est refusé : ses champs s'ouvrent. */
   textRefused: boolean;
   /** Texte refusé ailleurs que sur cet écran, à revoir dans le formulaire détaillé. */
@@ -90,6 +95,8 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
   useHideBottomNav(true);
   const today = localTodayIso();
   const [step, setStep] = useState<AlmaPublishStep>(() => nextAlmaStep(p.blocking));
+  const [firstStep] = useState(step);
+  const [backs, setBacks] = useState(0);
   const [about, setAbout] = useState<AlmaReturnAbout>("dates");
   const [days, setDays] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
@@ -152,6 +159,11 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
     else if (step === "relire" || step === "photo") setStep("dates");
     else p.onBack();
   };
+  // « Retour » du téléphone : la question précédente. Sur le premier écran, il quitte la page.
+  useCloseOnBack(step !== firstStep && step !== "solution" && !noted, () => { back(); setBacks((n) => n + 1); }, backs);
+  // Départ déjà passé (copie de l'appareil, page restée ouverte) : le calendrier repart de zéro.
+  const startShown = p.startDate && p.startDate < today ? "" : p.startDate;
+  const endShown = startShown ? p.endDate : "";
   const pickFile = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (f) { waitingPhoto.current = true; p.onPhotoFile(f); }
@@ -206,9 +218,9 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
                     : missesPhoto(p.blocking) ? "Votre texte est prêt. Il me manque vos dates et une photo, et votre annonce peut partir." : "Votre texte est prêt. Il me manque vos dates, et votre annonce peut partir."}
                 </p>
               </div>
-              <MonthPicker start={p.startDate} end={p.endDate} today={today} onPick={(d) => { const n = pickDay(d, p.startDate, p.endDate); p.onDates(n.start, n.end, "autres"); }} />
+              <MonthPicker start={startShown} end={endShown} today={today} onPick={(d) => { const n = pickDay(d, startShown, endShown); p.onDates(n.start, n.end, "autres"); }} />
               <p aria-live="polite" className="min-h-[24px] text-center text-[16px] font-semibold text-foreground" data-testid="alma-range">
-                {rangeLine ?? (p.startDate ? "Et le jour du retour ?" : "Touchez le jour du départ")}
+                {rangeLine ?? (startShown ? "Et le jour du retour ?" : "Touchez le jour du départ")}
               </p>
               {failure}
               <div className="flex flex-col gap-1">
@@ -240,6 +252,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
           {step === "relire" && (
             <>
               <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>Relisez, puis publiez</h1>
+              {p.overlapSitId && <p role="status" className="text-[16px] text-foreground" data-testid="alma-overlap">Vous avez déjà une annonce à ces dates. <a href={`/sits/${p.overlapSitId}`} className="font-semibold underline underline-offset-4">La voir</a></p>}
               <div className="md:hidden">{listing}</div>
               {p.photoTip ? <p role="status" className="text-[15px] text-muted-foreground">{p.photoTip}</p> : null}
               {editing ? <div className="space-y-4 rounded-[20px] border border-border bg-card p-[18px]"><ExpressTextFields {...p} /></div> : null}
@@ -258,7 +271,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
               <div className="flex flex-col gap-2">
                 {/* Un champ que cet écran ne porte pas (commune…) se complète dans le formulaire détaillé. */}
                 {otherMissing.some((b) => !/^(title|desc-)/.test(b.id)) || p.refusedElsewhere
-                  ? <Button type="button" className={MAIN_BTN} onClick={p.onSwitchToSteps}>Compléter mon annonce</Button>
+                  ? <Button type="button" className={MAIN_BTN} onClick={p.onComplete}>Compléter mon annonce</Button>
                   : <Button type="button" className={MAIN_BTN} disabled={p.publishing} onClick={otherMissing.length > 0 ? () => setEditing(true) : p.blocking.length > 0 ? () => setStep(nextAlmaStep(p.blocking)) : p.onPublish}>{p.publishing ? "Publication en cours…" : "Publier mon annonce"}</Button>}
                 <p className="text-center text-[14px] text-muted-foreground">Vous choisissez votre gardien.</p>
               </div>

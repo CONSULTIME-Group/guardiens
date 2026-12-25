@@ -20,7 +20,8 @@ function topMark(): unknown {
   return s && typeof s === "object" ? s[SHEET_HISTORY_KEY] : undefined;
 }
 
-export function useCloseOnBack(enabled: boolean, close: () => void): void {
+/** `rearm` : écran à étapes, une nouvelle entrée est posée après chaque « Retour » (lot ALP1d). */
+export function useCloseOnBack(enabled: boolean, close: () => void, rearm = 0): void {
   const closeRef = useRef(close);
   closeRef.current = close;
 
@@ -50,5 +51,5 @@ export function useCloseOnBack(enabled: boolean, close: () => void): void {
         }
       }
     };
-  }, [enabled]);
+  }, [enabled, rearm]);
 }
