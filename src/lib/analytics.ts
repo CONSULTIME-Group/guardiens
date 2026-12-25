@@ -453,6 +453,7 @@ export type EventType =
   | "public_survey_answered"
   | "public_survey_completed"
   | "public_survey_signup_clicked"
+  | "survey_social_clicked"                      // Lot ENQ5 : réseau ouvert depuis le merci (metadata.network, source : membre ou public)
   | "keys_welcome_shown"                        // Lot CLE7 : accueil de Les clés affiché
   | "keys_welcome_done"                         // Lot CLE7 : accueil fermé (metadata.action : grade ou plus_tard, step)
   | "keys_tour_started"                         // Lot LANC1 : visite d'Alma lancée (metadata.source : annonce, email, relance)
