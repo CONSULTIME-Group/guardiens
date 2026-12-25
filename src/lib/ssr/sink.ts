@@ -135,12 +135,27 @@ export function useHydrated(): boolean {
 }
 
 /**
- * Valeur de depart de « ecran de telephone » pour un etat React.
- * Serveur : la valeur devinee. Navigateur pendant l'hydratation : la meme valeur.
- * Navigateur ensuite : la vraie largeur, sans attendre un effet.
+ * Vrai si ce composant reprend du HTML rendu par le serveur (lot LARG1). Une page chargee a
+ * part se reprend apres la racine : `hydrationDone` est alors deja vrai et ne dit plus rien
+ * d'elle. React, lui, ne lit l'instantane serveur que pour un composant qu'il reprend. Les deux
+ * instantanes sont egaux : aucun second rendu n'est provoque.
  */
-export function initialIsMobile(breakpoint = 768): boolean {
+export function useIsHydratingHere(): boolean {
+  const seen = { server: false };
+  useSyncExternalStore(noopSubscribe, () => null, () => {
+    seen.server = true;
+    return null;
+  });
+  return seen.server;
+}
+
+/**
+ * Valeur de depart de « ecran de telephone » pour un etat React.
+ * Serveur : la valeur devinee. Composant repris du HTML : la meme valeur, meme si la racine a
+ * fini avant lui. Sinon : la vraie largeur, sans attendre un effet.
+ */
+export function initialIsMobile(breakpoint: number, hydratingHere: boolean): boolean {
   if (typeof window === "undefined") return getSsrStore()?.mobile === true;
-  if (!hydrationDone) return window.__GUARDIENS_SSR__?.mobile === true;
+  if (hydratingHere) return window.__GUARDIENS_SSR__?.mobile === true;
   return window.innerWidth < breakpoint;
 }

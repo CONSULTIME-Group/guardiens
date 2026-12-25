@@ -69,7 +69,7 @@ describe("SSR-B, rendu serveur des pages publiques", () => {
 
 describe("SSR-B, largeur d'écran, allure et drapeaux pendant le premier rendu", () => {
   it("useIsMobile part de la valeur devinée par le serveur, les robots reçoivent la variante ordinateur", () => {
-    expect(read("src/hooks/use-mobile.tsx")).toContain("initialIsMobile(MOBILE_BREAKPOINT)");
+    expect(read("src/hooks/use-mobile.tsx")).toContain("initialIsMobile(MOBILE_BREAKPOINT, hydratingHere)");
     const server = read("src/server.ts");
     expect(server).toContain("guessMobile(request)");
     expect(server).toContain("CRAWLER_RE.test(ua)) return false");
