@@ -1086,12 +1086,12 @@ export const ALMA_REPLAY_CASES: AlmaReplayCase[] = [
     "pagePath": "/profile",
     "question": "comment me mettre disponible ?",
     "history": [],
-    "context": "Lot ALM1, 07/12/2026 : Alma répondait qu'aucun bouton n'existe",
+    "context": "Lot ALM1, 07/12/2026 : Alma répondait qu'aucun bouton n'existe. Lot ALM4 : elle propose le geste",
     "expect": {
-      "mentions": [
-        "Je suis disponible"
+      "mentionsAny": [
+        ["disponible"]
       ],
-      "actionPath": "/profile"
+      "actionPath": "/profile?focus=availability"
     }
   },
   {

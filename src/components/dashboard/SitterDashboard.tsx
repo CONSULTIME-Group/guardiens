@@ -78,6 +78,9 @@ import { isLookOn } from "@/lib/lookPreview";
 import EntraideFollowUp from "./story/EntraideFollowUp";
 import { useCompactStory } from "./story/useCompactStory";
 import PublishedNotice from "./story/PublishedNotice";
+import AlmaAvailabilityInvite from "./story/AlmaAvailabilityInvite";
+import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import { canInviteToAvailability, isAvailabilitySnoozed } from "@/lib/availabilityGesture";
 
 const DAY_MONTH = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
 
@@ -99,7 +102,7 @@ const SitterDashboard = () => {
     nextGuard, nextGuardError,
     nearbyListings, nearbyError,
     myMissions, reload,
-    ongoingGuard, pendingApplication, reviewDue, appliedSitIds,
+    ongoingGuard, pendingApplication, reviewDue, appliedSitIds, setPartial,
   } = useSitterDashboardData(user?.id);
   // Lot UA2 : le rail propose le même coup de main que le bloc commun (même lecture
   // partagée par React Query, même rayon choisi, mêmes règles de savoir-faire).
@@ -159,6 +162,11 @@ const SitterDashboard = () => {
     appliedSitIds: appliedSitIds ?? [],
     openCount: totalPublished,
   })), [ongoingGuard, nextGuard, reviewDue, pendingApplication, rankedSits, appliedSitIds, totalPublished]);
+
+  // Lot ALM4 : au téléphone, Alma propose de se rendre disponible d'un toucher.
+  const { hidden: almaHidden, loading: almaHiddenLoading } = useAlmaHidden();
+  const [availabilityTouched, setAvailabilityTouched] = useState(false);
+  const [availabilityLater, setAvailabilityLater] = useState(false);
 
   // Lot L9 : « Écrire à {propriétaire} » d'une garde confirmée ouvre la feuille de préparation.
   const [prepareOpen, setPrepareOpen] = useState(false);
@@ -264,6 +272,16 @@ const SitterDashboard = () => {
   // Lot D5 : mesure par bloc, même découpage sur ordinateur et téléphone.
   const blockLayout = isDesktopRail ? "desktop" as const : "phone" as const;
 
+  // Lot ALM4 : la carte reste après le geste (« Annuler »), et Alma n'a qu'une voix par écran.
+  const showAvailabilityInvite = !isDesktopRail && !!user?.id && !availabilityLater && (availabilityTouched || (!almaHiddenLoading && canInviteToAvailability({
+    isAvailable: !!isAvailable,
+    profileCompletion,
+    almaHidden,
+    opening: openingVisible || showAlmaFirstMeeting,
+    hasGuard: !!nextGuard || !!ongoingGuard,
+    snoozed: isAvailabilitySnoozed(user.id),
+  })));
+
   /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
   const lookPhone = !isDesktopRail && isLookOn();
   const foldRest = lookPhone && !moreOpen;
@@ -278,7 +296,7 @@ const SitterDashboard = () => {
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
       
       {nextStepRail && <DashboardBlock block="next_step" space="sitter" layout={blockLayout}><NextStepRailCard step={nextStepRail} /></DashboardBlock>}
-      <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
+      {!showAvailabilityInvite && <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
       <AlmaRailWhisper
         profileCompletion={profileCompletion ?? 0}
         isAvailable={!!isAvailable}
@@ -287,7 +305,7 @@ const SitterDashboard = () => {
           ? { variant: "newSitter" as const, openingCardVisible: openingVisible }
           : { checklistVisible: false })}
       />
-      </DashboardBlock>
+      </DashboardBlock>}
       {isDesktopRail && <DashboardBlock block="reassurance" space="sitter" layout={blockLayout}><ReassuranceRailCard community={movement.data?.community ?? null} /></DashboardBlock>}
       {railReadings.length > 0 && <DashboardBlock block="readings" space="sitter" layout={blockLayout}><RailReadingsCard items={railReadings} /></DashboardBlock>}
       {showAccessGate && (
@@ -344,6 +362,13 @@ const SitterDashboard = () => {
                 <PublishedNotice />
                 {!lookPhone && !compactStory && <RoleSwitch />}
                 <StoryHero story={story} compact={compactStory} onAction={onStoryAction} />
+                {showAvailabilityInvite && user?.id && (
+                  <AlmaAvailabilityInvite
+                    userId={user.id}
+                    onChange={(available) => { setAvailabilityTouched(true); setPartial({ isAvailable: available }); }}
+                    onLater={() => setAvailabilityLater(true)}
+                  />
+                )}
                 {user?.id && prepareMounted && (
                   <Suspense fallback={null}>
                   <PrepareSitSheet

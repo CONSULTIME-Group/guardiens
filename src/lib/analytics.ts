@@ -19,6 +19,8 @@ export type EventType =
   | "publish_chooser_clicked"
   // Lot PUB-R1 : base avant le passage du rond « Dispo » à « Publier ».
   | "bottom_nav_fab_clicked"           // rond central du téléphone (label, to, role, path)
+  | "alma_gesture_shown"              // Lot ALM4 : geste proposé par Alma (gesture, source accueil ou conversation)
+  | "alma_gesture_later"              // Lot ALM4 : « Plus tard » sur un geste proposé
   | "sitter_availability_toggled"      // interrupteur « Je suis disponible » (on, source)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
