@@ -50,6 +50,8 @@ export interface NextActionInput {
   viewedSit?: { id: string; action: AlmaAction } | null;
   /** Lot INV1 : la personne a une invitation à candidater ouverte sur la fiche consultée. */
   viewedSitInvitationOpen?: boolean;
+  /** Lot ALM5 : garde de la plus récente invitation ouverte, hors de la fiche consultée. */
+  openInvitationSitId?: string | null;
   /** Lot L3 : intention de gardien exprimée, aucune action propriétaire. */
   sitterIntent?: boolean;
   /** Lot L3 : au moins une annonce publiée hors de France existe. */
@@ -144,8 +146,13 @@ export const OUTING_INTENT = /(jeux? de societe|belote|tarot|scrabble|echecs|par
  */
 export const SITTER_SEARCH_WORDS = /\b(cherch\w*|recherch\w*|trouv\w*|alertes?|secteur|annonces?|pres de|proches?|proximite|coin|rien|gardes? (a|en|dans|pour|dispo\w*|proposee?s?)|(des|une|quelles?|quels?|aucune|nouvelles?|premiere) gardes?|garder|postuler|candidater|km|rayon|par ou (je )?commence\w*|commencer|etape suivante|et maintenant|quoi faire|que faire)\b/;
 
+/** Lot ALM5 : régler son alerte de gardes, d'un geste dans la conversation. */
+export const ALERT_GESTURE_REASON = "geste_alertes";
+const ALERT_GESTURE_INTENT = /^(?!.*\b(couper|arreter|desactiver|supprimer|enlever|retirer|stop|trop|plus recevoir|entraide|coups? de main|sorties?|notifications?|messages?)\b).*\b(regler|activer|creer|ajouter|mettre|recevoir|modifier|changer|elargir|agrandir|avoir|programmer|enregistrer)\b[^.?!]{0,25}\b(alertes?|zone d'alerte)\b/;
+
 export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action: AlmaAction }> = [
   { re: /\b(selfie|(piece|carte|verif\w*|documents?|papiers?)\b[^.?!]{0,20}\bidentite|passeport|ecusson verifie)\b/, action: { label: "Vérifier mon identité", path: "/settings?section=security&src=alma", reason: "page_identite" } },
+  { re: ALERT_GESTURE_INTENT, role: "sitter", action: { label: "Régler mes alertes", path: "/mon-secteur", reason: ALERT_GESTURE_REASON } },
   { re: /\b(regler|activer|modifier|changer|couper|arreter|gerer|desactiver)\b[^.?!]{0,25}\b(alertes?|notifications?)\b/, action: { label: "Régler mes alertes", path: "/mon-secteur", reason: "page_alertes" } },
   { re: /\bphotos? de (mon )?profil\b/, role: "sitter", action: { label: "Ouvrir mon profil", path: "/profile", reason: "page_photo" } },
   { re: /\bphotos? de (mon )?profil\b/, role: "owner", action: { label: "Ouvrir mon profil", path: "/owner-profile", reason: "page_photo" } },
@@ -171,7 +178,15 @@ const withTitle = (path: string, title: string) => `${path}?titre=${encodeURICom
 /** Lot SUPPR2 : retirer, dépublier, masquer ou supprimer son annonce (texte replié, sans accents). */
 export const REMOVE_SIT_INTENT = /\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|cach\w*|enlev\w*|invisible|desactiv\w*)\b[^.?!]{0,40}\b(annonce|garde)\b|\b(annonce|garde)\b[^.?!]{0,40}\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|invisible|enlev\w*)\b|\bdepublier\b/;
 /** Lot INV1 : un gardien indisponible ou qui décline une invitation (texte replié, sans accents). */
-export const DECLINE_INVITE_INTENT = /\b(pas|plus) (dispo\w*|libre)\b|\bindisponible\b|\bdeclin\w*|\brefuser (l.?invitation|cette garde|l.?annonce)\b|\bdire non\b|\bne (veux|souhaite) pas (postuler|candidater)\b|\bsans postuler\b/;
+export const DECLINE_INVITE_INTENT = /\b(pas|plus) (dispo\w*|libre)\b|\bindisponible\b|\bdeclin\w*|\brefuser (l.?invitation|cette garde|l.?annonce)\b|\bdire non\b|\bne (veux|souhaite) pas (postuler|candidater)\b|\bsans postuler\b|\b(prise?|occupee?|absente?) (a )?(ces|cette) (dates?|jours?|semaine|periode)\b/;
+/** Lot ALM5 : loin de la fiche, la personne parle bien d'une invitation reçue. */
+export const INVITATION_WORDS = /\binvit\w*|\bces dates\b|\bcette garde\b/;
+const ANSWER_INVITE_INTENT = /\b(repondre|reponse|dire non|refuser|declin\w*)\b[^.?!]{0,30}\binvit\w*/;
+/** Vrai quand la question porte sur une invitation à décliner ou à laquelle répondre. */
+export function isInvitationAnswer(question: string): boolean {
+  const q = foldText(question);
+  return ANSWER_INVITE_INTENT.test(q) || (INVITATION_WORDS.test(q) && DECLINE_INVITE_INTENT.test(q));
+}
 /**
  * Lot ALM4 : un gardien demande à se rendre disponible (texte replié). Le
  * bouton fait le geste dans la conversation ; ailleurs, le lien ouvre
@@ -227,6 +242,15 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
   ) {
     return {
       action: { label: "Me rendre disponible", path: "/profile?focus=availability", reason: AVAILABILITY_GESTURE_REASON },
+      chips: [],
+      placement,
+    };
+  }
+
+  // Lot ALM5 : répondre à une invitation depuis n'importe quelle page.
+  if (!input.viewedSit && input.activeRole === "sitter" && input.openInvitationSitId && isInvitationAnswer(input.question)) {
+    return {
+      action: { label: "Répondre à l'invitation", path: `/sits/${input.openInvitationSitId}?invitation=decliner`, reason: "invitation_decliner" },
       chips: [],
       placement,
     };
@@ -416,6 +440,21 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
   return { action, chips: chips.slice(0, 3), placement };
 }
 
+/**
+ * Lot ALM5 : gestes demandés par le membre. Le bouton agit sur place ; une
+ * réponse écrite par l'équipe garde son texte, jamais son lien, à leur place
+ * (le 25/12, « Comment me mettre disponible ? » masquait le bouton d'ALM4).
+ */
+export const ASKED_GESTURES: readonly string[] = [AVAILABILITY_GESTURE_REASON, ALERT_GESTURE_REASON, "retirer_annonce", "invitation_decliner"];
+
+/** Ce que le bouton fait, dit au modèle. */
+const GESTURE_DIRECTIVES: Record<string, string> = {
+  [ALERT_GESTURE_REASON]: "un réglage s'affiche sous ta réponse : le membre choisit jusqu'où (100 km, son département, la France) et l'enregistre sur place, pour recevoir les nouvelles gardes par email.",
+  rien_de_proche: "un réglage s'affiche sous ta réponse : le membre choisit jusqu'où (100 km, son département, la France) et reçoit les nouvelles gardes par email.",
+  retirer_annonce: "sous ta réponse, le membre choisit sur place entre remettre son annonce en brouillon, conseillé car elle se republie, et la supprimer. Les personnes qui ont proposé de garder sont prévenues.",
+  invitation_decliner: "un mot tout prêt pour le propriétaire s'affiche sous ta réponse : le membre le relit, le change s'il veut et l'envoie lui-même.",
+};
+
 /** Consigne transmise au modèle avec l'action calculée. */
 export function formatActionDirective(r: NextActionResult): string {
   if (!r.action || r.placement === "none") {
@@ -425,6 +464,17 @@ export function formatActionDirective(r: NextActionResult): string {
     return [
       "PROCHAINE ACTION CALCULÉE : un bouton « Oui, me rendre disponible » s'affiche sous ta réponse et fait le geste sur place, au toucher du membre.",
       "Réponds en une ou deux phrases : tu peux le faire pour lui, il touche le bouton. Tu ne dis jamais que c'est déjà fait, et tu n'envoies pas vers le profil.",
+      "Tu ne proposes aucune autre action que celle ci.",
+    ].join("\n");
+  }
+  const gesture = GESTURE_DIRECTIVES[r.action.reason];
+  if (gesture) {
+    return [
+      `PROCHAINE ACTION CALCULÉE : ${gesture}`,
+      r.action.reason === "rien_de_proche"
+        ? "Réponds d'abord à la question, puis présente ce réglage en une phrase."
+        : "Réponds en une ou deux phrases : tu peux t'en occuper avec lui, juste en dessous. Tu ne recopies pas le mot et tu n'envoies pas vers une autre page.",
+      "Tu ne dis jamais que c'est déjà fait : rien ne part sans son toucher.",
       "Tu ne proposes aucune autre action que celle ci.",
     ].join("\n");
   }
