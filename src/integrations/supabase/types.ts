@@ -3677,20 +3677,17 @@ export type Database = {
         Row: {
           answer: string
           answered_at: string
-          return_on: string | null
           sit_id: string
         }
         ComputedFields: never
         Insert: {
           answer: string
           answered_at?: string
-          return_on?: string | null
           sit_id: string
         }
         Update: {
           answer?: string
           answered_at?: string
-          return_on?: string | null
           sit_id?: string
         }
         Relationships: [
@@ -15383,10 +15380,6 @@ export type Database = {
         Returns: Json
       }
       draft_reply_token: { Args: { p_sit: string }; Returns: string }
-      draft_set_return: {
-        Args: { p_answer: string; p_days?: number; p_sit: string }
-        Returns: Json
-      }
       effective_search_radius: { Args: { declared: number }; Returns: number }
       email_bounce_streak: { Args: { p_email: string }; Returns: number }
       email_cap_bypass_counts: {
