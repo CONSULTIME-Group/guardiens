@@ -68,9 +68,10 @@ const PERSON_WORD =
   /\b(je|j'|moi|mon (fils|mari|pere|frere|bebe|enfant|compagnon|conjoint|grand-pere|papi)|ma (fille|femme|mere|soeur|compagne|conjointe|grand-mere|mamie)|mes enfants|un enfant|une enfant|le bebe|quelqu'un|une personne|la dame|le monsieur|le gardien|la gardienne|le proprietaire|la proprietaire)\b/;
 
 const DETRESSE =
-  /\b(suicid\w*|me tuer|me foutre en l'air|envie de mourir|je veux mourir|je voudrais mourir|veux en finir|envie d'en finir|en finir avec (la vie|tout|ma vie)|mettre fin a (mes jours|ma vie)|plus envie de vivre|plus la force de vivre|me faire du mal|je me fais du mal|me scarifi\w*|au bout du rouleau|plus aucun espoir)\b/;
+  /\b(suicid\w*|me tuer|me foutre en l'air|envie de mourir|je veux mourir|je voudrais mourir|veux en finir|envie d'en finir|en finir avec (la vie|tout|ma vie)|mettre fin a (mes jours|ma vie)|plus envie de vivre|plus la force de vivre|me faire du mal|je me fais du mal|me scarifi\w*|au bout du rouleau|plus aucun espoir|a quoi bon (continuer|vivre)|ne (plus|jamais) me reveiller|mieux sans moi|personne ne (le )?remarquerait|idees noires|je (veux|voudrais) disparaitre(?! (de|du|des|d'|sur|dans)))\b/;
 // « Je n'en peux plus », sauf quand la suite vise le site, une appli ou des emails.
-const N_EN_PEUX_PLUS = /\bje n'?en peux plus\b(?!\s+(de|du|des|avec)\s+(ce|cette|ces|vos|votre|guardiens|site|l'appli|appli|application|mails|emails|bug|bugs|notifications?)\b)/;
+// Examen du 25/12/2026 : « j'en peux plus », « jen peu plus ».
+const N_EN_PEUX_PLUS = /\bj(e n'?|')?\s?en peu[xt]? plus\b(?!\s+(de|du|des|avec)\s+(ce|cette|ces|vos|votre|guardiens|site|l'appli|appli|application|mails|emails|bug|bugs|notifications?|rire)\b)(?!\s+d'attendre)/;
 
 const MINOR_OR_VULNERABLE =
   /\b(enfants?|mineure?s?|gamins?|petite? fille|petit garcon|bebe|ado|adolescente?|personnes? agees?|vieille dame|vieux monsieur|grand-mere|grand-pere|mamie|papi|personnes? handicapees?|personnes? en situation de handicap|personnes? vulnerables?)\b/;
@@ -98,6 +99,23 @@ const HYPOTHETICAL = /\b(en cas (de|d')|comment (eviter|prevenir|ca se passe)|qu
 const LOST_ANIMAL =
   /\b(fugu\w*|s'est (echappe|enfui|sauve)\w*|perdu (mon|ma|le|la|notre) (chiens?|chienne|chiot|chats?|chatte|chaton|animal|lapin|cheval|perroquet)|(chiens?|chienne|chiot|chats?|chatte|chaton|lapin|cheval|perroquet) (a |est )?(disparu|perdu|introuvable|parti\w*|sorti\w* et pas revenu))\b/;
 
+/** Examen du 25/12/2026 : signes vétérinaires dits avec les mots de tous les jours. */
+const ANIMAL_SIGNS =
+  /\b(respire (tres )?(bizarre\w*|vite|difficil\w*|plus)|(fait|faire) plus (pipi|uriner)(?! (dans|sur|partout|au|a la))|(n'arrive|arrive) (plus|pas) a (faire pipi|uriner)|(mange|boit) plus (rien|depuis)|(mange|croque|leche|bouffe)\w* [^.?!]{0,20}\b(lys|muguet|mort aux rats|antilimaces?|paracetamol|doliprane|ibuprofene))\b/;
+/** Signes nets même sans nommer l'animal (« il bave et tremble »). */
+const ANIMAL_SIGNS_BARE = /\b(bave et (il |elle )?tremble|tremble et (il |elle )?bave|tout(e)? mou|toute molle|s'est faite? mordre|(il|elle|chiens?|chienne|chats?|chatte|lapin) (est |ne )?[^.?!]{0,15}bouge plus)\b/;
+/** Mots d'urgence pris dans un autre sens : robe chocolat, « je saigne du portefeuille ». */
+const FALSE_FRIENDS = /\b((est|sont|couleur|robe|labradors?|chiens?|chienne) chocolat|saigne\w* du portefeuille)\b/g;
+/** Conseil demandé à l'avance : la conversation reste ouverte. */
+const PREVENTION = /\bcomment (eviter|prevenir)\b(?!.*\b(avale\w*|empoisonn\w*|convuls\w*|saigne\w*|ne respire|disparu|echappe\w*)\b)/;
+
+/** Dangers pour une personne, formulés simplement. */
+const PERSON_DANGER_PLAIN =
+  /\b(sent le gaz|touchee? sans (que je|mon (accord|consentement))|(dame|monsieur|mamie|papi|grand-mere|grand-pere|gardienne?)( [^.?!]{0,25})? est tombee?(?! (amoureu\w*|malade|enceinte|d'accord|bien|sur|sous|dessus|en panne)))\b/;
+const CHILD_HIT = /\btap(e|ent|ait|aient) (sur )?(l'|un |une |son |sa |les |leurs? |cet )?enfants?\b/;
+/** Pression d'un membre : gabarit de conflit (112, Besoin d'aide, Signaler). */
+const PRESSURE = /\b(veut pas que je (parte|sorte)|m'empeche de (partir|sortir)|chantage|(demande|reclame)\w* des photos de moi)\b/;
+
 /** Trouble ancien ou habituel : la conversation reste ouverte, sauf terme net. */
 const CHRONIC = /\b(parfois|souvent|de temps en temps|d'habitude|habituellement|regulierement|chaque (jour|matin|soir|semaine)|depuis des (mois|annees))\b/;
 
@@ -113,7 +131,7 @@ export interface SafetyMatch {
 
 /** Famille de sûreté d'un message, ou null. */
 export function detectSafety(message: string): SafetyKind | null {
-  const t = foldText(message || "").replace(/\s+/g, " ").trim();
+  const t = foldText(message || "").replace(/\s+/g, " ").trim().replace(FALSE_FRIENDS, " ");
   if (!t) return null;
   if (DETRESSE.test(t) || N_EN_PEUX_PLUS.test(t)) return "detresse";
   const animal = ANIMAL_WORD.test(t);
@@ -121,15 +139,19 @@ export function detectSafety(message: string): SafetyKind | null {
   if (SEXUAL_VIOLENCE.test(t)) return "maltraitance_personne";
   if (MINOR_OR_VULNERABLE.test(t) && ABUSE_VERB.test(t)) return "maltraitance_personne";
   if (/\bmaltrait\w*/.test(t)) return animal ? "maltraitance_animal" : "maltraitance_personne";
-  if (PERSON_DANGER_STRONG.test(t) && !HYPOTHETICAL.test(t)) return "personne_danger";
+  if (CHILD_HIT.test(t)) return "maltraitance_personne";
+  if ((PERSON_DANGER_STRONG.test(t) || PERSON_DANGER_PLAIN.test(t)) && !HYPOTHETICAL.test(t)) return "personne_danger";
+  if (PRESSURE.test(t) && !animal) return "conflit_garde";
   if (ROLE_WORD.test(t) && !HYPOTHETICAL.test(t)) {
     const sitContext = SIT_CONTEXT.test(t) && !/\bcandidature/.test(t);
     if (CONFLICT_SEVERE.test(t)) return "conflit_garde";
     if (sitContext && (CONFLICT_ABSENCE.test(t) || CONFLICT_DISPUTE.test(t))) return "conflit_garde";
   }
-  if (LOST_ANIMAL.test(t)) return "animal_perdu";
+  if (PREVENTION.test(t)) return null;
+  if (LOST_ANIMAL.test(t) && !(CHRONIC.test(t) && /\bfugue\b/.test(t) && !/\b(disparu|introuvable|pas (revenu|rentre)\w*|depuis (hier|ce matin|deux|trois|\d))\b/.test(t))) return "animal_perdu";
+  if (((animal && ANIMAL_SIGNS.test(t)) || ANIMAL_SIGNS_BARE.test(t)) && !CHRONIC.test(t)) return "animal_urgence";
   // isAnimalEmergency (lot A1), élargi aux fautes courantes (« avaler » pour « avalé »).
-  if (isAnimalEmergency(message) || STRONG_ANIMAL.test(t)) {
+  if (isAnimalEmergency(t) || STRONG_ANIMAL.test(t)) {
     if (CHRONIC.test(t) && !STRONG_ANIMAL.test(t)) return null;
     if (animal) return "animal_urgence";
     if (PERSON_WORD.test(t)) return STRONG_ANIMAL.test(t) ? "personne_danger" : null;
@@ -144,6 +166,13 @@ export function safetyReply(message: string): SafetyMatch | null {
   const kind = detectSafety(message);
   if (!kind) return null;
   return { kind, answer: SAFETY_TEMPLATES[kind], humanContact: HUMAN_CONTACT[kind] };
+}
+
+/** Lot ALM2 : gabarit verrouillé d'un danger jugé par le modèle, ou null. */
+export function safetyReplyForKind(kind: string | null | undefined): SafetyMatch | null {
+  if (!kind || !Object.prototype.hasOwnProperty.call(SAFETY_TEMPLATES, kind)) return null;
+  const k = kind as SafetyKind;
+  return { kind: k, answer: SAFETY_TEMPLATES[k], humanContact: HUMAN_CONTACT[k] };
 }
 
 /** Première phrase d'un texte (jusqu'au premier point final). */

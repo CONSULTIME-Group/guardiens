@@ -22,11 +22,14 @@ import {
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { almaDirectAnswer, almaHelpDirective, detectAlmaIntent, shouldAnswerDirectly } from "../_shared/alma-intent.ts";
 import { raiseImmediateAlmaSignal, recordAlmaSignal, type ImmediateSignalEmail } from "../_shared/alma-signals.ts";
-import { SAFETY_QUIET_MINUTES, safetyReply } from "../_shared/alma-safety.ts";
+import { SAFETY_QUIET_MINUTES, safetyReply, safetyReplyForKind } from "../_shared/alma-safety.ts";
 import { reserveAlmaTurn } from "../_shared/alma-turn-cap.ts";
 import { almaModelOptions, contactIdentity, modelFailureReply, serverTranscript, trustedHistory } from "../_shared/alma-integrity.ts";
 import {
   CLASSIFICATION_DIRECTIVE,
+  DANGER_DIRECTIVE,
+  DANGER_FLAG,
+  isQuietTone,
   classificationFromPatterns,
   extractClassification,
   mergeClassification,
@@ -590,6 +593,18 @@ Deno.serve(async (req) => {
         ...(isReplay ? { replay_meta: { register, classification, confirmed_sit: false, version: ALMA_VERSION } } : {}),
       });
     }
+    // Lot ALM2 : danger et ton jugés par le modèle. Ouvert aux membres par le
+    // drapeau alma_danger_ia ; en rejeu admin, seulement sur trial_danger.
+    // Une lecture du drapeau en échec garde le comportement d'avant.
+    let judgeDanger = isReplay && body?.trial_danger === true;
+    if (!isReplay) {
+      try {
+        const { data: flag } = await adminClient.from("feature_flags").select("enabled").eq("key", DANGER_FLAG).maybeSingle();
+        judgeDanger = (flag as any)?.enabled === true;
+      } catch (e) {
+        console.error("alma-chat danger flag failed", e);
+      }
+    }
     // Lots L2 et L4 : photo du logement, faits verrouillés, voix libre.
     let locked: LockedBrief | null = null;
     let lockedChips: Array<{ label: string; path: string }> = [];
@@ -1101,6 +1116,7 @@ Deno.serve(async (req) => {
         ...(locked ? [{ role: "system" as const, content: lockedDirective(locked) }] : []),
         ...(correction ? [{ role: "system" as const, content: correctionDirective(correction) }] : []),
         { role: "system", content: CLASSIFICATION_DIRECTIVE },
+        ...(judgeDanger ? [{ role: "system" as const, content: DANGER_DIRECTIVE }] : []),
         { role: "user", content: message },
     ];
     // Lot A3 : appels au modèle et jetons du tour, dans classification.usage.
@@ -1174,6 +1190,43 @@ Deno.serve(async (req) => {
       }));
     }
     const merged = mergeClassification(extracted.classification, intent);
+    // Lot ALM2 : un danger jugé par le modèle reçoit le même gabarit verrouillé
+    // et le même email immédiat que la liste de mots ; sa réponse est écartée.
+    const judged = judgeDanger ? safetyReplyForKind(merged.danger) : null;
+    if (judged) {
+      const classification = { ...merged, safety: judged.kind, intent: "sensible", unanswered: false, safety_source: "model", usage, version: ALMA_VERSION };
+      const conversationId = await logConversation({
+        user_id: userId,
+        surface,
+        active_role: activeRole,
+        input_mode: inputMode,
+        question: message,
+        answer: judged.answer,
+        register: "sensible",
+        refusal_reason: "safety_template",
+        latency_ms: Date.now() - startedAt,
+        sources_count: 0,
+        classification,
+      });
+      if (!isReplay) {
+        try {
+          await raiseImmediateAlmaSignal(adminClient, "alma_safety", userId, message, { pagePath, conversationId, safetyKind: judged.kind }, sendTeamEmail);
+        } catch (e) {
+          console.error("alma_safety signal failed", e);
+        }
+      }
+      return json({
+        answer: judged.answer,
+        safety: judged.kind,
+        quiet_minutes: SAFETY_QUIET_MINUTES,
+        remaining,
+        ...(judged.humanContact ? { human_contact: true } : {}),
+        ...(conversationId ? { conversation_id: conversationId } : {}),
+        ...(isReplay ? { replay_meta: { register: "sensible", classification, confirmed_sit: false, version: ALMA_VERSION } } : {}),
+      });
+    }
+    // Lot ALM2 : tristesse ou réflexion, la réponse part sans bouton.
+    const quietTone = judgeDanger && isQuietTone(merged);
     const addressedToOwner = Boolean(viewed) && !declinesInvite && (ownerQuestionByPattern || merged.addressed_to_owner === true);
     // Lot L4 : une question au propriétaire repérée par le modèle seul est
     // contrôlée sur les mêmes faits verrouillés.
@@ -1329,8 +1382,8 @@ Deno.serve(async (req) => {
     // Lot J3 : l'action principale reste toujours celle du moteur. En
     // frustration, bug ou départ, « Écrire à Jérémie et Elisa » s'affiche en
     // lien secondaire (human_contact), jamais à la place de l'action.
-    const action = locked?.action ?? (declinesInvite ? drafted.action : viewedAction && (addressedToOwner || !drafted.action) ? viewedAction : drafted.action);
-    const chips = drafted.chips;
+    const action = quietTone ? null : locked?.action ?? (declinesInvite ? drafted.action : viewedAction && (addressedToOwner || !drafted.action) ? viewedAction : drafted.action);
+    const chips = quietTone ? [] : drafted.chips;
     const conversationId = await logConversation({
       user_id: userId,
       surface,
