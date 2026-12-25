@@ -11,8 +11,12 @@ describe("hero de la home : un seul geste", () => {
   it("propose un seul bouton, l'inscription pour un visiteur", () => {
     expect(hero.match(/<Button/g)?.length).toBe(1);
     // Un vrai lien, lisible par les moteurs.
-    expect(hero).toContain('to={isMember ? "/sits/create" : "/inscription"}');
-    expect(hero).toContain('t("landing.hero.cta_signup")');
+    // Lot ALM11 : sur un appareil sur deux, le même bouton mène d'abord à Alma (/commencer).
+    expect(hero).toContain('to={isMember ? "/sits/create" : variant === "b" ? VISITOR_PREP_PATH : "/inscription"}');
+    expect(hero).toContain('<span data-hv="a">{t("landing.hero.cta_signup")}</span>');
+    expect(hero).toContain('<span data-hv="b">{t("landing.hero.cta_alma")}</span>');
+    // Le rendu du serveur, lu par les moteurs, garde l'inscription.
+    expect(source).toContain('useState<HomeVariant>("a")');
   });
 
   it("garde le compteur de proximité et retire les liens secondaires", () => {
