@@ -5,6 +5,11 @@
  * sans appel à l'IA. Règles pures : le texte montré au visiteur est celui que
  * le formulaire ouvre après l'inscription. Tout voyage dans l'adresse de
  * destination, donc aussi dans l'email de confirmation ouvert ailleurs.
+ *
+ * Lot ALM12 (25/12/2026, « ok go » de Jérémie) : Alma écrit le titre de la future
+ * annonce, mot après mot. On nomme la chose à faire, jamais la personne cherchée.
+ * Le moment (« ce week-end ») se lit dans la conversation et dans le texte, jamais
+ * dans le titre publié : une annonce reste en ligne après le week-end.
  */
 import { atCity, tidyCity } from "../../supabase/functions/_shared/bro1-copy.ts";
 import { PERIOD_END } from "@/lib/arrival";
@@ -19,44 +24,47 @@ export const VISITOR_PREP_FLAG = "alma_visiteurs";
 
 export type PrepKind = "maison" | "aide" | "sortie";
 export interface PrepOption { key: string; label: string }
-export interface PrepAnswers { what: string[]; when: string | null; city: string }
+export interface PrepAnswers { what: string[]; when: string | null; city: string; /** « Autre chose », écrit par la personne. */ free?: string }
 
 export const isPrepKind = (v: unknown): v is PrepKind => v === "maison" || v === "aide" || v === "sortie";
 
-const WHAT: Record<PrepKind, readonly PrepOption[]> = {
-  maison: [
-    { key: "maison", label: "La maison" }, { key: "jardin", label: "Un jardin" }, { key: "chien", label: "Un chien" },
-    { key: "chat", label: "Un chat" }, { key: "poules", label: "Des poules" },
-  ],
-  aide: [
-    { key: "courses", label: "Des courses" }, { key: "jardin", label: "Le jardin" }, { key: "trajet", label: "Un trajet" },
-    { key: "bricolage", label: "Du bricolage" }, { key: "autre", label: "Autre chose" },
-  ],
-  sortie: [
-    { key: "cartes", label: "Une partie de cartes" }, { key: "balade", label: "Une balade" }, { key: "randonnee", label: "Une randonnée" },
-    { key: "marche", label: "Un marché" }, { key: "sport", label: "Du sport" },
-  ],
+/** Mots reconnus dans l'adresse, y compris ceux des liens déjà envoyés par email. */
+const WHAT: Record<PrepKind, readonly string[]> = {
+  maison: ["maison", "jardin", "chien", "chat", "poules"],
+  aide: ["neige", "potager", "meuble", "courses", "trajet", "jardin", "bricolage", "autre"],
+  sortie: ["cartes", "jeux", "balade", "chiens", "randonnee", "marche", "sport"],
 };
-export const prepWhat = (kind: PrepKind) => WHAT[kind];
+
+/** Ce qui se touche. Une clé peut réunir plusieurs mots (« chien.chat »). */
+const CHOICES: Record<PrepKind, readonly string[]> = {
+  maison: ["maison.chat", "maison.chien", "maison.chien.chat", "maison.jardin", "maison"],
+  aide: ["meuble", "courses", "trajet", "jardin", "bricolage"],
+  sortie: ["cartes", "jeux", "balade", "chiens", "randonnee", "marche"],
+};
+/** L'hiver, l'allée à déneiger ; sinon le potager à arroser, comme les scènes de l'accueil. */
+export const seasonHelp = (winter: boolean): string => (winter ? "neige" : "potager");
+export function prepChoices(kind: PrepKind, winter: boolean): PrepOption[] {
+  const keys = kind === "aide" ? [seasonHelp(winter), ...CHOICES.aide] : CHOICES[kind];
+  return keys.map((key) => ({ key, label: prepSubject(kind, { what: key.split("."), when: null, city: "" }) }));
+}
 
 const SEASONS = [
   { key: "hiver", label: "Cet hiver" }, { key: "printemps", label: "Au printemps" }, { key: "ete", label: "Cet été" },
 ] as const;
 type Season = (typeof SEASONS)[number]["key"];
-const UNKNOWN: PrepOption = { key: "plus_tard", label: "Je ne sais pas encore" };
+const UNKNOWN: PrepOption = { key: "plus_tard", label: "Dates à préciser" };
 const WHEN: Record<Exclude<PrepKind, "maison">, readonly PrepOption[]> = {
-  aide: [{ key: "semaine", label: "Cette semaine" }, { key: "mois", label: "Ce mois-ci" }, { key: "libre", label: "Quand vous pouvez" }],
-  sortie: [{ key: "weekend", label: "Ce week-end" }, { key: "semaine", label: "En semaine" }, { key: "libre", label: "Plus tard" }],
+  aide: [{ key: "semaine", label: "Cette semaine" }, { key: "mois", label: "Ce mois-ci" }, { key: "libre", label: "Date à convenir" }],
+  sortie: [{ key: "weekend", label: "Ce week-end" }, { key: "semaine", label: "En semaine" }, { key: "libre", label: "Date à convenir" }],
 };
 /** Une saison déjà passée ne se propose plus. */
 export const prepWhen = (kind: PrepKind, today: string): readonly PrepOption[] =>
   kind === "maison" ? [...SEASONS.filter((s) => PERIOD_END[s.key] >= today), UNKNOWN] : WHEN[kind];
 
-/** Une seule réponse, sauf pour la maison (un jardin et un chien). */
-export function togglePrepWhat(kind: PrepKind, current: string[], key: string): string[] {
-  if (kind !== "maison") return [key];
-  const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
-  return WHAT.maison.map((o) => o.key).filter((k) => next.includes(k));
+/** Texte libre d'« Autre chose » : lettres, chiffres et ponctuation simple, 60 caractères. */
+export function cleanPrepFree(raw: string | null | undefined): string {
+  const t = String(raw ?? "").replace(/[^\p{L}\p{M}\p{N} '’.,()-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60).trim().replace(/[.,]+$/, "");
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
 /** Commune saisie librement : lettres, espaces, apostrophes, points et tirets, 50 caractères. */
@@ -67,10 +75,11 @@ export function cleanPrepCity(raw: string | null | undefined): string {
 /** Réponses relues depuis l'adresse, liste fermée. */
 export function readPrepAnswers(kind: PrepKind, p: URLSearchParams): PrepAnswers {
   const asked = (p.get("quoi") ?? "").split(".");
-  const known = WHAT[kind].map((o) => o.key).filter((k) => asked.includes(k));
+  const known = WHAT[kind].filter((k) => asked.includes(k));
+  const free = cleanPrepFree(p.get("libre"));
   const when = p.get("quand");
   const allWhen = kind === "maison" ? [...SEASONS, UNKNOWN] : WHEN[kind];
-  return { what: kind === "maison" ? known : known.slice(0, 1), when: allWhen.some((o) => o.key === when) ? when : null, city: cleanPrepCity(p.get("ville")) };
+  return { what: kind === "maison" ? known : known.slice(0, 1), when: allWhen.some((o) => o.key === when) ? when : null, city: cleanPrepCity(p.get("ville")), ...(free ? { free } : {}) };
 }
 
 export function writePrepAnswers(p: URLSearchParams, a: PrepAnswers): URLSearchParams {
@@ -78,6 +87,7 @@ export function writePrepAnswers(p: URLSearchParams, a: PrepAnswers): URLSearchP
   set("quoi", a.what.join("."));
   set("quand", a.when ?? "");
   set("ville", a.city);
+  set("libre", a.free ?? "");
   return p;
 }
 
@@ -87,33 +97,48 @@ const withCity = (title: string, city: string) => {
 };
 const isSeason = (v: string | null): v is Season => SEASONS.some((s) => s.key === v);
 
+const HELP: Record<string, { title: string; need: string }> = {
+  neige: { title: "Allée à déneiger", need: "pour déneiger mon allée" },
+  potager: { title: "Potager à arroser", need: "pour arroser le potager" },
+  meuble: { title: "Meuble à porter", need: "pour porter un meuble" },
+  courses: { title: "Courses à faire", need: "pour des courses" },
+  jardin: { title: "Coup de main au jardin", need: "au jardin" },
+  trajet: { title: "Trajet à partager", need: "pour un trajet" },
+  bricolage: { title: "Bricolage à deux", need: "pour bricoler" },
+  autre: { title: "Coup de main", need: "" },
+};
+const HELP_WHEN: Record<string, string> = { semaine: ", cette semaine si possible", mois: ", dans le mois si possible", libre: ", quand cela vous arrange" };
+
+const OUTING: Record<string, { title: string; text: string; category: OutingCategory; activity?: OutingActivity }> = {
+  cartes: { title: "Partie de cartes", text: "une partie de cartes", category: "jeux", activity: "jeux_societe" },
+  jeux: { title: "Jeux de société", text: "un moment autour des jeux de société", category: "jeux", activity: "jeux_societe" },
+  balade: { title: "Balade", text: "une balade", category: "balades", activity: "marche" },
+  chiens: { title: "Balade avec les chiens", text: "une balade avec les chiens", category: "chiens", activity: "balade_chiens" },
+  randonnee: { title: "Randonnée", text: "une randonnée", category: "balades", activity: "randonnee" },
+  marche: { title: "Tour au marché", text: "un tour au marché", category: "autre" },
+  sport: { title: "Moment de sport", text: "un moment de sport", category: "velo" },
+};
+const OUTING_WHEN: Record<string, string> = { weekend: "Plutôt ce week-end.", semaine: "Plutôt en semaine.", libre: "Le jour se choisit ensemble." };
+
+/** Le début du titre : « Maison et chat à garder », « Allée à déneiger », « Partie de cartes ». */
+export function prepSubject(kind: PrepKind, a: PrepAnswers): string {
+  if (a.free) return a.free;
+  if (kind === "aide") return (HELP[a.what[0]] ?? HELP.autre).title;
+  if (kind === "sortie") return (OUTING[a.what[0]] ?? OUTING.balade).title;
+  const all = joinFr(["maison", ...WHAT.maison.filter((k) => k !== "maison" && a.what.includes(k))]);
+  return `${all.charAt(0).toUpperCase()}${all.slice(1)} à garder`;
+}
+
+const HOUSE_WORD: Record<string, string> = { jardin: "un jardin", chien: "un chien", chat: "un chat", poules: "des poules" };
 /** Les trois textes de l'annonce de garde. Un animal cité ici se décrit ensuite dans sa fiche. */
 export function sitPrepTexts(a: PrepAnswers): ExpressTexts {
-  const extra = WHAT.maison.filter((o) => o.key !== "maison" && a.what.includes(o.key)).map((o) => o.label.toLowerCase());
+  const extra = WHAT.maison.filter((k) => k !== "maison" && a.what.includes(k)).map((k) => HOUSE_WORD[k]);
   return {
-    title: withCity("Une maison à garder", a.city),
+    title: withCity(prepSubject("maison", a), a.city),
     absenceReason: EXPRESS_REASON[isSeason(a.when) ? a.when : "plus_tard"],
     sitterExpectations: `Nous cherchons une personne de confiance pour habiter la maison${extra.length ? `, avec ${joinFr(extra)}` : ""}.`,
   };
 }
-
-const HELP: Record<string, { title: string; need: string }> = {
-  courses: { title: "Un coup de main pour des courses", need: "pour des courses" },
-  jardin: { title: "Un coup de main au jardin", need: "au jardin" },
-  trajet: { title: "Un trajet à partager", need: "pour un trajet" },
-  bricolage: { title: "Un coup de main pour bricoler", need: "pour bricoler" },
-  autre: { title: "Un coup de main", need: "" },
-};
-const HELP_WHEN: Record<string, string> = { semaine: ", cette semaine si possible", mois: ", dans le mois si possible", libre: ", quand cela vous arrange" };
-
-const OUTING: Record<string, { title: string; category: OutingCategory; activity?: OutingActivity }> = {
-  cartes: { title: "Une partie de cartes", category: "jeux", activity: "jeux_societe" },
-  balade: { title: "Une balade", category: "balades", activity: "marche" },
-  randonnee: { title: "Une randonnée", category: "balades", activity: "randonnee" },
-  marche: { title: "Un tour au marché", category: "autre" },
-  sport: { title: "Un moment de sport", category: "velo" },
-};
-const OUTING_WHEN: Record<string, string> = { weekend: "Plutôt ce week-end.", semaine: "Plutôt en semaine.", libre: "Le jour se choisit ensemble." };
 
 /** Titre et texte montrés au visiteur, puis ouverts dans le formulaire. Sans « ? », « & » ni « % » : l'adresse est décodée une fois de plus à l'inscription. */
 export function prepText(kind: PrepKind, a: PrepAnswers): { title: string; text: string } {
@@ -124,14 +149,14 @@ export function prepText(kind: PrepKind, a: PrepAnswers): { title: string; text:
   if (kind === "aide") {
     const h = HELP[a.what[0]] ?? HELP.autre;
     return {
-      title: withCity(h.title, a.city),
-      text: `Bonjour, j'aurais besoin d'un coup de main${h.need ? ` ${h.need}` : ""}${HELP_WHEN[a.when ?? ""] ?? ""}. Écrivez-moi et on s'organise.`,
+      title: withCity(prepSubject(kind, a), a.city),
+      text: `Bonjour, j'aurais besoin d'un coup de main${h.need && !a.free ? ` ${h.need}` : ""}${HELP_WHEN[a.when ?? ""] ?? ""}. Écrivez-moi et on s'organise.`,
     };
   }
   const o = OUTING[a.what[0]] ?? OUTING.balade;
   return {
-    title: withCity(o.title, a.city),
-    text: `Je cherche de la compagnie pour ${o.title.charAt(0).toLowerCase()}${o.title.slice(1)}. ${a.when ? `${OUTING_WHEN[a.when]} ` : ""}Débutants bienvenus. On fait connaissance et on passe un bon moment.`,
+    title: withCity(prepSubject(kind, a), a.city),
+    text: `Je propose ${a.free ? "une sortie" : o.text}. ${a.when ? `${OUTING_WHEN[a.when]} ` : ""}Débutants bienvenus. On fait connaissance et on passe un bon moment.`,
   };
 }
 
@@ -149,8 +174,8 @@ export function prepDestination(kind: PrepKind, a: PrepAnswers): string {
     return `/petites-missions/creer?${p.toString()}`;
   }
   const o = OUTING[a.what[0]] ?? OUTING.balade;
-  p.set("categorie", o.category);
-  if (o.activity) p.set("activite", o.activity);
+  p.set("categorie", a.free ? "autre" : o.category);
+  if (o.activity && !a.free) p.set("activite", o.activity);
   return `/sorties/proposer?${p.toString()}`;
 }
 

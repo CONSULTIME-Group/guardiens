@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  cleanPrepCity, isEntraideNext, prepDestination, prepText, prepWhat, prepWhen, readPrepAnswers, readPreparedTarget,
-  readSitPrep, togglePrepWhat, writePrepAnswers, type PrepAnswers, type PrepKind,
+  cleanPrepCity, isEntraideNext, prepDestination, prepChoices, prepText, prepWhen, cleanPrepFree, prepSubject, readPrepAnswers, readPreparedTarget,
+  readSitPrep, writePrepAnswers, type PrepAnswers, type PrepKind,
 } from "@/lib/visitorPrep";
 import { sanitizeRedirect } from "@/lib/safeRedirect";
 import { readFormPrefill } from "@/lib/formPrefill";
@@ -11,13 +11,14 @@ import { isStartedRequest } from "@/lib/arrivalDoors";
 import { hasMoneyMention, selfOfferSitterSignals } from "@/lib/missionContentGuards";
 import { NEED_DESC_MIN } from "@/lib/depEntraide";
 import { homeCtaTarget } from "@/components/landing/homeCta";
-import { HOME_VARIANT_SCRIPT } from "@/lib/homeVariant";
+import { HOME_VARIANT_KEY, HOME_VARIANT_SCRIPT, HOME_WORDING_KEY } from "@/lib/homeVariant";
+import { homeInvite, sceneStart } from "@/lib/homeInvite";
 
 const KINDS: PrepKind[] = ["maison", "aide", "sortie"];
 const all = (): Array<[PrepKind, PrepAnswers]> => KINDS.flatMap((k) =>
-  [[], ...prepWhat(k).map((o) => [o.key])].flatMap((what) =>
+  [[], ...[true, false].flatMap((w) => prepChoices(k, w)).map((o) => o.key.split("."))].flatMap((what) =>
     [null, ...prepWhen(k, "2026-12-25").map((o) => o.key)].flatMap((when) =>
-      ["", "Le Puy-en-Velay", "Saint-Jean-d'Angély"].map((city) => [k, { what, when, city }] as [PrepKind, PrepAnswers]))));
+      ["", "Le Puy-en-Velay", "Saint-Jean-d'Angély"].flatMap((city) => [[k, { what, when, city }], [k, { what: [], when, city, free: "Piano à accorder" }]] as Array<[PrepKind, PrepAnswers]>))));
 const qs = (url: string) => new URLSearchParams(url.split("?")[1]);
 
 describe("ALM11 : ce qu'Alma prépare avant l'inscription", () => {
@@ -63,7 +64,10 @@ describe("ALM11 : ce qu'Alma prépare avant l'inscription", () => {
   });
 
   it("les réponses reviennent telles quelles depuis l'adresse, l'inconnu est ignoré", () => {
-    for (const [kind, a] of all()) expect(readPrepAnswers(kind, writePrepAnswers(new URLSearchParams(), a))).toEqual(a);
+    for (const [kind, a] of all()) {
+      const back = readPrepAnswers(kind, writePrepAnswers(new URLSearchParams(), a));
+      expect({ ...back, what: [...back.what].sort() }).toEqual({ ...a, what: [...a.what].sort() });
+    }
     expect(readPrepAnswers("aide", new URLSearchParams("quoi=enfants&quand=hier&ville=%3Cb%3E69%26"))).toEqual({ what: [], when: null, city: "B" });
   });
 
@@ -73,12 +77,28 @@ describe("ALM11 : ce qu'Alma prépare avant l'inscription", () => {
     expect(cleanPrepCity(null)).toBe("");
   });
 
-  it("une saison passée disparaît, une seule réponse hors maison", () => {
+  it("une saison passée disparaît, l'hiver se déneige et l'été s'arrose", () => {
     expect(prepWhen("maison", "2026-12-25").length).toBe(4);
     expect(prepWhen("maison", "2099-01-01").map((o) => o.key)).toEqual(["plus_tard"]);
-    expect(togglePrepWhat("maison", ["chien"], "jardin")).toEqual(["jardin", "chien"]);
-    expect(togglePrepWhat("maison", ["chien"], "chien")).toEqual([]);
-    expect(togglePrepWhat("aide", ["courses"], "trajet")).toEqual(["trajet"]);
+    expect(prepChoices("aide", true)[0].label).toBe("Allée à déneiger");
+    expect(prepChoices("aide", false)[0].label).toBe("Potager à arroser");
+  });
+
+  it("le titre nomme la chose à faire, jamais une personne cherchée ni un moment qui passe", () => {
+    expect(prepSubject("maison", { what: ["maison", "chien", "chat"], when: null, city: "" })).toBe("Maison, chien et chat à garder");
+    expect(prepText("maison", { what: ["maison", "chat"], when: "hiver", city: "Le Havre" }).title).toBe("Maison et chat à garder au Havre");
+    for (const [kind, a] of all()) {
+      const { title, text } = prepText(kind, a);
+      expect(`${title} ${text}`).not.toMatch(/cherche quelqu|compagnie|rencontre/i);
+      expect(title).not.toMatch(/week-end|semaine|mois-ci|convenir/i);
+    }
+  });
+
+  it("« Autre chose » : le texte de la personne, nettoyé, voyage jusqu'au formulaire", () => {
+    expect(cleanPrepFree("  piano <b>à accorder ? & 100 % ")).toBe("Piano b à accorder 100");
+    expect(cleanPrepFree("x".repeat(200)).length).toBe(60);
+    const p = qs(prepDestination("sortie", { what: [], when: null, city: "Lyon", free: "Soirée tricot" }));
+    expect(readOutingPrefill(p)).toMatchObject({ title: "Soirée tricot à Lyon", category: "autre" });
   });
 
   it("une autre page ne passe jamais pour une préparation", () => {
@@ -99,24 +119,38 @@ describe("ALM11 : ce qu'Alma prépare avant l'inscription", () => {
   });
 });
 
-describe("ALM11 : version du bouton de l'accueil", () => {
-  const run = (o: { search?: string; ua?: string; stored?: string; random?: number }) => {
-    const store: Record<string, string> = o.stored ? { guardiens_home_variant: o.stored } : {};
-    let attr = "";
+describe("ALM12 : l'entrée et le texte de l'accueil", () => {
+  const run = (o: { search?: string; ua?: string; stored?: Record<string, string>; random?: number[] }) => {
+    const store: Record<string, string> = { ...o.stored };
+    const attrs: Record<string, string> = {};
+    const draws = [...(o.random ?? [0, 0])];
     new Function("location", "navigator", "localStorage", "Math", "document", HOME_VARIANT_SCRIPT)(
       { search: o.search ?? "" }, { userAgent: o.ua ?? "Mozilla/5.0 iPhone" },
       { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } },
-      { random: () => o.random ?? 0 }, { documentElement: { setAttribute: (_: string, v: string) => { attr = v; } } });
-    return { attr, stored: store.guardiens_home_variant };
+      { random: () => draws.shift() ?? 0 }, { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; } } });
+    return { v: attrs["data-home-variant"], w: attrs["data-home-texte"], store };
   };
-  it("moitié-moitié, puis toujours la même sur l'appareil", () => {
-    expect(run({ random: 0.49 })).toEqual({ attr: "b", stored: "b" });
-    expect(run({ random: 0.5 })).toEqual({ attr: "a", stored: "a" });
-    expect(run({ stored: "a", random: 0 }).attr).toBe("a");
-    expect(run({ stored: "b", random: 0.9 }).attr).toBe("b");
+  it("deux tirages croisés, gardés sur l'appareil", () => {
+    expect(run({ random: [0.49, 0.49] })).toMatchObject({ v: "heros", w: "image", store: { [HOME_VARIANT_KEY]: "heros", [HOME_WORDING_KEY]: "image" } });
+    expect(run({ random: [0.49, 0.5] })).toMatchObject({ v: "heros", w: "envie" });
+    expect(run({ random: [0.5, 0.49] })).toMatchObject({ v: "pastille", w: "image" });
+    expect(run({ random: [0, 0], stored: { [HOME_VARIANT_KEY]: "pastille", [HOME_WORDING_KEY]: "envie" } })).toMatchObject({ v: "pastille", w: "envie" });
   });
-  it("un robot garde le bouton d'origine, ?alma=1 montre Alma sans fausser le tirage", () => {
-    expect(run({ ua: "Googlebot/2.1" })).toEqual({ attr: "a", stored: undefined });
-    expect(run({ search: "?alma=1" })).toEqual({ attr: "b", stored: undefined });
+  it("un robot garde l'accueil ordinaire, l'adresse montre une version sans fausser le tirage", () => {
+    expect(run({ ua: "Googlebot/2.1" })).toEqual({ v: "aucune", w: "image", store: {} });
+    expect(run({ search: "?alma=1" })).toEqual({ v: "heros", w: "image", store: {} });
+    expect(run({ search: "?alma=pastille&texte=envie" })).toEqual({ v: "pastille", w: "envie", store: {} });
+  });
+  it("huit invitations courtes, à la première personne, sans mot de rencontre", () => {
+    const seen = new Set<string>();
+    for (const scene of ["garde", "entraide", "sortie", "balade"] as const) for (const w of ["image", "envie"] as const) for (const winter of [true, false]) {
+      const t = homeInvite(scene, w, winter);
+      seen.add(t);
+      expect(t).toMatch(/^J[e']/);
+      expect(t.length).toBeLessThanOrEqual(29);
+      expect(t).not.toMatch(/quelqu'un|compagnie|rencontr/i);
+      expect(prepText(sceneStart(scene, winter).kind, sceneStart(scene, winter).answers).title.length).toBeGreaterThan(9);
+    }
+    expect(seen.size).toBe(9);
   });
 });

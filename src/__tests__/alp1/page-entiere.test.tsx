@@ -77,7 +77,7 @@ describe("ALP1 : /sits/create", () => {
     fireEvent.click(screen.getByRole("button", { name: "Je ne les connais pas encore" }));
     fireEvent.click(screen.getByRole("button", { name: "C'est entendu" }));
     await waitFor(() => expect(h.writes[0]).toMatchObject({ status: "draft", title: prepText("maison", answers).title }));
-    expect(h.writes[0].title).toBe("Une maison à garder à Annecy");
+    expect(h.writes[0].title).toBe("Maison, jardin et chien à garder à Annecy");
     expect(`${h.writes[0].absence_reason} ${h.writes[0].sitter_expectations}`).toBe(prepText("maison", answers).text);
   });
   it("lien de l'email : le brouillon s'ouvre sur ce qui manque, dates passées comprises, sans message en double", async () => {

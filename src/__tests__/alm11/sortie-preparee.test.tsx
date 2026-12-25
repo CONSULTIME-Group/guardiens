@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import "@/i18n";
-import { prepDestination, prepText, prepWhat } from "@/lib/visitorPrep";
+import { prepDestination, prepChoices, prepText } from "@/lib/visitorPrep";
 
 (globalThis as any).ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 const USER = vi.hoisted(() => ({ id: "u1", role: "both", firstName: "Claire" }));
@@ -21,7 +21,7 @@ vi.mock("@/integrations/supabase/client", () => {
 import SortieCreate from "@/pages/SortieCreate";
 
 describe("ALM11 : une sortie préparée avant l'inscription", () => {
-  it.each(prepWhat("sortie").map((o) => o.key))("%s : titre et texte sont dans le formulaire", async (key) => {
+  it.each(prepChoices("sortie", true).map((o) => o.key))("%s : titre et texte sont dans le formulaire", async (key) => {
     const answers = { what: [key], when: "weekend", city: "Annecy" };
     const { container, unmount } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[prepDestination("sortie", answers)]}><SortieCreate /></MemoryRouter></QueryClientProvider>);
     const shown = prepText("sortie", answers);

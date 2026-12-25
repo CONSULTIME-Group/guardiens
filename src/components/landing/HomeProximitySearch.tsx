@@ -3,7 +3,7 @@ import { Link } from "@/lib/router-compat";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { geocodeCity } from "@/lib/geocode";
-import { supabase } from "@/integrations/supabase/client";
+import { countMembersNearby } from "@/lib/membersNearby";
 import { trackEvent } from "@/lib/analytics";
 import { lavisProps } from "@/lib/lookPreview";
 
@@ -50,16 +50,7 @@ export function HomeProximitySearch({ onLocated, tone = "dark" }: { onLocated: (
       return;
     }
     const origin = { lat: Number(geo.lat.toFixed(2)), lng: Number(geo.lng.toFixed(2)), city: value };
-    // Le total des membres vient de home_members_nearby. Tant que cette
-    // fonction manque en base, le plus grand des deux anciens compteurs sert
-    // de minimum.
-    const total = await (supabase.rpc as unknown as (fn: string, args: Record<string, number>) => Promise<{ data: unknown }>)("home_members_nearby", { p_lat: origin.lat, p_lng: origin.lng });
-    let members: number | null = typeof total.data === "number" ? total.data : null;
-    if (members === null) {
-      const { data } = await supabase.rpc("home_proximity_counts", { p_lat: origin.lat, p_lng: origin.lng });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (row) members = Math.max(Number(row.gardiens_count), Number(row.helpers_count));
-    }
+    const members = await countMembersNearby(origin);
     if (members === null) {
       setMessage("Les disponibilités de votre secteur seront bientôt visibles.");
     } else {

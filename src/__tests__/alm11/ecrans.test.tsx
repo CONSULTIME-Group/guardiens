@@ -1,4 +1,4 @@
-/** Lot ALM11 : /commencer, puis ce que l'arrivée fait d'une préparation. */
+/** Lots ALM11, ALM12 : la conversation, la pastille, puis ce que l'arrivée fait d'une préparation. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@/i18n";
@@ -9,6 +9,8 @@ const st = vi.hoisted(() => ({ flag: true, auth: false, events: [] as Array<[str
 vi.mock("@/hooks/useFeatureFlag", () => ({ useFeatureFlag: () => ({ enabled: st.flag, loading: false, appliesSince: null }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: st.auth, user: { id: "u1", role: st.role, firstName: "Claire" }, refreshProfile: vi.fn() }) }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: (t: string, o?: any) => { st.events.push([t, o?.metadata]); return Promise.resolve(); }, trackEventWithUserId: vi.fn() }));
+vi.mock("@/lib/geocode", async (o) => ({ ...(await o<any>()), geocodeCity: () => Promise.resolve({ lat: 45.9, lng: 6.1 }) }));
+vi.mock("@/lib/membersNearby", () => ({ countMembersNearby: () => Promise.resolve(34) }));
 vi.mock("@/components/PageMeta", () => ({ default: () => null }));
 vi.mock("@/lib/myProfile", async (o) => ({ ...(await o<any>()), patchMyProfileCache: vi.fn(), invalidateMyOnboardingStatus: () => Promise.resolve(), fetchMyProfile: () => Promise.resolve({ data: { first_name: "Claire", city: "Annecy", postal_code: "74000", country: "FR" }, error: null }), fetchMyOwnerProfile: () => Promise.resolve({ data: null, error: null }) }));
 vi.mock("@/integrations/supabase/client", () => {
@@ -25,39 +27,56 @@ const open = async (path: string) => {
 };
 beforeEach(() => { cleanup(); st.flag = true; st.auth = false; st.events.length = 0; window.scrollTo = vi.fn() as never; });
 
-describe("ALM11 : /commencer", () => {
-  it("les quatre envies, et garder une maison mène aux annonces", async () => {
+const type = (label: string, value: string) => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
+};
+const title = () => screen.getByTestId("alma-prep-title").textContent!.replace(/^Votre (annonce|sortie)/, "");
+
+describe("ALM12 : l'annonce s'écrit avec Alma", () => {
+  it("cinq envies, et garder une maison mène aux annonces", async () => {
     await open("/commencer");
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
-    expect(screen.getByText("J'aimerais garder une maison").closest("a")!.getAttribute("href")).toBe("/annonces");
+    expect(screen.getAllByRole("button")).toHaveLength(5);
+    fireEvent.click(screen.getByRole("button", { name: "Garder une maison" }));
+    await waitFor(() => expect(where).toBe("/annonces"));
   });
 
-  it("réponses, résultat, puis inscription avec ce qui a été montré", async () => {
+  it("le titre se construit, un mot se change, puis l'inscription reçoit ce qui a été montré", async () => {
     await open("/commencer");
-    fireEvent.click(screen.getByText("J'ai besoin d'un coup de main"));
-    fireEvent.click(await screen.findByRole("button", { name: "Un trajet" }));
-    fireEvent.change(screen.getByPlaceholderText("Votre ville"), { target: { value: "annecy" } });
-    fireEvent.click(screen.getByRole("button", { name: "Cette semaine" }));
-    expect(where).toContain("quoi=trajet");
-    fireEvent.click(screen.getByRole("button", { name: "Voir ma demande" }));
-    expect(await screen.findByRole("heading", { name: "Votre demande est prête" })).toBeTruthy();
-    expect(screen.getByText("Un trajet à partager à Annecy")).toBeTruthy();
-    fireEvent.click(screen.getByRole("link", { name: "Garder ma demande" }));
-    await waitFor(() => expect(where).toMatch(/^\/inscription\?redirect=%2Fpetites-missions%2Fcreer/));
-    expect(st.events.map((e) => e[0])).toEqual(["visitor_prep_step", "visitor_prep_door", "visitor_prep_step", "visitor_prep_step", "visitor_prep_kept"]);
-    // La ville reste chez la personne : seule sa présence est mesurée.
-    expect(JSON.stringify(st.events)).not.toMatch(/annecy/i);
+    fireEvent.click(screen.getByRole("button", { name: "Une sortie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Partie de cartes" }));
+    type("Votre ville", "annecy");
+    expect(title()).toBe("Partie de cartes à Annecy");
+    fireEvent.click(screen.getByRole("button", { name: "Ce week-end" }));
+    expect(title()).toBe("Partie de cartes à Annecy, ce week-end");
+    expect(await screen.findByText("34 membres")).toBeTruthy();
+    // Un mot touché : la ville revient dans le champ, le reste ne bouge pas.
+    fireEvent.click(screen.getByRole("button", { name: "Annecy" }));
+    expect((screen.getByLabelText("Votre ville") as HTMLInputElement).value).toBe("Annecy");
+    type("Votre ville", "le havre");
+    expect(title()).toBe("Partie de cartes au Havre, ce week-end");
+    fireEvent.click(screen.getByRole("link", { name: "Garder ma sortie" }));
+    await waitFor(() => expect(where).toMatch(/^\/inscription\?redirect=%2Fsorties%2Fproposer/));
+    expect(decodeURIComponent(decodeURIComponent(where)).replace(/\+/g, " ")).toContain("Partie de cartes au Havre");
+    // La ville et les mots de la personne restent chez elle.
+    expect(JSON.stringify(st.events)).not.toMatch(/annecy|havre/i);
+    expect(st.events.map((e) => e[0])).toContain("visitor_prep_kept");
+    (await import("@/components/visitor/AlmaPrep")).forgetKeptPrep();
+  });
+
+  it("« Autre chose » s'écrit dans le titre", async () => {
+    await open("/commencer?envie=aide");
+    fireEvent.click(screen.getByRole("button", { name: "Autre chose" }));
+    type("Votre annonce", "piano à accorder");
+    type("Votre ville", "Lyon");
+    expect(title()).toBe("Piano à accorder à Lyon");
+    expect(JSON.stringify(st.events)).not.toMatch(/piano/i);
   });
 
   it("un membre connecté va droit au formulaire", async () => {
     st.auth = true;
-    await open("/commencer?envie=maison&quoi=chien&etape=pret");
+    await open("/commencer?envie=maison&quoi=chien&ville=Annecy&quand=plus_tard");
     expect(screen.getByRole("link", { name: "Garder mon annonce" }).getAttribute("href")).toMatch(/^\/sits\/create\?/);
-  });
-
-  it("tout sauter donne quand même un résultat", async () => {
-    await open("/commencer?envie=sortie&etape=pret");
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Une balade");
   });
 
   it("réglage éteint : l'inscription ordinaire, sauf pour l'essai", async () => {
@@ -66,7 +85,33 @@ describe("ALM11 : /commencer", () => {
     await waitFor(() => expect(where).toBe("/inscription"));
     cleanup();
     await open("/commencer?alma=1");
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getAllByRole("button")).toHaveLength(5);
+  });
+});
+
+describe("ALM12 : la pastille", () => {
+  const pill = async () => {
+    const { default: P } = await import("@/components/visitor/AlmaPagePill");
+    return render(<MemoryRouter><P scene="entraide" city="Lyon" /></MemoryRouter>);
+  };
+  beforeEach(() => { localStorage.clear(); document.documentElement.setAttribute("data-home-variant", "pastille"); });
+  it("attend la réponse aux cookies, puis ouvre l'annonce déjà commencée", async () => {
+    const { setStoredConsent } = await import("@/lib/cookieConsent");
+    await pill();
+    expect(screen.queryByTestId("alma-pill")).toBeNull();
+    setStoredConsent("denied", "denied");
+    window.dispatchEvent(new Event("guardiens:cookie-banner-height"));
+    fireEvent.click(await screen.findByTestId("alma-pill"));
+    await waitFor(() => expect(title()).toMatch(/ à Lyon$/));
+    expect(screen.getByRole("button", { name: "Cette semaine" })).toBeTruthy();
+  });
+  it.each([["l'autre version", "heros", false], ["un robot", "aucune", false], ["un membre", "pastille", true]])("absente pour %s", async (_n, v, auth) => {
+    const { setStoredConsent } = await import("@/lib/cookieConsent");
+    setStoredConsent("denied", "denied");
+    st.auth = auth as boolean;
+    document.documentElement.setAttribute("data-home-variant", v as string);
+    await pill();
+    expect(screen.queryByTestId("alma-pill")).toBeNull();
   });
 });
 

@@ -7,6 +7,7 @@ import { isLookOn } from "@/lib/lookPreview";
 import { Link, Navigate, useNavigate } from "@/lib/router-compat";
 import { HUB_ARTICLES } from "@/lib/hubArticles";
 import PageMeta from "@/components/PageMeta";
+import AlmaPagePill from "@/components/visitor/AlmaPagePill";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import EntraideSortiesTabs from "@/components/outings/EntraideSortiesTabs";
@@ -199,6 +200,7 @@ const Sorties = () => {
         <HubWhy />
         <HubArticles articles={HUB_ARTICLES.sorties} />
       </LookMaybeFold>
+      <AlmaPagePill scene="sortie" />
     </div>
   );
 };
