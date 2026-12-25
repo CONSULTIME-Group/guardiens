@@ -36,6 +36,7 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
       { key: "mandatory_affinity_onboarding", label: "Questionnaire d'affinité obligatoire", text: "Demandé avant d'entrer dans son espace.", off: "Les nouveaux membres entrent sans répondre, et leur score d'affinité manque plus souvent." },
       { key: "arrival_v2", label: "Nouveau parcours d'arrivée", text: "L'arrivée guidée des nouveaux inscrits.", off: "Les nouveaux inscrits retrouvent l'ancienne arrivée." },
       { key: "keys_enabled", label: "Les clés", text: "Grades, quêtes et récompenses des membres.", off: "Les points, les grades et les récompenses disparaissent du site. Le compte continue." },
+      { key: "alma_danger_ia", label: "Alma comprend le danger", text: "Elle reconnaît un message grave à son sens, donne le bon numéro et vous prévient par email.", off: "Alma ne repère plus que des mots prévus d'avance : un message grave écrit autrement peut lui échapper." },
     ],
   },
   {

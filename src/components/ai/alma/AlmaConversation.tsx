@@ -18,6 +18,8 @@ import {
   subscribeAlmaConversation,
 } from "@/lib/alma/conversation-store";
 import { ALMA_HUMAN_CONTACT_LABEL, AlmaHumanContactForm } from "./AlmaHumanContact";
+import AlmaAvailabilityGesture from "./AlmaAvailabilityGesture";
+import { AVAILABILITY_GESTURE_REASON } from "@/lib/availabilityGesture";
 import { trackEvent } from "@/lib/analytics";
 import { isAllowedExternalLink, openGoogleReview } from "@/lib/alma/googleReview";
 import { ALMA_PAGE_LABELS, almaPageKindLabel, almaPageLabel } from "../../../../supabase/functions/_shared/alma-page-labels";
@@ -567,7 +569,8 @@ export function AlmaConversation({
                     ))}
                     {/* Lot J2-A : action calculée côté serveur, un bouton sous la bulle. */}
                     {/* Lot J4 : un seul bouton principal, toujours celui du moteur. */}
-                    {message.action && (
+                    {/* Lot ALM4 : un geste s'exécute sur place, au toucher du membre. */}
+                    {message.action && (message.action.reason === AVAILABILITY_GESTURE_REASON ? <AlmaAvailabilityGesture /> : (
                       <Button
                         type="button"
                         data-testid="alma-message-action"
@@ -584,7 +587,7 @@ export function AlmaConversation({
                       >
                         <span>{message.action.label}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
                       </Button>
-                    )}
+                    ))}
                     {/* Lot J3 : le contact humain est un lien secondaire discret ; l'action principale reste celle du moteur. */}
                     {message.humanContact && message.action?.path !== "/contact" && (
                       <button

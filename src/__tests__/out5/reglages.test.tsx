@@ -42,7 +42,7 @@ beforeEach(() => {
 describe("réglages", () => {
   it("tous les réglages qui agissent sont là, une fois, avec ce que leur arrêt change", () => {
     expect(new Set(ALL.map((s) => s.key)).size).toBe(ALL.length);
-    expect(ALL).toHaveLength(13);
+    expect(ALL).toHaveLength(14);
     expect(settingsHeadline(flags.rows as never)).toBe("Tout ce qui doit tourner est allumé.");
     expect(settingsHeadline([{ key: "sorties", enabled: false, applies_since: null }])).toBe("1 réglage est éteint : La rubrique Sorties.");
   });

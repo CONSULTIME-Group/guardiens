@@ -172,6 +172,14 @@ const withTitle = (path: string, title: string) => `${path}?titre=${encodeURICom
 export const REMOVE_SIT_INTENT = /\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|cach\w*|enlev\w*|invisible|desactiv\w*)\b[^.?!]{0,40}\b(annonce|garde)\b|\b(annonce|garde)\b[^.?!]{0,40}\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|invisible|enlev\w*)\b|\bdepublier\b/;
 /** Lot INV1 : un gardien indisponible ou qui décline une invitation (texte replié, sans accents). */
 export const DECLINE_INVITE_INTENT = /\b(pas|plus) (dispo\w*|libre)\b|\bindisponible\b|\bdeclin\w*|\brefuser (l.?invitation|cette garde|l.?annonce)\b|\bdire non\b|\bne (veux|souhaite) pas (postuler|candidater)\b|\bsans postuler\b/;
+/**
+ * Lot ALM4 : un gardien demande à se rendre disponible (texte replié). Le
+ * bouton fait le geste dans la conversation ; ailleurs, le lien ouvre
+ * l'interrupteur du profil.
+ */
+export const AVAILABILITY_INTENT = /\b(me|m'?|nous) ?(re)?(mettre|metre|mets|met|rendre|rends|declarer|signaler|noter|afficher|indiquer) (comme |en |de nouveau |a nouveau )?(disponible|dispo)\b|\b(activer|mettre|indiquer|modifier|changer|signaler|noter|renseigner|regler) (ma|mes|nos|la) (dates de )?(disponibilites?|dispos?)\b|\b(bouton|interrupteur|badge)\b[^.?!]{0,15}\bdispo\w*|\bje (suis|veux etre|voudrais etre|souhaite etre) (de nouveau |a nouveau |enfin |bien )?(disponible|dispo)\b/;
+const AVAILABILITY_OFF = /\b(desactiver|enlever|retirer|couper|arreter|supprimer)\b/;
+export const AVAILABILITY_GESTURE_REASON = "geste_disponible";
 /** Lot SUPPR2 : verbe de retrait seul, sur la fiche de sa propre annonce. */
 const REMOVE_VERB = /\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|enlev\w*|invisible)\b/;
 /** Lot SUPPR2 : mots d'un projet à plusieurs. */
@@ -205,6 +213,20 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
   if (isChildCareRequest(input.question)) {
     return {
       action: { label: "Voir l'entraide près de chez moi", path: "/petites-missions", reason: "garde_enfants_hors_entraide" },
+      chips: [],
+      placement,
+    };
+  }
+
+  // Lot ALM4 : se rendre disponible, un geste sur place. Une fiche encore
+  // absente de la recherche (moins de 40 %) se complète d'abord.
+  if (
+    input.activeRole === "sitter" && input.register !== "perso" && !input.helpIntent
+    && AVAILABILITY_INTENT.test(q) && !DECLINE_INVITE_INTENT.test(q) && !AVAILABILITY_OFF.test(q)
+    && (input.completion === null || input.completion >= PROFILE_SEARCH_THRESHOLD)
+  ) {
+    return {
+      action: { label: "Me rendre disponible", path: "/profile?focus=availability", reason: AVAILABILITY_GESTURE_REASON },
       chips: [],
       placement,
     };
@@ -398,6 +420,13 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
 export function formatActionDirective(r: NextActionResult): string {
   if (!r.action || r.placement === "none") {
     return "PROCHAINE ACTION : aucune pour ce tour. Réponds, puis rends la main.";
+  }
+  if (r.action.reason === AVAILABILITY_GESTURE_REASON) {
+    return [
+      "PROCHAINE ACTION CALCULÉE : un bouton « Oui, me rendre disponible » s'affiche sous ta réponse et fait le geste sur place, au toucher du membre.",
+      "Réponds en une ou deux phrases : tu peux le faire pour lui, il touche le bouton. Tu ne dis jamais que c'est déjà fait, et tu n'envoies pas vers le profil.",
+      "Tu ne proposes aucune autre action que celle ci.",
+    ].join("\n");
   }
   const when = r.placement === "after"
     ? "Réponds d'abord pleinement ; l'action vient ensuite, en une phrase, ou pas du tout si elle détonne."

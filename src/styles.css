@@ -1860,6 +1860,10 @@
     line-height: 1.6;
     color: hsl(var(--pine-deep));
   }
+  /* Lot ALM4 : en sombre, le vert profond disparaissait sur le fond. */
+  .dark .alma-turn-user {
+    color: hsl(var(--foreground));
+  }
 
   .alma-source-card {
     filter:
