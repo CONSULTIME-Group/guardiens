@@ -79,6 +79,12 @@ import EntraideFollowUp from "./story/EntraideFollowUp";
 import { useCompactStory } from "./story/useCompactStory";
 import PublishedNotice from "./story/PublishedNotice";
 import AlmaAvailabilityInvite from "./story/AlmaAvailabilityInvite";
+import AlmaIdeaCard from "./story/AlmaIdeaCard";
+import AlmaCircleCard from "./story/AlmaCircleCard";
+import { useAlmaIdea } from "@/hooks/useAlmaIdea";
+import { useAlmaCircle } from "@/hooks/useAlmaCircle";
+import { useMyProfile } from "@/lib/myProfile";
+import { profileNudgeAllowed } from "@/lib/alma/profileNudge";
 import { useAlmaHidden } from "@/hooks/useAlmaHidden";
 import { canInviteToAvailability, isAvailabilitySnoozed } from "@/lib/availabilityGesture";
 
@@ -220,9 +226,6 @@ const SitterDashboard = () => {
     },
   });
 
-  if (loading) return <SitterDashboardSkeleton />;
-  if (error) return <DashboardLoadError onRetry={reload} detail={error} />;
-
   // Liste d'ouverture (nouveau gardien) : mêmes étapes que l'ancienne checklist.
   const allChecklistDone =
     !!avatarUrl &&
@@ -231,6 +234,18 @@ const SitterDashboard = () => {
     !!hasAnimalExperience &&
     (identityStatus === "verified" || !!identityVerified);
   const openingVisible = isNewSitter && !allChecklistDone;
+
+  // Lot ALM7 : l'idée du jour laisse passer la première rencontre avec Alma, une garde en vue et les premiers pas du profil.
+  const { data: myProfile } = useMyProfile(user?.id);
+  const ideas = useAlmaIdea({
+    userId: user?.id,
+    city: formatCityLabel(myProfile?.city) || null,
+    allowed: !loading && !(isDesktopRail && openingVisible) && !showAlmaFirstMeeting && !nextGuard && !ongoingGuard && !profileNudgeAllowed(profileCompletion ?? 0),
+  });
+  const circleOpen = useAlmaCircle(loading || ongoingGuard ? undefined : user?.id, nextGuard);
+
+  if (loading) return <SitterDashboardSkeleton />;
+  if (error) return <DashboardLoadError onRetry={reload} detail={error} />;
 
   // Ligne sous le titre : prochaine garde, sinon (lot D4) la garde ouverte la
   // plus proche quand elle est au-delà de 50 km, sinon rien.
@@ -282,6 +297,13 @@ const SitterDashboard = () => {
     snoozed: isAvailabilitySnoozed(user.id),
   })));
 
+  // Lot ALM7 : une seule voix d'Alma. Le cercle sous une garde à venir, sinon l'idée du jour.
+  const almaCard = circleOpen && user?.id && nextGuard
+    ? <AlmaCircleCard key={nextGuard.id} userId={user.id} guard={nextGuard} rail={isDesktopRail} />
+    : ideas && !showAvailabilityInvite && user?.id
+      ? <AlmaIdeaCard userId={user.id} ideas={ideas} rail={isDesktopRail} />
+      : null;
+
   /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
   const lookPhone = !isDesktopRail && isLookOn();
   const foldRest = lookPhone && !moreOpen;
@@ -296,7 +318,8 @@ const SitterDashboard = () => {
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
       
       {nextStepRail && <DashboardBlock block="next_step" space="sitter" layout={blockLayout}><NextStepRailCard step={nextStepRail} /></DashboardBlock>}
-      {!showAvailabilityInvite && <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
+      {isDesktopRail && almaCard && <DashboardBlock block="alma" space="sitter" layout={blockLayout}>{almaCard}</DashboardBlock>}
+      {!showAvailabilityInvite && !almaCard && <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
       <AlmaRailWhisper
         profileCompletion={profileCompletion ?? 0}
         isAvailable={!!isAvailable}
@@ -369,6 +392,7 @@ const SitterDashboard = () => {
                     onLater={() => setAvailabilityLater(true)}
                   />
                 )}
+                {almaCard}
                 {user?.id && prepareMounted && (
                   <Suspense fallback={null}>
                   <PrepareSitSheet
