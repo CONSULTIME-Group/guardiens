@@ -99,7 +99,10 @@ describe("ALP1 : le parcours", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Dans un mois" }));
     expect(screen.getByTestId("alma-promise").textContent).toContain("dimanche 24 janvier");
     tap("C'est entendu");
-    await waitFor(() => expect(alma.onLeave).toHaveBeenCalled());
+    await screen.findByRole("heading", { level: 1, name: "C'est noté, à dimanche 24 janvier" });
+    expect(alma.onLeave).not.toHaveBeenCalled();
+    tap("Aller à mon accueil");
+    expect(alma.onLeave).toHaveBeenCalledTimes(1);
     expect(alma.onReturn).toHaveBeenCalledWith("dates", 30);
   });
   it("échec : aucune fausse promesse ; emails coupés : l'écran le dit", async () => {

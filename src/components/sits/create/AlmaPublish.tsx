@@ -95,7 +95,8 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [emailsOff, setEmailsOff] = useState(false);
+  /** Réponse enregistrée : la date promise reste à l'écran, ou l'écran dit que les emails sont coupés. */
+  const [noted, setNoted] = useState<{ day: string; emails: boolean } | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -134,8 +135,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
     setBusy(false);
     if (!r.ok) { setFailed(true); return; }
     void trackEvent("alma_publish_later", { source: "/sits/create", metadata: { about, days: chosen.days } });
-    if (r.emails) p.onLeave();
-    else setEmailsOff(true);
+    setNoted({ day: returnDay(chosen.days, paris), emails: r.emails });
   };
   const solved = async () => {
     setBusy(true);
@@ -147,7 +147,8 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
     setStep("solution");
   };
   const back = () => {
-    if (step === "plus_tard") setStep(about);
+    if (noted || step === "solution") p.onLeave();
+    else if (step === "plus_tard") setStep(about);
     else if (step === "relire" || step === "photo") setStep("dates");
     else p.onBack();
   };
@@ -264,7 +265,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
             </>
           )}
 
-          {step === "plus_tard" && !emailsOff && (
+          {step === "plus_tard" && !noted && (
             <>
               <div className="flex flex-col gap-2">
                 <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{about === "photo" ? "Quand aurez-vous une photo ?" : "Quand pensez-vous les connaître ?"}</h1>
@@ -288,11 +289,11 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
             </>
           )}
 
-          {(step === "solution" || (step === "plus_tard" && emailsOff)) && (
-            <div className="flex flex-col items-center gap-4 text-center">
+          {(step === "solution" || (step === "plus_tard" && noted)) && (
+            <div role="status" className="flex flex-col items-center gap-4 text-center">
               <img src={bouquet} alt="" width={200} height={200} className="h-[200px] w-[200px] object-contain" />
-              <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{step === "solution" ? "Tant mieux, bon voyage" : "Votre annonce vous attend"}</h1>
-              <p className={LEAD}>{step === "solution" ? "Les rappels s'arrêtent. Votre annonce reste dans vos brouillons pour la prochaine fois." : "Vous avez coupé ces emails dans vos réglages : retrouvez-la dans vos brouillons quand vous voulez."}</p>
+              <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{step === "solution" ? "Tant mieux, bon voyage" : noted?.emails ? `C'est noté, à ${noted.day}` : "Votre annonce vous attend"}</h1>
+              <p className={LEAD}>{step === "solution" ? "Les rappels s'arrêtent. Votre annonce reste dans vos brouillons pour la prochaine fois." : noted?.emails ? "Je vous écris ce jour-là. Votre annonce est gardée dans vos brouillons, vous pouvez la reprendre avant." : "Vous avez coupé ces emails dans vos réglages : retrouvez-la dans vos brouillons quand vous voulez."}</p>
               <Button type="button" className={MAIN_BTN} onClick={p.onLeave}>Aller à mon accueil</Button>
             </div>
           )}

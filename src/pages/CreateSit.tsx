@@ -47,7 +47,7 @@ import { invalidateMyOnboardingStatus } from "@/lib/myProfile";
 import { HOUSING_NOTICE_TEXT, entryMissing, firstNameFromAccount, isFirstNameUsable, step0EntryErrors, type HousingNotice } from "@/lib/sitCreateEntry";
 import CreateSitExpress from "@/components/sits/create/CreateSitExpress";
 import { useAlmaPublishOn } from "@/hooks/useAlmaPublishOn";
-import { almaResumes, parisToday, returnDay, type AlmaReturnAbout } from "@/lib/almaPublish";
+import { almaResumes, type AlmaReturnAbout } from "@/lib/almaPublish";
 import SitCreateWelcome from "@/components/sits/create/SitCreateWelcome";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { readExpressParams, isExpressActive, proposeExpressTexts, mergeExpressTexts, firstValidPreset, isIsoDay } from "@/lib/sitExpress";
@@ -2540,9 +2540,6 @@ const CreateSit = () => {
     if (error || reply?.state !== "saved") {
       console.error("[CreateSit] draft_set_return failed", error ?? reply);
       return { ok: false, emails: true };
-    }
-    if (answer !== "solution" && days && reply.emails !== false) {
-      toast({ title: "C'est noté", description: `Je vous écris ${returnDay(days, parisToday())}. Votre annonce est gardée dans vos brouillons.` });
     }
     return { ok: true, emails: reply.emails !== false };
   };
