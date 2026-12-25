@@ -44,6 +44,7 @@ import { formatInventory, inventoryItemOfSit, loadAlmaInventory } from "../_shar
 import { almaResponseAction, almaResponseChips, applyDraftToAction, ASKED_GESTURES, computeNextAction, DECLINE_INVITE_INTENT, formatActionDirective, isAnimalEmergency, isInvitationAnswer } from "../_shared/alma-next-action.ts";
 import { isChildCareRequest } from "../_shared/mission-child-care.ts";
 import { ALMA_VERSION } from "../_shared/alma-version.ts";
+import { asksAboutPrice, DELICATE_DIRECTIVE, isDelicateMoment, isOffer, PRICE_DIRECTIVE, PRICE_SILENCE, tactfulPrice, withoutOffers } from "../_shared/alma-tact.ts";
 import { AGENT_FLAG, agentActed, agentAsk, agentDirective, agentFallbackAnswer, agentReaders, agentTrace, agentWorthRunning, runAlmaAgent, withAskedGesture, type AgentOutcome } from "../_shared/alma-agent.ts";
 import { correctionAction, correctionDirective, loadCorrections, parseCorrection, pickCorrection } from "../_shared/alma-corrections.ts";
 import { almaPageKindLabel } from "../_shared/alma-page-labels.ts";
@@ -994,6 +995,13 @@ Deno.serve(async (req) => {
       : prof.profile_completion ?? null;
     // Lot L1 : sur une annonce ouverte, aucune autre annonce n'est proposée.
     if (viewedOpen && inventory) inventory.gardes = [];
+    // Lot ALM8 : sous une plainte, une panne ou un incident, aucune proposition,
+    // ni dans le contexte du modèle, ni en bouton. Le prix, seulement sur question.
+    const delicate = !locked && !viewed && isDelicateMoment(message, intent);
+    const priceAsked = asksAboutPrice(message, previousUser);
+    if (delicate && inventory) {
+      Object.assign(inventory, { gardes: [], demandes_entraide: [], offres_entraide: [], projets: [], questions_sans_reponse: [], hors_departement: [] });
+    }
     // Lot ALM5 : invitation ouverte, lue seulement quand la question en parle.
     let openInvitationSitId: string | null = null;
     if (!viewed && !rc && activeRole === "sitter" && isInvitationAnswer(message)) {
@@ -1009,7 +1017,7 @@ Deno.serve(async (req) => {
       if (invitesError) console.error("alma-chat invitations failed", invitesError.message);
       openInvitationSitId = (invites as any[] | null)?.[0]?.sit_id ?? null;
     }
-    const computedNext = facts && inventory
+    const rawNext = facts && inventory
       ? computeNextAction({
           viewedSit: viewedAction ? { id: viewedOpen!.facts.id, action: viewedAction } : null,
           viewedSitInvitationOpen: Boolean(viewedOpen?.invitationOpen),
@@ -1030,6 +1038,7 @@ Deno.serve(async (req) => {
           today: todayIso,
         })
       : null;
+    const computedNext = rawNext && delicate ? withoutOffers(rawNext) : rawNext;
     // Lot ALM1 : la réponse vérifiée par l'équipe, et la page qu'elle ouvre.
     // En rejeu, une correction à l'essai remplace celles de la base.
     const trial = isReplay ? parseCorrection(body?.trial_correction) : null;
@@ -1118,7 +1127,7 @@ Deno.serve(async (req) => {
         },
         { role: "system", content: formatKnowledge(knowledge) },
         ...(facts ? [{ role: "system" as const, content: `FAITS VÉRIFIÉS, seule base de toute phrase qui affirme un fait sur la personne :\n${JSON.stringify(facts, null, 2)}` }] : []),
-        ...(inventory ? [{ role: "system" as const, content: formatInventory(inventory, { foreignOpen }) }] : []),
+        ...(inventory && !delicate ? [{ role: "system" as const, content: formatInventory(inventory, { foreignOpen }) }] : []),
         ...trustedTurns,
         { role: "system", content: almaRegisterReminder(register) },
         ...(viewed
@@ -1135,6 +1144,8 @@ Deno.serve(async (req) => {
         { role: "system" as const, content: companion },
         ...(locked ? [{ role: "system" as const, content: lockedDirective(locked) }] : []),
         ...(correction ? [{ role: "system" as const, content: correctionDirective(correction) }] : []),
+        ...(delicate ? [{ role: "system" as const, content: DELICATE_DIRECTIVE }] : []),
+        { role: "system" as const, content: priceAsked ? PRICE_DIRECTIVE : PRICE_SILENCE },
         { role: "system", content: CLASSIFICATION_DIRECTIVE },
         ...(judgeDanger ? [{ role: "system" as const, content: DANGER_DIRECTIVE }] : []),
         { role: "user", content: message },
@@ -1159,7 +1170,7 @@ Deno.serve(async (req) => {
     // alma_agent, à l'équipe avant eux ; en rejeu admin, seulement sur trial_agent.
     // Une fiche consultée, un fait verrouillé, une correction de l'équipe, une
     // urgence ou une plainte gardent le chemin habituel.
-    const agentFits = !locked && !correction && !viewed && register !== "perso" && !intent.frustration && !intent.leaving &&
+    const agentFits = !delicate && !locked && !correction && !viewed && register !== "perso" && !intent.frustration && !intent.leaving &&
       !isAnimalEmergency(message) && !isChildCareRequest(message) && agentWorthRunning(message, trustedTurns.length > 0);
     const agentOpen = async (): Promise<boolean> => {
       if (isReplay) return body?.trial_agent === true;
@@ -1323,15 +1334,20 @@ Deno.serve(async (req) => {
     // Lot J4 : mots proscrits reformulés, anecdote déplacée après l'information.
     const quiet = Boolean(helpDirective) || intent.frustration || classification.frustration >= 2 ||
       classification.bug_suspected || classification.intent === "aide_recherchee";
+    // Une correction écrite par l'équipe garde ses mots sur le prix.
     const finish = (raw: string) =>
-      scrubTruth(polishAlmaAnswer(raw, { perso: register === "perso", quiet }), { messaging: messagingAsked, foreignOpen });
+      tactfulPrice(scrubTruth(polishAlmaAnswer(raw, { perso: register === "perso", quiet }), { messaging: messagingAsked, foreignOpen }), priceAsked || Boolean(correction));
+    // Lot ALM8 : plainte lue par le modèle seul, la proposition s'efface aussi.
+    const misplaced = !delicate && !locked && classification.frustration >= 2 && isOffer(next?.action?.reason) && next?.action?.reason !== "rien_de_proche";
     let answer = finish(drafted.answer);
     // Lot L4 : contrôle après génération.
     //  - faits verrouillés : un manque ou un interdit fait retomber sur le gabarit ;
     //  - amorce répétée, ou animal du membre non nommé : une seule relance.
+    let retried = false;
     const softIssues = (text: string): string[] => {
       const out: string[] = [];
       if (repeatsOpener(text, recentAnswers)) out.push("amorce_repetee");
+      if (misplaced && !retried) out.push("proposition_deplacee");
       if (myPets.length && asksAboutOwnPets(message) && !myPets.some((p) => p.name && foldC(text).includes(foldC(p.name)))) out.push("animal_non_nomme");
       return out;
     };
@@ -1372,12 +1388,12 @@ Deno.serve(async (req) => {
     };
     const hardIssues = (text: string) => [...(locked ? checkLocked(text, locked) : []), ...checkOutput(text, guard)];
     let issues = [...hardIssues(answer), ...softIssues(answer)];
-    let retried = false;
     if (answer && issues.length) {
       retried = true;
       const feedback = [
         "RELECTURE DE TA RÉPONSE PRÉCÉDENTE, à corriger :",
         ...issues.map((x) => x === "amorce_repetee" ? "- Elle commence comme une réponse récente : commence autrement."
+          : x === "proposition_deplacee" ? "- La personne est mécontente : occupe-toi de son problème, sans proposer ni garde, ni coup de main, ni sortie, ni candidature."
           : x === "animal_non_nomme" ? `- Nomme ses animaux : ${myPets.map((p) => p.name).filter(Boolean).join(", ")}.`
           : x.startsWith("manque:") ? `- Fait obligatoire absent : ${x.slice(7)}.`
           : x.startsWith("lieu_sans_annonce:") ? `- Lieu sans aucune annonce (${x.split(":")[1]}) : ne le cite que pour dire qu'il n'y a aucune garde dans ce pays aujourd'hui, jamais comme destination.`
@@ -1462,8 +1478,8 @@ Deno.serve(async (req) => {
     // Lot J3 : l'action principale reste toujours celle du moteur. En
     // frustration, bug ou départ, « Écrire à Jérémie et Elisa » s'affiche en
     // lien secondaire (human_contact), jamais à la place de l'action.
-    const action = quietTone ? null : locked?.action ?? (declinesInvite ? drafted.action : viewedAction && (addressedToOwner || !drafted.action) ? viewedAction : drafted.action);
-    const chips = quietTone ? [] : drafted.chips;
+    const action = quietTone || misplaced ? null : locked?.action ?? (declinesInvite ? drafted.action : viewedAction && (addressedToOwner || !drafted.action) ? viewedAction : drafted.action);
+    const chips = quietTone || misplaced ? [] : drafted.chips;
     // Lot ALM6 : ce que l'agent a trouvé et préparé, en cartes sous la réponse.
     const work = outcome && !quietTone ? { results: outcome.results, tasks: outcome.tasks } : null;
     const conversationId = await logConversation({

@@ -31,6 +31,7 @@ import * as turnCap from "../../../supabase/functions/_shared/alma-turn-cap";
 import * as replyChip from "../../../supabase/functions/_shared/alma-reply-chip";
 import * as almaIntegrity from "../../../supabase/functions/_shared/alma-integrity";
 import * as almaAgent from "../../../supabase/functions/_shared/alma-agent";
+import * as almaTact from "../../../supabase/functions/_shared/alma-tact";
 import { ALMA_PAGE_LABELS, almaPageKindLabel, almaPageLabel } from "../../../supabase/functions/_shared/alma-page-labels";
 import { ALMA_SAFETY_EXAM } from "@/data/almaSafetyExam";
 import { checkReplayAnswer } from "@/lib/alma/replayChecks";
@@ -70,7 +71,7 @@ function harness(profile: Record<string, unknown>, modelText: string, flagOn: bo
     "alma-system-prompt.ts": prompt, "alma-intent.ts": almaIntent, "alma-site-knowledge.ts": siteKnowledge,
     "alma-facts.ts": almaFacts, "alma-inventory.ts": almaInventory, "alma-next-action.ts": nextAction,
     "alma-classify.ts": almaClassify, "alma-output.ts": almaOutput, "normalize-contact-message.ts": normalizeContact,
-    "alma-owner-question.ts": ownerQuestion, "sit-location.ts": sitLocation, "alma-home-photo.ts": homePhoto, "alma-truth.ts": truth, "alma-companion.ts": companion, "alma-places.ts": places, "mission-child-care.ts": childCare, "alma-version.ts": almaVersion, "alma-corrections.ts": almaCorrections, "alma-page-labels.ts": { ALMA_PAGE_LABELS, almaPageKindLabel, almaPageLabel }, "alma-usage.ts": almaUsage, "alma-bond.ts": almaBond, "alma-safety.ts": almaSafety, "alma-turn-cap.ts": turnCap, "alma-integrity.ts": almaIntegrity, "alma-agent.ts": almaAgent, "alma-reply-chip.ts": replyChip,
+    "alma-owner-question.ts": ownerQuestion, "sit-location.ts": sitLocation, "alma-home-photo.ts": homePhoto, "alma-truth.ts": truth, "alma-companion.ts": companion, "alma-places.ts": places, "mission-child-care.ts": childCare, "alma-version.ts": almaVersion, "alma-corrections.ts": almaCorrections, "alma-page-labels.ts": { ALMA_PAGE_LABELS, almaPageKindLabel, almaPageLabel }, "alma-usage.ts": almaUsage, "alma-bond.ts": almaBond, "alma-safety.ts": almaSafety, "alma-turn-cap.ts": turnCap, "alma-integrity.ts": almaIntegrity, "alma-agent.ts": almaAgent, "alma-tact.ts": almaTact, "alma-reply-chip.ts": replyChip,
   };
   runInNewContext(outputText, {
     exports: {}, Request, Response, Date, console: { error: vi.fn(), log: vi.fn() },
