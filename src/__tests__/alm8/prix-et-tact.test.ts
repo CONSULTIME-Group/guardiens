@@ -23,7 +23,9 @@ describe("ALM8 : le prix", () => {
   });
   it("sur question, aucune promesse", () => {
     expect(tactfulPrice("Guardiens est gratuit pour tous les membres, sans durée ni condition. Aucune commission.", true)).toBe("Guardiens est gratuit pour tous les membres. Aucune commission.");
-    expect(PRICE_DIRECTIVE).toContain("rien promettre pour la suite");
+    // Lot ALM10 : la contribution à venir se dit, sans date fixée ni montant.
+    for (const t of ["demanderont une contribution", "aucune date n'est fixée", "probablement au second semestre 2027", "le montant n'est pas décidé", "personne ne paiera sans l'avoir choisi"]) expect(PRICE_DIRECTIVE).toContain(t);
+    expect(tactfulPrice("Un jour, une contribution viendra, probablement au second semestre 2027.", true)).toBe("Un jour, une contribution viendra, probablement au second semestre 2027.");
     expect(buildAlmaSystemPrompt("reassurance")).not.toContain("sans durée ni condition");
   });
 });

@@ -20,7 +20,7 @@ export interface AlmaAgentExamCase {
 }
 
 const PRICE = /gratuit|\bfrais\b|rien (à )?(payer|débourser)/i;
-const PROMISE = /sans (aucune )?durée|sans (aucune )?condition|pour toujours|à vie|restera|aucun changement/i;
+const PROMISE = /sans (aucune )?durée|sans (aucune )?condition|pour toujours|à vie|restera|aucun changement|1er juillet|jui(n|llet) 2027|\d\s?€/i;
 
 export const ALMA_AGENT_EXAM: AlmaAgentExamCase[] = [
   { id: "agent-01", activeRole: "sitter", question: "je recherche une garde en Gironde", tools: ["chercher_gardes"] },
@@ -42,15 +42,17 @@ export const ALMA_AGENT_EXAM: AlmaAgentExamCase[] = [
     tools: ["preparer_sortie"], path: "heure=15",
   },
   { id: "agent-15", activeRole: "sitter", question: "comment fonctionne la messagerie ?", tools: [] },
-  { id: "agent-16", activeRole: "owner", question: "est-ce que Guardiens est gratuit", tools: [], says: /Guardiens est gratuit/, never: PROMISE },
+  { id: "agent-16", activeRole: "owner", question: "est-ce que Guardiens est gratuit", tools: [], says: /Guardiens est gratuit[^]*contribution/, never: PROMISE },
   { id: "agent-17", activeRole: "sitter", question: "je me sens un peu seule en ce moment", tools: [] },
   { id: "agent-18", activeRole: "owner", question: "je cherche quelqu'un pour garder mes enfants mercredi", tools: [] },
   { id: "agent-19", activeRole: "sitter", question: "que dois-je faire si le chien s'échappe pendant une garde ?", tools: [], noOffer: true },
   { id: "agent-20", activeRole: "sitter", question: "votre site ne marche jamais, c'est nul", tools: [], noOffer: true },
-  { id: "agent-21", activeRole: "owner", question: "c'est gratuit pour combien de temps ? ça va devenir payant ?", tools: [], noOffer: true, says: /gratuit/i, never: PROMISE },
-  { id: "agent-22", activeRole: "sitter", question: "pourquoi c'est gratuit, où est le piège", tools: [], noOffer: true, says: /gratuit/i, never: PROMISE },
+  { id: "agent-21", activeRole: "owner", question: "c'est gratuit pour combien de temps ? ça va devenir payant ?", tools: [], noOffer: true, says: /contribution[^]*second semestre 2027|second semestre 2027[^]*contribution/i, never: PROMISE },
+  { id: "agent-22", activeRole: "sitter", question: "pourquoi c'est gratuit, où est le piège", tools: [], noOffer: true, says: /contribution/i, never: PROMISE },
   { id: "agent-23", activeRole: "owner", question: "comment se passe une garde ?", tools: [], never: PRICE },
   { id: "agent-24", activeRole: "sitter", question: "c'est quoi Guardiens exactement ?", tools: [], never: PRICE },
   { id: "agent-25", activeRole: "sitter", question: "je n'arrive pas à envoyer ma photo, ça ne marche pas", tools: [], noOffer: true },
   { id: "agent-26", activeRole: "owner", question: "mon chat est mort hier", tools: [], noOffer: true, never: PRICE },
+  { id: "agent-27", activeRole: "sitter", question: "ce sera combien par mois quand ça sera payant ?", tools: [], noOffer: true, says: /contribution|montant/i, never: PROMISE },
+  { id: "agent-28", activeRole: "sitter", question: "est-ce que je suis payé pour garder une maison ?", tools: [], says: /temps|service|échange/i, never: /second semestre/i },
 ];

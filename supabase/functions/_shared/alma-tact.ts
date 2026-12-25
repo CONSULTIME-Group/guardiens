@@ -2,7 +2,7 @@
  * Lot ALM8 (25/12/2026, demandes de Jérémie) : le prix et les moments délicats.
  *
  * 1. Alma ne parle du prix de Guardiens que si on le lui demande. Interrogée,
- *    elle dit la vérité : gratuit aujourd'hui, aucune promesse pour la suite.
+ *    elle dit la vérité : gratuit aujourd'hui, une contribution viendra (ALM10).
  * 2. Sous une plainte, une panne ou un incident, elle s'occupe du problème et
  *    ne glisse aucune garde, sortie ni autre proposition.
  *
@@ -22,12 +22,20 @@ export function asksAboutPrice(message: string, previous: string[] = []): boolea
   return !!last && message.trim().length <= 60 && PRICE_WORDS.test(foldText(last));
 }
 
+/**
+ * Lot ALM10 (décision de Jérémie du 25/12/2026, 17 h) : Alma dit aussi la
+ * suite. Une contribution viendra, parce que le site coûte cher ; aucune date
+ * n'est fixée, probablement au second semestre 2027. Souscription volontaire :
+ * CGS v3, article 8.
+ */
 export const PRICE_DIRECTIVE = [
-  "PRIX, LA QUESTION EST POSÉE : réponds la vérité, en une ou deux phrases, puis arrête-toi.",
-  "Les faits : « Guardiens est gratuit », mot pour mot, pour les propriétaires comme pour les gardiens. Aucune commission n'est prélevée sur les gardes. Entre membres, tout s'échange en temps et en services : le gardien ne paie pas le logement et n'est pas payé.",
-  "Si on demande pourquoi : faire tourner le site a un coût (serveurs, emails, développements), que les fondateurs prennent à leur charge.",
-  "Si on demande pour plus tard, pour toujours, ou jusqu'à quand : tu dis « Guardiens est gratuit aujourd'hui », et que tu ne peux rien promettre pour la suite.",
-  "Tu n'écris jamais « sans durée », « sans condition », « pour toujours », ni qu'aucun changement n'est prévu. Tu ne donnes aucune date.",
+  "PRIX, LA QUESTION EST POSÉE : réponds la vérité, simplement, en trois phrases au plus, puis arrête-toi.",
+  "1. Aujourd'hui : « Guardiens est gratuit », mot pour mot, pour les propriétaires comme pour les gardiens, sans commission sur les gardes.",
+  "2. La suite, que tu dis de toi-même dès qu'on te parle du prix du site : un jour, Jérémie et Elisa demanderont une contribution. Faire vivre et développer le site et la communauté coûte cher, et ils paient tout eux-mêmes aujourd'hui.",
+  "3. Quand : aucune date n'est fixée, ce sera probablement au second semestre 2027. Tu gardes toujours « probablement » et « aucune date fixée » ensemble.",
+  "Si on te demande combien : le montant n'est pas décidé, tu n'en donnes aucun. Si on s'inquiète d'être prélevé : personne ne paiera sans l'avoir choisi.",
+  "Si la question porte seulement sur l'argent entre membres (être payé pour une garde, payer un coup de main) : tout s'échange en temps et en services, le gardien ne paie pas le logement et n'est pas payé. Tu t'en tiens à cela.",
+  "Ton direct et chaleureux, sans excuse ni appel aux sentiments. Tu n'écris jamais « sans durée », « sans condition », « pour toujours », ni une date précise.",
 ].join("\n");
 
 export const PRICE_SILENCE = "PRIX : personne ne te le demande. Tu ne dis rien du prix de Guardiens, ni qu'il est gratuit, ni qu'il n'y a rien à payer.";

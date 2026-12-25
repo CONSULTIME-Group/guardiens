@@ -58,7 +58,7 @@ Ordre de priorité : la demande en cours de Jérémie, ce fichier, puis l'histor
 
 ## 7. Textes
 
-- « Guardiens est gratuit », dit simplement : ni durée, ni « offert », ni « 0 € », ni facturation annoncée. La fin de la gratuité est préparée à part et ne se publie que sur accord de Jérémie.
+- « Guardiens est gratuit », dit simplement : ni durée, ni « offert », ni « 0 € », ni facturation annoncée. Exception : Alma, interrogée sur le prix, dit la contribution à venir (ALM10). La fin de la gratuité est préparée à part et ne se publie que sur accord de Jérémie.
 - La rencontre est proposée si les deux le souhaitent. Jamais une étape ni une condition.
 - Côté propriétaire, les gardiens sont « à proximité ». Le mot « voisin » ne s'emploie pas.
 - Dire ce qu'une chose est. Pas de comparaison, aucun concurrent cité.
