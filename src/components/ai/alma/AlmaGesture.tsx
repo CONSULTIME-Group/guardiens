@@ -12,7 +12,10 @@ import { trackEvent } from "@/lib/analytics";
 import { getAppQueryClient } from "@/lib/appQueryClient";
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { ALERT_ZONE_FULL, ALERT_ZONE_KEEP, alertZonesFull, buildAlertZoneChoices, defaultAlertZone, type AlertZoneChoice, type AlertZoneData, type AlertZoneKind } from "@/lib/alertZoneOptions";
+import { useAcceptApplication } from "@/hooks/useAcceptApplication";
+import type { PlatformCandidate } from "@/lib/platformCandidates";
 import { removeSit } from "@/lib/removeSit";
+import ChosenSitterList, { CHOSEN_SITTER_COPY, candidatesCountLine, chosenSitterNotice } from "@/components/sits/owner/ChosenSitterList";
 import { defaultDeclineMessage, invitationErrorMessage, invitationFailureReason, respondSitInvitation } from "@/lib/sitInvitation";
 import {
   candidatesLine, loadAlertZones, loadCandidates, loadOpenInvitations, loadOwnSits, saveAlertZone, sitIdOfPath, trackGesture, undoAlertZone, unpublishFromAlma,
@@ -164,7 +167,7 @@ function AlertGesture({ userId, onFollow, onReady, children }: GestureProps) {
 
 /* ------------------------------ Annonce ------------------------------ */
 
-type SitStep = "loading" | "ask" | "confirm" | "draft" | "removed" | "kept" | "link";
+type SitStep = "loading" | "ask" | "chosen" | "pick" | "confirm" | "confirmed" | "draft" | "removed" | "kept" | "link";
 
 function SitGesture({ userId, path, onFollow, onReady, children }: GestureProps) {
   const sitId = sitIdOfPath(path);
@@ -175,6 +178,12 @@ function SitGesture({ userId, path, onFollow, onReady, children }: GestureProps)
   const [told, setTold] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Lot SUPPR2 : le geste demandé attend la réponse à « Avez-vous choisi votre gardien ? ».
+  const [wanted, setWanted] = useState<"brouillon" | "supprimer">("brouillon");
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const { acceptApplication, accordDialog } = useAcceptApplication({ onAccordClosed: refreshPage });
+  const answer = (value: "shown" | "yes" | "no" | "confirmed") =>
+    void trackEvent("sit_remove_sitter_question", { source: "alma_conversation", metadata: { sit_id: sit?.id, answer: value } });
   useShown("annonce", step === "ask", onReady);
 
   useEffect(() => {
@@ -231,6 +240,37 @@ function SitGesture({ userId, path, onFollow, onReady, children }: GestureProps)
     refreshPage();
   };
 
+  /** Des candidats ouverts : la question d'abord, puis le geste demandé. */
+  const start = (choice: "brouillon" | "supprimer") => {
+    if (busy || !sit) return;
+    setFailed(false);
+    setWanted(choice);
+    if (candidates?.open.length) { answer("shown"); setStep("chosen"); return; }
+    if (choice === "supprimer") setStep("confirm"); else void run("brouillon");
+  };
+
+  const pick = async (c: PlatformCandidate) => {
+    if (!sit || !c.applicationId || confirmingId) return;
+    setConfirmingId(c.sitterId);
+    const ok = await acceptApplication({ applicationId: c.applicationId, sitId: sit.id, sitterId: c.sitterId, sitterFirstName: c.firstName });
+    setConfirmingId(null);
+    if (!ok) return;
+    answer("confirmed");
+    trackGesture("done", "annonce", { choice: "confirmer" });
+    setTold(c.firstName);
+    setStep("confirmed");
+  };
+
+  if (step === "confirmed") {
+    return (
+      <>
+        <Done title="Garde confirmée" text={`${told} gardera votre maison, votre annonce ne reçoit plus de candidatures.`}>
+          <button type="button" onClick={() => onFollow(`/sits/${sit!.id}`)} className={linkClass}>Voir la garde</button>
+        </Done>
+        {accordDialog}
+      </>
+    );
+  }
   if (step === "draft") {
     return (
       <Done title="Annonce en brouillon" text={`${told} Vous la republiez quand vous voulez depuis Mes annonces.`.trim()}>
@@ -245,6 +285,37 @@ function SitGesture({ userId, path, onFollow, onReady, children }: GestureProps)
   const error = failed && <Failure>Le geste a échoué, votre annonce reste en ligne. Réessayez dans un instant.</Failure>;
   const name = sit!.title?.trim() || "Votre annonce";
   const dates = formatDateRangeFr(sit!.start_date, sit!.end_date);
+
+  if (step === "chosen") {
+    const n = candidates?.open.length ?? 0;
+    return (
+      <Card>
+        <p className={titleClass}>{CHOSEN_SITTER_COPY.question}</p>
+        <p className={textClass}>{candidatesCountLine(n, dates)}</p>
+        {/* Sans les prénoms, le choix se fait sur la fiche, devant les candidatures. */}
+        <Main busy={busy} onClick={() => { answer("yes"); if (candidates?.people.length) setStep("pick"); else onFollow(`/sits/${sit!.id}#candidatures`); }}>{CHOSEN_SITTER_COPY.yes}</Main>
+        {error}
+        <div className="mt-3 flex flex-col items-center">
+          <button type="button" disabled={busy} onClick={() => { answer("no"); if (wanted === "supprimer") setStep("confirm"); else void run("brouillon"); }} className={linkClass}>{CHOSEN_SITTER_COPY.no}</button>
+          <button type="button" disabled={busy} onClick={() => { setFailed(false); setStep("ask"); }} className={linkClass}>Revenir en arrière</button>
+        </div>
+      </Card>
+    );
+  }
+
+  if (step === "pick") {
+    const people = candidates?.people ?? [];
+    return (
+      <Card>
+        <p className={titleClass}>{CHOSEN_SITTER_COPY.pick}</p>
+        <p className={`${textClass} mb-3`}>{chosenSitterNotice(people.length)}</p>
+        <ChosenSitterList people={people} confirmingId={confirmingId} onPick={(c) => void pick(c)} />
+        <div className="mt-3 flex justify-center">
+          <button type="button" disabled={!!confirmingId} onClick={() => setStep("chosen")} className={linkClass}>Revenir en arrière</button>
+        </div>
+      </Card>
+    );
+  }
 
   if (step === "confirm") {
     return (
@@ -283,10 +354,10 @@ function SitGesture({ userId, path, onFollow, onReady, children }: GestureProps)
           <button type="button" onClick={() => onFollow(`/sits/${sit!.id}#candidatures`)} className={linkClass}>Relire les candidatures</button>
         </>
       )}
-      <Main busy={busy} disabled={!candidates} onClick={() => void run("brouillon")}>La mettre en brouillon</Main>
+      <Main busy={busy} disabled={!candidates} onClick={() => start("brouillon")}>La mettre en brouillon</Main>
       {error}
       <div className="mt-3 flex flex-col items-center">
-        <button type="button" disabled={busy} onClick={() => { setFailed(false); setStep("confirm"); }} className={linkClass}>La supprimer définitivement</button>
+        <button type="button" disabled={busy || !candidates} onClick={() => start("supprimer")} className={linkClass}>La supprimer définitivement</button>
         <button type="button" disabled={busy} onClick={() => { trackGesture("later", "annonce"); setStep("kept"); }} className={linkClass}>Garder mon annonce</button>
       </div>
     </Card>

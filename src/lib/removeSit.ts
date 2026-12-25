@@ -24,6 +24,7 @@ import {
   declineOpenApplications,
   type OpenApplication,
 } from "@/lib/declineOpenApplications";
+import { buildPlatformCandidates, type PlatformCandidate } from "@/lib/platformCandidates";
 
 export const DELETED_BY_OWNER_REASON = "deleted_by_owner";
 
@@ -76,6 +77,24 @@ export async function loadSitApplications(sitId: string): Promise<SitApplication
       .filter((r) => openStatuses.has(r.status))
       .map((r) => ({ id: r.id, sitter_id: r.sitter_id, created_at: r.created_at, status: r.status, first_name: "" })),
   };
+}
+
+/**
+ * Lot SUPPR2 (25/12/2026) : une propriétaire avait choisi sa gardienne, sans
+ * « Accepter », puis supprimé son annonce ; la gardienne a reçu un refus.
+ * Une annonce en ligne qui a des candidats ouverts pose donc la question.
+ */
+export function asksChosenSitter(status: string | null | undefined, apps: SitApplicationsSnapshot): boolean {
+  return status === "published" && !apps.hasAccepted && apps.open.length > 0;
+}
+
+/** Les candidats ouverts, avec prénom, commune et photo. Lève en cas d'échec de lecture. */
+export async function loadOpenCandidates(open: OpenApplication[]): Promise<PlatformCandidate[]> {
+  const ids = [...new Set(open.map((a) => a.sitter_id))];
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from("public_profiles").select("id, first_name, city, avatar_url").in("id", ids);
+  if (error) throw error;
+  return buildPlatformCandidates({ openApplications: open, conversationSitterIds: [], profiles: (data ?? []) as { id: string }[] });
 }
 
 export type RemoveSitOutcome =

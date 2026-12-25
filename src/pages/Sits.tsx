@@ -1321,8 +1321,9 @@ const Sits = () => {
           <RemoveSitDialog
             open
             onOpenChange={(o) => { if (!o) setDeleteConfirm(null); }}
-            sit={{ id: toRemove.id, title: toRemove.title ?? null, status: toRemove.status }}
+            sit={{ id: toRemove.id, title: toRemove.title ?? null, status: toRemove.status, start_date: toRemove.start_date, end_date: toRemove.end_date }}
             ownerId={user.id}
+            onConfirmed={() => { setDeleteConfirm(null); loadSits(); }}
             onRemoved={() => { setDeleteConfirm(null); loadSits(); }}
             onCancelGarde={() => navigate(`/sits/${toRemove.id}`)}
           />
