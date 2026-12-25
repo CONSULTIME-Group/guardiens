@@ -25,6 +25,7 @@ export const VISITOR_PREP_FLAG = "alma_visiteurs";
 export type PrepKind = "maison" | "aide" | "sortie";
 export interface PrepOption { key: string; label: string }
 export interface PrepAnswers { what: string[]; when: string | null; city: string; /** « Autre chose », écrit par la personne. */ free?: string }
+export interface PrepStart { kind: PrepKind; answers: PrepAnswers }
 
 export const isPrepKind = (v: unknown): v is PrepKind => v === "maison" || v === "aide" || v === "sortie";
 

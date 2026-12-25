@@ -1,4 +1,4 @@
-/** Lots ALM11, ALM12 : la conversation, la pastille, puis ce que l'arrivée fait d'une préparation. */
+/** Lots ALM11, ALM12 : la conversation, puis ce que l'arrivée fait d'une préparation. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@/i18n";
@@ -86,32 +86,6 @@ describe("ALM12 : l'annonce s'écrit avec Alma", () => {
     cleanup();
     await open("/commencer?alma=1");
     expect(screen.getAllByRole("button")).toHaveLength(5);
-  });
-});
-
-describe("ALM12 : la pastille", () => {
-  const pill = async () => {
-    const { default: P } = await import("@/components/visitor/AlmaPagePill");
-    return render(<MemoryRouter><P scene="entraide" city="Lyon" /></MemoryRouter>);
-  };
-  beforeEach(() => { localStorage.clear(); document.documentElement.setAttribute("data-home-variant", "pastille"); });
-  it("attend la réponse aux cookies, puis ouvre l'annonce déjà commencée", async () => {
-    const { setStoredConsent } = await import("@/lib/cookieConsent");
-    await pill();
-    expect(screen.queryByTestId("alma-pill")).toBeNull();
-    setStoredConsent("denied", "denied");
-    window.dispatchEvent(new Event("guardiens:cookie-banner-height"));
-    fireEvent.click(await screen.findByTestId("alma-pill"));
-    await waitFor(() => expect(title()).toMatch(/ à Lyon$/));
-    expect(screen.getByRole("button", { name: "Cette semaine" })).toBeTruthy();
-  });
-  it.each([["l'autre version", "heros", false], ["un robot", "aucune", false], ["un membre", "pastille", true]])("absente pour %s", async (_n, v, auth) => {
-    const { setStoredConsent } = await import("@/lib/cookieConsent");
-    setStoredConsent("denied", "denied");
-    st.auth = auth as boolean;
-    document.documentElement.setAttribute("data-home-variant", v as string);
-    await pill();
-    expect(screen.queryByTestId("alma-pill")).toBeNull();
   });
 });
 

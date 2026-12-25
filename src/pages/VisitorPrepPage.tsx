@@ -1,15 +1,14 @@
 /**
  * Lots ALM11 puis ALM12 (25/12/2026) : /commencer, la conversation d'Alma sur sa
- * propre page (lien partagé, bouton ouvert dans un nouvel onglet). Sur l'accueil,
- * elle s'ouvre sur place : src/components/visitor/AlmaPrepSheet.tsx.
+ * propre page, hors index et sans lien depuis l'accueil : le bouton mène droit à
+ * l'inscription. Alma aide à publier une fois le compte créé (lot ALP1).
  */
 import { useState } from "react";
 import { Link, Navigate, useSearchParams } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import AlmaPrep from "@/components/visitor/AlmaPrep";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
-import { VISITOR_PREP_FLAG, VISITOR_PREP_PATH, isPrepKind, readPrepAnswers } from "@/lib/visitorPrep";
-import type { PrepStart } from "@/lib/homeInvite";
+import { VISITOR_PREP_FLAG, VISITOR_PREP_PATH, isPrepKind, readPrepAnswers, type PrepStart } from "@/lib/visitorPrep";
 import peek from "@/assets/aquarelles/alma-penchee-264.webp";
 
 export default function VisitorPrepPage() {
@@ -29,7 +28,7 @@ export default function VisitorPrepPage() {
         <h1 className="sr-only">Votre annonce, écrite avec Alma</h1>
         <img src={peek} alt="" width={264} height={254} className="ml-6 h-auto w-[112px]" />
         <div className="rounded-[28px] border border-border bg-card">
-          <AlmaPrep start={first.start} entry="page"
+          <AlmaPrep start={first.start}
             close={<Link to="/" className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Accueil</Link>} />
         </div>
         <p className="mt-6 text-center"><Link to="/login" className="inline-flex min-h-[44px] items-center text-[16px] font-medium text-foreground underline underline-offset-4">J'ai déjà un compte</Link></p>

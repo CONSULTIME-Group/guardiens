@@ -7,7 +7,6 @@ import { buildOgImageUrl } from "@/lib/ogImage";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
-import AlmaPagePill from "@/components/visitor/AlmaPagePill";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { NeedCard, HelperCard, type EntraideNeed, type PublicHelper } from "@/components/entraide/EntraideCards";
@@ -273,7 +272,6 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
           </section>
         </main>
         <PublicFooter />
-        <AlmaPagePill scene="entraide" city={c.cityName} />
       </div>
     </>
   );

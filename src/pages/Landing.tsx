@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { describeHomeClick, trackEvent } from "@/lib/analytics";
@@ -20,19 +20,14 @@ import HomeJsonLd from "@/components/landing/HomeJsonLd";
 import { ManifesteSection } from "@/components/landing/ManifesteSection";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 /** Lot HOME11 (13/12/2026) : scènes du hero, usages, comment ça marche, affinité, faits. */
-import { HERO_SCENES, HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSceneVideos, HeroSecondaryScenes, sceneLayerClass, useHeroScenes, useHeroSeason } from "@/components/landing/HeroScenes";
+import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSceneVideos, HeroSecondaryScenes, sceneLayerClass, useHeroScenes, useHeroSeason } from "@/components/landing/HeroScenes";
 import { HomeActivities } from "@/components/landing/HomeActivities";
 /** Lot SAIS2 : pendant la saison, la photo prioritaire est celle de la saison, avec neige et congère. */
 import { HERO_SEASON_SCENES, heroSeasonSrcSet } from "@/lib/heroSeasonScenes";
 import { HeroSnow, HeroSnowdrift } from "@/components/season/HeroSnow";
 import { LookSnowGround } from "@/components/look/LookDecor";
 import { isLookOn } from "@/lib/lookPreview";
-import { dropHomeVariant, isForcedVariant, shownHomeVariant, shownHomeWording, type HomeVariant, type HomeWording } from "@/lib/homeVariant";
-import { VISITOR_PREP_FLAG, VISITOR_PREP_PATH } from "@/lib/visitorPrep";
-import { homeInvite, sceneStart, type PrepStart } from "@/lib/homeInvite";
-import { useFeatureFlag } from "@/hooks/useFeatureFlag";
-import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
-import AlmaPill from "@/components/visitor/AlmaPill";
+import { shownHomeVariant } from "@/lib/homeVariant";
 import almaPeek from "@/assets/aquarelles/alma-penchee-264.webp";
 import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
 import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
@@ -74,10 +69,6 @@ const KPI_BAND_COLS = [
   "grid-cols-2 sm:grid-cols-4",
 ];
 
-/** Lot ALM12 : la conversation d'Alma, chargée au premier toucher. */
-const loadAlmaPrep = () => import("@/components/visitor/AlmaPrepSheet");
-const AlmaPrepSheet = lazy(loadAlmaPrep, "AlmaPrepSheet");
-
 const Landing = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -86,25 +77,14 @@ const Landing = () => {
   // Session vérifiée et profil chargé : on ne propose plus de créer un compte
   // à quelqu'un qui en a déjà un, on propose son action principale.
   const isMember = shellMode === "app";
-  // Lots ALM11, ALM12 : l'entrée est choisie par la feuille de style avant l'affichage, le geste suit après la reprise de la page.
-  const [variant, setVariant] = useState<HomeVariant>("aucune");
-  const [wording, setWording] = useState<HomeWording>("image");
-  const [almaStart, setAlmaStart] = useState<PrepStart | null>(null);
-  const [almaOpen, setAlmaOpen] = useState(false);
-  useEffect(() => { setVariant(shownHomeVariant()); setWording(shownHomeWording()); }, []);
-  const almaFlag = useFeatureFlag(VISITOR_PREP_FLAG);
-  useEffect(() => {
-    if (almaFlag.loading || almaFlag.enabled || isForcedVariant(window.location.search)) return;
-    dropHomeVariant();
-    setVariant("aucune");
-  }, [almaFlag.loading, almaFlag.enabled]);
+  // Lot ALM12 : le texte du bouton est choisi par la feuille de style avant l'affichage (src/lib/homeVariant.ts).
   useEffect(() => {
     if (isMember) return;
     try {
-      if (sessionStorage.getItem("guardiens_home_entree_vue")) return;
-      sessionStorage.setItem("guardiens_home_entree_vue", "1");
+      if (sessionStorage.getItem("guardiens_home_bouton_vu")) return;
+      sessionStorage.setItem("guardiens_home_bouton_vu", "1");
     } catch { return; }
-    void trackEvent("home_variant_seen", { source: "/", metadata: { variant: shownHomeVariant(), wording: shownHomeWording() } });
+    void trackEvent("home_variant_seen", { source: "/", metadata: { variant: shownHomeVariant() } });
   }, [isMember]);
   const { data: publicStats } = usePublicStats();
   const [homeOrigin, setHomeOrigin] = useState<HomeOrigin | null>(null);
@@ -178,8 +158,6 @@ const Landing = () => {
   // (préchargement et #boot-hero d'index.html alignés sur les mêmes sources).
   const heroSeason = useHeroSeason();
   const firstSceneClass = scenes.active === 0 && scenes.previous === 0 ? "hero-scene is-active is-first" : sceneLayerClass(0, scenes.active, scenes.previous);
-  const winter = heroSeason === "hiver";
-  const scene = HERO_SCENES[scenes.active].key;
   const membersLabel = kpiInscrits > 0 ? kpiInscrits.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") : null;
 
 
@@ -272,7 +250,7 @@ const Landing = () => {
         {heroSeason && (isLookOn() ? <LookSnowGround /> : <HeroSnowdrift season={heroSeason} />)}
 
         <div className={`relative z-10 lp-wide pt-7 md:py-14 ${heroSeason ? "pb-16" : "pb-6"}`}>
-          <div className="w-full max-w-full md:max-w-[760px]" data-hero-copy={isMember ? undefined : ""}>
+          <div className="w-full max-w-full md:max-w-[760px]">
 
             {/* Le H1 porte les mots recherchés, en surtitre discret ; le slogan reste en grand. */}
             <h1 className="mb-3 font-body text-xs md:text-[15px] font-semibold uppercase tracking-[0.12em] text-white leading-snug">
@@ -294,7 +272,6 @@ const Landing = () => {
             <p
               aria-hidden={membersLabel ? undefined : true}
               data-testid="hero-members"
-              data-hero-members
               className={`mt-3 flex flex-wrap items-baseline gap-x-2.5 md:gap-x-3 text-white ${membersLabel ? "animate-hero-fade-up animation-delay-700" : "invisible"}`}
             >
               <span className="font-heading text-[28px] md:text-[54px] font-bold leading-none lining-nums tabular-nums">{membersLabel ?? "0 000"}</span>
@@ -303,31 +280,25 @@ const Landing = () => {
 
             {/* Lot HOME1 : un seul bouton (le choix du rôle se fait à
                 l'inscription), puis la recherche de ville, côte à côte à l'ordinateur. */}
-            <div data-hero-actions className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:gap-7 animate-hero-fade-up animation-delay-900">
-              <div data-hero-cta className="relative w-full md:w-auto flex-none">
+            <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:gap-7 animate-hero-fade-up animation-delay-900">
+              <div className={`relative w-full flex-none ${isMember ? "md:w-auto" : "pt-[46px] md:w-[320px]"}`} data-hero-cta>
               <Button
                 asChild
                 style={{ boxShadow: "0 6px 14px rgba(44,109,80,.24)" }}
-                className="h-14 w-full md:w-auto font-body text-lg font-semibold tracking-wide rounded-full px-8 sm:px-10 bg-primary text-primary-foreground hover:brightness-95 hover:scale-[1.03] transition-all duration-200 ring-2 ring-primary-foreground/10"
+                className="h-14 w-full font-body text-lg font-semibold tracking-wide rounded-full px-8 sm:px-10 bg-primary text-primary-foreground hover:brightness-95 hover:scale-[1.03] transition-all duration-200 ring-2 ring-primary-foreground/10"
               >
                 <Link
-                  to={isMember ? "/sits/create" : variant === "heros" ? VISITOR_PREP_PATH : "/inscription"}
-                  onPointerEnter={() => { if (variant === "heros") void loadAlmaPrep(); }}
-                  onClick={(event) => {
-                    void trackEvent(isMember ? "cta_proprio_clicked" : "cta_signup_clicked", { metadata: isMember ? { location: "hero" } : { location: "hero", variant, wording, scene } });
-                    if (isMember || variant !== "heros" || event.metaKey || event.ctrlKey) return;
-                    event.preventDefault();
-                    setAlmaStart(sceneStart(scene, winter));
-                    setAlmaOpen(true);
-                  }}
+                  to={isMember ? "/sits/create" : "/inscription"}
+                  onClick={() => { void trackEvent(isMember ? "cta_proprio_clicked" : "cta_signup_clicked", { metadata: isMember ? { location: "hero" } : { location: "hero", variant: shownHomeVariant() } }); }}
                 >
-                  {isMember ? t("landing.hero.cta_owner") : <><span data-hv="a">{t("landing.hero.cta_signup")}</span><span data-hv="b"><span data-ht="image">{homeInvite(scene, "image", winter)}</span><span data-ht="envie">{homeInvite(scene, "envie", winter)}</span></span></>}
+                  {isMember ? t("landing.hero.cta_owner") : <><span data-hv="compte">{t("landing.hero.cta_signup")}</span><span data-hv="arrive">{t("landing.hero.cta_arrive")}</span></>}
                 </Link>
               </Button>
-              {/* Alma, peinte, les pattes sur le bouton : visible seulement dans la version « heros ». */}
-              {!isMember && <img data-hv="b" src={almaPeek} alt="Alma, la petite chienne de Guardiens" width={264} height={254} loading="lazy" decoding="async" className="pointer-events-none absolute right-[26px] top-0 h-auto w-[84px]" />}
+              {/* Alma, peinte, les pattes sur le bouton : pour les deux textes de l'essai. */}
+              {!isMember && <img src={almaPeek} alt="Alma, la petite chienne de Guardiens" width={264} height={254} loading="lazy" decoding="async" className="pointer-events-none absolute right-[26px] top-0 h-auto w-[84px]" />}
+              {!isMember && <p data-testid="hero-free" className="text-center font-body text-[15px] font-medium text-white"><span data-hv="arrive">Inscription gratuite</span></p>}
               </div>
-              <div data-hero-city className="min-w-0 md:max-w-[400px] md:flex-1">
+              <div className="min-w-0 md:max-w-[400px] md:flex-1">
                 <p className="font-body text-[15px] font-semibold text-white">{t("landing.hero.nearby_title")}</p>
                 <HomeProximitySearch onLocated={setHomeOrigin} />
               </div>
@@ -386,9 +357,6 @@ const Landing = () => {
       </main>
 
       <PublicFooter />
-
-      {!isMember && almaOpen && <Suspense fallback={null}><AlmaPrepSheet open onOpenChange={setAlmaOpen} start={almaStart} city={homeOrigin?.city ?? ""} entry="heros" /></Suspense>}
-      {variant === "pastille" && !isMember && <AlmaPill label={homeInvite(scene, wording, winter)} start={sceneStart(scene, winter)} city={homeOrigin?.city ?? ""} />}
 
       {/* Hero animation keyframes */}
       <style>{`

@@ -11,8 +11,7 @@ import { isStartedRequest } from "@/lib/arrivalDoors";
 import { hasMoneyMention, selfOfferSitterSignals } from "@/lib/missionContentGuards";
 import { NEED_DESC_MIN } from "@/lib/depEntraide";
 import { homeCtaTarget } from "@/components/landing/homeCta";
-import { HOME_VARIANT_KEY, HOME_VARIANT_SCRIPT, HOME_WORDING_KEY } from "@/lib/homeVariant";
-import { homeInvite, sceneStart } from "@/lib/homeInvite";
+import { HOME_VARIANT_KEY, HOME_VARIANT_SCRIPT } from "@/lib/homeVariant";
 
 const KINDS: PrepKind[] = ["maison", "aide", "sortie"];
 const all = (): Array<[PrepKind, PrepAnswers]> => KINDS.flatMap((k) =>
@@ -119,38 +118,23 @@ describe("ALM11 : ce qu'Alma prépare avant l'inscription", () => {
   });
 });
 
-describe("ALM12 : l'entrée et le texte de l'accueil", () => {
-  const run = (o: { search?: string; ua?: string; stored?: Record<string, string>; random?: number[] }) => {
-    const store: Record<string, string> = { ...o.stored };
-    const attrs: Record<string, string> = {};
-    const draws = [...(o.random ?? [0, 0])];
+describe("ALM12 : le texte du bouton de l'accueil", () => {
+  const run = (o: { search?: string; ua?: string; stored?: string; random?: number }) => {
+    const store: Record<string, string> = o.stored ? { [HOME_VARIANT_KEY]: o.stored } : {};
+    let attr = "";
     new Function("location", "navigator", "localStorage", "Math", "document", HOME_VARIANT_SCRIPT)(
       { search: o.search ?? "" }, { userAgent: o.ua ?? "Mozilla/5.0 iPhone" },
       { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } },
-      { random: () => draws.shift() ?? 0 }, { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; } } });
-    return { v: attrs["data-home-variant"], w: attrs["data-home-texte"], store };
+      { random: () => o.random ?? 0 }, { documentElement: { setAttribute: (_: string, v: string) => { attr = v; } } });
+    return { attr, stored: store[HOME_VARIANT_KEY] };
   };
-  it("deux tirages croisés, gardés sur l'appareil", () => {
-    expect(run({ random: [0.49, 0.49] })).toMatchObject({ v: "heros", w: "image", store: { [HOME_VARIANT_KEY]: "heros", [HOME_WORDING_KEY]: "image" } });
-    expect(run({ random: [0.49, 0.5] })).toMatchObject({ v: "heros", w: "envie" });
-    expect(run({ random: [0.5, 0.49] })).toMatchObject({ v: "pastille", w: "image" });
-    expect(run({ random: [0, 0], stored: { [HOME_VARIANT_KEY]: "pastille", [HOME_WORDING_KEY]: "envie" } })).toMatchObject({ v: "pastille", w: "envie" });
+  it("moitié-moitié, puis toujours le même sur l'appareil", () => {
+    expect(run({ random: 0.49 })).toEqual({ attr: "arrive", stored: "arrive" });
+    expect(run({ random: 0.5 })).toEqual({ attr: "compte", stored: "compte" });
+    expect(run({ stored: "compte", random: 0 }).attr).toBe("compte");
   });
-  it("un robot garde l'accueil ordinaire, l'adresse montre une version sans fausser le tirage", () => {
-    expect(run({ ua: "Googlebot/2.1" })).toEqual({ v: "aucune", w: "image", store: {} });
-    expect(run({ search: "?alma=1" })).toEqual({ v: "heros", w: "image", store: {} });
-    expect(run({ search: "?alma=pastille&texte=envie" })).toEqual({ v: "pastille", w: "envie", store: {} });
-  });
-  it("huit invitations courtes, à la première personne, sans mot de rencontre", () => {
-    const seen = new Set<string>();
-    for (const scene of ["garde", "entraide", "sortie", "balade"] as const) for (const w of ["image", "envie"] as const) for (const winter of [true, false]) {
-      const t = homeInvite(scene, w, winter);
-      seen.add(t);
-      expect(t).toMatch(/^J[e']/);
-      expect(t.length).toBeLessThanOrEqual(29);
-      expect(t).not.toMatch(/quelqu'un|compagnie|rencontr/i);
-      expect(prepText(sceneStart(scene, winter).kind, sceneStart(scene, winter).answers).title.length).toBeGreaterThan(9);
-    }
-    expect(seen.size).toBe(9);
+  it("un robot garde l'inscription, l'adresse montre un texte sans fausser le tirage", () => {
+    expect(run({ ua: "Googlebot/2.1" })).toEqual({ attr: "compte", stored: undefined });
+    expect(run({ search: "?bouton=arrive" })).toEqual({ attr: "arrive", stored: undefined });
   });
 });

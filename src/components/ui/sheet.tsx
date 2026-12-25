@@ -56,8 +56,6 @@ interface SheetContentProps
     VariantProps<typeof sheetVariants> {
   /** Masque le voile sombre (panneaux non bloquants ouverts sans action de l'utilisateur). */
   hideOverlay?: boolean;
-  /** Lot ALM12 : voile plus léger quand la page reste utile à voir derrière. */
-  overlayClassName?: string;
   /** Lot L1 : « Retour » du téléphone referme la feuille (par défaut). */
   closeOnBack?: boolean;
 }
@@ -73,11 +71,11 @@ const SheetOpenEffects = ({ closeOnBack, closeRef }: { closeOnBack: boolean; clo
 };
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", className, children, hideOverlay = false, overlayClassName, closeOnBack = true, ...props }, ref) => {
+  ({ side = "right", className, children, hideOverlay = false, closeOnBack = true, ...props }, ref) => {
     const closeRef = React.useRef<HTMLButtonElement>(null);
     return (
     <SheetPortal>
-      {!hideOverlay && <SheetOverlay className={overlayClassName} />}
+      {!hideOverlay && <SheetOverlay />}
       <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...{ [SHEET_ATTR]: side ?? "right" }} {...props}>
         <SheetOpenEffects closeOnBack={closeOnBack} closeRef={closeRef} />
         {children}

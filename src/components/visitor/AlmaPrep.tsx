@@ -16,16 +16,13 @@ import { currentDressing } from "@/lib/seasonDressing";
 import { geocodeCity } from "@/lib/geocode";
 import { countMembersNearby } from "@/lib/membersNearby";
 import { homeCtaTarget } from "@/components/landing/homeCta";
-import { shownHomeWording } from "@/lib/homeVariant";
-import type { PrepStart } from "@/lib/homeInvite";
 import {
   cleanPrepCity, cleanPrepFree, prepChoices, prepDestination, prepSubject, prepWhen,
-  type PrepAnswers, type PrepKind,
+  type PrepAnswers, type PrepKind, type PrepStart,
 } from "@/lib/visitorPrep";
 import { atCity, ofCity } from "../../../supabase/functions/_shared/bro1-copy.ts";
 import course from "@/assets/aquarelles/alma-course-396.webp";
 
-export type PrepEntry = "heros" | "pastille" | "page";
 type Step = "envie" | "quoi" | "ville" | "quand" | "pret";
 interface State { kind: PrepKind | null; answers: PrepAnswers; writing: boolean }
 
@@ -37,14 +34,6 @@ const DOORS: ReadonlyArray<{ key: string; label: string; kind: PrepKind | null; 
   { key: "balade", label: "Une balade", kind: "sortie", what: ["balade"] },
   { key: "garder", label: "Garder une maison", kind: null },
 ];
-/** Une remarque d'Alma quand le sujet s'y prête. */
-const REMARK: Record<string, string> = {
-  chat: "La maison et le chat, c'est noté.",
-  neige: "À deux, ça va plus vite.",
-  meuble: "À deux, ça va plus vite.",
-  cartes: "Je mélange, vous distribuez.",
-  chiens: "J'ai déjà ma laisse.",
-};
 const READY: Record<PrepKind, { say: string; next: string; keep: string }> = {
   maison: { say: "Votre annonce prend forme.", next: "Il restera vos dates et une photo.", keep: "Garder mon annonce" },
   aide: { say: "Votre annonce est prête.", next: "Vous la relisez avant de publier.", keep: "Garder mon annonce" },
@@ -61,20 +50,14 @@ const stepOf = ({ kind, answers }: State): Step =>
 let kept: State | null = null;
 export const forgetKeptPrep = () => { kept = null; };
 
-export default function AlmaPrep({ start, city = "", entry, onLeave, close }: {
+export default function AlmaPrep({ start, close }: {
   start?: PrepStart | null;
-  /** Commune déjà connue (recherche de l'accueil, page d'une ville). */
-  city?: string;
-  entry: PrepEntry;
-  /** Appelé quand un lien quitte la conversation. */
-  onLeave?: () => void;
   close: ReactNode;
 }) {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const known = cleanPrepCity(city);
   const [state, setState] = useState<State>(() => kept ?? {
-    kind: start?.kind ?? null, answers: { ...(start?.answers ?? EMPTY), city: start?.answers.city || known }, writing: false,
+    kind: start?.kind ?? null, answers: { ...(start?.answers ?? EMPTY), city: start?.answers.city ?? "" }, writing: false,
   });
   const [text, setText] = useState("");
   const [members, setMembers] = useState<number | null>(null);
@@ -83,13 +66,11 @@ export default function AlmaPrep({ start, city = "", entry, onLeave, close }: {
   const { kind, answers, writing } = state;
   const step = stepOf(state);
   const winter = currentDressing() === "hiver";
-  const meta = { entry, wording: shownHomeWording() };
 
   useEffect(() => {
-    void trackEvent("visitor_prep_step", { source: window.location.pathname, metadata: { step, kind, ...meta } });
+    void trackEvent("visitor_prep_step", { source: window.location.pathname, metadata: { step, kind } });
     if (first.current) { first.current = false; return; }
     sayRef.current?.focus({ preventScroll: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, kind]);
 
   // Le vrai nombre de membres autour ; rien ne s'affiche tant qu'il est inconnu.
@@ -109,9 +90,9 @@ export default function AlmaPrep({ start, city = "", entry, onLeave, close }: {
 
   const set = (patch: Partial<PrepAnswers>) => { setText(""); setState((s) => ({ ...s, writing: false, answers: { ...s.answers, ...patch } })); };
   const pickDoor = (d: (typeof DOORS)[number]) => {
-    void trackEvent("visitor_prep_door", { source: window.location.pathname, metadata: { door: d.key, ...meta } });
-    if (!d.kind) { onLeave?.(); navigate("/annonces"); return; }
-    setState({ kind: d.kind, writing: false, answers: { ...EMPTY, what: d.what ?? [], city: known } });
+    void trackEvent("visitor_prep_door", { source: window.location.pathname, metadata: { door: d.key } });
+    if (!d.kind) { navigate("/annonces"); return; }
+    setState({ kind: d.kind, writing: false, answers: { ...EMPTY, what: d.what ?? [] } });
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -122,11 +103,10 @@ export default function AlmaPrep({ start, city = "", entry, onLeave, close }: {
 
   const whens = kind ? prepWhen(kind, parisToday()) : [];
   const when = whens.find((o) => o.key === answers.when)?.label ?? "";
-  const remark = answers.free ? "" : REMARK[answers.what[answers.what.length - 1] ?? ""] ?? "";
   const say = step === "envie" ? "Qu'est-ce qui vous ferait plaisir\u00a0?"
     : step === "quoi" ? (writing ? "Écrivez-le comme ça vous vient." : "Plus précisément\u00a0?")
-    : step === "ville" ? `${remark || "C'est noté."} Dans quelle ville\u00a0?`
-    : step === "quand" ? "Et pour quand\u00a0?"
+    : step === "ville" ? "Dans quelle ville\u00a0?"
+    : step === "quand" ? "Pour quand\u00a0?"
     : `${READY[kind!].say} Un mot à changer\u00a0? Touchez-le.`;
   const choices = step === "envie" ? DOORS.map((d) => ({ key: d.key, label: d.label, pick: () => pickDoor(d) }))
     : step === "quoi" && !writing && kind ? [
@@ -190,8 +170,7 @@ export default function AlmaPrep({ start, city = "", entry, onLeave, close }: {
           <Button asChild className="h-[56px] w-full rounded-full text-[18px]">
             <Link to={homeCtaTarget(prepDestination(kind, answers), isAuthenticated)} onClick={() => {
               kept = state;
-              void trackEvent("visitor_prep_kept", { source: window.location.pathname, metadata: { kind, what: answers.what, free: !!answers.free, when: answers.when, has_city: !!answers.city, ...meta } });
-              onLeave?.();
+              void trackEvent("visitor_prep_kept", { source: window.location.pathname, metadata: { kind, what: answers.what, free: !!answers.free, when: answers.when, has_city: !!answers.city } });
             }}>{READY[kind].keep}</Link>
           </Button>
         </div>

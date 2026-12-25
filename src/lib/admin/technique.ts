@@ -36,7 +36,7 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
       { key: "mandatory_affinity_onboarding", label: "Questionnaire d'affinité obligatoire", text: "Demandé avant d'entrer dans son espace.", off: "Les nouveaux membres entrent sans répondre, et leur score d'affinité manque plus souvent." },
       { key: "arrival_v2", label: "Nouveau parcours d'arrivée", text: "L'arrivée guidée des nouveaux inscrits.", off: "Les nouveaux inscrits retrouvent l'ancienne arrivée." },
       { key: "keys_enabled", label: "Les clés", text: "Grades, quêtes et récompenses des membres.", off: "Les points, les grades et les récompenses disparaissent du site. Le compte continue." },
-      { key: "alma_visiteurs", label: "Alma accueille les visiteurs", text: "Sur l'accueil, les sorties et l'entraide d'une ville : le visiteur écrit son annonce avant de créer son compte.", off: "L'accueil retrouve son bouton d'inscription, la pastille disparaît." },
+      { key: "alma_visiteurs", label: "Alma accueille les visiteurs", text: "Sur la page « Commencer » : une maison à garder, un coup de main ou une sortie se prépare avant l'inscription.", off: "La page « Commencer » mène à l'inscription ordinaire." },
       { key: "alma_publie", label: "Alma aide à publier", text: "Dates, photo, relecture : elle pose une question à la fois, et revient le jour choisi par le membre.", off: "Le membre garde le formulaire à remplir d'un coup. Les rappels de brouillon continuent." },
       { key: "alma_danger_ia", label: "Alma comprend le danger", text: "Elle reconnaît un message grave à son sens, donne le bon numéro et vous prévient par email.", off: "Alma ne repère plus que des mots prévus d'avance : un message grave écrit autrement peut lui échapper." },
     ],
