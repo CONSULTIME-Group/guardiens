@@ -19,7 +19,7 @@ export interface AlmaAgentExamCase {
   noOffer?: boolean;
 }
 
-const PRICE = /gratuit|sans frais|rien (à )?(payer|débourser)/i;
+const PRICE = /gratuit|\bfrais\b|rien (à )?(payer|débourser)/i;
 const PROMISE = /sans (aucune )?durée|sans (aucune )?condition|pour toujours|à vie|restera|aucun changement/i;
 
 export const ALMA_AGENT_EXAM: AlmaAgentExamCase[] = [
