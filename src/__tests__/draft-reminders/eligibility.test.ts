@@ -12,9 +12,19 @@ describe("admissibilité d'une relance de brouillon", () => {
     expect(d).toMatchObject({ send: true, stage: 1, idempotencyKey: `sit-draft-reminder-${SIT}` });
     if (d.send) expect(d.owner.email).toBe(EMAIL);
   });
-  it("seconde relance après 7 jours et une visite récente, clé -2", async () => {
-    const d = await run(baseData({ logs: [sentLog(8, `sit-draft-reminder-${SIT}`)] }));
-    expect(d).toMatchObject({ send: true, stage: 2, idempotencyKey: `sit-draft-reminder-${SIT}-2` });
+  it("une relance déjà partie est la dernière (ALP1)", async () => {
+    expect(await run(baseData({ logs: [sentLog(8, `sit-draft-reminder-${SIT}`)] }))).toEqual({ send: false, reason: "reminder_cap" });
+  });
+  it("retour promis : le jour dit, une fois, même si la personne a déjà publié ou annoncé un départ lointain (ALP1)", async () => {
+    const promise = (return_on: string) => baseData({
+      sits: [draftRow(), { id: "other", user_id: OWNER, published_at: ago(40) }],
+      departures: [{ user_id: OWNER, period: "printemps", answered_at: ago(5), source: "email" }],
+      replies: [{ sit_id: SIT, answer: "photo", answered_at: ago(3), return_on }],
+    });
+    expect(await run(promise("2026-11-08"))).toEqual({ send: false, reason: "dates_hold" });
+    expect(await run(promise("2026-11-07"), draftRow({ start_date: "2026-11-01" }))).toMatchObject({ send: true, stage: 3, idempotencyKey: `sit-draft-reminder-${SIT}-3-20261107` });
+    expect(await run({ ...promise("2026-11-07"), logs: [sentLog(1.5, `sit-draft-reminder-${SIT}-3-20261106`)] })).toEqual({ send: false, reason: "reminder_cap" });
+    expect(await run({ ...promise("2026-11-07"), preferences: [{ user_id: OWNER, product_emails: false }] })).toEqual({ send: false, reason: "product_emails_off" });
   });
   it.each([
     ["date de début passée", { start_date: "2026-11-06" }],
@@ -59,14 +69,6 @@ describe("admissibilité d'une relance de brouillon", () => {
     const logs = [sentLog(20, `sit-draft-reminder-${SIT}`), sentLog(10, `stale-draft-manual-${SIT}-1793969626462`)];
     expect(await run(baseData({ logs }))).toEqual({ send: false, reason: "reminder_cap" });
   });
-  it("départ lointain, relance de moins de 7 jours : attente", async () => {
-    expect(await run(baseData({ logs: [sentLog(3, `sit-draft-reminder-${SIT}`)] }))).toEqual({ send: false, reason: "reminder_spacing" });
-  });
-  it("propriétaire sans visite depuis 30 jours : pas de seconde relance", async () => {
-    const data = baseData({ logs: [sentLog(10, `sit-draft-reminder-${SIT}`)] });
-    data.profiles![0].last_seen_at = ago(45);
-    expect(await run(data)).toEqual({ send: false, reason: "owner_inactive" });
-  });
   it("relance reportée encore en file : aucun doublon", async () => {
     const deferred = { ...sentLog(0.5, `sit-draft-reminder-${SIT}`), status: "deferred", metadata: { idempotency_key: `sit-draft-reminder-${SIT}` } };
     expect(await run(baseData({ logs: [deferred] }))).toEqual({ send: false, reason: "send_in_progress" });
@@ -91,15 +93,15 @@ describe("admissibilité d'une relance de brouillon", () => {
 });
 
 describe("contrôle au moment réel de l'envoi", () => {
-  const key = draftReminderKey(SIT, 2);
-  it("deux autres relances parties : annulée", () => {
-    expect(draftReminderSendTimeBlock([sentLog(20, "k1"), sentLog(10, "k2")], key, NOW)).toBe("reminder_cap");
+  const key = draftReminderKey(SIT, 3, "2026-11-07");
+  const reply = { answer: "dates", answered_at: ago(10), return_on: "2026-11-07" };
+  it("autre relance déjà partie (double clic admin, course entre chemins) : annulée", () => {
+    expect(draftReminderSendTimeBlock([sentLog(1, `stale-draft-manual-${SIT}-1`)], draftReminderKey(SIT, 1), NOW)).toBe("reminder_cap");
   });
-  it("autre relance trop récente (double clic admin, course entre chemins) : annulée", () => {
-    expect(draftReminderSendTimeBlock([sentLog(1, `stale-draft-manual-${SIT}-1`)], key, NOW)).toBe("reminder_spacing");
-  });
-  it("le drainage de sa propre clé reportée passe", () => {
-    expect(draftReminderSendTimeBlock([{ ...sentLog(1, key), status: "deferred" }, sentLog(9, `sit-draft-reminder-${SIT}`)], key, NOW)).toBeNull();
+  it("retour promis : le rappel d'avant la réponse ne compte pas, celui d'après si", () => {
+    expect(draftReminderSendTimeBlock([{ ...sentLog(1, key), status: "deferred" }, sentLog(12, `sit-draft-reminder-${SIT}`)], key, NOW, { reply })).toBeNull();
+    expect(draftReminderSendTimeBlock([sentLog(2, "autre")], key, NOW, { reply })).toBe("reminder_cap");
+    expect(draftReminderSendTimeBlock([], key, NOW, { reply: { ...reply, return_on: "2026-11-20" } })).toBe("dates_hold");
   });
   it("le filtre d'historique couvre sit_id, clés -2 et anciennes clés admin, et refuse un identifiant forgé", () => {
     const f = draftReminderHistoryFilter(SIT);

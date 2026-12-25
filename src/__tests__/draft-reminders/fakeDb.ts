@@ -33,6 +33,8 @@ export function fakeDb(data: FakeDbData) {
           const count = (data.sits ?? []).filter(s => s.user_id === eq("user_id") && s.published_at).length;
           return { data: null, count, error: err("published") };
         }
+        const wanted = arg(t, "in", "id")?.[1] as string[] | undefined;
+        if (wanted) return { data: (data.sits ?? []).filter(s => wanted.includes(s.id)), error: err("sits") };
         const row = (data.sits ?? []).find(s => s.id === eq("id")) ?? null;
         return { data: single ? row : [row].filter(Boolean), error: err("sits") };
       }
@@ -41,7 +43,7 @@ export function fakeDb(data: FakeDbData) {
       case "email_preferences": return { data: (data.preferences ?? []).find(p => p.user_id === eq("user_id")) ?? null, error: err("email_preferences") };
       case "owner_departure_intents": return { data: (data.departures ?? []).filter(d => d.user_id === eq("user_id")), error: err("departures") };
       case "draft_reminder_replies": {
-        if (has(t, "lt")) return { data: (data.replies ?? []).map(r => ({ sit_id: r.sit_id })), error: null };
+        if (has(t, "lte")) return { data: (data.replies ?? []).filter(r => r.return_on && r.return_on <= String(arg(t, "lte")?.[1])).map(r => ({ sit_id: r.sit_id })), error: null };
         return { data: (data.replies ?? []).find(r => r.sit_id === eq("sit_id")) ?? null, error: err("replies") };
       }
       case "email_send_log": {
@@ -72,7 +74,7 @@ export function fakeDb(data: FakeDbData) {
     const t: QueryTrace = { table, ops: [] };
     traces.push(t);
     const chain: Row = {};
-    for (const op of ["select", "eq", "neq", "not", "is", "in", "or", "ilike", "gte", "lt", "filter", "order", "limit", "update", "range"]) {
+    for (const op of ["select", "eq", "neq", "not", "is", "in", "or", "ilike", "gte", "lt", "lte", "filter", "order", "limit", "update", "range"]) {
       chain[op] = (...a: unknown[]) => { t.ops.push([op, a]); return chain; };
     }
     chain.maybeSingle = async () => resolve(t, true);

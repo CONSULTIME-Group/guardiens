@@ -24,14 +24,14 @@ describe("DEP2 · barre de l'express", () => {
     expect(expressMissingLine([])).toBe("");
   });
   it("chaque bloquant connu vise un champ de l'écran", () => {
-    const src = read("src/components/sits/create/CreateSitExpress.tsx");
+    const src = read("src/components/sits/create/CreateSitExpress.tsx") + read("src/components/sits/create/ExpressTextFields.tsx");
     for (const id of new Set(Object.values(EXPRESS_BLOCKER_TARGET))) {
       const present = src.includes(`id="${id}"`) || (id === "express-dates" && read("src/components/sits/create/ExpressDatesCard.tsx").includes('id="express-dates"'));
       expect(present, id).toBe(true);
     }
   });
   it("la barre ne porte plus le lien du formulaire détaillé ni la phrase de gratuité", () => {
-    const src = read("src/components/sits/create/CreateSitExpress.tsx");
+    const src = read("src/components/sits/create/CreateSitExpress.tsx") + read("src/components/sits/create/ExpressTextFields.tsx");
     const footer = src.slice(src.indexOf("<footer"), src.indexOf("</footer>"));
     expect(footer).not.toContain("express-switch-to-steps");
     expect(footer).not.toContain("Publier est gratuit");

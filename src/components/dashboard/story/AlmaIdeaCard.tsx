@@ -41,7 +41,7 @@ export default function AlmaIdeaCard({ userId, ideas, rail }: { userId: string; 
 
   const pick = () => {
     void trackEvent("alma_idea_picked", { source: "alma_accueil", metadata: { idea: idea.id } });
-    if (idea.id === "coup_de_main") navigate(idea.path);
+    if (idea.id === "coup_de_main" || idea.id === "maison") navigate(idea.path);
     else setStep("prepare");
   };
 

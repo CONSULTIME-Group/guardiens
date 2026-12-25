@@ -240,6 +240,7 @@ const SitterDashboard = () => {
   const ideas = useAlmaIdea({
     userId: user?.id,
     city: formatCityLabel(myProfile?.city) || null,
+    home: true,
     allowed: !loading && !(isDesktopRail && openingVisible) && !showAlmaFirstMeeting && !nextGuard && !ongoingGuard && !profileNudgeAllowed(profileCompletion ?? 0),
   });
   const circleOpen = useAlmaCircle(loading || ongoingGuard ? undefined : user?.id, nextGuard);

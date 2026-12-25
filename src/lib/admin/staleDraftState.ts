@@ -71,9 +71,9 @@ export function staleDraftState(input: {
   const name = input.ownerName?.trim();
   if (input.lastSeen) lines.push(`Dernière visite${name ? ` de ${name}` : ""} : ${frenchDay(input.lastSeen, now)}.`);
 
-  const decision = draftReminderStageDecision(input.logs, input.lastSeen, now, { startDate: input.startDate });
+  const decision = draftReminderStageDecision(input.logs, now);
   if (decision.stage !== null) {
-    lines.push(decision.stage === 2 ? "Une seconde relance automatique peut partir." : "Une relance automatique peut partir.");
+    lines.push("Une relance automatique peut partir.");
     return { gesture: "relaunch", lines };
   }
   if (decision.reason === "send_in_progress") {

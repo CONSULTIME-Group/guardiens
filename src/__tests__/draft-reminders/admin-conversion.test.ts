@@ -10,7 +10,7 @@ const id = (n: number) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
 
 function input(over: Partial<ConversionInput> = {}): ConversionInput {
   return {
-    logs: [], drafts: [], sits: new Map(), publishedOwners: new Set(), productEmails: new Map(), lastSeen: new Map(),
+    logs: [], drafts: [], sits: new Map(), publishedOwners: new Set(), productEmails: new Map(),
     now: NOW, periodDays: 30, truncated: false, ...over,
   };
 }
@@ -82,12 +82,11 @@ describe("stock admissible, mêmes règles que le serveur", () => {
     const logs = [log(6, 20), log(6, 10, {}, { idempotency_key: "k2" }), log(7, 3)];
     const s = summarizeDraftConversion(input({
       drafts, logs, publishedOwners: new Set(["owner-4"]), productEmails: new Map([["owner-5", false]]),
-      lastSeen: new Map([["owner-1", ago(1)]]),
     }));
     expect(s.stock.active).toBe(7);
     expect(s.stock.eligible).toBe(1);
     const reasons = Object.fromEntries(s.stock.reasons.map(r => [r.reason, r.count]));
-    expect(reasons).toEqual({ draft_no_longer_relevant: 1, too_recent: 1, owner_already_published: 1, product_emails_off: 1, reminder_cap: 1, reminder_spacing: 1 });
+    expect(reasons).toEqual({ draft_no_longer_relevant: 1, too_recent: 1, owner_already_published: 1, product_emails_off: 1, reminder_cap: 2 });
     expect(s.stock.reasons.find(r => r.reason === "draft_no_longer_relevant")!.label).toBe("Date de début dépassée");
   });
 });
@@ -110,8 +109,8 @@ describe("lectures groupées, sans adresse email", () => {
     const s = await loadDraftConversion(client, 30, NOW);
     expect(s.stock.active).toBe(150);
     for (const c of calls) expect(c.select).not.toMatch(/email/);
-    // journal + brouillons + réponses + 1 annonce relancée + 2 lots de 100 propriétaires x 2 tables
-    expect(calls.length).toBe(3 + 1 + 4);
+    // journal + brouillons + réponses + 1 annonce relancée + 2 lots de 100 propriétaires
+    expect(calls.length).toBe(3 + 1 + 2);
     expect(rpcCalls).toHaveLength(1);
   });
   it("une lecture en échec fait échouer tout le tableau, jamais des zéros", async () => {
@@ -125,8 +124,7 @@ describe("lectures groupées, sans adresse email", () => {
 describe("message de l'admin après « Relancer »", () => {
   it("dit le motif, sans adresse", () => {
     expect(manualDraftReminderMessage({ sent: true, stage: 1 })).toBe("Relance envoyée.");
-    expect(manualDraftReminderMessage({ sent: true, stage: 2 })).toBe("Seconde relance envoyée.");
-    expect(manualDraftReminderMessage({ sent: false, error: "reminder_cap" })).toBe("Aucun envoi : deux relances déjà envoyées.");
+    expect(manualDraftReminderMessage({ sent: false, error: "reminder_cap" })).toBe("Aucun envoi : rappel déjà envoyé.");
     expect(manualDraftReminderMessage({ sent: false, error: "verification_unavailable" })).toMatch(/rien n'a été envoyé/);
     expect(manualDraftReminderMessage({ sent: false, outcome: "deferred", error: "daily_cap" })).toMatch(/différé/);
   });

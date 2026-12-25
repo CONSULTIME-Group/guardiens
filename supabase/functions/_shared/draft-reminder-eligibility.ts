@@ -8,7 +8,7 @@
 // Module sans dépendance Deno : importé aussi par Vitest.
 import {
   draftReminderHistoryFilter, draftReminderKey, draftReminderStageDecision, draftReminderStillRelevant,
-  loadDraftReply, type DraftReminderSkipReason, type DraftReminderStage,
+  isPromised, loadDraftReply, type DraftReminderSkipReason, type DraftReminderStage,
 } from './draft-reminder-policy.ts'
 export { DRAFT_REMINDER_SKIP_LABELS, type DraftReminderSkipReason } from './draft-reminder-policy.ts'
 import { ownerHasPublished } from './published-sit.ts'
@@ -60,7 +60,9 @@ export async function evaluateDraftReminder(
   if (!draft || !draftReminderStillRelevant(draft as never, today, reply)) return { send: false, reason: 'draft_no_longer_relevant' }
   const created = draft.created_at ? Date.parse(draft.created_at) : NaN
   if (!Number.isFinite(created) || now - created < (opts.minAgeMs ?? DRAFT_REMINDER_MIN_AGE_MS)) return { send: false, reason: 'too_recent' }
-  if (await ownerHasPublished(client, draft.user_id)) return { send: false, reason: 'owner_already_published' }
+  // Lot ALP1 : une date de retour choisie est une promesse, elle passe devant les silences ordinaires.
+  const promised = isPromised(reply)
+  if (!promised && await ownerHasPublished(client, draft.user_id)) return { send: false, reason: 'owner_already_published' }
 
   const { data: profile, error: profileError } = await client.from('profiles')
     .select('email, first_name, city, latitude, longitude, last_seen_at').eq('id', draft.user_id).maybeSingle()
@@ -79,7 +81,7 @@ export async function evaluateDraftReminder(
   if (prefsError) fail('preferences', prefsError)
   if (prefs && prefs.product_emails === false) return { send: false, reason: 'product_emails_off' }
 
-  if (departureHoldsPublishAsk(await loadLastDepartureAnswer(client, draft.user_id), new Date(now))) {
+  if (!promised && departureHoldsPublishAsk(await loadLastDepartureAnswer(client, draft.user_id), new Date(now))) {
     return { send: false, reason: 'departure_hold' }
   }
 
@@ -88,7 +90,7 @@ export async function evaluateDraftReminder(
     .select('status, created_at, metadata').eq('template_name', DRAFT_REMINDER_TEMPLATE)
     .or(draftReminderHistoryFilter(draft.id))
   if (historyError) fail('history', historyError)
-  const stage = draftReminderStageDecision(history ?? [], profile?.last_seen_at ?? null, now, { startDate: draft.start_date, reply })
+  const stage = draftReminderStageDecision(history ?? [], now, { reply })
   if (stage.stage === null) return { send: false, reason: stage.reason }
 
   // Plafond par personne : jamais deux relances de brouillon le même jour (UTC).
@@ -99,7 +101,7 @@ export async function evaluateDraftReminder(
   if ((count ?? 0) > 0) return { send: false, reason: 'already_sent_today' }
 
   return {
-    send: true, stage: stage.stage, idempotencyKey: draftReminderKey(draft.id, stage.stage), draft,
+    send: true, stage: stage.stage, idempotencyKey: draftReminderKey(draft.id, stage.stage, reply?.return_on), draft,
     owner: {
       email, first_name: profile?.first_name ?? null, city: profile?.city ?? null,
       latitude: profile?.latitude ?? null, longitude: profile?.longitude ?? null, last_seen_at: profile?.last_seen_at ?? null,

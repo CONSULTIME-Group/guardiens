@@ -54,12 +54,15 @@ describe("email de relance de brouillon", () => {
     expect(href.searchParams.get("focus")).toBe("photo");
     expect(template.subject({ city: "Lyon", missingItems: missing, today: TODAY })).toBe("Il manque une photo à votre annonce de Lyon");
   });
-  it("second rappel : trois réponses, et sans lien de réponse la forme du premier", () => {
-    const props = { firstName: "Camille", title: "Garde", city: "Lyon", missingItems: [{ id: "photo", label: "Une photo" }], reminderStage: 2, resumeUrl: draftReminderUrl(SIT, []), today: TODAY };
-    const html = render({ ...props, replyUrl: "https://guardiens.fr/brouillon/reponse?t=abc" });
-    for (const w of ["Je reprends mon annonce", "Mes dates bougent encore", "J’ai trouvé une solution", "t=abc&amp;r=dates", "t=abc&amp;r=solution"]) expect(html).toContain(w);
-    expect(render(props)).toContain("Votre photo ici");
-    expect(template.subject(props)).toBe("Il manque une photo à votre annonce de Lyon");
+  it("un seul rappel, avec ses réponses en un geste : les dates seulement quand elles manquent (ALP1)", () => {
+    const props = { firstName: "Camille", title: "Garde", city: "Lyon", missingItems: [{ id: "photo", label: "Une photo" }], reminderStage: 1, replyUrl: "https://guardiens.fr/brouillon/reponse?t=abc", resumeUrl: draftReminderUrl(SIT, []), today: TODAY };
+    const photo = render(props);
+    expect(photo).toContain("t=abc&amp;r=solution");
+    expect(photo).not.toContain("r=dates");
+    expect(photo).toContain("notre seul message");
+    const dates = render({ ...props, missingItems: [{ id: "dates", label: "Vos dates" }, ...props.missingItems], reminderStage: 3 });
+    for (const w of ["Vos dates sont-elles fixées", "vous nous aviez demandé de revenir vers vous", "il manque vos dates et une photo", "t=abc&amp;r=dates", "Vos dates ici"]) expect(dates).toContain(w);
+    expect(template.subject({ ...props, missingItems: [{ id: "dates", label: "d" }], reminderStage: 3 })).toBe("Vos dates sont-elles fixées ?");
   });
   it("brouillon complet : rien à compléter, seulement relire et publier", () => {
     const html = render({ firstName: "Camille", title: "Garde à Lyon", missingItems: [], resumeUrl: draftReminderUrl(SIT, []), today: TODAY });

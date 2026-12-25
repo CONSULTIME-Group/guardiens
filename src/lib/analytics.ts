@@ -29,6 +29,9 @@ export type EventType =
   | "alma_circle_shown"               // Lot ALM7 : ouvrir sa maison pendant sa propre garde (sit_id)
   | "alma_circle_opened"
   | "alma_circle_closed"
+  | "alma_publish_step"               // Lot ALP1 : Alma accompagne la publication (step)
+  | "alma_publish_later"              // Lot ALP1 : retour choisi (about, days)
+  | "alma_publish_solution"           // Lot ALP1 : « J'ai trouvé une solution »
   | "alma_agent_shown"                // Lot ALM6 : résultats et préparations de l'agent (results, tasks)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
