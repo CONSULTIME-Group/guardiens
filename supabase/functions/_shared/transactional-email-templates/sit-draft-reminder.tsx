@@ -10,11 +10,12 @@ import {
   RELANCE_CREAM, RELANCE_INK, RELANCE_PINE, RELANCE_SANS, RELANCE_SERIF, RELANCE_SOFT, RELANCE_TEXT,
   type RelanceFace,
 } from './_relance-parts.tsx'
-import { DRAFT_REPLIES, draftDates, draftReminderCopy, draftReminderSubject, nearbyLine } from '../bro1-copy.ts'
+import { draftDates, draftRepliesFor, draftReminderCopy, draftReminderSubject, nearbyLine } from '../bro1-copy.ts'
 import type { TemplateEntry } from './registry.ts'
 
 // Lot BRO1 (24/12/2026) : une seule demande par email, l'annonce de la personne
-// montrée avec l'emplacement vide ; le second rappel se répond en un geste.
+// montrée avec l'emplacement vide. Lot ALP1 (25/12/2026) : c'est le seul rappel,
+// il part le lendemain ou le jour choisi, et porte ses réponses en un geste.
 // Textes dans bro1-copy.ts, signature et bouton dans _relance-parts.tsx.
 
 interface Props {
@@ -31,11 +32,11 @@ interface Props {
   nearbySittersLabel?: string | null
   /** Jusqu'à trois gardiens à proximité, avec photo (owner-nearby.ts, cards). */
   top_3_sitters?: RelanceFace[]
-  /** 1 : le lendemain matin, 2 : second et dernier, 3 : un mois après « Mes dates bougent encore ». */
+  /** 1 : le lendemain matin, 3 : le jour choisi par le propriétaire. */
   reminderStage?: number
   daysSinceCreated?: number
   resumeUrl?: string
-  /** Second rappel : page de réponse, avec son jeton. */
+  /** Page de réponse, avec son jeton. */
   replyUrl?: string
   profileUrl?: string
   /** Jour de Paris forcé pour l'aperçu et les tests (AAAA-MM-JJ). */
@@ -56,14 +57,10 @@ const DraftCard = ({ title, dates, ask, href }: { title: string; dates: string |
   </Section>
 )
 
-const Replies = ({ resumeUrl, replyUrl }: { resumeUrl: string; replyUrl: string }) => (
-  <Section style={{ margin: '0 0 18px' }}>
-    {DRAFT_REPLIES.map((r, i) => (
-      <a key={r.id} href={r.id === 'reprendre' ? resumeUrl : `${replyUrl}${replyUrl.includes('?') ? '&' : '?'}r=${r.id}`}
-        style={{ ...reply, ...(i === 0 ? { backgroundColor: RELANCE_PINE, borderColor: RELANCE_PINE } : {}) }}>
-        <span style={{ display: 'block', fontSize: '18px', fontWeight: 600, lineHeight: '1.35', color: i === 0 ? '#FFFFFF' : RELANCE_INK }}>{r.label}</span>
-        <span style={{ display: 'block', fontSize: '16px', lineHeight: '1.4', color: i === 0 ? '#FFFFFF' : RELANCE_SOFT }}>{r.effect}</span>
-      </a>
+const Replies = ({ ask, replyUrl }: { ask: Parameters<typeof draftRepliesFor>[0]; replyUrl: string }) => (
+  <Section style={{ margin: '0 0 10px', textAlign: 'center' as const }}>
+    {draftRepliesFor(ask).map(r => (
+      <a key={r.id} href={`${replyUrl}${replyUrl.includes('?') ? '&' : '?'}r=${r.id}`} style={reply}>{r.label}</a>
     ))}
   </Section>
 )
@@ -88,9 +85,7 @@ const SitDraftReminderEmail = ({
   nearbySittersCount, top_3_sitters, reminderStage, today, replyUrl,
   resumeUrl = 'https://guardiens.fr/dashboard',
 }: Props) => {
-  // Sans lien de réponse, le second rappel garde la forme du premier.
-  const stage = reminderStage === 2 && !replyUrl ? 1 : reminderStage
-  const copy = draftReminderCopy({ firstName, city, missingItems, startDate, endDate, stage, today })
+  const copy = draftReminderCopy({ firstName, city, missingItems, startDate, endDate, stage: reminderStage, today })
   const faces = (Array.isArray(top_3_sitters) ? top_3_sitters : []).filter(f => f && f.avatar_url && f.first_name).slice(0, 3)
   const line = nearbyLine(faces.map(f => f.first_name), nearbySittersCount, city)
   return (
@@ -103,15 +98,13 @@ const SitDraftReminderEmail = ({
         <Heading style={h1}>{copy.heading}</Heading>
         <Text style={text}>{copy.intro}</Text>
         {copy.step ? <Text style={{ ...text, fontWeight: 600, color: RELANCE_INK }}>{copy.step}</Text> : null}
-        {copy.kind === 'where'
-          ? <Replies resumeUrl={resumeUrl} replyUrl={replyUrl!} />
-          : <>
-              <DraftCard title={title.trim() || 'Votre annonce'} dates={draftDates(startDate, endDate)} ask={reminderStage === 3 ? 'dates' : copy.ask} href={resumeUrl} />
-              <PaintedButton href={resumeUrl}>{copy.button}</PaintedButton>
-            </>}
+        <DraftCard title={title.trim() || 'Votre annonce'} dates={draftDates(startDate, endDate)} ask={copy.ask} href={resumeUrl} />
+        <PaintedButton href={resumeUrl}>{copy.button}</PaintedButton>
+        {replyUrl ? <Replies ask={copy.ask} replyUrl={replyUrl} /> : null}
         {copy.hint ? <Text style={textSmall}>{copy.hint}</Text> : null}
-        {copy.kind === 'ask' ? <Nearby faces={faces} line={line} /> : null}
-        {copy.free ? <Text style={textSmall}>{copy.free}</Text> : null}
+        <Nearby faces={faces} line={line} />
+        <Text style={textSmall}>{copy.free}</Text>
+        <Text style={textSmall}>{copy.last}</Text>
         <Hr style={rule} />
         <FoundersSignature />
         <LegalFooter purpose="l'accompagnement de votre brouillon d'annonce" basis="6.1.f" signoff={false} />
@@ -125,7 +118,7 @@ export const template = {
   component: SitDraftReminderEmail,
   subject: (data: Props) => draftReminderSubject({
     city: data.city, missingItems: data.missingItems, startDate: data.startDate, today: data.today,
-    stage: data.reminderStage === 2 && !data.replyUrl ? 1 : data.reminderStage,
+    stage: data.reminderStage,
   }),
   displayName: 'Rappel brouillon annonce',
   previewData: {
@@ -148,6 +141,7 @@ export const template = {
     reminderStage: 1,
     daysSinceCreated: 1,
     resumeUrl: 'https://guardiens.fr/sits/create?resume=demo-sit-id&focus=photo',
+    replyUrl: 'https://guardiens.fr/brouillon/reponse?t=demo',
     profileUrl: 'https://guardiens.fr/owner-profile',
   },
 } satisfies TemplateEntry
@@ -171,5 +165,5 @@ const datesSlot = {
 }
 const cardTitle = { fontFamily: RELANCE_SERIF, fontSize: '20px', fontWeight: 600, color: RELANCE_INK, lineHeight: '1.25', margin: '12px 6px 0' }
 const cardDates = { fontSize: '16px', color: RELANCE_TEXT, lineHeight: '1.4', margin: '4px 6px 6px' }
-const reply = { display: 'block', border: '1px solid #CFC7BA', backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '14px 18px', margin: '0 0 10px', textDecoration: 'none' }
+const reply = { display: 'block', padding: '11px 8px', fontSize: '17px', lineHeight: '1.35', color: RELANCE_INK, textDecoration: 'underline' }
 const rule = { borderColor: '#E5DED3', width: '70%', margin: '6px auto 16px' }

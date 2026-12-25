@@ -46,6 +46,8 @@ import InlineProfilePlaceBlock from "@/components/sits/create/InlineProfilePlace
 import { invalidateMyOnboardingStatus } from "@/lib/myProfile";
 import { HOUSING_NOTICE_TEXT, entryMissing, firstNameFromAccount, isFirstNameUsable, step0EntryErrors, type HousingNotice } from "@/lib/sitCreateEntry";
 import CreateSitExpress from "@/components/sits/create/CreateSitExpress";
+import { useAlmaPublishOn } from "@/hooks/useAlmaPublishOn";
+import { almaResumes, parisToday, returnDay, type AlmaReturnAbout } from "@/lib/almaPublish";
 import SitCreateWelcome from "@/components/sits/create/SitCreateWelcome";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { readExpressParams, isExpressActive, proposeExpressTexts, mergeExpressTexts, firstValidPreset, isIsoDay } from "@/lib/sitExpress";
@@ -492,6 +494,11 @@ const CreateSit = () => {
   // Lot EXP1 : express par défaut, sauf sortie explicite ou reprise existante.
   const expressParams = readExpressParams(searchParams);
   const expressActiveRef = useRef(false);
+  // Lot ALP1 : Alma accompagne la publication, une question à la fois.
+  const almaPublish = useAlmaPublishOn();
+  const [pastDates, setPastDates] = useState<{ start: string; end: string } | null>(null);
+  /** Brouillon repris : décidé une fois, au premier affichage (null : pas encore). */
+  const almaResumeRef = useRef<boolean | null>(null);
   const expressStepsParams = new URLSearchParams(searchParams);
   expressStepsParams.set("express", "0");
   const expressStepsHref = `${location.pathname}?${expressStepsParams.toString()}`;
@@ -1249,12 +1256,7 @@ const CreateSit = () => {
           const step0Complete = titleOk && datesOk && subFieldsOk;
           if (step0Complete) setCurrentStep(prev => Math.max(prev, 1));
           if (hasContent) setRemoteDraftResumed(true);
-          if (datesWerePast) {
-            toast({
-              title: "Dates à redéfinir",
-              description: "La date du brouillon était dépassée, à redéfinir.",
-            });
-          }
+          if (datesWerePast) setPastDates({ start: String(d.start_date ?? "").slice(0, 10), end: String(d.end_date ?? "").slice(0, 10) });
           if (draftIdParam) {
             const days = d.created_at
               ? Math.round((Date.now() - new Date(d.created_at).getTime()) / 86_400_000)
@@ -2140,7 +2142,7 @@ const CreateSit = () => {
       if (expressActiveRef.current) {
         void trackEvent("sits_express_published", {
           source: "/sits/create",
-          metadata: { period: expressParams.period, sit_id: sitId, by_default: expressParams.byDefault },
+          metadata: { period: expressParams.period, sit_id: sitId, by_default: expressParams.byDefault, alma: almaPublish.on },
         });
       }
       // Lot L5 : l'accueil relit les annonces et la question de départ.
@@ -2419,9 +2421,23 @@ const CreateSit = () => {
 
 
   // ── Parcours express (lot N5) ──────────────────────────────────────────
+  // Lot ALP1 : un brouillon repris auquel il ne manque que des dates ou une photo
+  // s'ouvre avec Alma. La décision tient toute la visite, même une fois complété.
+  if (almaResumeRef.current === null && !loading && !almaPublish.loading && !showSetup && property && draftIdParam && draftId === draftIdParam) {
+    almaResumeRef.current = almaPublish.on && !fromSitId && !republishMode && almaResumes(getBlockingBlockers(publishBlockers));
+  }
   const expressActive = isExpressActive({
-    requested: expressParams.express, hasProperty: !!property, showSetup, loading,
+    requested: expressParams.express || (almaResumeRef.current === true && searchParams.get("express") !== "0"), hasProperty: !!property, showSetup, loading,
   });
+  const almaActive = expressActive && almaPublish.on;
+  // Dates passées retirées : Alma le dit dans sa question, les autres écrans dans un message.
+  const pastDatesToldRef = useRef(false);
+  useEffect(() => {
+    if (!pastDates || loading || almaPublish.loading || almaActive || pastDatesToldRef.current) return;
+    pastDatesToldRef.current = true;
+    toast({ title: "Dates à redéfinir", description: "La date du brouillon était dépassée, à redéfinir." });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pastDates, loading, almaPublish.loading, almaActive]);
   expressActiveRef.current = expressActive;
 
   // Lot ENT1 : état du profil au premier affichage du formulaire, une fois par visite.
@@ -2455,7 +2471,7 @@ const CreateSit = () => {
     expressPrefilledRef.current = true;
     void trackEvent("sits_express_seen", {
       source: "/sits/create",
-      metadata: { period: expressParams.period, sit_id: draftId, by_default: expressParams.byDefault },
+      metadata: { period: expressParams.period, sit_id: draftId, by_default: expressParams.byDefault, alma: almaPublish.on },
     });
     // Textes proposés seulement sur les champs vides ou trop courts : un
     // brouillon repris garde ce que le propriétaire a déjà écrit.
@@ -2507,13 +2523,29 @@ const CreateSit = () => {
   const reminderFocusHandled = useRef<string | null>(null);
   useEffect(() => {
     const focus = searchParams.get("focus");
-    if (!focus || !draftIdParam || loading || showSetup || draftId !== draftIdParam || reminderFocusHandled.current === draftIdParam) return;
+    if (almaActive || !focus || !draftIdParam || loading || almaPublish.loading || showSetup || draftId !== draftIdParam || reminderFocusHandled.current === draftIdParam) return;
     reminderFocusHandled.current = draftIdParam;
     const blocker = publishBlockers.find(b => b.id === focus && !b.advisory);
     if (blocker) goToBlocker(blocker);
     // La reprise applique le focus une seule fois, sans déplacer la saisie ensuite.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, showSetup, draftId, draftIdParam, searchParams]);
+  }, [loading, showSetup, draftId, draftIdParam, searchParams, almaPublish.loading]);
+
+  /** Lot ALP1 : le brouillon est enregistré d'abord, puis la réponse, avec les droits du membre. */
+  const saveAlmaReply = async (answer: AlmaReturnAbout | "solution", days?: number): Promise<{ ok: boolean; emails: boolean }> => {
+    const id = await saveDraft({ silent: true });
+    if (!id) return { ok: false, emails: true };
+    const { data, error } = await supabase.rpc("draft_set_return", { p_sit: id, p_answer: answer, ...(days ? { p_days: days } : {}) });
+    const reply = data as { state?: string; emails?: boolean } | null;
+    if (error || reply?.state !== "saved") {
+      console.error("[CreateSit] draft_set_return failed", error ?? reply);
+      return { ok: false, emails: true };
+    }
+    if (answer !== "solution" && days && reply.emails !== false) {
+      toast({ title: "C'est noté", description: `Je vous écris ${returnDay(days, parisToday())}. Votre annonce est gardée dans vos brouillons.` });
+    }
+    return { ok: true, emails: reply.emails !== false };
+  };
 
   const completionDialog = (
     <Dialog open={completionPanel !== null} onOpenChange={open => { if (!open) setCompletionPanel(null); }}>
@@ -2539,7 +2571,7 @@ const CreateSit = () => {
     </Dialog>
   );
 
-  if (loading || liveChoice === "checking") {
+  if (loading || liveChoice === "checking" || almaPublish.loading) {
     return <div className="p-6 md:p-10 max-w-3xl mx-auto text-muted-foreground">Chargement...</div>;
   }
 
@@ -2663,6 +2695,8 @@ const CreateSit = () => {
       propertyPhotoCount: property?.photos?.length ?? 0,
       draftStartDates: [startDate || null],
     });
+    const screenRefused = (["title", "absenceReason", "sitterExpectations"] as const).some((k) => moderationVerdicts[k]?.status === "block");
+    const elsewhere = (["dailyRoutine", "ownerMessage", "flexibleNotes"] as const).find((k) => moderationVerdicts[k]?.status === "block");
     return (
       <>
         <Head><meta name="robots" content="noindex, nofollow" /></Head>
@@ -2712,6 +2746,15 @@ const CreateSit = () => {
           }}
           moderationNotice={(key) => <FieldModerationNotice fieldKey={key} />}
           publishedSitId={upcomingPublishedSitId}
+          alma={almaActive ? {
+            pastDates,
+            onAddPets: () => setCompletionPanel("pets"),
+            textRefused: screenRefused,
+            refusedElsewhere: elsewhere ? MODERATED_FIELDS[elsewhere].label.toLowerCase() : null,
+            onReturn: saveAlmaReply,
+            onSolution: async () => (await saveAlmaReply("solution")).ok,
+            onLeave: () => { markExit("save_and_exit"); navigate("/dashboard"); },
+          } : null}
         />
         {completionDialog}
         <AnimalMentionDialog

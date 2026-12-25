@@ -21,34 +21,30 @@ const sent = (d: number, stage: 1 | 2 | 3) => ({ status: "sent", created_at: ago
 const TODAY = "2027-01-12";
 const PHOTO = { id: "photo", label: "Une photo" };
 
-describe("BRO1, calendrier", () => {
-  const at = (logs: ReturnType<typeof sent>[], startDate: string | null, reply: { answer: string; answered_at: string } | null = null) =>
-    draftReminderStageDecision(logs, ago(4), NOW, { startDate, reply });
-  it("second rappel : 3 jours pour un départ à moins de 3 semaines, 7 sinon, à l'heure près de la tâche", () => {
-    expect(at([sent(2, 1)], "2027-01-25").reason).toBe("reminder_spacing");
-    expect(at([sent(2.99, 1)], "2027-01-25").stage).toBe(2);
-    expect(at([sent(4, 1)], "2027-04-25").reason).toBe("reminder_spacing");
-    expect(at([sent(6.99, 1)], "2027-04-25").stage).toBe(2);
-    expect(at([sent(4, 1)], null).reason).toBe("reminder_spacing");
-    expect(at([sent(20, 1), sent(13, 2)], null).reason).toBe("reminder_cap");
-  });
-  it("une réponse l'emporte : solution ferme, dates suspend un mois puis un seul rappel", () => {
-    const logs = [sent(40, 1), sent(33, 2)];
-    expect(at(logs, null, { answer: "solution", answered_at: ago(32) }).reason).toBe("owner_solution");
-    expect(at(logs, null, { answer: "dates", answered_at: ago(10) }).reason).toBe("dates_hold");
-    const old = { answer: "dates", answered_at: ago(31) };
-    expect(at(logs, null, old).stage).toBe(3);
-    expect(at([...logs, sent(1, 3)], null, old).reason).toBe("reminder_cap");
-    expect(draftReminderSendTimeBlock(logs, draftReminderKey(SIT, 3), NOW, { reply: old })).toBeNull();
-    expect(draftReminderSendTimeBlock([sent(8, 1)], draftReminderKey(SIT, 2), NOW, { reply: { answer: "solution", answered_at: ago(1) } })).toBe("owner_solution");
+describe("BRO1 puis ALP1, calendrier", () => {
+  const at = (logs: ReturnType<typeof sent>[], reply: { answer: string; answered_at: string; return_on: string | null } | null = null) =>
+    draftReminderStageDecision(logs, NOW, { reply });
+  it("un seul rappel ; solution ferme, une date choisie en rouvre un le jour dit", () => {
+    const logs = [sent(40, 1)];
+    expect(at([]).stage).toBe(1);
+    expect(at(logs).reason).toBe("reminder_cap");
+    expect(at(logs, { answer: "solution", answered_at: ago(32), return_on: null }).reason).toBe("owner_solution");
+    expect(at(logs, { answer: "dates", answered_at: ago(10), return_on: "2027-01-13" }).reason).toBe("dates_hold");
+    const old = { answer: "dates", answered_at: ago(30), return_on: TODAY };
+    expect(at(logs, old).stage).toBe(3);
+    expect(at([...logs, sent(1, 3)], old).reason).toBe("reminder_cap");
+    expect(draftReminderSendTimeBlock(logs, draftReminderKey(SIT, 3, TODAY), NOW, { reply: old })).toBeNull();
     const past = { status: "draft", start_date: "2027-01-02" };
     expect(draftReminderStillRelevant(past, TODAY, old)).toBe(true);
+    expect(draftReminderStillRelevant({ ...past, published_at: ago(60) }, TODAY, old)).toBe(true);
+    expect(draftReminderStillRelevant({ status: "published" }, TODAY, old)).toBe(false);
     expect(draftReminderStillRelevant(past, TODAY)).toBe(false);
   });
   it("le rang se lit dans la clé, un identifiant finissant par 2 n'y change rien", () => {
     expect(draftReminderStageOfKey(draftReminderKey(SIT, 1))).toBe(1);
     expect(draftReminderStageOfKey(draftReminderKey(SIT.replace(/a$/, "2"), 1))).toBe(1);
-    expect([2, 3].map(n => draftReminderStageOfKey(draftReminderKey(SIT, n as 2 | 3)))).toEqual([2, 3]);
+    expect(draftReminderStageOfKey(`sit-draft-reminder-${SIT}-2`)).toBe(2);
+    expect(draftReminderStageOfKey(draftReminderKey(SIT, 3, "2027-01-12"))).toBe(3);
   });
   it("un brouillon en cours tient lieu de l'email de bienvenue et du J+3", async () => {
     const facts = { template: "onboarding-j1", exitMet: false, skipMet: false, alreadySent: false, role: "owner", hasPublished: true, departureHold: false };
@@ -93,7 +89,7 @@ describe("BRO1, textes", () => {
     expect(["Annecy", "Lyon", "Le Havre", "Les Angles", "Hyères"].map(ofCity)).toEqual(["d’Annecy", "de Lyon", "du Havre", "des Angles", "d’Hyères"]);
     expect(["Lyon", "Le Havre", "Les Angles"].map(atCity)).toEqual(["à Lyon", "au Havre", "aux Angles"]);
     expect(["MASSONGY", "lyon", "SAINT-CYR-SUR-LOIRE", "L'ISLE-D'ABEAU", "Hitiaa O Te Ra", null].map(tidyCity)).toEqual(["Massongy", "Lyon", "Saint-Cyr-sur-Loire", "L'Isle-d'Abeau", "Hitiaa O Te Ra", ""]);
-    expect(draftReminderSubject({ stage: 2, city: "MASSONGY", today: TODAY })).toBe("Où en êtes-vous pour Massongy ?");
+    expect(draftReminderSubject({ missingItems: [{ id: "dates", label: "d" }], city: "MASSONGY", today: TODAY })).toBe("Massongy : quand partez-vous ?");
     expect(draftDates("2027-01-14", "2027-01-21")).toBe("Du 14 au 21 janvier");
     expect(draftDates("2026-12-28", "2027-01-03")).toBe("Du 28 décembre au 3 janvier");
     expect(draftDates(null, null)).toBeNull();
@@ -103,7 +99,7 @@ describe("BRO1, textes", () => {
     expect(nearbyLine([], 0, "Lyon")).toBeNull();
   });
   it("objets courts, sans tiret, sans tournure négative", () => {
-    const all = [1, 2, 3].flatMap(stage => [undefined, [], [PHOTO], [{ id: "dates", label: "d" }], [{ id: "title", label: "Le titre" }]].flatMap(missingItems =>
+    const all = [1, 3].flatMap(stage => [undefined, [], [PHOTO], [{ id: "dates", label: "d" }], [{ id: "title", label: "Le titre" }]].flatMap(missingItems =>
       [null, "2027-01-14", "2027-03-01"].flatMap(startDate => ["", "Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson"].map(city => ({ firstName: "Camille", stage, missingItems, startDate, city, today: TODAY })))));
     for (const i of all) {
       expect(draftReminderSubject(i).length).toBeLessThanOrEqual(60);

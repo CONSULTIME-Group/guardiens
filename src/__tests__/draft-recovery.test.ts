@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { missingDraftItems, loadMissingDraftItems, draftReminderUrl } from "../../supabase/functions/_shared/sit-draft-missing";
-import { nextDraftReminderStage, draftReminderStillRelevant } from "../../supabase/functions/_shared/draft-reminder-policy";
+import { draftReminderStageDecision, draftReminderStillRelevant } from "../../supabase/functions/_shared/draft-reminder-policy";
 import { draftReminderLabel, loadDraftFollowups } from "@/lib/admin/draftFollowup";
 import { draftReadiness } from "@/lib/admin/draftReadiness";
 const now = Date.parse("2026-11-07T12:00:00Z");
@@ -35,22 +35,14 @@ describe("Relance conforme au parcours réel", () => {
   });
 });
 
-describe("Deux relances au plus, état réel avant envoi", () => {
-  it("un échec reste réessayable", () => expect(nextDraftReminderStage([{ ...sent, status: "failed" }], null, now)).toBe(1));
-  it("la seconde attend sept jours et une connexion dans les trente jours", () => {
-    expect(nextDraftReminderStage([sent], "2026-11-01", now)).toBe(2);
-    expect(nextDraftReminderStage([sent], "2026-09-01", now)).toBeNull();
-    expect(nextDraftReminderStage([{ ...sent, created_at: "2026-11-05" }], "2026-11-01", now)).toBeNull();
-    expect(nextDraftReminderStage([sent], null, now)).toBeNull();
+describe("Une seule relance (lot ALP1), état réel avant envoi", () => {
+  const stage = (logs: Parameters<typeof draftReminderStageDecision>[0]) => draftReminderStageDecision(logs, now).stage;
+  it("un échec reste réessayable", () => expect(stage([{ ...sent, status: "failed" }])).toBe(1));
+  it("un envoi réussi, automatique ou admin, est le dernier", () => {
+    expect(stage([sent])).toBeNull();
+    expect(stage([{ ...sent, metadata: { reminder_stage: 2 } }])).toBeNull();
   });
-  it("deux envois ou un envoi de seconde relance interdisent une troisième", () => {
-    expect(nextDraftReminderStage([sent, { ...sent, metadata: { idempotency_key: "manual" } }], "2026-11-01", now)).toBeNull();
-    expect(nextDraftReminderStage([{ ...sent, metadata: { reminder_stage: 2 } }], "2026-11-01", now)).toBeNull();
-  });
-  it("un report actif bloque, un ancien report drainé ne bloque plus", () => {
-    expect(nextDraftReminderStage([{ ...sent, status: "deferred" }], "2026-11-01", now)).toBeNull();
-    expect(nextDraftReminderStage([{ ...sent, status: "deferred", created_at: "2026-10-28" }, sent], "2026-11-01", now)).toBe(2);
-  });
+  it("un report actif bloque", () => expect(stage([{ ...sent, status: "deferred" }])).toBeNull());
   it("annonce publiée, retirée, supprimée ou garde commencée : relance annulée", () => {
     for (const sit of [null, { status: "published" }, { status: "draft", published_at: "2026-01-01" }, { status: "draft", unpublished_at: "2026-01-01" }, { status: "draft", start_date: "2026-11-06" }]) expect(draftReminderStillRelevant(sit, "2026-11-07")).toBe(false);
     expect(draftReminderStillRelevant({ status: "draft", start_date: null }, "2026-11-07")).toBe(true);

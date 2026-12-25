@@ -4,12 +4,13 @@
  * météo, la saison et le jour ; rien n'est publié sans relecture.
  */
 import { OUTING_FORM_PATH } from "@/lib/outingPrefill";
+import arrivee from "@/assets/aquarelles/final-arrivee-450.webp";
 import spotBienetre from "@/assets/missions/spot-bienetre-480.webp";
 import spotBricolage from "@/assets/missions/spot-bricolage-480.webp";
 import spotChien from "@/assets/missions/spot-chien-480.webp";
 import spotJeux from "@/assets/missions/spot-jeux-480.webp";
 
-export type AlmaIdeaId = "belote" | "randonnee" | "balade" | "poussette" | "jeu" | "coup_de_main";
+export type AlmaIdeaId = "belote" | "randonnee" | "balade" | "poussette" | "jeu" | "coup_de_main" | "maison";
 export interface AlmaIdea {
   id: AlmaIdeaId;
   eyebrow: string;
@@ -37,8 +38,8 @@ function weatherLine(weather: string | null, city: string | null): string | null
   return null;
 }
 
-/** Les six idées, la plus à propos d'abord. L'ordre avance d'un jour à l'autre. */
-export function almaIdeas(i: { weather: string | null; city: string | null; now: Date }): AlmaIdea[] {
+/** Les idées, la plus à propos d'abord. L'ordre avance d'un jour à l'autre. `home` : la maison du gardien aussi (lot ALP1). */
+export function almaIdeas(i: { weather: string | null; city: string | null; now: Date; home?: boolean }): AlmaIdea[] {
   const cold = COLD_MONTHS.includes(i.now.getMonth());
   const indoor = isIndoorTime(i.weather, i.now);
   const sky = weatherLine(i.weather, i.city);
@@ -86,9 +87,17 @@ export function almaIdeas(i: { weather: string | null; city: string | null; now:
       cta: "Demander un coup de main",
       path: "/petites-missions/creer?via=alma",
     },
+    maison: {
+      id: "maison", eyebrow: "Et chez vous\u00a0?", art: arrivee,
+      title: "Vous gardez chez les autres. Et votre maison\u00a0?",
+      text: "Quand vous partez, quelqu'un peut veiller sur elle à son tour, avec ou sans animaux. Vous choisissez la personne.",
+      cta: "Confier ma maison",
+      path: "/sits/create?via=alma",
+    },
   };
   const fit: AlmaIdeaId[] = indoor ? ["belote", "jeu", "coup_de_main"] : ["randonnee", "balade", "poussette", "coup_de_main"];
-  const rest = (Object.keys(all) as AlmaIdeaId[]).filter((id) => !fit.includes(id) && !(id === "poussette" && (snow || i.weather === "pluie")));
+  if (i.home) fit.push("maison");
+  const rest = (Object.keys(all) as AlmaIdeaId[]).filter((id) => !fit.includes(id) && id !== "maison" && !(id === "poussette" && (snow || i.weather === "pluie")));
   const day = Math.floor(i.now.getTime() / 86_400_000);
   const turn = <T,>(l: T[]) => l.map((_, k) => l[(k + day) % l.length]);
   return [...turn(fit), ...turn(rest)].map((id) => all[id]);

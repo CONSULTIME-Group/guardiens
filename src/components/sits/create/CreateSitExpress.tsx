@@ -8,17 +8,15 @@ import { Link } from "@/lib/router-compat";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { ArrowLeft, Check, Camera, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { localTodayIso } from "@/lib/localDate";
+import AlmaPublish, { type AlmaPublishExtras } from "./AlmaPublish";
 import ExpressDatesCard from "./ExpressDatesCard";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import ExpressTextFields from "./ExpressTextFields";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
-import { REASON_CHIPS, reasonIsReplaceable } from "@/lib/sitStory";
-import { MAX_TITLE_LENGTH, type PublishBlocker } from "@/lib/sitPublishRules";
+import { type PublishBlocker } from "@/lib/sitPublishRules";
 import {
-  ALL_EXPRESS_REASONS, EXPRESS_PERIOD_HEADER, alreadyFilledPhrase, housingLabel, joinPetNames,
+  EXPRESS_PERIOD_HEADER, alreadyFilledPhrase, housingLabel, joinPetNames,
   type ExpressPet,
 } from "@/lib/sitExpress";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
@@ -58,6 +56,8 @@ export interface CreateSitExpressProps {
   moderationNotice?: (key: "title" | "absenceReason" | "sitterExpectations") => ReactNode;
   /** Annonce publiée à venir : bandeau et lien vers elle. */
   publishedSitId?: string | null;
+  /** Lot ALP1 : présent, Alma accompagne la publication. */
+  alma?: AlmaPublishExtras | null;
 }
 
 /** Libellés du pied alignés sur les champs de l'écran express. */
@@ -105,7 +105,7 @@ const Card = ({ children, className, id }: { children: React.ReactNode; classNam
   <section id={id} className={cn("scroll-mt-24 rounded-2xl border border-border bg-card p-5", className)}>{children}</section>
 );
 
-const CreateSitExpress = (p: CreateSitExpressProps) => {
+const ExpressScreen = (p: CreateSitExpressProps) => {
   useHideBottomNav(true);
   const cameraRef = useRef<HTMLInputElement>(null);
   const footerBlockers = p.blocking.filter((b) => !(p.dateError && DATE_ERROR_IDS.has(b.id)));
@@ -209,43 +209,7 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
         <Card>
           <h2 className="font-heading text-[19px] text-foreground">Votre texte, proposé par Alma</h2>
           <div className="mt-3 space-y-4">
-            <div>
-              <Label htmlFor="express-title" className="mb-1 block text-sm">Titre</Label>
-              <Input id="express-title" value={p.title} maxLength={MAX_TITLE_LENGTH} className="h-12 text-base" onChange={(e) => p.onTitle(e.target.value)} />
-              {p.moderationNotice?.("title")}
-            </div>
-            <div>
-              <Label htmlFor="express-reason" className="mb-1 block text-sm">Pourquoi vous partez</Label>
-              {/* Lot DEP4 : le motif en une touche, la phrase reste modifiable. */}
-              <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="Motif du départ" data-testid="express-reason-chips">
-                {REASON_CHIPS.map((c) => {
-                  const on = c.sentence !== "" && p.absenceReason.trim() === c.sentence;
-                  return (
-                    <button
-                      key={c.key}
-                      type="button"
-                      aria-pressed={on}
-                      data-testid={`express-reason-${c.key}`}
-                      className={`min-h-[42px] rounded-full border-[1.5px] px-4 text-[15px] font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary/60"}`}
-                      onClick={() => {
-                        void trackEvent("sits_express_reason_chip", { source: "/sits/create", metadata: { chip: c.key } });
-                        if (c.sentence && reasonIsReplaceable(p.absenceReason, ALL_EXPRESS_REASONS)) p.onAbsenceReason(c.sentence);
-                        if (!c.sentence) document.getElementById("express-reason")?.focus();
-                      }}
-                    >
-                      {c.label}
-                    </button>
-                  );
-                })}
-              </div>
-              <Textarea id="express-reason" value={p.absenceReason} className="min-h-[72px] text-base" onChange={(e) => p.onAbsenceReason(e.target.value)} />
-              {p.moderationNotice?.("absenceReason")}
-            </div>
-            <div>
-              <Label htmlFor="express-expect" className="mb-1 block text-sm">Ce que vous attendez du gardien</Label>
-              <Textarea id="express-expect" value={p.sitterExpectations} className="min-h-[96px] text-base" onChange={(e) => p.onSitterExpectations(e.target.value)} />
-              {p.moderationNotice?.("sitterExpectations")}
-            </div>
+            <ExpressTextFields {...p} />
             <p className="text-[14px] text-muted-foreground">Écrit à partir de votre profil. Modifiez-le librement.</p>
           </div>
         </Card>
@@ -298,5 +262,8 @@ const CreateSitExpress = (p: CreateSitExpressProps) => {
     </div>
   );
 };
+
+/** Lot ALP1 : la même annonce, avec Alma qui pose une question à la fois. */
+const CreateSitExpress = (p: CreateSitExpressProps) => (p.alma ? <AlmaPublish {...p} {...p.alma} /> : <ExpressScreen {...p} />);
 
 export default CreateSitExpress;

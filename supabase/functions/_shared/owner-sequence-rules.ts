@@ -143,7 +143,7 @@ export function decideStep(f: StepFacts): StepVerdict {
 //
 // Le rappel de brouillon part le lendemain matin et prend la place du J+1 et du
 // J+3 : avant, 13 premiers rappels sur 16 étaient repoussés par l'email de
-// bienvenue. « J'ai trouvé une solution » tait aussi le J+21.
+// bienvenue. « J'ai trouvé une solution » et un retour promis (lot ALP1) taisent aussi le J+21.
 
 export const DRAFT_COVERED_TEMPLATES: ReadonlySet<string> = new Set(['onboarding-j1', 'owner-no-sit-j3', 'owner-no-sit-j21'])
 
@@ -157,7 +157,7 @@ export async function draftCoversStep(client: Client, userId: string, template: 
   const ids = (data ?? []).map((d: { id: string }) => d.id)
   if (ids.length === 0) return false
   if (template !== 'owner-no-sit-j21') return true
-  const { data: replies, error: repliesError } = await client.from('draft_reminder_replies').select('sit_id').in('sit_id', ids).eq('answer', 'solution').limit(1)
+  const { data: replies, error: repliesError } = await client.from('draft_reminder_replies').select('sit_id').in('sit_id', ids).or(`answer.eq.solution,return_on.gte.${today}`).limit(1)
   if (repliesError) throw new Error(`draft replies lookup failed: ${repliesError.message}`)
   return (replies ?? []).length > 0
 }

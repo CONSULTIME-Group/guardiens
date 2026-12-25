@@ -3655,6 +3655,20 @@
       ]
     },
     {
+      "migration": "0268_alp1_alma_publie.sql",
+      "description": "Lot ALP1 du 25/12/2026 : le propriétaire choisit le jour où Alma revient sur son brouillon",
+      "checks": [
+        {
+          "name": "retour_choisi",
+          "sql": "SELECT position('alp1_retour_choisi' IN pg_get_functiondef('public.draft_set_return(uuid,text,integer)'::regprocedure)) > 0 AND position('alp1_retour_choisi' IN pg_get_functiondef('public.draft_reminder_reply(text,text)'::regprocedure)) > 0 AND position('alp1_retour_choisi' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "droits_et_promesse",
+          "sql": "SELECT has_function_privilege('authenticated','public.draft_set_return(uuid,text,integer)','EXECUTE') AND NOT has_function_privilege('anon','public.draft_set_return(uuid,text,integer)','EXECUTE') AND NOT EXISTS (SELECT 1 FROM public.draft_reminder_replies WHERE (answer = 'solution') <> (return_on IS NULL)) AND EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'alma_publie') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0267_rgpd4_preuve_un_an.sql",
       "description": "Lot RGPD4 du 24/12/2026 : adresse d'un compte efface retiree un an apres le traitement",
       "checks": [

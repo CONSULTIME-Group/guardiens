@@ -13,7 +13,7 @@ export interface DraftReminderInput {
   missingItems?: Array<{ id?: string; label: string }> | null
   startDate?: string | null
   endDate?: string | null
-  /** 1 : le lendemain matin, 2 : second et dernier, 3 : un mois après « Mes dates bougent encore ». */
+  /** 1 : le lendemain matin, 3 : le jour choisi par le propriétaire (lot ALP1). */
   stage?: number | null
   /** Jour civil de Paris, AAAA-MM-JJ. Par défaut : aujourd'hui. */
   today?: string
@@ -56,9 +56,8 @@ const fit = (long: string, short: string) => (long.length <= SUBJECT_MAX ? long 
 
 export function draftReminderSubject(input: DraftReminderInput): string {
   const city = tidyCity(input.city)
-  if (input.stage === 2) return city ? fit(`Où en êtes-vous pour ${city} ?`, 'Où en êtes-vous de votre annonce ?') : 'Où en êtes-vous de votre annonce ?'
-  if (input.stage === 3) return 'Vos dates sont-elles fixées ?'
   const ask = draftAsk(input.missingItems)
+  if (input.stage === 3 && ask === 'dates') return 'Vos dates sont-elles fixées ?'
   if (ask === 'ready') return 'Votre annonce est prête : il reste à la publier'
   const days = daysUntilStart(input.startDate, input.today)
   if (days !== null && days <= DRAFT_URGENT_DAYS) return `Départ ${inDays(days)} : terminez votre annonce`
@@ -85,22 +84,6 @@ export function draftReminderCopy(input: DraftReminderInput) {
   const days = daysUntilStart(input.startDate, input.today)
   const missing = input.missingItems ?? []
   const free = 'Guardiens est gratuit, et vous choisissez votre gardien.'
-
-  if (input.stage === 2) {
-    const start = days === null ? '' : `, pour un départ le ${frenchDate(input.startDate, false)}`
-    return {
-      ask, kind: 'where' as const, preview: 'Une réponse en un geste.', heading: 'Où en êtes-vous ?',
-      intro: `${hello} votre annonce${city ? ` ${atCity(city)}` : ''} est toujours enregistrée${start}. Dites-nous simplement où vous en êtes.`,
-      button: '', hint: 'Autre chose vous arrête ? Répondez à cet email, nous lisons tout.', free: '', step: '',
-    }
-  }
-  if (input.stage === 3) {
-    return {
-      ask, kind: 'ask' as const, preview: 'Votre annonce vous attend, comme vous l’avez laissée.', heading: 'Vos dates sont-elles fixées ?',
-      intro: `${hello} il y a un mois, vos dates bougeaient encore. Si elles sont fixées, votre annonce vous attend.`,
-      button: 'Choisir mes dates', hint: '', free, step: '',
-    }
-  }
 
   // Départ dans la semaine : la phrase le dit, la demande reste la même.
   const soon = days !== null && days <= DRAFT_URGENT_DAYS ? ` Votre départ est ${inDays(days)}, il est encore temps.` : ''
@@ -132,15 +115,24 @@ export function draftReminderCopy(input: DraftReminderInput) {
       button: 'Reprendre mon annonce', hint: '', step: '',
     },
   }[ask]
-  return { ask, kind: 'ask' as const, free, ...byAsk, intro: ask === 'other' ? `${byAsk.intro}` : `${byAsk.intro}${soon}` }
+  const last = `C’est notre ${input.stage === 3 ? 'dernier' : 'seul'} message à ce sujet : votre annonce reste dans vos brouillons.`
+  // Lot ALP1 : le jour choisi. L'email rappelle la demande, puis pose la même question.
+  if (input.stage === 3) {
+    const left = { dates: only ? 'il manque vos dates' : missing.length === 2 && missing.some(m => m.id === 'photo') ? 'il manque vos dates et une photo' : 'il manque vos dates, puis quelques détails', photo: only ? 'il manque une photo' : 'il manque une photo, puis quelques détails', other: 'il reste une étape', ready: 'il reste à la publier', unknown: 'elle s’ouvre là où vous l’avez laissée' }[ask]
+    return {
+      ask, free, last, ...byAsk, heading: ask === 'dates' ? 'Vos dates sont-elles fixées ?' : byAsk.heading,
+      intro: `${hello} vous nous aviez demandé de revenir vers vous. Votre annonce est gardée, ${left}.${soon}`,
+    }
+  }
+  return { ask, free, last, ...byAsk, intro: ask === 'other' ? byAsk.intro : `${byAsk.intro}${soon}` }
 }
 
-/** Les trois réponses du second rappel. */
+/** Les réponses sous le bouton : « dates » seulement quand ce sont les dates qui manquent. */
 export const DRAFT_REPLIES = [
-  { id: 'reprendre', label: 'Je reprends mon annonce', effect: 'Elle s’ouvre là où vous l’avez laissée.' },
-  { id: 'dates', label: 'Mes dates bougent encore', effect: 'Nous vous écrirons dans un mois.' },
-  { id: 'solution', label: 'J’ai trouvé une solution', effect: 'Nos rappels s’arrêtent, votre annonce reste à vous.' },
+  { id: 'dates', label: 'Mes dates bougent encore' },
+  { id: 'solution', label: 'J’ai trouvé une solution' },
 ] as const
+export const draftRepliesFor = (ask: DraftAsk) => DRAFT_REPLIES.filter(r => r.id !== 'dates' || ask === 'dates')
 
 /** « Giulia, Nadia, Rania et 39 autres gardiens sont à moins de 50 km de chez vous. » */
 export function nearbyLine(names: string[], count: number | null | undefined, city?: string | null): string | null {
