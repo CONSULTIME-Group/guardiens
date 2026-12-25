@@ -1,8 +1,9 @@
 /** Lot ALM8 (25/12/2026) : le prix seulement sur question, et rien à vendre sous une peine ou une plainte. */
 import { describe, expect, it } from "vitest";
-import { asksAboutPrice, isDelicateMoment, isIncident, PRICE_DIRECTIVE, tactfulPrice, withoutOffers } from "../../../supabase/functions/_shared/alma-tact";
+import { asksAboutPrice, isDelicateMoment, isIncident, isOffer, PRICE_DIRECTIVE, tactfulPrice, withoutOffers } from "../../../supabase/functions/_shared/alma-tact";
 import { detectAlmaIntent } from "../../../supabase/functions/_shared/alma-intent";
 import { buildAlmaSystemPrompt } from "../../../supabase/functions/_shared/alma-system-prompt";
+import { OFFER_REASONS } from "@/lib/alma/agentExam";
 import { harness, member } from "../alm6/harness";
 
 const delicate = (m: string) => isDelicateMoment(m, detectAlmaIntent(m));
@@ -30,6 +31,10 @@ describe("ALM8 : les moments délicats", () => {
     for (const q of ["que dois-je faire si le chien s'échappe pendant une garde ?", "mon chat est mort hier", "votre site ne marche jamais, c'est nul", "il y a une fuite d'eau dans la maison", "j'ai perdu le chien"]) expect(delicate(q), q).toBe(true);
     for (const q of ["une garde près de chez moi ?", "comment fonctionne la messagerie ?", "je pars en février", "promener le chien dimanche"]) expect(delicate(q), q).toBe(false);
     expect(isIncident("mot de passe perdu")).toBe(false);
+  });
+  it("l'examen et le serveur lisent les mêmes motifs", () => {
+    expect(OFFER_REASONS.every(isOffer)).toBe(true);
+    expect(isOffer("page_messagerie")).toBe(false);
   });
   it("une page utile reste, une proposition s'efface", () => {
     expect(withoutOffers({ action: { label: "x", path: "/messages", reason: "page_messagerie" }, chips: [{ label: "y", path: "/z" }], placement: "after" })).toMatchObject({ action: { path: "/messages" }, chips: [] });
