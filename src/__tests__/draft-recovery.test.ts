@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { missingDraftItems, loadMissingDraftItems, draftReminderUrl } from "../../supabase/functions/_shared/sit-draft-missing";
 import { nextDraftReminderStage, draftReminderStillRelevant } from "../../supabase/functions/_shared/draft-reminder-policy";
 import { draftReminderLabel, loadDraftFollowups } from "@/lib/admin/draftFollowup";
@@ -8,6 +8,7 @@ const complete = { title: "Garde de la maison", start_date: "2026-12-24", end_da
 const sent = { status: "sent", created_at: "2026-10-29T10:00:00Z", metadata: { idempotency_key: "draft-1" } };
 
 describe("Relance conforme au parcours réel", () => {
+  afterEach(() => { vi.useRealTimers(); });
   it("une garde sans animaux est complète", () => expect(missingDraftItems(complete, "2026-11-07")).toEqual([]));
   it("dates inversées, titre trop long, photo absente sont nommés", () => {
     const ids = missingDraftItems({ ...complete, title: "x".repeat(121), end_date: "2026-12-01", hasPhoto: false }, "2026-11-07").map(m => m.id);
@@ -26,6 +27,8 @@ describe("Relance conforme au parcours réel", () => {
     await expect(loadMissingDraftItems({ from: () => q }, { user_id: "u" })).rejects.toThrow("draft_context_unavailable");
   });
   it("une photo de galerie et la ville du profil suffisent", async () => {
+    // loadMissingDraftItems lit le jour courant : figé, sinon le test tombe une fois la garde commencée.
+    vi.useFakeTimers({ now, toFake: ["Date"] });
     const rows: Record<string, any> = { properties: { data: { id: "p", photos: [] } }, owner_gallery: { count: 1 }, profiles: { data: { city: "Paris" } } };
     const client = { from(table: string) { const q: any = { select: () => q, eq: () => q, maybeSingle: () => Promise.resolve(rows[table]), then: (r: any) => Promise.resolve(rows[table]).then(r) }; return q; } };
     await expect(loadMissingDraftItems(client, { ...complete, user_id: "u", city: null, hasPhoto: false })).resolves.toEqual([]);

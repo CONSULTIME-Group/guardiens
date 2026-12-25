@@ -1,6 +1,6 @@
 import { isPastDay } from "@/lib/calendarDate";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { initialIsMobile, useHydrated } from "@/lib/ssr/sink";
+import { initialIsMobile, useHydrated, useIsHydratingHere } from "@/lib/ssr/sink";
 import { Link, Navigate } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { buildOgImageUrl } from "@/lib/ogImage";
@@ -90,7 +90,8 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
   const [helpersShown, setHelpersShown] = useState(CITY_HELPERS_PAGE_SIZE);
   const [view, setView] = useState<"needs" | "helpers">("needs");
   // Carte par défaut sur ordinateur, liste par défaut sur mobile.
-  const [mapOpen, setMapOpen] = useState(() => !initialIsMobile());
+  const hydratingHere = useIsHydratingHere();
+  const [mapOpen, setMapOpen] = useState(() => !initialIsMobile(768, hydratingHere));
   const hydrated = useHydrated();
 
   useEffect(() => {
