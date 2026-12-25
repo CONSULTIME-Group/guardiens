@@ -1,7 +1,7 @@
 /** Lot ALP1 (25/12/2026) : Alma accompagne la publication, une question à la fois. */
 import { readFileSync } from "node:fs";
 import { useState } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
@@ -47,7 +47,7 @@ describe("ALP1 : l'ordre des questions", () => {
 });
 
 const extras = (o: Partial<AlmaPublishExtras> = {}): AlmaPublishExtras => ({
-  pastDates: null, onAddPets: vi.fn(), textRefused: false, refusedElsewhere: null,
+  pastDates: null, overlapSitId: null, onAddPets: vi.fn(), onComplete: vi.fn(), textRefused: false, refusedElsewhere: null,
   onReturn: vi.fn(async () => ({ ok: true, emails: true })), onSolution: vi.fn(async () => true), onLeave: vi.fn(), ...o,
 });
 const onPublish = vi.fn();
@@ -135,12 +135,48 @@ describe("ALP1 : le parcours", () => {
     expect(screen.getByLabelText("Titre")).toBeTruthy();
     unmount();
     const steps = vi.fn();
-    const second = render(<Screen {...ready} more={["city"]} over={{ onSwitchToSteps: steps }} />);
+    const second = render(<Screen {...ready} more={["city"]} alma={extras({ onComplete: steps })} />);
     tap("Compléter mon annonce");
     expect(steps).toHaveBeenCalled();
     second.unmount();
     render(<Screen {...ready} alma={extras({ textRefused: true })} />);
     expect(screen.getByLabelText("Titre")).toBeTruthy();
+  });
+  it("Retour du téléphone : la question précédente, et la page se quitte depuis le premier écran", async () => {
+    window.history.replaceState(null, "");
+    render(<Screen />);
+    const title = () => screen.getByRole("heading", { level: 1 }).textContent;
+    expect(window.history.state?.guardiensSheet).toBeUndefined();
+    tap("Je ne les connais pas encore");
+    expect(window.history.state?.guardiensSheet).toBeTruthy();
+    act(() => window.history.back());
+    await waitFor(() => expect(title()).toBe("Quand partez-vous\u00a0?"));
+    expect(window.history.state?.guardiensSheet).toBeUndefined();
+  });
+  it("Retour deux fois de suite : photo reportée, photo, puis dates", async () => {
+    window.history.replaceState(null, "");
+    render(<Screen />);
+    const title = () => screen.getByRole("heading", { level: 1 }).textContent;
+    fireEvent.click(screen.getByRole("button", { name: "Mois suivant" }));
+    day("mercredi 13 janvier 2027"); day("mercredi 20 janvier 2027");
+    tap("Garder ces dates"); tap("Je l'ajoute plus tard");
+    expect(title()).toBe("Quand aurez-vous une photo\u00a0?");
+    act(() => window.history.back());
+    await waitFor(() => expect(title()).toBe("Et une photo de chez vous\u00a0?"));
+    await waitFor(() => expect(window.history.state?.guardiensSheet).toBeTruthy());
+    act(() => window.history.back());
+    await waitFor(() => expect(title()).toBe("Quand partez-vous\u00a0?"));
+  });
+  it("départ déjà passé : le calendrier s'ouvre sur le mois en cours, le premier jour touché est le départ", () => {
+    render(<Screen start="2026-11-10" />);
+    expect(screen.getByRole("heading", { level: 2, name: "Décembre 2026" })).toBeTruthy();
+    expect(screen.getByTestId("alma-range").textContent).toBe("Touchez le jour du départ");
+    day("mardi 29 décembre 2026");
+    expect(screen.getByTestId("alma-range").textContent).toBe("Et le jour du retour ?");
+  });
+  it("une annonce en ligne aux mêmes dates est signalée à la relecture", () => {
+    render(<Screen start="2027-02-13" end="2027-02-21" photo="https://x/p.jpg" alma={extras({ overlapSitId: "s9" })} />);
+    expect(screen.getByTestId("alma-overlap").querySelector("a")?.getAttribute("href")).toBe("/sits/s9");
   });
   it("sans Alma, l'écran express reste celui d'avant", () => {
     render(<Screen alma={null as never} />);
