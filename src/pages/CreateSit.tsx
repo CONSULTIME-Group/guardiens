@@ -47,6 +47,7 @@ import { invalidateMyOnboardingStatus } from "@/lib/myProfile";
 import { HOUSING_NOTICE_TEXT, entryMissing, firstNameFromAccount, isFirstNameUsable, step0EntryErrors, type HousingNotice } from "@/lib/sitCreateEntry";
 import CreateSitExpress from "@/components/sits/create/CreateSitExpress";
 import { useAlmaPublishOn } from "@/hooks/useAlmaPublishOn";
+import { readSitPrep } from "@/lib/visitorPrep";
 import { almaResumes, type AlmaReturnAbout } from "@/lib/almaPublish";
 import SitCreateWelcome from "@/components/sits/create/SitCreateWelcome";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
@@ -2527,7 +2528,7 @@ const CreateSit = () => {
     // brouillon repris garde ce que le propriétaire a déjà écrit.
     const merged = mergeExpressTexts(
       { title, absenceReason, sitterExpectations },
-      proposeExpressTexts({ period: expressParams.period, pets, city: ownerCity, seed: draftId ?? user?.id ?? null }),
+      readSitPrep(searchParams) ?? proposeExpressTexts({ period: expressParams.period, pets, city: ownerCity, seed: draftId ?? user?.id ?? null }),
       MIN_SUB_DESCRIPTION,
     );
     setTitle(merged.title);

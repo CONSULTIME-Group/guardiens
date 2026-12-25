@@ -662,6 +662,7 @@ export const ALMA_KNOWLEDGE_EXCLUDED_ROUTES: string[] = [
   "/balades/partager", // lot CLE5b2a : formulaire ouvert depuis un guide ou après une garde, décrit avec les balades
   "/sits/:id/raconter", // lot DEP4 : écran qui suit la publication, ouvert seulement par le formulaire d'annonce
   "/appel/:callId", // lot VID1 : écran d'avant-appel, ouvert depuis une conversation ou le rappel d'un appel vidéo
+  "/commencer", // lot ALM11 : Alma prépare l'annonce, la demande ou la sortie d'un visiteur, avant son inscription
   "/enquete", // lot ENQ4 : formulaire public de l'enquête, ouvert par un lien partagé hors du site, clos le 10 janvier 2027
   "/guides/:slug/balades/:walkSlug", // lot CLE5b2a : fiche d'une balade publiée, décrite avec les guides
   "*", // page introuvable

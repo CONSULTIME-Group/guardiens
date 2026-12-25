@@ -44,7 +44,8 @@ function withPrefix(value: string | undefined | null, prefix: "?" | "#"): string
 
 // ---------- useNavigate ----------
 
-export type NavigateOptions = { replace?: boolean; state?: unknown };
+/** keepScroll : l'adresse change sans remonter en haut de la page (réponse touchée, frappe). */
+export type NavigateOptions = { replace?: boolean; state?: unknown; keepScroll?: boolean };
 
 export type NavigateFunction = {
   (to: string | number, options?: NavigateOptions): void;
@@ -64,6 +65,7 @@ export function useNavigate(): NavigateFunction {
       to: pathname,
       ...(search ? { search: search as never } : {}),
       ...(hash ? { hash } : {}),
+      ...(options?.keepScroll ? { resetScroll: false } : {}),
       ...(options?.state !== undefined ? { state: options.state as never } : {}),
       ...(options?.replace !== undefined ? { replace: options.replace } : {}),
     });

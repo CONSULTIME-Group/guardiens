@@ -26,6 +26,7 @@ import { Route as BienvenueIndexRouteImport } from './routes/bienvenue/index'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as CgsIndexRouteImport } from './routes/cgs/index'
 import { Route as CguIndexRouteImport } from './routes/cgu/index'
+import { Route as CommencerIndexRouteImport } from './routes/commencer/index'
 import { Route as ConfidentialiteIndexRouteImport } from './routes/confidentialite/index'
 import { Route as ConnexionIndexRouteImport } from './routes/connexion/index'
 import { Route as ConseilsIndexRouteImport } from './routes/conseils/index'
@@ -304,6 +305,11 @@ const CgsIndexRoute = CgsIndexRouteImport.update({
 const CguIndexRoute = CguIndexRouteImport.update({
   id: '/cgu/',
   path: '/cgu/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommencerIndexRoute = CommencerIndexRouteImport.update({
+  id: '/commencer/',
+  path: '/commencer/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfidentialiteIndexRoute = ConfidentialiteIndexRouteImport.update({
@@ -1364,6 +1370,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/cgs/': typeof CgsIndexRoute
   '/cgu/': typeof CguIndexRoute
+  '/commencer/': typeof CommencerIndexRoute
   '/confidentialite/': typeof ConfidentialiteIndexRoute
   '/connexion/': typeof ConnexionIndexRoute
   '/conseils/': typeof ConseilsIndexRoute
@@ -1577,6 +1584,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/cgs': typeof CgsIndexRoute
   '/cgu': typeof CguIndexRoute
+  '/commencer': typeof CommencerIndexRoute
   '/confidentialite': typeof ConfidentialiteIndexRoute
   '/connexion': typeof ConnexionIndexRoute
   '/conseils': typeof ConseilsIndexRoute
@@ -1793,6 +1801,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/cgs/': typeof CgsIndexRoute
   '/cgu/': typeof CguIndexRoute
+  '/commencer/': typeof CommencerIndexRoute
   '/confidentialite/': typeof ConfidentialiteIndexRoute
   '/connexion/': typeof ConnexionIndexRoute
   '/conseils/': typeof ConseilsIndexRoute
@@ -2008,6 +2017,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/cgs/'
     | '/cgu/'
+    | '/commencer/'
     | '/confidentialite/'
     | '/connexion/'
     | '/conseils/'
@@ -2221,6 +2231,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/cgs'
     | '/cgu'
+    | '/commencer'
     | '/confidentialite'
     | '/connexion'
     | '/conseils'
@@ -2436,6 +2447,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/cgs/'
     | '/cgu/'
+    | '/commencer/'
     | '/confidentialite/'
     | '/connexion/'
     | '/conseils/'
@@ -2652,6 +2664,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   CgsIndexRoute: typeof CgsIndexRoute
   CguIndexRoute: typeof CguIndexRoute
+  CommencerIndexRoute: typeof CommencerIndexRoute
   ConfidentialiteIndexRoute: typeof ConfidentialiteIndexRoute
   ConnexionIndexRoute: typeof ConnexionIndexRoute
   ConseilsIndexRoute: typeof ConseilsIndexRoute
@@ -2897,6 +2910,13 @@ declare module '@tanstack/react-router' {
       path: '/cgu'
       fullPath: '/cgu/'
       preLoaderRoute: typeof CguIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/commencer/': {
+      id: '/commencer/'
+      path: '/commencer'
+      fullPath: '/commencer/'
+      preLoaderRoute: typeof CommencerIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/confidentialite/': {
@@ -4458,6 +4478,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   CgsIndexRoute: CgsIndexRoute,
   CguIndexRoute: CguIndexRoute,
+  CommencerIndexRoute: CommencerIndexRoute,
   ConfidentialiteIndexRoute: ConfidentialiteIndexRoute,
   ConnexionIndexRoute: ConnexionIndexRoute,
   ConseilsIndexRoute: ConseilsIndexRoute,
