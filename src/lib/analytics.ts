@@ -23,6 +23,12 @@ export type EventType =
   | "alma_gesture_later"              // Lot ALM4 : « Plus tard » sur un geste proposé
   | "alma_gesture_done"               // Lot ALM5 : geste fait dans la conversation (gesture, choice)
   | "sitter_availability_toggled"      // interrupteur « Je suis disponible » (on, source)
+  | "alma_idea_shown"                 // Lot ALM7 : idée d'Alma sur l'accueil (idea)
+  | "alma_idea_picked"
+  | "alma_idea_later"
+  | "alma_circle_shown"               // Lot ALM7 : ouvrir sa maison pendant sa propre garde (sit_id)
+  | "alma_circle_opened"
+  | "alma_circle_closed"
   | "alma_agent_shown"                // Lot ALM6 : résultats et préparations de l'agent (results, tasks)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)

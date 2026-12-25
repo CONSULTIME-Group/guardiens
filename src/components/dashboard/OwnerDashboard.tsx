@@ -80,6 +80,8 @@ import { buildOwnerStoryInput } from "@/lib/ownerStoryInput";
 import { localTodayIso } from "@/lib/localDate";
 import { departureCardVisible } from "./owner/OwnerDepartureAlmaCard";
 import StoryHero from "./story/StoryHero";
+import AlmaIdeaCard from "./story/AlmaIdeaCard";
+import { useAlmaIdea } from "@/hooks/useAlmaIdea";
 import { SeasonMemberCard } from "@/components/season/SeasonMemberCard";
 import RoleSwitch from "./story/RoleSwitch";
 import EntraideLine from "./story/EntraideLine";
@@ -366,6 +368,15 @@ const OwnerDashboard = () => {
     } catch {}
   }, [loading, user?.id, isNewOwner, nearbyCount, nearbyRadius]);
 
+  // Lot ALM7 : l'idée du jour passe après la garde en cours, les candidatures et la première annonce.
+  // À l'ordinateur, sans annonce en ligne, la carte d'Alma mène toujours à la publication.
+  const ideas = useAlmaIdea({
+    userId: user?.id,
+    city: ownerCity || null,
+    allowed: !loading && !showAlmaFirstMeeting && !ongoingSit && pendingAppCount === 0 && story.chapter !== "first_listing" && !(isDesktopRail && noActiveSit),
+  });
+  const ideaCard = ideas && user?.id ? <AlmaIdeaCard userId={user.id} ideas={ideas} rail={isDesktopRail} /> : null;
+
   if (loading) return <DashboardSkeleton />;
   if (error) return <DashboardLoadError onRetry={reload} detail={error} />;
 
@@ -455,7 +466,8 @@ const OwnerDashboard = () => {
         />
         </DashboardBlock>
       )}
-      <DashboardBlock block="alma" space="owner" layout={blockLayout}>
+      {isDesktopRail && ideaCard && <DashboardBlock block="alma" space="owner" layout={blockLayout}>{ideaCard}</DashboardBlock>}
+      {!ideaCard && <DashboardBlock block="alma" space="owner" layout={blockLayout}>
       <AlmaRailWhisper
         variant="owner"
         skillsMissing={!ownerProfileLoading && !ownerProfileLoadError && (ownerProfile?.owner_competences?.length ?? 0) === 0}
@@ -473,7 +485,7 @@ const OwnerDashboard = () => {
           oldestAwaitingSitId: awaiting.oldest?.sitId ?? null,
         }}
       />
-      </DashboardBlock>
+      </DashboardBlock>}
       {isDesktopRail && (
         <DashboardBlock block="reassurance" space="owner" layout={blockLayout}>
         <ReassuranceRailCard
@@ -607,6 +619,7 @@ const OwnerDashboard = () => {
                   compact={compactStory}
                   periodPicker={askPeriod ? { value: storyPeriod, onPick: onPickPeriod, busy: departure.busy } : null}
                 />
+                {ideaCard}
                 {!lookPhone && compactStory && <RoleSwitch />}
                 {!lookPhone && storyTodos.length > 0 && (
                   <ul className="flex flex-wrap gap-[8px]" data-testid="story-todos" aria-label="À faire">
