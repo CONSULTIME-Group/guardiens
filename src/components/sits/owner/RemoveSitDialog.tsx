@@ -154,7 +154,7 @@ const RemoveSitDialog = ({ open, onOpenChange, sit, ownerId, onRemoved, onConfir
   return (
     <>
     <AlertDialog open={open && !confirmed} onOpenChange={(o) => { if (!busy && !confirmed) onOpenChange(o); }}>
-      <AlertDialogContent>
+      <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>
