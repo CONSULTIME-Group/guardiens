@@ -23,6 +23,7 @@ export type EventType =
   | "alma_gesture_later"              // Lot ALM4 : « Plus tard » sur un geste proposé
   | "alma_gesture_done"               // Lot ALM5 : geste fait dans la conversation (gesture, choice)
   | "sitter_availability_toggled"      // interrupteur « Je suis disponible » (on, source)
+  | "alma_agent_shown"                // Lot ALM6 : résultats et préparations de l'agent (results, tasks)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
   | "outing_submit_blocked"            // Lot SORT-CH1 : « Publier » refusé par la validation (fields)

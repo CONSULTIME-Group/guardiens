@@ -10,6 +10,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { applySafetyQuietFromResponse } from "@/lib/alma/safety-quiet";
+import { readAlmaResults, readAlmaTasks, type AlmaResult, type AlmaTask } from "@/lib/alma/agentWork";
 
 
 export type AlmaChatRole = "alma" | "user";
@@ -34,6 +35,9 @@ export interface AlmaChatMessage {
   content: string;
   action?: AlmaChatAction;
   chips?: AlmaChatChip[];
+  /** Lot ALM6 : ce que l'agent a trouvé et préparé. */
+  results?: AlmaResult[];
+  tasks?: AlmaTask[];
   /** Lot J2-B : identifiant de l'échange, pour le retour utile / pas utile. */
   conversationId?: string;
   /** Lot J2-B : frustration, bug ou question sans réponse détectés. */
@@ -248,6 +252,8 @@ export async function sendAlmaMessage({
           content: answer,
           action: readAlmaAction((data as any)?.action),
           chips: readAlmaChips((data as any)?.chips),
+          results: readAlmaResults((data as any)?.results),
+          tasks: readAlmaTasks((data as any)?.tasks),
           conversationId: readConversationId((data as any)?.conversation_id),
           humanContact: (data as any)?.human_contact === true,
         },
