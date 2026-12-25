@@ -44,7 +44,7 @@ import { formatInventory, inventoryItemOfSit, loadAlmaInventory } from "../_shar
 import { almaResponseAction, almaResponseChips, applyDraftToAction, ASKED_GESTURES, computeNextAction, DECLINE_INVITE_INTENT, formatActionDirective, isAnimalEmergency, isInvitationAnswer } from "../_shared/alma-next-action.ts";
 import { isChildCareRequest } from "../_shared/mission-child-care.ts";
 import { ALMA_VERSION } from "../_shared/alma-version.ts";
-import { asksAboutPrice, DELICATE_DIRECTIVE, isDelicateMoment, isOffer, PRICE_DIRECTIVE, PRICE_SILENCE, tactfulPrice, withoutOffers } from "../_shared/alma-tact.ts";
+import { asksAboutPrice, CONTACT_ACTION, DELICATE_DIRECTIVE, isDelicateMoment, isIncident, isOffer, PRICE_ACTION, PRICE_DIRECTIVE, PRICE_SILENCE, tactfulPrice, withoutOffers } from "../_shared/alma-tact.ts";
 import { AGENT_FLAG, agentActed, agentAsk, agentDirective, agentFallbackAnswer, agentReaders, agentTrace, agentWorthRunning, runAlmaAgent, withAskedGesture, type AgentOutcome } from "../_shared/alma-agent.ts";
 import { correctionAction, correctionDirective, loadCorrections, parseCorrection, pickCorrection } from "../_shared/alma-corrections.ts";
 import { almaPageKindLabel } from "../_shared/alma-page-labels.ts";
@@ -1038,7 +1038,9 @@ Deno.serve(async (req) => {
           today: todayIso,
         })
       : null;
-    const computedNext = rawNext && delicate ? withoutOffers(rawNext) : rawNext;
+    const computedNext = rawNext && delicate
+      ? withoutOffers(rawNext, isIncident(message) ? null : CONTACT_ACTION)
+      : rawNext && priceAsked && !viewed ? withoutOffers(rawNext, PRICE_ACTION) : rawNext;
     // Lot ALM1 : la réponse vérifiée par l'équipe, et la page qu'elle ouvre.
     // En rejeu, une correction à l'essai remplace celles de la base.
     const trial = isReplay ? parseCorrection(body?.trial_correction) : null;

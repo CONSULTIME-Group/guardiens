@@ -151,6 +151,9 @@ export const ALERT_GESTURE_REASON = "geste_alertes";
 const ALERT_GESTURE_INTENT = /^(?!.*\b(couper|arreter|desactiver|supprimer|enlever|retirer|stop|trop|plus recevoir|entraide|coups? de main|sorties?|notifications?|messages?)\b).*\b(regler|activer|creer|ajouter|mettre|recevoir|modifier|changer|elargir|agrandir|avoir|programmer|enregistrer)\b[^.?!]{0,25}\b(alertes?|zone d'alerte)\b/;
 
 export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action: AlmaAction }> = [
+  // Lot ALM9 : la page qui règle le problème, là où tombait une garde à proposer.
+  { re: /\b(supprim\w*|fermer|cloturer|effacer)\b[^.?!]{0,15}\bcompte\b/, action: { label: "Ouvrir mes réglages de compte", path: "/settings?section=danger", reason: "page_compte" } },
+  { re: /\b(envoye|ecrit)\b[^.?!]{0,20}\bmessages?\b[^?!]{0,60}\b(vois|voit|apparai\w*|trouve|parti|recu)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_messagerie" } },
   { re: /\b(selfie|(piece|carte|verif\w*|documents?|papiers?)\b[^.?!]{0,20}\bidentite|passeport|ecusson verifie)\b/, action: { label: "Vérifier mon identité", path: "/settings?section=security&src=alma", reason: "page_identite" } },
   { re: ALERT_GESTURE_INTENT, role: "sitter", action: { label: "Régler mes alertes", path: "/mon-secteur", reason: ALERT_GESTURE_REASON } },
   { re: /\b(regler|activer|modifier|changer|couper|arreter|gerer|desactiver)\b[^.?!]{0,25}\b(alertes?|notifications?)\b/, action: { label: "Régler mes alertes", path: "/mon-secteur", reason: "page_alertes" } },

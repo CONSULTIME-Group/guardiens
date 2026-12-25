@@ -9,7 +9,7 @@
  * Module pur, testé par vitest (src/__tests__/alm8).
  */
 import { foldText } from "./alma-site-knowledge.ts";
-import { isAnimalEmergency, SITTER_SEARCH_WORDS, type NextActionResult } from "./alma-next-action.ts";
+import { isAnimalEmergency, SITTER_SEARCH_WORDS, type AlmaAction, type NextActionResult } from "./alma-next-action.ts";
 
 /* ------------------------------- Le prix ------------------------------- */
 
@@ -70,8 +70,13 @@ const OFFERS = new Set([
 ]);
 export const isOffer = (reason: string | null | undefined): boolean => OFFERS.has(reason ?? "");
 
-export function withoutOffers(next: NextActionResult): NextActionResult {
-  return isOffer(next.action?.reason) ? { action: null, chips: [], placement: "none" } : { ...next, chips: [] };
+/** Une proposition laisse sa place à la page utile, ou à rien sous un incident. */
+export function withoutOffers(next: NextActionResult, instead: AlmaAction | null = null): NextActionResult {
+  if (next.action && !isOffer(next.action.reason)) return { ...next, chips: [] };
+  return { action: instead, chips: [], placement: instead ? "after" : "none" };
 }
+
+export const CONTACT_ACTION: AlmaAction = { label: "Écrire à Jérémie et Elisa", path: "/contact", reason: "page_contact" };
+export const PRICE_ACTION: AlmaAction = { label: "Voir la page Tarifs", path: "/tarifs", reason: "page_tarifs" };
 
 export const DELICATE_DIRECTIVE = "MOMENT DÉLICAT : la personne a un problème, une déception ou une peine. Occupe-toi de cela, et de rien d'autre. Ne propose aucune garde, sortie, coup de main, projet ni candidature, même en dernière phrase.";
