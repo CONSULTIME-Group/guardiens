@@ -102,10 +102,10 @@ const SortieCreate = () => {
     setDraft((d) => ({ ...d, city: d.city || capitalizeFirstName(profile.city) || "", postalCode: d.postalCode || profile.postal_code || "" }));
   }, [profile]);
 
-  // Lot ALM6 : sortie préparée par Alma, relue ici avant publication.
+  // Lots ALM6 et ALM11 : sortie préparée par Alma (membre, ou visiteur sur /commencer), relue ici avant publication.
   const via = readPublishVia(searchParams);
   useEffect(() => {
-    if (sourceSlug || via !== "alma") return;
+    if (sourceSlug || (via !== "alma" && via !== "accueil")) return;
     const ready = readOutingPrefill(searchParams);
     setDraft((d) => ({ ...d, ...ready, reserved: Math.min(d.reserved, (ready.capacity ?? d.capacity) - 1) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
