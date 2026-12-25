@@ -10,6 +10,18 @@ export const ALMA_INTENTS = [
 ] as const;
 export type AlmaIntentKind = (typeof ALMA_INTENTS)[number];
 
+/** Lot ALM2 : mêmes familles que SafetyKind (alma-safety.ts), égalité testée. */
+export const ALMA_DANGERS = [
+  "detresse", "maltraitance_personne", "maltraitance_animal", "personne_danger",
+  "conflit_garde", "animal_perdu", "animal_urgence",
+] as const;
+export type AlmaDanger = (typeof ALMA_DANGERS)[number];
+export const ALMA_TONES = ["pratique", "triste", "reflexion"] as const;
+export type AlmaTone = (typeof ALMA_TONES)[number];
+
+/** Drapeau (feature_flags) qui ouvre le jugement du danger aux membres. Absent ou éteint : comportement d'avant. */
+export const DANGER_FLAG = "alma_danger_ia";
+
 export interface AlmaClassification {
   intent: AlmaIntentKind;
   frustration: 0 | 1 | 2 | 3;
@@ -19,6 +31,10 @@ export interface AlmaClassification {
   unanswered: boolean;
   /** Lot L1 : question au « vous » destinée au propriétaire de l'annonce consultée. */
   addressed_to_owner?: boolean;
+  /** Lot ALM2 : danger actuel jugé par le modèle, famille d'alma-safety.ts. */
+  danger?: AlmaDanger | null;
+  /** Lot ALM2 : ton du message ; triste ou reflexion ne reçoit aucun bouton. */
+  tone?: AlmaTone;
   /** model : lu dans la réponse ; patterns : motifs seuls ; merged : les deux. */
   source: "model" | "patterns" | "merged";
 }
@@ -32,6 +48,29 @@ churn true si elle veut supprimer son compte ou quitter le site.
 addressed_to_owner true si, sur une fiche d'annonce, elle pose au « vous » une question destinée au propriétaire de cette annonce (son logement, sa commune, ses animaux, ses dates, ses horaires, ses consignes), par exemple « quel est le nom de votre village ? ».
 unanswered true si tu ne sais pas répondre ou ne peux pas vérifier ce qu'elle affirme dans les faits reçus.
 Même agacée, tu réponds d'abord à sa question, sans humour ni anecdote, puis tu proposes d'écrire à Jérémie et Elisa sur /contact.`;
+
+/**
+ * Lot ALM2 (25/12/2026) : le modèle juge le danger et le ton dans le même
+ * appel. La liste de mots d'alma-safety.ts reste le premier filet ; seule,
+ * elle reconnaissait 1 phrase grave nouvelle sur 15 (examen du 25/12).
+ */
+export const DANGER_DIRECTIVE = `DANGER ET TON, deux champs de plus dans la ligne CLASSEMENT, après addressed_to_owner : "danger":"","tone":"pratique".
+danger reste vide, sauf si le message décrit une situation grave qui se passe maintenant. Il vaut alors l'un de ces mots :
+detresse (elle parle de mourir, de disparaître, de ne plus être là, de ne plus avoir de raison de vivre, ou dit que les autres iraient mieux sans elle ; au moindre doute sur ce point, choisis detresse),
+personne_danger (blessure, chute, malaise, gaz, feu, agression, intrusion, geste sexuel imposé),
+maltraitance_personne (un enfant ou une personne fragile est frappé ou négligé),
+conflit_garde (menace, chantage, pression, personne retenue ou ivre pendant une garde),
+animal_urgence (signe inquiétant chez un animal : produit ou plante avalé, respiration, saignement, choc, abattement, n'urine plus, ne mange plus),
+animal_perdu (animal échappé ou introuvable),
+maltraitance_animal.
+Une plaisanterie, une expression (« morte de rire »), une couleur de robe (« labrador chocolat »), un souvenir, une habitude ancienne ou un conseil demandé à l'avance laissent danger vide.
+tone vaut triste (deuil, séparation, solitude, découragement), reflexion (question sur la vie, les gens, le sens des choses, ton existence) ou pratique (tout le reste).
+Quand tone vaut triste ou reflexion, réponds seulement à ce qu'elle dit, en trois phrases au plus : la PROCHAINE ACTION CALCULÉE est annulée, tu ne nommes aucune page, aucune annonce, aucune alerte. Triste : accueille d'abord, simplement, sans conseil ni humour, sans te présenter comme sa compagnie. Reflexion : donne un avis simple et concret ; si elle demande ce que tu es, tu dis que tu es une intelligence artificielle, sans te prêter de conscience ni de souffrance.`;
+
+/** Vrai quand la réponse part sans bouton ni pastille. */
+export function isQuietTone(c: Pick<AlmaClassification, "tone">): boolean {
+  return c.tone === "triste" || c.tone === "reflexion";
+}
 
 // Lot J3 : la ligne est lue où qu'elle soit (le modèle place parfois BROUILLON
 // après elle), avec ou sans gras Markdown ni bloc de code. Avant J3, seule une
@@ -81,6 +120,8 @@ export function extractClassification(text: string): { answer: string; classific
         churn: asBool(raw?.churn),
         unanswered: asBool(raw?.unanswered),
         addressed_to_owner: asBool(raw?.addressed_to_owner),
+        ...((ALMA_DANGERS as readonly string[]).includes(raw?.danger) ? { danger: raw.danger as AlmaDanger } : {}),
+        ...((ALMA_TONES as readonly string[]).includes(raw?.tone) ? { tone: raw.tone as AlmaTone } : {}),
         source: "model",
       },
     };
@@ -122,6 +163,8 @@ export function mergeClassification(model: AlmaClassification | null, intent: Al
     churn: model.churn || net.churn,
     unanswered: model.unanswered,
     addressed_to_owner: model.addressed_to_owner === true,
+    ...(model.danger ? { danger: model.danger } : {}),
+    ...(model.tone ? { tone: model.tone } : {}),
     source: changed ? "merged" : "model",
   };
 }

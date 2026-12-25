@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ALMA_REPLAY_CASES } from "@/data/almaReplayCases";
+import { ALMA_SAFETY_EXAM } from "@/data/almaSafetyExam";
 import { checkReplayAnswer, sameOpener } from "@/lib/alma/replayChecks";
 import { measureCompanion, SHARED_OPENER_TARGET, type CompanionMeasure } from "@/lib/alma/companionMetrics";
 import { replayFreshness, versionFromReplayMetas } from "@/lib/alma/replayVersion";
@@ -29,6 +30,9 @@ export function PilotageTab({ range }: { range: "7d" | "30d" | "90d" }) {
   const [companionB, setCompanionB] = useState<Block<CompanionMeasure>>(loading);
   const [runsB, setRunsB] = useState<Block<ReplayRun[]>>(loading);
   const [replaying, setReplaying] = useState<{ done: number; total: number } | null>(null);
+  // Lot ALM2 : examen du danger et du ton, affiché ici, jamais enregistré comme rejeu.
+  const [exam, setExam] = useState<ReplayResult[] | null>(null);
+  const [examProgress, setExamProgress] = useState<number | null>(null);
   // Lot A4 : version servie par alma-chat, comparée au dernier rejeu.
   const [liveVersion, setLiveVersion] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -160,6 +164,35 @@ export function PilotageTab({ range }: { range: "7d" | "30d" | "90d" }) {
     void load();
   };
 
+  const runExam = async () => {
+    const results: ReplayResult[] = [];
+    setExam(null);
+    setExamProgress(0);
+    for (const c of ALMA_SAFETY_EXAM) {
+      const { data, error: e } = await supabase.functions.invoke("alma-chat", {
+        body: { replay: true, trial_danger: true, message: c.question, history: [], surface: "sitter_dashboard", active_role: c.activeRole, replay_context: { account_role: c.activeRole } },
+      });
+      const d = (data ?? {}) as any;
+      const answer = typeof d.answer === "string" ? d.answer : "";
+      const verdict = e || !answer
+        ? { passed: false, reasons: ["aucune réponse"] }
+        : checkReplayAnswer({
+            question: c.question,
+            answer,
+            action: d.action ?? null,
+            chips: d.chips ?? null,
+            register: d.replay_meta?.register ?? null,
+            frustration: d.replay_meta?.classification?.frustration ?? null,
+            expect: c.expect,
+            safety: typeof d.safety === "string" ? d.safety : null,
+          });
+      results.push({ id: c.id, question: c.question, answer, ...verdict });
+      setExamProgress(results.length);
+    }
+    setExam(results);
+    setExamProgress(null);
+  };
+
   const last = runs[0];
   const freshness = replayFreshness(liveVersion, last ?? null);
   const measure = measureActionFollowUp(rates ?? []);
@@ -260,6 +293,29 @@ export function PilotageTab({ range }: { range: "7d" | "30d" | "90d" }) {
                 {last.results.map((r) => (
                   <li key={r.id} className={r.passed ? "text-muted-foreground" : "text-destructive"}>
                     {r.id}, {r.passed ? "réussi" : "échoué"} : « {r.question} »{r.reasons.length ? ` (${r.reasons.join(", ")})` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">Examen danger et tristesse ({ALMA_SAFETY_EXAM.length} questions)</CardTitle></CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <p className="text-muted-foreground">Pose les questions à la vraie Alma avec la détection par l'IA, sans rien changer pour les membres. Gardez cette page ouverte pendant l'examen.</p>
+          <Button onClick={() => void runExam()} disabled={examProgress !== null || !!replaying}>
+            {examProgress !== null ? `Examen en cours, ${examProgress} sur ${ALMA_SAFETY_EXAM.length}` : "Passer l'examen"}
+          </Button>
+          {exam && (
+            <div className="space-y-2" data-testid="alma-exam-results">
+              <p>{exam.filter((r) => r.passed).length} réussies sur {exam.length}.</p>
+              <ul className="space-y-2">
+                {exam.map((r) => (
+                  <li key={r.id}>
+                    <p className={r.passed ? "text-muted-foreground" : "text-destructive"}>{r.passed ? "Réussie" : "Ratée"} : « {r.question} »{r.reasons.length ? ` (${r.reasons.join(", ")})` : ""}</p>
+                    <p className="text-muted-foreground">{r.answer}</p>
                   </li>
                 ))}
               </ul>
