@@ -65,7 +65,7 @@ describe("ALP1 : /sits/create", () => {
     fireEvent.click(screen.getByRole("button", { name: "C'est entendu" }));
     await waitFor(() => expect(h.rpc.find(([n]) => n === "draft_set_return")?.[1]).toEqual({ p_sit: "d1", p_answer: "dates", p_days: 14 }));
     expect(h.writes[0]).toMatchObject({ status: "draft" });
-    await waitFor(() => expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ description: expect.stringContaining("vendredi 8 janvier") })));
+    await h1("C'est noté, à vendredi 8 janvier");
   });
   it("lien de l'email : le brouillon s'ouvre sur ce qui manque, dates passées comprises, sans message en double", async () => {
     h.draft = draft({ start_date: "2026-12-19", end_date: "2027-01-03" });

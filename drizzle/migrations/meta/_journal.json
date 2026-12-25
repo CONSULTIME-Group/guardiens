@@ -1296,6 +1296,13 @@
       "when": 1798112664247,
       "tag": "0184_rgpd4_preuve_un_an",
       "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1798220964772,
+      "tag": "0185_alp1_alma_publie",
+      "breakpoints": true
     }
   ]
 }
