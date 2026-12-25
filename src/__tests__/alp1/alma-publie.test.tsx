@@ -23,9 +23,9 @@ describe("ALP1 : l'ordre des questions", () => {
     expect([b("photo", "dates"), b("date-past"), b("photo"), b(), b("title")].map(nextAlmaStep)).toEqual(["dates", "dates", "photo", "relire", "relire"]);
     expect([b("photo", "dates"), b("photo"), b(), b("title")].map((x) => almaStatus("dates", x))).toEqual(["Encore deux choses", "Encore une chose", "Tout est prêt", "Encore un détail"]);
   });
-  it("un brouillon repris s'ouvre avec elle quand il ne manque que des dates ou une photo", () => {
-    expect([b("dates", "photo"), b("date-past"), b("photo")].every(almaResumes)).toBe(true);
-    expect([b(), b("dates", "desc-reason"), b("city")].some(almaResumes)).toBe(false);
+  it("un brouillon repris s'ouvre avec elle quand il ne manque que des dates ou une photo, ou quand tout est prêt", () => {
+    expect([b("dates", "photo"), b("date-past"), b("photo"), b()].every(almaResumes)).toBe(true);
+    expect([b("dates", "desc-reason"), b("city")].some(almaResumes)).toBe(false);
   });
   it("le jour du retour, à l'heure de Paris, et jamais après le départ pour une photo", () => {
     expect(returnDay(14, "2026-12-25")).toBe("vendredi 8 janvier");
@@ -73,7 +73,7 @@ describe("ALP1 : le parcours", () => {
   it("dates, photo, relecture, puis le membre publie lui-même", () => {
     onPublish.mockClear();
     render(<Screen />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Quand partez-vous ?");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Quand partez-vous\u00a0?");
     expect((screen.getByRole("button", { name: "Garder ces dates" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Mois précédent" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "jeudi 24 décembre 2026" }) as HTMLButtonElement).disabled).toBe(true);
@@ -83,7 +83,7 @@ describe("ALP1 : le parcours", () => {
     day("dimanche 21 février 2027");
     expect(screen.getByTestId("alma-range").textContent).toBe("Du 13 au 21 février 2027");
     tap("Garder ces dates");
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Et une photo de chez vous ?");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Et une photo de chez vous\u00a0?");
     fireEvent.change(screen.getByLabelText("Prendre une photo"), { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Relisez, puis publiez");
     expect(onPublish).not.toHaveBeenCalled();
@@ -120,7 +120,7 @@ describe("ALP1 : le parcours", () => {
   it("dates passées : elle propose de nouvelles dates, ou la fin des rappels", async () => {
     const alma = extras({ pastDates: { start: "2026-12-19", end: "2027-01-03" } });
     render(<Screen alma={alma} photo="https://x/p.jpg" />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Partez-vous une autre fois ?");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Partez-vous une autre fois\u00a0?");
     expect(document.body.textContent).toContain("du 19 décembre 2026 au 3 janvier 2027");
     tap("J'ai trouvé une solution");
     await screen.findByText("Tant mieux, bon voyage");

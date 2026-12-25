@@ -199,7 +199,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
           {step === "dates" && (
             <>
               <div className="flex flex-col gap-2">
-                <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{p.pastDates ? "Partez-vous une autre fois ?" : "Quand partez-vous ?"}</h1>
+                <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{p.pastDates ? "Partez-vous une autre fois\u00a0?" : "Quand partez-vous\u00a0?"}</h1>
                 <p className={LEAD}>
                   {p.pastDates
                     ? `Vos dates étaient ${formatDateRangeFr(p.pastDates.start, p.pastDates.end)}. Votre texte est toujours prêt : choisissez les nouvelles.`
@@ -222,7 +222,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
           {step === "photo" && (
             <>
               <div className="flex flex-col gap-2">
-                <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>Et une photo de chez vous ?</h1>
+                <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{"Et une photo de chez vous\u00a0?"}</h1>
                 <p className={LEAD}>Prise maintenant au téléphone, elle convient très bien : le salon, le jardin, la pièce que vous préférez.</p>
               </div>
               <img src={arrivee} alt="" width={290} height={270} className="mx-auto h-[250px] w-[290px] object-contain md:h-[200px]" />
@@ -268,7 +268,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
           {step === "plus_tard" && !noted && (
             <>
               <div className="flex flex-col gap-2">
-                <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{about === "photo" ? "Quand aurez-vous une photo ?" : "Quand pensez-vous les connaître ?"}</h1>
+                <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{about === "photo" ? "Quand aurez-vous une photo\u00a0?" : "Quand pensez-vous les connaître\u00a0?"}</h1>
                 <p className={LEAD}>Votre annonce est gardée dans vos brouillons.</p>
               </div>
               <div role="radiogroup" aria-label="Quand revenir vers vous" className="flex flex-col gap-[10px]">
