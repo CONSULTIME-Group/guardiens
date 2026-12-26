@@ -19,6 +19,10 @@ import { uploadFailureMetadata, type UploadFailureStage } from "@/lib/uploadFail
 import { findUnknownPlaceholders, KNOWN_PLACEHOLDERS } from "@/lib/contentPlaceholders";
 import { ARTICLE_LINKS_MIN, articleLinkProblem, cleanArticleLinks, readArticleLinks, type ArticleLink } from "@/lib/admin/articleLinks";
 
+// Les notes internes (admin_notes) se lisent par le serveur seulement (lot ART6).
+const EDITOR_ARTICLE_COLUMNS =
+  "title, slug, category, cover_image_url, excerpt, content, author_name, related_breed, related_city, meta_title, meta_description, hero_image_alt, internal_links, published, published_at";
+
 const ArticleEditor = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -50,7 +54,7 @@ const ArticleEditor = () => {
 
   useEffect(() => {
     if (!isNew && id) {
-      supabase.from("articles").select("*").eq("id", id).single().then(({ data }) => {
+      supabase.from("articles").select(EDITOR_ARTICLE_COLUMNS).eq("id", id).single().then(({ data }) => {
         if (data) setForm({
           title: data.title || "",
           slug: data.slug || "",

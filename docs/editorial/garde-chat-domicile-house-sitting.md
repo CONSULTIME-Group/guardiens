@@ -1,105 +1,131 @@
 ---
 slug: garde-chat-domicile-house-sitting
 canonical_url: https://guardiens.fr/actualites/garde-chat-domicile-house-sitting
-title: "Garde de chat à domicile : visites ou gardien sur place ?"
-meta_title: "Garde de chat à domicile : faire garder son chat chez soi"
-meta_description: "Garde de chat à domicile : choisissez entre visites et gardien sur place selon ses besoins. Préparez les repas, les accès, les soins et un relais."
-excerpt: "Votre chat reste chez lui pendant votre absence : comparez les visites et le séjour d’un gardien, puis préparez ses habitudes, les accès et les contacts utiles."
+title: "Comment faire garder son chat pendant les vacances ?"
+meta_title: "Faire garder son chat en vacances : prix, choix"
+meta_description: "Faire garder son chat pendant les vacances : visites, gardien chez vous ou pension. Prix relevés, nombre de passages par jour et consignes à laisser."
+excerpt: "Visites, gardien chez vous ou pension : comparez les solutions et les prix, puis préparez les consignes pour partir tranquille."
 hero_image_alt: "Un chat roux couché sur une couverture au bord d’une fenêtre ouverte, devant une balustrade fleurie."
 ---
 
-# Garde de chat à domicile : visites ou gardien sur place ?
+# Comment faire garder son chat pendant les vacances ?
 
-**La garde de chat à domicile permet à votre chat de rester chez lui pendant votre absence, avec une personne qui vient le voir ou qui séjourne sur place.** Le choix dépend de ses besoins : repas, eau, litière, interactions, soins éventuels et temps sans présence. Rester dans son environnement peut préserver ses repères ; cela ne remplace pas une organisation adaptée.
+**Pour faire garder votre chat pendant les vacances, vous avez trois solutions : des visites chez vous, un gardien qui habite votre logement, ou une pension.** Le chat reste de préférence dans son environnement, avec au moins deux passages par jour ou une personne sur place, et la pension convient aux chats à l'aise avec les inconnus.
 
-Sur Guardiens, vous pouvez accueillir un gardien chez vous pour s’occuper de votre chat selon les tâches convenues, en échange de l’hébergement et sans rémunération. **La plateforme est actuellement 100 % gratuite pour les propriétaires et les gardiens.** Vous publiez votre besoin et échangez avec les personnes intéressées pour choisir la garde qui vous convient.
+Je suis Elisa, argentine et cofondatrice de Guardiens avec mon mari Jérémie. Nous avons gardé des maisons et des animaux pendant cinq ans avant de créer la plateforme. Le chat est l'animal le plus présent chez les propriétaires inscrits, devant le chien (relevé du 26 décembre 2026).
 
-Je suis Elisa, argentine et cofondatrice de Guardiens avec mon mari Jérémie. Nous avons gardé des maisons et des animaux pendant cinq ans avant de créer la plateforme. Notre envie est de développer un réseau de confiance, avec des échanges clairs sur les habitudes de chaque animal.
+## La garde d'un chat pendant les vacances en bref
 
-**Dans ce guide :** [visites ou séjour](#solutions) · [fréquence et présence](#presence) · [choisir la personne](#choisir) · [préparer la garde](#preparer) · [imprévus](#imprevus) · [gratuité et fonctionnement](#guardiens) · [questions fréquentes](#faq).
+| Solution | Où vit le chat | Exemple de prix | Pour quel chat |
+| --- | --- | --- | --- |
+| Visites à domicile | Chez vous | 18 € en semaine, 23 € les week-ends et jours fériés (Lyon) | Un chat autonome, pour une absence courte |
+| Gardien qui habite chez vous | Chez vous | Gratuit avec Guardiens, le gardien est hébergé | Un chat sociable ou anxieux, plusieurs chats, une absence longue |
+| Pension pour chats | Ailleurs | 16 à 20 € par jour | Un chat à l'aise avec les lieux et les personnes inconnus |
+| Un proche | Chez vous ou chez lui | Selon votre arrangement | Un chat qui connaît déjà la personne |
 
-## <a id="solutions"></a>Visites, gardien à domicile ou pension : que choisir ?
+*Prix affichés par trois professionnels, relevés en octobre et décembre 2026. Le détail figure plus bas.*
 
-| Formule | Ce qu’elle permet | Point à vérifier |
+**Dans ce guide :** [quelle solution choisir](#solutions) · [combien de passages](#presence) · [les prix](#prix) · [choisir la personne](#choisir) · [les consignes](#preparer) · [les imprévus](#imprevus) · [avec Guardiens](#guardiens) · [questions fréquentes](#faq).
+
+## <a id="solutions"></a>Garde de chat à domicile ou pension : que choisir ?
+
+L'association britannique Cats Protection conseille de laisser le chat à la maison, la solution la moins stressante, surtout pour un chat casanier ou nerveux ([conseils pour les vacances, en anglais](https://www.cats.org.uk/help-and-advice/caring-for-your-cat/home-and-environment/going-on-holiday)). Il garde ses odeurs, ses cachettes et ses horaires.
+
+- **Des visites à domicile** : une personne passe nourrir votre chat, changer l'eau, nettoyer la litière et jouer avec lui. Entre deux passages, il est seul.
+- **Un gardien qui habite chez vous** : votre chat a de la compagnie le soir et la nuit, et votre maison reste habitée. Le gardien s'occupe aussi du courrier et des plantes, selon ce que vous convenez.
+- **Une pension** : votre chat change de lieu. Visitez-la avant de réserver, et demandez comment les chats sont séparés les uns des autres.
+
+En France, une pension doit offrir au moins 2 m² par chat, avec des plateformes à différents niveaux, et signer un contrat pour chaque garde ([arrêté du 19 juin 2025, articles 15 et 27](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000051832274)). Vous pouvez demander à voir ces deux points.
+
+Vous avez aussi un chien ? Ses sorties demandent une autre organisation : notre [guide pour faire garder son chien](/actualites/garde-chien-faire-garder-son-chien) aide à coordonner les deux.
+
+## <a id="presence"></a>Combien de passages par jour prévoir pour un chat ?
+
+**Au moins deux passages par jour**, selon Cats Protection. Un très jeune chat, un chat âgé ou un chat malade peut avoir besoin de visites plus fréquentes : votre vétérinaire vous donne le rythme adapté.
+
+Un passage utile prend le temps de regarder le chat : a-t-il mangé, bu, utilisé sa litière, se comporte-t-il comme d'habitude ? Convenez de la durée, des horaires et des nouvelles à vous envoyer.
+
+Un distributeur de croquettes, une fontaine ou une caméra sont des aides. La santé de votre chat demande une personne qui passe et qui sait qui appeler.
+
+Avec un gardien sur place, parlez de ses horaires. Il dort chez vous et peut aussi sortir ou travailler à l'extérieur dans la journée.
+
+## <a id="prix"></a>Combien coûte la garde d'un chat pendant les vacances ?
+
+Les prix varient selon la ville, la saison et le nombre de chats. Voici trois tarifs affichés par des professionnels :
+
+| Professionnel | Tarif affiché | À faire préciser |
 | --- | --- | --- |
-| Visites à domicile | Une personne vient assurer les soins et les interactions convenus. | La fréquence, la durée des passages et les intervalles sans personne. |
-| Gardien qui séjourne chez vous | Le chat garde son environnement avec une personne qui y habite temporairement. | Ses horaires, ses absences et la capacité à suivre les habitudes du chat. |
-| Accueil hors du domicile ou pension | Le chat est pris en charge dans un autre lieu. | Son adaptation, les conditions d’hébergement et les soins proposés. |
+| [Pauline Lesne, visites à Lyon](https://zootherapie-lyon.fr/dishes/visite-pour-chat/) | 18 € en semaine, 23 € les week-ends et jours fériés | La durée et le nombre de passages compris |
+| [Pension féline du Val de Vergy](http://www.valdevergy.fr/pages/tarifs.html) | 16 € par jour, 24 € pour deux chats dans le même box | 1,50 € par jour de chauffage en hiver, jour d'entrée facturé |
+| [La Maison d'Hôtes des Chats, à Mionnay (Ain)](https://www.lamaisondhotesdeschats.fr/tarifs) | 20 € par jour, 35 € pour deux chats (formule Essentielle) | Les options et les vaccins demandés |
 
-Un chat habitué à son environnement peut bénéficier d’une garde chez lui, notamment s’il supporte mal les changements. D’autres chats peuvent être accueillis ailleurs dans de bonnes conditions. Comparez les possibilités à partir de votre chat et de la prise en charge réelle, sans écarter une pension par principe.
+*Tarif des visites consulté le 17 octobre 2026, pensions consultées le 26 décembre 2026.*
 
-Si vous avez aussi un chien, ses sorties et sa tolérance à la solitude demandent une organisation distincte. Notre [guide des solutions de garde de chien](/actualites/garde-chien-faire-garder-son-chien) vous aide à coordonner les deux besoins.
+**Un exemple pour sept jours et un chat :** de 112 à 140 € dans ces deux pensions, hors supplément, et 136 € au tarif des visites affiché (cinq jours en semaine et un week-end). Avec un gardien Guardiens, la garde elle-même est gratuite : vous fournissez la nourriture et la litière, comme d'habitude.
 
-## <a id="presence"></a>Combien de visites et quel temps de présence prévoir ?
+Une personne qui garde des chats contre rémunération doit justifier de connaissances sur l'animal, par une formation ou un diplôme reconnu ([Bpifrance Création](https://bpifrance-creation.fr/activites-reglementees/garde-chiens-chats)). Demandez son attestation avant de réserver.
 
-Pour des vacances avec visites à domicile, [Cats Protection recommande au moins deux passages par jour](https://www.cats.org.uk/help-and-advice/caring-for-your-cat/home-and-environment/going-on-holiday). L’association précise que les très jeunes chats, les chats âgés ou ceux ayant certains problèmes de santé peuvent avoir besoin de visites plus fréquentes. Ce repère ne remplace pas un avis vétérinaire lorsque votre chat a des besoins particuliers.
+## <a id="choisir"></a>Comment choisir la personne qui garde votre chat ?
 
-Un passage doit permettre de vérifier comment va le chat, renouveler l’eau, donner son alimentation, s’occuper de la litière et proposer les interactions qu’il accepte. Convenez du temps nécessaire et des nouvelles à donner. Remplir une gamelle à la porte ne permet pas toujours d’observer son état.
+Racontez votre chat tel qu'il est : ses cachettes, ses jeux, sa façon de demander ou de refuser une caresse. Un chat discret a besoin de temps, et un bon gardien le laisse venir à lui.
 
-**Un distributeur, une fontaine ou une caméra ne remplace pas une personne responsable de ses soins pendant vos vacances.** Préparez aussi une solution si un équipement tombe en panne ou si le chat ne se présente pas comme d’habitude.
+Posez trois questions simples :
 
-Si un gardien séjourne chez vous, parlez de ses sorties et de ses horaires. Dormir dans le logement ne signifie pas y rester toute la journée. Pour un chat très demandeur de compagnie ou dont les soins sont contraignants, vérifiez explicitement que l’organisation est compatible.
+1. Comment se passe une journée de garde avec un chat ?
+2. Que regardez-vous pour savoir s'il va bien ?
+3. Avez-vous déjà gardé un chat craintif, ou donné un traitement ?
 
-## <a id="choisir"></a>Comment choisir quelqu’un pour votre chat ?
+Lisez le profil et les avis. L'écusson « Identité vérifiée » indique que la pièce d'identité a été contrôlée, et l'échange vous renseigne sur le reste. Une rencontre avant la garde est possible si vous le souhaitez tous les deux, et un appel vidéo suffit souvent. Notre guide pour [choisir un gardien](/actualites/choisir-gardien-bons-criteres) détaille les critères.
 
-Expliquez son comportement avec une personne nouvelle, ses cachettes, ses jeux et sa manière de demander ou de refuser le contact. Un chat discret peut avoir besoin de temps ; le gardien n’a pas à le forcer à sortir ou à se laisser porter.
+Chaque race a ses habitudes : lisez les fiches du [bengal](/races/cat-bengal), du [maine coon](/races/cat-maine-coon), du [persan](/races/cat-persan) et du [siamois](/races/cat-siamois). Votre propre observation reste le meilleur repère.
 
-Les guides du [bengal](/actualites/bengal-guide-race), du [maine coon](/actualites/maine-coon-guide-race), du [persan](/actualites/persan-guide-race) et du [siamois](/actualites/siamois-guide-race) proposent des points à décrire pour préparer la garde. Ils complètent vos observations : la race seule ne détermine ni le besoin de présence ni les soins de votre chat.
+## <a id="preparer"></a>Quelles consignes laisser pour la garde de votre chat ?
 
-Demandez à la personne comment elle organise une journée de garde, ce qu’elle observe chez un chat et quelles expériences correspondent à votre besoin. Pour des soins prescrits, vérifiez qu’elle sait les réaliser et qu’elle peut respecter les horaires. Si ce n’est pas le cas, cherchez une prise en charge adaptée avec votre vétérinaire.
+Une page suffit, posée dans la cuisine et envoyée par message :
 
-Consultez le profil et les avis lorsqu’ils existent, puis échangez sur les points concrets. Un badge de vérification d’identité ne garantit pas les compétences ou la qualité de la garde. Une rencontre est possible **si vous le souhaitez tous les deux**, sans être obligatoire sur Guardiens. Le guide pour [choisir un gardien](/actualites/choisir-gardien-bons-criteres) complète ces critères.
+- **Repas et eau** : quantités, horaires, emplacement des réserves. Avec plusieurs chats, précisez qui mange quoi.
+- **Litière** : emplacement, rythme de nettoyage, sacs et réserves.
+- **Portes et fenêtres** : pièces autorisées, balcon, chatière, sorties habituelles.
+- **Jeux et cachettes** : jouets préférés, endroits où il se cache. Rangez les jouets à ficelle.
+- **Santé** : vétérinaire, clinique de garde, caisse de transport, carnet de santé, ordonnance s'il y en a une.
 
-## <a id="preparer"></a>Les consignes à laisser pour une garde de chat à domicile
+**Un exemple à adapter :** « Notre chatte se cache à l'arrivée d'une personne nouvelle, elle sort seule au bout d'une heure. Elle mange dans la cuisine, matin et soir. Sa litière est dans la buanderie. Les fenêtres du balcon restent fermées. Une photo par jour nous fait plaisir. »
 
-Préparez une fiche courte et accessible, en distinguant les habitudes du chat des tâches de la maison. Vous pouvez utiliser le guide de la maison et vous appuyer sur notre [liste de préparation avant une garde](/actualites/preparer-maison-avant-garde).
+Testez les clés avec la personne, et laissez un double à quelqu'un de confiance. Notre [liste pour préparer la maison avant une garde](/actualites/preparer-maison-avant-garde) complète ces points.
 
-- **Alimentation et eau :** quantités habituelles, horaires, emplacement des réserves, régime particulier et fonctionnement des équipements. Avec plusieurs chats, précisez qui mange quoi et comment séparer les repas si nécessaire.
-- **Litière :** emplacement, entretien, réserves et évacuation des déchets. Signalez les habitudes qui permettent de remarquer un changement.
-- **Accès :** pièces autorisées, portes, fenêtres, balcon et chatière. Convenez des sorties éventuelles et de la manière de les gérer ; n’improvisez pas une nouvelle liberté d’accès pendant votre absence.
-- **Contacts et jeux :** cachettes connues, jeux utilisables, contacts acceptés et interactions avec les autres animaux. Rangez les objets et jouets qui ne doivent pas rester accessibles sans surveillance.
-- **Santé :** coordonnées du vétérinaire et du service de garde identifié, documents utiles, caisse de transport accessible et consignes prescrites s’il y a un traitement.
+## <a id="imprevus"></a>Que faire si le chat ne mange plus ou se cache ?
 
-Vérifiez les accès avec la personne : clés, serrure, fermeture des fenêtres et portes, puis solution convenue si elle ne peut pas entrer. Les coordonnées et codes d’accès se transmettent en privé, sans les publier dans l’annonce.
+Dites au gardien ce qui est habituel pour votre chat. S'il cesse de manger, semble abattu ou change nettement de comportement, le gardien appelle tout de suite un vétérinaire, même s'il ne vous joint pas.
 
-**Exemple fictif à adapter :** « Notre chatte se cache souvent à l’arrivée d’une personne nouvelle. Elle mange dans la cuisine et dispose d’une litière dans la buanderie. Nous souhaitons des nouvelles selon la fréquence convenue et que l’on nous signale tout changement. Les fenêtres donnant sur le balcon doivent rester fermées. » Ajoutez vos horaires et vos consignes réelles avant de partager ce texte.
+Avant de partir, fixez trois choses : qui appeler, comment transporter le chat, et comment les frais vétérinaires se règlent. Prévoyez aussi une personne relais qui a donné son accord, pour un retour retardé ou un empêchement. Pour trois semaines ou un mois, lisez notre guide sur les [absences de deux semaines ou plus](/actualites/vacances-longues-garde-animal-2-semaines).
 
-## <a id="imprevus"></a>Que prévoir si quelque chose change pendant votre absence ?
+## <a id="guardiens"></a>Comment trouver un gardien pour votre chat avec Guardiens ?
 
-Dites ce qui est habituel pour votre chat et ce qui doit alerter le gardien. S’il ne mange plus, semble abattu ou présente un changement préoccupant, la personne doit demander rapidement conseil à un vétérinaire. Ne demandez pas d’attendre un délai fixe ni votre prochaine réponse pour solliciter cet avis.
+Vous publiez une annonce avec vos dates, votre chat et votre maison. Les gardiens à proximité, et ceux qui voyagent, vous écrivent. Vous échangez, puis vous choisissez. {{profils_gardien}} gardiens sont inscrits aujourd'hui.
 
-Convenez à l’avance des contacts, du transport et de l’organisation des frais vétérinaires si vous êtes injoignable. Pour un traitement ou une affection connue, préparez les consignes avec votre vétérinaire ; la garde ne remplace pas une prise en charge médicale.
+Le gardien habite chez vous pendant votre absence, sans rémunération, en échange du logement. Guardiens est gratuit. Avant le départ, prévenez votre assureur habitation de sa présence, comme l'indique la [fiche Service Public sur le home sitting](https://www.service-public.gouv.fr/particuliers/vosdroits/F21509).
 
-Prévoyez un relais qui a accepté d’intervenir si un passage devient impossible, si le gardien doit partir plus tôt ou si votre retour est retardé. Le fait de publier sur une plateforme ne garantit pas un remplacement immédiat. Pour plusieurs semaines, consultez aussi le guide de la [garde pendant une absence longue](/actualites/vacances-longues-garde-animal-2-semaines).
+Publiez dès que vos dates sont connues, surtout pour l'été et les fêtes. Notre guide pour [rédiger une annonce](/actualites/rediger-bonne-annonce-house-sitting) vous donne un modèle.
 
-## <a id="guardiens"></a>Organiser une garde avec Guardiens et comprendre la gratuité
+**[Publier une annonce pour faire garder mon chat](/inscription?role=owner&redirect=%2Fsits%2Fcreate)**
 
-Guardiens propose un séjour de garde dans votre logement : présentez vos dates, le cadre de vie, les besoins de votre chat et les tâches courantes à assurer. Notre guide pour [rédiger une annonce](/actualites/rediger-bonne-annonce-house-sitting) vous aide à préciser ces éléments. Les personnes intéressées peuvent échanger avec vous ; aucune candidature ni disponibilité n’est garantie.
-
-Avant de confirmer, convenez des horaires, des accès, des nouvelles et des dépenses. Vérifiez les garanties avec votre assureur et celles du gardien selon la situation. Après confirmation, un accord de garde est disponible sur la plateforme ; sa signature est facultative.
-
-**La plateforme est actuellement 100 % gratuite pour les deux rôles et le gardien est hébergé sans rémunération.** L’alimentation, la litière, les soins et les dépenses convenues restent à prévoir séparément. Si vous recherchez uniquement des visites sans hébergement, cherchez une organisation correspondant à ce besoin : ce guide distingue les formules sans présenter Guardiens comme une réservation de visites professionnelles.
-
-Notre priorité est de développer le réseau et d’améliorer le service grâce à vos retours. Une participation aux frais d’infrastructure pourra être envisagée **au plus tôt au second semestre 2027**, avec un préavis de 30 jours. Vous trouverez les conditions à jour sur la [page des tarifs](/tarifs).
-
-## <a id="faq"></a>Questions fréquentes sur la garde de chat à domicile
+## <a id="faq"></a>Questions fréquentes sur la garde de chat pendant les vacances
 
 :::faq
-### Vaut-il mieux faire garder son chat chez lui ou en pension ?
-Cela dépend du chat et des conditions de prise en charge. Rester chez lui peut préserver ses repères, notamment s’il est sensible aux changements. Une pension adaptée reste une possibilité. Comparez la présence, les soins, l’environnement et la capacité à répondre à ses besoins.
+### Combien de temps un chat peut-il rester seul pendant les vacances ?
+Prévoyez au moins deux passages par jour dès que vous partez, selon Cats Protection. Un jeune chat, un chat âgé ou malade a besoin de visites plus fréquentes.
 
-### Combien de visites par jour prévoir pendant les vacances ?
-Cats Protection recommande au moins deux passages par jour, avec des visites potentiellement plus fréquentes pour les très jeunes chats, les chats âgés ou certains problèmes de santé. Convenez aussi de la durée et du contenu des passages. Pour des besoins particuliers, préparez l’organisation avec votre vétérinaire.
+### Vaut-il mieux faire garder son chat à la maison ou en pension ?
+À la maison pour la plupart des chats : ils gardent leurs repères. La pension convient à un chat à l'aise avec les lieux et les personnes inconnus.
 
-### Peut-on laisser son chat seul avec un distributeur pendant un week-end ?
-Un distributeur ne permet pas de vérifier l’état du chat ni de réagir à un problème. Organisez la présence d’une personne responsable de ses soins pendant votre absence, avec des passages adaptés. La nourriture disponible ne remplace pas l’observation, l’eau renouvelée, la litière et les interactions nécessaires.
+### Comment faire garder son chat gratuitement ?
+Un proche peut passer chez vous, ou un gardien peut habiter votre logement pendant votre absence. Sur Guardiens, le gardien est hébergé sans rémunération, et l'inscription est gratuite.
 
-### Un gardien qui séjourne chez moi sera-t-il présent en permanence ?
-Non, l’hébergement ne signifie pas une présence permanente. Définissez ensemble les horaires, les absences possibles et les besoins de votre chat avant de confirmer. Si ses soins nécessitent une présence particulière, vérifiez que la personne peut réellement l’assurer.
+### Combien coûte la garde d'un chat pour une semaine ?
+De 112 à 140 € dans les deux pensions relevées en décembre 2026, pour un chat et sept jours. Les visites se paient au passage ou à la journée : demandez un devis à vos dates.
 
-### Comment faire garder un chat qui se cache devant les inconnus ?
-Décrivez ses habitudes, ses cachettes et les contacts qu’il accepte. La personne doit respecter son rythme et pouvoir vérifier qu’il va bien sans le forcer à interagir. Si sa discrétion empêche les soins nécessaires ou si son comportement change de façon préoccupante, demandez conseil à votre vétérinaire.
-
-### La garde de chat avec Guardiens est-elle gratuite ?
-La plateforme est actuellement 100 % gratuite pour les propriétaires et les gardiens. La formule consiste à héberger un gardien chez vous sans rémunération, avec les soins convenus pour votre chat. Nourriture, litière, soins vétérinaires et autres dépenses restent distincts. Les conditions à jour figurent sur la page des tarifs.
+### Comment faire garder un chat craintif ?
+Gardez-le chez lui, avec une seule et même personne si possible. Décrivez ses cachettes et laissez-le venir. Un appel vidéo ou une visite avant le départ aide le gardien à le connaître.
 :::
+
+*Sources relues le 26 décembre 2026 : Cats Protection, Légifrance, Bpifrance Création, Service Public.*
