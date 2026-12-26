@@ -12,7 +12,7 @@ Deno.test('ADM8 : seul un appel avec la clé de service est journalisé', () => 
   const req = (auth?: string) => new Request('https://x.test', { headers: auth ? { Authorization: auth } : {} })
   assertEquals(isServiceRoleCall(req('Bearer cle-de-test')), true)
   const payload = btoa(JSON.stringify({ role: 'service_role' })).replace(/=+$/, '')
-  assertEquals(isServiceRoleCall(req(`Bearer aaa.${payload}.bbb`)), true)
+  assertEquals(isServiceRoleCall(req(`Bearer aaa.${payload}.bbb`)), false)
   const user = btoa(JSON.stringify({ role: 'authenticated' })).replace(/=+$/, '')
   assertEquals(isServiceRoleCall(req(`Bearer aaa.${user}.bbb`)), false)
   assertEquals(isServiceRoleCall(req()), false)
