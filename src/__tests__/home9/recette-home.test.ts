@@ -48,7 +48,7 @@ describe("HOME9 : avis de la home", () => {
 
   it("la section des avis passe par ces deux fonctions", () => {
     const src = read("src/components/landing/LivedItSection.tsx");
-    expect(src).toContain("proofExcerpt(item.proof_text, HOME_REVIEW_MAX)");
+    expect(src).toContain("proofExcerpt(item.proof_text)");
     expect(src).toContain("displayName(item.first_name)");
     expect(src).toContain("displayName(item.city)");
   });
@@ -65,8 +65,10 @@ describe("HOME9 : manifeste, retour et liens", () => {
     expect(read("src/components/layout/BackButton.tsx")).toMatch(/PRIMARY_HUBS = \[\s*"\/",/);
   });
 
-  it("les liens de la vitrine et des usages font 44 px de haut", () => {
-    expect(read("src/components/landing/LiveListingsStrip.tsx")).toMatch(/to="\/annonces" className=\{`inline-flex min-h-11/);
-    expect(read("src/components/landing/HomeActivities.tsx")).toContain("inline-flex min-h-11 items-center ${HOME_LINK}");
+  it("les liens « Voir les … » de la vitrine font 44 px de haut", () => {
+    const src = read("src/components/landing/LiveListingsStrip.tsx");
+    const links = src.match(/className="[^"]*">Voir les (gardes|coups de main|sorties)</g) ?? [];
+    expect(links).toHaveLength(6);
+    for (const link of links) expect(link).toContain("min-h-11");
   });
 });

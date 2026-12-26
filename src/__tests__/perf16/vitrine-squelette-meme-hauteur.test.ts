@@ -4,25 +4,28 @@
  * 1,37 sur 8 vues) et « Comment ça marche » (0,55 sur 11 vues) glissaient quand la
  * vitrine « En ce moment » remplaçait son squelette, réduit à une barre de 32 px.
  * Le squelette garde désormais la structure et la hauteur de la vitrine chargée.
- * Lot HOME14 (26/12/2026) : la vitrine est la même section dans les deux états, seules les
- * trois photos sont remplacées par leurs réserves, aux mêmes classes de hauteur.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 const src = readFileSync("src/components/landing/LiveListingsStrip.tsx", "utf8");
+const skeleton = src.slice(src.indexOf("if (sitsLoading || loadingMissions || outingLoading) {"), src.indexOf("  return (\n    <section id=\"en-ce-moment\""));
 
 describe("perf 16, squelette de la vitrine de l'accueil", () => {
-  it("une seule section : titre, liens et phrases restent en place pendant la lecture", () => {
-    expect(src.match(/<section /g)).toHaveLength(1);
-    expect(src.match(/\{liveListingsTitle\(origin\)\}<\/h2>/g)).toHaveLength(1);
-    expect(src).toContain("aria-busy={loading}");
+  it("même section, mêmes marges verticales que la vitrine chargée", () => {
+    expect(skeleton).toContain('py-[52px] scroll-mt-24 md:py-16');
   });
 
-  it("une grande réserve et deux petites, mêmes classes que les photos", () => {
-    const skeleton = src.slice(src.indexOf('data-testid="live-listings-skeleton"') - 100, src.indexOf('data-testid="live-listings-list"'));
-    expect(skeleton).toContain("<SkeletonCard large />");
-    expect(skeleton.match(/<SkeletonCard \/>/g)).toHaveLength(2);
-    expect(src.match(/\$\{PHOTO\} \$\{PHOTO_SIZE\[large \? 0 : 1\]\}/g)).toHaveLength(3);
+  it("six cartes de réserve, ratio 4/3 et corps de 138 px comme la vitrine", () => {
+    expect(skeleton).toContain("[0, 1, 2, 3, 4, 5].map");
+    expect(skeleton).toContain("aspect-[4/3]");
+    expect(skeleton).toContain("h-[138px]");
+  });
+
+  it("titre, surtitre et liens réels dans le squelette (hauteur exacte, titre sur deux lignes sur téléphone)", () => {
+    expect(skeleton).toContain("{liveListingsTitle(origin)}</h2>");
+    expect(skeleton).toContain('className="mt-2 font-heading text-3xl font-semibold text-foreground md:text-5xl"');
+    expect(skeleton).toContain('to="/annonces"');
+    expect(skeleton).toContain('to="/petites-missions"');
   });
 });

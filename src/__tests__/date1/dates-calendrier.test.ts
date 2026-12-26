@@ -109,7 +109,7 @@ describe("les fonctions d'affichage lisent un jour du calendrier", () => {
     "src/components/sits/SitDateHistory.tsx", "src/components/sits/views/useSitDerived.ts", "src/components/sits/views/tabs/sitMeta.ts",
     "src/components/sits/views/SitDetailHeader.tsx", "src/components/sits/views/tabs/SitQuickFacts.tsx", "src/components/sits/views/tabs/SitHero.tsx",
     "src/components/search/SearchSitter.tsx", "src/components/missions/connected/MissionCard.tsx", "src/components/messages/ConversationHeader.tsx",
-    "src/components/favorites/SitCard.tsx", "src/pages/PublicSitterProfile.tsx", "src/lib/dashboardNextStep.ts",
+    "src/components/favorites/SitCard.tsx", "src/pages/PublicSitterProfile.tsx", "src/lib/dashboardNextStep.ts", "src/components/landing/LiveListingsStrip.tsx",
   ];
   it.each(FILES)("%s", (f) => {
     const src = readFileSync(f, "utf8");

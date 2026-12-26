@@ -12,6 +12,7 @@ import {
   dressingForDate,
   SEASON_ART,
   SEASON_DRESSING_LIVE,
+  SEASON_GREETINGS,
   seasonalGardesArt,
 } from "@/lib/seasonDressing";
 import { HERO_SEASON_SCENES, heroSeasonPhoto, heroSeasonVideo } from "@/lib/heroSeasonScenes";
@@ -131,5 +132,8 @@ describe("fichiers et règles", () => {
     const css = readFileSync(resolve(root, "src/styles.css"), "utf8");
     expect(css).toContain('html[data-season="hiver"]:not(.dark)');
     expect(css).not.toContain("header[data-site-header]");
+  });
+  it("vœux sans tiret long", () => {
+    for (const text of Object.values(SEASON_GREETINGS)) expect(text).not.toMatch(/[–—]/);
   });
 });
