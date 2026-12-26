@@ -30,7 +30,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatSitPeriod } from "@/lib/dateRange";
 import { publicFirstName } from "@/lib/displayName";
-import { readAllPages } from "@/lib/sitterSearchEnrichment";
+import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
 
 interface Candidate {
   id: string;
@@ -122,7 +122,7 @@ const BulkInviteNearestDialog = ({
 
       // Vue publique : la table sitter_profiles ne rend que sa propre ligne
       // à un membre depuis le 31/07/2026.
-      const avail = await readAllPages((from, to) =>
+      const avail = await readPagesOneByOne((from, to) =>
         supabase
           .from("public_sitter_profiles")
           .select("user_id")

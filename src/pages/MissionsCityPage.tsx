@@ -12,7 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { NeedCard, HelperCard, type EntraideNeed, type PublicHelper } from "@/components/entraide/EntraideCards";
 import EntraideProofs from "@/components/entraide/EntraideProofs";
 import { supabase } from "@/integrations/supabase/client";
-import { readAllPages } from "@/lib/sitterSearchEnrichment";
+import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
 import { haversineDistance } from "@/lib/geocode";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { MISSIONS_CITIES } from "@/data/missionsCityContent";
@@ -103,7 +103,7 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
         fetchCityIndexable(c.slug).catch(() => true),
         fetchAvailableProfiles(),
         supabase.from("public_small_missions").select("id, slug, title, description, city, date_needed, end_date, latitude, longitude, photos, sit_mode").eq("status", "open").eq("mission_type", "besoin").order("created_at", { ascending: false }),
-        readAllPages((from, to) => supabase.from("public_helpers").select("id, first_name, avatar_url, city, latitude_approx, longitude_approx, helps_with, competences, last_active_on").order("id", { ascending: true }).range(from, to)),
+        readPagesOneByOne((from, to) => supabase.from("public_helpers").select("id, first_name, avatar_url, city, latitude_approx, longitude_approx, helps_with, competences, last_active_on").order("id", { ascending: true }).range(from, to)),
         supabase.from("public_mission_response_counts").select("mission_id, response_count"),
       ]);
       if (!active) return;

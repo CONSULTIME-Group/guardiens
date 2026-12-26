@@ -25,11 +25,11 @@ type PageQuery = (from: number, to: number) => PromiseLike<{ data: unknown[] | n
  * la fois. Une page en erreur rend la source en erreur (traitée comme vide
  * par settleEnrichment, la liste s'affiche quand même).
  */
-export async function readAllPages(query: PageQuery, pageSize = ENRICHMENT_PAGE): Promise<ComplementResult> {
+export async function readAllPages(query: PageQuery, pageSize = ENRICHMENT_PAGE, ahead = 2): Promise<ComplementResult> {
   const rows: unknown[] = [];
-  for (let page = 0; page < MAX_PAGES; page += 2) {
+  for (let page = 0; page < MAX_PAGES; page += ahead) {
     const pages = await Promise.all(
-      [page, page + 1].map((p) => query(p * pageSize, p * pageSize + pageSize - 1)),
+      Array.from({ length: ahead }, (_, i) => page + i).map((p) => query(p * pageSize, p * pageSize + pageSize - 1)),
     );
     for (const res of pages) {
       if (res?.error) return { data: null, error: res.error };
@@ -39,6 +39,9 @@ export async function readAllPages(query: PageQuery, pageSize = ENRICHMENT_PAGE)
   }
   return { data: rows, error: null };
 }
+
+/** Une page à la fois : une seule lecture tant que la liste tient sous 1 000 lignes. */
+export const readPagesOneByOne = (query: PageQuery): Promise<ComplementResult> => readAllPages(query, ENRICHMENT_PAGE, 1);
 
 export type PopulationEnrichment = {
   public_badge_attributions: ComplementResult;

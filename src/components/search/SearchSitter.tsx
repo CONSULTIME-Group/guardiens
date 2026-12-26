@@ -76,7 +76,7 @@ import { normalize } from "@/lib/normalize";
 import { publicFirstName } from "@/lib/displayName";
 import { normalizeSkillKey, tokenizeSkillPhrases } from "@/lib/skills/tokenize";
 import { supabase } from "@/integrations/supabase/client";
-import { readAllPages } from "@/lib/sitterSearchEnrichment";
+import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
 import { pickPlaceCover } from "@/lib/coverPriority";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -1596,7 +1596,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
 
  const searchAvailableMembers = async (searchCoords: { lat: number; lng: number } | null) => {
  // 1) Profils opt-in « available_for_help »
- const { data: optInData, error: optInError } = await readAllPages((from, to) => supabase
+ const { data: optInData, error: optInError } = await readPagesOneByOne((from, to) => supabase
 .from("public_profiles")
 .select("id, first_name, avatar_url, city, postal_code, bio, skill_categories, custom_skills, available_for_help, is_founder")
 .eq("available_for_help", true)

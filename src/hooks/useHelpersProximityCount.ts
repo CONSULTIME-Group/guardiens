@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMyProfile } from "@/lib/myProfile";
 import { haversineDistance } from "@/utils/geo";
-import { readAllPages } from "@/lib/sitterSearchEnrichment";
+import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
 
 /**
  * Compteur dual « X personnes prêtes à donner un coup de main à <Rkm · Y en France ».
@@ -40,7 +40,7 @@ export function useHelpersProximityCount(currentUserId: string | undefined) {
       let localCount = 0;
       let hasGeo = false;
       const [helpersRes, meRes] = await Promise.all([
-        readAllPages((from, to) =>
+        readPagesOneByOne((from, to) =>
           supabase
             .from("public_profiles")
             .select("id, latitude_approx, longitude_approx")

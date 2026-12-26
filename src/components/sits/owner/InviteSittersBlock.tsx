@@ -35,7 +35,7 @@ import InviteSitterDialog from "./InviteSitterDialog";
 import PostPublishRecapDialog from "./PostPublishRecapDialog";
 import BulkInviteNearestDialog from "./BulkInviteNearestDialog";
 import { publicFirstName } from "@/lib/displayName";
-import { readAllPages } from "@/lib/sitterSearchEnrichment";
+import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
 
 const NEARBY_RADIUS_KM = 20;
 
@@ -216,7 +216,7 @@ const InviteSittersBlock = ({
 
       // Lecture complète dès qu'un tri ou un filtre se fait ensuite ici.
       const { data } = radiusActive || allowedAnimalIds
-        ? await readAllPages((from, to) => buildQuery().range(from, to))
+        ? await readPagesOneByOne((from, to) => buildQuery().range(from, to))
         : await buildQuery().limit(30);
       let rows = ((data as any[]) || []) as (SitterRow & { latitude_approx: number | null; longitude_approx: number | null })[];
       if (allowedAnimalIds) {

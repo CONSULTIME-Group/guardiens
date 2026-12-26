@@ -9,7 +9,7 @@ import { fetchOpenPublishedSits } from "@/lib/dashboardShared";
 import { publicProfilesLoader } from "@/lib/batchedReads";
 import { computeAffinityResultFull, type AffinityResult } from "@/lib/affinityScore";
 import { haversineDistance } from "@/utils/geo";
-import { readAllPages } from "@/lib/sitterSearchEnrichment";
+import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
 import { pickFirstSteps, pickNearbyNeeds, FIRST_STEP_NEEDS_RADIUS_KM } from "@/lib/arrival";
 import { deriveCategoriesFromCompetences } from "@/lib/skills/categories";
 import { computeSitterCompletion, type CompletionItem } from "@/lib/profileCompletion";
@@ -129,7 +129,7 @@ export async function loadFirstStep(userId: string): Promise<FirstStepData> {
 export async function helpersCounter(userId: string): Promise<{ count: (r: number) => Promise<number>; city: string; initials: (r: number) => string[] }> {
   const [{ data: me }, res] = await Promise.all([
     fetchMyProfile(userId),
-    readAllPages((from, to) => supabase.from("public_profiles").select("id, first_name, latitude_approx, longitude_approx").eq("available_for_help", true)
+    readPagesOneByOne((from, to) => supabase.from("public_profiles").select("id, first_name, latitude_approx, longitude_approx").eq("available_for_help", true)
       .not("skill_categories", "eq", "{}").order("id", { ascending: true }).range(from, to)),
   ]);
   const p = (me ?? {}) as any;
