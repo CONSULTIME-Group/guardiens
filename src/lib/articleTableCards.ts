@@ -11,7 +11,13 @@
 export const MAX_CARD_COLUMNS = 4;
 
 function textOf(html: string): string {
-  return html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  // ART5 (26/12/2026) : l'apostrophe droite arrive déjà codée (&#39;) et le
+  // rendu la codait une seconde fois, d'où « l&#39;absence » sur téléphone.
+  return html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#0*39;|&#x27;|&apos;|'/gi, "’")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function escapeAttr(value: string): string {

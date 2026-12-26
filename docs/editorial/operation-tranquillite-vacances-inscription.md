@@ -56,7 +56,7 @@ Signalez tout ce qui peut surprendre une patrouille : une lumière qui s'allume,
 
 La patrouille veille sur l'extérieur : le quotidien de la maison reste à organiser. C'est souvent là que se prépare un retour agréable.
 
-| À prévoir | Une solution simple | Quand l'absence dure |
+| À prévoir | Une solution simple | Quand l’absence dure |
 | --- | --- | --- |
 | Courrier | Une personne qui passe, ou la réexpédition | Un passage par semaine |
 | Plantes et potager | Un coup de main près de chez vous | Deux passages par semaine l'été |
