@@ -66,6 +66,21 @@
  *  CORRIGÉ : 24 heures (1 heure pour annonces, profils, entraide, sorties), rafraîchies en
  *  arrière-plan dès 5 minutes, avec contrôle du fichier d'entrée à l'origine.
  *
+ * ══ v12 (2026-12-26) : COPIES COMMUNES À TOUS LES CENTRES, REFAITES APRÈS CHAQUE PUBLICATION ══
+ *
+ *  MESURE du 26/12/2026 (web_vital, téléphone) : v11 sans effet, 1 177 ms au 75e centile contre
+ *  1 274 avant elle, 0 visite de l'accueil sur 34 sous 400 ms. Le cache edge est propre à chaque
+ *  centre Cloudflare et chaque publication périme les copies (26 versions en trois jours).
+ *  1. STOCKAGE COMMUN (liaison KV « HTML_KV ») derrière le cache du centre. Sans la liaison, le
+ *     Worker se comporte comme la v11 (hors point 4) : c'est le premier retour arrière.
+ *  2. PRÉPARATION (déclencheur programmé, chaque minute) : si le fichier d'entrée connu a disparu
+ *     de l'origine, une publication a eu lieu et les pages de WARM_PAGES, plus les annonces du
+ *     sitemap, sont refaites. Celles qui durent 1 heure le sont aussi toutes les 50 minutes.
+ *  3. VERSION VÉRIFIÉE À CHAQUE FOIS avec le stockage commun : la v11 servait sans contrôle une
+ *     copie de moins de 5 minutes, même après une publication (constaté le 26/12).
+ *  4. PARAMÈTRES DE GOOGLE (gad_*, gbraid, wbraid, srsltid) : ils n'empêchent plus la copie.
+ *  Lecture : x-guardiens-html (hit, stale, miss, forced, bypass) et server-timing (lieu, centre).
+ *
  * ══ v8 (2026-12-20) : CACHE HTML DU RENDU SERVEUR, BASCULE DES ROBOTS ══
  *
  *  CONTEXTE : depuis le 20/12/2026 (vers 17 h 25), l'origine Lovable rend les
@@ -337,9 +352,9 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v11 (en ligne le 24/12/2026, version ab1cd4ee ; avant lui : v10, version 0f3d8481). Variables : SSR_HTML_CACHE = 1. Retour arrière : version 0f3d8481 ═══
+// ═══ CODE DÉPLOYÉ : v12 (en ligne le 26/12/2026, version 9ab1e9ad ; avant lui : v11, version ab1cd4ee). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version ab1cd4ee ═══
 /**
- * guardiens-prerender, v11 (24/12/2026)
+ * guardiens-prerender, v12 (26/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
  *
  * Historique détaillé, mesures et audits : dépôt Lovable, cloudflare-worker-prerender.js.
@@ -353,7 +368,8 @@
  *  3. Le HTML entre dans le cache edge pour 24 heures au plus (1 heure pour les annonces, les
  *     profils, l'entraide et les sorties ; fraîcheur 5 minutes), une entrée par adresse et par
  *     variante, et seulement s'il est complet (src/lib/ssr/htmlCache.server.ts). Passé 5 minutes,
- *     une copie n'est servie que si son fichier d'entrée existe encore à l'origine (v11).
+ *     une copie n'est servie que si son fichier d'entrée existe encore à l'origine (v11). Avec
+ *     le stockage commun HTML_KV (v12), ce contrôle a lieu quel que soit l'âge de la copie.
  *  4. Les fichiers à empreinte (/assets/, /lovable-uploads/) sont gardés un an.
  *  4 bis. Polices et images publiques sans empreinte : un jour au plus (edge et navigateur),
  *     seulement un 200 de type image ou police. Sitemap : une heure, seulement s'il est valide.
@@ -506,11 +522,11 @@ function withDiagHeaders(response, diag, debug) {
 
 // On tape le serveur Lovable avec le bon Host pour contourner la redirection
 // guardiens.lovable.app vers guardiens.fr.
-async function fetchOrigin(request) {
+async function fetchOrigin(request, search) {
   const url = new URL(request.url);
   // L'origine reçoit l'URL COMPLÈTE, query comprise : la normalisation ne
   // concerne que Prerender, jamais ce que voit un humain.
-  const originUrl = `https://${LOVABLE_ORIGIN_HOST}${url.pathname}${url.search}`;
+  const originUrl = `https://${LOVABLE_ORIGIN_HOST}${url.pathname}${search === undefined ? url.search : search}`;
 
   const headers = new Headers(request.headers);
   headers.delete('host');
@@ -793,6 +809,9 @@ const SSR_PUBLIC_FAMILIES =
   /^\/(?:$|(?:tarifs|faq|contact|a-propos|manifeste|gardien-urgence|grades|associations|actualites|guides|house-sitting|departement|races|auteurs|gardiens|annonces|petites-missions|sorties|projets|pros)(?:\/|$))/;
 const SSR_PRIVATE_LEAF = /\/(?:creer|proposer|publier|alertes|modifier|edit|demo)(?:\/|$)/;
 const SSR_TRACKING_PARAM = /^(?:utm_[a-z]+|fbclid|gclid|msclkid|ref)$/i;
+// v12 : paramètres de Google que l'origine ne connaît pas. Ils lui sont cachés, sinon elle
+// déclare la page non gardable. Le navigateur, lui, les garde dans son adresse.
+const GOOGLE_PARAM = /^(?:gad_[a-z]+|gbraid|wbraid|srsltid)$/i;
 const SSR_CRAWLER_RE =
   /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|whatsapp\/|telegrambot|prerender|bingpreview|linkedinbot|embedly|quora link|pinterestbot|pinterest\/0|vkshare|yandex|baidu|duckduck|applebot|gptbot|claude|perplexity|anthropic|ccbot|bytespider|amazonbot|mistral|google-inspectiontool|googleother/i;
 const HTML_FRESH_MS = 5 * 60 * 1000;
@@ -820,10 +839,11 @@ function htmlCacheKey(request, urlObj) {
   if (request.method !== 'GET') return null;
   const path = canonicalPath(urlObj.pathname);
   if (!SSR_PUBLIC_FAMILIES.test(path) || SSR_PRIVATE_LEAF.test(path)) return null;
-  for (const name of urlObj.searchParams.keys()) if (!SSR_TRACKING_PARAM.test(name)) return null;
+  for (const name of urlObj.searchParams.keys()) if (!SSR_TRACKING_PARAM.test(name) && !GOOGLE_PARAM.test(name)) return null;
   const variant = ssrMobile(request) ? 'm' : 'd';
   return {
     variant,
+    path,
     key: new Request(`https://${CANONICAL_ORIGIN}${path}?__ssr=${variant}`, { method: 'GET' }),
   };
 }
@@ -887,6 +907,11 @@ async function toStored(response, path) {
 async function entryIsLive(cached) {
   const entry = cached.headers.get(HTML_ENTRY);
   if (!entry) return true; // copie courte, 15 minutes au plus
+  return (await entryStatus(entry)) === 200;
+}
+
+/** Statut du fichier d'entrée à l'origine, 0 quand elle ne répond pas. */
+async function entryStatus(entry) {
   try {
     const r = await fetch(`https://${LOVABLE_ORIGIN_HOST}${entry}`, {
       method: 'HEAD',
@@ -894,14 +919,62 @@ async function entryIsLive(cached) {
       headers: { 'x-forwarded-host': CANONICAL_ORIGIN, 'x-forwarded-proto': 'https', 'x-lovable-skip-redirect': '1' },
       signal: AbortSignal.timeout(ENTRY_CHECK_TIMEOUT_MS),
     });
-    return r.status === 200;
+    return r.status;
   } catch (_e) {
-    return false;
+    return 0;
   }
 }
 
+// === v12 : stockage commun à tous les centres (Workers KV) ===
+// Une valeur : les en-têtes en JSON sur la première ligne, puis le HTML. Une panne du stockage
+// ne casse jamais une page : la lecture rend « rien », l'écriture est ignorée.
+const KV_PREFIX = 'html:1:';
+const KV_CACHE_TTL_S = 30;
+const KV_READ_TIMEOUT_MS = 1000;
+const KV_HEADERS = ['content-type', 'x-ssr-cacheable', 'x-ssr-variant', 'x-ssr-passes', 'x-ssr-queries', 'referrer-policy', 'x-content-type-options', 'cache-control', HTML_STORED_AT, HTML_ENTRY];
+
+const kvKey = (slot) => KV_PREFIX + slot.variant + ':' + slot.path;
+
+async function readShared(kv, slot) {
+  let timer;
+  try {
+    const raw = await Promise.race([
+      kv.get(kvKey(slot), { type: 'text', cacheTtl: KV_CACHE_TTL_S }),
+      new Promise((resolve) => { timer = setTimeout(() => resolve(null), KV_READ_TIMEOUT_MS); }),
+    ]);
+    if (!raw) return undefined;
+    const cut = raw.indexOf('\n');
+    const copy = new Response(raw.slice(cut + 1), { status: 200, headers: JSON.parse(raw.slice(0, cut)) });
+    return remainingSeconds(copy) > 0 ? copy : undefined;
+  } catch (_e) {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function writeShared(kv, slot, stored) {
+  const headers = KV_HEADERS.filter((h) => stored.headers.has(h)).map((h) => [h, stored.headers.get(h)]);
+  const ttl = Math.max(60, remainingSeconds(stored));
+  await kv.put(kvKey(slot), JSON.stringify(headers) + '\n' + (await stored.text()), { expirationTtl: ttl });
+}
+
+/** Secondes de garde qu'il reste à une copie, d'après sa date et sa durée. */
+function remainingSeconds(copy) {
+  const keep = Number((/max-age=(\d+)/.exec(copy.headers.get('cache-control') || '') || [])[1] || 0);
+  const age = (Date.now() - Number(copy.headers.get(HTML_STORED_AT) || 0)) / 1000;
+  return Math.floor(keep - age);
+}
+
+/** Range une page fraîche dans le centre et dans le stockage commun. */
+async function keepHtml(response, slot, cache, kv) {
+  const stored = await toStored(response, slot.path);
+  const shared = kv ? writeShared(kv, slot, stored.clone()) : null;
+  await Promise.allSettled([cache ? cache.put(slot.key, stored) : null, shared]);
+}
+
 /** Réponse au navigateur : jamais gardée hors du Worker. */
-function toClient(response, state) {
+function toClient(response, state, place) {
   const out = new Response(NO_BODY_STATUSES.has(response.status) ? null : response.body, response);
   if ((out.headers.get('content-type') || '').includes('text/html')) {
     out.headers.set('cache-control', 'private, no-cache');
@@ -909,6 +982,7 @@ function toClient(response, state) {
   out.headers.delete(HTML_STORED_AT);
   out.headers.delete(HTML_ENTRY);
   out.headers.set('x-guardiens-html', state);
+  if (place) out.headers.set('server-timing', `html;desc=${state}, lieu;desc=${place}`);
   // Cookie technique de l'hébergement (domaine lovable.app) : inutile au navigateur.
   const cookies = setCookies(out.headers);
   if (cookies.length) {
@@ -922,60 +996,88 @@ function toClient(response, state) {
  * HTML du rendu serveur, depuis le cache edge quand c'est possible. Une panne
  * de lecture du cache retombe sur l'origine, une panne d'écriture est ignorée.
  */
-async function serveSsrHtml(request, urlObj, ctx, cache) {
+async function serveSsrHtml(request, urlObj, ctx, cache, kv) {
   const slot = htmlCacheKey(request, urlObj);
   if (!slot || !cache) return toClient(await fetchOrigin(request), 'bypass');
   const canWait = Boolean(ctx && typeof ctx.waitUntil === 'function');
   const forced = forcedReload(request);
-  const path = canonicalPath(urlObj.pathname);
-  const keep = async (r) => cache.put(slot.key, await toStored(r, path));
 
   if (!forced) {
-    let cached;
+    let local;
     try {
-      cached = await cache.match(slot.key);
+      local = await cache.match(slot.key);
     } catch (_e) {
-      cached = undefined;
+      local = undefined;
     }
-    if (cached) {
-      const age = Date.now() - Number(cached.headers.get(HTML_STORED_AT) || 0);
-      if (age < HTML_FRESH_MS) return toClient(cached, 'hit');
-      if (canWait && (await entryIsLive(cached))) {
-        // Rafraîchissement en arrière-plan, sans cookie ni en-tête conditionnel.
-        const headers = new Headers(request.headers);
-        for (const h of ['cookie', 'authorization', 'if-none-match', 'if-modified-since', 'cache-control', 'pragma']) headers.delete(h);
-        ctx.waitUntil(
-          fetchOrigin(new Request(request.url, { method: 'GET', headers }))
-            .then((fresh) => (isStorableHtml(fresh, slot.variant) ? keep(fresh) : null))
-            .catch(() => {}),
-        );
-        return toClient(cached, 'stale');
+    const served = local && (await serveCopy(local, 'centre'));
+    if (served) return served;
+    // La copie du centre est absente ou d'une version retirée : celle des autres centres ?
+    const shared = kv ? await readShared(kv, slot) : undefined;
+    const retired = local && shared && shared.headers.get(HTML_ENTRY) === local.headers.get(HTML_ENTRY);
+    if (shared && !retired) {
+      const forCentre = shared.clone();
+      const ok = await serveCopy(shared, 'commun');
+      if (ok) {
+        forCentre.headers.set('cache-control', `public, max-age=${Math.max(1, remainingSeconds(forCentre))}`);
+        if (canWait) ctx.waitUntil(cache.put(slot.key, forCentre).catch(() => {}));
+        return ok;
       }
     }
   }
 
-  const response = await fetchOrigin(request);
+  const response = await fetchPage(request, urlObj);
   if (isStorableHtml(response, slot.variant)) {
     const forClient = response.clone();
-    const put = keep(response).catch(() => {});
+    const put = keepHtml(response, slot, cache, kv).catch(() => {});
     if (canWait) ctx.waitUntil(put);
-    return toClient(forClient, forced ? 'forced' : 'miss');
+    return toClient(forClient, forced ? 'forced' : 'miss', 'origine');
   }
   return toClient(response, 'bypass');
+
+  /** La copie si elle est servable, sinon null. Passé 5 minutes, elle est refaite derrière. */
+  async function serveCopy(copy, place) {
+    const fresh = Date.now() - Number(copy.headers.get(HTML_STORED_AT) || 0) < HTML_FRESH_MS;
+    if (!fresh && !canWait) return null;
+    if ((!fresh || kv) && !(await entryIsLive(copy))) return null;
+    if (fresh) return toClient(copy, 'hit', place);
+    // Rafraîchissement en arrière-plan, sans cookie ni en-tête conditionnel.
+    const headers = new Headers(request.headers);
+    for (const h of ['cookie', 'authorization', 'if-none-match', 'if-modified-since', 'cache-control', 'pragma']) headers.delete(h);
+    ctx.waitUntil(
+      fetchPage(new Request(request.url, { method: 'GET', headers }), urlObj)
+        .then((page) => {
+          if (isStorableHtml(page, slot.variant)) return keepHtml(page, slot, cache, kv);
+          // Page retirée ou déplacée : la copie disparaît partout, sans attendre sa fin de garde.
+          const gone = page.status === 404 || page.status === 410 || (page.status >= 300 && page.status < 400);
+          return gone ? Promise.allSettled([cache.delete(slot.key), kv ? kv.delete(kvKey(slot)) : null]) : null;
+        })
+        .catch(() => {}),
+    );
+    return toClient(copy, 'stale', place);
+  }
+}
+
+/** Page gardable, demandée sans les paramètres de Google. Une redirection les retrouve. */
+async function fetchPage(request, urlObj) {
+  const kept = [...urlObj.searchParams].filter(([name]) => !GOOGLE_PARAM.test(name));
+  if (kept.length === [...urlObj.searchParams].length) return fetchOrigin(request);
+  const search = new URLSearchParams(kept).toString();
+  const response = await fetchOrigin(request, search ? `?${search}` : '');
+  return response.status >= 300 && response.status < 400 ? fetchOrigin(request) : response;
 }
 
 /**
  * HTML d'un robot : rendu serveur à l'adresse canonique. Une 5xx ou une lecture en échec
  * pendant le rendu donne un seul nouvel essai sans cache ; sinon la première réponse est servie.
  */
-async function serveBot(request, canonicalUrl, ctx) {
+async function serveBot(request, canonicalUrl, ctx, kv) {
   const canonical = new Request(canonicalUrl, request);
   const markBot = (r) => {
     const out = new Response(NO_BODY_STATUSES.has(r.status) ? null : r.body, r);
     out.headers.set('x-guardiens-bot', 'ssr');
     return out;
   };
-  const first = await serveSsrHtml(canonical, new URL(canonicalUrl), ctx, edgeCache());
+  const first = await serveSsrHtml(canonical, new URL(canonicalUrl), ctx, edgeCache(), kv);
   if (first.status < 500 && !first.headers.has('x-ssr-failed')) return markBot(first);
   let retry = null;
   try {
@@ -994,6 +1096,94 @@ function edgeCache() {
   } catch (_e) {
     return null;
   }
+}
+
+const sharedStore = (env) => (env && env.HTML_KV && env.SSR_HTML_CACHE === '1' ? env.HTML_KV : null);
+
+// === v12 : préparation des pages après une publication ===
+// Pages les plus vues au téléphone et à l'ordinateur (mesures du 12 au 26/12/2026). Les annonces
+// en ligne s'y ajoutent, lues dans le sitemap, au téléphone seulement.
+const WARM_PAGES = [
+  '/', '/annonces', '/petites-missions', '/sorties', '/actualites', '/guides', '/associations', '/tarifs', '/a-propos', '/faq',
+  '/actualites/c-est-quoi-le-house-sitting', '/races/dog-berger-creole', '/associations/le-repere-champeon', '/guides/lyon',
+  '/house-sitting/lyon', '/house-sitting/paris', '/house-sitting/tahiti', '/departement/la-reunion', '/departement/martinique',
+];
+const WARM_ADS_MAX = 40;
+const WARM_STATE = 'warm:1';
+const WARM_LIVE_EVERY_MS = 50 * 60 * 1000;
+const WARM_ALL_EVERY_MS = 20 * 60 * 60 * 1000;
+const WARM_BUDGET_MS = 50 * 1000;
+const WARM_PARALLEL = 4;
+const WARM_UA = {
+  m: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 GuardiensPreparation',
+  d: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36 GuardiensPreparation',
+};
+
+/** Rend une page à neuf et la range. Renvoie son fichier d'entrée, ou null. */
+async function warmPage(path, variant, kv) {
+  const request = new Request(`https://${CANONICAL_ORIGIN}${path}`, {
+    headers: { 'user-agent': WARM_UA[variant], accept: 'text/html', 'cache-control': 'no-cache' },
+  });
+  const slot = htmlCacheKey(request, new URL(request.url));
+  const page = await fetchOrigin(request);
+  if (!slot || !isStorableHtml(page, variant)) return null;
+  const stored = await toStored(page, slot.path);
+  const entry = stored.headers.get(HTML_ENTRY);
+  if (!entry) return null;
+  await writeShared(kv, slot, stored);
+  return entry;
+}
+
+async function liveAdPaths() {
+  try {
+    const r = await serveLiveSitemap(new Request(`https://${CANONICAL_ORIGIN}/sitemap.xml`));
+    if (r.status !== 200) return [];
+    const found = (await r.text()).matchAll(/<loc>https:\/\/guardiens\.fr(\/annonces\/[^<?#]+)<\/loc>/g);
+    return [...found].map((m) => m[1]).slice(0, WARM_ADS_MAX);
+  } catch (_e) {
+    return [];
+  }
+}
+
+/**
+ * Passage programmé, chaque minute. Rien à faire, le cas courant : une seule question légère à
+ * l'origine. Une origine muette ne vaut pas publication : on attend le passage suivant.
+ */
+async function prepare(env) {
+  const kv = sharedStore(env);
+  if (!kv) return 'off';
+  const start = Date.now();
+  const state = (await kv.get(WARM_STATE, { type: 'json', cacheTtl: KV_CACHE_TTL_S })) || {};
+  const status = state.entry ? await entryStatus(state.entry) : 404;
+  if (status !== 200 && status !== 404) return 'origin-silent';
+  const published = status === 404;
+  const all = published || start - (state.allAt || 0) > WARM_ALL_EVERY_MS;
+  if (!all && start - (state.liveAt || 0) < WARM_LIVE_EVERY_MS) return 'idle';
+
+  // L'accueil d'abord : il donne la version en ligne. Pas encore stable : passage suivant.
+  const entry = await warmPage('/', 'm', kv);
+  if (!entry || (await entryStatus(entry)) !== 200) return 'not-ready';
+
+  const pages = WARM_PAGES.filter((p) => all || HTML_LIVE_FAMILIES.test(p));
+  const jobs = [
+    ...pages.filter((p) => p !== '/').map((p) => [p, 'm']),
+    ...(await liveAdPaths()).map((p) => [p, 'm']),
+    ...(all ? [['/', 'd']] : []),
+    ...pages.filter((p) => p !== '/').map((p) => [p, 'd']),
+  ];
+  let done = 1;
+  let failed = 0;
+  const worker = async () => {
+    while (jobs.length && Date.now() - start < WARM_BUDGET_MS) {
+      const [path, variant] = jobs.shift();
+      const ok = await warmPage(path, variant, kv).catch(() => null);
+      if (ok) done++;
+      else failed++;
+    }
+  };
+  await Promise.all(Array.from({ length: WARM_PARALLEL }, worker));
+  await kv.put(WARM_STATE, JSON.stringify({ entry, liveAt: start, allAt: all ? start : state.allAt, done, failed, left: jobs.length }));
+  return `${published ? 'published' : 'refreshed'} ${done} ok, ${failed} ko, ${jobs.length} left`;
 }
 
 const guardiensWorker = {
@@ -1028,7 +1218,7 @@ const guardiensWorker = {
     const diag = (status) =>
       debug
         ? {
-            'X-Worker-Version': 'guardiens-prerender-v11',
+            'X-Worker-Version': 'guardiens-prerender-v12',
             'X-Worker-Status': status,
             'X-Worker-Bot': String(isBot),
             'X-Worker-UA': ua || '(empty)',
@@ -1046,11 +1236,11 @@ const guardiensWorker = {
       }
       // Robot sur une page : rendu serveur, adresse canonique, variante ordinateur.
       if (isBot && reasons.length === 0) {
-        return withDiagHeaders(await serveBot(request, url, ctx), diag('bot-ssr'), debug);
+        return withDiagHeaders(await serveBot(request, url, ctx, sharedStore(env)), diag('bot-ssr'), debug);
       }
       // Visiteur : rendu serveur depuis le cache edge quand il est actif.
       if (!isBot && env && env.SSR_HTML_CACHE === '1') {
-        return withDiagHeaders(await serveSsrHtml(request, urlObj, ctx, edgeCache()), diag('visitor'), debug);
+        return withDiagHeaders(await serveSsrHtml(request, urlObj, ctx, edgeCache(), sharedStore(env)), diag('visitor'), debug);
       }
       return withDiagHeaders(await fetchOrigin(request), diag('origin'), debug);
     } catch (e) {
@@ -1091,5 +1281,8 @@ export default {
   async fetch(request, env, ctx) {
     const response = await guardiensWorker.fetch(request, env, ctx);
     return withSecurityHeaders(response);
+  },
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(prepare(env).then((r) => (r === 'idle' ? null : console.log('[preparation]', r))).catch((e) => console.error('[preparation]', String(e && e.message))));
   },
 };
