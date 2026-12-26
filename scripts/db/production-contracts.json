@@ -3939,6 +3939,16 @@
           "sql": "SELECT (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND cmd='INSERT' AND ((tablename='applications' AND with_check LIKE '%pending%' AND with_check LIKE '%created_at%') OR (tablename='small_mission_responses' AND with_check LIKE '%pending%' AND with_check LIKE '%helpful_count%') OR (tablename='reviews' AND with_check LIKE '%en_attente%' AND with_check LIKE '%created_at%') OR (tablename='external_experiences' AND with_check LIKE '%pending%') OR (tablename='skills_library' AND with_check LIKE '%pending%'))) = 5 AND (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgenabled='O' AND tgname IN ('aa_mission_responses_member_guard','aa_reviews_member_date_guard')) = 2 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0189_sec3_creation_statuts.sql",
+      "description": "Copie de registre de 0272_sec3_creation_statuts.sql (appliquee par l'agent Lovable le 26/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "regles_et_gardes",
+          "sql": "SELECT (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND cmd='INSERT' AND ((tablename='applications' AND with_check LIKE '%pending%' AND with_check LIKE '%created_at%') OR (tablename='small_mission_responses' AND with_check LIKE '%pending%' AND with_check LIKE '%helpful_count%') OR (tablename='reviews' AND with_check LIKE '%en_attente%' AND with_check LIKE '%created_at%') OR (tablename='external_experiences' AND with_check LIKE '%pending%') OR (tablename='skills_library' AND with_check LIKE '%pending%'))) = 5 AND (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgenabled='O' AND tgname IN ('aa_mission_responses_member_guard','aa_reviews_member_date_guard')) = 2 AS ok"
+        }
+      ]
     }
   ]
 }

@@ -85,7 +85,7 @@ function SitCardWait({ rank }: { rank: number }) {
     <li aria-hidden="true" className={cn("border-b border-border lg:border-0", rank > 3 && "hidden lg:block")}>
       <span className="flex animate-pulse items-center gap-3.5 py-3 motion-reduce:animate-none lg:flex-col lg:items-stretch lg:py-0">
         <span className="h-[92px] w-[116px] shrink-0 rounded-[12px] bg-muted/60 lg:h-[178px] lg:w-full lg:rounded-[16px]" />
-        <span className="flex min-w-0 flex-1 flex-col gap-2 lg:h-[88px] lg:flex-none">
+        <span className="flex min-h-[112px] min-w-0 flex-1 flex-col justify-center gap-2 lg:min-h-[106px] lg:flex-none lg:justify-start">
           <span className="h-5 w-4/5 rounded bg-muted/60" /><span className="h-4 w-3/5 rounded bg-muted/60" /><span className="h-4 w-2/5 rounded bg-muted/60" />
         </span>
       </span>
