@@ -3861,6 +3861,20 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='retry-full-mailboxes' AND active) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0269_cle14_bareme.sql",
+      "description": "Lot CLE14 du 26/12/2026 : une réponse tardive et un chantier publié rapportent des points",
+      "checks": [
+        {
+          "name": "bareme",
+          "sql": "SELECT (SELECT points FROM public.keys_actions WHERE code = 'reponse_tardive' AND active) = 2 AND (SELECT points FROM public.keys_actions WHERE code = 'chantier_publie' AND active) = 10 AND EXISTS (SELECT 1 FROM public.keys_quests WHERE code = 'lancer' AND 'chantier_publie' = ANY (completion_actions)) AS ok"
+        },
+        {
+          "name": "fonctions",
+          "sql": "SELECT position('cle14_bareme' IN pg_get_functiondef('public.keys_application_answered(uuid,uuid,uuid,timestamptz,timestamptz,text)'::regprocedure)) > 0 AND position('cle14_bareme' IN pg_get_functiondef('public.keys_on_mission()'::regprocedure)) > 0 AND position('cle14_bareme' IN pg_get_functiondef('public.keys_backfill(timestamptz,text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.keys_application_answered(uuid,uuid,uuid,timestamptz,timestamptz,text)','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
