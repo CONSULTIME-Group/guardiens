@@ -244,7 +244,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             <div className="relative mt-1 flex flex-col">
               {!p.photo && <img src="/saison/vides/hiver-depart-384.webp" alt="" className="pointer-events-none absolute -top-1 right-0 h-[136px] w-[118px] object-contain lg:h-[220px] lg:w-[220px]" />}
               <div className={cn(!p.photo && "min-h-[136px] pr-[120px] pt-6 lg:pr-[260px]")}>
-                {(p.photo || p.draftId) && <p className={cn("m-0", EYEBROW)}>{p.republish ? "Votre annonce est prête à resservir" : "Votre annonce est déjà commencée"}</p>}
+                {(p.photo || p.draftId) && <p className={cn("m-0", EYEBROW)}>{p.republish && !p.draftId ? "Votre annonce est prête à resservir" : "Votre annonce est déjà commencée"}</p>}
                 <h1 className={h1}>{p.photo || p.draftId ? where : "Quand partez-vous ?"}</h1>
                 {(p.photo || p.draftId) && (
                   <p className={lead}>{[[petNamesLine(p.petNames), petsLine(p.petSpecies)].filter(Boolean).join(", "), p.draftId ? "Votre brouillon vous attend" : "Il manque vos dates"].filter(Boolean).join(". ")}.</p>
