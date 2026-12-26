@@ -13,7 +13,7 @@ type Listing = Parameters<typeof rankShowcaseGuards>[0][number];
 const NOW = Date.parse("2026-11-29T12:00:00Z");
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
 const guard = (id: string, extra: Partial<Listing> = {}): Listing => ({
-  id, title: id, city: "Lyon", date: null, endDate: null,
+  id, kind: "garde", title: id, city: "Lyon", date: null, endDate: null,
   photo: "https://example.test/p.jpg", href: `/${id}`, latitude: null, longitude: null,
   distance: null, photoCount: 3, createdAt: daysAgo(5), country: "FR", ownerId: `owner-${id}`, ...extra,
 });

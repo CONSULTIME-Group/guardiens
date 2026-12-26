@@ -195,9 +195,10 @@ describe("images de saison", () => {
     expect(seasonalStoryArt("cles", "hiver")).toBe(STORY_ART.cles);
     expect(seasonalStoryArt("porte", null)).toBe(STORY_ART.porte);
   });
-  it("l'accueil : quatre vignettes de saison, arrivée sous la neige", () => {
+  it("l'accueil : quatre vignettes de saison, skis, arrivée sous la neige", () => {
     const activities = read("src/components/landing/HomeActivities.tsx");
     expect(activities).toContain("seasonalArt(SEASON_VIGNETTE[activity.key], activity.image, dressing)");
+    expect(activities).toContain('data-testid="home-season-skis"');
     expect(read("src/components/landing/FinalCtaSection.tsx")).toContain('data-testid="final-season-art"');
   });
 });

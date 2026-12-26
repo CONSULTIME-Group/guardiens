@@ -115,6 +115,7 @@ export const PERSONAL_BUCKETS = [
   "pro-documents",
   "experience-screenshots",
   "identity-documents",
+  "mission-photos",
 ] as const;
 
 /** Adresse technique unique, dérivée de l'identifiant, jamais délivrable. */
@@ -267,6 +268,14 @@ export async function anonymizeAccount(
   if (authErr) {
     authNeutralized = false;
     console.error("[account-erasure] neutralisation auth échouée", authErr.message);
+  }
+
+  // 6. Lot RGPD5 : l'appel ci-dessus ajoute aux métadonnées sans retirer les anciennes.
+  //    La base vide l'adresse, le nom et la photo du compte de connexion, le lien Google et les restes.
+  const { error: leftErr } = await adminClient.rpc("erase_account_leftovers", { _user_id: userId });
+  if (leftErr) {
+    authNeutralized = false;
+    console.error("[account-erasure] compte de connexion non vidé", leftErr.message);
   }
 
   return {
