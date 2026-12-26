@@ -4,6 +4,7 @@
  * vérifiée, le nom avec le premier geste confirmé. La règle du grade (50 points et un geste confirmé,
  * décision du 13/12) reste celle de GRADE_LADDER : ce module montre le chemin, il ne donne aucun grade.
  */
+import { deName } from "@/lib/dashboardStory";
 import type { MyGrade } from "@/lib/keysGrades";
 
 /** Même seuil que la quête « Complétez votre profil » (keys_quest_profile_done). */
@@ -31,8 +32,8 @@ export function firstKey(grade: MyGrade, profile: RibbonProfile | null | undefin
   const image = ribbon ? 2 : 1;
   if (review) {
     const text = review.name
-      ? `L'avis de ${review.name} inscrit votre nom sur la clé. Le vôtre compte pour la sienne.`
-      : "Son avis inscrit votre nom sur la clé. Le vôtre compte pour la sienne.";
+      ? `Votre avis et celui ${deName(review.name)} inscrivent votre nom sur la clé.`
+      : "Votre avis et le sien inscrivent votre nom sur la clé.";
     return { ribbon, image, current: "name", text, link: review.leads ? null : { to: `/review/${review.sitId}`, label: "Laisser mon avis" } };
   }
   if (ribbon) return { ribbon, image, current: "name", link: null, text: space === "owner" ? "Le ruban est à vous. L'avis de votre premier gardien inscrira votre nom." : "Le ruban est à vous. L'avis de votre premier hôte inscrira votre nom." };
