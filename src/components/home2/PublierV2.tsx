@@ -22,7 +22,7 @@ export default function PublierV2({ space, outingsOpen, sitterOnly, availability
     <div className="mx-auto w-full max-w-[1136px] px-4 pb-28 pt-5 sm:px-5 lg:px-8 lg:pt-10" data-testid="publier-v2">
       <PageMeta title={PUBLISH_COPY.title} description={PUBLISH_COPY.intro} path="/publier" noindex />
       <h1 className="m-0 font-heading text-[29px] font-semibold leading-[1.2] lg:text-[44px]">{PUBLISH_COPY.title}</h1>
-      {enabled && <p className="m-0 mt-1.5 text-[17px] text-foreground/75 lg:text-[19px]">Chaque publication fait monter votre clé.</p>}
+      {enabled && (grade?.level ?? 6) < 6 && <p className="m-0 mt-1.5 text-[17px] text-foreground/75 lg:text-[19px]">Chaque publication fait monter votre clé.</p>}
       <ul data-testid="publish-choices" className="m-0 mt-2 list-none p-0 lg:mt-8 lg:grid lg:grid-cols-5 lg:gap-6">
         {choices.map((c, i) => {
           const pts = grade ? publishPoints(actions, c.kind, !grade.published) : null;

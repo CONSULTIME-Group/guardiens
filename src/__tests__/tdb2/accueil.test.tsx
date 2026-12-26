@@ -141,7 +141,8 @@ describe("accueil propriétaire", () => {
     expect(screen.getByTestId("home2-points").textContent).toContain("+40 points");
   });
   it("brouillon : on le reprend, aucun second brouillon proposé", () => {
-    owner({ draftId: "d1" });
+    owner({ draftId: "d1", republish: { id: "s0", title: "Avant", city: null } });
+    expect(screen.getByText("Votre annonce est déjà commencée")).toBeTruthy();
     expect(screen.getByTestId("home2-cta").getAttribute("href")).toBe("/sits/create?draftId=d1");
     expect(screen.queryByTestId("home2-periods")).toBeNull();
   });
