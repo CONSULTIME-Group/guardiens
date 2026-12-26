@@ -3959,6 +3959,16 @@
           "sql": "SELECT position('rgpd5_connexion' IN pg_get_functiondef('public.erase_account_leftovers(uuid)'::regprocedure)) > 0 AND position('rgpd5_connexion' IN pg_get_functiondef('public.purge_erasure_proofs(interval)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.erase_account_leftovers(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.erase_account_leftovers(uuid)','EXECUTE') AND has_function_privilege('service_role','public.erase_account_leftovers(uuid)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0190_rgpd5_connexion.sql",
+      "description": "Copie de registre de 0273_rgpd5_connexion.sql (appliquee par l'agent Lovable le 26/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "fonction_droits_purge",
+          "sql": "SELECT position('rgpd5_connexion' IN pg_get_functiondef('public.erase_account_leftovers(uuid)'::regprocedure)) > 0 AND position('rgpd5_connexion' IN pg_get_functiondef('public.purge_erasure_proofs(interval)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.erase_account_leftovers(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.erase_account_leftovers(uuid)','EXECUTE') AND has_function_privilege('service_role','public.erase_account_leftovers(uuid)','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
