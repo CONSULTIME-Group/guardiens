@@ -12,6 +12,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { requireCronCaller } from "../_shared/require-cron-caller.ts";
 import { resendFetch } from "../_shared/resend-guard.ts";
 import { PERSONAL_SENDER_FROM, REPLY_TO_ADDRESS } from "../_shared/sender-address.ts";
 import { buildAssociationConsentEmail, buildAssociationReminderEmail, reminderRefusal } from "../_shared/association-consent-email.ts";
@@ -36,38 +37,12 @@ Deno.serve(async (req) => {
   try {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
-    const authHeader = req.headers.get("Authorization") || "";
-    const token = authHeader.replace("Bearer ", "");
+    // Clé de service exacte ou équipe connectée : un jeton seulement décodé ne prouve rien (lot SEC3).
+    const denied = await requireCronCaller(req, corsHeaders);
+    if (denied) return denied;
     const service = createClient(SUPABASE_URL, SERVICE_KEY);
-
-    let isServiceRole = token === SERVICE_KEY;
-    if (!isServiceRole && token) {
-      try {
-        const parts = token.split(".");
-        if (parts.length === 3) {
-          const pad = parts[1].length % 4 === 0 ? "" : "=".repeat(4 - (parts[1].length % 4));
-          const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/") + pad;
-          const payload = JSON.parse(atob(b64));
-          if (payload?.role === "service_role") isServiceRole = true;
-        }
-      } catch { /* jeton non décodable : traité comme un JWT utilisateur */ }
-    }
-
-    if (!isServiceRole) {
-      const userClient = createClient(SUPABASE_URL, ANON_KEY, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: { user } } = await userClient.auth.getUser();
-      if (!user) return json({ error: "Unauthorized" }, 401);
-      const { data: hasRole } = await service.rpc("has_role", {
-        _user_id: user.id,
-        _role: "admin",
-      });
-      if (!hasRole) return json({ error: "Admin only" }, 403);
-    }
 
     if (!RESEND_API_KEY) return json({ error: "RESEND_API_KEY non configurée" }, 500);
 

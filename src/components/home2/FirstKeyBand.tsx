@@ -84,7 +84,7 @@ export function KeyCompleteBand({ firstName, profileHref, shown }: { firstName: 
       <div>
         <p className="m-0 mt-3 text-[15px] font-semibold" style={{ color: BROWN }}>La clé à votre nom</p>
         <h2 id="key-complete-title" className="m-0 mt-1 font-heading text-[28px] font-semibold leading-tight">Vous êtes Visage connu</h2>
-        <p className="m-0 mt-2 max-w-[440px] text-[17px] leading-snug text-foreground/80">{shown ? "Merci pour ce premier geste confirmé. Votre grade se voit maintenant sur votre profil et vos candidatures." : "Merci pour ce premier geste confirmé. Votre clé est complète."}</p>
+        <p className="m-0 mt-2 max-w-[440px] text-[17px] leading-snug text-foreground/80">{shown ? "Votre clé est complète. Votre grade se voit sur votre profil et vos candidatures." : "Votre clé est complète. Merci pour ce que vous faites ici."}</p>
         <Link to={profileHref} className={LINK}>Voir mon profil</Link>
       </div>
     </section>

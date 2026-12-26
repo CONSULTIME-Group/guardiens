@@ -69,7 +69,7 @@ const ContextHeaderCard = ({ contextType, isOwner, otherFirstName, otherUserId }
             )}
             {(!otherUserId || ownerHasPublishedSit === 0) && (
               <Button asChild size="sm" variant="outline" className="gap-1.5 h-8 border-border text-foreground hover:bg-accent">
-                <Link to="/sits/new">
+                <Link to="/sits/create">
                   <Plus className="h-3.5 w-3.5" /> Créer mon annonce
                 </Link>
               </Button>

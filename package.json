@@ -33,6 +33,7 @@
     "test:sql:cle3": "node scripts/test-cle3-points.mjs",
     "test:sql:cle14": "node scripts/test-cle14-bareme.mjs",
     "test:sql:art6": "node scripts/test-art6-notes-internes.mjs",
+    "test:sql:sec3": "node scripts/test-sec3-creations.mjs",
     "test:sql:tdb2": "node scripts/test-tdb2-signaux.mjs",
     "test:sql:cle4a": "node scripts/test-cle4a-cartes.mjs",
     "test:sql:cle5b1": "node scripts/test-cle5b1-balades.mjs",
