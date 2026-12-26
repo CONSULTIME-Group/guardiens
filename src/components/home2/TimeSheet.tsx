@@ -86,10 +86,13 @@ export default function TimeSheet({ open, onOpenChange, targets, userId, today, 
           className="w-full rounded-[14px] border-[1.5px] border-[#A89A85] bg-card p-3.5 text-[17px] leading-relaxed" />
         {retained && <p role="alert" className="mt-2 text-[15px] text-destructive">{retained}</p>}
         {left.length > 1 && <p className="mt-2 text-[15px] text-foreground/75">Chaque personne le reçoit séparément.</p>}
+        {/* La marge du pinceau est imposée en hiver : la neige du trait prend son souffle ici. */}
+        <div className="pt-4">
         <button type="button" onClick={() => void send()} disabled={busy || !text.trim() || left.length === 0} {...pinceauProps(label)}
-          className="mt-[38px] flex min-h-[52px] w-full items-center justify-center rounded-full bg-primary px-6 text-[18px] font-semibold text-primary-foreground disabled:opacity-60">
+          className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-primary px-6 text-[18px] font-semibold text-primary-foreground disabled:opacity-60">
           {busy ? "Envoi…" : label}
         </button>
+        </div>
       </SheetContent>
     </Sheet>
   );
