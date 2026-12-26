@@ -97,6 +97,7 @@ import { useCompactStory } from "./story/useCompactStory";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
 import { useMyProfile } from "@/lib/myProfile";
 import { isHomeV2On } from "@/lib/homeV2";
+import { isTeamWithdrawn } from "@/lib/unpublishReason";
 import OwnerHomeV2, { buildCandidates } from "@/components/home2/OwnerHomeV2";
 
 const OwnerDashboard = () => {
@@ -476,6 +477,7 @@ const OwnerDashboard = () => {
           activeSit={online}
           draftId={latestDraft?.id ?? null}
           republish={republishSource}
+          pausedSitIds={(sits as any[]).filter((s) => s.status === "draft" && isTeamWithdrawn(s.last_unpublished_reason)).map((s) => s.id)}
           nearby={nearbyOwnerSittersData?.sitters ?? []}
           onPick={departure.pick}
           busy={departure.busy}

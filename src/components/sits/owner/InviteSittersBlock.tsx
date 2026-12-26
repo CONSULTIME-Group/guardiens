@@ -7,7 +7,7 @@
  * Les états par sitter (non invité / invité / a candidaté) sont calculés à
  * partir de la table `sit_invitations` (hook useSitInvitations).
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { Search, Send, Check, MailCheck, Heart, ArrowRight, MapPin, SlidersHorizontal, ShieldCheck, ImageIcon, GraduationCap, PawPrint, X, Crosshair, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,15 +35,16 @@ import InviteSitterDialog from "./InviteSitterDialog";
 import PostPublishRecapDialog from "./PostPublishRecapDialog";
 import BulkInviteNearestDialog from "./BulkInviteNearestDialog";
 import { publicFirstName } from "@/lib/displayName";
+import { readAllPages } from "@/lib/sitterSearchEnrichment";
 
 const NEARBY_RADIUS_KM = 20;
 
 const ANIMAL_OPTIONS: { label: string; value: string }[] = [
-  { label: "Chiens", value: "dog" },
-  { label: "Chats", value: "cat" },
-  { label: "Chevaux", value: "horse" },
-  { label: "Ferme", value: "farm_animal" },
-  { label: "NAC", value: "nac" },
+  { label: "Chiens", value: "Chiens" },
+  { label: "Chats", value: "Chats" },
+  { label: "Chevaux", value: "Chevaux" },
+  { label: "Ferme", value: "Animaux de ferme" },
+  { label: "NAC", value: "NAC" },
 ];
 
 const EXPERIENCE_OPTIONS: { label: string; value: number }[] = [
@@ -115,7 +116,7 @@ const InviteSittersBlock = ({
         .from("public_profiles")
         .select("id, first_name, avatar_url, city, bio")
         .in("id", favoriteIds)
-        .eq("role", "sitter");
+        .in("role", ["sitter", "both"]);
       if (!cancel) setFavSitters((data as SitterRow[]) || []);
     })();
     return () => {
@@ -149,10 +150,6 @@ const InviteSittersBlock = ({
     });
   }, [sitCity, ownerCoords]);
 
-  // Cache mémoire des géocodages de villes candidates pour limiter les
-  // appels à l'edge function `geocode` lors d'une session.
-  const cityGeoCache = useRef<Map<string, { lat: number; lng: number } | null>>(new Map());
-
   const activeAdvancedFilters =
     animals.length + (minExperience > 0 ? 1 : 0) + (verifiedOnly ? 1 : 0) + (withPhotoOnly ? 1 : 0);
 
@@ -167,20 +164,20 @@ const InviteSittersBlock = ({
     setSearching(true);
     const t = setTimeout(async () => {
       const selectCols =
-        "id, first_name, avatar_url, city, bio, postal_code, identity_verified, completed_sits_count";
+        "id, first_name, avatar_url, city, bio, postal_code, identity_verified, completed_sits_count, latitude_approx, longitude_approx";
 
+      const buildQuery = () => {
       let req = supabase
         .from("public_profiles")
         .select(selectCols)
-        .eq("role", "sitter")
+        .in("role", ["sitter", "both"])
         .neq("id", ownerId);
 
       if (q.length >= 2) {
         req = req.or(`first_name.ilike.%${q}%,city.ilike.%${q}%`);
       }
       // Mode département : filtre côté DB par préfixe code postal.
-      // Mode rayon : pas de filtre DB sur le CP, on filtre côté client par distance
-      // (limité à 200 candidats max pour préserver les perfs de géocodage).
+      // Mode rayon : carré autour du logement en base, distance exacte ensuite.
       if (searchMode === "dept" && deptCode) {
         req = req.like("postal_code", `${deptCode}%`);
       }
@@ -193,6 +190,17 @@ const InviteSittersBlock = ({
       if (minExperience > 0) {
         req = req.gte("completed_sits_count", minExperience);
       }
+      if (radiusActive && ownerCoords) {
+        const dLat = radiusKm / 110;
+        const dLng = radiusKm / (110 * Math.cos((ownerCoords.lat * Math.PI) / 180));
+        req = req
+          .gte("latitude_approx", ownerCoords.lat - dLat)
+          .lte("latitude_approx", ownerCoords.lat + dLat)
+          .gte("longitude_approx", ownerCoords.lng - dLng)
+          .lte("longitude_approx", ownerCoords.lng + dLng);
+      }
+      return req.order("id", { ascending: true });
+      };
 
       // Filtre animaux : lecture séparée de la vue gardiens (les vues n'ont pas
       // de clé étrangère déclarée, donc pas d'embed possible), puis intersection
@@ -202,35 +210,25 @@ const InviteSittersBlock = ({
         const { data: animalRows } = await supabase
           .from("public_sitter_profiles")
           .select("user_id")
-          .overlaps("animal_types", animals);
+          .overlaps("animal_types", [...animals, "Tous"]);
         allowedAnimalIds = new Set(((animalRows as any[]) || []).map((r) => r.user_id));
       }
 
-      const limit = radiusActive ? 200 : 30;
-      const { data } = await req.limit(allowedAnimalIds ? 500 : limit);
-      let rows: SitterRow[] = ((data as any[]) || []) as SitterRow[];
+      // Lecture complète dès qu'un tri ou un filtre se fait ensuite ici.
+      const { data } = radiusActive || allowedAnimalIds
+        ? await readAllPages((from, to) => buildQuery().range(from, to))
+        : await buildQuery().limit(30);
+      let rows = ((data as any[]) || []) as (SitterRow & { latitude_approx: number | null; longitude_approx: number | null })[];
       if (allowedAnimalIds) {
-        rows = rows.filter((r) => allowedAnimalIds!.has(r.id)).slice(0, limit);
+        rows = rows.filter((r) => allowedAnimalIds!.has(r.id));
+        if (!radiusActive) rows = rows.slice(0, 30);
       }
 
       if (radiusActive && ownerCoords) {
-        // Géocodage parallèle (avec cache) des villes candidates,
-        // puis filtrage par distance et tri croissant.
-        const uniqueCities = Array.from(
-          new Set(rows.map((r) => (r.city || "").trim()).filter((c) => c.length > 0)),
-        );
-        await Promise.all(
-          uniqueCities.map(async (c) => {
-            if (cityGeoCache.current.has(c)) return;
-            const g = await geocodeCity(c);
-            cityGeoCache.current.set(c, g ? { lat: g.lat, lng: g.lng } : null);
-          }),
-        );
         rows = rows
           .map((r) => {
-            const g = r.city ? cityGeoCache.current.get(r.city.trim()) : null;
-            if (!g) return { ...r, distance_km: null };
-            const d = haversineDistance(ownerCoords.lat, ownerCoords.lng, g.lat, g.lng);
+            if (r.latitude_approx == null || r.longitude_approx == null) return { ...r, distance_km: null };
+            const d = haversineDistance(ownerCoords.lat, ownerCoords.lng, r.latitude_approx, r.longitude_approx);
             return { ...r, distance_km: Math.round(d) };
           })
           .filter((r) => r.distance_km !== null && (r.distance_km as number) <= radiusKm)
@@ -377,7 +375,20 @@ const InviteSittersBlock = ({
       .then(({ data }) => { if (!cancelled && typeof data === "number") setNearbyCount(data); });
     return () => { cancelled = true; };
   }, [ownerCoords, isInternational]);
-  const remainingQuota = Math.max(0, 20 - sentCount);
+  // Même règle que check_invitation_quota : 20 envois sur 24 h glissantes,
+  // toutes annonces du propriétaire confondues.
+  const [sentLast24h, setSentLast24h] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    void (supabase as any)
+      .from("sit_invitations")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", ownerId)
+      .gt("created_at", new Date(Date.now() - 86_400_000).toISOString())
+      .then(({ count }: { count: number | null }) => { if (!cancelled) setSentLast24h(count ?? 0); });
+    return () => { cancelled = true; };
+  }, [ownerId, invitations]);
+  const remainingQuota = Math.max(0, 20 - sentLast24h);
   const alreadyInvitedIds = useMemo(() => Array.from(invitedById.keys()), [invitedById]);
 
   return (
@@ -414,7 +425,7 @@ const InviteSittersBlock = ({
           <p className="text-xs text-primary/80 mt-2 font-medium">
             {sentCount} invitation{sentCount > 1 ? "s" : ""} envoyée{sentCount > 1 ? "s" : ""}
             {appliedCount > 0 && ` · ${appliedCount} candidature${appliedCount > 1 ? "s" : ""} reçue${appliedCount > 1 ? "s" : ""}`}
-            {sentCount >= 20 && ", limite de 20 par 24 h atteinte"}
+            {sentLast24h >= 20 && ", limite de 20 par 24 h atteinte"}
           </p>
         )}
         {ownerCoords && remainingQuota > 0 && !isInternational && (

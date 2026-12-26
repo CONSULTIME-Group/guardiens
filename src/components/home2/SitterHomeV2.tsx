@@ -79,6 +79,20 @@ function SitCard({ sit, today, signal, rank }: { sit: AffinitySitCard; today: st
   );
 }
 
+/** Place gardée pendant la lecture des gardes : mêmes hauteurs que les cartes, l'écran ne saute pas. */
+function SitCardWait({ rank }: { rank: number }) {
+  return (
+    <li aria-hidden="true" className={cn("border-b border-border lg:border-0", rank > 3 && "hidden lg:block")}>
+      <span className="flex animate-pulse items-center gap-3.5 py-3 motion-reduce:animate-none lg:flex-col lg:items-stretch lg:py-0">
+        <span className="h-[92px] w-[116px] shrink-0 rounded-[12px] bg-muted/60 lg:h-[178px] lg:w-full lg:rounded-[16px]" />
+        <span className="flex min-h-[112px] min-w-0 flex-1 flex-col justify-center gap-2 lg:min-h-[106px] lg:flex-none lg:justify-start">
+          <span className="h-5 w-4/5 rounded bg-muted/60" /><span className="h-4 w-3/5 rounded bg-muted/60" /><span className="h-4 w-2/5 rounded bg-muted/60" />
+        </span>
+      </span>
+    </li>
+  );
+}
+
 export interface SitterHomeV2Props {
   firstName?: string | null;
   desktop: boolean;
@@ -106,6 +120,8 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
   const star = mode === "opening" ? free[0] : null;
   const others = (star ? free.slice(1) : free).slice(0, 4);
   const signals = useSitSignals([...(star ? [star.id] : []), ...others.map((s) => s.id)]);
+  // En tête, le récit ou la candidature s'affichent avant la liste des gardes : sa place est gardée.
+  const waiting = p.loading && others.length === 0 && (mode === "story" || mode === "applied");
   const all = p.openCount > 1 ? `Voir les ${p.openCount} gardes ouvertes` : "Voir les gardes ouvertes";
   const owner = p.pending?.ownerFirstName ? capFirst(p.pending.ownerFirstName) : null;
 
@@ -160,13 +176,14 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
 
       {!(p.loading && !p.story && !p.pending) && <WeekGestureBand mode={mode} space="sitter" review={p.review} />}
 
-      {others.length > 0 && (
-        <section className="mt-9 lg:mt-12" data-testid="home2-others">
+      {(others.length > 0 || waiting) && (
+        <section className="mt-9 lg:mt-12" data-testid="home2-others" aria-busy={waiting || undefined}>
           <Heading side={<Link to="/search" onClick={() => trackHome("sitter", "toutes")} className={DESK_LINK}>{all}</Link>}>
             {mode === "applied" ? "En attendant, d'autres maisons" : mode === "profile" ? "Des maisons vous attendent" : "D'autres gardes pour vous"}
           </Heading>
           {mode === "applied" && <p className={`m-0 mt-1 ${SOFT}`}>Postuler à plusieurs gardes, c'est permis et c'est conseillé.</p>}
           <ul className="m-0 list-none p-0 lg:mt-5 lg:grid lg:grid-cols-4 lg:gap-6">
+            {waiting && [1, 2, 3, 4].map((n) => <SitCardWait key={n} rank={n} />)}
             {others.map((s, i) => <SitCard key={s.id} sit={s} today={p.today} signal={signals[s.id]} rank={i + 1} />)}
           </ul>
           <p className="m-0 mt-1 text-center lg:hidden"><Link to="/search" onClick={() => trackHome("sitter", "toutes")} className={LINK}>{all}</Link></p>

@@ -1,6 +1,7 @@
 /** Lot TDB2 : nouvel accueil propriétaire. Répondre, suivre son annonce, ou commencer la suivante. */
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
+import { toast } from "sonner";
 import { Link, useNavigate } from "@/lib/router-compat";
 import type { AffinitySitterInput } from "@/lib/affinityScore";
 import type { AppRow, SitRow, SitterInfo } from "@/components/dashboard/owner/types";
@@ -116,8 +117,11 @@ export interface OwnerHomeV2Props {
   activeSit: (SitRow & { city?: string | null; published_at?: string | null }) | null;
   draftId: string | null;
   republish: RepublishSource | null;
+  /** Annonces mises en pause par l'équipe (lot ANN9) : leurs candidatures restent ouvertes. */
+  pausedSitIds?: string[];
   nearby: NearbyOwnerSitter[];
-  onPick: (p: DeparturePeriod) => Promise<void> | void;
+  /** Faux quand la période n'a pas pu être enregistrée. */
+  onPick: (p: DeparturePeriod) => Promise<boolean | void> | boolean | void;
   busy?: boolean;
   onAnswered?: () => void;
   story?: ReactNode;
@@ -151,13 +155,19 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
   const u = unanswered.length;
   const sitIds = [...new Set(p.candidates.map((c) => c.app.sit_id))];
   const oneSit = sitIds.length === 1 ? p.candidates[0]?.app.sit : null;
+  const paused = sitIds.length === 1 && !!p.pausedSitIds?.includes(sitIds[0]);
   const targets: TimeTarget[] = unanswered.map((c) => ({ sitId: c.app.sit_id, sitterId: c.app.sitter_id, name: c.name }));
 
   const pick = async (period: DeparturePeriod) => {
     trackHome("owner", `periode_${period}`);
-    await p.onPick(period);
-    if (period === "plus_tard") setLater(true);
-    else navigate(finishUrl(period));
+    // Le brouillon s'ouvre tout de suite, la période s'enregistre pendant ce temps.
+    if (period !== "plus_tard") {
+      void p.onPick(period);
+      navigate(finishUrl(period));
+      return;
+    }
+    if ((await p.onPick(period)) === false) toast.error("Votre réponse n'est pas partie. Touchez « Plus tard » à nouveau dans un instant.");
+    else setLater(true);
   };
 
   const onlineDays = p.activeSit?.published_at ? Math.max(0, Math.round((Date.parse(p.today) - Date.parse(p.activeSit.published_at.slice(0, 10))) / 86_400_000)) : null;
@@ -186,7 +196,9 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             <Heading>Pas encore décidé ?</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
               {u > 0 && <DoorRow testId="home2-time" title="J'ai besoin de temps" sub={`${u === 1 ? `Un mot à ${unanswered[0].name}` : u === 2 ? "Un mot aux deux" : `Un mot aux ${inLetters(u)}`}, à relire avant envoi`} onClick={() => { trackHome("owner", "temps"); setTimeMounted(true); setTimeOpen(true); }} />}
-              <DoorRow testId="home2-found" title="J'ai déjà trouvé quelqu'un" sub="On ferme l'annonce et on les prévient" to={sitIds.length === 1 ? `/sits/${sitIds[0]}#depublier` : "/sits"} onClick={() => trackHome("owner", "trouve")} />
+              {paused
+                ? <DoorRow testId="home2-relaunch" title="Remettre mon annonce en ligne" sub="Elle est en pause : vérifiez vos dates, puis publiez" to={`/sits/${sitIds[0]}`} onClick={() => trackHome("owner", "remettre_en_ligne")} />
+                : <DoorRow testId="home2-found" title="J'ai déjà trouvé quelqu'un" sub="On ferme l'annonce et on les prévient" to={sitIds.length === 1 ? `/sits/${sitIds[0]}#depublier` : "/sits"} onClick={() => trackHome("owner", "trouve")} />}
               <DoorRow title="Mes dates ont changé" sub="Modifier mon annonce" to={sitIds.length === 1 ? `/sits/${sitIds[0]}/edit` : "/sits"} onClick={() => trackHome("owner", "dates")} />
             </div>
           </section>
@@ -231,7 +243,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           <section className="mt-9 lg:border-t lg:border-border lg:pt-8">
             <Heading>Votre annonce</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
-              {p.photoCount < 3 && <DoorRow title="Ajouter des photos" sub={p.photoCount <= 1 ? "Une seule pour le moment" : "Deux pour le moment"} to={`/sits/${p.activeSit.id}/edit`} />}
+              {p.photoCount < 3 && <DoorRow title="Ajouter des photos" sub={p.photoCount === 0 ? "Ajoutez la première" : p.photoCount === 1 ? "Une seule pour le moment" : "Deux pour le moment"} to={`/sits/${p.activeSit.id}/edit`} />}
               <DoorRow title="Modifier mon annonce" sub="Dates, consignes, animaux" to={`/sits/${p.activeSit.id}/edit`} />
               <DoorRow title="Voir et partager mon annonce" sub="À vos proches, sur vos réseaux" to={`/sits/${p.activeSit.id}`} />
             </div>
@@ -246,7 +258,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             <div className="relative mt-1 flex flex-col">
               {!p.photo && <img src="/saison/vides/hiver-depart-384.webp" alt="" className="pointer-events-none absolute -top-1 right-0 h-[136px] w-[118px] object-contain lg:h-[220px] lg:w-[220px]" />}
               <div className={cn(!p.photo && "min-h-[136px] pr-[120px] pt-6 lg:pr-[260px]")}>
-                {(p.photo || p.draftId) && <p className={cn("m-0", EYEBROW)}>{p.republish && !p.draftId ? "Votre annonce est prête à resservir" : "Votre annonce est déjà commencée"}</p>}
+                {(p.photo || p.draftId) && <p className={cn("m-0", EYEBROW)}>{p.draftId ? "Votre annonce est déjà commencée" : p.republish ? "Votre annonce est prête à resservir" : "Votre maison est prête"}</p>}
                 <h1 className={h1}>{p.photo || p.draftId ? where : "Quand partez-vous ?"}</h1>
                 {(p.photo || p.draftId) && (
                   <p className={lead}>{[[petNamesLine(p.petNames), petsLine(p.petSpecies)].filter(Boolean).join(", "), p.draftId ? "Votre brouillon vous attend" : "Il manque vos dates"].filter(Boolean).join(". ")}.</p>

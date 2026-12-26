@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMyProfile } from "@/lib/myProfile";
 import { haversineDistance } from "@/utils/geo";
+import { readAllPages } from "@/lib/sitterSearchEnrichment";
 
 /**
  * Compteur dual « X personnes prêtes à donner un coup de main à <Rkm · Y en France ».
@@ -39,16 +40,18 @@ export function useHelpersProximityCount(currentUserId: string | undefined) {
       let localCount = 0;
       let hasGeo = false;
       const [helpersRes, meRes] = await Promise.all([
-        supabase
-          .from("public_profiles")
-          .select("id, latitude_approx, longitude_approx", { count: "exact" })
-          .eq("available_for_help", true)
-          .not("skill_categories", "eq", "{}")
-          .order("id", { ascending: true })
-          .limit(1000),
+        readAllPages((from, to) =>
+          supabase
+            .from("public_profiles")
+            .select("id, latitude_approx, longitude_approx")
+            .eq("available_for_help", true)
+            .not("skill_categories", "eq", "{}")
+            .order("id", { ascending: true })
+            .range(from, to),
+        ),
         currentUserId ? fetchMyProfile(currentUserId) : Promise.resolve({ data: null }),
       ]);
-      const nationalCount = helpersRes.count ?? 0;
+      const nationalCount = helpersRes.data?.length ?? 0;
       const me = meRes.data as { latitude?: number | null; longitude?: number | null } | null;
       hasGeo = !!(me?.latitude && me?.longitude);
       if (hasGeo && currentUserId) {
