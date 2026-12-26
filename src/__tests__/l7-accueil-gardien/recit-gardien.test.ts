@@ -26,7 +26,7 @@ describe("L7, garde mise en avant", () => {
     const o = pickSitterOpening({ rankedSits: ranked, appliedSitIds: ["deja"], ongoingGuard: null, nextGuard: null });
     expect(o).toEqual({
       id: "noel", ownerFirstName: "Laurence", city: "Écully", distanceKm: 8.6,
-      start_date: "2026-12-20", end_date: "2026-12-28", petNames: ["Pompon"],
+      start_date: "2026-12-20", end_date: "2026-12-28", petNames: ["Pompon"], publishedAt: null,
     });
   });
 
@@ -48,7 +48,7 @@ describe("L7, récit gardien à partir des données du tableau de bord", () => {
   it("B-08 · nouvelle garde, recherche France entière en second", () => {
     const s = resolveSitterStory(buildSitterStoryInput({ today: TODAY, rankedSits: ranked, appliedSitIds: ["deja"], openCount: 23 }));
     expect(s.chapter).toBe("opening");
-    expect(s.eyebrow).toBe("Nouvelle garde, à 9 km");
+    expect(s.eyebrow).toBe("Une garde à 9 km");
     expect(s.title).toBe("Pompon attend son gardien à Écully.");
     expect(s.cta).toEqual({ label: "Découvrir chez Laurence", href: "/sits/noel" });
     expect(s.secondary).toEqual({ label: "Voir les 23 gardes ouvertes", href: NATIONAL_SEARCH_HREF });

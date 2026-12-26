@@ -41,6 +41,8 @@ export interface AffinitySitCard {
   place_city?: string | null;
   affinity: AffinityResult | null;
   distance_km: number | null;
+  /** Lot TDB1 : date de mise en ligne, « nouvelle garde » ne se dit que dans la semaine. */
+  published_at?: string | null;
   environments: string[];
 }
 
@@ -61,6 +63,8 @@ interface Result {
   profileIncomplete: boolean;
   rankingSource: ListingRankingSource;
   totalPublished: number;
+  /** Lot TDB1 : garde ouverte la plus proche, en km, calculée sur le même vivier (téléphone compris). */
+  nearestKm: number | null;
   isLoading: boolean;
 }
 
@@ -72,6 +76,7 @@ interface MatchingQueryResult {
   hasPostalCode: boolean;
   profileIncomplete: boolean;
   rankingSource: ListingRankingSource;
+  nearestKm: number | null;
 }
 
 /**
@@ -93,6 +98,23 @@ function countAffinityFields(s: any | null | undefined): number {
   if (filled(s.sensitivities)) n++;
   if (filled(s.special_animal_skills)) n++;
   return n;
+}
+
+/** Distance de la garde la plus proche, null sans point connu d'un côté ou de l'autre. */
+export function nearestOpenKm(
+  from: { lat: number; lng: number } | null,
+  sits: ReadonlyArray<{ owner?: { latitude_approx?: number | null; longitude_approx?: number | null } | null }>,
+): number | null {
+  if (!from) return null;
+  let best: number | null = null;
+  for (const s of sits) {
+    const lat = s.owner?.latitude_approx;
+    const lng = s.owner?.longitude_approx;
+    if (typeof lat !== "number" || typeof lng !== "number") continue;
+    const km = haversineDistance(from, { lat, lng });
+    if (best === null || km < best) best = km;
+  }
+  return best;
 }
 
 export function useSitterTopAffinitySits(): Result {
@@ -182,6 +204,7 @@ export function useSitterTopAffinitySits(): Result {
           hasPostalCode,
           profileIncomplete,
           rankingSource: alert ? "alert" : sitterCoords ? "distance" : "affinity",
+          nearestKm: null,
         };
       }
 
@@ -271,6 +294,7 @@ export function useSitterTopAffinitySits(): Result {
           place_city: (sit.city || "").trim() || (sit?.owner?.city || "").trim() || null,
           affinity: null,
           distance_km: null,
+          published_at: sit.published_at ?? sit.created_at ?? null,
           environments: Array.isArray(sit.environments) ? sit.environments : [],
         };
         fallback.push(card);
@@ -348,6 +372,7 @@ export function useSitterTopAffinitySits(): Result {
         hasPostalCode,
         profileIncomplete,
         rankingSource: ranked.source,
+        nearestKm: nearestOpenKm(sitterCoords, sitsAll),
       };
     },
   });
@@ -364,6 +389,7 @@ export function useSitterTopAffinitySits(): Result {
     profileIncomplete: data?.profileIncomplete ?? false,
     rankingSource: (data?.rankingSource ?? "affinity") as ListingRankingSource,
     totalPublished: data?.totalPublished ?? 0,
+    nearestKm: data?.nearestKm ?? null,
     isLoading: q.isLoading,
   };
 }

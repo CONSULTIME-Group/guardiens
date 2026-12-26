@@ -307,7 +307,7 @@ export function resolveOwnerStory(i: OwnerStoryInput): Story {
     return {
       space: "owner",
       chapter: "listed",
-      eyebrow: "Votre annonce est en ligne",
+      eyebrow: "En ligne, partout en France",
       title: range ? `${cap(range)}, ${waits}.` : `${cap(waits)}.`,
       lead: "Les candidatures arrivent ici et dans vos messages.",
       cta: { label: "Voir mon annonce", href: `/sits/${i.activeSit.id}` },
@@ -341,7 +341,7 @@ export function resolveOwnerStory(i: OwnerStoryInput): Story {
     chapter: "first_listing",
     eyebrow: city ? `Votre maison à ${city}` : "Votre maison",
     title: `Qui veillera sur ${who} ${PERIOD_PHRASE[period]} ?`,
-    lead: "Guardiens est gratuit. Les gardiens à proximité voient votre annonce dès sa publication.",
+    lead: "Guardiens est gratuit. Votre annonce se voit partout en France, et les gardiens proches sont prévenus.",
     cta: { label: "Commencer mon annonce", href: finishUrl(period) },
     frieze: null,
     art: "porte",
@@ -388,6 +388,8 @@ export interface SitterOpening {
   start_date?: string | null;
   end_date?: string | null;
   petNames?: ReadonlyArray<string | null | undefined>;
+  /** Lot TDB1 : mise en ligne de l'annonce. */
+  publishedAt?: string | null;
 }
 
 export interface SitterStoryInput {
@@ -435,6 +437,15 @@ function openingLead(o: SitterOpening): string | undefined {
   const range = rangePhrase(o.start_date, o.end_date);
   const parts = [owner ? `Chez ${owner}` : null, range].filter(Boolean);
   return parts.length ? `${parts.join(", ")}.` : undefined;
+}
+
+/** Lot TDB1 : « nouvelle » se dit d'une garde en ligne depuis une semaine au plus. */
+export const NEW_SIT_DAYS = 7;
+export function openingEyebrow(o: SitterOpening, today: string): string {
+  const km = typeof o.distanceKm === "number" && Number.isFinite(o.distanceKm) ? Math.max(1, Math.round(o.distanceKm)) : null;
+  const age = o.publishedAt ? daysBetween(o.publishedAt.slice(0, 10), today) : null;
+  if (age !== null && age <= NEW_SIT_DAYS) return km ? `Nouvelle garde, à ${km} km` : "Nouvelle garde";
+  return km ? `Une garde à ${km} km` : "Une garde pour vous";
 }
 
 function discoverLabel(o: SitterOpening): string {
@@ -558,11 +569,10 @@ export function resolveSitterStory(i: SitterStoryInput): Story {
 
   if (i.opening) {
     const o = i.opening;
-    const km = typeof o.distanceKm === "number" && Number.isFinite(o.distanceKm) ? Math.max(1, Math.round(o.distanceKm)) : null;
     return {
       space: "sitter",
       chapter: "opening",
-      eyebrow: km ? `Nouvelle garde, à ${km} km` : "Nouvelle garde",
+      eyebrow: openingEyebrow(o, i.today),
       title: openingTitle(o),
       lead: openingLead(o),
       cta: { label: discoverLabel(o), href: `/sits/${o.slug || o.id}` },

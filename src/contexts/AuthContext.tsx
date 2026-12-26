@@ -10,7 +10,7 @@ import { getOAuthTraceId, logOAuthStage, endOAuthFlow } from "@/lib/oauthLogger"
 import { cleanupPushOnLogoutLazy as cleanupPushOnLogout, reconcilePushSessionLazy as reconcilePushSession } from "@/lib/pushSession";
 import { applyPendingSignupRole } from "@/lib/signupRole";
 import { getSignupSource, recordPendingSignupSource } from "@/lib/signupSource";
-import type { RoleSwitchSource } from "@/lib/roleSwitchSource";
+import { FIRST_SPACE_KEY, type RoleSwitchSource } from "@/lib/roleSwitchSource";
 import { reportConfirmedOwnerSignup } from "@/lib/ownerSignupConversion";
 import { applyPendingLegalAcceptance, LEGAL_ACCEPTED_SIGNUP } from "@/lib/legalAcceptance";
 
@@ -156,6 +156,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setActiveRoleState(role);
     try {
       localStorage.setItem('guardiens_active_role', role);
+      // Lot TDB1 : un choix fait pendant la visite reste, l'accueil ne le reprend pas.
+      if (userRef.current?.id && source !== "plus_presse") sessionStorage.setItem(FIRST_SPACE_KEY + userRef.current.id, "1");
     } catch {}
     if (from !== role) {
       // Import différé : l'entrée de l'application garde son poids.

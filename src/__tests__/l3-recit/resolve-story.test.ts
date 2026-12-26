@@ -154,7 +154,7 @@ describe("L3, récit gardien", () => {
   it("B-08 · gardien nouveau : la garde ouverte, la recherche nationale à portée", () => {
     const s = resolveSitterStory({ today: TODAY, opening, openCount: 23 });
     expect(s.chapter).toBe("opening");
-    expect(s.eyebrow).toBe("Nouvelle garde, à 9 km");
+    expect(s.eyebrow).toBe("Une garde à 9 km");
     expect(s.title).toBe("Pompon attend son gardien à Écully.");
     expect(s.lead).toBe("Chez Laurence, du 9 janvier au 20 janvier.");
     expect(s.cta).toEqual({ label: "Découvrir chez Laurence", href: "/sits/garde-ecully" });
