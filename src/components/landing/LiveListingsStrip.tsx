@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { useRecentPublishedSits } from "@/hooks/useRecentPublishedSits";
+import { useRecentPublishedSits, type RecentPublishedSit } from "@/hooks/useRecentPublishedSits";
 import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { haversineDistance } from "@/lib/geocode";
 import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
@@ -199,6 +199,29 @@ export const composeHomeListings = (
   return [...selectedGuards.slice(0, 2), ...extras, ...selectedGuards.slice(2), ...remaining];
 };
 
+/** Une garde publiée, dans la forme des cartes de la vitrine (accueil et page guide /house-sitting). */
+export const sitToHomeListing = (sit: RecentPublishedSit): HomeListing => ({
+  id: sit.id,
+  kind: "garde",
+  title: sit.title,
+  city: sit.city,
+  place: homeListingPlace({ city: sit.city, departementCode: sit.departement_code, country: sit.country }),
+  date: sit.start_date,
+  endDate: sit.end_date,
+  photo: sit.cover_photo_url,
+  photoCount: sit.photo_count ?? (sit.cover_photo_url ? 1 : 0),
+  createdAt: sit.created_at,
+  country: sit.country,
+  departementCode: sit.departement_code,
+  featured: sit.home_featured,
+  coverScore: sit.cover_score,
+  ownerId: sit.user_id,
+  href: `/annonces/${sit.slug || sit.id}`,
+  latitude: sit.owner?.latitude ?? null,
+  longitude: sit.owner?.longitude ?? null,
+  distance: null,
+});
+
 /** Carte affichée tant qu'aucune sortie n'est ouverte : elle invite à en proposer une. */
 const OUTING_INVITATION: HomeListing = {
   id: "invitation",
@@ -288,27 +311,7 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
   });
 
   const listings = useMemo(() => {
-    const guards: HomeListing[] = sits.map((sit) => ({
-      id: sit.id,
-      kind: "garde",
-      title: sit.title,
-      city: sit.city,
-      place: homeListingPlace({ city: sit.city, departementCode: sit.departement_code, country: sit.country }),
-      date: sit.start_date,
-      endDate: sit.end_date,
-      photo: sit.cover_photo_url,
-      photoCount: sit.photo_count ?? (sit.cover_photo_url ? 1 : 0),
-      createdAt: sit.created_at,
-      country: sit.country,
-      departementCode: sit.departement_code,
-      featured: sit.home_featured,
-      coverScore: sit.cover_score,
-      ownerId: sit.user_id,
-      href: `/annonces/${sit.slug || sit.id}`,
-      latitude: sit.owner?.latitude ?? null,
-      longitude: sit.owner?.longitude ?? null,
-      distance: null,
-    }));
+    const guards: HomeListing[] = sits.map(sitToHomeListing);
     const reference = origin ?? profileOrigin;
     const locatedGuards = guards.map((listing) => ({ ...listing, distance: distanceFrom(reference, listing.latitude, listing.longitude) }));
     const locatedNeeds = missions.map((listing) => ({ ...listing, distance: distanceFrom(reference, listing.latitude, listing.longitude) }));
