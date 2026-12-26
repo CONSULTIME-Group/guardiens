@@ -66,6 +66,8 @@ export default function WeekGestureBand({ mode, space, late, review = null }: { 
     return <FirstKeyBand k={k} eyebrow={grade.points >= 50 ? "Un avis, et la clé est à vous" : "Votre garde est finie"} title={reviewTitle(review, space)} onLink={() => trackKey("cle_avis")} />;
   }
   if (k) {
+    // Profil à compléter : le bouton de l'écran y mène déjà.
+    if (mode === "profile") k.link = null;
     const own = open && !g.same && g.href ? { to: g.href, label: g.quest.cta_label, onClick: trackGesture } : null;
     return (
       <FirstKeyBand k={own ? withConfirmedGesture(k, g!.quest.code) : k} done={!!g?.done} gain={open ? g.gain : null}

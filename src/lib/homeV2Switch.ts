@@ -18,3 +18,12 @@ export function isHomeV2On(live: boolean = HOME_V2_LIVE): boolean {
   }
   return live;
 }
+
+/** Vrai quand ?accueil=2 a été posé dans l'onglet, que l'accueil soit ouvert à tous ou non (lot TDB2e). */
+export function homePreviewAsked(): boolean {
+  try {
+    return window.sessionStorage.getItem(HOME_V2_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
