@@ -3875,6 +3875,16 @@
           "sql": "SELECT position('cle14_bareme' IN pg_get_functiondef('public.keys_application_answered(uuid,uuid,uuid,timestamptz,timestamptz,text)'::regprocedure)) > 0 AND position('cle14_bareme' IN pg_get_functiondef('public.keys_on_mission()'::regprocedure)) > 0 AND position('cle14_bareme' IN pg_get_functiondef('public.keys_backfill(timestamptz,text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.keys_application_answered(uuid,uuid,uuid,timestamptz,timestamptz,text)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0270_tdb2_signaux_annonce.sql",
+      "description": "Lot TDB2 du 26/12/2026 : vues et candidatures d'une annonce en une lecture, pour le nouvel accueil",
+      "checks": [
+        {
+          "name": "fonction_et_droits",
+          "sql": "SELECT position('tdb2_signaux' IN pg_get_functiondef('public.home_sit_signals(uuid[])'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.home_sit_signals(uuid[])','EXECUTE') AND NOT has_function_privilege('anon','public.home_sit_signals(uuid[])','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }

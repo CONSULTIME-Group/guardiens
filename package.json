@@ -32,6 +32,7 @@
     "test:sql:d4": "node scripts/test-d4-mouvement-accueil.mjs",
     "test:sql:cle3": "node scripts/test-cle3-points.mjs",
     "test:sql:cle14": "node scripts/test-cle14-bareme.mjs",
+    "test:sql:tdb2": "node scripts/test-tdb2-signaux.mjs",
     "test:sql:cle4a": "node scripts/test-cle4a-cartes.mjs",
     "test:sql:cle5b1": "node scripts/test-cle5b1-balades.mjs",
     "test:sql:cle4c": "node scripts/test-cle4c-menagerie.mjs",

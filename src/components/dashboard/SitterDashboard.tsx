@@ -77,6 +77,9 @@ import { OUTINGS_FLAG } from "@/lib/outingsFlag";
 import { sitterLookRows } from "@/lib/lookDashboard";
 import { isLookOn } from "@/lib/lookPreview";
 import EntraideFollowUp from "./story/EntraideFollowUp";
+import { isHomeV2On } from "@/lib/homeV2";
+import SitterHomeV2, { profileGaps } from "@/components/home2/SitterHomeV2";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { useCompactStory } from "./story/useCompactStory";
 import PublishedNotice from "./story/PublishedNotice";
 import AlmaAvailabilityInvite from "./story/AlmaAvailabilityInvite";
@@ -139,7 +142,7 @@ const SitterDashboard = () => {
         : "any",
     enabled: false,
   });
-  const { topSits, fallbackSits, rankingSource, totalPublished, nearestKm, isLoading: nbaLoading } = useSitterTopAffinitySits();
+  const { topSits, fallbackSits, rankedSits: homeSits, rankingSource, totalPublished, nearestKm, isLoading: nbaLoading } = useSitterTopAffinitySits();
 
   // Compteur unique réconcilié (même source que le pouls), jamais la taille d'une liste plafonnée.
   const { data: nearbyHelpersData } = useNearbyHelpers(user?.id);
@@ -318,6 +321,36 @@ const SitterDashboard = () => {
   const keysBlock = (
     <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /></div></DashboardBlock>
   );
+  /* Lot TDB2 : nouvel accueil, fermé pour tous tant que HOME_V2_LIVE est faux (?accueil=2 pour le voir). */
+  if (isHomeV2On() && user?.id) {
+    const storyLeads = !!ongoingGuard || !!nextGuard || !!reviewDue;
+    return (
+      <DashboardBlock block="story" space="sitter" layout={blockLayout}>
+        <SitterHomeV2
+          firstName={formatFirstName(user.firstName) || null}
+          desktop={isDesktopRail}
+          today={localTodayIso()}
+          loading={nbaLoading}
+          sits={homeSits}
+          appliedSitIds={appliedSitIds ?? []}
+          openCount={totalPublished ?? 0}
+          pending={pendingApplication ?? null}
+          gaps={profileGaps({ hasAvatar: !!avatarUrl, hasBio: !!(bio && bio.length >= 50), hasPostalCode: !!postalCode })}
+          story={storyLeads ? (
+            <>
+              <StoryHero story={story} compact={compactStory} onAction={onStoryAction} layout={isDesktopRail ? "desktop" : "phone"} />
+              {prepareMounted && (
+                <Suspense fallback={null}>
+                  <PrepareSitSheet open={prepareOpen} onOpenChange={setPrepareOpen} target={prepareTarget} userId={user.id} sitterFirstName={user.firstName} chapter={story.chapter} />
+                </Suspense>
+              )}
+            </>
+          ) : undefined}
+          notices={<><PublishedNotice /><OwnerInboxNudge /></>}
+        />
+      </DashboardBlock>
+    );
+  }
   const railContent = (
     <>
       {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}

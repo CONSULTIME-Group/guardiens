@@ -1,3 +1,4 @@
+import { thankForPoints } from "@/lib/keysThanks";
 import { clearPublishIntent, dropPublishIntentFor, rememberPublishIntent } from "@/lib/postOnboardingIntent";
 import { previousPath } from "@/lib/navHistory";
 import { useState, useEffect, useMemo, useRef } from "react";
@@ -699,6 +700,7 @@ const CreateSmallMission = () => {
       toast({ title: tp("toast_error_title"), description: error.message, variant: "destructive" });
       return;
     }
+    void thankForPoints(user?.id);
     try { await trackFirstAction("mission_created", { category, mission_type: missionType }); } catch {}
     const almaMissionDraft = almaMissionDraftRef.current;
     if (almaMissionDraft) {

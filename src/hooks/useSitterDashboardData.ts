@@ -38,6 +38,12 @@ export interface SitterPendingApplication {
   sitId: string;
   ownerFirstName: string | null;
   created_at: string | null;
+  /** Lot TDB2 : ce que montre le nouvel accueil (commune, dates, photo, lecture). */
+  viewed_at?: string | null;
+  city?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  photo?: string | null;
 }
 
 export interface SitterReviewDue {
@@ -504,6 +510,11 @@ export function useSitterDashboardData(userId: string | undefined) {
             sitId: openApp.sit_id ?? openApp.sit?.id,
             ownerFirstName: firstNameOf(coordById.get(openApp.sit?.user_id) ?? detailOwnerById.get(openApp.sit?.user_id)),
             created_at: openApp.created_at ?? null,
+            viewed_at: openApp.viewed_at ?? null,
+            city: openApp.sit?.city ?? null,
+            start_date: openApp.sit?.start_date ?? null,
+            end_date: openApp.sit?.end_date ?? null,
+            photo: openApp.sit?.cover_photo_url ?? openApp.sit?.properties?.photos?.[0] ?? null,
           }
         : null;
       const reviewedSitIds = new Set((((writtenReviewsRes as any).error ? null : (writtenReviewsRes as any).data) ?? []).map((r: any) => r.sit_id));

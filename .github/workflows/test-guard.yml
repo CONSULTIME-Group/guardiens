@@ -80,7 +80,7 @@ jobs:
       - name: STOP1 stop activation
         run: npm run test:sql:stop1
       - name: Points des quêtes, lot CLE3d (Postgres local)
-        run: npm run test:sql:cle3 && npm run test:sql:cle14
+        run: npm run test:sql:cle3 && npm run test:sql:cle14 && npm run test:sql:tdb2
       - name: Cartes et timbres, lot CLE4a (Postgres local)
         run: npm run test:sql:cle4a
       - name: Balades et balade du chien, lot CLE5b1 (Postgres local)

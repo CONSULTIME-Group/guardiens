@@ -93,6 +93,9 @@ import HomePhotoCard from "./story/HomePhotoCard";
 import PublishedNotice from "./story/PublishedNotice";
 import { useCompactStory } from "./story/useCompactStory";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
+import { useMyProfile } from "@/lib/myProfile";
+import { isHomeV2On } from "@/lib/homeV2";
+import OwnerHomeV2, { buildCandidates } from "@/components/home2/OwnerHomeV2";
 
 const OwnerDashboard = () => {
   const { user } = useAuth();
@@ -123,6 +126,8 @@ const OwnerDashboard = () => {
     () => data.activeMission ?? pickActiveEntraideMission(myMissions as any[]),
     [data.activeMission, myMissions],
   );
+
+  const { data: myPlace } = useMyProfile(user?.id);
 
   /* ── Lot D1 : accueil ── */
   const helpsWithMissing = useHelpsWithMissing();
@@ -447,6 +452,37 @@ const OwnerDashboard = () => {
   const keysBlock = (
     <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="owner" /></div></DashboardBlock>
   );
+  /* Lot TDB2 : nouvel accueil, fermé pour tous tant que HOME_V2_LIVE est faux (?accueil=2 pour le voir). */
+  if (isHomeV2On() && user?.id) {
+    const storyLeads = ["ongoing", "confirmed", "review"].includes(story.chapter);
+    const online = (sits.filter((s) => s.status === "published").sort((a, b) => compareCalendarDates(a.start_date, b.start_date))[0] as any) ?? null;
+    const coords = typeof myPlace?.latitude === "number" && typeof myPlace?.longitude === "number" ? { lat: myPlace.latitude, lng: myPlace.longitude } : null;
+    return (
+      <DashboardBlock block="story" space="owner" layout={blockLayout}>
+        <OwnerHomeV2
+          userId={user.id}
+          desktop={isDesktopRail}
+          today={localTodayIso()}
+          city={ownerCity || null}
+          me={coords}
+          photo={online?.cover_photo_url || propertyCoverPhoto || data.propertyPhotos[0] || null}
+          photoCount={data.propertyPhotos.length}
+          petNames={(pets as any[]).map((x) => x?.name ?? "")}
+          petSpecies={(pets as any[]).map((x) => x?.species ?? "")}
+          candidates={buildCandidates(awaitingApps, sitterProfiles, sitterAffinityProfiles, coords)}
+          activeSit={online}
+          draftId={latestDraft?.id ?? null}
+          republish={republishSource}
+          nearby={nearbyOwnerSittersData?.sitters ?? []}
+          onPick={departure.pick}
+          busy={departure.busy}
+          onAnswered={reload}
+          story={storyLeads ? <StoryHero story={story} compact={compactStory} layout={isDesktopRail ? "desktop" : "phone"} /> : undefined}
+          notices={<><PublishedNotice waitingName={waitingName} /><MissingSitCityBanner userId={user.id} /></>}
+        />
+      </DashboardBlock>
+    );
+  }
   const railContent = (
     <>
       {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}
