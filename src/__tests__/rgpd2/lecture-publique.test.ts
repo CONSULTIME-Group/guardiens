@@ -76,11 +76,12 @@ describe("RGPD2, lectures visiteur", () => {
       const src = read(f);
       expect(src, f).toContain("PUBLIC_OPEN_SITS");
     }
+    expect(read("src/components/landing/HomeFamilies.tsx")).toContain('db.from("public_open_sits")');
     expect(read("src/components/listings/PastListingsSection.tsx")).toContain('.from("public_open_sits" as any)');
   });
 
   it("une date lue dans la vue s'affiche en période", () => {
-    expect(read("src/components/landing/LiveListingsStrip.tsx")).toContain("publicSitPeriod(listing.date, listing.endDate)");
+    expect(read("src/components/landing/LiveListingsStrip.tsx")).toContain('listing.kind === "garde" ? publicSitPeriod(listing.date, listing.endDate)');
     expect(read("src/components/listings/PastListingsSection.tsx")).toContain("publicSitPeriod(sit.start_date, sit.end_date)");
     expect(read("src/pages/InternationalListings.tsx")).toContain("publicSitPeriod(s, e)");
     expect(read("src/pages/GardiennageQuebec.tsx")).toContain("publicSitPeriod(s.start_date, s.end_date)");
