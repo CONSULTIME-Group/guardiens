@@ -43,7 +43,7 @@ export interface BoardListing {
 }
 
 export type BoardGroup = "todo" | "waiting" | "moving";
-export type BoardAction = "ask_dates" | "notify" | "write_owner" | "broadcast" | "share" | "locate" | null;
+export type BoardAction = "ask_dates" | "notify" | "write_owner" | "broadcast" | "share" | "locate" | "withdraw" | null;
 export type ChipTone = "urgent" | "soon" | "calm";
 
 export interface BoardLine {
@@ -156,11 +156,13 @@ export function boardLine(l: BoardListing, f: ListingFollow, reach?: ListingReac
 
   if (opts.datesGap) return todo("ask_dates", { detail: opts.datesGap });
   if (f.waiting > 0) {
-    if (absent) return f.toNotifyIds.length > 0 ? todo("notify", { count: f.toNotifyIds.length }) : todo("write_owner");
+    if (absent && f.toNotifyIds.length > 0) return todo("notify", { count: f.toNotifyIds.length });
+    // Lot ANN9 : garde commencée, propriétaire absent plus de 14 jours, candidats prévenus.
+    if (absent) return todo(started ? "withdraw" : "write_owner");
     return started || oldest > WAITING_LONG_DAYS || (d !== null && d <= SOON_DAYS) ? todo("write_owner") : moving();
   }
   if (f.discussing > 0) return started || (d !== null && d <= 2) ? todo("write_owner") : moving();
-  if (started) return todo("write_owner");
+  if (started) return todo(absent ? "withdraw" : "write_owner");
   if (l.published_at && now.getTime() - Date.parse(l.published_at) < TO_STAFF_AFTER_HOURS * 3_600_000) {
     return moving("Publiée récemment, premières candidatures à venir");
   }
@@ -188,6 +190,7 @@ export function boardActionLabel(line: BoardLine, ownerFirst: string): string {
     case "broadcast": return line.count ? `Diffuser à ${line.count} gardien${s(line.count)}` : "Diffuser l'annonce";
     case "share": return "Partager sur Facebook";
     case "locate": return "Situer l'annonce";
+    case "withdraw": return "Retirer l'annonce";
     default: return "";
   }
 }

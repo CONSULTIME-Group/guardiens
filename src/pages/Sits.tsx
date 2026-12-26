@@ -26,7 +26,7 @@ import { useAlmaCulturalFact } from "@/hooks/useAlmaCulturalFact";
 import { useAlmaUsageNudge } from "@/hooks/useAlmaUsageNudge";
 import { format, differenceInDays, isAfter, isBefore, isToday, parseISO, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
-import { unpublishReasonSentence } from "@/lib/unpublishReason";
+import { isTeamWithdrawn, unpublishReasonSentence } from "@/lib/unpublishReason";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -1579,6 +1579,10 @@ const SitCard = ({
                 <p className="text-xs text-muted-foreground mt-1">
                   {(() => {
                     const when = format(parseISO(sit.unpublished_at), "d MMMM", { locale: fr });
+                    if (isTeamWithdrawn(sit.last_unpublished_reason)) {
+                      const n = sit.pendingApplicationCount ?? 0;
+                      return `En pause depuis le ${when}${n > 1 ? `, ${n} candidatures vous attendent` : n === 1 ? ", une candidature vous attend" : ""}.`;
+                    }
                     const why = unpublishReasonSentence(sit.last_unpublished_reason);
                     return why ? `Dépubliée le ${when}, ${why}.` : `Dépubliée le ${when}.`;
                   })()}
@@ -1898,7 +1902,7 @@ const QuickActions = ({
     return (
       <>
         <button onClick={onRepublish} className={cn(btnClass, "bg-primary/10 text-primary hover:bg-primary/20")}>
-          <RefreshCw className="h-3.5 w-3.5" /> Republier
+          <RefreshCw className="h-3.5 w-3.5" /> {effectiveStatus === "unpublished" && isTeamWithdrawn(sit.last_unpublished_reason) ? "Remettre en ligne" : "Republier"}
         </button>
       </>
     );

@@ -6,12 +6,17 @@
  * Source unique, à réutiliser partout, ne pas dupliquer.
  */
 
+/** Lot ANN9 : annonce retirée par l'équipe, propriétaire sans réponse. Les candidatures restent ouvertes. */
+export const TEAM_WITHDRAWN_REASON = "team_owner_silent";
+export const isTeamWithdrawn = (reason: string | null | undefined): boolean => reason === TEAM_WITHDRAWN_REASON;
+
 export const UNPUBLISH_REASON_LABELS: Record<string, string> = {
   found_offline: "vous aviez trouvé une solution hors plateforme",
   found_onplatform: "vous aviez trouvé un gardien via Guardiens",
   plans_changed: "vos dates ou vos plans avaient changé",
   no_relevant_apps: "vous n'aviez pas reçu de candidature adaptée",
   other: "autre raison",
+  [TEAM_WITHDRAWN_REASON]: "en pause, l'équipe Guardiens attend votre réponse",
 };
 
 /** Libellé neutre, pour l'admin, à la troisième personne. */
@@ -21,6 +26,7 @@ export const UNPUBLISH_REASON_ADMIN_LABELS: Record<string, string> = {
   plans_changed: "Dates ou plans changés",
   no_relevant_apps: "Aucune candidature adaptée",
   other: "Autre raison",
+  [TEAM_WITHDRAWN_REASON]: "Propriétaire sans réponse",
 };
 
 const MAX_FREE_TEXT = 120;
