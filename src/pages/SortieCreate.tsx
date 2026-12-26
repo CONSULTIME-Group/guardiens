@@ -1,3 +1,4 @@
+import { thankForPoints } from "@/lib/keysThanks";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
@@ -204,6 +205,7 @@ const SortieCreate = () => {
     }
     published.current = true;
     trackEvent("outing_published", { metadata: { category: draft.category, place_kind: draft.placeKind, capacity: draft.capacity, free: draft.free, reproposed: !!source, ...(via ? { via } : {}) } });
+    void thankForPoints(user.id);
     navigate(`${outingPath(slug)}?publiee=1`);
   };
 

@@ -44,6 +44,8 @@ export interface AffinitySitCard {
   /** Lot TDB1 : date de mise en ligne, « nouvelle garde » ne se dit que dans la semaine. */
   published_at?: string | null;
   environments: string[];
+  /** Lot TDB2 : photo de la maison (annonce, puis logement), pour le nouvel accueil. */
+  house_photo_url?: string | null;
 }
 
 export type { ListingRankingSource } from "@/lib/sitterListingRank";
@@ -51,6 +53,8 @@ export type { ListingRankingSource } from "@/lib/sitterListingRank";
 interface Result {
   topSits: AffinitySitCard[];
   fallbackSits: AffinitySitCard[];
+  /** Lot TDB2 : les huit premières gardes du même classement, pour le nouvel accueil. */
+  rankedSits: AffinitySitCard[];
   /**
    * Vague 9 : une annonce "altérité" hors topSits, choisie pour la
    * découverte (espèce absente de l'expérience du gardien ou ville
@@ -70,6 +74,7 @@ interface Result {
 
 interface MatchingQueryResult {
   topSits: AffinitySitCard[];
+  rankedSits?: AffinitySitCard[];
   fallbackSits: AffinitySitCard[];
   discoverySit: AffinitySitCard | null;
   totalPublished: number;
@@ -99,6 +104,9 @@ function countAffinityFields(s: any | null | undefined): number {
   if (filled(s.special_animal_skills)) n++;
   return n;
 }
+
+/** Lot TDB2 : une garde en tête et quatre autres, une fois les gardes déjà demandées mises de côté. */
+const RANKED_SITS_LIMIT = 8;
 
 /** Distance de la garde la plus proche, null sans point connu d'un côté ou de l'autre. */
 export function nearestOpenKm(
@@ -255,6 +263,13 @@ export function useSitterTopAffinitySits(): Result {
         ]),
       );
 
+      const housePhotoByProperty = new Map<string, string | null>(
+        ((propertiesRes.data ?? []) as any[]).map((p) => [
+          p.id,
+          p.cover_photo_url || (Array.isArray(p.photos) ? p.photos.find((u: unknown) => typeof u === "string" && u) : null) || null,
+        ]),
+      );
+
       const petsByProperty = new Map<
         string,
         { species: string | null; special_needs: string | null; photo_url: string | null; breed: string | null; name: string | null }[]
@@ -296,6 +311,7 @@ export function useSitterTopAffinitySits(): Result {
           distance_km: null,
           published_at: sit.published_at ?? sit.created_at ?? null,
           environments: Array.isArray(sit.environments) ? sit.environments : [],
+          house_photo_url: sit.cover_photo_url || housePhotoByProperty.get(sit.property_id) || null,
         };
         fallback.push(card);
 
@@ -353,19 +369,22 @@ export function useSitterTopAffinitySits(): Result {
               !!card.cover_photo_url || placePhotosByProperty.get(raw?.property_id) === true,
           };
         }),
+        limit: RANKED_SITS_LIMIT,
         alert,
         sitterCoords,
         preferredEnvironments: Array.isArray((sitter as any)?.preferred_environments)
           ? (sitter as any).preferred_environments
           : [],
       });
-      const topThree = ranked.listings.map(({ distanceKm, affinityScore: _affinityScore, department: _department, coords: _coords, ...card }) => ({
+      const rankedSits = ranked.listings.map(({ distanceKm, affinityScore: _affinityScore, department: _department, coords: _coords, ...card }) => ({
         ...card,
         distance_km: distanceKm,
       }));
+      const topThree = rankedSits.slice(0, 3);
 
       return {
         topSits: topThree,
+        rankedSits,
         fallbackSits: topThree,
         discoverySit: null,
         totalPublished: totalPublished ?? 0,
@@ -383,6 +402,7 @@ export function useSitterTopAffinitySits(): Result {
   return {
     topSits,
     fallbackSits,
+    rankedSits: data?.rankedSits ?? [],
     discoverySit: data?.discoverySit ?? null,
     hasMinimumPool: topSits.length >= 1,
     hasPostalCode: data?.hasPostalCode ?? false,

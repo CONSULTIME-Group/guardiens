@@ -1,3 +1,4 @@
+import { thankForPoints } from "@/lib/keysThanks";
 import { presenceExpectedLabel } from "@/lib/profileMatchingOptions";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { invalidateMySits } from "@/lib/dashboardShared";
@@ -2145,6 +2146,7 @@ const CreateSit = () => {
       }
       publishedRef.current = true;
       trackStepCompleted(currentStepRef.current);
+      void thankForPoints(user?.id);
       try {
         await trackEvent("sit_publish_succeeded", {
           source: "create_sit_page",

@@ -10,6 +10,8 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMySitterProfile, patchMyProfileCache } from "@/lib/myProfile";
 import { toast } from "sonner";
+import PublierV2 from "@/components/home2/PublierV2";
+import { isHomeV2On } from "@/lib/homeV2";
 import spotChat from "@/assets/missions/spot-chat-480.webp";
 import spotBricolage from "@/assets/missions/spot-bricolage-480.webp";
 import spotJeux from "@/assets/missions/spot-jeux-480.webp";
@@ -81,9 +83,15 @@ const Publier = () => {
   const sitterOnly = user?.role === "sitter";
   const choices = publishChoices(space, outings.enabled, sitterOnly);
 
+  const homeV2 = isHomeV2On();
   useEffect(() => {
+    if (homeV2) return;
     trackEvent("publish_chooser_viewed", { metadata: { space } });
-  }, [space]);
+  }, [space, homeV2]);
+
+  if (homeV2) {
+    return <PublierV2 space={space} outingsOpen={outings.enabled} sitterOnly={sitterOnly} availability={space === "sitter" && user?.id ? <AvailabilityToggle userId={user.id} /> : undefined} />;
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-5 pb-10 pt-6">
