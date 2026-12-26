@@ -75,7 +75,7 @@ export const SPECIES_ARTICLES: Record<string, readonly ArticleRef[]> = {
     { slug: "chien-reactif-agressif-garde-solutions", title: "Faire garder un chien réactif ou agressif : préparer une solution adaptée" },
   ],
   cat: [
-    { slug: "garde-chat-domicile-house-sitting", title: "Garde de chat à domicile : visites ou gardien sur place ?" },
+    { slug: "garde-chat-domicile-house-sitting", title: "Comment faire garder son chat pendant les vacances ?" },
     { slug: "gerer-animaux-difficiles-garde", title: "Animal anxieux, chat caché ou chien réactif : que faire pendant une garde ?" },
     { slug: "vacances-longues-garde-animal-2-semaines", title: "Faire garder ses animaux pendant les vacances : deux semaines ou plus" },
   ],
