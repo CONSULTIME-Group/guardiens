@@ -335,6 +335,7 @@ const SitterDashboard = () => {
           appliedSitIds={appliedSitIds ?? []}
           openCount={totalPublished ?? 0}
           pending={pendingApplication ?? null}
+          review={reviewDue ? { name: formatFirstName(reviewDue.ownerFirstName) || null, sitId: reviewDue.sitId, leads: !ongoingGuard && !nextGuard } : null}
           gaps={profileGaps({ hasAvatar: !!avatarUrl, hasBio: !!(bio && bio.length >= 50), hasPostalCode: !!postalCode })}
           story={storyLeads ? (
             <>

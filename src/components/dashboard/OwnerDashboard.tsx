@@ -1,3 +1,4 @@
+import { formatFirstName } from "@/lib/formatFirstName";
 import { DeferredMount, StagedMount, useIsDesktopRail } from "@/components/dashboard/shared/DeferredMount";
 import { useState, useEffect, useMemo, useCallback } from "react";
 
@@ -477,6 +478,7 @@ const OwnerDashboard = () => {
           onPick={departure.pick}
           busy={departure.busy}
           onAnswered={reload}
+          review={pendingReviews[0] ? { name: formatFirstName(pendingReviews[0].sitterName) || null, sitId: pendingReviews[0].sitId, leads: story.chapter === "review" } : null}
           story={storyLeads ? <StoryHero story={story} compact={compactStory} layout={isDesktopRail ? "desktop" : "phone"} /> : undefined}
           notices={<><PublishedNotice waitingName={waitingName} /><MissingSitCityBanner userId={user.id} /></>}
         />

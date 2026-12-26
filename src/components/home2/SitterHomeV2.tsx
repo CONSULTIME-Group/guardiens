@@ -12,6 +12,7 @@ import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import { capFirst, inLetters, kmLabel, petsLine, shortRange, signalLine, type SitSignals } from "@/lib/homeV2";
 import { cn } from "@/lib/utils";
 import NearYou from "./NearYou";
+import type { HomeReview } from "@/lib/firstKey";
 import WeekGestureBand from "./WeekGestureBand";
 import { BrushLink, DESK_LINK, EYEBROW, Heading, HousePhoto, LINK, SOFT, trackHome } from "./parts";
 import bonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
@@ -90,6 +91,8 @@ export interface SitterHomeV2Props {
   gaps: ProfileGap[];
   /** Garde en cours, garde à venir ou avis à laisser : le récit existant garde la tête. */
   story?: ReactNode;
+  /** Garde finie dont l'avis du gardien est attendu (lot CLE15). */
+  review?: HomeReview | null;
   /** Bandeaux qui demandent une action (réponse à une candidature reçue, annonce publiée…). */
   notices?: ReactNode;
 }
@@ -153,7 +156,7 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
         </div>
       )}
 
-      {!(p.loading && !p.story && !p.pending) && <WeekGestureBand mode={mode} space="sitter" />}
+      {!(p.loading && !p.story && !p.pending) && <WeekGestureBand mode={mode} space="sitter" review={p.review} />}
 
       {others.length > 0 && (
         <section className="mt-9 lg:mt-12" data-testid="home2-others">
