@@ -95,6 +95,8 @@ export interface SitterHomeV2Props {
   review?: HomeReview | null;
   /** Bandeaux qui demandent une action (réponse à une candidature reçue, annonce publiée…). */
   notices?: ReactNode;
+  /** Suites qui n'existent qu'ici, seulement quand elles ont quelque chose à dire (lot TDB2g). */
+  follow?: ReactNode;
 }
 
 export default function SitterHomeV2(p: SitterHomeV2Props) {
@@ -170,6 +172,8 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
           <p className="m-0 mt-1 text-center lg:hidden"><Link to="/search" onClick={() => trackHome("sitter", "toutes")} className={LINK}>{all}</Link></p>
         </section>
       )}
+
+      {p.follow && <div className="mt-8 max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div>}
 
       <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="sitter" /></div>
     </div>

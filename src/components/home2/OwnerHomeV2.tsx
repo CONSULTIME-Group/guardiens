@@ -124,6 +124,8 @@ export interface OwnerHomeV2Props {
   /** Garde finie dont l'avis du propriétaire est attendu (lot CLE15). */
   review?: HomeReview | null;
   notices?: ReactNode;
+  /** Suites qui n'existent qu'ici, seulement quand elles ont quelque chose à dire (lot TDB2g). */
+  follow?: ReactNode;
 }
 
 /** Sans réponse encore : reçue ou lue. Un message du propriétaire la fait passer en échange. */
@@ -283,6 +285,8 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           )}
         </>
       )}
+
+      {p.follow && <div className="mt-8 max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div>}
 
       {mode !== "candidates" && <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="owner" /></div>}
 
