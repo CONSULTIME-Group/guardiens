@@ -132,7 +132,7 @@ jobs:
       - name: Messages système écrits par la base, lot SYS1 (Postgres local)
         run: npm run test:sql:sys1
       - name: Preuve d'effacement gardée un an, lot RGPD4 (Postgres local)
-        run: npm run test:sql:rgpd4
+        run: npm run test:sql:rgpd4 && npm run test:sql:rgpd5
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs
