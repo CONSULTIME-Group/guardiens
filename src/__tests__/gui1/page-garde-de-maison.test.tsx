@@ -92,7 +92,7 @@ describe("page /house-sitting : liens et recherche", () => {
     expect(hubSearchHref("St Denis", cities)).toBe("/recherche-gardiens?ville=St%20Denis");
   });
 
-  it("l'ancien guide Auvergne-Rhône-Alpes n'est plus proposé par les articles", () => {
+  it("l'ancien guide régional n'est plus proposé par les articles", () => {
     expect(readFileSync("src/components/articles/ArticleRenderer.tsx", "utf8")).not.toContain('"href": "/actualites/house-sitting-auvergne-rhone-alpes"');
   });
 });
