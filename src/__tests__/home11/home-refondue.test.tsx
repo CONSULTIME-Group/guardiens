@@ -6,13 +6,7 @@
 import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { HERO_SCENES, sceneLayerClass } from "@/components/landing/HeroScenes";
-import { HOME_ACTIVITIES, activityCountLine } from "@/components/landing/HomeActivities";
-import { AFFINITY_MATCH_ROWS, AFFINITY_MATCH_SCORE } from "@/components/landing/AffinityMatchSection";
-import { HOW_IT_WORKS_STEPS } from "@/components/landing/HomeHowItWorks";
-import { HomeFacts, homeFacts, membersFact } from "@/components/landing/HomeFacts";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const fr = JSON.parse(read("src/i18n/locales/fr/common.json"));
@@ -22,7 +16,7 @@ const DASHES = /[–—]/;
 describe("HOME11 · hero", () => {
   it("porte les mots recherchés en H1 discret et garde le slogan en grand", () => {
     expect(fr.landing.hero.h1).toBe("Garde de maison et d'animaux, entraide et sorties");
-    const hero = landing.slice(landing.indexOf("SECTION 1, HERO"), landing.indexOf("BANDE CHIFFRES"));
+    const hero = landing.slice(landing.indexOf("SECTION 1, HERO"), landing.indexOf("EN CE MOMENT"));
     expect(hero).toMatch(/<h1[^>]*>\s*\{t\("landing\.hero\.h1"\)\}/);
     expect(hero).toContain('t("landing.hero.title_main")');
     expect(hero.match(/<h1/g)?.length).toBe(1);
@@ -60,46 +54,8 @@ describe("HOME11 · hero", () => {
 });
 
 describe("HOME11 · contenu", () => {
-  it("décrit les quatre usages avec des liens vers les pages déjà vues par Google", () => {
-    expect(HOME_ACTIVITIES.map((a) => a.title)).toEqual([
-      "Garde de maison et d'animaux",
-      "Coups de main entre particuliers",
-      "Sorties près de chez vous",
-      "Où promener son chien",
-    ]);
-    const links = HOME_ACTIVITIES.flatMap((a) => a.links.map((l) => l.to));
-    for (const to of ["/house-sitting/lyon", "/house-sitting/paris", "/house-sitting/grenoble", "/guides/lyon", "/guides"]) expect(links).toContain(to);
-    // Les sorties se décrivent par le concept, sans nombre de participants.
-    expect(HOME_ACTIVITIES[2].text).not.toMatch(/\d/);
-    expect(activityCountLine("balades", { garde: null, entraide: null, sorties: null, guides: 142 })).toBe("142 guides de ville");
-    expect(activityCountLine("balades", { garde: null, entraide: null, sorties: null, guides: null })).toBeNull();
-  });
-
-  it("dit l'affinité critère par critère, avec des critères du moteur et un score honnête", () => {
-    const criteria = AFFINITY_MATCH_ROWS.map((r) => r.criterion);
-    for (const c of ["Animaux", "Profil souhaité", "Rythme de vie", "Présence", "Voiture", "Tabac", "Jardin", "Distance"]) expect(criteria).toContain(c);
-    expect(AFFINITY_MATCH_ROWS.some((r) => r.level === "near")).toBe(true);
-    expect(AFFINITY_MATCH_SCORE).toBeLessThan(100);
-  });
-
-  it("raconte « Comment ça marche ? » en trois lignes courtes", () => {
-    expect(HOW_IT_WORKS_STEPS).toHaveLength(3);
-    for (const step of HOW_IT_WORKS_STEPS) expect(step.text.length).toBeLessThan(60);
-  });
-
-  it("donne des faits courts et datés dans « Guardiens en bref »", () => {
-    const day = new Date("2026-12-13T10:00:00Z");
-    expect(membersFact(2061, day)).toBe("2 061 membres inscrits au 13 décembre 2026 : propriétaires, gardiens et habitants qui s'entraident.");
-    expect(membersFact(0, day)).not.toMatch(/\d/);
-    const facts = homeFacts(2061, day);
-    expect(facts.map((f) => f.term)).toEqual(["Ce que c'est", "Prix", "Où", "Qui", "Depuis", "Confiance", "Rencontre", "Vu dans"]);
-    expect(facts.find((f) => f.term === "Rencontre")?.text).toContain("facultative");
-    render(<MemoryRouter><HomeFacts members={2061} /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: "Guardiens en bref" })).toBeTruthy();
-  });
-
   it("parle des gens du coin avec retenue et sans tiret long", () => {
-    const files = ["HomeActivities", "AffinityMatchSection", "HomeHowItWorks", "HomeFacts", "HeroScenes"].map((n) => read(`src/components/landing/${n}.tsx`));
+    const files = ["HomeActivities", "HomeChoose", "HomeFacts", "HeroScenes", "LiveListingsStrip"].map((n) => read(`src/components/landing/${n}.tsx`));
     for (const src of files) {
       expect(src).not.toMatch(/gens du coin/i);
       expect(src).not.toMatch(/\bvoisin/i);

@@ -12,7 +12,6 @@ import { communityTotals } from "../../supabase/functions/_shared/community-tota
 import LiveListingsStrip from "@/components/landing/LiveListingsStrip";
 import { HOME_OG_IMAGE } from "@/data/siteConstants";
 
-import { ServiceAfterServiceSection } from "@/components/landing/ServiceAfterServiceSection";
 import { HomeProximitySearch, type HomeOrigin } from "@/components/landing/HomeProximitySearch";
 
 import { LivedItSection } from "@/components/landing/LivedItSection";
@@ -20,15 +19,15 @@ import HomeJsonLd from "@/components/landing/HomeJsonLd";
 import { ManifesteSection } from "@/components/landing/ManifesteSection";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 /** Lot HOME11 (13/12/2026) : scènes du hero, usages, comment ça marche, affinité, faits. */
-import { HERO_SCENES_CSS, HeroScenePhrase, HeroSceneTabs, HeroSceneVideos, HeroSecondaryScenes, sceneLayerClass, useHeroScenes, useHeroSeason } from "@/components/landing/HeroScenes";
+import { HERO_SCENES_CSS, HeroSceneTabs, HeroSceneVideos, HeroSecondaryScenes, sceneLayerClass, useHeroScenes, useHeroSeason } from "@/components/landing/HeroScenes";
 import { HomeActivities } from "@/components/landing/HomeActivities";
 /** Lot SAIS2 : pendant la saison, la photo prioritaire est celle de la saison, avec neige et congère. */
 import { HERO_SEASON_SCENES, heroSeasonSrcSet } from "@/lib/heroSeasonScenes";
 import { HeroSnow, HeroSnowdrift } from "@/components/season/HeroSnow";
 import { LookSnowGround } from "@/components/look/LookDecor";
 import { isLookOn } from "@/lib/lookPreview";
-import { HomeHowItWorks } from "@/components/landing/HomeHowItWorks";
-import { AffinityMatchSection } from "@/components/landing/AffinityMatchSection";
+import { HomeChoose } from "@/components/landing/HomeChoose";
+import { HOME_OWNER_SIGNUP, HOME_SITTER_SIGNUP } from "@/components/landing/homeCta";
 import { HomeFacts } from "@/components/landing/HomeFacts";
 
 import PublicHeader from "@/components/layout/PublicHeader";
@@ -44,31 +43,6 @@ import { Button } from "@/components/ui/button";
 /** Lot ALM13 : un visiteur sur deux voit la bulle d'Alma. */
 import AlmaBulle from "@/components/visitor/AlmaBulle";
 import { storedHomeVariant } from "@/lib/homeVariant";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// Colonnes de la bande de chiffres : deux sur téléphone, autant que de
-// compteurs affichés au-delà. Classes littérales pour que Tailwind les voie.
-const KPI_BAND_COLS = [
-  "grid-cols-2",
-  "grid-cols-1 sm:grid-cols-1",
-  "grid-cols-2 sm:grid-cols-2",
-  "grid-cols-2 sm:grid-cols-3",
-  "grid-cols-2 sm:grid-cols-4",
-];
 
 const Landing = () => {
   const navigate = useNavigate();
@@ -123,27 +97,13 @@ const Landing = () => {
     return () => { cancelled = true; };
   }, [navigate]);
 
-  // Bande chiffres sous le hero : quatre compteurs dynamiques. "Maisons
-  // gardées" (37) et "animaux accompagnés" (234) additionnent l'historique
-  // personnel des fondateurs (raconté dans Notre histoire et la carte
-  // piliers) et l'activité réelle de la plateforme. Décision produit
-  // confirmée par Jérémie le 03/08/2026 : partir de ce socle vécu et cumuler
-  // par-dessus au fur et à mesure que la plateforme grandit. "Inscrits" et
-  // "missions d'entraide" restent des compteurs plateforme purs, sans offset.
-  // Rétablissement des quatre compteurs le 06/09/2026.
+  // Compteurs de la communauté, en une phrase sous la vitrine (lot HOME14).
+  // « Maisons gardées » et « animaux accompagnés » additionnent le vécu des
+  // fondateurs et l'activité de la plateforme (décision de Jérémie, 03/08/2026).
   // Lot CPT1 : calcul unique partagé (supabase/functions/_shared/community-totals.js).
   const { houses: kpiMaisons, animals: kpiAnimaux } = communityTotals(publicStats);
   const kpiInscrits = publicStats?.total_inscrits ?? 0;
   const kpiMissions = publicStats?.missions_entraide ?? 0;
-  // Les quatre compteurs de la bande, dans l'ordre d'origine, avec leurs
-  // conditions d'affichage d'origine : ils remplissent une grille de colonnes
-  // égales, et le nombre de colonnes suit le nombre de compteurs réellement
-  // affichés pour que la bande reste symétrique.
-  const kpiBand = [
-    { key: "houses", value: kpiMaisons, label: t("landing.hero.kpi_houses"), shown: kpiMaisons > 0 },
-    { key: "animals", value: kpiAnimaux, label: t("landing.hero.kpi_animals"), shown: kpiAnimaux >= 10 },
-    { key: "missions", value: kpiMissions, label: t("landing.hero.kpi_missions"), shown: kpiMissions > 0 },
-  ].filter((kpi) => kpi.shown);
   // Lot HOME11 : le compteur des inscrits passe dans le hero ; la mention presse vit dans le pied de page (HOME13).
   const scenes = useHeroScenes();
   // Lot SAIS2 : pendant une saison, la scène 1 est la photo de la saison, chargée en priorité
@@ -184,7 +144,7 @@ const Landing = () => {
           if (click) void trackEvent("home_click", { source: "landing", metadata: click, transport: "beacon" });
         }}
       >
-      {/* ═══════════════ SECTION 1, HERO (lot HOME11 : surtitre H1, slogan, quatre scènes) ═══════════════ */}
+      {/* ═══════════════ SECTION 1, HERO (lot HOME11 : surtitre H1, slogan, quatre scènes ; HOME14 : deux portes d'entrée) ═══════════════ */}
       <section data-taille="fixe" className="relative flex min-h-[max(calc(100svh-77px-92px),570px)] md:min-h-[max(calc(100svh-77px-128px),640px)] w-full items-start md:items-center overflow-hidden bg-foreground">
         {/* Scène 1 : la photo du lot HOME1, cadrée pour chaque format et chargée
             en priorité. Les scènes 2 à 4 se montent après le premier affichage. */}
@@ -241,102 +201,79 @@ const Landing = () => {
         {/* Lot LIS1 : avec l'allure « pinceau », la neige du bas du hero est un sol peint qui se fond dans la page. */}
         {heroSeason && (isLookOn() ? <LookSnowGround /> : <HeroSnowdrift season={heroSeason} />)}
 
-        <div className={`relative z-10 lp-wide pt-7 md:py-14 ${heroSeason ? "pb-16" : "pb-6"}`}>
+        <div className={`relative z-10 lp-wide pt-7 md:py-14 ${heroSeason ? "pb-16 md:pb-28" : "pb-6"}`}>
           <div className="w-full max-w-full md:max-w-[760px]">
 
             {/* Le H1 porte les mots recherchés, en surtitre discret ; le slogan reste en grand. */}
             <h1 className="mb-3 font-body text-xs md:text-[15px] font-semibold uppercase tracking-[0.12em] text-white leading-snug">
               {t("landing.hero.h1")}
             </h1>
-            <p className="font-heading text-[clamp(30px,8.4vw,40px)] sm:text-5xl md:text-[60px] lg:text-[64px] font-bold text-white leading-[1.06] mb-2 text-balance">
-              {/* Lot SAIS4 : « il y a » reste sur une même ligne à l'ordinateur (la coupe « il y / a toujours » s'y lisait mal). */}
-              {(() => {
-                const title = t("landing.hero.title_main");
-                const at = title.indexOf("il y a");
-                if (at < 0) return title;
-                return <>{title.slice(0, at)}<span className="md:whitespace-nowrap">il y a</span>{title.slice(at + 6)}</>;
-              })()}
+            <p className="font-heading text-[clamp(34px,9.6vw,40px)] sm:text-5xl md:text-[60px] lg:text-[64px] font-bold text-white leading-[1.06] mb-3 md:max-w-[720px] text-balance">
+              {t("landing.hero.title_main")}
             </p>
-            <HeroScenePhrase state={scenes} />
+            <p className="font-heading italic text-xl md:text-[26px] leading-snug text-white/95">{t("landing.hero.subtitle")}</p>
+
+            {/* Lot HOME14 : un seul bouton, pour l'annonce de garde (priorité produit), et un lien pour
+                celles et ceux qui veulent garder ou aider ; puis la recherche de ville. */}
+            <div className="mt-7 flex flex-col gap-5 md:mt-9 md:flex-row md:items-end md:gap-8 animate-hero-fade-up animation-delay-900">
+              <div className="flex flex-col items-center gap-1 md:flex-none md:items-start">
+                <Button
+                  asChild
+                  style={{ boxShadow: "0 6px 14px rgba(44,109,80,.24)" }}
+                  className="h-14 w-full md:w-auto flex-none font-body text-lg font-semibold tracking-wide rounded-full px-8 sm:px-10 bg-primary text-primary-foreground hover:brightness-95 hover:scale-[1.03] transition-all duration-200 ring-2 ring-primary-foreground/10"
+                >
+                  <Link
+                    to={isMember ? "/sits/create" : HOME_OWNER_SIGNUP}
+                    onClick={() => { void trackEvent(isMember ? "cta_proprio_clicked" : "cta_signup_clicked", { metadata: isMember ? { location: "hero" } : { location: "hero", role: "owner", variant: storedHomeVariant() } }); }}
+                  >
+                    {isMember ? t("landing.hero.cta_owner") : t("landing.hero.cta_visitor_owner")}
+                  </Link>
+                </Button>
+                <Link
+                  to={isMember ? "/annonces" : HOME_SITTER_SIGNUP}
+                  onClick={() => { if (!isMember) void trackEvent("cta_signup_clicked", { metadata: { location: "hero_link", role: "sitter", variant: storedHomeVariant() } }); }}
+                  className="inline-flex min-h-11 items-center font-body text-base md:text-[17px] font-semibold text-white underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                  {isMember ? t("landing.hero.cta_member_search") : t("landing.hero.cta_visitor_sitter")}
+                </Link>
+              </div>
+              <div className="min-w-0 md:max-w-[400px] md:flex-1">
+                <p className="font-body text-[15px] font-semibold text-white">{t("landing.hero.nearby_title")}</p>
+                <HomeProximitySearch onLocated={setHomeOrigin} />
+              </div>
+            </div>
 
             {/* Lot HOME11c : la ligne garde sa place avant l'arrivée du compteur,
                 le hero ne grandit plus après le premier affichage. */}
             <p
               aria-hidden={membersLabel ? undefined : true}
               data-testid="hero-members"
-              className={`mt-3 flex flex-wrap items-baseline gap-x-2.5 md:gap-x-3 text-white ${membersLabel ? "animate-hero-fade-up animation-delay-700" : "invisible"}`}
+              className={`mt-5 md:mt-7 flex flex-wrap items-baseline gap-x-2.5 md:gap-x-3 text-white ${membersLabel ? "animate-hero-fade-up animation-delay-700" : "invisible"}`}
             >
-              <span className="font-heading text-[28px] md:text-[54px] font-bold leading-none lining-nums tabular-nums">{membersLabel ?? "0 000"}</span>
+              <span className="font-heading text-[26px] md:text-[30px] font-bold leading-none lining-nums tabular-nums">{membersLabel ?? "0 000"}</span>
               <span className="font-body text-[15px] md:text-[17px] font-medium">membres inscrits, partout en France</span>
             </p>
-
-            {/* Lot HOME1 : un seul bouton (le choix du rôle se fait à
-                l'inscription), puis la recherche de ville, côte à côte à l'ordinateur. */}
-            <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:gap-7 animate-hero-fade-up animation-delay-900">
-              <Button
-                asChild
-                style={{ boxShadow: "0 6px 14px rgba(44,109,80,.24)" }}
-                className="h-14 w-full md:w-auto flex-none font-body text-lg font-semibold tracking-wide rounded-full px-8 sm:px-10 bg-primary text-primary-foreground hover:brightness-95 hover:scale-[1.03] transition-all duration-200 ring-2 ring-primary-foreground/10"
-              >
-                <Link
-                  to={isMember ? "/sits/create" : "/inscription"}
-                  onClick={() => { void trackEvent(isMember ? "cta_proprio_clicked" : "cta_signup_clicked", { metadata: isMember ? { location: "hero" } : { location: "hero", variant: storedHomeVariant() } }); }}
-                >
-                  {isMember ? t("landing.hero.cta_owner") : t("landing.hero.cta_signup")}
-                </Link>
-              </Button>
-              <div className="min-w-0 md:max-w-[400px] md:flex-1">
-                <p className="font-body text-[15px] font-semibold text-white">{t("landing.hero.nearby_title")}</p>
-                <HomeProximitySearch onLocated={setHomeOrigin} />
-              </div>
-            </div>
           </div>
           <HeroSceneTabs state={scenes} />
         </div>
       </section>
 
-       {/* ═══════════════ BANDE CHIFFRES (hors hero, fond crème) ═══════════════
-           Lot HOME11 : maisons gardées, animaux accompagnés (socle fondateurs
-           inclus dans les deux) et coups de main publiés ; les inscrits
-           passent dans le hero. */}
-        {kpiBand.length > 0 && (
-           <section data-look-after-hero className="relative overflow-hidden bg-accent border-b border-border/60">
-             {/* Grain de papier à 4 % sur le grand aplat crème. */}
-             <GrainOverlay />
-             <div className="relative lp-wide py-4 md:py-5">
-              <dl className={`grid gap-x-6 gap-y-4 text-center md:gap-x-8 ${KPI_BAND_COLS[kpiBand.length] ?? KPI_BAND_COLS[4]}`}>
-                {kpiBand.map((kpi) => (
-                  <div key={kpi.key} className="flex flex-col items-center">
-                    <dd className="font-heading text-2xl md:text-3xl font-bold text-foreground lining-nums tabular-nums leading-none">{kpi.value}</dd>
-                    <dt className="font-body text-[11px] uppercase tracking-[0.16em] text-muted-foreground mt-1">{kpi.label}</dt>
-                  </div>
-                ))}
-              </dl>
-            </div>
-         </section>
-       )}
+      {/* ═══════════════ EN CE MOMENT : trois maisons, l'entraide, les sorties et les compteurs (lot HOME14) ═══════════════ */}
+      <LiveListingsStrip origin={homeOrigin} profileOrigin={profileOrigin} isAuthenticated={isAuthenticated} totals={{ houses: kpiMaisons, animals: kpiAnimaux, missions: kpiMissions }} />
 
-      {/* ═══════════════ LES QUATRE USAGES (lot HOME11) ═══════════════ */}
+      {/* ═══════════════ LES QUATRE USAGES ═══════════════ */}
       <HomeActivities />
 
-      {/* ═══════════════ ANNONCES DISPONIBLES (preuve vivante, six annonces) ═══════════════ */}
-       <LiveListingsStrip origin={homeOrigin} profileOrigin={profileOrigin} isAuthenticated={isAuthenticated} />
-
-      {/* ═══════════════ COMMENT ÇA MARCHE, en trois lignes (lot HOME11) ═══════════════ */}
-      <HomeHowItWorks />
-
-      {/* ═══════════════ VOUS CHOISISSEZ : l'affinité critère par critère (lot HOME11) ═══════════════ */}
-      <AffinityMatchSection />
+      {/* ═══════════════ VOUS CHOISISSEZ : trois étapes et un exemple d'affinité ═══════════════ */}
+      <HomeChoose />
 
       <LivedItSection />
 
-      <ServiceAfterServiceSection />
-
-      {/* ═══════════════ NOTRE HISTOIRE : version courte du manifeste (lot HOME8) ═══════════════ */}
+      {/* ═══════════════ NOTRE HISTOIRE ═══════════════ */}
       <ManifesteSection />
 
-      {/* ═══════════════ GUARDIENS EN BREF : faits courts et datés (lot HOME11) ═══════════════ */}
-      <HomeFacts members={kpiInscrits} />
+      {/* ═══════════════ GUARDIENS EN BREF ═══════════════ */}
+      <HomeFacts />
 
       {/* ═══════════════ APPEL FINAL ═══════════════ */}
       <FinalCtaSection />
