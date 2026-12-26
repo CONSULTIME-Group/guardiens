@@ -35,8 +35,9 @@ describe("TDB2c : photo demandée dès le démarrage", () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); document.head.querySelectorAll("[data-home-photo]").forEach((l) => l.remove()); });
   it("seulement avec le nouvel accueil et une photo publique retenue", () => {
     savePhotoHint(url, `${url} 1x`);
+    sessionStorage.setItem(HOME_V2_KEY, "off");
     expect(preloadHomePhoto()).toBe(false);
-    sessionStorage.setItem(HOME_V2_KEY, "on");
+    sessionStorage.removeItem(HOME_V2_KEY);
     expect(preloadHomePhoto()).toBe(true);
     expect(document.head.querySelector("[data-home-photo]")!.getAttribute("imagesrcset")).toBe(`${url} 1x`);
   });

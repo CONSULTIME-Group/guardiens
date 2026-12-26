@@ -13,6 +13,8 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 const h = vi.hoisted(() => ({ rec: null as any, role: "both" as "owner" | "both", active: "owner" as "owner" | "sitter" }));
 const U = "00000000-0000-4000-8000-000000000001";
 
+/* Lot TDB2g : ce fichier verrouille l'ancien accueil, gardé pour le retour en arrière (?accueil=off). */
+vi.mock("@/lib/homeV2Switch", async (o) => ({ ...(await o<any>()), isHomeV2On: () => false }));
 vi.mock("@/integrations/supabase/client", async () => {
   const m = await import("../p1b/supabaseRecorder");
   h.rec = m.createRecorder();
