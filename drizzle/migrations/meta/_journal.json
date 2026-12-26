@@ -1317,6 +1317,13 @@
       "when": 1798293223550,
       "tag": "0187_tdb2_signaux_annonce",
       "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1798317676384,
+      "tag": "0188_art6_notes_internes",
+      "breakpoints": true
     }
   ]
 }
