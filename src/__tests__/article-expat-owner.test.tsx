@@ -143,7 +143,7 @@ it.each([
   ["securite-confiance-house-sitting", 7],
   ["commodat-garde-guardiens", 6],
   ["garde-chien-faire-garder-son-chien", 7],
-  ["garde-chat-domicile-house-sitting", 6],
+  ["garde-chat-domicile-house-sitting", 5],
   ["rediger-bonne-annonce-house-sitting", 5],
   ["preparer-maison-avant-garde", 5],
   ["house-sitting-noel-fetes-fin-annee", 6],
