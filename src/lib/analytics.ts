@@ -313,6 +313,7 @@ export type EventType =
   | "cta_signup_clicked"
   | "home_family_clicked"
   | "home_manifesto_clicked"
+  | "home_affinity_unfolded"           // Lot AFF1 : huit critères dépliés au téléphone
   | "home_click"
   | "home_city_listings_clicked"
   | "signup_visit_linked"

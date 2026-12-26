@@ -42,6 +42,39 @@ function MatchBadge({ level, small = false }: { level: MatchLevel; small?: boole
   );
 }
 
+/** Lot AFF1 : au téléphone, quatre critères se lisent d'emblée, les quatre autres se déplient. */
+const PHONE_FIRST = ["Animaux", "Rythme de vie", "Présence", "Distance"];
+
+function PhoneRow({ row }: { row: MatchRow }) {
+  return (
+    <li className="flex justify-between gap-4 border-t border-border py-2.5 font-body text-base leading-snug text-foreground">
+      <span><span className="sr-only">{row.criterion} : </span>{row.owner}</span>
+      <span className={`text-right font-semibold ${row.level === "ok" ? "text-primary" : "text-terra"}`}>{row.sitter}<span className="sr-only">, {row.level === "ok" ? "correspond" : "proche"}</span></span>
+    </li>
+  );
+}
+
+/** Lot AFF1 (27/12/2026, maquette « Accueil, retouches ») : l'exemple en une carte, sous 768 px. */
+function PhoneCard({ score }: { score: number }) {
+  const rows = (first: boolean) => AFFINITY_MATCH_ROWS.filter((r) => PHONE_FIRST.includes(r.criterion) === first).map((r) => <PhoneRow key={r.criterion} row={r} />);
+  return (
+    <div data-testid="affinity-phone" className="mt-6 rounded-[20px] bg-card px-5 pb-2 pt-5 shadow-[0_10px_24px_rgba(29,27,22,.07)] md:hidden">
+      <div className="flex items-center gap-4">
+        <div role="img" aria-label={`Affinité ${score} pour cent`} className="flex h-24 w-24 flex-none items-center justify-center rounded-full" style={{ background: `conic-gradient(hsl(var(--primary)) ${score}%, hsl(var(--muted)) ${score}%)` }}>
+          <span className="flex h-[78px] w-[78px] items-center justify-center rounded-full bg-card font-heading text-2xl font-bold text-foreground">{score} %</span>
+        </div>
+        <p className="font-body text-base leading-snug text-foreground"><strong className="block font-heading text-xl font-bold leading-tight">Camille part dix jours.</strong>Annie et Gérard aiment garder.</p>
+      </div>
+      <ul className="mt-4">{rows(true)}</ul>
+      <details onToggle={(event) => { if (event.currentTarget.open) void trackEvent("home_affinity_unfolded", { source: "landing" }); }}>
+        <summary className="flex min-h-12 cursor-pointer items-center border-t border-border font-body text-base font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Voir les huit critères</summary>
+        <ul>{rows(false)}</ul>
+        <p className="border-t border-border py-3 font-body text-[15px] leading-relaxed text-muted-foreground">Chaque critère compte selon son importance pour la garde. Un critère laissé vide reste neutre.</p>
+      </details>
+    </div>
+  );
+}
+
 export function AffinityMatchSection() {
   const { isAuthenticated } = useAuth();
   const score = AFFINITY_MATCH_SCORE;
@@ -53,9 +86,10 @@ export function AffinityMatchSection() {
           Choisir son gardien, avec le score d'affinité
         </h2>
         <p className="mt-3 max-w-2xl font-body text-base md:text-lg leading-relaxed text-muted-foreground">
-          Vous décrivez qui vous voulez chez vous, Guardiens montre ce qui vous rapproche, critère par critère. Voici Camille, et Annie et Gérard.
+          Vous décrivez qui vous voulez chez vous, Guardiens montre ce qui vous rapproche, critère par critère.<span className="hidden md:inline"> Voici Camille, et Annie et Gérard.</span>
         </p>
-        <div className="mt-8 grid items-start gap-8 md:grid-cols-[230px_minmax(0,1fr)] md:gap-10">
+        <PhoneCard score={score} />
+        <div className="mt-8 hidden items-start gap-8 md:grid md:grid-cols-[230px_minmax(0,1fr)] md:gap-10">
           <div className="text-center">
             <div
               role="img"
@@ -101,7 +135,7 @@ export function AffinityMatchSection() {
             </table>
           </div>
         </div>
-        <p className="mt-8 max-w-3xl font-body text-base md:text-lg leading-relaxed text-foreground">
+        <p className="mt-6 md:mt-8 max-w-3xl font-body text-base md:text-lg leading-relaxed text-foreground">
           Camille lit leur profil et leurs avis, leur écrit, et choisit. Écusson « Identité vérifiée » pour les profils contrôlés, avis publiés après chaque garde, rencontre avant si vous le souhaitez.
         </p>
         {!isAuthenticated && (
