@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { describeHomeClick, trackEvent } from "@/lib/analytics";
@@ -14,6 +15,7 @@ import { HOME_OG_IMAGE } from "@/data/siteConstants";
 
 import { ServiceAfterServiceSection } from "@/components/landing/ServiceAfterServiceSection";
 import { HomeProximitySearch, type HomeOrigin } from "@/components/landing/HomeProximitySearch";
+import type { CityAnswer } from "@/lib/cityAnswer";
 
 import { LivedItSection } from "@/components/landing/LivedItSection";
 import HomeJsonLd from "@/components/landing/HomeJsonLd";
@@ -44,6 +46,9 @@ import { Button } from "@/components/ui/button";
 /** Lot ALM13 : un visiteur sur deux voit la bulle d'Alma. */
 import AlmaBulle from "@/components/visitor/AlmaBulle";
 import { storedHomeVariant } from "@/lib/homeVariant";
+
+/** Lot VILLE1 : chargée après une recherche de ville. */
+const CityAnswerSection = lazy(() => import("@/components/landing/CityAnswerSection"), "CityAnswerSection");
 
 
 
@@ -80,6 +85,7 @@ const Landing = () => {
   const isMember = shellMode === "app";
   const { data: publicStats } = usePublicStats();
   const [homeOrigin, setHomeOrigin] = useState<HomeOrigin | null>(null);
+  const [cityAnswer, setCityAnswer] = useState<CityAnswer | null>(null);
   const [profileOrigin, setProfileOrigin] = useState<HomeOrigin | null>(null);
 
   // Membre connecté : la ville du profil sert à afficher la distance des
@@ -287,13 +293,20 @@ const Landing = () => {
               </Button>
               <div className="min-w-0 md:max-w-[400px] md:flex-1">
                 <p className="font-body text-[15px] font-semibold text-white">{t("landing.hero.nearby_title")}</p>
-                <HomeProximitySearch onLocated={setHomeOrigin} />
+                <HomeProximitySearch onLocated={(origin, answer) => { setHomeOrigin(origin); setCityAnswer(answer); }} />
               </div>
             </div>
           </div>
           <HeroSceneTabs state={scenes} />
         </div>
       </section>
+
+      {/* Lot VILLE1 : la réponse de la ville, après une recherche seulement. */}
+      {cityAnswer && homeOrigin && (
+        <Suspense fallback={null}>
+          <CityAnswerSection answer={cityAnswer} lat={homeOrigin.lat} lng={homeOrigin.lng} isMember={isMember} />
+        </Suspense>
+      )}
 
        {/* ═══════════════ BANDE CHIFFRES (hors hero, fond crème) ═══════════════
            Lot HOME11 : maisons gardées, animaux accompagnés (socle fondateurs
@@ -345,7 +358,8 @@ const Landing = () => {
 
       <PublicFooter />
 
-      {!isMember && !isAuthenticated && !authLoading && <AlmaBulle />}
+      {/* Lot VILLE1 : la réponse de la ville pose déjà la question de la bulle, qui recouvrirait son bouton. */}
+      {!isMember && !isAuthenticated && !authLoading && !cityAnswer && <AlmaBulle />}
 
       {/* Hero animation keyframes */}
       <style>{`
