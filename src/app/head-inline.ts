@@ -16,5 +16,8 @@ export const OG_IMAGE_ALT = "Un golden retriever assis dans un jardin fleuri dev
 // recoit le HTML rendu pour un visiteur. Ce script, execute avant l'affichage, masque la page
 // jusqu'a l'hydratation : le membre ne voit pas la coquille visiteur un instant avant la sienne.
 // Garde-fou de 4 s si le JavaScript de l'application n'arrive pas.
-export const MEMBER_BOOT_SCRIPT = "(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){var d=document.documentElement;d.setAttribute('data-member-boot','1');setTimeout(function(){d.removeAttribute('data-member-boot')},4000);break;}}}catch(e){}})();";
+// Lot MASQ1 (26/12/2026) : une seule fois par chargement. Le routeur retire ce script du
+// document apres l'hydratation, puis le recree et le rejoue quand l'en-tete change : au premier
+// clic d'un membre, la page restait masquee 4 s, jusqu'au garde-fou.
+export const MEMBER_BOOT_SCRIPT = "(function(){if(window.__guardiensMemberBoot)return;window.__guardiensMemberBoot=1;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)){var d=document.documentElement;d.setAttribute('data-member-boot','1');setTimeout(function(){d.removeAttribute('data-member-boot')},4000);break;}}}catch(e){}})();";
 export const MEMBER_BOOT_STYLE = "html[data-member-boot] body{visibility:hidden}";

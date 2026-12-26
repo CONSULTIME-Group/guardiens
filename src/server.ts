@@ -8,6 +8,7 @@ import { sanitizeHtmlOnServer } from "./lib/ssr/sanitize.server";
 import { renderErrorPage } from "./lib/error-page";
 import { withHtmlCache } from "./lib/ssr/htmlCache.server";
 import { relayAuthEmail } from "./lib/authEmailRelay.server";
+import { emailClickPage } from "./lib/emailClickPage.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -251,6 +252,9 @@ export default {
       // Lot HOOK1 : emails de compte, relayés à la fonction auth-email-hook.
       const relayed = await relayAuthEmail(request);
       if (relayed) return relayed;
+      // Lot MASQ1 : lien d'un email, page minuscule sans l'application.
+      const click = emailClickPage(request);
+      if (click) return click;
       const handler = await getServerEntry();
       if (isDocumentRequest(request)) {
         // Lot SSR-C : cache HTML court des pages publiques (regles dans htmlCache.server.ts).
