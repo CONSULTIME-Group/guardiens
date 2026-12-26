@@ -191,10 +191,13 @@ export const CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG = "pet-sitting-clermont-ferrand
 export const RETIREES_OWNER_ARTICLE_SLUG = "faire-garder-maison-animaux-retraites";
 export const SECOND_HOME_OWNER_ARTICLE_SLUG = "faire-garder-residence-secondaire-montagne";
 export const EMPTY_HOME_WINTER_ARTICLE_SLUG = "maison-inoccupee-hiver-temperature-hors-gel";
+// Lot OTV1 (26/12/2026) : opération tranquillité vacances.
+export const POLICE_WATCH_OWNER_ARTICLE_SLUG = "operation-tranquillite-vacances-inscription";
 export const OWNER_GUIDE_ARTICLE_SLUGS = new Set<string>([
   RETIREES_OWNER_ARTICLE_SLUG,
   SECOND_HOME_OWNER_ARTICLE_SLUG,
   EMPTY_HOME_WINTER_ARTICLE_SLUG,
+  POLICE_WATCH_OWNER_ARTICLE_SLUG,
   CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG,
 
   REACTIVE_DOG_OWNER_ARTICLE_SLUG,
@@ -314,6 +317,13 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
     midPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
     endHeading: "Vous partez cet hiver ?",
     endText: "Présentez vos dates, votre maison et ce qui demande une présence, avec ou sans animaux.",
+    endPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+  },
+  [POLICE_WATCH_OWNER_ARTICLE_SLUG]: {
+    midText: "Et si quelqu’un habitait la maison pendant vos vacances ?",
+    midPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+    endHeading: "Vos dates de vacances sont fixées ?",
+    endText: "Présentez votre maison, avec ou sans animaux, et choisissez parmi les réponses.",
     endPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
   },
   [CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG]: {
@@ -2229,6 +2239,7 @@ export const GUIDE_ARTICLE_SLUGS = new Set<string>([
   RETIREES_OWNER_ARTICLE_SLUG,
   SECOND_HOME_OWNER_ARTICLE_SLUG,
   EMPTY_HOME_WINTER_ARTICLE_SLUG,
+  POLICE_WATCH_OWNER_ARTICLE_SLUG,
   CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG,
 
   REACTIVE_DOG_OWNER_ARTICLE_SLUG,
