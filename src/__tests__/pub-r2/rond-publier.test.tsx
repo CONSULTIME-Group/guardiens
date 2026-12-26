@@ -15,6 +15,8 @@ import { AVAILABILITY_COPY, PUBLISH_COPY, publishChoices, SITTER_ONLY_GARDE_EYEB
 const auth = vi.hoisted(() => ({ value: { user: { id: "u1", role: "sitter" }, activeRole: "sitter" } as any }));
 const db = vi.hoisted(() => ({ available: false, updates: [] as any[], events: [] as any[] }));
 
+/* Lot TDB2g : ce fichier verrouille l'ancien accueil, gardé pour le retour en arrière (?accueil=off). */
+vi.mock("@/lib/homeV2Switch", async (o) => ({ ...(await o<any>()), isHomeV2On: () => false }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth.value }));
 vi.mock("@/hooks/useOutingsEnabled", () => ({ useOutingsEnabled: () => ({ enabled: true }) }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: (t: string, o: any) => { db.events.push([t, o]); } }));
