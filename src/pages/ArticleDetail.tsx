@@ -223,6 +223,7 @@ interface ArticleFull {
  author_name: string;
  published_at: string | null;
  updated_at: string;
+ content_updated_at: string | null;
  created_at: string;
  related_city: string | null;
  meta_title: string | null;
@@ -230,6 +231,24 @@ interface ArticleFull {
  hero_image_alt: string | null;
  internal_links: any;
  noindex: boolean | null;
+}
+
+/**
+ * Lot ART4 (26/12/2026) : colonnes lues par la page publique, nommées une à
+ * une. Un select("*") embarquait `admin_notes` (consignes internes, anciennes
+ * versions) dans les données envoyées à chaque visiteur.
+ */
+export const PUBLIC_ARTICLE_COLUMNS =
+  "id, title, slug, excerpt, content, cover_image_url, canonical_url, category, tags, city, region, author_name, published_at, updated_at, content_updated_at, created_at, related_city, meta_title, meta_description, hero_image_alt, internal_links, noindex";
+
+/** Date du dernier changement de contenu (lot LM2), la même que celle du sitemap. */
+export function articleModifiedAt(a: { content_updated_at?: string | null; updated_at: string }): string {
+  return a.content_updated_at || a.updated_at;
+}
+
+/** Date de parution : celle de la publication, ou de la création si elle manque. */
+export function articlePublishedAt(a: { published_at: string | null; created_at: string }): string {
+  return a.published_at || a.created_at;
 }
 
 interface RelatedArticle {
@@ -344,7 +363,7 @@ async function loadArticleMain(slug: string): Promise<ArticleMain> {
   if (current !== slug) return { article: null, canonicalRedirect: `/actualites/${current}` };
   const { data, error } = await supabase
     .from("articles")
-    .select("*")
+    .select(PUBLIC_ARTICLE_COLUMNS)
     .eq("slug", slug)
     .eq("published", true)
     .maybeSingle();
@@ -542,8 +561,8 @@ export default function ArticleDetail() {
  "headline": article.meta_title || article.title,
  "description": article.meta_description || article.excerpt,
  "url": `https://guardiens.fr/actualites/${article.slug}`,
- "datePublished": isGuide ? (article.published_at || article.created_at) : article.created_at,
- "dateModified": article.updated_at,
+ "datePublished": articlePublishedAt(article),
+ "dateModified": articleModifiedAt(article),
  ...(article.cover_image_url && { "image": article.cover_image_url }),
  "author": (() => {
    const matched = resolveAuthors(article.author_name);
@@ -659,7 +678,7 @@ export default function ArticleDetail() {
  {isGuide ? (
  <>
  <p className="text-sm text-muted-foreground" data-testid="article-byline">
-   Par {article.author_name}, mis à jour le {format(parisDate(article.updated_at), "d MMMM yyyy", { locale: fr })}
+   Par {article.author_name}, mis à jour le {format(parisDate(articleModifiedAt(article)), "d MMMM yyyy", { locale: fr })}
  </p>
  {article.excerpt && (
  <p className="mt-5 rounded-xl border-l-4 border-primary bg-primary/5 px-5 py-4 text-base leading-relaxed text-foreground" data-testid="article-summary">
@@ -689,8 +708,8 @@ export default function ArticleDetail() {
  <Calendar className="h-3.5 w-3.5" />
  {(() => {
    const dfLocale = fr;
-   const isUpdated = article.updated_at && article.created_at && new Date(article.updated_at).getTime() - new Date(article.created_at).getTime() > 86400000;
-   const d = isUpdated ? article.updated_at : (article.published_at || article.created_at);
+   const isUpdated = new Date(articleModifiedAt(article)).getTime() - new Date(articlePublishedAt(article)).getTime() > 86400000;
+   const d = isUpdated ? articleModifiedAt(article) : articlePublishedAt(article);
    const formatted = format(parisDate(d), "d MMMM yyyy", { locale: dfLocale });
    return <span>{t(isUpdated ? "article.updatedOn" : "article.publishedOn", { date: formatted, defaultValue: `${isUpdated ? "Mis à jour le" : "Publié le"} ${formatted}` })}</span>;
  })()}
