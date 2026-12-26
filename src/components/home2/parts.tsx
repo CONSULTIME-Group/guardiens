@@ -32,19 +32,24 @@ export function HousePhoto({ src, alt, desktop, className }: { src: string; alt:
         alt={alt}
         fetchPriority="high"
         decoding="async"
-        className="block h-full w-full object-cover [mask-image:linear-gradient(#000_82%,transparent)]"
+        className="block h-full w-full object-cover"
       />
-      <img src={LOOK_ART.neigeSol} alt="" aria-hidden="true" data-look-snow className="absolute inset-x-0 -bottom-px h-[46px] w-full object-cover object-top [mask-image:linear-gradient(#000_45%,transparent_98%)] dark:hidden" />
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[18%] bg-gradient-to-t from-background to-transparent" />
+      <img src={LOOK_ART.neigeSol} alt="" aria-hidden="true" data-look-snow className="absolute inset-x-0 -bottom-px h-[46px] w-full object-cover object-top dark:hidden" />
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[22px] bg-gradient-to-t from-background to-transparent" />
     </div>
   );
 }
 
-export function BrushLink({ to, children, onClick, className }: { to: string; children: string; onClick?: () => void; className?: string }) {
+export function BrushLink({ to, children, onClick }: { to: string; children: string; onClick?: () => void }) {
+  // L'espace vit dans le conteneur : en hiver, la feuille de style fixe la marge du bouton lui-même.
   return (
-    <Link to={to} onClick={onClick} {...pinceauProps(children)} data-testid="home2-cta"
-      className={cn("mt-[42px] flex min-h-[52px] w-full items-center justify-center rounded-full bg-primary px-6 text-center text-[18px] font-semibold text-primary-foreground lg:inline-flex lg:w-auto lg:min-w-[300px]", className)}>
-      {children}
-    </Link>
+    <div className="pt-4">
+      <Link to={to} onClick={onClick} {...pinceauProps(children)} data-testid="home2-cta"
+        className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-primary px-6 text-center text-[18px] font-semibold text-primary-foreground lg:inline-flex lg:w-auto lg:min-w-[300px]">
+        {children}
+      </Link>
+    </div>
   );
 }
 

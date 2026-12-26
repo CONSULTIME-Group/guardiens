@@ -2145,8 +2145,8 @@ const CreateSit = () => {
         } catch {}
       }
       publishedRef.current = true;
-      void thankForPoints(user?.id);
       trackStepCompleted(currentStepRef.current);
+      void thankForPoints(user?.id);
       try {
         await trackEvent("sit_publish_succeeded", {
           source: "create_sit_page",
