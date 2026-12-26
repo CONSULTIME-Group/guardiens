@@ -260,6 +260,7 @@ export const AUDIT_ACTION_LABELS: Dict = {
   experience_refused: "Expérience refusée",
   experience_complement: "Précision demandée sur une expérience",
   publish_on_behalf: "Publication d'un brouillon à la place du propriétaire",
+  withdraw_listing: "Annonce retirée, propriétaire sans réponse",
   hide_listing: "Annonce masquée",
   restore_listing: "Annonce remise en ligne",
   suspend_user: "Suspension de compte",

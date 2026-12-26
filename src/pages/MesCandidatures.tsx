@@ -40,6 +40,7 @@ import {
   cancelledApplicationLabel,
   groupApplications,
   isOpenApplicationStatus,
+  isPausedByTeam,
   sitStateNote,
 } from "@/lib/applicationSitState";
 import { sitterWaitingDays, sitterWaitingNote } from "@/lib/applicationsAwaiting";
@@ -191,8 +192,8 @@ const MesCandidatures = () => {
   // Lot Z : les gardes réalisées ont leur propre section (avant, elles
   // tombaient sous « Candidatures sans suite »).
   const { active, done, closed } = useMemo(
-    () => groupApplications(apps, { isProposal: (a) => !!proposalBySit[a.sit_id] }),
-    [apps, proposalBySit],
+    () => groupApplications(apps),
+    [apps],
   );
   const doneIds = useMemo(() => new Set(done.map((a) => a.application_id)), [done]);
 
@@ -318,13 +319,17 @@ const MesCandidatures = () => {
         : isSitReviewable({ status: app.sit_status, end_date: app.sit_end_date }));
     // Lot X3a (B-08) : sans réponse depuis plus de 7 jours, ce que le gardien peut faire.
     const waitingDays = sitterWaitingDays(app.status, app.sit_status, app.created_at);
-    const canWithdraw = isOpenApplicationStatus(app.status) && app.sit_status === "published";
     const proposalId = !showContent ? proposalBySit[app.sit_id] : undefined;
+    // Lot ANN9 : annonce retirée par l'équipe, le gardien peut toujours reprendre sa candidature.
+    const paused = isPausedByTeam(app.sit_status, app.status, !!proposalId);
+    const canWithdraw = isOpenApplicationStatus(app.status) && (app.sit_status === "published" || paused);
     const title = showContent
       ? app.sit_title || "Annonce sans titre"
       : proposalId
         ? `Garde proposée par ${app.owner?.first_name || "un propriétaire"}`
-        : "Annonce non publiée";
+        : paused
+          ? `Garde chez ${app.owner?.first_name || "un propriétaire"}, en pause`
+          : "Annonce non publiée";
 
     return (
       <li
