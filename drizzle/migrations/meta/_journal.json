@@ -1324,6 +1324,13 @@
       "when": 1798317676384,
       "tag": "0188_art6_notes_internes",
       "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1798319285540,
+      "tag": "0189_sec3_creation_statuts",
+      "breakpoints": true
     }
   ]
 }
