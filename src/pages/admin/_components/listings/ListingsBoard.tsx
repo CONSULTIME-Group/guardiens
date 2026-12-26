@@ -6,6 +6,8 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { boardActionLabel, datesLabel, type BoardLine, type ChipTone } from "@/lib/admin/listingBoard";
 import { ownerAbsentDays } from "@/lib/admin/ownerAbsence";
+import type { MailProblem } from "@/lib/admin/memberMail";
+import { MailProblemBadge } from "@/components/admin/MemberMailNotice";
 
 export interface BoardRow {
   listing: any;
@@ -13,6 +15,8 @@ export interface BoardRow {
   city: string;
   ownerFirst: string;
   views: number | null;
+  /** Lot ANN10 : adresse coupée ou email refusé. */
+  mail?: MailProblem | null;
 }
 
 interface Props {
@@ -76,6 +80,7 @@ export const ListingsBoard = ({ rows, isMobile, renderCover, renderMenu, onActio
                 <p className="font-semibold text-foreground" title={r.listing.title ?? undefined}>{r.city} · {r.ownerFirst || "Propriétaire"}</p>
                 <p className="text-sm text-muted-foreground">{r.line.chip}{group === "waiting" ? `. ${r.line.lastGesture}, ${r.line.returnLabel}` : ""}</p>
                 {group === "moving" && detail(r)}
+                {r.mail && <MailProblemBadge problem={r.mail} />}
               </div>
               {renderMenu(r.listing)}
             </li>
@@ -109,6 +114,7 @@ export const ListingsBoard = ({ rows, isMobile, renderCover, renderMenu, onActio
                     <BoardChip tone={r.line.chipTone}>{r.line.chip}</BoardChip>
                     {detail(r)}
                     <p className="text-sm text-muted-foreground">{r.line.lastGesture}</p>
+                    {r.mail && <MailProblemBadge problem={r.mail} />}
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">{action(r, true)}{renderMenu(r.listing)}</div>
@@ -137,7 +143,7 @@ export const ListingsBoard = ({ rows, isMobile, renderCover, renderMenu, onActio
                       <p className="text-sm text-muted-foreground">{datesLabel(r.listing.start_date, r.listing.end_date)}</p>
                     </th>
                     <td className="space-y-1 px-4 py-3.5"><BoardChip tone={r.line.chipTone}>{r.line.chip}</BoardChip>{detail(r)}</td>
-                    <td className="px-4 py-3.5 text-sm text-muted-foreground">{r.line.lastGesture}</td>
+                    <td className="px-4 py-3.5 text-sm text-muted-foreground">{r.line.lastGesture}{r.mail && <MailProblemBadge problem={r.mail} />}</td>
                     <td className="px-4 py-3.5"><div className="flex items-center justify-end gap-1.5">{action(r)}{renderMenu(r.listing)}</div></td>
                   </tr>
                 ))}
