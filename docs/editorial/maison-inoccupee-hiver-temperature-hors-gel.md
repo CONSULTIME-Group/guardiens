@@ -77,7 +77,7 @@ La formule convient bien à une absence d'une semaine ou plus, avec un chien ou 
 
 ## <a id="checklist"></a>Que vérifier avant de fermer la maison ?
 
-Dix minutes suffisent la veille du départ :
+Dix minutes suffisent la veille du départ, une semaine après votre [inscription à l'opération tranquillité vacances](/actualites/operation-tranquillite-vacances-inscription) :
 
 - [ ] Chauffage en hors-gel, essai fait
 - [ ] Arrivée d'eau coupée, robinet extérieur vidangé
