@@ -11,6 +11,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { logAdminMessageFailure } from "@/lib/admin/adminMessageFailure";
 import { checkLink, prefilledLink } from "@/lib/admin/personalMessageLink";
+import { fetchMemberMail, recentContactNote } from "@/lib/admin/memberMail";
+import { MailCutNotice } from "@/components/admin/MemberMailNotice";
+import { dayMonth } from "@/lib/admin/gestures";
 
 export interface WriteToMemberTarget {
   userId: string;
@@ -54,6 +57,10 @@ export const WriteToMemberDialog = ({ target, onClose, onSent }: Props) => {
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [channel, setChannel] = useState<WriteChannel>("email");
   const [version, setVersion] = useState(0);
+  /** Lot ANN10 : adresse coupée, et contacts des 7 derniers jours. */
+  const [cutAt, setCutAt] = useState<string | null>(null);
+  const [recentNote, setRecentNote] = useState<string | null>(null);
+  const [mailUnread, setMailUnread] = useState(false);
   const qc = useQueryClient();
   const versions = target?.drafts?.length ? target.drafts : target?.draft ? [target.draft] : [];
 
@@ -114,6 +121,25 @@ export const WriteToMemberDialog = ({ target, onClose, onSent }: Props) => {
       setRequestId(crypto.randomUUID());
     }
   }, [target]);
+
+  const memberId = target?.userId;
+  useEffect(() => {
+    setCutAt(null); setRecentNote(null); setMailUnread(false);
+    if (!memberId) return;
+    let stale = false;
+    void (async () => {
+      try {
+        const m = (await fetchMemberMail([memberId])).get(memberId);
+        if (stale) return;
+        setRecentNote(recentContactNote([...(m?.personal ?? []).filter((p) => !p.refusedAt).map((p) => p.at), ...(m?.messages ?? [])]));
+        if (m?.cut) { setCutAt(m.cut.at); setChannel("message"); setPreviewHtml(null); }
+      } catch (e) {
+        console.error("derniers contacts du membre:", e);
+        if (!stale) setMailUnread(true);
+      }
+    })();
+    return () => { stale = true; };
+  }, [memberId]);
 
   // Lot ADM9 : même règle que le serveur, un lien entier ou aucun lien.
   const linkCheck = checkLink(linkLabel, linkUrl);
@@ -198,7 +224,10 @@ export const WriteToMemberDialog = ({ target, onClose, onSent }: Props) => {
                 )}
               </div>
             )}
-            {target?.channel && (
+            {cutAt && <MailCutNotice who={target?.userName || "Ce membre"} since={dayMonth(cutAt)} />}
+            {recentNote && <p role="status" className="rounded-xl bg-secondary/15 px-4 py-3 text-sm text-foreground" data-testid="wtm-recent">{recentNote}</p>}
+            {mailUnread && <p role="status" className="text-sm text-muted-foreground">Derniers contacts : lecture indisponible.</p>}
+            {target?.channel && !cutAt && (
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Canal d'envoi">
                 <span className="text-sm text-muted-foreground">Envoyer par</span>
                 <Button type="button" className="min-h-11 rounded-full" variant={byMessage ? "default" : "outline"} aria-pressed={byMessage} onClick={() => setChannel("message")}>

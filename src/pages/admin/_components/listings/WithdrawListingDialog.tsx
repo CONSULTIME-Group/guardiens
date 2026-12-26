@@ -13,6 +13,8 @@ import { isOpenApplicationStatus } from "@/lib/applicationSitState";
 import { dayMonth, properName } from "@/lib/admin/gestures";
 import { candidateWithdrawDrafts, longDay, ownerWithdrawDrafts, withdrawListingUpdate } from "@/lib/admin/listingWithdraw";
 import { readFollow } from "@/lib/admin/listingBoard";
+import { fetchMemberMail } from "@/lib/admin/memberMail";
+import { MailCutNotice } from "@/components/admin/MemberMailNotice";
 import { NAME_SLOT, personalize } from "./NotifyCandidatesDialog";
 
 export interface WithdrawTarget {
@@ -42,18 +44,23 @@ export const WithdrawListingDialog = ({ target, onClose, onDone }: { target: Wit
   const [peopleVersion, setPeopleVersion] = useState(0);
   const [requestId, setRequestId] = useState("");
   const [withdrawn, setWithdrawn] = useState(false);
+  /** Lot ANN10 : adresse coupée, le texte part dans la messagerie. */
+  const [cutAt, setCutAt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!target) return;
     let stale = false;
-    setPeople(null); setUntold([]); setFailed(false); setWithdrawn(false); setMailOwner(!!target.ownerId);
+    setPeople(null); setUntold([]); setFailed(false); setWithdrawn(false); setCutAt(null); setMailOwner(!!target.ownerId);
     setOwnerVersion(0); setPeopleVersion(0); setRequestId(crypto.randomUUID());
     void Promise.all([
       supabase.rpc("admin_get_listing_applications" as any, { p_sit_id: target.sitId }),
       supabase.rpc("admin_listings_follow" as any, { p_sit_ids: [target.sitId] }),
-    ]).then(([apps, follow]) => {
+      // Lecture en panne : l'email est tenté, et son échec se dit après l'envoi.
+      target.ownerId ? fetchMemberMail([target.ownerId]).catch((e) => { console.error("retrait, état des emails:", e); return null; }) : null,
+    ]).then(([apps, follow, mail]) => {
       if (stale) return;
+      setCutAt((target.ownerId && mail?.get(target.ownerId)?.cut?.at) || null);
       if (apps.error || follow.error) { console.error("retrait, lecture des candidats:", apps.error ?? follow.error); setFailed(true); return; }
       const open = ((apps.data as any[]) ?? []).filter((a) => isOpenApplicationStatus(a.status));
       const row = ((follow.data as any[]) ?? [])[0];
@@ -115,13 +122,20 @@ export const WithdrawListingDialog = ({ target, onClose, onDone }: { target: Wit
       }
       let ownerLeft = false;
       if (mailOwner && target.ownerId) {
-        const { data, error } = await supabase.functions.invoke("admin-personal-message", { body: {
-          mode: "send", recipientUserId: target.ownerId, subject: subject.trim(), body: ownerBody.trim(),
-          linkLabel: "Voir mes annonces", linkUrl: "https://guardiens.fr/sits", sitId: target.sitId, requestId,
-        } });
-        const res = data as { sent?: boolean; success?: boolean; deferred?: boolean } | null;
-        ownerLeft = !!error || !(res?.sent || res?.success || res?.deferred);
-        if (ownerLeft) console.error("retrait, email au propriétaire:", error ?? data);
+        if (cutAt) {
+          const { error } = await supabase.rpc("admin_send_message_to_user", { p_target_user_id: target.ownerId, p_content: ownerBody.trim() });
+          ownerLeft = !!error;
+          if (error) console.error("retrait, message au propriétaire:", error);
+        } else {
+          const { data, error } = await supabase.functions.invoke("admin-personal-message", { body: {
+            mode: "send", recipientUserId: target.ownerId, subject: subject.trim(), body: ownerBody.trim(),
+            linkLabel: "Voir mes annonces", linkUrl: "https://guardiens.fr/sits", sitId: target.sitId, requestId,
+          } });
+          const res = data as { sent?: boolean; success?: boolean; deferred?: boolean } | null;
+          ownerLeft = !!error || !(res?.sent || res?.success || res?.deferred);
+          if (ownerLeft) console.error("retrait, email au propriétaire:", error ?? data);
+        }
+        if (ownerLeft) setMailOwner(true);
         else {
           setMailOwner(false);
           await logGesture("owner_written", [target.ownerId]);
@@ -144,16 +158,16 @@ export const WithdrawListingDialog = ({ target, onClose, onDone }: { target: Wit
       }
       // L'annonce est retirée : seuls restent les messages qui ne sont pas partis.
       if (missed.length) { setPeople(missed); setUntold(missed.map((p) => p.id)); } else setTellPeople(false);
-      toast.error(`Annonce retirée. À renvoyer : ${[ownerLeft ? `l'email à ${owner}` : "", missed.length ? `le message à ${missed.map((p) => p.name || "un gardien").join(", ")}` : ""].filter(Boolean).join(" et ")}.`);
+      toast.error(`Annonce retirée. À renvoyer : ${[ownerLeft ? `${cutAt ? "le message" : "l'email"} à ${owner}` : "", missed.length ? `le message à ${missed.map((p) => p.name || "un gardien").join(", ")}` : ""].filter(Boolean).join(" et ")}.`);
     } finally { setBusy(false); }
   };
 
   const cta = withdrawn
     ? "Renvoyer"
     : mailOwner && willTell ? "Retirer et prévenir tout le monde"
-      : mailOwner ? `Retirer et prévenir ${owner}`
+      : mailOwner ? `Retirer et ${cutAt ? "écrire à" : "prévenir"} ${owner}`
         : willTell ? `Retirer et prévenir ${n > 1 ? "les candidats" : "le candidat"}` : "Retirer sans message";
-  const invalid = (mailOwner && (!subject.trim() || !ownerBody.trim())) || (willTell && !peopleBody.trim()) || (withdrawn && !mailOwner && !willTell);
+  const invalid = (mailOwner && ((!cutAt && !subject.trim()) || !ownerBody.trim())) || (willTell && !peopleBody.trim()) || (withdrawn && !mailOwner && !willTell);
 
   return (
     <Dialog open={!!target} onOpenChange={(o) => !o && !busy && onClose()}>
@@ -173,16 +187,19 @@ export const WithdrawListingDialog = ({ target, onClose, onDone }: { target: Wit
               {withdrawn ? "L'annonce est retirée du site." : "L'annonce quitte le site tout de suite."}
               {total > 1 ? ` Les ${total} candidatures sont conservées.` : total === 1 ? " La candidature est conservée." : ""} {target?.ownerFirst || "Le propriétaire"} peut la remettre en ligne depuis « Mes annonces ».
             </p>
+            {cutAt && <MailCutNotice who={target?.ownerFirst || "Ce propriétaire"} since={dayMonth(cutAt)} />}
             {target?.ownerId && (
               <section className="space-y-2 rounded-2xl border border-border bg-card p-4">
                 <label htmlFor={`${uid}-o`} className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold text-foreground">
                   <Checkbox id={`${uid}-o`} checked={mailOwner} disabled={busy} onCheckedChange={(v) => setMailOwner(v === true)} data-testid="withdraw-mail-owner" />
-                  Prévenir {owner} par email
+                  {cutAt ? `Écrire à ${owner} dans sa messagerie` : `Prévenir ${owner} par email`}
                 </label>
                 {mailOwner && (<>
-                  <Label htmlFor={`${uid}-s`} className="text-sm text-muted-foreground">Objet</Label>
-                  <Input id={`${uid}-s`} value={subject} maxLength={200} disabled={busy} onChange={(e) => setSubject(e.target.value)} />
-                  <Label htmlFor={`${uid}-b`} className="text-sm text-muted-foreground">Texte, signé Jérémie</Label>
+                  {!cutAt && (<>
+                    <Label htmlFor={`${uid}-s`} className="text-sm text-muted-foreground">Objet</Label>
+                    <Input id={`${uid}-s`} value={subject} maxLength={200} disabled={busy} onChange={(e) => setSubject(e.target.value)} />
+                  </>)}
+                  <Label htmlFor={`${uid}-b`} className="text-sm text-muted-foreground">{cutAt ? "Votre message" : "Texte, signé Jérémie"}</Label>
                   <Textarea id={`${uid}-b`} rows={10} value={ownerBody} maxLength={5000} disabled={busy} onChange={(e) => setOwnerBody(e.target.value)} className="text-[15px] leading-relaxed" />
                   <Button type="button" variant="outline" className="min-h-11 rounded-full" disabled={busy} onClick={nextOwner}>Autre version</Button>
                 </>)}

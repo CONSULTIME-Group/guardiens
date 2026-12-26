@@ -69,7 +69,10 @@ import { ListingsBoard, type BoardRow } from "./_components/listings/ListingsBoa
 import { DraftsBoard } from "./_components/listings/DraftsBoard";
 import { NotifyCandidatesDialog, type NotifyTarget } from "./_components/listings/NotifyCandidatesDialog";
 import { WithdrawListingDialog, type WithdrawTarget } from "./_components/listings/WithdrawListingDialog";
-import { canWithdrawListing } from "@/lib/admin/listingWithdraw";
+import { canWithdrawListing, resentWithdrawDrafts } from "@/lib/admin/listingWithdraw";
+import { fetchMemberMail, mailProblem, type MemberMail } from "@/lib/admin/memberMail";
+import { MailProblemBadge } from "@/components/admin/MemberMailNotice";
+import { isTeamWithdrawn } from "@/lib/unpublishReason";
 import { BroadcastDialog, GroupListingsBroadcast, type BroadcastTarget, type GroupItem } from "./_components/listings/BroadcastDialogs";
 import { useAuth } from "@/contexts/AuthContext";
 import { isNewListing, readNewsVisitSince } from "@/hooks/useAdminNews";
@@ -347,6 +350,20 @@ const AdminListings = () => {
     });
     return () => { cancelled = true; };
   }, [listings, statsNonce]);
+
+  // Lot ANN10 : adresses coupées et emails refusés des propriétaires affichés.
+  const [ownerMail, setOwnerMail] = useState<Map<string, MemberMail>>(new Map());
+  const [ownerMailError, setOwnerMailError] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setOwnerMailError(false);
+    fetchMemberMail(listings.map((l) => l.user_id)).then(
+      (m) => { if (!cancelled) setOwnerMail(m); },
+      (e) => { console.error("emails des propriétaires:", e); if (!cancelled) { setOwnerMail(new Map()); setOwnerMailError(true); } },
+    );
+    return () => { cancelled = true; };
+  }, [listings]);
+  const mailOf = (l: any) => mailProblem(ownerMail.get(l.user_id), properName(l.owner?.first_name ?? "").split(" ")[0], l.owner?.last_seen_at);
 
   // Lot ANN-1 : candidatures qui attendent une réponse, et la plus ancienne, par annonce.
   const [waitingRaw, setWaiting] = useState<Record<string, { count: number; oldest: string | null }> | null>(null);
@@ -672,6 +689,14 @@ const AdminListings = () => {
     const ownerName = `${listing.owner?.first_name || ""} ${listing.owner?.last_name || ""}`.trim();
     const city = listingCity(listing).city || null;
     const w = waiting?.[listing.id];
+    // Lot ANN10 : l'email de retrait est revenu, le même texte part dans la messagerie.
+    if (listing.status === "draft" && isTeamWithdrawn(listing.last_unpublished_reason) && mailOf(listing)) {
+      setWriteTarget({
+        userId: listing.user_id, userName: first || ownerName || "le propriétaire", sitId: listing.id, channel: "message",
+        drafts: resentWithdrawDrafts({ name: properName(first).split(" ")[0], city: city ? properName(city) : null, startDate: listing.start_date ?? null, endDate: listing.end_date ?? null, candidates: stats[listing.id]?.applications ?? 0 }, listing.unpublished_at ?? null),
+      });
+      return;
+    }
     if (!topic) { setWriteTarget({ userId: listing.user_id, userName: ownerName || "ce membre", sitId: listing.id, channel: "message" }); return; }
     const st = stats[listing.id];
     const published = listing.published_at ? Math.floor((Date.now() - Date.parse(listing.published_at)) / 86_400_000) : 0;
@@ -852,7 +877,7 @@ const AdminListings = () => {
             onClick={() => writeOwner(listing)}
             data-testid="row-write-owner"
           >
-            <Mail className="h-4 w-4 mr-1" /> {ownerFirst ? `Écrire à ${ownerFirst.split(" ")[0]}` : "Écrire"}
+            <Mail className="h-4 w-4 mr-1" /> {mailOf(listing) ? "Écrire dans sa messagerie" : ownerFirst ? `Écrire à ${ownerFirst.split(" ")[0]}` : "Écrire"}
           </Button>
         )}
         {card && (<>
@@ -961,12 +986,12 @@ const AdminListings = () => {
     const c = properName(listingCity(l).city ?? "") || "Commune à préciser";
     return l.country && l.country !== "FR" ? `${c}, ${getCountryName(l.country)}` : c;
   };
-  const lineOf = (l: any, r?: ListingReach) => boardLine(l, follow!.get(l.id)!, r, { datesGap: titleDatesMismatch(l.title, l.start_date, l.end_date)?.label ?? null });
+  const lineOf = (l: any, r?: ListingReach) => boardLine(l, follow!.get(l.id)!, r, { datesGap: titleDatesMismatch(l.title, l.start_date, l.end_date)?.label ?? null, mailRefusedAt: ownerMail.get(l.user_id)?.personal[0]?.refusedAt ?? null });
   const reachIds = boardOn ? listings.filter((l) => follow!.has(l.id) && lineOf(l).action === "broadcast").map((l) => l.id) : [];
   const reach = useListingReach(reachIds);
   const boardRows: BoardRow[] = boardOn
     ? filtered.filter((l) => follow!.has(l.id)).map((l) => ({
-        listing: l, line: lineOf(l, reach.byId[l.id]), city: cityName(l), ownerFirst: properName(l.owner?.first_name ?? ""), views: stats[l.id]?.views ?? null,
+        listing: l, line: lineOf(l, reach.byId[l.id]), city: cityName(l), ownerFirst: properName(l.owner?.first_name ?? ""), views: stats[l.id]?.views ?? null, mail: mailOf(l),
       })).sort((a, b) => compareBoard(a.line, b.line))
     : [];
   const boardTodo = boardRows.filter((r) => r.line.group === "todo");
@@ -1245,6 +1270,7 @@ const AdminListings = () => {
       </div>
 
 
+      {ownerMailError && <p role="status" className="text-sm text-muted-foreground">Emails refusés et adresses coupées : lecture indisponible pour le moment.</p>}
       {boardOn ? (
         <ListingsBoard
           rows={boardRows}
@@ -1306,6 +1332,7 @@ const AdminListings = () => {
                 {urg ? urgencyBlock(urg, "card-urgency", "base") : (
                   <div><Badge variant={sit.tone}>{sit.label}</Badge>{sit.detail && <p className="text-[11px] text-muted-foreground mt-0.5">{sit.detail}</p>}</div>
                 )}
+                {(() => { const mail = mailOf(listing); return mail && <MailProblemBadge problem={mail} />; })()}
                 <div className="flex gap-4 text-sm tabular-nums">
                   <button type="button" className="min-h-11 text-left" onClick={() => openDrill(listing, "applications")} disabled={!st || st.applications === 0}>
                     <span className="font-semibold">{st ? st.applications : "·"}</span> <span className="text-muted-foreground">candidature{st && st.applications > 1 ? "s" : ""}</span>
@@ -1408,6 +1435,7 @@ const AdminListings = () => {
                     <Badge variant={sit.tone}>{sit.label}</Badge>
                     {sit.detail && <p className="text-[11px] text-muted-foreground mt-0.5">{sit.detail}</p>}
                     </>)}
+                    {(() => { const mail = mailOf(listing); return mail && <MailProblemBadge problem={mail} />; })()}
                     {listing.status === "draft" && !listing.published_at && (() => {
                       const readiness = draftCtx && !draftCtxError ? draftReadiness(listing, draftCtx.get(listing.user_id), today) : null;
                       const followup = draftFollowups?.get(listing.id);
