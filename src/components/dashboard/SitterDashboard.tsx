@@ -350,6 +350,13 @@ const SitterDashboard = () => {
             </>
           ) : undefined}
           notices={<><PublishedNotice /><OwnerInboxNudge /></>}
+          follow={<>
+            {circleOpen && nextGuard && <AlmaCircleCard key={nextGuard.id} userId={user.id} guard={nextGuard} rail={isDesktopRail} />}
+            {showAlertZone && alertZone && (
+              <SitterAlertZoneCard userId={user.id} data={alertZone} nearestKm={movement.data?.nearest_sit?.distance_km != null ? Math.round(Number(movement.data.nearest_sit.distance_km)) : null} />
+            )}
+            <EntraideFollowUp />
+          </>}
         />
         </HomePreviewGate>
       </DashboardBlock>

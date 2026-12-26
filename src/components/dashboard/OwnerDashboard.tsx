@@ -482,7 +482,8 @@ const OwnerDashboard = () => {
           onAnswered={reload}
           review={pendingReviews[0] ? { name: formatFirstName(pendingReviews[0].sitterName) || null, sitId: pendingReviews[0].sitId, leads: story.chapter === "review" } : null}
           story={storyLeads ? <StoryHero story={story} compact={compactStory} layout={isDesktopRail ? "desktop" : "phone"} /> : undefined}
-          notices={<><PublishedNotice waitingName={waitingName} /><MissingSitCityBanner userId={user.id} /></>}
+          notices={<><PublishedNotice waitingName={waitingName} /><MissingSitCityBanner userId={user.id} /><div className="-mx-4 empty:hidden sm:-mx-5 lg:-mx-8"><ApplicationCapSection sits={sits} onUpdated={reload} /></div></>}
+          follow={<>{storyLeads && showEmergencyHelp && <NearbyEmergencySitters />}<EntraideFollowUp /></>}
         />
         </HomePreviewGate>
       </DashboardBlock>
