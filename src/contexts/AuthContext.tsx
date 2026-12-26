@@ -192,6 +192,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Lot SRC1 : source d'arrivée d'une inscription Google, sans attendre.
     // Aucun appel pour un compte de plus de 30 minutes.
     void recordPendingSignupSource(supabaseUser);
+    // Lot ALM13c : accueil vu avant une inscription Google. Rien n'est chargé pour les autres comptes.
+    if (supabaseUser.app_metadata?.provider === "google" && Date.now() - Date.parse(supabaseUser.created_at) < 30 * 60 * 1000) {
+      void import("@/lib/homeSignup").then((m) => m.linkGoogleSignup(supabaseUser)).catch(() => undefined);
+    }
     const profileRequest = fetchMyProfile(supabaseUser.id!, { fresh: true });
 
     let timeoutId: number | undefined;
@@ -465,7 +469,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // dans les métadonnées de l'événement, à côté du compte, sans rien
       // changer au déclencheur d'inscription.
       const signupUserId = data.user.id;
-      void import("@/lib/analytics").then(({ trackEvent }) => trackEvent("signup_visit_linked", { metadata: { signup_user_id: signupUserId, role }, anonymous: true })).catch(() => undefined);
+      void import("@/lib/homeSignup").then((m) => m.linkSignupVisit(signupUserId, "email", role)).catch(() => undefined);
       // If there's an active session (auto-confirm enabled), update profile now
       if (data.session) {
         await saveQuietly(supabase
