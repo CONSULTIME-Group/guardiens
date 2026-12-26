@@ -12,6 +12,8 @@ const InstallAppCard = lazy(() => import("@/components/dashboard/shared/InstallA
 const PushResubscribeCard = lazy(() => import("@/components/dashboard/shared/PushResubscribeCard"), "PushResubscribeCard");
 const EmailAddressCard = lazy(() => import("@/components/dashboard/shared/EmailAddressCard"), "EmailAddressCard");
 const VisibilityNoticeCard = lazy(() => import("@/components/dashboard/shared/VisibilityNoticeCard"), "VisibilityNoticeCard");
+import DashboardSkeleton from "@/components/skeletons/DashboardSkeleton";
+import { useFirstSpace } from "@/hooks/useFirstSpace";
 import { DashboardErrorBoundary } from "@/components/dashboard/DashboardErrorBoundary";
 import { trackEvent } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +21,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 const Dashboard = () => {
   const { activeRole, user } = useAuth();
+  // Lot TDB1 : un compte « les deux » s'ouvre sur le côté le plus pressé.
+  const spaceReady = useFirstSpace();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -170,6 +174,11 @@ const Dashboard = () => {
       setDisplayedRole(activeRole);
       return undefined;
     }
+    // Lot TDB1 : tant que le côté d'ouverture se décide, on suit sans fondu.
+    if (!spaceReady) {
+      setDisplayedRole(activeRole);
+      return undefined;
+    }
     if (activeRole !== displayedRole) {
       setRoleSwitched(true);
       setTransitioning(true);
@@ -184,7 +193,7 @@ const Dashboard = () => {
 
   return (
     <div className="overflow-x-clip">
-      <Head><meta name="robots" content="noindex, nofollow" /></Head>
+      <Head><title>Mon accueil | Guardiens</title><meta name="robots" content="noindex, nofollow" /></Head>
       <Suspense fallback={null}><EmailAddressCard /></Suspense>
       <Suspense fallback={null}><InstallAppCard /></Suspense>
       <Suspense fallback={null}><PushResubscribeCard role={activeRole} /></Suspense>
@@ -200,7 +209,7 @@ const Dashboard = () => {
             displayedRole === "owner" ? "Le tableau de bord propriétaire" : "Le tableau de bord gardien"
           }
         >
-          {displayedRole === "owner" ? <OwnerDashboard /> : <SitterDashboard />}
+          {!spaceReady ? <DashboardSkeleton /> : displayedRole === "owner" ? <OwnerDashboard /> : <SitterDashboard />}
           {/* Lots D1 et D2 : le digest passe dans l'accueil, Alma vit dans la
               colonne de droite, pour les deux rôles. */}
         </DashboardErrorBoundary>

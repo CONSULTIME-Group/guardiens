@@ -132,7 +132,7 @@ const OwnerDashboard = () => {
   // Lot D4 : ce qui a bougé depuis la dernière visite, sur ordinateur seulement
   // (remplace la ligne get_activity_since_last_visit, même nombre de lectures).
   const movement = useDashboardMovement(user?.id, isDesktopRail);
-  const { data: ownerProfile, loading: ownerProfileLoading, loadError: ownerProfileLoadError } = useOwnerProfile();
+  const { data: ownerProfile, loading: ownerProfileLoading, loadError: ownerProfileLoadError } = useOwnerProfile({ recentCopy: true });
   const ownerCity = ownerProfile?.city ? formatCityLabel(ownerProfile.city) : "";
 
   /* ── UI state ── */
@@ -660,7 +660,8 @@ const OwnerDashboard = () => {
             )}
 
             {/* Lot SAIS2 : carte de saison « Cet hiver », sous l'accueil. Ne rend rien hors saison. */}
-            <SeasonMemberCard role="owner" desktop={isDesktopRail} />
+            {/* Lot TDB1 : une annonce commencée ou en ligne passe avant ; un second « Publier », plus voyant, menait à un doublon. */}
+            {!latestDraft && !hasActiveAnnonce && <SeasonMemberCard role="owner" desktop={isDesktopRail} />}
 
             {/* Lot LIS2 : au téléphone, allure ouverte, les autres portes en lignes (tâches, coup de main, centre de récompenses). */}
             {!isDesktopRail && (lookPhone ? (

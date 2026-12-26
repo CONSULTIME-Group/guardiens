@@ -195,7 +195,7 @@ export function fetchMyConversationsIndex(userId: string): Promise<MyConversatio
 
 export const OPEN_PUBLISHED_SITS_LIMIT = 500;
 const OPEN_PUBLISHED_SITS_SELECT =
-  "id, title, city, start_date, end_date, user_id, property_id, status, created_at, is_urgent, cover_photo_url, accepts_sitter_pets, accepts_sitter_children, departement_code, environments, accepting_applications, properties:property_id(photos, type, environment, cover_photo_url)";
+  "id, title, city, start_date, end_date, user_id, property_id, status, created_at, published_at, is_urgent, cover_photo_url, accepts_sitter_pets, accepts_sitter_children, departement_code, environments, accepting_applications, properties:property_id(photos, type, environment, cover_photo_url)";
 
 /**
  * Annonces publiées non terminées des autres membres, plus récentes d'abord

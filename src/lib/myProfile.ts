@@ -17,6 +17,8 @@ import { getAppQueryClient } from "@/lib/appQueryClient";
 export const MY_PROFILE_STALE_MS = 5 * 60 * 1000;
 
 type Row = Record<string, any>;
+/** `fresh` relit toujours ; `maxAgeMs` accepte une copie toute récente (lot TDB1). */
+type ReadOpts = { fresh?: boolean; maxAgeMs?: number };
 type Result = { data: Row | null; error: any };
 
 // Client enregistré par App.tsx (registerAppQueryClient), lu à chaque appel.
@@ -41,24 +43,24 @@ async function readRaw(kind: Kind, userId: string): Promise<Result> {
   return { data: (data as Row) ?? null, error: null };
 }
 
-async function readCached(kind: Kind, userId: string, opts?: { fresh?: boolean }): Promise<Result> {
+async function readCached(kind: Kind, userId: string, opts?: ReadOpts): Promise<Result> {
   try {
     const client = qc();
     if (!client) return await readRaw(kind, userId);
     return await client.fetchQuery({
       queryKey: [kind, userId],
       queryFn: () => readRaw(kind, userId),
-      staleTime: opts?.fresh ? 0 : MY_PROFILE_STALE_MS,
+      staleTime: opts?.fresh ? 0 : opts?.maxAgeMs ?? MY_PROFILE_STALE_MS,
     });
   } catch (error) {
     return { data: null, error };
   }
 }
 
-export const fetchMyProfile = (userId: string, opts?: { fresh?: boolean }) => readCached("my-profile", userId, opts);
-export const fetchMySitterProfile = (userId: string, opts?: { fresh?: boolean }) => readCached("my-sitter-profile", userId, opts);
-export const fetchMyOwnerProfile = (userId: string, opts?: { fresh?: boolean }) => readCached("my-owner-profile", userId, opts);
-export const fetchMyPublicProfile = (userId: string, opts?: { fresh?: boolean }) => readCached("my-public-profile", userId, opts);
+export const fetchMyProfile = (userId: string, opts?: ReadOpts) => readCached("my-profile", userId, opts);
+export const fetchMySitterProfile = (userId: string, opts?: ReadOpts) => readCached("my-sitter-profile", userId, opts);
+export const fetchMyOwnerProfile = (userId: string, opts?: ReadOpts) => readCached("my-owner-profile", userId, opts);
+export const fetchMyPublicProfile = (userId: string, opts?: ReadOpts) => readCached("my-public-profile", userId, opts);
 
 /**
  * `fresh: true` relit la base (écrans d'édition, AuthContext) et rafraîchit

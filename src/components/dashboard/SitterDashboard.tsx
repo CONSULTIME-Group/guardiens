@@ -12,6 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSearchParams } from "@/lib/router-compat";
 import { useLocalUsefulActions } from "@/hooks/useLocalUsefulActions";
 import { readStoredLocalActionRadius, selectLocalUsefulActions } from "@/lib/localUsefulActions";
+import { useArrivalV2Account } from "@/hooks/useArrivalV2Account";
 import { useAccessLevel, MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
 import { useSitterDashboardData } from "@/hooks/useSitterDashboardData";
 import { useNearbyHelpers } from "@/hooks/useNearbyHelpers";
@@ -94,6 +95,7 @@ export const SITTER_ENTRAIDE_HEADLINE = "Entre deux gardes, un coup de main prè
 
 const SitterDashboard = () => {
   const { user } = useAuth();
+  const arrivalV2 = useArrivalV2Account(user?.id);
   const { level, profileCompletion: accessProfileCompletion } = useAccessLevel();
   const [searchParams, setSearchParams] = useSearchParams();
   const { shouldShow: showAlmaFirstMeeting, markSeen: markAlmaFirstMeetingSeen, recordSeen: recordAlmaFirstMeetingSeen } = useAlmaFirstMeeting();
@@ -137,7 +139,7 @@ const SitterDashboard = () => {
         : "any",
     enabled: false,
   });
-  const { topSits, fallbackSits, rankingSource, totalPublished, isLoading: nbaLoading } = useSitterTopAffinitySits();
+  const { topSits, fallbackSits, rankingSource, totalPublished, nearestKm, isLoading: nbaLoading } = useSitterTopAffinitySits();
 
   // Compteur unique réconcilié (même source que le pouls), jamais la taille d'une liste plafonnée.
   const { data: nearbyHelpersData } = useNearbyHelpers(user?.id);
@@ -168,6 +170,10 @@ const SitterDashboard = () => {
     appliedSitIds: appliedSitIds ?? [],
     openCount: totalPublished,
   })), [ongoingGuard, nextGuard, reviewDue, pendingApplication, rankedSits, appliedSitIds, totalPublished]);
+
+  // Lot TDB1 : la carte attend les gardes ouvertes avant de se peindre. Sans cela, « 24 gardes ouvertes vous
+  // attendent » s'affichait 0,2 s puis laissait la place à la vraie carte (204 passages sur 205).
+  const storyWaits = nbaLoading && !ongoingGuard && !nextGuard && !reviewDue;
 
   // Lot ALM4 : au téléphone, Alma propose de se rendre disponible d'un toucher.
   const { hidden: almaHidden, loading: almaHiddenLoading } = useAlmaHidden();
@@ -385,7 +391,9 @@ const SitterDashboard = () => {
                 {/* Lot L8 : retour calme après une candidature envoyée depuis l'annonce. */}
                 <PublishedNotice />
                 {!lookPhone && !compactStory && <RoleSwitch />}
-                <StoryHero story={story} compact={compactStory} onAction={onStoryAction} />
+                {storyWaits
+                  ? <div data-testid="story-wait" aria-busy="true" className="min-h-[430px] animate-pulse rounded-[20px] bg-muted/40 motion-reduce:animate-none" />
+                  : <StoryHero story={story} compact={compactStory} onAction={onStoryAction} />}
                 {showAvailabilityInvite && user?.id && (
                   <AlmaAvailabilityInvite
                     userId={user.id}
@@ -462,7 +470,7 @@ const SitterDashboard = () => {
                   todos: storyTodos,
                   pendingApps: pendingAppsCount ?? 0,
                   openCount: totalPublished ?? 0,
-                  nearestKm: movement.data?.nearest_sit?.distance_km != null ? Number(movement.data.nearest_sit.distance_km) : null,
+                  nearestKm,
                   nearbyMissions: nearbyMissions.length,
                   outingsOpen: lookOutingsOpen,
                   applicationsPath: SITTER_APPLICATIONS_PATH,
@@ -576,11 +584,14 @@ const SitterDashboard = () => {
         </div>
       </div>
 
-      <div className="px-4 sm:px-5 md:px-8 mt-[22px] mb-4 text-center">
-        <button onClick={() => setSearchParams({ tour: "true" })} className="text-xs text-muted-foreground underline-offset-4 hover:underline">
-          Revoir la présentation
-        </button>
-      </div>
+      {/* Lot TDB1 : la présentation n'existe que pour les comptes d'avant le parcours d'arrivée, le bouton ne faisait rien pour les autres. */}
+      {arrivalV2.ready && !arrivalV2.isV2 && (
+        <div className="px-4 sm:px-5 md:px-8 mt-[22px] mb-4 text-center">
+          <button onClick={() => setSearchParams({ tour: "true" })} className="inline-flex min-h-[44px] items-center text-[14px] text-muted-foreground underline-offset-4 hover:underline">
+            Revoir la présentation
+          </button>
+        </div>
+      )}
 
       {/* Lot L7 : plus de bouton collant, le récit porte l'unique bouton plein sur téléphone. */}
     </div>
