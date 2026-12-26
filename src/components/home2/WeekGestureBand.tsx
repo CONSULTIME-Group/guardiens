@@ -63,7 +63,7 @@ export default function WeekGestureBand({ mode, space, late, review = null }: { 
   }
   const k = firstKey(grade, profile, space, review);
   if (k && review) {
-    return <FirstKeyBand k={k} eyebrow={grade.points >= 50 ? "Un avis, et la clé est à vous" : "Votre garde est finie"} title={reviewTitle(review, space)} onLink={() => trackKey("cle_avis")} />;
+    return <FirstKeyBand k={k} eyebrow={grade.points >= 50 ? "Vos deux avis, et la clé est à vous" : "Votre garde est finie"} title={reviewTitle(review, space)} onLink={() => trackKey("cle_avis")} />;
   }
   if (k) {
     // Profil à compléter : le bouton de l'écran y mène déjà.

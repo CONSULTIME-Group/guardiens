@@ -16,11 +16,18 @@ export function useOwnerDeparture(userId: string | undefined) {
       return res.ok ? res : null;
     },
   });
-  const pick = async (period: DeparturePeriod) => {
+  /** Vrai quand la réponse est enregistrée. */
+  const pick = async (period: DeparturePeriod): Promise<boolean> => {
     setBusy(true);
-    const res = await callMaPeriode({ mode: "save", period });
-    if (res.ok) qc.setQueryData(key, res);
-    setBusy(false);
+    try {
+      const res = await callMaPeriode({ mode: "save", period });
+      if (res?.ok) qc.setQueryData(key, res);
+      return !!res?.ok;
+    } catch {
+      return false;
+    } finally {
+      setBusy(false);
+    }
   };
   return { data: q.data ?? null, pick, busy };
 }

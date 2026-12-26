@@ -81,7 +81,11 @@ export function timeChoiceLabel(days: number, today: string): string {
   const [y, m, d] = addDays(today, days).split("-").map(Number);
   return capFirst(new Intl.DateTimeFormat("fr-FR", days >= 7 ? { weekday: "long", day: "numeric" } : { weekday: "long" }).format(new Date(y, m - 1, d, 12)));
 }
+const beforeWhen = (days: number, today: string): string => `avant ${days === 1 ? "demain soir" : timeChoiceLabel(days, today).toLocaleLowerCase("fr-FR")}`;
 export function timeMessage(days: number, today: string): string {
-  const when = days === 1 ? "demain soir" : `${timeChoiceLabel(days, today).toLocaleLowerCase("fr-FR")}`;
-  return `Bonjour, merci pour votre candidature. Je prends encore un peu de temps pour choisir et je vous réponds avant ${when}. Belle journée à vous.`;
+  return `Bonjour, merci pour votre candidature. Je prends encore un peu de temps pour choisir et je vous réponds ${beforeWhen(days, today)}. Belle journée à vous.`;
+}
+/** Message déjà retouché : seule la date change, les mots du membre restent. */
+export function moveTimeMessage(text: string, from: number, to: number, today: string): string {
+  return text.replace(beforeWhen(from, today), () => beforeWhen(to, today));
 }

@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { startConversation } from "@/lib/conversation";
 import { describeRetainedText, moderateContent } from "@/lib/moderation";
 import { pinceauProps } from "@/lib/lookPreview";
-import { TIME_CHOICES, inLetters, timeChoiceLabel, timeMessage } from "@/lib/homeV2";
+import { TIME_CHOICES, inLetters, moveTimeMessage, timeChoiceLabel, timeMessage } from "@/lib/homeV2";
 import { thankForPoints } from "@/lib/keysThanks";
 import { cn } from "@/lib/utils";
 import { trackHome } from "./parts";
@@ -28,7 +28,7 @@ export default function TimeSheet({ open, onOpenChange, targets, userId, today, 
   useEffect(() => { if (!edited) setText(timeMessage(days, today)); }, [days, edited, today]);
 
   const left = targets.filter((t) => !sent.includes(`${t.sitId}:${t.sitterId}`));
-  const label = left.length === 1 ? `Envoyer à ${left[0].name}` : left.length === 2 ? "Envoyer aux deux" : `Envoyer aux ${inLetters(left.length)}`;
+  const label = left.length === 0 ? "Envoyé" : left.length === 1 ? `Envoyer à ${left[0].name}` : left.length === 2 ? "Envoyer aux deux" : `Envoyer aux ${inLetters(left.length)}`;
 
   const send = async () => {
     const body = text.trim();
@@ -75,7 +75,7 @@ export default function TimeSheet({ open, onOpenChange, targets, userId, today, 
         <p id="time-when" className="mb-2 mt-4 text-[17px] font-semibold">Vous leur répondez avant :</p>
         <div role="group" aria-labelledby="time-when" className="flex gap-2">
           {TIME_CHOICES.map((d) => (
-            <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}
+            <button key={d} type="button" aria-pressed={days === d} onClick={() => { if (edited) setText((t) => moveTimeMessage(t, days, d, today)); setDays(d); }}
               className={cn("min-h-[52px] flex-1 rounded-[14px] border-[1.5px] border-primary px-2 text-[16px] font-semibold", days === d ? "bg-primary text-primary-foreground" : "bg-card text-primary")}>
               {timeChoiceLabel(d, today)}
             </button>

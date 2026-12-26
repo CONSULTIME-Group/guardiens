@@ -30,6 +30,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatSitPeriod } from "@/lib/dateRange";
 import { publicFirstName } from "@/lib/displayName";
+import { readAllPages } from "@/lib/sitterSearchEnrichment";
 
 interface Candidate {
   id: string;
@@ -59,6 +60,8 @@ interface Props {
 
 const MAX_MESSAGE = 500;
 const DEFAULT_TARGET = 20;
+/** Identifiants par lecture : garde une adresse de requête courte. */
+const ID_CHUNK = 100;
 
 const BulkInviteNearestDialog = ({
   open,
@@ -81,6 +84,7 @@ const BulkInviteNearestDialog = ({
   const cap = Math.max(0, Math.min(targetCount, remainingQuota));
 
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
@@ -105,14 +109,29 @@ const BulkInviteNearestDialog = ({
     if (!open) return;
     let cancel = false;
     setLoading(true);
+    setLoadError(false);
+    const failed = (error: unknown) => {
+      console.error("[bulk-invite] lecture des gardiens disponibles", error);
+      if (cancel) return;
+      setCandidates([]);
+      setLoadError(true);
+      setLoading(false);
+    };
     (async () => {
       const excluded = new Set(alreadyInvitedIds);
 
-      const { data: availRows } = await supabase
-        .from("sitter_profiles")
-        .select("user_id")
-        .eq("is_available", true);
-      const availableIds = ((availRows as any[]) || [])
+      // Vue publique : la table sitter_profiles ne rend que sa propre ligne
+      // à un membre depuis le 31/07/2026.
+      const avail = await readAllPages((from, to) =>
+        supabase
+          .from("public_sitter_profiles")
+          .select("user_id")
+          .eq("is_available", true)
+          .order("user_id", { ascending: true })
+          .range(from, to),
+      );
+      if (avail.error) return failed(avail.error);
+      const availableIds = ((avail.data as any[]) || [])
         .map((r) => r.user_id)
         .filter((id) => id && id !== ownerId && !excluded.has(id));
 
@@ -127,13 +146,20 @@ const BulkInviteNearestDialog = ({
       // Vivier complet des gardiens disponibles, sans plafond de lecture :
       // le tri par distance précède le plafond d'affichage, jamais
       // l'inverse (aucun plafond silencieux).
-      const { data } = await supabase
-        .from("public_profiles")
-        .select("id, first_name, avatar_url, city, latitude_approx, longitude_approx")
-        .in("id", availableIds)
-        .neq("id", ownerId);
+      const chunks: string[][] = [];
+      for (let i = 0; i < availableIds.length; i += ID_CHUNK) chunks.push(availableIds.slice(i, i + ID_CHUNK));
+      const pages = await Promise.all(
+        chunks.map((ids) =>
+          supabase
+            .from("public_profiles")
+            .select("id, first_name, avatar_url, city, latitude_approx, longitude_approx")
+            .in("id", ids),
+        ),
+      );
+      const broken = pages.find((p) => p.error);
+      if (broken) return failed(broken.error);
 
-      const rows = ((data as any[]) || []).filter((r) => !excluded.has(r.id));
+      const rows = pages.flatMap((p) => (p.data as any[]) || []);
 
       // Géocodage de la ville en repli, uniquement pour les profils sans
       // coordonnées approchées.
@@ -194,7 +220,7 @@ const BulkInviteNearestDialog = ({
         setCandidates(shown);
         setLoading(false);
       }
-    })();
+    })().catch(failed);
     return () => {
       cancel = true;
     };
@@ -246,6 +272,7 @@ const BulkInviteNearestDialog = ({
   const subtitle = useMemo(() => {
     if (cap === 0) return "Quota atteint (20 invitations / 24 h).";
     if (loading) return "Recherche des gardiens à proximité…";
+    if (loadError) return "La liste des gardiens n'a pas pu être chargée.";
     if (candidates.length === 0) return "Aucun gardien disponible trouvé à proximité.";
     const max = candidates.reduce(
       (m, c) => (c.distance_km !== null && c.distance_km > m ? c.distance_km : m),
@@ -255,7 +282,7 @@ const BulkInviteNearestDialog = ({
       return `${candidates.length} gardien${candidates.length > 1 ? "s" : ""} disponible${candidates.length > 1 ? "s" : ""}.`;
     }
     return `${candidates.length} gardien${candidates.length > 1 ? "s" : ""} disponible${candidates.length > 1 ? "s" : ""} dans un rayon de ${max} km.`;
-  }, [loading, candidates, cap]);
+  }, [loading, loadError, candidates, cap]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -277,7 +304,9 @@ const BulkInviteNearestDialog = ({
           <div className="py-6 text-center text-sm text-muted-foreground">
             {cap === 0
               ? "Vous avez déjà envoyé 20 invitations dans les dernières 24 h. Réessayez plus tard."
-              : "Aucun gardien disponible n'a pu être localisé. Élargissez votre recherche manuellement."}
+              : loadError
+                ? "Fermez cette fenêtre puis réessayez dans un instant."
+                : "Aucun gardien disponible n'a pu être localisé. Élargissez votre recherche manuellement."}
           </div>
         ) : (
           <div className="space-y-3">
