@@ -3909,6 +3909,16 @@
           "sql": "SELECT position('tdb2_signaux' IN pg_get_functiondef('public.home_sit_signals(uuid[])'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.home_sit_signals(uuid[])','EXECUTE') AND NOT has_function_privilege('anon','public.home_sit_signals(uuid[])','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0271_art6_notes_internes.sql",
+      "description": "Lot ART6 du 26/12/2026 : les notes internes des articles se lisent par le serveur seulement",
+      "checks": [
+        {
+          "name": "droits_de_lecture",
+          "sql": "SELECT NOT has_column_privilege('anon','public.articles','admin_notes','SELECT') AND NOT has_column_privilege('authenticated','public.articles','admin_notes','SELECT') AND has_column_privilege('service_role','public.articles','admin_notes','SELECT') AND (SELECT bool_and(has_column_privilege(r.role,'public.articles',a.attname,'SELECT')) FROM pg_attribute a CROSS JOIN (VALUES ('anon'),('authenticated')) r(role) WHERE a.attrelid='public.articles'::regclass AND a.attnum>0 AND NOT a.attisdropped AND a.attname<>'admin_notes') AS ok"
+        }
+      ]
     }
   ]
 }
