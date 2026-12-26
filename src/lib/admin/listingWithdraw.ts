@@ -37,6 +37,14 @@ export function longDay(d: string | null): string | null {
 const hello = (name: string) => (name ? `Bonjour ${name},` : "Bonjour,");
 const at = (city: string | null) => (city ? ` à ${city}` : "");
 
+/** Le même texte envoyé un autre jour que le retrait : « aujourd'hui » devient la date du retrait. */
+export function resentWithdrawDrafts(c: WithdrawContext, withdrawnAt: string | null, today: Date = new Date()): WithdrawDraft[] {
+  const drafts = ownerWithdrawDrafts(c, today);
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
+  if (!withdrawnAt || day(new Date(withdrawnAt)) === day(today)) return drafts;
+  return drafts.map((d) => ({ ...d, body: d.body.replace("aujourd'hui", `le ${longDay(day(new Date(withdrawnAt)))}`) }));
+}
+
 /** Email au propriétaire, deux versions : aucun reproche, et le chemin pour revenir. */
 export function ownerWithdrawDrafts(c: WithdrawContext, today: Date = new Date()): WithdrawDraft[] {
   const start = longDay(c.startDate);
