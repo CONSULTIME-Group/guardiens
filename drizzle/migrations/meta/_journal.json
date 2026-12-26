@@ -1331,6 +1331,13 @@
       "when": 1798319285540,
       "tag": "0189_sec3_creation_statuts",
       "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1798325392303,
+      "tag": "0190_rgpd5_connexion",
+      "breakpoints": true
     }
   ]
 }
