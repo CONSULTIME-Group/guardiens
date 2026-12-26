@@ -9,6 +9,7 @@ import { Link } from "@/lib/router-compat";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { homeCtaTarget } from "@/components/landing/homeCta";
 import { trackEvent } from "@/lib/analytics";
+import { rememberBubbleChoice } from "@/lib/homeSignup";
 
 export interface BubbleService { key: string; label: string; to: string }
 /** Chaque ligne finit la phrase « Vous cherchez quelqu'un pour… ». */
@@ -20,7 +21,10 @@ export const BUBBLE_SERVICES: readonly BubbleService[] = [
 ];
 
 export default function AlmaBullePanneau({ onClose }: { onClose: () => void }) {
-  const picked = (choice: string) => void trackEvent("alma_bubble_clicked", { source: "/", metadata: { choice }, transport: "beacon" });
+  const picked = (choice: string) => {
+    rememberBubbleChoice(choice);
+    void trackEvent("alma_bubble_clicked", { source: "/", metadata: { choice }, transport: "beacon" });
+  };
   return (
     <Sheet open onOpenChange={(open) => { if (!open) onClose(); }}>
       <SheetContent side="bottom" overlayClassName="bg-black/40 md:bg-black/10" data-testid="alma-bulle-panneau"
