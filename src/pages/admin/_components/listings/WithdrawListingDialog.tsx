@@ -92,6 +92,11 @@ export const WithdrawListingDialog = ({ target, onClose, onDone }: { target: Wit
     setPeopleVersion(v); setPeopleBody(drafts[v]);
   };
 
+  const logGesture = async (kind: "owner_written" | "candidates_notified", ids: string[]) => {
+    const { error } = await supabase.rpc("admin_log_listing_gesture" as any, { p_sit_id: target?.sitId, p_kind: kind, p_target_ids: ids });
+    if (error) { console.error("admin_log_listing_gesture:", error); toast.error("Message parti, mais le geste n'est pas inscrit au suivi."); }
+  };
+
   const submit = async () => {
     if (!target || !people) return;
     setBusy(true);
@@ -119,7 +124,7 @@ export const WithdrawListingDialog = ({ target, onClose, onDone }: { target: Wit
         if (ownerLeft) console.error("retrait, email au propriétaire:", error ?? data);
         else {
           setMailOwner(false);
-          await supabase.rpc("admin_log_listing_gesture" as any, { p_sit_id: target.sitId, p_kind: "owner_written", p_target_ids: [target.ownerId] });
+          await logGesture("owner_written", [target.ownerId]);
         }
       }
       const sent: string[] = [];
@@ -128,7 +133,7 @@ export const WithdrawListingDialog = ({ target, onClose, onDone }: { target: Wit
           const { error } = await supabase.rpc("admin_send_message_to_user", { p_target_user_id: p.id, p_content: personalize(peopleBody, p.name).trim() });
           if (error) console.error("admin_send_message_to_user:", error); else sent.push(p.id);
         }
-        if (sent.length) await supabase.rpc("admin_log_listing_gesture" as any, { p_sit_id: target.sitId, p_kind: "candidates_notified", p_target_ids: sent });
+        if (sent.length) await logGesture("candidates_notified", sent);
       }
       const missed = willTell ? recipients.filter((p) => !sent.includes(p.id)) : [];
       onDone();
