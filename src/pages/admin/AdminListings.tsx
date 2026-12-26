@@ -20,7 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Eye, EyeOff, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star, Camera, Users, CalendarClock } from "lucide-react";
+import { Eye, EyeOff, PauseCircle, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star, Camera, Users, CalendarClock } from "lucide-react";
 import { useHomeFeatured } from "@/hooks/useHomeFeatured";
 import { HOME_FEATURED_MAX } from "@/lib/homeFeatured";
 import { listingLiveUrl } from "@/lib/admin/listingRowLinks";
@@ -68,6 +68,8 @@ import { useListingReach } from "@/hooks/useListingReach";
 import { ListingsBoard, type BoardRow } from "./_components/listings/ListingsBoard";
 import { DraftsBoard } from "./_components/listings/DraftsBoard";
 import { NotifyCandidatesDialog, type NotifyTarget } from "./_components/listings/NotifyCandidatesDialog";
+import { WithdrawListingDialog, type WithdrawTarget } from "./_components/listings/WithdrawListingDialog";
+import { canWithdrawListing } from "@/lib/admin/listingWithdraw";
 import { BroadcastDialog, GroupListingsBroadcast, type BroadcastTarget, type GroupItem } from "./_components/listings/BroadcastDialogs";
 import { useAuth } from "@/contexts/AuthContext";
 import { isNewListing, readNewsVisitSince } from "@/hooks/useAdminNews";
@@ -153,6 +155,8 @@ const AdminListings = () => {
   const openProximity = (listing: any, scope: "radius" | "national" = "radius", km = 30) => { setProximityStart({ scope, km }); setProximityListing(listing); };
   // Lot ANN8 : fenêtres du tableau « À vous de jouer ».
   const [notifyTarget, setNotifyTarget] = useState<NotifyTarget | null>(null);
+  /** Lot ANN9 : retirer l'annonce d'un propriétaire sans réponse. */
+  const [withdrawTarget, setWithdrawTarget] = useState<WithdrawTarget | null>(null);
   const [broadcastTarget, setBroadcastTarget] = useState<(BroadcastTarget & { listing: any }) | null>(null);
   const [groupOpen, setGroupOpen] = useState(false);
   const [sharedListing, setSharedListing] = useState<any | null>(null);
@@ -689,6 +693,10 @@ const AdminListings = () => {
       },
     });
   };
+  const withdrawListing = (l: any) => setWithdrawTarget({
+    sitId: l.id, ownerId: l.user_id ?? null, city: properName(listingCity(l).city ?? "") || null,
+    ownerFirst: properName(l.owner?.first_name ?? "").split(" ")[0], ownerLastSeenAt: l.owner?.last_seen_at ?? null, startDate: l.start_date ?? null, endDate: l.end_date ?? null,
+  });
   /** Lot ANN-7 : titre et dates disent deux périodes, le message demande la bonne. */
   const writeOwnerDates = (listing: any) => {
     const gap = titleDatesMismatch(listing.title, listing.start_date, listing.end_date);
@@ -920,6 +928,14 @@ const AdminListings = () => {
             <DropdownMenuItem onSelect={() => handleShareTo(listing, "email")}><Mail className="h-4 w-4 mr-2" /> E-mail</DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
+        {!isAdminHidden && canWithdrawListing(listing.status) && (<>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="text-xs text-muted-foreground">Annonce en ligne</DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => withdrawListing(listing)} data-testid="menu-withdraw">
+            <PauseCircle className="h-4 w-4 mr-2 shrink-0" />
+            <span>Retirer, propriétaire sans réponse<span className="block text-xs text-muted-foreground">Candidatures conservées</span></span>
+          </DropdownMenuItem>
+        </>)}
         {(isAdminHidden || canHideListing(listing.status) || canDeleteListing(listing.status)) && (<>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-xs text-muted-foreground">Modérer</DropdownMenuLabel>
@@ -927,7 +943,7 @@ const AdminListings = () => {
         {isAdminHidden ? (
           <DropdownMenuItem onSelect={() => setRestoreModal(listing.id)}><Sparkles className="h-4 w-4 mr-2" /> Remettre en ligne</DropdownMenuItem>
         ) : canHideListing(listing.status) ? (
-          <DropdownMenuItem onSelect={() => setHideModal(listing.id)}><EyeOff className="h-4 w-4 mr-2" /> Masquer l'annonce</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setHideModal(listing.id)}><EyeOff className="h-4 w-4 mr-2" /> Masquer pour modération</DropdownMenuItem>
         ) : null}
         {canDeleteListing(listing.status) && (
           <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleteModal(listing.id)}>
@@ -966,6 +982,7 @@ const AdminListings = () => {
       case "ask_dates": return writeOwnerDates(l);
       case "notify": return setNotifyTarget({ sitId: l.id, city: r.city, ownerFirst: r.ownerFirst, ownerLastSeenAt: l.owner?.last_seen_at ?? null, datesLabel: datesLabel(l.start_date, l.end_date), sitterIds: follow!.get(l.id)!.toNotifyIds });
       case "write_owner": return writeOwner(l);
+      case "withdraw": return withdrawListing(l);
       case "share": handleShareTo(l, "facebook"); return setSharedListing(l);
       case "locate": return navigate(`/admin/users?user=${l.user_id}`);
       case "broadcast": {
@@ -1654,7 +1671,7 @@ const AdminListings = () => {
       <Dialog open={!!hideModal} onOpenChange={(o) => !o && setHideModal(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Masquer cette annonce ?</DialogTitle></DialogHeader>
-          <DialogDescription>L'annonce sera retirée de la recherche. Le propriétaire sera notifié.</DialogDescription>
+          <DialogDescription>Pour un contenu à revoir. L'annonce quitte la recherche, le propriétaire est notifié, et les candidatures en cours sont closes le lendemain avec un email à chaque gardien. Propriétaire sans réponse : préférez « Retirer », qui garde les candidatures.</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setHideModal(null)}>Annuler</Button>
             <Button variant="destructive" onClick={() => hideModal && handleHide(hideModal)}>Masquer</Button>
@@ -1759,6 +1776,7 @@ const AdminListings = () => {
         onSent={() => { if (writeGesture) void logGesture(writeGesture.sitId, writeGesture.kind, writeGesture.ids); }}
       />
       <NotifyCandidatesDialog target={notifyTarget} onClose={() => setNotifyTarget(null)} onDone={afterGesture} />
+      <WithdrawListingDialog target={withdrawTarget} onClose={() => setWithdrawTarget(null)} onDone={() => { refreshAfterAction(); afterGesture(); }} />
       <BroadcastDialog
         target={broadcastTarget}
         onClose={() => setBroadcastTarget(null)}

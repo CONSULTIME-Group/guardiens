@@ -26,7 +26,9 @@ const ApplicationClosedListingWithdrawnEmail = ({
     ? `${SITE_URL}/recherche?ville=${encodeURIComponent(sitCity)}`
     : `${SITE_URL}/recherche`
   const cause =
-    sitStatus === 'archived'
+    sitStatus === 'hidden'
+      ? "l'annonce a été retirée par l'équipe Guardiens"
+      : sitStatus === 'archived'
       ? "l'annonce a été retirée par la personne qui l'avait publiée"
       : sitStatus === 'expired'
         ? "les dates de la garde sont passées et l'annonce s'est refermée d'elle-même"

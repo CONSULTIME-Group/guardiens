@@ -1,0 +1,82 @@
+/** Lot TDB2d : la page du carnet, sous l'action principale. Le geste, ce qu'il rapporte, le chemin vers la clé. */
+import { Check } from "lucide-react";
+import { Link } from "@/lib/router-compat";
+import { useCarnet, BROWN, GOLD, PAPER, TORN_BOTTOM } from "@/components/keys/Carnet";
+import { useKeysActions, useMyQuests } from "@/hooks/useKeysGrades";
+import { CARNET_PATH } from "@/lib/keysCarnet";
+import { emblemSrc } from "@/lib/keysGrades";
+import { SERIES_TARGET, questWhy, weekdayDayMonth } from "@/lib/keysQuests";
+import { trackEvent } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
+import { gestureProgress, onlyConfirmedMissing, pickWeekGesture, type HomeMode } from "@/lib/weekGesture";
+
+const SAME_LINE: Partial<Record<HomeMode, string>> = {
+  opening: "Postuler à cette garde",
+  profile: "Compléter votre profil",
+  candidates: "Répondre à vos candidats",
+  online: "Proposer votre garde à trois gardiens",
+  start: "Publier vos dates",
+};
+
+/** Quatre semaines, quatre clés : la série se voit d'un coup d'œil. */
+function Weeks({ n }: { n: number }) {
+  const shown = Math.min(SERIES_TARGET, n);
+  return (
+    <span className="flex items-center gap-2" role="img" aria-label={`${n} semaine${n > 1 ? "s" : ""} d'affilée`}>
+      <span aria-hidden="true" className="flex gap-1.5">
+        {Array.from({ length: SERIES_TARGET }, (_, i) => (
+          <svg key={i} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={i < shown ? GOLD : "#D3C4AC"} strokeWidth="2.4" strokeLinecap="round">
+            <circle cx="8" cy="8" r="4.5" fill={i < shown ? "#F3DDA9" : "none"} /><path d="M11.5 11.5L20 20M16 16l3-3" />
+          </svg>
+        ))}
+      </span>
+      <span aria-hidden="true" className="whitespace-nowrap text-[15px] text-foreground/75">{n > SERIES_TARGET ? `${n} semaines d'affilée` : `${n} semaine${n > 1 ? "s" : ""} sur ${SERIES_TARGET}`}</span>
+    </span>
+  );
+}
+
+export default function WeekGestureBand({ mode, space, late }: { mode: HomeMode; space: "owner" | "sitter"; /** Candidat en attente depuis plus de 72 h. */ late?: boolean }) {
+  const { enabled, grade } = useCarnet();
+  const { quests } = useMyQuests();
+  const actions = useKeysActions(enabled);
+  if (!enabled || !grade) return null;
+  const g = pickWeekGesture(quests, grade, mode, actions, late);
+  const level = Math.max(1, Math.min(6, grade.level || 1));
+  const p = gestureProgress(grade, g);
+  const next = weekdayDayMonth(quests?.next_week);
+  const missing = onlyConfirmedMissing(grade);
+  const open = g && !g.done;
+  return (
+    <section data-testid="week-gesture" data-same={g?.same ? "true" : "false"} data-done={g?.done ? "true" : "false"} aria-labelledby="week-gesture-title"
+      className="mt-7 px-4 pb-8 pt-5 lg:mt-10 lg:px-7 lg:pb-9" style={{ background: PAPER, clipPath: TORN_BOTTOM }}>
+      <div className="grid grid-cols-[72px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 lg:grid-cols-[72px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-8">
+        <Link to={CARNET_PATH} aria-label="Centre de récompenses" className="shrink-0">
+          <img src={emblemSrc(level, 96)} alt="" width={72} height={72} className="h-[72px] w-[72px] -rotate-[8deg] object-contain" />
+        </Link>
+          <div className="min-w-0">
+            <p className="m-0 text-[15px] font-semibold" style={{ color: BROWN }}>{g?.done ? "Geste de la semaine fait" : open && missing && !g.same ? "Un geste, et la clé est à vous" : "Votre geste de la semaine"}</p>
+            <h2 id="week-gesture-title" className="m-0 mt-0.5 font-heading text-[21px] font-semibold leading-tight lg:text-[24px]">
+              {g?.done ? <span className="inline-flex items-start gap-2"><Check className="mt-0.5 h-6 w-6 shrink-0 text-primary" strokeWidth={3} aria-hidden="true" />{g.quest.title}</span> : g?.same ? SAME_LINE[mode] ?? g.quest.title : g?.quest.title ?? "Un geste par semaine suffit"}
+            </h2>
+            {open && !g.same && <p className="m-0 mt-1 text-[16px] leading-snug text-foreground/75">{questWhy(g.quest)}</p>}
+            {open && !g.same && g.href && (
+              <Link to={g.href} onClick={() => trackEvent("keys_quest_clicked", { source: "/dashboard", metadata: { code: g.quest.code, rank: g.quest.rank, role: space, version: 2 } })}
+                className="inline-flex min-h-[44px] items-center text-[17px] font-semibold text-primary underline underline-offset-4">{g.quest.cta_label}</Link>
+            )}
+            {g?.done && next && <p className="m-0 mt-1 text-[16px] text-foreground/75">Le prochain arrive {next}.</p>}
+          </div>
+          <div className="col-span-2 min-w-0 lg:col-span-1 lg:pt-1">
+            <div className="flex items-baseline justify-between gap-3">
+              {open && <span className="whitespace-nowrap font-heading text-[22px] font-semibold leading-none text-[#7A5A1E]">+{g.gain} points</span>}
+              <Weeks n={quests?.series ?? 0} />
+            </div>
+            <span aria-hidden="true" className="relative mt-2.5 block h-2.5 overflow-hidden rounded-full bg-[#E8DCC8]">
+              {open && p.after > p.now && <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${p.after}%`, background: `repeating-linear-gradient(115deg, ${GOLD} 0 5px, #E3C27C 5px 10px)` }} />}
+              <span className={cn("absolute inset-y-0 left-0 rounded-full bg-primary")} style={{ width: `${Math.max(4, p.now)}%` }} />
+            </span>
+            <p className="m-0 mt-2 text-[15px] leading-snug text-foreground/80" data-testid="week-gesture-progress">{p.text}</p>
+          </div>
+      </div>
+    </section>
+  );
+}

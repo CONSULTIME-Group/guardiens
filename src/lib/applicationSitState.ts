@@ -34,6 +34,16 @@ export function canShowSitContent(status: string | null | undefined): boolean {
  * Renvoie null quand l'annonce est simplement ouverte, le badge de statut
  * de candidature suffit alors.
  */
+/**
+ * Lot ANN9 : le retrait par le propriétaire clôt les candidatures (unpublish_sit).
+ * Une candidature encore ouverte sur un brouillon, hors proposition privée, vient
+ * donc du retrait par l'équipe : l'annonce est en pause, la candidature gardée.
+ */
+export const PAUSED_NOTE = "En pause, l'équipe Guardiens attend la réponse du propriétaire. Votre candidature est gardée si l'annonce revient en ligne.";
+export function isPausedByTeam(status: string | null | undefined, appStatus: string | null | undefined, fromProposal = false): boolean {
+  return String(status) === "draft" && !fromProposal && isOpenApplicationStatus(appStatus);
+}
+
 export interface SitStateNoteContext {
   /** Statut de la candidature du gardien. */
   appStatus?: string | null;
@@ -51,9 +61,11 @@ export function sitStateNote(status: string | null | undefined, ctx: SitStateNot
   if (String(status) === "draft" && ctx.fromProposal && isOpenApplicationStatus(ctx.appStatus)) {
     return "Vous avez dit oui. Le propriétaire confirme la garde avec vous.";
   }
+  if (isPausedByTeam(status, ctx.appStatus)) return PAUSED_NOTE;
   switch (String(status)) {
     case "cancelled":
-      return "Annonce annulée par le propriétaire";
+      // Lot ANN9 : l'équipe peut aussi l'avoir masquée, la phrase n'attribue plus le geste.
+      return "Annonce annulée";
     case "archived":
       return "Annonce archivée";
     case "expired":
@@ -109,12 +121,12 @@ export function isCompletedSitForSitter(a: ApplicationLike, now: Date = new Date
 /**
  * Repartit les candidatures en trois sections lisibles : en cours, gardes
  * réalisées (lot Z), sans suite.
- * Lot X3a (B-07) : une candidature ouverte née d'une proposition privée
- * (annonce en brouillon) reste « en cours », le propriétaire doit confirmer.
+ * Une candidature ouverte sur un brouillon reste « en cours » : oui à une
+ * proposition privée (lot X3a, B-07) ou annonce mise en pause par l'équipe (lot ANN9).
  */
 export function groupApplications<T extends ApplicationLike>(
   apps: readonly T[],
-  opts: { isProposal?: (a: T) => boolean; now?: Date } = {},
+  opts: { now?: Date } = {},
 ): {
   active: T[];
   done: T[];
@@ -126,7 +138,7 @@ export function groupApplications<T extends ApplicationLike>(
   const now = opts.now ?? new Date();
   for (const a of apps) {
     if (isActiveSitStatus(a.sit_status)) active.push(a);
-    else if (String(a.sit_status) === "draft" && isOpenApplicationStatus(a.status) && opts.isProposal?.(a)) active.push(a);
+    else if (String(a.sit_status) === "draft" && isOpenApplicationStatus(a.status)) active.push(a);
     else if (isCompletedSitForSitter(a, now)) done.push(a);
     else closed.push(a);
   }
