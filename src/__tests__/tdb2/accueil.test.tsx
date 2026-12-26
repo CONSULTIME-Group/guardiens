@@ -16,6 +16,8 @@ vi.mock("@/hooks/useHomeV2Data", () => ({ useSitSignals: () => signals.value, us
 vi.mock("@/hooks/useLocalUsefulActions", () => ({ useLocalUsefulActions: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useViewerOwnerForAffinity", () => ({ useViewerOwnerForAffinity: () => ({ owner: null, loading: false }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", role: "owner" }, activeRole: "owner" }) }));
+vi.mock("@/hooks/useAlmaIdea", () => ({ useAlmaIdea: () => null }));
+vi.mock("@/lib/myProfile", () => ({ useMyProfile: () => ({ data: null }) }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("@/components/PageMeta", () => ({ default: () => null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));

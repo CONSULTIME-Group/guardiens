@@ -1,7 +1,7 @@
 /**
  * Lot TDB2 (26/12/2026, maquettes « Tableau de bord, avant et après »
  * https://claude.ai/artifact/NoRKuazWXsYPSPLjywDEBu, « oui » de Jérémie) : nouvel accueil membre.
- * Fermé pour tous tant que HOME_V2_LIVE est faux. ?accueil=2 l'ouvre pour l'onglet, ?accueil=off le retire.
+ * Interrupteur : homeV2Switch.ts.
  */
 import { shiftDays as addDays } from "@/lib/dashboardStory";
 import { formatDateRangeFr, parseYmd } from "@/lib/formatDateRangeFr";
@@ -9,22 +9,7 @@ import { petSpeciesCountLabel } from "@/lib/petLabels";
 import type { KeysActionRow } from "@/lib/keysCarnet";
 import type { PublishKind } from "@/lib/publishChoices";
 
-export const HOME_V2_LIVE = false;
-export const HOME_V2_KEY = "guardiens_home2_preview";
-
-export function isHomeV2On(live: boolean = HOME_V2_LIVE): boolean {
-  if (typeof window === "undefined") return live;
-  try {
-    const param = new URLSearchParams(window.location.search).get("accueil");
-    if (param !== null) window.sessionStorage.setItem(HOME_V2_KEY, param === "off" || param === "0" ? "off" : "on");
-    const stored = window.sessionStorage.getItem(HOME_V2_KEY);
-    if (stored === "on") return true;
-    if (stored === "off") return false;
-  } catch {
-    /* stockage indisponible : l'interrupteur décide */
-  }
-  return live;
-}
+export { HOME_V2_KEY, HOME_V2_LIVE, isHomeV2On } from "@/lib/homeV2Switch";
 
 const NUMBERS = ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
 /** « trois » jusqu'à dix, le chiffre ensuite. Accord au féminin pour un (« une personne »). */

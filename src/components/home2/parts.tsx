@@ -1,9 +1,10 @@
 /** Lot TDB2 : les morceaux communs du nouvel accueil (photo, lignes, points, clé). */
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import { LOOK_ART, pinceauProps } from "@/lib/lookPreview";
+import { savePhotoHint } from "@/lib/homePhotoHint";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { useCarnet } from "@/components/keys/Carnet";
@@ -24,11 +25,14 @@ export function trackHome(space: "owner" | "sitter", key: string) {
 /** Photo de la maison, posée sur la page, sol de neige en hiver. */
 export function HousePhoto({ src, alt, desktop, className }: { src: string; alt: string; desktop?: boolean; className?: string }) {
   const w = desktop ? 720 : 480;
+  const url = getOptimizedImageUrl(src, w, 70);
+  const set = src.includes("/storage/v1/object/public/") ? `${url} 1x, ${getOptimizedImageUrl(src, Math.round(w * 1.7), 60)} 2x` : undefined;
+  useEffect(() => savePhotoHint(url, set), [url, set]);
   return (
     <div className={cn("relative overflow-hidden", desktop ? "rounded-t-[24px]" : "", className)} data-testid="home2-photo">
       <img
-        src={getOptimizedImageUrl(src, w, 70)}
-        srcSet={src.includes("/storage/v1/object/public/") ? `${getOptimizedImageUrl(src, w, 70)} 1x, ${getOptimizedImageUrl(src, Math.round(w * 1.7), 60)} 2x` : undefined}
+        src={url}
+        srcSet={set}
         alt={alt}
         fetchPriority="high"
         decoding="async"
