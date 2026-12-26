@@ -17,6 +17,7 @@ import { haversineDistance } from "@/utils/geo";
 import { petNamesLine } from "@/lib/lookDashboard";
 import { cn } from "@/lib/utils";
 import NearYou from "./NearYou";
+import type { HomeReview } from "@/lib/firstKey";
 import WeekGestureBand from "./WeekGestureBand";
 import { BrushLink, DoorRow, EYEBROW, Face, Heading, HousePhoto, LINK, SOFT, trackHome } from "./parts";
 import type { TimeTarget } from "./TimeSheet";
@@ -120,6 +121,8 @@ export interface OwnerHomeV2Props {
   busy?: boolean;
   onAnswered?: () => void;
   story?: ReactNode;
+  /** Garde finie dont l'avis du propriétaire est attendu (lot CLE15). */
+  review?: HomeReview | null;
   notices?: ReactNode;
 }
 
@@ -176,7 +179,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           </ul>
           {n > 3 && <Link to={sitIds.length === 1 ? candidateHref(p.candidates[0]) : "/sits"} className={cn(LINK, "mt-1")}>Voir les {n} candidatures</Link>}
           <div className="lg:hidden"><BrushLink to={candidateHref(p.candidates[0])} onClick={() => trackHome("owner", "lire")}>{`Lire la candidature de ${p.candidates[0].name}`}</BrushLink></div>
-          {u > 0 && <WeekGestureBand mode="candidates" space="owner" late={Date.now() - Date.parse(unanswered[0].app.created_at) > 72 * 3_600_000} />}
+          {u > 0 && <WeekGestureBand mode="candidates" space="owner" review={p.review} late={Date.now() - Date.parse(unanswered[0].app.created_at) > 72 * 3_600_000} />}
           <section className="mt-9 lg:mt-12">
             <Heading>Pas encore décidé ?</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
@@ -188,7 +191,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
         </>
       )}
 
-      {mode === "story" && <><div className="pt-3">{p.story}</div><WeekGestureBand mode="story" space="owner" /></>}
+      {mode === "story" && <><div className="pt-3">{p.story}</div><WeekGestureBand mode="story" space="owner" review={p.review} /></>}
 
       {mode === "online" && p.activeSit && (
         <>
@@ -222,7 +225,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             </section>
           )}
           <div className="lg:hidden"><BrushLink to="/search?role=sitter" onClick={() => trackHome("owner", "chercher")}>Chercher un gardien</BrushLink></div>
-          <WeekGestureBand mode="online" space="owner" />
+          <WeekGestureBand mode="online" space="owner" review={p.review} />
           <section className="mt-9 lg:border-t lg:border-border lg:pt-8">
             <Heading>Votre annonce</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
@@ -269,7 +272,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
               )}
             </div>
           </div>
-          <WeekGestureBand mode="start" space="owner" />
+          <WeekGestureBand mode="start" space="owner" review={p.review} />
           {p.nearby.length > 0 && (
             <section className="mt-8 lg:mt-12">
               <Heading>Ils peuvent venir chez vous</Heading>

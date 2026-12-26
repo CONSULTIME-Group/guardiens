@@ -2,12 +2,19 @@
 import { Check } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { useCarnet, BROWN, GOLD, PAPER, TORN_BOTTOM } from "@/components/keys/Carnet";
+import FirstKeyBand, { KeyCompleteBand } from "./FirstKeyBand";
+import { useAuth } from "@/contexts/AuthContext";
 import { useKeysActions, useMyQuests } from "@/hooks/useKeysGrades";
 import { CARNET_PATH } from "@/lib/keysCarnet";
+import { celebrateKey, firstKey, reviewTitle, withConfirmedGesture, type HomeReview } from "@/lib/firstKey";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { emblemSrc } from "@/lib/keysGrades";
 import { SERIES_TARGET, questWhy, weekdayDayMonth } from "@/lib/keysQuests";
+import { localTodayIso } from "@/lib/localDate";
+import { useMyProfile } from "@/lib/myProfile";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { trackHome } from "./parts";
 import { gestureProgress, onlyConfirmedMissing, pickWeekGesture, type HomeMode } from "@/lib/weekGesture";
 
 const SAME_LINE: Partial<Record<HomeMode, string>> = {
@@ -35,10 +42,12 @@ function Weeks({ n }: { n: number }) {
   );
 }
 
-export default function WeekGestureBand({ mode, space, late }: { mode: HomeMode; space: "owner" | "sitter"; /** Candidat en attente depuis plus de 72 h. */ late?: boolean }) {
+export default function WeekGestureBand({ mode, space, late, review = null }: { mode: HomeMode; space: "owner" | "sitter"; /** Candidat en attente depuis plus de 72 h. */ late?: boolean; /** Garde finie, avis du membre encore attendu. */ review?: HomeReview | null }) {
   const { enabled, grade } = useCarnet();
   const { quests } = useMyQuests();
   const actions = useKeysActions(enabled);
+  const { user } = useAuth();
+  const { data: profile } = useMyProfile(user?.id);
   if (!enabled || !grade) return null;
   const g = pickWeekGesture(quests, grade, mode, actions, late);
   const level = Math.max(1, Math.min(6, grade.level || 1));
@@ -46,6 +55,26 @@ export default function WeekGestureBand({ mode, space, late }: { mode: HomeMode;
   const next = weekdayDayMonth(quests?.next_week);
   const missing = onlyConfirmedMissing(grade);
   const open = g && !g.done;
+  const trackGesture = () => { if (g) trackEvent("keys_quest_clicked", { source: "/dashboard", metadata: { code: g.quest.code, rank: g.quest.rank, role: space, version: 2 } }); };
+  const trackKey = (target: string) => trackHome(space, target);
+
+  if (user?.id && celebrateKey(level, user.id, localTodayIso())) {
+    return <KeyCompleteBand firstName={formatFirstName(user.firstName) || null} profileHref={`/gardiens/${user.id}`} shown={grade.show_grade !== false} />;
+  }
+  const k = firstKey(grade, profile, space, review);
+  if (k && review) {
+    return <FirstKeyBand k={k} eyebrow={grade.points >= 50 ? "Un avis, et la clé est à vous" : "Votre garde est finie"} title={reviewTitle(review, space)} onLink={() => trackKey("cle_avis")} />;
+  }
+  if (k) {
+    const own = open && !g.same && g.href ? { to: g.href, label: g.quest.cta_label, onClick: trackGesture } : null;
+    return (
+      <FirstKeyBand k={own ? withConfirmedGesture(k, g!.quest.code) : k} done={!!g?.done} gain={open ? g.gain : null}
+        eyebrow={g?.done ? "Geste de la semaine fait" : "Votre geste de la semaine"}
+        title={g?.same ? SAME_LINE[mode] ?? g.quest.title : g?.quest.title ?? "Un geste par semaine suffit"}
+        why={own ? questWhy(g!.quest) : g?.done && next ? `Le prochain arrive ${next}.` : null}
+        cta={own} onLink={() => trackKey("cle_ruban")} />
+    );
+  }
   return (
     <section data-testid="week-gesture" data-same={g?.same ? "true" : "false"} data-done={g?.done ? "true" : "false"} aria-labelledby="week-gesture-title"
       className="mt-7 px-4 pb-8 pt-5 lg:mt-10 lg:px-7 lg:pb-9" style={{ background: PAPER, clipPath: TORN_BOTTOM }}>
@@ -60,7 +89,7 @@ export default function WeekGestureBand({ mode, space, late }: { mode: HomeMode;
             </h2>
             {open && !g.same && <p className="m-0 mt-1 text-[16px] leading-snug text-foreground/75">{questWhy(g.quest)}</p>}
             {open && !g.same && g.href && (
-              <Link to={g.href} onClick={() => trackEvent("keys_quest_clicked", { source: "/dashboard", metadata: { code: g.quest.code, rank: g.quest.rank, role: space, version: 2 } })}
+              <Link to={g.href} onClick={trackGesture}
                 className="inline-flex min-h-[44px] items-center text-[17px] font-semibold text-primary underline underline-offset-4">{g.quest.cta_label}</Link>
             )}
             {g?.done && next && <p className="m-0 mt-1 text-[16px] text-foreground/75">Le prochain arrive {next}.</p>}
