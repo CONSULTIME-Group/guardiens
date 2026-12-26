@@ -59,7 +59,7 @@ export default function FirstKeyBand({ k, eyebrow, title, done, gain, why, cta, 
           {gain ? <p className="m-0 mt-1.5 font-heading text-[20px] font-semibold leading-none text-[#7A5A1E]">+{gain} points</p> : null}
         </div>
         <div className="col-span-2 min-w-0 lg:col-span-1">
-          {why && <p className="m-0 mb-1 text-[16px] leading-snug text-foreground/80">{why}</p>}
+          {why && <p className={cn("m-0 text-[16px] leading-snug text-foreground/80", cta ? "mb-1" : "mb-4")}>{why}</p>}
           {cta && <p className="m-0 mb-3"><Link to={cta.to} onClick={cta.onClick} className={LINK}>{cta.label}</Link></p>}
           <KeySteps k={k} />
           <p className="m-0 mt-2.5 text-[16px] leading-snug text-foreground/80" data-testid="week-gesture-progress">{k.text}</p>

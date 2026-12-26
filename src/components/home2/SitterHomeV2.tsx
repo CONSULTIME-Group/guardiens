@@ -58,7 +58,7 @@ function Steps({ rows }: { rows: Array<{ key: string; title: string; hint?: stri
 
 function SitCard({ sit, today, signal, rank }: { sit: AffinitySitCard; today: string; signal?: SitSignals; rank: number }) {
   const photo = sit.house_photo_url || sit.pet_photo_url;
-  const line = [shortRange(sit.start_date, sit.end_date, today), kmLabel(sit.distance_km)].filter(Boolean).join(", ");
+  const line = [shortRange(sit.start_date, sit.end_date, today), kmLabel(sit.distance_km)?.replace(/ km$/, "\u00a0km")].filter(Boolean).join(", ");
   const pets = petsLine(sit.pet_species);
   const affinity = affinityOf(sit);
   const note = signalLine(signal) ?? (affinity ? `Affinité ${affinity} %` : null);

@@ -1,3 +1,4 @@
+import HomePreviewGate from "@/components/home2/HomePreviewGate";
 import { formatFirstName } from "@/lib/formatFirstName";
 import { DeferredMount, StagedMount, useIsDesktopRail } from "@/components/dashboard/shared/DeferredMount";
 import { useState, useEffect, useMemo, useCallback } from "react";
@@ -460,6 +461,7 @@ const OwnerDashboard = () => {
     const coords = typeof myPlace?.latitude === "number" && typeof myPlace?.longitude === "number" ? { lat: myPlace.latitude, lng: myPlace.longitude } : null;
     return (
       <DashboardBlock block="story" space="owner" layout={blockLayout}>
+        <HomePreviewGate desktop={isDesktopRail} today={localTodayIso()}>
         <OwnerHomeV2
           userId={user.id}
           desktop={isDesktopRail}
@@ -482,6 +484,7 @@ const OwnerDashboard = () => {
           story={storyLeads ? <StoryHero story={story} compact={compactStory} layout={isDesktopRail ? "desktop" : "phone"} /> : undefined}
           notices={<><PublishedNotice waitingName={waitingName} /><MissingSitCityBanner userId={user.id} /></>}
         />
+        </HomePreviewGate>
       </DashboardBlock>
     );
   }

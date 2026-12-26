@@ -1,3 +1,4 @@
+import HomePreviewGate from "@/components/home2/HomePreviewGate";
 import { DeferredMount, StagedMount, useIsDesktopRail } from "@/components/dashboard/shared/DeferredMount";
 /**
  * Tableau de bord gardien (lot D2, maquette validée), même méthode que le
@@ -326,6 +327,7 @@ const SitterDashboard = () => {
     const storyLeads = !!ongoingGuard || !!nextGuard || !!reviewDue;
     return (
       <DashboardBlock block="story" space="sitter" layout={blockLayout}>
+        <HomePreviewGate desktop={isDesktopRail} today={localTodayIso()}>
         <SitterHomeV2
           firstName={formatFirstName(user.firstName) || null}
           desktop={isDesktopRail}
@@ -349,6 +351,7 @@ const SitterDashboard = () => {
           ) : undefined}
           notices={<><PublishedNotice /><OwnerInboxNudge /></>}
         />
+        </HomePreviewGate>
       </DashboardBlock>
     );
   }
