@@ -1,6 +1,6 @@
 ---
 slug: "gardiennage-maison-vacances-aura"
-canonical_url: "https://guardiens.fr/actualites/house-sitting-auvergne-rhone-alpes"
+canonical_url: "https://guardiens.fr/house-sitting"
 title: "Faire garder sa maison en Auvergne-Rhône-Alpes : premiers repères"
 meta_title: "Garde de maison en Auvergne-Rhône-Alpes : repères"
 meta_description: "Préparez la garde de votre maison en Auvergne-Rhône-Alpes : présence, accès, entretien et contacts. Retrouvez le guide actuel et les conditions à convenir."
