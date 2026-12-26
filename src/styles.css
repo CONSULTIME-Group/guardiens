@@ -2134,8 +2134,6 @@ html[data-look="pinceau"][data-season="hiver"]:not(.dark) [data-look-card="givre
   pointer-events: none;
   background: url(/look/givre-panneau.webp) center / 100% 100% no-repeat;
 }
-/* Le sol de neige du hero se fond dans la bande qui le suit : elle prend le fond de page. */
-html[data-look="pinceau"][data-season="hiver"]:not(.dark) [data-look-after-hero] { background-color: hsl(var(--background)) !important; }
 /* LIS1d : dans une barre fixe ou collante (« Postuler », « Publier mon annonce »), la neige d'un bouton
    passerait sur le texte qui défile dessous : le trait garde sa forme sans neige et sans marge. */
 html[data-look="pinceau"][data-season="hiver"] :is(.fixed, .sticky) [data-look-btn] { margin-top: 0 !important; }
