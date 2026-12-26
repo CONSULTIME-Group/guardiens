@@ -15444,6 +15444,7 @@ export type Database = {
         Returns: Json
       }
       enqueue_seo_url: { Args: { p_path: string }; Returns: undefined }
+      erase_account_leftovers: { Args: { _user_id: string }; Returns: Json }
       error_audience: {
         Args: {
           e: Omit<
