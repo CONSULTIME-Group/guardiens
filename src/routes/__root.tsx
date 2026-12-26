@@ -59,7 +59,6 @@ import {
 } from "@/app/head-inline";
 import { markHydrationDone, readHead, type SsrHead } from "@/lib/ssr/sink";
 import { LOOK_LIVE } from "@/lib/lookPreview";
-import { HOME_VARIANT_SCRIPT, HOME_VARIANT_STYLE } from "@/lib/homeVariant";
 
 // ported from main.tsx : garde-fous, saison, erreurs et consentement, avant le premier rendu.
 runClientBoot();
@@ -203,12 +202,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "dns-prefetch", href: SUPABASE_ORIGIN },
       ...pageLinks(pageHead),
     ],
-    styles: [{ children: BOOT_HERO_STYLE }, { children: MEMBER_BOOT_STYLE }, { children: HOME_VARIANT_STYLE }],
+    styles: [{ children: BOOT_HERO_STYLE }, { children: MEMBER_BOOT_STYLE }],
     scripts: [
       // Lot SSR-B : membre sur une page rendue pour un visiteur, page masquee jusqu'a l'hydratation.
       { children: MEMBER_BOOT_SCRIPT },
-      // Lot ALM11 : version du bouton de l'accueil, posee avant l'affichage.
-      { children: HOME_VARIANT_SCRIPT },
       // Prerender.io : capture bloquee tant que PageMeta n'a pas ecrit le canonical.
       { children: PRERENDER_READY_SCRIPT },
       // Domaine de preview : noindex et canonique vers le domaine de production.

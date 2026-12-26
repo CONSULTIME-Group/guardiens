@@ -35,7 +35,10 @@ export type EventType =
   | "visitor_prep_step"               // Lot ALM11 : /commencer, écran affiché (step, kind)
   | "visitor_prep_door"               // Lot ALM11 : envie choisie (door)
   | "visitor_prep_kept"               // Lot ALM11 : préparation gardée, vers l'inscription (kind)
-  | "home_variant_seen"               // Lot ALM11 : version du bouton de l'accueil (variant)
+  | "home_variant_seen"               // Lots ALM11, ALM13 : version de l'accueil (variant)
+  | "alma_bubble_shown"               // Lot ALM13 : bulle d'Alma affichée
+  | "alma_bubble_opened"              // Lot ALM13 : bulle dépliée (idea)
+  | "alma_bubble_clicked"             // Lot ALM13 : choix dans la bulle (choice)
   | "alma_agent_shown"                // Lot ALM6 : résultats et préparations de l'agent (results, tasks)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
