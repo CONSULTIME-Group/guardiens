@@ -12,7 +12,6 @@ import { useAlmaIdea } from "@/hooks/useAlmaIdea";
 import type { AlmaIdea } from "@/lib/almaIdeas";
 import AlmaAvatar from "@/components/ai/alma/AlmaAvatar";
 import { PUBLISH_PATH } from "@/lib/publishChoices";
-import { useKeysActions, useKeysEnabled } from "@/hooks/useKeysGrades";
 import { DESK_LINK, Heading, LINK, SOFT, trackHome } from "./parts";
 import coup from "@/assets/aquarelles/coup-de-main-448.webp";
 import jeux from "@/assets/missions/spot-jeux-480.webp";
@@ -52,16 +51,11 @@ export function useNearRows(): NearRow[] {
   return withAlma(rows, ideas?.[0]);
 }
 
-const RANGE_CODES = ["je_peux", "sortie_rejointe", "sortie_publiee", "balade_publiee", "entraide_publiee", "coup_de_main_realise"];
-
 export default function NearYou({ space }: { space: "owner" | "sitter" }) {
   const rows = useNearRows();
-  const { enabled } = useKeysEnabled();
-  const pts = (useKeysActions(enabled) ?? []).filter((a) => a.active && RANGE_CODES.includes(a.code)).map((a) => a.points);
   return (
     <section data-testid="home2-near">
       <Heading side={<Link to={PUBLISH_PATH} onClick={() => trackHome(space, "proposer")} className={DESK_LINK}>Proposer quelque chose</Link>}>Près de chez vous</Heading>
-      {enabled && pts.length > 1 && <p className={`m-0 mt-1 ${SOFT}`}>Participer rapporte de {Math.min(...pts)} à {Math.max(...pts)} points.</p>}
       <ul className="m-0 mt-1 list-none p-0 lg:mt-4 lg:grid lg:grid-cols-3 lg:gap-8">
         {rows.map((r) => (
           <li key={r.key} className="border-b border-border lg:border-0">

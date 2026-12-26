@@ -12,7 +12,8 @@ import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import { capFirst, inLetters, kmLabel, petsLine, shortRange, signalLine, type SitSignals } from "@/lib/homeV2";
 import { cn } from "@/lib/utils";
 import NearYou from "./NearYou";
-import { BrushLink, DESK_LINK, EYEBROW, GradeLine, Heading, HousePhoto, LINK, SOFT, trackHome } from "./parts";
+import WeekGestureBand from "./WeekGestureBand";
+import { BrushLink, DESK_LINK, EYEBROW, Heading, HousePhoto, LINK, SOFT, trackHome } from "./parts";
 import bonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
 import maison from "@/assets/aquarelles/univers-gardes-320.webp";
 
@@ -152,6 +153,8 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
         </div>
       )}
 
+      {!(p.loading && !p.story && !p.pending) && <WeekGestureBand mode={mode} space="sitter" />}
+
       {others.length > 0 && (
         <section className="mt-9 lg:mt-12" data-testid="home2-others">
           <Heading side={<Link to="/search" onClick={() => trackHome("sitter", "toutes")} className={DESK_LINK}>{all}</Link>}>
@@ -166,7 +169,6 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
       )}
 
       <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="sitter" /></div>
-      <div className="mt-9"><GradeLine /></div>
     </div>
   );
 }

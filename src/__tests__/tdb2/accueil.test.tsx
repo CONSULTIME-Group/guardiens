@@ -117,14 +117,14 @@ describe("accueil propriétaire", () => {
     expect(c.map((x) => x.name)).toEqual(["Nadia", "Karim"]);
     owner({ candidates: c });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Deux personnes attendent votre réponse.");
-    expect(screen.getAllByTestId("home2-points")).toHaveLength(1);
+    expect(screen.getAllByTestId("week-gesture")).toHaveLength(1);
     expect(screen.getByTestId("home2-cta").textContent).toBe("Lire la candidature de Nadia");
     expect(screen.getByTestId("home2-found").getAttribute("href")).toBe("/sits/s1#depublier");
   });
   it("après un échange, plus d'attente annoncée ni de points promis", () => {
     owner({ candidates: buildCandidates([app("a", "discussing", "2026-12-18")], people, {}, null) });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Vous échangez avec Nadia.");
-    expect(screen.queryByTestId("home2-points")).toBeNull();
+    expect(screen.queryByTestId("week-gesture")).toBeNull();
     expect(screen.queryByTestId("home2-time")).toBeNull();
   });
   it("annonce en ligne : ce qui se passe, puis à qui la proposer", () => {
@@ -140,7 +140,6 @@ describe("accueil propriétaire", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Quand partez-vous ?");
     fireEvent.click(screen.getByText("Plus tard"));
     expect(onPick).toHaveBeenCalledWith("plus_tard");
-    expect(screen.getByTestId("home2-points").textContent).toContain("+40 points");
   });
   it("brouillon : on le reprend, aucun second brouillon proposé", () => {
     owner({ draftId: "d1", republish: { id: "s0", title: "Avant", city: null } });
@@ -159,7 +158,7 @@ describe("Publier", () => {
     expect(li[3].querySelector("a")!.getAttribute("href")).toBe("/balades/partager");
   });
   it("textes du lot : aucun tiret long, aucun « voisin »", () => {
-    for (const f of ["home2/SitterHomeV2", "home2/OwnerHomeV2", "home2/NearYou", "home2/PublierV2", "home2/TimeSheet", "home2/parts"]) {
+    for (const f of ["home2/SitterHomeV2", "home2/OwnerHomeV2", "home2/NearYou", "home2/PublierV2", "home2/TimeSheet", "home2/WeekGestureBand", "home2/parts"]) {
       expect(readFileSync(`src/components/${f}.tsx`, "utf8")).not.toMatch(/[—–]|voisin/i);
     }
   });

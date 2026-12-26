@@ -7,18 +7,18 @@ import type { AppRow, SitRow, SitterInfo } from "@/components/dashboard/owner/ty
 import type { NearbyOwnerSitter } from "@/hooks/useNearbyOwnerSitters";
 import { useViewerOwnerForAffinity } from "@/hooks/useViewerOwnerForAffinity";
 import { useAffinityWithShadow } from "@/hooks/useAffinityWithShadow";
-import { useKeysActions, useKeysEnabled, useMyGrade } from "@/hooks/useKeysGrades";
 import { useSitSignals } from "@/hooks/useHomeV2Data";
 import { canShowAffinityPercent } from "@/lib/affinityDisplay";
 import { formatCityLabel } from "@/lib/cityLabel";
 import { finishUrl, type DeparturePeriod } from "@/lib/ownerDeparture";
 import type { RepublishSource } from "@/lib/ownerRepublish";
-import { capFirst, inLetters, kmLabel, petsLine, pointsOf, publishPoints, shortRange, waitingSince } from "@/lib/homeV2";
+import { capFirst, inLetters, kmLabel, petsLine, shortRange, waitingSince } from "@/lib/homeV2";
 import { haversineDistance } from "@/utils/geo";
 import { petNamesLine } from "@/lib/lookDashboard";
 import { cn } from "@/lib/utils";
 import NearYou from "./NearYou";
-import { BrushLink, DoorRow, EYEBROW, Face, GradeLine, Heading, HousePhoto, LINK, PointsTag, SOFT, trackHome } from "./parts";
+import WeekGestureBand from "./WeekGestureBand";
+import { BrushLink, DoorRow, EYEBROW, Face, Heading, HousePhoto, LINK, SOFT, trackHome } from "./parts";
 import type { TimeTarget } from "./TimeSheet";
 
 const TimeSheet = lazy(() => import("./TimeSheet"));
@@ -128,9 +128,6 @@ export const isUnanswered = (c: HomeCandidate) => c.app.status !== "discussing";
 
 export default function OwnerHomeV2(p: OwnerHomeV2Props) {
   const navigate = useNavigate();
-  const { enabled } = useKeysEnabled();
-  const actions = useKeysActions(enabled);
-  const { grade } = useMyGrade();
   const [timeOpen, setTimeOpen] = useState(false);
   const [timeMounted, setTimeMounted] = useState(false);
   const [republishOpen, setRepublishOpen] = useState(false);
@@ -172,7 +169,6 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             <div className="mt-1 flex flex-col">
               <p className={cn("m-0", EYEBROW)}>{[where, oneSit ? shortRange(oneSit.start_date, oneSit.end_date, p.today) : null].filter(Boolean).join(", ")}</p>
               <h1 className={h1}>{u === 1 ? `${unanswered[0].name} attend votre réponse.` : u > 1 ? `${capFirst(inLetters(u))} personnes attendent votre réponse.` : n === 1 ? `Vous échangez avec ${p.candidates[0].name}.` : `Vous échangez avec ${inLetters(n)} gardiens.`}</h1>
-              <div className="mt-2.5 flex"><PointsTag points={u > 0 ? pointsOf(actions, "reponse_72h") : null}>par réponse rapide</PointsTag></div>
             </div>
           </div>
           <ul className="m-0 mt-2 list-none p-0 lg:mt-8 lg:grid lg:grid-cols-3 lg:gap-12">
@@ -180,7 +176,8 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           </ul>
           {n > 3 && <Link to={sitIds.length === 1 ? candidateHref(p.candidates[0]) : "/sits"} className={cn(LINK, "mt-1")}>Voir les {n} candidatures</Link>}
           <div className="lg:hidden"><BrushLink to={candidateHref(p.candidates[0])} onClick={() => trackHome("owner", "lire")}>{`Lire la candidature de ${p.candidates[0].name}`}</BrushLink></div>
-          <section className="mt-9 lg:mt-12 lg:border-t lg:border-border lg:pt-8">
+          {u > 0 && <WeekGestureBand mode="candidates" space="owner" late={Date.now() - Date.parse(unanswered[0].app.created_at) > 72 * 3_600_000} />}
+          <section className="mt-9 lg:mt-12">
             <Heading>Pas encore décidé ?</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
               {u > 0 && <DoorRow testId="home2-time" title="J'ai besoin de temps" sub={`${u === 1 ? `Un mot à ${unanswered[0].name}` : u === 2 ? "Un mot aux deux" : `Un mot aux ${inLetters(u)}`}, à relire avant envoi`} onClick={() => { trackHome("owner", "temps"); setTimeMounted(true); setTimeOpen(true); }} />}
@@ -191,7 +188,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
         </>
       )}
 
-      {mode === "story" && <div className="pt-3">{p.story}</div>}
+      {mode === "story" && <><div className="pt-3">{p.story}</div><WeekGestureBand mode="story" space="owner" /></>}
 
       {mode === "online" && p.activeSit && (
         <>
@@ -218,7 +215,6 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             <section className="mt-8 lg:mt-12">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                 <h2 className="m-0 font-heading text-[22px] font-semibold leading-tight lg:text-[26px]">{p.nearby.length >= 3 ? "Proposez-la à trois gardiens" : "Proposez-la à un gardien"}</h2>
-                {p.nearby.length >= 3 && <PointsTag points={pointsOf(actions, "invitations_3")} />}
               </div>
               <ul className="m-0 mt-1 list-none p-0 lg:mt-5 lg:grid lg:grid-cols-3 lg:gap-10">
                 {p.nearby.slice(0, 3).map((s) => <SitterItem key={s.id} s={s} onPropose={() => { trackHome("owner", "proposer"); setInvite(s); }} />)}
@@ -226,6 +222,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             </section>
           )}
           <div className="lg:hidden"><BrushLink to="/search?role=sitter" onClick={() => trackHome("owner", "chercher")}>Chercher un gardien</BrushLink></div>
+          <WeekGestureBand mode="online" space="owner" />
           <section className="mt-9 lg:border-t lg:border-border lg:pt-8">
             <Heading>Votre annonce</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
@@ -270,9 +267,9 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
                   {p.republish && <button type="button" onClick={() => { trackHome("owner", "republier"); setRepublishOpen(true); }} aria-haspopup="dialog" className={cn(LINK, "self-start text-left")}>Reprendre ma dernière annonce avec de nouvelles dates</button>}
                 </>
               )}
-              <div className="mt-3 flex"><PointsTag points={grade ? publishPoints(actions, "garde", !grade.published) : null}>une fois l'annonce en ligne</PointsTag></div>
             </div>
           </div>
+          <WeekGestureBand mode="start" space="owner" />
           {p.nearby.length > 0 && (
             <section className="mt-8 lg:mt-12">
               <Heading>Ils peuvent venir chez vous</Heading>
@@ -285,7 +282,6 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
       )}
 
       {mode !== "candidates" && <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="owner" /></div>}
-      <div className="mt-9"><GradeLine /></div>
 
       <Suspense fallback={null}>
         {timeMounted && <TimeSheet open={timeOpen} onOpenChange={setTimeOpen} targets={targets} userId={p.userId} today={p.today} onSent={p.onAnswered} />}
