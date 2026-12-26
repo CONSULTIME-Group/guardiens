@@ -10,6 +10,8 @@ import { postalMatchesDepartment } from "@/lib/postalDepartment";
 import { publicFirstName } from "@/lib/displayName";
 import { pickNearbySitters, buildCityIlikeOrFilter } from "@/lib/cityProximity";
 import { cityAt, cityOf } from "@/lib/cityGrammar";
+import { useAuth } from "@/contexts/AuthContext";
+import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import aquarelleBonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
 
 interface Props {
@@ -79,6 +81,7 @@ const LNG_DELTA = 3.5;
  */
 const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, cityLat, cityLng, variant = "legacy" }: Props) => {
   const v2 = variant === "v2";
+  const { user } = useAuth();
   // Communes réellement recherchées : la liste agrégée si elle est fournie
   // et non vide, sinon le seul libellé de la page.
   const residentCities = (aggregateCities ?? []).map((c) => c.trim()).filter(Boolean);
@@ -300,7 +303,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
                   : `Devenez gardien ${cityAt(city)} et accédez aux annonces près de chez vous.`}
             </p>
           </div>
-          <div className="flex gap-2 shrink-0">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:shrink-0">
             {hasAny && (
               <Link
                 to={
@@ -309,15 +312,15 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
                     : citySlug ? `/search?ville=${citySlug}` : "/search"
                 }
               >
-                <Button variant="outline" size="sm" className="gap-2">
+                <Button variant="outline" size="sm" className="min-h-11 w-full gap-2">
                   Voir tous les gardiens
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             )}
-            <Link to="/inscription">
-              <Button size="sm" className="gap-2">
-                {hasAny ? "Trouver mon gardien" : "Devenir gardien"}
+            <Link to={hasAny ? ownerPublishHref(!user, "ville") : "/inscription"}>
+              <Button size="sm" className="min-h-11 w-full gap-2">
+                {hasAny ? "Publier ma garde" : "Devenir gardien"}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
