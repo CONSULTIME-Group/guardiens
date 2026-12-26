@@ -1,27 +1,43 @@
 /**
- * Lot ALM11 (25/12/2026) : essai du bouton de l'accueil. « a » : créer mon
- * compte ; « b » : Alma prépare d'abord. Tiré une fois par appareil, avant le
- * premier affichage (script du <head>) : le bouton ne change jamais sous les
- * yeux. Un robot garde « a ». `?alma=1` montre « b ».
+ * Lot ALM13 (26/12/2026) : essai de la bulle d'Alma sur l'accueil, un visiteur
+ * sur deux. « avant » : l'accueil seul ; « bulle » : le même accueil, avec la bulle
+ * en bas de l'écran. L'essai d'ALM11 (texte du bouton) s'arrête, l'accueil retrouve
+ * son bouton d'inscription pour tous.
+ * Tiré une fois par appareil. Un robot reste sur « avant ». `?alma=1` montre la
+ * bulle, `?alma=0` l'accueil seul, sans toucher au tirage.
  */
-export type HomeVariant = "a" | "b";
+import { isBotUserAgent } from "@/lib/cookieConsent";
 
-export const HOME_VARIANT_KEY = "guardiens_home_variant";
-const ATTR = "data-home-variant";
-/** Part des visiteurs qui voient Alma, en pour cent. */
-export const ALMA_VISITOR_SHARE = 50;
+export type HomeVariant = "avant" | "bulle";
 
-export const HOME_VARIANT_SCRIPT = `(function(){var v="a";try{if(/[?&]alma=1(&|$)/.test(location.search)){v="b"}else if(!/bot|crawl|spider|prerender|headless|lighthouse/i.test(navigator.userAgent)){v=localStorage.getItem("${HOME_VARIANT_KEY}");if(v!=="a"&&v!=="b"){v=Math.random()*100<${ALMA_VISITOR_SHARE}?"b":"a"}localStorage.setItem("${HOME_VARIANT_KEY}",v)}}catch(e){v="a"}document.documentElement.setAttribute("${ATTR}",v)})();`;
-export const HOME_VARIANT_STYLE = `[data-hv="b"]{display:none}html[${ATTR}="b"] [data-hv="a"]{display:none}html[${ATTR}="b"] [data-hv="b"]{display:inline}`;
+export const HOME_VARIANT_KEY = "guardiens_home_bulle";
+/** Part des visiteurs qui voient la bulle, en pour cent. */
+export const BUBBLE_SHARE = 50;
 
-/** Version affichée sur cette page. */
-export const shownHomeVariant = (): HomeVariant =>
-  typeof document !== "undefined" && document.documentElement.getAttribute(ATTR) === "b" ? "b" : "a";
+/** Version demandée par l'adresse, null sinon. */
+export function forcedHomeVariant(search: string): HomeVariant | null {
+  const v = new URLSearchParams(search).get("alma");
+  return v === "1" ? "bulle" : v === "0" ? "avant" : null;
+}
 
-/** Version tirée pour cet appareil, null si la personne n'est jamais passée par le site avec un tirage. */
+/** Version tirée pour cet appareil, null sans tirage : suivie jusqu'à l'inscription. */
 export function storedHomeVariant(): HomeVariant | null {
   try {
     const v = localStorage.getItem(HOME_VARIANT_KEY);
-    return v === "a" || v === "b" ? v : null;
+    return v === "avant" || v === "bulle" ? v : null;
   } catch { return null; }
+}
+
+/** À appeler dans le navigateur, une fois la page affichée. */
+export function drawHomeVariant(search: string = window.location.search, random: () => number = Math.random): HomeVariant {
+  const forced = forcedHomeVariant(search);
+  if (forced) return forced;
+  if (isBotUserAgent()) return "avant";
+  const known = storedHomeVariant();
+  if (known) return known;
+  const v: HomeVariant = random() * 100 < BUBBLE_SHARE ? "bulle" : "avant";
+  try {
+    localStorage.setItem(HOME_VARIANT_KEY, v);
+    return v;
+  } catch { return "avant"; }
 }

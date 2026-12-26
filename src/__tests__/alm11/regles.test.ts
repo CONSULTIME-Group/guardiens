@@ -11,7 +11,6 @@ import { isStartedRequest } from "@/lib/arrivalDoors";
 import { hasMoneyMention, selfOfferSitterSignals } from "@/lib/missionContentGuards";
 import { NEED_DESC_MIN } from "@/lib/depEntraide";
 import { homeCtaTarget } from "@/components/landing/homeCta";
-import { HOME_VARIANT_SCRIPT } from "@/lib/homeVariant";
 
 const KINDS: PrepKind[] = ["maison", "aide", "sortie"];
 const all = (): Array<[PrepKind, PrepAnswers]> => KINDS.flatMap((k) =>
@@ -96,27 +95,5 @@ describe("ALM11 : ce qu'Alma prépare avant l'inscription", () => {
     expect(detectSignupIntent(prepDestination("aide", a))).toBe("entraide");
     expect(detectSignupIntent(prepDestination("sortie", a))).toBe("entraide");
     expect(detectSignupIntent(prepDestination("maison", a))).toBe("owner");
-  });
-});
-
-describe("ALM11 : version du bouton de l'accueil", () => {
-  const run = (o: { search?: string; ua?: string; stored?: string; random?: number }) => {
-    const store: Record<string, string> = o.stored ? { guardiens_home_variant: o.stored } : {};
-    let attr = "";
-    new Function("location", "navigator", "localStorage", "Math", "document", HOME_VARIANT_SCRIPT)(
-      { search: o.search ?? "" }, { userAgent: o.ua ?? "Mozilla/5.0 iPhone" },
-      { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } },
-      { random: () => o.random ?? 0 }, { documentElement: { setAttribute: (_: string, v: string) => { attr = v; } } });
-    return { attr, stored: store.guardiens_home_variant };
-  };
-  it("moitié-moitié, puis toujours la même sur l'appareil", () => {
-    expect(run({ random: 0.49 })).toEqual({ attr: "b", stored: "b" });
-    expect(run({ random: 0.5 })).toEqual({ attr: "a", stored: "a" });
-    expect(run({ stored: "a", random: 0 }).attr).toBe("a");
-    expect(run({ stored: "b", random: 0.9 }).attr).toBe("b");
-  });
-  it("un robot garde le bouton d'origine, ?alma=1 montre Alma sans fausser le tirage", () => {
-    expect(run({ ua: "Googlebot/2.1" })).toEqual({ attr: "a", stored: undefined });
-    expect(run({ search: "?alma=1" })).toEqual({ attr: "b", stored: undefined });
   });
 });
