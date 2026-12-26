@@ -15896,6 +15896,16 @@ export type Database = {
           helpers_count: number
         }[]
       }
+      home_sit_signals: {
+        Args: { p_sit_ids: string[] }
+        Returns: {
+          members: number
+          no_application: boolean
+          notified: number
+          sit_id: string
+          views_7d: number
+        }[]
+      }
       home_social_proof: {
         Args: Record<PropertyKey, never>
         Returns: {

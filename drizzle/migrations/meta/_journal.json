@@ -1310,6 +1310,13 @@
       "when": 1798289540445,
       "tag": "0186_cle14_bareme",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1798293223550,
+      "tag": "0187_tdb2_signaux_annonce",
+      "breakpoints": true
     }
   ]
 }
