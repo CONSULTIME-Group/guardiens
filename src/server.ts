@@ -252,7 +252,7 @@ export default {
       // Lot HOOK1 : emails de compte, relayés à la fonction auth-email-hook.
       const relayed = await relayAuthEmail(request);
       if (relayed) return relayed;
-      // Lot PERF20 : lien d'un email, page minuscule sans l'application.
+      // Lot MASQ1 : lien d'un email, page minuscule sans l'application.
       const click = emailClickPage(request);
       if (click) return click;
       const handler = await getServerEntry();

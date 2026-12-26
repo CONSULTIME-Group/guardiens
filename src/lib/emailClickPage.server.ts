@@ -1,5 +1,5 @@
 /**
- * Lot PERF20 (26/12/2026) : page /go, par ou passent les liens des emails.
+ * Lot MASQ1 (26/12/2026) : page /go, par ou passent les liens des emails.
  *
  * Elle chargeait toute l'application pour noter le clic puis rediriger, et la vraie page se
  * chargeait ensuite. Le serveur rend maintenant une page de moins de 2 Ko qui fait la meme chose.

@@ -1,5 +1,5 @@
 /**
- * Lot PERF20 (26/12/2026) : le masque de demarrage d'un membre ne revient pas au premier clic,
+ * Lot MASQ1 (26/12/2026) : le masque de demarrage d'un membre ne revient pas au premier clic,
  * et un lien d'email passe par une page sans l'application.
  */
 import { readFileSync } from "node:fs";
