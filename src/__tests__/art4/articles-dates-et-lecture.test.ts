@@ -8,6 +8,7 @@ import {
   EMPTY_HOME_WINTER_ARTICLE_SLUG,
   GUIDE_ARTICLE_SLUGS,
   OWNER_GUIDE_ARTICLE_SLUGS,
+  POLICE_WATCH_OWNER_ARTICLE_SLUG,
   RETIREES_OWNER_ARTICLE_SLUG,
   SECOND_HOME_OWNER_ARTICLE_SLUG,
 } from "@/components/articles/ArticleRenderer";
@@ -46,7 +47,7 @@ describe("ART4, dates d'un article", () => {
 });
 
 describe("ART4, guides propriétaires", () => {
-  it.each([RETIREES_OWNER_ARTICLE_SLUG, SECOND_HOME_OWNER_ARTICLE_SLUG, EMPTY_HOME_WINTER_ARTICLE_SLUG])(
+  it.each([RETIREES_OWNER_ARTICLE_SLUG, SECOND_HOME_OWNER_ARTICLE_SLUG, EMPTY_HOME_WINTER_ARTICLE_SLUG, POLICE_WATCH_OWNER_ARTICLE_SLUG])(
     "%s porte le gabarit et le bouton de publication",
     (slug) => {
       expect(GUIDE_ARTICLE_SLUGS.has(slug)).toBe(true);
