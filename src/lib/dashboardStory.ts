@@ -307,7 +307,7 @@ export function resolveOwnerStory(i: OwnerStoryInput): Story {
     return {
       space: "owner",
       chapter: "listed",
-      eyebrow: "Votre annonce est en ligne",
+      eyebrow: "En ligne, partout en France",
       title: range ? `${cap(range)}, ${waits}.` : `${cap(waits)}.`,
       lead: "Les candidatures arrivent ici et dans vos messages.",
       cta: { label: "Voir mon annonce", href: `/sits/${i.activeSit.id}` },
@@ -341,7 +341,7 @@ export function resolveOwnerStory(i: OwnerStoryInput): Story {
     chapter: "first_listing",
     eyebrow: city ? `Votre maison à ${city}` : "Votre maison",
     title: `Qui veillera sur ${who} ${PERIOD_PHRASE[period]} ?`,
-    lead: "Guardiens est gratuit. Les gardiens à proximité voient votre annonce dès sa publication.",
+    lead: "Guardiens est gratuit. Votre annonce se voit partout en France, et les gardiens proches sont prévenus.",
     cta: { label: "Commencer mon annonce", href: finishUrl(period) },
     frieze: null,
     art: "porte",

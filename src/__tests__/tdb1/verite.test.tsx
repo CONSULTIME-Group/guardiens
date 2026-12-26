@@ -81,3 +81,14 @@ describe("mots et distances", () => {
     expect(row?.sub?.replace(/\s/g, " ")).toBe("La plus proche à 14 km");
   });
 });
+
+describe("TDB1 : une annonce se voit partout en France", () => {
+  it("aucun texte de l'accueil propriétaire ne limite la visibilité aux gardiens proches", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const f of ["src/lib/dashboardStory.ts", "src/components/dashboard/owner/OwnerStarSection.tsx"]) {
+      const code = readFileSync(f, "utf8");
+      expect(code).toContain("partout en France");
+      expect(code).not.toMatch(/gardiens à proximité voient|prévient les gardiens à proximité/);
+    }
+  });
+});
