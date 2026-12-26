@@ -28,30 +28,62 @@ describe("vue affichée au moment d'un geste (perfViewAt)", () => {
 });
 
 describe("attribution de l'INP (lot perf 20)", () => {
-  const inp = (interactionTime?: number) => ({
-    name: "INP",
-    attribution: { interactionTarget: "button.a", inputDelay: 2, processingDuration: 300, presentationDelay: 90, loadState: "complete", interactionTime },
-  }) as never;
+  const inp = (interactionTime?: number) =>
+    ({
+      name: "INP",
+      attribution: {
+        interactionTarget: "button.a",
+        inputDelay: 2,
+        processingDuration: 300,
+        presentationDelay: 90,
+        loadState: "complete",
+        interactionTime,
+      },
+    }) as never;
 
   it("porte la page du geste en gabarit et son type de vue", () => {
-    const attr = vitalAttribution(inp(4200), () => ({ path: "/messages/3f1c9a2e-1111-4222-8333-444455556666", nav: "soft" }));
-    expect(attr).toMatchObject({ page: "/messages/:id", page_nav: "soft", processing: 300 });
+    const attr = vitalAttribution(inp(4200), () => ({
+      path: "/messages/3f1c9a2e-1111-4222-8333-444455556666",
+      nav: "soft",
+    }));
+    expect(attr).toMatchObject({
+      page: "/messages/:id",
+      page_nav: "soft",
+      processing: 300,
+    });
   });
 
   it("sans moment d'interaction, aucune page ajoutée (phases du lot perf 15 inchangées)", () => {
-    expect(vitalAttribution(inp(undefined), () => ({ path: "/x", nav: "hard" }))).toEqual({
-      target: "button.a", input_delay: 2, processing: 300, presentation: 90, load_state: "complete",
+    expect(
+      vitalAttribution(inp(undefined), () => ({ path: "/x", nav: "hard" })),
+    ).toEqual({
+      target: "button.a",
+      input_delay: 2,
+      processing: 300,
+      presentation: 90,
+      load_state: "complete",
     });
   });
 });
 
 describe("carte admin : INP sous la page du geste", () => {
   const row = (path: string, inp: number, page?: string, lcp = 1000) => ({
-    metadata: { host: "guardiens.fr", path, device: "mobile", metrics: { LCP: { value: lcp }, INP: { value: inp, attr: page ? { page } : {} } } },
+    metadata: {
+      host: "guardiens.fr",
+      path,
+      device: "mobile",
+      metrics: {
+        LCP: { value: lcp },
+        INP: { value: inp, attr: page ? { page } : {} },
+      },
+    },
   });
 
   it("une ligne d'arrivée sur /sits/:id dont le geste a eu lieu sur /dashboard compte pour /dashboard", () => {
-    const { paths } = summarizeVitals([row("/sits/:id", 900, "/dashboard"), row("/dashboard", 100)]);
+    const { paths } = summarizeVitals([
+      row("/sits/:id", 900, "/dashboard"),
+      row("/dashboard", 100),
+    ]);
     const sits = paths.find((p) => p.path === "/sits/:id")!;
     const dash = paths.find((p) => p.path === "/dashboard")!;
     expect(sits.byDevice.mobile.INP.count).toBe(0);
