@@ -68,8 +68,7 @@ export const sittersLabel = (n: number) => `${n.toLocaleString("fr-FR")} ${n > 1
 export const nearbyLabel = (n: number | null) =>
   n && n > 0 ? `${n.toLocaleString("fr-FR")} ${n > 1 ? "autres" : "autre"} à proximité` : null;
 
-export const openSitsLabel = (n: number | null) =>
-  n && n > 1 ? `Voir les ${n.toLocaleString("fr-FR")} gardes ouvertes` : "Voir les gardes ouvertes";
+export { openSitsLabel } from "@/lib/openSitsLabel";
 
 /** La page de la ville quand elle existe, sinon la recherche de gardiens autour de la ville saisie. */
 export function hubSearchHref(value: string, cities: readonly HubCity[]): string {
