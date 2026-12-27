@@ -23,14 +23,27 @@ export type PublishAlertedSits = Map<string, Set<string>>
 // deno-lint-ignore no-explicit-any
 type Client = any
 
-export async function loadPublishAlertedSits(client: Client, nowMs: number = Date.now()): Promise<PublishAlertedSits> {
+export function loadPublishAlertedSits(client: Client, nowMs: number = Date.now()): Promise<PublishAlertedSits> {
+  return loadSentSits(client, PUBLISH_ALERT_SOURCE, nowMs)
+}
+
+/**
+ * Lot PUB4 (27/12/2026) : annonces déjà parties vers chaque gardien sur 7 jours,
+ * tous emails confondus. Le récapitulatif de proximité répétait la garde de la
+ * veille (222 envois sur 645 sans une seule garde nouvelle, 30 jours).
+ */
+export function loadAlreadySentSits(client: Client, nowMs: number = Date.now()): Promise<PublishAlertedSits> {
+  return loadSentSits(client, null, nowMs)
+}
+
+async function loadSentSits(client: Client, source: string | null, nowMs: number): Promise<PublishAlertedSits> {
   const out: PublishAlertedSits = new Map()
   const since = new Date(nowMs - PUBLISH_ALERT_WINDOW_MS).toISOString()
   try {
     for (let page = 0; page < MAX_PAGES; page++) {
-      const { data, error } = await client.from('sit_notification_log')
+      const base = client.from('sit_notification_log')
         .select('user_id, sit_ids, created_at')
-        .eq('source', PUBLISH_ALERT_SOURCE)
+      const { data, error } = await (source ? base.eq('source', source) : base)
         .eq('status', 'claimed')
         .gte('created_at', since)
         .order('created_at', { ascending: true })

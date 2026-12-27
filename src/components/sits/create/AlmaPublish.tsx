@@ -101,6 +101,8 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
   const [days, setDays] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Lot PUB4 : photo déjà là, le membre vient la changer. */
+  const changing = step === "photo" && !missesPhoto(p.blocking) && !!p.photoUrl;
   const [failed, setFailed] = useState(false);
   /** Réponse enregistrée : la date promise reste à l'écran, ou l'écran dit que les emails sont coupés. */
   const [noted, setNoted] = useState<{ day: string; emails: boolean } | null>(null);
@@ -156,6 +158,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
   const back = () => {
     if (noted || step === "solution") p.onLeave();
     else if (step === "plus_tard") setStep(about);
+    else if (step === "photo" && changing) setStep("relire");
     else if (step === "relire" || step === "photo") setStep("dates");
     else p.onBack();
   };
@@ -234,17 +237,21 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
           {step === "photo" && (
             <>
               <div className="flex flex-col gap-2">
-                <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{"Et une photo de chez vous\u00a0?"}</h1>
-                <p className={LEAD}>Prise maintenant au téléphone, elle convient très bien : le salon, le jardin, la pièce que vous préférez.</p>
+                <h1 ref={headingRef} tabIndex={-1} className={cn(H1, "outline-none")}>{changing ? "Une autre photo\u00a0?" : "Et une photo de chez vous\u00a0?"}</h1>
+                <p className={LEAD}>{changing && p.photoTip ? p.photoTip : "Prise maintenant au téléphone, elle convient très bien : le salon, le jardin, la pièce que vous préférez."}</p>
               </div>
-              <img src={arrivee} alt="" width={290} height={270} className="mx-auto h-[250px] w-[290px] object-contain md:h-[200px]" />
+              {changing
+                ? <img src={p.photoUrl!} alt="Votre photo actuelle" className="h-[220px] w-full rounded-[20px] object-cover md:h-[200px]" />
+                : <img src={arrivee} alt="" width={290} height={270} className="mx-auto h-[250px] w-[290px] object-contain md:h-[200px]" />}
               <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} onChange={pickFile} aria-label="Prendre une photo" />
               <input ref={galleryRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={pickFile} aria-label="Choisir dans ma galerie" />
               <div className="flex flex-col gap-[10px]">
                 <Button type="button" className={cn(MAIN_BTN, "gap-2 md:hidden")} disabled={p.uploading} onClick={() => cameraRef.current?.click()}><Camera className="h-5 w-5" aria-hidden="true" /> {p.uploading ? "Envoi en cours…" : "Prendre une photo"}</Button>
                 <Button type="button" variant="outline" className="h-[50px] w-full gap-2 rounded-full text-[16px] md:hidden" disabled={p.uploading} onClick={() => galleryRef.current?.click()}><ImagePlus className="h-5 w-5" aria-hidden="true" /> Choisir dans ma galerie</Button>
                 <Button type="button" className={cn(MAIN_BTN, "hidden md:inline-flex")} disabled={p.uploading} onClick={() => galleryRef.current?.click()}>{p.uploading ? "Envoi en cours…" : "Choisir une photo"}</Button>
-                <button type="button" className={LINK} onClick={() => later("photo")}>Je l'ajoute plus tard</button>
+                {changing
+                  ? <button type="button" className={LINK} disabled={p.uploading} onClick={() => setStep("relire")}>Garder cette photo</button>
+                  : <button type="button" className={LINK} onClick={() => later("photo")}>Je l'ajoute plus tard</button>}
               </div>
             </>
           )}
@@ -259,6 +266,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
               <div className="flex flex-wrap gap-x-6">
                 {!editing && <button type="button" className={LINK} onClick={() => setEditing(true)}>Modifier le texte</button>}
                 <button type="button" className={LINK} onClick={() => setStep("dates")}>Changer les dates</button>
+                {p.photoUrl && <button type="button" className={LINK} onClick={() => setStep("photo")}>Changer la photo</button>}
               </div>
               {p.pets.length === 0 && (
                 <div className="flex items-center justify-between gap-3">
