@@ -5108,7 +5108,13 @@ export type Database = {
       }
       home_review_pairs: {
         Row: {
+          consent_note: string | null
+          consent_on: string | null
           created_at: string
+          named_owner_excerpt: string | null
+          named_place: string | null
+          named_sitter_excerpt: string | null
+          named_title: string | null
           owner_excerpt: string
           owner_label: string
           owner_review_id: string
@@ -5120,7 +5126,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          consent_note?: string | null
+          consent_on?: string | null
           created_at?: string
+          named_owner_excerpt?: string | null
+          named_place?: string | null
+          named_sitter_excerpt?: string | null
+          named_title?: string | null
           owner_excerpt: string
           owner_label: string
           owner_review_id: string
@@ -5131,7 +5143,13 @@ export type Database = {
           sitter_review_id: string
         }
         Update: {
+          consent_note?: string | null
+          consent_on?: string | null
           created_at?: string
+          named_owner_excerpt?: string | null
+          named_place?: string | null
+          named_sitter_excerpt?: string | null
+          named_title?: string | null
           owner_excerpt?: string
           owner_label?: string
           owner_review_id?: string
@@ -15971,12 +15989,15 @@ export type Database = {
         Returns: {
           days: number
           owner_label: string
+          owner_name: string
           owner_text: string
           place: string
           season: string
           season_year: number
           sitter_label: string
+          sitter_name: string
           sitter_text: string
+          title: string
         }[]
       }
       home_sit_signals: {

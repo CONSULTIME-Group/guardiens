@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { displayName } from "@/lib/socialProofDisplay";
 
-/** Lot AVIS2 (27/12/2026) : une garde de l'accueil, racontée par les deux personnes. Anonyme, sauf si les deux ont accepté les CGU 11. */
+/** Lot AVIS2 (27/12/2026) : une garde de l'accueil, racontée par les deux personnes. Anonyme, sauf accord des deux personnes. */
 export interface HomeReviewPair {
   /** « En Occitanie » ; la commune quand la garde est nominative. */
   place: string;
@@ -12,7 +12,7 @@ export interface HomeReviewPair {
   owner_label: string;
   sitter_text: string;
   sitter_label: string;
-  /** Lot CGU11 : remplis tous les trois, ou aucun (public.member_can_be_highlighted). */
+  /** Lot AVIS3 : remplis tous les trois quand les deux personnes ont donné leur accord, ou aucun. */
   title?: string | null;
   owner_name?: string | null;
   sitter_name?: string | null;
