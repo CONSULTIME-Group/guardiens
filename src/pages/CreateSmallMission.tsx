@@ -647,7 +647,8 @@ const CreateSmallMission = () => {
       postal_code: postalCode.trim(),
       date_needed: dateNeeded || null,
       end_date: endDate || null,
-      duration_estimate: duration || null,
+      // Facultative à l'écran, obligatoire en base (texte vide accepté, jamais null).
+      duration_estimate: duration || "",
       sit_mode: askSitMode && sitMode ? sitMode : null,
       pet_species: petSpecies || null,
       pet_size: petSize || null,
