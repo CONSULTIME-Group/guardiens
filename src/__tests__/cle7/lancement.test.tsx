@@ -20,27 +20,17 @@ vi.mock("@/hooks/useKeysGrades", async (orig) => ({
 }));
 
 import KeysWelcome from "@/components/keys/KeysWelcome";
-import { welcomeTitle, startBecause, startCardVisible, startGradeName, type KeysWelcomeData } from "@/lib/keysLaunch";
+import { welcomeTitle, startGradeName, type KeysWelcomeData } from "@/lib/keysLaunch";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const base: KeysWelcomeData = { seen_at: null, level: 2, gardes: 2, annonces: 1, coups_de_main: 0, sorties: 0, profil: true, identite: true };
 
 describe("grade de départ", () => {
-  it("dit ce qui a compté, deux raisons au plus", () => {
-    expect(startBecause(base)).toBe("Grâce à vos 2 gardes et votre annonce.");
-    expect(startBecause({ ...base, gardes: 0, annonces: 0 })).toBe("Grâce à votre profil complet et votre identité vérifiée.");
-    expect(startBecause({ ...base, gardes: 1, coups_de_main: 3 })).toBe("Grâce à votre garde et vos 3 coups de main.");
-    expect(startBecause({ ...base, gardes: 0, annonces: 0, profil: false, identite: false })).toBeNull();
+  it("porte le nom du grade", () => {
     expect(startGradeName(base)).toBe("Visage connu");
     expect(startGradeName({ level: 0 })).toBe("Nouvelle tête");
   });
 
-  it("reste 7 jours sur Récompenses", () => {
-    const now = new Date("2026-12-20T10:00:00Z");
-    expect(startCardVisible({ ...base, seen_at: "2026-12-15T10:00:00Z" }, now)).toBe(true);
-    expect(startCardVisible({ ...base, seen_at: "2026-12-12T10:00:00Z" }, now)).toBe(false);
-    expect(startCardVisible(base, now)).toBe(false);
-  });
 
   it("textes affirmatifs, sans tiret, sans « voisin »", () => {
     const all = read("src/lib/keysLaunch.ts") + read("src/components/keys/KeysWelcome.tsx") + read("drizzle/migrations/0223_cle7_lancement.sql");
@@ -79,14 +69,11 @@ describe("accueil", () => {
 });
 
 describe("branchements", () => {
-  it("accueil monté dans l'espace membre (lot LANC1), grade de départ sur Récompenses", () => {
+  it("accueil monté dans l'espace membre (lot LANC1)", () => {
     expect(read("src/components/layout/AppLayout.tsx")).toContain("<KeysWelcome paused={!!showOnboarding || surveyActive} />");
     for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx"]) {
       expect(read(f)).not.toContain("<KeysWelcome");
     }
-    // Lot CLE10 : la raison du grade de départ est dans le bloc du grade.
-    expect(read("src/pages/Recompenses.tsx")).toContain("<GradeHero ");
-    expect(read("src/components/keys/Rewards.tsx")).toContain("startBecause(welcome)");
   });
 
   it("migration 0223 : drapeau ouvert seulement, rattrapage muet, niveau de départ, droits", () => {

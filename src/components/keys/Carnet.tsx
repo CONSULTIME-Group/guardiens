@@ -10,8 +10,7 @@
  *   (remplace « Vos quêtes de la semaine »), les autres dans le carnet.
  * - Lot CLE9 (10/12/2026, maquette v2 « Mes récompenses, en trois temps ») :
  *   KeysIdentityBits (grade et clé dans la carte d'identité de la barre
- *   latérale) et CarnetSection (cadre des cartes). La page elle-même est dans
- *   Rewards.tsx.
+ *   latérale). La page elle-même est dans Rewards.tsx.
  *
  * Tout est rendu drapeau keys_enabled ouvert, ou pour un compte admin (recette).
  */
@@ -20,7 +19,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useKeysEnabled, useMyGrade, useMyQuests } from "@/hooks/useKeysGrades";
 import { trackEvent } from "@/lib/analytics";
 import { emblemSrc, gradeTitle } from "@/lib/keysGrades";
-import { hasQuests, questHref, type MemberQuest } from "@/lib/keysQuests";
+import { hasQuests, questHref } from "@/lib/keysQuests";
 import { CARNET_LABEL, CARNET_PATH, chipAriaLabel, gradeProgress, nextGradeShort } from "@/lib/keysCarnet";
 
 /** Bord bas déchiré d'une page de carnet. */
@@ -127,10 +126,6 @@ export function KeysCarnetBand({ role }: { role?: "owner" | "sitter" } = {}) {
   );
 }
 
-function sortedQuests(list: MemberQuest[]): MemberQuest[] {
-  return [...list].sort((a, b) => a.rank - b.rank);
-}
-
 /* ------------------------------------------------------------------ */
 /* Barre latérale : grade sous le prénom, clé sur l'avatar             */
 /* ------------------------------------------------------------------ */
@@ -168,43 +163,3 @@ export function KeysIdentityBits({ part }: { part: "badge" | "line" }) {
     </Link>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Cadre commun des cartes de la page                                  */
-/* ------------------------------------------------------------------ */
-
-/** Carte de la page Mes récompenses : papier clair, titre en Playfair, repère à droite. */
-export function CarnetSection({
-  id,
-  title,
-  sub,
-  tone = "paper",
-  children,
-  testId,
-  className = "",
-}: {
-  id: string;
-  title: string;
-  sub?: string | null;
-  tone?: "paper" | "sand";
-  children: React.ReactNode;
-  testId?: string;
-  className?: string;
-}) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-titre`}
-      data-testid={testId}
-      className={`scroll-mt-24 flex min-w-0 flex-col gap-4 rounded-[20px] border border-[#EADFCD] p-5 lg:p-7 ${tone === "sand" ? "bg-[#F3EADC]" : "bg-[#FFFDF9]"} ${className}`}
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 id={`${id}-titre`} className="font-heading text-[21px] font-semibold leading-tight text-foreground">{title}</h3>
-        {sub && <p className="shrink-0 text-right text-[13px] text-muted-foreground">{sub}</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-export { sortedQuests };

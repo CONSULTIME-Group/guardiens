@@ -33,9 +33,9 @@ describe("CLE12d, barème lu en base", () => {
     expect(capLabel(20, "group")).toBeNull();
   });
 
-  it("la lecture attend l'ouverture du guide, la note d'équipe existe", () => {
+  it("le guide lit la base, la note d'équipe existe", () => {
     const r = readFileSync("src/components/keys/Rewards.tsx", "utf8");
-    expect(r).toContain("useKeysActions(opened)");
+    expect(r).toContain("<BaremeList actions={actions} />");
     expect(r).toContain('data-testid="team-preview-note"');
   });
 

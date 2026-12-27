@@ -6,13 +6,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   BAREME_FAMILIES,
-  FIRST_GRADE_NOTE,
   GOOGLE_LINE,
   GRADE_RULE,
-  REWARDS_LINKS,
-  SOON,
   coinBonusLine,
-  firstGesturePaths,
   nextGradeLine,
 } from "@/lib/keysCarnet";
 import { firstKeyLine, welcomeTitle, type KeysWelcomeData } from "@/lib/keysLaunch";
@@ -37,14 +33,6 @@ describe("CLE12 : l'objectif du grade 1 suit la règle réelle", () => {
     }
   });
 
-  it("propose le premier geste confirmé selon le rôle", () => {
-    const owner = firstGesturePaths("owner", true);
-    expect(owner.map((p) => p.href)).toEqual(["/balades/partager", "/sits"]);
-    expect(firstGesturePaths("owner", false)[1].href).toBe("/sits/create");
-    expect(firstGesturePaths("sitter", false).map((p) => p.href)).toEqual(["/search", "/balades/partager"]);
-    expect(read("src/components/keys/Rewards.tsx")).toContain('data-testid="first-gesture"');
-    expect(FIRST_GRADE_NOTE).toMatch(/Visage connu/);
-  });
 
   it("accueil du grade 1 : la première clé, les points déjà gagnés", () => {
     expect(welcomeTitle("Martine", 1)).toBe("Martine, votre première clé vous attend");
@@ -57,26 +45,15 @@ describe("CLE12 : l'objectif du grade 1 suit la règle réelle", () => {
 
 describe("CLE12 : page", () => {
   const r = read("src/components/keys/Rewards.tsx");
-  it("en-tête court, trois liens", () => {
-    expect(REWARDS_LINKS.map((l) => l.href)).toEqual(["#trousseau", "#guide-points", "#album"]);
-  });
 
-  it("« Cette semaine » sans titre orphelin, avec l'avis Google hors points", () => {
-    expect(r).toMatch(/if \(list\.length === 0 && !coin && googleDone\) return null;/);
-    expect(GOOGLE_LINE.text).toBe("Guardiens est gratuit. Votre avis Google aide la communauté à grandir.");
-    expect(GOOGLE_LINE.tag).toBe("Geste libre");
+  it("l'avis Google reste hors points", () => {
+    expect(GOOGLE_LINE.text).toBe("Guardiens est gratuit. Un avis Google aide la communauté à grandir.");
     expect(BAREME_FAMILIES.flatMap((f) => f.rows).some((x) => /google/i.test(x.label))).toBe(false);
     expect(r).toContain('openGoogleReview("rewards")');
   });
 
-  it("trousseau en liste au téléphone, suspendu à l'ordinateur", () => {
-    expect(r).toContain('data-testid="grade-ladder-list"');
-    expect(r).toContain('className="relative hidden lg:block"');
-    expect(r).not.toContain("min-w-[680px]");
-  });
 
-  it("récompenses en préparation, geste confirmé et défi dits juste", () => {
-    expect(SOON.text).toMatch(/Vos points comptent dès aujourd'hui/);
+  it("geste confirmé et défi dits juste", () => {
     expect(GRADE_RULE).toMatch(/balade publiée après relecture/);
     expect(coinBonusLine({ season_start: "2026-12-01", season_target: 6, season_done: 0, city: "Lyon" })).toMatch(/une balade ou une question/);
     const codes = BAREME_FAMILIES.flatMap((f) => f.rows).map((x) => x.code);

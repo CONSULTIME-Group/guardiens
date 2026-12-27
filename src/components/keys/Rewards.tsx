@@ -1,418 +1,292 @@
 /**
- * Lot CLE10 (12/12/2026, maquette « Proposition v4 du 12/12 » du canevas CLE7,
- * « oui ça me plaît, go » de Jérémie) : le centre de récompenses.
+ * Lot CLE16 (27/12/2026, maquettes « PROPOSITION CLE16 » et « CLE16, suite », « Comme tu veux » de Jérémie) :
+ * le centre de récompenses. Un seul bloc en tête (où en est la clé, puis le prochain pas et son bouton),
+ * les six clés sur leur corde, puis des lignes qui s'ouvrent.
  *
- * La valeur d'abord (ce que les membres voient à côté du prénom), un seul
- * objectif (le prochain grade, critère par critère), le trousseau des six clés
- * avec leurs points, le barème complet, puis l'album.
- *
- * Tous les hooks d'un composant sont appelés avant son premier retour (erreur
- * React 310 du 10/12).
+ * Tous les hooks d'un composant sont appelés avant son premier retour (erreur React 310 du 10/12).
  */
 import { useEffect, useState } from "react";
-import { startKeysTour } from "@/components/keys/KeysTour";
-import { TOUR_RELAUNCH } from "@/lib/keysTour";
-import { Link } from "@/lib/router-compat";
-import { useKeysWelcome } from "@/hooks/useKeysWelcome";
+import { useQueryClient } from "@tanstack/react-query";
+import { Check, ChevronDown } from "lucide-react";
+import LoadFailed from "@/components/shared/LoadFailed";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAdmin } from "@/hooks/useAdmin";
+import { useKeysActions, useMyGrade, useMyQuests } from "@/hooks/useKeysGrades";
+import { useRewardsSits } from "@/hooks/useRewardsSits";
 import { supabase } from "@/integrations/supabase/client";
 import { openGoogleReview } from "@/lib/alma/googleReview";
-import { useKeysActions, useMyQuests } from "@/hooks/useKeysGrades";
-import { useAdmin } from "@/hooks/useAdmin";
-import { useMyCoin } from "@/hooks/useKeysCoin";
-import { useRewardsSettings, type RewardCard } from "@/hooks/useKeysRewards";
 import { trackEvent } from "@/lib/analytics";
-import { emblemSrc, gradeDef, gradeTitle, GRADES_PAGE_PATH } from "@/lib/keysGrades";
-import { hasQuests, questHref, questWhy, type MemberQuest } from "@/lib/keysQuests";
+import { firstKey } from "@/lib/firstKey";
 import { formatFirstName } from "@/lib/formatFirstName";
-import { avatarImageUrl } from "@/lib/storageImage";
-import { cardImage } from "@/lib/keysMenagerie";
-import { startBecause, startCardVisible } from "@/lib/keysLaunch";
 import {
-  CARNET_LABEL,
-  CARNET_PATH,
-  GRADE_RULE,
-  PROFILE_PREVIEW_CAPTION,
-  PROFILE_PREVIEW_NOTE,
-  REWARDS_INTRO,
-  REWARDS_LINKS,
-  COIN_ACTION,
-  TEAM_PREVIEW_NOTE,
-  mergeBareme,
-  type KeysActionRow,
-  FIRST_GESTURE_EYEBROW,
-  FIRST_GESTURE_MORE,
-  FIRST_GESTURE_TITLE,
-  FIRST_GRADE_NOTE,
-  GOOGLE_LINE,
-  GOOGLE_LINE_DONE_KEY,
-  SOON,
-  firstGesturePaths,
-  TROUSSEAU_SUB,
-  WEEK_SUB,
-  coinBonusLine,
-  coinChallengeTitle,
-  gradeCriteria,
-  gradeTitleParts,
-  gradeTrack,
-  nextGradeLine,
+  CARNET_LABEL, CARNET_PATH, COIN_ACTION, GOOGLE_LINE, GOOGLE_LINE_DONE_KEY, GRADE_RULE, TEAM_PREVIEW_NOTE,
+  coinBonusLine, gradeCriteria, gradeRankLine, gradeTrack, mergeBareme, type KeysActionRow,
 } from "@/lib/keysCarnet";
-import { BROWN, GOLD, sortedQuests, useCarnet } from "./Carnet";
-import { gradeConditions, type GradeCondition } from "@/lib/keysGrades";
+import { GRADES_PAGE_PATH, emblemSrc, gradeDef, gradeTitle, type GradeRule, type MyGrade } from "@/lib/keysGrades";
+import { useMyProfile } from "@/lib/myProfile";
+import { firstKeyTitle, rewardsStep, type RewardsStep, type Space } from "@/lib/rewardsStep";
+import { Link } from "@/lib/router-compat";
+import { cn } from "@/lib/utils";
+import type { MyCoin } from "@/lib/keysCoin";
+import { useCarnet } from "./Carnet";
 import { SeasonCircles } from "./CoinCarnet";
 
 const fmt = (n: number) => n.toLocaleString("fr-FR");
+export const LINK = "inline-flex min-h-11 items-center text-[17px] font-semibold text-primary underline underline-offset-4";
+/** Brun des petits textes : 5,9 pour 1 sur la crème. */
+const DEEP_BROWN = "text-[#7A5A1E]";
+const SOFT = "text-[#524E47]";
 
 /** Grain léger des grands aplats (charte : il se sent sans se voir). */
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>\")";
+const HATCH = "repeating-linear-gradient(115deg, #E3C27A 0 5px, rgba(250,248,245,.25) 5px 10px)";
 
-/** Filet dessiné à la main entre deux blocs. */
-export function HandRule() {
-  return (
-    <svg aria-hidden="true" width="100%" height="8" viewBox="0 0 400 8" preserveAspectRatio="none" className="block">
-      <path d="M2 5 C 60 2, 120 7, 190 4 S 330 2, 398 5" stroke="#CDB99C" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-    </svg>
-  );
+export function SectionTitle({ id, title }: { id: string; title: string }) {
+  return <h2 id={id} className="font-heading text-[26px] font-semibold leading-[1.1] text-foreground lg:text-[32px]">{title}</h2>;
 }
 
-function SectionTitle({ id, title, sub }: { id: string; title: string; sub?: string }) {
-  return (
-    <header>
-      <h2 id={id} className="font-heading text-[25px] font-semibold leading-[1.1] text-foreground lg:text-[32px]">{title}</h2>
-      {sub && <p className="mt-1.5 max-w-[620px] text-[14.5px] leading-relaxed text-[#524E47] lg:text-base">{sub}</p>}
-    </header>
-  );
+/** L'espace ouvert par le membre : il choisit le geste et les cartes proposés. */
+export function useSpace(): Space {
+  return useAuth().activeRole === "owner" ? "owner" : "sitter";
 }
 
 /* ------------------------------------------------------------------ */
-/* En-tête                                                             */
+/* En tête : la clé, puis le prochain pas                              */
 /* ------------------------------------------------------------------ */
 
-export function RewardsHeader() {
+function KeySegments({ ribbon }: { ribbon: boolean }) {
+  const rows = [
+    { label: "La clé", done: true, now: false },
+    { label: "Le ruban", done: ribbon, now: false },
+    { label: "Votre nom", done: false, now: true },
+  ];
   return (
-    <header className="flex flex-col gap-2 lg:gap-3" data-testid="rewards-header">
-      <h1 className="font-heading text-[28px] font-semibold leading-[1.1] text-foreground lg:text-[44px]">{CARNET_LABEL}</h1>
-      <p className="max-w-[680px] text-[15.5px] leading-relaxed text-[#3D3A33] lg:text-[17px]" data-testid="rewards-intro">{REWARDS_INTRO}</p>
-      {/* Lot CLE12 : trois liens courts, le grade arrive au premier écran. */}
-      <nav aria-label="Dans cette page" className="flex flex-wrap gap-x-5" data-testid="rewards-links">
-        {REWARDS_LINKS.map((l) => (
-          <a
-            key={l.key}
-            href={l.href}
-            onClick={() => { const el = document.getElementById(l.href.slice(1)); if (el instanceof HTMLDetailsElement) el.open = true; }}
-            className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            {l.label}
-          </a>
-        ))}
-        {/* Lot LANC1 : la visite d'Alma se relance d'ici. */}
-        <button
-          type="button"
-          onClick={() => startKeysTour()}
-          className="inline-flex min-h-11 items-center gap-2 text-[14px] font-semibold text-primary underline-offset-4 hover:underline"
-          data-testid="rewards-relaunch-tour"
-        >
-          <img src="/alma.png" alt="" width={22} height={22} className="h-[22px] w-[22px] rounded-full" />
-          {TOUR_RELAUNCH}
-        </button>
-      </nav>
-    </header>
+    <ol className="m-0 flex list-none gap-2.5 p-0" data-testid="reward-key-steps">
+      {rows.map((r) => (
+        <li key={r.label} className="min-w-0 flex-1">
+          <span aria-hidden="true" className={cn("block h-2.5 rounded-full", r.done ? "bg-[#E3C27A]" : "bg-[#FAF8F5]/25")} style={r.now ? { background: HATCH } : undefined} />
+          <span className={cn("mt-1.5 flex items-center gap-1 text-[16px] font-semibold", r.now ? "text-[#F0D79C]" : r.done ? "" : "font-normal text-[#FAF8F5]/90")}>
+            {r.done && <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden="true" />}{r.label}
+            <span className="sr-only">{r.done ? ", obtenu" : ", à venir"}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* 1. Votre grade : la valeur et le prochain objectif                  */
-/* ------------------------------------------------------------------ */
+const UNIT: Record<string, [string, string]> = {
+  points: ["point", "points"], facts: ["geste confirmé", "gestes confirmés"], weeks: ["semaine active", "semaines actives"],
+  gardes: ["garde notée", "gardes notées"], families: ["famille de gestes", "familles de gestes"],
+};
 
-export function GradeHero({ cards, menagerieLine }: { cards: RewardCard[]; menagerieLine: string | null }) {
+/** Ce que demande la clé suivante, une barre par condition. */
+function KeyGauges({ grade }: { grade: MyGrade }) {
+  const list = gradeCriteria(grade);
+  if (!list.length) return <p className="m-0 text-[17px]" data-testid="reward-top-rank">{gradeRankLine(6)}, avec {fmt(grade.points)} points.</p>;
+  return (
+    <ul className={cn("m-0 grid list-none gap-x-2.5 gap-y-4 p-0", list.length === 3 ? "grid-cols-3" : "grid-cols-2")} data-testid="grade-criteria">
+      {list.map((c) => (
+        <li key={c.key} className="min-w-0">
+          <span role="progressbar" aria-label={c.label} aria-valuemin={0} aria-valuemax={c.target} aria-valuenow={Math.min(c.current, c.target)} className="block h-2.5 overflow-hidden rounded-full bg-[#FAF8F5]/25">
+            <span className="block h-full rounded-full bg-[#E3C27A]" style={{ width: `${Math.min(100, Math.round((c.current / c.target) * 100))}%` }} />
+          </span>
+          <strong className="mt-1.5 block text-[16px] font-semibold">{fmt(c.current)} sur {fmt(c.target)}</strong>
+          <span className="block text-[16px] leading-snug text-[#FAF8F5]/90">{(UNIT[c.key] ?? [c.label, c.label])[c.target > 1 ? 1 : 0]}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function NextStep({ step }: { step: RewardsStep }) {
+  const track = () => {
+    trackEvent("keys_next_step_clicked", { source: CARNET_PATH, metadata: { key: step.key, week: !!step.quest } });
+    if (step.quest) trackEvent("keys_quest_clicked", { source: CARNET_PATH, metadata: { code: step.quest.code, rank: step.quest.rank } });
+  };
+  return (
+    <div className="flex flex-col items-start justify-center px-[18px] pb-5 pt-5 lg:px-10 lg:py-9" data-testid="next-step" data-step={step.key}>
+      <p className={cn("m-0 text-[16px] font-semibold", DEEP_BROWN)}>{step.eyebrow}</p>
+      <h2 className="m-0 mt-1 font-heading text-[26px] font-semibold leading-[1.15] text-foreground">{step.title}</h2>
+      <p className="m-0 mt-2 text-[17px] leading-normal text-[#3D3A33]">{step.text}</p>
+      <Button asChild size="lg" className="mt-4">
+        <Link to={step.cta.to} onClick={track}>{step.cta.label}</Link>
+      </Button>
+      {step.second && (
+        <Link to={step.second.to} className={cn(LINK, "mt-2.5")} data-testid="next-step-second"
+          onClick={() => trackEvent("keys_next_step_clicked", { source: CARNET_PATH, metadata: { key: step.second!.key, second: true } })}>
+          {step.second.label}
+        </Link>
+      )}
+      {step.weekDone && (
+        <p className="m-0 mt-2 flex items-start gap-1.5 text-[16px] text-primary" data-testid="week-done">
+          <Check className="mt-1 h-4 w-4 shrink-0" strokeWidth={3} aria-hidden="true" />{step.weekDone}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function RewardsTop() {
   const { enabled, grade, user } = useCarnet();
-  const { activeRole } = useAuth();
-  const settings = useRewardsSettings();
-  // Lot CLE7 : 7 jours après l'accueil, la raison du grade de départ.
-  const { data: welcome } = useKeysWelcome();
-  if (!enabled || !grade || !user) return null;
+  const { loading: gradeLoading } = useMyGrade();
+  const { quests, loading: questsLoading } = useMyQuests();
+  const actions = useKeysActions(enabled);
+  const space = useSpace();
+  const profile = useMyProfile(user?.id);
+  const sits = useRewardsSits(enabled ? user?.id : undefined, space);
+  // Lot CLE12d : les comptes d'équipe sont exclus du registre, la page le dit.
+  const team = useAdmin().isAdmin === true;
+  const qc = useQueryClient();
+  // La place est tenue pendant la lecture : le bloc arrive d'un coup, rien ne descend dessous.
+  if (!enabled || gradeLoading || questsLoading || profile.isLoading || sits.loading) {
+    return <div aria-busy="true" className="min-h-[560px] rounded-[22px] bg-[#FBF6EC] lg:min-h-[348px] lg:rounded-[28px]" data-testid="rewards-top-loading" />;
+  }
+  if (!grade || !user) {
+    return <LoadFailed what="Votre clé n'a pas pu être lue." onRetry={() => { void qc.invalidateQueries({ queryKey: ["keys-my-grade"] }); }} />;
+  }
   const level = Math.max(1, Math.min(6, grade.level || 1));
-  const { name, place } = gradeTitleParts(level, grade.commune);
   const first = formatFirstName(user.firstName);
-  const criteria = gradeCriteria(grade);
-  const because = welcome && startCardVisible(welcome) ? startBecause(welcome) : null;
-  const visibleGrade = level >= 2 && grade.show_grade;
-  // Lot CLE12 : au grade 1, la colonne de droite montre le premier geste confirmé à portée.
-  const firstPaths = level < 2 ? firstGesturePaths(activeRole === "owner" || grade.published ? "owner" : "sitter", !!grade.published) : [];
-  const chosen = cards.filter((c) => c.earned && c.shown).slice(0, 3);
-  const line = settings.showMenagerie ? menagerieLine : null;
-  const note = level < 2
-    ? "Votre grade s'affichera sur votre profil dès Visage connu."
-    : !grade.show_grade ? "Votre grade est masqué sur votre profil. Vous pouvez l'afficher dans vos réglages." : PROFILE_PREVIEW_NOTE;
+  const { review, liveSitId } = sits;
+  const step = rewardsStep({ grade, space, quests, actions, profile: profile.data, review, liveSitId, profileHref: `/gardiens/${user.id}` });
+  const k = level === 1 ? firstKey(grade, profile.data, space, review) : null;
   return (
-    <section
-      id="grade"
-      aria-labelledby="grade-objectif"
-      className="relative scroll-mt-24 overflow-hidden rounded-[22px] text-[#FAF8F5] lg:rounded-[28px]"
-      style={{ background: "linear-gradient(140deg, #1E4635 0%, #2C6D50 100%)" }}
-      data-testid="grade-card"
-    >
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: GRAIN }} />
-      <div className="relative grid items-center gap-7 px-5 py-6 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:px-11 lg:py-10">
-        <div className="flex min-w-0 flex-col gap-[18px]" data-tour="grade">
-          <div className="flex items-center gap-4">
-            <img
-              src={emblemSrc(level, 320)}
-              alt={`Votre clé : ${name}, ${gradeDef(level).key}`}
-              width={96}
-              height={96}
-              className="h-[78px] w-[78px] shrink-0 -rotate-[8deg] object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)] lg:h-24 lg:w-24"
-            />
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[13px] text-[#FAF8F5]/75">{first ? `${first}, votre grade` : "Votre grade"}</span>
-              <span className="font-heading text-[26px] font-semibold leading-[1.05] lg:text-[32px]" data-testid="grade-card-title">
-                {name}{place && <> <span className="font-normal italic text-[#FAF8F5]/85">{place}</span></>}
+    <section aria-labelledby="rewards-top-h" className="overflow-hidden rounded-[22px] bg-[#FBF6EC] lg:rounded-[28px]" data-testid="grade-card">
+      <div className="grid lg:grid-cols-[1.15fr_1fr]">
+        <div className="relative flex flex-col justify-center gap-5 px-[18px] py-6 text-[#FAF8F5] lg:gap-8 lg:p-10" style={{ background: "linear-gradient(140deg, #1E4635 0%, #2C6D50 100%)" }} data-tour="grade">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: GRAIN }} />
+          <div className="relative flex items-center gap-[18px]">
+            {level === 1
+              ? <img src={`/cles/cle-a-votre-nom-${k?.image ?? 1}-240.webp`} alt="Votre clé, encore sans votre nom" width={176} height={192} className="h-[127px] w-[116px] shrink-0 -rotate-6 object-contain lg:h-[192px] lg:w-[176px]" />
+              : <img src={emblemSrc(level, 320)} alt={`Votre clé : ${gradeDef(level).key}`} width={176} height={176} className="h-[116px] w-[116px] shrink-0 -rotate-6 object-contain lg:h-[176px] lg:w-[176px]" />}
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-[16px] text-[#FAF8F5]/90" data-testid="grade-card-rank">
+                {first ? `${first}, ` : ""}{level === 1 ? `${fmt(grade.points)} point${grade.points > 1 ? "s" : ""}` : "votre grade"}
               </span>
-              <span className="text-[13px] text-[#FAF8F5]/75" data-testid="grade-card-rank">{fmt(grade.points)} points</span>
+              <h2 id="rewards-top-h" className="m-0 font-heading text-[24px] font-semibold leading-[1.12] lg:text-[32px]" data-testid="grade-card-title">
+                {level === 1 ? firstKeyTitle(grade, review, actions) : gradeTitle(level, grade.commune)}
+              </h2>
             </div>
           </div>
-          <p id="grade-objectif" className="font-heading text-[21px] italic leading-snug lg:text-[26px]" data-testid="carnet-next-line">
-            {nextGradeLine(grade)}
-          </p>
-          {because && <p className="text-[14.5px] text-[#FAF8F5]/85" data-testid="carnet-start-line">{because}</p>}
-          {criteria.length > 0 && (
-            <ul className="m-0 flex list-none flex-col gap-[18px] p-0" data-testid="grade-criteria">
-              {criteria.map((c) => (
-                <li key={c.key} className="flex flex-col gap-2">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="text-[15px] font-semibold">{c.label}</span>
-                    <span className="font-heading text-xl font-semibold">
-                      {fmt(c.current)}<span className="text-[15px] font-normal text-[#FAF8F5]/60"> / {fmt(c.target)}</span>
-                    </span>
-                  </span>
-                  <span
-                    role="progressbar"
-                    aria-label={c.label}
-                    aria-valuemin={0}
-                    aria-valuemax={c.target}
-                    aria-valuenow={Math.min(c.current, c.target)}
-                    className="h-2 overflow-hidden rounded-full bg-[#FAF8F5]/15"
-                  >
-                    <span className="block h-full rounded-full bg-[#E3C27A]" style={{ width: `${Math.min(100, Math.max(4, Math.round((c.current / c.target) * 100)))}%` }} />
-                  </span>
-                  <span className="text-[13px] text-[#FAF8F5]/70">{c.rest}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {level < 2 && (
-            <p className="flex items-center gap-3 rounded-[14px] bg-[#FAF8F5]/10 px-3.5 py-3 text-[13.5px] leading-snug text-[#FAF8F5]/90" data-testid="first-grade-note">
-              <img src={emblemSrc(2, 48)} alt="" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />
-              {FIRST_GRADE_NOTE}
-            </p>
-          )}
+          <div className="relative">{k ? <KeySegments ribbon={k.ribbon} /> : <KeyGauges grade={grade} />}</div>
+          {level > 1 && !grade.show_grade && <p className="relative m-0 text-[16px] text-[#FAF8F5]/90">Votre grade est masqué sur votre profil. Vous pouvez l'afficher dans vos réglages.</p>}
         </div>
-
-        {level < 2 ? (
-          <div className="flex min-w-0 flex-col rounded-[18px] bg-[#FBF6EC] px-[18px] pb-1.5 pt-[18px] text-foreground" data-testid="first-gesture">
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em]" style={{ color: BROWN }}>{FIRST_GESTURE_EYEBROW}</p>
-            <h3 className="mb-3 mt-1 font-heading text-[20px] font-semibold leading-tight">{FIRST_GESTURE_TITLE}</h3>
-            <ul className="m-0 list-none p-0">
-              {firstPaths.map((p, i) => (
-                <li key={p.key} className="flex items-start gap-3 border-t border-[#EADFCD] py-3.5">
-                  <img src={cardImage(p.card)} alt="" width={52} height={52} loading="lazy" className="h-[52px] w-[52px] shrink-0 object-contain" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <strong className="text-[15px] leading-snug">{p.title}</strong>
-                    <span className="text-[13.5px] leading-snug text-[#524E47]">{p.text}</span>
-                    <Link
-                      to={p.href}
-                      onClick={() => trackEvent("keys_first_gesture_clicked", { source: CARNET_PATH, metadata: { key: p.key } })}
-                      className={`mt-1.5 inline-flex min-h-11 items-center self-start rounded-full border border-primary px-4 text-[14px] font-semibold no-underline ${i === 0 ? "bg-primary text-primary-foreground hover:bg-primary/90" : "text-primary hover:bg-primary/5"}`}
-                    >
-                      {p.cta}
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <Link to={FIRST_GESTURE_MORE.href} className="inline-flex min-h-11 items-center border-t border-[#EADFCD] text-[14px] font-semibold text-primary no-underline underline-offset-4 hover:underline">
-              {FIRST_GESTURE_MORE.label}
-            </Link>
-          </div>
-        ) : (
-        <figure className="m-0 flex min-w-0 flex-col gap-2.5" data-testid="profile-preview">
-          <figcaption className="text-[13px] text-[#FAF8F5]/75">{PROFILE_PREVIEW_CAPTION}</figcaption>
-          <div className="flex -rotate-1 flex-col gap-3 rounded-2xl bg-[#FAF8F5] p-4 text-foreground shadow-[0_14px_30px_rgba(0,0,0,0.25)]">
-            <div className="flex items-center gap-3.5">
-              <span className="relative h-[54px] w-[54px] shrink-0">
-                {user.avatarUrl ? (
-                  <img src={avatarImageUrl(user.avatarUrl, 108)} alt="" width={54} height={54} className="h-[54px] w-[54px] rounded-full object-cover" />
-                ) : (
-                  <span className="inline-flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#C9B394] text-[21px] font-semibold text-white">
-                    {(first || "V").charAt(0)}
-                  </span>
-                )}
-                {visibleGrade && <img src={emblemSrc(level, 48)} alt="" width={30} height={30} className="absolute -bottom-1.5 -right-2 h-[30px] w-[30px] object-contain" />}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-px">
-                <strong className="text-base font-semibold">{first || "Vous"}</strong>
-                {visibleGrade && (
-                  <span className="font-heading text-[14.5px] italic" style={{ color: BROWN }} data-testid="profile-preview-grade">{gradeTitle(level, grade.commune)}</span>
-                )}
-                {line && <span className="text-[12.5px] text-muted-foreground">{line}</span>}
-              </span>
-            </div>
-            {chosen.length > 0 && (
-              <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Cartes choisies">
-                {chosen.map((c) => (
-                  <li key={c.code} className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EADC] py-0.5 pl-1 pr-2.5 text-[12.5px]">
-                    <img src={cardImage(c.code)} alt="" width={22} height={22} className="h-[22px] w-[22px] object-contain" />
-                    {c.titre}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <p className="text-[13px] leading-relaxed text-[#FAF8F5]/75">{note}</p>
-          <div className="flex flex-wrap gap-x-5">
-            <a href="#cartes" className="inline-flex min-h-11 items-center text-[14px] font-semibold text-[#FAF8F5] underline decoration-[#FAF8F5]/40 underline-offset-4">Choisir mes trois cartes</a>
-            <Link to={`/gardiens/${user.id}`} className="inline-flex min-h-11 items-center text-[14px] font-semibold text-[#FAF8F5] underline decoration-[#FAF8F5]/40 underline-offset-4">Voir mon profil public</Link>
-          </div>
-        </figure>
-        )}
+        <NextStep step={step} />
       </div>
+      {team && <p className={cn("m-0 border-t border-[#EADFCD] px-[18px] py-3 text-[16px] lg:px-10", SOFT)} data-testid="team-preview-note">{TEAM_PREVIEW_NOTE}</p>}
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. Le trousseau : six clés, leurs points, leur condition            */
+/* Les six clés                                                        */
 /* ------------------------------------------------------------------ */
 
-const DROPS = [26, 44, 56, 56, 44, 26];
+/** Hauteur de la corde au-dessus de chaque clé (y = 24 + 196 t(1 - t), au centre des six colonnes). */
+const ROPE_Y = ["xl:pt-[39px]", "xl:pt-[60px]", "xl:pt-[71px]", "xl:pt-[71px]", "xl:pt-[60px]", "xl:pt-[39px]"];
 
-/** « 6 gestes confirmés », « 4 semaines actives », « 2 gardes notées », « 3 familles ». */
-function conditionShort(c: GradeCondition): string {
-  const n = c.target;
-  if (c.key === "facts") return `${n} ${n > 1 ? "gestes confirmés" : "geste confirmé"}`;
-  if (c.key === "weeks") return `${n} semaines actives`;
-  if (c.key === "gardes") return `dont ${n} ${n > 1 ? "gardes notées" : "garde notée"}`;
-  return `${n} familles de gestes`;
+/** « 6 gestes confirmés, dont 2 gardes notées ». */
+export function keyRuleLine(rule: GradeRule): string {
+  const parts = [`${rule.facts} ${rule.facts > 1 ? "gestes confirmés" : "geste confirmé"}`];
+  if (rule.weeks) parts.push(`${rule.weeks} semaines actives`);
+  if (rule.gardes) parts.push(`dont ${rule.gardes} ${rule.gardes > 1 ? "gardes notées" : "garde notée"}`);
+  if (rule.families) parts.push(rule.families >= 3 ? "dans les 3 familles de gestes" : `dans ${rule.families} familles de gestes`);
+  return parts.join(", ");
 }
 
-export function Trousseau() {
+export function SixKeys() {
   const { enabled, grade } = useCarnet();
   if (!enabled || !grade) return null;
   const level = Math.max(1, Math.min(6, grade.level || 1));
-  const track = gradeTrack();
   return (
-    <section id="trousseau" aria-labelledby="trousseau-h" className="scroll-mt-24 flex flex-col gap-3.5" data-testid="trousseau">
-      <SectionTitle id="trousseau-h" title="Le trousseau" sub={TROUSSEAU_SUB} />
-      {/* Lot CLE12 : au téléphone, les six clés en liste (le défilement en largeur cachait la clé du membre). */}
-      <ol aria-label={`Les six grades, vous êtes au grade ${level} sur 6`} className="m-0 list-none p-0 lg:hidden" data-testid="grade-ladder-list">
-        {track.map((t) => {
-          const reached = t.level <= level;
-          const current = t.level === level;
-          return (
-            <li
-              key={t.level}
-              aria-current={current ? "step" : undefined}
-              className={`flex items-center gap-3.5 py-3 ${current ? "rounded-[14px] bg-[#F6EFE6] px-3.5" : "border-t border-[#EADFCD]"}`}
-            >
-              <img src={emblemSrc(t.level, 96)} alt="" width={54} height={54} loading="lazy" className={`h-[54px] w-[54px] shrink-0 object-contain ${reached ? "" : "opacity-50 grayscale"}`} />
-              <div className="flex min-w-0 flex-1 flex-col gap-px">
-                <span className="flex items-center gap-2">
-                  <strong className="text-[15px]">{t.name}</strong>
-                  {current && <span className="rounded-full bg-foreground px-2.5 py-0.5 text-[11.5px] font-bold text-background">Vous</span>}
-                </span>
-                {t.rule
-                  ? gradeConditions(grade, t.rule).map((c) => (
-                    <span key={c.key} className={`text-[12.5px] leading-snug ${c.done ? "text-primary" : "text-[#524E47]"}`}>
-                      {c.done && <span aria-hidden="true">✓ </span>}
-                      {conditionShort(c)}
-                      <span className="sr-only">{c.done ? " : fait" : ` : ${c.current} sur ${c.target}`}</span>
-                    </span>
-                  ))
-                  : <span className="text-[12.5px] leading-snug text-[#524E47]">{t.extra}</span>}
-              </div>
-              <strong className="whitespace-nowrap font-heading text-[18px] font-semibold" style={{ color: BROWN }}>
-                {fmt(t.points)} {t.points > 1 ? "pts" : "pt"}
-              </strong>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="relative hidden lg:block">
-        <div className="relative">
-          <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-10 w-full">
-            <path d="M10 6 Q 500 52 990 6" stroke="#B79B76" strokeWidth="1.8" fill="none" />
-          </svg>
-          <ol aria-label={`Les six grades, vous êtes au grade ${level} sur 6`} className="relative m-0 grid list-none grid-cols-6 p-0" data-testid="grade-ladder">
-            {track.map((t, i) => {
-              const reached = t.level <= level;
-              const current = t.level === level;
-              return (
-                <li key={t.level} aria-current={current ? "step" : undefined} className="flex flex-col items-center gap-1.5 text-center">
-                  <span aria-hidden="true" className="w-[1.5px] bg-[#B79B76]" style={{ height: DROPS[i] }} />
-                  <span className="relative inline-flex">
-                    <img
-                      src={emblemSrc(t.level, 320)}
-                      alt=""
-                      width={92}
-                      height={92}
-                      className={`h-[72px] w-[72px] object-contain lg:h-[92px] lg:w-[92px] ${reached ? "" : "opacity-45 grayscale"} ${current ? "scale-110" : ""}`}
-                    />
-                    {current && (
-                      <span className="absolute -right-4 -top-1.5 rounded-full bg-foreground px-2.5 py-0.5 text-[11.5px] font-bold text-background">Vous</span>
-                    )}
+    <section id="trousseau" aria-labelledby="six-cles-h" className="flex scroll-mt-24 flex-col gap-5 xl:gap-3" data-testid="six-cles">
+      <SectionTitle id="six-cles-h" title="Les six clés" />
+      <div className="relative">
+        <svg aria-hidden="true" height="76" viewBox="0 0 1000 76" preserveAspectRatio="none" className="absolute inset-x-0 top-0 hidden h-[76px] w-full xl:block">
+          <path d="M4 24 Q 500 122 996 24" stroke="#C9AE88" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        </svg>
+        <ol aria-label={`Les six clés, vous avez la clé ${level} sur 6`} className="relative m-0 flex list-none flex-col p-0 xl:grid xl:grid-cols-6 xl:gap-x-3.5" data-testid="six-cles-list">
+          {gradeTrack().map((t, i) => {
+            const current = t.level === level;
+            const next = t.level === level + 1;
+            return (
+              <li key={t.level} aria-current={current ? "step" : undefined} className={cn("relative flex items-start gap-4 pb-6 last:pb-0 xl:flex-col xl:items-center xl:gap-1.5 xl:pb-0 xl:text-center", ROPE_Y[i])}>
+                {i < 5 && <span aria-hidden="true" className="absolute bottom-0 left-[33px] top-[68px] w-0.5 bg-[#C9AE88] xl:hidden" />}
+                <span aria-hidden="true" className="hidden h-5 w-0.5 bg-[#C9AE88] xl:-mb-1.5 xl:block" />
+                <img src={emblemSrc(t.level, 320)} alt="" width={116} height={116} loading="lazy"
+                  className={cn("h-[68px] w-[68px] shrink-0 object-contain", t.level <= level + 1 ? "xl:h-[116px] xl:w-[116px]" : "opacity-70 saturate-[.45] xl:h-[100px] xl:w-[100px]")} />
+                <div className="flex min-h-[68px] min-w-0 flex-col justify-center gap-0.5">
+                  <strong className="font-heading text-[19px] font-semibold leading-tight text-foreground">{gradeTitle(t.level, grade.commune)}</strong>
+                  <span className={cn("text-[16px] leading-snug", SOFT)}>
+                    {t.rule ? <>{fmt(t.points)} points<span className="xl:hidden">, </span><span className="xl:block">{keyRuleLine(t.rule)}</span></> : "À l'inscription"}
                   </span>
-                  <strong className={`text-[13.5px] leading-tight lg:text-[15px] ${reached ? "text-foreground" : "text-[#524E47]"}`}>{t.name}</strong>
-                  <span className="font-heading text-[17px] font-semibold lg:text-[19px]" style={{ color: reached ? BROWN : "#8C857A" }}>
-                    {fmt(t.points)} {t.points > 1 ? "pts" : "pt"}
-                  </span>
-                  {/* Lot CLE11 : conditions obligatoires de chaque clé, cochées quand elles sont remplies. */}
-                  {t.rule ? (
-                    <ul className="m-0 list-none space-y-0.5 p-0 text-[12px] leading-snug lg:text-[12.5px]" data-testid={`trousseau-conditions-${t.level}`}>
-                      {gradeConditions(grade, t.rule).map((c) => (
-                        <li key={c.key} className={c.done ? "text-primary" : "text-muted-foreground"}>
-                          <span aria-hidden="true">{c.done ? "✓ " : "· "}</span>
-                          {conditionShort(c)}
-                          <span className="sr-only">{c.done ? " : fait" : ` : ${c.current} sur ${c.target}`}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <span className="min-h-[18px] px-1 text-[12px] leading-snug text-muted-foreground lg:text-[12.5px]">{t.extra}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                  {current && <span className="text-[16px] font-semibold text-primary">Vous êtes ici</span>}
+                  {next && <span className={cn("text-[16px] font-semibold", DEEP_BROWN)}>Votre prochaine clé</span>}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
-      <p className="max-w-[820px] text-[14px] leading-relaxed text-[#524E47]">
-        {GRADE_RULE}{" "}
-        <Link to={GRADES_PAGE_PATH} className="inline-block py-3 font-semibold text-primary underline-offset-4 hover:underline lg:py-0">Tout savoir sur les grades</Link>
-      </p>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Ce qui rapporte des points                                       */
+/* Les lignes qui s'ouvrent                                            */
 /* ------------------------------------------------------------------ */
+
+/** Une ligne qui dit ce qu'elle contient. Fermée, son contenu n'est pas monté. L'adresse #id l'ouvre. */
+export function RewardRow({ id, title, sub, children }: { id: string; title: string; sub?: string | null; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (window.location.hash !== `#${id}`) return;
+    setOpen(true);
+    document.getElementById(id)?.scrollIntoView();
+  }, [id]);
+  return (
+    <li id={id} className="scroll-mt-24 border-t border-[#E4D9C8]" data-testid={`rewards-row-${id}`}>
+      <button type="button" aria-expanded={open} className="flex min-h-[68px] w-full items-center justify-between gap-3 py-2.5 text-left"
+        onClick={() => { if (!open) trackEvent("keys_rewards_row_opened", { metadata: { row: id } }); setOpen(!open); }}>
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-heading text-[19px] font-semibold leading-tight text-foreground">{title}</span>
+          {sub && <span className={cn("text-[16px] leading-snug", SOFT)}>{sub}</span>}
+        </span>
+        <ChevronDown className={cn("h-5 w-5 shrink-0 text-primary transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden="true" />
+      </button>
+      {open && <div className="flex flex-col gap-4 pb-7 pt-1">{children}</div>}
+    </li>
+  );
+}
+
+/** Le défi du coin, une fois qu'un premier geste l'a lancé. */
+export function CoinDetails({ coin }: { coin: MyCoin }) {
+  return (
+    <>
+      <SeasonCircles target={coin.season_target} done={coin.season_done} size={26} />
+      <p className="m-0 text-[16px] leading-relaxed text-[#3D3A33]">{coinBonusLine(coin)}</p>
+      <Link to={COIN_ACTION.href} className={cn(LINK, "self-start")}>{COIN_ACTION.label}</Link>
+    </>
+  );
+}
 
 export function BaremeList({ actions }: { actions?: ReadonlyArray<KeysActionRow> | null }) {
   return (
-    <div className="gap-11 lg:columns-3" data-testid="carnet-bareme">
+    <div className="gap-10 md:columns-2" data-testid="carnet-bareme">
       {mergeBareme(actions).map((f) => (
-        <div key={f.title} className="mb-[22px] break-inside-avoid">
-          <h3 className="mb-1 text-[12.5px] font-bold uppercase tracking-[0.12em] text-primary">{f.title}</h3>
+        <div key={f.title} className="mb-6 break-inside-avoid">
+          <h3 className="mb-1 font-heading text-[18px] font-semibold text-foreground">{f.title}</h3>
           <ul className="m-0 list-none p-0">
             {f.rows.map((r) => (
               <li key={r.code} className="flex items-baseline gap-2 py-1.5">
-                <span className="text-[15px] leading-snug text-foreground">
+                <span className="text-[16px] leading-snug text-foreground">
                   {r.label}
-                  {r.cap && <span className="block text-[12.5px] text-muted-foreground">{r.cap}</span>}
+                  {r.cap && <span className={cn("block", SOFT)}>{r.cap}</span>}
                 </span>
                 <span aria-hidden="true" className="min-w-4 flex-1 -translate-y-1 border-b-[1.5px] border-dotted border-[#D6C5AC]" />
-                <strong className="font-heading text-lg font-semibold" style={{ color: BROWN }}>+{r.points}</strong>
+                <strong className={cn("font-heading text-[18px] font-semibold", DEEP_BROWN)}>+{r.points}</strong>
               </li>
             ))}
           </ul>
@@ -422,179 +296,46 @@ export function BaremeList({ actions }: { actions?: ReadonlyArray<KeysActionRow>
   );
 }
 
-function QuestLine({ quest }: { quest: MemberQuest }) {
-  const done = quest.status === "done";
-  const href = done ? null : questHref(quest);
-  const why = questWhy(quest);
+/** Le guide des points : le barème suit keys_actions, lu à l'ouverture de la ligne. */
+export function PointsGuide() {
+  const actions = useKeysActions(true);
   return (
-    <li className="grid grid-cols-1 gap-x-5 gap-y-2.5 border-b border-[#EADFCD] py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" data-testid={`carnet-quest-${quest.code}`} data-status={quest.status}>
-      <div className="min-w-0">
-        <p className={`text-[15.5px] font-semibold leading-snug ${done ? "text-muted-foreground line-through" : "text-foreground"}`}>
-          {quest.title}
-          {done && <span className="sr-only"> : faite</span>}
-        </p>
-        {why && !done && <p className="mt-0.5 text-[13.5px] leading-snug text-[#524E47]">{why}</p>}
-      </div>
-      <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-1.5">
-      <strong className="whitespace-nowrap font-heading text-[17px] font-semibold" style={{ color: BROWN }}>+{quest.points} points</strong>
-      {href ? (
-        <Link
-          to={href}
-          onClick={() => trackEvent("keys_quest_clicked", { source: CARNET_PATH, metadata: { code: quest.code, rank: quest.rank } })}
-          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-primary px-4 text-[14px] font-semibold text-primary no-underline hover:bg-primary/5"
-        >
-          {quest.cta_label}
-        </Link>
-      ) : (
-        <span className="inline-flex min-h-11 items-center text-[14px] font-semibold text-primary">C'est fait</span>
-      )}
-      </div>
-    </li>
-  );
-}
-
-/** Les idées de la semaine et le bonus du coin, côte à côte. */
-type WeekCoin = NonNullable<ReturnType<typeof useMyCoin>>;
-
-export function WeekAndBonus({ list, coin, extra }: { list: MemberQuest[]; coin: WeekCoin | null | undefined; extra?: React.ReactNode }) {
-  if (list.length === 0 && !coin && !extra) return null;
-  return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1.2fr_1fr] lg:gap-8">
-      {list.length > 0 && (
-        <section id="semaine" aria-labelledby="semaine-h" className="scroll-mt-24 flex flex-col gap-1" data-testid="carnet-week">
-          <h3 id="semaine-h" className="font-heading text-[21px] font-semibold text-foreground">
-            {list.length > 1 ? `${list.length} gestes de la semaine` : "Un geste de la semaine"}
-          </h3>
-          <p className="mb-1 text-[14px] text-[#524E47]">{WEEK_SUB}</p>
-          <ul className="m-0 list-none p-0">{list.map((q) => <QuestLine key={q.id} quest={q} />)}</ul>
-        </section>
-      )}
-      {(coin || extra) && (
-      <div className="flex flex-col gap-4">
-      {coin && (
-        <section id="coin" aria-labelledby="coin-h" className="relative scroll-mt-24 flex flex-col gap-2.5 overflow-hidden rounded-[18px] bg-[#F1E6D4] p-[22px]" data-testid="carnet-coin">
-          <img src={cardImage("trois_clochers")} alt="" width={120} height={120} loading="lazy" className="pointer-events-none absolute -bottom-2.5 -right-3.5 w-[120px] opacity-50" />
-          <h3 id="coin-h" className="relative font-heading text-[21px] font-semibold text-foreground">{coinChallengeTitle(coin)}</h3>
-          <p className="relative max-w-[320px] text-[14.5px] leading-relaxed text-[#3D3A33]">{coinBonusLine(coin)}</p>
-          <div className="relative flex flex-wrap items-center gap-2">
-            <SeasonCircles target={coin.season_target} done={coin.season_done} size={24} />
-            <span className="text-[13.5px] font-semibold text-foreground">{coin.season_done} {coin.season_done > 1 ? "gestes faits" : "geste fait"} sur {coin.season_target}</span>
-          </div>
-          <Link to={COIN_ACTION.href} className="relative inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-primary underline-offset-4 hover:underline">
-            {COIN_ACTION.label}
-          </Link>
-        </section>
-      )}
-      {extra}
-      </div>
-      )}
-    </div>
+    <>
+      <p className="m-0 text-[16px] leading-relaxed text-[#3D3A33]">{GRADE_RULE}</p>
+      <BaremeList actions={actions} />
+      <Link to={GRADES_PAGE_PATH} className={cn(LINK, "self-start")}>Tout savoir sur les grades</Link>
+    </>
   );
 }
 
 /**
- * Lot CLE12 : l'avis Google, un geste libre hors du jeu (aucun point, décision
- * du 08/12/2026). La ligne se range après le clic, et le pop-up d'invitation
- * est noté comme fait pour ce membre.
+ * Lot CLE12 : l'avis Google, un geste libre hors du jeu (aucun point, décision du 08/12/2026). La phrase
+ * se range après le clic, et le pop-up d'invitation est noté comme fait pour ce membre.
  */
-export function GoogleReviewLine({ onDone }: { onDone: () => void }) {
+export function GoogleReviewLine() {
   const { user } = useAuth();
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    try { setShown(window.localStorage.getItem(GOOGLE_LINE_DONE_KEY) !== "1"); } catch { setShown(true); }
+  }, []);
   const click = () => {
     trackEvent("keys_google_review_clicked", { source: CARNET_PATH });
-    try { window.localStorage.setItem(GOOGLE_LINE_DONE_KEY, "1"); } catch { /* stockage fermé : la ligne reste */ }
+    try { window.localStorage.setItem(GOOGLE_LINE_DONE_KEY, "1"); } catch { /* stockage fermé : la phrase reste */ }
     if (user?.id) {
-      const now = new Date().toISOString();
       void supabase
         .from("google_review_prompts" as never)
-        .upsert({ user_id: user.id, action: "review", acted_at: now } as never, { onConflict: "user_id" })
+        .upsert({ user_id: user.id, action: "review", acted_at: new Date().toISOString() } as never, { onConflict: "user_id" })
         .then(() => undefined, () => undefined);
     }
     openGoogleReview("rewards");
-    onDone();
+    setShown(false);
   };
+  if (!shown) return null;
   return (
-    <section aria-labelledby="google-line-h" className="flex flex-col gap-2 rounded-[18px] border border-[#EADFCD] bg-[#FFFDF9] px-5 py-[18px]" data-testid="google-line">
-      <p className="flex items-center justify-between gap-2.5">
-        <strong id="google-line-h" className="font-heading text-[19px] font-semibold text-foreground">{GOOGLE_LINE.title}</strong>
-        <span className="shrink-0 rounded-full bg-[#F1E6D4] px-2.5 py-0.5 text-[12px] font-semibold" style={{ color: BROWN }}>{GOOGLE_LINE.tag}</span>
-      </p>
-      <p className="text-[14.5px] leading-relaxed text-[#3D3A33]">{GOOGLE_LINE.text}</p>
-      <button
-        type="button"
-        onClick={click}
-        className="inline-flex min-h-11 items-center self-start rounded-full border border-primary px-[18px] text-[14px] font-semibold text-primary hover:bg-primary/5"
-        data-testid="google-line-cta"
-      >
-        {GOOGLE_LINE.cta}
-      </button>
-    </section>
+    <p className={cn("m-0 text-[16px] leading-relaxed", SOFT)} data-testid="google-line">
+      {GOOGLE_LINE.text}{" "}
+      <button type="button" onClick={click} className="-my-2.5 min-h-11 font-semibold text-primary underline underline-offset-4" data-testid="google-line-cta">{GOOGLE_LINE.cta}</button>
+    </p>
   );
 }
 
-/** Cette semaine : les gestes proposés, le défi collectif, l'avis Google. Rien à montrer : pas de titre seul. */
-export function WeekSection() {
-  const { quests, loading } = useMyQuests();
-  const coin = useMyCoin();
-  // Lot de nuit (17/12/2026) : tant que les gestes se lisent, la section tient
-  // déjà sa place (hauteur réservée) : sans cela, tout ce qui est dessous
-  // descendait d'un coup à l'arrivée des gestes (CLS de /recompenses à 1,02).
-  // Les tests ne passent pas ce drapeau : le rendu d'avant reste identique.
-  // Lot CLE12d : les comptes d'équipe sont exclus du registre, la page le dit.
-  const team = useAdmin().isAdmin === true;
-  const [googleDone, setGoogleDone] = useState(false);
-  useEffect(() => {
-    try { if (window.localStorage.getItem(GOOGLE_LINE_DONE_KEY) === "1") setGoogleDone(true); } catch { /* stockage fermé */ }
-  }, []);
-  const list = quests && hasQuests(quests) ? sortedQuests(quests.quests) : [];
-  if (loading && !quests) {
-    return (
-      <section id="gagner" aria-labelledby="gagner-h" aria-busy="true" className="scroll-mt-24 flex min-h-[300px] flex-col gap-[18px]" data-testid="rewards-week-loading">
-        <SectionTitle id="gagner-h" title="Cette semaine" />
-      </section>
-    );
-  }
-  if (list.length === 0 && !coin && googleDone) return null;
-  return (
-    <section id="gagner" aria-labelledby="gagner-h" className="scroll-mt-24 flex flex-col gap-[18px]" data-testid="rewards-week">
-      <SectionTitle id="gagner-h" title="Cette semaine" />
-      {team && list.length > 0 && <p className="-mt-2 text-[13px] text-muted-foreground" data-testid="team-preview-note">{TEAM_PREVIEW_NOTE}</p>}
-      <WeekAndBonus list={list} coin={coin} extra={googleDone ? null : <GoogleReviewLine onDone={() => setGoogleDone(true)} />} />
-    </section>
-  );
-}
-
-/** Lot CLE12 : le bloc « Récompenses en préparation » du cadrage du 08/12. */
-export function RewardsSoon() {
-  return (
-    <section aria-labelledby="soon-h" className="flex flex-col gap-1.5 rounded-[18px] bg-[#1E4635] px-[22px] py-5 text-[#FAF8F5]" data-testid="rewards-soon">
-      <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#E3C27A]">{SOON.eyebrow}</p>
-      <h2 id="soon-h" className="font-heading text-[20px] font-semibold">{SOON.title}</h2>
-      <p className="text-[14.5px] leading-relaxed text-[#FAF8F5]/85">{SOON.text}</p>
-    </section>
-  );
-}
-
-/** Le guide des points : le barème complet, replié (retour du 12/12 : « un espace de manuel »). */
-export function PointsGuide() {
-  // Lot CLE12d : le barème suit keys_actions, lu à la première ouverture du guide.
-  const [opened, setOpened] = useState(false);
-  const actions = useKeysActions(opened);
-  return (
-    <details id="guide-points" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setOpened(true); }} className="group scroll-mt-24 rounded-[18px] border border-[#EADFCD] bg-[#FFFDF9]" data-testid="rewards-points">
-      <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 lg:px-7">
-        <span className="flex flex-col">
-          <span className="font-heading text-[20px] font-semibold text-foreground">Le guide des points</span>
-          <span className="text-[13.5px] text-[#524E47]">Ce que rapporte chaque geste, et ses limites.</span>
-        </span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-primary transition-transform group-open:rotate-180">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </summary>
-      <div className="px-5 pb-4 pt-2 lg:px-7">
-        <BaremeList actions={actions} />
-      </div>
-    </details>
-  );
-}
-
-export { SectionTitle, GOLD };
