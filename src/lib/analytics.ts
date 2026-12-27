@@ -3,6 +3,7 @@
  * Tous les événements sont insérés dans `analytics_events` sans bloquer l'UI.
  * Échec silencieux (RLS, réseau, etc.), jamais d'exception remontée.
  */
+import { maskPrivateMetadata } from "@/lib/urlPrivacy";
 import { supabase } from "@/integrations/supabase/client";
 import { getDeviceContext } from "@/lib/deviceContext";
 import { getSafeLocalStorage, getSafeSessionStorage } from "@/lib/storageFallback";
@@ -658,7 +659,8 @@ const VISIT_KEY = "g_visit";
 /** Remise à zéro pour les tests. */
 export function __resetVisitIdForTests(): void { memoryVisitId = null; }
 
-function withDeviceContext(metadata?: Record<string, any>): Record<string, any> | null {
+function withDeviceContext(raw?: Record<string, any>): Record<string, any> | null {
+  const metadata = maskPrivateMetadata(raw);
   const device = getDeviceContext();
   const visit = getVisitId();
   if (!device && !visit) return metadata ?? null;
