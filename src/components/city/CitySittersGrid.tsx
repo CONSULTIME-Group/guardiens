@@ -10,6 +10,7 @@ import { postalMatchesDepartment } from "@/lib/postalDepartment";
 import { publicFirstName } from "@/lib/displayName";
 import { pickNearbySitters, buildCityIlikeOrFilter } from "@/lib/cityProximity";
 import { cityAt, cityOf } from "@/lib/cityGrammar";
+import { tidyCity } from "../../../supabase/functions/_shared/bro1-copy.ts";
 import { useAuth } from "@/contexts/AuthContext";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import aquarelleBonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
@@ -278,7 +279,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
                 {displayName}
               </p>
               <p className="text-xs text-muted-foreground truncate w-full">
-                {s.city}
+                {tidyCity(s.city)}
               </p>
               {isNearby && (
                 <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground/80">
@@ -291,6 +292,23 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
         </div>
       )}
 
+      {/* Lot VIL4 : sur le gabarit v2, un lien à la place du bandeau (ses deux boutons débordaient au téléphone). */}
+      {v2 ? (
+        <p className="flex flex-col items-center gap-x-8 md:flex-row">
+          <Link
+            to={hasAny ? `/recherche-gardiens?ville=${encodeURIComponent(city)}` : "/inscription?role=sitter"}
+            className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+          >
+            {hasAny ? `Voir tous les gardiens autour ${cityOf(city)}` : `Devenir gardien ${cityAt(city)}`}
+          </Link>
+          {/* Lot PUB4 : après les gardiens, le propriétaire garde un chemin direct vers la publication. */}
+          {hasAny && (
+            <Link to={ownerPublishHref(!user, "ville")} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
+              Faire garder ma maison
+            </Link>
+          )}
+        </p>
+      ) : (
       <Card className="bg-primary/5 border-primary/20">
         <CardContent className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -306,11 +324,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:shrink-0">
             {hasAny && (
               <Link
-                to={
-                  v2
-                    ? `/recherche-gardiens?ville=${encodeURIComponent(city)}`
-                    : citySlug ? `/search?ville=${citySlug}` : "/search"
-                }
+                to={citySlug ? `/search?ville=${citySlug}` : "/search"}
               >
                 <Button variant="outline" size="sm" className="min-h-11 w-full gap-2">
                   Voir tous les gardiens
@@ -327,6 +341,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
           </div>
         </CardContent>
       </Card>
+      )}
     </section>
   );
 };

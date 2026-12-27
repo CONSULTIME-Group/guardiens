@@ -112,6 +112,7 @@ export type EventType =
   | "push_test_result"
   | "page_view"
   | "web_vital"                               // Lot P2b : LCP, INP, CLS, FCP, TTFB, plus longue tâche
+  | "city_other_way_clicked"                  // Lot VIL4 : « Vous venez pour autre chose ? » (city, way: garder|aide|sortie)
   | "city_page_viewed"                        // Vue page ville SEO (slug, residents, proximite)
   | "signup_started"
   | "signup_role_selected"

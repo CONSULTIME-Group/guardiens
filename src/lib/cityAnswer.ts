@@ -66,6 +66,24 @@ export function cityWishes(a: CityAnswer, sits: { open: number; nearestKm: numbe
   ];
 }
 
+export type OtherWayKey = "garder" | "aide" | "sortie";
+/** Au delà, la distance de la garde la plus proche n'aide plus. */
+const FAR_KM = 200;
+/** Sur une page ville, un compte plus petit décourage : la phrase sans nombre reste. */
+const WAY_MIN = 5;
+
+/** Lot VIL4 : lignes de « Vous venez pour autre chose ? » sur les pages villes. Sans nombre tant que rien n'est lu. */
+export function otherWayTexts(a: CityAnswer | null, sits: { open: number; nearestKm: number | null }): Record<OtherWayKey, string> {
+  const told = a !== null && a.members >= MIN_MEMBERS;
+  const [first, second] = told ? a.interests : [];
+  const near = sits.nearestKm === null || sits.nearestKm > FAR_KM ? "en France et ailleurs" : sits.nearestKm < 1 ? "dont une tout près" : `la plus proche est à ${sits.nearestKm} km`;
+  return {
+    garder: sits.open >= MIN_COUNT ? `${sits.open} maisons cherchent un gardien, ${near}.` : "Voir les annonces ouvertes, en France et ailleurs.",
+    aide: told && a.helpers >= WAY_MIN ? `${a.helpers} personnes en proposent à moins de ${a.radius} km.` : "Arroser les plantes, faire des courses, réparer.",
+    sortie: first && first.count >= WAY_MIN ? `${first.count} personnes aiment ${first.label}${second ? `, ${second.count} ${second.label}` : ""}.` : "Une balade, un marché, une partie de cartes.",
+  };
+}
+
 type Rpc = (fn: string, args: Record<string, number>) => Promise<{ data: unknown; error: unknown }>;
 interface Neighbour { id: string; role: string | null; available_for_help: boolean | null; latitude_approx: number; longitude_approx: number }
 
