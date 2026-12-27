@@ -75,9 +75,13 @@ describe("VILLE1 · le bouton suit l'envie", () => {
     expect(cta()).toHaveTextContent("Rejoindre les 147 membres");
   });
 
-  it("dit le nombre de maisons de la vitrine et la distance de la plus proche", () => {
+  it("lot VILLE2 : la garde la plus proche d'abord, le total dit comme un total", () => {
     show();
-    expect(screen.getByRole("button", { name: /2 maisons cherchent un gardien.*La plus proche est à 14 km/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Une maison à garder à 14 km.*2 gardes ouvertes en tout/ })).toBeInTheDocument();
+    const line = (nearestKm: number | null, a = lyon) => cityWishes(a, { open: 19, nearestKm }).find((w) => w.key === "garder");
+    expect(line(0)).toMatchObject({ title: "Une maison à garder tout près", text: "19 gardes ouvertes en tout." });
+    for (const far of [31, 116, null]) expect(line(far)).toMatchObject({ title: "19 gardes ouvertes en tout", text: "En France et ailleurs." });
+    expect(line(85, { ...lyon, city: "Rodez", radius: 100 })?.title).toBe("Une maison à garder à 85 km");
   });
 
   it("faire garder sa maison choisit le rôle propriétaire, un membre va droit au formulaire", () => {
