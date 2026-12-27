@@ -21,11 +21,11 @@ assert.equal(sql, readFileSync('drizzle/migrations/0274_avis2_deux_voix.sql', 'u
 await db.exec(sql); await db.exec(sql);
 const lire = async () => (await db.query('SELECT * FROM home_review_pairs_public()')).rows;
 assert.deepEqual(await lire(), [], 'liste vide au départ');
-await db.query(`INSERT INTO home_review_pairs(owner_review_id,sitter_review_id,animals,owner_excerpt,owner_label,sitter_excerpt,sitter_label)
-  VALUES ($1,$2,'Gribouille','Première garde. Tout était parfait.','qui a confié sa maison','Un chien adorable.','qui a gardé la maison')`, [OA, GB]);
+await db.query(`INSERT INTO home_review_pairs(owner_review_id,sitter_review_id,place,owner_excerpt,owner_label,sitter_excerpt,sitter_label)
+  VALUES ($1,$2,'En Occitanie','Première garde. Tout était parfait.','qui a confié sa maison','Un chien adorable.','qui a gardé la maison')`, [OA, GB]);
 const [row] = await lire();
-assert.deepEqual([row.days, row.season, row.season_year, row.owner_name, row.sitter_name, row.city], [39, 'automne', 2026, 'Anne', 'Paul', 'Lyon']);
-assert.doesNotMatch(JSON.stringify(row), /2026-1|10000000-/, 'ni date exacte ni identifiant');
+assert.deepEqual([row.days, row.season, row.season_year, row.place], [39, 'automne', 2026, 'En Occitanie']);
+assert.doesNotMatch(JSON.stringify(row), /2026-1|10000000-|Anne|Paul|Lyon/, 'ni date exacte, ni identifiant, ni prénom, ni commune');
 
 // Chaque raison de disparaître, puis retour à l'état de départ.
 for (const [quoi, change, retour] of [
@@ -44,9 +44,9 @@ for (const [quoi, change, retour] of [
 await db.exec('SET ROLE anon'); assert.equal((await lire()).length, 1);
 await assert.rejects(db.query('SELECT * FROM home_review_pairs'), /permission denied/);
 await db.exec('RESET ROLE; SET ROLE authenticated');
-await assert.rejects(db.query("UPDATE home_review_pairs SET animals='x'"), /permission denied/);
+await assert.rejects(db.query("UPDATE home_review_pairs SET place='x'"), /permission denied/);
 await db.exec('RESET ROLE');
 await db.exec(`DELETE FROM reviews WHERE id='${GB}'`);
 assert.equal((await db.query('SELECT count(*)::int n FROM home_review_pairs')).rows[0].n, 0, 'un avis supprimé retire la garde');
 await db.close();
-console.log('AVIS2 : deux voix exactes, sans date ni identifiant, liste fermée au navigateur.');
+console.log('AVIS2 : deux voix exactes, forme anonyme, liste fermée au navigateur.');

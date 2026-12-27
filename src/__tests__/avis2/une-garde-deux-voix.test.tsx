@@ -8,12 +8,12 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 vi.mock("@/lib/analytics", () => ({ trackEvent }));
 
 import { LivedItSection } from "@/components/landing/LivedItSection";
-import { roundedStay, stayWhen, type HomeReviewPair } from "@/lib/homeReviewPairs";
+import { roundedStay, stayWhere, type HomeReviewPair } from "@/lib/homeReviewPairs";
 
 const pair = (n: number): HomeReviewPair => ({
-  animals: `Animal ${n}`, city: "saint vulbas", days: 39, season: "automne", season_year: 2026,
-  owner_name: "ANNE", owner_text: `Confiance ${n}.`, owner_label: "qui a confié sa maison",
-  sitter_name: "paul", sitter_text: `Bonheur ${n}.`, sitter_label: "qui a gardé la maison",
+  place: "En Occitanie", days: 14 * n, season: "automne", season_year: 2026,
+  owner_text: `Confiance ${n}.`, owner_label: "La propriétaire",
+  sitter_text: `elle me suivait partout ${n}.`, sitter_label: "Le gardien",
 });
 const recent = Array.from({ length: 6 }, (_, i) => ({ proof_type: "avis", happened_at: `2026-12-0${i + 1}`, proof_text: `Avis récent ${i + 1}.`, first_name: "Léa", city: "Lyon" }));
 const mount = (pairs: { data: unknown; error: unknown }) => {
@@ -24,18 +24,19 @@ const mount = (pairs: { data: unknown; error: unknown }) => {
 describe("avis de l'accueil à deux voix (lot AVIS2)", () => {
   beforeEach(() => { trackEvent.mockClear(); });
 
-  it("chaque garde montre les deux avis, la commune et la saison", async () => {
+  it("chaque garde montre la durée, la région et les deux avis", async () => {
     mount({ data: [pair(1), pair(2), pair(3)], error: null });
     const group = await screen.findByRole("group", { name: "3 gardes racontées par les membres" });
     const cards = within(group).getAllByRole("article");
+    const titles = ["Deux semaines", "Quatre semaines", "Six semaines"];
     expect(cards).toHaveLength(3);
     cards.forEach((card, i) => {
-      expect(within(card).getByRole("heading", { level: 3 })).toHaveTextContent(`Animal ${i + 1}`);
-      expect(card.textContent).toContain("Saint Vulbas, plus de cinq semaines à l'automne 2026");
+      expect(within(card).getByRole("heading", { level: 3 })).toHaveTextContent(titles[i]);
+      expect(card.textContent).toContain("En Occitanie, à l'automne 2026");
       expect(card.textContent).toContain(`Confiance ${i + 1}.`);
-      expect(card.textContent).toContain(`Bonheur ${i + 1}.`);
-      expect(card.textContent).toContain("Anne, qui a confié sa maison");
-      expect(card.textContent).toContain("Paul, qui a gardé la maison");
+      expect(card.textContent).toContain("La propriétaire");
+      expect(card.textContent).toContain(`(…) elle me suivait partout ${i + 1}.`);
+      expect(card.textContent).toContain("Le gardien");
     });
     expect(screen.queryByText(/Avis récent/)).toBeNull();
     for (const img of document.querySelectorAll("img")) expect(img.getAttribute("src")).toContain("accueil-rencontre");
@@ -63,7 +64,7 @@ describe("avis de l'accueil à deux voix (lot AVIS2)", () => {
       "un jour", "onze jours", "plus de dix jours", "deux semaines", "deux semaines", "deux semaines",
       "plus de deux semaines", "plus de cinq semaines", "six semaines", "plus de 14 semaines",
     ]);
-    expect(stayWhen({ days: 11, season: "ete", season_year: 2026 })).toBe("onze jours à l'été 2026");
-    expect(stayWhen({ days: 14, season: "printemps", season_year: 2027 })).toBe("deux semaines au printemps 2027");
+    expect(stayWhere({ place: "En Bretagne", season: "ete", season_year: 2026 })).toBe("En Bretagne, à l'été 2026");
+    expect(stayWhere({ place: "En Corse", season: "printemps", season_year: 2027 })).toBe("En Corse, au printemps 2027");
   });
 });

@@ -1,16 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
 
-/** Lot AVIS2 (27/12/2026) : une garde de l'accueil, racontée par les deux personnes. */
+/** Lot AVIS2 (27/12/2026) : une garde de l'accueil, racontée par les deux personnes, sous une forme anonyme. */
 export interface HomeReviewPair {
-  animals: string;
-  city: string;
+  /** « En Occitanie » : la région, jamais la commune. */
+  place: string;
   days: number;
   season: "hiver" | "printemps" | "ete" | "automne";
   season_year: number;
-  owner_name: string;
   owner_text: string;
   owner_label: string;
-  sitter_name: string;
   sitter_text: string;
   sitter_label: string;
 }
@@ -43,6 +41,14 @@ export function roundedStay(days: number): string {
 
 const SEASONS = { hiver: "à l'hiver", printemps: "au printemps", ete: "à l'été", automne: "à l'automne" } as const;
 
-/** La période dit la saison, jamais une date exacte. */
-export const stayWhen = (pair: Pick<HomeReviewPair, "days" | "season" | "season_year">) =>
-  `${roundedStay(pair.days)} ${SEASONS[pair.season]} ${pair.season_year}`;
+/** « En Occitanie, à l'automne 2026 » : la saison, jamais une date exacte. */
+export const stayWhere = (pair: Pick<HomeReviewPair, "place" | "season" | "season_year">) =>
+  `${pair.place}, ${SEASONS[pair.season]} ${pair.season_year}`;
+
+export const stayTitle = (days: number) => {
+  const text = roundedStay(days);
+  return text.charAt(0).toLocaleUpperCase("fr") + text.slice(1);
+};
+
+/** Un extrait pris en cours de phrase le dit. */
+export const shownExcerpt = (text: string) => (/^\p{Ll}/u.test(text) ? `(…) ${text}` : text);
