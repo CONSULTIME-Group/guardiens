@@ -3969,6 +3969,16 @@
           "sql": "SELECT position('rgpd5_connexion' IN pg_get_functiondef('public.erase_account_leftovers(uuid)'::regprocedure)) > 0 AND position('rgpd5_connexion' IN pg_get_functiondef('public.purge_erasure_proofs(interval)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.erase_account_leftovers(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.erase_account_leftovers(uuid)','EXECUTE') AND has_function_privilege('service_role','public.erase_account_leftovers(uuid)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0274_avis2_deux_voix.sql",
+      "description": "Lot AVIS2 : les avis de l'accueil par garde, à deux voix",
+      "checks": [
+        {
+          "name": "liste_fermee_fonction_publique",
+          "sql": "SELECT position('avis2_deux_voix' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AND NOT has_table_privilege('authenticated','public.home_review_pairs','SELECT') AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.home_review_pairs'::regclass) AS ok"
+        }
+      ]
     }
   ]
 }
