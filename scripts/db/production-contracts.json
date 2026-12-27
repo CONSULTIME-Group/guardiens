@@ -3989,6 +3989,16 @@
           "sql": "SELECT position('avis2_deux_voix' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AND NOT has_table_privilege('authenticated','public.home_review_pairs','SELECT') AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.home_review_pairs'::regclass) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0276_avis3_accord.sql",
+      "description": "Lot AVIS3 : prénoms des avis de l'accueil avec un accord noté",
+      "checks": [
+        {
+          "name": "noms_avec_accord",
+          "sql": "SELECT position('avis3_accord' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AS ok"
+        }
+      ]
     }
   ]
 }
