@@ -49,7 +49,7 @@ describe("DEP-E1 · formulaire", () => {
     expect(NEED_DESC_MIN).toBe(30);
     expect(src).toContain("const MIN_DESC_LEN = NEED_DESC_MIN;");
     expect(src).not.toContain('label: "Durée estimée"');
-    expect(src).toContain("duration_estimate: duration || null,");
+    expect(src).toContain("duration_estimate: duration || \"\",");
   });
   it("lieu repris du profil, modifiable", () => {
     expect(src).toContain("placeFromProfile(myProfile as Parameters<typeof placeFromProfile>[0])");
