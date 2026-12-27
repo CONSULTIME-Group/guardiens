@@ -315,7 +315,8 @@ export type EventType =
   | "home_family_clicked"
   | "home_manifesto_clicked"
   | "home_click"
-  | "home_city_listings_clicked"
+  | "home_city_answer_seen"            // Lot VILLE1 : réponse de la ville affichée (members, radius)
+  | "home_city_wish_picked"            // Lot VILLE1 : envie choisie (wish, members)
   | "signup_visit_linked"
   | "cta_outing_clicked"              // Lot TAR1 : clic sur un bouton de la page tarifs (cta)
   // Admin refresh IA articles post-pivot -------------------------------------
