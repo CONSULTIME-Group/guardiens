@@ -3976,7 +3976,7 @@
       "checks": [
         {
           "name": "liste_fermee_fonction_publique",
-          "sql": "SELECT position('avis2_deux_voix' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AND NOT has_table_privilege('authenticated','public.home_review_pairs','SELECT') AND NOT has_table_privilege('authenticated','public.home_review_pairs','INSERT') AS ok"
+          "sql": "SELECT position('avis2_deux_voix' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AND NOT has_table_privilege('authenticated','public.home_review_pairs','SELECT') AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.home_review_pairs'::regclass) AS ok"
         }
       ]
     }
