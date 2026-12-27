@@ -1,5 +1,5 @@
 import type { UIEvent } from "react";
-import { shownExcerpt, stayTitle, stayWhere, type HomeReviewPair } from "@/lib/homeReviewPairs";
+import { pairHeading, shownExcerpt, voiceSignature, type HomeReviewPair } from "@/lib/homeReviewPairs";
 import rencontre440 from "@/assets/aquarelles/accueil-rencontre-440.webp";
 import rencontre880 from "@/assets/aquarelles/accueil-rencontre-880.webp";
 
@@ -38,6 +38,7 @@ export function HomeReviewPairs({ pairs, onSwipe }: { pairs: HomeReviewPair[]; o
         >
           {pairs.map((pair, index) => {
             const big = index === 0;
+            const heading = pairHeading(pair);
             return (
               <article
                 key={`${pair.place}-${pair.days}-${index}`}
@@ -47,10 +48,10 @@ export function HomeReviewPairs({ pairs, onSwipe }: { pairs: HomeReviewPair[]; o
                   <img src={rencontre880} srcSet={`${rencontre440} 440w, ${rencontre880} 880w`} sizes="(min-width: 1024px) 420px, 280px" alt={ALT} width={880} height={1167} loading="lazy" decoding="async" className="hidden h-auto w-full md:block" />
                 )}
                 <div className="min-w-0">
-                  <h3 className={`font-heading font-bold text-foreground [text-wrap:balance] ${big ? "text-[40px] leading-[1.1] md:text-[56px] md:leading-none lg:text-[60px]" : "text-[30px] leading-[1.1] md:text-[32px]"}`}>{stayTitle(pair.days)}</h3>
-                  <p className="mt-1.5 text-base text-muted-foreground">{stayWhere(pair)}</p>
-                  <Voice text={pair.owner_text} label={pair.owner_label} big={big} />
-                  <Voice text={pair.sitter_text} label={pair.sitter_label} big={big} sitter />
+                  <h3 className={`font-heading font-bold text-foreground [text-wrap:balance] ${big ? "text-[40px] leading-[1.1] md:text-[56px] md:leading-none lg:text-[60px]" : "text-[30px] leading-[1.1] md:text-[32px]"}`}>{heading.title}</h3>
+                  <p className="mt-1.5 text-base text-muted-foreground">{heading.where}</p>
+                  <Voice text={pair.owner_text} label={voiceSignature(pair.owner_label, pair.owner_name)} big={big} />
+                  <Voice text={pair.sitter_text} label={voiceSignature(pair.sitter_label, pair.sitter_name)} big={big} sitter />
                 </div>
               </article>
             );
