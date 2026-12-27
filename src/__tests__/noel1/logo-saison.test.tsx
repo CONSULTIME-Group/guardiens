@@ -52,7 +52,7 @@ describe("lot NOEL1 : logotype et favicon", () => {
     for (const f of ["guardiens-noel-80.webp", "guardiens-noel-120.webp", "g-noel-32.png", "g-noel-64.png"]) {
       expect(existsSync(path.join(root, "public/brand/noel", f))).toBe(true);
     }
-    for (const f of ["PublicHeader.tsx", "AppTopBar.tsx", "Navigation.tsx"]) {
+    for (const f of ["PublicHeader.tsx", "AppTopBar.tsx", "MemberSidebar.tsx"]) {
       expect(readFileSync(path.join(root, "src/components/layout", f), "utf8")).toContain("<BrandWordmark");
     }
   });
