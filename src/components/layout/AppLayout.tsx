@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Outlet, useSearchParams, useLocation } from "@/lib/router-compat";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
-import { Sidebar } from "./Navigation";
+import { Sidebar } from "./MemberSidebar";
 import Breadcrumbs from "./Breadcrumbs";
 const AlmaDock = lazy(() =>
   import("@/components/ai/alma/AlmaDock").then((m) => ({ default: m.AlmaDock })),

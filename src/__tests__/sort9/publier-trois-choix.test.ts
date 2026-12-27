@@ -36,7 +36,7 @@ describe("les trois choix", () => {
 
 describe("entrées", () => {
   it("le bouton du menu mène au choix dans les deux espaces", () => {
-    const nav = read("src/components/layout/Navigation.tsx");
+    const nav = read("src/components/layout/MemberSidebar.tsx");
     expect(nav).toContain("navigate(PUBLISH_PATH)");
     expect(nav).not.toContain('"Publier une annonce"');
     expect(PUBLISH_PATH).toBe("/publier");

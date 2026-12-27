@@ -482,6 +482,7 @@ export type EventType =
   | "keys_chip_clicked"                         // Lot CLE8 : pastille « Mes clés » de l'en-tête
   | "keys_band_clicked"                         // Lot CLE8 : bandeau carnet du tableau de bord
   | "dashboard_aussi_clicked"                   // Lot LIS2 : ligne « Aussi pour vous » du tableau de bord (allure pinceau)
+  | "sidebar_menu_clicked"                      // Lot NAV1 : entrée du menu de l'ordinateur (et du compte, « compte:… »)
   | "look_menu_clicked"                         // Lot LIS3 : entrée du menu du téléphone (allure pinceau)
   | "application_idea_added"                    // Lot LIS8 : phrase ajoutée au mot de candidature au téléphone
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------

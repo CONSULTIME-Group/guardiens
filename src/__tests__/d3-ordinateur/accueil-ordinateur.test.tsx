@@ -16,7 +16,7 @@ import { pickOwnerCockpitLine } from "@/lib/ownerCockpitLine";
 import { ownerNextStep, sitterNextStep } from "@/lib/dashboardNextStep";
 import { entraideLineCopy } from "@/components/dashboard/story/EntraideLine";
 import { starHeadline, starCtaLabel } from "@/components/dashboard/sitter/SitterMatchSection";
-import { sidebarPublishVariant } from "@/components/layout/Navigation";
+import { sidebarPublishVariant } from "@/components/layout/MemberSidebar";
 import { reassuranceRows, REASSURANCE_FOOTER } from "@/components/dashboard/shared/ReassuranceRailCard";
 import StoryHero from "@/components/dashboard/story/StoryHero";
 import { resolveOwnerStory } from "@/lib/dashboardStory";

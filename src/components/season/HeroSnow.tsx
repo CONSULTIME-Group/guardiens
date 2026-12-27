@@ -132,9 +132,3 @@ export function MemberSidebarSeason() {
     </div>
   );
 }
-
-export function MemberSidebarSnow() {
-  const [dressing] = useState(() => currentDressing());
-  if (!dressing) return null;
-  return <SnowLayer count={10} seed={29} fall="100vh" tone="frost" className="dark:hidden" testId="member-sidebar-snow" />;
-}
