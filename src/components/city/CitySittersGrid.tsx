@@ -1,3 +1,4 @@
+import { useSitterLinkRel } from "@/hooks/useSitterLinkRel";
 import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -162,18 +163,6 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
     },
   });
 
-  // Lot RCH15 : la place de la grille est tenue pendant la lecture, la suite
-  // de la page ne descend plus à son arrivée (CLS 0,11 relevé le 13/12/2026).
-  if (isLoading) {
-    return (
-      <section
-        className="max-w-5xl mx-auto px-4 py-12 border-t border-border min-h-[560px] md:min-h-[420px]"
-        aria-busy="true"
-        data-testid="city-sitters-pending"
-      />
-    );
-  }
-
   // Filtre départemental sur le code postal : élimine les homonymes hors
   // département (Saint-Denis du 93 vs Saint-Denis de La Réunion).
   // Photo d'abord, tri stable : la découpe à GRID_SIZE ne doit pas
@@ -203,6 +192,20 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
     ...residents.map((row) => ({ row, nearby: false })),
     ...nearby.map((row) => ({ row, nearby: true })),
   ];
+
+  const linkRel = useSitterLinkRel(cards.map(({ row }) => row.id));
+
+  // Lot RCH15 : la place de la grille est tenue pendant la lecture, la suite
+  // de la page ne descend plus à son arrivée (CLS 0,11 relevé le 13/12/2026).
+  if (isLoading) {
+    return (
+      <section
+        className="max-w-5xl mx-auto px-4 py-12 border-t border-border min-h-[560px] md:min-h-[420px]"
+        aria-busy="true"
+        data-testid="city-sitters-pending"
+      />
+    );
+  }
 
   const hasResidents = residents.length > 0;
   const hasAny = cards.length > 0;
@@ -237,6 +240,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
             <Link
               key={s.id}
               to={`/gardiens/${s.id}`}
+              rel={linkRel(s.id)}
               data-testid={v2 ? "city-sitter-card" : undefined}
               className={
                 v2

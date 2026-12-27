@@ -3,6 +3,7 @@
  * @tanstack/react-router without hand-rewriting every component.
  */
 import { reportSsrRedirect } from "@/lib/ssr/sink";
+import { isUncrawledTarget, withNofollow } from "@/lib/crawlHints";
 import {
   useNavigate as tsNavigate,
   useLocation as tsLocation,
@@ -144,10 +145,11 @@ export type LinkProps = Omit<ComponentProps<typeof TSLink>, "to" | "replace" | "
 };
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  { to, replace, state, children, "aria-current": ariaCurrent, ...rest },
+  { to, replace, state, children, "aria-current": ariaCurrent, rel, ...rest },
   ref,
 ) {
   const { pathname, search, hash } = parseTo(to);
+  const linkRel = isUncrawledTarget(to) ? withNofollow(rel) : rel;
   // TanStack marks the active link with a class, aria-current and data-status; react-router's Link adds none.
   const {
     "aria-current": _ariaCurrent,
@@ -162,6 +164,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       ...(replace !== undefined ? { replace } : {}),
       ...(state !== undefined ? { state } : {}),
       ...rest,
+      ...(linkRel !== undefined ? { rel: linkRel } : {}),
     } as never,
     ref as never,
   ) as ComponentProps<"a"> & { "data-status"?: string };
