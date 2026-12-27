@@ -9,7 +9,7 @@
 import SitterCockpit from "@/components/dashboard/sitter/SitterCockpit";
 import OwnerCockpit from "@/components/dashboard/owner/OwnerCockpit";
 import { SeasonMemberCard } from "@/components/season/SeasonMemberCard";
-import { MemberSidebarSeason, MemberSidebarSnow, MemberTopBarSeason } from "@/components/season/HeroSnow";
+import { MemberSidebarSeason, MemberTopBarSeason } from "@/components/season/HeroSnow";
 import EmptyState from "@/components/shared/EmptyState";
 
 const CASES: { greeting: string; firstName: string }[] = [
@@ -32,7 +32,6 @@ const PreviewCockpits = () => (
     <div data-testid="season-sidebar-preview" className="relative flex h-[320px] w-64 flex-col border border-border bg-card">
       <div className="flex-1 p-4 text-sm text-muted-foreground">Barre latérale (ordinateur)</div>
       <MemberSidebarSeason />
-      <MemberSidebarSnow />
       <div className="border-t border-border p-2 text-sm text-foreground/60">Donner mon avis</div>
     </div>
     <div data-testid="season-empty-preview" className="grid grid-cols-2 gap-4 md:grid-cols-4">

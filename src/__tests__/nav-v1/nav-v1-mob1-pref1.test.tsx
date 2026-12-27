@@ -80,7 +80,7 @@ describe("NAV-V1 · Alma lit l'intention exprimée", () => {
 describe("NAV-V1 · mesure des changements d'espace", () => {
   it("chaque changement porte sa source", () => {
     expect(src("src/components/layout/Navigation.tsx")).toMatch(/"menu_plus"/);
-    expect(src("src/components/layout/Navigation.tsx")).toMatch(/"menu_lateral"/);
+    expect(src("src/components/layout/MemberSidebar.tsx")).toMatch(/"menu_lateral"/);
     expect(src("src/components/settings/ActiveRolesSection.tsx")).toMatch(/"reglages"/);
     expect(src("src/components/routing/EspaceParamSwitch.tsx")).toMatch(/"lien"/);
   });

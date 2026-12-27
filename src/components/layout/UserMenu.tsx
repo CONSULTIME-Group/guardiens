@@ -11,12 +11,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { ChevronDown } from "lucide-react";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { buildUserMenuEntries } from "@/lib/userMenuModel";
 
 interface UserMenuProps {
   /** Variante compacte pour la top bar mobile. */
   compact?: boolean;
   className?: string;
+  /** Lot NAV1 : carte du menu de l'ordinateur, le prénom ouvre le compte. */
+  card?: boolean;
+  onSelectEntry?: (key: string) => void;
+  onBecomeSitter?: () => void;
 }
 
 /**
@@ -25,7 +31,7 @@ interface UserMenuProps {
  * de pastille de notification (voir userMenuModel.ts). Il est monté tel
  * quel sur desktop (barre latérale) et sur mobile (barre du haut).
  */
-const UserMenu = ({ compact = false, className }: UserMenuProps) => {
+const UserMenu = ({ compact = false, className, card = false, onSelectEntry, onBecomeSitter }: UserMenuProps) => {
   const { user, activeRole, logout } = useAuth();
   const { isAdmin } = useAdmin();
   const keys = useKeysEnabled();
@@ -43,7 +49,9 @@ const UserMenu = ({ compact = false, className }: UserMenuProps) => {
     publicTo: isOwnerView ? `/gardiens/${user.id}?tab=proprio` : `/gardiens/${user.id}`,
     isSitterView: effectiveRole === "sitter",
     isAdmin,
-    keysEnabled: keys.enabled,
+    // Dans la carte, le centre de récompenses est déjà un lien du menu.
+    keysEnabled: keys.enabled && !card,
+    singleRole: card && user.role !== "both" ? (user.role as "owner" | "sitter") : undefined,
   });
 
   return (
@@ -58,21 +66,37 @@ const UserMenu = ({ compact = false, className }: UserMenuProps) => {
           aria-label="Mon compte et mon profil"
           className={cn(
             "shrink-0 inline-flex items-center justify-center rounded-full transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 min-h-11 min-w-11",
+            card && "w-full justify-start gap-3 rounded-2xl border border-[#EADFCD] bg-[#FBF6EC] px-3 py-2 text-left hover:bg-[#F7EFE0] dark:border-border dark:bg-muted",
             className,
           )}
         >
-          <Avatar className={cn("border border-border", compact ? "h-8 w-8" : "h-9 w-9")}>
+          <Avatar className={cn("border border-border", compact ? "h-8 w-8" : card ? "h-10 w-10" : "h-9 w-9")}>
             {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
             <AvatarFallback className="text-xs font-semibold bg-muted">
               {initial}
             </AvatarFallback>
           </Avatar>
+          {card && (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-base font-semibold leading-tight text-foreground" data-testid="sidebar-identity-name">
+                  {formatFirstName(user.firstName) || "Mon compte"}
+                </span>
+                <span className="block text-sm leading-tight text-muted-foreground">Profil et réglages</span>
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </>
+          )}
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-56">
-        <div className="px-2 py-1.5 text-xs text-muted-foreground truncate">{displayName}</div>
-        <DropdownMenuSeparator />
+      <DropdownMenuContent align={card ? "start" : "end"} className={card ? "w-[232px]" : "w-56"}>
+        {!card && (
+          <>
+            <div className="px-2 py-1.5 text-xs text-muted-foreground truncate">{displayName}</div>
+            <DropdownMenuSeparator />
+          </>
+        )}
         {entries.map((entry, index) =>
           entry === "separator" ? (
             <DropdownMenuSeparator key={`sep-${index}`} />
@@ -80,8 +104,11 @@ const UserMenu = ({ compact = false, className }: UserMenuProps) => {
             <DropdownMenuItem
               key={entry.key}
               onSelect={() => {
+                onSelectEntry?.(`compte:${entry.key}`);
                 if (entry.action === "logout") {
                   void Promise.resolve(logout()).catch(() => {});
+                } else if (entry.action === "become_sitter") {
+                  onBecomeSitter?.();
                 } else if (entry.to) {
                   // Navigation différée d'un tour : le menu doit finir de se
                   // fermer avant le changement de route.
@@ -90,7 +117,7 @@ const UserMenu = ({ compact = false, className }: UserMenuProps) => {
                 }
               }}
 
-              className={cn("gap-2 min-h-11", entry.danger && "text-destructive focus:text-destructive")}
+              className={cn(card ? "gap-2 min-h-10" : "gap-2 min-h-11", entry.danger && "text-destructive focus:text-destructive")}
             >
               <entry.icon className="h-4 w-4" aria-hidden="true" />
               {entry.label}

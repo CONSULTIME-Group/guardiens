@@ -140,7 +140,7 @@ function sortedQuests(list: MemberQuest[]): MemberQuest[] {
  * « badge » pose la clé du grade sur l'avatar, « line » écrit le grade sous le
  * prénom, en lien vers Mes récompenses.
  */
-export function KeysIdentityBits({ part }: { part: "badge" | "line" }) {
+export function KeysIdentityBits({ part }: { part: "badge" | "text" }) {
   const { enabled, grade } = useCarnet();
   if (!enabled || !grade) return null;
   const level = Math.max(1, Math.min(6, grade.level || 1));
@@ -156,16 +156,11 @@ export function KeysIdentityBits({ part }: { part: "badge" | "line" }) {
       />
     );
   }
+  // Lot NAV1 : le grade se lit sous « Centre de récompenses », dans le lien du menu.
   return (
-    <Link
-      to={CARNET_PATH}
-      onClick={() => trackEvent("keys_chip_clicked", { metadata: { level, place: "sidebar" } })}
-      className="block truncate font-heading text-[13.5px] italic leading-snug no-underline hover:underline underline-offset-2"
-      style={{ color: BROWN }}
-      data-testid="sidebar-identity-grade"
-    >
+    <span className="block truncate font-heading text-[13.5px] italic leading-snug" style={{ color: BROWN }} data-testid="sidebar-identity-grade">
       {gradeTitle(level, grade.commune)}
-    </Link>
+    </span>
   );
 }
 
