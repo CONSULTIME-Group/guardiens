@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const trackEvent = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/analytics", () => ({ trackEvent }));
 const items = Array.from({ length: 6 }, (_, i) => ({ proof_type: "review", happened_at: `2026-12-0${i + 1}`, proof_text: `Avis numéro ${i + 1}, une garde très agréable du début à la fin.`, first_name: `Prénom${i + 1}`, city: "Lyon" }));
+vi.mock("@/lib/homeReviewPairs", () => ({ getHomeReviewPairs: async () => [], HOME_REVIEW_PAIRS_MIN: 2 }));
 vi.mock("@/lib/homeSocialProof", () => ({ getHomeSocialProof: async () => items, hasEnoughHomeSocialProof: () => true }));
 
 import { LivedItSection } from "@/components/landing/LivedItSection";

@@ -1,0 +1,48 @@
+import { supabase } from "@/integrations/supabase/client";
+
+/** Lot AVIS2 (27/12/2026) : une garde de l'accueil, racontée par les deux personnes. */
+export interface HomeReviewPair {
+  animals: string;
+  city: string;
+  days: number;
+  season: "hiver" | "printemps" | "ete" | "automne";
+  season_year: number;
+  owner_name: string;
+  owner_text: string;
+  owner_label: string;
+  sitter_name: string;
+  sitter_text: string;
+  sitter_label: string;
+}
+
+/** Une lecture en échec rend une liste vide : l'accueil montre alors les six avis récents. */
+export async function getHomeReviewPairs(): Promise<HomeReviewPair[]> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase as any).rpc("home_review_pairs_public");
+    return error ? [] : ((data ?? []) as HomeReviewPair[]);
+  } catch {
+    return [];
+  }
+}
+
+export const HOME_REVIEW_PAIRS_MIN = 2;
+
+const WORDS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze"];
+const word = (n: number, feminine = false) => (n === 1 && feminine ? "une" : WORDS[n] ?? String(n));
+
+/** Durée arrondie : « onze jours », « deux semaines », « plus de cinq semaines ». */
+export function roundedStay(days: number): string {
+  if (days < 12) return `${word(days)} jour${days > 1 ? "s" : ""}`;
+  const weeks = Math.floor(days / 7);
+  const rest = days % 7;
+  if (rest === 6) return `${word(weeks + 1)} semaines`;
+  const base = `${word(weeks, true)} semaine${weeks > 1 ? "s" : ""}`;
+  return rest <= 1 ? base : `plus de ${base.replace(/^une semaine$/, "dix jours")}`;
+}
+
+const SEASONS = { hiver: "à l'hiver", printemps: "au printemps", ete: "à l'été", automne: "à l'automne" } as const;
+
+/** La période dit la saison, jamais une date exacte. */
+export const stayWhen = (pair: Pick<HomeReviewPair, "days" | "season" | "season_year">) =>
+  `${roundedStay(pair.days)} ${SEASONS[pair.season]} ${pair.season_year}`;

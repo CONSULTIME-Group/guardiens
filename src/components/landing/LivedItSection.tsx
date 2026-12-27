@@ -1,7 +1,9 @@
-import { useRef } from "react";
+import { useRef, type UIEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getHomeSocialProof, hasEnoughHomeSocialProof } from "@/lib/homeSocialProof";
 import { displayName, proofExcerpt } from "@/lib/socialProofDisplay";
+import { getHomeReviewPairs, HOME_REVIEW_PAIRS_MIN } from "@/lib/homeReviewPairs";
+import { HomeReviewPairs } from "@/components/landing/HomeReviewPairs";
 import { trackEvent } from "@/lib/analytics";
 
 const formatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
@@ -12,8 +14,21 @@ export function LivedItSection() {
     queryFn: getHomeSocialProof,
     staleTime: 5 * 60 * 1000,
   });
+  // Lot AVIS2 : deux gardes choisies au moins, et la section les raconte à deux voix. Sinon, les avis récents.
+  const { data: pairs = [], isLoading: pairsLoading } = useQuery({
+    queryKey: ["home-review-pairs"],
+    queryFn: getHomeReviewPairs,
+    staleTime: 5 * 60 * 1000,
+  });
   // Un seul relevé par visite de la page, au premier vrai glissement.
   const swiped = useRef(false);
+  const onSwipe = (event: UIEvent<HTMLDivElement>) => {
+    if (swiped.current || event.currentTarget.scrollLeft < 60) return;
+    swiped.current = true;
+    void trackEvent("home_reviews_swiped", { source: "landing" });
+  };
+  if (pairsLoading) return null;
+  if (pairs.length >= HOME_REVIEW_PAIRS_MIN) return <HomeReviewPairs pairs={pairs} onSwipe={onSwipe} />;
   if (isLoading || isError || !hasEnoughHomeSocialProof(data)) return null;
   return (
     <section id="ils-lont-vecu" className="bg-muted/30 py-[52px] scroll-mt-24 md:py-20" aria-labelledby="lived-title">
@@ -29,11 +44,7 @@ export function LivedItSection() {
           aria-label={`${data.length} avis de membres`}
           tabIndex={0}
           data-testid="home-reviews"
-          onScroll={(event) => {
-            if (swiped.current || event.currentTarget.scrollLeft < 60) return;
-            swiped.current = true;
-            void trackEvent("home_reviews_swiped", { source: "landing" });
-          }}
+          onScroll={onSwipe}
           className="-mx-[22px] mt-8 flex snap-x snap-mandatory scroll-pl-[22px] gap-3.5 overflow-x-auto px-[22px] pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:-mx-6 sm:scroll-pl-6 sm:px-6 md:mx-0 md:mt-10 md:grid md:snap-none md:grid-cols-2 md:gap-5 md:overflow-visible md:p-0 lg:grid-cols-3"
         >
           {data.map((item, index) => (
