@@ -38,6 +38,11 @@ describe("MENTIONS1", () => {
     expect((await pageText()).textContent).toContain("d'un coup de main ou d'une sortie");
   });
 
+  it("affiche le téléphone de l'éditeur", async () => {
+    const link = (await pageText()).querySelector('a[href^="tel:"]');
+    expect(link?.getAttribute("href")).toMatch(/^tel:\+33\d{9}$/);
+  });
+
   it("affiche un téléphone cliquable dès qu'il est renseigné", async () => {
     const page = await pageText("01 23 45 67 89");
     expect(page.querySelector('a[href="tel:+33123456789"]')?.textContent).toBe("01 23 45 67 89");
