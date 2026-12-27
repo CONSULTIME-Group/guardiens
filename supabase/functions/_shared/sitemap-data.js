@@ -99,15 +99,20 @@ export async function collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWi
 
   const [articles, seoCity, guides, depts, breeds, profiles, sits, associations, entraideMissions, projetMissions] = await Promise.all([
     fetchOrCache(
-      // Lot LM2 : clé versionnée, les entrées gardées en cache sans date de
-      // contenu sont relues.
       "articles_v2", cache,
-      // Sonde composite (date + nombre) : sur une requête filtrée, la sortie
-      // d'une ligne (dépublication, bascule de statut) ne change pas la date
-      // max des lignes restantes. Sans le compteur, le cache resservait des
-      // URL dépubliées (mesuré le 24/08/2026 sur les pages villes).
-      () => maxUpdatedAtWithCount("articles", "updated_at", q => q.eq("published", true)),
-      () => readAll("articles", "articles", "id, slug, category, canonical_url, updated_at, published_at, content_updated_at", "id", q => q.eq("published", true).or("noindex.is.null,noindex.eq.false")),
+      // Lot SEO-NI2 : relu à chaque génération. Poser une redirection ne touche
+      // pas la table articles, une sonde sur cette table resservirait l'adresse.
+      null,
+      // Lot SEO-NI2 (28/12/2026) : un article redirigé (table redirects) n'est
+      // plus une page. Le sitemap l'annonçait encore à Google.
+      async () => {
+        const [rows, redirected] = await Promise.all([
+          readAll("articles", "articles", "id, slug, category, canonical_url, updated_at, published_at, content_updated_at", "id", q => q.eq("published", true).or("noindex.is.null,noindex.eq.false")),
+          readAll("redirects", "redirects", "slug_from", "slug_from", q => q.eq("scope", "article")),
+        ]);
+        const gone = new Set(redirected.map(r => r.slug_from));
+        return rows.filter(a => !gone.has(a.slug));
+      },
       // Lot P5 (14/10/2026) : une URL dont la canonique pointe ailleurs
       // n'entre pas au sitemap (4 articles d'entraide consolidés).
       rows => rows.filter(a => !excludedSlugs.has(a.slug) && isSelfCanonicalArticle(a)).map(a => ({
