@@ -2,7 +2,7 @@
 -- À appliquer LE JOUR DE LA PUBLICATION, avec les dates de src/config/legalVersions.ts (préavis de 30 jours, article 15.2).
 -- 1. Versions au calendrier. 2. Réglage du membre. 3. Une seule règle : member_can_be_highlighted.
 -- 4. L'accueil ne nomme un membre que par cette règle. 5. Une opposition retire l'annonce de la une.
--- Rejouable. Marqueur : cgu11_mise_en_avant.
+-- Après avis3.sql. Rejouable. Marqueur : cgu11_mise_en_avant.
 INSERT INTO public.legal_document_versions (document, version, published_on, effective_on, requires_reaccept) VALUES
   ('cgu', '11', DATE '2027-01-04', DATE '2027-02-03', true),
   ('privacy', '10', DATE '2027-01-04', DATE '2027-02-03', false)
@@ -55,11 +55,12 @@ RETURNS TABLE(place text, days integer, season text, season_year integer,
   title text, owner_name text, sitter_name text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
 AS $function$
-  -- avis2_deux_voix, cgu11_mise_en_avant
+  -- avis2_deux_voix, avis3_accord, cgu11_mise_en_avant
   WITH shown AS (
     SELECT hp.*, s.start_date, s.end_date, op.first_name AS o_name, gp.first_name AS g_name,
       regexp_replace(o.comment, '\s+', ' ', 'g') AS o_comment, regexp_replace(g.comment, '\s+', ' ', 'g') AS g_comment,
-      public.member_can_be_highlighted(o.reviewer_id) AND public.member_can_be_highlighted(g.reviewer_id) AS both_agree
+      -- avis3_accord : un accord exprès noté vaut pour cette garde, sans attendre les CGU 11.
+      hp.consent_on IS NOT NULL OR (public.member_can_be_highlighted(o.reviewer_id) AND public.member_can_be_highlighted(g.reviewer_id)) AS both_agree
     FROM public.home_review_pairs hp
     JOIN public.reviews o ON o.id = hp.owner_review_id
     JOIN public.reviews g ON g.id = hp.sitter_review_id AND g.sit_id = o.sit_id

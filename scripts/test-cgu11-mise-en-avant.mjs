@@ -25,6 +25,7 @@ await db.exec(`
   INSERT INTO reviews VALUES ('${OA}','${S}','${A}','${B}','Paul est parfait. Tout était bien.','t','valide',NULL),('${GB}','${S}','${B}','${A}','Merci Anne. Un chien adorable.','t','valide',NULL);
 `);
 await db.exec(readFileSync('scripts/db/a-appliquer/avis2.sql', 'utf8'));
+await db.exec(readFileSync('scripts/db/a-appliquer/avis3.sql', 'utf8'));
 const sql = readFileSync('scripts/db/a-appliquer/cgu11.sql', 'utf8');
 await db.exec(sql); await db.exec(sql);
 await db.query(`INSERT INTO home_review_pairs(owner_review_id,sitter_review_id,place,owner_excerpt,owner_label,sitter_excerpt,sitter_label,named_title,named_place,named_owner_excerpt,named_sitter_excerpt)
@@ -42,6 +43,8 @@ const nominative = async (quoi) => {
 const effet = (d) => db.exec(`UPDATE legal_document_versions SET effective_on=${d} WHERE document='cgu' AND version='11'`);
 
 await anonyme('aucune acceptation');
+await db.exec(`UPDATE home_review_pairs SET consent_on='2026-12-27'`); assert.equal((await garde()).title, 'Gribouille', 'accord exprès noté');
+await db.exec(`UPDATE home_review_pairs SET consent_on=NULL`);
 await db.exec(`INSERT INTO legal_acceptances VALUES ('${A}','cgu','10'),('${B}','cgu','10'),('${A}','cgu','11')`);
 await effet("(now() - interval '1 day')::date"); await anonyme('un seul des deux a accepté');
 await db.exec(`INSERT INTO legal_acceptances VALUES ('${B}','cgu','11')`); await nominative('les deux ont accepté');
