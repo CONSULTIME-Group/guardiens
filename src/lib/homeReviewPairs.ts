@@ -1,8 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
+import { displayName } from "@/lib/socialProofDisplay";
 
-/** Lot AVIS2 (27/12/2026) : une garde de l'accueil, racontée par les deux personnes, sous une forme anonyme. */
+/** Lot AVIS2 (27/12/2026) : une garde de l'accueil, racontée par les deux personnes. Anonyme, sauf si les deux ont accepté les CGU 11. */
 export interface HomeReviewPair {
-  /** « En Occitanie » : la région, jamais la commune. */
+  /** « En Occitanie » ; la commune quand la garde est nominative. */
   place: string;
   days: number;
   season: "hiver" | "printemps" | "ete" | "automne";
@@ -11,6 +12,10 @@ export interface HomeReviewPair {
   owner_label: string;
   sitter_text: string;
   sitter_label: string;
+  /** Lot CGU11 : remplis tous les trois, ou aucun (public.member_can_be_highlighted). */
+  title?: string | null;
+  owner_name?: string | null;
+  sitter_name?: string | null;
 }
 
 /** Une lecture en échec rend une liste vide : l'accueil montre alors les six avis récents. */
@@ -49,6 +54,16 @@ export const stayTitle = (days: number) => {
   const text = roundedStay(days);
   return text.charAt(0).toLocaleUpperCase("fr") + text.slice(1);
 };
+
+/** Titre et ligne de lieu : la durée en titre, ou le nom des animaux quand la garde est nominative. */
+export const pairHeading = (pair: HomeReviewPair) =>
+  pair.title
+    ? { title: pair.title, where: `${pair.place}, ${roundedStay(pair.days)} ${SEASONS[pair.season]} ${pair.season_year}` }
+    : { title: stayTitle(pair.days), where: stayWhere(pair) };
+
+/** « La propriétaire », ou « Christine, la propriétaire ». */
+export const voiceSignature = (label: string, name?: string | null) =>
+  name ? `${displayName(name)}, ${label.charAt(0).toLocaleLowerCase("fr")}${label.slice(1)}` : label;
 
 /** Un extrait pris en cours de phrase le dit. */
 export const shownExcerpt = (text: string) => (/^\p{Ll}/u.test(text) ? `(…) ${text}` : text);

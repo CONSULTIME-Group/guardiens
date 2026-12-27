@@ -27,6 +27,7 @@ import { frenchDate } from "@/config/legalVersions";
 import { legalAcceptanceSettled } from "@/lib/legalAcceptance";
 import {
   CLOSE_ACCOUNT_PATH,
+  HIGHLIGHT_SETTING_PATH,
   fetchMyPendingLegalDocuments,
   isReacceptExemptPath,
   reacceptCheckboxLabel,
@@ -40,6 +41,13 @@ export const REACCEPT_SUMMARY = [
   "Guardiens fournit les outils de mise en relation : les membres restent seuls parties à leurs gardes et à leurs coups de main.",
   "Les règles de garde, d'assurance et d'entraide sont précisées, et la garde d'enfants est exclue de l'entraide.",
   "Tout arrêt ou toute évolution du service est annoncé 30 jours à l'avance.",
+] as const;
+
+/** Lot CGU11 : l'essentiel de la version 11, avec le réglage pour s'opposer. */
+export const REACCEPT_SUMMARY_V11 = [
+  "Guardiens peut montrer un extrait de vos avis ou l'une de vos annonces, avec votre prénom et votre commune, sur son accueil, dans ses emails et sur ses réseaux.",
+  "Vous pouvez vous y opposer à tout moment, sans motif, par un réglage dans vos paramètres.",
+  "Une photo de vous, une publicité ou un article de presse demandent toujours votre accord à part.",
 ] as const;
 
 const LegalReacceptGate = () => {
@@ -72,6 +80,9 @@ const LegalReacceptGate = () => {
   if (!userId || !pending || pending.length === 0) return null;
   if (isReacceptExemptPath(pathname)) return null;
 
+  // Un membre qui n'a jamais accepté les CGS en vigueur lit aussi le résumé des versions précédentes.
+  const v11 = pending.some((d) => d.document === "cgu" && Number(d.version) >= 11);
+  const summary = [...(v11 ? REACCEPT_SUMMARY_V11 : []), ...(!v11 || pending.some((d) => d.document === "cgs") ? REACCEPT_SUMMARY : [])];
   const effectiveOn = pending.map((d) => d.effective_on).sort().pop();
 
   const handleContinue = async () => {
@@ -105,10 +116,18 @@ const LegalReacceptGate = () => {
         </AlertDialogHeader>
 
         <ul className="list-disc space-y-2 pl-5 text-sm text-foreground/80">
-          {REACCEPT_SUMMARY.map((line) => (
+          {summary.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
+
+        {v11 && (
+          <p className="text-sm">
+            <Link to={HIGHLIGHT_SETTING_PATH} className="text-primary underline-offset-2 hover:underline">
+              Régler la mise en avant de mes contenus
+            </Link>
+          </p>
+        )}
 
         <p className="text-sm text-foreground/80">
           Les textes complets :{" "}

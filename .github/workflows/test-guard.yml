@@ -135,6 +135,8 @@ jobs:
         run: npm run test:sql:rgpd4 && npm run test:sql:rgpd5
       - name: Avis de l'accueil à deux voix, lot AVIS2 (Postgres local)
         run: npm run test:sql:avis2
+      - name: Mise en avant des contenus, lot CGU11 (Postgres local)
+        run: npm run test:sql:cgu11
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs

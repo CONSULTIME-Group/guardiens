@@ -7256,6 +7256,7 @@ export type Database = {
       }
       notification_preferences: {
         Row: {
+          content_highlight: boolean
           created_at: string
           email_messages: boolean
           email_new_application: boolean
@@ -7272,6 +7273,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          content_highlight?: boolean
           created_at?: string
           email_messages?: boolean
           email_new_application?: boolean
@@ -7287,6 +7289,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          content_highlight?: boolean
           created_at?: string
           email_messages?: boolean
           email_new_application?: boolean

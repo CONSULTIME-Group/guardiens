@@ -56,6 +56,8 @@ interface NotifPrefs {
   /** Lot RGPD1 : choix de visibilité vu ou modifié. */
   profile_visibility_seen_at?: string | null;
   show_last_seen: boolean;
+  /** Lot CGU11 : faux = opposition à toute mise en avant (CGU 11, article 12 bis.6). */
+  content_highlight: boolean;
 }
 
 const defaultPrefs: NotifPrefs = {
@@ -67,6 +69,7 @@ const defaultPrefs: NotifPrefs = {
   message_email_delay: "30min",
   profile_visibility: "all",
   show_last_seen: true,
+  content_highlight: true,
 };
 
 type SectionId =
@@ -188,6 +191,7 @@ const Settings = () => {
           message_email_delay: data.message_email_delay,
           profile_visibility: data.profile_visibility,
           show_last_seen: data.show_last_seen,
+          content_highlight: data.content_highlight !== false,
         });
       }
       setLoading(false);
@@ -1032,6 +1036,20 @@ const PrivacySection = ({ prefs, onSave }: any) => (
       <div className="flex items-center justify-between">
         <Label htmlFor="pref-show-last-seen" className="text-sm">Afficher ma dernière connexion</Label>
         <Switch id="pref-show-last-seen" checked={prefs.show_last_seen} onCheckedChange={(v) => onSave({ show_last_seen: v })} />
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-4">
+          <Label htmlFor="pref-content-highlight" className="text-sm">Mise en avant de mes contenus</Label>
+          <Switch id="pref-content-highlight" aria-describedby="pref-content-highlight-help" checked={prefs.content_highlight} onCheckedChange={(v) => onSave({ content_highlight: v })} />
+        </div>
+        <p id="pref-content-highlight-help" className="text-xs text-muted-foreground">
+          {prefs.content_highlight
+            ? "Guardiens peut montrer un extrait de vos avis ou l'une de vos annonces, avec votre prénom et votre commune, sur son accueil, dans ses emails et sur ses réseaux. "
+            : "Guardiens ne met plus vos contenus en avant. Vos annonces et vos avis restent visibles à leur place habituelle. "}
+          Une photo de vous demande toujours votre accord à part.{" "}
+          <a href="/cgu?version=11#mise-en-avant" className="text-primary hover:underline">En savoir plus</a>
+        </p>
       </div>
 
       <BlockedMembersCard />

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { HOME_FEATURED_MAX, isFeaturedLimitError } from "@/lib/homeFeatured";
+import { HOME_FEATURED_MAX, isFeaturedLimitError, isHighlightOpposedError } from "@/lib/homeFeatured";
 
 /**
  * Lots VIT2, VIT3 et VIT3b : annonces à la une de la home, trois au plus.
@@ -31,7 +31,9 @@ export function useHomeFeatured() {
     if (error) {
       toast.error(isFeaturedLimitError(error)
         ? `${HOME_FEATURED_MAX} annonces sont déjà à la une. Retirez-en une pour épingler celle-ci.`
-        : "L'épingle a échoué. Réessayez dans un instant.");
+        : isHighlightOpposedError(error)
+          ? "Ce membre a choisi de rester discret : son annonce ne se met pas à la une."
+          : "L'épingle a échoué. Réessayez dans un instant.");
       return;
     }
     setFeaturedIds((current) => {
