@@ -40,14 +40,14 @@ describe("VIL2, contenu par défaut", () => {
     expect(r.cityLine).toBe("Sur Guardiens, vous publiez votre garde à Ville et les gardiens proches de chez vous postulent.");
     expect(r.introRest).toBeNull();
   });
-  it("pose une FAQ de 5 questions, locale quand une source existe", () => {
+  it("pose une FAQ de 6 questions, plus les locales quand une source existe", () => {
     const generic = pilotFaq("Évreux", resolveCityV2("evreux", "Évreux", null));
-    expect(generic).toHaveLength(5);
-    expect(generic[2].q).toBe("Comment trouver un gardien à Évreux ?");
+    expect(generic).toHaveLength(6);
+    expect(generic[2].q).toBe("Comment trouver un home sitter à Évreux ?");
     const lyon = pilotFaq("Lyon", resolveCityV2("lyon", "Lyon", null));
-    expect(lyon[2].q).toBe("Où promener un chien à Lyon ?");
+    expect(lyon[4].q).toBe("Où promener un chien à Lyon ?");
     const strasbourg = pilotFaq("Strasbourg", resolveCityV2("strasbourg", "Strasbourg", null));
-    expect(strasbourg).toHaveLength(6);
+    expect(strasbourg).toHaveLength(8);
   });
   it("écrit les questions locales en phrases affirmatives, sans tiret long", () => {
     for (const [slug, v] of Object.entries(CITY_PILOT_V2)) {
