@@ -54,6 +54,12 @@ export function answerHeadline(a: CityAnswer): { title: string; text: string; jo
   return { title: `${a.members} personnes autour ${ofCity(a.city)}`, text: `${radius} Voici ce qu'elles proposent et ce qu'elles aiment.`, join: `Rejoindre les ${a.members} membres` };
 }
 
+/** Lot VILLE2 : sous « autour de Lyon », le total de toutes les gardes se lisait comme un nombre local. La plus proche d'abord, le total dit comme un total. */
+function openSitsWords(a: CityAnswer, { open, nearestKm }: { open: number; nearestKm: number | null }): { title: string; text: string } {
+  if (nearestKm === null || nearestKm > a.radius) return { title: `${open} gardes ouvertes en tout`, text: "En France et ailleurs." };
+  return { title: nearestKm < 1 ? "Une maison à garder tout près" : `Une maison à garder à ${nearestKm} km`, text: `${open} gardes ouvertes en tout.` };
+}
+
 /** Les gardes ouvertes et la distance de la plus proche viennent de la vitrine, pour dire le même chiffre. */
 export function cityWishes(a: CityAnswer, sits: { open: number; nearestKm: number | null }): Wish[] {
   const told = a.members >= MIN_MEMBERS;
@@ -62,7 +68,7 @@ export function cityWishes(a: CityAnswer, sits: { open: number; nearestKm: numbe
     { key: "maison", title: told && a.sitters >= MIN_COUNT ? `${a.sitters} proposent de garder une maison` : "Faire garder sa maison", text: "Vos animaux gardent leurs habitudes quand vous partez.", cta: "Faire garder ma maison", to: "/sits/create" },
     { key: "aide", title: told && a.helpers >= MIN_COUNT ? `${a.helpers} proposent un coup de main` : "Un coup de main", text: "Arroser les plantes, faire des courses, réparer.", cta: "Demander un coup de main", to: "/petites-missions/creer" },
     { key: "sortie", title: first ? `${first.count} aiment ${first.label}${second ? `, ${second.count} ${second.label}` : ""}` : "Une sortie à plusieurs", text: "Une balade, un marché, une partie de cartes.", cta: "Proposer une sortie", to: "/sorties/proposer" },
-    ...(sits.open >= MIN_COUNT ? [{ key: "garder" as const, title: `${sits.open} maisons cherchent un gardien`, text: sits.nearestKm === null ? "En France et ailleurs." : sits.nearestKm < 1 ? `La plus proche est à ${a.city}.` : `La plus proche est à ${sits.nearestKm} km.`, cta: "Voir les maisons à garder", to: `/annonces?ville=${encodeURIComponent(a.city)}` }] : []),
+    ...(sits.open >= MIN_COUNT ? [{ key: "garder" as const, ...openSitsWords(a, sits), cta: "Voir les maisons à garder", to: `/annonces?ville=${encodeURIComponent(a.city)}` }] : []),
   ];
 }
 
