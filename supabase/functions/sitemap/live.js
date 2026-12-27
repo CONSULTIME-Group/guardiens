@@ -15,6 +15,15 @@ export function validateRoutesConfig(config) {
     }
   }
   for (const slug of config.cityLandingPages) if (!/^[a-z0-9-]+$/.test(slug)) throw new Error("Invalid static city slug");
+  // Lot SIT1 : dates de contenu portées par le code (facultatives, un
+  // inventaire plus ancien reste valable).
+  const dates = config.contentDates;
+  if (dates !== undefined) {
+    const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    if (!dates || typeof dates !== "object" || !dates.pages || typeof dates.pages !== "object" || (dates.cityTemplate !== undefined && !isDay(dates.cityTemplate)) || !Object.values(dates.pages).every(isDay)) {
+      throw new Error("Invalid content dates");
+    }
+  }
   return config;
 }
 
@@ -26,18 +35,25 @@ export function createSitemapDocument(config, collections, today = new Date()) {
   // que projetsHubSeo (au moins un projet ouvert éligible). Sans projet, la page
   // porte noindex et ne doit pas être envoyée à Google.
   const projetsIndexable = Array.isArray(collections.projetMissions) && collections.projetMissions.length > 0;
+  // Lot SIT1 : une page change aussi quand son gabarit change. Date annoncée :
+  // la plus récente entre le texte en base et le gabarit. normalizeLastmod
+  // écarte une date future.
+  const pageDate = loc => normalizeLastmod(config.contentDates?.pages[loc], today);
+  const cityTemplateDate = normalizeLastmod(config.contentDates?.cityTemplate, today);
+  const latest = (a, b) => (!a || (b && b > a) ? b : a);
   const raw = config.staticPages
     .filter(page => !isEntraideCityPath(page.loc))
     .filter(page => page.loc !== "/projets" || projetsIndexable)
-    .map(page => ({ loc: page.loc, lastmod: null, changefreq: page.changefreq, priority: page.priority }));
-  for (const slug of config.cityLandingPages) raw.push({ loc: `/house-sitting/${slug}`, lastmod: null, changefreq: "weekly", priority: "0.9" });
+    .map(page => ({ loc: page.loc, lastmod: pageDate(page.loc), changefreq: page.changefreq, priority: page.priority }));
+  for (const slug of config.cityLandingPages) raw.push({ loc: `/house-sitting/${slug}`, lastmod: cityTemplateDate, changefreq: "weekly", priority: "0.9" });
   for (const key of ["articles", "seoCity", "guides", "depts", "breeds", "profiles", "sits", "entraideMissions", "projetMissions", "associations", "entraideCities", "walks"]) {
     // Lot CLE5b2b : les balades sont facultatives (vue lue en douceur).
     const list = key === "walks" ? (collections.walks ?? []) : collections[key];
     if (!Array.isArray(list)) throw new Error(`Missing sitemap source: ${key}`);
     for (const entry of list) {
       if (!/^\/(?:[a-zA-Z0-9_-]+\/?)*$/.test(entry.loc)) throw new Error(`Invalid sitemap path: ${key}`);
-      raw.push({ loc: entry.loc, lastmod: normalizeLastmod(entry.lastmod, today), changefreq: entry.changefreq, priority: entry.priority });
+      const rowDate = normalizeLastmod(entry.lastmod, today);
+      raw.push({ loc: entry.loc, lastmod: key === "seoCity" ? latest(rowDate, cityTemplateDate) : rowDate, changefreq: entry.changefreq, priority: entry.priority });
     }
   }
   const { entries, dupes } = dedupeEntries(raw);

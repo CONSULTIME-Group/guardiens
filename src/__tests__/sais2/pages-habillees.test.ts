@@ -36,9 +36,8 @@ describe("barres habillées", () => {
   it("en-tête public, barre du téléphone et barre latérale portent l'habillage, sous leur contenu", () => {
     expect(read("src/components/layout/PublicHeader.tsx")).toContain("<MemberTopBarSeason />");
     expect(read("src/components/layout/AppTopBar.tsx")).toContain("<MemberTopBarSeason />");
-    const nav = read("src/components/layout/Navigation.tsx");
-    expect(nav).toContain("<MemberSidebarSeason />");
-    expect(nav).toContain("<MemberSidebarSnow />");
+    // Lot NAV1 : le décor reste au pied de la colonne, les flocons ne passent plus sur les liens.
+    expect(read("src/components/layout/MemberSidebar.tsx")).toContain("<MemberSidebarSeason />");
   });
   it("décor pur : caché aux lecteurs d'écran, sans capture des clics, thème clair, hors flux dans les barres", () => {
     const snow = read("src/components/season/HeroSnow.tsx");

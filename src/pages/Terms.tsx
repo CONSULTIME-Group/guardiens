@@ -1,5 +1,5 @@
-import type { ComponentType } from "react";
-import { useSearchParams } from "@/lib/router-compat";
+import { useEffect, type ComponentType } from "react";
+import { useLocation, useSearchParams } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
@@ -16,6 +16,16 @@ const Terms = () => {
   const [params] = useSearchParams();
   const selection = selectLegalPageVersion("cgu", params.get("version"));
   const Text = TERMS_BY_VERSION[selection.shown.version] ?? TermsV10;
+  const { hash } = useLocation();
+
+  // Lot PIED1 : ScrollToTop remet chaque nouvelle page en haut et écrase l'ancre. On y descend
+  // juste après, sans défilement animé (le texte est très long).
+  useEffect(() => {
+    const id = hash.replace(/^#/, "");
+    if (!id) return;
+    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 80);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">

@@ -98,6 +98,20 @@ describe("ALP1 : /sits/create", () => {
     await h1("Relisez, puis publiez");
     expect(screen.getByRole("button", { name: "Publier mon annonce" })).toBeEnabled();
   });
+  it("lot PUB4 : la photo se change depuis la relecture, « Garder cette photo » et « Retour » y ramènent", async () => {
+    h.photos = ["https://x/p.jpg"];
+    h.draft = draft({ start_date: "2027-02-13", end_date: "2027-02-21" });
+    open("resume=d1");
+    await h1("Relisez, puis publiez");
+    fireEvent.click(screen.getByRole("button", { name: "Changer la photo" }));
+    await h1("Une autre photo\u00a0?");
+    fireEvent.click(screen.getByRole("button", { name: "Garder cette photo" }));
+    await h1("Relisez, puis publiez");
+    fireEvent.click(screen.getByRole("button", { name: "Changer la photo" }));
+    await h1("Une autre photo\u00a0?");
+    fireEvent.click(screen.getByRole("button", { name: "Retour" }));
+    await h1("Relisez, puis publiez");
+  });
   it("réseau lent : l'enregistrement automatique et la réponse n'ouvrent qu'une annonce", async () => {
     h.slow = 2500;
     open("");

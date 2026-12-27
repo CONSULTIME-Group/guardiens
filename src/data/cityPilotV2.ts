@@ -386,10 +386,10 @@ export function resolveCityV2(slug: string, city: string, dbIntro?: string | nul
   };
 }
 
-/** Ouverture commune du gabarit v2 : « home sitting » dans la première phrase. */
+/** Ouverture commune du gabarit v2 : « home sitting » et « home sitter » dans la première phrase (lot VIL5). */
 export function pilotIntro(city: string, v2: { cityLine?: string }): string {
   const line = v2.cityLine ?? `Sur Guardiens, vous publiez votre garde ${cityAt(city)} et les gardiens proches de chez vous postulent.`;
-  return `Le home sitting ${cityAt(city)}, c'est confier sa maison et ses animaux à un gardien qui s'installe chez vous pendant votre absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
+  return `Le home sitting ${cityAt(city)}, c'est confier sa maison et ses animaux à un gardien, ou home sitter, qui s'installe chez vous pendant votre absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
 }
 
 /** FAQ du gabarit v2 : une seule liste, visible et JSON-LD. */
@@ -402,12 +402,7 @@ export function pilotFaq(
       ? v2.localFaq
       : v2.walkAnswer
         ? [{ q: `Où promener un chien ${cityAt(city)} ?`, a: v2.walkAnswer }]
-        : [
-            {
-              q: `Comment trouver un gardien ${cityAt(city)} ?`,
-              a: "Publiez votre garde : l'annonce part par email aux gardiens proches de chez vous. Lisez leurs profils et leurs avis, puis échangez par la messagerie avant de choisir.",
-            },
-          ];
+        : [];
   return [
     {
       q: `Faut-il rencontrer le gardien avant la garde ${cityAt(city)} ?`,
@@ -416,6 +411,15 @@ export function pilotFaq(
     {
       q: `Combien coûte Guardiens ${cityAt(city)} ?`,
       a: "Guardiens est gratuit. Les frais liés à la garde, nourriture des animaux ou soins par exemple, se règlent entre vous sur justificatifs.",
+    },
+    // Lot VIL5 : les mots tapés dans Google (« home sitter », « garde d'animaux »), sur toutes les villes.
+    {
+      q: `Comment trouver un home sitter ${cityAt(city)} ?`,
+      a: "Publiez votre garde : l'annonce part par email aux gardiens proches de chez vous, que l'on appelle aussi home sitters. Lisez leurs profils et leurs avis, puis échangez par la messagerie avant de choisir.",
+    },
+    {
+      q: `Comment se passe la garde d'animaux à domicile ${cityAt(city)} ?`,
+      a: "Le gardien s'installe chez vous et s'occupe de votre chien, de votre chat ou de vos autres animaux, dans leurs habitudes : les repas, les sorties, la présence. Vous notez vos consignes dans le guide de la maison.",
     },
     ...local,
     {

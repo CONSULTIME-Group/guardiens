@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
+import CityOtherWays from "@/components/city/CityOtherWays";
 import CitySittersGrid from "@/components/city/CitySittersGrid";
 import NearbyCityLinks from "@/components/seo/NearbyCityLinks";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,8 +25,8 @@ import { pilotProofLine, type PilotGuide } from "@/data/cityPilotV2";
  * Lot VIL1 (16/11/2026) : gabarit ville v2, maquette Claude Design
  * « Pages villes v2 » validée par Jérémie (« parfait go »). Rendu réservé
  * aux slugs de CITY_PILOT_V2, servis par la base. Ordre :
- * écran 1 (fil d'Ariane, H1, intro « home sitting », preuve, Publier ma
- * garde), gardiens, étapes, guide local sourcé (sinon corps éditorial en
+ * écran 1 (fil d'Ariane, H1, intro « home sitting », preuve, Faire garder ma
+ * maison, puis les autres envies, lot VIL4), gardiens, étapes, guide local sourcé (sinon corps éditorial en
  * base), liens, FAQ unique, appel final.
  */
 
@@ -93,23 +94,26 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
       {/* Écran 1 */}
       <section className="max-w-5xl mx-auto px-4 pt-4 pb-10" data-testid="city-v2-hero">
         <h1 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-4">{page.h1_title}</h1>
-        <p className="text-lg text-foreground/80 max-w-3xl leading-relaxed mb-5" data-testid="city-v2-intro">
-          {intro}
-        </p>
-        {proof && (
-          <p className="inline-flex items-center gap-2 rounded-full bg-pastel-sage px-4 py-2 text-[15px] font-medium text-pastel-sage-ink mb-6" data-testid="city-v2-proof">
-            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {proof}
-          </p>
-        )}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link to={publishHref} onClick={() => onPublish("hero")} data-testid="city-v2-publish">
-            <Button size="lg" className="w-full sm:w-auto min-h-11 gap-2">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Publier ma garde
-            </Button>
-          </Link>
-          <p className="text-sm text-muted-foreground sm:self-center">Guardiens est gratuit.</p>
+        {/* Lot VIL4 : le bouton garde sa place, les autres envies suivent (à droite à l'ordinateur). */}
+        <div className="grid gap-x-16 gap-y-8 md:grid-cols-2 md:items-start">
+          <div>
+            <p className="text-lg text-foreground/80 leading-relaxed mb-5" data-testid="city-v2-intro">
+              {intro}
+            </p>
+            {proof && (
+              <p className="inline-flex items-center gap-2 rounded-full bg-pastel-sage px-4 py-2 text-[15px] font-medium text-pastel-sage-ink mb-6" data-testid="city-v2-proof">
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {proof}
+              </p>
+            )}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 md:flex-col md:items-start md:gap-2 lg:flex-row lg:items-center lg:gap-5">
+              <Link to={publishHref} onClick={() => onPublish("hero")} data-testid="city-v2-publish">
+                <Button size="lg" className="w-full sm:w-auto min-h-11">Faire garder ma maison</Button>
+              </Link>
+              <p className="text-center text-base text-muted-foreground sm:text-left">Guardiens est gratuit.</p>
+            </div>
+          </div>
+          <CityOtherWays slug={page.slug} city={page.city} lat={page.latitude ?? null} lng={page.longitude ?? null} isMember={!!user} />
         </div>
         {cover && (
           <img
@@ -265,7 +269,7 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
         </p>
         <Link to={publishHref} onClick={() => onPublish("final")}>
           <Button size="lg" className="min-h-11 gap-2">
-            Publier ma garde
+            Faire garder ma maison
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </Link>

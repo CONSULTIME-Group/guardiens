@@ -111,7 +111,6 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
 
   const heading = "font-body text-xs uppercase tracking-widest text-white/80 mb-4";
   const legalLink = "inline-flex min-h-[44px] min-w-[44px] items-center hover:text-white transition-colors";
-  const Sep = () => <span aria-hidden="true" className="hidden sm:inline text-white/55">·</span>;
 
   return (
     <footer ref={ref} className="public-footer relative bg-footer border-t border-white/10" aria-labelledby="footer-title">
@@ -226,23 +225,19 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
               ))}
             </ul>
           </div>
-          {/* Mobile : pile verticale, une entrée par ligne, cible 44 px, aucun
-              séparateur. Desktop : ligne unique avec séparateurs. Ordre légal :
-              mentions, conditions, données, traceurs. */}
-          <nav aria-label="Informations légales" className="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 text-sm text-white/75 font-body">
-            <span className="text-xs text-white/80 font-body py-2 sm:py-0">{t("footer.version", { year: new Date().getFullYear() })}</span>
-            <Sep />
+          {/* Lot PIED1 : deux colonnes au téléphone, lignes sans séparateur à l'ordinateur (un point
+              isolé ouvrait la seconde ligne), cible 44 px. Ordre légal : mentions, conditions,
+              données, traceurs, puis l'accès direct au classement et au signalement (CGU). */}
+          <nav aria-label="Informations légales" className="w-full sm:w-auto grid grid-cols-2 gap-x-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-0 text-sm text-white/75 font-body">
+            <span className="col-span-2 text-xs text-white/80 font-body py-2 sm:py-0">{t("footer.version", { year: new Date().getFullYear() })}</span>
             <Link to="/mentions-legales" className={legalLink}>{t("footer.legal.legal_notice")}</Link>
-            <Sep />
             <Link to="/cgu" className={legalLink}>{t("footer.legal.cgu")}</Link>
-            <Sep />
             <Link to="/cgs" className={legalLink}>{t("footer.legal.cgs")}</Link>
-            <Sep />
             <Link to="/confidentialite" className={legalLink}>{t("footer.legal.privacy")}</Link>
-            <Sep />
             <Link to="/cookies" className={legalLink}>{t("footer.legal.cookies")}</Link>
-            <Sep />
             <button type="button" onClick={openCookiePreferences} className={`${legalLink} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm`}>{t("footer.legal.manage_cookies")}</button>
+            <Link to="/cgu#classement" className={legalLink}>{t("footer.legal.ranking")}</Link>
+            <Link to="/cgu#signaler" className={legalLink}>{t("footer.legal.report")}</Link>
           </nav>
         </div>
 

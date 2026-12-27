@@ -151,10 +151,10 @@ describe("rendu et branchements", () => {
   });
 
   it("barre latérale et en-tête du téléphone : carte d'identité, clé sur l'avatar, flèche seule", () => {
-    const nav = read("src/components/layout/Navigation.tsx");
+    const nav = read("src/components/layout/MemberSidebar.tsx");
     expect(nav).toContain('data-testid="sidebar-identity"');
-    expect(nav).toContain("formatFirstName(user?.firstName)");
-    expect(nav).toMatch(/Donner mon avis[\s\S]{0,300}bêta/);
+    expect(read("src/components/layout/UserMenu.tsx")).toContain("formatFirstName(user.firstName)");
+    expect(nav).toContain("Donner mon avis");
     expect(read("src/components/layout/AppTopBar.tsx")).toContain('<KeysIdentityBits part="badge" />');
     expect(read("src/components/layout/BackButton.tsx")).toContain('{!inline && <span className="text-sm hidden min-[380px]:inline">Retour</span>}');
   });

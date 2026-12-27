@@ -5106,6 +5106,72 @@ export type Database = {
           },
         ]
       }
+      home_review_pairs: {
+        Row: {
+          created_at: string
+          owner_excerpt: string
+          owner_label: string
+          owner_review_id: string
+          place: string
+          position: number
+          sitter_excerpt: string
+          sitter_label: string
+          sitter_review_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_excerpt: string
+          owner_label: string
+          owner_review_id: string
+          place: string
+          position?: number
+          sitter_excerpt: string
+          sitter_label: string
+          sitter_review_id: string
+        }
+        Update: {
+          created_at?: string
+          owner_excerpt?: string
+          owner_label?: string
+          owner_review_id?: string
+          place?: string
+          position?: number
+          sitter_excerpt?: string
+          sitter_label?: string
+          sitter_review_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "home_review_pairs_owner_review_id_fkey"
+            columns: ["owner_review_id"]
+            isOneToOne: true
+            referencedRelation: "avis_publics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_review_pairs_owner_review_id_fkey"
+            columns: ["owner_review_id"]
+            isOneToOne: true
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_review_pairs_sitter_review_id_fkey"
+            columns: ["sitter_review_id"]
+            isOneToOne: true
+            referencedRelation: "avis_publics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_review_pairs_sitter_review_id_fkey"
+            columns: ["sitter_review_id"]
+            isOneToOne: true
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       house_guides: {
         Row: {
           access_codes: string | null
@@ -15895,6 +15961,19 @@ export type Database = {
         Returns: {
           gardiens_count: number
           helpers_count: number
+        }[]
+      }
+      home_review_pairs_public: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          days: number
+          owner_label: string
+          owner_text: string
+          place: string
+          season: string
+          season_year: number
+          sitter_label: string
+          sitter_text: string
         }[]
       }
       home_sit_signals: {

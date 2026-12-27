@@ -15,6 +15,8 @@ interface Props {
   /** Message affiché quand un clic (Enregistrer, Suivant, Publier) renvoie ici. */
   notice?: string | null;
   onSaved: (property: InlineHousingResult) => void;
+  /** Lot PUB4 : première question de la page, en grand. */
+  lead?: boolean;
 }
 
 /**
@@ -22,7 +24,7 @@ interface Props {
  * avec le type seul (comme l'écran P1 de l'arrivée). La description se
  * complète ensuite depuis le profil.
  */
-const InlineHousingTypeChoice = ({ userId, notice, onSaved }: Props) => {
+const InlineHousingTypeChoice = ({ userId, notice, onSaved, lead }: Props) => {
   const [saving, setSaving] = useState<HousingTypeValue | null>(null);
   // Verrou synchrone : un double clic rapide ne crée qu'un logement.
   const lockRef = useRef(false);
@@ -55,11 +57,14 @@ const InlineHousingTypeChoice = ({ userId, notice, onSaved }: Props) => {
       data-testid="sit-housing-field"
       className={cn(
         "scroll-mt-24 rounded-xl border p-4",
-        notice ? "border-destructive bg-destructive/5" : "border-input bg-card",
+        notice ? "border-destructive bg-destructive/5" : lead ? "border-primary/40 bg-primary/5" : "border-input bg-card",
+        lead && "rounded-[20px] p-5 md:p-6",
       )}
     >
-      <p id="sit-housing-label" className="text-sm font-medium text-foreground">Votre logement</p>
-      <p className="text-xs text-muted-foreground mt-0.5 mb-3">{HOUSING_HELP_TEXT}</p>
+      {lead
+        ? <h2 id="sit-housing-label" className="font-heading text-[22px] font-semibold leading-tight text-foreground md:text-[26px]">Quel logement faites-vous garder&nbsp;?</h2>
+        : <p id="sit-housing-label" className="text-sm font-medium text-foreground">Votre logement</p>}
+      <p className={cn("mb-3 mt-0.5", lead ? "mt-1.5 text-[16px] leading-snug text-foreground/80" : "text-xs text-muted-foreground")}>{lead ? "Un seul choix, et votre annonce est déjà commencée." : HOUSING_HELP_TEXT}</p>
       <div role="group" aria-labelledby="sit-housing-label" className="grid grid-cols-2 sm:grid-cols-5 gap-2">
         {HOUSING_TYPE_CHOICES.map((c) => (
           <button
@@ -69,6 +74,7 @@ const InlineHousingTypeChoice = ({ userId, notice, onSaved }: Props) => {
             onClick={() => void choose(c.value)}
             className={cn(
               "min-h-[44px] rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+              lead && "min-h-[52px] text-[16px]",
               saving === c.value
                 ? "border-primary bg-primary/10 ring-2 ring-primary/30"
                 : "border-input bg-background hover:bg-accent/40",

@@ -831,11 +831,14 @@ const SearchOwner = () => {
       });
     }
 
-    return { results: sorted, densityCounts: density };
+    // Lot PUB4 : une fiche sans prénom ni ville passe après les autres, l'ordre du tri est gardé.
+    const named = (s: any) => !!(s.profile?.first_name || "").trim() || !!(s.profile?.city || "").trim();
+    return { results: [...sorted.filter(named), ...sorted.filter((s: any) => !named(s))], densityCounts: density };
   }, [rawResults, searchCenter, city, cityCountry, cityPostalCode, userPostalCode, radius, zoneMode, selectedCountry, animalTypes, vehicled, availableOnly, verifiedOnly, emergencyOnly, minSits, minRating, sort, sortUserOverride, viewerOwner, effectivePresence, destRegion, rawKey, searchKey]);
 
-  // La grille repart du premier palier à chaque changement de résultats.
-  useEffect(() => { setVisibleCount(pageSize); }, [results, pageSize]);
+  // La grille repart du premier palier à chaque nouvelle recherche. Une liste qui se complète
+  // (géocodage arrivé après) garde les personnes déjà dépliées (lot PUB4).
+  useEffect(() => { setVisibleCount(pageSize); }, [searchKey, radius, zoneMode, animalTypes, vehicled, availableOnly, verifiedOnly, emergencyOnly, minSits, minRating, sort, pageSize]);
 
   // Tri réellement appliqué (même règle que le dérivé des résultats).
   const baseSort: SortOption = !sortUserOverride && sort === "affinity" && !viewerOwner ? "closest" : sort;
@@ -1138,7 +1141,7 @@ const SearchOwner = () => {
               aria-expanded={lookFiltersOpen}
               onClick={() => setLookFiltersOpen((o) => !o)}
               data-testid="sitters-look-filters"
-              className="relative flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl border-[1.5px] border-border bg-card px-3 text-[17px] font-semibold text-foreground"
+              className="relative flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl border-[1.5px] border-border bg-card px-4 text-[17px] font-semibold text-foreground"
             >
               <SlidersHorizontal className="h-5 w-5 shrink-0" aria-hidden="true" />
               Filtres
@@ -1811,21 +1814,21 @@ const SearchOwner = () => {
                 ) : null;
               })()}
             {/* Lot RCH6 : la recherche de gardiens mène à l'annonce, qui part par email aux gardiens proches. */}
-            {results.length > 0 && city && zoneMode === "radius" && (
+            {results.length > 0 && (!city || zoneMode === "radius") && (
               <div className="mb-5 rounded-[20px] border border-primary/20 bg-primary/[0.04] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" data-testid="owner-publish-bar">
                 <div className="min-w-0">
-                  {!lookPhone && <p className="font-heading text-[16px] font-semibold text-foreground">
+                  {!lookPhone && city && <p className="font-heading text-[16px] font-semibold text-foreground">
                     {results.length} gardien{results.length > 1 ? "s" : ""} à proximité de {city}, à moins de {radius[0]} km.
                   </p>}
                   <p className={lookPhone ? "text-[16px] leading-snug text-foreground" : "text-[13px] text-muted-foreground mt-1 leading-snug"}>
                     {myOpenSit
                       ? `Votre garde${formatSitPeriod(myOpenSit.start_date, myOpenSit.end_date) ? ` du ${formatSitPeriod(myOpenSit.start_date, myOpenSit.end_date)}` : ""} est en ligne. Invitez les gardiens qui vous plaisent.`
-                      : "Votre annonce part par email aux gardiens proches de chez vous."}
+                      : city ? "Votre annonce part par email aux gardiens proches de chez vous." : "Vous partez ? Publiez vos dates, les gardiens proches de chez vous sont prévenus."}
                   </p>
                 </div>
                 {!myOpenSit && <Link
                   to={ownerPublishHref(!user, "recherche_gardiens")}
-                  onClick={() => { try { void trackEvent("owner_publish_bar_clicked", { source: "recherche_gardiens", metadata: { count: results.length, radius_km: radius[0] } }); } catch { /* mesure facultative */ } }}
+                  onClick={() => { try { void trackEvent("owner_publish_bar_clicked", { source: "recherche_gardiens", metadata: { count: results.length, radius_km: city ? radius[0] : null } }); } catch { /* mesure facultative */ } }}
                   className="shrink-0 inline-flex items-center justify-center min-h-11 rounded-full bg-primary px-5 text-[14px] font-semibold text-primary-foreground hover:bg-primary/90"
                 >
                   Publier ma garde

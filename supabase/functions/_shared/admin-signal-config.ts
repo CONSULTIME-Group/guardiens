@@ -273,6 +273,24 @@ export type SignalNature = 'vous' | 'auto' | 'technique' | 'hebdo'
 /** Types relancés automatiquement auprès du membre (fonctions nudge-* et rappels). */
 export const AUTO_HANDLED_TYPES = new Set(['pending_application', 'stalled_discussion', 'owner_sit_unconfirmed', 'stale_draft'])
 
+/** Lot ADM24 : au-delà, une candidature sans réponse revient aux fondateurs, même loin du départ. */
+export const UNANSWERED_APPLICATION_DAYS = 2 * 7
+
+/** Jours sans réponse de la plus ancienne candidature : âge relevé à la détection plus le temps écoulé depuis. */
+export function unansweredDays(
+  signals: { signal_type: string; detected_at: string; metadata?: Record<string, unknown> | null }[], now: number,
+): number {
+  let max = 0
+  for (const s of signals) {
+    if (s.signal_type !== 'pending_application') continue
+    const hours = Number(s.metadata?.hours_since_created)
+    const seen = new Date(s.detected_at).getTime()
+    if (!Number.isFinite(hours) || Number.isNaN(seen)) continue
+    max = Math.max(max, Math.floor((hours * 3_600_000 + Math.max(0, now - seen)) / 86_400_000))
+  }
+  return max
+}
+
 /** Gabarits des relances automatiques de ces types, lus dans email_send_log. */
 export const AUTO_RELANCE_TEMPLATES = [
   'owner-pending-application-nudge',

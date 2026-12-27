@@ -3,6 +3,7 @@
  * Tous les événements sont insérés dans `analytics_events` sans bloquer l'UI.
  * Échec silencieux (RLS, réseau, etc.), jamais d'exception remontée.
  */
+import { maskPrivateMetadata } from "@/lib/urlPrivacy";
 import { supabase } from "@/integrations/supabase/client";
 import { getDeviceContext } from "@/lib/deviceContext";
 import { getSafeLocalStorage, getSafeSessionStorage } from "@/lib/storageFallback";
@@ -111,6 +112,7 @@ export type EventType =
   | "push_test_result"
   | "page_view"
   | "web_vital"                               // Lot P2b : LCP, INP, CLS, FCP, TTFB, plus longue tâche
+  | "city_other_way_clicked"                  // Lot VIL4 : « Vous venez pour autre chose ? » (city, way: garder|aide|sortie)
   | "city_page_viewed"                        // Vue page ville SEO (slug, residents, proximite)
   | "signup_started"
   | "signup_role_selected"
@@ -313,8 +315,11 @@ export type EventType =
   | "cta_signup_clicked"
   | "home_family_clicked"
   | "home_manifesto_clicked"
+  | "home_reviews_swiped"              // Lot AVIS1 : avis de l'accueil glissés au téléphone
+  | "home_affinity_unfolded"           // Lot AFF1 : huit critères dépliés au téléphone
   | "home_click"
-  | "home_city_listings_clicked"
+  | "home_city_answer_seen"            // Lot VILLE1 : réponse de la ville affichée (members, radius)
+  | "home_city_wish_picked"            // Lot VILLE1 : envie choisie (wish, members)
   | "signup_visit_linked"
   | "cta_outing_clicked"              // Lot TAR1 : clic sur un bouton de la page tarifs (cta)
   // Admin refresh IA articles post-pivot -------------------------------------
@@ -478,6 +483,9 @@ export type EventType =
   | "keys_chip_clicked"                         // Lot CLE8 : pastille « Mes clés » de l'en-tête
   | "keys_band_clicked"                         // Lot CLE8 : bandeau carnet du tableau de bord
   | "dashboard_aussi_clicked"                   // Lot LIS2 : ligne « Aussi pour vous » du tableau de bord (allure pinceau)
+  | "sidebar_menu_clicked"                      // Lot NAV1 : entrée du menu de l'ordinateur (et du compte, « compte:… »)
+  | "public_nav_clicked"                        // Lot BARRE1 : lien de la barre publique ou de son menu (to, place, from, member)
+  | "public_menu_opened"                        // Lot BARRE1 : ouverture du menu public au téléphone (from, member)
   | "look_menu_clicked"                         // Lot LIS3 : entrée du menu du téléphone (allure pinceau)
   | "application_idea_added"                    // Lot LIS8 : phrase ajoutée au mot de candidature au téléphone
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
@@ -656,7 +664,8 @@ const VISIT_KEY = "g_visit";
 /** Remise à zéro pour les tests. */
 export function __resetVisitIdForTests(): void { memoryVisitId = null; }
 
-function withDeviceContext(metadata?: Record<string, any>): Record<string, any> | null {
+function withDeviceContext(raw?: Record<string, any>): Record<string, any> | null {
+  const metadata = maskPrivateMetadata(raw);
   const device = getDeviceContext();
   const visit = getVisitId();
   if (!device && !visit) return metadata ?? null;

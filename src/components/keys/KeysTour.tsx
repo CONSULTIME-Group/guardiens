@@ -5,7 +5,7 @@
  * Au téléphone la bulle se pose en bas, à l'ordinateur à côté du bloc.
  * Lancée par ?visite=1 (fenêtre d'annonce, email) ou par « Revoir la visite ».
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
@@ -18,6 +18,8 @@ const ALMA = "/alma.png";
 const MOBILE_QUERY = "(max-width: 767px)";
 export const TOUR_START_EVENT = "guardiens:keys-tour";
 
+const NO_STEPS: ReturnType<typeof presentSteps> = [];
+
 type Rect = { top: number; left: number; width: number; height: number };
 
 function prefersReducedMotion(): boolean {
@@ -29,7 +31,8 @@ export function startKeysTour() {
   window.dispatchEvent(new CustomEvent(TOUR_START_EVENT));
 }
 
-export default function KeysTour({ level, ready }: { level: number; ready: boolean }) {
+/** onStart : la page déplie ses blocs avant que la visite ne cherche ses étapes. */
+export default function KeysTour({ level, ready, onStart }: { level: number; ready: boolean; onStart?: () => void }) {
   const [params, setParams] = useSearchParams();
   const [active, setActive] = useState(false);
   const [index, setIndex] = useState(0);
@@ -41,18 +44,21 @@ export default function KeysTour({ level, ready }: { level: number; ready: boole
   const [bubbleH, setBubbleH] = useState(260);
   const sourceRef = useRef<string>("page");
 
-  const steps = useMemo(() => {
-    if (!active || typeof document === "undefined") return [];
-    return presentSteps(tourSteps(level), (s) => !!document.querySelector(s));
+  // Lot CLE16 : les étapes se lisent une fois la page à l'écran, blocs dépliés compris (null : pas encore lues).
+  const [found, setFound] = useState<ReturnType<typeof presentSteps> | null>(null);
+  useLayoutEffect(() => {
+    setFound(active ? presentSteps(tourSteps(level), (s) => !!document.querySelector(s)) : null);
   }, [active, level]);
+  const steps = found ?? NO_STEPS;
 
   const start = useCallback((source: string) => {
     sourceRef.current = source;
+    onStart?.();
     setIndex(0);
     setEnded(false);
     setActive(true);
     void trackEvent("keys_tour_started", { metadata: { source } });
-  }, []);
+  }, [onStart]);
 
   // ?visite=1 : lancée par la fenêtre d'annonce ou l'email, une fois la page prête.
   useEffect(() => {
@@ -130,8 +136,8 @@ export default function KeysTour({ level, ready }: { level: number; ready: boole
 
   // Une visite ouverte sans aucun bloc présent ne montre rien.
   useEffect(() => {
-    if (active && !ended && total === 0) setActive(false);
-  }, [active, ended, total]);
+    if (active && !ended && found && total === 0) setActive(false);
+  }, [active, ended, found, total]);
 
   const finish = useCallback((completed: boolean) => {
     void trackEvent("keys_tour_done", { metadata: { completed, step: index + 1, source: sourceRef.current } });

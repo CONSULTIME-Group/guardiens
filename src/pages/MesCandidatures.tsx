@@ -23,6 +23,8 @@ import { isSitReviewable } from "@/lib/reviewEligibility";
 import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQueryClient } from "@tanstack/react-query";
+import { markApplicationNewsRead } from "@/lib/applicationNews";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import EmptyState from "@/components/shared/EmptyState";
@@ -99,6 +101,7 @@ const MesCandidatures = () => {
   const lookPhone = useIsMobile() && isLookOn();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [apps, setApps] = useState<SitterApp[]>([]);
   // Lot I2 : candidatures nées d'une proposition privée (garde en brouillon).
@@ -144,6 +147,10 @@ const MesCandidatures = () => {
       }
       setApps(rows);
       prevStatusRef.current = Object.fromEntries(rows.map((r) => [r.application_id, r.status]));
+      // Lot NAV1 : la liste est affichée, les décisions sont lues, la pastille s'éteint.
+      void markApplicationNewsRead(user.id).then((ok) => {
+        if (ok) void queryClient.invalidateQueries({ queryKey: ["nav-badge-counts"] });
+      });
     } catch (e) {
       logger.error("MesCandidatures.load", { error: String(e) });
     } finally {

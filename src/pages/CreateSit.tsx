@@ -538,6 +538,8 @@ const CreateSit = () => {
   const [animalMentionOpen, setAnimalMentionOpen] = useState(false);
   const animalMentionConfirmedRef = useRef(false);
   const [completionPanel, setCompletionPanel] = useState<"pets" | "photo" | null>(null);
+  /** Lot PUB4 : les animaux s'ajoutent après un toucher sur « Publier », la publication reprend sur place. */
+  const petsForPublishRef = useRef(false);
   const [photoPromptOpen, setPhotoPromptOpen] = useState(false);
   const [photoPromptGap, setPhotoPromptGap] = useState<HomePhotoGap | undefined>(undefined);
   const [expressPhotoTip, setExpressPhotoTip] = useState<string | null>(null);
@@ -1738,6 +1740,7 @@ const CreateSit = () => {
       metadata: { sit_id: draftId },
     });
     setPreviewOpen(false);
+    petsForPublishRef.current = true;
     setCompletionPanel("pets");
   };
 
@@ -2616,7 +2619,12 @@ const CreateSit = () => {
           }} />
           {ownerPhotos.length > 0 && <div className="grid grid-cols-3 gap-2">{ownerPhotos.map(url => <img key={url} src={url} alt="Photo de votre galerie" className="aspect-[4/3] w-full rounded-lg object-cover" />)}</div>}
         </>}
-        <Button type="button" onClick={() => setCompletionPanel(null)}>Revenir à mon annonce</Button>
+        {completionPanel === "pets" && petsForPublishRef.current && pets.length > 0
+          ? <>
+              <Button type="button" onClick={() => { petsForPublishRef.current = false; setCompletionPanel(null); void handlePublish(); }}>Publier mon annonce</Button>
+              <Button type="button" variant="outline" onClick={() => { petsForPublishRef.current = false; setCompletionPanel(null); }}>Relire mon annonce</Button>
+            </>
+          : <Button type="button" onClick={() => setCompletionPanel(null)}>Revenir à mon annonce</Button>}
       </DialogContent>
     </Dialog>
   );
@@ -2804,7 +2812,7 @@ const CreateSit = () => {
               const target = missing ?? (elsewhere ? { id: `moderation:${elsewhere}`, label: MODERATED_FIELDS[elsewhere].label, anchor: MODERATED_FIELDS[elsewhere].anchor } : null);
               void saveDraft({ silent: true }).finally(() => { navigate(expressStepsHref); if (target) goToBlocker(target); });
             },
-            onAddPets: () => setCompletionPanel("pets"),
+            onAddPets: () => { petsForPublishRef.current = false; setCompletionPanel("pets"); },
             textRefused: screenRefused,
             refusedElsewhere: elsewhere ? MODERATED_FIELDS[elsewhere].label.toLowerCase() : null,
             onReturn: saveAlmaReply,
@@ -2947,6 +2955,33 @@ const CreateSit = () => {
 
       </div>
 
+      {/* Lot PUB4 : le logement d'abord. Un choix, et l'annonce préparée s'ouvre. */}
+      {currentStep === 0 && !property && user && sitLocation === "home" && (
+        <div className="px-4 max-w-3xl mx-auto mb-8" data-testid="create-housing-first">
+            <InlineHousingTypeChoice
+              lead
+              userId={user.id}
+              notice={housingNotice ? HOUSING_NOTICE_TEXT[housingNotice] : null}
+              onSaved={(saved: InlineHousingResult) => {
+                setProperty({
+                  id: saved.id,
+                  type: saved.type,
+                  environment: saved.environment,
+                  equipments: [],
+                  photos: [],
+                  description: null,
+                  rooms_count: saved.rooms_count,
+                  bedrooms_count: saved.bedrooms_count,
+                });
+                setHousingNotice(null);
+                saveAfterHousingRef.current = true;
+                void invalidateMyOnboardingStatus(user.id);
+                void trackEvent("sits_create_inline_housing_saved", { source: "/sits/create", metadata: { type: saved.type } });
+              }}
+            />
+        </div>
+      )}
+
       {showWelcome && (
         <>
           <SitCreateWelcome userId={user?.id} onLeaveForEntraide={() => markExit("mutual_aid")} />
@@ -3019,30 +3054,6 @@ const CreateSit = () => {
           {sitLocation !== "home" ? null : (
           <>
 
-
-          {/* Lot ENT1 : logement créé en un geste, seulement sans logement. */}
-          {!property && user && (
-            <InlineHousingTypeChoice
-              userId={user.id}
-              notice={housingNotice ? HOUSING_NOTICE_TEXT[housingNotice] : null}
-              onSaved={(saved: InlineHousingResult) => {
-                setProperty({
-                  id: saved.id,
-                  type: saved.type,
-                  environment: saved.environment,
-                  equipments: [],
-                  photos: [],
-                  description: null,
-                  rooms_count: saved.rooms_count,
-                  bedrooms_count: saved.bedrooms_count,
-                });
-                setHousingNotice(null);
-                saveAfterHousingRef.current = true;
-                void invalidateMyOnboardingStatus(user.id);
-                void trackEvent("sits_create_inline_housing_saved", { source: "/sits/create", metadata: { type: saved.type } });
-              }}
-            />
-          )}
 
           {/* Lot ENT1 : commune saisie ici quand le profil n'en porte pas (lot L1),
               écrite sur le profil avec le composant de l'écran P1. */}
