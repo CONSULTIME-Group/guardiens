@@ -11593,7 +11593,7 @@ export type Database = {
           date_needed: string | null
           declarations: Json | null
           description: string
-          duration_estimate: string
+          duration_estimate: string | null
           end_date: string | null
           exchange_offer: string
           hebergement: string | null
@@ -11643,7 +11643,7 @@ export type Database = {
           date_needed?: string | null
           declarations?: Json | null
           description?: string
-          duration_estimate?: string
+          duration_estimate?: string | null
           end_date?: string | null
           exchange_offer?: string
           hebergement?: string | null
@@ -11692,7 +11692,7 @@ export type Database = {
           date_needed?: string | null
           declarations?: Json | null
           description?: string
-          duration_estimate?: string
+          duration_estimate?: string | null
           end_date?: string | null
           exchange_offer?: string
           hebergement?: string | null
