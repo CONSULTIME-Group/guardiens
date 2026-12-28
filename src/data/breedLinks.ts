@@ -47,7 +47,10 @@ export const BREED_ARTICLE_PAIRS: readonly BreedArticlePair[] = [
 
 /** Articles qui citent d'autres races que la leur (relevé en base du 29/11/2026). */
 const EXTRA_ARTICLE_FICHES: Record<string, readonly BreedRef[]> = {
-  "bouledogue-francais-guide-race-complet": [{ species: "dog", breed: "bouledogue anglais" }],
+  "bouledogue-francais-guide-race-complet": [
+    { species: "dog", breed: "bouledogue anglais" },
+    { species: "dog", breed: "boxer" },
+  ],
   "garde-chien-faire-garder-son-chien": [
     { species: "dog", breed: "labrador retriever" },
     { species: "dog", breed: "golden retriever" },
@@ -64,7 +67,18 @@ const EXTRA_ARTICLE_FICHES: Record<string, readonly BreedRef[]> = {
     { species: "cat", breed: "persan" },
     { species: "cat", breed: "siamois" },
   ],
-  "garde-animaux-croix-rousse-lyon": [{ species: "cat", breed: "chartreux" }],
+  // Lot MAI1 (23/12/2026) : relecture des 101 articles indexables. L'article
+  // de la Croix-Rousse parle du jardin des Chartreux, pas du chat : retiré.
+  "garde-animaux-domicile-chien-chat": [
+    { species: "nac", breed: "lapin" },
+    { species: "farm_animal", breed: "poule pondeuse" },
+  ],
+  "garde-ferme-animaux-monts-du-lyonnais": [{ species: "farm_animal", breed: "poule pondeuse" }],
+  "idees-coups-de-main-entraide-pres-de-chez-soi": [
+    { species: "nac", breed: "lapin" },
+    { species: "farm_animal", breed: "poule pondeuse" },
+  ],
+  "veterinaire-urgence-grenoble-isere": [{ species: "nac", breed: "lapin" }],
 };
 
 /** Articles du journal par espèce, pour le bas d'une fiche. */

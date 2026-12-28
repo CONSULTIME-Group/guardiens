@@ -35,6 +35,7 @@ describe("RACE6 : maillage des fiches de race", () => {
     expect(fichesForArticle("bouledogue-francais-guide-race-complet").map((f) => f.breed)).toEqual([
       "bouledogue français",
       "bouledogue anglais",
+      "boxer",
     ]);
     expect(fichesForArticle("article-sans-race")).toEqual([]);
   });
