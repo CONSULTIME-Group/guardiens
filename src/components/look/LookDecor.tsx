@@ -19,20 +19,3 @@ export function LookSnowGround() {
     />
   );
 }
-
-/** Branche enneigée aux baies terracotta, à côté d'un titre de section. */
-export function LookBranch({ className = "h-[72px] md:h-[104px]" }: { className?: string }) {
-  return (
-    <img
-      src={LOOK_ART.branche.src}
-      alt=""
-      aria-hidden="true"
-      width={LOOK_ART.branche.width}
-      height={LOOK_ART.branche.height}
-      loading="lazy"
-      decoding="async"
-      data-testid="look-branch"
-      className={`pointer-events-none w-auto flex-none select-none dark:hidden ${className}`}
-    />
-  );
-}

@@ -66,7 +66,6 @@ describe("RACE6 : maillage des fiches de race", () => {
     expect(page).toContain('data-testid="breed-inline-cta"');
     expect(page).toContain('data-testid="breed-related"');
     expect(read("src/pages/ArticleDetail.tsx")).toContain("<ArticleBreedFiches slug={article.slug} />");
-    expect(read("src/components/layout/PublicFooter.tsx")).toContain('to="/races"');
-    expect(JSON.parse(read("src/i18n/locales/fr/common.json")).footer.links.breeds).toBe("Fiches de race");
+    expect(read("src/components/layout/PublicFooter.tsx")).toContain('{ to: "/races", label: "Fiches de race" }');
   });
 });

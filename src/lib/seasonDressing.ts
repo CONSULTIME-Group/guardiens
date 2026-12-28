@@ -64,12 +64,6 @@ export function applySeasonDressing(doc: Document = document, now: Date = new Da
   return dressing;
 }
 
-export const SEASON_GREETINGS: Record<Exclude<Dressing, null>, string> = {
-  hiver: "Bel hiver à vous, au chaud ou sur les pistes.",
-};
-
-export const SEASON_SIGNATURE = "Jérémie et Elisa";
-
 /** Aquarelles de saison (public/saison), largeur et hauteur du fichier. */
 export const SEASON_ART = {
   hiver: {

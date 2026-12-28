@@ -6,9 +6,8 @@ const jsonLdSource = readFileSync("src/components/landing/HomeJsonLd.tsx", "utf8
 
 describe("structure H1 de la home", () => {
   it("suit l'ordre éditorial validé", () => {
-    // Lot HOME11 (13/12/2026) : usages, vitrine, comment ça marche, affinité,
-    // avis, un service après l'autre, manifeste, faits, appel final.
-    const names = ["HomeActivities", "LiveListingsStrip", "HomeHowItWorks", "AffinityMatchSection", "LivedItSection", "ServiceAfterServiceSection", "ManifesteSection", "HomeFacts", "FinalCtaSection"];
+    // Lot HOME14 (26/12/2026) : vitrine sous le hero, usages, choisir, avis, histoire, faits, appel final.
+    const names = ["LiveListingsStrip", "HomeActivities", "HomeChoose", "LivedItSection", "ManifesteSection", "HomeFacts", "FinalCtaSection"];
     const positions = names.map((name) => source.indexOf(`<${name}`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
@@ -36,5 +35,7 @@ describe("structure H1 de la home", () => {
     expect(source).not.toContain("<ChoisirSection");
     expect(source).not.toContain("<ConfianceSection");
     expect(source).not.toContain("<UsagesSection");
+    // Lot HOME14 : réunis dans HomeChoose, ManifesteSection et la vitrine.
+    for (const gone of ["HomeHowItWorks", "AffinityMatchSection", "ServiceAfterServiceSection", "KPI_BAND_COLS"]) expect(source).not.toContain(gone);
   });
 });

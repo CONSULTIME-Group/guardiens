@@ -37,7 +37,7 @@ describe("DHS1, une seule page pour devenir home sitter", () => {
     const offenders = walk("src").filter((f) => /to=["{`]+\/devenir-home-sitter/.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
     const footer = readFileSync("src/components/layout/PublicFooter.tsx", "utf8");
-    expect(footer).toContain(`to="${ARTICLE}"`);
+    expect(footer).toContain(`to: "${ARTICLE}"`);
   });
 
   it("sitemap, routes et llms.txt citent l'article seul", () => {
