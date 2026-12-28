@@ -3,11 +3,11 @@
  * @tanstack/react-router without hand-rewriting every component.
  */
 import { reportSsrRedirect } from "@/lib/ssr/sink";
+import { isUncrawledTarget, withNofollow } from "@/lib/crawlHints";
 import {
   useNavigate as tsNavigate,
   useLocation as tsLocation,
   useParams as tsParams,
-  useSearch as tsSearch,
   useRouter,
   useLinkProps,
   Link as TSLink,
@@ -45,7 +45,8 @@ function withPrefix(value: string | undefined | null, prefix: "?" | "#"): string
 
 // ---------- useNavigate ----------
 
-export type NavigateOptions = { replace?: boolean; state?: unknown };
+/** keepScroll : l'adresse change sans remonter en haut de la page (réponse touchée, frappe). */
+export type NavigateOptions = { replace?: boolean; state?: unknown; keepScroll?: boolean };
 
 export type NavigateFunction = {
   (to: string | number, options?: NavigateOptions): void;
@@ -65,6 +66,7 @@ export function useNavigate(): NavigateFunction {
       to: pathname,
       ...(search ? { search: search as never } : {}),
       ...(hash ? { hash } : {}),
+      ...(options?.keepScroll ? { resetScroll: false } : {}),
       ...(options?.state !== undefined ? { state: options.state as never } : {}),
       ...(options?.replace !== undefined ? { replace: options.replace } : {}),
     });
@@ -143,10 +145,11 @@ export type LinkProps = Omit<ComponentProps<typeof TSLink>, "to" | "replace" | "
 };
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  { to, replace, state, children, "aria-current": ariaCurrent, ...rest },
+  { to, replace, state, children, "aria-current": ariaCurrent, rel, ...rest },
   ref,
 ) {
   const { pathname, search, hash } = parseTo(to);
+  const linkRel = isUncrawledTarget(to) ? withNofollow(rel) : rel;
   // TanStack marks the active link with a class, aria-current and data-status; react-router's Link adds none.
   const {
     "aria-current": _ariaCurrent,
@@ -161,6 +164,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       ...(replace !== undefined ? { replace } : {}),
       ...(state !== undefined ? { state } : {}),
       ...rest,
+      ...(linkRel !== undefined ? { rel: linkRel } : {}),
     } as never,
     ref as never,
   ) as ComponentProps<"a"> & { "data-status"?: string };

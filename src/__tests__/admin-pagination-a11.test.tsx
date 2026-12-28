@@ -34,10 +34,8 @@ describe("pagination partagée, 25e élément atteignable", () => {
   });
 
   it.each([
-    "src/pages/AdminArticles.tsx",
-    "src/pages/admin/AdminCityPages.tsx",
-    "src/pages/admin/AdminDepartments.tsx",
-    "src/pages/admin/AdminGuides.tsx",
+    // Lot OUT4 : une seule liste pour tous les contenus.
+    "src/components/admin/contents/ContentTable.tsx",
   ])("%s rend le Pager partagé", (file) => {
     expect(readFileSync(file, "utf8")).toMatch(/<Pager\s/);
   });
@@ -45,7 +43,7 @@ describe("pagination partagée, 25e élément atteignable", () => {
   it("Articles lit toute la table par pages et cherche sans accents", () => {
     const src = readFileSync("src/pages/AdminArticles.tsx", "utf8");
     expect(src).toMatch(/fetchAllRows/);
-    expect(src).toMatch(/normalizeSearch/);
+    expect(readFileSync("src/lib/admin/contents.ts", "utf8")).toMatch(/normalizeSearch/);
     expect(src).not.toMatch(/hsl\(/);
   });
 });

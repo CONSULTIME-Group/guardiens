@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchMySitsIndex, fetchMyProperties, invalidateMyProperties, fetchMyPets, invalidateMyPets } from "@/lib/dashboardShared";
 import { fetchMyOwnerProfile, fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { useState, useEffect, useCallback } from "react";
@@ -180,7 +181,12 @@ export function sanitizeOwnerDraft(values: unknown): Partial<OwnerProfileData> {
   return sanitized as Partial<OwnerProfileData>;
 }
 
-export function useOwnerProfile() {
+/**
+ * `recentCopy` (lot TDB1, tableau de bord) : une copie lue il y a moins de 10 s suffit, l'ouverture
+ * de l'accueil ne relit pas trois fois le même profil. L'écran d'édition relit toujours la base.
+ */
+export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean } = {}) {
+  const readOpts = recentCopy ? { maxAgeMs: 10_000 } : { fresh: true };
   const { user, refreshProfile } = useAuth();
   const { toast } = useToast();
   const [data, setData] = useState<OwnerProfileData>(defaultData);
@@ -205,10 +211,10 @@ export function useOwnerProfile() {
     let sitterRes: any;
     try {
       [profileRes, propertyRes, ownerRes, sitterRes] = await Promise.all([
-        fetchMyProfile(user.id!, { fresh: true }),
+        fetchMyProfile(user.id!, readOpts),
         fetchMyProperties(user.id!, { fresh: true }).then((rows) => ({ data: rows[0] ?? null, error: null })).catch((error) => ({ data: null, error })),
-        fetchMyOwnerProfile(user.id!, { fresh: true }),
-        fetchMySitterProfile(user.id!, { fresh: true }),
+        fetchMyOwnerProfile(user.id!, readOpts),
+        fetchMySitterProfile(user.id!, readOpts),
       ]);
       if (profileRes.error) throw profileRes.error;
       if (propertyRes.error) throw propertyRes.error;
@@ -304,7 +310,7 @@ export function useOwnerProfile() {
   const [completion, setCompletion] = useState<number>(0);
   const refreshCompletion = useCallback(async () => {
     if (!user) return;
-    const { data: row } = await fetchMyProfile(user.id!, { fresh: true });
+    const { data: row } = await fetchMyProfile(user.id!, readOpts);
     setCompletion(row?.profile_completion || 0);
   }, [user]);
   useEffect(() => { refreshCompletion(); }, [refreshCompletion]);
@@ -380,10 +386,10 @@ export function useOwnerProfile() {
           // part. Avant la migration 0132 la colonne manque : l'écriture
           // échoue sans jamais bloquer l'enregistrement du logement.
           if ("car_required_answered_at" in stepData) {
-            await supabase
+            await saveQuietly(supabase
               .from("properties")
               .update({ car_required_answered_at: (stepData as any).car_required_answered_at } as any)
-              .eq("id", propertyId);
+              .eq("id", propertyId), "voiture-reponse");
           }
         } else {
           const { data: newProp, error } = await supabase
@@ -393,10 +399,10 @@ export function useOwnerProfile() {
           if (newProp) setPropertyId(newProp.id);
           // Lot SC4 : heure de la réponse « voiture nécessaire », comme à la mise à jour.
           if (newProp && "car_required_answered_at" in stepData) {
-            await supabase
+            await saveQuietly(supabase
               .from("properties")
               .update({ car_required_answered_at: (stepData as any).car_required_answered_at } as any)
-              .eq("id", newProp.id);
+              .eq("id", newProp.id), "voiture-reponse");
           }
         }
       }

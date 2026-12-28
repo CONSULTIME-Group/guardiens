@@ -105,12 +105,10 @@ describe("écrans et décisions", () => {
     expect(auditActionLabel("gdpr_request_recorded")).toBe("Demande d'effacement enregistrée (RGPD)");
   });
 
-  it("AGENTS.md porte la décision X2 avant le bloc Lovable", () => {
-    const agents = read("AGENTS.md");
+  it("l'historique porte la décision X2", () => {
+    const agents = read("docs/decisions/2026-10.md");
     const x2 = agents.indexOf("Suppression tracée (lot X2)");
     expect(x2).toBeGreaterThan(-1);
-    const lovable = agents.indexOf("<!-- LOVABLE:BEGIN -->");
-    if (lovable > -1) expect(x2).toBeLessThan(lovable);
   });
 
   it("aucun tiret cadratin ni demi-cadratin dans les fichiers touchés", () => {

@@ -6,6 +6,7 @@
  * Aucune donnée privée : tout est déduit de champs déjà publics côté profil.
  */
 
+import { parisDate } from "@/lib/calendarDate";
 import { format, differenceInMonths, startOfMonth } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -76,7 +77,7 @@ export function buildTrustTimeline(input: Input): TimelineEvent[] {
       kind: "join",
       date: input.memberSince,
       label: "Inscription",
-      detail: format(new Date(input.memberSince), "MMMM yyyy", { locale: fr }),
+      detail: format(parisDate(input.memberSince), "MMMM yyyy", { locale: fr }),
     });
   }
 
@@ -158,7 +159,7 @@ export function buildActivityHeatmap(
     });
   }
   const bump = (iso: string) => {
-    const ym = format(new Date(iso), "yyyy-MM");
+    const ym = format(parisDate(iso), "yyyy-MM");
     const slot = months.find((m) => m.ym === ym);
     if (slot) slot.count++;
   };

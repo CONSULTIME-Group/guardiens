@@ -1,6 +1,7 @@
-import { fetchMySitsIndex, fetchMyApplicationsIndex, fetchMyConversationsIndex, fetchApplicationsOnMySits } from "@/lib/dashboardShared";
+import { fetchMySitsIndex, fetchMyConversationsIndex, fetchApplicationsOnMySits } from "@/lib/dashboardShared";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { countApplicationNews } from "@/lib/applicationNews";
 import { syncAppBadge } from "@/lib/appBadge";
 import { supabase } from "@/integrations/supabase/client";
 import { messagesUnreadExclusive } from "@/lib/navModel";
@@ -13,6 +14,7 @@ export interface NavBadgeCounts {
    * (pending, viewed, discussing) sur des annonces encore ouvertes.
    */
   ownerInboxCount: number;
+  /** Lot NAV1 : décisions du propriétaire pas encore lues, 14 jours au plus. */
   sitterActionCount: number;
   missionBadgeCount: number;
   /** Lot X3a (A-07) : annonce de la plus ancienne candidature en attente. */
@@ -48,12 +50,10 @@ export function useNavBadgeCounts(userId: string | undefined): NavBadgeCounts {
       const result: NavBadgeCounts = { ...EMPTY };
 
       // Vague 1 : tout ce qui ne dépend que de userId.
-      const [convsRes, userSitsRes, myAppsRes] = await Promise.all([
+      const [convsRes, userSitsRes, applicationNews] = await Promise.all([
         fetchMyConversationsIndex(userId).then((data) => ({ data })).catch(() => ({ data: [] as any[] })),
         fetchMySitsIndex(userId).then((data) => ({ data })).catch(() => ({ data: [] as any[] })),
-        fetchMyApplicationsIndex(userId)
-          .then((rows) => ({ count: rows.filter((r) => r.status === "pending").length }))
-          .catch(() => ({ count: 0 })),
+        countApplicationNews(userId).catch(() => 0),
       ]);
 
       const convs = convsRes.data ?? [];
@@ -62,7 +62,7 @@ export function useNavBadgeCounts(userId: string | undefined): NavBadgeCounts {
         .filter((c: any) => c.small_mission_id)
         .map((c: any) => c.id);
       const userSits = userSitsRes.data ?? [];
-      result.sitterActionCount = myAppsRes.count || 0;
+      result.sitterActionCount = applicationNews;
 
       // Vague 2 : les comptes qui dépendent des listes d'ids ci-dessus.
       const [unreadRes, missionUnreadRes, ownerInboxRes] = await Promise.all([

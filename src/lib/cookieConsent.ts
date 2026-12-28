@@ -1,3 +1,4 @@
+import { maskPrivateUrl } from "@/lib/urlPrivacy";
 /**
  * Consentement cookies (lot C1, décision du 29/09/2026 ; volet publicitaire
  * ajouté le 31/10/2026 pour la campagne d'acquisition propriétaires).
@@ -116,8 +117,8 @@ export function loadGoogleAnalytics() {
   // et personnalisation publicitaire désactivés.
   gtag("config", GA_ID, {
     send_page_view: true,
-    page_path: window.location.pathname + window.location.search,
-    page_location: window.location.href,
+    page_path: maskPrivateUrl(window.location.pathname + window.location.search),
+    page_location: maskPrivateUrl(window.location.href),
     anonymize_ip: true,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
@@ -182,7 +183,8 @@ export function reportSignupConversion(userId: string): boolean {
   return true;
 }
 
-export function trackGoogleAnalyticsPageView(path: string) {
+export function trackGoogleAnalyticsPageView(rawPath: string) {
+  const path = maskPrivateUrl(rawPath);
   if (typeof window === "undefined") return;
   if ((window as any)[`ga-disable-${GA_ID}`]) return;
   const gtag = (window as any).gtag;

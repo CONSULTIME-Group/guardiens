@@ -2,8 +2,6 @@ import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { render, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import OngoingSitHero from "../OngoingSitHero";
-import StatsStrip from "../StatsStrip";
-import MonAnnonceCard from "../MonAnnonceCard";
 import type { SitRow, SitterInfo, Pet } from "../types";
 
 // Depuis le 16/07/2026, HelpDuringSitDialog (enfant de OngoingSitHero)
@@ -113,59 +111,6 @@ describe("Owner Dashboard — visual snapshots", () => {
         <OngoingSitHero sit={ongoingSit} sitterProfiles={{ "sitter-1": sitterInfo }} />
       );
       act(() => void 0);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
-
-  describe("StatsStrip", () => {
-    const items = [
-      { value: 3, label: "Annonces", to: "/annonces" },
-      { value: 12, label: "Candidatures", to: "/candidatures", highlight: true },
-      { value: 4.8, label: "Note moyenne" },
-      { value: null, label: "À venir", fallback: "—" },
-    ];
-
-    it("matches snapshot on mobile (390px)", () => {
-      setViewport(390);
-      const { container } = renderInRouter(<StatsStrip items={items} />);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it("matches snapshot on desktop (1280px)", () => {
-      setViewport(1280);
-      const { container } = renderInRouter(<StatsStrip items={items} />);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
-
-  describe("MonAnnonceCard", () => {
-    it("matches snapshot on mobile (390px)", () => {
-      setViewport(390);
-      const { container } = renderInRouter(
-        <MonAnnonceCard
-          sits={[publishedSit]}
-          pets={pets}
-          propertyType="house"
-          propertyEnvironment="city"
-          pendingAppCount={2}
-          coverPhoto={null}
-        />
-      );
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it("matches snapshot on desktop (1280px)", () => {
-      setViewport(1280);
-      const { container } = renderInRouter(
-        <MonAnnonceCard
-          sits={[publishedSit]}
-          pets={pets}
-          propertyType="house"
-          propertyEnvironment="city"
-          pendingAppCount={2}
-          coverPhoto={null}
-        />
-      );
       expect(container.firstChild).toMatchSnapshot();
     });
   });

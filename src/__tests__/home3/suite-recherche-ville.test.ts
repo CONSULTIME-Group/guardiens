@@ -6,15 +6,14 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { cityTitleCase } from "@/components/landing/HomeProximitySearch";
+import { cityWishes } from "@/lib/cityAnswer";
 
-const home = readFileSync("src/components/landing/HomeProximitySearch.tsx", "utf8");
 const search = readFileSync("src/components/search/SearchSitter.tsx", "utf8");
 
 describe("suite de la recherche de ville", () => {
-  it("le résultat de ville porte un lien vers les annonces de cette ville", () => {
-    expect(home).toContain("to={`/annonces?ville=${encodeURIComponent(searched)}`}");
-    expect(home).toContain('trackEvent("home_city_listings_clicked"');
-    expect(home).toContain("min-h-11");
+  it("lot VILLE1 : la réponse de la ville mène aux annonces de cette ville", () => {
+    const wishes = cityWishes({ city: "Lyon", radius: 30, members: 147, sitters: 128, helpers: 91, interests: [] }, { open: 22, nearestKm: 15 });
+    expect(wishes.find((w) => w.key === "garder")?.to).toBe("/annonces?ville=Lyon");
   });
 
   it("lot RCH3 : aucune annonce terminée n'est rendue, les plus proches ouvertes restent", () => {

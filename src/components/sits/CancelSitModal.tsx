@@ -1,5 +1,7 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useState } from "react";
 import { logger } from "@/lib/logger";
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
 import { useAuth } from "@/contexts/AuthContext";
@@ -96,11 +98,11 @@ const CancelSitModal = ({
         outcome = cancelOutcomeFromStatus((afterRows as any[] | null)?.[0]?.status ?? null);
       } else {
         // Propriétaire : la candidature acceptée est close (autorisé au propriétaire).
-        await supabase
+        await saveQuietly(supabase
           .from("applications")
           .update({ status: "cancelled" })
           .eq("sit_id", sitId)
-          .eq("status", "accepted");
+          .eq("status", "accepted"), "candidature-close-annulation");
       }
 
       // Send system message in conversation
@@ -117,17 +119,9 @@ const CancelSitModal = ({
         .eq("sitter_id", convSitterId);
 
       if (convs?.length) {
-        const dateRange = startDate && endDate ? ` du ${startDate} au ${endDate}` : "";
-        const msgContent = `La garde${dateRange} a été annulée par ${user.firstName || "l'utilisateur"}. Raison : ${reason.trim()}.`;
-
         await Promise.all(
           convs.map((conv) =>
-            supabase.from("messages").insert({
-              conversation_id: conv.id,
-              sender_id: user.id,
-              content: msgContent,
-              is_system: true,
-            })
+            postSitEvent(conv.id, "sit_cancelled")
           )
         );
       }
@@ -171,8 +165,8 @@ const CancelSitModal = ({
           <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <p className="text-sm text-amber-800">
-              Votre commentaire sera soumis à validation puis publié sur votre profil.{" "}
-              {otherName} pourra y répondre dans les 7 jours.
+              Votre message est transmis à {otherName} et lu par l'équipe Guardiens.{" "}
+              Il reste entre vous, hors de votre profil public.
             </p>
           </div>
 

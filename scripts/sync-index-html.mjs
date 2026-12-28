@@ -19,7 +19,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(__dirname, "..");
+// SYNC_INDEX_ROOT : copie de travail des tests, pour ne jamais toucher aux vrais fichiers pendant que d'autres les lisent.
+const ROOT = process.env.SYNC_INDEX_ROOT ? resolve(process.env.SYNC_INDEX_ROOT) : resolve(__dirname, "..");
 const INDEX_PATH = resolve(ROOT, "src/app/head-inline.ts");
 const ROUTES_PATH = resolve(ROOT, "src/data/siteRoutes.ts");
 

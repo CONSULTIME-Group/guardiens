@@ -189,7 +189,7 @@ describe("prénom proposé depuis le compte", () => {
 
 describe("compte complet : formulaire identique", () => {
   it("les trois champs sont conditionnés à un manque du profil", () => {
-    expect(createSit).toContain("{!property && user && (\n            <InlineHousingTypeChoice");
+    expect(createSit).toContain("{currentStep === 0 && !property && user && sitLocation === \"home\" && (");
     expect(createSit).toContain("{cityAsked && user && (");
     expect(createSit).toContain("{firstNameAsked && (");
   });

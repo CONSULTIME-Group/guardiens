@@ -154,7 +154,6 @@ describe("CLE2, textes", () => {
   const files = [
     "src/lib/keysGrades.ts",
     "src/components/keys/GradeInfo.tsx",
-    "src/components/keys/KeysDashboardCard.tsx",
     "src/components/keys/GradeSettingRow.tsx",
     "src/pages/GradesGuardiens.tsx",
   ];

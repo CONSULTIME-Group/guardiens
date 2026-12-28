@@ -1,6 +1,6 @@
 ---
 slug: "garde-chien-lyon-solutions"
-canonical_url: "https://guardiens.fr/actualites/pet-sitting-lyon-guide-complet"
+canonical_url: "https://guardiens.fr/actualites/ou-faire-garder-chien-lyon-vacances"
 title: "Faire garder son chien à Lyon : préparer le choix de la solution"
 meta_title: "Garde de chien à Lyon : préparer le choix de la solution"
 meta_description: "Pour faire garder votre chien à Lyon, précisez présence, sorties et soins avant de choisir une organisation. Retrouvez les repères locaux dans le guide actuel."

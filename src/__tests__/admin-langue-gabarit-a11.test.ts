@@ -1,7 +1,9 @@
+import { KINDS, type ContentKind } from "@/lib/admin/contents";
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
+import { toolLinks } from "@/lib/admin/toolsCatalog";
 import {
   adminLabel, cellValue, fieldValue, memberName, EMPTY_TABLE_VALUE,
   SIT_STATUS_LABELS, APPLICATION_STATUS_LABELS, MISSION_STATUS_LABELS, MISSION_RESPONSE_STATUS_LABELS,
@@ -24,7 +26,8 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
     const m = app.match(new RegExp(`const ${name} = lazy\\(\\(\\) => import\\("\\./([^"]+)"\\)`));
     return m ? `src/${m[1]}.tsx` : null;
   };
-  const items = adminNavGroups_export.flatMap((g) => g.items);
+  const menu = adminNavGroups_export.flatMap((g) => g.items);
+  const items: { to: string; label: string }[] = [...menu, ...toolLinks()];
   for (const item of items) {
     const path = item.to.split("?")[0];
     it(`${item.label} (${item.to})`, () => {
@@ -33,6 +36,13 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
       const file = lazyPath(m![1]);
       expect(file && existsSync(file), `fichier ${m![1]}`).toBeTruthy();
       const src = read(file!);
+      // Lot OUT4 : les listes de contenus partagent un gabarit, qui pose le titre de KINDS.
+      const shared = src.match(/<ContentTable\s+kind="(\w+)"/);
+      if (shared && !src.includes("<AdminPageHeader")) {
+        expect(read("src/components/admin/contents/ContentTable.tsx")).toContain("<AdminPageHeader title={k.title} />");
+        expect(KINDS[shared[1] as ContentKind].title).toBe(item.label);
+        return;
+      }
       expect(src).toContain("<AdminPageHeader");
       expect(src.replace(/`[^`]*`/g, "")).not.toMatch(/<h1[\s>]/);
       const titleOk =
@@ -49,10 +59,10 @@ describe("A11, gabarit : un h1 égal au libellé du menu", () => {
     expect(app).toContain('<Route path="/admin/articles-longue-traine"');
   });
   it("icônes distinctes dans le menu", () => {
-    const icons = items.map((i) => i.icon);
+    const icons = menu.map((i) => i.icon);
     const byIcon = new Map<unknown, string[]>();
-    items.forEach((i) => byIcon.set(i.icon, [...(byIcon.get(i.icon) ?? []), i.label]));
-    const dup = [...byIcon.values()].filter((l) => l.length > 1 && !(l.includes("Trafic") && l.includes("Stats campagnes")) && !(l.includes("Pilotage entraide")));
+    menu.forEach((i) => byIcon.set(i.icon, [...(byIcon.get(i.icon) ?? []), i.label]));
+    const dup = [...byIcon.values()].filter((l) => l.length > 1);
     expect(icons.length).toBeGreaterThan(0);
     expect(dup).toEqual([]);
   });
@@ -106,12 +116,12 @@ describe("A11, redirections", () => {
   it("/admin/lifecycle mène à /admin/nurturing", () => {
     expect(legacyAppSource()).toContain('<Route path="/admin/lifecycle" element={<Navigate to="/admin/nurturing" replace />} />');
   });
-  it("?tab=mutual-aid mène au pilotage entraide, les anciens onglets restent valides", () => {
+  it("?tab=mutual-aid mène aux chiffres de l'entraide, les anciens onglets restent valides", () => {
     expect(resolveEmailTab("mutual-aid")).toEqual({ redirect: MUTUAL_AID_PILOT_ROUTE });
     expect(resolveEmailTab("logs")).toEqual({ section: "envois", tab: "logs" });
     expect(resolveEmailTab("sitter-digest")).toEqual({ section: "resumes", tab: "sitter-digest" });
     expect(resolveEmailTab(null)).toEqual({ section: "modeles", tab: "templates" });
-    expect(legacyAppSource()).toContain('<Route path="/admin/pilotage-entraide" element={<AdminMutualAidPilot />} />');
+    expect(legacyAppSource()).toContain('<Route path="/admin/pilotage-entraide" element={<Navigate to="/admin/small-missions?tab=chiffres" replace />} />');
   });
   it("hero-weights est dans le cadre admin", () => {
     const app = legacyAppSource();
@@ -141,14 +151,14 @@ describe("A11, éditeur d'article", () => {
 
 describe("A11, confirmations", () => {
   const cases: [string, string][] = [
-    ["src/pages/AdminArticles.tsx", "Lancer le maillage automatique ?"],
-    ["src/pages/admin/AdminCityPages.tsx", "Générer les pages des 150 plus grandes villes ?"],
-    ["src/pages/admin/AdminDepartments.tsx", "Générer les pages des 101 départements ?"],
+    // Lot OUT4 : les créations par lot et les suppressions ont disparu, masquer se confirme.
+    ["src/components/admin/contents/ContentTable.tsx", "Son texte est gardé et se remet en ligne en un geste."],
     ["src/pages/admin/AdminAnalysisRequests.tsx", "Supprimer cette demande ?"],
     ["src/pages/admin/AdminEmails.tsx", "Seconde confirmation"],
     ["src/pages/admin/AdminAssociations.tsx", "Archiver cette association ?"],
     ["src/pages/admin/_components/alma/MoodsTab.tsx", "window.confirm"],
-    ["src/pages/admin/AdminSettings.tsx", "Désactiver les signaux admin ?"],
+    // Lot OUT5 : chaque réglage se confirme, avec ce que son arrêt change.
+    ["src/pages/admin/AdminSettings.tsx", "setAsked({ setting: s, next })"],
   ];
   for (const [f, needle] of cases) it(`${f} : ${needle}`, () => expect(read(f)).toContain(needle));
 });

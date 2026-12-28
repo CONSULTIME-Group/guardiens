@@ -17,6 +17,8 @@ import {
   isSitStarted,
   signalNature,
   SIT_TIMED_TYPES,
+  UNANSWERED_APPLICATION_DAYS,
+  unansweredDays,
   type SignalNature,
 } from './admin-signal-config.ts'
 
@@ -177,7 +179,7 @@ const L = {
   emails: '/admin/emails',
   nurturing: '/admin/nurturing',
   articles: '/admin/articles',
-  prerender: '/admin/prerender',
+  prerender: '/admin/diagnostics',
 }
 
 /**
@@ -404,7 +406,8 @@ export function buildPilotage(
       const arr = urgentByType.get(s.signal_type) ?? []
       arr.push(s)
       urgentByType.set(s.signal_type, arr)
-    } else if (nature === 'vous') {
+    } else if (nature === 'vous' || unansweredDays([s], now) >= UNANSWERED_APPLICATION_DAYS) {
+      // Lot PUB4 : sans réponse depuis 14 jours malgré les relances, la candidature revient aux fondateurs.
       const arr = vousByType.get(s.signal_type) ?? []
       arr.push(s)
       vousByType.set(s.signal_type, arr)
@@ -442,7 +445,8 @@ export function buildPilotage(
     return {
       key: `vous:${type}`,
       type,
-      title: copy.title(arr.length),
+      // Une annonce, un propriétaire à relancer, quel que soit le nombre de candidats.
+      title: copy.title(type === 'pending_application' ? new Set(arr.map((s) => sitIdOf(s) ?? s.id)).size : arr.length),
       detail: arr.length > 1 ? `Le plus ancien attend depuis le ${shortDate(oldest)}.` : `Depuis le ${shortDate(oldest)}.`,
       deadline: late ? `En retard de ${ageDays} jours` : critical ? 'Aujourd\'hui' : 'Cette semaine',
       tone: (late ? 'late' : 'normal') as DeadlineTone,

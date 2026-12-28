@@ -7,6 +7,7 @@
  * Pas de tiret cadratin. Vouvoiement absolu.
  */
 
+import { parisDate } from "@/lib/calendarDate";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import {
@@ -88,7 +89,7 @@ const TrustTimeline = ({
               <p className="text-sm text-foreground leading-snug">{m.label}</p>
               {m.date && (
                 <time dateTime={m.date} className="text-xs text-muted-foreground shrink-0">
-                  {format(new Date(m.date), "MMM yyyy", { locale: fr })}
+                  {format(parisDate(m.date), "MMM yyyy", { locale: fr })}
                 </time>
               )}
             </div>
@@ -154,7 +155,7 @@ const TrustTimeline = ({
                 dateTime={e.date}
                 className="text-xs text-muted-foreground shrink-0 font-mono"
               >
-                {format(new Date(e.date), "MMM yyyy", { locale: fr })}
+                {format(parisDate(e.date), "MMM yyyy", { locale: fr })}
               </time>
             </div>
             {e.detail && (

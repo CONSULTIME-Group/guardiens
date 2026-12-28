@@ -13,7 +13,7 @@
  *    fois par annonce et par palier d'urgence ;
  *  - notification in-app pointant sur /sits/<id>#candidatures.
  *
- * Respecte : feature flag admin_signals_active, suppressed_emails, et le
+ * Respecte : feature flag member_reminders_active, suppressed_emails, et le
  * plafond de securite SEND_CAP par execution.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
@@ -107,12 +107,12 @@ Deno.serve(async (req) => {
     const { data: flag } = await service
       .from("feature_flags")
       .select("enabled")
-      .eq("key", "admin_signals_active")
+      .eq("key", "member_reminders_active")
       .maybeSingle();
     if (!flag?.enabled) {
-      await run.finish("success", { skipped: "admin_signals_active is off" });
+      await run.finish("success", { skipped: "member_reminders_active is off" });
       return new Response(
-        JSON.stringify({ skipped: "admin_signals_active is off" }),
+        JSON.stringify({ skipped: "member_reminders_active is off" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }

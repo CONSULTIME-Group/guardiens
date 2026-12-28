@@ -41,7 +41,11 @@ export interface AffinitySitCard {
   place_city?: string | null;
   affinity: AffinityResult | null;
   distance_km: number | null;
+  /** Lot TDB1 : date de mise en ligne, « nouvelle garde » ne se dit que dans la semaine. */
+  published_at?: string | null;
   environments: string[];
+  /** Lot TDB2 : photo de la maison (annonce, puis logement), pour le nouvel accueil. */
+  house_photo_url?: string | null;
 }
 
 export type { ListingRankingSource } from "@/lib/sitterListingRank";
@@ -49,6 +53,8 @@ export type { ListingRankingSource } from "@/lib/sitterListingRank";
 interface Result {
   topSits: AffinitySitCard[];
   fallbackSits: AffinitySitCard[];
+  /** Lot TDB2 : les huit premières gardes du même classement, pour le nouvel accueil. */
+  rankedSits: AffinitySitCard[];
   /**
    * Vague 9 : une annonce "altérité" hors topSits, choisie pour la
    * découverte (espèce absente de l'expérience du gardien ou ville
@@ -61,17 +67,21 @@ interface Result {
   profileIncomplete: boolean;
   rankingSource: ListingRankingSource;
   totalPublished: number;
+  /** Lot TDB1 : garde ouverte la plus proche, en km, calculée sur le même vivier (téléphone compris). */
+  nearestKm: number | null;
   isLoading: boolean;
 }
 
 interface MatchingQueryResult {
   topSits: AffinitySitCard[];
+  rankedSits?: AffinitySitCard[];
   fallbackSits: AffinitySitCard[];
   discoverySit: AffinitySitCard | null;
   totalPublished: number;
   hasPostalCode: boolean;
   profileIncomplete: boolean;
   rankingSource: ListingRankingSource;
+  nearestKm: number | null;
 }
 
 /**
@@ -93,6 +103,26 @@ function countAffinityFields(s: any | null | undefined): number {
   if (filled(s.sensitivities)) n++;
   if (filled(s.special_animal_skills)) n++;
   return n;
+}
+
+/** Lot TDB2 : une garde en tête et quatre autres, une fois les gardes déjà demandées mises de côté. */
+const RANKED_SITS_LIMIT = 8;
+
+/** Distance de la garde la plus proche, null sans point connu d'un côté ou de l'autre. */
+export function nearestOpenKm(
+  from: { lat: number; lng: number } | null,
+  sits: ReadonlyArray<{ owner?: { latitude_approx?: number | null; longitude_approx?: number | null } | null }>,
+): number | null {
+  if (!from) return null;
+  let best: number | null = null;
+  for (const s of sits) {
+    const lat = s.owner?.latitude_approx;
+    const lng = s.owner?.longitude_approx;
+    if (typeof lat !== "number" || typeof lng !== "number") continue;
+    const km = haversineDistance(from, { lat, lng });
+    if (best === null || km < best) best = km;
+  }
+  return best;
 }
 
 export function useSitterTopAffinitySits(): Result {
@@ -182,6 +212,7 @@ export function useSitterTopAffinitySits(): Result {
           hasPostalCode,
           profileIncomplete,
           rankingSource: alert ? "alert" : sitterCoords ? "distance" : "affinity",
+          nearestKm: null,
         };
       }
 
@@ -232,6 +263,13 @@ export function useSitterTopAffinitySits(): Result {
         ]),
       );
 
+      const housePhotoByProperty = new Map<string, string | null>(
+        ((propertiesRes.data ?? []) as any[]).map((p) => [
+          p.id,
+          p.cover_photo_url || (Array.isArray(p.photos) ? p.photos.find((u: unknown) => typeof u === "string" && u) : null) || null,
+        ]),
+      );
+
       const petsByProperty = new Map<
         string,
         { species: string | null; special_needs: string | null; photo_url: string | null; breed: string | null; name: string | null }[]
@@ -271,7 +309,9 @@ export function useSitterTopAffinitySits(): Result {
           place_city: (sit.city || "").trim() || (sit?.owner?.city || "").trim() || null,
           affinity: null,
           distance_km: null,
+          published_at: sit.published_at ?? sit.created_at ?? null,
           environments: Array.isArray(sit.environments) ? sit.environments : [],
+          house_photo_url: sit.cover_photo_url || housePhotoByProperty.get(sit.property_id) || null,
         };
         fallback.push(card);
 
@@ -329,25 +369,29 @@ export function useSitterTopAffinitySits(): Result {
               !!card.cover_photo_url || placePhotosByProperty.get(raw?.property_id) === true,
           };
         }),
+        limit: RANKED_SITS_LIMIT,
         alert,
         sitterCoords,
         preferredEnvironments: Array.isArray((sitter as any)?.preferred_environments)
           ? (sitter as any).preferred_environments
           : [],
       });
-      const topThree = ranked.listings.map(({ distanceKm, affinityScore: _affinityScore, department: _department, coords: _coords, ...card }) => ({
+      const rankedSits = ranked.listings.map(({ distanceKm, affinityScore: _affinityScore, department: _department, coords: _coords, ...card }) => ({
         ...card,
         distance_km: distanceKm,
       }));
+      const topThree = rankedSits.slice(0, 3);
 
       return {
         topSits: topThree,
+        rankedSits,
         fallbackSits: topThree,
         discoverySit: null,
         totalPublished: totalPublished ?? 0,
         hasPostalCode,
         profileIncomplete,
         rankingSource: ranked.source,
+        nearestKm: nearestOpenKm(sitterCoords, sitsAll),
       };
     },
   });
@@ -358,12 +402,14 @@ export function useSitterTopAffinitySits(): Result {
   return {
     topSits,
     fallbackSits,
+    rankedSits: data?.rankedSits ?? [],
     discoverySit: data?.discoverySit ?? null,
     hasMinimumPool: topSits.length >= 1,
     hasPostalCode: data?.hasPostalCode ?? false,
     profileIncomplete: data?.profileIncomplete ?? false,
     rankingSource: (data?.rankingSource ?? "affinity") as ListingRankingSource,
     totalPublished: data?.totalPublished ?? 0,
+    nearestKm: data?.nearestKm ?? null,
     isLoading: q.isLoading,
   };
 }

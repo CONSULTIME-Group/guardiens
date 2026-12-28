@@ -27,7 +27,7 @@ describe("DRAFT3, état d'un brouillon signalé", () => {
     expect(s.lines).toEqual([
       "Relance automatique partie le 23 septembre.",
       "Dernière visite de Aurélia : 1er octobre.",
-      "Relance automatique fermée : propriétaire sans visite depuis 30 jours. Un message personnel prend le relais.",
+      "Relance automatique fermée : rappel déjà envoyé. Un message personnel prend le relais.",
     ]);
   });
 
@@ -38,7 +38,7 @@ describe("DRAFT3, état d'un brouillon signalé", () => {
     });
     expect(s.gesture).toBe("write");
     expect(s.lines[0]).toBe("2 relances automatiques parties : 5 octobre et 21 octobre.");
-    expect(s.lines.at(-1)).toContain("deux relances déjà envoyées");
+    expect(s.lines.at(-1)).toContain("rappel déjà envoyé");
   });
 
   it("aucune relance et propriétaire présent : « Relancer » reste le geste", () => {

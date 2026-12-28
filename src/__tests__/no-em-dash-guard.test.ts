@@ -31,7 +31,6 @@ const EXCLUDE = [
   '--glob=!src/lib/backfillGalleryDimensions.ts',
   '--glob=!src/lib/queryKeys.ts',
   '--glob=!src/lib/conversation.ts',
-  '--glob=!src/lib/ogImages.ts',
   '--glob=!src/lib/skills/tokenize.ts',
   '--glob=!src/lib/departments.ts',
   '--glob=!src/lib/countries.ts',

@@ -166,8 +166,8 @@ export async function recordDeletionRequest(
     action: "gdpr_request_recorded",
     target_type: "profile",
     target_id: input.userId,
-    note: `Demande d'effacement enregistrée pour ${email ?? input.userId ?? "adresse inconnue"}`,
-    metadata: { email, request_id: saved.id ?? existing?.id ?? null },
+    note: `Demande d'effacement enregistrée${email ? ", reçue par email" : ""}`,
+    metadata: { request_id: saved.id ?? existing?.id ?? null },
   });
 
   return {
@@ -269,6 +269,15 @@ export async function executeAdminErasure(
     const { suppressed } = await deps.finalize(client, email, {
       metadata: { source: input.origin, account_found: false },
     });
+    // RGPD3b : sans compte, l'adresse vit encore dans les journaux d'envoi.
+    if (email && traceId) {
+      const { error } = await client.rpc("anonymize_account_email_logs", {
+        _user_id: null,
+        _old_email: email,
+        _new_email: `deleted+${traceId}@guardiens.invalid`,
+      });
+      if (error) console.error("[admin-erasure] journaux non nettoyés", error.message);
+    }
     return { kind: "no_account", requestId: traceId, acknowledged: false, suppressed };
   }
 
@@ -294,9 +303,8 @@ export async function executeAdminErasure(
     action: "gdpr_account_erasure",
     target_type: "profile",
     target_id: input.userId,
-    note: `Anonymisation RGPD exécutée pour ${email ?? outcome.email ?? input.userId}`,
+    note: `Anonymisation RGPD exécutée, demande reçue par email`,
     metadata: {
-      email: email ?? outcome.email,
       origin: input.origin,
       request_id: traceId,
       acknowledged: outcome.acknowledged,

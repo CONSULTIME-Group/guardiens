@@ -6,6 +6,7 @@
  * 77 % en réalité, et l'ancienne fenêtre d'accueil se rouvrait après le parcours.
  * Jamais bloquant : un échec d'écriture laisse la personne avancer.
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 
@@ -24,7 +25,7 @@ export async function markArrivalOnboardingDone(
   role: string | null | undefined,
 ): Promise<void> {
   try {
-    await supabase.from("profiles").update({ onboarding_completed: true }).eq("id", userId);
+    await saveQuietly(supabase.from("profiles").update({ onboarding_completed: true }).eq("id", userId), "arrivee-terminee");
   } catch {
     /* sans effet sur la navigation */
   }

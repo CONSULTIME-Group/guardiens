@@ -6,6 +6,7 @@
  * contrôles, mêmes erreurs métier. Les toasts, la mesure et l'affichage
  * restent à la charge de chaque surface appelante.
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { supabase } from "@/integrations/supabase/client";
 
 export const MIN_MISSION_MESSAGE_LEN = 10;
@@ -73,7 +74,7 @@ export const respondToMission = async ({ missionId, userId, message, exchangeDat
         const { data: reactivatedId } = await supabase.rpc("reactivate_my_mission_response", { p_mission_id: missionId, p_message: msg });
         if (reactivatedId) {
           if (day) {
-            await supabase.from("small_mission_responses").update({ exchange_date: day }).eq("id", reactivatedId as string);
+            await saveQuietly(supabase.from("small_mission_responses").update({ exchange_date: day }).eq("id", reactivatedId as string), "reponse-date");
           }
           const { data: row } = await supabase.from("small_mission_responses").select("*").eq("id", reactivatedId as string).maybeSingle();
           return { kind: "sent", inserted: (row as Record<string, unknown>) ?? null };

@@ -28,7 +28,6 @@ import {
  Compass,
  Building2,
  Siren,
- CheckCircle2,
 } from "lucide-react";
 
 import { CITIES } from "@/data/cities";
@@ -240,7 +239,17 @@ const CityPage = () => {
           `city.ilike.${cityName},tags.cs.{${cityName!.toLowerCase()}},tags.cs.{${slugify(cityName!)}}`
         )
         .limit(40);
-      return pickCityArticles((data || []) as any[]);
+      const rows = (data || []) as any[];
+      if (rows.length === 0) return [];
+      // Un article fusionné reste publié en base : la table redirects fait foi.
+      const { data: redirected, error: redirectError } = await supabase
+        .from("redirects")
+        .select("slug_from")
+        .eq("scope", "article")
+        .in("slug_from", rows.map((a) => a.slug));
+      if (redirectError) throw redirectError;
+      const moved = new Set((redirected || []).map((r) => r.slug_from));
+      return pickCityArticles(rows.filter((a) => !moved.has(a.slug)));
     },
     enabled: !!(cityData?.name || dbPage?.city),
   });

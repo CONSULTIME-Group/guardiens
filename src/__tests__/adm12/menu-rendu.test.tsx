@@ -61,7 +61,7 @@ describe("menu rendu", () => {
     renderSidebar();
     const pill = await screen.findByTitle("Liste de travail indisponible", undefined, { timeout: 4000 });
     expect(pill.textContent).toBe("?");
-    expect(screen.getByTestId("admin-tools-toggle").textContent).not.toContain("?");
+    expect(screen.getByText("Outils").closest("a")!.textContent).not.toContain("?");
     err.mockRestore();
   });
 });

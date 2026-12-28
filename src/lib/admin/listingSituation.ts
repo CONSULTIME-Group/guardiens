@@ -3,7 +3,7 @@
 // l'avancement et le résultat déclaré. Rien n'est déduit d'une absence :
 // un acteur ou un motif inconnu est dit inconnu.
 
-import { UNPUBLISH_REASON_ADMIN_LABELS, unpublishReasonAdminLabel } from "@/lib/unpublishReason";
+import { isTeamWithdrawn, UNPUBLISH_REASON_ADMIN_LABELS, unpublishReasonAdminLabel } from "@/lib/unpublishReason";
 
 export type SituationTone = "default" | "secondary" | "outline" | "destructive";
 
@@ -75,6 +75,9 @@ export function sitSituation(s: SitLike): Situation {
     case "preparing":
       return { ...base, label: "En préparation", detail: "Brouillon, aucun retrait enregistré, non visible", tone: "outline" };
     case "withdrawn": {
+      if (isTeamWithdrawn(s.last_unpublished_reason)) {
+        return { ...base, label: "Retirée par l'équipe", detail: "Propriétaire sans réponse, candidatures conservées", tone: "secondary" };
+      }
       const r = s.last_unpublished_reason;
       const outcome = r ? WITHDRAW_OUTCOME[r] ?? (r in UNPUBLISH_REASON_ADMIN_LABELS ? null : unpublishReasonAdminLabel(r)) : null;
       return {
@@ -124,7 +127,7 @@ export function sitSituation(s: SitLike): Situation {
 export const SIT_BUCKETS_PRIMARY: { key: SitBucket; label: string }[] = [
   { key: "seeking", label: "Cherchent un gardien" },
   { key: "preparing", label: "En préparation" },
-  { key: "withdrawn", label: "Retirées par le propriétaire" },
+  { key: "withdrawn", label: "Retirées du site" },
   { key: "confirmed", label: "Gardien confirmé" },
   { key: "in_progress", label: "Gardes en cours" },
 ];
@@ -170,7 +173,7 @@ export const LISTING_FILTER_LABELS: Record<ListingFilter, string> = {
   owner_absent_waiting: "Propriétaire absent, candidats à prévenir",
   ready: "Brouillons prêts à publier",
   preparing: "En préparation",
-  withdrawn: "Retirées par le propriétaire",
+  withdrawn: "Retirées du site",
   draft: "En préparation et retirées",
   closed: "Confirmées, terminées, expirées, archivées",
   hidden: "Masquées par l'équipe",

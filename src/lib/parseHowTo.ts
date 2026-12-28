@@ -14,6 +14,7 @@ export interface HowToStep {
   text: string;
 }
 
+    // eslint-disable-next-line no-useless-escape -- expression testée, laissée telle quelle
 const STRIP_LEADING_NUM = /^\s*\d+[\.\)]\s*/;
 
 /** Strip markdown emphasis/links and HTML for clean Schema.org text. */

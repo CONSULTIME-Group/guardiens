@@ -464,9 +464,9 @@ export const staticRoutes: SiteRoute[] = [
  },
  {
   path: "/house-sitting",
-  title: "House-sitting en France : toutes les villes couvertes | Guardiens",
-  metaDescription: "Toutes les villes où Guardiens met en relation propriétaires et gardiens de maison et d'animaux. Choisissez votre ville et découvrez les gardes disponibles près de chez vous.",
-  h1: "House-sitting en France, ville par ville",
+  title: "Home sitter, garde et gardiennage de maison | Guardiens",
+  metaDescription: "Trouvez un home sitter près de chez vous : il habite votre maison pendant votre absence et s'occupe de vos animaux. Prix, étapes, villes. C'est gratuit.",
+  h1: "Trouver un home sitter pour garder sa maison et ses animaux",
   sitemapPriority: "0.9",
   changeFreq: "weekly",
  },

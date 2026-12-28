@@ -1,6 +1,8 @@
 /**
  * Lot SUPPR1 : fenêtre unique « Supprimer l'annonce », depuis la fiche
  * (Gérer cette garde) et depuis Mes annonces. Règles dans src/lib/removeSit.ts.
+ * Lot SUPPR2 (25/12/2026) : avec des candidats ouverts, elle demande d'abord
+ * si le gardien est choisi. « Oui » confirme la garde au lieu de tout décliner.
  */
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -15,8 +17,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useAcceptApplication } from "@/hooks/useAcceptApplication";
+import { trackEvent } from "@/lib/analytics";
+import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { logger } from "@/lib/logger";
+import type { PlatformCandidate } from "@/lib/platformCandidates";
+import ChosenSitterList, { CHOSEN_SITTER_COPY, candidatesCountLine, chosenSitterNotice } from "./ChosenSitterList";
 import {
+  asksChosenSitter,
+  loadOpenCandidates,
   loadSitApplications,
   removalPlan,
   removeSit,
@@ -39,29 +48,47 @@ export const REMOVE_SIT_COPY = {
 interface RemoveSitDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  sit: { id: string; title: string | null; status: string };
+  sit: { id: string; title: string | null; status: string; start_date?: string | null; end_date?: string | null };
   ownerId: string;
   /** Appelé après suppression ou retrait réussi. */
   onRemoved: () => void;
+  /** Garde confirmée avec un candidat, une fois l'accord de garde refermé. */
+  onConfirmed: () => void;
   /** Gardien confirmé : ouvre le parcours d'annulation existant. */
   onCancelGarde?: () => void;
 }
 
-const RemoveSitDialog = ({ open, onOpenChange, sit, ownerId, onRemoved, onCancelGarde }: RemoveSitDialogProps) => {
+const RemoveSitDialog = ({ open, onOpenChange, sit, ownerId, onRemoved, onConfirmed, onCancelGarde }: RemoveSitDialogProps) => {
   const { toast } = useToast();
   const [plan, setPlan] = useState<RemovalPlan | null>(null);
   const [candidates, setCandidates] = useState(0);
   const [loading, setLoading] = useState(false);
   const [working, setWorking] = useState(false);
+  const [step, setStep] = useState<"ask" | "pick" | "confirm">("confirm");
+  const [people, setPeople] = useState<PlatformCandidate[]>([]);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  // Garde confirmée : la fenêtre se ferme, l'accord de garde prend sa place.
+  const [confirmed, setConfirmed] = useState(false);
+  const { acceptApplication, accordDialog } = useAcceptApplication({
+    onAccordClosed: () => { setConfirmed(false); onOpenChange(false); onConfirmed(); },
+  });
+  const answer = (value: "shown" | "yes" | "no" | "confirmed") =>
+    void trackEvent("sit_remove_sitter_question", { source: "remove_dialog", metadata: { sit_id: sit.id, answer: value } });
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     setLoading(true);
     setPlan(null);
+    setStep("confirm");
     loadSitApplications(sit.id)
-      .then((apps) => {
+      .then(async (apps) => {
+        const asks = asksChosenSitter(sit.status, apps);
+        const found = asks ? await loadOpenCandidates(apps.open) : [];
         if (cancelled) return;
+        setPeople(found);
+        setStep(asks ? "ask" : "confirm");
+        if (asks) void trackEvent("sit_remove_sitter_question", { source: "remove_dialog", metadata: { sit_id: sit.id, answer: "shown" } });
         setCandidates(apps.open.length);
         setPlan(removalPlan({ status: sit.status, applicationCount: apps.total, hasAccepted: apps.hasAccepted }));
       })
@@ -97,8 +124,25 @@ const RemoveSitDialog = ({ open, onOpenChange, sit, ownerId, onRemoved, onCancel
     }
   };
 
+  const pick = async (c: PlatformCandidate) => {
+    if (!c.applicationId || confirmingId) return;
+    setConfirmingId(c.sitterId);
+    const ok = await acceptApplication({ applicationId: c.applicationId, sitId: sit.id, sitterId: c.sitterId, sitterFirstName: c.firstName });
+    setConfirmingId(null);
+    if (!ok) return;
+    answer("confirmed");
+    setConfirmed(true);
+  };
+
+  const busy = working || !!confirmingId;
+  const title = step === "ask" ? CHOSEN_SITTER_COPY.question : step === "pick" ? CHOSEN_SITTER_COPY.pick : REMOVE_SIT_COPY.title;
+
   const description = loading
     ? null
+    : step === "ask"
+      ? candidatesCountLine(people.length, formatDateRangeFr(sit.start_date, sit.end_date))
+    : step === "pick"
+      ? chosenSitterNotice(people.length)
     : plan === "delete"
       ? REMOVE_SIT_COPY.delete
       : plan === "withdraw"
@@ -108,14 +152,27 @@ const RemoveSitDialog = ({ open, onOpenChange, sit, ownerId, onRemoved, onCancel
           : "La suppression est momentanément indisponible. Réessayez dans un instant.";
 
   return (
-    <AlertDialog open={open} onOpenChange={(o) => { if (!working) onOpenChange(o); }}>
-      <AlertDialogContent>
+    <>
+    <AlertDialog open={open && !confirmed} onOpenChange={(o) => { if (!busy && !confirmed) onOpenChange(o); }}>
+      <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
         <AlertDialogHeader>
-          <AlertDialogTitle>{REMOVE_SIT_COPY.title}</AlertDialogTitle>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-label="Chargement" /> : description}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {step === "ask" ? (
+          <div className="flex flex-col gap-2">
+            <Button className="h-auto min-h-12 w-full whitespace-normal" onClick={() => { answer("yes"); setStep("pick"); }}>{CHOSEN_SITTER_COPY.yes}</Button>
+            <Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => { answer("no"); setStep("confirm"); }}>{CHOSEN_SITTER_COPY.no}</Button>
+            <AlertDialogCancel className="mt-0 min-h-12 w-full border-0">Annuler</AlertDialogCancel>
+          </div>
+        ) : step === "pick" ? (
+          <div className="flex flex-col gap-2">
+            <ChosenSitterList people={people} confirmingId={confirmingId} onPick={(c) => void pick(c)} />
+            <Button variant="ghost" className="min-h-12 w-full" disabled={busy} onClick={() => setStep("ask")}>Retour</Button>
+          </div>
+        ) : (
         <AlertDialogFooter>
           <AlertDialogCancel disabled={working}>Annuler</AlertDialogCancel>
           {plan === "cancel_first" ? (
@@ -135,8 +192,11 @@ const RemoveSitDialog = ({ open, onOpenChange, sit, ownerId, onRemoved, onCancel
             </Button>
           )}
         </AlertDialogFooter>
+        )}
       </AlertDialogContent>
     </AlertDialog>
+    {accordDialog}
+    </>
   );
 };
 

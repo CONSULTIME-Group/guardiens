@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync("src/pages/Landing.tsx", "utf8");
-const faqSource = readFileSync("src/components/landing/FaqSection.tsx", "utf8");
 const jsonLdSource = readFileSync("src/components/landing/HomeJsonLd.tsx", "utf8");
-const comparisonSource = readFileSync("src/components/landing/ComparatifSection.tsx", "utf8");
 
 describe("structure H1 de la home", () => {
   it("suit l'ordre éditorial validé", () => {
@@ -28,8 +26,6 @@ describe("structure H1 de la home", () => {
     expect(source).not.toContain("<NotreHistoireSection");
     expect(source).not.toContain("<InternationalStrip");
     expect(source).not.toContain("<ComparatifSection");
-    // Lot X3 (13/10/2026) : décision du fondateur, aucune comparaison avec d'autres acteurs sur l'accueil.
-    expect(readFileSync("src/components/landing/UsagesSection.tsx", "utf8")).not.toContain("<ComparatifSection");
   });
 
   it("retire la FAQ, le sommaire et les blocs redondants de l'accueil (lot HOME11)", () => {
@@ -40,11 +36,5 @@ describe("structure H1 de la home", () => {
     expect(source).not.toContain("<ChoisirSection");
     expect(source).not.toContain("<ConfianceSection");
     expect(source).not.toContain("<UsagesSection");
-    // Le composant de FAQ reste disponible pour d'autres pages.
-    expect(faqSource).toContain("<AccordionContent forceMount");
-  });
-
-  it("garde le comparatif monté quand son accordéon est replié", () => {
-    expect(comparisonSource).toContain("<AccordionContent forceMount");
   });
 });

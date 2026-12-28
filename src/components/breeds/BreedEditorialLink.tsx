@@ -12,7 +12,6 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { slugify } from "@/lib/normalize";
 import { resolveBreedFiche, type BreedFicheCandidate } from "@/lib/breedFicheMatch";
 import { cn } from "@/lib/utils";
 

@@ -8,6 +8,7 @@
  *
  * Le détail des comportements vit dans les sous-vues.
  */
+import LoadFailed from "@/components/shared/LoadFailed";
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link, Navigate, useSearchParams, useLocation } from "@/lib/router-compat";
 import { viewFromState } from "@/lib/sitViewSource";
@@ -135,6 +136,8 @@ const SitDetail = () => {
   const [initialAnimauxOverride, setInitialAnimauxOverride] = useState("");
   const [ownerGallery, setOwnerGallery] = useState<{ id: string; photo_url: string; category?: string | null }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const sitViewFired = useRef<string | null>(null);
 
   useEffect(() => {
@@ -142,6 +145,7 @@ const SitDetail = () => {
     // Reset complet à chaque changement d'annonce pour éviter qu'un CTA
     // (candidater, déjà postulé, déjà reviewé…) ne fuite d'une fiche à l'autre.
     setLoading(true);
+    setLoadFailed(false);
     setSit(null);
     setOwner(null);
     setProperty(null);
@@ -161,19 +165,22 @@ const SitDetail = () => {
     const load = async () => {
       // Lecture via la RPC masquée : dates et champs libres sont filtrés côté
       // serveur pour tout visiteur qui n'est ni propriétaire ni gardien accepté.
-      const { data: sitRows } = await supabase.rpc("get_public_sit", { p_param: id });
+      const { data: sitRows, error: sitError } = await supabase.rpc("get_public_sit", { p_param: id });
       let sitData = (sitRows as any[] | null)?.[0];
       // Lot X3a (A-04) : l'auteur relit sa propre annonce expirée ou annulée
       // sous sa RLS, mêmes colonnes que la RPC, dates jamais masquées.
       if (!sitData && user?.id) {
-        const { data: ownRow } = await supabase
+        const { data: ownRow, error: ownError } = await supabase
           .from("sits")
           .select(OWN_SIT_COLUMNS)
           .eq(ownSitLookupColumn(id), id)
           .eq("user_id", user.id)
           .maybeSingle();
         if (ownRow) sitData = { ...(ownRow as any), status: String((ownRow as any).status), dates_hidden: false };
+        else if (ownError) { setLoadFailed(true); setLoading(false); return; }
       }
+      // Une panne n'est pas une annonce retirée.
+      if (!sitData && sitError) { setLoadFailed(true); setLoading(false); return; }
       if (!sitData) {
         setLoading(false);
         return;
@@ -233,6 +240,8 @@ const SitDetail = () => {
           : Promise.resolve(null),
       ]);
 
+      // Sans ses champs privés, l'enregistrement automatique du propriétaire réécrirait du vide.
+      if ((privateRes as any)?.error) { setLoadFailed(true); setLoading(false); return; }
       const ownerFields: Record<string, any> = (privateRes as any)?.data ?? {};
       setSit({ ...(sitData as any), ...ownerFields } as SitData);
       setInitialLogementOverride(ownerFields.logement_override || "");
@@ -368,7 +377,7 @@ const SitDetail = () => {
       setLoading(false);
     };
     load();
-  }, [id, user]);
+  }, [id, user, attempt]);
 
   // Realtime : applications + sit. Le hook met à jour les compteurs et patche
   // localement les champs susceptibles de changer (statut, accepting_applications…).
@@ -472,6 +481,9 @@ const SitDetail = () => {
 
 
   if (loading) return <SitDetailSkeleton />;
+  if (loadFailed) {
+    return <LoadFailed className="mx-auto my-16 max-w-md" what="Cette annonce n'a pas pu s'afficher." onRetry={() => setAttempt((n) => n + 1)} />;
+  }
   if (!sit) {
     /* Cible disparue (annonce annulée ou supprimée), souvent atteinte depuis une
        notification : on ramène vers la liste des annonces avec un message. */

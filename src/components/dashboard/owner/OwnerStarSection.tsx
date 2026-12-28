@@ -515,7 +515,7 @@ const PublishStar = ({
         <SectionHeader
           eyebrow="Votre annonce vous attend"
           title="Votre brouillon est prêt, il reste la publication."
-          subtitle="Une fois publiée, votre annonce prévient les gardiens à proximité."
+          subtitle="Une fois publiée, votre annonce se voit partout en France, et les gardiens proches sont prévenus."
         />
         <PrimaryCta
           to={`/sits/create?resume=${draftId}`}
@@ -536,8 +536,8 @@ const PublishStar = ({
     <div data-testid="owner-star-publish">
       <SectionHeader
         eyebrow="Publier une annonce"
-        title="Votre annonce prévient les gardiens à proximité."
-        subtitle="Dates, logement, animaux : Alma vous accompagne à chaque étape."
+        title="Votre annonce se voit partout en France."
+        subtitle="Les gardiens proches sont prévenus dès sa publication. Alma vous accompagne à chaque étape."
       />
       <PrimaryCta
         to={OWNER_STAR_PUBLISH_PATH}

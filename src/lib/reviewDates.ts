@@ -10,6 +10,7 @@
  * seule lecture groupée par liste (review_sit_periods), jamais d'une lecture
  * par avis.
  */
+import { parisDate } from "@/lib/calendarDate";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -51,7 +52,7 @@ export function reviewSitPeriodLabel(
 
 /** « Avis du 12 août 2026 » (date de dépôt, created_at). */
 export function reviewDepositLabel(createdAt: string): string {
-  const d = new Date(createdAt);
+  const d = parisDate(createdAt);
   if (Number.isNaN(d.getTime())) return "";
   return `Avis du ${fmt(d, "d MMMM yyyy")}`;
 }

@@ -112,7 +112,7 @@ describe("owner nudge authorization", () => {
   });
   it("preserves the disabled feature flag for an authorized caller", async () => {
     const h = harness({ flag: false }); const response = await h.invoke(request(serviceKey));
-    expect(await response.json()).toEqual({ skipped: "admin_signals_active is off" });
+    expect(await response.json()).toEqual({ skipped: "member_reminders_active is off" });
     expect(h.rpc).not.toHaveBeenCalled(); expect(h.startCronRun).not.toHaveBeenCalled();
   });
   it("keeps an authorized detector error visible", async () => {

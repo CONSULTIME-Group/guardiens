@@ -8,6 +8,8 @@
  *   de session est présent. Le module est le même que celui de la route
  *   paresseuse, il n'est donc chargé qu'une fois.
  */
+import { preloadHomePhoto } from "@/lib/homePhotoHint";
+
 export function runAfterFirstPaint(task: () => void, timeout = 2000): void {
   if (typeof window === "undefined") return;
   const w = window as Window & {
@@ -66,7 +68,11 @@ export function prefetchRouteChunk(pathname: string): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (!hasStoredSession()) return;
   const files = [...preloadList(PRELOAD_APPLAYOUT)];
-  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) files.push(...preloadList(PRELOAD_DASHBOARD));
+  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+    files.push(...preloadList(PRELOAD_DASHBOARD));
+    // Lot TDB2c : la photo de tête du nouvel accueil, celle de la dernière visite.
+    preloadHomePhoto();
+  }
   addModulePreload([...new Set(files)]);
 }
 

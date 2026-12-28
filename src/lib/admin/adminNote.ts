@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
@@ -13,13 +14,13 @@ export async function saveAdminNote(userId: string, note: string): Promise<{ ok:
   const { data: authData } = await supabase.auth.getUser();
   const adminId = authData.user?.id ?? null;
   if (adminId) {
-    await supabase.from("admin_action_logs").insert({
+    await saveOrWarn(supabase.from("admin_action_logs").insert({
       admin_id: adminId,
       action: "update_admin_note",
       target_type: "user",
       target_id: userId,
       note: note.slice(0, 140),
-    });
+    }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
   }
   return { ok: true };
 }

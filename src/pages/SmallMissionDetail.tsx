@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import { MISSION_CATEGORIES } from "@/lib/missionCategories";
 import PushMomentOffer from "@/components/notifications/PushMomentOffer";
 import { useTranslation } from "@/i18n/react";
@@ -11,9 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
-  ArrowLeft, MapPin, Calendar, Clock, Dog, Flower2, Handshake,
+  MapPin, Calendar, Clock, Dog, Flower2, Handshake,
   Heart, MessageSquare, CheckCircle2, Users, XCircle, ThumbsUp,
-  ThumbsDown, Star, RotateCcw, Send, Home, X, Share2, ShieldCheck, Sparkles,
+  ThumbsDown, Star, RotateCcw, Send, Share2, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -113,12 +114,12 @@ function timeAgoFr(iso: string): string {
   if (d < 7) return `il y a ${d} j`;
   const w = Math.floor(d / 7);
   if (w < 5) return `il y a ${w} sem`;
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return parisDate(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 
 function memberSince(iso?: string | null): string | null {
   if (!iso) return null;
-  const d = new Date(iso);
+  const d = parisDate(iso);
   return `Membre depuis ${d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`;
 }
 

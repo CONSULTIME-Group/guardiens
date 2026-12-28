@@ -16,6 +16,7 @@ import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 vi.mock("@/components/city/CitySittersGrid", () => ({
   default: (p: { variant?: string }) => <div data-testid="grid-mock" data-variant={p.variant} />,
 }));
+vi.mock("@/components/city/CityOtherWays", () => ({ default: () => <div data-testid="ways-mock" /> }));
 vi.mock("@/components/seo/NearbyCityLinks", () => ({ default: () => null }));
 vi.mock("@/components/seo/PageBreadcrumb", () => ({ default: () => <nav data-testid="breadcrumb" /> }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
@@ -131,7 +132,7 @@ describe("VIL1, rendu du gabarit", () => {
     expect(screen.getByTestId("city-v2-intro").textContent).toMatch(/^Le home sitting à Poitiers/);
     expect(screen.getByTestId("city-v2-proof").textContent).toBe("42 gardiens à proximité de Poitiers, dont 12 en ville");
     expect(screen.getByTestId("city-v2-publish").getAttribute("href")).toContain("via%3Dville");
-    const order = ["breadcrumb", "city-v2-hero", "grid-mock", "city-v2-steps", "city-v2-guide", "city-v2-links", "city-v2-faq"].map(
+    const order = ["breadcrumb", "city-v2-hero", "city-v2-publish", "ways-mock", "grid-mock", "city-v2-steps", "city-v2-guide", "city-v2-links", "city-v2-faq"].map(
       (id) => container.innerHTML.indexOf(`data-testid="${id}"`),
     );
     expect(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1]))).toBe(true);

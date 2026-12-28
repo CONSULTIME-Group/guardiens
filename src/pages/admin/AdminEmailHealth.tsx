@@ -3,7 +3,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createSeqGuard, ilikeContains } from "@/lib/admin/requestSeq";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,6 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
 import { reportAdminReadError, UNAVAILABLE_LABEL } from "@/lib/admin/readError";
-import { OnboardingReminderCard } from "./_components/dashboard/OnboardingReminderCard";
 
 // ---------------------- Types ----------------------
 interface PipelineHealth {
@@ -294,7 +293,7 @@ export default function AdminEmailHealth() {
   // Pipeline tones
   // Le worker est event-driven : un âge élevé quand les files sont vides est normal.
   // Cette carte reste informative ; seule oldestPendingTone reflète un vrai backlog.
-  const lastRunTone: "muted" = "muted";
+  const lastRunTone = "muted" as const;
 
 
   const failureRateTone = useMemo<"success" | "warning" | "destructive" | "muted">(() => {
@@ -334,7 +333,7 @@ export default function AdminEmailHealth() {
         <p className="text-xs text-warning">Données partielles : plafond de 50 000 lignes atteint.</p>
       )}
       <AdminPageHeader
-        title="Santé email"
+        title="État des envois"
         description="Délivrabilité, différés, campagnes et désabonnés, en un seul écran."
         actions={<Button variant="outline" size="sm" onClick={refreshAll} disabled={refreshing}>
           {refreshing ? "Rafraîchissement…" : "Rafraîchir"}
@@ -459,7 +458,7 @@ export default function AdminEmailHealth() {
       {/* 3. Différés */}
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-          Emails différés (email_deferred_queue)
+          Emails différés
         </h2>
         {deferredPendingLate && (
           <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm">
@@ -510,7 +509,7 @@ export default function AdminEmailHealth() {
                 {showPaused ? "Masquer la liste" : "Voir la liste"}
               </Button>
               <Button asChild size="sm" variant="ghost">
-                <Link to="/admin/envois-groupes">Envois groupés</Link>
+                <Link to="/admin/envois-groupes">Préparer un envoi</Link>
               </Button>
             </div>
           </CardContent>
@@ -611,14 +610,6 @@ export default function AdminEmailHealth() {
             )}
           </CardContent>
         </Card>
-      </section>
-
-      {/* 5. Rappels onboarding (déplacé de la vue d'ensemble) */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-          Rappels onboarding
-        </h2>
-        <OnboardingReminderCard />
       </section>
     </div>
   );

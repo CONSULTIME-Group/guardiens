@@ -53,7 +53,11 @@ const findWikiImage = async (
 ): Promise<{ url: string; credit: string } | null> => {
   const cap = (s: string) =>
     s.split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-  const queries = [cap(breed), breed, breed.replace(/é/g, "e").replace(/è/g, "e")];
+  // Lot OUT4 : les titres français gardent leurs petits mots en minuscules et leurs noms propres en capitales
+  // (« Griffon bleu de Gascogne »), et une race homonyme porte « (chien) » (« Samoyède (chien) »).
+  const last = breed.replace(/(\S+)$/, (w) => w.charAt(0).toUpperCase() + w.slice(1));
+  const small = cap(breed).replace(/ (De|Du|Des|La|Le|Les|Et|D'|L')(?=\s|$)/g, (w) => w.toLowerCase());
+  const queries = [...new Set([cap(breed), breed, small, last, `${breed} (chien)`, `${breed} (chat)`, breed.replace(/é/g, "e").replace(/è/g, "e")])];
   for (const q of queries) {
     try {
       // Miniature 1200px (déjà redimensionnée par Wikimedia) en priorité,

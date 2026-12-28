@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { ListingExitsSection } from "@/components/admin/ListingExitsSection";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -10,7 +11,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -20,7 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Eye, EyeOff, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star, Camera, Users, CalendarClock } from "lucide-react";
+import { Eye, EyeOff, PauseCircle, Trash2, Search, Sparkles, Share2, Link2, Mail, BarChart3, MessageSquare, Download, ChevronLeft, ChevronRight, Send, Loader2, Image as ImageIcon, MoreHorizontal, ExternalLink, UserRound, Star, Camera, Users, CalendarClock } from "lucide-react";
 import { useHomeFeatured } from "@/hooks/useHomeFeatured";
 import { HOME_FEATURED_MAX } from "@/lib/homeFeatured";
 import { listingLiveUrl } from "@/lib/admin/listingRowLinks";
@@ -51,7 +51,7 @@ import { OwnerAbsenceBadge } from "@/components/admin/OwnerAbsenceBadge";
 import ListingCoverPickerDialog from "@/components/admin/ListingCoverPickerDialog";
 import { getCountryName } from "@/lib/countries";
 import { avatarImageUrl, storageImageUrl } from "@/lib/storageImage";
-import { resolveSitStatusBadge, type SitStatusBadgeVariant } from "@/lib/sitStatus";
+import { type SitStatusBadgeVariant } from "@/lib/sitStatus";
 import { unpublishReasonAdminLabel } from "@/lib/unpublishReason";
 import { calendarDate } from "@/lib/calendarDate";
 import { isListingToStaff } from "@/lib/admin/listingToStaff";
@@ -68,6 +68,11 @@ import { useListingReach } from "@/hooks/useListingReach";
 import { ListingsBoard, type BoardRow } from "./_components/listings/ListingsBoard";
 import { DraftsBoard } from "./_components/listings/DraftsBoard";
 import { NotifyCandidatesDialog, type NotifyTarget } from "./_components/listings/NotifyCandidatesDialog";
+import { WithdrawListingDialog, type WithdrawTarget } from "./_components/listings/WithdrawListingDialog";
+import { canWithdrawListing, resentWithdrawDrafts } from "@/lib/admin/listingWithdraw";
+import { fetchMemberMail, mailProblem, type MemberMail } from "@/lib/admin/memberMail";
+import { MailProblemBadge } from "@/components/admin/MemberMailNotice";
+import { isTeamWithdrawn } from "@/lib/unpublishReason";
 import { BroadcastDialog, GroupListingsBroadcast, type BroadcastTarget, type GroupItem } from "./_components/listings/BroadcastDialogs";
 import { useAuth } from "@/contexts/AuthContext";
 import { isNewListing, readNewsVisitSince } from "@/hooks/useAdminNews";
@@ -153,6 +158,8 @@ const AdminListings = () => {
   const openProximity = (listing: any, scope: "radius" | "national" = "radius", km = 30) => { setProximityStart({ scope, km }); setProximityListing(listing); };
   // Lot ANN8 : fenêtres du tableau « À vous de jouer ».
   const [notifyTarget, setNotifyTarget] = useState<NotifyTarget | null>(null);
+  /** Lot ANN9 : retirer l'annonce d'un propriétaire sans réponse. */
+  const [withdrawTarget, setWithdrawTarget] = useState<WithdrawTarget | null>(null);
   const [broadcastTarget, setBroadcastTarget] = useState<(BroadcastTarget & { listing: any }) | null>(null);
   const [groupOpen, setGroupOpen] = useState(false);
   const [sharedListing, setSharedListing] = useState<any | null>(null);
@@ -344,6 +351,20 @@ const AdminListings = () => {
     return () => { cancelled = true; };
   }, [listings, statsNonce]);
 
+  // Lot ANN10 : adresses coupées et emails refusés des propriétaires affichés.
+  const [ownerMail, setOwnerMail] = useState<Map<string, MemberMail>>(new Map());
+  const [ownerMailError, setOwnerMailError] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setOwnerMailError(false);
+    fetchMemberMail(listings.map((l) => l.user_id)).then(
+      (m) => { if (!cancelled) setOwnerMail(m); },
+      (e) => { console.error("emails des propriétaires:", e); if (!cancelled) { setOwnerMail(new Map()); setOwnerMailError(true); } },
+    );
+    return () => { cancelled = true; };
+  }, [listings]);
+  const mailOf = (l: any) => mailProblem(ownerMail.get(l.user_id), properName(l.owner?.first_name ?? "").split(" ")[0], l.owner?.last_seen_at);
+
   // Lot ANN-1 : candidatures qui attendent une réponse, et la plus ancienne, par annonce.
   const [waitingRaw, setWaiting] = useState<Record<string, { count: number; oldest: string | null }> | null>(null);
   const [waitingError, setWaitingError] = useState(false);
@@ -460,9 +481,9 @@ const AdminListings = () => {
     }
     try {
       if (adminId) {
-        await supabase.from("admin_action_logs").insert({
+        await saveOrWarn(supabase.from("admin_action_logs").insert({
           admin_id: adminId, action: "hide_listing", target_type: "sit", target_id: id,
-        } as any);
+        } as any), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
       }
     } catch (e) {
       console.error("admin_action_logs hide:", e);
@@ -484,9 +505,9 @@ const AdminListings = () => {
     }
     try {
       if (adminId) {
-        await supabase.from("admin_action_logs").insert({
+        await saveOrWarn(supabase.from("admin_action_logs").insert({
           admin_id: adminId, action: "restore_listing", target_type: "sit", target_id: id,
-        } as any);
+        } as any), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
       }
     } catch (e) {
       console.error("admin_action_logs restore:", e);
@@ -668,6 +689,14 @@ const AdminListings = () => {
     const ownerName = `${listing.owner?.first_name || ""} ${listing.owner?.last_name || ""}`.trim();
     const city = listingCity(listing).city || null;
     const w = waiting?.[listing.id];
+    // Lot ANN10 : l'email de retrait est revenu, le même texte part dans la messagerie.
+    if (listing.status === "draft" && isTeamWithdrawn(listing.last_unpublished_reason) && mailOf(listing)) {
+      setWriteTarget({
+        userId: listing.user_id, userName: first || ownerName || "le propriétaire", sitId: listing.id, channel: "message",
+        drafts: resentWithdrawDrafts({ name: properName(first).split(" ")[0], city: city ? properName(city) : null, startDate: listing.start_date ?? null, endDate: listing.end_date ?? null, candidates: stats[listing.id]?.applications ?? 0 }, listing.unpublished_at ?? null),
+      });
+      return;
+    }
     if (!topic) { setWriteTarget({ userId: listing.user_id, userName: ownerName || "ce membre", sitId: listing.id, channel: "message" }); return; }
     const st = stats[listing.id];
     const published = listing.published_at ? Math.floor((Date.now() - Date.parse(listing.published_at)) / 86_400_000) : 0;
@@ -689,6 +718,10 @@ const AdminListings = () => {
       },
     });
   };
+  const withdrawListing = (l: any) => setWithdrawTarget({
+    sitId: l.id, ownerId: l.user_id ?? null, city: properName(listingCity(l).city ?? "") || null,
+    ownerFirst: properName(l.owner?.first_name ?? "").split(" ")[0], ownerLastSeenAt: l.owner?.last_seen_at ?? null, startDate: l.start_date ?? null, endDate: l.end_date ?? null,
+  });
   /** Lot ANN-7 : titre et dates disent deux périodes, le message demande la bonne. */
   const writeOwnerDates = (listing: any) => {
     const gap = titleDatesMismatch(listing.title, listing.start_date, listing.end_date);
@@ -844,7 +877,7 @@ const AdminListings = () => {
             onClick={() => writeOwner(listing)}
             data-testid="row-write-owner"
           >
-            <Mail className="h-4 w-4 mr-1" /> {ownerFirst ? `Écrire à ${ownerFirst.split(" ")[0]}` : "Écrire"}
+            <Mail className="h-4 w-4 mr-1" /> {mailOf(listing) ? "Écrire dans sa messagerie" : ownerFirst ? `Écrire à ${ownerFirst.split(" ")[0]}` : "Écrire"}
           </Button>
         )}
         {card && (<>
@@ -920,6 +953,14 @@ const AdminListings = () => {
             <DropdownMenuItem onSelect={() => handleShareTo(listing, "email")}><Mail className="h-4 w-4 mr-2" /> E-mail</DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
+        {!isAdminHidden && canWithdrawListing(listing.status) && (<>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="text-xs text-muted-foreground">Annonce en ligne</DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => withdrawListing(listing)} data-testid="menu-withdraw">
+            <PauseCircle className="h-4 w-4 mr-2 shrink-0" />
+            <span>Retirer, propriétaire sans réponse<span className="block text-xs text-muted-foreground">Candidatures conservées</span></span>
+          </DropdownMenuItem>
+        </>)}
         {(isAdminHidden || canHideListing(listing.status) || canDeleteListing(listing.status)) && (<>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-xs text-muted-foreground">Modérer</DropdownMenuLabel>
@@ -927,7 +968,7 @@ const AdminListings = () => {
         {isAdminHidden ? (
           <DropdownMenuItem onSelect={() => setRestoreModal(listing.id)}><Sparkles className="h-4 w-4 mr-2" /> Remettre en ligne</DropdownMenuItem>
         ) : canHideListing(listing.status) ? (
-          <DropdownMenuItem onSelect={() => setHideModal(listing.id)}><EyeOff className="h-4 w-4 mr-2" /> Masquer l'annonce</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setHideModal(listing.id)}><EyeOff className="h-4 w-4 mr-2" /> Masquer pour modération</DropdownMenuItem>
         ) : null}
         {canDeleteListing(listing.status) && (
           <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleteModal(listing.id)}>
@@ -945,12 +986,12 @@ const AdminListings = () => {
     const c = properName(listingCity(l).city ?? "") || "Commune à préciser";
     return l.country && l.country !== "FR" ? `${c}, ${getCountryName(l.country)}` : c;
   };
-  const lineOf = (l: any, r?: ListingReach) => boardLine(l, follow!.get(l.id)!, r, { datesGap: titleDatesMismatch(l.title, l.start_date, l.end_date)?.label ?? null });
+  const lineOf = (l: any, r?: ListingReach) => boardLine(l, follow!.get(l.id)!, r, { datesGap: titleDatesMismatch(l.title, l.start_date, l.end_date)?.label ?? null, mailRefusedAt: ownerMail.get(l.user_id)?.personal[0]?.refusedAt ?? null });
   const reachIds = boardOn ? listings.filter((l) => follow!.has(l.id) && lineOf(l).action === "broadcast").map((l) => l.id) : [];
   const reach = useListingReach(reachIds);
   const boardRows: BoardRow[] = boardOn
     ? filtered.filter((l) => follow!.has(l.id)).map((l) => ({
-        listing: l, line: lineOf(l, reach.byId[l.id]), city: cityName(l), ownerFirst: properName(l.owner?.first_name ?? ""), views: stats[l.id]?.views ?? null,
+        listing: l, line: lineOf(l, reach.byId[l.id]), city: cityName(l), ownerFirst: properName(l.owner?.first_name ?? ""), views: stats[l.id]?.views ?? null, mail: mailOf(l),
       })).sort((a, b) => compareBoard(a.line, b.line))
     : [];
   const boardTodo = boardRows.filter((r) => r.line.group === "todo");
@@ -966,6 +1007,7 @@ const AdminListings = () => {
       case "ask_dates": return writeOwnerDates(l);
       case "notify": return setNotifyTarget({ sitId: l.id, city: r.city, ownerFirst: r.ownerFirst, ownerLastSeenAt: l.owner?.last_seen_at ?? null, datesLabel: datesLabel(l.start_date, l.end_date), sitterIds: follow!.get(l.id)!.toNotifyIds });
       case "write_owner": return writeOwner(l);
+      case "withdraw": return withdrawListing(l);
       case "share": handleShareTo(l, "facebook"); return setSharedListing(l);
       case "locate": return navigate(`/admin/users?user=${l.user_id}`);
       case "broadcast": {
@@ -1228,6 +1270,7 @@ const AdminListings = () => {
       </div>
 
 
+      {ownerMailError && <p role="status" className="text-sm text-muted-foreground">Emails refusés et adresses coupées : lecture indisponible pour le moment.</p>}
       {boardOn ? (
         <ListingsBoard
           rows={boardRows}
@@ -1289,6 +1332,7 @@ const AdminListings = () => {
                 {urg ? urgencyBlock(urg, "card-urgency", "base") : (
                   <div><Badge variant={sit.tone}>{sit.label}</Badge>{sit.detail && <p className="text-[11px] text-muted-foreground mt-0.5">{sit.detail}</p>}</div>
                 )}
+                {(() => { const mail = mailOf(listing); return mail && <MailProblemBadge problem={mail} />; })()}
                 <div className="flex gap-4 text-sm tabular-nums">
                   <button type="button" className="min-h-11 text-left" onClick={() => openDrill(listing, "applications")} disabled={!st || st.applications === 0}>
                     <span className="font-semibold">{st ? st.applications : "·"}</span> <span className="text-muted-foreground">candidature{st && st.applications > 1 ? "s" : ""}</span>
@@ -1391,6 +1435,7 @@ const AdminListings = () => {
                     <Badge variant={sit.tone}>{sit.label}</Badge>
                     {sit.detail && <p className="text-[11px] text-muted-foreground mt-0.5">{sit.detail}</p>}
                     </>)}
+                    {(() => { const mail = mailOf(listing); return mail && <MailProblemBadge problem={mail} />; })()}
                     {listing.status === "draft" && !listing.published_at && (() => {
                       const readiness = draftCtx && !draftCtxError ? draftReadiness(listing, draftCtx.get(listing.user_id), today) : null;
                       const followup = draftFollowups?.get(listing.id);
@@ -1654,7 +1699,7 @@ const AdminListings = () => {
       <Dialog open={!!hideModal} onOpenChange={(o) => !o && setHideModal(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Masquer cette annonce ?</DialogTitle></DialogHeader>
-          <DialogDescription>L'annonce sera retirée de la recherche. Le propriétaire sera notifié.</DialogDescription>
+          <DialogDescription>Pour un contenu à revoir. L'annonce quitte la recherche, le propriétaire est notifié, et les candidatures en cours sont closes le lendemain avec un email à chaque gardien. Propriétaire sans réponse : préférez « Retirer », qui garde les candidatures.</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setHideModal(null)}>Annuler</Button>
             <Button variant="destructive" onClick={() => hideModal && handleHide(hideModal)}>Masquer</Button>
@@ -1759,6 +1804,7 @@ const AdminListings = () => {
         onSent={() => { if (writeGesture) void logGesture(writeGesture.sitId, writeGesture.kind, writeGesture.ids); }}
       />
       <NotifyCandidatesDialog target={notifyTarget} onClose={() => setNotifyTarget(null)} onDone={afterGesture} />
+      <WithdrawListingDialog target={withdrawTarget} onClose={() => setWithdrawTarget(null)} onDone={() => { refreshAfterAction(); afterGesture(); }} />
       <BroadcastDialog
         target={broadcastTarget}
         onClose={() => setBroadcastTarget(null)}

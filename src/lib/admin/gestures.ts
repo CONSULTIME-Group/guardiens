@@ -19,9 +19,11 @@ import {
   WORK_FAMILY_ORDER,
 } from "./pilotage";
 import { elementLinkOf, workCopy } from "../../../supabase/functions/_shared/admin-work-list.ts";
-import { daysUntilStart, SIGNAL_TYPES, SIT_ACTION_PRIORITY } from "../../../supabase/functions/_shared/admin-signal-config.ts";
+import { daysUntilStart, SIGNAL_TYPES, SIT_ACTION_PRIORITY, UNANSWERED_APPLICATION_DAYS, unansweredDays } from "../../../supabase/functions/_shared/admin-signal-config.ts";
 import type { MemberDraftTopic } from "./memberMessageDrafts";
 import { ownerAbsenceLabel, ownerAbsentDays } from "./ownerAbsence";
+
+export { UNANSWERED_APPLICATION_DAYS, unansweredDays };
 
 export type GestureKind = "write" | "broadcast" | "card" | "link" | "more" | "group";
 export type GestureBucket = "today" | "week" | "later";
@@ -100,23 +102,8 @@ const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
 const clean = (s: string) => s.replace(/[\u2014\u2013]/g, ",").replace(/\s+/g, " ").trim();
 const profileOf = (s: PilotageSignal) => str(s.metadata?.profile_id) || (s.entity_type === "profile" ? str(s.entity_id) : "");
 const isToday = (i: WorkItem) => i.tone !== "normal" || i.deadline.startsWith("Aujourd") || i.deadline.startsWith("Avant");
-/** Lot ADM24 : une candidature restée sans réponse 14 jours remonte dans « Aujourd'hui », même loin du départ. */
-export const UNANSWERED_APPLICATION_DAYS = 2 * 7;
 /** Lot ADM31 : « Aujourd'hui » porte les départs dans les 3 jours (72 h). */
 export const TODAY_DEPARTURE_DAYS = 3;
-
-/** Jours sans réponse de la plus ancienne candidature d'une ligne : âge relevé à la détection plus le temps écoulé depuis. */
-export function unansweredDays(signals: PilotageSignal[], now: number): number {
-  let max = 0;
-  for (const s of signals) {
-    if (s.signal_type !== "pending_application") continue;
-    const hours = Number(s.metadata?.hours_since_created);
-    const seen = new Date(s.detected_at).getTime();
-    if (!Number.isFinite(hours) || Number.isNaN(seen)) continue;
-    max = Math.max(max, Math.floor((hours * 3_600_000 + Math.max(0, now - seen)) / DAY));
-  }
-  return max;
-}
 
 const toneRank = (t: DeadlineTone) => (t === "urgent" ? 0 : t === "late" ? 1 : 2);
 const ROLE: Record<string, string> = { owner: "propriétaire", sitter: "gardien", both: "membre" };

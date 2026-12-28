@@ -1,12 +1,9 @@
-import { Link } from "@/lib/router-compat";
 import { FOUNDERS_LETTER_SLUG } from "@/data/foundersLetter";
 import { marked } from "marked";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { transformDownloadBlocks } from "@/lib/articleDownloads";
 import { transformCardBlocks } from "@/lib/articleCards";
 import { dropEmptyTableHead, labelTableForCards } from "@/lib/articleTableCards";
-import { Search, TreePine, Users, CheckCircle2, Lightbulb, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import { interpolatePlaceholders, type PlaceholderValue } from "@/lib/contentPlaceholders";
 
@@ -190,7 +187,17 @@ export const LYON_WALKS_OWNER_ARTICLE_SLUG = "parcs-chiens-lyon-guide-complet";
 export const REACTIVE_DOG_OWNER_ARTICLE_SLUG = "chien-reactif-agressif-garde-solutions";
 export const HAUTE_SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG = "garde-animaux-haute-savoie-guide";
 export const CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG = "pet-sitting-clermont-ferrand";
+// Lot ART4 (26/12/2026) : guides propriétaires, retraités et montagne.
+export const RETIREES_OWNER_ARTICLE_SLUG = "faire-garder-maison-animaux-retraites";
+export const SECOND_HOME_OWNER_ARTICLE_SLUG = "faire-garder-residence-secondaire-montagne";
+export const EMPTY_HOME_WINTER_ARTICLE_SLUG = "maison-inoccupee-hiver-temperature-hors-gel";
+// Lot OTV1 (26/12/2026) : opération tranquillité vacances.
+export const POLICE_WATCH_OWNER_ARTICLE_SLUG = "operation-tranquillite-vacances-inscription";
 export const OWNER_GUIDE_ARTICLE_SLUGS = new Set<string>([
+  RETIREES_OWNER_ARTICLE_SLUG,
+  SECOND_HOME_OWNER_ARTICLE_SLUG,
+  EMPTY_HOME_WINTER_ARTICLE_SLUG,
+  POLICE_WATCH_OWNER_ARTICLE_SLUG,
   CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG,
 
   REACTIVE_DOG_OWNER_ARTICLE_SLUG,
@@ -291,6 +298,34 @@ export const OWNER_GUIDE_ARTICLE_SLUGS = new Set<string>([
 ]);
 
 const CTA_PAR_SLUG: Record<string, CtaCopy> = {
+  [RETIREES_OWNER_ARTICLE_SLUG]: {
+    midText: "Vous imaginez une personne retraitée chez vous pendant votre absence ?",
+    midPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+    endHeading: "Vos dates sont connues ?",
+    endText: "Décrivez votre maison, vos animaux et le profil que vous imaginez, puis choisissez parmi les réponses.",
+    endPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+  },
+  [SECOND_HOME_OWNER_ARTICLE_SLUG]: {
+    midText: "Votre maison de montagne est libre quelques semaines ?",
+    midPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+    endHeading: "Donnez vie à votre maison entre deux séjours",
+    endText: "Indiquez les semaines libres, l’accès et le chauffage, puis choisissez la personne qui l’habitera.",
+    endPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+  },
+  [EMPTY_HOME_WINTER_ARTICLE_SLUG]: {
+    midText: "Et si votre maison restait habitée cet hiver ?",
+    midPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+    endHeading: "Vous partez cet hiver ?",
+    endText: "Présentez vos dates, votre maison et ce qui demande une présence, avec ou sans animaux.",
+    endPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+  },
+  [POLICE_WATCH_OWNER_ARTICLE_SLUG]: {
+    midText: "Et si quelqu’un habitait la maison pendant vos vacances ?",
+    midPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+    endHeading: "Vos dates de vacances sont fixées ?",
+    endText: "Présentez votre maison, avec ou sans animaux, et choisissez parmi les réponses.",
+    endPrimary: { label: "Publier mon annonce de garde", href: "/inscription?role=owner&redirect=%2Fsits%2Fcreate", role: "owner" },
+  },
   [CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG]: {
     "midText": "Vous préparez une absence à Clermont-Ferrand ?",
     "midPrimary": {
@@ -613,14 +648,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-lyon-guide-complet",
+    "href": "/actualites/ou-faire-garder-chien-lyon-vacances",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-lyon-guide-complet",
+    "href": "/actualites/ou-faire-garder-chien-lyon-vacances",
     "role": "ressource"
   }
 },
@@ -643,14 +678,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/house-sitting-auvergne-rhone-alpes",
+    "href": "/house-sitting",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/house-sitting-auvergne-rhone-alpes",
+    "href": "/house-sitting",
     "role": "ressource"
   }
 },
@@ -658,14 +693,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-lyon-guide-complet",
+    "href": "/actualites/ou-faire-garder-chien-lyon-vacances",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-lyon-guide-complet",
+    "href": "/actualites/ou-faire-garder-chien-lyon-vacances",
     "role": "ressource"
   }
 },
@@ -2201,6 +2236,10 @@ function withRewrittenHrefs(copy: CtaCopy): CtaCopy {
  * les autres articles gardent le rendu historique.
  */
 export const GUIDE_ARTICLE_SLUGS = new Set<string>([
+  RETIREES_OWNER_ARTICLE_SLUG,
+  SECOND_HOME_OWNER_ARTICLE_SLUG,
+  EMPTY_HOME_WINTER_ARTICLE_SLUG,
+  POLICE_WATCH_OWNER_ARTICLE_SLUG,
   CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG,
 
   REACTIVE_DOG_OWNER_ARTICLE_SLUG,

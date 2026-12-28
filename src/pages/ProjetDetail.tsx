@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useParams, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,12 +29,12 @@ function timeAgoFr(iso: string): string {
   if (d < 7) return `il y a ${d} j`;
   const w = Math.floor(d / 7);
   if (w < 5) return `il y a ${w} sem`;
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return parisDate(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 
 function memberSinceLong(iso?: string | null): string | null {
   if (!iso) return null;
-  const d = new Date(iso);
+  const d = parisDate(iso);
   return `Membre depuis ${d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`;
 }
 

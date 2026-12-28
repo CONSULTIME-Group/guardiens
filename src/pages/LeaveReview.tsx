@@ -6,6 +6,7 @@ import { canProposeFirst } from "@/lib/nextDates";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate, useSearchParams } from "@/lib/router-compat";
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { logger } from "@/lib/logger";
@@ -355,12 +356,7 @@ const LeaveReview = () => {
     // Lot Z : conversation de la garde lue au chargement sur le couple exact
     // (reviewConversationPair), jamais par un filtre « l'un ou l'autre ».
     if (conversationId) {
-      await supabase.from("messages").insert({
-        conversation_id: conversationId,
-        sender_id: user.id,
-        content: `Un avis a été laissé. ${wouldRecommend ? "Recommandation positive." : ""}`.trim(),
-        is_system: true,
-      } as any);
+      await postSitEvent(conversationId, "review_left");
     }
 
     toast({

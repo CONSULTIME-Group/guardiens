@@ -67,11 +67,15 @@ Deno.serve(async (req) => {
       planRows = planRows.filter((r) => r.user_id === body.recipient_id)
     }
     planRows = planRows.filter((r) => !!r.email)
+    // Lot PUB4 : l'email part seulement avec un coup de main nouveau à proximité
+    // (177 envois les 15 et 22/12 sans aucune nouveauté).
+    const withoutNews = body.manual ? 0 : planRows.filter((r) => Number(r.nb_nouvelles ?? 0) < 1).length
+    if (!body.manual) planRows = planRows.filter((r) => Number(r.nb_nouvelles ?? 0) > 0)
 
     const pass = body.pass === 'catch_up' ? 'catch_up' : 'main'
     const planned = planRows.length
     if (planned === 0) {
-      await run.finish('success', { planned: 0, sent: 0, skipped: 0, failed: 0, dry_run: !!body.dry_run, pass, duration_ms: Date.now() - startedAt })
+      await run.finish('success', { planned: 0, without_news: withoutNews, sent: 0, skipped: 0, failed: 0, dry_run: !!body.dry_run, pass, duration_ms: Date.now() - startedAt })
       return json({ ok: true, planned: 0, sent: 0, skipped: 0, failed: 0, reason: 'no_plan' })
     }
 
@@ -230,6 +234,7 @@ Deno.serve(async (req) => {
 
     await run.finish(status, {
       planned,
+      without_news: withoutNews,
       sent,
       skipped,
       failed,

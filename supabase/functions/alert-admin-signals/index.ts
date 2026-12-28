@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       .from('feature_flags').select('enabled').eq('key', 'admin_signals_active').maybeSingle()
     if (flagErr) console.error('feature_flags error', flagErr)
     else if (flag && flag.enabled === false) {
-      notices.push('Signaux désactivés dans Paramètres : aucun nouveau signal ni relance automatique depuis la coupure.')
+      notices.push('Alertes de l\'équipe éteintes dans Réglages : aucune nouvelle alerte depuis la coupure.')
     }
 
     // 2) Lot ADM13 : une lecture (public.admin_work_list), une liste, celle

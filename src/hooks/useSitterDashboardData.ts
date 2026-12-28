@@ -1,13 +1,13 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { daysFromToday, isOngoingDay } from "@/lib/calendarDate";
 import { reviewReminderDue } from "@/lib/reviewEligibility";
 import { publicProfilesLoader } from "@/lib/batchedReads";
 import { fetchMyBadges, fetchMyEmergencyProfileId, fetchMySmallMissionsIndex, fetchMyConversationsIndex, fetchOpenPublishedSits, fetchMyApplicationsIndex } from "@/lib/dashboardShared";
-import { fetchMyProfile, fetchMyPublicProfile, fetchMySitterProfile } from "@/lib/myProfile";
+import { fetchMyProfile, fetchMySitterProfile } from "@/lib/myProfile";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { differenceInDays, differenceInHours } from "date-fns";
+import { differenceInDays } from "date-fns";
 import { haversineDistance } from "@/utils/geo";
-import { chunkArray } from "@/lib/chunkArray";
 
 export interface GroupedBadge {
   badge_id: string;
@@ -38,6 +38,12 @@ export interface SitterPendingApplication {
   sitId: string;
   ownerFirstName: string | null;
   created_at: string | null;
+  /** Lot TDB2 : ce que montre le nouvel accueil (commune, dates, photo, lecture). */
+  viewed_at?: string | null;
+  city?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  photo?: string | null;
 }
 
 export interface SitterReviewDue {
@@ -504,6 +510,11 @@ export function useSitterDashboardData(userId: string | undefined) {
             sitId: openApp.sit_id ?? openApp.sit?.id,
             ownerFirstName: firstNameOf(coordById.get(openApp.sit?.user_id) ?? detailOwnerById.get(openApp.sit?.user_id)),
             created_at: openApp.created_at ?? null,
+            viewed_at: openApp.viewed_at ?? null,
+            city: openApp.sit?.city ?? null,
+            start_date: openApp.sit?.start_date ?? null,
+            end_date: openApp.sit?.end_date ?? null,
+            photo: openApp.sit?.cover_photo_url ?? openApp.sit?.properties?.photos?.[0] ?? null,
           }
         : null;
       const reviewedSitIds = new Set((((writtenReviewsRes as any).error ? null : (writtenReviewsRes as any).data) ?? []).map((r: any) => r.sit_id));
@@ -712,7 +723,8 @@ export function useSitterDashboardData(userId: string | undefined) {
     if (!userId) return;
     const newVal = !data.isAvailable;
     setPartial({ isAvailable: newVal });
-    await supabase.from("sitter_profiles").update({ is_available: newVal }).eq("user_id", userId);
+    const saved = await saveOrWarn(supabase.from("sitter_profiles").update({ is_available: newVal }).eq("user_id", userId), "disponibilite");
+    if (!saved) setPartial({ isAvailable: !newVal });
   }, [userId, data.isAvailable, setPartial]);
 
   return { ...data, setPartial, toggleAvailability, refetchUnread, reload };

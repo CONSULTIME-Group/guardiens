@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, Eye, AlertTriangle, ChevronDown } from "lucide-react";
+import { CheckCircle2, Eye, AlertTriangle, ChevronDown } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { useState, type ReactNode, type MouseEvent } from "react";
 import { cn } from "@/lib/utils";

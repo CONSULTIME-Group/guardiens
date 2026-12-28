@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { toast } from "sonner";
 import { format, differenceInDays } from "date-fns";
 import { fr } from "date-fns/locale";
-import { CreditCard, Users, Crown, AlertTriangle, Clock, Plus, Minus, ShieldCheck, ShieldX, Search, Eye } from "lucide-react";
+import { CreditCard, Users, Crown, AlertTriangle, Clock, Plus, ShieldCheck, ShieldX, Search, Eye } from "lucide-react";
 import { useNavigate } from "@/lib/router-compat";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { PRICING_IS_ACTIVE } from "@/config/pricing";
@@ -118,22 +118,26 @@ const AdminSubscriptions = () => {
     // Lot Z2 : l'action « Offrir Premium » est retirée. Guardiens est gratuit
     // pour tous (PRICING_IS_ACTIVE = false) et aucune notification
     // subscription_offered n'a jamais été envoyée (base, 14/10/2026).
+    let error: { message: string } | null = null;
+    let done = "";
     if (action === "extend") {
       const months = parseInt(duration);
       const currentExpiry = sub.expires_at ? new Date(sub.expires_at) : new Date();
       const newExpiry = new Date(currentExpiry.getTime() + months * 30 * 86400000).toISOString();
-      await supabase.from("subscriptions").update({ expires_at: newExpiry, status: "active" as any }).eq("id", sub.id);
-      toast.success(`Prolongé de ${months} mois`);
+      ({ error } = await supabase.from("subscriptions").update({ expires_at: newExpiry, status: "active" as any }).eq("id", sub.id));
+      done = `Prolongé de ${months} mois`;
     } else if (action === "grant_founder") {
-      await supabase.from("profiles").update({ is_founder: true }).eq("id", sub.user_id || sub.id);
-      toast.success("Badge Fondateur attribué");
+      ({ error } = await supabase.from("profiles").update({ is_founder: true }).eq("id", sub.user_id || sub.id));
+      done = "Badge Fondateur attribué";
     } else if (action === "revoke_founder") {
-      await supabase.from("profiles").update({ is_founder: false }).eq("id", sub.user_id || sub.id);
-      toast.success("Badge Fondateur retiré");
+      ({ error } = await supabase.from("profiles").update({ is_founder: false }).eq("id", sub.user_id || sub.id));
+      done = "Badge Fondateur retiré";
     } else if (action === "downgrade") {
-      await supabase.from("subscriptions").update({ status: "cancelled" as any }).eq("id", sub.id);
-      toast.success("Rétrogradé en gratuit");
+      ({ error } = await supabase.from("subscriptions").update({ status: "cancelled" as any }).eq("id", sub.id));
+      done = "Rétrogradé en gratuit";
     }
+    if (error) { toast.error(`Rien n'a changé : ${error.message}`); return; }
+    if (done) toast.success(done);
 
     setActionModal({ open: false, sub: null, action: "", duration: "1", motif: "" });
     fetchSubscriptions();

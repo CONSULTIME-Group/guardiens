@@ -166,7 +166,6 @@ describe("côté GARDIEN : rien ne change (décision gardien non tranchée)", ()
     const sitterSurfaces = [
       "src/components/sits/views/SitterAffinitySection.tsx",
       "src/components/dashboard/sitter/SitterMatchSection.tsx",
-      "src/components/dashboard/SitterFirstNBA.tsx",
       "src/components/matching/AffinitySection.tsx",
       "src/components/sits/ApplicationModal.tsx",
     ];

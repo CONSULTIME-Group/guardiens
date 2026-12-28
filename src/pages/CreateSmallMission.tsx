@@ -1,3 +1,4 @@
+import { thankForPoints } from "@/lib/keysThanks";
 import { clearPublishIntent, dropPublishIntentFor, rememberPublishIntent } from "@/lib/postOnboardingIntent";
 import { previousPath } from "@/lib/navHistory";
 import { useState, useEffect, useMemo, useRef } from "react";
@@ -27,7 +28,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import PageMeta from "@/components/PageMeta";
 import { QUESTIONS_COPY } from "@/lib/communityQuestions";
 import { useAccessLevel, MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
-import { canPublishSmallMission, shouldNudgeProfileCompletion } from "@/lib/missionPublishAccess";
+import { canPublishSmallMission } from "@/lib/missionPublishAccess";
 import MissionPhotoUpload from "@/components/missions/MissionPhotoUpload";
 import { geocodeCity } from "@/lib/geocode";
 import { CHILD_CARE_EXCLUDED_MESSAGE, CHILD_CARE_EXCLUDED_TITLE, isChildCareRequest } from "@/lib/missionChildCare";
@@ -75,7 +76,7 @@ import {
   sitPrefillNote,
 } from "@/lib/missionSitMode";
 import { waveAudienceMessage } from "@/lib/missionAudienceMessage";
-import { NEED_CHIP_PREFIX, NEED_DESC_MIN, NEED_DESC_OK, NEED_STEP2_LEAD, NEED_STEP2_TITLE, NEED_STEP_LABELS, applyChipPrefix, chipPrefixOf, needAudienceTitle, ownTitleText, placeFromProfile } from "@/lib/depEntraide";
+import { NEED_DESC_MIN, NEED_DESC_OK, NEED_STEP2_LEAD, NEED_STEP2_TITLE, NEED_STEP_LABELS, applyChipPrefix, chipPrefixOf, needAudienceTitle, ownTitleText, placeFromProfile } from "@/lib/depEntraide";
 import { useMyProfile } from "@/lib/myProfile";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { AlertCircle, ChevronLeft, CalendarIcon, Check, MapPin } from "lucide-react";
@@ -86,7 +87,6 @@ import { sanitizeUserTitle } from "@/lib/sanitizeTitle";
 import { stripEmojis } from "@/lib/stripEmojis";
 import { EXCHANGE_OFFER_MAX, EXCHANGE_SUGGESTIONS, FIXED_EXCHANGE_OFFER, composeExchangeOffer } from "@/lib/entraideExchange";
 import { publishedReachLine } from "@/lib/entraideCopy";
-import { avatarImageUrl } from "@/lib/storageImage";
 
 import IdentityRecommendedHint from "@/components/missions/IdentityRecommendedHint";
 import {
@@ -177,10 +177,8 @@ const CreateSmallMission = () => {
   // de complétion. Seul prérequis, être connecté. Le seuil de 40 % reste exigé
   // pour répondre au coup de main de quelqu'un d'autre (SmallMissionDetail).
   const canPublish = canPublishSmallMission(!!user);
-  // Lot J1 : le lien « Compléter mon profil » affiché pendant la saisie
-  // faisait quitter le formulaire (cas du 28/09). Il n'apparaît plus avant
-  // la publication : l'onboarding est proposé après.
-  const showCompletionNudge = false && !accessLoading && canPublish && shouldNudgeProfileCompletion(profileCompletion);
+  // Lot J1 : aucun lien « Compléter mon profil » pendant la saisie, il faisait quitter le
+  // formulaire (cas du 28/09). L'onboarding est proposé après la publication.
 
   
 
@@ -702,6 +700,7 @@ const CreateSmallMission = () => {
       toast({ title: tp("toast_error_title"), description: error.message, variant: "destructive" });
       return;
     }
+    void thankForPoints(user?.id);
     try { await trackFirstAction("mission_created", { category, mission_type: missionType }); } catch {}
     const almaMissionDraft = almaMissionDraftRef.current;
     if (almaMissionDraft) {
@@ -795,17 +794,6 @@ const CreateSmallMission = () => {
         </button>
         {lookPhone && (accessLoading || canPublish) && <LookStepper current={step} total={3} />}
 
-
-        {showCompletionNudge && (
-          <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-            <p>
-              Un profil complet reçoit plus de réponses : ajoutez une photo et quelques mots sur vous.
-            </p>
-            <Link to="/profile" className="mt-1 inline-block font-medium text-primary hover:underline">
-              Compléter mon profil
-            </Link>
-          </div>
-        )}
 
         {(accessLoading || canPublish) && (
           <form onSubmit={handleSubmit} className="space-y-5">

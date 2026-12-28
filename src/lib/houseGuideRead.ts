@@ -10,12 +10,9 @@ import { supabase } from "@/integrations/supabase/client";
 
 export async function markHouseGuideRead(propertyId: string): Promise<boolean> {
   try {
-    // Fonction ajoutée par la migration 0122, absente des types générés.
-    const rpc = supabase.rpc.bind(supabase) as unknown as (
-      fn: string,
-      args: Record<string, unknown>,
-    ) => Promise<{ data: unknown; error: unknown }>;
-    const { data, error } = await rpc("mark_house_guide_read", { p_property_id: propertyId });
+    const { data, error } = await supabase.rpc("mark_house_guide_read", {
+      p_property_id: propertyId,
+    });
     return !error && data === true;
   } catch {
     return false;

@@ -2,6 +2,7 @@
  * P1, Faisons connaissance (lot 1). Prénom, localisation, type de logement.
  * Le logement créé ne porte ni pièces, ni chambres, ni environnement.
  */
+import { readPreparedTarget } from "@/lib/visitorPrep";
 import { FrenchPlaceHint } from "@/components/arrival/FrenchPlaceHint";
 import { useFrenchPlaceHint } from "@/hooks/useFrenchPlaceHint";
 import { useEffect, useState } from "react";
@@ -53,7 +54,8 @@ const ArriveeVousProprietaire = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"), "/sits/create?source=signup");
-  const departUrl = `/arrivee/depart?next=${encodeURIComponent(next)}`;
+  // Lot ALM11 : annonce préparée avant l'inscription, la question du départ a déjà sa réponse.
+  const departUrl = readPreparedTarget(next)?.kind === "maison" ? next : `/arrivee/depart?next=${encodeURIComponent(next)}`;
   const [loading, setLoading] = useState(true);
   const [hasProperty, setHasProperty] = useState(false);
   // Lot ONB1 : intention absente (compte arrivé sans C4) écrite à la première étape.

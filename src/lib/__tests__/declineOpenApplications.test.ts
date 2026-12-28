@@ -23,10 +23,11 @@ describe("filet de sécurité à la dépublication", () => {
     ]);
   });
 
-  it("aligne les deux requêtes de requestUnpublish sur la même définition", () => {
+  it("requestUnpublish lit une seule liste (lot HYG4 : le nombre et les noms viennent de la même lecture)", () => {
     expect(OWNER_VIEW).not.toContain('.in("status", ["pending", "viewed", "discussing"])');
     const occurrences = OWNER_VIEW.split('.in("status", [...OPEN_APPLICATION_STATUSES])').length - 1;
-    expect(occurrences).toBe(2);
+    expect(occurrences).toBe(1);
+    expect(OWNER_VIEW).toContain("setPendingAppsToCancel(rows.length)");
   });
 
   it("choisit le message type selon le statut de départ", () => {

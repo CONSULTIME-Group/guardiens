@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import { Link } from "@/lib/router-compat";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -128,7 +129,7 @@ const ENVIRONMENT_LABELS: Record<string, string> = {
 };
 
 const formatFrDate = (iso: string) => {
-  const d = new Date(iso);
+  const d = parisDate(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 };

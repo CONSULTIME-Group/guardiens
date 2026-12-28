@@ -1,3 +1,4 @@
+import { parisDate } from "@/lib/calendarDate";
 import PublicLoadError from "@/components/seo/ErrorPage";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "@/lib/router-compat";
@@ -56,7 +57,7 @@ const truncate = (text: string, max: number): string => {
 };
 
 const longFrenchDate = (value: string): string => {
-  const d = new Date(value);
+  const d = parisDate(value);
   if (Number.isNaN(d.getTime())) return value;
   return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",

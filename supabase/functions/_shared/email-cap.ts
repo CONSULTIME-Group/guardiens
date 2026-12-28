@@ -55,6 +55,7 @@ export const BYPASS_TEMPLATES = new Set<string>([
   'report-resolved',
   'moderation-decision',
   'review-refused',
+  'member-check-update',
   'cancellation-by-owner',
   'cancellation-by-sitter',
   'cancellation-review-published',

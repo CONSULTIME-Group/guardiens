@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { missingDraftItems, loadMissingDraftItems, draftReminderUrl } from "../../supabase/functions/_shared/sit-draft-missing";
-import { nextDraftReminderStage, draftReminderStillRelevant } from "../../supabase/functions/_shared/draft-reminder-policy";
+import { draftReminderStageDecision, draftReminderStillRelevant } from "../../supabase/functions/_shared/draft-reminder-policy";
 import { draftReminderLabel, loadDraftFollowups } from "@/lib/admin/draftFollowup";
 import { draftReadiness } from "@/lib/admin/draftReadiness";
 const now = Date.parse("2026-11-07T12:00:00Z");
@@ -8,6 +8,7 @@ const complete = { title: "Garde de la maison", start_date: "2026-12-24", end_da
 const sent = { status: "sent", created_at: "2026-10-29T10:00:00Z", metadata: { idempotency_key: "draft-1" } };
 
 describe("Relance conforme au parcours réel", () => {
+  afterEach(() => { vi.useRealTimers(); });
   it("une garde sans animaux est complète", () => expect(missingDraftItems(complete, "2026-11-07")).toEqual([]));
   it("dates inversées, titre trop long, photo absente sont nommés", () => {
     const ids = missingDraftItems({ ...complete, title: "x".repeat(121), end_date: "2026-12-01", hasPhoto: false }, "2026-11-07").map(m => m.id);
@@ -26,28 +27,22 @@ describe("Relance conforme au parcours réel", () => {
     await expect(loadMissingDraftItems({ from: () => q }, { user_id: "u" })).rejects.toThrow("draft_context_unavailable");
   });
   it("une photo de galerie et la ville du profil suffisent", async () => {
+    // loadMissingDraftItems lit le jour courant : figé, sinon le test tombe une fois la garde commencée.
+    vi.useFakeTimers({ now, toFake: ["Date"] });
     const rows: Record<string, any> = { properties: { data: { id: "p", photos: [] } }, owner_gallery: { count: 1 }, profiles: { data: { city: "Paris" } } };
     const client = { from(table: string) { const q: any = { select: () => q, eq: () => q, maybeSingle: () => Promise.resolve(rows[table]), then: (r: any) => Promise.resolve(rows[table]).then(r) }; return q; } };
     await expect(loadMissingDraftItems(client, { ...complete, user_id: "u", city: null, hasPhoto: false })).resolves.toEqual([]);
   });
 });
 
-describe("Deux relances au plus, état réel avant envoi", () => {
-  it("un échec reste réessayable", () => expect(nextDraftReminderStage([{ ...sent, status: "failed" }], null, now)).toBe(1));
-  it("la seconde attend sept jours et une connexion dans les trente jours", () => {
-    expect(nextDraftReminderStage([sent], "2026-11-01", now)).toBe(2);
-    expect(nextDraftReminderStage([sent], "2026-09-01", now)).toBeNull();
-    expect(nextDraftReminderStage([{ ...sent, created_at: "2026-11-05" }], "2026-11-01", now)).toBeNull();
-    expect(nextDraftReminderStage([sent], null, now)).toBeNull();
+describe("Une seule relance (lot ALP1), état réel avant envoi", () => {
+  const stage = (logs: Parameters<typeof draftReminderStageDecision>[0]) => draftReminderStageDecision(logs, now).stage;
+  it("un échec reste réessayable", () => expect(stage([{ ...sent, status: "failed" }])).toBe(1));
+  it("un envoi réussi, automatique ou admin, est le dernier", () => {
+    expect(stage([sent])).toBeNull();
+    expect(stage([{ ...sent, metadata: { reminder_stage: 2 } }])).toBeNull();
   });
-  it("deux envois ou un envoi de seconde relance interdisent une troisième", () => {
-    expect(nextDraftReminderStage([sent, { ...sent, metadata: { idempotency_key: "manual" } }], "2026-11-01", now)).toBeNull();
-    expect(nextDraftReminderStage([{ ...sent, metadata: { reminder_stage: 2 } }], "2026-11-01", now)).toBeNull();
-  });
-  it("un report actif bloque, un ancien report drainé ne bloque plus", () => {
-    expect(nextDraftReminderStage([{ ...sent, status: "deferred" }], "2026-11-01", now)).toBeNull();
-    expect(nextDraftReminderStage([{ ...sent, status: "deferred", created_at: "2026-10-28" }, sent], "2026-11-01", now)).toBe(2);
-  });
+  it("un report actif bloque", () => expect(stage([{ ...sent, status: "deferred" }])).toBeNull());
   it("annonce publiée, retirée, supprimée ou garde commencée : relance annulée", () => {
     for (const sit of [null, { status: "published" }, { status: "draft", published_at: "2026-01-01" }, { status: "draft", unpublished_at: "2026-01-01" }, { status: "draft", start_date: "2026-11-06" }]) expect(draftReminderStillRelevant(sit, "2026-11-07")).toBe(false);
     expect(draftReminderStillRelevant({ status: "draft", start_date: null }, "2026-11-07")).toBe(true);

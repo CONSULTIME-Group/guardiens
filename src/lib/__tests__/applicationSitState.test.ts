@@ -23,7 +23,7 @@ describe("applicationSitState", () => {
   });
 
   it("nomme l'état de l'annonce quand elle n'est plus ouverte", () => {
-    expect(sitStateNote("cancelled")).toBe("Annonce annulée par le propriétaire");
+    expect(sitStateNote("cancelled")).toBe("Annonce annulée");
     expect(sitStateNote("archived")).toBe("Annonce archivée");
     expect(sitStateNote("in_progress")).toBe("Garde en cours");
     expect(sitStateNote("published")).toBeNull();

@@ -3,10 +3,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { EntraideFaq, EntraideHowItWorks, EntraideHubIntro } from "../EntraideHub";
 
-vi.mock("@/components/missions/ExchangeHowItWorks", () => ({
-  default: () => <section aria-label="Comment ça marche">Comment ça marche</section>,
-}));
-
 const renderContent = (showHelp: boolean, activeCount: number | null = null) => {
   const onNeed = vi.fn();
   const onHelp = vi.fn();

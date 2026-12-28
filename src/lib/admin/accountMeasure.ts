@@ -16,6 +16,7 @@
  * et se journalise dans admin_action_logs. Logique pure testée par
  * src/__tests__/j2c/.
  */
+import { saveOrWarn } from "@/lib/checkedWrite";
 import {
   allowsImmediateEffect,
   findModerationRule,
@@ -209,10 +210,10 @@ export async function executeAccountMeasure(
     if (error) {
       return { ok: false, error: `Mesure non appliquée : ${error.message}`, applied: false, email: { sent: false, reason: "non envoyé" } };
     }
-    await client.from("profile_moderation").upsert(
+    await saveOrWarn(client.from("profile_moderation").upsert(
       { profile_id: i.userId, suspension_reason: update.suspension_reason },
       { onConflict: "profile_id" },
-    );
+    ), "motif-mesure", "Mesure appliquée, motif à compléter.");
   }
 
   // 2. Email motivé, au plus tard à la prise d'effet (CGU 14.5).
@@ -232,7 +233,7 @@ export async function executeAccountMeasure(
 
   // 3. Journal admin, comme les autres actions.
   const rule = findModerationRule(i.ruleId);
-  await client.from("admin_action_logs").insert({
+  await saveOrWarn(client.from("admin_action_logs").insert({
     admin_id: adminId,
     action: MEASURE_LOG_ACTIONS[i.mode === "notice" ? "notice" : i.measure],
     target_type: "profile",
@@ -250,7 +251,7 @@ export async function executeAccountMeasure(
       email_sent: email.sent,
       email_reason: email.sent ? null : email.reason,
     },
-  });
+  }), "journal-equipe", "Action faite, journal de l'équipe à compléter.");
 
   return { ok: true, applied: !!update, email };
 }

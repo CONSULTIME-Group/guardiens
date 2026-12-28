@@ -50,6 +50,8 @@ export interface NextActionInput {
   viewedSit?: { id: string; action: AlmaAction } | null;
   /** Lot INV1 : la personne a une invitation à candidater ouverte sur la fiche consultée. */
   viewedSitInvitationOpen?: boolean;
+  /** Lot ALM5 : garde de la plus récente invitation ouverte, hors de la fiche consultée. */
+  openInvitationSitId?: string | null;
   /** Lot L3 : intention de gardien exprimée, aucune action propriétaire. */
   sitterIntent?: boolean;
   /** Lot L3 : au moins une annonce publiée hors de France existe. */
@@ -132,12 +134,70 @@ const DEPARTURE_INTENT = /(je pars|partir|depart|vacances|faire garder|garde de 
 /** Lot ALMA5 : envie de jouer, de sortir ou de rencontrer du monde. */
 export const OUTING_INTENT = /(jeux? de societe|belote|tarot|scrabble|echecs|partie de cartes|jouer aux cartes|randonnee|une rando|balade a plusieurs|sortir|une sortie|des sorties|rencontrer (du monde|des gens|d'autres)|me faire des amis|je m'ennuie|me sens seule?|faire du sport|partenaires? de)/;
 
+/**
+ * Lot ALM1 (23/12/2026) : la page qui règle la question passe devant la garde
+ * ou l'alerte proposée par défaut (47 réponses relues : « Postuler » sous une
+ * question sur le selfie, « Régler mon alerte » sous « comment répondre »).
+ * Texte replié, première règle qui convient.
+ */
+/**
+ * Lot ALM3 : l'alerte de secteur ne répond qu'à une recherche de garde. Sous une
+ * autre question, elle tombait à côté (examen du 25/12/2026) : aucun bouton.
+ */
+export const SITTER_SEARCH_WORDS = /\b(cherch\w*|recherch\w*|trouv\w*|alertes?|secteur|annonces?|pres de|proches?|proximite|coin|rien|gardes? (a|en|dans|pour|dispo\w*|proposee?s?)|(des|une|quelles?|quels?|aucune|nouvelles?|premiere) gardes?|garder|postuler|candidater|km|rayon|par ou (je )?commence\w*|commencer|etape suivante|et maintenant|quoi faire|que faire)\b/;
+
+/** Lot ALM5 : régler son alerte de gardes, d'un geste dans la conversation. */
+export const ALERT_GESTURE_REASON = "geste_alertes";
+const ALERT_GESTURE_INTENT = /^(?!.*\b(couper|arreter|desactiver|supprimer|enlever|retirer|stop|trop|plus recevoir|entraide|coups? de main|sorties?|notifications?|messages?)\b).*\b(regler|activer|creer|ajouter|mettre|recevoir|modifier|changer|elargir|agrandir|avoir|programmer|enregistrer)\b[^.?!]{0,25}\b(alertes?|zone d'alerte)\b/;
+
+export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action: AlmaAction }> = [
+  // Lot ALM9 : la page qui règle le problème, là où tombait une garde à proposer.
+  { re: /\b(supprim\w*|fermer|cloturer|effacer)\b[^.?!]{0,15}\bcompte\b/, action: { label: "Ouvrir mes réglages de compte", path: "/settings?section=danger", reason: "page_compte" } },
+  { re: /\b(envoye|ecrit)\b[^.?!]{0,20}\bmessages?\b[^?!]{0,60}\b(vois|voit|apparai\w*|trouve|parti|recu)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_messagerie" } },
+  { re: /\b(selfie|(piece|carte|verif\w*|documents?|papiers?)\b[^.?!]{0,20}\bidentite|passeport|ecusson verifie)\b/, action: { label: "Vérifier mon identité", path: "/settings?section=security&src=alma", reason: "page_identite" } },
+  { re: ALERT_GESTURE_INTENT, role: "sitter", action: { label: "Régler mes alertes", path: "/mon-secteur", reason: ALERT_GESTURE_REASON } },
+  { re: /\b(regler|activer|modifier|changer|couper|arreter|gerer|desactiver)\b[^.?!]{0,25}\b(alertes?|notifications?)\b/, action: { label: "Régler mes alertes", path: "/mon-secteur", reason: "page_alertes" } },
+  { re: /\bphotos? de (mon )?profil\b/, role: "sitter", action: { label: "Ouvrir mon profil", path: "/profile", reason: "page_photo" } },
+  { re: /\bphotos? de (mon )?profil\b/, role: "owner", action: { label: "Ouvrir mon profil", path: "/owner-profile", reason: "page_photo" } },
+  { re: /\b(contacter|joindre|ecrire a|parler a)\b[^.?!]{0,25}\b(administrateur|equipe|jeremie|elisa|support)\b/, action: { label: "Écrire à Jérémie et Elisa", path: "/contact", reason: "page_contact" } },
+  { re: /\b(repondre a|entrer en contact|reponses? a mes messages?|lui (ecrire|repondre)|voir mes messages)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_messagerie" } },
+  // Lot ALM3 (25/12/2026) : formulations sans ambiguïté des sujets ajoutés à la
+  // base. Un mot seul (mari, chat, clés) n'ouvre aucune page.
+  { re: /\b(oublie|perdu|changer|refaire)\b[^.?!]{0,20}\bmot de passe\b|\bdeconnecter\b[^.?!]{0,20}\b(partout|appareils?)\b/, action: { label: "Ouvrir Sécurité et identité", path: "/settings?section=security", reason: "page_securite" } },
+  { re: /\b(retirer|enlever|annuler) ma candidature\b|\bpostule (par erreur|deux fois)\b/, role: "sitter", action: { label: "Voir mes candidatures", path: "/mes-candidatures", reason: "page_candidatures" } },
+  { re: /\bappels? video\b|\bs'appeler en video\b|\ben visio\b|\bune visio\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_appel_video" } },
+  { re: /\b(bloquer|debloquer|signaler) (un |une |ce |cet |cette |la |le )?(membre|personne|profil|gardien|gardienne|proprietaire|utilisateur|quelqu'un)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_signaler" } },
+  { re: /\bmon profil\b[^.?!]{0,25}\b(sur google|visible par)\b|\bqui (peut voir|voit) mon (profil|nom)\b|\b(cacher|masquer) mon (profil|grade|nom)\b/, action: { label: "Régler ma confidentialité", path: "/settings?section=privacy", reason: "page_confidentialite" } },
+  { re: /\bmon affinite\b|\bquestions? d'affinite\b/, role: "sitter", action: { label: "Compléter mon profil", path: "/profile", reason: "page_affinite" } },
+  { re: /\b(installer|telecharger)\b[^.?!]{0,20}\b(guardiens|appli|application)\b|\bl'appli(cation)? (elle )?est ou\b|\becran d'accueil\b|\bplay store\b|\bapp store\b|\bcomme une appli\b/, action: { label: "Installer Guardiens", path: "/settings?section=installation", reason: "page_installer" } },
+  { re: /\btu (parles trop|apparais)\b|\bparles? moins\b|\barrete avec tes blagues\b|\b(te masquer|je t'ai masquee?|fais disparaitre)\b|\bje l'ai masquee\b/, action: { label: "Régler ma présence", path: "/settings?section=alma", reason: "page_alma" } },
+  { re: /\b(mes|des|ses|de) points\b|\bgrades?\b|\bgeste confirme\b|\bvisage connu\b|\bnouvelle tete\b|\bmaire de coeur\b|\bdevien\w* pilier\b/, action: { label: "Voir mes récompenses", path: "/recompenses", reason: "page_recompenses" } },
+  { re: /\bmes favoris\b|\b(un|en) favoris?\b/, action: { label: "Voir mes favoris", path: "/favoris", reason: "page_favoris" } },
+  { re: /\b(laisser?|deposer|contester|corriger|modifier)\b[^.?!]{0,12}\bavis\b|\bmon avis n'apparait\b/, action: { label: "Voir mes avis", path: "/mes-avis", reason: "page_avis" } },
+];
+
 const withTitle = (path: string, title: string) => `${path}?titre=${encodeURIComponent(title)}`;
 
 /** Lot SUPPR2 : retirer, dépublier, masquer ou supprimer son annonce (texte replié, sans accents). */
 export const REMOVE_SIT_INTENT = /\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|cach\w*|enlev\w*|invisible|desactiv\w*)\b[^.?!]{0,40}\b(annonce|garde)\b|\b(annonce|garde)\b[^.?!]{0,40}\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|invisible|enlev\w*)\b|\bdepublier\b/;
 /** Lot INV1 : un gardien indisponible ou qui décline une invitation (texte replié, sans accents). */
-export const DECLINE_INVITE_INTENT = /\b(pas|plus) (dispo\w*|libre)\b|\bindisponible\b|\bdeclin\w*|\brefuser (l.?invitation|cette garde|l.?annonce)\b|\bdire non\b|\bne (veux|souhaite) pas (postuler|candidater)\b|\bsans postuler\b/;
+export const DECLINE_INVITE_INTENT = /\b(pas|plus) (dispo\w*|libre)\b|\bindisponible\b|\bdeclin\w*|\brefuser (l.?invitation|cette garde|l.?annonce)\b|\bdire non\b|\bne (veux|souhaite) pas (postuler|candidater)\b|\bsans postuler\b|\b(prise?|occupee?|absente?) (a )?(ces|cette) (dates?|jours?|semaine|periode)\b/;
+/** Lot ALM5 : loin de la fiche, la personne parle bien d'une invitation reçue. */
+export const INVITATION_WORDS = /\binvit\w*|\bces dates\b|\bcette garde\b/;
+const ANSWER_INVITE_INTENT = /\b(repondre|reponse|dire non|refuser|declin\w*)\b[^.?!]{0,30}\binvit\w*/;
+/** Vrai quand la question porte sur une invitation à décliner ou à laquelle répondre. */
+export function isInvitationAnswer(question: string): boolean {
+  const q = foldText(question);
+  return ANSWER_INVITE_INTENT.test(q) || (INVITATION_WORDS.test(q) && DECLINE_INVITE_INTENT.test(q));
+}
+/**
+ * Lot ALM4 : un gardien demande à se rendre disponible (texte replié). Le
+ * bouton fait le geste dans la conversation ; ailleurs, le lien ouvre
+ * l'interrupteur du profil.
+ */
+export const AVAILABILITY_INTENT = /\b(me|m'?|nous) ?(re)?(mettre|metre|mets|met|rendre|rends|declarer|signaler|noter|afficher|indiquer) (comme |en |de nouveau |a nouveau )?(disponible|dispo)\b|\b(activer|mettre|indiquer|modifier|changer|signaler|noter|renseigner|regler) (ma|mes|nos|la) (dates de )?(disponibilites?|dispos?)\b|\b(bouton|interrupteur|badge)\b[^.?!]{0,15}\bdispo\w*|\bje (suis|veux etre|voudrais etre|souhaite etre) (de nouveau |a nouveau |enfin |bien )?(disponible|dispo)\b/;
+const AVAILABILITY_OFF = /\b(desactiver|enlever|retirer|couper|arreter|supprimer)\b/;
+export const AVAILABILITY_GESTURE_REASON = "geste_disponible";
 /** Lot SUPPR2 : verbe de retrait seul, sur la fiche de sa propre annonce. */
 const REMOVE_VERB = /\b(supprim\w*|retir\w*|depubli\w*|masqu\w*|enlev\w*|invisible)\b/;
 /** Lot SUPPR2 : mots d'un projet à plusieurs. */
@@ -171,6 +231,29 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
   if (isChildCareRequest(input.question)) {
     return {
       action: { label: "Voir l'entraide près de chez moi", path: "/petites-missions", reason: "garde_enfants_hors_entraide" },
+      chips: [],
+      placement,
+    };
+  }
+
+  // Lot ALM4 : se rendre disponible, un geste sur place. Une fiche encore
+  // absente de la recherche (moins de 40 %) se complète d'abord.
+  if (
+    input.activeRole === "sitter" && input.register !== "perso" && !input.helpIntent
+    && AVAILABILITY_INTENT.test(q) && !DECLINE_INVITE_INTENT.test(q) && !AVAILABILITY_OFF.test(q)
+    && (input.completion === null || input.completion >= PROFILE_SEARCH_THRESHOLD)
+  ) {
+    return {
+      action: { label: "Me rendre disponible", path: "/profile?focus=availability", reason: AVAILABILITY_GESTURE_REASON },
+      chips: [],
+      placement,
+    };
+  }
+
+  // Lot ALM5 : répondre à une invitation depuis n'importe quelle page.
+  if (!input.viewedSit && input.activeRole === "sitter" && input.openInvitationSitId && isInvitationAnswer(input.question)) {
+    return {
+      action: { label: "Répondre à l'invitation", path: `/sits/${input.openInvitationSitId}?invitation=decliner`, reason: "invitation_decliner" },
       chips: [],
       placement,
     };
@@ -287,7 +370,7 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
       candidates.push({ label: `Postuler : ${askedPlace.titre}`, path: `/sits/${askedPlace.id}?postuler=1`, reason: "annonce_lieu_demande" });
     } else if (nearby) {
       candidates.push({ label: `Postuler : ${nearby.titre}`, path: `/sits/${nearby.id}?postuler=1`, reason: waiting ? "candidature_sans_reponse" : "annonce_proche" });
-    } else if (!input.helpIntent) {
+    } else if (!input.helpIntent && SITTER_SEARCH_WORDS.test(q)) {
       candidates.push({ label: "Régler mon alerte de secteur", path: "/mon-secteur", reason: "rien_de_proche" });
     }
   }
@@ -318,6 +401,10 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
   const profilePath = input.activeRole === "owner" ? "/owner-profile" : "/profile";
   if (asked) candidates.unshift({ label: "Compléter mon profil", path: profilePath, reason: "profil_demande" });
   else if (invisible) candidates.push({ label: "Compléter mon profil", path: profilePath, reason: "profil_invisible" });
+
+  // Lot ALM1 : la page qui règle la question, devant les propositions par défaut.
+  const topic = input.helpIntent ? undefined : TOPIC_PAGES.find((t) => (!t.role || t.role === input.activeRole) && t.re.test(q));
+  if (topic) candidates.unshift(topic.action);
 
   // Lot L1 : l'annonce consultée passe devant tout, les autres annonces sortent.
   if (input.viewedSit) {
@@ -356,10 +443,43 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
   return { action, chips: chips.slice(0, 3), placement };
 }
 
+/**
+ * Lot ALM5 : gestes demandés par le membre. Le bouton agit sur place ; une
+ * réponse écrite par l'équipe garde son texte, jamais son lien, à leur place
+ * (le 25/12, « Comment me mettre disponible ? » masquait le bouton d'ALM4).
+ */
+export const ASKED_GESTURES: readonly string[] = [AVAILABILITY_GESTURE_REASON, ALERT_GESTURE_REASON, "retirer_annonce", "invitation_decliner"];
+
+/** Ce que le bouton fait, dit au modèle. */
+const GESTURE_DIRECTIVES: Record<string, string> = {
+  [ALERT_GESTURE_REASON]: "un réglage s'affiche sous ta réponse : le membre choisit jusqu'où (100 km, son département, la France) et l'enregistre sur place, pour recevoir les nouvelles gardes par email.",
+  rien_de_proche: "un réglage s'affiche sous ta réponse : le membre choisit jusqu'où (100 km, son département, la France) et reçoit les nouvelles gardes par email.",
+  retirer_annonce: "sous ta réponse, le membre choisit sur place entre remettre son annonce en brouillon, conseillé car elle se republie, et la supprimer. Les personnes qui ont proposé de garder sont prévenues.",
+  invitation_decliner: "un mot tout prêt pour le propriétaire s'affiche sous ta réponse : le membre le relit, le change s'il veut et l'envoie lui-même.",
+};
+
 /** Consigne transmise au modèle avec l'action calculée. */
 export function formatActionDirective(r: NextActionResult): string {
   if (!r.action || r.placement === "none") {
     return "PROCHAINE ACTION : aucune pour ce tour. Réponds, puis rends la main.";
+  }
+  if (r.action.reason === AVAILABILITY_GESTURE_REASON) {
+    return [
+      "PROCHAINE ACTION CALCULÉE : un bouton « Oui, me rendre disponible » s'affiche sous ta réponse et fait le geste sur place, au toucher du membre.",
+      "Réponds en une ou deux phrases : tu peux le faire pour lui, il touche le bouton. Tu ne dis jamais que c'est déjà fait, et tu n'envoies pas vers le profil.",
+      "Tu ne proposes aucune autre action que celle ci.",
+    ].join("\n");
+  }
+  const gesture = GESTURE_DIRECTIVES[r.action.reason];
+  if (gesture) {
+    return [
+      `PROCHAINE ACTION CALCULÉE : ${gesture}`,
+      r.action.reason === "rien_de_proche"
+        ? "Réponds d'abord à la question, puis présente ce réglage en une phrase."
+        : "Réponds en une ou deux phrases : tu peux t'en occuper avec lui, juste en dessous. Tu ne recopies pas le mot et tu n'envoies pas vers une autre page.",
+      "Tu ne dis jamais que c'est déjà fait : rien ne part sans son toucher.",
+      "Tu ne proposes aucune autre action que celle ci.",
+    ].join("\n");
   }
   const when = r.placement === "after"
     ? "Réponds d'abord pleinement ; l'action vient ensuite, en une phrase, ou pas du tout si elle détonne."

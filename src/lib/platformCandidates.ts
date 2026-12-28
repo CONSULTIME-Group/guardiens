@@ -12,6 +12,9 @@ export interface PlatformCandidate {
   applicationId: string | null;
 }
 
+/** Prénom montré quand le profil n'en donne pas. */
+export const UNKNOWN_FIRST_NAME = "Membre";
+
 export function buildPlatformCandidates(params: {
   openApplications: ReadonlyArray<{ id: string; sitter_id: string }>;
   conversationSitterIds: ReadonlyArray<string | null | undefined>;
@@ -36,7 +39,7 @@ export function buildPlatformCandidates(params: {
     const p = byId.get(id);
     return {
       sitterId: id,
-      firstName: (p?.first_name ?? "").trim() || "Membre",
+      firstName: (p?.first_name ?? "").trim() || UNKNOWN_FIRST_NAME,
       city: p?.city?.trim() || null,
       avatarUrl: p?.avatar_url || null,
       applicationId: appBySitter.get(id) ?? null,

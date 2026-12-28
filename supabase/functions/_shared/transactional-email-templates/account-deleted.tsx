@@ -23,13 +23,13 @@ const AccountDeletedEmail = ({ firstName }: Props) => (
           {firstName ? `Bonjour ${firstName},` : 'Bonjour,'}
         </Text>
         <Text style={text}>
-          Nous confirmons la suppression de votre compte Guardiens et l'effacement des
-          données personnelles associées : profil, photos, annonces, messages et réponses
-          d'entraide.
+          Nous confirmons la suppression de votre compte Guardiens. Votre profil, vos photos,
+          vos documents, vos logements et vos animaux sont effacés. Vos annonces sont retirées
+          du site. Vos avis et vos messages restent sous forme anonyme, sans lien avec vous.
         </Text>
         <Text style={text}>
-          Votre adresse email a également été ajoutée à notre liste de blocage, afin de ne
-          plus recevoir aucun message de notre part.
+          Votre adresse email est gardée à part pendant un an, comme preuve de votre demande
+          et pour arrêter tous nos envois. Elle est ensuite effacée automatiquement.
         </Text>
         <Text style={text}>
           Certaines données peuvent être conservées de façon limitée lorsque la loi l'exige

@@ -1,4 +1,3 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -7,12 +6,16 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { MapPin, Activity, Clock, Award, Moon, Zap } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MapPin, Activity, Clock, Award, Moon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { Audience } from "@/lib/admin/massEmailAudience";
+import { NearPlaceField } from "./NearPlaceField";
 import type { MassEmailFilters, Segment } from "./filters.types";
 import { SEGMENT_OPTIONS, countActiveFilters, DORMANT_PRESETS } from "./filters.types";
 
 interface Props {
+  /** Lot OUT3 : le premier choix de la page décide des réglages montrés. */
+  audience: Audience;
   segment: Segment;
   setSegment: (s: Segment) => void;
   filters: MassEmailFilters;
@@ -21,7 +24,7 @@ interface Props {
   onTargetingPreset?: () => void;
 }
 
-export const MassEmailFiltersPanel = ({ segment, setSegment, filters, setFilters, onTargetingPreset }: Props) => {
+export const MassEmailFiltersPanel = ({ audience, segment, setSegment, filters, setFilters, onTargetingPreset }: Props) => {
   const update = (patch: Partial<MassEmailFilters>) => setFilters({ ...filters, ...patch });
   const activeCount = countActiveFilters(filters);
 
@@ -33,76 +36,53 @@ export const MassEmailFiltersPanel = ({ segment, setSegment, filters, setFilters
   };
 
   return (
-    <div className="space-y-4">
-      {/* Préréglages rapides, Dormants */}
-      <Card className="border-primary/30 bg-primary/5">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Zap className="h-4 w-4 text-primary" />
-            Préréglages : réveiller les dormants
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          {DORMANT_PRESETS.map((preset) => (
-            <Button
-              key={preset.key}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => applyPreset(preset)}
-              className="h-auto py-1.5 px-3 flex flex-col items-start gap-0.5 text-left"
-              title={preset.description}
-            >
-              <span className="text-xs font-medium">{preset.label}</span>
-              <span className="text-[10px] text-muted-foreground font-normal leading-tight">
-                {preset.description}
-              </span>
-            </Button>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* Segment principal */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Segment principal</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <RadioGroup
-            value={segment}
-            onValueChange={(v) => setSegment(v as Segment)}
-            className="grid grid-cols-2 gap-2"
-          >
-            {SEGMENT_OPTIONS.map((opt) => (
-              <label
-                key={opt.value}
-                htmlFor={`seg-${opt.value}`}
-                className="flex items-start gap-2 p-3 rounded-lg border border-border cursor-pointer hover:bg-accent/50 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+    <div className="mt-3 space-y-4">
+      {audience === "wake" && (
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Groupe à réveiller">
+          {DORMANT_PRESETS.map((preset) => {
+            const on = segment === preset.segment && JSON.stringify(filters) === JSON.stringify(preset.filters);
+            return (
+              <button
+                key={preset.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => applyPreset(preset)}
+                className={cn("min-h-14 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "border-primary bg-primary/5" : "border-border hover:bg-accent/40")}
               >
-                <RadioGroupItem value={opt.value} id={`seg-${opt.value}`} className="mt-0.5" />
-                <div>
-                  <div className="text-sm font-medium">{opt.label}</div>
-                  <div className="text-xs text-muted-foreground">{opt.description}</div>
-                </div>
-              </label>
-            ))}
-          </RadioGroup>
-        </CardContent>
-      </Card>
+                <span className="block text-base font-semibold text-foreground">{preset.label}</span>
+                <span className="block text-sm text-muted-foreground">{preset.description}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {/* Filtres avancés repliables */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Filtres avancés</CardTitle>
-            {activeCount > 0 && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                {activeCount} actif{activeCount > 1 ? "s" : ""}
+      {audience === "place" && <NearPlaceField value={filters.near} onChange={(near) => update({ near })} />}
+
+      {(audience === "role" || audience === "place") && (
+        <RadioGroup value={segment} onValueChange={(v) => setSegment(v as Segment)} className="grid gap-2 sm:grid-cols-2" aria-label="Rôle">
+          {SEGMENT_OPTIONS.filter((o) => audience === "place" || o.value !== "tous").map((opt) => (
+            <label
+              key={opt.value}
+              htmlFor={`seg-${opt.value}`}
+              className="flex min-h-14 cursor-pointer items-start gap-2 rounded-xl border border-border p-3 hover:bg-accent/40 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+            >
+              <RadioGroupItem value={opt.value} id={`seg-${opt.value}`} className="mt-1" />
+              <span>
+                <span className="block text-base font-semibold text-foreground">{opt.label}</span>
+                <span className="block text-sm text-muted-foreground">{opt.description}</span>
               </span>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="pt-0">
+            </label>
+          ))}
+        </RadioGroup>
+      )}
+
+      {/* Filtres précis, repliés */}
+      <details className="rounded-xl border border-border px-4">
+        <summary className="min-h-11 cursor-pointer py-2.5 text-base font-semibold text-foreground">
+          Affiner{activeCount > 0 ? ` (${activeCount} filtre${activeCount > 1 ? "s" : ""})` : ""}
+        </summary>
+        <div className="pb-3">
           <Accordion type="multiple" className="space-y-1">
             {/* ── GÉO ── */}
             <AccordionItem value="geo" className="border-b-0">
@@ -360,8 +340,8 @@ export const MassEmailFiltersPanel = ({ segment, setSegment, filters, setFilters
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
     </div>
   );
 };

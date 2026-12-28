@@ -1,3 +1,4 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { useState } from "react";
 import { AlertTriangle, MailPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -67,14 +68,14 @@ export const OwnerMissingCoordinatesCard = ({ signal }: Props) => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      await supabase
+      await saveOrWarn(supabase
         .from("admin_signals")
         .update({
           resolved_at: new Date().toISOString(),
           action_taken: "relance_cp_manquant_sent",
           admin_id: user?.id ?? null,
         })
-        .eq("id", signal.id);
+        .eq("id", signal.id), "signal-traite", "Email parti, signal à fermer à la main.");
 
       toast.success("Email de relance envoyé.");
       invalidate();

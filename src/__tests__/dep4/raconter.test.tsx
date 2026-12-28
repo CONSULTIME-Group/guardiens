@@ -106,7 +106,7 @@ describe("DEP4, motif en une touche (express)", () => {
     expect(reasonIsReplaceable("Nous partons quelques jours.", ALL_EXPRESS_REASONS)).toBe(true);
     expect(reasonIsReplaceable("Nous passons les fêtes en famille.", ALL_EXPRESS_REASONS)).toBe(true);
     expect(reasonIsReplaceable("Mariage de ma sœur à Biarritz.", ALL_EXPRESS_REASONS)).toBe(false);
-    const src = readFileSync("src/components/sits/create/CreateSitExpress.tsx", "utf8");
+    const src = readFileSync("src/components/sits/create/CreateSitExpress.tsx", "utf8") + readFileSync("src/components/sits/create/ExpressTextFields.tsx", "utf8");
     expect(src).toContain('data-testid="express-reason-chips"');
     expect(src).toContain('"sits_express_reason_chip"');
     // DEP4 : le curseur va au premier champ de la carte visée.

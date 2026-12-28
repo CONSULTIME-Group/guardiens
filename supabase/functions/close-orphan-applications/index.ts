@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
 
       const { data: sit } = await supabase
         .from("sits")
-        .select("city")
+        .select("city, moderation_hidden_at")
         .eq("id", app.sit_id)
         .maybeSingle();
 
@@ -116,7 +116,8 @@ Deno.serve(async (req) => {
             sitterFirstName: app.sitter_first_name || "",
             sitTitle: app.sit_title || "",
             sitCity: (sit as { city?: string } | null)?.city || "",
-            sitStatus: app.sit_status || "cancelled",
+            // Lot ANN9 : masquée par l'équipe, l'email ne l'attribue plus au propriétaire.
+            sitStatus: (sit as { moderation_hidden_at?: string | null } | null)?.moderation_hidden_at ? "hidden" : app.sit_status || "cancelled",
           },
           logMetadata: {
             application_id: app.application_id,

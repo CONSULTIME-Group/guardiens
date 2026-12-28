@@ -2,6 +2,7 @@
  * Lot 1, parcours d'arrivée v2 : briques communes des écrans C1 à P4.
  * Chargées à la demande avec les écrans, jamais dans l'entrée.
  */
+import { storedHomeVariant } from "@/lib/homeVariant";
 import { useEffect, useRef, type ReactNode } from "react";
 import i18n from "@/i18n";
 import { useTranslation } from "@/i18n/react";
@@ -24,7 +25,8 @@ export const useArrivalT = () => useTranslation().t;
 export function trackArrival(kind: "viewed" | "completed", step: ArrivalStep) {
   void trackEvent(kind === "viewed" ? "arrival_step_viewed" : "arrival_step_completed", {
     source: "arrival",
-    metadata: { step },
+    // Lot ALM11 : une inscription par Google se compte ici, avec la version du bouton de l'accueil.
+    metadata: kind === "viewed" && step === "C4" ? { step, home_variant: storedHomeVariant() } : { step },
   });
 }
 

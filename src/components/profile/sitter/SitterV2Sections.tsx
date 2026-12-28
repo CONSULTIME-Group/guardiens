@@ -4,6 +4,7 @@
  * plaît, go ») : la présentation se lit comme une lettre, le quotidien
  * déclaré tient dans une carte, chaque chiffre n'apparaît qu'une fois.
  */
+import { useSitterLinkRel } from "@/hooks/useSitterLinkRel";
 import { InfoBubble, BubbleText, BubbleTitle } from "@/components/keys/InfoBubble";
 import type { ReactNode } from "react";
 import { Link } from "@/lib/router-compat";
@@ -183,6 +184,7 @@ export const NearbySitters = ({
   sitters: NearbySitter[];
   moreLink: { href: string; label: string } | null;
 }) => {
+  const linkRel = useSitterLinkRel(sitters.map((s) => s.id));
   if (sitters.length === 0 && !moreLink) return null;
   return (
     <section aria-labelledby="autres-gardiens" data-profile-nearby>
@@ -192,7 +194,7 @@ export const NearbySitters = ({
           <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
             {sitters.map((s) => (
               <li key={s.id}>
-                <Link to={`/gardiens/${s.id}`} className="flex min-h-11 items-center gap-3 rounded-xl pr-2 hover:bg-muted/40">
+                <Link to={`/gardiens/${s.id}`} rel={linkRel(s.id)} className="flex min-h-11 items-center gap-3 rounded-xl pr-2 hover:bg-muted/40">
                   {s.avatarUrl ? (
                     <img src={avatarImageUrl(s.avatarUrl, 120)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 rounded-full object-cover" />
                   ) : (

@@ -159,8 +159,8 @@ describe("trois rayons, 14 px, contraste des champs", () => {
     }
   });
 
-  it("AGENTS.md : entrées E18, E21 et règle P3 mise à jour", () => {
-    const agents = read("AGENTS.md");
+  it("historique : entrées E18, E21 et règle P3 mise à jour", () => {
+    const agents = read("docs/decisions/2026-10.md");
     expect(agents).toContain("(lot E21, 25/10/2026");
     expect(agents).toContain("(lot E18, 25/10/2026");
     expect(agents).not.toContain("la fiche détaillée d'un besoin garde sa règle (aucune image sans photo réelle)");

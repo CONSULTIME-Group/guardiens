@@ -235,7 +235,9 @@ describe("J2-A, moteur de prochaine action", () => {
   });
 
   it("gardien sans rien de proche : alerte de secteur", () => {
-    expect(computeNextAction(base({})).action).toMatchObject({ path: "/mon-secteur" });
+    expect(computeNextAction(base({ question: "Je cherche une garde près de chez moi" })).action).toMatchObject({ path: "/mon-secteur" });
+    // Lot ALM3 : hors recherche de garde, aucun bouton plutôt qu'une alerte à côté.
+    expect(computeNextAction(base({})).action).toBeNull();
   });
 
   it("gardien, candidature sans réponse depuis 10 jours : une autre annonce proche nommée", () => {
@@ -271,7 +273,7 @@ describe("J2-A, moteur de prochaine action", () => {
 
   it("question sur Alma : aucune action ; sujet sensible : l'action vient après", () => {
     expect(computeNextAction(base({ register: "perso", question: "d'où tu viens ?" })).action).toBeNull();
-    const s = computeNextAction(base({ register: "sensible", question: "mon chien est malade" }));
+    const s = computeNextAction(base({ register: "sensible", question: "mon chien est malade, je cherche une garde plus courte" }));
     expect(s.placement).toBe("after");
     expect(formatActionDirective(s)).toContain("Réponds d'abord");
   });
@@ -374,7 +376,6 @@ describe("J2-C, relecture des descriptions", () => {
   });
   it("écussons : planche membre liée depuis la grille du profil", () => {
     expect(byKey("ecussons").path).toBe("/planche-badges");
-    expect(readFileSync("src/components/badges/BadgeGridSection.tsx", "utf8")).toContain('to="/planche-badges"');
   });
   it("aucune formulation proscrite dans descriptions et amorces", () => {
     for (const e of ALMA_SITE_KNOWLEDGE) {

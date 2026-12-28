@@ -112,22 +112,13 @@ export async function logCronRejection(
   });
 }
 
-/** Appel planifié : clé de service brute ou jeton signé portant role=service_role. */
+/** Appel planifié : clé de service exacte. Un jeton seulement décodé ne prouve rien (lot SEC3). */
 export function isServiceRoleCall(req: Request): boolean {
   const raw = req.headers.get("Authorization") ?? "";
   if (!raw.startsWith("Bearer ")) return false;
-  const token = raw.slice(7);
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (key && token === key) return true;
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return false;
-    const pad = parts[1].length % 4 === 0 ? "" : "=".repeat(4 - (parts[1].length % 4));
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/") + pad));
-    return payload?.role === "service_role";
-  } catch {
-    return false;
-  }
+  const token = raw.slice(7).trim();
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  return key.length > 0 && token === key;
 }
 
 /** Champs simples d'une réponse JSON, gardés comme métriques (jamais d'objet imbriqué). */

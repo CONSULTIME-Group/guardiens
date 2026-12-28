@@ -66,6 +66,11 @@ export async function loadMissingDraftItems(supabase: any, draft: Record<string,
   });
 }
 
+/** Lot BRO1 : une seule demande par email, les dates d'abord, puis la photo, puis le reste. */
+export function firstDraftAsk(missing: MissingDraftItem[]): MissingDraftItem | null {
+  return missing.find(m => m.id.startsWith("date")) ?? missing.find(m => m.id === "photo") ?? missing[0] ?? null;
+}
+
 /** Un seul bouton, qui reprend le brouillon sans navigation vers le profil. */
 export function draftReminderUrl(sitId: string, missing: MissingDraftItem[]): string {
   const url = new URL("https://guardiens.fr/sits/create");

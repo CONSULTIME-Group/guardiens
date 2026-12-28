@@ -148,6 +148,5 @@ describe("UTI1, page", () => {
     unmount(); chains.length = 0;
     await page("/admin/users?tab=tous&signal=dormant_sitter");
     await waitFor(() => expect(chains.some(([k, a]) => k === "in" && a[0] === "id" && (a[1] as string[])[0] === "m-9")).toBe(true));
-    expect(readFileSync("src/pages/admin/_components/dashboard/KeyFiguresRow.tsx", "utf8")).toContain("/admin/users?tab=nouveaux");
   });
 });

@@ -1,3 +1,5 @@
+import HomePreviewGate from "@/components/home2/HomePreviewGate";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { DeferredMount, StagedMount, useIsDesktopRail } from "@/components/dashboard/shared/DeferredMount";
 import { useState, useEffect, useMemo, useCallback } from "react";
 
@@ -80,6 +82,8 @@ import { buildOwnerStoryInput } from "@/lib/ownerStoryInput";
 import { localTodayIso } from "@/lib/localDate";
 import { departureCardVisible } from "./owner/OwnerDepartureAlmaCard";
 import StoryHero from "./story/StoryHero";
+import AlmaIdeaCard from "./story/AlmaIdeaCard";
+import { useAlmaIdea } from "@/hooks/useAlmaIdea";
 import { SeasonMemberCard } from "@/components/season/SeasonMemberCard";
 import RoleSwitch from "./story/RoleSwitch";
 import EntraideLine from "./story/EntraideLine";
@@ -91,6 +95,10 @@ import HomePhotoCard from "./story/HomePhotoCard";
 import PublishedNotice from "./story/PublishedNotice";
 import { useCompactStory } from "./story/useCompactStory";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
+import { useMyProfile } from "@/lib/myProfile";
+import { isHomeV2On } from "@/lib/homeV2";
+import { isTeamWithdrawn } from "@/lib/unpublishReason";
+import OwnerHomeV2, { buildCandidates } from "@/components/home2/OwnerHomeV2";
 
 const OwnerDashboard = () => {
   const { user } = useAuth();
@@ -122,6 +130,8 @@ const OwnerDashboard = () => {
     [data.activeMission, myMissions],
   );
 
+  const { data: myPlace } = useMyProfile(user?.id);
+
   /* ── Lot D1 : accueil ── */
   const helpsWithMissing = useHelpsWithMissing();
   const { unreadCount } = useNavBadgeCounts(user?.id);
@@ -130,7 +140,7 @@ const OwnerDashboard = () => {
   // Lot D4 : ce qui a bougé depuis la dernière visite, sur ordinateur seulement
   // (remplace la ligne get_activity_since_last_visit, même nombre de lectures).
   const movement = useDashboardMovement(user?.id, isDesktopRail);
-  const { data: ownerProfile, loading: ownerProfileLoading, loadError: ownerProfileLoadError } = useOwnerProfile();
+  const { data: ownerProfile, loading: ownerProfileLoading, loadError: ownerProfileLoadError } = useOwnerProfile({ recentCopy: true });
   const ownerCity = ownerProfile?.city ? formatCityLabel(ownerProfile.city) : "";
 
   /* ── UI state ── */
@@ -366,6 +376,15 @@ const OwnerDashboard = () => {
     } catch {}
   }, [loading, user?.id, isNewOwner, nearbyCount, nearbyRadius]);
 
+  // Lot ALM7 : l'idée du jour passe après la garde en cours, les candidatures et la première annonce.
+  // À l'ordinateur, sans annonce en ligne, la carte d'Alma mène toujours à la publication.
+  const ideas = useAlmaIdea({
+    userId: user?.id,
+    city: ownerCity || null,
+    allowed: !loading && !showAlmaFirstMeeting && !ongoingSit && pendingAppCount === 0 && story.chapter !== "first_listing" && !(isDesktopRail && noActiveSit),
+  });
+  const ideaCard = ideas && user?.id ? <AlmaIdeaCard userId={user.id} ideas={ideas} rail={isDesktopRail} /> : null;
+
   if (loading) return <DashboardSkeleton />;
   if (error) return <DashboardLoadError onRetry={reload} detail={error} />;
 
@@ -436,6 +455,42 @@ const OwnerDashboard = () => {
   const keysBlock = (
     <DashboardBlock block="keys" space="owner" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="owner" /></div></DashboardBlock>
   );
+  /* Lot TDB2 : nouvel accueil, fermé pour tous tant que HOME_V2_LIVE est faux (?accueil=2 pour le voir). */
+  if (isHomeV2On() && user?.id) {
+    const storyLeads = ["ongoing", "confirmed", "review"].includes(story.chapter);
+    const online = (sits.filter((s) => s.status === "published").sort((a, b) => compareCalendarDates(a.start_date, b.start_date))[0] as any) ?? null;
+    const coords = typeof myPlace?.latitude === "number" && typeof myPlace?.longitude === "number" ? { lat: myPlace.latitude, lng: myPlace.longitude } : null;
+    return (
+      <DashboardBlock block="story" space="owner" layout={blockLayout}>
+        <HomePreviewGate desktop={isDesktopRail} today={localTodayIso()}>
+        <OwnerHomeV2
+          userId={user.id}
+          desktop={isDesktopRail}
+          today={localTodayIso()}
+          city={ownerCity || null}
+          me={coords}
+          photo={online?.cover_photo_url || propertyCoverPhoto || data.propertyPhotos[0] || null}
+          photoCount={data.propertyPhotos.length}
+          petNames={(pets as any[]).map((x) => x?.name ?? "")}
+          petSpecies={(pets as any[]).map((x) => x?.species ?? "")}
+          candidates={buildCandidates(awaitingApps, sitterProfiles, sitterAffinityProfiles, coords)}
+          activeSit={online}
+          draftId={latestDraft?.id ?? null}
+          republish={republishSource}
+          pausedSitIds={(sits as any[]).filter((s) => s.status === "draft" && isTeamWithdrawn(s.last_unpublished_reason)).map((s) => s.id)}
+          nearby={nearbyOwnerSittersData?.sitters ?? []}
+          onPick={departure.pick}
+          busy={departure.busy}
+          onAnswered={reload}
+          review={pendingReviews[0] ? { name: formatFirstName(pendingReviews[0].sitterName) || null, sitId: pendingReviews[0].sitId, leads: story.chapter === "review" } : null}
+          story={storyLeads ? <StoryHero story={story} compact={compactStory} layout={isDesktopRail ? "desktop" : "phone"} /> : undefined}
+          notices={<><PublishedNotice waitingName={waitingName} /><MissingSitCityBanner userId={user.id} /><div className="-mx-4 empty:hidden sm:-mx-5 lg:-mx-8"><ApplicationCapSection sits={sits} onUpdated={reload} /></div></>}
+          follow={<>{storyLeads && showEmergencyHelp && <NearbyEmergencySitters />}<EntraideFollowUp /></>}
+        />
+        </HomePreviewGate>
+      </DashboardBlock>
+    );
+  }
   const railContent = (
     <>
       {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}
@@ -455,7 +510,8 @@ const OwnerDashboard = () => {
         />
         </DashboardBlock>
       )}
-      <DashboardBlock block="alma" space="owner" layout={blockLayout}>
+      {isDesktopRail && ideaCard && <DashboardBlock block="alma" space="owner" layout={blockLayout}>{ideaCard}</DashboardBlock>}
+      {!ideaCard && <DashboardBlock block="alma" space="owner" layout={blockLayout}>
       <AlmaRailWhisper
         variant="owner"
         skillsMissing={!ownerProfileLoading && !ownerProfileLoadError && (ownerProfile?.owner_competences?.length ?? 0) === 0}
@@ -473,7 +529,7 @@ const OwnerDashboard = () => {
           oldestAwaitingSitId: awaiting.oldest?.sitId ?? null,
         }}
       />
-      </DashboardBlock>
+      </DashboardBlock>}
       {isDesktopRail && (
         <DashboardBlock block="reassurance" space="owner" layout={blockLayout}>
         <ReassuranceRailCard
@@ -607,6 +663,7 @@ const OwnerDashboard = () => {
                   compact={compactStory}
                   periodPicker={askPeriod ? { value: storyPeriod, onPick: onPickPeriod, busy: departure.busy } : null}
                 />
+                {ideaCard}
                 {!lookPhone && compactStory && <RoleSwitch />}
                 {!lookPhone && storyTodos.length > 0 && (
                   <ul className="flex flex-wrap gap-[8px]" data-testid="story-todos" aria-label="À faire">
@@ -647,7 +704,8 @@ const OwnerDashboard = () => {
             )}
 
             {/* Lot SAIS2 : carte de saison « Cet hiver », sous l'accueil. Ne rend rien hors saison. */}
-            <SeasonMemberCard role="owner" desktop={isDesktopRail} />
+            {/* Lot TDB1 : une annonce commencée ou en ligne passe avant ; un second « Publier », plus voyant, menait à un doublon. */}
+            {!latestDraft && !hasActiveAnnonce && <SeasonMemberCard role="owner" desktop={isDesktopRail} />}
 
             {/* Lot LIS2 : au téléphone, allure ouverte, les autres portes en lignes (tâches, coup de main, centre de récompenses). */}
             {!isDesktopRail && (lookPhone ? (

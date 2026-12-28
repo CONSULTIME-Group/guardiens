@@ -11,14 +11,14 @@
  * - Réouverture des candidatures (compteur ±)
  * - Bloc "Gérer cette garde" (OwnerSitManagement) + modal d'annulation
  */
+import { saveOrWarn } from "@/lib/checkedWrite";
 import LookMaybeFold from "@/components/look/LookMaybeFold";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import { calendarDate } from "@/lib/calendarDate";
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { Calendar, MapPin, Send, Star, Home, Users, ChevronDown } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Calendar, MapPin, Star, Home, Users, ChevronDown } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
-import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,7 +46,6 @@ import {
   type OpenApplication,
 } from "@/lib/declineOpenApplications";
 import { logger } from "@/lib/logger";
-import { avatarImageUrl } from "@/lib/storageImage";
 import { useAcceptApplication } from "@/hooks/useAcceptApplication";
 import { buildPlatformCandidates, type PlatformCandidate } from "@/lib/platformCandidates";
 import { useToast } from "@/hooks/use-toast";
@@ -72,6 +71,7 @@ import { buildAccordDeGardeData, fetchAccordHouseGuide } from "@/lib/accordDeGar
 import CancelSitModal from "@/components/sits/CancelSitModal";
 import OwnerSitManagement from "@/components/sits/shared/OwnerSitManagement";
 import RemoveSitDialog from "@/components/sits/owner/RemoveSitDialog";
+import { CandidateAvatar } from "@/components/sits/owner/ChosenSitterList";
 import { canShowRemoveSit } from "@/lib/removeSit";
 import SitPhotoManager from "@/components/sits/owner/SitPhotoManager";
 import DraftChecklist from "@/components/sits/owner/DraftChecklist";
@@ -132,15 +132,6 @@ interface OwnerSitViewProps {
   currentUserId: string;
 }
 
-
-const CandidateAvatar = ({ c }: { c: PlatformCandidate }) =>
-  c.avatarUrl ? (
-    <img src={avatarImageUrl(c.avatarUrl, 80)} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" loading="lazy" />
-  ) : (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-heading text-foreground" aria-hidden="true">
-      {c.firstName.charAt(0).toUpperCase()}
-    </span>
-  );
 
 const OwnerSitView = ({
   sit,
@@ -275,7 +266,9 @@ const OwnerSitView = ({
     const payload = pendingOverrides.current;
     if (Object.keys(payload).length === 0) return;
     pendingOverrides.current = {};
-    await supabase.from("sits").update(payload as any).eq("id", sit.id);
+    const saved = await saveOrWarn(supabase.from("sits").update(payload as any).eq("id", sit.id), "annonce-texte", "Votre texte n'est pas enregistré. Il repart à la prochaine modification.");
+    // Ce qui n'est pas parti est gardé, une saisie plus récente l'emporte.
+    if (!saved) pendingOverrides.current = { ...payload, ...pendingOverrides.current };
   }, [sit.id]);
 
   const saveOverride = useCallback(
@@ -364,21 +357,21 @@ const OwnerSitView = ({
   };
 
   const requestUnpublish = async () => {
-    const { count } = await supabase
-      .from("applications")
-      .select("id", { count: "exact", head: true })
-      .eq("sit_id", sit.id)
-      .in("status", [...OPEN_APPLICATION_STATUSES]);
-    setPendingAppsToCancel(count ?? 0);
-
-    const { data: openRows } = await supabase
+    const { data: openRows, error: openError } = await supabase
       .from("applications")
       .select("id, sitter_id, created_at, status")
       .eq("sit_id", sit.id)
       .in("status", [...OPEN_APPLICATION_STATUSES])
       .order("created_at", { ascending: true });
 
+    // Lot HYG4 : sans cette liste, la fenêtre annonçait zéro candidat et la dépublication
+    // fermait leurs candidatures sans un mot.
+    if (openError) {
+      toast({ variant: "destructive", title: "Vos candidatures n'ont pas pu être lues", description: "Votre annonce reste en ligne. Réessayez dans un instant." });
+      return;
+    }
     const rows = (openRows ?? []) as Array<{ id: string; sitter_id: string; created_at: string; status: string }>;
+    setPendingAppsToCancel(rows.length);
 
     const { data: convRows } = await supabase
       .from("conversations")
@@ -604,12 +597,13 @@ const OwnerSitView = ({
     if (accordLoading) return;
     setAccordLoading(true);
     try {
-      const { data: acceptedApp } = await supabase
+      const { data: acceptedApp, error: acceptedError } = await supabase
         .from("applications")
         .select("sitter_id")
         .eq("sit_id", sit.id)
         .eq("status", "accepted")
         .maybeSingle();
+      if (acceptedError) throw acceptedError;
       let gardienPrenom = "Votre gardien";
       if (acceptedApp?.sitter_id) {
         const { data: sp } = await supabase
@@ -1380,9 +1374,10 @@ const OwnerSitView = ({
         <RemoveSitDialog
           open={removeOpen}
           onOpenChange={setRemoveOpen}
-          sit={{ id: sit.id, title: sit.title ?? null, status: sit.status }}
+          sit={{ id: sit.id, title: sit.title ?? null, status: sit.status, start_date: sit.start_date, end_date: sit.end_date }}
           ownerId={currentUserId}
           onRemoved={() => navigate("/sits")}
+          onConfirmed={() => setSit({ ...sit, status: "confirmed", accepting_applications: false } as any)}
           onCancelGarde={canCancel ? () => setCancelOpen(true) : undefined}
         />
       )}

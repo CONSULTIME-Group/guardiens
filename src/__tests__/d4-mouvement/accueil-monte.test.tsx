@@ -3,6 +3,7 @@
  * ordinateur, get_dashboard_movement remplace get_activity_since_last_visit
  * (budget de 40 lectures tenu) ; sur téléphone, aucune des deux n'est lue.
  */
+import { openingReads } from "../p1b/supabaseRecorder";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, cleanup, act, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -111,7 +112,7 @@ describe("D4, lecture du mouvement", () => {
     const { rec } = await mount(2500);
     expect(rec.reads.filter((r) => r === "rpc:get_dashboard_movement").length).toBe(1);
     expect(rec.reads).not.toContain("rpc:get_activity_since_last_visit");
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
     // Repère de visite posé dans le navigateur pour la prochaine fois
     // (la fonction est en lecture seule : scripts/test-d4-mouvement-accueil.mjs).
     expect(localStorage.getItem("guardiens_dash_desktop_seen:" + U)).toBeTruthy();

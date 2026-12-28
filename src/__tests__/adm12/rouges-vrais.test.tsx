@@ -12,7 +12,6 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { isListingToStaff } from "@/lib/admin/listingToStaff";
 import { isNurturingFailure, nurturingOutcome, nurturingReasonLabel } from "@/lib/admin/nurturingOutcome";
-import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
 import { workListBadgeText } from "@/hooks/useWorkList";
 import { buildPilotage, type PilotageSignal } from "@/lib/admin/pilotage";
 import { SIGNAL_TYPES, signalNature } from "../../../supabase/functions/_shared/admin-signal-config.ts";
@@ -107,15 +106,10 @@ describe("voyants : rouge tant que la cause est présente", () => {
 });
 
 describe("pastilles du menu", () => {
-  const items = adminNavGroups_export.flatMap((g) => g.items);
   // Lot ADM14 : une pastille, celle de la liste de travail (workListBadgeText).
   it("« ? » quand la lecture échoue, jamais 0 ni rien", () => {
     expect(workListBadgeText(null, true)).toBe("?");
     expect(workListBadgeText(null, false)).toBeNull();
-  });
-  it("Messagerie n'a plus de pastille (la page ne montre pas les échecs)", () => {
-    const msg = items.find((i) => i.to === "/admin/messages");
-    expect(msg?.workList).toBeUndefined();
   });
   it("une seule marque par entrée sur téléphone", () => {
     expect(read("src/components/admin/AdminLayout.tsx")).not.toContain("h-2 w-2 rounded-full bg-destructive");

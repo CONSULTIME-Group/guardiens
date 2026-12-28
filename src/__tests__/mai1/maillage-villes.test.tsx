@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 
 vi.mock("@/components/city/CitySittersGrid", () => ({ default: () => null }));
+vi.mock("@/components/city/CityOtherWays", () => ({ default: () => null }));
 vi.mock("@/components/seo/NearbyCityLinks", () => ({ default: () => null }));
 vi.mock("@/components/seo/PageBreadcrumb", () => ({ default: () => null }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
@@ -74,6 +75,8 @@ describe("MAI1 : maillage des pages villes", () => {
     const src = readFileSync("src/pages/CityPage.tsx", "utf8");
     expect(src.match(/articles=\{relatedArticles\}/g)).toHaveLength(2);
     expect(src).toContain('.not("noindex", "is", true)');
+    // Un article redirigé reste publié en base : il ne reçoit aucun lien.
+    expect(src).toMatch(/pickCityArticles\(rows\.filter\(\(a\) => !moved\.has\(a\.slug\)\)\)/);
   });
 
   it("le jardin des Chartreux ne mène pas au chat chartreux", () => {

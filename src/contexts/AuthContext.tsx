@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchMyProfile } from "@/lib/myProfile";
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { clearAppQueryCache } from "@/lib/appQueryClient";
@@ -9,7 +10,7 @@ import { getOAuthTraceId, logOAuthStage, endOAuthFlow } from "@/lib/oauthLogger"
 import { cleanupPushOnLogoutLazy as cleanupPushOnLogout, reconcilePushSessionLazy as reconcilePushSession } from "@/lib/pushSession";
 import { applyPendingSignupRole } from "@/lib/signupRole";
 import { getSignupSource, recordPendingSignupSource } from "@/lib/signupSource";
-import type { RoleSwitchSource } from "@/lib/roleSwitchSource";
+import { FIRST_SPACE_KEY, type RoleSwitchSource } from "@/lib/roleSwitchSource";
 import { reportConfirmedOwnerSignup } from "@/lib/ownerSignupConversion";
 import { applyPendingLegalAcceptance, LEGAL_ACCEPTED_SIGNUP } from "@/lib/legalAcceptance";
 
@@ -155,6 +156,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setActiveRoleState(role);
     try {
       localStorage.setItem('guardiens_active_role', role);
+      // Lot TDB1 : un choix fait pendant la visite reste, l'accueil ne le reprend pas.
+      if (userRef.current?.id && source !== "plus_presse") sessionStorage.setItem(FIRST_SPACE_KEY + userRef.current.id, "1");
     } catch {}
     if (from !== role) {
       // Import différé : l'entrée de l'application garde son poids.
@@ -191,6 +194,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Lot SRC1 : source d'arrivée d'une inscription Google, sans attendre.
     // Aucun appel pour un compte de plus de 30 minutes.
     void recordPendingSignupSource(supabaseUser);
+    // Lot ALM13c : accueil vu avant une inscription Google. Rien n'est chargé pour les autres comptes.
+    if (supabaseUser.app_metadata?.provider === "google" && Date.now() - Date.parse(supabaseUser.created_at) < 30 * 60 * 1000) {
+      void import("@/lib/homeSignup").then((m) => m.linkGoogleSignup(supabaseUser)).catch(() => undefined);
+    }
     const profileRequest = fetchMyProfile(supabaseUser.id!, { fresh: true });
 
     let timeoutId: number | undefined;
@@ -464,24 +471,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // dans les métadonnées de l'événement, à côté du compte, sans rien
       // changer au déclencheur d'inscription.
       const signupUserId = data.user.id;
-      void import("@/lib/analytics").then(({ trackEvent }) => trackEvent("signup_visit_linked", { metadata: { signup_user_id: signupUserId, role }, anonymous: true })).catch(() => undefined);
+      void import("@/lib/homeSignup").then((m) => m.linkSignupVisit(signupUserId, "email", role)).catch(() => undefined);
       // If there's an active session (auto-confirm enabled), update profile now
       if (data.session) {
-        await supabase
+        await saveQuietly(supabase
           .from("profiles")
           .update({ role })
-          .eq("id", data.user.id);
+          .eq("id", data.user.id), "inscription-role");
 
         if (role === "sitter" || role === "both") {
-          await supabase
+          await saveQuietly(supabase
             .from("sitter_profiles")
-            .upsert({ user_id: data.user.id }, { onConflict: "user_id" });
+            .upsert({ user_id: data.user.id }, { onConflict: "user_id" }), "inscription-gardien");
         }
 
         if (role === "owner" || role === "both") {
-          await supabase
+          await saveQuietly(supabase
             .from("owner_profiles")
-            .upsert({ user_id: data.user.id } as any, { onConflict: "user_id" });
+            .upsert({ user_id: data.user.id } as any, { onConflict: "user_id" }), "inscription-proprietaire");
         }
       }
       // If no session (email confirmation required), role is stored in user metadata

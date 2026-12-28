@@ -1,5 +1,6 @@
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { calendarDate, daysBetween } from "@/lib/calendarDate";
-import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment, cloneElement } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
 import { sitHasPhotos } from "@/lib/cardFacts";
@@ -75,6 +76,7 @@ import { normalize } from "@/lib/normalize";
 import { publicFirstName } from "@/lib/displayName";
 import { normalizeSkillKey, tokenizeSkillPhrases } from "@/lib/skills/tokenize";
 import { supabase } from "@/integrations/supabase/client";
+import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
 import { pickPlaceCover } from "@/lib/coverPriority";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -87,7 +89,7 @@ import { OutOfZoneBanner } from "@/components/search/listing/OutOfZoneBanner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, MapPin, Lock, Sparkles, Globe2, X, AlertCircle, RefreshCw } from "lucide-react";
-import { format, differenceInDays, differenceInHours } from "date-fns";
+import { format, differenceInHours } from "date-fns";
 import { fr } from "date-fns/locale";
 import { geocodeCity, haversineDistance } from "@/lib/geocode";
 import { LOCATE_BUDGET_MS, hasNewCoords, settleWithin } from "@/lib/settleWithin";
@@ -106,11 +108,10 @@ import { itemListPlace, itemListSpecies } from "@/lib/itemListFacts";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { settleComplements, reportComplementFailures } from "@/lib/complementReads";
 import { PUBLIC_OPEN_SITS, VISITOR_OPEN_SIT_COLUMNS } from "@/lib/publicOpenSits";
-import { applyOpenSitFilter, checkGeocodedPoint, communeDeptFromCoords, pointUsable, fetchAllPages, fetchInChunks, isEndedSit, isFrancePlace, isOpenSit, isPastSit, isWithinRadius, parisTodayIso, resolveSitPlace, sitGeocodeKey, sitGeocodeKeyString } from "@/lib/sitSearchRules";
+import { checkGeocodedPoint, communeDeptFromCoords, pointUsable, fetchAllPages, fetchInChunks, isEndedSit, isFrancePlace, isOpenSit, isPastSit, isWithinRadius, parisTodayIso, resolveSitPlace, sitGeocodeKey, sitGeocodeKeyString } from "@/lib/sitSearchRules";
 import { sanitizeBioForCard } from "@/lib/sanitizeBio";
 import { useSubscriptionAccess } from "@/hooks/useSubscriptionAccess";
 import FavoriteButton from "@/components/shared/FavoriteButton";
-import { ILLUSTRATIONS } from "@/components/shared/EmptyState";
 import { getDeptCode, DEPT_NAMES } from "@/lib/departments";
 import { getRegionCode, REGION_NAMES, DEPT_TO_REGION } from "@/lib/regions";
 import { trackEvent } from "@/lib/analytics";
@@ -217,7 +218,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
   return [Number.isFinite(r) && r > 0 && r <= 200 ? r : 15];
  });
  const [zoneMode, setZoneMode] = useState<ZoneMode>(() => {
- if (typeof window === "undefined") return "radius";
+ // Lot SSR-G : même départ sur le serveur et dans le navigateur (l'adresse est connue des deux).
  // Param URL ?zone=france, utilisé depuis le dashboard pour ouvrir la
  // recherche directement en mode élargi (« annonces plus loin »).
  // Aucune persistance localStorage : la zone n'est retenue d'une session à
@@ -1595,11 +1596,13 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
 
  const searchAvailableMembers = async (searchCoords: { lat: number; lng: number } | null) => {
  // 1) Profils opt-in « available_for_help »
- const { data: optInData, error: optInError } = await supabase
+ const { data: optInData, error: optInError } = await readPagesOneByOne((from, to) => supabase
 .from("public_profiles")
 .select("id, first_name, avatar_url, city, postal_code, bio, skill_categories, custom_skills, available_for_help, is_founder")
 .eq("available_for_help", true)
-.not("skill_categories", "eq", "{}");
+.not("skill_categories", "eq", "{}")
+.order("id", { ascending: true })
+.range(from, to));
  if (optInError) {
    console.error("[SearchSitter] Erreur chargement membres opt-in:", optInError);
    setSearchError("Impossible de charger les membres disponibles.");
@@ -1677,7 +1680,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
   const getMemberPostalCode = (m: any) => m.postal_code || m.primary_offre?.postal_code;
   const refDept = getDeptCode(getZoneRefPostalCode());
   const refRegion = getRegionCode(refDept);
-  let cityCoords = new Map<string, { lat: number; lng: number }>();
+  const cityCoords = new Map<string, { lat: number; lng: number }>();
   let radiusCount = items.length;
 
   if (zoneMode !== "france" && (zoneMode === "radius" || sort === "closest") && searchCoords) {
@@ -1765,7 +1768,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
 
  const handleActivateAvailable = async () => {
  if (!user) return;
- await supabase.from("sitter_profiles").update({ is_available: true }).eq("user_id", user.id);
+ const saved = await saveOrWarn(supabase.from("sitter_profiles").update({ is_available: true }).eq("user_id", user.id), "disponibilite");
+ if (!saved) return;
  window.location.reload();
  };
 
@@ -2386,7 +2390,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
   {/* hasNoLocalRealMissions banner retiré : OutOfZoneBanner couvre déjà l'élargissement de zone. */}
 
  {/* ─── No city warning ─── (masqué si OutOfZoneBanner déjà visible pour éviter l'empilement) */}
- {!userCity && !(tab === "sits" && !loading && zoneMode !== "france" && densityCounts.france > densityCounts.radius) && (
+ {/* Lot VIL4 : une ville déjà cherchée (page ville, accueil) ne redemande pas la ville du profil. */}
+ {!userCity && !city && !(tab === "sits" && !loading && zoneMode !== "france" && densityCounts.france > densityCounts.radius) && (
  <div className="mx-6 mt-4 bg-accent border border-border rounded-lg p-3 text-sm">
  <MapPin className="inline h-4 w-4 mr-1.5 text-primary" />
  <Link to="/profile" className="text-primary underline">Renseignez votre ville</Link> pour voir les gardes près de chez vous.

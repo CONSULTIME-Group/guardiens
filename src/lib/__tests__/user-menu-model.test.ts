@@ -15,13 +15,13 @@ describe("menu déroulant de l'avatar", () => {
   it("suit l'ordre décidé : identité, puis réglages, puis déconnexion", () => {
     const labels = itemsOf(base).map((e) => e.label);
     expect(labels).toEqual([
-      "Mon profil",
-      "Mon profil public",
+      "Modifier mon profil",
+      "Voir ma fiche",
       "Mes favoris",
       "Mes avis",
       "Paramètres",
-      "Aide & contact",
-      "Déconnexion",
+      "Aide et contact",
+      "Se déconnecter",
     ]);
   });
 
@@ -32,10 +32,10 @@ describe("menu déroulant de l'avatar", () => {
     expect(itemsOf(base).some((e) => e.label === "Mon accès")).toBe(false);
   });
 
-  it("n'affiche Espace admin qu'aux administrateurs, après Aide & contact", () => {
+  it("n'affiche Espace admin qu'aux administrateurs, après Aide et contact", () => {
     const admin = itemsOf({ ...base, isAdmin: true }).map((e) => e.label);
     expect(admin).toContain("Espace admin");
-    expect(admin.indexOf("Espace admin")).toBeGreaterThan(admin.indexOf("Aide & contact"));
+    expect(admin.indexOf("Espace admin")).toBeGreaterThan(admin.indexOf("Aide et contact"));
     expect(itemsOf(base).some((e) => e.label === "Espace admin")).toBe(false);
   });
 

@@ -10,6 +10,7 @@
  *  - Pas de citation longue dans le hero, elle vit dans « À propos ».
  *  - Le sélecteur d'illustration reste réservé au propre profil.
  */
+import { parisDate } from "@/lib/calendarDate";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Image as ImageIcon } from "lucide-react";
@@ -85,7 +86,7 @@ export function heroFactLine(input: {
   lastSeenAt?: string | null;
   now?: Date;
 }): string[] {
-  const since = input.memberSince ? new Date(input.memberSince) : null;
+  const since = input.memberSince ? parisDate(input.memberSince) : null;
   const sinceLabel = since && !Number.isNaN(since.getTime())
     ? since.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })
     : null;

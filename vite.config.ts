@@ -7,6 +7,7 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { memberPreloadPlugin } from "./scripts/vite-plugin-member-preload.mjs";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { i18nNamespacesPlugin } from "./scripts/vite-plugin-i18n-namespaces.mjs";
 
@@ -31,6 +32,7 @@ export default defineConfig({
       __BUILD_MODE__: JSON.stringify(process.env["NODE_ENV"] === "production" ? "production" : "development"),
     },
     // Lot perf 8 : chaque fichier apporte les espaces du dictionnaire qu'il cite.
-    plugins: [i18nNamespacesPlugin()],
+    // Lot HYG5 : fichiers des membres préchargés dès le démarrage, débranché le 20/12 par erreur.
+    plugins: [i18nNamespacesPlugin(), memberPreloadPlugin()],
   },
 });

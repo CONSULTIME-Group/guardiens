@@ -1,0 +1,34 @@
+/** Lot ALM7 : l'idée du jour d'Alma, ou rien. La météo du jour vient du cache, jamais d'une carte qui change sous les yeux. */
+import { useEffect, useMemo, useState } from "react";
+import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import { useOutingsEnabled } from "@/hooks/useOutingsEnabled";
+import { almaIdeas, isIdeaSnoozed, type AlmaIdea } from "@/lib/almaIdeas";
+import { useAlmaPublishOn } from "@/hooks/useAlmaPublishOn";
+import { supabase } from "@/integrations/supabase/client";
+import { getDailyWeather, readCachedWeather } from "@/lib/alma/weatherCache";
+
+export function useAlmaIdea({ userId, city, allowed, home = false }: { userId: string | undefined; city: string | null; allowed: boolean; /** Lot ALP1 : proposer aussi de confier sa propre maison. */ home?: boolean }): AlmaIdea[] | null {
+  const { hidden, loading } = useAlmaHidden();
+  const { enabled } = useOutingsEnabled();
+  const open = allowed && !!userId && enabled && !loading && !hidden;
+  const [ideas, setIdeas] = useState<AlmaIdea[] | null>(null);
+  const publish = useAlmaPublishOn();
+  const wantsHome = home && publish.on;
+  // null : pas encore lu. Une annonce, même en brouillon, et l'idée de la maison se tait.
+  const [homeFree, setHomeFree] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!open || !wantsHome) return;
+    let cancel = false;
+    void supabase.from("sits").select("id").eq("user_id", userId!).limit(1).then(({ data, error }) => { if (!cancel) setHomeFree(!error && !data?.length); });
+    return () => { cancel = true; };
+  }, [open, wantsHome, userId]);
+  const waiting = home && (publish.loading || (publish.on && homeFree === null));
+  useEffect(() => {
+    if (!open || waiting || ideas || isIdeaSnoozed(userId!)) return;
+    const cached = readCachedWeather(userId!);
+    setIdeas(almaIdeas({ weather: cached.value, city, now: new Date(), home: wantsHome && homeFree === true }));
+    // Prête pour la prochaine visite.
+    if (!cached.hit) void getDailyWeather(userId!);
+  }, [open, waiting, userId, city, ideas, wantsHome, homeFree]);
+  return useMemo(() => (open ? ideas : null), [open, ideas]);
+}

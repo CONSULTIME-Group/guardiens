@@ -579,7 +579,7 @@ describe("A4 · rejeu : 12 cas de sûreté et version", () => {
   it("alma-chat donne sa version au rejeu et à l'onglet Pilotage, qui l'enregistre", () => {
     const src = read(CHAT);
     expect(src).toContain('if (body?.kind === "version") return json({ version: ALMA_VERSION });');
-    expect(src.match(/replay_meta: \{[^}]*version: ALMA_VERSION/g)?.length).toBe(3);
+    expect(src.match(/replay_meta: \{[^}]*version: ALMA_VERSION/g)?.length).toBe(4);
     const tab = read("src/pages/admin/_components/alma/PilotageTab.tsx");
     expect(tab).toContain('body: { kind: "version" }');
     expect(tab).toContain("version: runVersion");
@@ -610,7 +610,7 @@ describe("A4 · chuchotements en silence 2 heures après un gabarit de sûreté"
     expect(read("src/hooks/useAlmaMoment.ts")).toContain("if (isSafetyQuiet()) return;");
   });
 
-  it("AGENTS.md : toute retouche d'un fichier alma-* se termine par déploiement, rejeu et question test le jour même", () => {
-    expect(read("AGENTS.md")).toContain("toute retouche d'un fichier alma-* se termine par déploiement, rejeu et question test le jour même");
+  it("historique : toute retouche d'un fichier alma-* se termine par déploiement, rejeu et question test le jour même", () => {
+    expect(read("docs/decisions/bloc-lovable.md")).toContain("toute retouche d'un fichier alma-* se termine par déploiement, rejeu et question test le jour même");
   });
 });

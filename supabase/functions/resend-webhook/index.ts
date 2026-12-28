@@ -25,7 +25,7 @@ interface ResendEvent {
     email_id: string;
     to: string[];
     click?: { link: string; timestamp: string };
-    bounce?: { message: string; subType?: string };
+    bounce?: { message: string; subType?: string; type?: string };
     [key: string]: unknown;
   };
 }
@@ -160,8 +160,9 @@ Deno.serve(async (req) => {
     // === 1bis) Alimentation de la liste de suppression, avec palier ===
     // Règle : suppression immédiate sur plainte ou rebond explicitement permanent
     // (subType "permanent" ou "hard"). Pour un rebond générique, sans subType
-    // exploitable, on attend trois rebonds sur la même adresse avant de la sortir
-    // définitivement. Un blocage de réputation opérateur (SFR, Neuf, Numericable)
+    // exploitable, on attend trois rebonds d'affilée. Lot OUT3 : la série se
+    // compte sur 30 jours et repart de zéro après une réception ou un nouvel
+    // essai (email_bounce_streak) ; le membre peut réessayer lui-même. Un blocage de réputation opérateur (SFR, Neuf, Numericable)
     // produit ce type de rebond générique et se résorbe, il ne justifie pas une
     // exclusion définitive au premier échec.
     const GENERIC_BOUNCE_THRESHOLD = 3;
@@ -175,13 +176,10 @@ Deno.serve(async (req) => {
       let bounceCount = 0;
 
       if (recipient && !shouldSuppress) {
-        // Comptage des rebonds déjà enregistrés pour cette adresse.
-        const { count } = await supabase
-          .from("email_send_log")
-          .select("id", { count: "exact", head: true })
-          .ilike("recipient_email", recipient)
-          .not("bounced_at", "is", null);
-        bounceCount = count ?? 0;
+        const { data: streak, error: streakErr } = await supabase.rpc("email_bounce_streak", { p_email: recipient });
+        // Lecture en échec : on ne coupe personne sur un doute, le prochain retour recomptera.
+        if (streakErr) console.error("email_bounce_streak error:", streakErr.message);
+        bounceCount = typeof streak === "number" ? streak : 0;
         shouldSuppress = bounceCount >= GENERIC_BOUNCE_THRESHOLD;
       }
 
@@ -195,6 +193,7 @@ Deno.serve(async (req) => {
               event: event.type,
               resend_id: emailId,
               sub_type: event.data.bounce?.subType ?? null,
+              bounce_type: event.data.bounce?.type ?? null,
               message: event.data.bounce?.message ?? null,
               rule: isComplaint ? "complaint" : isPermanent ? "permanent_bounce" : "generic_bounce_threshold",
               bounce_count: bounceCount || null,
@@ -205,7 +204,7 @@ Deno.serve(async (req) => {
         if (supErr) console.error("suppressed_emails upsert error:", supErr);
       } else if (recipient) {
         console.log(
-          `Rebond générique non suppressif pour ${recipient}, compteur ${bounceCount}/${GENERIC_BOUNCE_THRESHOLD}`,
+          `Rebond générique non suppressif, compteur ${bounceCount}/${GENERIC_BOUNCE_THRESHOLD}`,
         );
       }
     }

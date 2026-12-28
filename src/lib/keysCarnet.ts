@@ -208,6 +208,7 @@ export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray
     { code: "guide_maison", label: "Guide de la maison", points: 15 },
     { code: "invitations_3", label: "3 gardiens proches invités", points: 10 },
     { code: "reponse_72h", label: "Réponse à un candidat sous 72 h", points: 5, cap: "5 par annonce" },
+    { code: "reponse_tardive", label: "Réponse à un candidat après 72 h", points: 2, cap: "5 par annonce" },
   ] },
   { title: "Candidatures", rows: [
     { code: "candidature_reponse", label: "Candidature suivie d'une réponse", points: 5, cap: "3 par semaine" },
@@ -215,6 +216,7 @@ export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray
   ] },
   { title: "Entraide", rows: [
     { code: "coup_de_main_realise", label: "Coup de main réalisé", points: 15 },
+    { code: "chantier_publie", label: "Chantier publié", points: 10, cap: "2 par mois" },
     { code: "entraide_publiee", label: "Besoin ou offre publié", points: 5, cap: "2 par mois" },
     { code: "je_peux", label: "« Je peux » envoyé", points: 3, cap: "3 par semaine" },
   ] },

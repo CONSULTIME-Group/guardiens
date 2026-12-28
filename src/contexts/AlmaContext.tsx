@@ -25,6 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
 import { isSafetyQuiet } from "@/lib/alma/safety-quiet";
+import { isAlmaFirstDay } from "@/lib/alma/firstDay";
 import {
   AlmaWhisper,
   AlmaWhisperType,
@@ -136,6 +137,8 @@ interface AlmaContextValue {
   currentWhisper: AlmaWhisper | null;
   frequency: AlmaFrequency;
   verboseMode: boolean;
+  /** Lot ALM1 : jour de l'inscription, Alma attend qu'on lui parle. */
+  quietToday: boolean;
   /** Tire à la demande le prochain conseil éligible pour cette surface. */
   requestNextTip: (params: RequestNextTipParams) => Promise<void>;
   /** Surface proactive actuellement affichée, ou null si aucune. */
@@ -153,6 +156,7 @@ const NOOP_VALUE: AlmaContextValue = {
   currentWhisper: null,
   frequency: "balanced",
   verboseMode: false,
+  quietToday: false,
   requestNextTip: async () => {},
   activeProactiveSurface: null,
   claimProactiveSurface: () => false,
@@ -276,15 +280,20 @@ export function AlmaProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Lot ALM1 : null tant que le profil n'est pas lu ; un message prêt attend alors la réponse.
+  const [firstDay, setFirstDay] = useState<boolean | null>(null);
+  const quietToday = firstDay === true;
+
   const isProactiveMuted = useCallback((): boolean => {
     if (verboseMode) return false;
+    if (quietToday) return true;
     // Lot A4 : 2 heures de silence après un gabarit de sûreté d'Alma.
     if (isSafetyQuiet()) return true;
     if (isWhisperExcludedRoute(pathnameRef.current)) return true;
     if (inputFocusedRef.current) return true;
     if (Date.now() - lastInputFocusRef.current < INPUT_FOCUS_QUIET_MS) return true;
     return false;
-  }, [verboseMode]);
+  }, [verboseMode, quietToday]);
 
   // Charge fréquence + blacklist
   useEffect(() => {
@@ -296,6 +305,7 @@ export function AlmaProvider({ children }: { children: ReactNode }) {
         supabase.rpc("get_alma_blacklisted_types" as any),
       ]);
       if (cancelled) return;
+      setFirstDay(isAlmaFirstDay((profile as any)?.created_at));
       const raw = (profile as any)?.alma_frequency;
       const freq: AlmaFrequency =
         raw === "silent" || raw === "low" || raw === "balanced" || raw === "talkative"
@@ -356,6 +366,7 @@ export function AlmaProvider({ children }: { children: ReactNode }) {
   // Sélection du prochain whisper
   useEffect(() => {
     if (current || queue.length === 0) return;
+    if (!verboseMode && user?.id && firstDay === null) return;
     if (!verboseMode && isProactiveMuted()) return;
     if (!verboseMode && hasSessionEmitted()) return;
     // Verrou : si une surface plus prioritaire est active, on ne parle pas.
@@ -402,7 +413,7 @@ export function AlmaProvider({ children }: { children: ReactNode }) {
     });
 
     void recordEmission(next);
-  }, [current, queue, user?.id, isProactiveMuted, verboseMode, claimProactiveSurface, activeProactiveSurface, recordEmission]);
+  }, [current, queue, user?.id, firstDay, isProactiveMuted, verboseMode, claimProactiveSurface, activeProactiveSurface, recordEmission]);
 
   const dismissCurrent = useCallback(
     (reason: AlmaDismissReason, actionId?: string) => {
@@ -544,6 +555,7 @@ export function AlmaProvider({ children }: { children: ReactNode }) {
       currentWhisper: current,
       frequency: state.frequency,
       verboseMode,
+      quietToday,
       requestNextTip,
       activeProactiveSurface,
       claimProactiveSurface,
@@ -556,6 +568,7 @@ export function AlmaProvider({ children }: { children: ReactNode }) {
       current,
       state.frequency,
       verboseMode,
+      quietToday,
       requestNextTip,
       activeProactiveSurface,
       claimProactiveSurface,

@@ -116,8 +116,6 @@ export const DashboardRouteShell = () => (
 export const AdminLayout = lazy(() => import("@/components/admin/AdminLayout").then((m) => ({ default: m.AdminLayout })));
 export const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"), "ForgotPassword");
 export const ResetPassword = lazy(() => import("@/pages/ResetPassword"), "ResetPassword");
-export const BuildInfo = lazy(() => import("@/pages/BuildInfo"), "BuildInfo");
-export const AdminPrerender = lazy(() => import("@/pages/AdminPrerender"), "AdminPrerender");
 export const Profile = lazy(() => import("@/pages/Profile"), "Profile");
 export const SearchPage = lazy(() => import("@/pages/SearchPage"), "SearchPage");
 export const SearchOwner = lazy(() => import("@/components/search/SearchOwner"), "SearchOwner");
@@ -176,6 +174,8 @@ export const AdminReviewDisputes = lazy(() => import("@/pages/admin/AdminReviewD
 export const AdminReports = lazy(() => import("@/pages/admin/AdminReports"), "AdminReports");
 export const AdminVerifications = lazy(() => import("@/pages/admin/AdminVerifications"), "AdminVerifications");
 export const AdminEmails = lazy(() => import("@/pages/admin/AdminEmails"), "AdminEmails");
+export const AdminEmailsHome = lazy(() => import("@/pages/admin/AdminEmailsHome"), "AdminEmailsHome");
+export const AdminContents = lazy(() => import("@/pages/admin/AdminContents"), "AdminContents");
 export const AdminEmailHealth = lazy(() => import("@/pages/admin/AdminEmailHealth"), "AdminEmailHealth");
 export const AdminAlma = lazy(() => import("@/pages/admin/AdminAlma"), "AdminAlma");
 export const AdminExperienceVerification = lazy(() => import("@/pages/admin/AdminExperienceVerification"), "AdminExperienceVerification");
@@ -183,7 +183,6 @@ export const PlancheBadges = lazy(() => import("@/pages/PlancheBadges"), "Planch
 export const TestBadgesLongLabels = lazy(() => import("@/pages/TestBadgesLongLabels"), "TestBadgesLongLabels");
 export const TestHeroGallery = lazy(() => import("@/pages/TestHeroGallery"), "TestHeroGallery");
 export const TestHeroDistribution = lazy(() => import("@/pages/TestHeroDistribution"), "TestHeroDistribution");
-export const AdminHeroWeights = lazy(() => import("@/pages/AdminHeroWeights"), "AdminHeroWeights");
 export const TestErrorBoundary = lazy(() => import("@/pages/TestErrorBoundary"), "TestErrorBoundary");
 export const TestEmptyStates = lazy(() => import("@/pages/TestEmptyStates"), "TestEmptyStates");
 export const MesCandidatures = lazy(() => import("@/pages/MesCandidatures"), "MesCandidatures");
@@ -197,6 +196,7 @@ export const Unsubscribe = lazy(() => import("@/pages/Unsubscribe"), "Unsubscrib
 // /go : redirection d'e-mail, importée directement (module minuscule, sans
 // dépendance hors React Router) pour ne pas dépendre d'un chunk différé.
 export const EmailDeepLink = lazy(() => import("@/pages/EmailDeepLink"), "EmailDeepLink");
+export const DraftReply = lazy(() => import("@/pages/DraftReply"), "DraftReply");
 export const ApplicationQuickAction = lazy(() => import("@/pages/ApplicationQuickAction"), "ApplicationQuickAction");
 export const MissionChooseHelper = lazy(() => import("@/pages/MissionChooseHelper"), "MissionChooseHelper");
 export const MissionQuickCanHelp = lazy(() => import("@/pages/MissionQuickCanHelp"), "MissionQuickCanHelp");
@@ -205,7 +205,11 @@ export const MaPeriode = lazy(() => import("@/pages/MaPeriode"), "MaPeriode");
 export const AnnonceNoel = lazy(() => import("@/pages/AnnonceNoel"), "AnnonceNoel");
 export const EmailPreferences = lazy(() => import("@/pages/EmailPreferences"), "EmailPreferences");
 // Lot ENQ4 : formulaire public de l'enquête et page de résultats de l'admin.
+/** Lot ALM11 : Alma accueille les visiteurs (/commencer). */
+export const VisitorPrepPage = lazy(() => import("@/pages/VisitorPrepPage"), "VisitorPrepPage");
 export const PublicSurveyPage = lazy(() => import("@/pages/PublicSurveyPage"), "PublicSurveyPage");
+export const AdminTools = lazy(() => import("@/pages/admin/AdminTools"), "AdminTools");
+export const AdminMemberChecks = lazy(() => import("@/pages/admin/AdminMemberChecks"), "AdminMemberChecks");
 export const AdminSurvey = lazy(() => import("@/pages/admin/AdminSurvey"), "AdminSurvey");
 export const CityPage = lazy(() => import("@/pages/CityPage"), "CityPage");
 export const HouseSittingHub = lazy(() => import("@/pages/HouseSittingHub"), "HouseSittingHub");
@@ -245,7 +249,6 @@ export const AdminSubscriptions = lazy(() => import("@/pages/admin/AdminSubscrip
 export const AdminLegal = lazy(() => import("@/pages/admin/AdminLegal"), "AdminLegal");
 export const AdminSettings = lazy(() => import("@/pages/admin/AdminSettings"), "AdminSettings");
 export const AdminContactMessages = lazy(() => import("@/pages/admin/AdminContactMessages"), "AdminContactMessages");
-export const AdminMutualAidPilot = lazy(() => import("@/pages/admin/AdminMutualAidPilot"), "AdminMutualAidPilot");
 export const AdminSkills = lazy(() => import("@/pages/admin/AdminSkills"), "AdminSkills");
 export const AdminMassEmails = lazy(() => import("@/pages/admin/AdminMassEmails"), "AdminMassEmails");
 export const AdminMassEmailsStats = lazy(() => import("@/pages/admin/AdminMassEmailsStats"), "AdminMassEmailsStats");

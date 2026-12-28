@@ -57,6 +57,7 @@ export const parseRoutine = (raw: string | null) => {
     .filter(Boolean);
 
   const re =
+    // eslint-disable-next-line no-useless-escape -- expression testée, laissée telle quelle
     /^[\s«»"'(\[\{*_`~]*\s*(matin|midi|soir|nuit|apr[èeé]s?[- ]?midi|apr[èeé]m(?:[- ]?midi)?|aprem(?:[- ]?midi)?)\s*[»"'\]\)\}*_`~]*\s*(?:(?:\([^)]*\)|\[[^\]]*\]|\{[^}]*\})\s*)*[,\u2013\u2014\-:.\)=→»]?\s*(.*)$/i;
 
   const blocks: { key: string; label: string; text: string }[] = [];

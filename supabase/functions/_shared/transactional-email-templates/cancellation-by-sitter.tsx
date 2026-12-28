@@ -33,7 +33,7 @@ const CancellationBySitterEmail = ({ cancellerFirstName, sitTitle, startDate, re
           <strong>Raison :</strong> {reason || 'Non précisée'}
         </Text>
         <Text style={text}>
-          Votre annonce a été automatiquement remise en ligne. Un avis d'annulation sera soumis à modération.
+          Votre annonce a été automatiquement remise en ligne. Ce motif reste entre vous et l'équipe Guardiens.
         </Text>
         <Button style={button} href={`${SITE_URL}/recherche-gardiens`}>
           Trouver un autre gardien

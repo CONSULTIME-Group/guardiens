@@ -16,11 +16,6 @@ describe("CLE13 : ménagerie datée et objectif du grade 1", () => {
     expect(line).not.toMatch(/identité vérifiée/);
     expect(line).toMatch(/Visage connu/);
   });
-  it("la carte du tableau de bord nomme le premier geste confirmé", () => {
-    const src = readFileSync("src/components/keys/KeysDashboardCard.tsx", "utf8");
-    expect(src).not.toMatch(/Profil complet et identité vérifiée/);
-    expect(src).toMatch(/premier geste confirmé/);
-  });
   it("migration 0229 : since en dernière colonne, vue en lecture seule", () => {
     const sql = readFileSync("drizzle/migrations/0229_cle13_menagerie_depuis.sql", "utf8");
     expect(sql).toMatch(/x\.since\s+FROM/);

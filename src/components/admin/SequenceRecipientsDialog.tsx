@@ -95,7 +95,7 @@ export const SequenceRecipientsDialog = ({ open, onOpenChange, sequenceKey, sequ
 
       // Fetch profiles séparément
       const userIds = Array.from(new Set(journeyRowsRaw.map((j) => j.user_id)));
-      let profilesByUser = new Map<string, JourneyRow["profiles"]>();
+      const profilesByUser = new Map<string, JourneyRow["profiles"]>();
       if (userIds.length > 0) {
         const pr = await supabase
           .from("profiles")

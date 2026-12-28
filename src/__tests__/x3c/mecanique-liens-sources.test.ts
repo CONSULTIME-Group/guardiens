@@ -18,8 +18,6 @@ describe("E-04 · Proposer mon aide depuis un article", () => {
 
   it("n'emploie plus le paramètre type=offre, que personne ne lit", () => {
     expect(SRC).not.toContain("type=offre");
-    expect(read("src/components/missions/ExchangeHowItWorks.tsx")).not.toContain("type=offre");
-    expect(read("src/components/missions/ExchangePactBanner.tsx")).not.toContain("type=offre");
   });
 
   it("chaque « Proposer mon aide » vise /profile?section=savoir-faire (lot E1)", () => {

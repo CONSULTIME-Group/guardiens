@@ -2,7 +2,7 @@
 // uniquement à partir d'événements réellement enregistrés. Rien n'est inventé :
 // sans événement, le dossier le dit.
 import { SIT_STATUS_SHORT_LABELS, isSitStatus } from "@/lib/sitStatus";
-import { unpublishReasonAdminLabel } from "@/lib/unpublishReason";
+import { isTeamWithdrawn, unpublishReasonAdminLabel } from "@/lib/unpublishReason";
 import { ARCHIVED_REASON_LABEL, DELETED_BY_OWNER_LABEL } from "@/lib/admin/listingSituation";
 
 export type EventSource = "field" | "status_history" | "admin_log";
@@ -26,6 +26,7 @@ export const RESPONSE_STATUS_LABELS: Record<string, string> = {
 export const statusCountLabel = (map: Record<string, string>, s: string) => map[s] ?? `Statut ${s}`;
 
 const ADMIN_ACTION_LABELS: Record<string, { kind: string; label: string }> = {
+  withdraw_listing: { kind: "unpublish", label: "Retrait par l'équipe" },
   hide_listing: { kind: "hide", label: "Masquage par l'équipe" },
   restore_listing: { kind: "restore", label: "Remise en ligne par l'équipe" },
   cancel_garde: { kind: "cancel", label: "Annulation par l'équipe" },
@@ -83,7 +84,8 @@ export function sitFieldEvents(s: SitFields): DossierEvent[] {
   if (s.created_at) ev.push({ at: s.created_at, kind: "create", label: "Création", source: "field" });
   if (s.published_at) ev.push({ at: s.published_at, kind: "publish", label: "Dernière mise en ligne", source: "field" });
   if (s.unpublished_at) ev.push({
-    at: s.unpublished_at, kind: "unpublish", label: "Retrait par le propriétaire", source: "field", actor: "Propriétaire",
+    at: s.unpublished_at, kind: "unpublish", source: "field",
+    ...(isTeamWithdrawn(s.last_unpublished_reason) ? { label: "Retrait par l'équipe", actor: "Équipe" } : { label: "Retrait par le propriétaire", actor: "Propriétaire" }),
     detail: s.last_unpublished_reason ? unpublishReasonAdminLabel(s.last_unpublished_reason) : "Motif non renseigné",
   });
   if (s.hidden_at) ev.push({ at: s.hidden_at, kind: "hide", label: "Masquage par l'équipe", source: "field", actor: "Équipe" });

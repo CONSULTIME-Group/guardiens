@@ -3345,6 +3345,670 @@
           "sql": "SELECT position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_traffic_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_traffic_board(integer)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0252_alm1_alma.sql",
+      "description": "Lot ALM1 du 23/12/2026 : tableau d'Alma, avis sur une reponse, corrections de l'equipe",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('alm1_tableau' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_alma_board(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "corrections_sans_acces_direct",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.alma_corrections','SELECT') AND NOT has_table_privilege('authenticated','public.alma_answer_reviews','SELECT') AND has_table_privilege('service_role','public.alma_corrections','SELECT') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0169_alm1_alma.sql",
+      "description": "Copie de registre de 0252, retapee par l'agent Lovable le 23/12/2026, remise au texte exact par 0253",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('alm1_tableau' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_alma_board(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "corrections_sans_acces_direct",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.alma_corrections','SELECT') AND NOT has_table_privilege('authenticated','public.alma_answer_reviews','SELECT') AND has_table_privilege('service_role','public.alma_corrections','SELECT') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0253_alm1b_reparation.sql",
+      "description": "Lot ALM1b du 23/12/2026 : remet les fonctions et les acces au texte de 0252",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('alm1_tableau' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_alma_board(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "corrections_sans_acces_direct",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.alma_corrections','SELECT') AND NOT has_table_privilege('authenticated','public.alma_answer_reviews','SELECT') AND has_table_privilege('service_role','public.alma_corrections','SELECT') AS ok"
+        },
+        {
+          "name": "une_seule_signature",
+          "sql": "SELECT to_regprocedure('public.admin_save_alma_correction(uuid,text,text[],text,text,boolean,uuid)') IS NOT NULL AND to_regprocedure('public.admin_save_alma_correction(text,text[],text,text,boolean,uuid)') IS NULL AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0170_alm1b_reparation.sql",
+      "description": "Copie de registre de 0253_alm1b_reparation.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('alm1_tableau' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_alma_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_alma_board(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "corrections_sans_acces_direct",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.alma_corrections','SELECT') AND NOT has_table_privilege('authenticated','public.alma_answer_reviews','SELECT') AND has_table_privilege('service_role','public.alma_corrections','SELECT') AS ok"
+        },
+        {
+          "name": "une_seule_signature",
+          "sql": "SELECT to_regprocedure('public.admin_save_alma_correction(uuid,text,text[],text,text,boolean,uuid)') IS NOT NULL AND to_regprocedure('public.admin_save_alma_correction(text,text[],text,text,boolean,uuid)') IS NULL AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0254_pil1_chiffres_entraide.sql",
+      "description": "Lot PIL1 du 23/12/2026 : chiffres de l'entraide, onglet Chiffres d'Entraide & sorties",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('pil1_tableau' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_mutual_aid_board(integer)','EXECUTE') AND has_function_privilege('authenticated','public.admin_mutual_aid_board(integer)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0171_pil1_chiffres_entraide.sql",
+      "description": "Copie de registre de 0254_pil1_chiffres_entraide.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : meme controle",
+      "checks": [
+        {
+          "name": "tableau_reserve_equipe",
+          "sql": "SELECT position('pil1_tableau' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_mutual_aid_board(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_mutual_aid_board(integer)','EXECUTE') AND has_function_privilege('authenticated','public.admin_mutual_aid_board(integer)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0255_out1_outils.sql",
+      "description": "Lot OUT1 du 23/12/2026 : page Outils de l'admin, competences proposees dans la file des choses a faire",
+      "checks": [
+        {
+          "name": "competences_proposees",
+          "sql": "SELECT position('out1_competences_proposees' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.admin_human_queues()','EXECUTE') AS ok"
+        },
+        {
+          "name": "resume_reserve_equipe",
+          "sql": "SELECT position('out1_resume' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_tools_summary()','EXECUTE') AND has_function_privilege('authenticated','public.admin_tools_summary()','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0172_out1_outils.sql",
+      "description": "Copie de registre de 0255_out1_outils.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "competences_proposees",
+          "sql": "SELECT position('out1_competences_proposees' IN pg_get_functiondef('public.admin_human_queues()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.admin_human_queues()','EXECUTE') AS ok"
+        },
+        {
+          "name": "resume_reserve_equipe",
+          "sql": "SELECT position('out1_resume' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_tools_summary()','EXECUTE') AND has_function_privilege('authenticated','public.admin_tools_summary()','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0256_out1b_pages_servies.sql",
+      "description": "Lot OUT1b du 23/12/2026 : articles et villes redirigees hors du compte des outils",
+      "checks": [
+        {
+          "name": "pages_servies",
+          "sql": "SELECT position('out1b_pages_servies' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_tools_summary()','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0173_out1b_pages_servies.sql",
+      "description": "Copie de registre de 0256_out1b_pages_servies.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : meme controle",
+      "checks": [
+        {
+          "name": "pages_servies",
+          "sql": "SELECT position('out1b_pages_servies' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_tools_summary()','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0257_out2_controles.sql",
+      "description": "Lot OUT2 du 23/12/2026 : controles des membres, signalements ouverts, sortie moderee, competences remplacees",
+      "checks": [
+        {
+          "name": "controles_reserves_equipe",
+          "sql": "SELECT position('out2_controles' IN pg_get_functiondef('public.admin_member_checks()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_open_reports()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_member_checks()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_open_reports()','EXECUTE') AND NOT has_function_privilege('authenticated','public.moderate_outing(uuid,boolean)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_replace_competence_label(text,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "auteur_des_decisions",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='identity_verification_logs' AND column_name='channel') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0174_out2_controles.sql",
+      "description": "Copie de registre de 0257_out2_controles.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "controles_reserves_equipe",
+          "sql": "SELECT position('out2_controles' IN pg_get_functiondef('public.admin_member_checks()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_open_reports()'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_member_checks()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_open_reports()','EXECUTE') AND NOT has_function_privilege('authenticated','public.moderate_outing(uuid,boolean)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_replace_competence_label(text,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "auteur_des_decisions",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='identity_verification_logs' AND column_name='channel') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0258_out2b_compte_suspendu.sql",
+      "description": "Lot OUT2b du 23/12/2026 : un compte suspendu quitte le site",
+      "checks": [
+        {
+          "name": "compte_suspendu_hors_site",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.profiles p JOIN public.reports r ON r.target_id = p.id WHERE r.id = 'a4f3558b-2c31-4910-8256-0e76a5806e6b' AND p.account_status = 'active' AND p.suspended_at IS NOT NULL AND (p.suspended_until IS NULL OR p.suspended_until > now())) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0175_out2b_compte_suspendu.sql",
+      "description": "Copie de registre de 0258_out2b_compte_suspendu.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : meme controle",
+      "checks": [
+        {
+          "name": "compte_suspendu_hors_site",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.profiles p JOIN public.reports r ON r.target_id = p.id WHERE r.id = 'a4f3558b-2c31-4910-8256-0e76a5806e6b' AND p.account_status = 'active' AND p.suspended_at IS NOT NULL AND (p.suspended_until IS NULL OR p.suspended_until > now())) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0259_idn1_pieces_identite.sql",
+      "description": "Lot IDN1 du 23/12/2026 : nom de la pièce comparé, lecture réservée à l'équipe, effacement à 30 jours",
+      "checks": [
+        {
+          "name": "noms_reserves_a_l_equipe",
+          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.identity_checks'::regclass) AND NOT has_table_privilege('anon','public.identity_checks','SELECT') AND (SELECT count(*) = 1 AND bool_and(cmd = 'SELECT' AND position('has_role' IN qual) > 0) FROM pg_policies WHERE schemaname='public' AND tablename='identity_checks') AS ok"
+        },
+        {
+          "name": "effacement_a_30_jours",
+          "sql": "SELECT position('idn1_purge' IN pg_get_functiondef('public.list_identity_documents_to_purge(integer)'::regprocedure)) > 0 AND position('idn1_noms' IN pg_get_functiondef('public.purge_identity_checks(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.purge_identity_checks(integer)','EXECUTE') AND NOT has_function_privilege('anon','public.list_identity_documents_to_purge(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "confidentialite_v8",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.legal_document_versions WHERE document='privacy' AND version='8') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0176_idn1_pieces_identite.sql",
+      "description": "Copie de registre de 0259_idn1_pieces_identite.sql (appliquee par l'agent Lovable le 23/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "noms_reserves_a_l_equipe",
+          "sql": "SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.identity_checks'::regclass) AND NOT has_table_privilege('anon','public.identity_checks','SELECT') AND (SELECT count(*) = 1 AND bool_and(cmd = 'SELECT' AND position('has_role' IN qual) > 0) FROM pg_policies WHERE schemaname='public' AND tablename='identity_checks') AS ok"
+        },
+        {
+          "name": "effacement_a_30_jours",
+          "sql": "SELECT position('idn1_purge' IN pg_get_functiondef('public.list_identity_documents_to_purge(integer)'::regprocedure)) > 0 AND position('idn1_noms' IN pg_get_functiondef('public.purge_identity_checks(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.purge_identity_checks(integer)','EXECUTE') AND NOT has_function_privilege('anon','public.list_identity_documents_to_purge(integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "confidentialite_v8",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.legal_document_versions WHERE document='privacy' AND version='8') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0178_bro1_rappel_brouillon.sql",
+      "description": "Copie de registre de 0261_bro1_rappel_brouillon.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "reponses_reservees",
+          "sql": "SELECT NOT has_function_privilege('anon','public.draft_reply_token(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.draft_reply_token(uuid)','EXECUTE') AND has_function_privilege('anon','public.draft_reminder_reply(text,text)','EXECUTE') AND NOT has_table_privilege('anon','public.draft_reminder_replies','SELECT') AND NOT has_table_privilege('authenticated','public.draft_reply_tokens','SELECT') AS ok"
+        },
+        {
+          "name": "silence_apres_rappels",
+          "sql": "SELECT position('bro1_reponses' IN pg_get_functiondef('public.detect_almost_ready_drafts()'::regprocedure)) > 0 AND position('bro1_reponses' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0179_out4_contenus_versions_et_alertes.sql",
+      "description": "Copie de registre de 0262_out4_contenus.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "versions_gardees",
+          "sql": "SELECT (SELECT count(*) FROM pg_trigger WHERE tgname='out4_keep_version' AND NOT tgisinternal) = 6 AND NOT has_table_privilege('authenticated','public.content_versions','SELECT') AND NOT has_function_privilege('anon','public.admin_restore_content_version(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "page_contenus",
+          "sql": "SELECT position('out4_contenus' IN pg_get_functiondef('public.content_pages()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.content_pages()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_contents_board()','EXECUTE') AND has_function_privilege('authenticated','public.admin_contents_board()','EXECUTE') AS ok"
+        },
+        {
+          "name": "alerte_juste",
+          "sql": "SELECT position('out4_alerte_juste' IN pg_get_functiondef('public.detect_content_defects(text)'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='out4_skip_moot') AND NOT EXISTS (SELECT 1 FROM public.v_detector_selftest WHERE verdict='FAIL') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0180_out5_reglages.sql",
+      "description": "Copie de registre de 0263_out5_reglages.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "reglages_traces",
+          "sql": "SELECT position('out5_reglages' IN pg_get_functiondef('public.admin_set_setting(text,boolean,integer,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_set_setting(text,boolean,integer,text)','EXECUTE') AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='feature_flags' AND cmd <> 'SELECT') AND EXISTS (SELECT 1 FROM public.feature_flags WHERE key='member_reminders_active') AS ok"
+        },
+        {
+          "name": "lectures_reservees",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.message_openings(timestamptz)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_speed_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_messaging_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_affinity_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_journal(text,integer)','EXECUTE') AND has_function_privilege('authenticated','public.admin_journal(text,integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "vitesse_sans_instantanes",
+          "sql": "SELECT position('out5_vitesse' IN pg_get_functiondef('public.admin_site_health()'::regprocedure)) > 0 AND position('message_openings' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND position('out5_sans_instantanes' IN pg_get_functiondef('public.enqueue_seo_url(text)'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0181_rgpd3_emails_effaces.sql",
+      "description": "Copie de registre de 0264_rgpd3_emails_effaces.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "helper_prive",
+          "sql": "SELECT to_regprocedure('public.anonymize_account_email_logs(uuid,text,text)') IS NOT NULL AND NOT has_function_privilege('anon','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "effacement_appelle_helper",
+          "sql": "SELECT position('anonymize_account_email_logs' IN pg_get_functiondef('public.anonymize_user_account(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "plus_aucune_adresse_de_compte_efface",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.email_send_log x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.recipient_email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AND NOT EXISTS (SELECT 1 FROM public.mass_email_sends x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.recipient_email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AND NOT EXISTS (SELECT 1 FROM public.email_unsubscribe_tokens x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0182_rgpd3b_adresses_restantes.sql",
+      "description": "Copie de registre de 0265_rgpd3b_adresses_restantes.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "helper_couvre_tout",
+          "sql": "SELECT position('rgpd3b_adresses_restantes' IN pg_get_functiondef('public.anonymize_account_email_logs(uuid,text,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND has_function_privilege('service_role','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0261_bro1_rappel_brouillon.sql",
+      "description": "Lot BRO1 du 24/12/2026 : réponses au second rappel de brouillon, silence après le second rappel",
+      "checks": [
+        {
+          "name": "reponses_reservees",
+          "sql": "SELECT NOT has_function_privilege('anon','public.draft_reply_token(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.draft_reply_token(uuid)','EXECUTE') AND has_function_privilege('anon','public.draft_reminder_reply(text,text)','EXECUTE') AND NOT has_table_privilege('anon','public.draft_reminder_replies','SELECT') AND NOT has_table_privilege('authenticated','public.draft_reply_tokens','SELECT') AS ok"
+        },
+        {
+          "name": "silence_apres_rappels",
+          "sql": "SELECT position('bro1_reponses' IN pg_get_functiondef('public.detect_almost_ready_drafts()'::regprocedure)) > 0 AND position('bro1_reponses' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0268_alp1_alma_publie.sql",
+      "description": "Lot ALP1 du 25/12/2026 : le propriétaire choisit le jour où Alma revient sur son brouillon",
+      "checks": [
+        {
+          "name": "retour_choisi",
+          "sql": "SELECT position('alp1_retour_choisi' IN pg_get_functiondef('public.draft_set_return(uuid,text,integer)'::regprocedure)) > 0 AND position('alp1_retour_choisi' IN pg_get_functiondef('public.draft_reminder_reply(text,text)'::regprocedure)) > 0 AND position('alp1_retour_choisi' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "droits_et_promesse",
+          "sql": "SELECT has_function_privilege('authenticated','public.draft_set_return(uuid,text,integer)','EXECUTE') AND NOT has_function_privilege('anon','public.draft_set_return(uuid,text,integer)','EXECUTE') AND NOT EXISTS (SELECT 1 FROM public.draft_reminder_replies WHERE (answer = 'solution') <> (return_on IS NULL)) AND EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'alma_publie') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0185_alp1_alma_publie.sql",
+      "description": "Copie de registre de 0268_alp1_alma_publie.sql (appliquee par l'agent Lovable le 25/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "retour_choisi",
+          "sql": "SELECT position('alp1_retour_choisi' IN pg_get_functiondef('public.draft_set_return(uuid,text,integer)'::regprocedure)) > 0 AND position('alp1_retour_choisi' IN pg_get_functiondef('public.draft_reminder_reply(text,text)'::regprocedure)) > 0 AND position('alp1_retour_choisi' IN pg_get_functiondef('public.detect_stale_drafts()'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "droits_et_promesse",
+          "sql": "SELECT has_function_privilege('authenticated','public.draft_set_return(uuid,text,integer)','EXECUTE') AND NOT has_function_privilege('anon','public.draft_set_return(uuid,text,integer)','EXECUTE') AND NOT EXISTS (SELECT 1 FROM public.draft_reminder_replies WHERE (answer = 'solution') <> (return_on IS NULL)) AND EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'alma_publie') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0267_rgpd4_preuve_un_an.sql",
+      "description": "Lot RGPD4 du 24/12/2026 : adresse d'un compte efface retiree un an apres le traitement",
+      "checks": [
+        {
+          "name": "purge_reservee_au_service",
+          "sql": "SELECT position('rgpd4_preuve_un_an' IN pg_get_functiondef('public.purge_erasure_proofs(interval)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.purge_erasure_proofs(interval)','EXECUTE') AS ok"
+        },
+        {
+          "name": "tache_quotidienne",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='purge-erasure-proofs-daily' AND active) AS ok"
+        },
+        {
+          "name": "politique_version_9",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.legal_document_versions WHERE document='privacy' AND version='9') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0184_rgpd4_preuve_un_an.sql",
+      "description": "Copie appliquee par Lovable du lot RGPD4 (24/12/2026)",
+      "checks": [
+        {
+          "name": "purge_reservee_au_service",
+          "sql": "SELECT position('rgpd4_preuve_un_an' IN pg_get_functiondef('public.purge_erasure_proofs(interval)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.purge_erasure_proofs(interval)','EXECUTE') AS ok"
+        },
+        {
+          "name": "tache_quotidienne",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='purge-erasure-proofs-daily' AND active) AS ok"
+        },
+        {
+          "name": "politique_version_9",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.legal_document_versions WHERE document='privacy' AND version='9') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0266_sys1_messages_systeme.sql",
+      "description": "Lot SYS1 du 24/12/2026 : messages systeme ecrits par la base seulement, messages envoyes non modifiables, prenoms des comptes effaces",
+      "checks": [
+        {
+          "name": "evenements_verifies",
+          "sql": "SELECT position('sys1_messages_systeme' IN pg_get_functiondef('public.post_sit_event(uuid,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.post_sit_event(uuid,text)','EXECUTE') AND has_function_privilege('authenticated','public.post_sit_event(uuid,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "ecriture_directe_bornee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid WHERE t.tgrelid='public.messages'::regclass AND t.tgname='aa_messages_member_write_guard' AND t.tgenabled='O' AND NOT p.prosecdef) AS ok"
+        },
+        {
+          "name": "prenoms_effaces",
+          "sql": "SELECT position('rgpd3c_prenoms' IN pg_get_functiondef('public.anonymize_account_email_logs(uuid,text,text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0183_sys1_messages_systeme.sql",
+      "description": "Copie appliquee par Lovable du lot SYS1 (24/12/2026)",
+      "checks": [
+        {
+          "name": "evenements_verifies",
+          "sql": "SELECT position('sys1_messages_systeme' IN pg_get_functiondef('public.post_sit_event(uuid,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.post_sit_event(uuid,text)','EXECUTE') AND has_function_privilege('authenticated','public.post_sit_event(uuid,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "ecriture_directe_bornee",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid WHERE t.tgrelid='public.messages'::regclass AND t.tgname='aa_messages_member_write_guard' AND t.tgenabled='O' AND NOT p.prosecdef) AS ok"
+        },
+        {
+          "name": "prenoms_effaces",
+          "sql": "SELECT position('rgpd3c_prenoms' IN pg_get_functiondef('public.anonymize_account_email_logs(uuid,text,text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0265_rgpd3b_adresses_restantes.sql",
+      "description": "Lot RGPD3b du 24/12/2026 : adresses des comptes effaces retirees des cles techniques, signaux et effacements sans compte",
+      "checks": [
+        {
+          "name": "helper_couvre_tout",
+          "sql": "SELECT position('rgpd3b_adresses_restantes' IN pg_get_functiondef('public.anonymize_account_email_logs(uuid,text,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND has_function_privilege('service_role','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0264_rgpd3_emails_effaces.sql",
+      "description": "Lot RGPD3 du 24/12/2026 : l'effacement d'un compte anonymise aussi l'adresse email dans les journaux d'envoi, rattrapage des comptes deja effaces",
+      "checks": [
+        {
+          "name": "helper_prive",
+          "sql": "SELECT to_regprocedure('public.anonymize_account_email_logs(uuid,text,text)') IS NOT NULL AND NOT has_function_privilege('anon','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.anonymize_account_email_logs(uuid,text,text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "effacement_appelle_helper",
+          "sql": "SELECT position('anonymize_account_email_logs' IN pg_get_functiondef('public.anonymize_user_account(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "plus_aucune_adresse_de_compte_efface",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.email_send_log x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.recipient_email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AND NOT EXISTS (SELECT 1 FROM public.mass_email_sends x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.recipient_email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AND NOT EXISTS (SELECT 1 FROM public.email_unsubscribe_tokens x JOIN public.account_deletion_requests d ON lower(d.requester_email)=lower(x.email) JOIN public.profiles p ON p.id=d.user_id WHERE d.status='completed' AND p.account_status='deleted' AND p.email='deleted+'||d.user_id||'@guardiens.invalid') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0263_out5_reglages.sql",
+      "description": "Lot OUT5 du 24/12/2026 : réglages tracés, vitesse, messagerie, affinité et journal lus en base, fin des instantanés",
+      "checks": [
+        {
+          "name": "reglages_traces",
+          "sql": "SELECT position('out5_reglages' IN pg_get_functiondef('public.admin_set_setting(text,boolean,integer,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_set_setting(text,boolean,integer,text)','EXECUTE') AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='feature_flags' AND cmd <> 'SELECT') AND EXISTS (SELECT 1 FROM public.feature_flags WHERE key='member_reminders_active') AS ok"
+        },
+        {
+          "name": "lectures_reservees",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.message_openings(timestamptz)','EXECUTE') AND NOT has_function_privilege('anon','public.admin_speed_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_messaging_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_affinity_overview()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_journal(text,integer)','EXECUTE') AND has_function_privilege('authenticated','public.admin_journal(text,integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "vitesse_sans_instantanes",
+          "sql": "SELECT position('out5_vitesse' IN pg_get_functiondef('public.admin_site_health()'::regprocedure)) > 0 AND position('message_openings' IN pg_get_functiondef('public.admin_tools_summary()'::regprocedure)) > 0 AND position('out5_sans_instantanes' IN pg_get_functiondef('public.enqueue_seo_url(text)'::regprocedure)) > 0 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0262_out4_contenus.sql",
+      "description": "Lot OUT4 du 24/12/2026 : versions gardées, page Contenus, contrôle des textes juste, un seul rappel aux associations",
+      "checks": [
+        {
+          "name": "versions_gardees",
+          "sql": "SELECT (SELECT count(*) FROM pg_trigger WHERE tgname='out4_keep_version' AND NOT tgisinternal) = 6 AND NOT has_table_privilege('authenticated','public.content_versions','SELECT') AND NOT has_function_privilege('anon','public.admin_restore_content_version(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "page_contenus",
+          "sql": "SELECT position('out4_contenus' IN pg_get_functiondef('public.content_pages()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.content_pages()','EXECUTE') AND NOT has_function_privilege('anon','public.admin_contents_board()','EXECUTE') AND has_function_privilege('authenticated','public.admin_contents_board()','EXECUTE') AS ok"
+        },
+        {
+          "name": "alerte_juste",
+          "sql": "SELECT position('out4_alerte_juste' IN pg_get_functiondef('public.detect_content_defects(text)'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='out4_skip_moot') AND NOT EXISTS (SELECT 1 FROM public.v_detector_selftest WHERE verdict='FAIL') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0260_out3_emails.sql",
+      "description": "Lot OUT3 du 23/12/2026 : coupure d'une adresse sur trois retours en 30 jours, nouvel essai, adresse du profil qui suit le compte",
+      "checks": [
+        {
+          "name": "coupure_juste",
+          "sql": "SELECT position('out3_retours' IN pg_get_functiondef('public.email_bounce_streak(text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.email_bounce_streak(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.email_retry_now(uuid,text)','EXECUTE') AND NOT has_table_privilege('authenticated','public.email_retries','SELECT') AS ok"
+        },
+        {
+          "name": "membre_et_equipe",
+          "sql": "SELECT has_function_privilege('authenticated','public.my_email_status()','EXECUTE') AND NOT has_function_privilege('anon','public.my_email_status()','EXECUTE') AND NOT has_function_privilege('anon','public.retry_my_email()','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_emails_overview()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_retry_member_email(uuid)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "adresse_suit_le_compte",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='trg_sync_profile_email' AND tgenabled='O') AS ok"
+        },
+        {
+          "name": "essai_quotidien",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='retry-full-mailboxes' AND active) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0177_out3_emails.sql",
+      "description": "Copie de registre de 0260_out3_emails.sql (appliquee par l'agent Lovable le 24/12/2026, texte identique) : memes controles",
+      "checks": [
+        {
+          "name": "coupure_juste",
+          "sql": "SELECT position('out3_retours' IN pg_get_functiondef('public.email_bounce_streak(text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.email_bounce_streak(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.email_retry_now(uuid,text)','EXECUTE') AND NOT has_table_privilege('authenticated','public.email_retries','SELECT') AS ok"
+        },
+        {
+          "name": "membre_et_equipe",
+          "sql": "SELECT has_function_privilege('authenticated','public.my_email_status()','EXECUTE') AND NOT has_function_privilege('anon','public.my_email_status()','EXECUTE') AND NOT has_function_privilege('anon','public.retry_my_email()','EXECUTE') AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_emails_overview()'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_retry_member_email(uuid)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "adresse_suit_le_compte",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='trg_sync_profile_email' AND tgenabled='O') AS ok"
+        },
+        {
+          "name": "essai_quotidien",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='retry-full-mailboxes' AND active) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0269_cle14_bareme.sql",
+      "description": "Lot CLE14 du 26/12/2026 : une réponse tardive et un chantier publié rapportent des points",
+      "checks": [
+        {
+          "name": "bareme",
+          "sql": "SELECT (SELECT points FROM public.keys_actions WHERE code = 'reponse_tardive' AND active) = 2 AND (SELECT points FROM public.keys_actions WHERE code = 'chantier_publie' AND active) = 10 AND EXISTS (SELECT 1 FROM public.keys_quests WHERE code = 'lancer' AND 'chantier_publie' = ANY (completion_actions)) AS ok"
+        },
+        {
+          "name": "fonctions",
+          "sql": "SELECT position('cle14_bareme' IN pg_get_functiondef('public.keys_application_answered(uuid,uuid,uuid,timestamptz,timestamptz,text)'::regprocedure)) > 0 AND position('cle14_bareme' IN pg_get_functiondef('public.keys_on_mission()'::regprocedure)) > 0 AND position('cle14_bareme' IN pg_get_functiondef('public.keys_backfill(timestamptz,text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.keys_application_answered(uuid,uuid,uuid,timestamptz,timestamptz,text)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0270_tdb2_signaux_annonce.sql",
+      "description": "Lot TDB2 du 26/12/2026 : vues et candidatures d'une annonce en une lecture, pour le nouvel accueil",
+      "checks": [
+        {
+          "name": "fonction_et_droits",
+          "sql": "SELECT position('tdb2_signaux' IN pg_get_functiondef('public.home_sit_signals(uuid[])'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.home_sit_signals(uuid[])','EXECUTE') AND NOT has_function_privilege('anon','public.home_sit_signals(uuid[])','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0186_cle14_bareme.sql",
+      "description": "Copie de registre de 0269_cle14_bareme.sql (appliquee par l'agent Lovable le 26/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "bareme",
+          "sql": "SELECT (SELECT points FROM public.keys_actions WHERE code = 'reponse_tardive' AND active) = 2 AND (SELECT points FROM public.keys_actions WHERE code = 'chantier_publie' AND active) = 10 AND EXISTS (SELECT 1 FROM public.keys_quests WHERE code = 'lancer' AND 'chantier_publie' = ANY (completion_actions)) AS ok"
+        },
+        {
+          "name": "fonctions",
+          "sql": "SELECT position('cle14_bareme' IN pg_get_functiondef('public.keys_application_answered(uuid,uuid,uuid,timestamptz,timestamptz,text)'::regprocedure)) > 0 AND position('cle14_bareme' IN pg_get_functiondef('public.keys_on_mission()'::regprocedure)) > 0 AND position('cle14_bareme' IN pg_get_functiondef('public.keys_backfill(timestamptz,text)'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.keys_application_answered(uuid,uuid,uuid,timestamptz,timestamptz,text)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0187_tdb2_signaux_annonce.sql",
+      "description": "Copie de registre de 0270_tdb2_signaux_annonce.sql (appliquee par l'agent Lovable le 26/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "fonction_et_droits",
+          "sql": "SELECT position('tdb2_signaux' IN pg_get_functiondef('public.home_sit_signals(uuid[])'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.home_sit_signals(uuid[])','EXECUTE') AND NOT has_function_privilege('anon','public.home_sit_signals(uuid[])','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0271_art6_notes_internes.sql",
+      "description": "Lot ART6 du 26/12/2026 : les notes internes des articles se lisent par le serveur seulement",
+      "checks": [
+        {
+          "name": "droits_de_lecture",
+          "sql": "SELECT NOT has_column_privilege('anon','public.articles','admin_notes','SELECT') AND NOT has_column_privilege('authenticated','public.articles','admin_notes','SELECT') AND has_column_privilege('service_role','public.articles','admin_notes','SELECT') AND (SELECT bool_and(has_column_privilege(r.role,'public.articles',a.attname,'SELECT')) FROM pg_attribute a CROSS JOIN (VALUES ('anon'),('authenticated')) r(role) WHERE a.attrelid='public.articles'::regclass AND a.attnum>0 AND NOT a.attisdropped AND a.attname<>'admin_notes') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0188_art6_notes_internes.sql",
+      "description": "Copie de registre de 0271_art6_notes_internes.sql (appliquee par l'agent Lovable le 26/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "droits_de_lecture",
+          "sql": "SELECT NOT has_column_privilege('anon','public.articles','admin_notes','SELECT') AND NOT has_column_privilege('authenticated','public.articles','admin_notes','SELECT') AND has_column_privilege('service_role','public.articles','admin_notes','SELECT') AND (SELECT bool_and(has_column_privilege(r.role,'public.articles',a.attname,'SELECT')) FROM pg_attribute a CROSS JOIN (VALUES ('anon'),('authenticated')) r(role) WHERE a.attrelid='public.articles'::regclass AND a.attnum>0 AND NOT a.attisdropped AND a.attname<>'admin_notes') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0272_sec3_creation_statuts.sql",
+      "description": "Lot SEC3 du 26/12/2026 : une ligne créée par un membre part de son état de départ",
+      "checks": [
+        {
+          "name": "regles_et_gardes",
+          "sql": "SELECT (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND cmd LIKE 'INS%' AND ((tablename='applications' AND with_check LIKE '%pending%' AND with_check LIKE '%created_at%') OR (tablename='small_mission_responses' AND with_check LIKE '%pending%' AND with_check LIKE '%helpful_count%') OR (tablename='reviews' AND with_check LIKE '%en_attente%' AND with_check LIKE '%created_at%') OR (tablename='external_experiences' AND with_check LIKE '%pending%') OR (tablename='skills_library' AND with_check LIKE '%pending%'))) = 5 AND (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgenabled='O' AND tgname IN ('aa_mission_responses_member_guard','aa_reviews_member_date_guard')) = 2 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0189_sec3_creation_statuts.sql",
+      "description": "Copie de registre de 0272_sec3_creation_statuts.sql (appliquee par l'agent Lovable le 26/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "regles_et_gardes",
+          "sql": "SELECT (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND cmd LIKE 'INS%' AND ((tablename='applications' AND with_check LIKE '%pending%' AND with_check LIKE '%created_at%') OR (tablename='small_mission_responses' AND with_check LIKE '%pending%' AND with_check LIKE '%helpful_count%') OR (tablename='reviews' AND with_check LIKE '%en_attente%' AND with_check LIKE '%created_at%') OR (tablename='external_experiences' AND with_check LIKE '%pending%') OR (tablename='skills_library' AND with_check LIKE '%pending%'))) = 5 AND (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgenabled='O' AND tgname IN ('aa_mission_responses_member_guard','aa_reviews_member_date_guard')) = 2 AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0273_rgpd5_connexion.sql",
+      "description": "Lot RGPD5 : l'effacement d'un compte vide aussi le compte de connexion",
+      "checks": [
+        {
+          "name": "fonction_droits_purge",
+          "sql": "SELECT position('rgpd5_connexion' IN pg_get_functiondef('public.erase_account_leftovers(uuid)'::regprocedure)) > 0 AND position('rgpd5_connexion' IN pg_get_functiondef('public.purge_erasure_proofs(interval)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.erase_account_leftovers(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.erase_account_leftovers(uuid)','EXECUTE') AND has_function_privilege('service_role','public.erase_account_leftovers(uuid)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0190_rgpd5_connexion.sql",
+      "description": "Copie de registre de 0273_rgpd5_connexion.sql (appliquee par l'agent Lovable le 26/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "fonction_droits_purge",
+          "sql": "SELECT position('rgpd5_connexion' IN pg_get_functiondef('public.erase_account_leftovers(uuid)'::regprocedure)) > 0 AND position('rgpd5_connexion' IN pg_get_functiondef('public.purge_erasure_proofs(interval)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.erase_account_leftovers(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.erase_account_leftovers(uuid)','EXECUTE') AND has_function_privilege('service_role','public.erase_account_leftovers(uuid)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0274_avis2_deux_voix.sql",
+      "description": "Lot AVIS2 : les avis de l'accueil par garde, à deux voix",
+      "checks": [
+        {
+          "name": "liste_fermee_fonction_publique",
+          "sql": "SELECT position('avis2_deux_voix' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AND NOT has_table_privilege('authenticated','public.home_review_pairs','SELECT') AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.home_review_pairs'::regclass) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0191_avis2_deux_voix.sql",
+      "description": "Copie de registre de 0274_avis2_deux_voix.sql (appliquee par l'agent Lovable le 27/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "liste_fermee_fonction_publique",
+          "sql": "SELECT position('avis2_deux_voix' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AND NOT has_table_privilege('authenticated','public.home_review_pairs','SELECT') AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.home_review_pairs'::regclass) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0276_avis3_accord.sql",
+      "description": "Lot AVIS3 : prénoms des avis de l'accueil avec un accord noté",
+      "checks": [
+        {
+          "name": "noms_avec_accord",
+          "sql": "SELECT position('avis3_accord' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0192_avis3_accord.sql",
+      "description": "Copie de registre de 0276_avis3_accord.sql (appliquee par l'agent Lovable le 27/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "noms_avec_accord",
+          "sql": "SELECT position('avis3_accord' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AS ok"
+        }
+      ]
     }
   ]
 }

@@ -3,13 +3,14 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { useRecentPublishedSits } from "@/hooks/useRecentPublishedSits";
+import { useRecentPublishedSits, type RecentPublishedSit } from "@/hooks/useRecentPublishedSits";
 import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { haversineDistance } from "@/lib/geocode";
 import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 import type { HomeOrigin } from "@/components/landing/HomeProximitySearch";
 import RecentSitsItemListJsonLd from "@/components/seo/RecentSitsItemListJsonLd";
 import { homeListingPlace } from "@/lib/homeListingPlace";
+import { needWhenLabel } from "@/lib/needVisual";
 import { inferMissionCategory } from "@/lib/missionCategories";
 import { fetchUpcomingOutings } from "@/lib/outingsData";
 import { outingDateLabel } from "@/lib/outings";
@@ -51,6 +52,15 @@ interface HomeListing {
 }
 
 const MAX_LISTINGS = 6;
+
+/**
+ * Lot VIT5 (27/12/2026) : un coup de main qui dure montre sa période, comme sur sa fiche. Avec la
+ * seule date de début, un besoin en cours jusqu'au 22 janvier se lisait « 26 déc. », donc passé.
+ */
+export const homeNeedWhen = (date: string | null, endDate: string | null): string | null => {
+  if (endDate && endDate !== date) return needWhenLabel(date, endDate);
+  return date ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(calendarDate(date)) : null;
+};
 
 /** Une couleur par famille, lisible sur la photo (lot VIT1). */
 const KIND_BADGE: Record<HomeListing["kind"], string> = {
@@ -199,6 +209,29 @@ export const composeHomeListings = (
   return [...selectedGuards.slice(0, 2), ...extras, ...selectedGuards.slice(2), ...remaining];
 };
 
+/** Une garde publiée, dans la forme des cartes de la vitrine (accueil et page guide /house-sitting). */
+export const sitToHomeListing = (sit: RecentPublishedSit): HomeListing => ({
+  id: sit.id,
+  kind: "garde",
+  title: sit.title,
+  city: sit.city,
+  place: homeListingPlace({ city: sit.city, departementCode: sit.departement_code, country: sit.country }),
+  date: sit.start_date,
+  endDate: sit.end_date,
+  photo: sit.cover_photo_url,
+  photoCount: sit.photo_count ?? (sit.cover_photo_url ? 1 : 0),
+  createdAt: sit.created_at,
+  country: sit.country,
+  departementCode: sit.departement_code,
+  featured: sit.home_featured,
+  coverScore: sit.cover_score,
+  ownerId: sit.user_id,
+  href: `/annonces/${sit.slug || sit.id}`,
+  latitude: sit.owner?.latitude ?? null,
+  longitude: sit.owner?.longitude ?? null,
+  distance: null,
+});
+
 /** Carte affichée tant qu'aucune sortie n'est ouverte : elle invite à en proposer une. */
 const OUTING_INVITATION: HomeListing = {
   id: "invitation",
@@ -262,7 +295,7 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
     queryFn: async (): Promise<HomeListing[]> => {
       const { data } = await supabase
         .from("public_small_missions")
-        .select("id, slug, title, description, city, postal_code, date_needed, photos, latitude, longitude, created_at")
+        .select("id, slug, title, description, city, postal_code, date_needed, end_date, photos, latitude, longitude, created_at")
         .eq("status", "open")
         .eq("mission_type", "besoin")
         .order("created_at", { ascending: false })
@@ -275,7 +308,7 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
         city: mission.city,
         place: homeListingPlace({ city: mission.city, postalCode: mission.postal_code }),
         date: mission.date_needed,
-        endDate: null,
+        endDate: mission.end_date,
         photo: mission.photos?.[0] ?? null,
         photoCount: (mission.photos ?? []).filter(Boolean).length,
         createdAt: mission.created_at,
@@ -288,27 +321,7 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
   });
 
   const listings = useMemo(() => {
-    const guards: HomeListing[] = sits.map((sit) => ({
-      id: sit.id,
-      kind: "garde",
-      title: sit.title,
-      city: sit.city,
-      place: homeListingPlace({ city: sit.city, departementCode: sit.departement_code, country: sit.country }),
-      date: sit.start_date,
-      endDate: sit.end_date,
-      photo: sit.cover_photo_url,
-      photoCount: sit.photo_count ?? (sit.cover_photo_url ? 1 : 0),
-      createdAt: sit.created_at,
-      country: sit.country,
-      departementCode: sit.departement_code,
-      featured: sit.home_featured,
-      coverScore: sit.cover_score,
-      ownerId: sit.user_id,
-      href: `/annonces/${sit.slug || sit.id}`,
-      latitude: sit.owner?.latitude ?? null,
-      longitude: sit.owner?.longitude ?? null,
-      distance: null,
-    }));
+    const guards: HomeListing[] = sits.map(sitToHomeListing);
     const reference = origin ?? profileOrigin;
     const locatedGuards = guards.map((listing) => ({ ...listing, distance: distanceFrom(reference, listing.latitude, listing.longitude) }));
     const locatedNeeds = missions.map((listing) => ({ ...listing, distance: distanceFrom(reference, listing.latitude, listing.longitude) }));
@@ -319,10 +332,6 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
       : outingCard;
     return composeHomeListings(locatedGuards, locatedNeeds, origin, Date.now(), card);
   }, [isAuthenticated, missions, origin, outing, profileOrigin, sits]);
-
-  const formatDate = (date: string | null) => date
-    ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(calendarDate(date))
-    : null;
 
   if (sitsLoading || loadingMissions || outingLoading) {
     // Squelette à la même hauteur que la vitrine chargée (lot perf 16, 04/11/2026) :
@@ -361,10 +370,8 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
         {listings.length > 0 ? (
           <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3" data-testid="live-listings-list">
             {listings.map((listing) => {
-              const start = formatDate(listing.date);
-              const end = formatDate(listing.endDate);
               // Lot RGPD2 : une garde lue dans la vue publique se dit en période, jamais en dates exactes.
-              const when = listing.kind === "garde" ? publicSitPeriod(listing.date, listing.endDate) : start && end ? `${start} au ${end}` : start;
+              const when = listing.kind === "garde" ? publicSitPeriod(listing.date, listing.endDate) : homeNeedWhen(listing.date, listing.endDate);
               const meta = listing.dateLabel ?? [when, listing.distance !== null ? `${Math.round(listing.distance)} km` : null].filter(Boolean).join(" · ");
               const title = cleanListingTitle(listing.title) || LISTING_KIND_LABEL[listing.kind];
               const photo = listing.kind === "sortie" ? null : listing.photo;

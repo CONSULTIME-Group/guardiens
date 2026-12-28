@@ -20,12 +20,13 @@ export const LOOK_OWNER_EMPTY_TEXT = "Publiez vos dates : les gardiens à proxim
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import { useEffect, useState, useMemo, useCallback } from "react";
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { useAlmaCulturalFact } from "@/hooks/useAlmaCulturalFact";
 import { useAlmaUsageNudge } from "@/hooks/useAlmaUsageNudge";
 import { format, differenceInDays, isAfter, isBefore, isToday, parseISO, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
-import { unpublishReasonSentence } from "@/lib/unpublishReason";
+import { isTeamWithdrawn, unpublishReasonSentence } from "@/lib/unpublishReason";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -334,7 +335,7 @@ const Sits = () => {
         }
 
         const propertyIds = [...new Set(data?.map((a: any) => a.sit?.property_id).filter(Boolean) || [])];
-        let petsByProperty: Record<string, any[]> = {};
+        const petsByProperty: Record<string, any[]> = {};
         if (propertyIds.length > 0) {
           // Lot Y2 (P3-10) : pets n'est lisible que du gardien retenu, la vue
           // public_pets sert les annonces publiées (readVisiblePets).
@@ -347,7 +348,7 @@ const Sits = () => {
 
         // Owner affinity profiles (préférences propriétaires) pour permettre le calcul d'affinité sur les cards.
         const ownerIds = [...new Set(data?.map((a: any) => a.sit?.user_id).filter(Boolean) || [])] as string[];
-        let ownerAffinityById: Record<string, any> = {};
+        const ownerAffinityById: Record<string, any> = {};
         if (ownerIds.length > 0) {
           const { data: ownerProfiles } = await supabase
             .from("public_owner_profiles")
@@ -755,7 +756,7 @@ const Sits = () => {
       base = sitterSits.filter((s) => sitterTabOf(s) === activeTab);
     }
     const q = searchQuery.trim().toLowerCase();
-    let searched = q
+    const searched = q
       ? base.filter((s) => {
           const fields = [
             s.title, s.city, s.ownerCity,
@@ -1320,8 +1321,9 @@ const Sits = () => {
           <RemoveSitDialog
             open
             onOpenChange={(o) => { if (!o) setDeleteConfirm(null); }}
-            sit={{ id: toRemove.id, title: toRemove.title ?? null, status: toRemove.status }}
+            sit={{ id: toRemove.id, title: toRemove.title ?? null, status: toRemove.status, start_date: toRemove.start_date, end_date: toRemove.end_date }}
             ownerId={user.id}
+            onConfirmed={() => { setDeleteConfirm(null); loadSits(); }}
             onRemoved={() => { setDeleteConfirm(null); loadSits(); }}
             onCancelGarde={() => navigate(`/sits/${toRemove.id}`)}
           />
@@ -1374,12 +1376,7 @@ const Sits = () => {
                   if (error) throw error;
 
                   if (withdrawApp.conversationId) {
-                    await supabase.from("messages").insert({
-                      conversation_id: withdrawApp.conversationId,
-                      sender_id: user.id,
-                      content: "Le gardien a retiré sa candidature.",
-                      is_system: true,
-                    });
+                    await postSitEvent(withdrawApp.conversationId, "application_withdrawn");
                   }
                   toast({ title: "Candidature retirée" });
                   setWithdrawApp(null);
@@ -1582,6 +1579,10 @@ const SitCard = ({
                 <p className="text-xs text-muted-foreground mt-1">
                   {(() => {
                     const when = format(parseISO(sit.unpublished_at), "d MMMM", { locale: fr });
+                    if (isTeamWithdrawn(sit.last_unpublished_reason)) {
+                      const n = sit.pendingApplicationCount ?? 0;
+                      return `En pause depuis le ${when}${n > 1 ? `, ${n} candidatures vous attendent` : n === 1 ? ", une candidature vous attend" : ""}.`;
+                    }
                     const why = unpublishReasonSentence(sit.last_unpublished_reason);
                     return why ? `Dépubliée le ${when}, ${why}.` : `Dépubliée le ${when}.`;
                   })()}
@@ -1901,7 +1902,7 @@ const QuickActions = ({
     return (
       <>
         <button onClick={onRepublish} className={cn(btnClass, "bg-primary/10 text-primary hover:bg-primary/20")}>
-          <RefreshCw className="h-3.5 w-3.5" /> Republier
+          <RefreshCw className="h-3.5 w-3.5" /> {effectiveStatus === "unpublished" && isTeamWithdrawn(sit.last_unpublished_reason) ? "Remettre en ligne" : "Republier"}
         </button>
       </>
     );

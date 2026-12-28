@@ -45,6 +45,10 @@ const staticPages = STATIC_ROUTES.filter((r) => r.indexable);
 // CityPage (CITIES) ou exister en seo_city_pages, sinon elle part en 404.
 const cityLandingPages = readStaticCitySlugs(fs.readFileSync(path.resolve(__dirname, "../src/data/cities.ts"), "utf-8"));
 
+// Lot SIT1 : date du dernier changement visible des pages dont le texte vit
+// dans le code (gabarit des pages villes, page guide).
+const contentDates = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../src/data/pageContentDates.json"), "utf-8"));
+
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://erhccyqevdyevpyctsjj.supabase.co";
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVyaGNjeXFldmR5ZXZweWN0c2pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0MjMzMzQsImV4cCI6MjA4OTk5OTMzNH0.ltBQtcouoqd5tuv_wQXb92x5Q5YYa9mkEQvZUx0wLTY";
 
@@ -94,7 +98,7 @@ async function main() {
   const collections = await collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWithCount, cache, today });
   const { associations, entraideCities } = collections;
 
-  const routeConfig = { version: 1, siteUrl: SITE_URL, staticPages, cityLandingPages };
+  const routeConfig = { version: 1, siteUrl: SITE_URL, staticPages, cityLandingPages, contentDates };
   const { xml, entries, locs } = createSitemapDocument(routeConfig, collections, today);
 
   // llms.txt : compteurs calculés depuis le sitemap, préparés AVANT toute écriture.

@@ -41,8 +41,6 @@ describe("ABOUT1, page À propos", () => {
     const src = readFileSync(SRC, "utf8");
     expect(src).toContain('id="affinite"');
     expect(prose()).toContain("Nos gardes nous ont appris l'essentiel");
-    const card = readFileSync("src/components/landing/AffinityDemoCard.tsx", "utf8");
-    expect(card).toContain('to="/a-propos#affinite"');
   });
 
   it("la phrase du seuil ne double pas « de » (criteriaPhrase porte déjà « de »)", () => {

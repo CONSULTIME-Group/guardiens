@@ -13,7 +13,8 @@
  * Drapeau keys_enabled fermé : la page renvoie au tableau de bord, sauf pour un
  * compte admin (recette).
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Navigate, useSearchParams } from "@/lib/router-compat";
 import { ChevronDown } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -33,7 +34,6 @@ import {
   cardImage,
   groupStamps,
   stampImage,
-  stampRegionLabel,
   menagerieProfileLine,
   ownerPendantLine,
   recordLines,
@@ -316,9 +316,12 @@ export function StampsSection({ stamps }: { stamps: RewardStamp[] }) {
  */
 export const REWARDS_FOLD_TITLES = { collection: "Votre collection", grades: "Les six grades" } as const;
 
-export function RewardsFold({ id, title, sub, open, onToggle, children }: { id: string; title: string; sub: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+/** Lot CLE16 : le bloc replié qui contient la cible de chaque lien de la page. */
+export const REWARDS_FOLD_OF: Readonly<Record<string, "collection" | "grades">> = { "#album": "collection", "#cartes": "collection", "#trousseau": "grades" };
+
+export function RewardsFold({ id, anchor, title, sub, open, onToggle, children }: { id: string; anchor?: string; title: string; sub: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col" data-testid={`rewards-fold-${id}`}>
+    <section id={anchor} className="scroll-mt-24 flex flex-col" data-testid={`rewards-fold-${id}`}>
       <button
         type="button"
         aria-expanded={open}
@@ -343,9 +346,19 @@ export default function Recompenses() {
   const { grade } = useMyGrade();
   const seenOnce = useRef(false);
   const [params] = useSearchParams();
-  const lookPhone = useIsMobile() && isLookOn() && params.get("visite") !== "1";
+  // Lot CLE16 : la page reste dépliée dès que la visite d'Alma a commencé. L'adresse perd ?visite=1
+  // en route : lue seule, elle repliait la page sous la visite (étapes 5 à 7 sans leur bloc).
+  const [toured, setToured] = useState(false);
+  const onTourStart = useCallback(() => setToured(true), []);
+  const lookPhone = useIsMobile() && isLookOn() && !toured && params.get("visite") !== "1";
   const [folds, setFolds] = useState<{ collection: boolean; grades: boolean }>({ collection: false, grades: false });
   const toggleFold = (k: "collection" | "grades") => setFolds((f) => ({ ...f, [k]: !f[k] }));
+  // Un lien de la page ouvre d'abord le bloc replié qu'il vise : le navigateur y descend ensuite tout seul.
+  const openTarget = (e: React.MouseEvent) => {
+    const hash = (e.target as Element).closest?.('a[href^="#"]')?.getAttribute("href") ?? "";
+    const fold = REWARDS_FOLD_OF[hash];
+    if (lookPhone && fold && !folds[fold]) flushSync(() => setFolds((f) => ({ ...f, [fold]: true })));
+  };
 
   useEffect(() => {
     if (!rewards || seenOnce.current) return;
@@ -360,7 +373,7 @@ export default function Recompenses() {
   const hasMenagerie = !!menagerie && (!!menagerie.sitter || (menagerie.owner?.pets?.length ?? 0) > 0);
 
   return (
-    <div className="relative" data-testid="rewards-page">
+    <div className="relative" data-testid="rewards-page" onClickCapture={openTarget}>
       <div className="mx-auto flex max-w-[1060px] flex-col gap-9 px-4 pb-14 pt-6 sm:px-6 lg:gap-[46px] lg:px-8 lg:pt-10">
         <PageMeta title={CARNET_LABEL} description="Votre centre de récompenses Guardiens : votre grade, votre ménagerie, votre carte de France, vos cartes et ce qui rapporte des points." noindex nofollow />
         <RewardsHeader />
@@ -371,7 +384,7 @@ export default function Recompenses() {
 
         {lookPhone ? (
           <div className="flex flex-col" data-testid="rewards-look-folds">
-            <RewardsFold id="collection" title={REWARDS_FOLD_TITLES.collection} sub={profileLine || ALBUM_SUB} open={folds.collection} onToggle={() => toggleFold("collection")}>
+            <RewardsFold id="collection" anchor="album" title={REWARDS_FOLD_TITLES.collection} sub={profileLine || ALBUM_SUB} open={folds.collection} onToggle={() => toggleFold("collection")}>
               <div data-tour="collection" className="grid gap-4">
                 {hasMenagerie && menagerie && <MenagerieSection m={menagerie} />}
                 {rewards && <StampsSection stamps={rewards.stamps} />}
@@ -405,7 +418,7 @@ export default function Recompenses() {
         )}
       </div>
       {/* Lot LANC1 : visite guidée d'Alma (?visite=1 ou « Revoir la visite »). */}
-      <KeysTour level={grade?.level ?? 1} ready={!loading && !!grade && !!rewards} />
+      <KeysTour level={grade?.level ?? 1} ready={!loading && !!grade && !!rewards} onStart={onTourStart} />
     </div>
   );
 }

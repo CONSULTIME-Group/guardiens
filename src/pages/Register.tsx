@@ -1,3 +1,8 @@
+import preparedKeys from "@/assets/aquarelles/histoire-cles-360.webp";
+import preparedHelp from "@/assets/aquarelles/univers-entraide-320.webp";
+import preparedOuting from "@/assets/missions/spot-jeux-480.webp";
+import { readPreparedTarget } from "@/lib/visitorPrep";
+import { storedHomeVariant } from "@/lib/homeVariant";
 import { useState, useEffect, useMemo, useRef } from "react";
 import Head from "@/components/seo/Head";
 import { useNavigate, Link, useSearchParams } from "@/lib/router-compat";
@@ -39,6 +44,7 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 const ArrivalC1 = lazy(() => import("@/components/arrival/RegisterArrivalParts").then((m) => ({ default: m.ArrivalC1 })));
 const ArrivalC2Header = lazy(() => import("@/components/arrival/RegisterArrivalParts").then((m) => ({ default: m.ArrivalC2Header })));
 const ArrivalC3 = lazy(() => import("@/components/arrival/RegisterArrivalParts").then((m) => ({ default: m.ArrivalC3 })));
+const PREPARED_IMG = { maison: preparedKeys, aide: preparedHelp, sortie: preparedOuting } as const;
 const trackArrival = (kind: "viewed" | "completed", step: "C1" | "C2") =>
   void trackEvent(kind === "viewed" ? "arrival_step_viewed" : "arrival_step_completed", { source: "arrival", metadata: { step } });
 import {
@@ -136,7 +142,9 @@ const Register = () => {
   // entraide (rôle polyvalent). Un ?role= ou ?as=pro explicite gagne
   // toujours. On n'écrase jamais un choix utilisateur.
   const detectedIntent = detectSignupIntent(redirectTarget, presetRoleRaw);
-  const intentBannerKey = signupIntentBannerKey(detectedIntent, redirectTarget);
+  // Lot ALM11 : ce qu'Alma a préparé avant l'inscription, rappelé à la place du bandeau ordinaire.
+  const prepared = readPreparedTarget(redirectTarget);
+  const intentBannerKey = prepared ? null : signupIntentBannerKey(detectedIntent, redirectTarget);
 
   // Rôle initial : preset explicite > intention déduite > null.
   const initialRole: Role | null = presetRole ?? (roleForSignupIntent(detectedIntent) as Role | null);
@@ -337,7 +345,7 @@ const Register = () => {
  try {
  trackEventWithUserId(newUserId, "signup_completed", {
  source: "/inscription",
- metadata: { role: selectedRole, user_id: newUserId, auto_confirmed: true, channel: deriveSignupChannel(getSignupSource()) },
+ metadata: { role: selectedRole, user_id: newUserId, auto_confirmed: true, home_variant: storedHomeVariant(), prepared: prepared?.kind ?? null, channel: deriveSignupChannel(getSignupSource()) },
  });
  } catch {}
  navigate(postAuthTarget);
@@ -352,7 +360,7 @@ const Register = () => {
    localStorage.setItem(`signup_completed_tracked_${newUserId}`, "1");
    trackEventWithUserId(newUserId, "signup_completed", {
     source: "/inscription",
-    metadata: { role: selectedRole, user_id: newUserId, auto_confirmed: false, via: "signup", channel: deriveSignupChannel(getSignupSource()) },
+    metadata: { role: selectedRole, user_id: newUserId, auto_confirmed: false, via: "signup", home_variant: storedHomeVariant(), prepared: prepared?.kind ?? null, channel: deriveSignupChannel(getSignupSource()) },
    });
   }
  } catch {}
@@ -779,6 +787,15 @@ const Register = () => {
     recap={entraideIntent ? entraideRecapKey(wishBoxes) : selectedRole === "owner" ? "arrival.c1.owner_title" : selectedRole === "sitter" ? "arrival.c1.sitter_title" : selectedRole === "both" ? "arrival.c2.both_recap" : (roles.find((r) => r.value === selectedRole)?.label ?? "")}
     onModify={() => setStep(1)}
    /></Suspense>
+  )}
+  {prepared && (
+   <div data-testid="signup-prepared" className="flex items-center gap-3 border-y border-border py-3">
+    <img src={PREPARED_IMG[prepared.kind]} alt="" width={72} height={64} className="h-16 w-[72px] shrink-0 object-contain" />
+    <div className="min-w-0">
+     <p className="break-words text-[17px] font-semibold leading-snug text-foreground">{prepared.title}</p>
+     <p className="mt-0.5 text-[15px] text-muted-foreground">Vous la retrouvez juste après, prête à relire.</p>
+    </div>
+   </div>
   )}
   {intentBannerKey && signupIntentMatchesRole(detectedIntent, selectedRole, entraideIntent) && (
    <div className="rounded-lg border border-terra-border/60 bg-terra-soft/60 px-4 py-3 text-sm text-foreground">

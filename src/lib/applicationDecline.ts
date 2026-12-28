@@ -5,6 +5,8 @@
  * (/candidatures/:id) : statut rejected, message système puis mot du
  * propriétaire dans la conversation si elle existe, email application-declined.
  */
+import { saveOrWarn, saveQuietly } from "@/lib/checkedWrite";
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { sendTransactionalEmail } from "@/lib/sendTransactionalEmail";
 import { startConversation } from "@/lib/conversation";
@@ -19,7 +21,6 @@ export const KIND_DECLINE_MESSAGES: readonly string[] = [
 ];
 
 export const DECLINE_MESSAGE_MAX = 300;
-export const DECLINE_SYSTEM_MESSAGE = "Votre candidature a été déclinée pour cette garde.";
 
 export interface DeclineTarget {
   applicationId: string;
@@ -60,21 +61,16 @@ export async function declineApplication(t: DeclineTarget): Promise<boolean> {
     conv = conversationId ? { id: conversationId } : null;
   }
   if (conv) {
-    await supabase.from("messages").insert({
-      conversation_id: conv.id,
-      sender_id: t.ownerId,
-      content: DECLINE_SYSTEM_MESSAGE,
-      is_system: true,
-    });
+    await postSitEvent(conv.id, "application_declined");
     if (word) {
-      await supabase.from("messages").insert({
+      await saveOrWarn(supabase.from("messages").insert({
         conversation_id: conv.id,
         sender_id: t.ownerId,
         content: word,
         is_system: false,
-      });
+      }), "mot-de-refus", "Refus enregistré, votre mot n'est pas parti. Vous pouvez l'écrire dans la messagerie.");
     }
-    await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conv.id);
+    await saveQuietly(supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conv.id), "conversation-date");
   }
 
   invalidateMyApplications(t.ownerId);

@@ -54,8 +54,8 @@ describe("Lot A8, sécurité du formulaire", () => {
   it("carte activation retirée du tableau de bord", () => {
     // Lot ADM14 : l'ancienne file (SignalsSection) est retirée ; la vue d'ensemble ne monte pas la carte.
     expect(read("src/pages/admin/_components/dashboard/PilotageBlocks.tsx")).not.toContain("<OwnerActivationCampaignCard");
-    // Lot ADM2 : la phrase de renvoi vers Envois groupés quitte la file ; l'entrée reste au menu.
-    expect(read("src/components/admin/AdminSidebar.tsx")).toContain('"/admin/envois-groupes"');
+    // Lot ADM2 : la phrase de renvoi vers Envois groupés quitte la file ; l'entrée reste dans la page Outils (lot OUT1).
+    expect(read("src/lib/admin/toolsCatalog.ts")).toContain('"/admin/envois-groupes"');
   });
   it("digests : confirmation avant envoi, 8 h", () => {
     expect(read("src/pages/admin/_components/SitterDigestTab.tsx")).toContain("DigestSendConfirm");

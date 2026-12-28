@@ -26,6 +26,13 @@ export const ALMA_PAGE_LABELS: Record<string, string> = {
   "/settings?section=spaces": "Mes espaces",
   "/settings?section=alerts": "Alertes annonces",
   "/settings?section=notifications": "Notifications email",
+  // Lot ALM3 : rubriques des Paramètres et récompenses, citées par les fiches.
+  "/settings?section=privacy": "Confidentialité",
+  "/settings?section=security": "Sécurité et identité",
+  "/settings?section=installation": "Installer Guardiens",
+  "/settings?section=alma": "Alma",
+  "/recompenses": "Centre de récompenses",
+  "/grades": "Les grades",
   "/profile?section=savoir-faire": "Mes savoir-faire",
   "/alma": "Mon parcours avec Alma",
   "/petites-missions/creer": "Demander un coup de main",

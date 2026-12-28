@@ -7,8 +7,6 @@
  */
 import { Link } from "@/lib/router-compat";
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
-import { format } from "date-fns";
-import { fr } from "date-fns/locale";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import { SectionHeader } from "../sitter/SitterMatchSection";
 import type { SitRow } from "./types";

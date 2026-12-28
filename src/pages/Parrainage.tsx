@@ -1,3 +1,4 @@
+import { saveQuietly } from "@/lib/checkedWrite";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,7 +43,7 @@ const ParrainagePage = () => {
       let c = (prof?.referral_code as string | null) ?? null;
       if (!c) {
         c = safeUUID().replace(/-/g, "").slice(0, 8);
-        await supabase.from("profiles").update({ referral_code: c }).eq("id", user.id);
+        await saveQuietly(supabase.from("profiles").update({ referral_code: c }).eq("id", user.id), "code-parrainage");
       }
       if (cancelled) return;
       setCode(c);

@@ -1177,6 +1177,46 @@ export type Database = {
           },
         ]
       }
+      alma_answer_reviews: {
+        Row: {
+          admin_id: string | null
+          conversation_id: string
+          correction_id: string | null
+          reviewed_at: string
+          verdict: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          conversation_id: string
+          correction_id?: string | null
+          reviewed_at?: string
+          verdict: string
+        }
+        Update: {
+          admin_id?: string | null
+          conversation_id?: string
+          correction_id?: string | null
+          reviewed_at?: string
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alma_answer_reviews_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: true
+            referencedRelation: "alma_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alma_answer_reviews_correction_id_fkey"
+            columns: ["correction_id"]
+            isOneToOne: false
+            referencedRelation: "alma_corrections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alma_conversations: {
         Row: {
           active_role: string
@@ -1232,6 +1272,43 @@ export type Database = {
           sources_count?: number | null
           surface?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      alma_corrections: {
+        Row: {
+          active: boolean
+          answer: string
+          created_at: string
+          created_by: string | null
+          id: string
+          path: string | null
+          question: string
+          triggers: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          answer: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          path?: string | null
+          question: string
+          triggers: string[]
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          answer?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          path?: string | null
+          question?: string
+          triggers?: string[]
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1682,6 +1759,7 @@ export type Database = {
           consent_email_sent_to: string | null
           consent_granted_at: string | null
           consent_note: string | null
+          consent_reminded_at: string | null
           consent_requested_at: string | null
           consent_status: string
           contact_email: string | null
@@ -1727,6 +1805,7 @@ export type Database = {
           consent_email_sent_to?: string | null
           consent_granted_at?: string | null
           consent_note?: string | null
+          consent_reminded_at?: string | null
           consent_requested_at?: string | null
           consent_status?: string
           contact_email?: string | null
@@ -1771,6 +1850,7 @@ export type Database = {
           consent_email_sent_to?: string | null
           consent_granted_at?: string | null
           consent_note?: string | null
+          consent_reminded_at?: string | null
           consent_requested_at?: string | null
           consent_status?: string
           contact_email?: string | null
@@ -3178,6 +3258,34 @@ export type Database = {
         }
         Relationships: []
       }
+      content_quality_accepted: {
+        Row: {
+          accepted_at: string
+          accepted_by: string | null
+          excerpt: string
+          rule_code: string
+          slug: string
+          source_table: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          accepted_by?: string | null
+          excerpt: string
+          rule_code: string
+          slug: string
+          source_table: string
+        }
+        Update: {
+          accepted_at?: string
+          accepted_by?: string | null
+          excerpt?: string
+          rule_code?: string
+          slug?: string
+          source_table?: string
+        }
+        Relationships: []
+      }
       content_quality_alerts: {
         Row: {
           article_id: string
@@ -3208,6 +3316,37 @@ export type Database = {
           resolved_at?: string | null
           rule_code?: string
           slug?: string
+          source_table?: string
+        }
+        Relationships: []
+      }
+      content_versions: {
+        Row: {
+          id: string
+          reason: string
+          row_id: string
+          saved_at: string
+          saved_by: string | null
+          snapshot: NonNullable<Json>
+          source_table: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          reason?: string
+          row_id: string
+          saved_at?: string
+          saved_by?: string | null
+          snapshot: NonNullable<Json>
+          source_table: string
+        }
+        Update: {
+          id?: string
+          reason?: string
+          row_id?: string
+          saved_at?: string
+          saved_by?: string | null
+          snapshot?: NonNullable<Json>
           source_table?: string
         }
         Relationships: []
@@ -3533,6 +3672,91 @@ export type Database = {
           seen_count?: number
         }
         Relationships: []
+      }
+      draft_reminder_replies: {
+        Row: {
+          answer: string
+          answered_at: string
+          return_on: string | null
+          sit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          answered_at?: string
+          return_on?: string | null
+          sit_id: string
+        }
+        Update: {
+          answer?: string
+          answered_at?: string
+          return_on?: string | null
+          sit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "draft_reminder_replies_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: true
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draft_reminder_replies_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: true
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draft_reminder_replies_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: true
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      draft_reply_tokens: {
+        Row: {
+          created_at: string
+          sit_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          sit_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          sit_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "draft_reply_tokens_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_closed_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draft_reply_tokens_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "public_open_sits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "draft_reply_tokens_sit_id_fkey"
+            columns: ["sit_id"]
+            isOneToOne: false
+            referencedRelation: "sits"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       email_campaign_events: {
         Row: {
@@ -3910,6 +4134,64 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      email_retries: {
+        Row: {
+          created_at: string
+          id: string
+          source: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          source: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_retries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
       }
       email_send_log: {
         Row: {
@@ -4824,6 +5106,90 @@ export type Database = {
           },
         ]
       }
+      home_review_pairs: {
+        Row: {
+          consent_note: string | null
+          consent_on: string | null
+          created_at: string
+          named_owner_excerpt: string | null
+          named_place: string | null
+          named_sitter_excerpt: string | null
+          named_title: string | null
+          owner_excerpt: string
+          owner_label: string
+          owner_review_id: string
+          place: string
+          position: number
+          sitter_excerpt: string
+          sitter_label: string
+          sitter_review_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent_note?: string | null
+          consent_on?: string | null
+          created_at?: string
+          named_owner_excerpt?: string | null
+          named_place?: string | null
+          named_sitter_excerpt?: string | null
+          named_title?: string | null
+          owner_excerpt: string
+          owner_label: string
+          owner_review_id: string
+          place: string
+          position?: number
+          sitter_excerpt: string
+          sitter_label: string
+          sitter_review_id: string
+        }
+        Update: {
+          consent_note?: string | null
+          consent_on?: string | null
+          created_at?: string
+          named_owner_excerpt?: string | null
+          named_place?: string | null
+          named_sitter_excerpt?: string | null
+          named_title?: string | null
+          owner_excerpt?: string
+          owner_label?: string
+          owner_review_id?: string
+          place?: string
+          position?: number
+          sitter_excerpt?: string
+          sitter_label?: string
+          sitter_review_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "home_review_pairs_owner_review_id_fkey"
+            columns: ["owner_review_id"]
+            isOneToOne: true
+            referencedRelation: "avis_publics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_review_pairs_owner_review_id_fkey"
+            columns: ["owner_review_id"]
+            isOneToOne: true
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_review_pairs_sitter_review_id_fkey"
+            columns: ["sitter_review_id"]
+            isOneToOne: true
+            referencedRelation: "avis_publics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_review_pairs_sitter_review_id_fkey"
+            columns: ["sitter_review_id"]
+            isOneToOne: true
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       house_guides: {
         Row: {
           access_codes: string | null
@@ -5001,9 +5367,105 @@ export type Database = {
         }
         Relationships: []
       }
+      identity_checks: {
+        Row: {
+          checked_at: string
+          declared_first: string | null
+          declared_last: string | null
+          document_country: string | null
+          document_type: string | null
+          expires_on: string | null
+          has_watermark: boolean | null
+          is_complete: boolean | null
+          is_sharp: boolean | null
+          notes: string[]
+          read_at: string | null
+          read_first: string | null
+          read_last: string | null
+          read_usage: string | null
+          reasons: string[]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          declared_first?: string | null
+          declared_last?: string | null
+          document_country?: string | null
+          document_type?: string | null
+          expires_on?: string | null
+          has_watermark?: boolean | null
+          is_complete?: boolean | null
+          is_sharp?: boolean | null
+          notes?: string[]
+          read_at?: string | null
+          read_first?: string | null
+          read_last?: string | null
+          read_usage?: string | null
+          reasons?: string[]
+          user_id: string
+        }
+        Update: {
+          checked_at?: string
+          declared_first?: string | null
+          declared_last?: string | null
+          document_country?: string | null
+          document_type?: string | null
+          expires_on?: string | null
+          has_watermark?: boolean | null
+          is_complete?: boolean | null
+          is_sharp?: boolean | null
+          notes?: string[]
+          read_at?: string | null
+          read_first?: string | null
+          read_last?: string | null
+          read_usage?: string | null
+          reasons?: string[]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "identity_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       identity_verification_logs: {
         Row: {
+          channel: string | null
           created_at: string
+          decided_by: string | null
           document_type: string | null
           id: string
           rejection_reason: string | null
@@ -5012,7 +5474,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          channel?: string | null
           created_at?: string
+          decided_by?: string | null
           document_type?: string | null
           id?: string
           rejection_reason?: string | null
@@ -5020,7 +5484,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          channel?: string | null
           created_at?: string
+          decided_by?: string | null
           document_type?: string | null
           id?: string
           rejection_reason?: string | null
@@ -10205,6 +10671,37 @@ export type Database = {
           },
         ]
       }
+      site_visits: {
+        Row: {
+          campaign: string | null
+          channel: string
+          landing_path: string
+          member: boolean
+          referrer: string | null
+          started_at: string
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign?: string | null
+          channel: string
+          landing_path?: string
+          member?: boolean
+          referrer?: string | null
+          started_at: string
+          visit_id: string
+        }
+        Update: {
+          campaign?: string | null
+          channel?: string
+          landing_path?: string
+          member?: boolean
+          referrer?: string | null
+          started_at?: string
+          visit_id?: string
+        }
+        Relationships: []
+      }
       sits: {
         Row: {
           absence_reason: string | null
@@ -11351,6 +11848,25 @@ export type Database = {
           id?: string
           metadata?: Json | null
           reason?: string
+        }
+        Relationships: []
+      }
+      traffic_source_pauses: {
+        Row: {
+          admin_id: string | null
+          channel: string
+          paused_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id?: string | null
+          channel: string
+          paused_at?: string
+        }
+        Update: {
+          admin_id?: string | null
+          channel?: string
+          paused_at?: string
         }
         Relationships: []
       }
@@ -13769,6 +14285,11 @@ export type Database = {
           step: string
         }[]
       }
+      admin_accept_content_alert: { Args: { p_id: number }; Returns: undefined }
+      admin_affinity_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_alert_enqueue: {
         Args: {
           p_action: string
@@ -13789,6 +14310,7 @@ export type Database = {
           register: string
         }[]
       }
+      admin_alma_board: { Args: { p_days?: number }; Returns: Json }
       admin_alma_matching_diagnosis: {
         Args: {
           p_context?: Json
@@ -13840,6 +14362,12 @@ export type Database = {
         Returns: Json
       }
       admin_contact_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_content_list: { Args: { p_kind?: string }; Returns: Json }
+      admin_content_versions: {
+        Args: { p_id: string; p_table: string }
+        Returns: Json
+      }
+      admin_contents_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_conversation_hidden_messages: {
         Args: { p_conversation_id: string }
         Returns: {
@@ -13908,6 +14436,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      admin_emails_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_error_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_gesture_return_at: {
         Args: { p_at: string; p_start: string }
@@ -14135,6 +14664,10 @@ export type Database = {
       }
       admin_get_user_email: { Args: { p_user_id: string }; Returns: string }
       admin_human_queues: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_journal: {
+        Args: { p_limit?: number; p_search?: string }
+        Returns: Json
+      }
       admin_landing_outcomes: {
         Args: { p_channel: string; p_from: string; p_to: string }
         Returns: Json
@@ -14219,6 +14752,7 @@ export type Database = {
         Returns: number
       }
       admin_member_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_member_checks: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_member_cities: { Args: { p_q: string }; Returns: string[] }
       admin_member_facts: {
         Args: { p_ids: string[] }
@@ -14232,6 +14766,10 @@ export type Database = {
       admin_member_survey_results: { Args: { p_survey: string }; Returns: Json }
       admin_menu_badges: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_message_stats: { Args: { _since?: string }; Returns: Json }
+      admin_messaging_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_missions_follow: {
         Args: { p_mission_ids: string[] }
         Returns: {
@@ -14259,6 +14797,8 @@ export type Database = {
           waiting_names: string[]
         }[]
       }
+      admin_mutual_aid_board: { Args: { p_days?: number }; Returns: Json }
+      admin_open_reports: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_outing_cities: {
         Args: { p_limit?: number }
         Returns: {
@@ -14272,6 +14812,10 @@ export type Database = {
         Returns: Json
       }
       admin_outings_overview: { Args: { p_limit?: number }; Returns: Json }
+      admin_pause_traffic_source: {
+        Args: { p_channel: string; p_paused?: boolean }
+        Returns: undefined
+      }
       admin_projet_kpis: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_reject_competence_label: {
         Args: { p_label: string }
@@ -14281,6 +14825,34 @@ export type Database = {
         Args: { _mission_id: string }
         Returns: undefined
       }
+      admin_replace_competence_label: {
+        Args: { p_from: string; p_to: string }
+        Returns: number
+      }
+      admin_restore_content_version: {
+        Args: { p_version: string }
+        Returns: undefined
+      }
+      admin_retry_member_email: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      admin_review_alma_answer: {
+        Args: { p_conversation: string; p_verdict: string }
+        Returns: undefined
+      }
+      admin_save_alma_correction: {
+        Args: {
+          p_active: boolean
+          p_answer: string
+          p_conversation?: string
+          p_id: string
+          p_path: string
+          p_question: string
+          p_triggers: string[]
+        }
+        Returns: string
+      }
       admin_send_message_to_user: {
         Args: { p_content: string; p_target_user_id: string }
         Returns: string
@@ -14288,6 +14860,15 @@ export type Database = {
       admin_set_home_featured: {
         Args: { p_on: boolean; p_sit: string }
         Returns: boolean
+      }
+      admin_set_setting: {
+        Args: {
+          p_enabled?: boolean
+          p_key: string
+          p_note?: string
+          p_value?: number
+        }
+        Returns: undefined
       }
       admin_signal_is_expected_noise: {
         Args: { p_metadata: Json; p_type: string }
@@ -14329,11 +14910,14 @@ export type Database = {
         Args: { p_days: number; p_ids: string[] }
         Returns: number
       }
+      admin_speed_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_survey_rows: { Args: { p_survey: string }; Returns: Json }
+      admin_tools_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_top_message_users: {
         Args: { _limit?: number; _since?: string }
         Returns: Json
       }
+      admin_traffic_board: { Args: { p_days?: number }; Returns: Json }
       admin_update_skill_status: {
         Args: { p_new_label?: string; p_new_status: string; p_skill_id: string }
         Returns: number
@@ -14358,6 +14942,10 @@ export type Database = {
         Returns: Json
       }
       alma_weekly_summary: { Args: { p_since?: string }; Returns: Json }
+      anonymize_account_email_logs: {
+        Args: { _new_email: string; _old_email: string; _user_id: string }
+        Returns: undefined
+      }
       anonymize_user_account: {
         Args: { _new_email: string; _user_id: string }
         Returns: Json
@@ -14520,6 +15108,37 @@ export type Database = {
       consume_mission_action_token: { Args: { p_token: string }; Returns: Json }
       consume_mission_choose_token: { Args: { p_token: string }; Returns: Json }
       contact_message_fingerprint: { Args: { p_text: string }; Returns: string }
+      content_alert_is_moot: {
+        Args: {
+          p_excerpt: string
+          p_rule: string
+          p_slug: string
+          p_table: string
+        }
+        Returns: boolean
+      }
+      content_landings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ai: number
+          google: number
+          path: string
+          visits: number
+        }[]
+      }
+      content_pages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          detail: string
+          extra: number
+          id: string
+          kind: string
+          label: string
+          path: string
+          state: string
+        }[]
+      }
+      content_version_columns: { Args: { p_table: string }; Returns: string[] }
       count_completed_sits: { Args: { p_user_id: string }; Returns: number }
       count_eligible_sitters: {
         Args: { p_lat: number; p_lng: number; p_radius_km?: number }
@@ -14843,7 +15462,17 @@ export type Database = {
         }[]
       }
       detect_unsourced_stats: { Args: { p_content: string }; Returns: string[] }
+      draft_reminder_reply: {
+        Args: { p_answer?: string; p_token: string }
+        Returns: Json
+      }
+      draft_reply_token: { Args: { p_sit: string }; Returns: string }
+      draft_set_return: {
+        Args: { p_answer: string; p_days?: number; p_sit: string }
+        Returns: Json
+      }
       effective_search_radius: { Args: { declared: number }; Returns: number }
+      email_bounce_streak: { Args: { p_email: string }; Returns: number }
       email_cap_bypass_counts: {
         Args: { p_days?: number }
         Returns: {
@@ -14874,6 +15503,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      email_retry_now: {
+        Args: { p_source: string; p_user_id: string }
+        Returns: boolean
+      }
       email_tracking_start: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -14895,6 +15528,7 @@ export type Database = {
         Returns: Json
       }
       enqueue_seo_url: { Args: { p_path: string }; Returns: undefined }
+      erase_account_leftovers: { Args: { _user_id: string }; Returns: Json }
       error_audience: {
         Args: {
           e: Omit<
@@ -15347,6 +15981,32 @@ export type Database = {
           helpers_count: number
         }[]
       }
+      home_review_pairs_public: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          days: number
+          owner_label: string
+          owner_name: string
+          owner_text: string
+          place: string
+          season: string
+          season_year: number
+          sitter_label: string
+          sitter_name: string
+          sitter_text: string
+          title: string
+        }[]
+      }
+      home_sit_signals: {
+        Args: { p_sit_ids: string[] }
+        Returns: {
+          members: number
+          no_application: boolean
+          notified: number
+          sit_id: string
+          views_7d: number
+        }[]
+      }
       home_social_proof: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -15700,6 +16360,17 @@ export type Database = {
       }
       member_survey_context: { Args: { p_survey: string }; Returns: Json }
       member_survey_is_open: { Args: { p_survey: string }; Returns: boolean }
+      message_openings: {
+        Args: { p_since: string }
+        Returns: {
+          answered_at: string
+          conversation_id: string
+          kind: string
+          opened_at: string
+          opened_by: string
+          team: boolean
+        }[]
+      }
       mission_audience: {
         Args: {
           p_category: string
@@ -15766,6 +16437,10 @@ export type Database = {
         Args: { p_lat: number; p_lng: number }
         Returns: number
       }
+      moderate_outing: {
+        Args: { p_hidden: boolean; p_outing: string }
+        Returns: Json
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -15805,6 +16480,7 @@ export type Database = {
         Returns: string
       }
       my_alma_bond_signals: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_email_status: { Args: Record<PropertyKey, never>; Returns: Json }
       my_mission_meetup_tokens: {
         Args: { p_mission_id: string }
         Returns: Json
@@ -15937,6 +16613,10 @@ export type Database = {
       peek_mission_action_token: { Args: { p_token: string }; Returns: Json }
       peek_mission_choose_token: { Args: { p_token: string }; Returns: Json }
       peek_mission_meetup_token: { Args: { p_token: string }; Returns: Json }
+      post_sit_event: {
+        Args: { p_conversation_id: string; p_event: string }
+        Returns: string
+      }
       prerender_render_budget_status: {
         Args: { p_monthly_budget?: number }
         Returns: {
@@ -16028,6 +16708,11 @@ export type Database = {
         Returns: number
       }
       purge_email_queue: { Args: { queue_name: string }; Returns: number }
+      purge_erasure_proofs: { Args: { p_retention?: string }; Returns: number }
+      purge_identity_checks: {
+        Args: { _retention_days?: number }
+        Returns: number
+      }
       push_claim_jobs: {
         Args: { p_limit?: number }
         Returns: {
@@ -16215,6 +16900,7 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      recipients_recent_emails: { Args: { p_emails: string[] }; Returns: Json }
       reconcile_email_click_events: {
         Args: { p_message_id?: string }
         Returns: {
@@ -16244,6 +16930,7 @@ export type Database = {
         Returns: boolean
       }
       record_signup_source: { Args: { p: Json }; Returns: boolean }
+      record_site_visits: { Args: { p_since?: string }; Returns: number }
       refresh_all_sitter_reply_stats: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -16313,10 +17000,15 @@ export type Database = {
         Args: { p_accept: boolean; p_invitation_id: string; p_message?: string }
         Returns: Json
       }
+      retry_full_mailboxes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       retry_missing_geocoding: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      retry_my_email: { Args: Record<PropertyKey, never>; Returns: boolean }
       review_sit_periods: {
         Args: { p_review_ids: string[] }
         Returns: {

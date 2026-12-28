@@ -39,7 +39,7 @@ describe("ADM18, journal commun", () => {
       expect(AUDIT_ACTION_LABELS[k], k).toBeTruthy();
     }
     expect(AUDIT_ENTITY_LABELS.association).toBe("Association");
-    expect(src("src/pages/admin/AdminAudit.tsx")).toContain("...Object.keys(AUDIT_ACTION_LABELS)");
+    expect(src("src/lib/admin/technique.ts")).toContain("adminLabel(r.action, AUDIT_ACTION_LABELS)");
   });
 });
 
@@ -85,10 +85,7 @@ describe("ADM18, P0 des outils", () => {
     expect(d).toContain(".order('id', { ascending: true })");
   });
 
-  it("Paramètres : Google-Extended décrit tel que robots.txt le sert", () => {
-    const s = src("src/pages/admin/AdminSettings.tsx");
-    expect(s).not.toContain("Disallow");
-    expect(s).toContain("Autorisé");
+  it("Google-Extended autorisé dans robots.txt", () => {
     const robots = src("public/robots.txt");
     const block = robots.slice(robots.indexOf("User-agent: Google-Extended"));
     expect(block.slice(0, block.indexOf("Disallow"))).toContain("Allow: /");

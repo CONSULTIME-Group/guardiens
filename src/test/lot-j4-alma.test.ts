@@ -138,9 +138,11 @@ describe("J4, point 6 : « gratuit » reformulé (cas-04)", () => {
   it.each(["C'est gratuit.", "Une inscription gratuite.", "La gratuité du logement.", "Gratuitement, bien sûr.", "gratuité"])("aucune forme ne reste : %s", (t) => {
     expect(rewriteForbiddenWords(t)).not.toMatch(/gratuit/i);
   });
-  it("la consigne n'autorise que « Guardiens est gratuit » (doctrine Y3, 14/10/2026)", () => {
-    expect(ALMA_SYSTEM_PROMPT).toContain("tu dis exactement « Guardiens est gratuit »");
-    expect(ALMA_SYSTEM_PROMPT).toContain("sans rien payer pour le logement");
+  // Lot ALM8 (décision de Jérémie du 25/12/2026) : le prix se dit seulement quand on le demande.
+  it("la consigne ne parle du prix que sur question, « Guardiens est gratuit » mot pour mot", () => {
+    expect(ALMA_SYSTEM_PROMPT).toContain("Tu ne parles du prix de Guardiens que si on te le demande");
+    expect(ALMA_SYSTEM_PROMPT).toContain("« Guardiens est gratuit » se dit mot pour mot");
+    expect(ALMA_SYSTEM_PROMPT).not.toContain("sans durée ni condition");
   });
   it("« Guardiens est gratuit », les chemins et les titres cités restent intacts (audit du 14/10/2026)", () => {
     expect(rewriteForbiddenWords("Guardiens est gratuit, pour tous les membres.")).toBe("Guardiens est gratuit, pour tous les membres.");

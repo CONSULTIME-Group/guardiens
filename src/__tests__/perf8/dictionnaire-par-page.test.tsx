@@ -113,6 +113,6 @@ describe("perf8, tout appel de traduction vise un espace écrit dans son fichier
     expect(preload).not.toMatch(/common\.json/);
     const cfg = readFileSync("vite.config.ts", "utf8");
     // Lot SSR (20/12/2026) : configuration passée par le cadre, le greffon reste branché.
-    expect(cfg).toMatch(/plugins: \[i18nNamespacesPlugin\(\)\]/);
+    expect(cfg).toMatch(/plugins: \[i18nNamespacesPlugin\(\)/);
   });
 });

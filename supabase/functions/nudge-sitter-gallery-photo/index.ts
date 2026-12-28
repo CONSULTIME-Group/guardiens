@@ -20,6 +20,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { requireCronCaller } from "../_shared/require-cron-caller.ts";
 import { withCronRunLog } from "../_shared/cron-run-log.ts";
 
 /** Découpe une liste en lots : un `.in()` de plusieurs centaines de valeurs
@@ -52,50 +53,11 @@ Deno.serve(withCronRunLog("nudge-sitter-gallery-photo", async (req) => {
   try {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-    // Auth : service-role direct, sinon user admin (même garde que
-    // send-relance-profil-incomplet).
-    const authHeader = req.headers.get("Authorization") || "";
-    const token = authHeader.replace("Bearer ", "");
+    // Clé de service exacte ou équipe connectée : un jeton seulement décodé ne prouve rien (lot SEC3).
+    const denied = await requireCronCaller(req, corsHeaders, "nudge-sitter-gallery-photo");
+    if (denied) return denied;
     const service = createClient(SUPABASE_URL, SERVICE_KEY);
-
-    // Court-circuit service_role : cron/pg_net peuvent appeler avec un JWT
-    // service_role signé (clé vault distincte de SERVICE_KEY).
-    let isServiceRole = token === SERVICE_KEY;
-    if (!isServiceRole && token) {
-      try {
-        const parts = token.split(".");
-        if (parts.length === 3) {
-          const pad = parts[1].length % 4 === 0 ? "" : "=".repeat(4 - (parts[1].length % 4));
-          const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/") + pad;
-          const payload = JSON.parse(atob(b64));
-          if (payload?.role === "service_role") isServiceRole = true;
-        }
-      } catch { /* ignore decode errors */ }
-    }
-
-    if (!isServiceRole) {
-      const userClient = createClient(SUPABASE_URL, ANON_KEY, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: { user } } = await userClient.auth.getUser();
-      if (!user) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const { data: roleData } = await service
-        .from("user_roles").select("role")
-        .eq("user_id", user.id).eq("role", "admin").maybeSingle();
-      if (!roleData) {
-        return new Response(JSON.stringify({ error: "Admin only" }), {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-    }
 
 
     const body = await req.json().catch(() => ({} as Record<string, unknown>));
@@ -189,7 +151,7 @@ Deno.serve(withCronRunLog("nudge-sitter-gallery-photo", async (req) => {
         optedOut: optedOut.size,
         prefsRows: prefs.length,
         alreadySent: sentSet.size,
-        sample: targets.slice(0, 5).map((t) => ({ id: t.id, email: t.email })),
+        sample: targets.slice(0, 5).map((t) => ({ id: t.id })),
       }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -43,7 +43,7 @@ export interface BoardListing {
 }
 
 export type BoardGroup = "todo" | "waiting" | "moving";
-export type BoardAction = "ask_dates" | "notify" | "write_owner" | "broadcast" | "share" | "locate" | null;
+export type BoardAction = "ask_dates" | "notify" | "write_owner" | "broadcast" | "share" | "locate" | "withdraw" | null;
 export type ChipTone = "urgent" | "soon" | "calm";
 
 export interface BoardLine {
@@ -70,6 +70,8 @@ export const STRONG_DAYS = 3;
 const SOON_DAYS = 14;
 const WAITING_LONG_DAYS = 7;
 const DAY = 86_400_000;
+/** Un refus arrive dans la foulée de l'envoi ; au-delà, il concerne un autre email. */
+const REFUSAL_WINDOW_MS = 30 * 60_000;
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 const s = (n: number) => (n > 1 ? "s" : "");
@@ -127,7 +129,7 @@ export function chipOf(d: number | null, start: string | null | undefined): { ch
   return { chip, chipTone: d <= STRONG_DAYS ? "urgent" : d <= SOON_DAYS ? "soon" : "calm" };
 }
 
-export function boardLine(l: BoardListing, f: ListingFollow, reach?: ListingReach, opts: { datesGap?: string | null; now?: Date } = {}): BoardLine {
+export function boardLine(l: BoardListing, f: ListingFollow, reach?: ListingReach, opts: { datesGap?: string | null; now?: Date; mailRefusedAt?: string | null } = {}): BoardLine {
   const now = opts.now ?? new Date();
   const d = l.start_date ? daysUntil(l.start_date, now) : null;
   const started = d !== null && d < 0;
@@ -147,7 +149,10 @@ export function boardLine(l: BoardListing, f: ListingFollow, reach?: ListingReac
 
   // Geste fait : la ligne attend sa date de retour, sauf si un nouveau candidat attend depuis.
   const fresh = !!f.newestWaitingAt && !!f.gestureAt && f.newestWaitingAt > f.gestureAt && f.gestureKind !== "owner_written";
-  if (f.gestureAt && f.returnAt && Date.parse(f.returnAt) > now.getTime() && !fresh) {
+  // Lot ANN10 : un email refusé ne compte pas comme un geste fait, la ligne reste à traiter.
+  const bounced = f.gestureKind === "owner_written" && !!f.gestureAt && !!opts.mailRefusedAt
+    && Math.abs(Date.parse(opts.mailRefusedAt) - Date.parse(f.gestureAt)) < REFUSAL_WINDOW_MS;
+  if (f.gestureAt && f.returnAt && Date.parse(f.returnAt) > now.getTime() && !fresh && !bounced) {
     return { ...base, group: "waiting", detail, action: null, returnLabel: `retour le ${shortDay(f.returnAt)}` };
   }
 
@@ -156,11 +161,13 @@ export function boardLine(l: BoardListing, f: ListingFollow, reach?: ListingReac
 
   if (opts.datesGap) return todo("ask_dates", { detail: opts.datesGap });
   if (f.waiting > 0) {
-    if (absent) return f.toNotifyIds.length > 0 ? todo("notify", { count: f.toNotifyIds.length }) : todo("write_owner");
+    if (absent && f.toNotifyIds.length > 0) return todo("notify", { count: f.toNotifyIds.length });
+    // Lot ANN9 : garde commencée, propriétaire absent plus de 14 jours, candidats prévenus.
+    if (absent) return todo(started ? "withdraw" : "write_owner");
     return started || oldest > WAITING_LONG_DAYS || (d !== null && d <= SOON_DAYS) ? todo("write_owner") : moving();
   }
   if (f.discussing > 0) return started || (d !== null && d <= 2) ? todo("write_owner") : moving();
-  if (started) return todo("write_owner");
+  if (started) return todo(absent ? "withdraw" : "write_owner");
   if (l.published_at && now.getTime() - Date.parse(l.published_at) < TO_STAFF_AFTER_HOURS * 3_600_000) {
     return moving("Publiée récemment, premières candidatures à venir");
   }
@@ -188,6 +195,7 @@ export function boardActionLabel(line: BoardLine, ownerFirst: string): string {
     case "broadcast": return line.count ? `Diffuser à ${line.count} gardien${s(line.count)}` : "Diffuser l'annonce";
     case "share": return "Partager sur Facebook";
     case "locate": return "Situer l'annonce";
+    case "withdraw": return "Retirer l'annonce";
     default: return "";
   }
 }

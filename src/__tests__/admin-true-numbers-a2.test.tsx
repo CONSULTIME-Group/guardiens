@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { fetchAllRows } from "@/lib/admin/fetchAllRows";
-import { computeAffinityStats } from "@/pages/admin/_components/dashboard/AffinityPilotCard";
 import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
+import { toolLabel } from "@/lib/admin/toolsCatalog";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
@@ -43,36 +43,6 @@ describe("fetchAllRows", () => {
   });
 });
 
-/** Ancien calcul, recopié tel quel du composant avant le lot. */
-function oldCalc(data: Array<{ metadata: any }>) {
-  let displayed = 0, hidden = 0, missing = 0;
-  for (const row of data) {
-    const m: any = row.metadata ?? {};
-    const ctx = String(m.context ?? "unknown");
-    if (ctx.endsWith("_missing")) { missing++; continue; }
-    if (m.displayed === false) { hidden++; continue; }
-    displayed++;
-  }
-  return { total: data.length, displayed, hidden, missing };
-}
-
-describe("parité du calcul d'affinité sur 1 500 événements", () => {
-  it("mêmes totaux que l'ancien calcul, au-delà de 1 000", async () => {
-    const events = Array.from({ length: 1500 }, (_, i) => ({
-      metadata: i % 5 === 0
-        ? { context: "sit_detail_missing" }
-        : i % 3 === 0
-          ? { context: "search_listing", displayed: false, hidden_reason: "threshold" }
-          : { context: "public_profile", displayed: true, score: 40 + (i % 60) },
-    }));
-    const { rows } = await fetchAllRows(async (from, to) => ({ data: events.slice(from, to + 1), error: null }));
-    const s = computeAffinityStats(rows);
-    const o = oldCalc(events);
-    expect({ total: s.total, displayed: s.displayed, hidden: s.hidden, missing: s.missing }).toEqual(o);
-    expect(s.total).toBe(1500);
-  });
-});
-
 describe("Gardes en cours", () => {
   it("la source compte in_progress et confirmed", () => {
     const src = read("src/pages/admin/_components/dashboard/useDashboardData.ts");
@@ -100,15 +70,13 @@ describe("menu admin : un seul élément actif", () => {
   const actives = (pathname: string, _search: string) =>
     items.filter((it) => navMatch(it.to, pathname, it.end)).map((it) => it.label);
 
-  it("?tab=mutual-aid : Pilotage entraide", () => {
-    expect(actives("/admin/pilotage-entraide", "")).toEqual(["Pilotage entraide"]);
+  it("?tab=mutual-aid : l'onglet Chiffres d'Entraide & sorties", () => {
+    expect(actives("/admin/small-missions", "?tab=chiffres")).toEqual(["Entraide & sorties"]);
   });
-  it("?tab=templates : Emails transactionnels", () => {
-    expect(actives("/admin/emails-transactionnels", "?tab=templates")).toEqual(["Emails transactionnels"]);
-    expect(actives("/admin/emails-transactionnels", "")).toEqual(["Emails transactionnels"]);
-  });
-  it("/admin/emails : Santé email", () => {
-    expect(actives("/admin/emails", "")).toEqual(["Santé email"]);
+  it("les pages d'emails gardent chacune leur nom dans les outils (lot OUT1)", () => {
+    expect(toolLabel("/admin/emails-transactionnels")).toBe("Modèles et tests");
+    expect(toolLabel("/admin/emails")).toBe("Emails");
+    expect(toolLabel("/admin/emails/etat")).toBe("État des envois");
   });
   it("Entraide reste active sur l'onglet Projets", () => {
     expect(actives("/admin/small-missions", "?tab=projets")).toEqual(["Entraide & sorties"]);

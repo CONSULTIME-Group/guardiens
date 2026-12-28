@@ -21,7 +21,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     title: "Ce qui fait une annonce à laquelle on répond.",
     slugs: [
       "rediger-bonne-annonce-house-sitting",
-      "premiers-pas-sur-guardiens",
+      "comment-fonctionne-guardiens-et-le-house-sitting-entre-particuliers",
       "garder-une-maison-ce-n-est-pas-garder-un-animal",
     ],
   },
@@ -31,7 +31,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     slugs: [
       "rediger-bonne-annonce-house-sitting",
       "choisir-gardien-bons-criteres",
-      "s-absenter-avec-animal-guide-solutions-2026",
+      "securite-confiance-house-sitting",
     ],
   },
   applications: {
@@ -40,7 +40,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     slugs: [
       "choisir-gardien-bons-criteres",
       "confier-sa-maison-absence-risques",
-      "accueillir-gardien-bonnes-pratiques",
+      "securite-confiance-house-sitting",
     ],
   },
   "next-sit": {
@@ -48,7 +48,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     title: "Préparer la maison et les habitudes.",
     slugs: [
       "preparer-maison-avant-garde",
-      "accueillir-gardien-bonnes-pratiques",
+      "bien-etre-animal-pendant-absence",
       "checklist-partir-vacances-animaux",
     ],
   },
@@ -65,7 +65,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     eyebrow: "Après la garde",
     title: "Pour que la prochaine soit encore plus simple.",
     slugs: [
-      "accueillir-gardien-bonnes-pratiques",
+      "rediger-bonne-annonce-house-sitting",
       "vacances-longues-garde-animal-2-semaines",
       "securite-confiance-house-sitting",
     ],

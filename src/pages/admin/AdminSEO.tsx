@@ -305,14 +305,7 @@ const AdminSEO = ({ extraTools }: { extraTools?: React.ReactNode } = {}) => {
           </a>
         </Button>
         <Button variant="outline" asChild>
-          <Link to="/admin/prerender">
-            Instantanés des pages
-          </Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link to="/admin/build-info">
-            Version en ligne
-          </Link>
+          <Link to="/admin/diagnostics">Vitesse et version en ligne</Link>
         </Button>
       </div>
     </div>

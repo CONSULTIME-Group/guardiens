@@ -1,31 +1,18 @@
 /**
- * Détecte si la valeur texte du champ `medication` indique une médication réelle.
- * Le champ étant en texte libre (placeholder "Aucune, ou détaillez..."),
- * de nombreux utilisateurs y inscrivent "Aucune", "non", "rien", etc.
- * Cette fonction normalise et retourne false dans ce cas.
+ * Dit si le champ libre `medication` décrit un vrai traitement.
+ * Beaucoup de propriétaires y écrivent « Aucune », « Non », « Rien ».
+ * Seules des réponses entières et connues valent « aucun » : au moindre doute,
+ * le texte s'affiche, car le gardien en a besoin.
  */
 import { normalize } from "@/lib/normalize";
 
-export const hasMedication = (value: string | null | undefined): boolean => {
-  if (!value) return false;
-  const v = normalize(value);
-  if (v.length === 0) return false;
-  const negativePatterns = [
-    "aucun",
-    "aucune",
-    "non",
-    "rien",
-    "pas de",
-    "pas besoin",
-    "sans",
-    "n/a",
-    "na",
-    "nope",
-    "0",
-    "néant",
-    "neant",
-    "ras",
-    "-",
-  ];
-  return !negativePatterns.includes(v);
+const NONE = new Set([
+  "aucun", "aucune", "aucuns", "aucunes", "non", "rien", "neant", "ras", "sans", "n/a", "na", "0",
+  "aucun traitement", "aucun medicament", "aucune medication", "pas de traitement", "pas de medicament", "pas de medicaments",
+]);
+
+export const hasMedication = (value: string | null | undefined): value is string => {
+  if (typeof value !== "string") return false;
+  const v = normalize(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s.!,;-]+$/, "").trim();
+  return v.length > 0 && !NONE.has(v);
 };

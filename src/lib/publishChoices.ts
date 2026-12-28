@@ -81,6 +81,19 @@ export function publishChoices(_space: "owner" | "sitter", outingsOpen: boolean,
     .map((k) => (sitterOnly && k === "garde" ? { ...CHOICES.garde, eyebrow: SITTER_ONLY_GARDE_EYEBROW } : CHOICES[k]));
 }
 
+/** Lot TDB2 : cinq façons de publier, la balade rejoint les autres. Même ordre que publishChoices. */
+export type PublishChoiceV2 = Omit<PublishChoice, "kind"> & { kind: PublishKind | "balade" };
+const BALADE: PublishChoiceV2 = {
+  kind: "balade",
+  to: "/balades/partager",
+  eyebrow: "Vous connaissez le chemin",
+  title: "Une balade",
+  text: "Votre chemin préféré rejoint le guide de votre ville.",
+};
+export function publishChoicesV2(outingsOpen: boolean, sitterOnly = false): PublishChoiceV2[] {
+  return publishChoices("owner", outingsOpen, sitterOnly).flatMap((c): PublishChoiceV2[] => (c.kind === "chantier" ? [BALADE, c] : [c]));
+}
+
 /** Lot PUB-R2 : l'interrupteur de disponibilité en tête de /publier, côté gardien. */
 export const AVAILABILITY_COPY = {
   eyebrow: "Votre profil de gardien",

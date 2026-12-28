@@ -27,7 +27,10 @@ export function lazyWithRetry<T extends ComponentType<any>>(
       if (!m || !m.default) throw new Error("lazy module without default export");
       return m;
     });
-  return lazy(async () => {
+  // Lot SSR-G : le module déjà chargé par loadPage() est rendu dans la foulée, sans passer
+  // par l'écran d'attente (React lit un résultat synchrone comme un module prêt).
+  let ready: { default: T } | null = null;
+  const loadWithRetry = async (): Promise<{ default: T }> => {
     try {
       return await factory();
     } catch {
@@ -41,5 +44,22 @@ export function lazyWithRetry<T extends ComponentType<any>>(
         throw error;
       }
     }
+  };
+  const Component = lazy(() => {
+    if (!ready) return loadWithRetry();
+    const mod = ready;
+    return { then: (resolve: (m: { default: T }) => void) => resolve(mod) } as unknown as Promise<{ default: T }>;
+  });
+  // Un échec ici ne dit rien et ne relance rien : le rendu reprend le chemin ci-dessus.
+  return Object.assign(Component, {
+    // `firstScreen` : morceaux paresseux que la page montre dès son premier écran.
+    loadPage: (): Promise<void> =>
+      factory()
+        .then(async (m) => {
+          const parts = (m.default as { firstScreen?: Array<{ loadPage: () => Promise<void> }> }).firstScreen ?? [];
+          await Promise.all(parts.map((part) => part.loadPage()));
+          ready = m;
+        })
+        .catch(() => {}),
   });
 }

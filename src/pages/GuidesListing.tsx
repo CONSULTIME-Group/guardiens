@@ -10,7 +10,7 @@ import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import { Link, useNavigate } from "@/lib/router-compat";
-import { MapPin, Search, ArrowLeft } from "lucide-react";
+import { MapPin, Search } from "lucide-react";
 const guideHeaderImg = "https://erhccyqevdyevpyctsjj.supabase.co/storage/v1/object/public/property-photos/misc/guide-header.webp";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";

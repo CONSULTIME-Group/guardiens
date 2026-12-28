@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as eligibility from "../../../supabase/functions/_shared/draft-reminder-eligibility";
+import * as policy from "../../../supabase/functions/_shared/draft-reminder-policy";
 import * as missing from "../../../supabase/functions/_shared/sit-draft-missing";
 import * as sequenceRules from "../../../supabase/functions/_shared/owner-sequence-rules";
 import * as rel1Sweeps from "../../../supabase/functions/_shared/rel1-sweeps";
@@ -74,6 +75,7 @@ function load(name: string, db: ReturnType<typeof fakeDb>, send: (body: Row) => 
     require: (spec: string) => {
       if (spec.includes("supabase-js")) return { createClient: () => client };
       if (spec.includes("draft-reminder-eligibility")) return eligibility;
+      if (spec.includes("draft-reminder-policy")) return policy;
       if (spec.includes("sit-draft-missing")) return missing;
       if (spec.includes("require-admin")) return { requireAdminOrServiceRole: async () => null };
       if (spec.includes("cron-run-log")) return { withCronRunLog: (_n: string, h: typeof handler) => h, startCronRun: async () => ({ finish: vi.fn(), fail: vi.fn() }) };
@@ -112,7 +114,7 @@ describe("relance admin (nudge-stale-draft, mode manuel)", () => {
   });
   it.each([
     ["deux relances déjà faites", baseData({ logs: [sentLog(20, `sit-draft-reminder-${SIT}`), sentLog(10, `sit-draft-reminder-${SIT}-2`)] }), "reminder_cap"],
-    ["relance automatique il y a 2 jours", baseData({ logs: [sentLog(2, `sit-draft-reminder-${SIT}`)] }), "reminder_spacing"],
+    ["relance automatique il y a 2 jours", baseData({ logs: [sentLog(2, `sit-draft-reminder-${SIT}`)] }), "reminder_cap"],
     ["relances désactivées", baseData({ preferences: [{ user_id: OWNER, product_emails: false }] }), "product_emails_off"],
     ["adresse supprimée", baseData({ suppressed: [EMAIL] }), "suppressed"],
     ["déjà publié ailleurs", baseData({ sits: [draftRow(), { id: "p", user_id: OWNER, published_at: "2026-01-01" }] }), "owner_already_published"],
@@ -173,6 +175,12 @@ describe("relance automatique (send-sit-draft-reminder)", () => {
     const h = cron(baseData({ failing: ["suppressed_emails"] }), [draftRow()]);
     expect(await (await h.call()).json()).toMatchObject({ sent: 0, errors_count: 1 });
     expect(h.fetch).not.toHaveBeenCalled();
+  });
+  it("retour promis pour aujourd'hui : part en premier, dates passées comprises, avec sa clé datée (ALP1)", async () => {
+    const past = draftRow({ start_date: "2026-11-01", end_date: "2026-11-05" });
+    const h = cron(baseData({ sits: [past], logs: [sentLog(20, `sit-draft-reminder-${SIT}`)], replies: [{ sit_id: SIT, answer: "dates", answered_at: "2026-10-24T10:00:00Z", return_on: "2026-11-07" }] }), []);
+    expect(await (await h.call()).json()).toMatchObject({ sent: 1, errors_count: 0 });
+    expect(h.sends[0]).toMatchObject({ idempotencyKey: `sit-draft-reminder-${SIT}-3-20261107`, templateData: { reminderStage: 3 } });
   });
   it("même politique que l'admin : relance récente, aucun nouvel envoi", async () => {
     const h = cron(baseData({ logs: [sentLog(2, `stale-draft-manual-${SIT}-1793969626462`)] }), [draftRow()]);

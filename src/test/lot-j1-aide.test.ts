@@ -102,6 +102,6 @@ describe("Lot J1, intention de publication", () => {
     expect(modal).not.toContain('completeOnboarding("/sits")');
     expect(modal).toContain("completeOnboarding(publishIntent)");
     const composer = readFileSync("src/pages/CreateSmallMission.tsx", "utf8");
-    expect(composer).toContain("const showCompletionNudge = false");
+    expect(composer).not.toContain("showCompletionNudge");
   });
 });

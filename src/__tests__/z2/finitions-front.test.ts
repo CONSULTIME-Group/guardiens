@@ -85,22 +85,20 @@ describe("Z2, action admin « Offrir Premium » retirée", () => {
 });
 
 describe("Z2, décisions inscrites", () => {
-  const agents = read("AGENTS.md");
-  const lovable = agents.indexOf("<!-- LOVABLE:BEGIN -->");
+  const agents = read("docs/decisions/2026-10.md");
 
   it("la ligne X3b dit que le besoin de Mascouche est clos", () => {
     expect(agents).not.toContain("le besoin de Mascouche reste à arbitrer");
     expect(agents).toContain("le besoin de Mascouche, seul besoin ouvert sans coordonnées, a été clos par la migration X3b");
   });
 
-  it("deux décisions Z2 après « Cloche et notifications (lot Z) », avant le bloc Lovable", () => {
+  it("deux décisions Z2 après « Cloche et notifications (lot Z) »", () => {
     const cloche = agents.indexOf("- Cloche et notifications (lot Z)");
     for (const head of ["- Droits et dates (lot Z2)", "- Gardes réalisées et crons (lot Z2)"]) {
       const at = agents.indexOf(head);
       expect(at, head).toBeGreaterThan(cloche);
-      expect(at, head).toBeLessThan(lovable);
     }
-    const z2 = agents.slice(agents.indexOf("- Droits et dates (lot Z2)"), lovable);
+    const z2 = agents.slice(agents.indexOf("- Droits et dates (lot Z2)"));
     expect(z2).toContain("pourquoi :");
     expect(z2).not.toMatch(DASHES);
   });

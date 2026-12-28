@@ -92,7 +92,8 @@ describe("invalidation après action", () => {
     ["src/pages/admin/AdminReviewDisputes.tsx", 1],
     ["src/pages/admin/AdminReports.tsx", 2],
     ["src/pages/admin/AdminSkills.tsx", 4],
-    ["src/pages/admin/AdminGuides.tsx", 2],
+    // Lot OUT4 : les demandes de guide passent par les gestes communs des contenus.
+    ["src/hooks/useContents.ts", 1],
     ["src/pages/admin/AdminDeletionRequests.tsx", 1],
   ];
   it.each(pages)("%s appelle refreshAdminBadges", (p, min) => {

@@ -144,7 +144,7 @@ export function DraftReminderConversionPanel() {
                       {details.slice(0, shown).map(d => (
                         <TableRow key={d.logId}>
                           <TableCell className="whitespace-nowrap">{day(d.sentAt)}</TableCell>
-                          <TableCell>{d.stage === 2 ? "Seconde" : "Première"}</TableCell>
+                          <TableCell>{d.stage === 1 ? "Première" : d.stage === 2 ? "Seconde" : "Un mois après"}</TableCell>
                           <TableCell>{d.source === "admin" ? "Admin" : "Automatique"}</TableCell>
                           <TableCell>{deliveryLabel(d)}</TableCell>
                           <TableCell>{publicationLabel(d)}</TableCell>

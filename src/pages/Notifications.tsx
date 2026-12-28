@@ -113,7 +113,8 @@ const Notifications = () => {
   };
 
   const deleteNotification = async (id: string) => {
-    await supabase.from("notifications").delete().eq("id", id);
+    const { error } = await supabase.from("notifications").delete().eq("id", id);
+    if (error) return; // La notification reste affichée : elle existe encore.
     setNotifications((prev) => prev.filter((n) => n.id !== id));
   };
 

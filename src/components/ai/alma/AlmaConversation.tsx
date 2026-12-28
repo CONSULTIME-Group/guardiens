@@ -18,6 +18,9 @@ import {
   subscribeAlmaConversation,
 } from "@/lib/alma/conversation-store";
 import { ALMA_HUMAN_CONTACT_LABEL, AlmaHumanContactForm } from "./AlmaHumanContact";
+import AlmaGesture from "./AlmaGesture";
+import AlmaWork from "./AlmaWork";
+import { almaGestureKind } from "@/lib/almaGestures";
 import { trackEvent } from "@/lib/analytics";
 import { isAllowedExternalLink, openGoogleReview } from "@/lib/alma/googleReview";
 import { ALMA_PAGE_LABELS, almaPageKindLabel, almaPageLabel } from "../../../../supabase/functions/_shared/alma-page-labels";
@@ -368,8 +371,11 @@ export function AlmaConversation({
   }, [state.sending]);
 
   useEffect(() => {
+    const last = state.messages[state.messages.length - 1];
+    if (last?.results || last?.tasks) { scrollToAnswer(); return; }
     const thread = threadRef.current;
     if (thread) thread.scrollTop = thread.scrollHeight;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.messages.length, state.sending]);
 
   const journalEntries = journal?.entries ?? [];
@@ -405,6 +411,19 @@ export function AlmaConversation({
   // Suivre un lien ferme le panneau : la page d'arrivée reste utilisable.
   // Lot A3 : chaque lien suivi depuis la conversation est mesuré
   // (alma_action_clicked), chemin sans paramètres.
+  const scrollToEnd = () => {
+    const thread = threadRef.current;
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  };
+
+  // Lot ALM6 : une réponse plus haute que l'écran se lit depuis son début.
+  const scrollToAnswer = () => {
+    const thread = threadRef.current;
+    const answer = thread?.querySelector("article:last-of-type");
+    if (!thread || !answer) return;
+    thread.scrollTop += answer.getBoundingClientRect().top - thread.getBoundingClientRect().top;
+  };
+
   const followLink = (href: string, click: AlmaLinkClick) => {
     if (isAllowedExternalLink(href)) {
       openGoogleReview("alma_panel");
@@ -567,23 +586,41 @@ export function AlmaConversation({
                     ))}
                     {/* Lot J2-A : action calculée côté serveur, un bouton sous la bulle. */}
                     {/* Lot J4 : un seul bouton principal, toujours celui du moteur. */}
+                    {/* Lot ALM4 : un geste s'exécute sur place, au toucher du membre. */}
                     {message.action && (
-                      <Button
-                        type="button"
-                        data-testid="alma-message-action"
-                        onClick={() => {
-                          const click: AlmaLinkClick = { kind: "action", reason: message.action!.reason };
-                          if (message.action!.path === "/contact") {
-                            trackAlmaActionClick("/contact", click, surface);
-                            openAlmaHumanContact();
-                          } else {
-                            followLink(message.action!.path, click);
-                          }
-                        }}
-                        className="mt-3 h-11 max-w-full justify-start gap-2 whitespace-normal text-left text-[13px] font-bold"
+                      <AlmaGesture
+                        kind={almaGestureKind(message.action.reason)}
+                        path={message.action.path}
+                        // La carte arrive après la réponse : le fil descend jusqu'à elle.
+                        onReady={index === messages.length - 1 ? scrollToEnd : undefined}
+                        onFollow={(path) => followLink(path, { kind: "action", reason: message.action!.reason })}
                       >
-                        <span>{message.action.label}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
-                      </Button>
+                        <Button
+                          type="button"
+                          data-testid="alma-message-action"
+                          onClick={() => {
+                            const click: AlmaLinkClick = { kind: "action", reason: message.action!.reason };
+                            if (message.action!.path === "/contact") {
+                              trackAlmaActionClick("/contact", click, surface);
+                              openAlmaHumanContact();
+                            } else {
+                              followLink(message.action!.path, click);
+                            }
+                          }}
+                          className="mt-3 h-11 max-w-full justify-start gap-2 whitespace-normal text-left text-[13px] font-bold"
+                        >
+                          <span>{message.action.label}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+                        </Button>
+                      </AlmaGesture>
+                    )}
+                    {/* Lot ALM6 : ce que l'agent a trouvé et préparé, à relire et à toucher. */}
+                    {(message.results || message.tasks) && (
+                      <AlmaWork
+                        results={message.results}
+                        tasks={message.tasks}
+                        onReady={index === messages.length - 1 ? scrollToAnswer : undefined}
+                        onFollow={(path, reason) => followLink(path, { kind: "action", reason })}
+                      />
                     )}
                     {/* Lot J3 : le contact humain est un lien secondaire discret ; l'action principale reste celle du moteur. */}
                     {message.humanContact && message.action?.path !== "/contact" && (

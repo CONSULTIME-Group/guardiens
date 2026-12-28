@@ -1,3 +1,4 @@
+import HomePreviewGate from "@/components/home2/HomePreviewGate";
 import { DeferredMount, StagedMount, useIsDesktopRail } from "@/components/dashboard/shared/DeferredMount";
 /**
  * Tableau de bord gardien (lot D2, maquette validée), même méthode que le
@@ -12,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSearchParams } from "@/lib/router-compat";
 import { useLocalUsefulActions } from "@/hooks/useLocalUsefulActions";
 import { readStoredLocalActionRadius, selectLocalUsefulActions } from "@/lib/localUsefulActions";
+import { useArrivalV2Account } from "@/hooks/useArrivalV2Account";
 import { useAccessLevel, MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
 import { useSitterDashboardData } from "@/hooks/useSitterDashboardData";
 import { useNearbyHelpers } from "@/hooks/useNearbyHelpers";
@@ -76,8 +78,20 @@ import { OUTINGS_FLAG } from "@/lib/outingsFlag";
 import { sitterLookRows } from "@/lib/lookDashboard";
 import { isLookOn } from "@/lib/lookPreview";
 import EntraideFollowUp from "./story/EntraideFollowUp";
+import { isHomeV2On } from "@/lib/homeV2";
+import SitterHomeV2, { profileGaps } from "@/components/home2/SitterHomeV2";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { useCompactStory } from "./story/useCompactStory";
 import PublishedNotice from "./story/PublishedNotice";
+import AlmaAvailabilityInvite from "./story/AlmaAvailabilityInvite";
+import AlmaIdeaCard from "./story/AlmaIdeaCard";
+import AlmaCircleCard from "./story/AlmaCircleCard";
+import { useAlmaIdea } from "@/hooks/useAlmaIdea";
+import { useAlmaCircle } from "@/hooks/useAlmaCircle";
+import { useMyProfile } from "@/lib/myProfile";
+import { profileNudgeAllowed } from "@/lib/alma/profileNudge";
+import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import { canInviteToAvailability, isAvailabilitySnoozed } from "@/lib/availabilityGesture";
 
 const DAY_MONTH = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
 
@@ -85,6 +99,7 @@ export const SITTER_ENTRAIDE_HEADLINE = "Entre deux gardes, un coup de main prè
 
 const SitterDashboard = () => {
   const { user } = useAuth();
+  const arrivalV2 = useArrivalV2Account(user?.id);
   const { level, profileCompletion: accessProfileCompletion } = useAccessLevel();
   const [searchParams, setSearchParams] = useSearchParams();
   const { shouldShow: showAlmaFirstMeeting, markSeen: markAlmaFirstMeetingSeen, recordSeen: recordAlmaFirstMeetingSeen } = useAlmaFirstMeeting();
@@ -99,7 +114,7 @@ const SitterDashboard = () => {
     nextGuard, nextGuardError,
     nearbyListings, nearbyError,
     myMissions, reload,
-    ongoingGuard, pendingApplication, reviewDue, appliedSitIds,
+    ongoingGuard, pendingApplication, reviewDue, appliedSitIds, setPartial,
   } = useSitterDashboardData(user?.id);
   // Lot UA2 : le rail propose le même coup de main que le bloc commun (même lecture
   // partagée par React Query, même rayon choisi, mêmes règles de savoir-faire).
@@ -128,7 +143,7 @@ const SitterDashboard = () => {
         : "any",
     enabled: false,
   });
-  const { topSits, fallbackSits, rankingSource, totalPublished, isLoading: nbaLoading } = useSitterTopAffinitySits();
+  const { topSits, fallbackSits, rankedSits: homeSits, rankingSource, totalPublished, nearestKm, isLoading: nbaLoading } = useSitterTopAffinitySits();
 
   // Compteur unique réconcilié (même source que le pouls), jamais la taille d'une liste plafonnée.
   const { data: nearbyHelpersData } = useNearbyHelpers(user?.id);
@@ -159,6 +174,15 @@ const SitterDashboard = () => {
     appliedSitIds: appliedSitIds ?? [],
     openCount: totalPublished,
   })), [ongoingGuard, nextGuard, reviewDue, pendingApplication, rankedSits, appliedSitIds, totalPublished]);
+
+  // Lot TDB1 : la carte attend les gardes ouvertes avant de se peindre. Sans cela, « 24 gardes ouvertes vous
+  // attendent » s'affichait 0,2 s puis laissait la place à la vraie carte (204 passages sur 205).
+  const storyWaits = nbaLoading && !ongoingGuard && !nextGuard && !reviewDue;
+
+  // Lot ALM4 : au téléphone, Alma propose de se rendre disponible d'un toucher.
+  const { hidden: almaHidden, loading: almaHiddenLoading } = useAlmaHidden();
+  const [availabilityTouched, setAvailabilityTouched] = useState(false);
+  const [availabilityLater, setAvailabilityLater] = useState(false);
 
   // Lot L9 : « Écrire à {propriétaire} » d'une garde confirmée ouvre la feuille de préparation.
   const [prepareOpen, setPrepareOpen] = useState(false);
@@ -212,9 +236,6 @@ const SitterDashboard = () => {
     },
   });
 
-  if (loading) return <SitterDashboardSkeleton />;
-  if (error) return <DashboardLoadError onRetry={reload} detail={error} />;
-
   // Liste d'ouverture (nouveau gardien) : mêmes étapes que l'ancienne checklist.
   const allChecklistDone =
     !!avatarUrl &&
@@ -223,6 +244,19 @@ const SitterDashboard = () => {
     !!hasAnimalExperience &&
     (identityStatus === "verified" || !!identityVerified);
   const openingVisible = isNewSitter && !allChecklistDone;
+
+  // Lot ALM7 : l'idée du jour laisse passer la première rencontre avec Alma, une garde en vue et les premiers pas du profil.
+  const { data: myProfile } = useMyProfile(user?.id);
+  const ideas = useAlmaIdea({
+    userId: user?.id,
+    city: formatCityLabel(myProfile?.city) || null,
+    home: true,
+    allowed: !loading && !(isDesktopRail && openingVisible) && !showAlmaFirstMeeting && !nextGuard && !ongoingGuard && !profileNudgeAllowed(profileCompletion ?? 0),
+  });
+  const circleOpen = useAlmaCircle(loading || ongoingGuard ? undefined : user?.id, nextGuard);
+
+  if (loading) return <SitterDashboardSkeleton />;
+  if (error) return <DashboardLoadError onRetry={reload} detail={error} />;
 
   // Ligne sous le titre : prochaine garde, sinon (lot D4) la garde ouverte la
   // plus proche quand elle est au-delà de 50 km, sinon rien.
@@ -264,6 +298,23 @@ const SitterDashboard = () => {
   // Lot D5 : mesure par bloc, même découpage sur ordinateur et téléphone.
   const blockLayout = isDesktopRail ? "desktop" as const : "phone" as const;
 
+  // Lot ALM4 : la carte reste après le geste (« Annuler »), et Alma n'a qu'une voix par écran.
+  const showAvailabilityInvite = !isDesktopRail && !!user?.id && !availabilityLater && (availabilityTouched || (!almaHiddenLoading && canInviteToAvailability({
+    isAvailable: !!isAvailable,
+    profileCompletion,
+    almaHidden,
+    opening: openingVisible || showAlmaFirstMeeting,
+    hasGuard: !!nextGuard || !!ongoingGuard,
+    snoozed: isAvailabilitySnoozed(user.id),
+  })));
+
+  // Lot ALM7 : une seule voix d'Alma. Le cercle sous une garde à venir, sinon l'idée du jour.
+  const almaCard = circleOpen && user?.id && nextGuard
+    ? <AlmaCircleCard key={nextGuard.id} userId={user.id} guard={nextGuard} rail={isDesktopRail} />
+    : ideas && !showAvailabilityInvite && user?.id
+      ? <AlmaIdeaCard userId={user.id} ideas={ideas} rail={isDesktopRail} />
+      : null;
+
   /* Lot LIS2 : allure « pinceau » au téléphone, une carte puis « Aussi pour vous » en lignes. */
   const lookPhone = !isDesktopRail && isLookOn();
   const foldRest = lookPhone && !moreOpen;
@@ -271,6 +322,46 @@ const SitterDashboard = () => {
   const keysBlock = (
     <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /></div></DashboardBlock>
   );
+  /* Lot TDB2 : nouvel accueil, fermé pour tous tant que HOME_V2_LIVE est faux (?accueil=2 pour le voir). */
+  if (isHomeV2On() && user?.id) {
+    const storyLeads = !!ongoingGuard || !!nextGuard || !!reviewDue;
+    return (
+      <DashboardBlock block="story" space="sitter" layout={blockLayout}>
+        <HomePreviewGate desktop={isDesktopRail} today={localTodayIso()}>
+        <SitterHomeV2
+          firstName={formatFirstName(user.firstName) || null}
+          desktop={isDesktopRail}
+          today={localTodayIso()}
+          loading={nbaLoading}
+          sits={homeSits}
+          appliedSitIds={appliedSitIds ?? []}
+          openCount={totalPublished ?? 0}
+          pending={pendingApplication ?? null}
+          review={reviewDue ? { name: formatFirstName(reviewDue.ownerFirstName) || null, sitId: reviewDue.sitId, leads: !ongoingGuard && !nextGuard } : null}
+          gaps={profileGaps({ hasAvatar: !!avatarUrl, hasBio: !!(bio && bio.length >= 50), hasPostalCode: !!postalCode })}
+          story={storyLeads ? (
+            <>
+              <StoryHero story={story} compact={compactStory} onAction={onStoryAction} layout={isDesktopRail ? "desktop" : "phone"} />
+              {prepareMounted && (
+                <Suspense fallback={null}>
+                  <PrepareSitSheet open={prepareOpen} onOpenChange={setPrepareOpen} target={prepareTarget} userId={user.id} sitterFirstName={user.firstName} chapter={story.chapter} />
+                </Suspense>
+              )}
+            </>
+          ) : undefined}
+          notices={<><PublishedNotice /><OwnerInboxNudge /></>}
+          follow={<>
+            {circleOpen && nextGuard && <AlmaCircleCard key={nextGuard.id} userId={user.id} guard={nextGuard} rail={isDesktopRail} />}
+            {showAlertZone && alertZone && (
+              <SitterAlertZoneCard userId={user.id} data={alertZone} nearestKm={movement.data?.nearest_sit?.distance_km != null ? Math.round(Number(movement.data.nearest_sit.distance_km)) : null} />
+            )}
+            <EntraideFollowUp />
+          </>}
+        />
+        </HomePreviewGate>
+      </DashboardBlock>
+    );
+  }
   const railContent = (
     <>
       {/* Lot CLE9 : le bandeau Mes récompenses en tête de la colonne de droite, l'idée de la semaine juste dessous. */}
@@ -278,7 +369,8 @@ const SitterDashboard = () => {
       {/* Lot CLE3 : quêtes de la semaine, en tête de la colonne de droite à l'ordinateur. */}
       
       {nextStepRail && <DashboardBlock block="next_step" space="sitter" layout={blockLayout}><NextStepRailCard step={nextStepRail} /></DashboardBlock>}
-      <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
+      {isDesktopRail && almaCard && <DashboardBlock block="alma" space="sitter" layout={blockLayout}>{almaCard}</DashboardBlock>}
+      {!showAvailabilityInvite && !almaCard && <DashboardBlock block="alma" space="sitter" layout={blockLayout}>
       <AlmaRailWhisper
         profileCompletion={profileCompletion ?? 0}
         isAvailable={!!isAvailable}
@@ -287,7 +379,7 @@ const SitterDashboard = () => {
           ? { variant: "newSitter" as const, openingCardVisible: openingVisible }
           : { checklistVisible: false })}
       />
-      </DashboardBlock>
+      </DashboardBlock>}
       {isDesktopRail && <DashboardBlock block="reassurance" space="sitter" layout={blockLayout}><ReassuranceRailCard community={movement.data?.community ?? null} /></DashboardBlock>}
       {railReadings.length > 0 && <DashboardBlock block="readings" space="sitter" layout={blockLayout}><RailReadingsCard items={railReadings} /></DashboardBlock>}
       {showAccessGate && (
@@ -343,7 +435,17 @@ const SitterDashboard = () => {
                 {/* Lot L8 : retour calme après une candidature envoyée depuis l'annonce. */}
                 <PublishedNotice />
                 {!lookPhone && !compactStory && <RoleSwitch />}
-                <StoryHero story={story} compact={compactStory} onAction={onStoryAction} />
+                {storyWaits
+                  ? <div data-testid="story-wait" aria-busy="true" className="min-h-[430px] animate-pulse rounded-[20px] bg-muted/40 motion-reduce:animate-none" />
+                  : <StoryHero story={story} compact={compactStory} onAction={onStoryAction} />}
+                {showAvailabilityInvite && user?.id && (
+                  <AlmaAvailabilityInvite
+                    userId={user.id}
+                    onChange={(available) => { setAvailabilityTouched(true); setPartial({ isAvailable: available }); }}
+                    onLater={() => setAvailabilityLater(true)}
+                  />
+                )}
+                {almaCard}
                 {user?.id && prepareMounted && (
                   <Suspense fallback={null}>
                   <PrepareSitSheet
@@ -412,7 +514,7 @@ const SitterDashboard = () => {
                   todos: storyTodos,
                   pendingApps: pendingAppsCount ?? 0,
                   openCount: totalPublished ?? 0,
-                  nearestKm: movement.data?.nearest_sit?.distance_km != null ? Number(movement.data.nearest_sit.distance_km) : null,
+                  nearestKm,
                   nearbyMissions: nearbyMissions.length,
                   outingsOpen: lookOutingsOpen,
                   applicationsPath: SITTER_APPLICATIONS_PATH,
@@ -526,11 +628,14 @@ const SitterDashboard = () => {
         </div>
       </div>
 
-      <div className="px-4 sm:px-5 md:px-8 mt-[22px] mb-4 text-center">
-        <button onClick={() => setSearchParams({ tour: "true" })} className="text-xs text-muted-foreground underline-offset-4 hover:underline">
-          Revoir la présentation
-        </button>
-      </div>
+      {/* Lot TDB1 : la présentation n'existe que pour les comptes d'avant le parcours d'arrivée, le bouton ne faisait rien pour les autres. */}
+      {arrivalV2.ready && !arrivalV2.isV2 && (
+        <div className="px-4 sm:px-5 md:px-8 mt-[22px] mb-4 text-center">
+          <button onClick={() => setSearchParams({ tour: "true" })} className="inline-flex min-h-[44px] items-center text-[14px] text-muted-foreground underline-offset-4 hover:underline">
+            Revoir la présentation
+          </button>
+        </div>
+      )}
 
       {/* Lot L7 : plus de bouton collant, le récit porte l'unique bouton plein sur téléphone. */}
     </div>

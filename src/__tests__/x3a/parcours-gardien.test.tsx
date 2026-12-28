@@ -190,7 +190,7 @@ describe("X3a, B-04 : une clôture système n'est pas un retrait", () => {
   });
 
   it("le gardien qui a annulé lit sa propre action", () => {
-    expect(sitStateNote("cancelled")).toBe("Annonce annulée par le propriétaire");
+    expect(sitStateNote("cancelled")).toBe("Annonce annulée");
     expect(sitStateNote("cancelled", { cancelledByMe: true })).toBe("Vous avez annulé votre participation");
   });
 
@@ -209,10 +209,10 @@ describe("X3a, B-07 : proposition privée acceptée", () => {
   ];
 
   it("un oui à une proposition reste dans les candidatures en cours", () => {
-    const proposals = new Set(["d1", "d2"]);
-    const { active, closed } = groupApplications(apps, { isProposal: (a) => proposals.has(a.sit_id) });
-    expect(active.map((a) => a.sit_id)).toEqual(["d1", "p1"]);
-    expect(closed.map((a) => a.sit_id)).toEqual(["d2", "d3"]);
+    // Lot ANN9 : hors proposition, un brouillon avec candidature ouverte est une annonce mise en pause par l'équipe.
+    const { active, closed } = groupApplications(apps);
+    expect(active.map((a) => a.sit_id)).toEqual(["d1", "d3", "p1"]);
+    expect(closed.map((a) => a.sit_id)).toEqual(["d2"]);
   });
 
   it("note positive, sans « remise en brouillon »", () => {
@@ -222,9 +222,9 @@ describe("X3a, B-07 : proposition privée acceptée", () => {
     expect(sitStateNote("draft")).toBe("Annonce remise en brouillon par le propriétaire");
   });
 
-  it("/mes-candidatures passe la proposition au regroupement et à la note", () => {
+  it("/mes-candidatures passe la proposition à la note", () => {
     const src = read("src/pages/MesCandidatures.tsx");
-    expect(src).toContain("groupApplications(apps, { isProposal: (a) => !!proposalBySit[a.sit_id] })");
+    expect(src).toContain("groupApplications(apps)");
     expect(src).toContain("fromProposal: !!proposalBySit[app.sit_id]");
   });
 });
@@ -234,7 +234,7 @@ describe("X3a, B-08 : retrait et ancienneté sur /mes-candidatures", () => {
     const src = read("src/pages/MesCandidatures.tsx");
     expect(src).toContain("sitterWaitingDays(app.status, app.sit_status, app.created_at)");
     expect(src).toContain("{sitterWaitingNote(waitingDays)}");
-    expect(src).toContain('isOpenApplicationStatus(app.status) && app.sit_status === "published"');
+    expect(src).toContain('isOpenApplicationStatus(app.status) && (app.sit_status === "published" || paused)');
     expect(src).toContain('.update({ status: "cancelled" as any })');
     expect(src).toContain('.eq("sitter_id", user.id)');
     expect(src).not.toMatch(/sendTransactionalEmail/);

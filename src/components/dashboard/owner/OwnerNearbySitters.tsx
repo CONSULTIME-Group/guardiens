@@ -12,7 +12,6 @@ import { publicProfilesLoader, publishedReviewsLoader, sitterAffinityLoader, sit
  */
 import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useOwnerTopAffinitySitters } from "@/hooks/useOwnerTopAffinitySitters";
 import { canShowAffinityPercent, AFFINITY_AFTER_PUBLISH_LINE } from "@/lib/affinityDisplay";
 import { sitterDistinctLines, type DistinctSitterInput } from "@/lib/sitterDistinctLine";

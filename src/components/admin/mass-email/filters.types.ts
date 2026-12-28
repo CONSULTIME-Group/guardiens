@@ -9,6 +9,8 @@ export interface MassEmailFilters {
   // Géographique
   postal_prefix?: string;        // ex: "69" (département) ou "75001" (CP exact)
   city?: string;                 // recherche insensible à la casse
+  /** Lot OUT3 : autour d'une commune, à km kilomètres au plus. */
+  near?: { label: string; lat: number; lng: number; km: number };
 
   // Activité
   abonnes_actifs?: boolean;
@@ -152,6 +154,7 @@ export function countActiveFilters(f: MassEmailFilters): number {
   let n = 0;
   if (f.postal_prefix) n++;
   if (f.city) n++;
+  if (f.near) n++;
   if (f.abonnes_actifs) n++;
   if (f.id_verifiee) n++;
   if (f.onboarding_complete) n++;

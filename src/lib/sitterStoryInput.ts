@@ -31,6 +31,7 @@ export interface SitterOpeningSource {
   pet_names?: string[] | null;
   /** Commune de la garde, celle du propriétaire à défaut (lot L7b). */
   place_city?: string | null;
+  published_at?: string | null;
 }
 
 export interface SitterStorySource {
@@ -75,6 +76,7 @@ export function pickSitterOpening(s: Pick<SitterStorySource, "rankedSits" | "app
     start_date: o.start_date ?? null,
     end_date: o.end_date ?? null,
     petNames: o.pet_names ?? [],
+    publishedAt: o.published_at ?? null,
   };
 }
 

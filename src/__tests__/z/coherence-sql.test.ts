@@ -70,9 +70,8 @@ describe("Z, forme du fichier", () => {
 });
 
 describe("Z, décisions inscrites", () => {
-  it("AGENTS.md porte les quatre décisions du lot Z avant le bloc Lovable", () => {
-    const agents = readFileSync("AGENTS.md", "utf8");
-    const lovable = agents.indexOf("<!-- LOVABLE:BEGIN -->");
+  it("l'historique porte les quatre décisions du lot Z", () => {
+    const agents = readFileSync("docs/decisions/2026-10.md", "utf8");
     for (const head of [
       "Notifications mortes et doublons (lot Z)",
       "Avis (lot Z)",
@@ -81,7 +80,6 @@ describe("Z, décisions inscrites", () => {
     ]) {
       const at = agents.indexOf(head);
       expect(at, head).toBeGreaterThan(-1);
-      if (lovable > -1) expect(at).toBeLessThan(lovable);
     }
   });
 });

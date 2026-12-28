@@ -40,6 +40,7 @@ import {
 import {
   ALREADY_SENT_STATUSES,
   decideStep,
+  draftCoversStep,
   departureHoldsPublishAsk,
   draftResumeUrl,
   isNeverPublishedOwnerOnly,
@@ -505,8 +506,9 @@ async function runEvaluation(
       const departureHold = PUBLISH_ASK_TEMPLATES.has(template)
         ? departureHoldsPublishAsk(await loadLastDepartureAnswer(supabase, j.user_id))
         : false
+      const draftCovers = await draftCoversStep(supabase, j.user_id, template, new Date().toISOString().slice(0, 10))
       const verdict = decideStep({
-        template, exitMet: false, skipMet, alreadySent, role, hasPublished, departureHold,
+        template, exitMet: false, skipMet, alreadySent, role, hasPublished, departureHold, draftCovers,
       })
 
       if (verdict.kind === 'exit') {

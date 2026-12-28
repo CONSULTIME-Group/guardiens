@@ -31,7 +31,7 @@ describe("CLE12 : l'objectif du grade 1 suit la règle réelle", () => {
   it("dit les points et le geste confirmé, jamais « profil complet et identité vérifiée »", () => {
     expect(nextGradeLine(grade({ points: 20 }))).toBe("Encore 30 points et 1 geste confirmé de plus pour devenir Visage connu.");
     expect(nextGradeLine(grade({ points: 60 }))).toBe("Vos points sont là. Un geste confirmé, et vous devenez Visage connu.");
-    for (const f of ["src/lib/keysCarnet.ts", "src/components/keys/KeysDashboardCard.tsx", "src/pages/GradesGuardiens.tsx"]) {
+    for (const f of ["src/lib/keysCarnet.ts", "src/pages/GradesGuardiens.tsx"]) {
       expect(read(f)).not.toMatch(/Profil complet et identité vérifiée : vous devenez/);
       expect(read(f)).not.toMatch(/faites vérifier votre identité : vous devenez/);
     }

@@ -26,6 +26,7 @@ import { Route as BienvenueIndexRouteImport } from './routes/bienvenue/index'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as CgsIndexRouteImport } from './routes/cgs/index'
 import { Route as CguIndexRouteImport } from './routes/cgu/index'
+import { Route as CommencerIndexRouteImport } from './routes/commencer/index'
 import { Route as ConfidentialiteIndexRouteImport } from './routes/confidentialite/index'
 import { Route as ConnexionIndexRouteImport } from './routes/connexion/index'
 import { Route as ConseilsIndexRouteImport } from './routes/conseils/index'
@@ -110,6 +111,7 @@ import { Route as AuteursSlugIndexRouteImport } from './routes/auteurs/$slug/ind
 import { Route as AuthConfirmIndexRouteImport } from './routes/auth/confirm/index'
 import { Route as BaladesPartagerIndexRouteImport } from './routes/balades/partager/index'
 import { Route as BlogSlugIndexRouteImport } from './routes/blog/$slug/index'
+import { Route as BrouillonReponseIndexRouteImport } from './routes/brouillon/reponse/index'
 import { Route as CandidatureReponseIndexRouteImport } from './routes/candidature/reponse/index'
 import { Route as DepartementSlugIndexRouteImport } from './routes/departement/$slug/index'
 import { Route as EntraideChoisirIndexRouteImport } from './routes/entraide/choisir/index'
@@ -166,6 +168,8 @@ import { Route as AdminAdminBreedsIndexRouteImport } from './routes/_admin/admin
 import { Route as AdminAdminBuildInfoIndexRouteImport } from './routes/_admin/admin/build-info/index'
 import { Route as AdminAdminCityPagesIndexRouteImport } from './routes/_admin/admin/city-pages/index'
 import { Route as AdminAdminContactMessagesIndexRouteImport } from './routes/_admin/admin/contact-messages/index'
+import { Route as AdminAdminContenusIndexRouteImport } from './routes/_admin/admin/contenus/index'
+import { Route as AdminAdminControlesIndexRouteImport } from './routes/_admin/admin/controles/index'
 import { Route as AdminAdminDemandesSuppressionIndexRouteImport } from './routes/_admin/admin/demandes-suppression/index'
 import { Route as AdminAdminDepartmentsIndexRouteImport } from './routes/_admin/admin/departments/index'
 import { Route as AdminAdminDiagnosticsIndexRouteImport } from './routes/_admin/admin/diagnostics/index'
@@ -183,6 +187,7 @@ import { Route as AdminAdminLifecycleIndexRouteImport } from './routes/_admin/ad
 import { Route as AdminAdminListingsIndexRouteImport } from './routes/_admin/admin/listings/index'
 import { Route as AdminAdminMessagesIndexRouteImport } from './routes/_admin/admin/messages/index'
 import { Route as AdminAdminNurturingIndexRouteImport } from './routes/_admin/admin/nurturing/index'
+import { Route as AdminAdminOutilsIndexRouteImport } from './routes/_admin/admin/outils/index'
 import { Route as AdminAdminPilotageEntraideIndexRouteImport } from './routes/_admin/admin/pilotage-entraide/index'
 import { Route as AdminAdminPrerenderIndexRouteImport } from './routes/_admin/admin/prerender/index'
 import { Route as AdminAdminReportsIndexRouteImport } from './routes/_admin/admin/reports/index'
@@ -212,6 +217,7 @@ import { Route as DevPreviewMissionCardsIndexRouteImport } from './routes/dev/pr
 import { Route as DevPreviewOngoingSitHeroIndexRouteImport } from './routes/dev/preview/ongoing-sit-hero/index'
 import { Route as ProsCategorieCatSlugIndexRouteImport } from './routes/pros/categorie/$catSlug/index'
 import { Route as AdminAdminArticlesIdIndexRouteImport } from './routes/_admin/admin/articles/$id/index'
+import { Route as AdminAdminEmailsEtatIndexRouteImport } from './routes/_admin/admin/emails/etat/index'
 import { Route as AdminAdminEnvoisGroupesStatsIndexRouteImport } from './routes/_admin/admin/envois-groupes/stats/index'
 import { Route as MemberSitsIdEditIndexRouteImport } from './routes/_member/sits/$id/edit/index'
 import { Route as MemberSitsIdRaconterIndexRouteImport } from './routes/_member/sits/$id/raconter/index'
@@ -299,6 +305,11 @@ const CgsIndexRoute = CgsIndexRouteImport.update({
 const CguIndexRoute = CguIndexRouteImport.update({
   id: '/cgu/',
   path: '/cgu/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommencerIndexRoute = CommencerIndexRouteImport.update({
+  id: '/commencer/',
+  path: '/commencer/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfidentialiteIndexRoute = ConfidentialiteIndexRouteImport.update({
@@ -728,6 +739,11 @@ const BlogSlugIndexRoute = BlogSlugIndexRouteImport.update({
   path: '/blog/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrouillonReponseIndexRoute = BrouillonReponseIndexRouteImport.update({
+  id: '/brouillon/reponse/',
+  path: '/brouillon/reponse/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CandidatureReponseIndexRoute = CandidatureReponseIndexRouteImport.update({
   id: '/candidature/reponse/',
   path: '/candidature/reponse/',
@@ -1032,6 +1048,17 @@ const AdminAdminContactMessagesIndexRoute =
     path: '/admin/contact-messages/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminContenusIndexRoute = AdminAdminContenusIndexRouteImport.update({
+  id: '/admin/contenus/',
+  path: '/admin/contenus/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminControlesIndexRoute =
+  AdminAdminControlesIndexRouteImport.update({
+    id: '/admin/controles/',
+    path: '/admin/controles/',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminAdminDemandesSuppressionIndexRoute =
   AdminAdminDemandesSuppressionIndexRouteImport.update({
     id: '/admin/demandes-suppression/',
@@ -1126,6 +1153,11 @@ const AdminAdminNurturingIndexRoute =
     path: '/admin/nurturing/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminOutilsIndexRoute = AdminAdminOutilsIndexRouteImport.update({
+  id: '/admin/outils/',
+  path: '/admin/outils/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminPilotageEntraideIndexRoute =
   AdminAdminPilotageEntraideIndexRouteImport.update({
     id: '/admin/pilotage-entraide/',
@@ -1286,6 +1318,12 @@ const AdminAdminArticlesIdIndexRoute =
     path: '/admin/articles/$id/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminAdminEmailsEtatIndexRoute =
+  AdminAdminEmailsEtatIndexRouteImport.update({
+    id: '/admin/emails/etat/',
+    path: '/admin/emails/etat/',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminAdminEnvoisGroupesStatsIndexRoute =
   AdminAdminEnvoisGroupesStatsIndexRouteImport.update({
     id: '/admin/envois-groupes/stats/',
@@ -1332,6 +1370,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/cgs/': typeof CgsIndexRoute
   '/cgu/': typeof CguIndexRoute
+  '/commencer/': typeof CommencerIndexRoute
   '/confidentialite/': typeof ConfidentialiteIndexRoute
   '/connexion/': typeof ConnexionIndexRoute
   '/conseils/': typeof ConseilsIndexRoute
@@ -1416,6 +1455,7 @@ export interface FileRoutesByFullPath {
   '/auth/confirm/': typeof AuthConfirmIndexRoute
   '/balades/partager/': typeof BaladesPartagerIndexRoute
   '/blog/$slug/': typeof BlogSlugIndexRoute
+  '/brouillon/reponse/': typeof BrouillonReponseIndexRoute
   '/candidature/reponse/': typeof CandidatureReponseIndexRoute
   '/departement/$slug/': typeof DepartementSlugIndexRoute
   '/entraide/choisir/': typeof EntraideChoisirIndexRoute
@@ -1472,6 +1512,8 @@ export interface FileRoutesByFullPath {
   '/admin/build-info/': typeof AdminAdminBuildInfoIndexRoute
   '/admin/city-pages/': typeof AdminAdminCityPagesIndexRoute
   '/admin/contact-messages/': typeof AdminAdminContactMessagesIndexRoute
+  '/admin/contenus/': typeof AdminAdminContenusIndexRoute
+  '/admin/controles/': typeof AdminAdminControlesIndexRoute
   '/admin/demandes-suppression/': typeof AdminAdminDemandesSuppressionIndexRoute
   '/admin/departments/': typeof AdminAdminDepartmentsIndexRoute
   '/admin/diagnostics/': typeof AdminAdminDiagnosticsIndexRoute
@@ -1489,6 +1531,7 @@ export interface FileRoutesByFullPath {
   '/admin/listings/': typeof AdminAdminListingsIndexRoute
   '/admin/messages/': typeof AdminAdminMessagesIndexRoute
   '/admin/nurturing/': typeof AdminAdminNurturingIndexRoute
+  '/admin/outils/': typeof AdminAdminOutilsIndexRoute
   '/admin/pilotage-entraide/': typeof AdminAdminPilotageEntraideIndexRoute
   '/admin/prerender/': typeof AdminAdminPrerenderIndexRoute
   '/admin/reports/': typeof AdminAdminReportsIndexRoute
@@ -1518,6 +1561,7 @@ export interface FileRoutesByFullPath {
   '/dev/preview/ongoing-sit-hero/': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug/': typeof ProsCategorieCatSlugIndexRoute
   '/admin/articles/$id/': typeof AdminAdminArticlesIdIndexRoute
+  '/admin/emails/etat/': typeof AdminAdminEmailsEtatIndexRoute
   '/admin/envois-groupes/stats/': typeof AdminAdminEnvoisGroupesStatsIndexRoute
   '/sits/$id/edit/': typeof MemberSitsIdEditIndexRoute
   '/sits/$id/raconter/': typeof MemberSitsIdRaconterIndexRoute
@@ -1540,6 +1584,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/cgs': typeof CgsIndexRoute
   '/cgu': typeof CguIndexRoute
+  '/commencer': typeof CommencerIndexRoute
   '/confidentialite': typeof ConfidentialiteIndexRoute
   '/connexion': typeof ConnexionIndexRoute
   '/conseils': typeof ConseilsIndexRoute
@@ -1624,6 +1669,7 @@ export interface FileRoutesByTo {
   '/auth/confirm': typeof AuthConfirmIndexRoute
   '/balades/partager': typeof BaladesPartagerIndexRoute
   '/blog/$slug': typeof BlogSlugIndexRoute
+  '/brouillon/reponse': typeof BrouillonReponseIndexRoute
   '/candidature/reponse': typeof CandidatureReponseIndexRoute
   '/departement/$slug': typeof DepartementSlugIndexRoute
   '/entraide/choisir': typeof EntraideChoisirIndexRoute
@@ -1680,6 +1726,8 @@ export interface FileRoutesByTo {
   '/admin/build-info': typeof AdminAdminBuildInfoIndexRoute
   '/admin/city-pages': typeof AdminAdminCityPagesIndexRoute
   '/admin/contact-messages': typeof AdminAdminContactMessagesIndexRoute
+  '/admin/contenus': typeof AdminAdminContenusIndexRoute
+  '/admin/controles': typeof AdminAdminControlesIndexRoute
   '/admin/demandes-suppression': typeof AdminAdminDemandesSuppressionIndexRoute
   '/admin/departments': typeof AdminAdminDepartmentsIndexRoute
   '/admin/diagnostics': typeof AdminAdminDiagnosticsIndexRoute
@@ -1697,6 +1745,7 @@ export interface FileRoutesByTo {
   '/admin/listings': typeof AdminAdminListingsIndexRoute
   '/admin/messages': typeof AdminAdminMessagesIndexRoute
   '/admin/nurturing': typeof AdminAdminNurturingIndexRoute
+  '/admin/outils': typeof AdminAdminOutilsIndexRoute
   '/admin/pilotage-entraide': typeof AdminAdminPilotageEntraideIndexRoute
   '/admin/prerender': typeof AdminAdminPrerenderIndexRoute
   '/admin/reports': typeof AdminAdminReportsIndexRoute
@@ -1726,6 +1775,7 @@ export interface FileRoutesByTo {
   '/dev/preview/ongoing-sit-hero': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug': typeof ProsCategorieCatSlugIndexRoute
   '/admin/articles/$id': typeof AdminAdminArticlesIdIndexRoute
+  '/admin/emails/etat': typeof AdminAdminEmailsEtatIndexRoute
   '/admin/envois-groupes/stats': typeof AdminAdminEnvoisGroupesStatsIndexRoute
   '/sits/$id/edit': typeof MemberSitsIdEditIndexRoute
   '/sits/$id/raconter': typeof MemberSitsIdRaconterIndexRoute
@@ -1751,6 +1801,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/cgs/': typeof CgsIndexRoute
   '/cgu/': typeof CguIndexRoute
+  '/commencer/': typeof CommencerIndexRoute
   '/confidentialite/': typeof ConfidentialiteIndexRoute
   '/connexion/': typeof ConnexionIndexRoute
   '/conseils/': typeof ConseilsIndexRoute
@@ -1835,6 +1886,7 @@ export interface FileRoutesById {
   '/auth/confirm/': typeof AuthConfirmIndexRoute
   '/balades/partager/': typeof BaladesPartagerIndexRoute
   '/blog/$slug/': typeof BlogSlugIndexRoute
+  '/brouillon/reponse/': typeof BrouillonReponseIndexRoute
   '/candidature/reponse/': typeof CandidatureReponseIndexRoute
   '/departement/$slug/': typeof DepartementSlugIndexRoute
   '/entraide/choisir/': typeof EntraideChoisirIndexRoute
@@ -1891,6 +1943,8 @@ export interface FileRoutesById {
   '/_admin/admin/build-info/': typeof AdminAdminBuildInfoIndexRoute
   '/_admin/admin/city-pages/': typeof AdminAdminCityPagesIndexRoute
   '/_admin/admin/contact-messages/': typeof AdminAdminContactMessagesIndexRoute
+  '/_admin/admin/contenus/': typeof AdminAdminContenusIndexRoute
+  '/_admin/admin/controles/': typeof AdminAdminControlesIndexRoute
   '/_admin/admin/demandes-suppression/': typeof AdminAdminDemandesSuppressionIndexRoute
   '/_admin/admin/departments/': typeof AdminAdminDepartmentsIndexRoute
   '/_admin/admin/diagnostics/': typeof AdminAdminDiagnosticsIndexRoute
@@ -1908,6 +1962,7 @@ export interface FileRoutesById {
   '/_admin/admin/listings/': typeof AdminAdminListingsIndexRoute
   '/_admin/admin/messages/': typeof AdminAdminMessagesIndexRoute
   '/_admin/admin/nurturing/': typeof AdminAdminNurturingIndexRoute
+  '/_admin/admin/outils/': typeof AdminAdminOutilsIndexRoute
   '/_admin/admin/pilotage-entraide/': typeof AdminAdminPilotageEntraideIndexRoute
   '/_admin/admin/prerender/': typeof AdminAdminPrerenderIndexRoute
   '/_admin/admin/reports/': typeof AdminAdminReportsIndexRoute
@@ -1937,6 +1992,7 @@ export interface FileRoutesById {
   '/dev/preview/ongoing-sit-hero/': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug/': typeof ProsCategorieCatSlugIndexRoute
   '/_admin/admin/articles/$id/': typeof AdminAdminArticlesIdIndexRoute
+  '/_admin/admin/emails/etat/': typeof AdminAdminEmailsEtatIndexRoute
   '/_admin/admin/envois-groupes/stats/': typeof AdminAdminEnvoisGroupesStatsIndexRoute
   '/_member/sits/$id/edit/': typeof MemberSitsIdEditIndexRoute
   '/_member/sits/$id/raconter/': typeof MemberSitsIdRaconterIndexRoute
@@ -1961,6 +2017,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/cgs/'
     | '/cgu/'
+    | '/commencer/'
     | '/confidentialite/'
     | '/connexion/'
     | '/conseils/'
@@ -2045,6 +2102,7 @@ export interface FileRouteTypes {
     | '/auth/confirm/'
     | '/balades/partager/'
     | '/blog/$slug/'
+    | '/brouillon/reponse/'
     | '/candidature/reponse/'
     | '/departement/$slug/'
     | '/entraide/choisir/'
@@ -2101,6 +2159,8 @@ export interface FileRouteTypes {
     | '/admin/build-info/'
     | '/admin/city-pages/'
     | '/admin/contact-messages/'
+    | '/admin/contenus/'
+    | '/admin/controles/'
     | '/admin/demandes-suppression/'
     | '/admin/departments/'
     | '/admin/diagnostics/'
@@ -2118,6 +2178,7 @@ export interface FileRouteTypes {
     | '/admin/listings/'
     | '/admin/messages/'
     | '/admin/nurturing/'
+    | '/admin/outils/'
     | '/admin/pilotage-entraide/'
     | '/admin/prerender/'
     | '/admin/reports/'
@@ -2147,6 +2208,7 @@ export interface FileRouteTypes {
     | '/dev/preview/ongoing-sit-hero/'
     | '/pros/categorie/$catSlug/'
     | '/admin/articles/$id/'
+    | '/admin/emails/etat/'
     | '/admin/envois-groupes/stats/'
     | '/sits/$id/edit/'
     | '/sits/$id/raconter/'
@@ -2169,6 +2231,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/cgs'
     | '/cgu'
+    | '/commencer'
     | '/confidentialite'
     | '/connexion'
     | '/conseils'
@@ -2253,6 +2316,7 @@ export interface FileRouteTypes {
     | '/auth/confirm'
     | '/balades/partager'
     | '/blog/$slug'
+    | '/brouillon/reponse'
     | '/candidature/reponse'
     | '/departement/$slug'
     | '/entraide/choisir'
@@ -2309,6 +2373,8 @@ export interface FileRouteTypes {
     | '/admin/build-info'
     | '/admin/city-pages'
     | '/admin/contact-messages'
+    | '/admin/contenus'
+    | '/admin/controles'
     | '/admin/demandes-suppression'
     | '/admin/departments'
     | '/admin/diagnostics'
@@ -2326,6 +2392,7 @@ export interface FileRouteTypes {
     | '/admin/listings'
     | '/admin/messages'
     | '/admin/nurturing'
+    | '/admin/outils'
     | '/admin/pilotage-entraide'
     | '/admin/prerender'
     | '/admin/reports'
@@ -2355,6 +2422,7 @@ export interface FileRouteTypes {
     | '/dev/preview/ongoing-sit-hero'
     | '/pros/categorie/$catSlug'
     | '/admin/articles/$id'
+    | '/admin/emails/etat'
     | '/admin/envois-groupes/stats'
     | '/sits/$id/edit'
     | '/sits/$id/raconter'
@@ -2379,6 +2447,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/cgs/'
     | '/cgu/'
+    | '/commencer/'
     | '/confidentialite/'
     | '/connexion/'
     | '/conseils/'
@@ -2463,6 +2532,7 @@ export interface FileRouteTypes {
     | '/auth/confirm/'
     | '/balades/partager/'
     | '/blog/$slug/'
+    | '/brouillon/reponse/'
     | '/candidature/reponse/'
     | '/departement/$slug/'
     | '/entraide/choisir/'
@@ -2519,6 +2589,8 @@ export interface FileRouteTypes {
     | '/_admin/admin/build-info/'
     | '/_admin/admin/city-pages/'
     | '/_admin/admin/contact-messages/'
+    | '/_admin/admin/contenus/'
+    | '/_admin/admin/controles/'
     | '/_admin/admin/demandes-suppression/'
     | '/_admin/admin/departments/'
     | '/_admin/admin/diagnostics/'
@@ -2536,6 +2608,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/listings/'
     | '/_admin/admin/messages/'
     | '/_admin/admin/nurturing/'
+    | '/_admin/admin/outils/'
     | '/_admin/admin/pilotage-entraide/'
     | '/_admin/admin/prerender/'
     | '/_admin/admin/reports/'
@@ -2565,6 +2638,7 @@ export interface FileRouteTypes {
     | '/dev/preview/ongoing-sit-hero/'
     | '/pros/categorie/$catSlug/'
     | '/_admin/admin/articles/$id/'
+    | '/_admin/admin/emails/etat/'
     | '/_admin/admin/envois-groupes/stats/'
     | '/_member/sits/$id/edit/'
     | '/_member/sits/$id/raconter/'
@@ -2590,6 +2664,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   CgsIndexRoute: typeof CgsIndexRoute
   CguIndexRoute: typeof CguIndexRoute
+  CommencerIndexRoute: typeof CommencerIndexRoute
   ConfidentialiteIndexRoute: typeof ConfidentialiteIndexRoute
   ConnexionIndexRoute: typeof ConnexionIndexRoute
   ConseilsIndexRoute: typeof ConseilsIndexRoute
@@ -2661,6 +2736,7 @@ export interface RootRouteChildren {
   AuthConfirmIndexRoute: typeof AuthConfirmIndexRoute
   BaladesPartagerIndexRoute: typeof BaladesPartagerIndexRoute
   BlogSlugIndexRoute: typeof BlogSlugIndexRoute
+  BrouillonReponseIndexRoute: typeof BrouillonReponseIndexRoute
   CandidatureReponseIndexRoute: typeof CandidatureReponseIndexRoute
   DepartementSlugIndexRoute: typeof DepartementSlugIndexRoute
   EntraideChoisirIndexRoute: typeof EntraideChoisirIndexRoute
@@ -2834,6 +2910,13 @@ declare module '@tanstack/react-router' {
       path: '/cgu'
       fullPath: '/cgu/'
       preLoaderRoute: typeof CguIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/commencer/': {
+      id: '/commencer/'
+      path: '/commencer'
+      fullPath: '/commencer/'
+      preLoaderRoute: typeof CommencerIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/confidentialite/': {
@@ -3424,6 +3507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/brouillon/reponse/': {
+      id: '/brouillon/reponse/'
+      path: '/brouillon/reponse'
+      fullPath: '/brouillon/reponse/'
+      preLoaderRoute: typeof BrouillonReponseIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/candidature/reponse/': {
       id: '/candidature/reponse/'
       path: '/candidature/reponse'
@@ -3816,6 +3906,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminContactMessagesIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/contenus/': {
+      id: '/_admin/admin/contenus/'
+      path: '/admin/contenus'
+      fullPath: '/admin/contenus/'
+      preLoaderRoute: typeof AdminAdminContenusIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/controles/': {
+      id: '/_admin/admin/controles/'
+      path: '/admin/controles'
+      fullPath: '/admin/controles/'
+      preLoaderRoute: typeof AdminAdminControlesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/demandes-suppression/': {
       id: '/_admin/admin/demandes-suppression/'
       path: '/admin/demandes-suppression'
@@ -3933,6 +4037,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/nurturing'
       fullPath: '/admin/nurturing/'
       preLoaderRoute: typeof AdminAdminNurturingIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/outils/': {
+      id: '/_admin/admin/outils/'
+      path: '/admin/outils'
+      fullPath: '/admin/outils/'
+      preLoaderRoute: typeof AdminAdminOutilsIndexRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/admin/pilotage-entraide/': {
@@ -4138,6 +4249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminArticlesIdIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/emails/etat/': {
+      id: '/_admin/admin/emails/etat/'
+      path: '/admin/emails/etat'
+      fullPath: '/admin/emails/etat/'
+      preLoaderRoute: typeof AdminAdminEmailsEtatIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/envois-groupes/stats/': {
       id: '/_admin/admin/envois-groupes/stats/'
       path: '/admin/envois-groupes/stats'
@@ -4190,6 +4308,8 @@ interface AdminRouteChildren {
   AdminAdminBuildInfoIndexRoute: typeof AdminAdminBuildInfoIndexRoute
   AdminAdminCityPagesIndexRoute: typeof AdminAdminCityPagesIndexRoute
   AdminAdminContactMessagesIndexRoute: typeof AdminAdminContactMessagesIndexRoute
+  AdminAdminContenusIndexRoute: typeof AdminAdminContenusIndexRoute
+  AdminAdminControlesIndexRoute: typeof AdminAdminControlesIndexRoute
   AdminAdminDemandesSuppressionIndexRoute: typeof AdminAdminDemandesSuppressionIndexRoute
   AdminAdminDepartmentsIndexRoute: typeof AdminAdminDepartmentsIndexRoute
   AdminAdminDiagnosticsIndexRoute: typeof AdminAdminDiagnosticsIndexRoute
@@ -4207,6 +4327,7 @@ interface AdminRouteChildren {
   AdminAdminListingsIndexRoute: typeof AdminAdminListingsIndexRoute
   AdminAdminMessagesIndexRoute: typeof AdminAdminMessagesIndexRoute
   AdminAdminNurturingIndexRoute: typeof AdminAdminNurturingIndexRoute
+  AdminAdminOutilsIndexRoute: typeof AdminAdminOutilsIndexRoute
   AdminAdminPilotageEntraideIndexRoute: typeof AdminAdminPilotageEntraideIndexRoute
   AdminAdminPrerenderIndexRoute: typeof AdminAdminPrerenderIndexRoute
   AdminAdminReportsIndexRoute: typeof AdminAdminReportsIndexRoute
@@ -4222,6 +4343,7 @@ interface AdminRouteChildren {
   AdminAdminUsersIndexRoute: typeof AdminAdminUsersIndexRoute
   AdminAdminVerificationsIndexRoute: typeof AdminAdminVerificationsIndexRoute
   AdminAdminArticlesIdIndexRoute: typeof AdminAdminArticlesIdIndexRoute
+  AdminAdminEmailsEtatIndexRoute: typeof AdminAdminEmailsEtatIndexRoute
   AdminAdminEnvoisGroupesStatsIndexRoute: typeof AdminAdminEnvoisGroupesStatsIndexRoute
 }
 
@@ -4240,6 +4362,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminBuildInfoIndexRoute: AdminAdminBuildInfoIndexRoute,
   AdminAdminCityPagesIndexRoute: AdminAdminCityPagesIndexRoute,
   AdminAdminContactMessagesIndexRoute: AdminAdminContactMessagesIndexRoute,
+  AdminAdminContenusIndexRoute: AdminAdminContenusIndexRoute,
+  AdminAdminControlesIndexRoute: AdminAdminControlesIndexRoute,
   AdminAdminDemandesSuppressionIndexRoute:
     AdminAdminDemandesSuppressionIndexRoute,
   AdminAdminDepartmentsIndexRoute: AdminAdminDepartmentsIndexRoute,
@@ -4259,6 +4383,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminListingsIndexRoute: AdminAdminListingsIndexRoute,
   AdminAdminMessagesIndexRoute: AdminAdminMessagesIndexRoute,
   AdminAdminNurturingIndexRoute: AdminAdminNurturingIndexRoute,
+  AdminAdminOutilsIndexRoute: AdminAdminOutilsIndexRoute,
   AdminAdminPilotageEntraideIndexRoute: AdminAdminPilotageEntraideIndexRoute,
   AdminAdminPrerenderIndexRoute: AdminAdminPrerenderIndexRoute,
   AdminAdminReportsIndexRoute: AdminAdminReportsIndexRoute,
@@ -4274,6 +4399,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminUsersIndexRoute: AdminAdminUsersIndexRoute,
   AdminAdminVerificationsIndexRoute: AdminAdminVerificationsIndexRoute,
   AdminAdminArticlesIdIndexRoute: AdminAdminArticlesIdIndexRoute,
+  AdminAdminEmailsEtatIndexRoute: AdminAdminEmailsEtatIndexRoute,
   AdminAdminEnvoisGroupesStatsIndexRoute:
     AdminAdminEnvoisGroupesStatsIndexRoute,
 }
@@ -4352,6 +4478,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   CgsIndexRoute: CgsIndexRoute,
   CguIndexRoute: CguIndexRoute,
+  CommencerIndexRoute: CommencerIndexRoute,
   ConfidentialiteIndexRoute: ConfidentialiteIndexRoute,
   ConnexionIndexRoute: ConnexionIndexRoute,
   ConseilsIndexRoute: ConseilsIndexRoute,
@@ -4424,6 +4551,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthConfirmIndexRoute: AuthConfirmIndexRoute,
   BaladesPartagerIndexRoute: BaladesPartagerIndexRoute,
   BlogSlugIndexRoute: BlogSlugIndexRoute,
+  BrouillonReponseIndexRoute: BrouillonReponseIndexRoute,
   CandidatureReponseIndexRoute: CandidatureReponseIndexRoute,
   DepartementSlugIndexRoute: DepartementSlugIndexRoute,
   EntraideChoisirIndexRoute: EntraideChoisirIndexRoute,

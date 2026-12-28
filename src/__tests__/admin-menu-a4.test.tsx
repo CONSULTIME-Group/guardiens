@@ -28,50 +28,27 @@ vi.mock("@/hooks/useHeroWeights", () => ({
 vi.mock("@/components/seo/Head", () => ({ default: () => null }));
 
 import { adminNavGroups_export } from "@/components/admin/AdminSidebar";
+import { EMAIL_PAGES, RARE_TOOLS, TOOL_GROUPS, toolLinks } from "@/lib/admin/toolsCatalog";
 import { useWorkList } from "@/hooks/useWorkList";
 import { PRICING_IS_ACTIVE } from "@/config/pricing";
-import AdminHeroWeights from "@/pages/AdminHeroWeights";
 
 const read = (p: string) => readFileSync(p, "utf8");
-const items = adminNavGroups_export.flatMap((g) => g.items);
+const items = [...adminNavGroups_export.flatMap((g) => g.items), ...toolLinks()];
 
-describe("menu : groupe EMAILS", () => {
-  it("5 entrées dans l'ordre", () => {
-    const g = adminNavGroups_export.find((x) => x.label === "EMAILS")!;
-    expect(g.items.map((i) => i.label)).toEqual([
-      "Santé email", "Emails transactionnels", "Nurturing", "Envois groupés", "Stats campagnes",
+describe("outils : groupe Emails", () => {
+  // Lot OUT3 : une page Emails, les détails se trouvent par elle ou par la recherche.
+  it("deux lignes, les détails dans EMAIL_PAGES", () => {
+    const g = TOOL_GROUPS.find((x) => x.title === "Emails")!;
+    expect(g.lines.map((l) => l.links.map((k) => k.label))).toEqual([
+      ["Emails"], ["Préparer un envoi"],
     ]);
-    for (const other of adminNavGroups_export.filter((x) => x.label !== "EMAILS")) {
-      for (const l of ["Santé email", "Emails transactionnels", "Nurturing", "Envois groupés", "Stats campagnes"]) {
-        expect(other.items.map((i) => i.label)).not.toContain(l);
-      }
-    }
-    const week = adminNavGroups_export.find((x) => x.label === "CHAQUE SEMAINE")!;
-    expect(week.items.map((i) => i.label)).toContain("Pilotage entraide");
+    expect(EMAIL_PAGES.map((p) => p.label)).toEqual(["Résultats des envois", "Emails automatiques", "Modèles et tests", "État des envois"]);
   });
 
-  it("Poids des hero hors menu, route gardée (lot ADM14, décision 1)", () => {
-    expect(items.map((i) => i.to)).not.toContain("/admin/hero-weights");
-    expect(legacyAppSource()).toContain('path="/admin/hero-weights"');
-  });
 
   it("Abonnements absent quand PRICING_IS_ACTIVE vaut false", () => {
     expect(PRICING_IS_ACTIVE).toBe(false);
     expect(items.map((i) => i.label)).not.toContain("Abonnements");
-  });
-
-  it("/admin/envois-groupes/stats : seul « Stats campagnes » actif (desktop et mobile)", () => {
-    const navMatch = (to: string, pathname: string, end?: boolean) => {
-      const p = to.split("?")[0];
-      return pathname === p || (!end && pathname.startsWith(p + "/"));
-    };
-    const actives = items
-      .filter((it) => navMatch(it.to, "/admin/envois-groupes/stats", it.end))
-      .map((i) => i.label);
-    expect(actives).toEqual(["Stats campagnes"]);
-    // Le menu mobile passe end au même NavLink.
-    const layout = read("src/components/admin/AdminLayout.tsx");
-    expect(layout).toContain("end={item.end}");
   });
 });
 
@@ -82,44 +59,11 @@ describe("abonnements et paramètres", () => {
     expect(src).not.toContain("Rappel J-30");
     expect(src).not.toContain("Rappel J-7");
   });
-  it("paramètres sans date figée", () => {
-    const src = read("src/pages/admin/AdminSettings.tsx");
-    expect(src).not.toContain("2026-09-30");
-    expect(src).not.toContain("La fin de cette phase");
-  });
   it("carte KPI « Annonces actives » retirée avec KpiCards (lot ADM4)", () => {
     expect(existsSync("src/pages/admin/_components/dashboard/KpiCards.tsx")).toBe(false);
   });
 });
 
-describe("poids des hero : confirmation obligatoire", () => {
-  beforeEach(() => {
-    updateSpy.mockReset();
-    fromSpy.mockReset();
-    updateSpy.mockReturnValue({ eq: () => Promise.resolve({ error: null }) });
-    fromSpy.mockReturnValue({ update: updateSpy });
-  });
-
-  const renderPage = () =>
-    render(<MemoryRouter><AdminHeroWeights /></MemoryRouter>);
-
-  it("aucune écriture sans confirmation, écriture après « Confirmer »", async () => {
-    renderPage();
-    expect(screen.queryByText(/page de debug/)).toBeNull();
-    fireEvent.click(screen.getByText(/Réinitialiser aux défauts/));
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(await screen.findByText(/redistribuent le hero des profils existants pour tous les visiteurs/)).toBeTruthy();
-    expect(updateSpy).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
-    expect(updateSpy).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Confirmer" }));
-    await waitFor(() => expect(updateSpy).toHaveBeenCalledTimes(1));
-    expect(fromSpy).toHaveBeenCalledWith("hero_weights");
-  });
-});
 
 describe("routes retirées (lot A11 : redirections mortes purgées)", () => {
   const src = legacyAppSource();

@@ -1,20 +1,8 @@
-// Lot Y1 (P4-02, décision du fondateur du 13/10/2026) : vérification
-// d'identité relue par un humain.
-//
-// Avant : verify-identity refusait dès que le modèle répondait is_valid =
-// false et recopiait son texte libre dans la notification et l'email. Sur 30
-// jours, 21 refus pour 5 membres finalement tous vérifiés, dont 4 motifs
-// « date d'émission postérieure à la date d'expiration » faux (émission 2025,
-// expiration 2035).
-//
-// Désormais :
-// - seuls deux cas restent refusés automatiquement, avec un libellé fixe :
-//   document illisible, ou image sans rapport avec une pièce d'identité ;
-// - tout autre refus proposé par le modèle passe en revue humaine
-//   (needs_review) : l'équipe lit le motif proposé et décide ;
-// - les dates d'émission et d'expiration sont lues par le modèle mais
-//   contrôlées ici, par le code ; tout texte du modèle qui parle de dates est
-//   écarté ;
+// Lot Y1 (P4-02, 13/10/2026), puis lot IDN1 (23/12/2026, décision de Jérémie) :
+// - une pièce claire, valable et au bon nom est validée tout de suite ;
+// - tout le reste passe devant une personne de l'équipe, photo illisible et
+//   image sans rapport comprises : aucune pièce n'est refusée automatiquement ;
+// - les dates et les noms sont lus par le modèle mais comparés ici, par le code ;
 // - au plus un email de refus par membre et par 24 heures.
 //
 // Module sans Deno : importable par les fonctions Edge et par les tests.
@@ -25,21 +13,31 @@ type Client = any;
 export const AUTO_APPROVE_THRESHOLD = 0.85;
 export const IDENTITY_REJECTION_EMAIL_WINDOW_HOURS = 24;
 
-export type IdentityAutoRejectCode = "unreadable" | "not_identity_document";
-
-/** Libellés fixes montrés au membre, seuls motifs d'un refus automatique. */
-export const AUTO_REJECT_REASONS: Record<IdentityAutoRejectCode, string> = {
-  unreadable:
-    "Photo à reprendre : envoyez une photo nette de la pièce entière, avec toutes les informations bien lisibles.",
-  not_identity_document:
-    "Pièce attendue : passeport, carte d'identité, permis de conduire ou titre de séjour.",
-};
+export const ACCEPTED_DOCUMENTS = ["passport", "national_id", "drivers_license", "residence_permit"] as const;
 
 export const AI_REJECTION_CATEGORIES = ["unreadable", "not_identity_document", "other"] as const;
 export type AiRejectionCategory = (typeof AI_REJECTION_CATEGORIES)[number];
 
-export type IdentityOutcomeStatus = "verified" | "needs_review" | "rejected";
-export type IdentityAiProposal = "verify" | "reject" | "low_confidence";
+export type IdentityOutcomeStatus = "verified" | "needs_review";
+
+/** Pourquoi une personne doit regarder la pièce, dans l'ordre d'affichage. */
+export const REVIEW_REASONS = {
+  not_identity_document: "Ce n'est peut-être pas une pièce d'identité",
+  unreadable: "La photo est difficile à lire",
+  last_name: "Le nom est différent",
+  first_name: "Le prénom est différent",
+  name_unread: "Le nom de la pièce reste à lire",
+  name_missing: "Le nom du compte manque",
+  expired: "La pièce est expirée",
+  dates: "Les dates de la pièce sont à vérifier",
+  document_type: "Le type de pièce est à vérifier",
+  doubt: "L'outil a un doute sur la pièce",
+  low_confidence: "L'outil n'est pas assez sûr de lui",
+} as const;
+export type IdentityReviewReason = keyof typeof REVIEW_REASONS;
+
+/** Motif court pour le journal : jamais un nom ni un texte libre du modèle. */
+export const reviewLabel = (reasons: readonly IdentityReviewReason[]): string => reasons.map((r) => REVIEW_REASONS[r]).join(" · ");
 
 export type DateCheckStatus = "ok" | "unknown" | "issue_after_expiry" | "expired" | "issue_in_future";
 
@@ -53,17 +51,59 @@ export interface DateCheck {
 
 export interface IdentityOutcome {
   status: IdentityOutcomeStatus;
-  aiProposal: IdentityAiProposal;
-  rejectCode: IdentityAutoRejectCode | null;
-  /** Libellé fixe montré au membre en cas de refus automatique, sinon null. */
-  memberReason: string | null;
-  /** Motif proposé à l'équipe pour une revue humaine, sinon null. */
-  reviewReason: string | null;
+  reasons: IdentityReviewReason[];
   confidence: number;
   documentType: string | null;
   dateCheck: DateCheck;
-  /** Signaux du modèle, sans aucune affirmation sur les dates. */
-  redFlags: string[];
+  /** Remarques du modèle pour l'équipe, sans aucune affirmation sur les dates. */
+  notes: string[];
+}
+
+// ── Noms ────────────────────────────────────────────────────────────────────
+
+export interface IdentityNames {
+  /** Écrits par le membre au moment de l'envoi. */
+  declaredFirst?: string | null;
+  declaredLast?: string | null;
+  /** Affichés sur le compte. */
+  accountFirst?: string | null;
+  accountLast?: string | null;
+  /** Lus sur la pièce. */
+  readFirst?: string | null;
+  readLast?: string | null;
+  readUsage?: string | null;
+}
+export type NameCheck = "match" | "different" | "unread" | "missing";
+
+const PARTICLES = new Set(["de", "du", "des", "la", "le", "les", "van", "von", "der", "den", "di", "da", "el", "al", "ben", "nee", "epouse", "ep"]);
+
+/** Mots d'un nom : sans accent, sans casse, traits d'union et apostrophes en espaces, initiales seules écartées. */
+export function nameTokens(value: string | null | undefined): string[] {
+  return String(value ?? "").replace(/œ/gi, "oe").replace(/æ/gi, "ae").replace(/ß/g, "ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .split(/[^\p{L}]+/u).filter((t) => t.length > 1);
+}
+
+/** Tous les mots du plus court se retrouvent dans l'autre, avec au moins un vrai mot en commun. */
+function sameName(a: string[], b: string[]): boolean {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  return short.some((t) => !PARTICLES.has(t)) && short.every((t) => long.includes(t));
+}
+
+function checkName(given: (string | null | undefined)[], read: (string | null | undefined)[]): NameCheck {
+  const mine = given.map(nameTokens).filter((t) => t.length > 0);
+  if (mine.length === 0) return "missing";
+  const readings = read.map(nameTokens).filter((t) => t.length > 0);
+  if (readings.length === 0) return "unread";
+  return mine.every((m) => readings.some((r) => sameName(m, r)) || sameName(m, readings.flat())) ? "match" : "different";
+}
+
+/** Le nom écrit à l'envoi et celui du compte doivent tous deux correspondre à la pièce. */
+export function compareIdentityNames(n: IdentityNames): { first: NameCheck; last: NameCheck } {
+  return {
+    first: checkName([n.declaredFirst, n.accountFirst], [n.readFirst]),
+    last: checkName([n.declaredLast, n.accountLast], [n.readLast, n.readUsage]),
+  };
 }
 
 /** Retire espaces et ponctuation finale (évite « .. » après concaténation). */
@@ -159,6 +199,13 @@ export interface AiVerification {
   rejection_category?: unknown;
   issue_date?: unknown;
   expiry_date?: unknown;
+  first_names?: unknown;
+  last_name?: unknown;
+  usage_name?: unknown;
+  document_country?: unknown;
+  is_complete?: unknown;
+  is_sharp?: unknown;
+  has_watermark?: unknown;
 }
 
 function normalizeCategory(value: unknown): AiRejectionCategory {
@@ -168,15 +215,10 @@ function normalizeCategory(value: unknown): AiRejectionCategory {
 }
 
 /**
- * Décision finale. Le modèle propose, le code décide :
- * - refus automatique seulement pour un document illisible ou sans rapport
- *   avec une pièce d'identité, avec un libellé fixe ;
- * - tout autre refus proposé, une confiance faible ou des dates incohérentes
- *   passent en revue humaine ;
- * - validation automatique pour une pièce jugée valide, confiance d'au moins
- *   0,85 et dates cohérentes ou non lues.
+ * Décision finale. Le modèle lit, le code décide : validée si tout est clair,
+ * sinon relue par une personne. Aucun chemin ne mène à un refus.
  */
-export function decideIdentityOutcome(ai: AiVerification | null | undefined, now: Date = new Date()): IdentityOutcome {
+export function decideIdentityOutcome(ai: AiVerification | null | undefined, names: IdentityNames, now: Date = new Date()): IdentityOutcome {
   const input = ai ?? {};
   const isValid = input.is_valid === true;
   const confidence = typeof input.confidence === "number" && Number.isFinite(input.confidence)
@@ -186,69 +228,36 @@ export function decideIdentityOutcome(ai: AiVerification | null | undefined, now
   const category = normalizeCategory(input.rejection_category);
   const dateCheck = checkDocumentDates(input.issue_date, input.expiry_date, now);
 
-  const rawFlags = Array.isArray(input.red_flags) ? input.red_flags : [];
-  const redFlags = rawFlags
+  const notes = [input.rejection_reason, ...(Array.isArray(input.red_flags) ? input.red_flags : [])]
     .filter((f): f is string => typeof f === "string")
-    .map((f) => stripTrailingPunctuation(f))
-    .filter((f) => f.length > 0 && !isDateClaim(f));
-  const aiReason = typeof input.rejection_reason === "string" && !isDateClaim(input.rejection_reason)
-    ? stripTrailingPunctuation(input.rejection_reason)
-    : "";
+    .map((f) => stripTrailingPunctuation(f).slice(0, 200))
+    .filter((f, i, all) => f.length > 0 && !isDateClaim(f) && all.indexOf(f) === i)
+    .slice(0, 6);
 
-  const base = { confidence, documentType, dateCheck, redFlags };
-
-  if (!isValid) {
-    let rejectCode: IdentityAutoRejectCode | null = null;
-    if (documentType === "not_a_document" || category === "not_identity_document") rejectCode = "not_identity_document";
-    else if (category === "unreadable") rejectCode = "unreadable";
-
-    if (rejectCode) {
-      return {
-        ...base,
-        status: "rejected",
-        aiProposal: "reject",
-        rejectCode,
-        memberReason: AUTO_REJECT_REASONS[rejectCode],
-        reviewReason: null,
-      };
-    }
-    const motifs = [aiReason, ...redFlags].filter((m, i, all) => m && all.indexOf(m) === i);
-    const proposed = motifs.length ? motifs.join(" · ") : "motif à préciser";
-    return {
-      ...base,
-      status: "needs_review",
-      aiProposal: "reject",
-      rejectCode: null,
-      memberReason: null,
-      reviewReason: `Refus proposé par l'IA : ${proposed} · ${dateCheck.note}`,
-    };
+  const found = new Set<IdentityReviewReason>();
+  const foreign = documentType === "not_a_document" || (!isValid && category === "not_identity_document");
+  if (foreign) found.add("not_identity_document");
+  else if (!isValid) found.add(category === "unreadable" ? "unreadable" : "doubt");
+  else {
+    if (!(ACCEPTED_DOCUMENTS as readonly string[]).includes(documentType ?? "")) found.add("document_type");
+    if (confidence < AUTO_APPROVE_THRESHOLD) found.add("low_confidence");
   }
+  if (dateCheck.status === "expired") found.add("expired");
+  else if (dateCheck.status === "issue_after_expiry" || dateCheck.status === "issue_in_future") found.add("dates");
 
-  const datesConflict = dateCheck.status === "issue_after_expiry"
-    || dateCheck.status === "expired"
-    || dateCheck.status === "issue_in_future";
+  const { first, last } = compareIdentityNames(names);
+  if (last === "different") found.add("last_name");
+  if (first === "different") found.add("first_name");
+  if (first === "missing" || last === "missing") found.add("name_missing");
+  if ((first === "unread" || last === "unread") && !foreign && !found.has("unreadable")) found.add("name_unread");
 
-  if (!datesConflict && confidence >= AUTO_APPROVE_THRESHOLD && documentType !== "not_a_document") {
-    return { ...base, status: "verified", aiProposal: "verify", rejectCode: null, memberReason: null, reviewReason: null };
-  }
-
-  const percent = Math.round(confidence * 100);
-  const flags = redFlags.length ? ` · ${redFlags.join(" · ")}` : "";
-  return {
-    ...base,
-    status: "needs_review",
-    aiProposal: datesConflict ? "verify" : "low_confidence",
-    rejectCode: null,
-    memberReason: null,
-    reviewReason: datesConflict
-      ? `Pièce jugée valide par l'IA (confiance ${percent} %) · ${dateCheck.note}${flags}`
-      : `Confiance de l'IA à ${percent} %${flags} · ${dateCheck.note}`,
-  };
+  const reasons = (Object.keys(REVIEW_REASONS) as IdentityReviewReason[]).filter((r) => found.has(r));
+  return { status: reasons.length === 0 ? "verified" : "needs_review", reasons, confidence, documentType, dateCheck, notes };
 }
 
 /**
- * Au plus un email de refus d'identité par membre et par 24 heures, refus
- * automatique ou décision de l'équipe. Lit email_send_log (sent, pending,
+ * Au plus un email de refus d'identité par membre et par 24 heures, refus décidé
+ * par l'équipe. Lit email_send_log (sent, pending,
  * deferred). Lecture en échec : créneau pris, comme les relances (lot R1).
  */
 export async function identityRejectionEmailAllowed(

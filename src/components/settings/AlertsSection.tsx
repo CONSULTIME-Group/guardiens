@@ -1,3 +1,4 @@
+import { saveOrWarn, saveQuietly } from "@/lib/checkedWrite";
 import { fetchMyProfile } from "@/lib/myProfile";
 import { useState, useEffect } from "react";
 import { alertRadiusOptions, clampAlertRadius, MUTUAL_AID_RADIUS_LINE, showMutualAidRadiusLine } from "@/lib/alertRadius";
@@ -91,7 +92,8 @@ const AlertsSection = ({ user }: { user: any }) => {
       return;
     }
     setAlertes((prev) => prev.map((a) => (a.id === alerte.id ? { ...a, active: newValue } : a)));
-    await supabase.from("alert_preferences").update({ active: newValue }).eq("id", alerte.id).eq("user_id", user.id);
+    const saved = await saveOrWarn(supabase.from("alert_preferences").update({ active: newValue }).eq("id", alerte.id).eq("user_id", user.id), "alerte-active");
+    if (!saved) setAlertes((prev) => prev.map((a) => (a.id === alerte.id ? { ...a, active: !newValue } : a)));
   };
 
   const handleLabelBlur = async (alerte: AlertPref) => {
@@ -99,15 +101,17 @@ const AlertsSection = ({ user }: { user: any }) => {
     const trimmed = editingLabelValue.trim();
     if (!trimmed || trimmed === alerte.label) return;
     setAlertes((prev) => prev.map((a) => (a.id === alerte.id ? { ...a, label: trimmed } : a)));
-    await supabase.from("alert_preferences").update({ label: trimmed }).eq("id", alerte.id).eq("user_id", user.id);
+    const saved = await saveOrWarn(supabase.from("alert_preferences").update({ label: trimmed }).eq("id", alerte.id).eq("user_id", user.id), "alerte-nom");
+    if (!saved) setAlertes((prev) => prev.map((a) => (a.id === alerte.id ? { ...a, label: alerte.label } : a)));
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     const id = deleteTarget.id;
     setDeleteTarget(null);
+    const deleted = await saveOrWarn(supabase.from("alert_preferences").delete().eq("id", id).eq("user_id", user.id), "alerte-suppression", "Alerte non supprimée. Réessayez dans un instant.");
+    if (!deleted) return;
     setAlertes((prev) => prev.filter((a) => a.id !== id));
-    await supabase.from("alert_preferences").delete().eq("id", id).eq("user_id", user.id);
     toast.success("Alerte supprimée.");
   };
 
@@ -167,8 +171,11 @@ const AlertsSection = ({ user }: { user: any }) => {
     // Compatibilite lecture : on garde l'ancien JSONB aligne le temps de la transition.
     const { data: profileData } = await fetchMyProfile(user.id!, { fresh: true });
     const currentPrefs = ((profileData as any)?.email_preferences as any) || {};
-    await supabase.from("profiles").update({ email_preferences: { ...currentPrefs, autour_de_vous: newValue } } as any).eq("id", user.id);
-    if (error) toast.error("Une erreur est survenue. Veuillez réessayer.");
+    await saveQuietly(supabase.from("profiles").update({ email_preferences: { ...currentPrefs, autour_de_vous: newValue } } as any).eq("id", user.id), "autour-de-vous-ancien");
+    if (error) {
+      setAutourDeVous(!newValue);
+      toast.error("Une erreur est survenue. Veuillez réessayer.");
+    }
   };
 
   const zoneDescription = (a: AlertPref) => {

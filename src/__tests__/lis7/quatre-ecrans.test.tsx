@@ -40,7 +40,7 @@ describe("LIS7 · recherche de gardiens au téléphone", () => {
 describe("LIS7 · centre de récompenses replié", () => {
   it("collection et grades repliés au téléphone, déroulés pendant la visite d'Alma", () => {
     const src = read("src/pages/Recompenses.tsx");
-    expect(src).toContain('const lookPhone = useIsMobile() && isLookOn() && params.get("visite") !== "1";');
+    // Repliée puis dépliée par la visite : la page est jouée en entier dans src/__tests__/cle16.
     expect(src).toContain('<RewardsFold id="collection"');
     expect(src).toContain('<RewardsFold id="grades"');
     expect(src).toContain("{open && <div");

@@ -81,6 +81,7 @@ const TRANSACTIONAL: ReadonlyArray<string> = [
   'report-resolved',
   'moderation-decision',
   'review-refused',
+  'member-check-update',
   // Direct human reply / messaging
   'contact-reply',
   'new-message',

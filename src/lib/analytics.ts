@@ -3,6 +3,7 @@
  * Tous les événements sont insérés dans `analytics_events` sans bloquer l'UI.
  * Échec silencieux (RLS, réseau, etc.), jamais d'exception remontée.
  */
+import { maskPrivateMetadata } from "@/lib/urlPrivacy";
 import { supabase } from "@/integrations/supabase/client";
 import { getDeviceContext } from "@/lib/deviceContext";
 import { getSafeLocalStorage, getSafeSessionStorage } from "@/lib/storageFallback";
@@ -19,7 +20,27 @@ export type EventType =
   | "publish_chooser_clicked"
   // Lot PUB-R1 : base avant le passage du rond « Dispo » à « Publier ».
   | "bottom_nav_fab_clicked"           // rond central du téléphone (label, to, role, path)
+  | "alma_gesture_shown"              // Lot ALM4 : geste proposé par Alma (gesture, source accueil ou conversation)
+  | "alma_gesture_later"              // Lot ALM4 : « Plus tard » sur un geste proposé
+  | "alma_gesture_done"               // Lot ALM5 : geste fait dans la conversation (gesture, choice)
   | "sitter_availability_toggled"      // interrupteur « Je suis disponible » (on, source)
+  | "alma_idea_shown"                 // Lot ALM7 : idée d'Alma sur l'accueil (idea)
+  | "alma_idea_picked"
+  | "alma_idea_later"
+  | "alma_circle_shown"               // Lot ALM7 : ouvrir sa maison pendant sa propre garde (sit_id)
+  | "alma_circle_opened"
+  | "alma_circle_closed"
+  | "alma_publish_step"               // Lot ALP1 : Alma accompagne la publication (step)
+  | "alma_publish_later"              // Lot ALP1 : retour choisi (about, days)
+  | "alma_publish_solution"           // Lot ALP1 : « J'ai trouvé une solution »
+  | "visitor_prep_step"               // Lot ALM11 : /commencer, écran affiché (step, kind)
+  | "visitor_prep_door"               // Lot ALM11 : envie choisie (door)
+  | "visitor_prep_kept"               // Lot ALM11 : préparation gardée, vers l'inscription (kind)
+  | "home_variant_seen"               // Lots ALM11, ALM13 : version de l'accueil (variant)
+  | "alma_bubble_shown"               // Lot ALM13 : bulle d'Alma affichée
+  | "alma_bubble_opened"              // Lot ALM13 : bulle dépliée (idea)
+  | "alma_bubble_clicked"             // Lot ALM13 : choix dans la bulle (choice)
+  | "alma_agent_shown"                // Lot ALM6 : résultats et préparations de l'agent (results, tasks)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
   | "outing_submit_blocked"            // Lot SORT-CH1 : « Publier » refusé par la validation (fields)
@@ -91,6 +112,7 @@ export type EventType =
   | "push_test_result"
   | "page_view"
   | "web_vital"                               // Lot P2b : LCP, INP, CLS, FCP, TTFB, plus longue tâche
+  | "city_other_way_clicked"                  // Lot VIL4 : « Vous venez pour autre chose ? » (city, way: garder|aide|sortie)
   | "city_page_viewed"                        // Vue page ville SEO (slug, residents, proximite)
   | "signup_started"
   | "signup_role_selected"
@@ -244,6 +266,7 @@ export type EventType =
   | "sit_publish_blocked"              // Publication refusée (blockers, step)
   | "sit_animal_mention_prompt_shown"  // Signal animaux affiché : texte avec animaux, fiche sans animaux (sit_id)
   | "sit_unpublished"                  // Dépublication (reason, open_applications, declined_first, days_since_published)
+  | "sit_remove_sitter_question"       // Lot SUPPR2 : « Avez-vous choisi votre gardien ? » (answer: shown, yes, no, confirmed)
   | "unpublish_redirected_to_accept"   // Motif « via la plateforme » : garde confirmée au lieu d'une dépublication
 
   | "sit_animal_mention_add_pets"      // Signal animaux : choix d'ajouter les animaux (sit_id)
@@ -292,8 +315,11 @@ export type EventType =
   | "cta_signup_clicked"
   | "home_family_clicked"
   | "home_manifesto_clicked"
+  | "home_reviews_swiped"              // Lot AVIS1 : avis de l'accueil glissés au téléphone
+  | "home_affinity_unfolded"           // Lot AFF1 : huit critères dépliés au téléphone
   | "home_click"
-  | "home_city_listings_clicked"
+  | "home_city_answer_seen"            // Lot VILLE1 : réponse de la ville affichée (members, radius)
+  | "home_city_wish_picked"            // Lot VILLE1 : envie choisie (wish, members)
   | "signup_visit_linked"
   | "cta_outing_clicked"              // Lot TAR1 : clic sur un bouton de la page tarifs (cta)
   // Admin refresh IA articles post-pivot -------------------------------------
@@ -457,6 +483,9 @@ export type EventType =
   | "keys_chip_clicked"                         // Lot CLE8 : pastille « Mes clés » de l'en-tête
   | "keys_band_clicked"                         // Lot CLE8 : bandeau carnet du tableau de bord
   | "dashboard_aussi_clicked"                   // Lot LIS2 : ligne « Aussi pour vous » du tableau de bord (allure pinceau)
+  | "sidebar_menu_clicked"                      // Lot NAV1 : entrée du menu de l'ordinateur (et du compte, « compte:… »)
+  | "public_nav_clicked"                        // Lot BARRE1 : lien de la barre publique ou de son menu (to, place, from, member)
+  | "public_menu_opened"                        // Lot BARRE1 : ouverture du menu public au téléphone (from, member)
   | "look_menu_clicked"                         // Lot LIS3 : entrée du menu du téléphone (allure pinceau)
   | "application_idea_added"                    // Lot LIS8 : phrase ajoutée au mot de candidature au téléphone
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
@@ -635,7 +664,8 @@ const VISIT_KEY = "g_visit";
 /** Remise à zéro pour les tests. */
 export function __resetVisitIdForTests(): void { memoryVisitId = null; }
 
-function withDeviceContext(metadata?: Record<string, any>): Record<string, any> | null {
+function withDeviceContext(raw?: Record<string, any>): Record<string, any> | null {
+  const metadata = maskPrivateMetadata(raw);
   const device = getDeviceContext();
   const visit = getVisitId();
   if (!device && !visit) return metadata ?? null;

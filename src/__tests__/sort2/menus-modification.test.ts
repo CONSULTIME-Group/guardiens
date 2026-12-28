@@ -25,10 +25,12 @@ describe("libellé de la rubrique", () => {
     expect(entraideNavLabel(true)).toBe(OUTING_COPY.hubTitle);
   });
   it("les deux menus lisent le drapeau, sans tirer les images des sorties dans la coquille", () => {
-    const nav = read("src/components/layout/Navigation.tsx");
-    expect(nav.match(/useFeatureFlag\(OUTINGS_FLAG\)\.enabled/g)?.length).toBe(2);
-    expect(nav).toContain('from "@/lib/outingsFlag"');
-    expect(nav).not.toContain('from "@/lib/outings"');
+    for (const file of ["Navigation", "MemberSidebar"]) {
+      const nav = read(`src/components/layout/${file}.tsx`);
+      expect(nav.match(/useFeatureFlag\(OUTINGS_FLAG\)\.enabled/g)?.length, file).toBe(1);
+      expect(nav).toContain('from "@/lib/outingsFlag"');
+      expect(nav).not.toContain('from "@/lib/outings"');
+    }
     expect(OUTINGS_FLAG).toBe("sorties");
   });
 });

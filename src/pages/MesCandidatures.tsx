@@ -20,8 +20,11 @@ import { fr } from "date-fns/locale";
 import { Calendar, MapPin, MessageSquare, Search as SearchIcon, Star } from "lucide-react";
 import { isSitReviewable } from "@/lib/reviewEligibility";
 
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQueryClient } from "@tanstack/react-query";
+import { markApplicationNewsRead } from "@/lib/applicationNews";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import EmptyState from "@/components/shared/EmptyState";
@@ -39,6 +42,7 @@ import {
   cancelledApplicationLabel,
   groupApplications,
   isOpenApplicationStatus,
+  isPausedByTeam,
   sitStateNote,
 } from "@/lib/applicationSitState";
 import { sitterWaitingDays, sitterWaitingNote } from "@/lib/applicationsAwaiting";
@@ -97,6 +101,7 @@ const MesCandidatures = () => {
   const lookPhone = useIsMobile() && isLookOn();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [apps, setApps] = useState<SitterApp[]>([]);
   // Lot I2 : candidatures nées d'une proposition privée (garde en brouillon).
@@ -142,6 +147,10 @@ const MesCandidatures = () => {
       }
       setApps(rows);
       prevStatusRef.current = Object.fromEntries(rows.map((r) => [r.application_id, r.status]));
+      // Lot NAV1 : la liste est affichée, les décisions sont lues, la pastille s'éteint.
+      void markApplicationNewsRead(user.id).then((ok) => {
+        if (ok) void queryClient.invalidateQueries({ queryKey: ["nav-badge-counts"] });
+      });
     } catch (e) {
       logger.error("MesCandidatures.load", { error: String(e) });
     } finally {
@@ -190,8 +199,8 @@ const MesCandidatures = () => {
   // Lot Z : les gardes réalisées ont leur propre section (avant, elles
   // tombaient sous « Candidatures sans suite »).
   const { active, done, closed } = useMemo(
-    () => groupApplications(apps, { isProposal: (a) => !!proposalBySit[a.sit_id] }),
-    [apps, proposalBySit],
+    () => groupApplications(apps),
+    [apps],
   );
   const doneIds = useMemo(() => new Set(done.map((a) => a.application_id)), [done]);
 
@@ -239,12 +248,7 @@ const MesCandidatures = () => {
         .limit(1)
         .maybeSingle();
       if ((conv as { id?: string } | null)?.id) {
-        await supabase.from("messages").insert({
-          conversation_id: (conv as { id: string }).id,
-          sender_id: user.id,
-          content: "Le gardien a retiré sa candidature.",
-          is_system: true,
-        });
+        await postSitEvent((conv as { id: string }).id, "application_withdrawn");
       }
       toast({ title: "Candidature retirée" });
       setWithdrawApp(null);
@@ -322,13 +326,17 @@ const MesCandidatures = () => {
         : isSitReviewable({ status: app.sit_status, end_date: app.sit_end_date }));
     // Lot X3a (B-08) : sans réponse depuis plus de 7 jours, ce que le gardien peut faire.
     const waitingDays = sitterWaitingDays(app.status, app.sit_status, app.created_at);
-    const canWithdraw = isOpenApplicationStatus(app.status) && app.sit_status === "published";
     const proposalId = !showContent ? proposalBySit[app.sit_id] : undefined;
+    // Lot ANN9 : annonce retirée par l'équipe, le gardien peut toujours reprendre sa candidature.
+    const paused = isPausedByTeam(app.sit_status, app.status, !!proposalId);
+    const canWithdraw = isOpenApplicationStatus(app.status) && (app.sit_status === "published" || paused);
     const title = showContent
       ? app.sit_title || "Annonce sans titre"
       : proposalId
         ? `Garde proposée par ${app.owner?.first_name || "un propriétaire"}`
-        : "Annonce non publiée";
+        : paused
+          ? `Garde chez ${app.owner?.first_name || "un propriétaire"}, en pause`
+          : "Annonce non publiée";
 
     return (
       <li

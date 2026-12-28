@@ -1,4 +1,3 @@
-import { adminLabel } from "@/lib/admin/labels";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logAdminAction } from "@/lib/admin/adminJournal";
@@ -31,8 +30,15 @@ import type {
   AssociationPressItem,
 } from "@/components/associations/types";
 import { ASSOCIATION_CONSENT_SUBJECT, buildConsentEmail } from "@/lib/associationConsentEmail";
-import ConfirmDialog from "@/components/admin/ConfirmDialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Archive, Check, Copy, Eye, EyeOff, ImageDown, Mail, PenLine, Send, X } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ContentMenuItem, ContentTable, PANEL } from "@/components/admin/contents/ContentTable";
+import { DecisionLine, PILL } from "@/components/admin/contents/GuideRequests";
+import { useContentActions } from "@/hooks/useContents";
+import { reminderRefusal } from "../../../supabase/functions/_shared/association-consent-email";
+import { ReminderDialog } from "./_components/associations/ReminderDialog";
 import VolunteersTab from "./_components/associations/VolunteersTab";
 import { VolunteerAvailabilityCard } from "./_components/dashboard/VolunteerAvailabilityCard";
 import LocalActionEditor from "./_components/associations/LocalActionEditor";
@@ -74,15 +80,10 @@ type AssociationRow = {
   consent_requested_at: string | null;
   consent_granted_at: string | null;
   consent_note: string | null;
+  consent_reminded_at: string | null;
   verified_at: string;
   status: string;
   internal_note: string | null;
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  draft: "Brouillon",
-  published: "Publiée",
-  archived: "Archivée",
 };
 
 const shortDate = (value: string | null): string =>
@@ -100,6 +101,14 @@ const consentLabel = (row: AssociationRow): string => {
       return "En attente";
   }
 };
+
+/** Ce qui est noté après la première demande : une réponse sans accord clair se lit avant tout rappel. */
+export const noteAfterRequest = (note: string | null): string => {
+  const parts = (note ?? "").split(/\n|\s\|\s/).map((t) => t.trim()).filter(Boolean);
+  return parts.length > 1 ? parts[parts.length - 1] : "";
+};
+const waitingText = (row: AssociationRow): string =>
+  [`Demande du ${shortDate(row.consent_requested_at)}`, row.consent_reminded_at ? `rappel du ${shortDate(row.consent_reminded_at)}` : "", row.status !== "published" ? "fiche hors du site" : "", noteAfterRequest(row.consent_note)].filter(Boolean).join(" · ");
 
 const TEXT_FIELDS: Array<{ key: keyof AssociationRow; label: string }> = [
   { key: "slug", label: "Slug" },
@@ -128,16 +137,18 @@ const TEXT_FIELDS: Array<{ key: keyof AssociationRow; label: string }> = [
 
 export default function AdminAssociations() {
   const [rows, setRows] = useState<AssociationRow[]>([]);
-  const [loading, setLoading] = useState(true);
   // Lot ADM18 (lot C AS1) : lecture en échec dite, jamais « Aucune fiche ».
   const [loadError, setLoadError] = useState(false);
   const [editing, setEditing] = useState<AssociationRow | null>(null);
   const [saving, setSaving] = useState(false);
   const [copying, setCopying] = useState(false);
-  const [sendingSlug, setSendingSlug] = useState<string | null>(null);
+  const [tab, setTab] = useState<"fiches" | "benevoles">("fiches");
+  const [allWaiting, setAllWaiting] = useState(false);
+  const [reminding, setReminding] = useState(false);
+  const [ask, setAsk] = useState<{ title: string; description: string; confirm: string; run: () => unknown } | null>(null);
+  const { refresh } = useContentActions();
 
   const load = async () => {
-    setLoading(true);
     const { data, error } = await supabase
       .from("animal_associations" as any)
       .select("*")
@@ -145,7 +156,7 @@ export default function AdminAssociations() {
     if (error) reportAdminReadError("Associations : fiches", error);
     setLoadError(!!error);
     setRows(((data as any) ?? []) as AssociationRow[]);
-    setLoading(false);
+    void refresh();
   };
 
   useEffect(() => {
@@ -223,11 +234,9 @@ export default function AdminAssociations() {
     row: AssociationRow,
     payload: Record<string, unknown>,
   ) => {
-    setSendingSlug(row.slug);
     const { data, error } = await supabase.functions.invoke("send-association-consent-email", {
       body: { slug: row.slug, ...payload },
     });
-    setSendingSlug(null);
     if (error) {
       toast.error(error.message);
       return;
@@ -236,15 +245,6 @@ export default function AdminAssociations() {
     await load();
   };
 
-  const sendTest = async (row: AssociationRow) => {
-    const { data: userData } = await supabase.auth.getUser();
-    const adminEmail = userData?.user?.email;
-    if (!adminEmail) {
-      toast.error("Adresse de l'administrateur introuvable");
-      return;
-    }
-    await invokeConsentEmail(row, { mode: "test", test_to: adminEmail });
-  };
 
   const copyConsentEmail = async (row: AssociationRow) => {
     const text = buildConsentEmail(row.name, `https://guardiens.fr/associations/${row.slug}`);
@@ -294,160 +294,130 @@ export default function AdminAssociations() {
     patch({ photos: copy });
   };
 
+  const askGranted = (row: AssociationRow) => setAsk({
+    title: "Enregistrer l'accord photos ?", confirm: "Enregistrer l'accord",
+    description: `Photos et logo de « ${row.name} » s'affichent sur le site public dès l'enregistrement. Gardez l'écrit de l'association.`,
+    run: () => persist(row.id, { consent_status: "granted", consent_granted_at: new Date().toISOString() }, { action: "association_consent_granted", name: row.name }),
+  });
+  const askRefused = (row: AssociationRow) => setAsk({
+    title: "Enregistrer le refus de l'association ?", confirm: "Enregistrer le refus",
+    description: `Photos et logo de « ${row.name} » restent masqués, les initiales s'affichent.`,
+    run: () => persist(row.id, { consent_status: "refused" }, { action: "association_consent_refused", name: row.name }),
+  });
+
+  /** Les gestes d'une fiche, repliés dans son menu. */
+  const rowMenu = (row: AssociationRow) => (
+    <>
+      <ContentMenuItem icon={<PenLine className="h-4 w-4" />} title="Modifier" text="Textes, besoins, photos, liens" onSelect={() => { setEditing(row); window.scrollTo({ top: 0 }); }} />
+      {row.consent_status !== "granted" && <ContentMenuItem icon={<Check className="h-4 w-4" />} title="Accord reçu" text="Photos et logo s'affichent" onSelect={() => askGranted(row)} />}
+      {row.consent_status !== "refused" && row.consent_status !== "granted" && <ContentMenuItem icon={<X className="h-4 w-4" />} title="Refus" text="Photos et logo restent masqués" onSelect={() => askRefused(row)} />}
+      {row.consent_status === "granted" && <ContentMenuItem icon={<ImageDown className="h-4 w-4" />} title="Copier ses photos chez nous" text="Elles ne dépendent plus de son site" onSelect={() => { if (!copying) void copyPhotos(row); }} />}
+      {row.consent_status === "pending" && (
+        <>
+          {row.contact_email && !recentlyRequested(row) && (
+            <ContentMenuItem icon={<Mail className="h-4 w-4" />} title="Envoyer la demande d'accord" text={`À ${row.contact_email}`} onSelect={() => setAsk({
+              title: "Envoyer la demande d'accord ?", confirm: "Envoyer",
+              description: `Destinataire : ${row.contact_email}. Objet : ${ASSOCIATION_CONSENT_SUBJECT.replace("{name}", row.name)}`,
+              run: () => invokeConsentEmail(row, { mode: "send" }),
+            })} />
+          )}
+          <ContentMenuItem icon={<Copy className="h-4 w-4" />} title="Copier la demande d'accord" text="Pour un formulaire de contact" onSelect={() => void copyConsentEmail(row)} />
+          <ContentMenuItem icon={<Send className="h-4 w-4" />} title="Noter la demande comme envoyée" text="Faite hors de cette page" onSelect={() => setAsk({
+            title: "Noter la demande d'accord comme envoyée ?", confirm: "Noter la demande",
+            description: `Accord photos de « ${row.name} » : demande envoyée aujourd'hui.`,
+            run: () => persist(row.id, { consent_status: "requested", consent_requested_at: new Date().toISOString() }, { action: "association_consent_requested", name: row.name }),
+          })} />
+        </>
+      )}
+      {row.status === "published" ? (
+        <ContentMenuItem icon={<EyeOff className="h-4 w-4" />} title="Masquer du site" text="La fiche se remet en un geste" onSelect={() => setAsk({
+          title: `Masquer « ${row.name} » ?`, confirm: "Masquer", description: "La fiche quitte le site public et reste ici.",
+          run: () => persist(row.id, { status: "draft" }, { action: "association_unpublish", name: row.name }),
+        })} />
+      ) : (
+        <ContentMenuItem icon={<Eye className="h-4 w-4" />} title="Mettre en ligne" text="La fiche apparaît sur le site" onSelect={() => setAsk({
+          title: `Mettre « ${row.name} » en ligne ?`, confirm: "Mettre en ligne", description: row.consent_status === "granted" ? "La fiche apparaît sur le site public." : "Son accord n'est pas noté. La fiche apparaît sur le site public, photos et logo masqués.",
+          run: () => persist(row.id, { status: "published" }, { action: "association_publish", name: row.name }),
+        })} />
+      )}
+      {row.status !== "archived" && (
+        <ContentMenuItem icon={<Archive className="h-4 w-4" />} title="Archiver" text="L'association ne sera plus sollicitée" onSelect={() => setAsk({
+          title: "Archiver cette association ?", confirm: "Archiver", description: "La fiche quitte le site public. Vous pourrez la remettre en ligne ensuite.",
+          run: () => persist(row.id, { status: "archived" }, { action: "association_archive", name: row.name }),
+        })} />
+      )}
+    </>
+  );
+
+  const waiting = rows.filter((r) => r.consent_status === "requested" && r.status !== "archived");
+  const tabs = (
+    <div className="flex gap-2" role="group" aria-label="Rubrique">
+      {([["fiches", "Fiches"], ["benevoles", "Bénévoles"]] as const).map(([key, label]) => (
+        <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
+          className={`min-h-11 rounded-full border px-5 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground"}`}>{label}</button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="space-y-6">
-      <AdminPageHeader
-        title="Associations"
-        description="Fiches rédigées par l'équipe Guardiens, publiées sur la page publique des associations."
-      />
-
-      <Tabs defaultValue="fiches" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="fiches">Fiches</TabsTrigger>
-          <TabsTrigger value="benevoles">Bénévoles</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="benevoles">
+      {editing ? <AdminPageHeader title="Associations" /> : tab === "benevoles" ? (
+        <>
+          <AdminPageHeader title="Associations" />
+          <div className="mb-6">{tabs}</div>
           <VolunteersTab />
-        </TabsContent>
-
-        <TabsContent value="fiches" className="space-y-6">
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Chargement…</p>
-      ) : loadError ? (
-        <ErrorState detail="Les fiches n'ont pas pu être lues." onRetry={() => void load()} />
-      ) : rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucune fiche pour le moment.</p>
+          <VolunteerAvailabilityCard />
+        </>
       ) : (
-        <div className="space-y-3">
-          {rows.map((row) => (
-            <Card key={row.id}>
-              <CardContent className="p-4 flex flex-wrap items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-sm text-foreground">{row.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {associationTypeLabel(row.association_type)} · {row.city} ·{" "}
-                    {row.departement_code}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Accord photos : {consentLabel(row)} · Vérifiée le {shortDate(row.verified_at)}
-                  </p>
-                </div>
-                <Badge variant={row.status === "published" ? "default" : "secondary"}>
-                  {STATUS_LABELS[row.status] ?? adminLabel(row.status)}
-                </Badge>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => setEditing(row)}>
-                    Modifier
-                  </Button>
-                  {row.status !== "published" && (
-                    <ConfirmDialog
-                      trigger={<Button size="sm">Publier</Button>}
-                      title={`Publier « ${row.name} » ?`}
-                      description="La fiche apparaît sur le site public."
-                      confirmLabel="Publier"
-                      onConfirm={async () => { await persist(row.id, { status: "published" }, { action: "association_publish", name: row.name }); }}
-                    />
-                  )}
-                  {row.status === "published" && (
-                    <ConfirmDialog
-                      trigger={<Button size="sm" variant="outline">Dépublier</Button>}
-                      title={`Dépublier « ${row.name} » ?`}
-                      description="La fiche quitte le site public et reste en brouillon."
-                      confirmLabel="Dépublier"
-                      onConfirm={async () => { await persist(row.id, { status: "draft" }, { action: "association_unpublish", name: row.name }); }}
-                    />
-                  )}
-                  <ConfirmDialog
-                    trigger={<Button size="sm" variant="outline">Archiver</Button>}
-                    title="Archiver cette association ?"
-                    description="La fiche quitte le site public. Vous pourrez la republier ensuite."
-                    confirmLabel="Archiver"
-                    onConfirm={async () => { await persist(row.id, { status: "archived" }, { action: "association_archive", name: row.name }); }}
-                  />
-                  <ConfirmDialog
-                    trigger={<Button size="sm" variant="outline">Demande envoyée</Button>}
-                    title="Noter la demande d'accord comme envoyée ?"
-                    description={`Accord photos de « ${row.name} » : demande envoyée aujourd'hui.`}
-                    confirmLabel="Noter la demande"
-                    onConfirm={async () => {
-                      await persist(row.id, { consent_status: "requested", consent_requested_at: new Date().toISOString() }, { action: "association_consent_requested", name: row.name });
-                    }}
-                  />
-                  <ConfirmDialog
-                    trigger={<Button size="sm" variant="outline">Accord reçu</Button>}
-                    title="Enregistrer l'accord photos ?"
-                    description={`Photos et logo de « ${row.name} » s'affichent sur le site public dès l'enregistrement. Gardez l'écrit de l'association.`}
-                    confirmLabel="Enregistrer l'accord"
-                    onConfirm={async () => {
-                      await persist(row.id, { consent_status: "granted", consent_granted_at: new Date().toISOString() }, { action: "association_consent_granted", name: row.name });
-                    }}
-                  />
-                  <ConfirmDialog
-                    trigger={<Button size="sm" variant="outline">Refus</Button>}
-                    title="Enregistrer le refus de l'association ?"
-                    description={`Photos et logo de « ${row.name} » restent masqués, les initiales s'affichent.`}
-                    confirmLabel="Enregistrer le refus"
-                    onConfirm={async () => {
-                      await persist(row.id, { consent_status: "refused" }, { action: "association_consent_refused", name: row.name });
-                    }}
-                  />
-                  <Button size="sm" variant="outline" onClick={() => copyConsentEmail(row)}>
-                    Copier l'email de demande
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={sendingSlug === row.slug}
-                    onClick={() => sendTest(row)}
-                  >
-                    M'envoyer un test
-                  </Button>
-                  <ConfirmDialog
-                    trigger={
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={
-                          !row.contact_email ||
-                          recentlyRequested(row) ||
-                          sendingSlug === row.slug
-                        }
-                      >
-                        Envoyer la demande
-                      </Button>
-                    }
-                    title="Envoyer la demande d'accord ?"
-                    description={
-                      <>
-                        Destinataire : {row.contact_email ?? ""}
-                        <br />
-                        Objet : {ASSOCIATION_CONSENT_SUBJECT.replace("{name}", row.name)}
-                        {recentlyRequested(row) && (
-                          <>
-                            <br />
-                            Demande déjà envoyée le {shortDate(row.consent_requested_at)}
-                          </>
-                        )}
-                      </>
-                    }
-                    confirmLabel="Envoyer"
-                    onConfirm={() => invokeConsentEmail(row, { mode: "send" })}
-                  />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={row.consent_status !== "granted" || copying}
-                    onClick={() => copyPhotos(row)}
-                  >
-                    Copier les photos dans notre stockage
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <ContentTable
+          kind="associations"
+          canHide={false}
+          action={tabs}
+          note={(r) => {
+            const row = rows.find((x) => x.id === r.id);
+            return row ? `${row.city} · accord photos : ${consentLabel(row).toLowerCase()}` : r.detail;
+          }}
+          menu={(r) => {
+            const row = rows.find((x) => x.id === r.id);
+            return row && rowMenu(row);
+          }}
+        >
+          {loadError ? (
+            <ErrorState detail="Les fiches n'ont pas pu être lues." onRetry={() => void load()} className="mb-6" />
+          ) : waiting.length > 0 && (
+            <section className={`${PANEL} mb-6`} aria-label="Accords en attente">
+              <h2 className="font-heading text-xl font-semibold text-foreground sm:text-[22px]">{waiting.length > 1 ? `${waiting.length} associations sans réponse notée` : "1 association sans réponse notée"}</h2>
+              <p className="mt-1 text-base text-foreground">Elles répondent à contact@guardiens.fr. Notez la réponse ici, puis envoyez un seul rappel aux autres.</p>
+              <ul className="mt-1 divide-y divide-border">
+                {(allWaiting ? waiting : waiting.slice(0, 3)).map((row) => (
+                  <DecisionLine key={row.id} title={row.name} text={waitingText(row)}>
+                    <Button variant="outline" className={PILL} aria-label={`Accord reçu de ${row.name}`} onClick={() => askGranted(row)}>Accord reçu</Button>
+                    <Button variant="outline" className={PILL} aria-label={`Refus de ${row.name}`} onClick={() => askRefused(row)}>Refus</Button>
+                  </DecisionLine>
+                ))}
+              </ul>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                {waiting.length > 3 ? <button type="button" className="min-h-11 text-base font-semibold text-primary underline-offset-4 hover:underline" aria-expanded={allWaiting} onClick={() => setAllWaiting(!allWaiting)}>{allWaiting ? "Replier" : `Voir les ${waiting.length - 3} suivantes`}</button> : <span />}
+                <Button className={PILL} size="sm" disabled={!waiting.some((r) => !reminderRefusal(r))} onClick={() => setReminding(true)}>Préparer le rappel</Button>
+              </div>
+            </section>
+          )}
+        </ContentTable>
       )}
+
+      <AlertDialog open={!!ask} onOpenChange={(o) => { if (!o) setAsk(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{ask?.title}</AlertDialogTitle>
+            <AlertDialogDescription>{ask?.description}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { const a = ask; setAsk(null); void a?.run(); }}>{ask?.confirm}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {reminding && <ReminderDialog rows={waiting} onClose={() => setReminding(false)} onSent={load} />}
 
       {editing && (
         <Card>
@@ -825,10 +795,6 @@ export default function AdminAssociations() {
           </CardContent>
         </Card>
       )}
-      {/* Lot A13 : déplacé depuis la vue d'ensemble, même composant, même lecture. */}
-      <VolunteerAvailabilityCard />
-        </TabsContent>
-      </Tabs>
     </div>
   );
 }

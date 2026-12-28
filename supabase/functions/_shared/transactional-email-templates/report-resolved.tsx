@@ -6,6 +6,7 @@ import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
+import { REPORT_RECOURSE, reportReasonLabel } from '../report-resolved-copy.ts'
 
 const SITE_NAME = "Guardiens"
 
@@ -14,6 +15,8 @@ interface ReportResolvedProps {
   status?: string
   /** Lot A9 : seul le message au membre est affiché, jamais la note interne. */
   memberMessage?: string
+  /** Lot OUT2 : la suite donnée, en une phrase. */
+  outcome?: string
 }
 
 const statusLabels: Record<string, string> = {
@@ -21,16 +24,7 @@ const statusLabels: Record<string, string> = {
   in_progress: "en cours de traitement",
 }
 
-const reasonLabels: Record<string, string> = {
-  inappropriate: "Contenu inapproprié",
-  fake_profile: "Faux profil",
-  harassment: "Harcèlement",
-  fraud: "Annonce frauduleuse",
-  misleading: "Annonce trompeuse",
-  other: "Autre",
-}
-
-const ReportResolvedEmail = ({ reason, status, memberMessage }: ReportResolvedProps) => (
+const ReportResolvedEmail = ({ reason, status, memberMessage, outcome }: ReportResolvedProps) => (
   <Html lang="fr" dir="ltr">
     <BrandedHead />
     <Preview>Votre signalement a été {statusLabels[status || 'resolved'] || 'traité'}, {SITE_NAME}</Preview>
@@ -44,9 +38,10 @@ const ReportResolvedEmail = ({ reason, status, memberMessage }: ReportResolvedPr
           Bonjour,
         </Text>
         <Text style={text}>
-          Nous avons bien examiné votre signalement{reason ? ` pour motif « ${reasonLabels[reason] || reason} »` : ''}.
+          Nous avons bien examiné votre signalement{reason ? ` pour motif « ${reportReasonLabel(reason)} »` : ''}.
           Celui-ci est maintenant <strong>{statusLabels[status || 'resolved'] || 'traité'}</strong>.
         </Text>
+        {outcome ? <Text style={noteText}>{outcome}</Text> : null}
         {memberMessage ? (
           <>
             <Hr style={hr} />
@@ -56,7 +51,10 @@ const ReportResolvedEmail = ({ reason, status, memberMessage }: ReportResolvedPr
         ) : null}
         <Hr style={hr} />
         <Text style={text}>
-          Merci de contribuer à la sécurité de notre communauté. Pour toute question, répondez simplement à cet email.
+          {REPORT_RECOURSE}
+        </Text>
+        <Text style={text}>
+          Merci de contribuer à la sécurité de notre communauté. Votre signalement reste entre vous et nous. Pour toute question, répondez simplement à cet email.
         </Text>
         <LegalFooter
           purpose="la modération de la communauté"
@@ -71,7 +69,7 @@ export const template = {
   component: ReportResolvedEmail,
   subject: 'Votre signalement a été traité',
   displayName: 'Signalement traité',
-  previewData: { reason: 'inappropriate', status: 'resolved', memberMessage: 'Le contenu a été retiré.' },
+  previewData: { reason: 'inappropriate', status: 'resolved', outcome: 'La sortie a été retirée du site.' },
 } satisfies TemplateEntry
 
 const main = { backgroundColor: '#ffffff', fontFamily: "'Outfit', Arial, sans-serif" }

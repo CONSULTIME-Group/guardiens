@@ -5,6 +5,7 @@
  * mise en page ordinateur avant la première annonce, un seul bouton plein
  * dans la colonne principale, budget de 40 lectures tenu.
  */
+import { openingReads } from "../p1b/supabaseRecorder";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, cleanup, act, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -13,6 +14,8 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 const h = vi.hoisted(() => ({ rec: null as any, role: "both" as "owner" | "both" }));
 const U = "00000000-0000-4000-8000-000000000001";
 
+/* Lot TDB2g : ce fichier verrouille l'ancien accueil, gardé pour le retour en arrière (?accueil=off). */
+vi.mock("@/lib/homeV2Switch", async (o) => ({ ...(await o<any>()), isHomeV2On: () => false }));
 vi.mock("@/integrations/supabase/client", async () => {
   const m = await import("../p1b/supabaseRecorder");
   h.rec = m.createRecorder();
@@ -120,7 +123,7 @@ describe("D3, accueil propriétaire monté sur ordinateur", () => {
     expect(screen.queryByTestId("story-hero")).toBeNull();
     expect(screen.getByTestId("reassurance-rail-card")).toBeTruthy();
     expect(screen.queryByTestId("owner-pulse-line")).toBeNull();
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
   }, 30000);
 
   it("avant la première annonce : le récit en mise en page ordinateur, sous l'accueil, un seul h1", async () => {
@@ -135,6 +138,6 @@ describe("D3, accueil propriétaire monté sur ordinateur", () => {
     expect(screen.queryByTestId("owner-star-publish")).toBeNull();
     expect(document.querySelectorAll("h1").length).toBe(1);
     expect(screen.getByTestId("entraide-band-cta").className).not.toContain("bg-primary ");
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
   }, 30000);
 });

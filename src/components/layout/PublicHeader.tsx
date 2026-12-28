@@ -5,14 +5,16 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Link, useLocation } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInAppShell } from "./AppShellContext";
 import UserMenu from "./LazyUserMenu";
 import AppTopBar from "./AppTopBar";
 import BrandWordmark from "./BrandWordmark";
 import { useShellMode } from "./useShellMode";
-import { runAfterFirstPaint } from "@/lib/bootSchedule";
+import { hasStoredSession, runAfterFirstPaint } from "@/lib/bootSchedule";
+import { useHydrated } from "@/lib/ssr/sink";
+import { trackEvent } from "@/lib/analytics";
 
 /** Vrai sous le point de rupture md de Tailwind (768 px). */
 const useIsMobileShell = () => {
@@ -75,7 +77,7 @@ export const NAV_DEFS: ReadonlyArray<{ key: string; shortKey?: string; to: strin
 ];
 
 /** Classes partagées des liens Connexion et Inscription sur ordinateur. */
-const AUTH_BTN = "min-h-11 whitespace-nowrap px-2 text-xs xl:px-3 xl:text-sm";
+const AUTH_BTN = "min-h-11 whitespace-nowrap px-2 text-sm xl:px-3";
 export const MOBILE_AUTH_BTN = "min-h-12 w-full";
 
 export default function PublicHeader({ authedVariant = false }: { authedVariant?: boolean }) {
@@ -120,6 +122,10 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
   // garantir qu'une seule instance existe. La réserve d'espace reste gérée par
   // la classe globale posée par ce montage unique.
   const hasUnread = msgUnread + notifUnread > 0;
+  // Lot SSR-G : tant que la session n'est pas vérifiée, un visiteur voit déjà ses boutons (le
+  // HTML du serveur les porte, rien ne bouge ensuite). La place réservée ne sert qu'au membre.
+  const hydrated = useHydrated();
+  const memberExpected = !authChecked && hydrated && hasStoredSession();
   const showBells = authChecked && hasSession;
 
   // Hauteur réelle de l'en tête exposée en variable CSS, pour que les barres
@@ -155,6 +161,24 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
   if (useAppTopBar) return <AppTopBar standalone />;
   if (hidden) return null;
 
+  // Lot BARRE1 : ce qui sert vraiment dans la barre et dans le menu du téléphone. Envoi « beacon »,
+  // comme les clics de l'accueil : la page change juste après.
+  const trackNav = (to: string, place: "barre" | "menu") =>
+    void trackEvent("public_nav_clicked", {
+      source: "public_header",
+      metadata: { to, place, from: location.pathname, member: hasSession },
+      transport: "beacon",
+    });
+  const openMenu = () => {
+    setMenuMounted(true);
+    setOpen(true);
+    void trackEvent("public_menu_opened", {
+      source: "public_header",
+      metadata: { from: location.pathname, member: hasSession },
+      transport: "beacon",
+    });
+  };
+
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
 
   // Cloches montées une seule fois dans l'arbre, quel que soit le viewport :
@@ -176,7 +200,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
       {/* Lot SAIS3 : habillage de saison de l'en-tête (flocons givrés, congère sur le bord bas), sous son contenu ; la hauteur de l'en-tête reste la même. */}
       <MemberTopBarSeason />
       <div ref={fixedBarRef} className="relative flex items-center justify-between gap-2 px-4 py-4 sm:px-6 min-[960px]:grid min-[960px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[960px]:gap-x-6 min-[960px]:px-4 xl:gap-x-8 xl:px-8 2xl:px-[5%]">
-        <Link to="/" aria-label="Guardiens, accueil" className="inline-flex min-h-[44px] items-center min-w-0 shrink-0 font-heading text-xl md:text-2xl font-bold">
+        <Link to="/" onClick={() => trackNav("/", "barre")} aria-label="Guardiens, accueil" className="inline-flex min-h-[44px] items-center min-w-0 shrink-0 font-heading text-xl md:text-2xl font-bold">
           <BrandWordmark heightClass="h-9 md:h-10" text={<span aria-hidden="true"><span className="text-primary">g</span>uardiens</span>} />
         </Link>
 
@@ -191,7 +215,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
               size="sm"
               className={`min-h-11 whitespace-nowrap px-1.5 text-sm xl:px-2 2xl:px-3 ${isActive(l.to) ? "text-primary font-semibold" : ""}`}
             >
-              <Link to={l.to} aria-current={isActive(l.to) ? "page" : undefined}>
+              <Link to={l.to} onClick={() => trackNav(l.to, "barre")} aria-current={isActive(l.to) ? "page" : undefined}>
                 {t(`nav.${l.shortKey ?? l.key}`)}
               </Link>
             </Button>
@@ -199,12 +223,12 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
         </nav>
 
         <div className="hidden min-[960px]:flex shrink-0 items-center justify-self-end gap-0 xl:gap-1">
-          {!authChecked ? (
+          {memberExpected ? (
             <div className="h-8 w-36 rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />
-          ) : hasSession ? (
+          ) : showBells ? (
             <>
               <Button asChild size="sm" className="min-h-11 whitespace-nowrap px-2 xl:px-3">
-                <Link to="/dashboard">{mySpaceLabel}</Link>
+                <Link to="/dashboard" onClick={() => trackNav("/dashboard", "barre")}>{mySpaceLabel}</Link>
               </Button>
               {!isCompact && bells}
               <UserMenu />
@@ -212,19 +236,19 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
           ) : (
             <>
               <Button asChild variant="ghost" size="sm" className={AUTH_BTN}>
-                <Link to="/login">{loginLabel}</Link>
+                <Link to="/login" onClick={() => trackNav("/login", "barre")}>{loginLabel}</Link>
               </Button>
               <Button asChild size="sm" className={AUTH_BTN} {...pinceauProps(registerLabel)}>
-                <Link to="/inscription">{registerLabel}</Link>
+                <Link to="/inscription" onClick={() => trackNav("/inscription", "barre")}>{registerLabel}</Link>
               </Button>
             </>
           )}
         </div>
 
         <div className="flex min-[960px]:hidden shrink-0 items-center gap-1">
-          {!authChecked ? (
+          {memberExpected ? (
             <div className="h-9 w-9 rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />
-          ) : hasSession ? (
+          ) : showBells ? (
             <UserMenu compact />
           ) : null}
 
@@ -237,7 +261,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
             className="relative h-11 w-11 min-h-11 min-w-11"
             onPointerEnter={preloadMobileMenu}
             onFocus={preloadMobileMenu}
-            onClick={() => { setMenuMounted(true); setOpen(true); }}
+            onClick={openMenu}
           >
             <Menu className="h-5 w-5" />
             {hasSession && hasUnread && (
@@ -250,6 +274,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
                 open={open}
                 onOpenChange={setOpen}
                 isActive={isActive}
+                onNavigate={(to) => trackNav(to, "menu")}
                 authChecked={authChecked}
                 hasSession={hasSession}
                 mySpaceLabel={mySpaceLabel}

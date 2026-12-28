@@ -166,10 +166,6 @@ export default function TestHeroDistribution() {
             répartition réelle vs. les cibles actives ({targets.animals.toFixed(0)} /{" "}
             {targets.home.toFixed(0)} / {targets.mutual_aid.toFixed(0)} /{" "}
             {targets.village.toFixed(0)}). Calcul effectué en {result.durationMs.toFixed(0)} ms.
-            {" · "}
-            <a href="/admin/hero-weights" className="underline hover:text-foreground">
-              Modifier les poids
-            </a>
           </p>
 
           {/* Contrôles */}

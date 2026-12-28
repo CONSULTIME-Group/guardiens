@@ -17,11 +17,13 @@
  *    décliné automatiquement ;
  * 5. ouverture de l'accord de garde `AccordDeGarde` (role="proprio").
  */
+import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchMyProfile, fetchMyOwnerProfile } from "@/lib/myProfile";
 import { buildAccordDeGardeData, fetchAccordHouseGuide } from "@/lib/accordDeGarde";
 import { useCallback, useState, type ReactNode } from "react";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
+import { postSitEvent } from "@/lib/sitEvents";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -141,9 +143,6 @@ export function useAcceptApplication(options: Options = {}) {
         const ownerFirst = publicFirstName(proprio?.first_name ?? "");
 
         // 2) Message système (post-transaction, non bloquant).
-        const petsPart = petNames.length > 0 ? `garder ${petNames.join(", ")}` : "cette garde";
-        const datesPart = startLong && endLong ? ` du ${startLong} au ${endLong}` : "";
-        const confirmMsg = `La garde est confirmée. Vous avez été choisi(e) pour ${petsPart}${datesPart}.`;
         const { data: acceptedConv } = await supabase
           .from("conversations")
           .select("id")
@@ -151,16 +150,11 @@ export function useAcceptApplication(options: Options = {}) {
           .eq("sitter_id", sitterId)
           .maybeSingle();
         if (acceptedConv) {
-          await supabase.from("messages").insert({
-            conversation_id: acceptedConv.id,
-            sender_id: user.id,
-            content: confirmMsg,
-            is_system: true,
-          });
-          await supabase
+          await postSitEvent(acceptedConv.id, "sit_confirmed");
+          await saveQuietly(supabase
             .from("conversations")
             .update({ updated_at: new Date().toISOString() })
-            .eq("id", acceptedConv.id);
+            .eq("id", acceptedConv.id), "conversation-date");
         }
 
         // Lot Z : la notification sit_confirmed du gardien vient du trigger
@@ -197,17 +191,11 @@ export function useAcceptApplication(options: Options = {}) {
             .eq("sitter_id", rejectedSitterId)
             .maybeSingle();
           if (rejConv) {
-            await supabase.from("messages").insert({
-              conversation_id: rejConv.id,
-              sender_id: user.id,
-              // Lot REJ1 : même phrase que la notification (notify_application_rejected).
-              content: otherChosenMessage(ownerFirst, sitTitle),
-              is_system: true,
-            });
-            await supabase
+            await postSitEvent(rejConv.id, "other_chosen");
+            await saveQuietly(supabase
               .from("conversations")
               .update({ updated_at: new Date().toISOString() })
-              .eq("id", rejConv.id);
+              .eq("id", rejConv.id), "conversation-date");
           }
           sendTransactionalEmail({
             templateName: "application-declined",

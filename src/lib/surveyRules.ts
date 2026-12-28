@@ -20,7 +20,7 @@ const SURVEY_QUIET = [
   // Conversation, appel, avis, réponse à une candidature ou à une proposition.
   /^\/(messages|messagerie|appel|review|candidatures|candidature|propositions)(\/|$)/,
   // Entrée sur le site, liens d'email et désinscription.
-  /^\/(login|register|inscription|connexion|se-connecter|auth|forgot-password|mot-de-passe-oublie|reset-password|onboarding|arrivee|bienvenue|acces|go|unsubscribe|email-preferences|preferences-email|annonce-noel|ma-periode)(\/|$)/,
+  /^\/(login|register|inscription|connexion|se-connecter|auth|forgot-password|mot-de-passe-oublie|reset-password|onboarding|arrivee|bienvenue|acces|go|unsubscribe|email-preferences|preferences-email|annonce-noel|ma-periode|brouillon)(\/|$)/,
   // Formulaires de publication et d'écriture.
   /^\/(publier|ma-ligne|house-guide)(\/|$)/,
   /\/(create|edit|raconter|creer|nouveau|nouvelle|proposer|partager|publier|modifier)(\/|$)/,

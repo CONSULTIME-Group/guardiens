@@ -78,7 +78,6 @@ const ALLOWED_FILES = new Set<string>([
   // ShieldCheck = badge de statut "vérifié" (signal fonctionnel)
   "src/components/profile/VerifiedBadge.tsx",
   "src/components/profile/TrustProfile.tsx",
-  "src/components/profile/TrustScore.tsx",
   // Home = icône de navigation (breadcrumb racine, nav primaire)
   "src/components/layout/Breadcrumbs.tsx",
   "src/components/layout/Navigation.tsx",

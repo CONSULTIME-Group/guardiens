@@ -1,5 +1,6 @@
+import { isPastDay } from "@/lib/calendarDate";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { initialIsMobile } from "@/lib/ssr/sink";
+import { initialIsMobile, useHydrated, useIsHydratingHere } from "@/lib/ssr/sink";
 import { Link, Navigate } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { buildOgImageUrl } from "@/lib/ogImage";
@@ -11,6 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { NeedCard, HelperCard, type EntraideNeed, type PublicHelper } from "@/components/entraide/EntraideCards";
 import EntraideProofs from "@/components/entraide/EntraideProofs";
 import { supabase } from "@/integrations/supabase/client";
+import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
 import { haversineDistance } from "@/lib/geocode";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { MISSIONS_CITIES } from "@/data/missionsCityContent";
@@ -89,7 +91,9 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
   const [helpersShown, setHelpersShown] = useState(CITY_HELPERS_PAGE_SIZE);
   const [view, setView] = useState<"needs" | "helpers">("needs");
   // Carte par défaut sur ordinateur, liste par défaut sur mobile.
-  const [mapOpen, setMapOpen] = useState(() => !initialIsMobile());
+  const hydratingHere = useIsHydratingHere();
+  const [mapOpen, setMapOpen] = useState(() => !initialIsMobile(768, hydratingHere));
+  const hydrated = useHydrated();
 
   useEffect(() => {
     if (!c) return;
@@ -99,20 +103,18 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
         fetchCityIndexable(c.slug).catch(() => true),
         fetchAvailableProfiles(),
         supabase.from("public_small_missions").select("id, slug, title, description, city, date_needed, end_date, latitude, longitude, photos, sit_mode").eq("status", "open").eq("mission_type", "besoin").order("created_at", { ascending: false }),
-        supabase.from("public_helpers").select("id, first_name, avatar_url, city, latitude_approx, longitude_approx, helps_with, competences, last_active_on"),
+        readPagesOneByOne((from, to) => supabase.from("public_helpers").select("id, first_name, avatar_url, city, latitude_approx, longitude_approx, helps_with, competences, last_active_on").order("id", { ascending: true }).range(from, to)),
         supabase.from("public_mission_response_counts").select("mission_id, response_count"),
       ]);
       if (!active) return;
 
       const counts = new Map((countsResult.data || []).map((row) => [row.mission_id, row.response_count || 0]));
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
 
       const localNeeds = (needsResult.data || [])
         .filter((row) => {
           const date = row.end_date || row.date_needed;
           // Lot ES-S : page publique et indexée, un besoin qui dit une détresse personnelle n'y figure pas.
-          return (!date || new Date(date) >= today)
+          return (!date || !isPastDay(date))
             && visibleToPublic(row, false)
             && isInsideRadius(c.coordinates, c.radiusKm, row.latitude, row.longitude);
         })
@@ -123,7 +125,7 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
         return aDistance - bDistance;
       });
 
-      const localHelpers = (helpersResult.data || [])
+      const localHelpers = ((helpersResult.data || []) as any[])
         .flatMap((row) => row.id && row.first_name ? [{ ...row, id: row.id, first_name: row.first_name }] : [])
         .filter((row) => isInsideRadius(c.coordinates, c.radiusKm, row.latitude_approx, row.longitude_approx)) as PublicHelper[];
       const sortedLocalHelpers = sortHelpers(localHelpers, (h) => haversineDistance(c.coordinates.lat, c.coordinates.lng, Number(h.latitude_approx), Number(h.longitude_approx)));
@@ -207,9 +209,12 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
               </div>
               {mapOpen && (
                 <div className="mt-5">
+                  {/* Lot SSR-G : la carte ne se rend pas sur le serveur (Leaflet), sa place y est tenue. */}
+                  {!hydrated ? <div className="h-[360px] animate-pulse rounded-lg bg-muted sm:h-[520px]" /> : (
                   <Suspense fallback={<div className="h-[360px] animate-pulse rounded-lg bg-muted sm:h-[520px]" />}>
                     <EntraideMap needs={needs} helpers={helpers} focus={origin} tab={view} />
                   </Suspense>
+                  )}
                 </div>
               )}
               {!loading && !mapOpen && (view === "needs"

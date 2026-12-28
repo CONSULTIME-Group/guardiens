@@ -7,6 +7,7 @@
  * - Faits citables par les moteurs (vétérinaire le plus proche, balades à
  *   moins de 15 km, date de vérification), tirés des seuls lieux sourcés.
  */
+import { parisDate } from "@/lib/calendarDate";
 import { countryLabel, formatDistance, haversineM } from "../../supabase/functions/_shared/guide-places/source.ts";
 
 export interface MeshGuide {
@@ -92,7 +93,7 @@ export function guideFacts(
     });
   }
   if (verifiedAt && sourced.length) {
-    const d = new Date(verifiedAt);
+    const d = parisDate(verifiedAt);
     if (!Number.isNaN(d.getTime())) {
       out.push({
         question: `D'où viennent les adresses de ce guide ?`,

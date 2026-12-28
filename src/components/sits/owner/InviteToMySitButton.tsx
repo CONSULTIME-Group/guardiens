@@ -224,7 +224,7 @@ const InviteToMySitButton = ({
               <p className="text-xs text-muted-foreground mb-4">
                 Pour proposer une garde à ce gardien, créez d'abord une annonce.
               </p>
-              <Link to="/sits/new" onClick={() => setOpen(false)}>
+              <Link to="/sits/create" onClick={() => setOpen(false)}>
                 <Button size="sm">
                   <Plus className="h-3.5 w-3.5 mr-1.5" /> Créer mon annonce
                 </Button>

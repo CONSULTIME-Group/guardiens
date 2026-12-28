@@ -18,14 +18,9 @@ export function useAlertZoneOptions(userId: string | undefined, enabled: boolean
     retry: false,
     queryFn: async () => {
       try {
-        // Fonction ajoutée par la migration 0125, absente des types générés.
-        const rpc = supabase.rpc.bind(supabase) as unknown as (
-          fn: string,
-          args?: Record<string, unknown>,
-        ) => Promise<{ data: unknown; error: unknown }>;
-        const { data, error } = await rpc("get_alert_zone_options");
+        const { data, error } = await supabase.rpc("get_alert_zone_options");
         if (error || !data || typeof data !== "object") return null;
-        return data as AlertZoneData;
+        return data as unknown as AlertZoneData;
       } catch {
         return null;
       }

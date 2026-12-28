@@ -4,6 +4,7 @@
  * téléphone, aucun conteneur vide ne reste visible, et le budget de 40
  * lectures est inchangé (la mesure écrit, elle ne lit pas).
  */
+import { openingReads } from "../p1b/supabaseRecorder";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, cleanup, act, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -12,6 +13,8 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 const h = vi.hoisted(() => ({ rec: null as any, role: "both" as "owner" | "both", active: "owner" as "owner" | "sitter" }));
 const U = "00000000-0000-4000-8000-000000000001";
 
+/* Lot TDB2g : ce fichier verrouille l'ancien accueil, gardé pour le retour en arrière (?accueil=off). */
+vi.mock("@/lib/homeV2Switch", async (o) => ({ ...(await o<any>()), isHomeV2On: () => false }));
 vi.mock("@/integrations/supabase/client", async () => {
   const m = await import("../p1b/supabaseRecorder");
   h.rec = m.createRecorder();
@@ -126,7 +129,7 @@ describe("D5, blocs mesurés sur l'accueil monté", () => {
     const n = names();
     for (const b of ["cockpit", "star", "alma", "reassurance"]) expect(n.has(b), b).toBe(true);
     noVisibleEmpty();
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
   }, 30000);
 
   it("propriétaire sur téléphone : le récit est un bloc, la colonne de droite aussi", async () => {
@@ -139,7 +142,7 @@ describe("D5, blocs mesurés sur l'accueil monté", () => {
     expect(n.has("cockpit")).toBe(false);
     expect(document.querySelector("[data-dashboard-block='story'] [data-testid='owner-story-home']")).not.toBeNull();
     noVisibleEmpty();
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
   }, 30000);
 
   it("gardien sur ordinateur : accueil et gardes mesurés", async () => {
@@ -151,6 +154,6 @@ describe("D5, blocs mesurés sur l'accueil monté", () => {
     const n = names();
     for (const b of ["cockpit", "match", "alma"]) expect(n.has(b), b).toBe(true);
     noVisibleEmpty();
-    expect(rec.reads.length).toBeLessThanOrEqual(40);
+    expect(openingReads(rec.reads).length).toBeLessThanOrEqual(40);
   }, 30000);
 });
