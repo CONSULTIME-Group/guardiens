@@ -35,12 +35,15 @@ export const GroupBroadcastDialog = ({ open, onOpenChange, lines }: { open: bool
   const [sending, setSending] = useState(false);
   const qc = useQueryClient();
 
+  // La page se relit derrière la fenêtre : le choix ne repart de zéro que si la liste change vraiment.
+  const listKey = targets.map((t) => `${t.key}:${t.absentDays !== null}`).join("|");
   useEffect(() => {
     if (!open) return;
     // Propriétaire absent : la case se coche à la main, une candidature risque de rester sans réponse.
     setPicked(new Set(targets.filter((t) => t.absentDays === null).map((t) => t.key)));
     setRadius(Object.fromEntries(targets.map((t) => [t.key, t.radiusKm])));
-  }, [open, targets]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, listKey]);
 
   const toggle = (key: string, on: boolean) => setPicked((p) => { const n = new Set(p); if (on) n.add(key); else n.delete(key); return n; });
   const setAll = (km: number) => setRadius(Object.fromEntries(targets.map((t) => [t.key, km])));

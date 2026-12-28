@@ -37,6 +37,13 @@ describe("diffusion groupée", () => {
     fireEvent.click(screen.getAllByRole("checkbox")[1]);
     expect((screen.getByRole("button", { name: "Diffuser la sélection (1)" }) as HTMLButtonElement).disabled).toBe(false);
   });
+  it("une relecture de la page garde les cases cochées", () => {
+    const view = () => wrap(<GroupBroadcastDialog open onOpenChange={() => {}} lines={[line("a", 53), line("b", 17)]} />);
+    const { rerender } = render(view());
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    rerender(view());
+    expect(screen.getByRole("button", { name: "Diffuser la sélection (1)" })).toBeTruthy();
+  });
   it("propriétaire présent : coché d'office", () => {
     render(wrap(<GroupBroadcastDialog open onOpenChange={() => {}} lines={[line("a", 53), line("b")]} />));
     expect(screen.getByRole("button", { name: "Diffuser la sélection (1)" })).toBeTruthy();
