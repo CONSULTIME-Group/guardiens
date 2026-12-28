@@ -1368,8 +1368,10 @@ export default function PublicSitterProfile() {
   // Lot DATE4 : le serveur rend la fiche d'un visiteur. Partir du jeton rangé dans le navigateur
   // faisait rejeter toute la page à chaque membre arrivé dans un nouvel onglet.
   const hasSession = hydrated && !!auth?.hasSession;
-  const isOwner = auth?.activeRole === "owner";
-  const isSitter = auth?.activeRole === "sitter";
+  // Lot ERRFIX du 27/12 : l'espace choisi est mémorisé dans le navigateur, le serveur l'ignore.
+  // Il compte après la reprise de la page, sinon le premier rendu diffère du HTML reçu.
+  const isOwner = hydrated && auth?.activeRole === "owner";
+  const isSitter = hydrated && auth?.activeRole === "sitter";
   const isAvailable = sitterProfile?.is_available || false;
 
   const sitterType = sitterProfile?.sitter_type || "";

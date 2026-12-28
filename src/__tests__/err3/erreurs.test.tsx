@@ -30,7 +30,7 @@ const raw = {
     { ...base, id: "camille", user_id: "u2", audience: "member", people_count: 1, pages_after: 11, message: react(418, "text"), url: "https://guardiens.fr/", member: { id: "u2", first_name: "Camille", role: "sitter", city: null, avatar_url: null } },
     { ...base, id: "robot", audience: "robot", message: react(520), url: "https://guardiens.fr/house-sitting/paris", user_agent: "Mozilla/5.0 (compatible; bingbot/2.0)" },
     { ...base, id: "equipe", user_id: "adm", audience: "team", message: "TypeError: x", url: "https://guardiens.fr/admin/users" },
-    { ...base, id: "clos", audience: "robot", message: react(418), url: "https://guardiens.fr/tarifs", resolved_at: "2026-12-21T17:25:00Z", admin_notes: "Corrigé le 21/12/2026 (PR 739)", first_seen_at: "2026-12-20T00:00:00Z" },
+    { ...base, id: "clos", audience: "robot", message: react(418), url: "https://guardiens.fr/gardiens/def", resolved_at: "2026-12-21T17:25:00Z", admin_notes: "Corrigé le 21/12/2026 (PR 739)", first_seen_at: "2026-12-20T00:00:00Z" },
   ],
   closed_total: 665, month: { members: 12, errors: 39, peak: { day: "2026-12-13", errors: 28 } },
 };
