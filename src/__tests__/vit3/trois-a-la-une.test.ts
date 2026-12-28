@@ -14,7 +14,7 @@ type Listing = Parameters<typeof composeHomeListings>[0][number];
 const NOW = Date.parse("2026-11-29T12:00:00Z");
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
 const guard = (id: string, extra: Partial<Listing> = {}): Listing => ({
-  id, kind: "garde", title: id, city: "Lyon", date: null, endDate: null,
+  id, title: id, city: "Lyon", date: null, endDate: null,
   photo: "https://example.test/p.jpg", href: `/${id}`, latitude: null, longitude: null,
   distance: null, photoCount: 12, createdAt: daysAgo(1), country: "FR", ownerId: `owner-${id}`, ...extra,
 });
@@ -39,7 +39,7 @@ describe("VIT3 : trois annonces à la une", () => {
   it("les trois annonces épinglées ouvrent la vitrine nationale, même anciennes et peu illustrées", () => {
     const others = Array.from({ length: 6 }, (_, i) => guard(`recente-${i}`));
     const pinned = ["a", "b", "c"].map((id) => guard(`epinglee-${id}`, { featured: true, photoCount: 1, createdAt: daysAgo(60) }));
-    const result = composeHomeListings([...others, ...pinned], [], null, NOW);
+    const result = composeHomeListings([...others, ...pinned], null, NOW);
     expect(result.slice(0, 3).map((l) => l.id).sort()).toEqual(["epinglee-a", "epinglee-b", "epinglee-c"]);
   });
 

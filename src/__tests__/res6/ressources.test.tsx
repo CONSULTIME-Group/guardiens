@@ -75,7 +75,7 @@ describe("RES6, page /ressources", () => {
   it("la page est déclarée : route, routes indexables, pied de page, llms.txt", () => {
     expect(legacyAppSource()).toContain('path="/ressources"');
     expect(read("src/data/siteRoutes.ts")).toContain('path: "/ressources",');
-    expect(read("src/components/layout/PublicFooter.tsx")).toContain('to="/ressources"');
+    expect(read("src/components/layout/PublicFooter.tsx")).toContain('to: "/ressources"');
     expect(read("public/llms.txt")).toContain("](/ressources)");
     expect(read("src/pages/News.tsx")).toContain('data-testid="news-ressources-link"');
   });

@@ -299,26 +299,9 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
   );
 }
 
-/** Phrase de la scène, en fondu enchaîné, dans l'ordre des onglets. */
-export function HeroScenePhrase({ state }: { state: HeroScenesState }) {
-  const season = useHeroSeason();
-  return (
-    <div className="grid" aria-live="off">
-      {HERO_SCENES.map((scene, index) => (
-        <p
-          key={scene.key}
-          aria-hidden={index === state.active ? undefined : true}
-          className={`hero-phrase [grid-area:1/1] font-heading italic text-lg md:text-[28px] leading-snug text-white/95 ${index === state.active ? "is-on" : ""}`}
-        >
-          {season ? HERO_SEASON_SCENES[season][scene.key].phrase : scene.phrase}
-        </p>
-      ))}
-    </div>
-  );
-}
-
 /** Onglets des scènes, au bas du hero. */
 export function HeroSceneTabs({ state }: { state: HeroScenesState }) {
+  const season = useHeroSeason();
   return (
     <div className="mt-8 flex gap-2.5 md:mt-10 md:max-w-[760px]" role="group" aria-label="Scènes du site">
       {HERO_SCENES.map((scene, index) => (
@@ -330,6 +313,8 @@ export function HeroSceneTabs({ state }: { state: HeroScenesState }) {
           className={`min-h-11 flex-1 border-t-[3px] bg-transparent pt-3 text-left font-body text-sm md:text-[15px] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${index === state.active ? "border-white font-bold" : "border-white/35 font-medium opacity-80"}`}
         >
           {scene.label}
+          {/* Lot HOME14 : la phrase fixe du hero remplace celle des scènes, qui reste dite aux lecteurs d'écran. */}
+          <span className="sr-only"> : {season ? HERO_SEASON_SCENES[season][scene.key].phrase : scene.phrase}</span>
         </button>
       ))}
     </div>
@@ -348,10 +333,7 @@ export const HERO_SCENES_CSS = `
 .hero-scene.is-active{z-index:2;opacity:1;transition:opacity 1.8s cubic-bezier(.45,0,.25,1)}
 .hero-scene.is-first{transition:none}
 .hero-photo-1{filter:sepia(.1) saturate(.92) contrast(1.04)}
-.hero-phrase{opacity:0;transform:translate3d(0,8px,0);transition:opacity .45s ease,transform .45s ease}
-.hero-phrase.is-on{opacity:1;transform:none;transition-delay:.5s}
 @media (prefers-reduced-motion:reduce){
 .hero-scene.is-active{transition:none}
-.hero-phrase,.hero-phrase.is-on{transition:none}
 }
 `;

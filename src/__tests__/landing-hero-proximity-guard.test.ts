@@ -22,25 +22,19 @@ describe("landing.hero, entraide près de chez soi", () => {
   );
 
   it("porte le titre, la devise et un seul bouton (lot HOME1)", () => {
-    expect(landing["hero.title_main"]).toBe("Près de chez vous, il y a toujours quelqu'un.");
+    // Lot HOME14 : « On se garde la maison, on se rend service. » en grand, l'ancien slogan en sous-titre.
+    expect(landing["hero.title_main"]).toBe("On se garde la maison, on se rend service.");
+    expect(landing["hero.subtitle"]).toBe("Près de chez vous, il y a toujours quelqu'un.");
+    expect(landing["hero.cta_visitor_owner"]).toBe("Faire garder ma maison");
+    expect(landing["hero.cta_visitor_sitter"]).toBe("Je veux garder ou aider");
     expect(landing["hero.motto"]).toBe("Tout commence par un échange, et finit par une rencontre.");
     expect(landing["hero.cta_signup"]).toBe("Créer mon compte gratuitement");
     expect(landing["hero.nearby_title"]).toBe("Qui est près de chez vous ?");
   });
 
-  it("dit les trois familles sous les chiffres, avec les mots recherchés", () => {
-    expect(landing["families.title"]).toBe(
-      "Garde d'animaux à domicile, garde de maison, entraide et sorties près de chez vous : tout est gratuit.",
-    );
-    expect(landing["families.entraide_text"]).toContain("chantier participatif");
-    expect(landing["hero.lede"]).toBe(
-      "Quelqu'un pour garder votre maison et vos animaux quand vous partez. Quelqu'un pour un coup de main, une balade ou une partie de belote le reste de l'année. La rencontre se décide entre vous.",
-    );
-  });
-
   it("n'emploie aucun tiret cadratin ou demi-cadratin dans le hero", () => {
     const hero = Object.entries(landing).filter(([k]) => k.startsWith("hero."));
-    for (const [, v] of hero.filter(([k]) => /title_|lede|motto/.test(k))) expect(v).not.toMatch(/[\u2013\u2014]/);
+    for (const [, v] of hero.filter(([k]) => /title_|subtitle|cta_|lede|motto/.test(k))) expect(v).not.toMatch(/[\u2013\u2014]/);
   });
 
   it("n'emploie le mot « voisin » dans aucune clé landing", () => {

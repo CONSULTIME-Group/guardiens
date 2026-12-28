@@ -43,9 +43,9 @@ const PublicMobileMenu = lazy(loadMobileMenu, "PublicMobileMenu");
 const preloadMobileMenu = () => { void loadMobileMenu().catch(() => {}); };
 const MessageBell = lazy(() => import("./MessageBell"));
 
-/** Vrai sous le point de rupture du header (960 px), la ou le burger est actif. */
+/** Vrai sous le point de rupture du header (1100 px), la ou le burger est actif. */
 const useIsCompactViewport = () => {
-  const query = "(max-width: 959.98px)";
+  const query = "(max-width: 1099.98px)";
   const [compact, setCompact] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? window.matchMedia(query).matches
@@ -67,10 +67,11 @@ const useIsCompactViewport = () => {
 // est le libellé court réservé à la navigation principale, en tête et burger.
 export const NAV_DEFS: ReadonlyArray<{ key: string; shortKey?: string; to: string }> = [
   { key: "listings", shortKey: "listings_short", to: "/annonces" },
+  // Lot HOME14 : la page guide de la garde de maison entre au menu, les associations vivent sur l'accueil et au pied de page.
+  { key: "house_sitting", to: "/house-sitting" },
   // Lot HOME1 : les projets participatifs sont une forme d'entraide. Ils se
   // rangent sous Entraide (onglets de la rubrique), le menu garde trois familles.
   { key: "small_missions", to: "/petites-missions" },
-  { key: "associations", to: "/associations" },
   { key: "guides", shortKey: "guides_short", to: "/guides" },
   { key: "pricing", to: "/tarifs" },
   { key: "news", to: "/actualites" },
@@ -199,14 +200,14 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
     <header className="sticky top-0 z-50 max-w-[100vw] overflow-x-clip bg-background/80 backdrop-blur-md border-b border-border/50">
       {/* Lot SAIS3 : habillage de saison de l'en-tête (flocons givrés, congère sur le bord bas), sous son contenu ; la hauteur de l'en-tête reste la même. */}
       <MemberTopBarSeason />
-      <div ref={fixedBarRef} className="relative flex items-center justify-between gap-2 px-4 py-4 sm:px-6 min-[960px]:grid min-[960px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[960px]:gap-x-6 min-[960px]:px-4 xl:gap-x-8 xl:px-8 2xl:px-[5%]">
+      <div ref={fixedBarRef} className="relative flex items-center justify-between gap-2 px-4 py-4 sm:px-6 min-[1100px]:grid min-[1100px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[1100px]:gap-x-6 min-[1100px]:px-4 xl:gap-x-8 xl:px-8 2xl:px-[5%]">
         <Link to="/" onClick={() => trackNav("/", "barre")} aria-label="Guardiens, accueil" className="inline-flex min-h-[44px] items-center min-w-0 shrink-0 font-heading text-xl md:text-2xl font-bold">
           <BrandWordmark heightClass="h-9 md:h-10" text={<span aria-hidden="true"><span className="text-primary">g</span>uardiens</span>} />
         </Link>
 
 
         {/* Les trois zones gardent chacune leur place dès le format ordinateur. */}
-        <nav aria-label="Navigation principale" className="hidden min-[960px]:flex min-w-0 items-center justify-self-center gap-0 xl:gap-1">
+        <nav aria-label="Navigation principale" className="hidden min-[1100px]:flex min-w-0 items-center justify-self-center gap-0 xl:gap-1">
           {NAV_DEFS.map((l) => (
             <Button
               key={l.to}
@@ -222,7 +223,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
           ))}
         </nav>
 
-        <div className="hidden min-[960px]:flex shrink-0 items-center justify-self-end gap-0 xl:gap-1">
+        <div className="hidden min-[1100px]:flex shrink-0 items-center justify-self-end gap-0 xl:gap-1">
           {memberExpected ? (
             <div className="h-8 w-36 rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />
           ) : showBells ? (
@@ -245,7 +246,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
           )}
         </div>
 
-        <div className="flex min-[960px]:hidden shrink-0 items-center gap-1">
+        <div className="flex min-[1100px]:hidden shrink-0 items-center gap-1">
           {memberExpected ? (
             <div className="h-9 w-9 rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />
           ) : showBells ? (
