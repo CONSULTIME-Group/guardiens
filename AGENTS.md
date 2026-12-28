@@ -15,6 +15,7 @@ Ordre de priorité : la demande en cours de Jérémie, ce fichier, puis l'histor
 - Un lot = un périmètre, une branche, une demande de fusion, des tests. Jamais d'envoi direct sur `main`.
 - Fusionner seulement quand tous les contrôles sont verts. Un test rouge bloque la publication : on corrige la cause, on ne relève pas un plafond et on ne retire pas un test pour passer.
 - Attendent l'accord de Jérémie : fusion, publication, migration, envoi à des membres, suppression, modification de données réelles.
+- Une seule publication par jour, la nuit : chaque publication périme toutes les copies de pages et ralentit les visiteurs. Les lots fusionnés attendent la suivante. Exception : une panne, une fuite de données ou une urgence demandée par Jérémie.
 - Une refonte visuelle se montre en maquette avant d'être codée.
 - Annoncer « en ligne » seulement après l'avoir relu sur guardiens.fr.
 - Un test lit un écran servi, jamais un composant que rien ne monte. Un test de la garde du build ne fige jamais une donnée lue en base.
