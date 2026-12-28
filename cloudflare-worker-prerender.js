@@ -81,6 +81,16 @@
  *  4. PARAMÈTRES DE GOOGLE (gad_*, gbraid, wbraid, srsltid) : ils n'empêchent plus la copie.
  *  Lecture : x-guardiens-html (hit, stale, miss, forced, bypass) et server-timing (lieu, centre).
  *
+ * ══ v13 (2026-12-28) : TOUTES LES PAGES VENUES DE GOOGLE SONT PRÉPARÉES ══
+ *
+ *  MESURE du 28/12/2026 (web_vital, téléphone, 75e centile, depuis la v12) : accueil 771 ms, mais
+ *  villes, guides, races, articles, départements et associations 1 601 ms (52 visites), car la v12
+ *  n'en préparait qu'une douzaine sur environ 600.
+ *  1. SUITE : quand une version tient depuis 20 minutes, les autres pages publiques du sitemap
+ *     sont refaites au téléphone, 60 par minute au plus. Une copie récente n'est pas refaite.
+ *  2. PLAFOND : 1 800 pages par jour. Des publications rapprochées ne lancent pas la suite.
+ *  3. /house-sitting, /races et /guides/marrakech passent avec les pages les plus vues.
+ *
  * ══ v8 (2026-12-20) : CACHE HTML DU RENDU SERVEUR, BASCULE DES ROBOTS ══
  *
  *  CONTEXTE : depuis le 20/12/2026 (vers 17 h 25), l'origine Lovable rend les
@@ -352,9 +362,9 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v12 (en ligne le 26/12/2026, version 9ab1e9ad ; avant lui : v11, version ab1cd4ee). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version ab1cd4ee ═══
+// ═══ CODE DÉPLOYÉ : v13 (en ligne le 28/12/2026, version 2cfa3f4a ; avant lui : v12, version 7daf6cef). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 7daf6cef ═══
 /**
- * guardiens-prerender, v12 (26/12/2026)
+ * guardiens-prerender, v13 (28/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
  *
  * Historique détaillé, mesures et audits : dépôt Lovable, cloudflare-worker-prerender.js.
@@ -1106,7 +1116,7 @@ const sharedStore = (env) => (env && env.HTML_KV && env.SSR_HTML_CACHE === '1' ?
 const WARM_PAGES = [
   '/', '/annonces', '/petites-missions', '/sorties', '/actualites', '/guides', '/associations', '/tarifs', '/a-propos', '/faq',
   '/actualites/c-est-quoi-le-house-sitting', '/races/dog-berger-creole', '/associations/le-repere-champeon', '/guides/lyon',
-  '/house-sitting/lyon', '/house-sitting/paris', '/house-sitting/tahiti', '/departement/la-reunion', '/departement/martinique',
+  '/house-sitting', '/races', '/guides/marrakech', '/house-sitting/lyon', '/house-sitting/paris', '/house-sitting/tahiti', '/departement/la-reunion', '/departement/martinique',
 ];
 const WARM_ADS_MAX = 40;
 const WARM_STATE = 'warm:1';
@@ -1134,15 +1144,78 @@ async function warmPage(path, variant, kv) {
   return entry;
 }
 
-async function liveAdPaths() {
+/** Adresses du sitemap, sans paramètre. Une panne rend une liste vide. */
+async function sitemapPaths() {
   try {
     const r = await serveLiveSitemap(new Request(`https://${CANONICAL_ORIGIN}/sitemap.xml`));
     if (r.status !== 200) return [];
-    const found = (await r.text()).matchAll(/<loc>https:\/\/guardiens\.fr(\/annonces\/[^<?#]+)<\/loc>/g);
-    return [...found].map((m) => m[1]).slice(0, WARM_ADS_MAX);
+    const found = (await r.text()).matchAll(/<loc>https:\/\/guardiens\.fr(\/[^<?#]*)<\/loc>/g);
+    return [...new Set([...found].map((m) => m[1]))];
   } catch (_e) {
     return [];
   }
+}
+
+const liveAdPaths = async () => (await sitemapPaths()).filter((p) => p.startsWith('/annonces/')).slice(0, WARM_ADS_MAX);
+
+// === v13 : la suite, toutes les pages qui reçoivent des visiteurs de Google ===
+// Au téléphone seulement, par tranches d'une minute, une fois la version stable : des
+// publications rapprochées ne coûtent donc que les pages de WARM_PAGES.
+const TAIL_STATE = 'warm:suite:1';
+const TAIL_FAMILIES = ['house-sitting', 'guides', 'actualites', 'races', 'departement', 'associations'];
+const TAIL_QUIET_MS = 20 * 60 * 1000;
+const TAIL_SLICE = 60;
+const TAIL_DAY_MAX = 1800;
+// Une copie de la version en ligne plus jeune que cela n'est pas refaite. 20 heures entre deux
+// passages complets, plus 3 heures : toujours sous les 24 heures de garde.
+const TAIL_RECENT_MS = 3 * 60 * 60 * 1000;
+
+async function tailPaths() {
+  const all = await sitemapPaths();
+  const first = new Set(WARM_PAGES);
+  return TAIL_FAMILIES.flatMap((f) => all.filter((p) => p.split('/')[1] === f && !first.has(p)));
+}
+
+/** Une tranche de la suite. `state` est l'état de la préparation principale, version en ligne. */
+async function prepareTail(kv, state, start) {
+  if (!state.allAt || start - state.allAt < TAIL_QUIET_MS) return 'idle';
+  let tail = (await kv.get(TAIL_STATE, { type: 'json', cacheTtl: KV_CACHE_TTL_S })) || {};
+  const day = new Date(start).toISOString().slice(0, 10);
+  const spent = tail.day === day ? tail.spent : 0;
+  if (tail.pass !== state.allAt) {
+    if (spent >= TAIL_DAY_MAX) return 'idle';
+    const paths = await tailPaths();
+    if (!paths.length) return 'suite: sitemap vide';
+    tail = { pass: state.allAt, paths, next: 0, done: 0, kept: 0, failed: 0 };
+  }
+  if (tail.next >= tail.paths.length || spent >= TAIL_DAY_MAX) return 'idle';
+
+  const slice = tail.paths.slice(tail.next, tail.next + Math.min(TAIL_SLICE, TAIL_DAY_MAX - spent));
+  let taken = 0;
+  let rendered = 0;
+  const worker = async () => {
+    while (taken < slice.length && Date.now() - start < WARM_BUDGET_MS) {
+      const path = slice[taken++];
+      const copy = await readShared(kv, { variant: 'm', path });
+      if (
+        copy &&
+        copy.headers.get(HTML_ENTRY) === state.entry &&
+        start - Number(copy.headers.get(HTML_STORED_AT) || 0) < TAIL_RECENT_MS
+      ) {
+        tail.kept++;
+        continue;
+      }
+      rendered++;
+      if (await warmPage(path, 'm', kv).catch(() => null)) tail.done++;
+      else tail.failed++;
+    }
+  };
+  await Promise.all(Array.from({ length: WARM_PARALLEL }, worker));
+  tail.next += taken;
+  tail.day = day;
+  tail.spent = spent + rendered;
+  await kv.put(TAIL_STATE, JSON.stringify(tail));
+  return `suite ${tail.next}/${tail.paths.length}, ${tail.done} ok, ${tail.kept} deja la, ${tail.failed} ko`;
 }
 
 /**
@@ -1158,7 +1231,7 @@ async function prepare(env) {
   if (status !== 200 && status !== 404) return 'origin-silent';
   const published = status === 404;
   const all = published || start - (state.allAt || 0) > WARM_ALL_EVERY_MS;
-  if (!all && start - (state.liveAt || 0) < WARM_LIVE_EVERY_MS) return 'idle';
+  if (!all && start - (state.liveAt || 0) < WARM_LIVE_EVERY_MS) return prepareTail(kv, state, start);
 
   // L'accueil d'abord : il donne la version en ligne. Pas encore stable : passage suivant.
   const entry = await warmPage('/', 'm', kv);
@@ -1218,7 +1291,7 @@ const guardiensWorker = {
     const diag = (status) =>
       debug
         ? {
-            'X-Worker-Version': 'guardiens-prerender-v12',
+            'X-Worker-Version': 'guardiens-prerender-v13',
             'X-Worker-Status': status,
             'X-Worker-Bot': String(isBot),
             'X-Worker-UA': ua || '(empty)',
