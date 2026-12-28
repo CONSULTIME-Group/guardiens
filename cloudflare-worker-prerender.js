@@ -81,7 +81,7 @@
  *  4. PARAMÈTRES DE GOOGLE (gad_*, gbraid, wbraid, srsltid) : ils n'empêchent plus la copie.
  *  Lecture : x-guardiens-html (hit, stale, miss, forced, bypass) et server-timing (lieu, centre).
  *
- * ══ v13 (2026-12-28, préparée) : TOUTES LES PAGES VENUES DE GOOGLE SONT PRÉPARÉES ══
+ * ══ v13 (2026-12-28) : TOUTES LES PAGES VENUES DE GOOGLE SONT PRÉPARÉES ══
  *
  *  MESURE du 28/12/2026 (web_vital, téléphone, 75e centile, depuis la v12) : accueil 771 ms, mais
  *  villes, guides, races, articles, départements et associations 1 601 ms (52 visites), car la v12
@@ -362,9 +362,9 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v12 (en ligne le 26/12/2026, version 9ab1e9ad ; avant lui : v11, version ab1cd4ee). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version ab1cd4ee ═══
+// ═══ CODE DÉPLOYÉ : v13 (en ligne le 28/12/2026, version 2cfa3f4a ; avant lui : v12, version 7daf6cef). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 7daf6cef ═══
 /**
- * guardiens-prerender, v12 (26/12/2026)
+ * guardiens-prerender, v13 (28/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
  *
  * Historique détaillé, mesures et audits : dépôt Lovable, cloudflare-worker-prerender.js.
