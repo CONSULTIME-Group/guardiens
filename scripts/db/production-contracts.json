@@ -4019,6 +4019,16 @@
           "sql": "SELECT is_nullable = 'YES' AND column_default IS NULL AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'small_missions' AND column_name = 'duration_estimate'"
         }
       ]
+    },
+    {
+      "migration": "0193_duree1_facultative.sql",
+      "description": "Copie de registre de 0277_duree1_facultative.sql (appliquee par l'agent Lovable le 28/12/2026, texte identique)",
+      "checks": [
+        {
+          "name": "duree_facultative",
+          "sql": "SELECT is_nullable = 'YES' AND column_default IS NULL AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'small_missions' AND column_name = 'duration_estimate'"
+        }
+      ]
     }
   ]
 }
