@@ -1,4 +1,4 @@
-import { sanitizeUrlSecrets } from "@/lib/errorLogger";
+import { redrawKey, sanitizeUrlSecrets } from "@/lib/errorLogger";
 import { networkFingerprintKey } from "@/lib/networkFingerprint";
 
 export interface ErrorRecord {
@@ -113,11 +113,14 @@ export function hostingNoise(row: Pick<ErrorRecord, "context" | "message">): str
  * (réseau : méthode, chemin, statut ; application : message sans nom de
  * fichier compilé). Sert à repérer une récidive après résolution.
  */
-export function errorFamilyKey(row: Pick<ErrorRecord, "context" | "message" | "source">): string {
+export function errorFamilyKey(row: Pick<ErrorRecord, "context" | "message" | "source"> & { url?: string | null }): string {
   const ctx = row.context ?? {};
   if (row.source === "NetworkErrorMonitor" && typeof ctx.status === "number" && typeof ctx.url === "string") {
     return networkFingerprintKey(typeof ctx.method === "string" ? ctx.method : "GET", ctx.url, ctx.status);
   }
+  // Lot DIFF1 : un réaffichage n'est une récidive que sur la même famille de pages, avec la même cause.
+  const redraw = redrawKey(row.message ?? "", typeof ctx.cause === "string" ? ctx.cause : null, typeof ctx.pathname === "string" ? ctx.pathname : (row.url ?? "").replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, ""));
+  if (redraw) return redraw;
   return `app|${(row.message ?? "").replace(/-[A-Za-z0-9_-]{8}\.js/g, ".js").trim()}`;
 }
 

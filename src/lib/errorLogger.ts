@@ -277,6 +277,32 @@ function sanitizeExplicitContext(
   return changed ? out : context;
 }
 
+/** React refait la page (écart avec le HTML reçu, ou rendu repris après une erreur). */
+export const REACT_REDRAW_RE = /React error #(418|419|420|421|422|423|425|520)\b/;
+
+/**
+ * Lot DIFF1 (28/12/2026) : React range la vraie erreur dans `cause`. Sans elle, un dossier 520
+ * dit seulement que la page s'est réaffichée, et personne ne peut le corriger.
+ */
+export function causeOf(error: unknown): { message: string; stack: string | null } | null {
+  const cause = (error as { cause?: unknown } | null | undefined)?.cause;
+  if (cause === undefined || cause === null) return null;
+  const c = cause as { message?: unknown; stack?: unknown };
+  const message = typeof c.message === "string" && c.message ? c.message : String(cause);
+  return { message: (sanitizeUrlSecrets(message) ?? "").slice(0, 300), stack: typeof c.stack === "string" ? c.stack : null };
+}
+
+/** Nom d'un fichier compilé sans son empreinte : le même dossier d'une mise en ligne à l'autre. */
+export const stableAsset = (source: string): string => source.replace(/-[A-Za-z0-9_-]{8}\.js/g, ".js");
+
+/** Clé d'un réaffichage : code React, cause et famille de page. Null pour les autres erreurs. */
+export function redrawKey(message: string, cause: string | null, pathname: string): string | null {
+  const code = REACT_REDRAW_RE.exec(message)?.[1];
+  if (!code) return null;
+  const kind = /args\[\]=([A-Za-z]+)/.exec(message)?.[1] ?? "";
+  return `redraw|${code}|${kind}|${pathname.split("/").filter(Boolean)[0] ?? "accueil"}|${stableAsset(cause ?? "")}`;
+}
+
 function fingerprint(message: string, source?: string, line?: number): string {
   const base = `${message}|${source ?? ""}|${line ?? ""}`.slice(0, 500);
   let hash = 0;
@@ -515,10 +541,16 @@ export function installGlobalErrorLogger() {
   window.addEventListener("error", (event) => {
     const message = event.message || "Unknown error";
     const source = event.filename || null;
+    const cause = causeOf(event.error);
+    const redraw = redrawKey(message, cause?.message ?? null, window.location.pathname);
+    // Un fichier d'une version remplacée se recharge seul : la page réaffichée n'est pas un défaut.
+    if (redraw && cause && (shouldIgnore(cause.message) || isStaleChunkNoise(cause.message))) return;
     void send({
-      fingerprint: fingerprint(message, source ?? undefined, event.lineno),
+      fingerprint: redraw ? fingerprint(redraw) : fingerprint(message, source ? stableAsset(source) : undefined, event.lineno),
       message,
-      stack: event.error?.stack ?? null,
+      // La cause passe en tête : la pile est coupée à 5 000 caractères.
+      stack: cause ? `Cause : ${cause.message}\n${cause.stack ?? ""}\n\n${event.error?.stack ?? ""}` : event.error?.stack ?? null,
+      ...(cause ? { context: { cause: cause.message } } : {}),
       source,
       line_no: event.lineno ?? null,
       col_no: event.colno ?? null,

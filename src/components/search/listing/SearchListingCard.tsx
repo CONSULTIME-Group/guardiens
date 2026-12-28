@@ -506,8 +506,9 @@ const SearchListingCard = ({
             </>
           )}
         </div>
+        {/* Lot DIFF1 : la page vient d'une copie gardée, l'heure a pu tourner. Sans cet attribut, React refait toute la page (418). */}
         {publishedAgo && !isDemo && !isInactive && (
-          <p className="mt-1 text-[12px] text-muted-foreground" data-testid="card-published-ago">{publishedAgo}</p>
+          <p suppressHydrationWarning className="mt-1 text-[12px] text-muted-foreground" data-testid="card-published-ago">{publishedAgo}</p>
         )}
 
         {/* Ligne 4 : badges de confiance / affinité, ton-sur-ton, silence si rien. */}

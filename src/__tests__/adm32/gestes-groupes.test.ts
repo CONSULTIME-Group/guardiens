@@ -16,9 +16,9 @@ describe("ADM32, diffusion groupée", () => {
     expect(t[0]).toMatchObject({ signalId: "s-a", radiusKm: 40, label: "Garde a" });
     expect(t[1].radiusKm).toBe(150);
   });
-  it("laisse hors du groupe le propriétaire absent et le rayon de plus de 200 km", () => {
+  it("laisse hors du groupe le rayon de plus de 200 km, garde le propriétaire absent avec ses jours", () => {
     const t = run([line("sit:a", "a", 40, { ownerAbsentDays: 30 }), line("sit:b", "b", 500), line("sit:c", "c", 60)]);
-    expect(t.map((x) => x.sitId)).toEqual(["c"]);
+    expect(t.map((x) => [x.sitId, x.absentDays])).toEqual([["a", 30], ["c", null]]);
   });
   it("ignore les lignes qui ne sont pas des diffusions", () => {
     expect(run([{ key: "x", kind: "write", sitId: "z", signals: [sig("q")] } as never])).toEqual([]);

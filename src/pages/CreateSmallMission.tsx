@@ -697,7 +697,12 @@ const CreateSmallMission = () => {
         return;
       }
 
-      toast({ title: tp("toast_error_title"), description: error.message, variant: "destructive" });
+      // Lot DUREE1 : seuls les refus écrits par nos règles (P0001) sont lisibles par un membre.
+      toast({
+        title: tp("toast_error_title"),
+        description: error.code === "P0001" ? error.message : "La publication a échoué de notre côté. Votre texte est gardé : réessayez dans un instant, ou écrivez-nous depuis la page Contact.",
+        variant: "destructive",
+      });
       return;
     }
     void thankForPoints(user?.id);

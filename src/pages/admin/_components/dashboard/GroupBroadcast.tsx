@@ -16,6 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { clampRadiusInput, LARGE_RADIUS_WARN_KM, needsRadiusConfirmation } from "@/lib/proximityRadius";
 import { groupBroadcastTargets, type Gesture } from "@/lib/admin/gestures";
+import { ownerAbsenceLabel } from "@/lib/admin/ownerAbsence";
 
 /** Distances proposées, jusqu'au seuil de confirmation (200 km). */
 export const GROUP_RADIUS_CHOICES = [10, 20, 30, 50, 80, 100, 150, LARGE_RADIUS_WARN_KM];
@@ -36,7 +37,8 @@ export const GroupBroadcastDialog = ({ open, onOpenChange, lines }: { open: bool
 
   useEffect(() => {
     if (!open) return;
-    setPicked(new Set(targets.map((t) => t.key)));
+    // Propriétaire absent : la case se coche à la main, une candidature risque de rester sans réponse.
+    setPicked(new Set(targets.filter((t) => t.absentDays === null).map((t) => t.key)));
     setRadius(Object.fromEntries(targets.map((t) => [t.key, t.radiusKm])));
   }, [open, targets]);
 
@@ -73,20 +75,20 @@ export const GroupBroadcastDialog = ({ open, onOpenChange, lines }: { open: bool
           <DialogTitle>Diffuser les annonces sans candidature</DialogTitle>
           <DialogDescription>Les gardiens à proximité reçoivent un email par annonce. Ceux déjà prévenus dans les 7 derniers jours sont écartés.</DialogDescription>
         </DialogHeader>
-        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-muted/40 px-3 py-2">
+        {targets.length > 0 && <div className="flex flex-wrap items-center gap-3 rounded-xl bg-muted/40 px-3 py-2">
           <label htmlFor="gb-radius-all" className="text-sm font-semibold text-foreground">Distance pour toutes</label>
           <select id="gb-radius-all" className={SELECT_CLASS} value={commonValue} disabled={sending} onChange={(e) => e.target.value && setAll(Number(e.target.value))}>
             <option value="">Selon l'annonce</option>
             {GROUP_RADIUS_CHOICES.map((km) => <option key={km} value={km}>{km} km</option>)}
           </select>
-        </div>
+        </div>}
         <ul className="divide-y divide-border">
           {targets.map((t) => (
             <li key={t.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
               <Checkbox id={`gb-${t.key}`} checked={picked.has(t.key)} onCheckedChange={(v) => toggle(t.key, v === true)} disabled={sending} />
               <label htmlFor={`gb-${t.key}`} className="min-w-0 flex-[1_1_200px] cursor-pointer text-[15px] text-foreground">
                 {t.label}
-                <span className="block text-[13px] text-muted-foreground">{t.chip}</span>
+                <span className="block text-[13px] text-muted-foreground">{[t.chip, t.absentDays !== null ? ownerAbsenceLabel(t.absentDays) : ""].filter(Boolean).join(" · ")}</span>
               </label>
               <label className="sr-only" htmlFor={`gb-r-${t.key}`}>Distance de diffusion pour {t.label}</label>
               <select id={`gb-r-${t.key}`} className={SELECT_CLASS} value={radius[t.key] ?? t.radiusKm} disabled={sending} onChange={(e) => setRadius((r) => ({ ...r, [t.key]: Number(e.target.value) }))}>
@@ -95,9 +97,14 @@ export const GroupBroadcastDialog = ({ open, onOpenChange, lines }: { open: bool
             </li>
           ))}
         </ul>
+        {targets.some((t) => t.absentDays !== null) && (
+          <p className="text-[13px] text-muted-foreground" data-testid="group-broadcast-absent">
+            Propriétaire absent : la case est décochée. Lui écrire d'abord évite aux gardiens une candidature sans réponse.
+          </p>
+        )}
         {aside > 0 && (
           <p className="text-[13px] text-muted-foreground" data-testid="group-broadcast-aside">
-            {aside} {aside > 1 ? "annonces se traitent" : "annonce se traite"} une par une (propriétaire absent ou distance au-delà de {LARGE_RADIUS_WARN_KM} km) : dépliez la ligne.
+            {aside} {aside > 1 ? "annonces se traitent" : "annonce se traite"} une par une (distance au-delà de {LARGE_RADIUS_WARN_KM} km) : dépliez la ligne.
           </p>
         )}
         <DialogFooter>

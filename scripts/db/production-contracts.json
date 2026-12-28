@@ -4009,6 +4009,16 @@
           "sql": "SELECT position('avis3_accord' IN pg_get_functiondef('public.home_review_pairs_public()'::regprocedure)) > 0 AND has_function_privilege('anon','public.home_review_pairs_public()','EXECUTE') AND NOT has_table_privilege('anon','public.home_review_pairs','SELECT') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0277_duree1_facultative.sql",
+      "description": "Lot DUREE1 : la durée d'un coup de main est facultative en base",
+      "checks": [
+        {
+          "name": "duree_facultative",
+          "sql": "SELECT is_nullable = 'YES' AND column_default IS NULL AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'small_missions' AND column_name = 'duration_estimate'"
+        }
+      ]
     }
   ]
 }

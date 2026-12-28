@@ -624,24 +624,27 @@ export interface GroupBroadcastTarget {
   label: string;
   chip: string;
   radiusKm: number;
+  /** Lot DIFF1 : jours d'absence du propriétaire au-delà de 14, sinon null. */
+  absentDays: number | null;
 }
 
 /**
  * Lot ADM32 (maquette du lot B, « Gestes en groupe ») : les annonces sans candidature
- * diffusables d'un geste, au rayon proposé par le signal. Restent hors du groupe : un
- * propriétaire absent (on lui écrit d'abord) et un rayon de plus de 200 km (confirmation
- * explicite, annonce par annonce).
+ * diffusables d'un geste, au rayon proposé par le signal. Un rayon de plus de 200 km reste
+ * hors du groupe (confirmation explicite, annonce par annonce).
+ * Lot DIFF1 (28/12/2026) : l'annonce d'un propriétaire absent figure dans la liste, décochée,
+ * avec son nombre de jours. Écartée, elle vidait la fenêtre quand tous étaient absents.
  */
 export function groupBroadcastTargets(gestures: Gesture[], clampRadius: (v: unknown) => number, needsConfirmation: (km: number) => boolean): GroupBroadcastTarget[] {
   const flat = gestures.flatMap((g) => (g.kind === "more" || g.kind === "group" ? g.children ?? [] : [g]));
   const out: GroupBroadcastTarget[] = [];
   for (const g of flat) {
-    if (g.kind !== "broadcast" || !g.sitId || g.ownerAbsentDays != null) continue;
+    if (g.kind !== "broadcast" || !g.sitId) continue;
     const signal = g.signals.find((x) => x.signal_type === "no_applications") ?? g.signals[0];
     if (!signal) continue;
     const radiusKm = clampRadius(signal.metadata?.eligible_radius_km ?? 150);
     if (needsConfirmation(radiusKm)) continue;
-    out.push({ key: g.key, sitId: g.sitId, signalId: signal.id, label: g.title.replace(/ : aucune candidature$/, ""), chip: g.chip, radiusKm });
+    out.push({ key: g.key, sitId: g.sitId, signalId: signal.id, label: g.title.replace(/ : aucune candidature$/, ""), chip: g.chip, radiusKm, absentDays: g.ownerAbsentDays ?? null });
   }
   return out;
 }
