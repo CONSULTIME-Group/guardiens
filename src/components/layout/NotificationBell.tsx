@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { readRecentNotifications } from "@/lib/recentNotifications";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Bell } from "lucide-react";
@@ -43,14 +44,7 @@ const NotificationBell = ({ onUnreadChange }: NotificationBellProps = {}) => {
       return;
     }
 
-    const { data } = await supabase
-      .from("notifications")
-      .select("*")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(20);
-
-    const items = (data as Notification[]) || [];
+    const items = ((await readRecentNotifications(userId)) as Notification[] | null) ?? [];
     setNotifications(items);
     setUnreadCount(items.filter((n) => !n.read_at).length);
   }, [userId]);

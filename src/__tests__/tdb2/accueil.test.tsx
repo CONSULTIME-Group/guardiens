@@ -40,9 +40,10 @@ const owner = (p: Partial<OwnerHomeV2Props> = {}) => render(<MemoryRouter><Owner
 beforeEach(() => { signals.value = {}; sessionStorage.clear(); window.history.replaceState({}, "", "/dashboard"); });
 
 describe("interrupteur", () => {
-  it("fermé pour tous, ouvert dans l'onglet par ?accueil=2, refermé par ?accueil=off", () => {
-    expect(HOME_V2_LIVE).toBe(false);
-    expect(isHomeV2On()).toBe(false);
+  it("ouvert à tous (accord du 26/12/2026), ?accueil=off rend l'ancien dans l'onglet, ?accueil=2 le rouvre", () => {
+    expect(HOME_V2_LIVE).toBe(true);
+    expect(isHomeV2On()).toBe(true);
+    expect(isHomeV2On(false)).toBe(false);
     window.history.replaceState({}, "", "/dashboard?accueil=2");
     expect(isHomeV2On()).toBe(true);
     window.history.replaceState({}, "", "/dashboard");

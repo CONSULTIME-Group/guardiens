@@ -13,6 +13,7 @@ import { useLocation } from "@/lib/router-compat";
 import { useAlma } from "@/contexts/AlmaContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { receivedAccordingToBell } from "@/lib/recentNotifications";
 import { buildGoogleReviewWhisper } from "@/lib/alma/whisper-triggers";
 import {
   GOOGLE_REVIEW_NOTIFICATION_TYPE,
@@ -45,13 +46,18 @@ export function AlmaGoogleReviewWhisper() {
     if (!canEmit(TYPE)) return;
     let cancelled = false;
     void (async () => {
-      const { data, error } = await supabase
-        .from("notifications")
-        .select("id")
-        .eq("user_id", userId)
-        .eq("type", GOOGLE_REVIEW_NOTIFICATION_TYPE)
-        .limit(1);
-      if (cancelled || error || !data || data.length === 0 || queuedRef.current) return;
+      // La cloche a déjà lu ces notifications : on ne relit que si elle ne suffit pas à répondre.
+      let invited = await receivedAccordingToBell(userId, GOOGLE_REVIEW_NOTIFICATION_TYPE);
+      if (invited === null) {
+        const { data, error } = await supabase
+          .from("notifications")
+          .select("id")
+          .eq("user_id", userId)
+          .eq("type", GOOGLE_REVIEW_NOTIFICATION_TYPE)
+          .limit(1);
+        invited = !error && !!data && data.length > 0;
+      }
+      if (cancelled || !invited || queuedRef.current) return;
       // Lot GR1 : le pop-up « avis Google » vu, Alma ne redemande pas.
       const { data: popupSeen } = await supabase
         .from("google_review_prompts")

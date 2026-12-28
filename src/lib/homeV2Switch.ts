@@ -1,8 +1,9 @@
 /**
  * Lot TDB2 : interrupteur du nouvel accueil, seul dans son fichier parce que le démarrage du site le lit.
- * Fermé pour tous tant que HOME_V2_LIVE est faux. ?accueil=2 l'ouvre pour l'onglet, ?accueil=off le retire.
+ * Ouvert à tous depuis le 28/12/2026 (accord de Jérémie du 26/12). ?accueil=off rend l'ancien dans l'onglet.
+ * Retour en arrière : remettre HOME_V2_LIVE à faux et publier.
  */
-export const HOME_V2_LIVE = false;
+export const HOME_V2_LIVE = true;
 export const HOME_V2_KEY = "guardiens_home2_preview";
 
 export function isHomeV2On(live: boolean = HOME_V2_LIVE): boolean {
