@@ -2,6 +2,7 @@ import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { publicFirstName } from "@/lib/displayName";
+import { useSitterLinkRel } from "@/hooks/useSitterLinkRel";
 
 /** Nombre de fiches liées sur une page département. */
 export const DEPARTMENT_SITTER_LINKS_SIZE = 12;
@@ -81,6 +82,7 @@ export const sitterLinkLabel = (s: DepartmentSitterLink): string => {
 
 /** Liens HTML vers les fiches publiques des gardiens du département. */
 const DepartmentSitterLinks = ({ deptIn, sitters, total, isError = false }: Props) => {
+  const linkRel = useSitterLinkRel(sitters.map((s) => s.id));
   return (
     <section className="max-w-5xl mx-auto px-4 py-6 md:py-10 border-t border-border">
       <h2 className="font-heading text-2xl font-bold text-foreground mb-4">Des gardiens inscrits {deptIn}</h2>
@@ -92,7 +94,7 @@ const DepartmentSitterLinks = ({ deptIn, sitters, total, isError = false }: Prop
         <ul className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {sitters.map((s) => (
             <li key={s.id}>
-              <Link to={`/gardiens/${s.id}`} className="text-sm text-primary hover:underline">
+              <Link to={`/gardiens/${s.id}`} rel={linkRel(s.id)} className="text-sm text-primary hover:underline">
                 {sitterLinkLabel(s)}
               </Link>
             </li>

@@ -52,6 +52,17 @@ describe("avis de l'accueil à deux voix (lot AVIS2)", () => {
     expect(within(group).getAllByRole("article")).toHaveLength(6);
   });
 
+  it("avec l'accord des deux personnes : animaux en titre, commune et prénoms", async () => {
+    mount({ data: [{ ...pair(1), title: "Gribouille", place: "Brest", owner_name: "ANNE", sitter_name: "paul et  Léa" }, pair(2)], error: null });
+    const group = await screen.findByRole("group", { name: "2 gardes racontées par les membres" });
+    const [named, anonymous] = within(group).getAllByRole("article");
+    expect(within(named).getByRole("heading", { level: 3 })).toHaveTextContent("Gribouille");
+    expect(named.textContent).toContain("Brest, deux semaines à l'automne 2026");
+    expect(named.textContent).toContain("Anne, la propriétaire");
+    expect(named.textContent).toContain("Paul et Léa, le gardien");
+    expect(within(anonymous).getByRole("heading", { level: 3 })).toHaveTextContent("Quatre semaines");
+  });
+
   it("le glissement compte une seule fois", async () => {
     mount({ data: [pair(1), pair(2)], error: null });
     const group = await screen.findByRole("group", { name: "2 gardes racontées par les membres" });

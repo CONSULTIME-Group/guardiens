@@ -1345,6 +1345,13 @@
       "when": 1798394368459,
       "tag": "0191_avis2_deux_voix",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1798408538203,
+      "tag": "0192_avis3_accord",
+      "breakpoints": true
     }
   ]
 }

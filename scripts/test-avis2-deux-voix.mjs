@@ -40,6 +40,19 @@ for (const [quoi, change, retour] of [
   await db.exec(change); assert.equal((await lire()).length, 0, quoi);
   await db.exec(retour); assert.equal((await lire()).length, 1, `retour : ${quoi}`);
 }
+// Lot AVIS3 : les prénoms paraissent seulement avec un accord noté, et l'anonymat revient sans lui.
+const avis3 = readFileSync('scripts/db/a-appliquer/avis3.sql', 'utf8');
+assert.equal(avis3, readFileSync('drizzle/migrations/0276_avis3_accord.sql', 'utf8'));
+await db.exec(avis3); await db.exec(avis3);
+const anonyme = async (quoi) => { const [g] = await lire(); assert.equal(g.title, null, quoi); assert.doesNotMatch(JSON.stringify(g), /Anne|Paul|Lyon/, quoi); };
+await anonyme('sans forme nominative');
+await db.exec(`UPDATE home_review_pairs SET named_title='Gribouille', named_place='Lyon', named_owner_excerpt='Tout était parfait. Merci', named_sitter_excerpt='Un chien adorable.'`);
+await anonyme('accord pas encore noté');
+await db.exec(`UPDATE home_review_pairs SET consent_on='2026-12-27', consent_note='oral'`);
+{ const [g] = await lire(); assert.deepEqual([g.title, g.place, g.owner_name, g.sitter_name, g.sitter_text], ['Gribouille', 'Lyon', 'Anne', 'Paul', 'Un chien adorable.']); assert.doesNotMatch(JSON.stringify(g), /2026-1|oral/); }
+await db.exec(`UPDATE home_review_pairs SET consent_on=NULL`); await anonyme('accord retiré');
+await assert.rejects(db.exec(`UPDATE home_review_pairs SET named_title=NULL`), /named_complete/);
+
 // Droits : la fonction s'ouvre au visiteur, la liste reste fermée.
 await db.exec('SET ROLE anon'); assert.equal((await lire()).length, 1);
 await assert.rejects(db.query('SELECT * FROM home_review_pairs'), /permission denied/);
