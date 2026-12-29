@@ -59,14 +59,15 @@ describe("fiches gardien", () => {
   it("le lien d'une fiche noindex porte nofollow, l'autre reste suivi", () => {
     const client = new QueryClient();
     client.setQueryData(["sitter-link-rel", "a|b"], ["a"]);
-    const sitters = [{ id: "b", first_name: "Bea", city: null }, { id: "a", first_name: "Ana", city: null }];
+    const rest = { avatar_url: null, departement_code: "73", identity_verified: false };
+    const sitters = [{ id: "b", first_name: "Bea", ...rest }, { id: "a", first_name: "Ana", ...rest }];
     render(
       <QueryClientProvider client={client}>
         <MemoryRouter><DepartmentSitterLinks deptIn="en Savoie" sitters={sitters} total={2} /></MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(screen.getByText("Bea")).toHaveAttribute("rel", "nofollow");
-    expect(screen.getByText("Ana")).not.toHaveAttribute("rel");
+    expect(screen.getByRole("link", { name: /Bea/ })).toHaveAttribute("rel", "nofollow");
+    expect(screen.getByRole("link", { name: /Ana/ })).not.toHaveAttribute("rel");
   });
 });
 

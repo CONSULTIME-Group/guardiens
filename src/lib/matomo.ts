@@ -3,13 +3,14 @@
  * Partent : le chemin de la page sans paramètres ni identifiant, et le domaine
  * du site précédent. Jamais : compte, titre de page, campagne, taille d'écran.
  *
- * Deux verrous : MATOMO_ENABLED (abonnement et réglages CNIL faits), puis
+ * Ouvert le 29/12/2026 (Jérémie, 14 h 02), pour tous les visiteurs, connectés ou non.
+ * Deux verrous : MATOMO_ENABLED (à couper si l'essai s'arrête sans abonnement), puis
  * l'entrée en vigueur de la version 10 de la politique de confidentialité.
  */
 import { versionInForce } from "@/config/legalVersions";
 import { isMeasureBlocked } from "@/lib/measureOptOut";
 
-export const MATOMO_ENABLED = false;
+export const MATOMO_ENABLED = true;
 const ENDPOINT = "https://guardiens.matomo.cloud/matomo.php";
 const SITE_ID = "1";
 const OPAQUE_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
