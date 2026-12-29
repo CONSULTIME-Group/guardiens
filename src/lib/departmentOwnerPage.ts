@@ -4,10 +4,8 @@
  * identiques à l'article près ; ils sont remplacés au rendu. Une page au texte
  * propre (Polynésie française, Nouvelle-Calédonie) garde le sien.
  */
-import { asciiSlug } from "@/lib/asciiSlug";
 import { cityAt } from "@/lib/cityGrammar";
 import { publicFirstName } from "@/lib/displayName";
-import { homeCityDisplay } from "@/lib/homeListingPlace";
 import type { OtherWayKey } from "@/lib/cityAnswer";
 
 const TEMPLATE_TITLE = /^(Garde d'animaux et house sitting|Garde chien et chat) /;
@@ -56,25 +54,6 @@ export function departmentWayTexts(deptIn: string, hasNeighbors: boolean, openSi
     aide: (helpers ?? 0) >= MIN_COUNT ? `${helpers} personnes en proposent ${area}.` : "Arroser les plantes, faire des courses, réparer.",
     sortie: "Une randonnée, un marché, un repas : dites ce qui vous plaît.",
   };
-}
-
-export interface SitterLinkRow { id: string; first_name: string | null; city: string | null }
-export interface CommuneGroup<T extends SitterLinkRow> { commune: string | null; sitters: T[] }
-
-/** Gardiens rangés par commune, dans l'ordre alphabétique ; sans commune en dernier. */
-export function sittersByCommune<T extends SitterLinkRow>(rows: T[]): CommuneGroup<T>[] {
-  const groups = new Map<string, CommuneGroup<T>>();
-  for (const row of rows) {
-    const commune = homeCityDisplay(row.city) || null;
-    const key = asciiSlug(commune ?? "");
-    const group = groups.get(key) ?? { commune, sitters: [] };
-    // « Caluire Et Cuire » et « Caluire-et-Cuire » : une seule commune, l'écriture à traits d'union l'emporte.
-    if (commune?.includes("-")) group.commune = commune;
-    group.sitters.push(row);
-    groups.set(key, group);
-  }
-  return [...groups.values()].sort((a, b) =>
-    Number(a.commune === null) - Number(b.commune === null) || (a.commune ?? "").localeCompare(b.commune ?? "", "fr"));
 }
 
 /** Prénom public avec une majuscule, repli neutre, jamais d'identifiant. */
