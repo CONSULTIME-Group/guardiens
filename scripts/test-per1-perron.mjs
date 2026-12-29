@@ -36,7 +36,7 @@ for (const f of ['0145_sort1_sorties', '0146_sort2_modification_sortie', '0147_s
 const ann8 = read('drizzle/migrations/0243_ann8_memoire_des_gestes.sql');
 await db.exec(ann8.slice(ann8.indexOf('CREATE OR REPLACE FUNCTION public.admin_gesture_return_at'), ann8.indexOf('CREATE TABLE IF NOT EXISTS public.admin_listing_gestures')));
 await db.exec(read('drizzle/migrations/0245_sort15_sorties.sql'));
-const mig = read('drizzle/migrations/0285_per1_perron.sql');
+const mig = read('drizzle/migrations/0286_per1_perron.sql');
 assert.equal(mig, read('scripts/db/a-appliquer/per1.sql'), 'les deux copies de la migration diffèrent');
 await db.exec(mig); await db.exec(mig);
 passed.push('migration rejouable, deux copies identiques');
@@ -248,7 +248,7 @@ await assert.rejects(db.query('SELECT * FROM public.perron_members'), /permissio
 await db.query('SELECT * FROM public.public_perrons');
 await db.exec('RESET ROLE');
 passed.push('droits : aucune table lisible ni modifiable en direct, fonctions internes fermées');
-const contract = JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((c) => c.migration === '0285_per1_perron.sql');
+const contract = JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((c) => c.migration === '0286_per1_perron.sql');
 for (const check of contract.checks) assert.equal((await one(check.sql)).ok, true, check.name);
 passed.push('contrat de production vrai après la migration');
 for (const p of passed) console.log('ok ', p);
