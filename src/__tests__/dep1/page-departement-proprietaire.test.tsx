@@ -42,7 +42,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 import DepartmentPage from "@/pages/DepartmentPage";
-import { departmentOwnerIntro, departmentSittersLine, departmentWayTexts, sittersByCommune, templateMainCity } from "@/lib/departmentOwnerPage";
+import { isOverseasCode, departmentOwnerIntro, departmentSittersLine, departmentWayTexts, sittersByCommune, templateMainCity } from "@/lib/departmentOwnerPage";
 import { pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
 import { PUBLISH_PROOF } from "@/data/publishProof";
 import { readPublishVia } from "@/lib/formPrefill";
@@ -126,6 +126,13 @@ describe("page rendue", () => {
     expect(hero.querySelector('img[src*="village-frise"]')).toBeNull();
     expect(screen.getByTestId("department-territory")).toHaveTextContent("Avant une garde en Polynésie françaiseLes vols font escale. Le veri existe.");
   });
+  it("lot DEP4 : outre-mer sans le village de Provence", async () => {
+    db.page = { ...db.page, slug: "guadeloupe", department: "Guadeloupe", h1_title: "Garde d'animaux et house sitting en Guadeloupe" };
+    renderPage();
+    expect((await screen.findByTestId("department-hero")).querySelector('img[src*="village-frise"]')).toBeNull();
+    for (const c of ["971", "972", "973", "974", "976"]) expect(isOverseasCode(c), c).toBe(true);
+    for (const c of ["2A", "97", "75", null]) expect(isOverseasCode(c), String(c)).toBe(false);
+  });
   it("lot DEP3 : une page au texte modèle garde son aquarelle", async () => {
     renderPage();
     expect((await screen.findByTestId("department-hero")).querySelector('img[src*="village-frise"]')).not.toBeNull();
@@ -163,7 +170,7 @@ describe("règles", () => {
   });
   it("origine mesurée et preuve cohérente", () => {
     expect(readPublishVia(new URLSearchParams("via=departement"))).toBe("departement");
-    expect(PUBLISH_PROOF.withApplication).toBeLessThanOrEqual(PUBLISH_PROOF.published);
+    expect(PUBLISH_PROOF).not.toHaveProperty("published");
     expect(PUBLISH_PROOF.withinOneDay * 2).toBeGreaterThanOrEqual(PUBLISH_PROOF.measured);
   });
 });

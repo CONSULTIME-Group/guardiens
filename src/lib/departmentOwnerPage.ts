@@ -14,6 +14,9 @@ const TEMPLATE_TITLE = /^(Garde d'animaux et house sitting|Garde chien et chat) 
 
 export const isTemplateDepartmentTitle = (title: string | null | undefined): boolean => TEMPLATE_TITLE.test(title ?? "");
 
+/** Outre-mer : codes à trois chiffres, 971 à 988. */
+export const isOverseasCode = (code: string | null | undefined): boolean => /^9[78]\d$/.test(code ?? "");
+
 /** Ville principale citée par le texte modèle : « couvre Périgueux et… », « dont Privas et Aubenas… ». */
 export function templateMainCity(intro: string | null | undefined): string | null {
   const text = intro ?? "";
