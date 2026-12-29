@@ -112,9 +112,9 @@ describe("contenus", () => {
     expect((src.match(/<FoundersSignature \/>/g) ?? []).length).toBe(1);
   });
 
-  it("J+21 propriétaire : expéditeur au nom de Jérémie, réponse vers contact@", () => {
-    expect(JEREMIE_SIGNED_TEMPLATES).toEqual(["owner-no-sit-j21", "owner-envies-j3"]);
-    expect(transactionalSender("owner-no-sit-j21", "Guardiens", "guardiens.fr")).toEqual({
+  it("lettre du J+3 propriétaire : expéditeur au nom de Jérémie, réponse vers contact@", () => {
+    expect(JEREMIE_SIGNED_TEMPLATES).toEqual(["owner-envies-j3"]);
+    expect(transactionalSender("owner-envies-j3", "Guardiens", "guardiens.fr")).toEqual({
       from: '"Jérémie, Guardiens" <noreply@guardiens.fr>',
       reply_to: "contact@guardiens.fr",
     });

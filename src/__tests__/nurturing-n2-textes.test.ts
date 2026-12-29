@@ -16,7 +16,6 @@ const TEMPLATES = [
   'relance-profil-incomplet',
   'relance-cp-manquant',
   'owner-no-sit-j3',
-  'owner-no-sit-j21',
   'owner-activation-nudge',
       'seasonal-nurture',
       'reactivation-d30',
@@ -70,7 +69,6 @@ describe('lot N2, vocabulaire des gabarits réécrits', () => {
     expect(read('relance-profil-incomplet')).toContain('subject: (d: Record<string, any>) => incSubject(d ?? {})');
     expect(read('relance-cp-manquant')).toContain('Indiquer mon code postal');
     expect(read('owner-no-sit-j3')).toContain('Publier mon annonce');
-    expect(read('owner-no-sit-j21')).toContain('Une question de Jérémie');
     expect(read('owner-activation-nudge')).toContain(
       'Guardiens sert aussi pour un soir, un week-end, un coup de main',
     );
@@ -90,7 +88,6 @@ describe('lot N2, vocabulaire des gabarits réécrits', () => {
       'relance-profil-incomplet',
       'relance-cp-manquant',
       'owner-no-sit-j3',
-      'owner-no-sit-j21',
       'owner-activation-nudge',
       'seasonal-nurture',
       'reactivation-d30',

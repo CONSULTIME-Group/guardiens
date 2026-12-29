@@ -3,8 +3,7 @@
 // Un propriétaire jamais publié reçoit une seule séquence, onboarding-owner :
 // J+1 onboarding-j1, J+3 owner-envies-j3 (la lettre), J+7 owner-no-sit-j3,
 // sortie à la publication (lot ENV1, 29/12/2026 : owner-no-sit-j3 garde son nom
-// pour rester un envoi unique ; owner-no-sit-j21 quitte la séquence avec la
-// migration, son gabarit se retire ensuite). Module sans dépendance,
+// pour rester un envoi unique ; le J+21 est retiré, lot ENV2). Module sans dépendance,
 // importé par evaluate-journeys, send-sit-draft-reminder, send-onboarding-j1
 // et par les tests Vitest.
 
@@ -13,7 +12,6 @@
 /** Relances « publier » automatiques, suspendues par une réponse de départ lointaine. */
 export const PUBLISH_ASK_TEMPLATES: ReadonlySet<string> = new Set([
   'owner-no-sit-j3',
-  'owner-no-sit-j21',
   'sit-draft-reminder',
 ])
 
@@ -26,7 +24,6 @@ export const ONCE_PER_PERSON_TEMPLATES: ReadonlySet<string> = new Set([
   'onboarding-j1',
   'owner-envies-j3',
   'owner-no-sit-j3',
-  'owner-no-sit-j21',
 ])
 
 /** Statuts du journal qui valent « déjà envoyé » pour ces gabarits. */
@@ -149,23 +146,18 @@ export function decideStep(f: StepFacts): StepVerdict {
 //
 // Le rappel de brouillon part le lendemain matin et prend la place du J+1 et du
 // J+3 : avant, 13 premiers rappels sur 16 étaient repoussés par l'email de
-// bienvenue. « J'ai trouvé une solution » et un retour promis (lot ALP1) taisent aussi le J+21.
+// bienvenue.
 
-export const DRAFT_COVERED_TEMPLATES: ReadonlySet<string> = new Set(['onboarding-j1', 'owner-envies-j3', 'owner-no-sit-j3', 'owner-no-sit-j21'])
+export const DRAFT_COVERED_TEMPLATES: ReadonlySet<string> = new Set(['onboarding-j1', 'owner-envies-j3', 'owner-no-sit-j3'])
 
 /** Vrai si le brouillon en cours de cette personne tient lieu de cette étape. Lève une erreur si la lecture échoue. */
 export async function draftCoversStep(client: Client, userId: string, template: string, today: string): Promise<boolean> {
   if (!DRAFT_COVERED_TEMPLATES.has(template)) return false
   const { data, error } = await client.from('sits').select('id')
     .eq('user_id', userId).eq('status', 'draft').is('published_at', null).is('unpublished_at', null)
-    .or(`start_date.is.null,start_date.gte.${today}`).limit(20)
+    .or(`start_date.is.null,start_date.gte.${today}`).limit(1)
   if (error) throw new Error(`live draft lookup failed: ${error.message}`)
-  const ids = (data ?? []).map((d: { id: string }) => d.id)
-  if (ids.length === 0) return false
-  if (template !== 'owner-no-sit-j21') return true
-  const { data: replies, error: repliesError } = await client.from('draft_reminder_replies').select('sit_id').in('sit_id', ids).or(`answer.eq.solution,return_on.gte.${today}`).limit(1)
-  if (repliesError) throw new Error(`draft replies lookup failed: ${repliesError.message}`)
-  return (replies ?? []).length > 0
+  return (data ?? []).length > 0
 }
 
 // ── Gabarit J+3 ─────────────────────────────────────────────────────────────

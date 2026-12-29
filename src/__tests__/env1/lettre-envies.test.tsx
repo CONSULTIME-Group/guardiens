@@ -169,3 +169,15 @@ describe("ENV1, l'écran de l'équipe", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("ADMIN_ONLY"));
   });
 });
+
+describe("ENV2, l'email J+21 est retiré", () => {
+  it("aucune fonction ne le connaît, les historiques gardent son nom, son aquarelle reste servie", () => {
+    const T = "supabase/functions/_shared";
+    expect(existsSync(resolve(process.cwd(), `${T}/transactional-email-templates/owner-no-sit-j21.tsx`))).toBe(false);
+    for (const f of [`${T}/transactional-email-templates/registry.ts`, `${T}/email-categories.ts`, `${T}/sender-address.ts`, `${T}/owner-sequence-rules.ts`, "supabase/functions/evaluate-journeys/index.ts", "supabase/functions/send-transactional-email/index.ts"]) {
+      expect(read(f), f).not.toContain("owner-no-sit-j21");
+    }
+    expect(read("src/pages/admin/AdminNurturing.tsx")).toContain("(J+21, retiré le 29/12/2026)");
+    expect(existsSync(resolve(process.cwd(), "public/email/art/lettre.png"))).toBe(true);
+  });
+});
