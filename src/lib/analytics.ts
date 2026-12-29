@@ -13,6 +13,8 @@ import { isMeasureBlocked } from "@/lib/measureOptOut";
 export type EventType =
   // Lot FG0 : ouverture d'une fiche publique gardien, avec sa provenance.
   | "sitter_profile_opened"
+  // Lot FP1 : clic sur une fiche publique (target, facet, profile_role).
+  | "public_profile_clicked"
   // Lot SORT1 : sorties à places comptées.
   | "outings_list_viewed"
   | "outing_propose_clicked"
