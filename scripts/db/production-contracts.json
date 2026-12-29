@@ -4193,6 +4193,24 @@
           "sql": "SELECT has_function_privilege('authenticated','public.my_referrals()','EXECUTE') AND NOT has_function_privilege('anon','public.my_referrals()','EXECUTE') AND NOT has_function_privilege('authenticated','public.referral_attach(uuid,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.keys_referrals_profile(text)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0285_per1_perron.sql",
+      "description": "Lot PER1 : le perron, de « Ça me dit » à la sortie (drapeau perrons éteint)",
+      "checks": [
+        {
+          "name": "tables fermées",
+          "sql": "SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relrowsecurity AND c.relname IN ('perrons','perron_members','perron_requests','perron_request_votes','perron_days','perron_day_votes')) = 6 AND NOT has_table_privilege('anon','public.perron_members','SELECT') AND NOT has_table_privilege('authenticated','public.perrons','INSERT') AS ok"
+        },
+        {
+          "name": "fonctions",
+          "sql": "SELECT position('per1_perron' IN pg_get_functiondef('public.perron_say_yes(text,text,date,text,text,integer,boolean)'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.perron_detail(text)','EXECUTE') AND NOT has_function_privilege('anon','public.perron_detail(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perrons_tick(timestamptz)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perron_accept(uuid,timestamptz)','EXECUTE') AS ok"
+        },
+        {
+          "name": "drapeau et source",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'perrons') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.outing_attendees'::regclass AND conname = 'outing_attendees_source' AND pg_get_constraintdef(oid) LIKE '%perron%') AS ok"
+        }
+      ]
     }
   ]
 }
