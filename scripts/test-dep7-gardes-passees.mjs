@@ -33,4 +33,7 @@ const { rows, fields } = await db.query('SELECT * FROM public_past_sits');
 assert.deepEqual(rows.map((r) => [r.id, r.month, r.country]), [[1, '2026-08', 'FR']]);
 assert.ok(!fields.some((f) => /date|user_id|title|slug/.test(f.name)), 'ni date exacte, ni titre, ni propriétaire');
 await assert.rejects(db.exec("UPDATE public_past_sits SET city = 'x'"), 'lecture seule');
+await db.exec('RESET ROLE');
+const contract = JSON.parse(readFileSync('scripts/db/production-contracts.json', 'utf8')).contracts.find((c) => c.migration === '0286_dep7_gardes_passees.sql');
+for (const check of contract.checks) assert.equal((await db.query(check.sql)).rows[0].ok, true, check.name);
 console.log('DEP7 : ok');

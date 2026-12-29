@@ -4288,7 +4288,7 @@
       "checks": [
         {
           "name": "lecture_seule",
-          "sql": "SELECT has_table_privilege('anon','public.public_past_sits','SELECT') AND NOT has_table_privilege('anon','public.public_past_sits','UPDATE') AND NOT has_table_privilege('authenticated','public.public_past_sits','DELETE') AS ok"
+          "sql": "SELECT has_table_privilege('anon','public.public_past_sits','SELECT') AND NOT EXISTS (SELECT 1 FROM pg_class c, aclexplode(c.relacl) a WHERE c.oid = 'public.public_past_sits'::regclass AND a.grantee IN (0, 'anon'::regrole, 'authenticated'::regrole) AND a.privilege_type <> 'SELECT') AS ok"
         },
         {
           "name": "mois_seulement",
