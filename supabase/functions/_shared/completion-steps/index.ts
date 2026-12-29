@@ -14,10 +14,10 @@
 
 /**
  * Seuil de candidature cote diffusion. DOIT rester aligne sur
- * `MIN_COMPLETION_TO_APPLY` de `src/hooks/useAccessLevel.ts` (40 %), sinon les
+ * `MIN_COMPLETION_TO_APPLY` de `src/hooks/useAccessLevel.ts` (30 %), sinon les
  * emails annoncent un blocage a des gardiens qui peuvent deja candidater.
  */
-export const APPLY_COMPLETION_THRESHOLD = 40;
+export const APPLY_COMPLETION_THRESHOLD = 30;
 
 export interface CompletionStepInput {
   first_name?: string | null;

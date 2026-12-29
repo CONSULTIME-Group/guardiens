@@ -39,12 +39,15 @@ import { arrivalIntentForGuardChoice, detectSignupIntent, guardBoxesFor, resolve
 import { serializeWishes, storeWishes } from "@/lib/arrivalDoors";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { ARRIVAL_FLAG, arrivalAppliesToNewSignup } from "@/lib/arrivalFlag";
+import { WELCOME_FLAG } from "@/lib/welcomeFlag";
+const welcomeTarget = (next: string) => `/bienvenue?next=${encodeURIComponent(next)}`;
 import { Suspense } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 // Lot 1 : écrans C1 à C3 chargés seulement drapeau allumé.
 const ArrivalC1 = lazy(() => import("@/components/arrival/RegisterArrivalParts").then((m) => ({ default: m.ArrivalC1 })));
 const ArrivalC2Header = lazy(() => import("@/components/arrival/RegisterArrivalParts").then((m) => ({ default: m.ArrivalC2Header })));
 const ArrivalC3 = lazy(() => import("@/components/arrival/RegisterArrivalParts").then((m) => ({ default: m.ArrivalC3 })));
+const welcomeKeys = new URL("../assets/aquarelles/accueil-rencontre-880.webp", import.meta.url).href;
 const PREPARED_IMG = { maison: preparedKeys, aide: preparedHelp, sortie: preparedOuting } as const;
 const trackArrival = (kind: "viewed" | "completed", step: "C1" | "C2") =>
   void trackEvent(kind === "viewed" ? "arrival_step_viewed" : "arrival_step_completed", { source: "arrival", metadata: { step } });
@@ -186,6 +189,10 @@ const Register = () => {
   // Lot 1 : drapeau arrival_v2. Éteint, tout reste strictement identique.
   const arrivalFlag = useFeatureFlag(ARRIVAL_FLAG);
   const v2 = arrivalFlag.enabled;
+  // Lot ACC1 : nouvel accueil, le compte d'abord. L'écran des choix (C1) passe après, dans le parcours commun.
+  const welcomeFlag = useFeatureFlag(WELCOME_FLAG);
+  const v3 = v2 && arrivalAppliesToNewSignup(welcomeFlag);
+  const flagsLoading = arrivalFlag.loading || welcomeFlag.loading;
   const [entraideIntent, setEntraideIntent] = useState(detectedIntent === "entraide");
   // Lot INS1 étape 1 (12/11/2026) : la garde se coche à l'écran C1. Les cases
   // gardent leur état quand on revient par « Modifier ».
@@ -194,7 +201,15 @@ const Register = () => {
   // Lot ARR1 (22/12/2026) : le coup de main et les sorties se cochent aussi.
   const [wishBoxes, setWishBoxes] = useState(() => wishesFromRedirect(redirectTarget));
   const wishes = (["aide", "sortie"] as const).filter((w) => wishBoxes[w]);
-  const postAuthTarget = resolvePostAuthTarget(selectedRole, redirectTarget, arrivalAppliesToNewSignup(arrivalFlag));
+  const postAuthTarget = v3
+    ? welcomeTarget(redirectTarget ?? "/dashboard")
+    : resolvePostAuthTarget(selectedRole, redirectTarget, arrivalAppliesToNewSignup(arrivalFlag));
+  useEffect(() => {
+    if (!v3 || step !== 1) return;
+    // Ouvert aux deux rôles : « Qu'est-ce qui vous tente ? » le précise juste après le compte.
+    setSelectedRole((role) => role ?? "both");
+    setStep(2);
+  }, [v3, step]);
 
  const pwStrength = useMemo(() => getPasswordStrength(password), [password]);
 
@@ -503,7 +518,11 @@ const Register = () => {
  <div data-registration className={cn("min-h-screen flex bg-background", v2 && "arrival-root")}>
  <Head><meta name="robots" content="noindex, follow" /></Head>
 
- <AuthIllustrationPanel
+ {v3 ? (
+  <div className="hidden bg-background lg:flex lg:w-[42%] lg:items-center lg:justify-end lg:p-10" aria-hidden="true">
+   <img src={welcomeKeys} alt="" width={880} height={1167} className="h-auto max-h-[76vh] w-full object-contain" />
+  </div>
+ ) : <AuthIllustrationPanel
  title={t("register_page.panel_title")}
  description={t("register_page.panel_desc")}
  footerSlot={
@@ -516,7 +535,7 @@ const Register = () => {
  </div>
  ) : null
  }
- />
+ />}
 
  <Link
  to="/"
@@ -528,7 +547,7 @@ const Register = () => {
 
 
  <div data-registration-content className="min-w-0 flex-1 flex items-center justify-center px-6 pt-16 pb-24 md:pt-12 md:pb-12">
- <div className={cn("w-full max-w-md", arrivalFlag.loading && "invisible")} aria-busy={arrivalFlag.loading}>
+ <div className={cn("w-full max-w-md", (flagsLoading || (v3 && step === 1)) && "invisible")} aria-busy={flagsLoading}>
  <div className="text-center mb-2 md:mb-4 lg:mb-8">
  <Link to="/" className="inline-block">
  <h1 className="font-heading text-2xl lg:text-4xl font-bold mb-1 lg:mb-3 hover:opacity-80 transition-opacity">
@@ -749,7 +768,13 @@ const Register = () => {
 
   {step === 2 && (
   <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5 animate-in fade-in-0 slide-in-from-bottom-4 duration-300">
-  {v2 && (
+  {v3 && (
+   <div className="space-y-2 text-center lg:text-left" data-testid="accueil-compte">
+    <h2 className="font-heading text-[28px] font-semibold leading-tight lg:text-[40px]">Bienvenue sur Guardiens</h2>
+    <p className="text-base leading-snug text-muted-foreground lg:text-lg">On garde les maisons et les animaux des uns et des autres, on se rend service, on sort ensemble. Guardiens est gratuit.</p>
+   </div>
+  )}
+  {v2 && !v3 && (
    <Suspense fallback={<div className="min-h-[148px]" aria-hidden="true" />}><ArrivalC2Header
     recap={entraideIntent ? entraideRecapKey(wishBoxes) : selectedRole === "owner" ? "arrival.c1.owner_title" : selectedRole === "sitter" ? "arrival.c1.sitter_title" : selectedRole === "both" ? "arrival.c2.both_recap" : (roles.find((r) => r.value === selectedRole)?.label ?? "")}
     onModify={() => setStep(1)}

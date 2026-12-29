@@ -1,3 +1,4 @@
+import { ALL_TASTES } from "@/lib/tastes";
 import { describe, it, expect } from "vitest";
 import {
   PRESENCE_EXPECTED_OPTIONS,
@@ -5,7 +6,6 @@ import {
   LIFE_PACE_OPTIONS,
   SENSITIVITIES_OPTIONS,
   HOME_AMBIANCE_OPTIONS,
-  INTEREST_OPTIONS,
 } from "@/lib/profileMatchingOptions";
 import {
   PACE_ORDER,
@@ -56,15 +56,15 @@ describe("affinityVocab ↔ profileMatchingOptions (cohérence)", () => {
     }
   });
 
-  it("Intérêts sportifs outdoor : chaque libellé est proposé dans INTEREST_OPTIONS", () => {
+  it("Intérêts sportifs outdoor : chaque libellé est proposé dans les familles de goûts", () => {
     for (const i of OUTDOOR_SPORT_INTERESTS) {
-      expect(INTEREST_OPTIONS, `intérêt "${i}" absent des options`).toContain(i);
+      expect(ALL_TASTES, `intérêt "${i}" absent des options`).toContain(i);
     }
   });
 
-  it("Intérêts campagne : chaque libellé est proposé dans INTEREST_OPTIONS", () => {
+  it("Intérêts campagne : chaque libellé est proposé dans les familles de goûts", () => {
     for (const i of RURAL_INTERESTS) {
-      expect(INTEREST_OPTIONS, `intérêt "${i}" absent des options`).toContain(i);
+      expect(ALL_TASTES, `intérêt "${i}" absent des options`).toContain(i);
     }
   });
 });

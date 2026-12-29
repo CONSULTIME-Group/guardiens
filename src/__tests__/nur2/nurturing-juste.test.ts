@@ -80,8 +80,8 @@ describe("moteur des parcours", () => {
     expect(ev).toContain("if (!dryRun) await supabase.from('journey_step_log').insert({");
   });
 
-  it("l'encouragement à candidater vise les profils à 40 % au moins", () => {
-    expect(ev).toContain("const SITTER_APPLY_THRESHOLD = 40");
+  it("l'encouragement à candidater vise les profils à 30 % au moins", () => {
+    expect(ev).toContain("const SITTER_APPLY_THRESHOLD = 30");
     expect(ev).toContain(".gte('profile_completion', SITTER_APPLY_THRESHOLD)");
   });
 });
@@ -124,7 +124,7 @@ describe("contenus", () => {
 describe("migration 0191", () => {
   const sql = read("drizzle/migrations/0191_nur2_nurturing_juste.sql");
 
-  it("étapes 1 et 2 sautées dès 40 %, sortie à la première candidature", () => {
+  it("étapes 1 et 2 sautées dès 30 %, sortie à la première candidature", () => {
     expect(sql).toContain(`skip_condition = '{"type": "profile_complete", "threshold": 40}'::jsonb`);
     expect(sql).toContain(`exit_condition = '{"type": "has_application"}'::jsonb`);
     expect(sql).toContain("AND st.step_order IN (1, 2);");

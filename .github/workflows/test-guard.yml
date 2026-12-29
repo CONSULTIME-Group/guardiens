@@ -141,6 +141,8 @@ jobs:
         run: npm run test:sql:env1
       - name: Parrainage rattaché et récompensé, lot PAR1 (Postgres local)
         run: npm run test:sql:par1
+      - name: Nouvel accueil, réponses privées et seuil à 30 %, lot ACC1 (Postgres local)
+        run: npm run test:sql:acc1
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs

@@ -48,7 +48,7 @@ describe("Lot I2, textes et règles d'affichage", () => {
     expect(proposalErrorMessage({ message: "proposal_open_limit" })).toContain("3 gardiens");
     expect(proposalErrorMessage({ message: "proposal_daily_limit" })).toContain("10 propositions");
     expect(proposalErrorMessage({ message: "already_proposed" }, "Hélène")).toContain("Hélène");
-    expect(proposalErrorMessage({ message: "PROFILE_INCOMPLETE: x" })).toContain("40 %");
+    expect(proposalErrorMessage({ message: "PROFILE_INCOMPLETE: x" })).toContain("30 %");
     expect(proposalErrorMessage(new Error("inattendu"))).toBe("L'envoi n'a pas abouti. Réessayez dans un instant.");
   });
 

@@ -20,10 +20,10 @@ describe("Lot J5, carte « Votre prochain pas »", () => {
     expect(src).not.toMatch(/>=\s*40\b/);
   });
 
-  it("profil à 30 % : carte profil inchangée", () => {
-    const step = sitterNextStep({ ...base, profileCompletion: 30, missing: galleryMissing, action: { nearbyListings: [], nearbyMissions: [mission] } })!;
+  it("profil à 25 % : carte profil inchangée", () => {
+    const step = sitterNextStep({ ...base, profileCompletion: 25, missing: galleryMissing, action: { nearbyListings: [], nearbyMissions: [mission] } })!;
     expect(step.ctaLabel).toBe("Compléter mon profil");
-    expect(step.progressPct).toBe(30);
+    expect(step.progressPct).toBe(25);
     expect(step.secondaryLink).toBeUndefined();
   });
 

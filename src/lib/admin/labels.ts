@@ -101,7 +101,7 @@ export const ROLE_LABELS: Dict = {
 
 export const CLOSE_REASON_LABELS: Dict = {
   daily_limit: "Limite quotidienne atteinte",
-  below_threshold: "Sous le seuil (40 %)",
+  below_threshold: "Sous le seuil (30 %)",
   too_few_criteria: "Moins de 3 critères communs",
   disqualified: "Disqualification (allergie, refus)",
   off_topic: "Hors sujet",

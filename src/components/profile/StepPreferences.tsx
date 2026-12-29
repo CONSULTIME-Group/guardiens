@@ -1,3 +1,4 @@
+import { TasteSelect } from "@/components/profile/TasteSelect";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -7,7 +8,6 @@ import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import { trackEvent } from "@/lib/analytics";
 import {
   LANGUAGE_OPTIONS,
-  INTEREST_OPTIONS,
   SENSITIVITIES_OPTIONS,
   SENSITIVITY_LABELS,
 } from "@/lib/profileMatchingOptions";
@@ -144,7 +144,7 @@ const StepPreferences = ({ data, onChange }: Props) => (
         <InterestsProgress count={data.interests?.length ?? 0} />
       </div>
       <div id="interests-chips">
-        <ChipSelect options={INTEREST_OPTIONS} selected={data.interests} onChange={v => onChange({ interests: v })} />
+        <TasteSelect selected={data.interests ?? []} onChange={v => onChange({ interests: v })} />
       </div>
     </div>
 

@@ -50,10 +50,10 @@ const guard = (over: Partial<OutputGuardInput> = {}): OutputGuardInput => ({
 });
 
 describe("A7, module du lien : stade et moments datés", () => {
-  it("profil sous 40 % : nouvelle rencontre ; à 40 % sans geste : éveillée", () => {
-    expect(computeAlmaBond(base({ profileCompletion: 39 })).stage).toBe("nouvelle");
-    expect(computeAlmaBond(base({ profileCompletion: 40 })).stage).toBe("eveillee");
-    expect(ALMA_THRESHOLDS.profileCompletionMin).toBe(40);
+  it("profil sous 30 % : nouvelle rencontre ; à 30 % sans geste : éveillée", () => {
+    expect(computeAlmaBond(base({ profileCompletion: 29 })).stage).toBe("nouvelle");
+    expect(computeAlmaBond(base({ profileCompletion: 30 })).stage).toBe("eveillee");
+    expect(ALMA_THRESHOLDS.profileCompletionMin).toBe(30);
   });
 
   it("annonce publiée : Proche depuis le jour de publication, moment daté avec lien", () => {

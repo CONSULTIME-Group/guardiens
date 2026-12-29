@@ -9,7 +9,7 @@ import { MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
  *
  * Règle (priorité décroissante) :
  *  1. NextGuard programmée    → préparer la garde imminente
- *  2. Profil < 40%            → débloquer les candidatures
+ *  2. Profil < 30 %            → débloquer les candidatures
  *  3. Code postal manquant    → débloquer l'affichage géo
  *  4. Annonce à proximité     → postuler / découvrir
  *  5. Mode dispo OFF          → activer la visibilité

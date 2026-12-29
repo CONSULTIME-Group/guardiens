@@ -395,7 +395,7 @@ export async function executeTool(name: string, args: Record<string, unknown>, c
     case "preparer_garde": return prepared(prepareSit(args, ctx), "Annonce de garde :");
     case "regler_alerte": return gesture("alertes", "Régler mes alertes", "/mon-secteur", "Le réglage de l'alerte s'affiche sous ta réponse, le membre choisit sa zone.");
     case "se_rendre_disponible":
-      if (ctx.completion !== null && ctx.completion < 40) return { note: "Le profil est rempli à moins de 40 % : il se complète d'abord, sur la page Profil." };
+      if (ctx.completion !== null && ctx.completion < 30) return { note: "Le profil est rempli à moins de 30 % : il se complète d'abord, sur la page Profil." };
       return gesture("disponible", "Me rendre disponible", "/profile?focus=availability", "Le bouton « Oui, me rendre disponible » s'affiche sous ta réponse.");
     case "repondre_invitation": return gesture("invitation", "Répondre à l'invitation", `/sits/${ctx.openInvitationSitId}?invitation=decliner`, "Un mot prêt à relire s'affiche sous ta réponse.");
     case "retirer_annonce": {

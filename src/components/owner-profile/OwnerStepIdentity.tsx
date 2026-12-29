@@ -1,3 +1,4 @@
+import { TasteSelect } from "@/components/profile/TasteSelect";
 import OtherPassionsField from "@/components/profile/OtherPassionsField";
 import { useState, useRef } from "react";
 import { Input } from "@/components/ui/input";
@@ -12,7 +13,6 @@ import PlaceMismatchNotice from "../profile/PlaceMismatchNotice";
 import ChipSelect from "../profile/ChipSelect";
 import {
   LANGUAGE_OPTIONS,
-  INTEREST_OPTIONS,
   LIFE_PACE_OPTIONS,
 } from "@/lib/profileMatchingOptions";
 import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
@@ -179,11 +179,7 @@ const OwnerStepIdentity = ({ data, onChange, onUploadPhoto }: Props) => {
           <OwnerInterestsProgress count={data.interests?.length ?? 0} />
         </div>
         <div id="owner-interests-chips">
-          <ChipSelect
-            options={INTEREST_OPTIONS}
-            selected={data.interests}
-            onChange={v => onChange({ interests: v })}
-          />
+          <TasteSelect selected={data.interests ?? []} onChange={v => onChange({ interests: v })} />
         </div>
       </div>
       <OtherPassionsField table="owner_profiles" initial={data.other_passions ?? []} />
