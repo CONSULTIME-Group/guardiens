@@ -4283,7 +4283,51 @@
       ]
     },
     {
-      "migration": "0286_dep7_gardes_passees.sql",
+      "migration": "0286_per1_perron.sql",
+      "description": "Lot PER1 : le perron, de « Ça me dit » à la sortie (drapeau perrons éteint)",
+      "checks": [
+        {
+          "name": "tables fermées",
+          "sql": "SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relrowsecurity AND c.relname IN ('perrons','perron_members','perron_requests','perron_request_votes','perron_days','perron_day_votes','perron_captain_votes')) = 7 AND NOT has_table_privilege('anon','public.perron_members','SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name LIKE 'perron%' AND g.grantee = 'authenticated' AND g.privilege_type <> 'SELECT') AS ok"
+        },
+        {
+          "name": "fonctions",
+          "sql": "SELECT position('per1_perron' IN pg_get_functiondef('public.perron_say_yes(text,text,date,text,text,integer,boolean)'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.perron_detail(text)','EXECUTE') AND NOT has_function_privilege('anon','public.perron_detail(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perrons_tick(timestamptz)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perron_accept(uuid,timestamptz)','EXECUTE') AS ok"
+        },
+        {
+          "name": "relais du brassard",
+          "sql": "SELECT position('guardiens.outing_relay' IN pg_get_functiondef('public.outings_before_write()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.perron_relay(uuid,uuid)','EXECUTE') AND has_function_privilege('authenticated','public.perron_sorry(uuid,boolean)','EXECUTE') AS ok"
+        },
+        {
+          "name": "drapeau et source",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'perrons') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.outing_attendees'::regclass AND conname = 'outing_attendees_source' AND pg_get_constraintdef(oid) LIKE '%perron%') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0200_per1_perron.sql",
+      "description": "Lot PER1 : le perron, de « Ça me dit » à la sortie (drapeau perrons éteint)",
+      "checks": [
+        {
+          "name": "tables fermées",
+          "sql": "SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relrowsecurity AND c.relname IN ('perrons','perron_members','perron_requests','perron_request_votes','perron_days','perron_day_votes','perron_captain_votes')) = 7 AND NOT has_table_privilege('anon','public.perron_members','SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name LIKE 'perron%' AND g.grantee = 'authenticated' AND g.privilege_type <> 'SELECT') AS ok"
+        },
+        {
+          "name": "fonctions",
+          "sql": "SELECT position('per1_perron' IN pg_get_functiondef('public.perron_say_yes(text,text,date,text,text,integer,boolean)'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.perron_detail(text)','EXECUTE') AND NOT has_function_privilege('anon','public.perron_detail(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perrons_tick(timestamptz)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perron_accept(uuid,timestamptz)','EXECUTE') AS ok"
+        },
+        {
+          "name": "relais du brassard",
+          "sql": "SELECT position('guardiens.outing_relay' IN pg_get_functiondef('public.outings_before_write()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.perron_relay(uuid,uuid)','EXECUTE') AND has_function_privilege('authenticated','public.perron_sorry(uuid,boolean)','EXECUTE') AS ok"
+        },
+        {
+          "name": "drapeau et source",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'perrons') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.outing_attendees'::regclass AND conname = 'outing_attendees_source' AND pg_get_constraintdef(oid) LIKE '%perron%') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0287_dep7_gardes_passees.sql",
       "description": "Lot DEP7 : gardes passées montrées au mois près, en lecture seule",
       "checks": [
         {

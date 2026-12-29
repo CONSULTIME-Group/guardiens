@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const sql = readFileSync('scripts/db/a-appliquer/dep7.sql', 'utf8');
-assert.equal(sql, readFileSync('drizzle/migrations/0286_dep7_gardes_passees.sql', 'utf8'), 'les deux exemplaires sont identiques');
+assert.equal(sql, readFileSync('drizzle/migrations/0287_dep7_gardes_passees.sql', 'utf8'), 'les deux exemplaires sont identiques');
 
 const db = new PGlite();
 await db.exec(`
@@ -34,6 +34,6 @@ assert.deepEqual(rows.map((r) => [r.id, r.month, r.country]), [[1, '2026-08', 'F
 assert.ok(!fields.some((f) => /date|user_id|title|slug/.test(f.name)), 'ni date exacte, ni titre, ni propriétaire');
 await assert.rejects(db.exec("UPDATE public_past_sits SET city = 'x'"), 'lecture seule');
 await db.exec('RESET ROLE');
-const contract = JSON.parse(readFileSync('scripts/db/production-contracts.json', 'utf8')).contracts.find((c) => c.migration === '0286_dep7_gardes_passees.sql');
+const contract = JSON.parse(readFileSync('scripts/db/production-contracts.json', 'utf8')).contracts.find((c) => c.migration === '0287_dep7_gardes_passees.sql');
 for (const check of contract.checks) assert.equal((await db.query(check.sql)).rows[0].ok, true, check.name);
 console.log('DEP7 : ok');
