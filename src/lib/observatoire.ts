@@ -1,0 +1,316 @@
+/**
+ * Lot OBS1 (29/12/2026) : Observatoire de la garde d'animaux et de maison, une édition datée.
+ *
+ * Tous les chiffres de la page, du tableau CSV et des données structurées viennent d'ici : une
+ * phrase citée par un journaliste ou un assistant reste identique partout. Les données Guardiens
+ * sont relevées en base à la date de l'édition (requêtes dans docs/decisions/2026-12.md).
+ * Pour une nouvelle édition : changer EDITION, les chiffres, puis `node scripts/observatoire-csv.mjs`.
+ * Règles : une source et une période par chiffre, l'effectif de chaque étude, aucune estimation.
+ */
+export const EDITION = "2026-12-29";
+export const EDITION_LABEL = "29 décembre 2026";
+export const OBS_PATH = "/observatoire-garde-animaux";
+export const OBS_URL = `https://guardiens.fr${OBS_PATH}`;
+export const OBS_CSV = "/telechargements/observatoire-garde-animaux-guardiens.csv";
+export const OBS_TITLE = "Garde d'animaux en France : chiffres et statistiques 2026";
+export const OBS_DESCRIPTION =
+  "Qui garde les animaux, combien de temps un chien ou un chat reste seul, combien coûte une garde : chiffres 2025 et 2026, études et données Guardiens.";
+export const OBS_H1 = "La garde d'animaux et de maison en France, en chiffres";
+export const OBS_CITATION = `Observatoire Guardiens de la garde d'animaux et de maison, guardiens.fr, ${EDITION_LABEL}.`;
+
+export interface ObsSource {
+  label: string;
+  /** Absent quand le document d'origine n'est pas en ligne sous une adresse à citer. */
+  url?: string;
+}
+
+export const SOURCES = {
+  opinionway: { label: "OpinionWay pour Purina, 31 juillet au 10 août 2026, 1 006 possesseurs de chiens et de chats" },
+  ipsos: {
+    label: "Ipsos bva pour Santévet, 17 au 20 février 2026, propriétaires de chiens ou de chats dans un échantillon de 2 000 Français",
+    url: "https://savoir-animal.fr/vacances-ete-46-des-proprietaires-ne-confient-leur-animal-qua-leurs-proches/",
+  },
+  ifop: {
+    label: "Ifop pour la Fondation 30 Millions d'Amis, 10 au 12 mars 2026, 1 069 possesseurs d'animaux",
+    url: "https://www.ifopgroup.com/article/les-francais-les-vacances-et-leurs-animaux/",
+  },
+  prix: { label: "Saba.pet, annuaire de pensions, tarifs publics relevés en 2026", url: "https://www.saba.pet/blog/combien-coute-pension-chien-france" },
+  rspca: { label: "RSPCA", url: "https://www.rspca.org.uk/adviceandwelfare/pets/dogs/behaviour/separationrelatedbehaviour" },
+  catsProtection: { label: "Cats Protection", url: "https://www.cats.org.uk/cats-blog/how-long-can-you-leave-a-cat-alone" },
+  facco: { label: "Facco-Odoxa, baromètre 2025-2026", url: "https://www.lepointveterinaire.fr/actualites/actualites-professionnelles/possession-suivi-veterinaire-alimentation-que-dit-le-barometre-facco-odoxa-2026.html" },
+  icad: { label: "I-CAD, 2025", url: "https://www.i-cad.fr/articles/vacances-d-ete-les-demarches-a-suivre-pour-prevenir-la-perte-de-votre-animal-de-compagnie" },
+  spa: { label: "SPA, juillet et août 2026", url: "https://savoir-animal.fr/bilan-ete-2026-la-spa-recueille-nombre-record-animaux-refuges-frolent-la-rupture/" },
+  insee: { label: "Insee, 2025", url: "https://www.insee.fr/fr/statistiques/6436858" },
+  drees: { label: "Drees, 2024", url: "https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse-documents-de-reference/panoramas-de-la-drees/260520-Etablissements-de-sant%C3%A9-en-2024" },
+  ssmsi: { label: "Ministère de l'Intérieur (SSMSI), 2025", url: "https://statistiques.interieur.gouv.fr/ssmsi/publications/insecurite-et-delinquance-en-2025-bilan-statistique-et-atlas-departemental" },
+  assureurs: { label: "France Assureurs, 2025", url: "https://www.lelynx.fr/breves/degat-des-eaux-19-secondes-france-2025/" },
+  ete: {
+    label: "Ipsos bva pour Europ Assistance, 27 février au 7 avril 2026, 1 000 Français",
+    url: "https://www.ipsos.com/fr-fr/vacances-dete-2026-les-francais-privilegient-lhexagone-face-aux-crises-mondiales-et-linflation",
+  },
+  odoxa: {
+    label: "Odoxa pour Verisure et Le Figaro, juin 2026",
+    url: "https://www.odoxa.fr/sondage/6-francais-sur-10-sont-inquiets-pour-la-securite-de-leur-domicile-pendant-leurs-vacances/",
+  },
+  ima: { label: "Ipsos bva pour IMA Protect, 3 au 7 avril 2026, 1 000 Français", url: "https://www.imaprotect.com/datasets/" },
+  otv: {
+    label: "Ministère de l'Intérieur, 2025, cité par ICI Mayenne",
+    url: "https://www.ici.fr/emissions/l-info-d-ici-ici-mayenne/pendant-les-fetes-les-gendarmes-de-la-mayenne-surveillent-les-domiciles-inscrits-a-l-operation-tranquillite-vacances-2515335",
+  },
+} satisfies Record<string, ObsSource>;
+
+/** Données Guardiens relevées à la date de l'édition, comptes de l'équipe exclus. */
+export const GUARDIENS = {
+  alone: {
+    cats: { total: 80, allDay: 52, six: 25, two: 3, never: 0 },
+    dogs: { total: 73, allDay: 12, six: 26, two: 28, never: 7 },
+  },
+  homes: { total: 191, several: 105, dogAndCat: 49 },
+  sits: {
+    total: 114,
+    applications: 302,
+    daysBefore: 31,
+    medianNights: 11,
+    firstApplicationHours: 22,
+    durations: [
+      ["3 nuits ou moins", 18],
+      ["4 à 7 nuits", 21],
+      ["8 à 14 nuits", 35],
+      ["15 à 30 nuits", 24],
+      ["Plus de 30 nuits", 16],
+    ] as [string, number][],
+  },
+} as const;
+
+/** Médianes de tarifs publics (SOURCES.prix) : par nuit en pension, par visite à domicile. */
+export const PRICES = { dogNight: 22, catNight: 15, visit: 17, visitsPerDay: 2 } as const;
+
+export const WHO_KEEPS: [string, number][] = [
+  ["Famille", 74],
+  ["Amis", 47],
+  ["Gens du quartier", 27],
+  ["Pension", 18],
+  ["Pet-sitter", 15],
+];
+
+export interface Study { finding: string; authors: string; url: string }
+
+export const STUDIES: Record<"hospital" | "dogsAlone" | "catsAlone" | "boarding", Study[]> = {
+  hospital: [
+    {
+      finding: "À l'hôpital, 38 % des patients propriétaires d'un animal disent que sa garde a pesé sur une décision médicale.",
+      authors: "Polick et collègues, 2026, États-Unis, 352 patients (prépublication)",
+      url: "https://www.medrxiv.org/content/10.64898/2026.01.16.26344223v1.full",
+    },
+  ],
+  dogsAlone: [
+    {
+      finding: "Environ 9 % des chiens montrent des signes modérés à sérieux liés à la séparation.",
+      authors: "Serpell et Powell, 2025, États-Unis, 43 517 chiens",
+      url: "https://doi.org/10.1016/j.jveb.2025.11.005",
+    },
+    {
+      finding: "Dès deux heures d'absence, les chiens accueillent leur humain avec plus d'intensité qu'après une demi-heure.",
+      authors: "Rehn et Keeling, 2011, Suède, 12 chiens",
+      url: "https://doi.org/10.1016/j.applanim.2010.11.015",
+    },
+  ],
+  catsAlone: [
+    {
+      finding: "Environ 13 % des chats présentaient au moins un signe de mal-être lié à la séparation.",
+      authors: "De Souza Machado et collègues, 2020, Brésil, 223 chats",
+      url: "https://doi.org/10.1371/journal.pone.0230999",
+    },
+    {
+      finding: "Après quatre heures seuls, les chats ronronnent et s'étirent davantage au retour de leur humain qu'après trente minutes.",
+      authors: "Eriksson et collègues, 2017, Suède, 14 chats",
+      url: "https://doi.org/10.1371/journal.pone.0185599",
+    },
+  ],
+  boarding: [
+    {
+      finding: "Sur deux semaines en pension, environ deux chats sur trois s'adaptent bien. Pour 4 %, le stress reste élevé.",
+      authors: "Kessler et Turner, 1997, Suisse, 140 chats",
+      url: "https://doi.org/10.1017/S0962728600019837",
+    },
+    {
+      finding: "L'hormone du stress est plus élevée en pension qu'à la maison chez les chiens. Les auteurs y voient une stimulation, qui peut aussi être de l'excitation.",
+      authors: "Part et collègues, 2014, Irlande du Nord, 29 chiens",
+      url: "https://doi.org/10.1016/j.physbeh.2014.05.018",
+    },
+  ],
+};
+
+export type LandmarkGroup = "Les animaux" | "Les absences" | "La maison vide";
+export interface Landmark { group: LandmarkGroup; topic: string; value: string; source: ObsSource }
+
+/**
+ * « Partir sans son animal » est le complément des réponses « oui » de l'Ifop
+ * (64 % des maîtres de chiens, 28 % des maîtres de chats). « S'inquiéter »
+ * additionne les quatre premières durées d'IMA Protect : 10,9 + 9,9 + 22,4 + 21,8.
+ */
+export const LANDMARKS: Landmark[] = [
+  { group: "Les animaux", topic: "Animaux en France", value: "16,6 millions de chats, 9,6 millions de chiens", source: SOURCES.facco },
+  { group: "Les animaux", topic: "Partir en vacances sans son animal", value: "72 % des maîtres de chats, 36 % des maîtres de chiens", source: SOURCES.ifop },
+  { group: "Les animaux", topic: "Choisir sa destination selon son animal", value: "63 % des maîtres de chiens, 34 % des maîtres de chats", source: SOURCES.ifop },
+  { group: "Les animaux", topic: "Animaux déclarés perdus", value: "90 081, soit près de 250 par jour", source: SOURCES.icad },
+  { group: "Les animaux", topic: "Animaux recueillis l'été", value: "9 508, en hausse de 20,8 %", source: SOURCES.spa },
+  { group: "Les absences", topic: "Partir l'été", value: "76 % des Français prévoyaient de partir, 1,9 semaine en moyenne", source: SOURCES.ete },
+  { group: "Les absences", topic: "Voyages personnels", value: "201,5 millions, environ 5 nuits chacun", source: SOURCES.insee },
+  { group: "Les absences", topic: "Séjours à l'hôpital", value: "10,8 millions d'au moins une nuit", source: SOURCES.drees },
+  { group: "La maison vide", topic: "S'inquiéter pour son domicile lors d'un long départ", value: "56 % des Français", source: SOURCES.odoxa },
+  { group: "La maison vide", topic: "S'inquiéter dès une semaine d'absence, ou moins", value: "65 % des Français", source: SOURCES.ima },
+  { group: "La maison vide", topic: "Risque le plus redouté", value: "Cambriolage 42 %, incendie 12 %, dégât des eaux 8 %", source: SOURCES.ima },
+  { group: "La maison vide", topic: "Opération tranquillité vacances", value: "213 789 demandes", source: SOURCES.otv },
+  { group: "La maison vide", topic: "Cambriolages de logements", value: "211 600, soit 5,6 pour 1 000 logements", source: SOURCES.ssmsi },
+  { group: "La maison vide", topic: "Dégâts des eaux", value: "1 263 € en moyenne par sinistre", source: SOURCES.assureurs },
+];
+
+export const LANDMARK_GROUPS: LandmarkGroup[] = ["Les animaux", "Les absences", "La maison vide"];
+
+/** Départements les mieux pourvus en gardiens à la date de l'édition. */
+export const DEPARTMENTS = [
+  "Rhône", "Bouches-du-Rhône", "La Réunion", "Paris", "Var", "Loire-Atlantique", "Hérault",
+  "Haute-Garonne", "Alpes-Maritimes", "Bas-Rhin", "Nord", "Haute-Savoie", "Isère", "Gironde",
+];
+
+export const percent = (part: number, total: number) => Math.round((part / total) * 100);
+export const pct = (n: number) => `${n}\u00a0%`;
+export const euros = (n: number) => `${n.toLocaleString("fr-FR")}\u00a0€`;
+
+/** Espaces insécables devant « % », « € », « : », « ? » et dans les milliers. */
+export const nb = (text: string) =>
+  text.replace(/ ([%€?:;])/g, "\u00a0$1").replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0");
+
+const clamp = (n: number, max: number) => Math.min(max, Math.max(0, Math.trunc(n) || 0));
+
+/** Coût d'une absence aux tarifs médians. Une visite sert tous les animaux de la maison. */
+export function absenceCost(input: { nights: number; dogs: number; cats: number }) {
+  const nights = clamp(input.nights, 365);
+  const dogs = clamp(input.dogs, 20);
+  const cats = clamp(input.cats, 20);
+  const animals = dogs + cats > 0;
+  return {
+    visits: animals ? nights * PRICES.visitsPerDay * PRICES.visit : 0,
+    boarding: nights * (dogs * PRICES.dogNight + cats * PRICES.catNight),
+  };
+}
+
+const { cats, dogs } = GUARDIENS.alone;
+const dogsTwoHours = percent(dogs.two + dogs.never, dogs.total);
+
+/** Les questions affichées sur la page et, mot pour mot, dans les données structurées. */
+export const QUESTIONS = {
+  who: {
+    q: "Qui peut garder mon animal si je m'absente ou si je suis hospitalisé ?",
+    a: "Les propriétaires pensent d'abord à la famille (74 %), puis aux amis (47 %). Pour 46 % d'entre eux, ce sont même les seules solutions envisagées. Un gardien peut aussi s'installer chez vous : l'animal garde sa maison et ses habitudes.",
+  },
+  alone: {
+    q: "Combien de temps un chat ou un chien peut-il rester seul ?",
+    a: `Environ quatre heures pour un chien et douze heures pour un chat adulte, selon les associations britanniques RSPCA et Cats Protection. Sur Guardiens, ${dogsTwoHours} % des propriétaires de chiens fixent la limite à deux heures ou moins.`,
+  },
+  home: {
+    q: "Vaut-il mieux faire garder son animal chez lui ?",
+    a: "Cela dépend de son caractère. En pension, environ deux chats sur trois s'adaptent bien et un sur trois vit un séjour plus stressant. À la maison, l'animal garde ses odeurs, ses cachettes et son rythme.",
+  },
+  cost: {
+    q: "Combien coûte une garde pendant mon absence ?",
+    a: `En pension, comptez ${PRICES.dogNight} € la nuit pour un chien et ${PRICES.catNight} € pour un chat. Une visite à domicile coûte ${PRICES.visit} €. En garde de maison, le gardien est hébergé chez vous et Guardiens est gratuit : restent la nourriture et les soins de vos animaux.`,
+  },
+  course: {
+    q: "Comment se passe une garde en France ?",
+    a: `Les propriétaires publient leur annonce ${GUARDIENS.sits.daysBefore} jours avant le départ, et la moitié des gardes durent ${GUARDIENS.sits.medianNights} nuits ou plus.`,
+  },
+} as const;
+
+export const ALONE_ROWS = ([
+  ["Toute la journée", "allDay"],
+  ["Six heures", "six"],
+  ["Deux heures", "two"],
+  ["Jamais seul", "never"],
+] as const).map(([label, key]) => ({ label, cats: percent(cats[key], cats.total), dogs: percent(dogs[key], dogs.total) }));
+
+export const DURATION_ROWS = GUARDIENS.sits.durations.map(([label, n]) => ({ label, value: percent(n, GUARDIENS.sits.total) }));
+
+/** « 302 candidatures pour 114 annonces » : la moyenne, à une décimale. */
+export const applicationsPerSit = () =>
+  (GUARDIENS.sits.applications / GUARDIENS.sits.total).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+
+/** Tableau à télécharger : thème, indicateur, valeur, source, adresse. */
+export function observatoireRows(): string[][] {
+  const g = (n: string) => `Données Guardiens au ${EDITION_LABEL}, ${n}`;
+  const { homes, sits } = GUARDIENS;
+  const src = (s: ObsSource) => [s.label, s.url ?? ""];
+  return [
+    ["Thème", "Indicateur", "Valeur", "Source", "Adresse"],
+    ["Besoin de garde", "Ont déjà reporté une urgence ou y ont renoncé, faute de garde", "Près d'un quart", ...src(SOURCES.opinionway)],
+    ["Besoin de garde", "Craignent que leur animal se sente abandonné", "68 %", ...src(SOURCES.opinionway)],
+    ["Besoin de garde", "Prêts à devenir famille d'accueil", "60 %", ...src(SOURCES.opinionway)],
+    ...WHO_KEEPS.map(([who, value]) => ["À qui confier son animal", who, `${value} %`, ...src(SOURCES.ipsos)]),
+    ["À qui confier son animal", "Famille ou amis seulement", "46 %", ...src(SOURCES.ipsos)],
+    ...ALONE_ROWS.flatMap((r) => [
+      ["Temps seul au maximum, chats", r.label, `${r.cats} %`, g(`${cats.total} chats`), OBS_URL],
+      ["Temps seul au maximum, chiens", r.label, `${r.dogs} %`, g(`${dogs.total} chiens`), OBS_URL],
+    ]),
+    ["Foyers", "Au moins deux animaux", `${percent(homes.several, homes.total)} %`, g(`${homes.total} foyers`), OBS_URL],
+    ["Foyers", "Chien et chat ensemble", `${percent(homes.dogAndCat, homes.total)} %`, g(`${homes.total} foyers`), OBS_URL],
+    ["Prix médian", "Nuit en pension, chien", `${PRICES.dogNight} €`, ...src(SOURCES.prix)],
+    ["Prix médian", "Nuit en pension, chat", `${PRICES.catNight} €`, ...src(SOURCES.prix)],
+    ["Prix médian", "Visite à domicile", `${PRICES.visit} €`, ...src(SOURCES.prix)],
+    ["Gardes", "Publication avant le départ (médiane)", `${sits.daysBefore} jours`, g(`${sits.total} annonces`), OBS_URL],
+    ["Gardes", "Durée médiane", `${sits.medianNights} nuits`, g(`${sits.total} annonces`), OBS_URL],
+    ["Gardes", "Candidatures reçues", String(sits.applications), g(`${sits.total} annonces`), OBS_URL],
+    ...DURATION_ROWS.map((r) => ["Durée des gardes", r.label, `${r.value} %`, g(`${sits.total} annonces`), OBS_URL]),
+    ...LANDMARKS.map((l) => [`Repères nationaux, ${l.group.toLowerCase()}`, l.topic, l.value, ...src(l.source)]),
+    ...Object.values(STUDIES).flat().map((s) => ["Études scientifiques", s.finding, "", s.authors, s.url]),
+  ];
+}
+
+const cell = (value: string) => (/[";\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
+
+/** Point-virgule et marque UTF-8 : le fichier s'ouvre correctement dans un tableur en français. */
+export const observatoireCsv = () => `\ufeff${observatoireRows().map((row) => row.map(cell).join(";")).join("\r\n")}\r\n`;
+
+export function observatoireJsonLd() {
+  const publisher = { "@id": "https://guardiens.fr/#organization" };
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      name: "Observatoire Guardiens de la garde d'animaux et de maison en France",
+      description: `${OBS_DESCRIPTION} Édition du ${EDITION_LABEL}, chaque chiffre avec sa source.`,
+      url: OBS_URL,
+      inLanguage: "fr",
+      isAccessibleForFree: true,
+      datePublished: "2026-06-08",
+      dateModified: EDITION,
+      temporalCoverage: `2026-05-13/${EDITION}`,
+      spatialCoverage: "France",
+      creator: { "@type": "Organization", name: "Guardiens", url: "https://guardiens.fr" },
+      publisher,
+      variableMeasured: ["Mode de garde envisagé", "Temps seul au maximum", "Prix d'une garde", "Durée des gardes", "Délai de publication avant le départ"],
+      distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `https://guardiens.fr${OBS_CSV}` }],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: OBS_H1,
+      description: OBS_DESCRIPTION,
+      mainEntityOfPage: OBS_URL,
+      inLanguage: "fr",
+      datePublished: "2026-06-08",
+      dateModified: EDITION,
+      author: [
+        { "@type": "Person", name: "Jérémie Martinot", url: "https://guardiens.fr/auteurs/jeremie" },
+        { "@type": "Person", name: "Elisa", url: "https://guardiens.fr/auteurs/elisa" },
+      ],
+      publisher,
+      citation: Object.values(STUDIES).flat().map((s) => s.url),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: Object.values(QUESTIONS).map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
+    },
+  ];
+}

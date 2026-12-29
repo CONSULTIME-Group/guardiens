@@ -25,8 +25,8 @@ describe("CPT1, compteurs cumulés", () => {
     expect(LLMS_TOTALS_LINE_RE.test(read("public/llms.txt"))).toBe(true);
   });
 
-  it("accueil, tableau de bord et observatoire passent par le même calcul", () => {
-    for (const f of ["src/pages/Landing.tsx", "src/hooks/useCommunityPulse.ts", "src/pages/Observatoire.tsx"]) {
+  it("accueil et tableau de bord passent par le même calcul", () => {
+    for (const f of ["src/pages/Landing.tsx", "src/hooks/useCommunityPulse.ts"]) {
       expect(read(f)).toContain("communityTotals(");
     }
     expect(read("src/pages/Landing.tsx")).not.toMatch(/FOUNDER_BASE_(MAISONS|ANIMAUX)\s*=/);
@@ -34,7 +34,7 @@ describe("CPT1, compteurs cumulés", () => {
   });
 
   it("aucun compteur figé à 37 ou 234 sur l'observatoire ni dans llms.txt", () => {
-    const obs = read("src/pages/Observatoire.tsx");
+    const obs = read("src/pages/Observatoire.tsx") + read("src/lib/observatoire.ts");
     expect(obs).not.toMatch(/value:\s*"(37|234)"/);
     expect(obs).not.toContain("« 37 maisons gardées »");
     expect(read("public/llms.txt")).not.toContain("Données fondateurs");

@@ -5,9 +5,9 @@ import { readFileSync } from "node:fs";
 const read = (p: string) => readFileSync(p, "utf8");
 
 describe("LIS18 · pages publiques au téléphone", () => {
-  it("observatoire : chiffres clés ouverts, sections suivantes repliées", () => {
+  it("observatoire : questions ouvertes, repères et méthode repliés (lot OBS1)", () => {
     const src = read("src/pages/Observatoire.tsx");
-    for (const id of ["inventaire", "profils", "modele", "confiance", "couverture", "methode"]) expect(src).toContain(`id="${id}"`);
+    for (const title of ["Les repères nationaux", "Et près de chez vous ?", "D'où viennent ces chiffres", "Citer l'Observatoire"]) expect(src).toContain(`<PhoneFold title="${title}">`);
   });
   it("annonces à l'étranger : puces d'espèces et bascule liste/carte à 44 px", () => {
     const src = read("src/pages/InternationalListings.tsx");

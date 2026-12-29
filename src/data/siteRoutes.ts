@@ -456,9 +456,9 @@ export const staticRoutes: SiteRoute[] = [
  },
  {
   path: "/observatoire-garde-animaux",
-  title: "Observatoire de la garde d'animaux à domicile en France | Guardiens",
-  metaDescription: "Chiffres-clés sur la garde d'animaux à domicile en France : nombre d'animaux accompagnés, modèle économique, vérifications, badges. Datapoints sourcés Guardiens.",
-  h1: "Observatoire de la garde d'animaux à domicile",
+  title: "Garde d'animaux en France : chiffres et statistiques 2026",
+  metaDescription: "Qui garde les animaux, combien de temps un chien ou un chat reste seul, combien coûte une garde : chiffres 2025 et 2026, études et données Guardiens.",
+  h1: "La garde d'animaux et de maison en France, en chiffres",
   sitemapPriority: "0.9",
   changeFreq: "monthly",
  },

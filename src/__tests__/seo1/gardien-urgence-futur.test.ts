@@ -56,10 +56,11 @@ describe("gardien d'urgence au futur", () => {
     expect(page.faq1_a).toMatch(/Quand le réseau sera ouvert/);
   });
 
-  it("fiche annonce, départements, observatoire : « à venir »", () => {
+  it("fiche annonce, départements : « à venir »", () => {
     expect(fr.sit_detail.why_3).toMatch(/à venir/);
     expect(read("src/pages/DepartmentPage.tsx")).toMatch(/gardien d'urgence<\/Link> est à venir/);
-    expect(read("src/pages/Observatoire.tsx")).toMatch(/<strong>Gardien d'Urgence<\/strong> est à venir/);
+    // Lot OBS1 (29/12/2026) : l'Observatoire ne parle plus du réseau d'urgence.
+    expect(read("src/pages/Observatoire.tsx")).not.toMatch(/gardien d'urgence/i);
     // Lot C1 (01/11/2026) : le pied de fiche ne parle plus du gardien d'urgence
     // (promesse future retirée) ; la règle « aucun présent » reste vérifiée plus haut.
     expect(read("src/components/sits/views/SitFooterReassurance.tsx")).not.toMatch(/urgence/i);
