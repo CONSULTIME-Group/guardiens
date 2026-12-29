@@ -381,6 +381,11 @@ const Observatoire = () => {
             </tbody>
           </table>
           <p className={`mt-3 ${NOTE}`}>Pour un chien. Source : <SourceName source={SOURCES.villes} />.</p>
+          <p className="mt-6">
+            <Link to="/actualites/prix-garde-animaux-maison" className="font-semibold text-primary underline underline-offset-4">
+              Tous les prix d'une garde, à la semaine et par région
+            </Link>
+          </p>
         </section>
 
         <section className={SECTION} data-testid="obs-saison">

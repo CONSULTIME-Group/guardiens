@@ -83,7 +83,7 @@ const EXTRA_ARTICLE_FICHES: Record<string, readonly BreedRef[]> = {
 /** Articles du journal par espèce, pour le bas d'une fiche. */
 export const SPECIES_ARTICLES: Record<string, readonly ArticleRef[]> = {
   dog: [
-    { slug: "garde-chien-faire-garder-son-chien", title: "Faire garder son chien : 6 solutions, prix et comment choisir" },
+    { slug: "garde-chien-faire-garder-son-chien", title: "Faire garder son chien : 6 solutions et comment choisir" },
     { slug: "pension-chien-alternatives-guide", title: "Alternative à la pension pour chien : 5 solutions et comment choisir" },
     { slug: "chien-reactif-agressif-garde-solutions", title: "Faire garder un chien réactif ou agressif : préparer une solution adaptée" },
   ],
