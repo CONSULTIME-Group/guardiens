@@ -9,3 +9,8 @@ export function isFeaturedLimitError(error: { message?: string | null; hint?: st
   if (!error) return false;
   return error.hint === "home_featured_limit" || /featured_limit/.test(error.message ?? "");
 }
+
+/** Lot CGU11 : le membre s'oppose à la mise en avant de ses contenus. */
+export function isHighlightOpposedError(error: { message?: string | null; hint?: string | null } | null | undefined): boolean {
+  return error?.hint === "member_opposes_highlight" || /member_opposes_highlight/.test(error?.message ?? "");
+}

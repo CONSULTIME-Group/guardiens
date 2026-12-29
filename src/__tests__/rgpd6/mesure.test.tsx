@@ -26,7 +26,7 @@ const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Respons
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-12-29T10:00:00Z"));
+  vi.setSystemTime(new Date("2026-12-28T10:00:00Z"));
   localStorage.clear();
   consent.value = null;
   __resetCampaignForTests();
@@ -131,15 +131,15 @@ describe("politique de confidentialité", () => {
     cleanup();
     page(Privacy, "/confidentialite?version=10");
     expect(texte()).toContain(v10);
-    expect(texte()).toContain("en vigueur le 3 février 2027");
+    expect(texte()).toContain("en vigueur le 28 janvier 2027");
   });
   it("à la date d'effet : version 10, 30 jours après sa publication", () => {
-    vi.setSystemTime(new Date("2027-02-03T10:00:00Z"));
+    vi.setSystemTime(new Date("2027-01-28T10:00:00Z"));
     page(Privacy, "/confidentialite");
     expect(texte()).toContain(v10);
     expect(texte()).toContain("13 mois, puis suppression automatique");
     const v = versionInForce("privacy");
     expect((Date.parse(v.effectiveOn) - Date.parse(v.publishedOn)) / 864e5).toBeGreaterThanOrEqual(30);
-    expect(readFileSync("scripts/db/a-appliquer/rgpd6.sql", "utf8")).toContain(`('privacy', '10', '${v.publishedOn}', '${v.effectiveOn}', false)`);
+    expect(texte()).toContain("Mise en avant de mes contenus");
   });
 });

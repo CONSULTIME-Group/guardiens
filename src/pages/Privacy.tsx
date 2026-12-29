@@ -69,7 +69,7 @@ const Privacy = () => {
 
           <h2 id="visibilite" className="font-heading text-xl font-bold text-foreground pt-4">3 bis. Ce qui est visible publiquement</h2>
           <p>
-            Sur Guardiens, votre profil sert à vous faire connaître de vos voisins. Certaines informations sont donc visibles par tous, y compris les visiteurs non inscrits et les moteurs de recherche, tant que votre réglage de visibilité le permet :
+            Sur Guardiens, votre profil sert à vous faire connaître des gens du coin. Certaines informations sont donc visibles par tous, y compris les visiteurs non inscrits et les moteurs de recherche, tant que votre réglage de visibilité le permet :
           </p>
           <ul className="list-disc pl-6 space-y-1">
             <li><strong className="text-foreground">Votre profil</strong> : votre prénom, votre photo de profil si vous en avez ajouté une, votre ville, votre présentation, vos avis et vos badges.</li>
@@ -81,6 +81,12 @@ const Privacy = () => {
           <p>
             <strong className="text-foreground">Vous gardez la main</strong> : la photo est facultative, vous pouvez modifier ou retirer à tout moment vos informations, et le réglage « Visibilité de mon profil » de vos <a href="/settings?section=privacy" className="text-primary hover:underline">paramètres</a> réserve votre profil aux membres connectés, ce qui le retire des moteurs de recherche. Le retrait des résultats de recherche peut prendre quelques semaines, selon les moteurs. Vous pouvez aussi supprimer votre compte. Pour exercer vos droits d'accès, de rectification, d'opposition ou d'effacement : <a href="mailto:contact@guardiens.fr" className="text-primary hover:underline">contact@guardiens.fr</a>.
           </p>
+
+          {v10 && (
+          <p>
+            <strong className="text-foreground">Mise en avant</strong> : si vous avez accepté la version 11 de nos conditions, nous pouvons montrer un extrait de vos avis, vos annonces, votre prénom, votre commune et le nom de vos animaux sur notre accueil, dans nos emails et sur nos réseaux, pour faire connaître Guardiens. Une photo de vous, une publicité ou un article de presse demandent toujours votre accord à part. Vous pouvez vous opposer à toute mise en avant, sans motif, avec le réglage « Mise en avant de mes contenus » de vos <a href="/settings?section=privacy" className="text-primary hover:underline">paramètres</a>.
+          </p>
+          )}
 
           <h2 className="font-heading text-xl font-bold text-foreground pt-4">4. Finalités et bases légales (art. 6 RGPD)</h2>
           <ul className="list-disc pl-6 space-y-1">
@@ -99,6 +105,10 @@ const Privacy = () => {
             )}
             <li>Modération et lutte contre la fraude : intérêt légitime (art. 6.1.f)</li>
             <li>Assistance par Alma, aides à la rédaction, analyse de la qualité des photos : exécution du contrat</li>
+            {v10 && <>
+            <li>Mise en avant de contenus déjà publics (avis, annonces) : intérêt légitime (art. 6.1.f), faire connaître la Plateforme par des expériences réelles, avec un droit d'opposition sans motif</li>
+            <li>Photo reconnaissable, publicité nominative, presse, témoignage : consentement (art. 6.1.a)</li>
+            </>}
             <li>Amélioration du service, statistiques anonymisées : intérêt légitime</li>
             <li>Mesure du canal d'arrivée à l'inscription : intérêt légitime. Nous enregistrons le canal par lequel vous êtes arrivé (par exemple un moteur de recherche ou une publicité) pour mesurer nos actions, sans identifiant publicitaire.</li>
             <li>Réponse à « Comment avez-vous connu Guardiens ? » : consentement. Cette question est facultative. Votre réponse sert à savoir où parler de Guardiens et reste réservée à l'équipe.</li>

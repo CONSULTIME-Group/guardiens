@@ -10,7 +10,6 @@ await db.exec(`
   CREATE TABLE cron.job(jobname text, schedule text, command text);
   CREATE FUNCTION cron.schedule(a text, b text, c text) RETURNS bigint LANGUAGE sql AS $$ INSERT INTO cron.job VALUES (a,b,c); SELECT 1::bigint $$;
   CREATE FUNCTION cron.unschedule(a text) RETURNS boolean LANGUAGE sql AS $$ DELETE FROM cron.job WHERE jobname=a; SELECT true $$;
-  CREATE TABLE legal_document_versions(document text, version text, published_on date, effective_on date, requires_reaccept boolean, PRIMARY KEY(document,version));
   CREATE TABLE auth.users(id uuid PRIMARY KEY, encrypted_password text, phone text, raw_user_meta_data jsonb, raw_app_meta_data jsonb);
   CREATE TABLE auth.identities(user_id uuid, provider text, identity_data jsonb);
   CREATE TABLE profiles(id uuid PRIMARY KEY, account_status text, helps_with text, certifications text[]);

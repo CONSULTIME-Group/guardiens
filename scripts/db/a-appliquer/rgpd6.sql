@@ -99,8 +99,3 @@ BEGIN
     $cmd$SELECT public.run_logged_cron('purge-analytics-events-daily', 'SELECT public.purge_analytics_events(20000, interval ''13 months'');', 0);$cmd$
   );
 END $$;
-
--- Politique de confidentialité, version 10. Dates provisoires, à fixer le jour de la publication (30 jours de préavis).
-INSERT INTO public.legal_document_versions (document, version, published_on, effective_on, requires_reaccept)
-VALUES ('privacy', '10', '2027-01-04', '2027-02-03', false)
-ON CONFLICT DO NOTHING;

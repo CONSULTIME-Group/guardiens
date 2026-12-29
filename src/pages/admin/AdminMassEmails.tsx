@@ -1,3 +1,4 @@
+import { LEGAL_VERSIONS, frenchDate } from "@/config/legalVersions";
 import { segmentLabel } from "@/lib/admin/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -238,6 +239,29 @@ Guardiens est gratuit. Si ces conditions vous conviennent moins, vous pouvez fer
 
 Elisa et Jérémie`;
 
+const CGU_V11_EFFECTIVE_ON = LEGAL_VERSIONS.find((v) => v.document === "cgu" && v.version === "11")!.effectiveOn;
+/** Lot CGU11 : préavis de l'article 15.2, à envoyer le jour de la publication. */
+const CGU_V11_SUBJECT = "Vos avis et vos annonces, mis à l'honneur";
+const CGU_V11_BODY = `Bonjour,
+
+Vos avis et vos annonces racontent Guardiens mieux que nous. À partir du <strong>${frenchDate(CGU_V11_EFFECTIVE_ON)}</strong>, la version 11 de nos Conditions Générales d'Utilisation précise comment nous pouvons les montrer.
+
+Ce qui change, en bref :
+<ul>
+<li><strong>Ce que nous pourrons montrer</strong> : un extrait d'avis, une annonce, votre prénom, votre commune, le nom de vos animaux, sur notre accueil, dans nos emails et sur nos réseaux.</li>
+<li><strong>Ce que nous vous demanderons toujours à part</strong> : une photo de vous, une publicité, un article de presse.</li>
+<li><strong>Ce qui reste privé</strong> : votre nom de famille, votre adresse, vos messages.</li>
+<li><strong>La vérification d'identité</strong> : le nom de la pièce est comparé à celui du compte, et tout cas de doute est relu par une personne.</li>
+</ul>
+
+Vous préférez rester discret ? Un réglage suffit, dès maintenant et sans motif à donner : <a href="https://guardiens.fr/settings?section=privacy" style="color:#2C6E49;font-weight:600;text-decoration:underline">Mise en avant de mes contenus</a>.
+
+Lors de votre première connexion à partir du ${frenchDate(CGU_V11_EFFECTIVE_ON)}, une case à cocher vous permettra d'accepter cette version. Si ces conditions vous conviennent moins, vous pouvez fermer votre compte à tout moment depuis vos paramètres, gratuitement. Une question ? Écrivez-nous à contact@guardiens.fr.
+
+À bientôt sur Guardiens,
+
+Elisa et Jérémie`;
+
 const CAMPAIGN_PRESETS: CampaignPreset[] = [
   {
     // Lot ENQ2 (22/12/2026) : annonce de la grande enquête des premiers
@@ -313,6 +337,20 @@ const CAMPAIGN_PRESETS: CampaignPreset[] = [
     utmEnabled: false,
     utmCampaign: "lancement_les_cles",
     utmContent: "visite",
+  },
+  {
+    key: "cgu_v11_preavis",
+    label: "Préavis CGU v11, mise en avant des contenus",
+    segment: "tous",
+    filters: { comptes_actifs: true },
+    subject: CGU_V11_SUBJECT,
+    body: CGU_V11_BODY,
+    ctaEnabled: true,
+    ctaLabel: "Lire les nouvelles conditions",
+    ctaUrl: "https://guardiens.fr/cgu?version=11",
+    utmEnabled: false,
+    utmCampaign: "cgu-v11-preavis",
+    utmContent: "cta",
   },
   {
     key: "cgu_v10_preavis",

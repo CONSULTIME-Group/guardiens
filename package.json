@@ -81,6 +81,7 @@
     "test:sql:rgpd4": "node scripts/test-rgpd4-preuve.mjs",
     "test:sql:rgpd5": "node scripts/test-rgpd5-connexion.mjs",
     "test:sql:rgpd6": "node scripts/test-rgpd6-mesure.mjs",
+    "test:sql:cgu11": "node scripts/test-cgu11-mise-en-avant.mjs",
     "test:sql:avis2": "node scripts/test-avis2-deux-voix.mjs",
     "test:sql:sys1": "node scripts/test-sys1-messages.mjs",
     "test:sql:rgpd3": "node scripts/test-rgpd3-emails.mjs && node scripts/test-rgpd3b-adresses.mjs",
