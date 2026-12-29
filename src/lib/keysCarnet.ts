@@ -230,6 +230,7 @@ export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray
   ] },
   { title: "Premiers pas et bonus", rows: [
     { code: "identite_verifiee", label: "Identité vérifiée", points: 30, cap: "une fois" },
+    { code: "parrainage_profil", label: "Membre parrainé au profil rempli", points: 10, cap: "5 par an" },
     { code: "parrainage", label: "Membre parrainé qui publie ou garde", points: 25, cap: "5 par an" },
     { code: "profil_60", label: "Profil complété à 60 %", points: 20, cap: "une fois" },
     { code: "objectif_coin", label: "Défi du coin réussi", points: 20 },

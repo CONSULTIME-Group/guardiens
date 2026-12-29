@@ -22,6 +22,7 @@ import { resolvePostAuthTarget } from "@/lib/postAuthTarget";
 import { rememberSignupRole, withSignupRoleParam } from "@/lib/signupRole";
 import { deriveSignupChannel, getSignupSource, withSignupSrcParam } from "@/lib/signupSource";
 import { rememberLegalAcceptance } from "@/lib/legalAcceptance";
+import { clearReferralCode } from "@/lib/referral";
 import { sanitizeRedirect, buildRedirectQuery } from "@/lib/safeRedirect";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent, trackEventWithUserId, mapSignupError } from "@/lib/analytics";
@@ -322,24 +323,8 @@ const Register = () => {
   } catch {}
 
 
- const storedRef = sessionStorage.getItem("guardiens_ref");
- if (storedRef && result?.user?.id) {
- try {
- const { data, error } = await (supabase.rpc as any)("link_referral", {
- p_code: storedRef,
- });
- if (error || !data?.ok) {
- logger.error("Referral linking refused", {
- error: error?.message,
- reason: data?.raison,
- });
- }
- } catch (refErr) {
- logger.error("Referral linking error", { err: String(refErr) });
- } finally {
- sessionStorage.removeItem("guardiens_ref");
- }
- }
+ // Lot PAR1 : le code d'invitation est parti avec l'inscription, la base a rattaché le filleul.
+ clearReferralCode();
 
  if (result?.session) {
  try {
@@ -511,24 +496,6 @@ const Register = () => {
  return;
  }
   logOAuthStage("tokens_received", "/inscription");
-  try {
-    const storedRef = sessionStorage.getItem("guardiens_ref");
-    if (storedRef) {
-      const { data, error } = await (supabase.rpc as any)("link_referral", {
-        p_code: storedRef,
-      });
-      if (error || !data?.ok) {
-        logger.error("Referral linking refused (Google)", {
-          error: error?.message,
-          reason: data?.raison,
-        });
-      }
-    }
-  } catch (refErr) {
-    logger.error("Referral linking error (Google)", { err: String(refErr) });
-  } finally {
-    sessionStorage.removeItem("guardiens_ref");
-  }
   navigate(postAuthTarget, { replace: true });
  };
 
