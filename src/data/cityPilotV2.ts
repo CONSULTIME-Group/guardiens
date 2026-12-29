@@ -424,7 +424,7 @@ export function pilotFaq(
     ...local,
     {
       q: "Que prévoir si un imprévu survient pendant la garde ?",
-      a: "Le réseau des gardiens d'urgence ouvrira bientôt. D'ici là, convenez avec votre gardien d'une personne relais, un proche par exemple, et notez le vétérinaire habituel dans le guide de la maison.",
+      a: "Convenez avant le départ d'une personne relais, un proche par exemple, et notez le vétérinaire habituel dans le guide de la maison.",
     },
     {
       q: "Mon animal suit un traitement, comment faire ?",
@@ -467,5 +467,5 @@ export function pilotProofLine(city: string, residents: number, nearby: number):
   const g = (k: number) => `${k} gardien${k > 1 ? "s" : ""}`;
   if (n === 0) return `${g(r)} ${cityAt(city)}`;
   if (r === 0) return `${g(n)} à proximité ${cityOf(city)}`;
-  return `${g(total)} à proximité ${cityOf(city)}, dont ${r} en ville`;
+  return `${g(total)} à proximité ${cityOf(city)}, dont ${r} sur place`;
 }

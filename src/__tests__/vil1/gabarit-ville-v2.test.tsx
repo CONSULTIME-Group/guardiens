@@ -49,7 +49,7 @@ describe("VIL1, ligne de preuve", () => {
     expect(pilotProofLine("Poitiers", 1, 0)).toBe("1 gardien à Poitiers");
     expect(pilotProofLine("Poitiers", 0, 1)).toBe("1 gardien à proximité de Poitiers");
     expect(pilotProofLine("Poitiers", 12, 0)).toBe("12 gardiens à Poitiers");
-    expect(pilotProofLine("Poitiers", 12, 30)).toBe("42 gardiens à proximité de Poitiers, dont 12 en ville");
+    expect(pilotProofLine("Poitiers", 12, 30)).toBe("42 gardiens à proximité de Poitiers, dont 12 sur place");
   });
 });
 
@@ -72,7 +72,7 @@ describe("VIL1, contenus", () => {
       expect(text).not.toMatch(/[—–]/);
       expect(text).not.toMatch(/\[|\]/);
       expect(text).toContain("Guardiens est gratuit.");
-      expect(text).toContain("ouvrira bientôt");
+      expect(text).not.toContain("ouvrira bientôt");
       expect(text).not.toMatch(/(^|\s)0 €|gratuit pendant|gratuitement pour/);
     }
   });
@@ -130,7 +130,7 @@ describe("VIL1, rendu du gabarit", () => {
     const hero = screen.getByTestId("city-v2-hero");
     expect(within(hero).getByRole("heading", { level: 1 })).toBeTruthy();
     expect(screen.getByTestId("city-v2-intro").textContent).toMatch(/^Le home sitting à Poitiers/);
-    expect(screen.getByTestId("city-v2-proof").textContent).toBe("42 gardiens à proximité de Poitiers, dont 12 en ville");
+    expect(screen.getByTestId("city-v2-proof").textContent).toBe("42 gardiens à proximité de Poitiers, dont 12 sur place");
     expect(screen.getByTestId("city-v2-publish").getAttribute("href")).toContain("via%3Dville");
     const order = ["breadcrumb", "city-v2-hero", "city-v2-publish", "ways-mock", "grid-mock", "city-v2-steps", "city-v2-guide", "city-v2-links", "city-v2-faq"].map(
       (id) => container.innerHTML.indexOf(`data-testid="${id}"`),
@@ -155,14 +155,15 @@ describe("VIL1, rendu du gabarit", () => {
     expect(cityPage).toMatch(/faq=\{dbFaqItems\}/);
   });
 
-  it("relie département, recherche, urgence et cadre juridique", () => {
+  it("relie département, prix et cadre juridique, sans doublon ni service fermé", () => {
     renderPage();
     const hrefs = within(screen.getByTestId("city-v2-links"))
       .getAllByRole("link")
       .map((a) => a.getAttribute("href"));
     expect(hrefs).toContain("/departement/vienne");
-    expect(hrefs).toContain("/recherche-gardiens?ville=Poitiers");
-    expect(hrefs).toContain("/gardien-urgence");
+    expect(hrefs).not.toContain("/recherche-gardiens?ville=Poitiers");
+    expect(hrefs).not.toContain("/gardien-urgence");
+    expect(hrefs).toContain("/actualites/prix-garde-animaux-maison");
     expect(hrefs).toContain("/actualites/house-sitting-cadre-juridique-france");
   });
 

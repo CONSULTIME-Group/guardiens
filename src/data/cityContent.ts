@@ -34,6 +34,68 @@ export interface CityContentData {
 export const REVISED_CITY_SLUGS: ReadonlySet<string> = new Set(["lyon", "annecy", "grenoble"]);
 
 const cityContent: Record<string, CityContentData> = {
+ // Lot VIL6 : mêmes textes que la base, sources Insee (recensement 2023).
+ "caluire-et-cuire": {
+ heroAlt: "Caluire-et-Cuire, au nord de Lyon",
+ subtitle: "Un gardien séjourne chez vous pendant votre absence et veille sur votre logement et vos animaux.",
+ articleSections: [
+ {
+ id: "logement",
+ title: "Appartement ou maison : ce qu'un gardien a besoin de savoir à Caluire-et-Cuire",
+ content: `À Caluire-et-Cuire, 85 % des logements sont des appartements et 15 % des maisons ([Insee, recensement 2023](https://www.insee.fr/fr/statistiques/2011101?geo=COM-69034)). En appartement, l'essentiel tient à l'accès : interphone, badge, étage, ascenseur, stationnement, règles de la copropriété. Ajoutez le trajet de promenade habituel de votre chien, avec l'endroit où il fait ses besoins.`,
+ },
+ {
+ id: "autour",
+ title: "D'où viennent les gardiens autour de Caluire-et-Cuire",
+ content: `Les gardiens indiquent le rayon dans lequel ils se déplacent. Votre annonce à Caluire-et-Cuire peut donc intéresser une personne de la ville ou d'une commune proche : Collonges-au-Mont-d'Or (2 km), [Saint-Didier-au-Mont-d'Or](/house-sitting/saint-didier-au-mont-d-or) (4 km), [Villeurbanne](/house-sitting/villeurbanne) (4 km) et [Lyon](/house-sitting/lyon) (5 km), à vol d'oiseau, de centre à centre. Si le gardien arrive en voiture, précisez où se garer ; s'il vient en transports, donnez l'arrêt le plus proche.`,
+ },
+ {
+ id: "a-convenir",
+ title: "Ce qu'il faut convenir avant de partir de Caluire-et-Cuire",
+ content: `- **Présence** : combien d'heures votre animal peut rester seul, et si le gardien travaille ou s'absente dans la journée.
+- **Habitudes** : repas, sorties, traitement, endroit où il dort. Écrivez-les dans le guide de la maison, puis parlez-en avec le gardien.
+- **Expérience** : chien qui tire en laisse, chat âgé, animal craintif. Dites-le dans l'annonce, les gardiens qui postulent le font en connaissance de cause.
+- **Clés** : remise en main propre si possible, double confié à une personne relais.
+- **Frais** : nourriture, litière, vétérinaire. Qui avance, qui rembourse, sur quel justificatif.
+- **Personne relais** : un proche joignable, et les coordonnées de votre vétérinaire habituel.
+
+Pour la suite : [comprendre le house-sitting en détail](/actualites/c-est-quoi-le-house-sitting) et [ce que coûte une garde d'animaux, à la semaine et par région](/actualites/prix-garde-animaux-maison).`,
+ },
+ ],
+ pois: [],
+ nearbyTowns: [],
+ },
+ "chambery": {
+ heroAlt: "Chambéry et ses montagnes",
+ subtitle: "Un gardien séjourne chez vous pendant votre absence et veille sur votre logement et vos animaux.",
+ articleSections: [
+ {
+ id: "logement",
+ title: "Appartement ou maison : ce qu'un gardien a besoin de savoir à Chambéry",
+ content: `À Chambéry, 85 % des logements sont des appartements et 13 % des maisons ([Insee, recensement 2023](https://www.insee.fr/fr/statistiques/2011101?geo=COM-73065)). En appartement, l'essentiel tient à l'accès : interphone, badge, étage, ascenseur, stationnement, règles de la copropriété. Ajoutez le trajet de promenade habituel de votre chien, avec l'endroit où il fait ses besoins.`,
+ },
+ {
+ id: "autour",
+ title: "D'où viennent les gardiens autour de Chambéry",
+ content: `Les gardiens indiquent le rayon dans lequel ils se déplacent. Votre annonce à Chambéry peut donc intéresser une personne de la ville ou d'une commune proche : Bassens (3 km), Cognin (3 km), Jacob-Bellecombette (4 km) et Barberaz (4 km), à vol d'oiseau, de centre à centre. Si le gardien arrive en voiture, précisez où se garer ; s'il vient en transports, donnez l'arrêt le plus proche.`,
+ },
+ {
+ id: "a-convenir",
+ title: "Ce qu'il faut convenir avant de partir de Chambéry",
+ content: `- **Présence** : combien d'heures votre animal peut rester seul, et si le gardien travaille ou s'absente dans la journée.
+- **Habitudes** : repas, sorties, traitement, endroit où il dort. Écrivez-les dans le guide de la maison, puis parlez-en avec le gardien.
+- **Expérience** : chien qui tire en laisse, chat âgé, animal craintif. Dites-le dans l'annonce, les gardiens qui postulent le font en connaissance de cause.
+- **Clés** : remise en main propre si possible, double confié à une personne relais.
+- **Hiver** : réglage du chauffage, arrivée d'eau, conduite à tenir en cas de gel.
+- **Frais** : nourriture, litière, vétérinaire. Qui avance, qui rembourse, sur quel justificatif.
+- **Personne relais** : un proche joignable, et les coordonnées de votre vétérinaire habituel.
+
+Pour la suite : [comprendre le house-sitting en détail](/actualites/c-est-quoi-le-house-sitting) et [ce que coûte une garde d'animaux, à la semaine et par région](/actualites/prix-garde-animaux-maison).`,
+ },
+ ],
+ pois: [],
+ nearbyTowns: [],
+ },
  annecy: {
  heroAlt: "Le lac d'Annecy et les montagnes qui l'entourent",
  subtitle: "Un gardien séjourne chez vous pendant votre absence et veille sur votre logement, votre jardin et vos animaux. La garde n'est pas rémunérée sur Guardiens, et tout se convient avec lui avant le départ.",
