@@ -6726,13 +6726,6 @@ export type Database = {
         }
         Relationships: []
       }
-      member_envies: {
-        Row: { answered_at: string; envies: string[]; user_id: string; word: string | null }
-        ComputedFields: never
-        Insert: { answered_at?: string; envies: string[]; user_id: string; word?: string | null }
-        Update: { answered_at?: string; envies?: string[]; user_id?: string; word?: string | null }
-        Relationships: []
-      }
       member_survey_runs: {
         Row: {
           completed_at: string | null
@@ -15475,12 +15468,6 @@ export type Database = {
         }[]
       }
       detect_unsourced_stats: { Args: { p_content: string }; Returns: string[] }
-      envies_token: { Args: { p_user: string }; Returns: string }
-      mes_envies: {
-        Args: { p_envies?: string[]; p_token: string; p_word?: string }
-        Returns: Json
-      }
-      admin_member_envies: { Args: { p_days?: number }; Returns: Json }
       draft_reminder_reply: {
         Args: { p_answer?: string; p_token: string }
         Returns: Json
