@@ -42,6 +42,8 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   // engage un membre déjà inscrit par son accord exprès (case de LegalReacceptGate). Même date en base : cgu11-effet-immediat.sql.
   { document: "cgu", version: "11", publishedOn: "2026-12-29", effectiveOn: "2026-12-29", requiresReaccept: true },
   { document: "privacy", version: "10", publishedOn: "2026-12-29", effectiveOn: "2026-12-29", requiresReaccept: false },
+  // Lot CONF11 (30/12/2026) : réponses à la lettre « Qu'est-ce qui vous ferait envie ? », article 3.11, effet immédiat.
+  { document: "privacy", version: "11", publishedOn: "2026-12-30", effectiveOn: "2026-12-30", requiresReaccept: false },
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

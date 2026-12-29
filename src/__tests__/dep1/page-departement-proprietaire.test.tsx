@@ -1,6 +1,6 @@
 /** Lot DEP1 (29/12/2026) : la page département parle d'abord au propriétaire. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@/i18n";
@@ -93,19 +93,14 @@ describe("page rendue", () => {
     const estelle = await within(block).findByRole("link", { name: /Estelle/ });
     expect(estelle).toHaveAttribute("href", "/gardiens/s1");
     expect(estelle).toHaveTextContent("EstelleChiens, chatsDordogne");
-    expect(estelle.querySelector("img")).toHaveAttribute("src", "https://x/e.jpg");
+    // Lot DEP6 : aucune photo de membre sur les pages département.
+    expect(block.querySelector("img")).toBeNull();
     expect(within(block).getByRole("link", { name: /Nadia/ })).toHaveTextContent("NadiaTous les animauxCharente-Maritime, identité vérifiée");
     expect(block).toHaveTextContent("Qui peut venir garder chez vous en Dordogne ?");
     expect(block).toHaveTextContent("Il peut habiter en Dordogne ou dans un département voisin.");
     // Trois profils complets : le prénom seul et la commune restent hors de la section.
     expect(block.textContent).not.toMatch(/Tatiana|Bergerac|Sarlande/i);
     expect(within(block).getByRole("link", { name: "Voir tous les gardiens autour de Périgueux" })).toHaveAttribute("href", "/recherche-gardiens?ville=P%C3%A9rigueux");
-  });
-  it("lot DEP5 : une photo cassée laisse place à l'aquarelle", async () => {
-    renderPage();
-    const img = (await screen.findByRole("link", { name: /Estelle/ })).querySelector("img")!;
-    fireEvent.error(img);
-    expect(img.getAttribute("src")).toMatch(/arrivee-bonjour/);
   });
   it("gardes du département et des limitrophes seulement", async () => {
     renderPage();
@@ -176,18 +171,18 @@ describe("règles", () => {
       .toEqual(["Helene", "Tatiana", "Marie-Victoria-Frédérique", "Jean Claude", "JB", "Élodie", "Gardien inscrit"]);
   });
   it("lot DEP5 : département d'abord, puis limitrophes, six au plus", () => {
-    const g = (id: string, avatar_url: string | null = "p", first_name: string | null = "A") => ({ id, first_name, avatar_url, departement_code: "24", identity_verified: false });
+    const g = (id: string, first_name: string | null = "A") => ({ id, first_name, departement_code: "24", identity_verified: false });
     const many = (p: string, n: number) => Array.from({ length: n }, (_, i) => g(`${p}${i}`));
     const all = (rows: { id: string }[]) => new Map(rows.map((r) => [r.id, "Chats"]));
     const ids = (r: { id: string }[]) => r.map((x) => x.id);
     const own = many("o", 2), near = many("n", 5);
     expect(ids(pickDepartmentSitters(own, near, all([...own, ...near]), 3))).toEqual(["o0", "o1", "n0", "n1", "n2", "n3"]);
-    // Sans animaux déclarés, le profil est laissé de côté ; lecture en panne, la photo suffit.
+    // Sans animaux déclarés, le profil est laissé de côté ; lecture en panne, le prénom suffit.
     expect(ids(pickDepartmentSitters(own, near, all(near), 0))).toEqual(["n0", "n1", "n2", "n3", "n4"]);
     expect(pickDepartmentSitters(own, near, null, 0)).toHaveLength(6);
     // Peu de profils complets : ceux du département complètent jusqu'à trois.
-    expect(ids(pickDepartmentSitters([g("a"), g("b", null), g("c", "p", null), g("d", null)], [], all([g("a")]), 0))).toEqual(["a", "b", "c"]);
-    // Département fourni : d'autres visages chaque semaine, sans doublon.
+    expect(ids(pickDepartmentSitters([g("a"), g("b"), g("c", null), g("d")], [], all([g("a")]), 0))).toEqual(["a", "b", "c"]);
+    // Département fourni : d'autres personnes chaque semaine, sans doublon.
     const big = many("b", 60), w = (t: number) => ids(pickDepartmentSitters(big, [], all(big), t));
     expect(w(0)).not.toEqual(w(1));
     expect(new Set([0, 1, 2, 3].flatMap(w)).size).toBe(24);

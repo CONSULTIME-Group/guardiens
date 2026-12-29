@@ -1,7 +1,7 @@
 /**
  * Lot DEP5 (29/12/2026) : qui montrer sur la page département. Un gardien dort
- * chez le propriétaire, son département compte donc moins que son visage et les
- * animaux qu'il accepte. Département d'abord, puis limitrophes, jamais la commune
+ * chez le propriétaire, son département compte donc moins que les animaux
+ * qu'il accepte. Département d'abord, puis limitrophes, jamais la commune
  * (765 communes sur 912 n'ont qu'un gardien : un prénom y désigne une personne).
  */
 export const DEPARTMENT_SITTERS_SHOWN = 6;
@@ -13,7 +13,6 @@ const POOL = 24;
 export interface DepartmentSitter {
   id: string;
   first_name: string | null;
-  avatar_url: string | null;
   departement_code: string | null;
   identity_verified: boolean | null;
 }
@@ -39,9 +38,9 @@ function rotate<T>(rows: T[], turn: number): T[] {
 const ranked = <T extends DepartmentSitter>(rows: T[], turn: number): T[] =>
   [...rotate(rows.filter((s) => s.identity_verified), turn), ...rotate(rows.filter((s) => !s.identity_verified), turn)];
 
-/** `animals` vaut null si sa lecture a échoué : la photo et le prénom suffisent alors. */
+/** `animals` vaut null si sa lecture a échoué : le prénom suffit alors. */
 export function pickDepartmentSitters<T extends DepartmentSitter>(own: T[], near: T[], animals: Map<string, string> | null, turn: number): T[] {
-  const complete = (s: T) => !!s.avatar_url && !!s.first_name?.trim() && (animals === null || !!animals.get(s.id));
+  const complete = (s: T) => !!s.first_name?.trim() && (animals === null || !!animals.get(s.id));
   const picked = [...ranked(own.filter(complete), turn), ...ranked(near.filter(complete), turn)].slice(0, DEPARTMENT_SITTERS_SHOWN);
   if (picked.length >= FLOOR) return picked;
   return [...picked, ...own.filter((s) => !complete(s))].slice(0, FLOOR);
