@@ -8624,6 +8624,632 @@ export type Database = {
           },
         ]
       }
+      perron_captain_votes: {
+        Row: {
+          choice_id: string | null
+          perron_id: string
+          voter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice_id?: string | null
+          perron_id: string
+          voter_id: string
+        }
+        Update: {
+          choice_id?: string | null
+          perron_id?: string
+          voter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_captain_votes_choice_id_fkey"
+            columns: ["choice_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_choice_id_fkey"
+            columns: ["choice_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_choice_id_fkey"
+            columns: ["choice_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_choice_id_fkey"
+            columns: ["choice_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_choice_id_fkey"
+            columns: ["choice_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_perron_id_fkey"
+            columns: ["perron_id"]
+            isOneToOne: false
+            referencedRelation: "perrons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_captain_votes_voter_id_fkey"
+            columns: ["voter_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      perron_day_votes: {
+        Row: {
+          day: string
+          perron_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          perron_id: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          perron_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_day_votes_perron_id_day_fkey"
+            columns: ["perron_id", "day"]
+            isOneToOne: false
+            referencedRelation: "perron_days"
+            referencedColumns: ["perron_id", "day"]
+          },
+          {
+            foreignKeyName: "perron_day_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_day_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_day_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_day_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_day_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      perron_days: {
+        Row: {
+          day: string
+          perron_id: string
+          proposed_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          perron_id: string
+          proposed_by?: string | null
+        }
+        Update: {
+          day?: string
+          perron_id?: string
+          proposed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_days_perron_id_fkey"
+            columns: ["perron_id"]
+            isOneToOne: false
+            referencedRelation: "perrons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_days_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_days_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_days_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_days_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_days_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      perron_members: {
+        Row: {
+          captain_ok: boolean
+          joined_at: string
+          pace: string | null
+          perron_id: string
+          seats: number
+          status: string
+          updated_at: string
+          user_id: string
+          wants: string | null
+          with_dog: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          captain_ok?: boolean
+          joined_at?: string
+          pace?: string | null
+          perron_id: string
+          seats?: number
+          status?: string
+          updated_at?: string
+          user_id: string
+          wants?: string | null
+          with_dog?: boolean
+        }
+        Update: {
+          captain_ok?: boolean
+          joined_at?: string
+          pace?: string | null
+          perron_id?: string
+          seats?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+          wants?: string | null
+          with_dog?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_members_perron_id_fkey"
+            columns: ["perron_id"]
+            isOneToOne: false
+            referencedRelation: "perrons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      perron_request_votes: {
+        Row: {
+          created_at: string
+          request_id: string
+          user_id: string
+          welcome: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          request_id: string
+          user_id: string
+          welcome: boolean
+        }
+        Update: {
+          created_at?: string
+          request_id?: string
+          user_id?: string
+          welcome?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_request_votes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "perron_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_request_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_request_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_request_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_request_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_request_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      perron_requests: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          id: string
+          message: string
+          perron_id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          message?: string
+          perron_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          message?: string
+          perron_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_requests_perron_id_fkey"
+            columns: ["perron_id"]
+            isOneToOne: false
+            referencedRelation: "perrons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      perrons: {
+        Row: {
+          activity: string
+          activity_note: string | null
+          alone_since: string | null
+          capacity: number
+          captain_id: string | null
+          captain_open_at: string | null
+          captain_since: string | null
+          category: string
+          closed_at: string | null
+          closing_last_at: string | null
+          closing_notice_at: string | null
+          created_at: string
+          hidden_at: string | null
+          id: string
+          latitude: number | null
+          longitude: number | null
+          month: string
+          offered_at: string | null
+          offered_id: string | null
+          opened_at: string | null
+          origin: string
+          outing_id: string | null
+          place_label: string
+          postponed: number
+          reminded_at: string | null
+          scope: string
+          slug: string
+          status: string
+          updated_at: string
+          perron_title: string | null
+        }
+        ComputedFields: "perron_title"
+        Insert: {
+          activity: string
+          activity_note?: string | null
+          alone_since?: string | null
+          capacity?: number
+          captain_id?: string | null
+          captain_open_at?: string | null
+          captain_since?: string | null
+          category: string
+          closed_at?: string | null
+          closing_last_at?: string | null
+          closing_notice_at?: string | null
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          month: string
+          offered_at?: string | null
+          offered_id?: string | null
+          opened_at?: string | null
+          origin?: string
+          outing_id?: string | null
+          place_label: string
+          postponed?: number
+          reminded_at?: string | null
+          scope?: string
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          activity?: string
+          activity_note?: string | null
+          alone_since?: string | null
+          capacity?: number
+          captain_id?: string | null
+          captain_open_at?: string | null
+          captain_since?: string | null
+          category?: string
+          closed_at?: string | null
+          closing_last_at?: string | null
+          closing_notice_at?: string | null
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          month?: string
+          offered_at?: string | null
+          offered_id?: string | null
+          opened_at?: string | null
+          origin?: string
+          outing_id?: string | null
+          place_label?: string
+          postponed?: number
+          reminded_at?: string | null
+          scope?: string
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perrons_captain_id_fkey"
+            columns: ["captain_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perrons_captain_id_fkey"
+            columns: ["captain_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perrons_captain_id_fkey"
+            columns: ["captain_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perrons_captain_id_fkey"
+            columns: ["captain_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perrons_captain_id_fkey"
+            columns: ["captain_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "perrons_offered_id_fkey"
+            columns: ["offered_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perrons_offered_id_fkey"
+            columns: ["offered_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perrons_offered_id_fkey"
+            columns: ["offered_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perrons_offered_id_fkey"
+            columns: ["offered_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perrons_offered_id_fkey"
+            columns: ["offered_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+          {
+            foreignKeyName: "perrons_outing_id_fkey"
+            columns: ["outing_id"]
+            isOneToOne: false
+            referencedRelation: "outings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perrons_outing_id_fkey"
+            columns: ["outing_id"]
+            isOneToOne: false
+            referencedRelation: "public_outings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pets: {
         Row: {
           activity_level: Database["public"]["Enums"]["activity_level"] | null
@@ -13881,6 +14507,25 @@ export type Database = {
           },
         ]
       }
+      public_perrons: {
+        Row: {
+          activity: string | null
+          category: string | null
+          id: string | null
+          month: string | null
+          outing_slug: string | null
+          people: number | null
+          place_label: string | null
+          places_left: number | null
+          scope: string | null
+          slug: string | null
+          starts_at: string | null
+          status: string | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       public_pets: {
         Row: {
           activity_level: Database["public"]["Enums"]["activity_level"] | null
@@ -16731,6 +17376,20 @@ export type Database = {
           version: string
         }[]
       }
+      my_perrons: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          captain: boolean
+          id: string
+          month: string
+          needs_me: boolean
+          people: number
+          slug: string
+          status: string
+          title: string
+          waiting_requests: number
+        }[]
+      }
       my_referrals: { Args: Record<PropertyKey, never>; Returns: Json }
       normalize_analytics_source: { Args: { raw: string }; Returns: string }
       normalize_city_name: { Args: { txt: string }; Returns: string }
@@ -16844,6 +17503,147 @@ export type Database = {
       peek_mission_action_token: { Args: { p_token: string }; Returns: Json }
       peek_mission_choose_token: { Args: { p_token: string }; Returns: Json }
       peek_mission_meetup_token: { Args: { p_token: string }; Returns: Json }
+      perron_accept: {
+        Args: { p_now: string; p_request: string }
+        Returns: boolean
+      }
+      perron_activity_label: {
+        Args: { p_activity: string; p_note: string }
+        Returns: string
+      }
+      perron_answer: {
+        Args: { p_request: string; p_welcome: boolean }
+        Returns: Json
+      }
+      perron_blocked: {
+        Args: { p_perron: string; p_user: string }
+        Returns: boolean
+      }
+      perron_captain: {
+        Args: { p_perron: string; p_take: boolean }
+        Returns: Json
+      }
+      perron_child_care: { Args: { p_text: string }; Returns: boolean }
+      perron_choose_days: {
+        Args: { p_days: string[]; p_perron: string }
+        Returns: Json
+      }
+      perron_closes_on: { Args: { p_month: string }; Returns: string }
+      perron_detail: { Args: { p_slug: string }; Returns: Json }
+      perron_elect: {
+        Args: { p_now: string; p_perron: string }
+        Returns: string
+      }
+      perron_fill_days: {
+        Args: { p_perron: string; p_today: string }
+        Returns: undefined
+      }
+      perron_fix: {
+        Args: {
+          p_day: string
+          p_latitude?: number
+          p_longitude?: number
+          p_perron: string
+          p_place_label: string
+          p_time: string
+        }
+        Returns: Json
+      }
+      perron_in: {
+        Args: { p_perron: string; p_user: string }
+        Returns: boolean
+      }
+      perron_leave: { Args: { p_perron: string }; Returns: Json }
+      perron_month_label: { Args: { p_month: string }; Returns: string }
+      perron_notify: {
+        Args: {
+          p_body: string
+          p_except?: string
+          p_only?: string
+          p_perron: string
+          p_title: string
+          p_type: string
+        }
+        Returns: number
+      }
+      perron_open: {
+        Args: { p_now: string; p_perron: string }
+        Returns: undefined
+      }
+      perron_place: {
+        Args: { p_label: string; p_scope: string }
+        Returns: string
+      }
+      perron_postpone: { Args: { p_perron: string }; Returns: Json }
+      perron_relay: {
+        Args: { p_perron: string; p_user: string }
+        Returns: Json
+      }
+      perron_request: {
+        Args: { p_message?: string; p_perron: string }
+        Returns: Json
+      }
+      perron_say_how: {
+        Args: {
+          p_pace?: string
+          p_perron: string
+          p_seats?: number
+          p_wants?: string
+          p_with_dog?: boolean
+        }
+        Returns: Json
+      }
+      perron_say_yes: {
+        Args: {
+          p_activity: string
+          p_capacity?: number
+          p_category: string
+          p_destination?: string
+          p_month: string
+          p_note?: string
+          p_public?: boolean
+        }
+        Returns: Json
+      }
+      perron_seats: { Args: { p_perron: string }; Returns: number }
+      perron_sorry: {
+        Args: { p_perron: string; p_stay?: boolean }
+        Returns: Json
+      }
+      perron_title: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["perrons"]["Row"],
+            Database["public"]["Tables"]["perrons"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      perron_try_elect: { Args: { p_perron: string }; Returns: undefined }
+      perron_vote_captain: {
+        Args: { p_choice?: string; p_me_ok?: boolean; p_perron: string }
+        Returns: Json
+      }
+      perrons_open_to: { Args: { p_user: string }; Returns: boolean }
+      perrons_public: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activity: string
+          category: string
+          id: string
+          month: string
+          outing_slug: string
+          people: number
+          place_label: string
+          places_left: number
+          scope: string
+          slug: string
+          starts_at: string
+          status: string
+          title: string
+        }[]
+      }
+      perrons_tick: { Args: { p_now?: string }; Returns: Json }
       post_sit_event: {
         Args: { p_conversation_id: string; p_event: string }
         Returns: string
