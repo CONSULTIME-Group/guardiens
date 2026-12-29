@@ -97,6 +97,12 @@ describe("OBS1 · la page", () => {
 });
 
 describe("OBS1 · les chiffres", () => {
+  it("ne cite que des études de 2022 ou plus récentes", () => {
+    for (const s of Object.values(STUDIES).flat()) {
+      expect(Number(s.authors.match(/\b(19|20)\d{2}\b/)?.[0]), s.authors).toBeGreaterThanOrEqual(2022);
+    }
+  });
+
   it("dit que le site est récent et parle d'inscrits, sans compter les annonces ni sortir du sujet", () => {
     const { container } = show();
     const text = flat(container.textContent);

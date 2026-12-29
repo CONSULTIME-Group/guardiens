@@ -73,6 +73,10 @@ export const GUARDIENS = {
     daysBefore: 31,
     medianNights: 11,
     firstApplicationHours: 22,
+    /** Annonces parues plus de 60 jours avant le départ. */
+    early: 27,
+    /** Animaux à garder, sur les annonces dont le logement a au moins un animal décrit. */
+    animals: { total: 107, dogs: 36, cats: 35, both: 34, several: 68 },
     durations: [
       ["3 nuits ou moins", 18],
       ["4 à 7 nuits", 21],
@@ -111,33 +115,28 @@ export const STUDIES: Record<"hospital" | "dogsAlone" | "catsAlone" | "boarding"
       url: "https://doi.org/10.1016/j.jveb.2025.11.005",
     },
     {
-      finding: "Dès deux heures d'absence, les chiens accueillent leur humain avec plus d'intensité qu'après une demi-heure.",
-      authors: "Rehn et Keeling, 2011, Suède, 12 chiens",
-      url: "https://doi.org/10.1016/j.applanim.2010.11.015",
+      finding: "À six mois, 47 % des chiots montrent au moins un signe lié à la séparation. L'étude n'a pas trouvé de lien avec la durée passée seul.",
+      authors: "Dale et collègues, 2024, Royaume-Uni et Irlande, 145 chiots",
+      url: "https://doi.org/10.1017/awf.2024.56",
     },
   ],
   catsAlone: [
     {
-      finding: "Environ 13 % des chats présentaient au moins un signe de mal-être lié à la séparation.",
-      authors: "De Souza Machado et collègues, 2020, Brésil, 223 chats",
-      url: "https://doi.org/10.1371/journal.pone.0230999",
-    },
-    {
-      finding: "Après quatre heures seuls, les chats ronronnent et s'étirent davantage au retour de leur humain qu'après trente minutes.",
-      authors: "Eriksson et collègues, 2017, Suède, 14 chats",
-      url: "https://doi.org/10.1371/journal.pone.0185599",
+      finding: "15 % des chats restent seuls plus de huit heures par jour. Leurs propriétaires ne signalent pas davantage de troubles du comportement.",
+      authors: "Hirsch et collègues, 2022, Suède, 3 253 propriétaires de chats",
+      url: "https://doi.org/10.3390/ani12192664",
     },
   ],
   boarding: [
     {
-      finding: "Sur deux semaines en pension, environ deux chats sur trois s'adaptent bien. Pour 4 %, le stress reste élevé.",
-      authors: "Kessler et Turner, 1997, Suisse, 140 chats",
-      url: "https://doi.org/10.1017/S0962728600019837",
+      finding: "Des chiens de refuge accueillis une semaine dans un foyer : l'hormone du stress baisse et ils se reposent davantage.",
+      authors: "Gunter et collègues, 2026, États-Unis, 84 chiens de refuge",
+      url: "https://doi.org/10.7717/peerj.20608",
     },
     {
-      finding: "L'hormone du stress est plus élevée en pension qu'à la maison chez les chiens. Les auteurs y voient une stimulation, qui peut aussi être de l'excitation.",
-      authors: "Part et collègues, 2014, Irlande du Nord, 29 chiens",
-      url: "https://doi.org/10.1016/j.physbeh.2014.05.018",
+      finding: "À l'arrivée dans un refuge, le stress visible des chats diminue au fil des cinq premiers jours.",
+      authors: "Yaw et collègues, 2025, États-Unis, 101 chats de refuge",
+      url: "https://doi.org/10.1016/j.isci.2025.112709",
     },
   ],
 };
@@ -212,7 +211,7 @@ export const QUESTIONS = {
   },
   home: {
     q: "Vaut-il mieux faire garder son animal chez lui ?",
-    a: "Cela dépend de son caractère. En pension, environ deux chats sur trois s'adaptent bien et un sur trois vit un séjour plus stressant. À la maison, l'animal garde ses odeurs, ses cachettes et son rythme.",
+    a: "Cela dépend de son caractère. À la maison, l'animal garde ses odeurs, ses cachettes et son rythme. Chez des chiens de refuge, une semaine dans un foyer suffit à faire baisser l'hormone du stress.",
   },
   cost: {
     q: "Combien coûte une garde pendant mon absence ?",
@@ -220,7 +219,7 @@ export const QUESTIONS = {
   },
   course: {
     q: "Comment se passe une garde en France ?",
-    a: `Les propriétaires publient leur annonce ${GUARDIENS.sits.daysBefore} jours avant le départ, et la moitié des gardes durent ${GUARDIENS.sits.medianNights} nuits ou plus.`,
+    a: `Les propriétaires publient leur annonce ${GUARDIENS.sits.daysBefore} jours avant le départ, et la moitié des gardes durent ${GUARDIENS.sits.medianNights} nuits ou plus. Près d'une annonce sur quatre paraît plus de deux mois avant.`,
   },
 } as const;
 
@@ -232,6 +231,13 @@ export const ALONE_ROWS = ([
 ] as const).map(([label, key]) => ({ label, cats: percent(cats[key], cats.total), dogs: percent(dogs[key], dogs.total) }));
 
 export const DURATION_ROWS = GUARDIENS.sits.durations.map(([label, n]) => ({ label, value: percent(n, GUARDIENS.sits.total) }));
+
+const { animals } = GUARDIENS.sits;
+export const ANIMAL_ROWS = [
+  { label: "Chien, sans chat", value: percent(animals.dogs, animals.total) },
+  { label: "Chat, sans chien", value: percent(animals.cats, animals.total) },
+  { label: "Chien et chat", value: percent(animals.both, animals.total) },
+];
 
 /** Tableau à télécharger : thème, indicateur, valeur, source, adresse. */
 export function observatoireRows(): string[][] {
@@ -256,6 +262,9 @@ export function observatoireRows(): string[][] {
     ["Prix médian", "Visite à domicile", `${PRICES.visit} €`, ...src(SOURCES.prix)],
     ["Gardes", "Publication avant le départ (médiane)", `${sits.daysBefore} jours`, g(`${sits.total} annonces`), OBS_URL],
     ["Gardes", "Durée médiane", `${sits.medianNights} nuits`, g(`${sits.total} annonces`), OBS_URL],
+    ["Gardes", "Publiées plus de deux mois avant le départ", `${percent(sits.early, sits.total)} %`, g(`${sits.total} annonces`), OBS_URL],
+    ...ANIMAL_ROWS.map((r) => ["Animaux à garder", r.label, `${r.value} %`, g(`${animals.total} annonces avec animaux`), OBS_URL]),
+    ["Animaux à garder", "Au moins deux animaux", `${percent(animals.several, animals.total)} %`, g(`${animals.total} annonces avec animaux`), OBS_URL],
     ["Communauté", "Nouveaux inscrits par semaine, en moyenne depuis l'ouverture", String(signups.perWeek), g("site ouvert le 13 mai 2026"), OBS_URL],
     ...DURATION_ROWS.map((r) => ["Durée des gardes", r.label, `${r.value} %`, g(`${sits.total} annonces`), OBS_URL]),
     ...LANDMARKS.map((l) => [`Repères nationaux, ${l.group.toLowerCase()}`, l.topic, l.value, ...src(l.source)]),

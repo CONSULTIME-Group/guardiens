@@ -23,6 +23,11 @@ Prix médian;Nuit en pension, chat;15 €;Saba.pet, annuaire de pensions, tarifs
 Prix médian;Visite à domicile;17 €;Saba.pet, annuaire de pensions, tarifs publics relevés en 2026;https://www.saba.pet/blog/combien-coute-pension-chien-france
 Gardes;Publication avant le départ (médiane);31 jours;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
 Gardes;Durée médiane;11 nuits;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
+Gardes;Publiées plus de deux mois avant le départ;24 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
+Animaux à garder;Chien, sans chat;34 %;Données Guardiens au 29 décembre 2026, 107 annonces avec animaux;https://guardiens.fr/observatoire-garde-animaux
+Animaux à garder;Chat, sans chien;33 %;Données Guardiens au 29 décembre 2026, 107 annonces avec animaux;https://guardiens.fr/observatoire-garde-animaux
+Animaux à garder;Chien et chat;32 %;Données Guardiens au 29 décembre 2026, 107 annonces avec animaux;https://guardiens.fr/observatoire-garde-animaux
+Animaux à garder;Au moins deux animaux;64 %;Données Guardiens au 29 décembre 2026, 107 annonces avec animaux;https://guardiens.fr/observatoire-garde-animaux
 Communauté;Nouveaux inscrits par semaine, en moyenne depuis l'ouverture;51;Données Guardiens au 29 décembre 2026, site ouvert le 13 mai 2026;https://guardiens.fr/observatoire-garde-animaux
 Durée des gardes;3 nuits ou moins;16 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
 Durée des gardes;4 à 7 nuits;18 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
@@ -45,8 +50,7 @@ Repères nationaux, la maison vide;Cambriolages de logements;211 600, soit 5,6 p
 Repères nationaux, la maison vide;Dégâts des eaux;1 263 € en moyenne par sinistre;France Assureurs, 2025;https://www.lelynx.fr/breves/degat-des-eaux-19-secondes-france-2025/
 Études scientifiques;À l'hôpital, 38 % des patients propriétaires d'un animal disent que sa garde a pesé sur une décision médicale.;;Polick et collègues, 2026, États-Unis, 352 patients (prépublication);https://www.medrxiv.org/content/10.64898/2026.01.16.26344223v1.full
 Études scientifiques;Environ 9 % des chiens montrent des signes modérés à sérieux liés à la séparation.;;Serpell et Powell, 2025, États-Unis, 43 517 chiens;https://doi.org/10.1016/j.jveb.2025.11.005
-Études scientifiques;Dès deux heures d'absence, les chiens accueillent leur humain avec plus d'intensité qu'après une demi-heure.;;Rehn et Keeling, 2011, Suède, 12 chiens;https://doi.org/10.1016/j.applanim.2010.11.015
-Études scientifiques;Environ 13 % des chats présentaient au moins un signe de mal-être lié à la séparation.;;De Souza Machado et collègues, 2020, Brésil, 223 chats;https://doi.org/10.1371/journal.pone.0230999
-Études scientifiques;Après quatre heures seuls, les chats ronronnent et s'étirent davantage au retour de leur humain qu'après trente minutes.;;Eriksson et collègues, 2017, Suède, 14 chats;https://doi.org/10.1371/journal.pone.0185599
-Études scientifiques;Sur deux semaines en pension, environ deux chats sur trois s'adaptent bien. Pour 4 %, le stress reste élevé.;;Kessler et Turner, 1997, Suisse, 140 chats;https://doi.org/10.1017/S0962728600019837
-Études scientifiques;L'hormone du stress est plus élevée en pension qu'à la maison chez les chiens. Les auteurs y voient une stimulation, qui peut aussi être de l'excitation.;;Part et collègues, 2014, Irlande du Nord, 29 chiens;https://doi.org/10.1016/j.physbeh.2014.05.018
+Études scientifiques;À six mois, 47 % des chiots montrent au moins un signe lié à la séparation. L'étude n'a pas trouvé de lien avec la durée passée seul.;;Dale et collègues, 2024, Royaume-Uni et Irlande, 145 chiots;https://doi.org/10.1017/awf.2024.56
+Études scientifiques;15 % des chats restent seuls plus de huit heures par jour. Leurs propriétaires ne signalent pas davantage de troubles du comportement.;;Hirsch et collègues, 2022, Suède, 3 253 propriétaires de chats;https://doi.org/10.3390/ani12192664
+Études scientifiques;Des chiens de refuge accueillis une semaine dans un foyer : l'hormone du stress baisse et ils se reposent davantage.;;Gunter et collègues, 2026, États-Unis, 84 chiens de refuge;https://doi.org/10.7717/peerj.20608
+Études scientifiques;À l'arrivée dans un refuge, le stress visible des chats diminue au fil des cinq premiers jours.;;Yaw et collègues, 2025, États-Unis, 101 chats de refuge;https://doi.org/10.1016/j.isci.2025.112709

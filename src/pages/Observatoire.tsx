@@ -23,7 +23,7 @@ import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 import { trackCtaClick } from "@/lib/analytics";
 import { deptSlug } from "@/lib/deptLookup";
 import {
-  absenceCost, ALONE_ROWS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
+  absenceCost, ALONE_ROWS, ANIMAL_ROWS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
   OBS_CITATION, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE, observatoireJsonLd, pct, percent, QUESTIONS, SOURCES, STUDIES,
   WHO_KEEPS, type ObsSource, type Study,
 } from "@/lib/observatoire";
@@ -361,6 +361,8 @@ const Observatoire = () => {
             <div>
               <h3 className={H3}>Combien de temps dure une garde</h3>
               <Bars rows={DURATION_ROWS} wide />
+              <h3 className={`mt-10 ${H3}`}>Quels animaux attendent le gardien</h3>
+              <Bars rows={ANIMAL_ROWS} wide />
             </div>
           </div>
           <p className={`mt-6 ${NOTE}`}>
@@ -433,7 +435,7 @@ const Observatoire = () => {
             <section data-testid="obs-methode">
               <PhoneFold title="D'où viennent ces chiffres">
                 <p className="md:mt-3.5">
-                  Les chiffres nationaux sont les plus récents que nous ayons trouvés, avec leur source et leur année. Les études scientifiques
+                  Les chiffres nationaux sont les plus récents que nous ayons trouvés, avec leur source et leur année. Les études scientifiques, de 2022 à 2026,
                   sont citées avec leur pays et leur effectif, parfois petit. Les données Guardiens viennent des annonces et des profils de nos
                   membres, depuis l'ouverture du site le 13 mai 2026 : elles décrivent une communauté jeune, qui grandit chaque semaine.
                 </p>
