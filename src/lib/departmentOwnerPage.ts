@@ -37,10 +37,17 @@ export function departmentOwnerIntro(mainCity: string | null, department: string
   return `Un gardien s'installe chez vous pendant votre absence${where}. Vos animaux gardent leurs habitudes et votre maison reste habitée. On parle aussi de house sitting ou de home sitting.`;
 }
 
-/** « 7 gardiens inscrits en Dordogne, 66 dans les départements voisins ». Null sans gardien. */
+/** Lot DEP7 : jusqu'à ce nombre, les gardiens du département et des limitrophes se lisent ensemble. */
+const FEW_SITTERS = 5;
+
+/**
+ * « 7 gardiens inscrits en Dordogne, 66 dans les départements voisins ».
+ * Peu de gardiens : « 28 gardiens inscrits dans l'Indre et les départements voisins ». Null sans gardien.
+ */
 export function departmentSittersLine(deptIn: string, own: number, neighbors: number | null): string | null {
   const near = neighbors ?? 0;
   if (own <= 0) return near > 0 ? `${near} ${near > 1 ? "gardiens inscrits" : "gardien inscrit"} dans les départements voisins` : null;
+  if (own <= FEW_SITTERS && near > 0) return `${own + near} gardiens inscrits ${deptIn} et dans les départements voisins`;
   return `${own} ${own > 1 ? "gardiens inscrits" : "gardien inscrit"} ${deptIn}${near > 0 ? `, ${near} dans les départements voisins` : ""}`;
 }
 

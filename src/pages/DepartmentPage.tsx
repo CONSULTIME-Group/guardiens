@@ -281,7 +281,7 @@ const DepartmentPage = () => {
 
  <div className="min-h-screen bg-background">
  <PageBreadcrumb items={[
- { label: "Départements" },
+ { label: "Départements", href: "/departement" },
  { label: page.department },
  ]} />
 

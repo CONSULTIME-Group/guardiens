@@ -5,12 +5,17 @@ import { homeListingPlace } from "@/lib/homeListingPlace";
 import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 
-/** Gardes ouvertes du département puis des limitrophes, les illustrées d'abord. */
-export function pickDepartmentSits(sits: RecentPublishedSit[], code: string | null, neighborCodes: string[]): RecentPublishedSit[] {
+/**
+ * Gardes ouvertes du département puis des limitrophes, les illustrées d'abord.
+ * Lot DEP7 : une garde déjà commencée n'est plus proposée. La vue publique rend
+ * le dernier jour de la tranche du début (10, 20, fin de mois) : la garde sort
+ * de la page quand cette tranche est passée.
+ */
+export function pickDepartmentSits(sits: RecentPublishedSit[], code: string | null, neighborCodes: string[], today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })): RecentPublishedSit[] {
   if (!code) return [];
   const rank = (s: RecentPublishedSit) => (s.departement_code === code ? 0 : neighborCodes.includes(s.departement_code ?? "") ? 1 : 2);
   return sits
-    .filter((s) => rank(s) < 2)
+    .filter((s) => rank(s) < 2 && !(s.start_date && s.start_date < today))
     .sort((a, b) => rank(a) - rank(b) || Number(!!b.cover_photo_url) - Number(!!a.cover_photo_url));
 }
 

@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import { useTranslation } from "@/i18n/react";
 import { slugify } from "@/lib/normalize";
+import { departmentIn } from "@/lib/departmentGrammar";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCityPageExists } from "@/hooks/useCityPageExists";
@@ -771,6 +772,14 @@ const GuideDetail = () => {
                 {t("guide_detail.see_sits", { city: guide.city })}
               </Link>
             </div>
+          )}
+          {/* Lot DEP7 : chaque guide mène à son département (les guides refondus ont déjà le lien dans leurs sources). */}
+          {!override && guide.department && hasDepartmentPage && (
+            <p className="mt-6 text-center" data-testid="guide-department-link">
+              <Link to={`/departement/${slugify(guide.department)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
+                Faire garder sa maison {departmentIn(guide.department)}
+              </Link>
+            </p>
           )}
         </div>
         </>

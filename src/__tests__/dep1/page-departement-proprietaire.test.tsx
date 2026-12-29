@@ -72,7 +72,7 @@ describe("page rendue", () => {
   it("titre, compte et deux boutons vers la publication", async () => {
     renderPage();
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Garde de maison et d'animaux en Dordogne");
-    await waitFor(() => expect(screen.getByTestId("department-proof")).toHaveTextContent("2 gardiens inscrits en Dordogne, 66 dans les départements voisins"));
+    await waitFor(() => expect(screen.getByTestId("department-proof")).toHaveTextContent("68 gardiens inscrits en Dordogne et dans les départements voisins"));
     const buttons = screen.getAllByRole("link", { name: "Faire garder ma maison" });
     expect(buttons).toHaveLength(2);
     for (const b of buttons) expect(b.getAttribute("href")).toBe(`/inscription?role=owner&redirect=${encodeURIComponent("/sits/create?via=departement")}`);
@@ -161,6 +161,9 @@ describe("règles", () => {
     expect(departmentSittersLine("en Lozère", 1, 0)).toBe("1 gardien inscrit en Lozère");
     expect(departmentSittersLine("en Lozère", 0, 9)).toBe("9 gardiens inscrits dans les départements voisins");
     expect(departmentSittersLine("en Guyane", 0, null)).toBeNull();
+    // Lot DEP7 : jusqu'à cinq, les voisins se comptent avec le département.
+    expect(departmentSittersLine("dans l'Indre", 1, 27)).toBe("28 gardiens inscrits dans l'Indre et dans les départements voisins");
+    expect(departmentSittersLine("en Dordogne", 7, 66)).toBe("7 gardiens inscrits en Dordogne, 66 dans les départements voisins");
   });
   it("un petit nombre n'est pas affiché", () => {
     const t = departmentWayTexts("en Lozère", true, 2, null);
@@ -195,6 +198,9 @@ describe("règles", () => {
     const picked = pickDepartmentSits([sit("a", "19"), sit("b", "19", "p.jpg"), sit("c", "24")] as never, "24", ["19"]);
     expect(picked.map((s) => s.id)).toEqual(["c", "b", "a"]);
     expect(pickDepartmentSits([sit("c", "24")] as never, null, [])).toEqual([]);
+    // Lot DEP7 : une garde commencée sort de la page, une garde sans date reste.
+    const at = (id: string, start_date: string | null) => ({ ...sit(id, "24"), start_date });
+    expect(pickDepartmentSits([at("passee", "2026-12-20"), at("jour", "2026-12-31"), at("libre", null)] as never, "24", [], "2026-12-31").map((s) => s.id)).toEqual(["jour", "libre"]);
   });
   it("origine mesurée et preuve cohérente", () => {
     expect(readPublishVia(new URLSearchParams("via=departement"))).toBe("departement");
