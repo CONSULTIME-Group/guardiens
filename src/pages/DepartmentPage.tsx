@@ -13,6 +13,7 @@ import NeighborDepartments from "@/components/seo/NeighborDepartments";
 import DepartmentAssociations from "@/components/associations/DepartmentAssociations";
 import DepartmentOpenSits, { hasStarted, pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
 import DepartmentPastSits from "@/components/seo/DepartmentPastSits";
+import DepartmentDiscover from "@/components/seo/DepartmentDiscover";
 import { OtherWaysList, otherWayTarget } from "@/components/city/CityOtherWays";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
@@ -349,6 +350,8 @@ const DepartmentPage = () => {
       <DepartmentOpenSits sits={openSits} deptIn={deptIn} onlyHere={openSits.slice(0, 2).every((s) => s.departement_code === deptCode)} />
 
       <DepartmentPastSits code={deptCode} neighborCodes={neighborCodes} deptIn={deptIn} />
+
+      <DepartmentDiscover slug={page.slug} deptIn={deptIn} />
 
       {(cityPages.length > 0 || guides.length > 0) && (
         <section className={SECTION} data-testid="department-places">
