@@ -21,6 +21,15 @@ export function templateMainCity(intro: string | null | undefined): string | nul
   return m && !/^plusieurs/.test(m[1]) ? m[1] : null;
 }
 
+/**
+ * Lot DEP3 : une introduction propre au territoire est longue. Ses deux
+ * premières phrases restent en haut, au-dessus du bouton, la suite descend.
+ */
+export function splitTerritoryIntro(intro: string | null | undefined): { lead: string; rest: string } {
+  const sentences = (intro ?? "").trim().split(/(?<=[.!?])\s+(?=\p{Lu})/u);
+  return { lead: sentences.slice(0, 2).join(" "), rest: sentences.slice(2).join(" ") };
+}
+
 export function departmentOwnerIntro(mainCity: string | null, department: string): string {
   const where = mainCity && mainCity !== department ? `, ${cityAt(mainCity)} comme dans les autres communes du département` : "";
   return `Un gardien s'installe chez vous pendant votre absence${where}. Vos animaux gardent leurs habitudes et votre maison reste habitée. On parle aussi de house sitting ou de home sitting.`;

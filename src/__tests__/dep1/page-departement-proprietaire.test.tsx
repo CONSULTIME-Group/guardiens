@@ -115,6 +115,21 @@ describe("page rendue", () => {
     renderPage();
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("House-sitting à Tahiti et en Polynésie française");
     expect(screen.getByText("La Polynésie compte cinq archipels.")).toBeInTheDocument();
+    expect(screen.queryByTestId("department-territory")).toBeNull();
+  });
+  it("lot DEP3 : deux phrases en haut, la suite plus bas, sans le village de Provence", async () => {
+    db.page = { slug: "polynesie-francaise", department: "Polynésie française", h1_title: "House-sitting à Tahiti et en Polynésie française", intro_text: "Phrase une : avec 279 000 habitants. Au fenua, phrase deux. Les vols font escale. Le veri existe." };
+    renderPage();
+    const hero = await screen.findByTestId("department-hero");
+    expect(hero).toHaveTextContent("Phrase une : avec 279 000 habitants. Au fenua, phrase deux.");
+    expect(hero).not.toHaveTextContent("Les vols");
+    expect(hero.querySelector('img[src*="village-frise"]')).toBeNull();
+    expect(screen.getByTestId("department-territory")).toHaveTextContent("Avant une garde en Polynésie françaiseLes vols font escale. Le veri existe.");
+  });
+  it("lot DEP3 : une page au texte modèle garde son aquarelle", async () => {
+    renderPage();
+    expect((await screen.findByTestId("department-hero")).querySelector('img[src*="village-frise"]')).not.toBeNull();
+    expect(screen.queryByTestId("department-territory")).toBeNull();
   });
 });
 
