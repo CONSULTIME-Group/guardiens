@@ -95,8 +95,8 @@ INSERT INTO public.legal_document_versions (document, version, published_on, eff
   -- Lot IDN1 : nom de la pièce comparé, aucun refus automatique, effet immédiat (migration 0259).
   ('privacy', '8', DATE '2026-12-23', DATE '2026-12-23', false),
   ('privacy', '9', DATE '2026-12-24', DATE '2026-12-24', false),
-  ('cgu', '11', DATE '2026-12-29', DATE '2027-01-28', true),
-  ('privacy', '10', DATE '2026-12-29', DATE '2027-01-28', false)
+  ('cgu', '11', DATE '2026-12-29', DATE '2026-12-29', true),
+  ('privacy', '10', DATE '2026-12-29', DATE '2026-12-29', false)
 ON CONFLICT (document, version) DO UPDATE
   SET published_on = EXCLUDED.published_on,
       effective_on = EXCLUDED.effective_on,
