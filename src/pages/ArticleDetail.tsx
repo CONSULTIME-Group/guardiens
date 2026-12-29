@@ -21,7 +21,9 @@ import { logSeoSnapshot } from "@/lib/seoDebugLog";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { ownerGuideFreeLine } from "@/lib/articleFreeLine";
-import ArticleRenderer, { resolveImagePath, GUIDE_ARTICLE_SLUGS, OWNER_GUIDE_ARTICLE_SLUGS, CHOOSING_OWNER_ARTICLE_SLUG, CHRISTMAS_OWNER_ARTICLE_SLUG, WEEKEND_OWNER_ARTICLE_SLUG, WINTER_OWNER_ARTICLE_SLUG, PLANTS_OWNER_ARTICLE_SLUG, SECURITY_OWNER_ARTICLE_SLUG, RECIPROCAL_OWNER_ARTICLE_SLUG, DOG_OWNER_ARTICLE_SLUG, TRUST_OWNER_ARTICLE_SLUG, AGREEMENT_OWNER_ARTICLE_SLUG, PREPARATION_ONLY_OWNER_ARTICLE_SLUGS, WELCOME_OWNER_ARTICLE_SLUG, DEPARTURE_OWNER_ARTICLE_SLUG, AT_HOME_OWNER_ARTICLE_SLUG, WELFARE_OWNER_ARTICLE_SLUG, ENTRUST_HOME_OWNER_ARTICLE_SLUG, ABSENCE_SITUATIONS_OWNER_ARTICLE_SLUG, LYON_HOLIDAY_DOG_OWNER_ARTICLE_SLUG, LYON_CAT_OWNER_ARTICLE_SLUG, CROIX_ROUSSE_OWNER_ARTICLE_SLUG, PRESQUILE_CAT_OWNER_ARTICLE_SLUG, LYON_HUB_OWNER_ARTICLE_SLUG, WEST_LYON_OWNER_ARTICLE_SLUG, FRANCE_PRACTICAL_OWNER_ARTICLE_SLUG, SUMMER_OWNER_ARTICLE_SLUG, SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG, HAUTE_SAVOIE_STAY_OWNER_ARTICLE_SLUG, AIX_HOME_OWNER_ARTICLE_SLUG, FARM_HOME_OWNER_ARTICLE_SLUG, GRENOBLE_STAY_OWNER_ARTICLE_SLUG, SAINT_ETIENNE_OWNER_ARTICLE_SLUG, VALENCE_OWNER_ARTICLE_SLUG, VENISSIEUX_OWNER_ARTICLE_SLUG, VILLEURBANNE_OWNER_ARTICLE_SLUG, VILLES_CHIEN_OWNER_ARTICLE_SLUG, ANNECY_WALKS_OWNER_ARTICLE_SLUG, GRENOBLE_WALKS_OWNER_ARTICLE_SLUG, BENGAL_OWNER_ARTICLE_SLUG, BERGER_ALLEMAND_OWNER_ARTICLE_SLUG, BERGER_AUSTRALIEN_OWNER_ARTICLE_SLUG, BORDER_COLLIE_OWNER_ARTICLE_SLUG, BOULEDOGUE_FRANCAIS_OWNER_ARTICLE_SLUG, CAVALIER_OWNER_ARTICLE_SLUG, GOLDEN_OWNER_ARTICLE_SLUG, LABRADOR_OWNER_ARTICLE_SLUG, MAINE_COON_OWNER_ARTICLE_SLUG, MALINOIS_OWNER_ARTICLE_SLUG, PERSAN_OWNER_ARTICLE_SLUG, SIAMOIS_OWNER_ARTICLE_SLUG, LEGAL_HOME_OWNER_ARTICLE_SLUG, LYON_WALKS_OWNER_ARTICLE_SLUG, REACTIVE_DOG_OWNER_ARTICLE_SLUG, HAUTE_SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG, CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG } from "@/components/articles/ArticleRenderer";
+import ArticleRenderer, { isOwnerEndArticle, resolveImagePath, GUIDE_ARTICLE_SLUGS, OWNER_GUIDE_ARTICLE_SLUGS, CHOOSING_OWNER_ARTICLE_SLUG, CHRISTMAS_OWNER_ARTICLE_SLUG, WEEKEND_OWNER_ARTICLE_SLUG, WINTER_OWNER_ARTICLE_SLUG, PLANTS_OWNER_ARTICLE_SLUG, SECURITY_OWNER_ARTICLE_SLUG, RECIPROCAL_OWNER_ARTICLE_SLUG, DOG_OWNER_ARTICLE_SLUG, TRUST_OWNER_ARTICLE_SLUG, AGREEMENT_OWNER_ARTICLE_SLUG, PREPARATION_ONLY_OWNER_ARTICLE_SLUGS, WELCOME_OWNER_ARTICLE_SLUG, DEPARTURE_OWNER_ARTICLE_SLUG, AT_HOME_OWNER_ARTICLE_SLUG, WELFARE_OWNER_ARTICLE_SLUG, ENTRUST_HOME_OWNER_ARTICLE_SLUG, ABSENCE_SITUATIONS_OWNER_ARTICLE_SLUG, LYON_HOLIDAY_DOG_OWNER_ARTICLE_SLUG, LYON_CAT_OWNER_ARTICLE_SLUG, CROIX_ROUSSE_OWNER_ARTICLE_SLUG, PRESQUILE_CAT_OWNER_ARTICLE_SLUG, LYON_HUB_OWNER_ARTICLE_SLUG, WEST_LYON_OWNER_ARTICLE_SLUG, FRANCE_PRACTICAL_OWNER_ARTICLE_SLUG, SUMMER_OWNER_ARTICLE_SLUG, SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG, HAUTE_SAVOIE_STAY_OWNER_ARTICLE_SLUG, AIX_HOME_OWNER_ARTICLE_SLUG, FARM_HOME_OWNER_ARTICLE_SLUG, GRENOBLE_STAY_OWNER_ARTICLE_SLUG, SAINT_ETIENNE_OWNER_ARTICLE_SLUG, VALENCE_OWNER_ARTICLE_SLUG, VENISSIEUX_OWNER_ARTICLE_SLUG, VILLEURBANNE_OWNER_ARTICLE_SLUG, VILLES_CHIEN_OWNER_ARTICLE_SLUG, ANNECY_WALKS_OWNER_ARTICLE_SLUG, GRENOBLE_WALKS_OWNER_ARTICLE_SLUG, BENGAL_OWNER_ARTICLE_SLUG, BERGER_ALLEMAND_OWNER_ARTICLE_SLUG, BERGER_AUSTRALIEN_OWNER_ARTICLE_SLUG, BORDER_COLLIE_OWNER_ARTICLE_SLUG, BOULEDOGUE_FRANCAIS_OWNER_ARTICLE_SLUG, CAVALIER_OWNER_ARTICLE_SLUG, GOLDEN_OWNER_ARTICLE_SLUG, LABRADOR_OWNER_ARTICLE_SLUG, MAINE_COON_OWNER_ARTICLE_SLUG, MALINOIS_OWNER_ARTICLE_SLUG, PERSAN_OWNER_ARTICLE_SLUG, SIAMOIS_OWNER_ARTICLE_SLUG, LEGAL_HOME_OWNER_ARTICLE_SLUG, LYON_WALKS_OWNER_ARTICLE_SLUG, REACTIVE_DOG_OWNER_ARTICLE_SLUG, HAUTE_SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG, CLERMONT_ANIMALS_OWNER_ARTICLE_SLUG } from "@/components/articles/ArticleRenderer";
+import ArticleDepartmentBlock from "@/components/articles/ArticleDepartmentBlock";
+import { articleDepartmentMode } from "@/lib/articleDepartment";
 import HouseSittingDiagnostic from "@/components/articles/HouseSittingDiagnostic";
 import ArticleAuthorBio from "@/components/articles/ArticleAuthorBio";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
@@ -555,6 +557,9 @@ export default function ArticleDetail() {
  // Articles guides refondus : résumé avant l'image, une seule ligne auteur et
  // date, image contenue, un seul bloc de ressources en fin d'article.
  const isGuide = GUIDE_ARTICLE_SLUGS.has(article.slug);
+ const departmentMode = articleDepartmentMode(article.slug, isOwnerEndArticle(article.slug));
+ // La page ville est déjà proposée dans le bloc département d'un article local.
+ const cityLinkSlug = departmentMode?.kind === "local" ? null : cityPageSlug;
  // Normalize internal_links: support both { text, url } and legacy { anchor, slug } formats
  const rawLinks = (article.internal_links as any[] | null) || [];
  const internalLinks = rawLinks.map((link: any) => ({
@@ -776,7 +781,8 @@ export default function ArticleDetail() {
     <ArticleCoverFallback title={article.title} className="aspect-[16/9] rounded-xl mb-8" />
   )}
 
- <ArticleRenderer content={article.content} userRole={isAuthenticated ? user?.role : undefined} slug={article.slug} placeholderValues={contentStats} />
+ <ArticleRenderer content={article.content} userRole={isAuthenticated ? user?.role : undefined} slug={article.slug} placeholderValues={contentStats} withoutEndCta={!!departmentMode} />
+ {departmentMode && <ArticleDepartmentBlock mode={departmentMode} articleSlug={article.slug} citySlug={cityPageSlug} isMember={isAuthenticated} />}
  {article.slug === FOUNDERS_LETTER_SLUG && <FoundersLetterActions />}
 
  {/* Bloc « À propos de l'auteur », affiché si l'auteur est identifié (Jérémie / Elisa) */}
@@ -809,17 +815,17 @@ export default function ArticleDetail() {
  <ArticleBreedFiches slug={article.slug} />
 
  {/* Cross-links to city pages */}
- {(cityGuideSlug || cityPageSlug) && (
+ {(cityGuideSlug || cityLinkSlug) && (
  <div className="mt-8 p-4 rounded-lg bg-muted/50 border border-border space-y-2">
  <p className="text-sm font-medium text-foreground">En savoir plus sur {article.city} :</p>
  <div className="flex flex-wrap gap-3">
- {cityPageSlug && (
+ {cityLinkSlug && (
  <Link
- to={`/house-sitting/${cityPageSlug}`}
+ to={`/house-sitting/${cityLinkSlug}`}
  className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
  >
  <Building2 className="h-3.5 w-3.5" />
- Pet sitting à {article.city}
+ Garde de maison et d'animaux à {article.city}
  </Link>
  )}
  {cityGuideSlug && (
