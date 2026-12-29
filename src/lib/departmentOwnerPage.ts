@@ -26,7 +26,8 @@ export function templateMainCity(intro: string | null | undefined): string | nul
  * premières phrases restent en haut, au-dessus du bouton, la suite descend.
  */
 export function splitTerritoryIntro(intro: string | null | undefined): { lead: string; rest: string } {
-  const sentences = (intro ?? "").trim().split(/(?<=[.!?])\s+(?=\p{Lu})/u);
+  // Sans assertion arrière : les anciens iPhone ne la lisent pas (REC1).
+  const sentences = (intro ?? "").trim().replace(/([.!?])\s+(?=[A-ZÀ-ÖØ-Þ])/g, "$1\n").split("\n");
   return { lead: sentences.slice(0, 2).join(" "), rest: sentences.slice(2).join(" ") };
 }
 
