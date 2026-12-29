@@ -97,6 +97,15 @@ describe("OBS1 · la page", () => {
 });
 
 describe("OBS1 · les chiffres", () => {
+  it("dit que le site est récent et parle d'inscrits, sans compter les annonces ni sortir du sujet", () => {
+    const { container } = show();
+    const text = flat(container.textContent);
+    expect(text).toContain("site récent, ouvert le 13 mai 2026");
+    expect(text).toContain("nouveaux inscrits par semaine");
+    expect(GUARDIENS.signups.perWeek).toBe(Math.round(GUARDIENS.signups.total / 32.86));
+    expect(text).not.toMatch(/114 annonces|302 candidatures|badge|écusson|abonnement|modèle économique|campagne/i);
+  });
+
   it("les parts se calculent sur leur effectif", () => {
     expect(GUARDIENS.sits.durations.reduce((n, [, v]) => n + v, 0)).toBe(GUARDIENS.sits.total);
     expect(DURATION_ROWS.reduce((n, r) => n + r.value, 0)).toBe(100);

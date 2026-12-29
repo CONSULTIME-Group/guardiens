@@ -23,7 +23,7 @@ import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 import { trackCtaClick } from "@/lib/analytics";
 import { deptSlug } from "@/lib/deptLookup";
 import {
-  absenceCost, ALONE_ROWS, applicationsPerSit, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
+  absenceCost, ALONE_ROWS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
   OBS_CITATION, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE, observatoireJsonLd, pct, percent, QUESTIONS, SOURCES, STUDIES,
   WHO_KEEPS, type ObsSource, type Study,
 } from "@/lib/observatoire";
@@ -355,8 +355,8 @@ const Observatoire = () => {
           <div className={`mt-9 ${TWO}`}>
             <div className="space-y-5">
               <Figure value={`${data.daysBefore} jours`}>avant le départ : c'est le moment où les propriétaires publient leur annonce.</Figure>
-              <Figure value={String(data.applications)}>candidatures reçues, soit {applicationsPerSit()} par annonce en moyenne.</Figure>
               <Figure value={`${data.firstApplicationHours} heures`}>pour recevoir la première candidature, en délai médian.</Figure>
+              <Figure value={String(GUARDIENS.signups.perWeek)}>nouveaux inscrits par semaine, en moyenne depuis l'ouverture du site.</Figure>
             </div>
             <div>
               <h3 className={H3}>Combien de temps dure une garde</h3>
@@ -364,8 +364,8 @@ const Observatoire = () => {
             </div>
           </div>
           <p className={`mt-6 ${NOTE}`}>
-            Données Guardiens : {data.total} annonces publiées du 13 mai au {EDITION_LABEL}, durées et délais médians. Le délai de la première
-            candidature porte sur les annonces qui en ont reçu une.
+            Guardiens est un site récent, ouvert le 13 mai 2026. Données relevées jusqu'au {EDITION_LABEL}, durées et délais médians. Le délai
+            de la première candidature porte sur les annonces qui en ont reçu une. Ces chiffres se précisent à chaque édition.
           </p>
         </section>
 
@@ -435,7 +435,7 @@ const Observatoire = () => {
                 <p className="md:mt-3.5">
                   Les chiffres nationaux sont les plus récents que nous ayons trouvés, avec leur source et leur année. Les études scientifiques
                   sont citées avec leur pays et leur effectif, parfois petit. Les données Guardiens viennent des annonces et des profils de nos
-                  membres : elles décrivent notre communauté.
+                  membres, depuis l'ouverture du site le 13 mai 2026 : elles décrivent une communauté jeune, qui grandit chaque semaine.
                 </p>
                 <p className="mt-3.5">
                   Un chiffre à corriger, une étude à ajouter : <Link to="/contact" className={LINK}>écrivez-nous</Link>.

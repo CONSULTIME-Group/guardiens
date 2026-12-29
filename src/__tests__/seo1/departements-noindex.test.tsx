@@ -13,6 +13,7 @@ import { createSitemapDocument } from "../../../supabase/functions/sitemap/live.
 import {
   departmentsWithPublishedCity,
   isDepartmentIndexable,
+  OPENED_DEPARTMENT_SLUGS,
   isPublishedCityRow,
 } from "@/lib/departmentIndexability";
 
@@ -59,6 +60,14 @@ describe("règle partagée", () => {
       { department: "Lozère", slug: "test-x", published: true },
     ])]).toEqual(["Rhône"]);
   });
+  it("lot DEP2 : 22 départements ouverts sans ville, le noindex en base garde le dernier mot", () => {
+    expect(new Set(OPENED_DEPARTMENT_SLUGS).size).toBe(22);
+    expect(isDepartmentIndexable({ slug: "dordogne", noindex: false }, 0)).toBe(true);
+    expect(isDepartmentIndexable({ slug: "dordogne", noindex: true }, 0)).toBe(false);
+    for (const slug of ["lozere", "cantal", "meuse", "hautes-pyrenees", "hautes-alpes", "orne", "haute-loire", "haute-saone", "vosges", "guyane", "mayotte"]) {
+      expect(isDepartmentIndexable({ slug, noindex: false }, 0), slug).toBe(false);
+    }
+  });
   it("indexable seulement avec au moins une ville et sans noindex en base", () => {
     expect(isDepartmentIndexable({ noindex: false }, 0)).toBe(false);
     expect(isDepartmentIndexable({ noindex: false }, 1)).toBe(true);
@@ -93,6 +102,7 @@ describe("sitemap : départements sans ville exclus", () => {
       seo_department_pages: [
         { id: "d1", slug: "rhone", department: "Rhône", published: true, noindex: false },
         { id: "d2", slug: "lozere", department: "Lozère", published: true, noindex: false },
+        { id: "d3", slug: "dordogne", department: "Dordogne", published: true, noindex: false },
       ],
       seo_city_pages: [
         { id: "c1", slug: "villeurbanne", department: "Rhône", published: true, noindex: false },
@@ -102,6 +112,7 @@ describe("sitemap : départements sans ville exclus", () => {
     let locs = createSitemapDocument(config, await collector(db, today), today).locs;
     expect(locs).toContain("/departement/rhone");
     expect(locs).not.toContain("/departement/lozere");
+    expect(locs).toContain("/departement/dordogne");
     db.seo_city_pages.push({ id: "c3", slug: "mende", department: "Lozère", published: true, noindex: false });
     locs = createSitemapDocument(config, await collector(db, today), today).locs;
     expect(locs).toContain("/departement/lozere");

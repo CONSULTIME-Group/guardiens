@@ -66,9 +66,10 @@ export const GUARDIENS = {
     dogs: { total: 73, allDay: 12, six: 26, two: 28, never: 7 },
   },
   homes: { total: 191, several: 105, dogAndCat: 49 },
+  /** Comptes créés du 13/05 au 28/12/2026, hors équipe, sur 32,9 semaines. */
+  signups: { total: 1690, perWeek: 51 },
   sits: {
     total: 114,
-    applications: 302,
     daysBefore: 31,
     medianNights: 11,
     firstApplicationHours: 22,
@@ -232,14 +233,10 @@ export const ALONE_ROWS = ([
 
 export const DURATION_ROWS = GUARDIENS.sits.durations.map(([label, n]) => ({ label, value: percent(n, GUARDIENS.sits.total) }));
 
-/** « 302 candidatures pour 114 annonces » : la moyenne, à une décimale. */
-export const applicationsPerSit = () =>
-  (GUARDIENS.sits.applications / GUARDIENS.sits.total).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-
 /** Tableau à télécharger : thème, indicateur, valeur, source, adresse. */
 export function observatoireRows(): string[][] {
   const g = (n: string) => `Données Guardiens au ${EDITION_LABEL}, ${n}`;
-  const { homes, sits } = GUARDIENS;
+  const { homes, signups, sits } = GUARDIENS;
   const src = (s: ObsSource) => [s.label, s.url ?? ""];
   return [
     ["Thème", "Indicateur", "Valeur", "Source", "Adresse"],
@@ -259,7 +256,7 @@ export function observatoireRows(): string[][] {
     ["Prix médian", "Visite à domicile", `${PRICES.visit} €`, ...src(SOURCES.prix)],
     ["Gardes", "Publication avant le départ (médiane)", `${sits.daysBefore} jours`, g(`${sits.total} annonces`), OBS_URL],
     ["Gardes", "Durée médiane", `${sits.medianNights} nuits`, g(`${sits.total} annonces`), OBS_URL],
-    ["Gardes", "Candidatures reçues", String(sits.applications), g(`${sits.total} annonces`), OBS_URL],
+    ["Communauté", "Nouveaux inscrits par semaine, en moyenne depuis l'ouverture", String(signups.perWeek), g("site ouvert le 13 mai 2026"), OBS_URL],
     ...DURATION_ROWS.map((r) => ["Durée des gardes", r.label, `${r.value} %`, g(`${sits.total} annonces`), OBS_URL]),
     ...LANDMARKS.map((l) => [`Repères nationaux, ${l.group.toLowerCase()}`, l.topic, l.value, ...src(l.source)]),
     ...Object.values(STUDIES).flat().map((s) => ["Études scientifiques", s.finding, "", s.authors, s.url]),
