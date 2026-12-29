@@ -40,8 +40,6 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   // CGU11 et RGPD6 (29/12/2026) : article 12 bis Mise en avant des contenus, mesure interne et Matomo.
   // Effet immédiat, à titre exceptionnel (décision de Jérémie du 29/12/2026, 11 h 28) : sans préavis, la version 11
   // engage un membre déjà inscrit par son accord exprès (case de LegalReacceptGate). Même date en base : cgu11-effet-immediat.sql.
-  // Depuis 13 h 30, la base ne demande plus cette acceptation (cgu11-sans-fenetre.sql) et elle seule ouvre la fenêtre.
-  // requiresReaccept reste vrai ici : si la fenêtre s'ouvre pour les CGS, sa case nomme aussi les CGU 11, qu'elle enregistre.
   { document: "cgu", version: "11", publishedOn: "2026-12-29", effectiveOn: "2026-12-29", requiresReaccept: true },
   { document: "privacy", version: "10", publishedOn: "2026-12-29", effectiveOn: "2026-12-29", requiresReaccept: false },
   // Lot CONF11 (30/12/2026) : réponses à la lettre « Qu'est-ce qui vous ferait envie ? », article 3.11, effet immédiat.
