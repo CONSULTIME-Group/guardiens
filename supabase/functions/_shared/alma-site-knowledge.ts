@@ -282,7 +282,7 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
     key: "parrainage",
     path: "/parrainage",
     label: "Parrainage",
-    purpose: "Lien personnel pour inviter des proches et des gens du coin à rejoindre Guardiens.",
+    purpose: "Lien personnel pour inviter des proches et des gens du coin à rejoindre Guardiens. Le parrain gagne 10 points quand la personne invitée a bien rempli son profil, puis 25 points à sa première annonce ou à sa première garde, pour 5 personnes par an. Le suivi est sur la même page.",
     audience: "all",
     triggers: ["parrainage", "inviter", "parrain", "filleul", "ami"],
     opener: "Votre lien d'invitation est sur la page Parrainage.",

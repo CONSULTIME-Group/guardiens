@@ -296,6 +296,25 @@ export type Database = {
         }
         Relationships: []
       }
+      _backup_retrait_veto_20261229: {
+        Row: {
+          id: string | null
+          ligne: Json | null
+          source: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          ligne?: Json | null
+          source?: string | null
+        }
+        Update: {
+          id?: string | null
+          ligne?: Json | null
+          source?: string | null
+        }
+        Relationships: []
+      }
       _score_rebalance_20260830: {
         Row: {
           apres: number | null
@@ -16342,6 +16361,7 @@ export type Database = {
         Returns: boolean
       }
       keys_quests_daily: { Args: Record<PropertyKey, never>; Returns: Json }
+      keys_referrals_profile: { Args: { p_origin?: string }; Returns: number }
       keys_refresh_rewards: {
         Args: { p_origin?: string; p_user: string }
         Returns: Json
@@ -16628,6 +16648,7 @@ export type Database = {
           version: string
         }[]
       }
+      my_referrals: { Args: Record<PropertyKey, never>; Returns: Json }
       normalize_analytics_source: { Args: { raw: string }; Returns: string }
       normalize_city_name: { Args: { txt: string }; Returns: string }
       notify_mot_fondateurs_nouveaux_inscrits: {
@@ -17062,6 +17083,10 @@ export type Database = {
       }
       record_signup_source: { Args: { p: Json }; Returns: boolean }
       record_site_visits: { Args: { p_since?: string }; Returns: number }
+      referral_attach: {
+        Args: { p_code: string; p_referred: string }
+        Returns: Json
+      }
       refresh_all_sitter_reply_stats: {
         Args: Record<PropertyKey, never>
         Returns: number

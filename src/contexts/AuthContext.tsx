@@ -9,6 +9,7 @@ import { getSignupRedirectUrl } from "@/lib/authRedirect";
 import { getOAuthTraceId, logOAuthStage, endOAuthFlow } from "@/lib/oauthLogger";
 import { cleanupPushOnLogoutLazy as cleanupPushOnLogout, reconcilePushSessionLazy as reconcilePushSession } from "@/lib/pushSession";
 import { applyPendingSignupRole } from "@/lib/signupRole";
+import { linkPendingReferral, readReferralCode } from "@/lib/referral";
 import { getSignupSource, recordPendingSignupSource } from "@/lib/signupSource";
 import { FIRST_SPACE_KEY, type RoleSwitchSource } from "@/lib/roleSwitchSource";
 import { reportConfirmedOwnerSignup } from "@/lib/ownerSignupConversion";
@@ -197,6 +198,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Lot ALM13c : accueil vu avant une inscription Google. Rien n'est chargé pour les autres comptes.
     if (supabaseUser.app_metadata?.provider === "google" && Date.now() - Date.parse(supabaseUser.created_at) < 30 * 60 * 1000) {
       void import("@/lib/homeSignup").then((m) => m.linkGoogleSignup(supabaseUser)).catch(() => undefined);
+      // Lot PAR1 : lien d'invitation suivi avant une inscription Google.
+      void linkPendingReferral().catch(() => undefined);
     }
     const profileRequest = fetchMyProfile(supabaseUser.id!, { fresh: true });
 
@@ -435,6 +438,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const register = useCallback(async (email: string, password: string, role: Role, nextPath?: string, arrivalIntent?: string | null, arrivalWishes?: string) => {
     const signupSource = getSignupSource();
+    // Lot PAR1 : code du lien d'invitation, rattaché par la base à la création du compte.
+    const referralCode = readReferralCode();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -452,6 +457,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // Lot ARR1 : envies cochées (coup de main, sortie), relues par le parcours d'arrivée.
           ...(arrivalWishes ? { arrival_wishes: arrivalWishes } : {}),
           ...(signupSource ? { signup_source: signupSource } : {}),
+          ...(referralCode ? { referral_code: referralCode } : {}),
         },
       },
     });

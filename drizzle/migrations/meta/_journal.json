@@ -1380,6 +1380,13 @@
       "when": 1798546678375,
       "tag": "0196_env1_envies_structure",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1798555759131,
+      "tag": "0197_par1_parrainage",
+      "breakpoints": true
     }
   ]
 }
