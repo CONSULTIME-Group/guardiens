@@ -17,6 +17,7 @@ import { isPublishPath, rememberPublishIntent } from "@/lib/postOnboardingIntent
 import { isAffinityOnboardingSnoozed, isGateAlwaysOpenPath, isGateOpenProfileFocus } from "@/lib/onboardingGateRules";
 // Lot ONB1 : arrivalFlag est déjà dans la coquille (useArrivalV2Account), plus de copie locale.
 import { isArrivalV2Account } from "@/lib/arrivalFlag";
+import { WELCOME_FLAG } from "@/lib/welcomeFlag";
 
 /**
  * Lot ONB3 (25/11/2026) : un compte à double rôle va vers l'écran du jeu qui
@@ -74,8 +75,14 @@ const OnboardingGate = () => {
     // Lu seulement au moment de rediriger : aucune lecture de plus sur /dashboard.
     const fallback = `/onboarding/affinity?redirect=${encodeURIComponent(redirect)}`;
     let cancelled = false;
-    void getFlag("arrival_v2").then((arrival) => {
+    void Promise.all([getFlag("arrival_v2"), getFlag(WELCOME_FLAG)]).then(([arrival, welcome]) => {
       if (cancelled) return;
+      // Lot ACC1 : dans le nouvel accueil, seul le lieu manque vraiment. Les animaux et la façon de venir se
+      // demandent à la candidature, le gardien idéal après la publication : la porte ne les réclame plus.
+      if (isArrivalV2Account(welcome, status.profileCreatedAt)) {
+        if (status.needsPostal) navigate(`/arrivee/accueil/moi?next=${encodeURIComponent(redirect)}`, { replace: true });
+        return;
+      }
       if (!isArrivalV2Account(arrival, status.profileCreatedAt)) { navigate(fallback, { replace: true }); return; }
       const r = encodeURIComponent(redirect);
       if (user.role === "owner") {

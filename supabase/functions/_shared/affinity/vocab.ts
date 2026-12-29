@@ -168,6 +168,8 @@ export const OUTDOOR_SPORT_INTERESTS = [
   "Ski",
   "Sports nautiques",
   "Escalade",
+  // Lot ACC1 (29/12/2026) : goûts précis, comptés comme leur goût large.
+  "Voile", "Kayak, paddle", "Surf", "Plongée", "Natation", "Sports de glisse", "Raquettes à neige", "Roller",
 ] as const;
 
 /** Intérêts "campagne" utilisés par le matching d'ambiance. */
@@ -179,7 +181,25 @@ export const RURAL_INTERESTS = [
   "Nature et oiseaux",
   "Pêche",
   "Équitation",
+  "Cueillette", "Chevaux", "Basse-cour",
 ] as const;
+
+/**
+ * Lot ACC1 (29/12/2026) : un goût précis compte dans son goût large, jamais l'inverse
+ * (« Voile » et « Sports nautiques » se rejoignent). Familles et libellés : src/lib/tastes.ts.
+ */
+export const TASTE_PARENT: Readonly<Record<string, string>> = {
+  "Balade avec des chiens": "Balade tranquille", "Balade avec des enfants": "Balade tranquille",
+  Voile: "Sports nautiques", "Kayak, paddle": "Sports nautiques", Surf: "Sports nautiques", "Plongée": "Sports nautiques", Natation: "Sports nautiques",
+  Ski: "Sports de glisse", "Raquettes à neige": "Sports de glisse", Roller: "Sports de glisse",
+  Tennis: "Sports de balle", Football: "Sports de balle", Rugby: "Sports de balle", Basket: "Sports de balle",
+  "Repas partagés": "Cuisine", "Cuisines du monde": "Cuisine", "Pâtisserie": "Cuisine",
+  "Échecs": "Jeux de société", Quiz: "Jeux de société", "Jeux de rôle": "Jeux de société",
+  Potager: "Jardinage", "Rénover des meubles": "Bricolage",
+  "Musées et patrimoine": "Art", "Dessin et peinture": "Art",
+  Chevaux: "Animaux", "Basse-cour": "Animaux",
+  "Aide aux refuges": "Bénévolat", "Chantiers à plusieurs": "Bénévolat",
+};
 
 // -------------------- Espèces animales --------------------
 

@@ -4193,6 +4193,32 @@
           "sql": "SELECT has_function_privilege('authenticated','public.my_referrals()','EXECUTE') AND NOT has_function_privilege('anon','public.my_referrals()','EXECUTE') AND NOT has_function_privilege('authenticated','public.referral_attach(uuid,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.keys_referrals_profile(text)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0284_acc1_accueil.sql",
+      "description": "Lot ACC1 : nouvel accueil (interrupteur éteint), réponses du membre, nombre de membres au même goût, candidature à partir de 30 %",
+      "checks": [
+        {
+          "name": "interrupteur",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'arrival_v3') AS ok"
+        },
+        {
+          "name": "reponses_privees",
+          "sql": "SELECT relrowsecurity AND has_table_privilege('authenticated','public.member_welcome','SELECT') AND NOT has_table_privilege('anon','public.member_welcome','SELECT') AND (SELECT count(*) FROM pg_policies WHERE tablename = 'member_welcome') = 3 AS ok FROM pg_class WHERE oid = 'public.member_welcome'::regclass"
+        },
+        {
+          "name": "nombre_des_dix",
+          "sql": "SELECT has_function_privilege('authenticated','public.members_sharing_taste(text[],integer)','EXECUTE') AND NOT has_function_privilege('anon','public.members_sharing_taste(text[],integer)','EXECUTE') AS ok"
+        },
+        {
+          "name": "seuil_30",
+          "sql": "SELECT public.application_completion_allowed(30) AND NOT public.application_completion_allowed(29) AS ok"
+        },
+        {
+          "name": "effacement",
+          "sql": "SELECT position('acc1_accueil' IN pg_get_functiondef('public.erase_account_leftovers(uuid)'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

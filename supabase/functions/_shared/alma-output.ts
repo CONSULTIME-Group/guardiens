@@ -2,7 +2,7 @@
  * Lot J4 : filets de sortie d'Alma, purs et testés. Ils complètent la
  * consigne du modèle, qui reste la première barrière.
  *
- * 1. Le score du profil n'est transmis au modèle que sous 40 % ou sur une
+ * 1. Le score du profil n'est transmis au modèle que sous 30 % ou sur une
  *    question explicite sur le profil.
  * 2. « gratuit » sous ses autres formes est reformulé ; « Guardiens est
  *    gratuit » (doctrine Y3, décision de Jérémie du 14/10/2026), les chemins,

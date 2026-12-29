@@ -118,17 +118,17 @@ describe("J3, défaut 5 : indicateur d'action", () => {
   });
 });
 
-describe("J3, défaut 6 : le profil seulement sous 40 %", () => {
+describe("J3, défaut 6 : le profil seulement sous 30 %", () => {
   it("seuil", () => {
     expect(profileNudgeAllowed(94)).toBe(false);
-    expect(profileNudgeAllowed(39)).toBe(true);
+    expect(profileNudgeAllowed(29)).toBe(true);
     expect(profileNudgeAllowed(null)).toBe(false);
   });
   it("carte Alma du tableau de bord à 94 % : aucune phrase de profil", () => {
     const p = pickAlmaRailPhrase({ variant: "confirmed", hidden: false, profileCompletion: 94 });
     expect(p).not.toMatch(/profil/i);
     expect(p).toMatch(/coup de main|projet|garde/);
-    expect(pickAlmaRailPhrase({ variant: "confirmed", hidden: false, profileCompletion: 30 })).toMatch(/profil/);
+    expect(pickAlmaRailPhrase({ variant: "confirmed", hidden: false, profileCompletion: 25 })).toMatch(/profil/);
   });
   it("amorces du tableau de bord tournées vers l'entraide", () => {
     const s = promptStarters("dashboard", { profileCompletion: 94 });

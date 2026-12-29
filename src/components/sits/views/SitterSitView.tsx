@@ -159,7 +159,7 @@ const SitterSitView = ({
   const lookFold = (id: string, title: string, sub: string | null, node: React.ReactNode) =>
     lookPhone ? <LookFold id={id} title={title} sub={sub}>{node}</LookFold> : node;
   /**
-   * Complétion « en place » : un gardien sous 40 pour cent ne quitte plus
+   * Complétion « en place » : un gardien sous 30 pour cent ne quitte plus
    * l'annonce, il complète le strict nécessaire dans une modale puis enchaîne
    * sur sa candidature. Le seuil lui-même reste porté par useAccessLevel.
    */

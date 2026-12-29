@@ -7,7 +7,7 @@
  *  - rencontre toujours facultative, jamais une étape ou une condition ;
  *  - les fondateurs ne cherchent pas de gardien pour quelqu'un ;
  *  - aucune comparaison avec la pension ou un pet-sitter ;
- *  - seuil de profil 40 % ;
+ *  - seuil de profil 30 % (40 avant le 29/12/2026) ;
  *  - aucune promesse de fonction absente (SMS, téléphone, 24/7, protocoles) ;
  *  - voix d'Alma : « échange en temps et en savoir-faire » plutôt que « gratuit ».
  * Lecture des fichiers seulement : aucun module Deno n'est importé.
@@ -208,8 +208,8 @@ describe("Y3 · fondateurs, comparaisons, chiffres et fonctions réelles", () =>
     expect(read("src/pages/CreateSit.tsx")).not.toContain("plutôt qu'à une pension");
   });
 
-  it("seuil de profil : 40 %, dans le code, l'email d'accueil et la base d'Alma", () => {
-    expect(read("src/hooks/useAccessLevel.ts")).toContain("export const MIN_COMPLETION_TO_APPLY = 40;");
+  it("seuil de profil : 30 %, dans le code, l'email d'accueil et la base d'Alma", () => {
+    expect(read("src/hooks/useAccessLevel.ts")).toContain("export const MIN_COMPLETION_TO_APPLY = 30;");
     const j1 = read(T + "onboarding-j1.tsx");
     // Lot REL4 (22/12/2026) : l'accueil du gardien parle de trois étapes, sans pourcentage.
     expect(j1).not.toContain("à partir de");

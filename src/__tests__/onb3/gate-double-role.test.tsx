@@ -23,7 +23,8 @@ vi.mock("@/contexts/AuthContext", () => ({
 
 vi.mock("@/hooks/useFeatureFlag", () => ({
   useFeatureFlag: () => ({ enabled: true, appliesSince: "2026-07-09T06:50:32Z", loading: false }),
-  getFlag: () => Promise.resolve({ enabled: true, appliesSince: "2026-11-01T07:44:00Z" }),
+  // Lot ACC1 : ancien accueil, interrupteur arrival_v3 éteint.
+  getFlag: (key: string) => Promise.resolve(key === "arrival_v3" ? { enabled: false, appliesSince: null } : { enabled: true, appliesSince: "2026-11-01T07:44:00Z" }),
 }));
 
 vi.mock("@/hooks/useAffinityOnboardingStatus", () => ({

@@ -1,0 +1,73 @@
+// Test SQL du lot ACC1 (29/12/2026) : nouvel accueil, réponses privées, nombre à partir de dix, seuil à 30 %.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+const db = new PGlite();
+const u = (n) => `00000000-0000-0000-0000-0000000000${String(n).padStart(2, '0')}`;
+await db.exec(`
+  CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth;
+  GRANT USAGE ON SCHEMA auth, public TO anon, authenticated, service_role;
+  CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('fixture.uid', true), '')::uuid $$;
+  CREATE TYPE public.app_role AS ENUM ('admin', 'user');
+  CREATE FUNCTION public.has_role(_user_id uuid, _role public.app_role) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT _user_id = '${u(99)}' $$;
+  CREATE TABLE auth.users(id uuid PRIMARY KEY, raw_user_meta_data jsonb, raw_app_meta_data jsonb, encrypted_password text, phone text);
+  CREATE TABLE auth.identities(user_id uuid, provider text, identity_data jsonb);
+  CREATE TABLE public.feature_flags(key text PRIMARY KEY, enabled boolean NOT NULL DEFAULT false, description text, updated_at timestamptz DEFAULT now(), updated_by uuid, applies_since timestamptz, value_int int);
+  CREATE TABLE public.profiles(id uuid PRIMARY KEY, first_name text, latitude double precision, longitude double precision, account_status text DEFAULT 'active', profile_completion int DEFAULT 0, helps_with text, certifications text[]);
+  CREATE TABLE public.sitter_profiles(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, interests text[]);
+  CREATE TABLE public.owner_profiles(user_id uuid, interests text[]);
+  CREATE TABLE public.applications(id serial, sitter_id uuid);
+  CREATE TABLE public.past_animals(id serial, sitter_profile_id uuid); ALTER TABLE public.past_animals ENABLE ROW LEVEL SECURITY;
+  CREATE POLICY "Past animals readable for public sitter profiles" ON public.past_animals FOR SELECT USING (false);
+  CREATE TABLE public.moderation_logs(user_id uuid); CREATE TABLE public.push_subscriptions(user_id uuid); CREATE TABLE public.volunteer_availability(user_id uuid);
+  CREATE TABLE public.small_missions(user_id uuid, latitude numeric, longitude numeric, photos text[]);
+  CREATE TABLE public.analytics_events(user_id uuid, event_type text, metadata jsonb); CREATE TABLE public.email_campaign_events(user_id uuid);
+  CREATE TABLE public.member_envies(user_id uuid); CREATE TABLE public.envies_tokens(user_id uuid);
+  CREATE FUNCTION public.outing_distance_km(lat1 numeric, lng1 numeric, lat2 numeric, lng2 numeric) RETURNS numeric LANGUAGE sql IMMUTABLE AS $$ SELECT 111 * sqrt((lat1 - lat2) ^ 2 + (lng1 - lng2) ^ 2) $$;
+  CREATE FUNCTION public.application_completion_allowed(p_completion integer) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT coalesce(p_completion, 0) >= 40 $$;
+  CREATE FUNCTION public.guard_application_min_completion() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+  CREATE TRIGGER trg_guard_application_min_completion BEFORE INSERT ON public.applications FOR EACH ROW EXECUTE FUNCTION public.guard_application_min_completion();
+  INSERT INTO profiles(id, first_name, latitude, longitude, profile_completion) SELECT ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid, 'M' || n, 45.77, 4.78, 29 FROM generate_series(1, 11) n;
+  INSERT INTO profiles(id, latitude, longitude, profile_completion) VALUES ('${u(12)}', 48.85, 2.35, 30), ('${u(13)}', NULL, NULL, 30), ('${u(99)}', 45.77, 4.78, 90);
+  INSERT INTO sitter_profiles(user_id, interests) SELECT id, ARRAY['Randonnée'] FROM profiles WHERE id <> '${u(11)}';
+  INSERT INTO owner_profiles VALUES ('${u(11)}', ARRAY['Voile']), ('${u(2)}', ARRAY['Randonnée']);
+  INSERT INTO auth.users(id, raw_user_meta_data) SELECT id, '{}' FROM profiles;
+`);
+const sql = readFileSync(new URL('../drizzle/migrations/0284_acc1_accueil.sql', import.meta.url), 'utf8');
+assert.equal(readFileSync(new URL('./db/a-appliquer/acc1.sql', import.meta.url), 'utf8'), sql, 'les deux exemplaires sont identiques');
+await db.exec(sql);
+assert.equal((await db.query(`SELECT enabled FROM feature_flags WHERE key = 'arrival_v3'`)).rows[0].enabled, false, 'éteint à la création');
+await db.exec(`UPDATE feature_flags SET enabled = true WHERE key = 'arrival_v3'`);
+await db.exec(sql);
+assert.equal((await db.query(`SELECT enabled FROM feature_flags WHERE key = 'arrival_v3'`)).rows[0].enabled, true, 'rejouer ne l\'éteint pas');
+const as = async (role, q, p = [], uid = '') => { await db.exec(`SELECT set_config('fixture.uid', '${uid}', false); SET ROLE ${role}`); try { return (await db.query(q, p)).rows; } catch (e) { return e.message; } finally { await db.exec('RESET ROLE'); } };
+
+// Les réponses : chacun les siennes.
+assert.match(await as('anon', 'SELECT * FROM member_welcome'), /permission denied/);
+assert.deepEqual(await as('authenticated', `INSERT INTO member_welcome(user_id, wishes) VALUES ('${u(1)}', '{garder,sortir}') RETURNING wishes`, [], u(1)), [{ wishes: ['garder', 'sortir'] }]);
+assert.match(await as('authenticated', `INSERT INTO member_welcome(user_id) VALUES ('${u(2)}')`, [], u(1)), /row-level security/);
+assert.deepEqual(await as('authenticated', 'SELECT user_id FROM member_welcome', [], u(2)), []);
+assert.match(await as('authenticated', `UPDATE member_welcome SET wishes = '{pirate}'`, [], u(1)), /member_welcome_wishes/);
+assert.match(await as('authenticated', `UPDATE member_welcome SET travel_mode = 'fusée'`, [], u(1)), /member_welcome_travel/);
+assert.match(await as('authenticated', `UPDATE member_welcome SET tastes = '[]'`, [], u(1)), /member_welcome_json/);
+assert.match(await as('authenticated', 'DELETE FROM member_welcome', [], u(1)), /permission denied/);
+
+// Le nombre : jamais sous dix, jamais soi-même, jamais l'équipe, un membre compté une fois.
+const share = async (uid, t = ['Randonnée'], km = 30) => { const r = await as('authenticated', 'SELECT members_sharing_taste($1, $2) n', [t, km], uid); return typeof r === 'string' ? r : r[0].n; };
+assert.equal(await share(u(1)), null, 'neuf personnes : rien');
+assert.equal(await share(u(11)), 10, 'dix personnes : le nombre');
+assert.equal(await share(u(1), ['Randonnée', 'Voile']), 10);
+assert.equal(await share(u(12)), null); assert.equal(await share(u(13)), null); assert.equal(await share(''), null); assert.equal(await share(u(11), []), null);
+assert.match(await as('anon', `SELECT members_sharing_taste(ARRAY['Randonnée'], 30)`), /permission denied/);
+
+// Le seuil : 29 non, 30 oui.
+await assert.rejects(db.query(`INSERT INTO applications(sitter_id) VALUES ('${u(1)}')`), /PROFILE_INCOMPLETE.*30 %/);
+await db.query(`INSERT INTO applications(sitter_id) VALUES ('${u(12)}')`);
+
+// L'effacement emporte les réponses.
+await db.exec(`UPDATE profiles SET account_status = 'deleted' WHERE id = '${u(1)}'; SELECT erase_account_leftovers('${u(1)}')`);
+assert.equal((await db.query('SELECT count(*)::int n FROM member_welcome')).rows[0].n, 0);
+// Le contrat de production tient.
+const contract = JSON.parse(readFileSync(new URL('./db/production-contracts.json', import.meta.url), 'utf8')).contracts.find((c) => c.migration === '0284_acc1_accueil.sql');
+for (const c of contract.checks) assert.equal((await db.query(c.sql)).rows[0].ok, true, c.name);
+console.log('ACC1 : réponses privées, nombre à partir de dix, seuil à 30 %, effacement et contrat vérifiés.');

@@ -35,11 +35,11 @@ describe("useSitterPriorityAction — règle de priorité", () => {
     expect(result.current.variant).not.toBe("skills");
   });
 
-  it("garde la priorité au profil incomplet (< 40%) avant la carte compétences", () => {
+  it("garde la priorité au profil incomplet (< 30%) avant la carte compétences", () => {
     const { result } = renderHook(() =>
       useSitterPriorityAction({
         ...baseInput,
-        profileCompletion: 30,
+        profileCompletion: 25,
         competencesCount: 0,
       }),
     );
@@ -50,7 +50,7 @@ describe("useSitterPriorityAction — règle de priorité", () => {
     const { result } = renderHook(() =>
       useSitterPriorityAction({
         ...baseInput,
-        profileCompletion: 30,
+        profileCompletion: 25,
       }),
     );
     expect(result.current.variant).toBe("profile");
