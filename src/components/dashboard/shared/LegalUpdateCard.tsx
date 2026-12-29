@@ -5,6 +5,7 @@ import { frenchDate } from "@/config/legalVersions";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { saveQuietly } from "@/lib/checkedWrite";
+import { fetchNoticePrefs, forgetNoticePrefs } from "@/lib/noticePrefs";
 import { selectLegalPageVersion } from "@/lib/legalPageVersion";
 
 /**
@@ -22,11 +23,7 @@ export default function LegalUpdateCard() {
     if (!user?.id || !upcoming) return;
     let current = true;
     void (async () => {
-      const { data, error } = await supabase
-        .from("notification_preferences")
-        .select("legal_notice_seen")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      const { data, error } = await fetchNoticePrefs(user.id);
       if (!current || error || data?.legal_notice_seen === upcoming.version) return;
       setVersion(upcoming);
     })();
@@ -39,6 +36,7 @@ export default function LegalUpdateCard() {
     await saveQuietly(supabase
       .from("notification_preferences")
       .upsert({ user_id: user.id, legal_notice_seen: version.version, updated_at: new Date().toISOString() }, { onConflict: "user_id" }), "cgu-annonce-vue");
+    forgetNoticePrefs();
   };
 
   if (!version) return null;

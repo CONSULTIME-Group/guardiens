@@ -12,10 +12,11 @@ vi.mock("@/integrations/supabase/client", () => ({
     upsert: db.upsert,
   }) },
 }));
+import { forgetNoticePrefs } from "@/lib/noticePrefs";
 import LegalUpdateCard from "@/components/dashboard/shared/LegalUpdateCard";
 
 const le = (d: string) => vi.setSystemTime(new Date(`${d}T10:00:00Z`));
-const show = () => render(<MemoryRouter><LegalUpdateCard /></MemoryRouter>);
+const show = () => { forgetNoticePrefs(); return render(<MemoryRouter><LegalUpdateCard /></MemoryRouter>); };
 const NOM = "Nos conditions évoluent";
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); le("2027-01-05"); db.seen = null; db.error = null; db.reads = 0; db.upsert.mockClear(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
