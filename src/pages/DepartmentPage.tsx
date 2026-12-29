@@ -37,7 +37,7 @@ import village1600 from "@/assets/aquarelles/village-frise-page-1600.webp";
 /**
  * Lot DEP1 (29/12/2026, maquette « Page département, Dordogne » du canevas
  * https://claude.ai/artifact/DLFFuT6H8igm4mZMmF6YsV) : la page parle d'abord au
- * propriétaire. Bouton vers la publication, gardiens par commune, ce qui se
+ * propriétaire. Bouton vers la publication, des gardiens en photo (lot DEP5), ce qui se
  * passe après l'annonce, gardes ouvertes à côté, questions, voisins.
  */
 
@@ -144,8 +144,10 @@ const DepartmentPage = () => {
   enabled: !!page?.department,
   });
 
-  // Liens vers les fiches publiques des gardiens du département.
-  const deptSitters = useDepartmentPublicSitters(page?.department);
+  // Gardiens du département, puis des limitrophes.
+  const deptCode = deptCodeFromName(page?.department);
+  const neighborCodes = deptCode ? DEPT_ADJACENCY[deptCode] ?? [] : [];
+  const deptSitters = useDepartmentPublicSitters(page?.department, neighborCodes);
 
   // Variables dynamiques de contenu (placeholders {{...}}), scope département.
   const { values: contentStats, isLoading: contentStatsLoading } = useContentStats({
@@ -159,8 +161,6 @@ const DepartmentPage = () => {
   );
 
   // Lot DEP1 : ce qu'il y a autour, compté dans la vue publique.
-  const deptCode = deptCodeFromName(page?.department);
-  const neighborCodes = deptCode ? DEPT_ADJACENCY[deptCode] ?? [] : [];
   const around = useDepartmentSurroundings(deptCode, neighborCodes, !deptSitters.isLoading);
   const { data: recentSits = [] } = useRecentPublishedSits();
   const openSits = pickDepartmentSits(recentSits, deptCode, neighborCodes);
@@ -319,7 +319,7 @@ const DepartmentPage = () => {
         )}
       </section>
 
-      <DepartmentSitterLinks deptIn={deptIn} sitters={deptSitters.sitters} total={deptSitters.total} isError={deptSitters.isError} />
+      <DepartmentSitterLinks deptIn={deptIn} department={page.department} sitters={deptSitters.sitters} total={deptSitters.total} isError={deptSitters.isError} hasNeighbors={neighborCodes.length > 0} mainCity={mainCity} />
 
       {territory?.rest && (
         <section className={SECTION} data-testid="department-territory">
