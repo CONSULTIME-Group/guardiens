@@ -59,5 +59,8 @@ export function departmentWayTexts(deptIn: string, hasNeighbors: boolean, openSi
 /** Prénom public avec une majuscule, repli neutre, jamais d'identifiant. */
 export function sitterName(firstName: string | null | undefined): string {
   const name = publicFirstName(firstName);
-  return name ? name.charAt(0).toLocaleUpperCase("fr") + name.slice(1) : "Gardien inscrit";
+  if (!name) return "Gardien inscrit";
+  // « HELENE » se lit Helene, « Marie-victoria » se lit Marie-Victoria ; un sigle de deux lettres (JB) reste tel quel.
+  const base = name.length > 2 && name === name.toLocaleUpperCase("fr") ? name.toLocaleLowerCase("fr") : name;
+  return base.replace(/(^|[\s-])(\p{Ll})/gu, (_m, sep: string, letter: string) => sep + letter.toLocaleUpperCase("fr"));
 }

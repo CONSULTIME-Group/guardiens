@@ -42,7 +42,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 import DepartmentPage from "@/pages/DepartmentPage";
-import { isOverseasCode, departmentOwnerIntro, departmentSittersLine, departmentWayTexts, templateMainCity } from "@/lib/departmentOwnerPage";
+import { isOverseasCode, departmentOwnerIntro, departmentSittersLine, departmentWayTexts, sitterName, templateMainCity } from "@/lib/departmentOwnerPage";
 import { animalsLabel, pickDepartmentSitters } from "@/lib/departmentSitterPick";
 import { pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
 import { PUBLISH_PROOF } from "@/data/publishProof";
@@ -171,6 +171,10 @@ describe("règles", () => {
     const t = departmentWayTexts("en Lozère", true, 2, null);
     expect(`${t.garder}${t.aide}`).not.toMatch(/\d/);
   });
+  it("lot DEP5 : prénoms écrits proprement", () => {
+    expect(["HELENE", "tatiana", "Marie-victoria-frédérique", "Jean Claude", "JB", "élodie", null].map(sitterName))
+      .toEqual(["Helene", "Tatiana", "Marie-Victoria-Frédérique", "Jean Claude", "JB", "Élodie", "Gardien inscrit"]);
+  });
   it("lot DEP5 : département d'abord, puis limitrophes, six au plus", () => {
     const g = (id: string, avatar_url: string | null = "p", first_name: string | null = "A") => ({ id, first_name, avatar_url, departement_code: "24", identity_verified: false });
     const many = (p: string, n: number) => Array.from({ length: n }, (_, i) => g(`${p}${i}`));
@@ -187,6 +191,9 @@ describe("règles", () => {
     const big = many("b", 60), w = (t: number) => ids(pickDepartmentSitters(big, [], all(big), t));
     expect(w(0)).not.toEqual(w(1));
     expect(new Set([0, 1, 2, 3].flatMap(w)).size).toBe(24);
+    // Une identité vérifiée passe devant, quelle que soit la semaine.
+    const mixed = [...many("x", 20), { ...g("v"), identity_verified: true }];
+    for (const t of [0, 1, 2]) expect(ids(pickDepartmentSitters(mixed, [], all(mixed), t))[0]).toBe("v");
     expect(animalsLabel(["NAC"])).toBe("");
   });
   it("gardes : le département d'abord, puis les illustrées", () => {

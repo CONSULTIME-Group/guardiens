@@ -35,10 +35,14 @@ function rotate<T>(rows: T[], turn: number): T[] {
   return [...pool.slice(start), ...pool.slice(0, start)];
 }
 
+/** Identités vérifiées d'abord ; la rotation joue à l'intérieur de chaque groupe. */
+const ranked = <T extends DepartmentSitter>(rows: T[], turn: number): T[] =>
+  [...rotate(rows.filter((s) => s.identity_verified), turn), ...rotate(rows.filter((s) => !s.identity_verified), turn)];
+
 /** `animals` vaut null si sa lecture a échoué : la photo et le prénom suffisent alors. */
 export function pickDepartmentSitters<T extends DepartmentSitter>(own: T[], near: T[], animals: Map<string, string> | null, turn: number): T[] {
   const complete = (s: T) => !!s.avatar_url && !!s.first_name?.trim() && (animals === null || !!animals.get(s.id));
-  const picked = [...rotate(own.filter(complete), turn), ...rotate(near.filter(complete), turn)].slice(0, DEPARTMENT_SITTERS_SHOWN);
+  const picked = [...ranked(own.filter(complete), turn), ...ranked(near.filter(complete), turn)].slice(0, DEPARTMENT_SITTERS_SHOWN);
   if (picked.length >= FLOOR) return picked;
   return [...picked, ...own.filter((s) => !complete(s))].slice(0, FLOOR);
 }
