@@ -37,6 +37,8 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   { document: "privacy", version: "8", publishedOn: "2026-12-23", effectiveOn: "2026-12-23", requiresReaccept: false },
   // Lot RGPD4 (24/12/2026) : preuve d'une demande de suppression gardée un an, effet immédiat.
   { document: "privacy", version: "9", publishedOn: "2026-12-24", effectiveOn: "2026-12-24", requiresReaccept: false },
+  // Lot RGPD6 : mesure interne décrite (13 mois, opposition) et Matomo. Dates provisoires, 30 jours de préavis (article 13).
+  { document: "privacy", version: "10", publishedOn: "2027-01-04", effectiveOn: "2027-02-03", requiresReaccept: false },
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

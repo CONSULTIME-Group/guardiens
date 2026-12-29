@@ -94,7 +94,9 @@ INSERT INTO public.legal_document_versions (document, version, published_on, eff
   ('privacy', '7', DATE '2026-12-08', DATE '2026-12-08', false),
   -- Lot IDN1 : nom de la pièce comparé, aucun refus automatique, effet immédiat (migration 0259).
   ('privacy', '8', DATE '2026-12-23', DATE '2026-12-23', false),
-  ('privacy', '9', DATE '2026-12-24', DATE '2026-12-24', false)
+  ('privacy', '9', DATE '2026-12-24', DATE '2026-12-24', false),
+  -- Lot RGPD6 : mesure interne et Matomo, préavis de 30 jours (dates provisoires).
+  ('privacy', '10', DATE '2027-01-04', DATE '2027-02-03', false)
 ON CONFLICT (document, version) DO UPDATE
   SET published_on = EXCLUDED.published_on,
       effective_on = EXCLUDED.effective_on,
@@ -112,7 +114,8 @@ DELETE FROM public.legal_document_versions
    ('cgu', '10'),
    ('privacy', '7'),
    ('privacy', '8'),
-   ('privacy', '9')
+   ('privacy', '9'),
+   ('privacy', '10')
  );
 
 ALTER TABLE public.legal_document_versions ENABLE ROW LEVEL SECURITY;
@@ -267,7 +270,7 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_rows FROM public.legal_document_versions;
-  IF v_rows <> 10 THEN
+  IF v_rows <> 11 THEN
     RAISE EXCEPTION 'legal_document_versions doit compter 8 lignes, trouvé %', v_rows;
   END IF;
 

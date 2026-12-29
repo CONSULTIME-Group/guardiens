@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getDeviceContext } from "@/lib/deviceContext";
 import { getSafeLocalStorage, getSafeSessionStorage } from "@/lib/storageFallback";
 import { getStoredConsent } from "@/lib/cookieConsent";
-import { isLabOrBotTraffic } from "@/lib/labTraffic";
+import { isMeasureBlocked } from "@/lib/measureOptOut";
 
 export type EventType =
   // Lot FG0 : ouverture d'une fiche publique gardien, avec sa provenance.
@@ -726,7 +726,7 @@ export function trackEventBeacon(eventType: EventType, opts: TrackOptions = {}):
   try {
     if (typeof window === "undefined") return false;
     // Lot perf 1 : robots, navigateurs pilotés et laboratoire jamais comptés.
-    if (isLabOrBotTraffic()) return false;
+    if (isMeasureBlocked()) return false;
     const url = import.meta.env.VITE_SUPABASE_URL;
     const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
     if (!url || !key) return false;
@@ -767,7 +767,7 @@ export async function trackEvent(eventType: EventType, opts: TrackOptions = {}) 
     trackEventBeacon(eventType, opts);
     return;
   }
-  if (isLabOrBotTraffic()) return;
+  if (isMeasureBlocked()) return;
   try {
     // Lot P1b : identifiant lu dans la session locale, jamais d'appel réseau
     // auth/v1/user par événement.
@@ -816,7 +816,7 @@ export async function trackEventWithUserId(
 ) {
   try {
     if (!userId) return;
-    if (isLabOrBotTraffic()) return;
+    if (isMeasureBlocked()) return;
 
     if (import.meta.env.DEV) {
       // eslint-disable-next-line no-console

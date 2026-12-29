@@ -4029,6 +4029,24 @@
           "sql": "SELECT is_nullable = 'YES' AND column_default IS NULL AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'small_missions' AND column_name = 'duration_estimate'"
         }
       ]
+    },
+    {
+      "migration": "0278_rgpd6_mesure.sql",
+      "description": "Lot RGPD6 : mesure gardée 13 mois, lien coupé à l'effacement d'un compte",
+      "checks": [
+        {
+          "name": "fonctions_droits",
+          "sql": "SELECT position('rgpd6_mesure' IN pg_get_functiondef('public.erase_account_leftovers(uuid)'::regprocedure)) > 0 AND position('rgpd6_mesure' IN pg_get_functiondef('public.purge_analytics_events(integer,interval)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.purge_analytics_events(integer,interval)','EXECUTE') AND NOT has_function_privilege('authenticated','public.purge_analytics_events(integer,interval)','EXECUTE') AND NOT has_function_privilege('authenticated','public.erase_account_leftovers(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "tache_quotidienne",
+          "sql": "SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname='purge-analytics-events-daily' AND active) AS ok"
+        },
+        {
+          "name": "politique_version_10",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.legal_document_versions WHERE document='privacy' AND version='10') AS ok"
+        }
+      ]
     }
   ]
 }

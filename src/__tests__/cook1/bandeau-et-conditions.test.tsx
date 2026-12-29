@@ -59,7 +59,7 @@ describe("bandeau cookies compact", () => {
     expect(banner.getAttribute("data-compact")).toBe("true");
     expect(banner.getAttribute("aria-label")).toBe("Cookies");
     expect(banner.querySelector("h2")).toBeNull();
-    expect(screen.getByText("Nous mesurons l'audience et nos publicités, seulement avec votre accord.")).toBeTruthy();
+    expect(screen.getByText("Google Analytics et mesure de nos publicités, seulement avec votre accord.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "En savoir plus" }).getAttribute("href")).toBe("/cookies");
     expect(screen.queryByTestId("cookie-customize")).toBeNull();
   });
