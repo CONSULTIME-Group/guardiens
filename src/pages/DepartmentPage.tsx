@@ -172,7 +172,8 @@ const DepartmentPage = () => {
  const { data, error } = await supabase
 .from("city_guides" as any)
 .select("id, city, slug")
-.eq("department", page!.department)
+// Lot DEP7 : 61 guides portent le code (« 24 ») à la place du nom.
+.in("department", [page!.department, deptCode].filter(Boolean) as string[])
 .eq("published", true)
 .order("city");
  if (error) throw error;

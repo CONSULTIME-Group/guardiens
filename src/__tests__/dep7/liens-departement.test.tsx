@@ -26,6 +26,9 @@ describe("DEP7", () => {
     const read = (p: string) => readFileSync(p, "utf8");
     expect(read("src/pages/GuideDetail.tsx")).toContain('data-testid="guide-department-link"');
     expect(read("src/pages/DepartmentPage.tsx")).toContain('{ label: "Départements", href: "/departement" }');
+    // Code ou nom en base : le guide est trouvé sous les deux formes.
+    expect(read("src/pages/DepartmentPage.tsx")).toContain('.in("department", [page!.department, deptCode]');
+    expect(read("src/pages/GuideDetail.tsx")).not.toContain("slugify(guide.department)");
     expect(read("src/pages/DepartmentsIndex.tsx")).not.toContain("gardes réelles");
   });
 });
