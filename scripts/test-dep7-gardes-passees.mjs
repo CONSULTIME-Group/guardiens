@@ -32,4 +32,5 @@ await db.exec('SET ROLE anon');
 const { rows, fields } = await db.query('SELECT * FROM public_past_sits');
 assert.deepEqual(rows.map((r) => [r.id, r.month, r.country]), [[1, '2026-08', 'FR']]);
 assert.ok(!fields.some((f) => /date|user_id|title|slug/.test(f.name)), 'ni date exacte, ni titre, ni propriétaire');
+await assert.rejects(db.exec("UPDATE public_past_sits SET city = 'x'"), 'lecture seule');
 console.log('DEP7 : ok');

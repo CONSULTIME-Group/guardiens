@@ -15,4 +15,5 @@ CREATE OR REPLACE VIEW public.public_past_sits AS
     AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = s.user_id AND r.role::text = 'admin');
 COMMENT ON VIEW public.public_past_sits IS 'dep7_gardes_passees : gardes finies avec gardien, mois et année seulement';
 REVOKE ALL ON public.public_past_sits FROM PUBLIC, anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.public_past_sits FROM anon, authenticated;
 GRANT SELECT ON public.public_past_sits TO anon, authenticated, service_role;
