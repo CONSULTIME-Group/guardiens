@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     const { city, department } = await req.json() as { city?: string; department?: string };
     if (!city?.trim()) return reply({ error: "Indiquez une ville." }, 400);
 
-    const communes = await getJson<Commune[]>("https://geo.api.gouv.fr/communes?fields=nom,code,population,centre,departement&limit=40000");
+    const communes = await getJson<Commune[]>("https://geo.api.gouv.fr/communes?fields=nom,code,population,centre,mairie,departement&limit=40000");
     const { commune, error: unknown } = pickCommune(communes, city.trim(), department?.trim());
     if (!commune) return reply({ error: unknown }, 400);
 

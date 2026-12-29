@@ -7,7 +7,9 @@ export interface Commune {
   nom: string;
   code: string;
   population?: number;
+  /** Centre géométrique : loin du bourg dans une commune étendue (Chamonix, Arles). */
   centre?: { coordinates: [number, number] };
+  mairie?: { coordinates: [number, number] };
   departement?: { code: string; nom: string };
 }
 /** Parts en pourcentage, recensement de la population. */
@@ -39,9 +41,11 @@ export function readHousing(observations: readonly { dimensions: Record<string, 
   return { flats: (100 * flats) / all, houses: (100 * houses) / all, second: (100 * (at("DW_SEC_DW_OCC", "_T") ?? 0)) / all };
 }
 
+/** De mairie à mairie (lot GEN2) : la distance que l'habitant reconnaît. */
 function distanceKm(a: Commune, b: Commune): number {
-  if (!a.centre || !b.centre) return Infinity;
-  const [x1, y1] = a.centre.coordinates, [x2, y2] = b.centre.coordinates, r = Math.PI / 180;
+  const from = a.mairie ?? a.centre, to = b.mairie ?? b.centre;
+  if (!from || !to) return Infinity;
+  const [x1, y1] = from.coordinates, [x2, y2] = to.coordinates, r = Math.PI / 180;
   const h = Math.sin(((y2 - y1) * r) / 2) ** 2 + Math.cos(y1 * r) * Math.cos(y2 * r) * Math.sin(((x2 - x1) * r) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 }
@@ -78,7 +82,7 @@ export function cityPageText({ commune, housing, near }: { commune: Commune; hou
   }
   if (near.length >= 2) {
     const names = near.map((n) => `${n.slug ? `[${n.name}](/house-sitting/${n.slug})` : n.name} (${n.km} km)`);
-    parts.push(`## D'où viennent les gardiens autour ${of}\n\nLes gardiens indiquent le rayon dans lequel ils se déplacent. Votre annonce ${at} peut donc intéresser une personne de la ville ou d'une commune proche : ${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}, à vol d'oiseau, de centre à centre. Si le gardien arrive en voiture, précisez où se garer ; s'il vient en transports, donnez l'arrêt le plus proche.`);
+    parts.push(`## D'où viennent les gardiens autour ${of}\n\nLes gardiens indiquent le rayon dans lequel ils se déplacent. Votre annonce ${at} peut donc intéresser une personne de la ville ou d'une commune proche : ${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}, à vol d'oiseau, de mairie à mairie. Si le gardien arrive en voiture, précisez où se garer ; s'il vient en transports, donnez l'arrêt le plus proche.`);
   }
   const season = dept === "973" ? "- **Saison des pluies** : pièces à aérer, linge et denrées à protéger, eau stagnante à vider autour de la maison."
     : /^97|^98/.test(dept) ? "- **Saison cyclonique** : ce qui se rentre, ce qui se ferme, et les consignes officielles à suivre en cas d'alerte."
