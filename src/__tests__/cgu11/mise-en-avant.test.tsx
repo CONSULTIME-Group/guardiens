@@ -12,20 +12,29 @@ const cgu = LEGAL_VERSIONS.find((v) => v.document === "cgu" && v.version === "11
 const privacy = LEGAL_VERSIONS.find((v) => v.document === "privacy" && v.version === "10")!;
 
 describe("CGU 11, mise en avant des contenus", () => {
-  it("30 jours de préavis au moins, mêmes dates dans le site, la base et les deux exemplaires du SQL", () => {
-    expect((Date.parse(cgu.effectiveOn) - Date.parse(cgu.publishedOn)) / 86_400_000).toBeGreaterThanOrEqual(30);
+  it("effet à la publication (décision du 29/12/2026), accord exprès exigé, même règle en base", () => {
+    expect(cgu.effectiveOn).toBe(cgu.publishedOn);
     expect(cgu.requiresReaccept).toBe(true);
     expect([privacy.publishedOn, privacy.effectiveOn]).toEqual([cgu.publishedOn, cgu.effectiveOn]);
-    expect(sql).toContain(`('cgu', '11', DATE '${cgu.publishedOn}', DATE '${cgu.effectiveOn}', true)`);
-    expect(sql).toContain(`('privacy', '10', DATE '${privacy.publishedOn}', DATE '${privacy.effectiveOn}', false)`);
+    expect(sql).toContain(`('cgu', '11', DATE '${cgu.publishedOn}'`);
+    expect(sql).toContain(`('privacy', '10', DATE '${privacy.publishedOn}'`);
+    const now = read("scripts/db/a-appliquer/cgu11-effet-immediat.sql");
+    expect(now).toContain("SET effective_on = published_on");
+    expect(read("drizzle/migrations/0279_cgu11_effet_immediat.sql")).toBe(now);
     expect(read("drizzle/migrations/0275_cgu11_mise_en_avant.sql")).toBe(sql);
   });
 
-  it("la version 10 s'applique jusqu'à la date d'effet, la 11 se lit dès sa publication", () => {
+  it("la version 11 remplace la 10 le jour de sa publication, la 10 reste lisible", () => {
     const s = selectLegalPageVersion("cgu", null, cgu.publishedOn);
-    expect([s.shown.version, s.upcoming?.version]).toEqual(["10", "11"]);
-    expect(selectLegalPageVersion("cgu", "11", cgu.publishedOn).shown.version).toBe("11");
+    expect([s.shown.version, s.upcoming, s.previous?.version]).toEqual(["11", null, "10"]);
+    expect(versionInForce("cgu", "2026-12-28").version).toBe("10");
     expect(versionInForce("cgu", cgu.effectiveOn).version).toBe("11");
+  });
+
+  it("la fenêtre d'acceptation cite la politique de confidentialité et reste due aux membres déjà inscrits", () => {
+    const gate = read("src/components/legal/LegalReacceptGate.tsx");
+    expect(gate).toContain('href="/confidentialite"');
+    expect(sql).toContain("a.document = 'cgu' AND a.version ~ '^\\d+$' AND a.version::integer >= 11");
   });
 
   it("article 12 bis complet, licence droit par droit, ancres conservées", () => {

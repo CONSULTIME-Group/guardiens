@@ -138,7 +138,17 @@ const LegalReacceptGate = () => {
           <a href="/cgs" target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline">
             Conditions Générales de Services
           </a>
-          . Votre messagerie et vos paramètres restent accessibles.
+          .{" "}
+          {v11 && (
+            <>
+              Notre{" "}
+              <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline">
+                politique de confidentialité
+              </a>{" "}
+              change aussi.{" "}
+            </>
+          )}
+          Votre messagerie et vos paramètres restent accessibles.
         </p>
 
         <div className="flex items-start gap-3">
