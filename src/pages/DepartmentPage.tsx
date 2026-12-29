@@ -25,7 +25,7 @@ import { trackEvent } from "@/lib/analytics";
 import { cityAt } from "@/lib/cityGrammar";
 import { interpolatePlaceholders } from "@/lib/contentPlaceholders";
 import { departmentIn, departmentOf, rewriteDepartmentMention } from "@/lib/departmentGrammar";
-import { departmentOwnerIntro, departmentSittersLine, departmentWayTexts, isTemplateDepartmentTitle, templateMainCity } from "@/lib/departmentOwnerPage";
+import { departmentOwnerIntro, departmentSittersLine, departmentWayTexts, isTemplateDepartmentTitle, splitTerritoryIntro, templateMainCity } from "@/lib/departmentOwnerPage";
 import { deptCodeFromName } from "@/lib/deptLookup";
 import { countLabel } from "@/lib/pluralizeFr";
 import DepartmentSitterLinks, { useDepartmentPublicSitters } from "@/components/seo/DepartmentSitterLinks";
@@ -254,7 +254,8 @@ const DepartmentPage = () => {
   const isTemplate = isTemplateDepartmentTitle(page.h1_title);
   const mainCity = isTemplate ? templateMainCity(page.intro_text) : null;
   const h1Title = isTemplate ? `Garde de maison et d'animaux ${deptIn}` : rewriteDepartmentMention(page.h1_title, page.department);
-  const intro = isTemplate ? departmentOwnerIntro(mainCity, page.department) : introText;
+  const territory = isTemplate ? null : splitTerritoryIntro(introText);
+  const intro = territory ? territory.lead : departmentOwnerIntro(mainCity, page.department);
   const sittersLine = departmentSittersLine(deptIn, deptSitters.total, around.neighborSitters);
   const publishHref = ownerPublishHref(!user, "departement");
   const onPublish = (place: "hero" | "final") => {
@@ -312,10 +313,20 @@ const DepartmentPage = () => {
             />
           </div>
         </div>
-        <img src={village1600} srcSet={`${village800} 800w, ${village1600} 1600w`} sizes="(max-width: 1024px) 100vw, 992px" alt="" width={1600} height={427} loading="lazy" decoding="async" className="mt-8 block h-auto w-full" />
+        {/* Village de Provence : absent des pages au texte propre (Polynésie, Nouvelle-Calédonie). */}
+        {isTemplate && (
+          <img src={village1600} srcSet={`${village800} 800w, ${village1600} 1600w`} sizes="(max-width: 1024px) 100vw, 992px" alt="" width={1600} height={427} loading="lazy" decoding="async" className="mt-8 block h-auto w-full" />
+        )}
       </section>
 
       <DepartmentSitterLinks deptIn={deptIn} sitters={deptSitters.sitters} total={deptSitters.total} isError={deptSitters.isError} />
+
+      {territory?.rest && (
+        <section className={SECTION} data-testid="department-territory">
+          <h2 className={`${H2} mb-3`}>Avant une garde {deptIn}</h2>
+          <p className="max-w-3xl text-lg leading-relaxed text-foreground/80">{territory.rest}</p>
+        </section>
+      )}
 
       <section className={SECTION} data-testid="department-steps">
         <h2 className={`${H2} mb-3`}>Que se passe-t-il quand vous publiez&nbsp;?</h2>
