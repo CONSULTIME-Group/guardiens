@@ -4,7 +4,7 @@ import { isSitterProfileIndexable } from "./sitterProfileIndexability.js";
 import { liveMergedBreedTarget } from "./breeds/breedFicheMerges.js";
 import { isIndexableEntraideMission, isIndexableProjetMission } from "./entraideMissionIndexability.js";
 import { normalizeLastmod } from "./sitemap-core.js";
-import { departmentsWithPublishedCity } from "./departmentIndexability.js";
+import { departmentsWithPublishedCity, isOpenedDepartment } from "./departmentIndexability.js";
 import { ENTRAIDE_ACTIVITY_VIEW, ENTRAIDE_CITY_CENTERS, entraideCitiesWithRecentNeed, entraideCityPath } from "./entraideCityIndexability.js";
 
 /**
@@ -165,7 +165,7 @@ export async function collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWi
     // règle que le meta robots de DepartmentPage). Clé versionnée et composite :
     // une ville publiée ou dépubliée change aussi la clé des départements.
     fetchOrCache(
-      "seo_department_pages_v2", cache,
+      "seo_department_pages_v3", cache,
       async () => {
         const [deptHead, cityHead] = await Promise.all([
           maxUpdatedAtWithCount("seo_department_pages", "updated_at", q => q.eq("published", true)),
@@ -179,7 +179,7 @@ export async function collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWi
           readAll("seo_city_pages:departements", "seo_city_pages", "id, slug, department, published", "id", q => q.eq("published", true)),
         ]);
         const withCity = departmentsWithPublishedCity(cities);
-        const kept = pages.filter(dp => withCity.has(dp.department));
+        const kept = pages.filter(dp => withCity.has(dp.department) || isOpenedDepartment(dp.slug));
         console.log(`[sitemap] départements : ${kept.length} avec une ville publiée sur ${pages.length}`);
         return kept;
       },
