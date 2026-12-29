@@ -198,9 +198,9 @@ describe("règles", () => {
     const picked = pickDepartmentSits([sit("a", "19"), sit("b", "19", "p.jpg"), sit("c", "24")] as never, "24", ["19"]);
     expect(picked.map((s) => s.id)).toEqual(["c", "b", "a"]);
     expect(pickDepartmentSits([sit("c", "24")] as never, null, [])).toEqual([]);
-    // Lot DEP7 : une garde commencée sort de la page, une garde sans date reste.
+    // Lot DEP7 : une annonce commencée reste sur la page, après les autres.
     const at = (id: string, start_date: string | null) => ({ ...sit(id, "24"), start_date });
-    expect(pickDepartmentSits([at("passee", "2026-12-20"), at("jour", "2026-12-31"), at("libre", null)] as never, "24", [], "2026-12-31").map((s) => s.id)).toEqual(["jour", "libre"]);
+    expect(pickDepartmentSits([at("passee", "2026-12-20"), at("jour", "2026-12-31"), at("libre", null)] as never, "24", [], "2026-12-31").map((s) => s.id)).toEqual(["jour", "libre", "passee"]);
   });
   it("origine mesurée et preuve cohérente", () => {
     expect(readPublishVia(new URLSearchParams("via=departement"))).toBe("departement");

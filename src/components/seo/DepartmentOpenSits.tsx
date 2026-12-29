@@ -5,18 +5,34 @@ import { homeListingPlace } from "@/lib/homeListingPlace";
 import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 
+/** Jour de Paris, « 2026-12-30 ». */
+export const parisDay = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+
+/**
+ * La période du début est passée. La vue publique rend le dernier jour de la
+ * tranche du début (10, 20, fin de mois).
+ */
+export const hasStarted = (s: { start_date: string | null }, today = parisDay()) => !!s.start_date && s.start_date < today;
+
+/** « Décembre 2026 ». */
+export function monthLabel(value: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})/.exec(value ?? "");
+  if (!m) return "";
+  const text = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m[1]}-${m[2]}-01T00:00:00Z`));
+  return text.charAt(0).toLocaleUpperCase("fr") + text.slice(1);
+}
+
 /**
  * Gardes ouvertes du département puis des limitrophes, les illustrées d'abord.
- * Lot DEP7 : une garde déjà commencée n'est plus proposée. La vue publique rend
- * le dernier jour de la tranche du début (10, 20, fin de mois) : la garde sort
- * de la page quand cette tranche est passée.
+ * Lot DEP7 (Jérémie, 29/12/2026) : une annonce dont la période a commencé reste
+ * sur la page, après les autres, avec son mois.
  */
-export function pickDepartmentSits(sits: RecentPublishedSit[], code: string | null, neighborCodes: string[], today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })): RecentPublishedSit[] {
+export function pickDepartmentSits(sits: RecentPublishedSit[], code: string | null, neighborCodes: string[], today = parisDay()): RecentPublishedSit[] {
   if (!code) return [];
   const rank = (s: RecentPublishedSit) => (s.departement_code === code ? 0 : neighborCodes.includes(s.departement_code ?? "") ? 1 : 2);
   return sits
-    .filter((s) => rank(s) < 2 && !(s.start_date && s.start_date < today))
-    .sort((a, b) => rank(a) - rank(b) || Number(!!b.cover_photo_url) - Number(!!a.cover_photo_url));
+    .filter((s) => rank(s) < 2)
+    .sort((a, b) => Number(hasStarted(a, today)) - Number(hasStarted(b, today)) || rank(a) - rank(b) || Number(!!b.cover_photo_url) - Number(!!a.cover_photo_url));
 }
 
 const SHOWN = 2;
@@ -50,7 +66,7 @@ export default function DepartmentOpenSits({ sits, deptIn, onlyHere }: { sits: R
               )}
               <span className="mt-3 block font-heading text-xl font-bold leading-snug text-primary group-hover:underline">{cleanListingTitle(s.title) || "Garde de maison"}</span>
               <span className="block text-base text-foreground/80">{homeListingPlace({ city: s.city, departementCode: s.departement_code, country: s.country })}</span>
-              <span className="block text-base text-muted-foreground">{publicSitPeriod(s.start_date, s.end_date)}</span>
+              <span className="block text-base text-muted-foreground">{hasStarted(s) ? `Annonce de ${monthLabel(s.start_date).toLocaleLowerCase("fr")}` : publicSitPeriod(s.start_date, s.end_date)}</span>
             </Link>
           </li>
         ))}
