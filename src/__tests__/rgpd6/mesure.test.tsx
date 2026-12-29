@@ -88,10 +88,11 @@ describe("campagne email", () => {
 
 describe("Matomo", () => {
   const APRES = new Date("2027-03-01T10:00:00Z");
-  it("reste coupé tant que l'abonnement et les réglages ne sont pas confirmés", () => {
+  it("est ouvert à tous les visiteurs depuis le 29/12/2026, même sans accord aux cookies", () => {
     vi.setSystemTime(APRES);
-    expect(MATOMO_ENABLED).toBe(false);
-    expect(trackMatomoPageView("/")).toBe(false);
+    consent.value = "denied";
+    expect(MATOMO_ENABLED).toBe(true);
+    expect(trackMatomoPageView("/")).toBe(true);
   });
   it("même ouvert, attend l'entrée en vigueur de la version 10 et respecte l'opposition", () => {
     expect(isMatomoInForce()).toBe(false);
