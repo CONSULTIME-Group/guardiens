@@ -38,6 +38,7 @@ Ordre de priorité : la demande en cours de Jérémie, ce fichier, puis l'histor
 - Les preuves d'effacement se gardent un an, puis `purge_erasure_proofs` les retire.
 - Pièces d'identité : une pièce claire est validée, tout le reste passe devant une personne. Aucun refus automatique. Aucun nom dans les journaux.
 - Les textes légaux changent avec leur numéro de version. Responsabilité, modération et résiliation : email aux membres et 30 jours de préavis.
+- Nommer un membre pour faire connaître Guardiens (accueil, email, réseaux) passe par `public.member_can_be_highlighted` (CGU 11, article 12 bis). Avant les CGU 11 : forme anonyme.
 
 ## 5. Écriture et retours à l'écran
 

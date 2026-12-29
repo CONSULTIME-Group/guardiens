@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { openCookiePreferences } from "@/lib/cookieConsent";
+import MeasureOptOut from "@/components/legal/MeasureOptOut";
 import PageMeta from "@/components/PageMeta";
 import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
@@ -20,6 +21,7 @@ const ESSENTIAL_COOKIES: Array<{ name: string; issuer: string; purpose: string; 
   { name: "__lovable_anonymous_id", issuer: "Lovable", purpose: "Identifiant technique anonyme pour le fonctionnement de l'interface", duration: "Session" },
   { name: "guardiens_lang", issuer: "Guardiens", purpose: "Préférence de langue", duration: "12 mois" },
   { name: "guardiens_cookie_consent_v1", issuer: "Guardiens", purpose: "Mémorisation du choix cookies (stockage local)", duration: "6 mois" },
+  { name: "guardiens_mesure_opposition", issuer: "Guardiens", purpose: "Mémorisation de votre refus de la mesure interne (stockage local)", duration: "Jusqu'à votre changement d'avis" },
   { name: "sidebar:state", issuer: "Guardiens", purpose: "Position du menu latéral de l'espace membre", duration: "7 jours" },
   { name: "Notifications web", issuer: "Guardiens", purpose: "Abonnement aux notifications, seulement si vous les activez", duration: "Jusqu'à désactivation" },
 ];
@@ -139,6 +141,13 @@ const Cookies = () => {
           <p>
             Les règles de Google pour cette mesure sont décrites sur <a href="https://business.safety.google/privacy/" className="text-primary hover:underline" target="_blank" rel="noreferrer">business.safety.google/privacy</a>.
           </p>
+
+          <h3 id="mesure-interne-titre" className="font-heading text-lg font-semibold text-foreground pt-2">2.4 Notre mesure interne, sans cookie</h3>
+          <p>
+            Guardiens compte aussi les pages vues et les étapes suivies (inscription, publication, candidature) pour repérer ce qui bloque et améliorer le site. Cette mesure fonctionne sans cookie. Quand vous êtes connecté, elle est rattachée à votre compte. Elle est conservée 13 mois et réservée à l'équipe. Avec votre accord « Mesure d'audience », votre navigateur garde en plus un numéro de visite le temps de l'onglet, et la campagne d'un email ouvert pendant 7 jours.
+          </p>
+          <p>Vous pouvez l'arrêter ici, sans condition. Le choix vaut pour ce navigateur.</p>
+          <MeasureOptOut />
 
           <h2 className="font-heading text-xl font-bold text-foreground pt-4">3. Gérer votre consentement</h2>
           <p>Vous pouvez à tout moment modifier votre choix par les moyens suivants :</p>

@@ -32,6 +32,9 @@ export const REACCEPT_EXEMPT_PREFIXES = [
 /** Paramètres, section de fermeture du compte (src/pages/Settings.tsx). */
 export const CLOSE_ACCOUNT_PATH = "/settings?section=danger";
 
+/** Lot CGU11 : paramètres, réglage « Mise en avant de mes contenus ». */
+export const HIGHLIGHT_SETTING_PATH = "/settings?section=privacy";
+
 export function isReacceptExemptPath(pathname: string): boolean {
   return REACCEPT_EXEMPT_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }

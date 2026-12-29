@@ -12,6 +12,7 @@ const InstallAppCard = lazy(() => import("@/components/dashboard/shared/InstallA
 const PushResubscribeCard = lazy(() => import("@/components/dashboard/shared/PushResubscribeCard"), "PushResubscribeCard");
 const EmailAddressCard = lazy(() => import("@/components/dashboard/shared/EmailAddressCard"), "EmailAddressCard");
 const VisibilityNoticeCard = lazy(() => import("@/components/dashboard/shared/VisibilityNoticeCard"), "VisibilityNoticeCard");
+const LegalUpdateCard = lazy(() => import("@/components/dashboard/shared/LegalUpdateCard"), "LegalUpdateCard");
 import DashboardSkeleton from "@/components/skeletons/DashboardSkeleton";
 import { useFirstSpace } from "@/hooks/useFirstSpace";
 import { DashboardErrorBoundary } from "@/components/dashboard/DashboardErrorBoundary";
@@ -198,6 +199,7 @@ const Dashboard = () => {
       <Suspense fallback={null}><InstallAppCard /></Suspense>
       <Suspense fallback={null}><PushResubscribeCard role={activeRole} /></Suspense>
       <Suspense fallback={null}><VisibilityNoticeCard /></Suspense>
+      <Suspense fallback={null}><LegalUpdateCard /></Suspense>
 
       <div
         key={displayedRole}
