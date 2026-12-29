@@ -116,7 +116,7 @@ export async function saveWho(userId: string, role: MemberRole | null, v: WhoAnd
   await invalidateMyOnboardingStatus(userId);
   const patch: Partial<Record<AnswerKey, unknown>> = {};
   if (v.travelMode || answered.travel_mode) patch.travel_mode = v.travelMode;
-  if (v.outingKm) patch.outing_km = v.outingKm;
+  if (v.outingKm || answered.outing_km) patch.outing_km = v.outingKm;
   // Une région retirée s'efface aussi de la fiche.
   if (v.dreamPlace || answered.dream_place) patch.dream_place = v.dreamPlace;
   return Object.keys(patch).length ? saveAnswers(userId, answered, patch) : answered;

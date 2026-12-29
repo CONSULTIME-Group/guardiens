@@ -62,6 +62,23 @@ await db.exec(`UPDATE profiles SET account_status = 'suspended' WHERE id = '${u(
 assert.deepEqual(await as('anon', `SELECT * FROM public_member_wishes('${u(1)}')`), []);
 await db.exec(`UPDATE profiles SET account_status = 'active' WHERE id = '${u(1)}'`);
 
+// CONF12 : le réglage « Visibilité de mon profil » cache aussi ces réponses.
+await db.exec(`CREATE TABLE notification_preferences(user_id uuid PRIMARY KEY, profile_visibility text DEFAULT 'all');
+  CREATE TABLE legal_document_versions(document text, version text, published_on date, effective_on date, requires_reaccept boolean, PRIMARY KEY (document, version));
+  CREATE FUNCTION public.can_view_restricted_profile(_s uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT auth.uid() = '${u(3)}' $$;
+  CREATE FUNCTION public.profile_visible_to_viewer(_subject uuid, _visibility text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$
+    SELECT CASE coalesce(_visibility, 'all') WHEN 'verified' THEN public.can_view_restricted_profile(_subject) WHEN 'members' THEN auth.uid() IS NOT NULL ELSE true END $$;`);
+const sql12 = readFileSync(new URL('../drizzle/migrations/0285_conf12_reponses.sql', import.meta.url), 'utf8');
+assert.equal(readFileSync(new URL('./db/a-appliquer/conf12.sql', import.meta.url), 'utf8'), sql12, 'les deux exemplaires sont identiques');
+await db.exec(sql12); await db.exec(sql12);
+const wishesSeen = async (role, uid) => (await as(role, `SELECT * FROM public_member_wishes('${u(1)}')`, [], uid)).length;
+assert.deepEqual([await wishesSeen('anon', ''), await wishesSeen('authenticated', u(2))], [1, 1], 'profil ouvert');
+await db.exec(`INSERT INTO notification_preferences VALUES ('${u(1)}', 'members')`);
+assert.deepEqual([await wishesSeen('anon', ''), await wishesSeen('authenticated', u(2))], [0, 1], 'réservé aux membres');
+await db.exec(`UPDATE notification_preferences SET profile_visibility = 'verified'`);
+assert.deepEqual([await wishesSeen('anon', ''), await wishesSeen('authenticated', u(2)), await wishesSeen('authenticated', u(3)), await wishesSeen('authenticated', u(1))], [0, 0, 1, 1], 'réservé aux membres vérifiés, et toujours à soi');
+await db.exec(`DELETE FROM notification_preferences`);
+
 // Le nombre : jamais sous dix, jamais soi-même, jamais l'équipe, un membre compté une fois.
 const share = async (uid, t = ['Randonnée'], km = 30) => { const r = await as('authenticated', 'SELECT members_sharing_taste($1, $2) n', [t, km], uid); return typeof r === 'string' ? r : r[0].n; };
 assert.equal(await share(u(1)), null, 'neuf personnes : rien');
@@ -79,5 +96,6 @@ await db.exec(`UPDATE profiles SET account_status = 'deleted' WHERE id = '${u(1)
 assert.equal((await db.query('SELECT count(*)::int n FROM member_welcome')).rows[0].n, 0);
 // Le contrat de production tient.
 const contract = JSON.parse(readFileSync(new URL('./db/production-contracts.json', import.meta.url), 'utf8')).contracts.find((c) => c.migration === '0284_acc1_accueil.sql');
-for (const c of contract.checks) assert.equal((await db.query(c.sql)).rows[0].ok, true, c.name);
+const contract12 = JSON.parse(readFileSync(new URL('./db/production-contracts.json', import.meta.url), 'utf8')).contracts.find((c) => c.migration === '0285_conf12_reponses.sql');
+for (const c of [...contract.checks, ...contract12.checks]) assert.equal((await db.query(c.sql)).rows[0].ok, true, c.name);
 console.log('ACC1 : réponses privées, trois visibles sur la fiche, nombre à partir de dix, seuil à 30 %, effacement et contrat vérifiés.');
