@@ -33,9 +33,9 @@ export const BOND_STAGE_SHORT: Record<BondStage, string> = {
   fidele: "Fidèle",
 };
 
-/** Seuils du lien. Profil aligné sur la doctrine Y3 (40 %). */
+/** Seuils du lien. Profil aligné sur la doctrine Y3 (30 %). */
 export const BOND_THRESHOLDS = {
-  profileCompletionMin: 40,
+  profileCompletionMin: 30,
   helpForFidele: 3,
   badgesForFidele: 1,
   completedSitsForFidele: 1,

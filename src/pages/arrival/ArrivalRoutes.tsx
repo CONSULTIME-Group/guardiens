@@ -5,11 +5,17 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { useLocation } from "@/lib/router-compat";
 
 const S = () => import("./ArriveeVous");
+// Lot ACC1 : le nouvel accueil. Les adresses communes aux deux parcours passent par un aiguillage (interrupteur arrival_v3).
+const Parcours = lazy(() => import("@/pages/accueil/Parcours"));
+const Garde = lazy(() => import("@/pages/accueil/Garde"));
+const Aiguillage = () => import("@/pages/accueil/Aiguillage");
 const SCREENS = {
-  "/bienvenue": lazy(() => import("./Bienvenue")),
+  "/bienvenue": lazy(() => Aiguillage().then((m) => ({ default: m.BienvenueSelon }))),
   "/arrivee/vous": lazy(S),
   "/arrivee/depart": lazy(() => import("./ArriveeDepart")),
-  "/arrivee/affinites": lazy(() => import("./ArriveeAffinites")),
+  "/arrivee/affinites": lazy(() => Aiguillage().then((m) => ({ default: m.AffinitesSelon }))),
+  "/arrivee/partir": lazy(() => import("@/pages/accueil/Partir")),
+  "/arrivee/ce-que-vous-dites": lazy(() => import("@/pages/accueil/MesReponses")),
   "/arrivee/aussi": lazy(() => import("./ArriveeAussi")),
   "/arrivee/garder": lazy(() => S().then((m) => ({ default: m.G2 }))),
   "/arrivee/vous-connaitre": lazy(() => S().then((m) => ({ default: m.G3 }))),
@@ -24,7 +30,7 @@ const SCREENS = {
 const ArrivalRoutes = ({ g: Guard }: { g: ComponentType<{ children: ReactNode }> }) => {
   const { pathname } = useLocation();
   const key = pathname.replace(/\/+$/, "") as keyof typeof SCREENS;
-  const Screen = SCREENS[key] ?? SCREENS["*"];
+  const Screen = key.startsWith("/arrivee/accueil/") ? Parcours : key.startsWith("/arrivee/garde/") ? Garde : SCREENS[key] ?? SCREENS["*"];
   return <Guard><Suspense fallback={null}><Screen /></Suspense></Guard>;
 };
 

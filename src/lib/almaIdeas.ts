@@ -4,13 +4,14 @@
  * météo, la saison et le jour ; rien n'est publié sans relecture.
  */
 import { OUTING_FORM_PATH } from "@/lib/outingPrefill";
+import { TASTE_OUTINGS, nextOutingSunday, tasteOutingUrl } from "@/lib/tastes";
 import arrivee from "@/assets/aquarelles/final-arrivee-450.webp";
 import spotBienetre from "@/assets/missions/spot-bienetre-480.webp";
 import spotBricolage from "@/assets/missions/spot-bricolage-480.webp";
 import spotChien from "@/assets/missions/spot-chien-480.webp";
 import spotJeux from "@/assets/missions/spot-jeux-480.webp";
 
-export type AlmaIdeaId = "belote" | "randonnee" | "balade" | "poussette" | "jeu" | "coup_de_main" | "maison";
+export type AlmaIdeaId = "gout" | "belote" | "randonnee" | "balade" | "poussette" | "jeu" | "coup_de_main" | "maison";
 export interface AlmaIdea {
   id: AlmaIdeaId;
   eyebrow: string;
@@ -22,6 +23,7 @@ export interface AlmaIdea {
   path: string;
 }
 
+const TASTE_IDEA_ART: Partial<Record<string, string>> = { jeux: spotJeux, chiens: spotChien, balades: spotChien, ateliers: spotBricolage };
 const outing = (p: Record<string, string>) => `${OUTING_FORM_PATH}?${new URLSearchParams({ ...p, via: "alma" }).toString()}`;
 const COLD_MONTHS = [10, 11, 0, 1, 2];
 const WET = ["pluie", "neige", "vent", "froid"];
@@ -39,12 +41,12 @@ function weatherLine(weather: string | null, city: string | null): string | null
 }
 
 /** Les idées, la plus à propos d'abord. L'ordre avance d'un jour à l'autre. `home` : la maison du gardien aussi (lot ALP1). */
-export function almaIdeas(i: { weather: string | null; city: string | null; now: Date; home?: boolean }): AlmaIdea[] {
+export function almaIdeas(i: { weather: string | null; city: string | null; now: Date; home?: boolean; taste?: { name: string; count: number | null } | null }): AlmaIdea[] {
   const cold = COLD_MONTHS.includes(i.now.getMonth());
   const indoor = isIndoorTime(i.weather, i.now);
   const sky = weatherLine(i.weather, i.city);
   const snow = i.weather === "neige";
-  const all: Record<AlmaIdeaId, AlmaIdea> = {
+  const all: Record<Exclude<AlmaIdeaId, "gout">, AlmaIdea> = {
     belote: {
       id: "belote", eyebrow: indoor && sky ? sky : "Une partie de cartes", art: spotJeux,
       title: "Un temps à sortir les cartes.",
@@ -95,12 +97,28 @@ export function almaIdeas(i: { weather: string | null; city: string | null; now:
       path: "/sits/create?via=alma",
     },
   };
-  const fit: AlmaIdeaId[] = indoor ? ["belote", "jeu", "coup_de_main"] : ["randonnee", "balade", "poussette", "coup_de_main"];
+  type Fixed = Exclude<AlmaIdeaId, "gout">;
+  const fit: Fixed[] = indoor ? ["belote", "jeu", "coup_de_main"] : ["randonnee", "balade", "poussette", "coup_de_main"];
   if (i.home) fit.push("maison");
-  const rest = (Object.keys(all) as AlmaIdeaId[]).filter((id) => !fit.includes(id) && id !== "maison" && !(id === "poussette" && (snow || i.weather === "pluie")));
+  const rest = (Object.keys(all) as Fixed[]).filter((id) => !fit.includes(id) && id !== "maison" && !(id === "poussette" && (snow || i.weather === "pluie")));
   const day = Math.floor(i.now.getTime() / 86_400_000);
   const turn = <T,>(l: T[]) => l.map((_, k) => l[(k + day) % l.length]);
-  return [...turn(fit), ...turn(rest)].map((id) => all[id]);
+  const base = [...turn(fit), ...turn(rest)].map((id) => all[id]);
+  const own = i.taste ? tasteIdea(i.taste.name, i.taste.count, i.now) : null;
+  return own ? [own, ...base] : base;
+}
+
+/** Lot ACC1 : l'idée tirée d'un goût coché. Le nombre se donne à partir de dix personnes (décision du 29/12/2026). */
+export function tasteIdea(taste: string, count: number | null, now: Date): AlmaIdea | null {
+  const o = TASTE_OUTINGS[taste];
+  if (!o) return null;
+  const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return {
+    id: "gout", eyebrow: `Vous aimez ${o.noun}`, art: TASTE_IDEA_ART[o.category] ?? spotBienetre,
+    title: count ? `${count} membres aiment aussi ${o.noun}, à moins de 30 km de chez vous.` : `${o.title}, et si vous la proposiez\u00a0?`.replace("la proposiez", /^Un /.test(o.title) ? "le proposiez" : "la proposiez"),
+    text: "Le jour, l'heure et le mot sont déjà écrits. Vous changez ce que vous voulez.",
+    cta: o.cta, path: `${tasteOutingUrl(taste, nextOutingSunday(day))}&via=alma`,
+  };
 }
 
 /** « Plus tard » : une semaine de silence sur cet appareil. */

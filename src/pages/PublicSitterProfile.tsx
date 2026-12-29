@@ -1,6 +1,8 @@
 import { useHydrated } from "@/lib/ssr/sink";
 import { calendarDate, parisDate } from "@/lib/calendarDate";
 import { travelZoneLabels, countryName } from "@/lib/travelZones";
+import { loadPublicWishes } from "@/lib/publicWishes";
+import type { PublicWishes } from "@/lib/welcome";
 import { envLabel, envPlaceLine } from "@/lib/environments";
 import { cardsForFacet } from "@/lib/keysCardInfo";
 import { formatRatingFr } from "@/lib/formatRatingFr";
@@ -230,6 +232,7 @@ type ProfileBundle = {
   ownerProfile: OwnerProfileData | null;
   gallery: any[];
   galleryCount: number;
+  publicWishes: PublicWishes | null;
   emergencyActive: boolean;
   hasActiveSubscription: boolean;
   targetOwnerAffinity: any | null;
@@ -249,6 +252,7 @@ const emptyProfileBundle = (id: string): ProfileBundle => ({
   ownerProfile: null,
   gallery: [],
   galleryCount: 0,
+  publicWishes: null,
   emergencyActive: false,
   hasActiveSubscription: false,
   targetOwnerAffinity: null,
@@ -283,7 +287,7 @@ async function loadPublicProfileBundle(
   // du 23/08/2026), sauf sensitivities (donnée de santé, jamais exposée).
   const PUBLIC_SITTER_COLS =
     "user_id, motivation, sitter_type, accompanied_by, lifestyle, animal_types, has_vehicle, has_license, geographic_radius, min_stay_duration, is_available, competences, special_animal_skills, preferred_frequency, min_notice, preferred_environments, farm_animals_ok, own_animals, reply_median_minutes, travels_with_children, travels_with_own_animals, work_during_sit, availability_during, experience_years, languages, interests, life_pace, meeting_preference, travel_zones";
-  const [profileRes, baseProfileRes, sitterRes, reviewsRes, galleryRes, emergencyRes, subRes, ownerRes, missionsRes, extExpRes, guardExpRes, sitterPassionsRes, ownerPassionsRes] =
+  const [profileRes, baseProfileRes, sitterRes, reviewsRes, galleryRes, emergencyRes, subRes, ownerRes, missionsRes, extExpRes, guardExpRes, sitterPassionsRes, ownerPassionsRes, wishes] =
     await Promise.all([
       supabase.from("public_profiles").select(PUBLIC_PROFILE_COLS).eq("id", id).maybeSingle(),
       // Lot Y2 (P3-12) : profiles n'est lisible que du titulaire. Un
@@ -334,6 +338,7 @@ async function loadPublicProfileBundle(
       // migration 0134, la colonne manque et la fiche reste entière.
       (supabase as any).from("public_sitter_profiles").select("other_passions").eq("user_id", id).maybeSingle(),
       (supabase as any).from("public_owner_profiles").select("other_passions").eq("user_id", id).maybeSingle(),
+      loadPublicWishes(id),
     ]);
   if (!stillWanted()) return bundle;
   if (profileRes.error) throw profileRes.error;
@@ -367,6 +372,7 @@ async function loadPublicProfileBundle(
 
   bundle.profile = fetchedPublicProfile;
   bundle.sitterProfile = fetchedSitterProfile;
+  bundle.publicWishes = wishes;
   if (galleryRes.data) bundle.gallery = galleryRes.data;
   // Le NOMBRE de photos est toujours chargé, y compris pour un visiteur
   // anonyme (fonction security definer), car il sert deux usages : l'encart
@@ -588,6 +594,7 @@ export default function PublicSitterProfile() {
   const [gallery, setGallery] = useState<any[]>(initial?.gallery ?? []);
   // Nombre de photos affiché aux visiteurs déconnectés (jamais les images).
   const [galleryCount, setGalleryCount] = useState(initial?.galleryCount ?? 0);
+  const [wishes, setWishes] = useState<PublicWishes | null>(initial?.publicWishes ?? null);
   const [avgRating, setAvgRating] = useState(initial?.avgRating ?? 0);
   const [emergencyActive, setEmergencyActive] = useState(initial?.emergencyActive ?? false);
   const [hasActiveSubscription, setHasActiveSubscription] = useState(initial?.hasActiveSubscription ?? false);
@@ -837,6 +844,7 @@ export default function PublicSitterProfile() {
     setOwnerProfile(b.ownerProfile);
     setGallery(b.gallery);
     setGalleryCount(b.galleryCount);
+    setWishes(b.publicWishes ?? null);
     setReviews(b.reviews);
     setReviewCount(b.reviewCount);
     setAvgRating(b.avgRating);
@@ -1929,6 +1937,9 @@ export default function PublicSitterProfile() {
           { label: "Langues", text: listLabel(sitterLanguages, ["Autre"]) },
           { label: "Centres d'intérêt", text: listLabel(sitterInterests) },
           { label: "Autres passions", text: listLabel(passionsOf(sitterProfile)) },
+          { label: "Envies sur Guardiens", chips: wishes?.wishes ?? [] },
+          { label: "Rêve d'aller", text: wishes?.dream ?? "" },
+          { label: "Se déplace", text: hasVehicle && wishes?.travel === "En voiture" ? "" : wishes?.travel ?? "" },
           { label: "À la maison", text: homeFactLabel(sitterProfile?.own_animals, sitterProfile?.life_pace) },
           { label: "Gardes avec animaux", text: guardExperienceLabel(sitterProfile?.guard_experience) },
           { label: "Atouts", text: assetsLabel(declaredCertifications, sitterProfile?.has_license, sitterProfile?.has_vehicle) },
@@ -2325,7 +2336,7 @@ export default function PublicSitterProfile() {
               <StoryTiles tiles={tiles} />
 
               {/* Son mot d'accueil */}
-              {(ownerProfile?.welcome_notes || bio || (ownerProfile?.competences?.length ?? 0) > 0 || ownerAnimates.length > 0) && (
+              {(ownerProfile?.welcome_notes || bio || (ownerProfile?.competences?.length ?? 0) > 0 || ownerAnimates.length > 0 || !!wishes) && (
               <section aria-label={`Mot d'accueil de ${firstName}`} className="scroll-mt-20">
                 <div className="mb-5">
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-secondary">
@@ -2368,6 +2379,13 @@ export default function PublicSitterProfile() {
                       ))}
                     </div>
                   </div>
+                )}
+                {wishes && (
+                  <dl className="mt-6 space-y-2 font-body text-[15px]" data-testid="owner-wishes">
+                    {([["Envies sur Guardiens", wishes.wishes.map((w) => w.toLowerCase()).join(", ")], ["Rêve d'aller", wishes.dream], ["Se déplace", wishes.travel]] as const).filter(([, v]) => v).map(([k, v]) => (
+                      <div key={k}><dt className="inline text-foreground/60">{k} : </dt><dd className="inline text-foreground">{v}</dd></div>
+                    ))}
+                  </dl>
                 )}
               </section>
               )}

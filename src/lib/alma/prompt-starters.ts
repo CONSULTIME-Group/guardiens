@@ -34,7 +34,7 @@ export interface PromptStarterContext {
   hasPublishedSitWithoutApplication?: boolean;
   /** Lot J2-A : le gardien reçoit la version gardien, le propriétaire la sienne. */
   activeRole?: "owner" | "sitter";
-  /** Lot J3 : complétion du profil ; l'amorce profil seulement sous 40 %. */
+  /** Lot J3 : complétion du profil ; l'amorce profil seulement sous 30 %. */
   profileCompletion?: number | null;
 }
 

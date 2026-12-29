@@ -9,7 +9,7 @@
  * moments datés, se lit par useAlmaBond.
  *
  * Stades :
- *  - "nouvelle" : profil sous le seuil (40 %, doctrine Y3).
+ *  - "nouvelle" : profil sous le seuil (30 %, doctrine Y3).
  *  - "eveillee" : profil au-dessus du seuil, aucun geste encore.
  *  - "complice" : profil prêt ET au moins un geste réel (annonce publiée,
  *                 candidature, coup de main, garde confirmée).
@@ -30,7 +30,7 @@ export type AlmaStage = BondStage;
 
 /** Seuils centralisés, ajustables par produit sans toucher la logique. */
 export const ALMA_THRESHOLDS = {
-  // Lot A7 : aligné sur la doctrine Y3 (MIN_COMPLETION_TO_APPLY, 40 %).
+  // Lot A7 : aligné sur la doctrine Y3 (MIN_COMPLETION_TO_APPLY, 30 %).
   profileCompletionMin: BOND_THRESHOLDS.profileCompletionMin,
   missionsForFidele: BOND_THRESHOLDS.helpForFidele,
   badgesForFidele: BOND_THRESHOLDS.badgesForFidele,

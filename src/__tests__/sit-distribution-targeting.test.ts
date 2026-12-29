@@ -60,13 +60,12 @@ describe("diffusion des annonces, ciblage par proximité", () => {
 });
 
 describe("message de complétion, une étape ou plusieurs", () => {
-  // Bareme du 30/08/2026, seuil de candidature a 40 % : bio 15 + localisation
-  // 15 = 30, seule la photo (20) fait franchir le seuil.
+  // Bareme du 30/08/2026, seuil de candidature a 30 % (29/12/2026) : localisation
+  // 15, seule la photo (20) fait franchir le seuil.
   const base = {
     first_name: "Faïza",
     postal_code: "69003",
     country: "FR",
-    bio: "x".repeat(60),
     gallery_count: 0,
   };
 
@@ -81,12 +80,7 @@ describe("message de complétion, une étape ou plusieurs", () => {
   });
 
   it("ne promet jamais le déblocage quand plusieurs étapes restent", () => {
-    const steps = remainingCompletionSteps({
-      first_name: "Faïza",
-      postal_code: "69003",
-      country: "FR",
-      gallery_count: 0,
-    });
+    const steps = remainingCompletionSteps({ country: "FR", gallery_count: 0 });
     expect(steps.length).toBeGreaterThan(1);
     const message = completionMessageFor(21, steps);
     expect(message?.stepCount).toBe(steps.length);

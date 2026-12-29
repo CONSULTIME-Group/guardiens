@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
           .eq('id', helperId)
           .maybeSingle()
 
-        if (!profile || profile.account_status !== 'active' || (profile.profile_completion ?? 0) < 40) {
+        if (!profile || profile.account_status !== 'active' || (profile.profile_completion ?? 0) < 30) {
           await markSkipped(supabase, rows.map(r => r.id), 'helper_not_eligible', body.dry_run)
           helpersSkipped++
           continue

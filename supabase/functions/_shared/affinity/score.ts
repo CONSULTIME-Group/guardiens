@@ -58,6 +58,7 @@
  */
 
 import {
+  TASTE_PARENT,
   PACE_ORDER,
   PRESENCE_100,
   PRESENCE_NO_REQUIREMENT,
@@ -782,7 +783,13 @@ function evalInterests(owner: AffinityOwnerInput, sitter: AffinitySitterInput): 
   const o = toArray(owner.interests);
   const s = toArray(sitter.interests);
   if (o.length === 0 || s.length === 0) return null;
-  const inter = o.filter((i) => s.includes(i));
+  const exact = o.filter((i) => s.includes(i));
+  // Lot ACC1 : un goût précis rejoint le goût large de l'autre ; il se nomme alors par ce goût large.
+  const rootOf = (x: string) => TASTE_PARENT[x] ?? x;
+  const named1 = new Set(exact.map(rootOf));
+  const sitterRoots = new Set(s.map(rootOf));
+  const wide = [...new Set(o.map(rootOf))].filter((r) => sitterRoots.has(r) && !named1.has(r));
+  const inter = [...exact, ...wide];
   const points = inter.length >= 2 ? 1 : inter.length === 1 ? 0.5 : 0;
   // « Randonnée et cuisine en commun », jamais « 2 intérêts communs ».
   const named = inter.map((x, i) => (i === 0 ? capitalizeFirst(x) : x.toLowerCase()));

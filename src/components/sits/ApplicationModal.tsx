@@ -433,11 +433,11 @@ const ApplicationModal = ({
         setClosedNotice(sitClosed);
         return;
       }
-      // Garde serveur (trg_guard_application_min_completion) : sous 40 %, refus explicite.
+      // Garde serveur (trg_guard_application_min_completion) : sous 30 %, refus explicite.
       if (String((error as { message?: string }).message ?? "").includes("PROFILE_INCOMPLETE")) {
         toast({
           title: "Profil à compléter",
-          description: "Complétez votre profil jusqu'à 40 % pour pouvoir candidater. Vous pouvez déjà consulter toutes les annonces.",
+          description: "Complétez votre profil jusqu'à 30 % pour pouvoir candidater. Vous pouvez déjà consulter toutes les annonces.",
           variant: "destructive",
         });
         return;

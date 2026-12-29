@@ -67,7 +67,7 @@ export function proposalErrorMessage(raw: unknown, sitterFirstName = "ce gardien
   if (text.includes("proposal_closed")) return "Cette proposition est close.";
   if (text.includes("already_applied")) return "Vous avez déjà répondu à cette garde.";
   if (text.includes("PROFILE_INCOMPLETE"))
-    return "Complétez votre profil de gardien (40 % au moins) pour dire oui à une garde.";
+    return "Complétez votre profil de gardien (30 % au moins) pour dire oui à une garde.";
   if (text.includes("proposal_not_found")) return "Cette proposition n'existe pas ou ne vous est pas destinée.";
   return "L'envoi n'a pas abouti. Réessayez dans un instant.";
 }

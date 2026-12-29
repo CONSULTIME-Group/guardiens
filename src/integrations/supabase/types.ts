@@ -6883,6 +6883,85 @@ export type Database = {
         }
         Relationships: []
       }
+      member_welcome: {
+        Row: {
+          answered_at: NonNullable<Json>
+          created_at: string
+          dream_place: string | null
+          finished_at: string | null
+          outing_km: number | null
+          proposals: boolean
+          tastes: NonNullable<Json>
+          travel_mode: string | null
+          updated_at: string
+          user_id: string
+          wishes: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: NonNullable<Json>
+          created_at?: string
+          dream_place?: string | null
+          finished_at?: string | null
+          outing_km?: number | null
+          proposals?: boolean
+          tastes?: NonNullable<Json>
+          travel_mode?: string | null
+          updated_at?: string
+          user_id: string
+          wishes?: string[]
+        }
+        Update: {
+          answered_at?: NonNullable<Json>
+          created_at?: string
+          dream_place?: string | null
+          finished_at?: string | null
+          outing_km?: number | null
+          proposals?: boolean
+          tastes?: NonNullable<Json>
+          travel_mode?: string | null
+          updated_at?: string
+          user_id?: string
+          wishes?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_welcome_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_welcome_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_welcome_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_welcome_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_welcome_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           content: string
@@ -16503,6 +16582,10 @@ export type Database = {
       }
       member_survey_context: { Args: { p_survey: string }; Returns: Json }
       member_survey_is_open: { Args: { p_survey: string }; Returns: boolean }
+      members_sharing_taste: {
+        Args: { p_km?: number; p_tastes: string[] }
+        Returns: number
+      }
       mes_envies: {
         Args: { p_envies?: string[]; p_token: string; p_word?: string }
         Returns: Json
@@ -16792,6 +16875,14 @@ export type Database = {
       profile_visible_to_viewer: {
         Args: { _subject: string; _visibility: string }
         Returns: boolean
+      }
+      public_member_wishes: {
+        Args: { p_user_id: string }
+        Returns: {
+          dream_place: string
+          travel_mode: string
+          wishes: string[]
+        }[]
       }
       public_profile_reviews: {
         Args: { p_user_id: string }
