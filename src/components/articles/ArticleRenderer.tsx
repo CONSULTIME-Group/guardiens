@@ -151,9 +151,6 @@ export const FRANCE_PRACTICAL_OWNER_ARTICLE_SLUG = "house-sitting-auvergne-rhone
 export const SUMMER_OWNER_ARTICLE_SLUG = "house-sitting-ete-aura-guide";
 export const SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG = "garde-animaux-savoie-guide";
 export const HAUTE_SAVOIE_STAY_OWNER_ARTICLE_SLUG = "house-sitting-haute-savoie-annecy-megeve";
-export const ANNECY_VET_CONTACT_ARTICLE_SLUG = "veterinaire-urgence-annecy-haute-savoie";
-export const GRENOBLE_VET_CONTACT_ARTICLE_SLUG = "veterinaire-urgence-grenoble-isere";
-export const LYON_VET_CONTACT_ARTICLE_SLUG = "veterinaire-urgence-lyon-guide";
 export const PROJECT_GUIDE_ARTICLE_SLUGS = new Set<string>(["chantier-participatif-low-tech-participer-lancer-projet", "chantier-participatif-projet-collectif-cadre-legal", "apprendre-menuiserie-permaculture-ecoconstruction-gratuitement"]);
 export const RESOURCE_GUIDE_ARTICLE_SLUGS = new Set<string>(["preparer-maison-avant-vacances", "proprietaire-preparer-garde-maison", "pet-sitting-grenoble-guide", "petites-missions-entraide-guide", "pet-sitting-chambery-savoie", "pet-sitting-clermont-ferrand-guide", "malinois-lyon-guide-race", "pet-sitting-annecy-guide", "house-sitting-saint-etienne-guide", "house-sitting-vs-pension-comparatif", "house-sitting-grenoble", "house-sitting-lyon", "house-sitting-caluire-et-cuire", "house-sitting-chambery", "house-sitting-annecy", "house-sitting-aura-guide-complet", "guide-house-sitting-lyon", "guide-lieu-meilleurs-parcs-chiens-lyon", "gardiennage-maison-vacances-aura", "golden-retriever-lyon-guide-race", "garde-a-domicile-vs-pension", "garde-chien-lyon-solutions", "devenir-pet-sitter-guide-debutant", "erreurs-premiere-garde", "conseils-garder-chien", "devenir-gardien-guide-complet", "bouledogue-francais-lyon-guide-race", "conseil-gardien-creer-profil-attractif-lyon", "berger-australien-guide", "border-collie-lyon-guide-race", "abandon-animaux-france-chiffres-causes"]);
 export const MIXED_GUIDE_ARTICLE_SLUGS = new Set<string>(["c-est-quoi-le-house-sitting", "premiers-pas-sur-guardiens", "comment-fonctionne-guardiens-et-le-house-sitting-entre-particuliers", "notre-histoire-pet-sitting-argentine-lyon"]);
@@ -243,10 +240,7 @@ export const OWNER_GUIDE_ARTICLE_SLUGS = new Set<string>([
   AIX_HOME_OWNER_ARTICLE_SLUG,
   FARM_HOME_OWNER_ARTICLE_SLUG,
 
-  LYON_VET_CONTACT_ARTICLE_SLUG,
 
-  ANNECY_VET_CONTACT_ARTICLE_SLUG,
-  GRENOBLE_VET_CONTACT_ARTICLE_SLUG,
 
   SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG,
   HAUTE_SAVOIE_STAY_OWNER_ARTICLE_SLUG,
@@ -1476,52 +1470,7 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
     "role": "sitter"
   }
 },
-  [LYON_VET_CONTACT_ARTICLE_SLUG]: {
-    "midText": "Vous préparez une garde à venir ?",
-    "midPrimary": {
-        "label": "Publier mon annonce de garde",
-        "href": "/inscription?role=owner&redirect=%2Fsits%2Fcreate",
-        "role": "owner"
-    },
-    "endHeading": "Préparer une prochaine absence à Lyon",
-    "endText": "Décrivez votre logement et les besoins des animaux pour préparer une garde future, les contacts et le relais avant de confirmer.",
-    "endPrimary": {
-        "label": "Publier mon annonce de garde",
-        "href": "/inscription?role=owner&redirect=%2Fsits%2Fcreate",
-        "role": "owner"
-    }
-},
 
-  [ANNECY_VET_CONTACT_ARTICLE_SLUG]: {
-    "midText": "Vous préparez une garde à venir ?",
-    "midPrimary": {
-        "label": "Publier mon annonce de garde",
-        "href": "/inscription?role=owner&redirect=%2Fsits%2Fcreate",
-        "role": "owner"
-    },
-    "endHeading": "Préparer une prochaine absence",
-    "endText": "Pour une garde future, décrivez votre logement et les besoins de vos animaux. Échangez sur les contacts vétérinaires et les solutions de relais avant de confirmer.",
-    "endPrimary": {
-        "label": "Publier mon annonce de garde",
-        "href": "/inscription?role=owner&redirect=%2Fsits%2Fcreate",
-        "role": "owner"
-    }
-},
-  [GRENOBLE_VET_CONTACT_ARTICLE_SLUG]: {
-    "midText": "Vous préparez une garde à venir ?",
-    "midPrimary": {
-        "label": "Publier mon annonce de garde",
-        "href": "/inscription?role=owner&redirect=%2Fsits%2Fcreate",
-        "role": "owner"
-    },
-    "endHeading": "Organiser une prochaine garde chez vous",
-    "endText": "Présentez vos dates, votre logement et les besoins des animaux pour préparer les échanges et les consignes avant votre absence.",
-    "endPrimary": {
-        "label": "Publier mon annonce de garde",
-        "href": "/inscription?role=owner&redirect=%2Fsits%2Fcreate",
-        "role": "owner"
-    }
-},
 
   [SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG]: {
     "midText": "Vous envisagez un gardien hébergé pour vos animaux en Savoie ?",
@@ -2290,10 +2239,7 @@ export const GUIDE_ARTICLE_SLUGS = new Set<string>([
   FARM_HOME_OWNER_ARTICLE_SLUG,
 
   ...SITTER_GUIDE_ARTICLE_SLUGS,
-  LYON_VET_CONTACT_ARTICLE_SLUG,
 
-  ANNECY_VET_CONTACT_ARTICLE_SLUG,
-  GRENOBLE_VET_CONTACT_ARTICLE_SLUG,
 
   SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG,
   HAUTE_SAVOIE_STAY_OWNER_ARTICLE_SLUG,
@@ -2583,8 +2529,6 @@ export default function ArticleRenderer({ content, userRole, slug, placeholderVa
       slug === VALENCE_OWNER_ARTICLE_SLUG || slug === VENISSIEUX_OWNER_ARTICLE_SLUG ||
       slug === GRENOBLE_STAY_OWNER_ARTICLE_SLUG || slug === SAINT_ETIENNE_OWNER_ARTICLE_SLUG ||
       slug === AIX_HOME_OWNER_ARTICLE_SLUG || slug === FARM_HOME_OWNER_ARTICLE_SLUG || SITTER_GUIDE_ARTICLE_SLUGS.has(slug ?? "") ||
-      slug === LYON_VET_CONTACT_ARTICLE_SLUG ||
-      slug === ANNECY_VET_CONTACT_ARTICLE_SLUG || slug === GRENOBLE_VET_CONTACT_ARTICLE_SLUG ||
       slug === SAVOIE_ANIMALS_OWNER_ARTICLE_SLUG || slug === HAUTE_SAVOIE_STAY_OWNER_ARTICLE_SLUG ||
       slug === FRANCE_PRACTICAL_OWNER_ARTICLE_SLUG || slug === SUMMER_OWNER_ARTICLE_SLUG ||
       slug === LYON_HUB_OWNER_ARTICLE_SLUG || slug === WEST_LYON_OWNER_ARTICLE_SLUG ||

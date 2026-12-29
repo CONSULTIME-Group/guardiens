@@ -331,12 +331,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://guardiens.fr/actualites/veterinaire-urgence-lyon-guide</loc>
-    <lastmod>2026-12-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://guardiens.fr/actualites/regles-poker-feuille-de-score</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
@@ -409,11 +403,6 @@
     <loc>https://guardiens.fr/actualites/chantier-participatif-projet-collectif-cadre-legal</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://guardiens.fr/actualites/veterinaire-urgence-grenoble-isere</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://guardiens.fr/actualites/garde-ferme-animaux-monts-du-lyonnais</loc>
@@ -588,11 +577,6 @@
     <lastmod>2026-11-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://guardiens.fr/actualites/veterinaire-urgence-annecy-haute-savoie</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://guardiens.fr/actualites/garde-maison-animaux-nouvelle-caledonie</loc>
