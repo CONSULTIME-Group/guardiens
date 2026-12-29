@@ -9,10 +9,12 @@ const Privacy = () => {
   // Lot RGPD6 : la version 10 s'affiche à sa date d'effet, ou avec ?version=10 dès sa publication.
   const [params] = useSearchParams();
   const requested = params.get("version");
-  const selection = selectLegalPageVersion("privacy", requested === "10" ? requested : null);
+  const selection = selectLegalPageVersion("privacy", requested === "10" || requested === "11" ? requested : null);
   const v10 = Number(selection.shown.version) >= 10;
   // Lot CONF11 : réponses à la lettre du troisième jour (ENV1).
   const v11 = Number(selection.shown.version) >= 11;
+  // Lot CONF12 : réponses de l'accueil (ACC1) et parrainage (PAR1).
+  const v12 = Number(selection.shown.version) >= 12;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PageMeta
@@ -65,6 +67,10 @@ const Privacy = () => {
             <li><strong className="text-foreground">3.9 Données professionnelles (optionnelles)</strong> : numéro SIRET, raison sociale, spécialité, tarif indicatif, et pièces justificatives (Kbis, diplômes, certificat ACACED, attestation de responsabilité civile professionnelle) déposées par les membres exerçant à titre professionnel. Finalité : affichage du statut professionnel et vérification de son authenticité. Base légale : consentement. Ces pièces font également l'objet d'une analyse automatisée, suivie le cas échéant d'un examen humain.</li>
             <li><strong className="text-foreground">3.10 Échanges avec Alma et aides à la rédaction</strong> : messages écrits ou dictés à Alma, l'assistante de la Plateforme (la voix est transcrite en texte, l'enregistrement est utilisé pour la seule transcription), textes soumis aux aides à la rédaction (annonce, profil) et photos analysées pour en vérifier la qualité. Finalité : répondre au membre et l'aider à utiliser la Plateforme. Base légale : exécution du contrat. Ces contenus sont traités par des modèles d'intelligence artificielle fournis par les sous-traitants décrits à l'article 6.</li>
             {v11 && <li><strong className="text-foreground">3.11 Vos envies</strong> : si vous répondez à notre lettre « Qu'est-ce qui vous ferait envie ? », nous gardons vos choix et votre mot. Cette réponse est facultative et réservée à l'équipe. Elle sert à choisir ce que nous vous proposons. Base légale : intérêt légitime. Vous pouvez la modifier depuis le lien reçu, ou demander son effacement à tout moment. Elle est effacée avec votre compte.</li>}
+            {v12 && <>
+            <li><strong className="text-foreground">3.12 Vos goûts et vos réponses à l'accueil</strong> : ce qui vous tente sur Guardiens, ce que vous aimez et comment (par exemple une randonnée tranquille, le week-end), votre façon de vous déplacer, la distance que vous feriez pour une sortie et la région où vous rêvez d'aller. Ces réponses sont facultatives. Elles servent à vous proposer des gardes, des sorties et des coups de main qui vous ressemblent, dans votre espace et dans les emails que vous acceptez de recevoir. Base légale : intérêt légitime. Une partie se voit sur votre profil (article 3 bis). La distance et le détail de vos goûts restent entre vous et l'équipe. Vous changez vos réponses, ou vous arrêtez les propositions, à tout moment depuis les centres d'intérêt de votre profil. Nous pouvons aussi indiquer à un membre combien de personnes partagent un goût près de chez lui, à partir de dix et sans nommer personne.</li>
+            <li><strong className="text-foreground">3.13 Parrainage</strong> : si vous vous inscrivez grâce au lien d'un membre, nous gardons ce rattachement. Ce membre voit votre prénom et l'étape où vous en êtes (inscription, profil, première annonce ou première garde). Finalité : lui attribuer ses points. Base légale : intérêt légitime.</li>
+            </>}
           </ul>
           <p>
             Les annonces, les candidatures, les propositions d'aide, les messages et les biographies font l'objet d'un contrôle automatisé, dont certains outils fondés sur l'intelligence artificielle, destiné à repérer les contenus contraires aux conditions d'utilisation. Une personne de l'équipe peut revoir toute décision issue de ces outils, d'office ou à la demande de la personne concernée. Base légale : intérêt légitime.
@@ -75,7 +81,7 @@ const Privacy = () => {
             Sur Guardiens, votre profil sert à vous faire connaître des gens du coin. Certaines informations sont donc visibles par tous, y compris les visiteurs non inscrits et les moteurs de recherche, tant que votre réglage de visibilité le permet :
           </p>
           <ul className="list-disc pl-6 space-y-1">
-            <li><strong className="text-foreground">Votre profil</strong> : votre prénom, votre photo de profil si vous en avez ajouté une, votre ville, votre présentation, vos avis et vos badges.</li>
+            <li><strong className="text-foreground">Votre profil</strong> : votre prénom, votre photo de profil si vous en avez ajouté une, votre ville, votre présentation, vos avis et vos badges.{v12 && " Si vous les avez remplis : vos goûts, ce qui vous tente sur Guardiens, votre façon de vous déplacer, la région où vous rêvez d'aller, les animaux que vous gardez et votre façon de venir."}</li>
             <li><strong className="text-foreground">Vos annonces de garde</strong> : votre prénom, votre photo, la commune, la période de la garde (par exemple « fin décembre »), une présentation de votre logement avec sa photo principale, et vos animaux. Les dates exactes et les autres photos du logement sont réservées aux membres connectés.</li>
           </ul>
           <p>
@@ -106,6 +112,8 @@ const Privacy = () => {
             ) : (
               <li>Mesure d'audience et mesure des publicités : consentement</li>
             )}
+            {v12 && <li>Propositions selon vos goûts et vos réponses : intérêt légitime (vous montrer ce qui vous ressemble), avec un arrêt sans motif depuis votre profil</li>}
+            {v12 && <li>Parrainage : intérêt légitime</li>}
             <li>Modération et lutte contre la fraude : intérêt légitime (art. 6.1.f)</li>
             <li>Assistance par Alma, aides à la rédaction, analyse de la qualité des photos : exécution du contrat</li>
             {v10 && <>
@@ -128,6 +136,8 @@ const Privacy = () => {
             <li>Documents professionnels : effacement 30 jours après la décision, ou sur demande du membre</li>
             <li>Journal des vérifications : conservation du résultat sans le document, 12 mois</li>
             <li>Messages : durée du compte, anonymisés à la suppression</li>
+            {v12 && <li>Goûts et réponses à l'accueil : durée du compte, puis effacement</li>}
+            {v12 && <li>Parrainage : durée du compte. À la suppression du compte, le rattachement reste sous forme anonymisée et le prénom disparaît.</li>}
             <li>Avis publiés : anonymisés après suppression du compte (intérêt légitime)</li>
             <li>Logs de connexion : 12 mois (art. L. 34-1 CPCE)</li>
             <li>Facturation : 10 ans (art. L. 123-22 C. com.)</li>
