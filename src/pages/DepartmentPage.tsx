@@ -37,7 +37,7 @@ import village1600 from "@/assets/aquarelles/village-frise-page-1600.webp";
 /**
  * Lot DEP1 (29/12/2026, maquette « Page département, Dordogne » du canevas
  * https://claude.ai/artifact/DLFFuT6H8igm4mZMmF6YsV) : la page parle d'abord au
- * propriétaire. Bouton vers la publication, des gardiens en photo (lot DEP5), ce qui se
+ * propriétaire. Bouton vers la publication, des gardiens par leur prénom (lots DEP5, DEP6), ce qui se
  * passe après l'annonce, gardes ouvertes à côté, questions, voisins.
  */
 
