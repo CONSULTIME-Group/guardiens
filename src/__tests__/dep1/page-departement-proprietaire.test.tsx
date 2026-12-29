@@ -148,7 +148,7 @@ describe("règles", () => {
   });
   it("origine mesurée et preuve cohérente", () => {
     expect(readPublishVia(new URLSearchParams("via=departement"))).toBe("departement");
-    expect(PUBLISH_PROOF.withApplication).toBeLessThanOrEqual(PUBLISH_PROOF.published);
+    expect(PUBLISH_PROOF).not.toHaveProperty("published");
     expect(PUBLISH_PROOF.withinOneDay * 2).toBeGreaterThanOrEqual(PUBLISH_PROOF.measured);
   });
 });
