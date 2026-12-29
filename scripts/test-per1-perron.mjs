@@ -140,18 +140,18 @@ assert.equal((await yes(RANIA, 'cinema', M, null, null, 6, false, 'culture')).st
 assert.equal((await one(`SELECT count(*)::int AS n FROM public.perron_members WHERE perron_id = $1`, [bl.perron])).n, 1);
 passed.push('deux personnes dont l\'une a bloqué l\'autre ne se croisent jamais');
 
-// 5. Jours, clé, date.
+// 5. Jours, capitaine, date.
 const D = days[0].d, D2 = days[1].d;
 assert.equal((await rpc(INES, 'perron_choose_days($1,$2)', [a.perron, [M3]])).reason, 'day');
 assert.equal((await rpc(INES, 'perron_choose_days($1,$2)', [a.perron, [D, D2]])).ok, true);
 assert.equal((await rpc(NADIA, 'perron_confirm($1,$2)', [a.perron, M3])).reason, 'day');
 assert.equal((await rpc(NADIA, 'perron_confirm($1,$2)', [a.perron, D])).confirmed, 1);
-assert.equal((await rpc(INES, 'perron_key($1,true)', [a.perron])).ok, true);
-assert.equal((await rpc(NADIA, 'perron_key($1,true)', [a.perron])).reason, 'taken');
+assert.equal((await rpc(INES, 'perron_captain($1,true)', [a.perron])).ok, true);
+assert.equal((await rpc(NADIA, 'perron_captain($1,true)', [a.perron])).reason, 'taken');
 assert.equal((await rpc(INES, 'perron_fix($1,$2,$3,$4)', [a.perron, D, '10:00', 'Mairie de Limonest'])).reason, 'two_needed');
 assert.equal((await rpc(INES, 'perron_confirm($1,$2)', [a.perron, D])).confirmed, 2);
 assert.equal((await bell(LOIC, 'perron_day')).length, 1);
-assert.equal((await rpc(NADIA, 'perron_fix($1,$2,$3,$4)', [a.perron, D, '10:00', 'Mairie'])).reason, 'not_holder');
+assert.equal((await rpc(NADIA, 'perron_fix($1,$2,$3,$4)', [a.perron, D, '10:00', 'Mairie'])).reason, 'not_captain');
 assert.equal((await rpc(NADIA, 'perron_say_how($1,2,true,$2,$3)', [a.perron, 'tranquille', 'les_deux'])).ok, true);
 assert.equal((await rpc(NADIA, 'perron_say_how($1,3)', [a.perron])).reason, 'value');
 const fx = await rpc(INES, 'perron_fix($1,$2,$3,$4,$5,$6)', [a.perron, D, '10:00', 'Mairie de Limonest', 45.83, 4.77]);
@@ -164,20 +164,20 @@ assert.equal(o.reserved + att.length, 3);
 assert.equal((await rpc(LOIC, 'outing_join($1)', [fx.outing])).ok, true);
 assert.equal((await rpc(NADIA, 'perron_leave($1)', [a.perron])).reason, 'dated');
 assert.equal((await db.query(`SELECT * FROM public.public_perrons WHERE id = $1`, [a.perron])).rows.length, 0);
-passed.push('deux confirmations et une clé : la sortie est créée à l\'heure de Paris, places à deux comptées, l\'annonce du perron laisse la place à la sortie');
+passed.push('deux confirmations et un capitaine : la sortie est créée à l\'heure de Paris, places à deux comptées, l\'annonce du perron laisse la place à la sortie');
 
 // 6. Retrait à deux, report, fermeture.
 const p1 = await yes(LOIC, 'velo', M, null, null, 6, false, 'velo'); await yes(RANIA, 'velo', M, null, null, 6, false, 'velo');
-await rpc(RANIA, 'perron_key($1,true)', [p1.perron]);
+await rpc(RANIA, 'perron_captain($1,true)', [p1.perron]);
 assert.equal((await rpc(RANIA, 'perron_leave($1)', [p1.perron])).left, 1);
-const st = await one(`SELECT status, key_holder_id FROM public.perrons WHERE id = $1`, [p1.perron]);
-assert.deepEqual(st, { status: 'waiting', key_holder_id: null });
+const st = await one(`SELECT status, captain_id FROM public.perrons WHERE id = $1`, [p1.perron]);
+assert.deepEqual(st, { status: 'waiting', captain_id: null });
 assert.equal((await bell(LOIC, 'perron_alone')).length, 1);
 await as(null);
 assert.equal((await db.query(`SELECT * FROM public.public_perrons WHERE id = $1`, [p1.perron])).rows.length, 1);
 await rpc(null, `perrons_tick(now() + interval '8 days')`);
 assert.equal((await db.query(`SELECT * FROM public.public_perrons WHERE id = $1`, [p1.perron])).rows.length, 0);
-passed.push('retrait à deux : l\'autre est prévenu, la clé se libère, l\'annonce tient sept jours');
+passed.push('retrait à deux : l\'autre est prévenu, le brassard se libère, l\'annonce tient sept jours');
 assert.equal((await yes(INES, 'velo', M, null, null, 6, false, 'velo')).state, 'opened');
 assert.equal((await rpc(KARIM, 'perron_postpone($1)', [p1.perron])).reason, 'not_found');
 assert.equal((await rpc(INES, 'perron_postpone($1)', [p1.perron])).ok, true);

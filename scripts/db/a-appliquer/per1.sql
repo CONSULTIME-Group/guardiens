@@ -1,6 +1,6 @@
 -- Lot PER1 (29/12/2026, principe et règles validés par Jérémie, 20 h 57 et 21 h 38) : le perron.
 -- Un membre dit « Ça me dit » (une activité, un mois). À deux, le perron s'ouvre : on choisit la date
--- ensemble, d'autres demandent à rejoindre, une personne volontaire prend la clé (heure et lieu).
+-- ensemble, d'autres demandent à rejoindre, un capitaine volontaire fixe l'heure et le lieu.
 -- Cadrage : document de projet claude/lots/tables-ca-me-dit-29-decembre-2026.md.
 --   public.perrons               : une activité, un coin ou une destination, un mois
 --   public.perron_members        : les personnes présentes, et le jour que chacune confirme
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS public.perrons (
   capacity integer NOT NULL DEFAULT 6,
   origin text NOT NULL DEFAULT 'wish',
   status text NOT NULL DEFAULT 'waiting',
-  key_holder_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  captain_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   outing_id uuid REFERENCES public.outings(id) ON DELETE SET NULL,
   opened_at timestamptz,
   alone_since timestamptz,
@@ -500,13 +500,13 @@ BEGIN
   SELECT count(*) INTO v_n FROM public.perron_members WHERE perron_id = p_perron AND status = 'in' AND confirmed_day = p_day;
   IF v_n = 2 THEN
     PERFORM public.perron_notify(p_perron, 'perron_day', 'Le ' || to_char(p_day, 'DD/MM') || ' se confirme',
-      public.perron_title(v_p) || CASE WHEN v_p.key_holder_id IS NULL THEN ' : qui prend la clé, pour l''heure et le lieu ?' ELSE '.' END);
+      public.perron_title(v_p) || CASE WHEN v_p.captain_id IS NULL THEN ' : qui veut être capitaine, pour l''heure et le lieu ?' ELSE '.' END);
   END IF;
   RETURN jsonb_build_object('ok', true, 'confirmed', v_n);
 END $fn$;
 
--- La clé : une personne volontaire choisit l'heure et le lieu. Elle peut la rendre.
-CREATE OR REPLACE FUNCTION public.perron_key(p_perron uuid, p_take boolean)
+-- Le capitaine : une personne volontaire choisit l'heure et le lieu. Elle peut rendre le brassard.
+CREATE OR REPLACE FUNCTION public.perron_captain(p_perron uuid, p_take boolean)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
 -- per1_perron
@@ -516,14 +516,14 @@ BEGIN
   SELECT * INTO v_p FROM public.perrons WHERE id = p_perron FOR UPDATE;
   IF NOT FOUND OR v_p.status <> 'open' OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
   IF coalesce(p_take, false) THEN
-    IF v_p.key_holder_id = v_me THEN RETURN jsonb_build_object('ok', true, 'already', true); END IF;
-    IF v_p.key_holder_id IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'reason', 'taken'); END IF;
-    UPDATE public.perrons SET key_holder_id = v_me, updated_at = now() WHERE id = p_perron;
+    IF v_p.captain_id = v_me THEN RETURN jsonb_build_object('ok', true, 'already', true); END IF;
+    IF v_p.captain_id IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'reason', 'taken'); END IF;
+    UPDATE public.perrons SET captain_id = v_me, updated_at = now() WHERE id = p_perron;
     SELECT coalesce(nullif(btrim(first_name), ''), 'Un membre') INTO v_name FROM public.profiles WHERE id = v_me;
-    PERFORM public.perron_notify(p_perron, 'perron_key', v_name || ' prend la clé', public.perron_title(v_p) || ' : l''heure et le lieu arrivent.', v_me);
+    PERFORM public.perron_notify(p_perron, 'perron_captain', v_name || ' est capitaine', public.perron_title(v_p) || ' : l''heure et le lieu arrivent.', v_me);
   ELSE
-    IF v_p.key_holder_id IS DISTINCT FROM v_me THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_holder'); END IF;
-    UPDATE public.perrons SET key_holder_id = NULL, updated_at = now() WHERE id = p_perron;
+    IF v_p.captain_id IS DISTINCT FROM v_me THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_captain'); END IF;
+    UPDATE public.perrons SET captain_id = NULL, updated_at = now() WHERE id = p_perron;
   END IF;
   RETURN jsonb_build_object('ok', true);
 END $fn$;
@@ -540,7 +540,7 @@ BEGIN
   IF NOT public.perrons_open_to(v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'off'); END IF;
   SELECT * INTO v_p FROM public.perrons WHERE id = p_perron FOR UPDATE;
   IF NOT FOUND OR v_p.status <> 'open' OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
-  IF v_p.key_holder_id IS DISTINCT FROM v_me THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_holder'); END IF;
+  IF v_p.captain_id IS DISTINCT FROM v_me THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_captain'); END IF;
   IF p_time IS NULL OR char_length(v_place) NOT BETWEEN 2 AND 120 THEN RETURN jsonb_build_object('ok', false, 'reason', 'place'); END IF;
   IF NOT EXISTS (SELECT 1 FROM public.perron_members WHERE perron_id = p_perron AND user_id = v_me AND status = 'in' AND confirmed_day = p_day)
      OR (SELECT count(*) FROM public.perron_members WHERE perron_id = p_perron AND status = 'in' AND confirmed_day = p_day) < 2 THEN
@@ -548,7 +548,7 @@ BEGIN
   END IF;
   v_starts := (p_day + p_time) AT TIME ZONE 'Europe/Paris';
   IF v_starts <= now() THEN RETURN jsonb_build_object('ok', false, 'reason', 'day'); END IF;
-  -- Places déjà prises par la personne qui a la clé et par ceux qui viennent à deux : les inscrits comptent chacun pour un.
+  -- Places déjà prises par le capitaine et par ceux qui viennent à deux : les inscrits comptent chacun pour un.
   SELECT greatest(1, coalesce(sum(seats), 0) - count(*) + 1) INTO v_seats FROM public.perron_members WHERE perron_id = p_perron AND status = 'in' AND confirmed_day = p_day;
   v_title := left(public.perron_activity_label(v_p.activity, v_p.activity_note) || ' ' || public.perron_place(v_p.scope, v_p.place_label), 80);
   INSERT INTO public.outings (organizer_id, slug, title, category, activity, activity_note, starts_at, place_kind, place_label, city, latitude, longitude, capacity, reserved, place_exact)
@@ -577,7 +577,7 @@ BEGIN
   IF v_p.status = 'dated' THEN RETURN jsonb_build_object('ok', false, 'reason', 'dated'); END IF;
   UPDATE public.perron_members SET status = 'left', confirmed_day = NULL, updated_at = now() WHERE perron_id = p_perron AND user_id = v_me;
   DELETE FROM public.perron_day_votes WHERE perron_id = p_perron AND user_id = v_me;
-  UPDATE public.perrons SET key_holder_id = NULL WHERE id = p_perron AND key_holder_id = v_me;
+  UPDATE public.perrons SET captain_id = NULL WHERE id = p_perron AND captain_id = v_me;
   SELECT count(*) INTO v_left FROM public.perron_members WHERE perron_id = p_perron AND status = 'in';
   SELECT coalesce(nullif(btrim(first_name), ''), 'Un membre') INTO v_name FROM public.profiles WHERE id = v_me;
   IF v_left = 0 THEN
@@ -632,7 +632,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $fn$
 $fn$;
 CREATE OR REPLACE VIEW public.public_perrons AS SELECT * FROM public.perrons_public();
 
--- Fiche. Personne extérieure : l'annonce et les prénoms. Présente : jours, choix, clé, demandes.
+-- Fiche. Personne extérieure : l'annonce et les prénoms. Présente : jours, choix, capitaine, demandes.
 CREATE OR REPLACE FUNCTION public.perron_detail(p_slug text)
 RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $fn$
@@ -655,7 +655,7 @@ BEGIN
     'my_request', (SELECT r.status FROM public.perron_requests r WHERE r.perron_id = v_p.id AND r.user_id = v_me ORDER BY r.created_at DESC LIMIT 1));
   IF NOT v_in THEN RETURN v_out; END IF;
   RETURN v_out || jsonb_build_object(
-    'key_holder', v_p.key_holder_id, 'outing_id', v_p.outing_id, 'can_postpone', v_p.postponed < 2 AND v_p.status IN ('waiting', 'open'),
+    'captain', v_p.captain_id, 'outing_id', v_p.outing_id, 'can_postpone', v_p.postponed < 2 AND v_p.status IN ('waiting', 'open'),
     'my_day', (SELECT confirmed_day FROM public.perron_members WHERE perron_id = v_p.id AND user_id = v_me),
     'how', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', m.user_id, 'pace', m.pace, 'wants', m.wants)), '[]'::jsonb) FROM public.perron_members m WHERE m.perron_id = v_p.id AND m.status = 'in'),
     'days', (SELECT coalesce(jsonb_agg(jsonb_build_object('day', d.day,
@@ -774,7 +774,7 @@ BEGIN
   END LOOP;
   FOREACH f IN ARRAY ARRAY[
     'perron_say_yes(text,text,date,text,text,integer,boolean)', 'perron_say_how(uuid,integer,boolean,text,text)', 'perron_request(uuid,text)', 'perron_answer(uuid,boolean)',
-    'perron_choose_days(uuid,date[])', 'perron_confirm(uuid,date)', 'perron_key(uuid,boolean)', 'perron_fix(uuid,date,time,text,numeric,numeric)', 'perron_leave(uuid)',
+    'perron_choose_days(uuid,date[])', 'perron_confirm(uuid,date)', 'perron_captain(uuid,boolean)', 'perron_fix(uuid,date,time,text,numeric,numeric)', 'perron_leave(uuid)',
     'perron_postpone(uuid)', 'perron_detail(text)', 'my_perrons()'] LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated, service_role', f);
