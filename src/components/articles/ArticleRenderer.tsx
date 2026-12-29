@@ -432,14 +432,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-grenoble-chartreuse",
+    "href": "/house-sitting/grenoble",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-grenoble-chartreuse",
+    "href": "/house-sitting/grenoble",
     "role": "ressource"
   }
 },
@@ -447,14 +447,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-clermont-ferrand",
+    "href": "/house-sitting/clermont-ferrand",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-clermont-ferrand",
+    "href": "/house-sitting/clermont-ferrand",
     "role": "ressource"
   }
 },
@@ -522,14 +522,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-saint-etienne-loire",
+    "href": "/house-sitting/saint-etienne",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/pet-sitting-saint-etienne-loire",
+    "href": "/house-sitting/saint-etienne",
     "role": "ressource"
   }
 },

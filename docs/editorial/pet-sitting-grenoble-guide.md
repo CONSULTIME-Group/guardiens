@@ -1,6 +1,6 @@
 ---
 slug: "pet-sitting-grenoble-guide"
-canonical_url: "https://guardiens.fr/actualites/pet-sitting-grenoble-chartreuse"
+canonical_url: "https://guardiens.fr/house-sitting/grenoble"
 title: "Pet-sitting à Grenoble : organiser une garde adaptée à l’animal"
 meta_title: "Pet-sitting à Grenoble : présence et préparation de garde"
 meta_description: "Comparez visites, accueil et séjour dans le logement à Grenoble. Définissez routines, accès et relais, puis consultez le guide actuel pour préparer la garde."
@@ -9,7 +9,7 @@ hero_image_alt: "Une personne marche avec un chien en laisse près d’un sac de
 ---
 # Pet-sitting à Grenoble : organiser une garde adaptée à l’animal
 
-**Pour une garde à Grenoble, comparez la présence et le suivi proposés plutôt qu’un profil de gardien supposé selon le quartier.** Le [guide actuel de garde à Grenoble et en Chartreuse](/actualites/pet-sitting-grenoble-chartreuse) détaille les solutions et les points à préparer.
+**Pour une garde à Grenoble, comparez la présence et le suivi proposés plutôt qu’un profil de gardien supposé selon le quartier.** Le [guide actuel de garde à Grenoble et en Chartreuse](/house-sitting/grenoble) détaille les solutions et les points à préparer.
 
 ## <a id="reperes"></a>Les conditions à préciser avant de choisir
 

@@ -31,7 +31,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     slugs: [
       "rediger-bonne-annonce-house-sitting",
       "choisir-gardien-bons-criteres",
-      "securite-confiance-house-sitting",
+      "house-sitting-cadre-juridique-france",
     ],
   },
   applications: {
@@ -40,7 +40,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     slugs: [
       "choisir-gardien-bons-criteres",
       "confier-sa-maison-absence-risques",
-      "securite-confiance-house-sitting",
+      "house-sitting-cadre-juridique-france",
     ],
   },
   "next-sit": {
@@ -48,7 +48,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     title: "Préparer la maison et les habitudes.",
     slugs: [
       "preparer-maison-avant-garde",
-      "bien-etre-animal-pendant-absence",
+      "garde-animaux-domicile-chien-chat",
       "checklist-partir-vacances-animaux",
     ],
   },
@@ -67,14 +67,14 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     slugs: [
       "rediger-bonne-annonce-house-sitting",
       "vacances-longues-garde-animal-2-semaines",
-      "securite-confiance-house-sitting",
+      "house-sitting-cadre-juridique-france",
     ],
   },
   verify: {
     eyebrow: "La confiance",
     title: "Ce qui rassure vraiment un gardien.",
     slugs: [
-      "securite-confiance-house-sitting",
+      "house-sitting-cadre-juridique-france",
       "commodat-garde-guardiens",
       "confier-sa-maison-absence-risques",
     ],
@@ -83,7 +83,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     eyebrow: "Vos animaux",
     title: "Bien décrire ceux dont on va s'occuper.",
     slugs: [
-      "bien-etre-animal-pendant-absence",
+      "garde-animaux-domicile-chien-chat",
       "gerer-animaux-difficiles-garde",
       "preparer-maison-avant-garde",
     ],
@@ -93,7 +93,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     title: "Trois lectures utiles.",
     slugs: [
       "comment-fonctionne-guardiens-et-le-house-sitting-entre-particuliers",
-      "house-sitting-vs-pension-comparatif",
+      "pension-chien-alternatives-guide",
       "petites-missions-entraide-guardiens",
     ],
   },

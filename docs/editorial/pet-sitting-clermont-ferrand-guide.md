@@ -1,6 +1,6 @@
 ---
 slug: "pet-sitting-clermont-ferrand-guide"
-canonical_url: "https://guardiens.fr/actualites/pet-sitting-clermont-ferrand"
+canonical_url: "https://guardiens.fr/house-sitting/clermont-ferrand"
 title: "Pet-sitting à Clermont-Ferrand : les questions avant une garde"
 meta_title: "Pet-sitting à Clermont-Ferrand : préparer votre recherche"
 meta_description: "Décrivez présence, routines et accès pour une garde à Clermont-Ferrand. Le guide actuel compare les solutions et les préparatifs avant de choisir."

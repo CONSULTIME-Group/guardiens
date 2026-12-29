@@ -294,7 +294,7 @@ const EmergencySitter = () => {
               <p className="font-semibold mb-2 group-hover:text-primary transition">{tp("further2_title")}</p>
               <p className="text-sm text-muted-foreground">{tp("further2_desc")}</p>
             </Link>
-            <Link to="/actualites/devenir-gardien-urgence-guardiens" className="group block bg-card border border-border rounded-lg p-6 hover:border-primary transition">
+            <Link to="/actualites/gerer-imprevu-pendant-garde" className="group block bg-card border border-border rounded-lg p-6 hover:border-primary transition">
               <p className="font-semibold mb-2 group-hover:text-primary transition">{tp("further3_title")}</p>
               <p className="text-sm text-muted-foreground">{tp("further3_desc")}</p>
             </Link>

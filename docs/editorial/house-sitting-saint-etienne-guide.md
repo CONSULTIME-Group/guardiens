@@ -1,6 +1,6 @@
 ---
 slug: "house-sitting-saint-etienne-guide"
-canonical_url: "https://guardiens.fr/actualites/pet-sitting-saint-etienne-loire"
+canonical_url: "https://guardiens.fr/house-sitting/saint-etienne"
 title: "House-sitting à Saint-Étienne : préparer la garde et le séjour"
 meta_title: "House-sitting à Saint-Étienne : les préparatifs utiles"
 meta_description: "Présence, accès et besoins des animaux éventuels : préparez une garde à Saint-Étienne et retrouvez le guide actuel des solutions dans la Loire."
