@@ -175,9 +175,9 @@ export const AlsoNearby = ({ utm }: { utm?: string }) => (
 )
 
 /** Signature d'une lettre écrite par Jérémie seul. */
-export const JeremieSignature = ({ role }: { role?: string } = {}) => (
+export const JeremieSignature = ({ role, align = 'center' }: { role?: string; align?: 'left' | 'center' } = {}) => (
   <Section style={{ margin: '10px 0 0' }}>
-    <Row style={{ width: 'auto' }}>
+    <Row align={align} style={{ width: 'auto' }}>
       <Column style={{ width: '54px' }}>
         <Img src={`${IMG}/jeremie.jpg`} width="54" height="54" alt="Jérémie" style={{ borderRadius: '50%', display: 'block', border: '2px solid #FFFFFF' }} />
       </Column>

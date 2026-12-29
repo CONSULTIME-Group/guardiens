@@ -111,6 +111,8 @@ const PRODUCT: ReadonlyArray<string> = [
   // Onboarding / activation
   'onboarding-j1',
   'owner-activation-nudge',
+  // Lot ENV1 : la lettre du troisième jour, une question de Jérémie.
+  'owner-envies-j3',
   'owner-no-sit-j3',
   'owner-no-sit-j21',
   'reactivation-d30',

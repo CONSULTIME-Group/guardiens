@@ -23,7 +23,7 @@ import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 import { trackCtaClick } from "@/lib/analytics";
 import { deptSlug } from "@/lib/deptLookup";
 import {
-  absenceCost, ALONE_ROWS, ANIMAL_ROWS, CITY_PRICES, DISTANCE_ROWS, MONTHS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
+  absenceCost, ALONE_ROWS, ANIMAL_ROWS, CITY_PRICES, DISTANCE_ROWS, MONTHS, TOP_DEPARTMENTS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
   OBS_CITATION, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE, observatoireJsonLd, pct, percent, QUESTIONS, SOURCES, STUDIES,
   WHO_KEEPS, type ObsSource, type Study,
 } from "@/lib/observatoire";
@@ -228,6 +228,29 @@ const Observatoire = () => {
             <Figure value={pct(60)} large>se disent prêts à devenir famille d'accueil pour aider un autre possesseur en difficulté.</Figure>
           </div>
           <p className={`mt-6 ${NOTE}`}><SourceName source={SOURCES.opinionway} />.</p>
+        </section>
+
+        <section className={SECTION} data-testid="obs-population">
+          <h2 className={H2}>{nb(QUESTIONS.population.q)}</h2>
+          <p className={LEAD}>{nb(QUESTIONS.population.a)}</p>
+          <p className={`mt-2 ${NOTE}`}><SourceName source={SOURCES.facco} /> : <SourceName source={{ ...SOURCES.foyers, label: "qui possède un chien ou un chat" }} />.</p>
+          <div className={`mt-9 ${TWO}`}>
+            {TOP_DEPARTMENTS.map(({ species, rows }) => (
+              <table key={species} className="w-full border-collapse self-start text-left">
+                <caption className={`mb-1.5 text-left ${H3}`}>Où vivent le plus de {species}</caption>
+                <thead className="sr-only"><tr><th scope="col">Département</th><th scope="col">Nombre de {species} identifiés</th></tr></thead>
+                <tbody>
+                  {rows.map(([name, n]) => (
+                    <tr key={name} className="border-b border-border">
+                      <th scope="row" className="py-3 pr-4 font-normal">{name}</th>
+                      <td className="whitespace-nowrap py-3 text-right font-semibold">{n.toLocaleString("fr-FR")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+          </div>
+          <p className={`mt-4 ${NOTE}`}>Les trois premiers départements. Source : <SourceName source={SOURCES.departements} />.</p>
         </section>
 
         <section id="qui" className={`${SECTION} scroll-mt-20`} data-testid="obs-qui">

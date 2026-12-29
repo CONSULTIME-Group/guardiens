@@ -28,6 +28,7 @@ import {
   type GuideRow,
 } from '../_shared/nearby-annonces.ts'
 import { deferDecision } from '../_shared/journey-defer.ts'
+import { ENVIES_TEMPLATE, loadAnsweredWithoutGuard } from '../_shared/envies.ts'
 import { journeyIsOwner } from '../_shared/journey-audience.ts'
 import { communityTotals } from '../_shared/community-totals.js'
 import { loadPublishedOwnerIdSet, ownerHasPublished } from '../_shared/published-sit.ts'
@@ -507,8 +508,12 @@ async function runEvaluation(
         ? departureHoldsPublishAsk(await loadLastDepartureAnswer(supabase, j.user_id))
         : false
       const draftCovers = await draftCoversStep(supabase, j.user_id, template, new Date().toISOString().slice(0, 10))
+      // Lot ENV1 : « gardiens à proximité » (J+7) se tait quand la réponse à la lettre laisse la garde de côté.
+      const withoutGuard = template === 'owner-no-sit-j3' && !alreadySent
+        ? await loadAnsweredWithoutGuard(supabase, j.user_id)
+        : false
       const verdict = decideStep({
-        template, exitMet: false, skipMet, alreadySent, role, hasPublished, departureHold, draftCovers,
+        template, exitMet: false, skipMet, alreadySent, role, hasPublished, departureHold, draftCovers, answeredWithoutGuard: withoutGuard,
       })
 
       if (verdict.kind === 'exit') {
@@ -728,6 +733,15 @@ async function runEvaluation(
         }
       }
 
+      // Lot ENV1 : le lien de réponse porte un jeton créé à l'envoi. Sans jeton, la
+      // lettre attend le passage suivant : elle ne part jamais sans ses réponses.
+      let enviesData: Record<string, unknown> = {}
+      if (template === ENVIES_TEMPLATE) {
+        const { data: enviesToken, error: enviesError } = await supabase.rpc('envies_token', { p_user: j.user_id })
+        if (enviesError || typeof enviesToken !== 'string') throw new Error(`envies_token failed: ${enviesError?.message ?? 'empty'}`)
+        enviesData = { enviesToken }
+      }
+
       // Echec transitoire = 5xx (dont le 502 renvoye par la passerelle avant
       // demarrage de la fonction) ou 429. Dans ce cas on NE fait PAS avancer
       // le parcours : il sera rejoue au prochain passage du cron.
@@ -761,6 +775,7 @@ async function runEvaluation(
             ...nearbyData,
             ...annoncesData,
             ...localData,
+            ...enviesData,
             ...ownerContext,
           },
           logMetadata: { source: `journey:${j.sequence_key}:${nextStep.step_order}`, user_id: j.user_id },

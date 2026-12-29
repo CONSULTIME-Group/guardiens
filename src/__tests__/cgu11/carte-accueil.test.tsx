@@ -12,6 +12,13 @@ vi.mock("@/integrations/supabase/client", () => ({
     upsert: db.upsert,
   }) },
 }));
+// La version 11 a pris effet le jour même : un préavis fictif garde la carte sous contrôle pour la prochaine version.
+vi.mock("@/lib/legalPageVersion", () => ({
+  selectLegalPageVersion: () => {
+    const today = new Date().toISOString().slice(0, 10);
+    return { upcoming: today >= "2026-12-29" && today < "2027-01-28" ? { version: "11", effectiveOn: "2027-01-28" } : null };
+  },
+}));
 import { forgetNoticePrefs } from "@/lib/noticePrefs";
 import LegalUpdateCard from "@/components/dashboard/shared/LegalUpdateCard";
 

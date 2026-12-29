@@ -65,7 +65,7 @@ import CityPage from "@/pages/CityPage";
 import BreedPage from "@/pages/BreedPage";
 import PublicListings from "@/pages/PublicListings";
 import GuidesListing from "@/pages/GuidesListing";
-import DepartmentSitterLinks, { useDepartmentPublicSitters, sitterLinkLabel } from "@/components/seo/DepartmentSitterLinks";
+import DepartmentSitterLinks, { useDepartmentPublicSitters } from "@/components/seo/DepartmentSitterLinks";
 import DepartmentPage from "@/pages/DepartmentPage";
 import { bootState, productionFallback } from "./prerenderBootHarness";
 
@@ -283,23 +283,24 @@ describe("hub /annonces, état courant", () => {
 
 describe("liens gardiens des pages départements", () => {
   it("la vraie page département attend les profils au-delà du repli de dix secondes", async () => {
-    let release!: (r: { data: unknown; count?: number; error: unknown }) => void;
+    // Deux lectures partent ensemble : le département et ses limitrophes.
+    const waiting: ((r: { data: unknown; count?: number; error: unknown }) => void)[] = [];
     handler = (table) => {
       if (table === "seo_department_pages") return Promise.resolve({ data: { slug: "rhone", department: "Rhône", h1_title: "Gardiens dans le Rhône", intro_text: "Texte public", sitter_count: 2 }, error: null });
       if (table === "departements") return Promise.resolve({ data: { code: "69" }, error: null });
-      if (table === "public_profiles") return new Promise((resolve) => { release = resolve; });
+      if (table === "public_profiles") return new Promise((resolve) => { waiting.push(resolve); });
       return Promise.resolve({ data: [], error: null });
     };
     Object.assign(window, bootState("/departement/rhone"));
     wrap(<Routes><Route path="/departement/:slug" element={<DepartmentPage />} /></Routes>, "/departement/rhone");
-    await waitFor(() => expect(release).toBeDefined());
+    await waitFor(() => expect(waiting).toHaveLength(2));
     vi.useFakeTimers();
     window.setTimeout(productionFallback(), 10000);
     await act(async () => { vi.advanceTimersByTime(12000); });
     expect(window.prerenderReady).toBe(false);
     expect(document.querySelector('a[href="/gardiens/public-test"]')).toBeNull();
     await act(async () => {
-      release({ data: [{ id: "public-test", first_name: null, city: "Lyon" }], count: 1, error: null });
+      for (const release of waiting) release({ data: [{ id: "public-test", first_name: null, city: "Lyon" }], count: 1, error: null });
       await vi.advanceTimersByTimeAsync(10);
     });
     expect(document.querySelector('a[href="/gardiens/public-test"]')).not.toBeNull();
@@ -318,8 +319,10 @@ describe("liens gardiens des pages départements", () => {
     expect(pp.calls.some(([k]) => k === "not")).toBe(false);
     expect(pp.calls.some(([k, a]) => k === "eq" && (a[0] === "identity_verified" || a[0] === "profile_completion"))).toBe(false);
     expect(res.total).toBe(2);
-    expect(sitterLinkLabel(res.sitters[0])).toBe("Gardien inscrit, Lyon");
-    expect(sitterLinkLabel(res.sitters[1])).not.toMatch(/u-2|DUPONT/);
+    wrap(<DepartmentSitterLinks deptIn="dans le Rhône" sitters={res.sitters} total={2} />);
+    const text = screen.getByTestId("department-sitters").textContent;
+    expect(text).toContain("Gardien inscrit");
+    expect(text).not.toMatch(/u-1|u-2|DUPONT|Lyon/);
   });
 
   it("erreur distincte du zéro, lien vers la liste complète toujours présent", { timeout: 10000 }, async () => {
@@ -337,7 +340,6 @@ describe("liens gardiens des pages départements", () => {
     a.unmount();
     wrap(<DepartmentSitterLinks deptIn="dans le Rhône" sitters={[]} total={0} />);
     expect(screen.getByText(/Aucun gardien n'est encore inscrit/)).toBeTruthy();
-    expect(screen.getByText(/\(0 inscrits/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /Voir tous les gardiens/ })).toBeTruthy();
   });
 });

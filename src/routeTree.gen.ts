@@ -39,6 +39,7 @@ import { Route as DevenirHomeSitterIndexRouteImport } from './routes/devenir-hom
 import { Route as EmailPreferencesIndexRouteImport } from './routes/email-preferences/index'
 import { Route as EnqueteIndexRouteImport } from './routes/enquete/index'
 import { Route as EntraideIndexRouteImport } from './routes/entraide/index'
+import { Route as EnviesIndexRouteImport } from './routes/envies/index'
 import { Route as FaqIndexRouteImport } from './routes/faq/index'
 import { Route as FbIndexRouteImport } from './routes/fb/index'
 import { Route as ForgotPasswordIndexRouteImport } from './routes/forgot-password/index'
@@ -176,6 +177,7 @@ import { Route as AdminAdminDiagnosticsIndexRouteImport } from './routes/_admin/
 import { Route as AdminAdminEmailsTransactionnelsIndexRouteImport } from './routes/_admin/admin/emails-transactionnels/index'
 import { Route as AdminAdminEmailsIndexRouteImport } from './routes/_admin/admin/emails/index'
 import { Route as AdminAdminEnqueteIndexRouteImport } from './routes/_admin/admin/enquete/index'
+import { Route as AdminAdminEnviesIndexRouteImport } from './routes/_admin/admin/envies/index'
 import { Route as AdminAdminEnvoisGroupesIndexRouteImport } from './routes/_admin/admin/envois-groupes/index'
 import { Route as AdminAdminErrorsIndexRouteImport } from './routes/_admin/admin/errors/index'
 import { Route as AdminAdminExperiencesIndexRouteImport } from './routes/_admin/admin/experiences/index'
@@ -370,6 +372,11 @@ const EnqueteIndexRoute = EnqueteIndexRouteImport.update({
 const EntraideIndexRoute = EntraideIndexRouteImport.update({
   id: '/entraide/',
   path: '/entraide/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnviesIndexRoute = EnviesIndexRouteImport.update({
+  id: '/envies/',
+  path: '/envies/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqIndexRoute = FaqIndexRouteImport.update({
@@ -1093,6 +1100,11 @@ const AdminAdminEnqueteIndexRoute = AdminAdminEnqueteIndexRouteImport.update({
   path: '/admin/enquete/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAdminEnviesIndexRoute = AdminAdminEnviesIndexRouteImport.update({
+  id: '/admin/envies/',
+  path: '/admin/envies/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminEnvoisGroupesIndexRoute =
   AdminAdminEnvoisGroupesIndexRouteImport.update({
     id: '/admin/envois-groupes/',
@@ -1383,6 +1395,7 @@ export interface FileRoutesByFullPath {
   '/email-preferences/': typeof EmailPreferencesIndexRoute
   '/enquete/': typeof EnqueteIndexRoute
   '/entraide/': typeof EntraideIndexRoute
+  '/envies/': typeof EnviesIndexRoute
   '/faq/': typeof FaqIndexRoute
   '/fb/': typeof FbIndexRoute
   '/forgot-password/': typeof ForgotPasswordIndexRoute
@@ -1520,6 +1533,7 @@ export interface FileRoutesByFullPath {
   '/admin/emails-transactionnels/': typeof AdminAdminEmailsTransactionnelsIndexRoute
   '/admin/emails/': typeof AdminAdminEmailsIndexRoute
   '/admin/enquete/': typeof AdminAdminEnqueteIndexRoute
+  '/admin/envies/': typeof AdminAdminEnviesIndexRoute
   '/admin/envois-groupes/': typeof AdminAdminEnvoisGroupesIndexRoute
   '/admin/errors/': typeof AdminAdminErrorsIndexRoute
   '/admin/experiences/': typeof AdminAdminExperiencesIndexRoute
@@ -1597,6 +1611,7 @@ export interface FileRoutesByTo {
   '/email-preferences': typeof EmailPreferencesIndexRoute
   '/enquete': typeof EnqueteIndexRoute
   '/entraide': typeof EntraideIndexRoute
+  '/envies': typeof EnviesIndexRoute
   '/faq': typeof FaqIndexRoute
   '/fb': typeof FbIndexRoute
   '/forgot-password': typeof ForgotPasswordIndexRoute
@@ -1734,6 +1749,7 @@ export interface FileRoutesByTo {
   '/admin/emails-transactionnels': typeof AdminAdminEmailsTransactionnelsIndexRoute
   '/admin/emails': typeof AdminAdminEmailsIndexRoute
   '/admin/enquete': typeof AdminAdminEnqueteIndexRoute
+  '/admin/envies': typeof AdminAdminEnviesIndexRoute
   '/admin/envois-groupes': typeof AdminAdminEnvoisGroupesIndexRoute
   '/admin/errors': typeof AdminAdminErrorsIndexRoute
   '/admin/experiences': typeof AdminAdminExperiencesIndexRoute
@@ -1814,6 +1830,7 @@ export interface FileRoutesById {
   '/email-preferences/': typeof EmailPreferencesIndexRoute
   '/enquete/': typeof EnqueteIndexRoute
   '/entraide/': typeof EntraideIndexRoute
+  '/envies/': typeof EnviesIndexRoute
   '/faq/': typeof FaqIndexRoute
   '/fb/': typeof FbIndexRoute
   '/forgot-password/': typeof ForgotPasswordIndexRoute
@@ -1951,6 +1968,7 @@ export interface FileRoutesById {
   '/_admin/admin/emails-transactionnels/': typeof AdminAdminEmailsTransactionnelsIndexRoute
   '/_admin/admin/emails/': typeof AdminAdminEmailsIndexRoute
   '/_admin/admin/enquete/': typeof AdminAdminEnqueteIndexRoute
+  '/_admin/admin/envies/': typeof AdminAdminEnviesIndexRoute
   '/_admin/admin/envois-groupes/': typeof AdminAdminEnvoisGroupesIndexRoute
   '/_admin/admin/errors/': typeof AdminAdminErrorsIndexRoute
   '/_admin/admin/experiences/': typeof AdminAdminExperiencesIndexRoute
@@ -2030,6 +2048,7 @@ export interface FileRouteTypes {
     | '/email-preferences/'
     | '/enquete/'
     | '/entraide/'
+    | '/envies/'
     | '/faq/'
     | '/fb/'
     | '/forgot-password/'
@@ -2167,6 +2186,7 @@ export interface FileRouteTypes {
     | '/admin/emails-transactionnels/'
     | '/admin/emails/'
     | '/admin/enquete/'
+    | '/admin/envies/'
     | '/admin/envois-groupes/'
     | '/admin/errors/'
     | '/admin/experiences/'
@@ -2244,6 +2264,7 @@ export interface FileRouteTypes {
     | '/email-preferences'
     | '/enquete'
     | '/entraide'
+    | '/envies'
     | '/faq'
     | '/fb'
     | '/forgot-password'
@@ -2381,6 +2402,7 @@ export interface FileRouteTypes {
     | '/admin/emails-transactionnels'
     | '/admin/emails'
     | '/admin/enquete'
+    | '/admin/envies'
     | '/admin/envois-groupes'
     | '/admin/errors'
     | '/admin/experiences'
@@ -2460,6 +2482,7 @@ export interface FileRouteTypes {
     | '/email-preferences/'
     | '/enquete/'
     | '/entraide/'
+    | '/envies/'
     | '/faq/'
     | '/fb/'
     | '/forgot-password/'
@@ -2597,6 +2620,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/emails-transactionnels/'
     | '/_admin/admin/emails/'
     | '/_admin/admin/enquete/'
+    | '/_admin/admin/envies/'
     | '/_admin/admin/envois-groupes/'
     | '/_admin/admin/errors/'
     | '/_admin/admin/experiences/'
@@ -2677,6 +2701,7 @@ export interface RootRouteChildren {
   EmailPreferencesIndexRoute: typeof EmailPreferencesIndexRoute
   EnqueteIndexRoute: typeof EnqueteIndexRoute
   EntraideIndexRoute: typeof EntraideIndexRoute
+  EnviesIndexRoute: typeof EnviesIndexRoute
   FaqIndexRoute: typeof FaqIndexRoute
   FbIndexRoute: typeof FbIndexRoute
   ForgotPasswordIndexRoute: typeof ForgotPasswordIndexRoute
@@ -3001,6 +3026,13 @@ declare module '@tanstack/react-router' {
       path: '/entraide'
       fullPath: '/entraide/'
       preLoaderRoute: typeof EntraideIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/envies/': {
+      id: '/envies/'
+      path: '/envies'
+      fullPath: '/envies/'
+      preLoaderRoute: typeof EnviesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq/': {
@@ -3962,6 +3994,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminEnqueteIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/envies/': {
+      id: '/_admin/admin/envies/'
+      path: '/admin/envies'
+      fullPath: '/admin/envies/'
+      preLoaderRoute: typeof AdminAdminEnviesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/envois-groupes/': {
       id: '/_admin/admin/envois-groupes/'
       path: '/admin/envois-groupes'
@@ -4316,6 +4355,7 @@ interface AdminRouteChildren {
   AdminAdminEmailsTransactionnelsIndexRoute: typeof AdminAdminEmailsTransactionnelsIndexRoute
   AdminAdminEmailsIndexRoute: typeof AdminAdminEmailsIndexRoute
   AdminAdminEnqueteIndexRoute: typeof AdminAdminEnqueteIndexRoute
+  AdminAdminEnviesIndexRoute: typeof AdminAdminEnviesIndexRoute
   AdminAdminEnvoisGroupesIndexRoute: typeof AdminAdminEnvoisGroupesIndexRoute
   AdminAdminErrorsIndexRoute: typeof AdminAdminErrorsIndexRoute
   AdminAdminExperiencesIndexRoute: typeof AdminAdminExperiencesIndexRoute
@@ -4372,6 +4412,7 @@ const AdminRouteChildren: AdminRouteChildren = {
     AdminAdminEmailsTransactionnelsIndexRoute,
   AdminAdminEmailsIndexRoute: AdminAdminEmailsIndexRoute,
   AdminAdminEnqueteIndexRoute: AdminAdminEnqueteIndexRoute,
+  AdminAdminEnviesIndexRoute: AdminAdminEnviesIndexRoute,
   AdminAdminEnvoisGroupesIndexRoute: AdminAdminEnvoisGroupesIndexRoute,
   AdminAdminErrorsIndexRoute: AdminAdminErrorsIndexRoute,
   AdminAdminExperiencesIndexRoute: AdminAdminExperiencesIndexRoute,
@@ -4491,6 +4532,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmailPreferencesIndexRoute: EmailPreferencesIndexRoute,
   EnqueteIndexRoute: EnqueteIndexRoute,
   EntraideIndexRoute: EntraideIndexRoute,
+  EnviesIndexRoute: EnviesIndexRoute,
   FaqIndexRoute: FaqIndexRoute,
   FbIndexRoute: FbIndexRoute,
   ForgotPasswordIndexRoute: ForgotPasswordIndexRoute,

@@ -88,10 +88,11 @@ describe("campagne email", () => {
 
 describe("Matomo", () => {
   const APRES = new Date("2027-03-01T10:00:00Z");
-  it("reste coupé tant que l'abonnement et les réglages ne sont pas confirmés", () => {
+  it("est ouvert à tous les visiteurs depuis le 29/12/2026, même sans accord aux cookies", () => {
     vi.setSystemTime(APRES);
-    expect(MATOMO_ENABLED).toBe(false);
-    expect(trackMatomoPageView("/")).toBe(false);
+    consent.value = "denied";
+    expect(MATOMO_ENABLED).toBe(true);
+    expect(trackMatomoPageView("/")).toBe(true);
   });
   it("même ouvert, attend l'entrée en vigueur de la version 10 et respecte l'opposition", () => {
     expect(isMatomoInForce()).toBe(false);
@@ -123,23 +124,14 @@ describe("politique de confidentialité", () => {
     expect(texte()).toContain("Version 9, dernière mise à jour");
     expect(texte()).not.toContain(v10);
   });
-  it("pendant le préavis : version 9 avec l'annonce, version 10 lisible", () => {
-    vi.setSystemTime(new Date("2027-01-10T10:00:00Z"));
-    page(Privacy, "/confidentialite");
-    expect(texte()).not.toContain(v10);
-    expect(screen.getByRole("link", { name: "Lire la version 10" }).getAttribute("href")).toBe("/confidentialite?version=10");
-    cleanup();
-    page(Privacy, "/confidentialite?version=10");
-    expect(texte()).toContain(v10);
-    expect(texte()).toContain("en vigueur le 28 janvier 2027");
-  });
-  it("à la date d'effet : version 10, 30 jours après sa publication", () => {
-    vi.setSystemTime(new Date("2027-01-28T10:00:00Z"));
+  it("dès le jour de sa publication : version 10 en vigueur", () => {
+    vi.setSystemTime(new Date("2026-12-29T12:00:00Z"));
     page(Privacy, "/confidentialite");
     expect(texte()).toContain(v10);
     expect(texte()).toContain("13 mois, puis suppression automatique");
     const v = versionInForce("privacy");
-    expect((Date.parse(v.effectiveOn) - Date.parse(v.publishedOn)) / 864e5).toBeGreaterThanOrEqual(30);
+    expect(v.effectiveOn).toBe(v.publishedOn);
+    expect(texte()).toContain("en vigueur le 29 décembre 2026");
     expect(texte()).toContain("Mise en avant de mes contenus");
   });
 });

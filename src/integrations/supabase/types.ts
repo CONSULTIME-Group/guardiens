@@ -4404,6 +4404,61 @@ export type Database = {
           },
         ]
       }
+      envies_tokens: {
+        Row: {
+          created_at: string
+          token_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "envies_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "envies_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "envies_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "envies_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "envies_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       error_logs: {
         Row: {
           admin_notes: string | null
@@ -6694,6 +6749,64 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      member_envies: {
+        Row: {
+          answered_at: string
+          envies: string[]
+          user_id: string
+          word: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string
+          envies: string[]
+          user_id: string
+          word?: string | null
+        }
+        Update: {
+          answered_at?: string
+          envies?: string[]
+          user_id?: string
+          word?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_envies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_envies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_envies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_envies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_envies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
       }
       member_survey_answers: {
         Row: {
@@ -14760,6 +14873,7 @@ export type Database = {
       admin_member_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_member_checks: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_member_cities: { Args: { p_q: string }; Returns: string[] }
+      admin_member_envies: { Args: { p_days?: number }; Returns: Json }
       admin_member_facts: {
         Args: { p_ids: string[] }
         Returns: {
@@ -15534,6 +15648,7 @@ export type Database = {
         Returns: Json
       }
       enqueue_seo_url: { Args: { p_path: string }; Returns: undefined }
+      envies_token: { Args: { p_user: string }; Returns: string }
       erase_account_leftovers: { Args: { _user_id: string }; Returns: Json }
       error_audience: {
         Args: {
@@ -16368,6 +16483,10 @@ export type Database = {
       }
       member_survey_context: { Args: { p_survey: string }; Returns: Json }
       member_survey_is_open: { Args: { p_survey: string }; Returns: boolean }
+      mes_envies: {
+        Args: { p_envies?: string[]; p_token: string; p_word?: string }
+        Returns: Json
+      }
       message_openings: {
         Args: { p_since: string }
         Returns: {

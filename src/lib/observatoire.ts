@@ -58,6 +58,10 @@ export const SOURCES = {
     label: "Ministère de l'Intérieur, 2025, cité par ICI Mayenne",
     url: "https://www.ici.fr/emissions/l-info-d-ici-ici-mayenne/pendant-les-fetes-les-gendarmes-de-la-mayenne-surveillent-les-domiciles-inscrits-a-l-operation-tranquillite-vacances-2515335",
   },
+  departements: {
+    label: "I-CAD, baromètre 2026, animaux identifiés",
+    url: "https://www.santevet.com/articles/barometre-2026-de-lidentification-des-chiens-et-des-chats-en-france",
+  },
   saison: { label: "Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus", url: "https://www.insee.fr/fr/statistiques/6436866" },
   villes: {
     label: "tarifs publiés par une plateforme de garde payante, novembre 2026",
@@ -110,6 +114,12 @@ export const GUARDIENS = {
 
 /** Médianes de tarifs publics (SOURCES.prix) : par nuit en pension, par visite à domicile. */
 export const PRICES = { dogNight: 22, catNight: 15, visit: 17, visitsPerDay: 2 } as const;
+
+/** Départements qui comptent le plus d'animaux identifiés (SOURCES.departements). */
+export const TOP_DEPARTMENTS: { species: "chiens" | "chats"; rows: [string, number][] }[] = [
+  { species: "chiens", rows: [["Nord", 373_569], ["Pas-de-Calais", 305_486], ["Gironde", 231_260]] },
+  { species: "chats", rows: [["Paris", 348_413], ["Nord", 331_006], ["Bouches-du-Rhône", 274_320]] },
+];
 
 /** Garde d'un chien chez son propriétaire, prix d'une nuit (SOURCES.villes). */
 export const CITY_PRICES: [string, number][] = [
@@ -241,6 +251,10 @@ const dogsTwoHours = percent(dogs.two + dogs.never, dogs.total);
 
 /** Les questions affichées sur la page et, mot pour mot, dans les données structurées. */
 export const QUESTIONS = {
+  population: {
+    q: "Combien de chiens et de chats en France ?",
+    a: "La France compte 16,6\u00a0millions de chats et 9,6\u00a0millions de chiens. Un chat vit chez 39 % des Français, un chien chez 28 %.",
+  },
   who: {
     q: "Qui peut garder mon animal si je m'absente ou si je suis hospitalisé ?",
     a: "Les propriétaires pensent d'abord à la famille (74 %), puis aux amis (47 %). Pour 46 % d'entre eux, ce sont même les seules solutions envisagées. Un gardien peut aussi s'installer chez vous : l'animal garde sa maison et ses habitudes.",
@@ -298,6 +312,9 @@ export function observatoireRows(): string[][] {
   const src = (s: ObsSource) => [s.label, s.url ?? ""];
   return [
     ["Thème", "Indicateur", "Valeur", "Source", "Adresse"],
+    ["Population", "Français qui ont un chat", "39 %", ...src(SOURCES.foyers)],
+    ["Population", "Français qui ont un chien", "28 %", ...src(SOURCES.foyers)],
+    ...TOP_DEPARTMENTS.flatMap(({ species, rows }) => rows.map(([name, n]) => [`Population, ${species} identifiés`, name, n.toLocaleString("fr-FR"), ...src(SOURCES.departements)])),
     ["Besoin de garde", "Ont déjà reporté une urgence ou y ont renoncé, faute de garde", "Près d'un quart", ...src(SOURCES.opinionway)],
     ["Besoin de garde", "Craignent que leur animal se sente abandonné", "68 %", ...src(SOURCES.opinionway)],
     ["Besoin de garde", "Prêts à devenir famille d'accueil", "60 %", ...src(SOURCES.opinionway)],
