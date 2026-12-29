@@ -1,278 +1,166 @@
-import { saveQuietly } from "@/lib/checkedWrite";
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "@/lib/router-compat";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Button } from "@/components/ui/button";
-import { Copy, Share2, MessageCircle, Mail, ArrowRight } from "lucide-react";
+/**
+ * Lot PAR1 (29/12/2026, maquette validée par Jérémie) : une invitation, deux étapes
+ * qui rapportent des points, et le suivi de chaque filleul.
+ */
+import { useQuery } from "@tanstack/react-query";
+import { Copy, Mail, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "@/lib/router-compat";
+import { Button } from "@/components/ui/button";
 import PageMeta from "@/components/PageMeta";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
+import LoadFailed from "@/components/shared/LoadFailed";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { safeUUID } from "@/lib/uuid";
+import { trackEvent } from "@/lib/analytics";
+import { formatFirstName } from "@/lib/formatFirstName";
+import letter from "@/assets/aquarelles/es-vide-lettre-384.webp";
 
+type Step = "inscrit" | "profil" | "actif";
+interface MyReferrals { code: string; referrals: Array<{ first_name: string | null; step: Step; points: number }> }
+
+const STEP_LABEL: Record<Step, string> = {
+  inscrit: "Inscription faite, profil en cours",
+  profil: "Profil rempli",
+  actif: "Première annonce ou première garde faite",
+};
+const REWARDS = [
+  { label: "Son profil est rempli à 60 %", points: 10 },
+  { label: "Sa première annonce ou sa première garde", points: 25 },
+];
+
+const inviteUrl = (code: string, channel: string) =>
+  `https://guardiens.fr/inscription?ref=${encodeURIComponent(code)}&utm_source=${channel}&utm_medium=referral&utm_campaign=parrainage`;
+const INVITE_TEXT = "Je vous invite sur Guardiens : on y garde des maisons et des animaux, et on se donne des coups de main entre gens du coin. C'est gratuit.";
+const track = (channel: string) => void trackEvent("referral_link_copied", { source: "/parrainage", metadata: { channel } });
+
+async function copyLink(code: string) {
+  try {
+    await navigator.clipboard.writeText(inviteUrl(code, "copy"));
+    track("copy");
+    toast.success("Lien copié");
+  } catch {
+    toast.error("La copie a échoué. Sélectionnez le lien affiché pour le copier.");
+  }
+}
+
+async function shareLink(code: string) {
+  if (!navigator.share) return copyLink(code);
+  try {
+    await navigator.share({ title: "Guardiens", text: INVITE_TEXT, url: inviteUrl(code, "native") });
+    track("native");
+  } catch { /* fenêtre de partage refermée */ }
+}
+
+function Invite({ code }: { code: string }) {
+  const mail = `mailto:?subject=${encodeURIComponent("Une invitation sur Guardiens")}&body=${encodeURIComponent(`${INVITE_TEXT}\n\n${inviteUrl(code, "email")}`)}`;
+  return (
+    <div className="space-y-3" data-testid="referral-invite">
+      <Button size="lg" className="min-h-12 w-full md:hidden" onClick={() => void shareLink(code)}>
+        <Share2 className="mr-2 h-5 w-5" aria-hidden="true" /> Envoyer mon invitation
+      </Button>
+      <Button variant="outline" className="min-h-12 w-full md:hidden" onClick={() => void copyLink(code)}>
+        <Copy className="mr-2 h-5 w-5" aria-hidden="true" /> Copier mon lien
+      </Button>
+      <p className="select-all break-all rounded-xl bg-muted px-4 py-3 text-[15px] text-foreground">{`https://guardiens.fr/inscription?ref=${code}`}</p>
+      <div className="hidden items-center gap-3 md:flex">
+        <Button size="lg" onClick={() => void copyLink(code)}>
+          <Copy className="mr-2 h-5 w-5" aria-hidden="true" /> Copier mon lien
+        </Button>
+        <Button variant="outline" className="min-h-12" asChild>
+          <a href={mail} onClick={() => track("email")}><Mail className="mr-2 h-5 w-5" aria-hidden="true" /> Envoyer par email</a>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Referrals({ items }: { items: MyReferrals["referrals"] }) {
+  return (
+    <section aria-labelledby="mes-filleuls" className="space-y-2">
+      <h2 id="mes-filleuls" className="font-heading text-2xl font-semibold text-foreground">Vos filleuls</h2>
+      {items.length === 0 ? (
+        <p className="text-base leading-relaxed text-muted-foreground">Votre premier filleul s'affichera ici dès son inscription avec votre lien.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {items.map((r, i) => (
+            <li key={i} className="flex items-center justify-between gap-4 py-3.5">
+              <span className="min-w-0">
+                <span className="block text-base font-medium text-foreground">{r.first_name ? formatFirstName(r.first_name) : "Nouveau membre"}</span>
+                <span className="block text-[15px] text-muted-foreground">{STEP_LABEL[r.step] ?? STEP_LABEL.inscrit}</span>
+              </span>
+              <span className="shrink-0 text-base font-semibold text-primary">{r.points > 0 ? `+${r.points} points` : r.step === "inscrit" ? "En route" : ""}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 const ParrainagePage = () => {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const [code, setCode] = useState<string | null>(null);
-  const [myCount, setMyCount] = useState<number>(0);
-  const [totalCount, setTotalCount] = useState<number>(0);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      // Compteur public : nombre total d'activations parrainées
-      const { count: total } = await supabase
-        .from("referrals")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["activated", "rewarded"]);
-      if (cancelled) return;
-      setTotalCount(total ?? 0);
-
-      if (!user?.id) { setLoading(false); return; }
-
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("referral_code")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      let c = (prof?.referral_code as string | null) ?? null;
-      if (!c) {
-        c = safeUUID().replace(/-/g, "").slice(0, 8);
-        await saveQuietly(supabase.from("profiles").update({ referral_code: c }).eq("id", user.id), "code-parrainage");
-      }
-      if (cancelled) return;
-      setCode(c);
-
-      const { count: mine } = await supabase
-        .from("referrals")
-        .select("id", { count: "exact", head: true })
-        .eq("referrer_id", user.id)
-        .in("status", ["activated", "rewarded"]);
-      if (cancelled) return;
-      setMyCount(mine ?? 0);
-      setLoading(false);
-    })();
-    return () => { cancelled = true; };
-  }, [user?.id]);
-
-  const url = code ? `https://guardiens.fr/inscription?ref=${code}` : "";
-
-  // UTM auto par canal pour mesurer la traction de chaque vecteur de partage
-  // sans modifier le `ref` (qui pilote la logique métier de parrainage).
-  const trackedUrl = (channel: string) => {
-    if (!url) return url;
-    try {
-      const u = new URL(url);
-      u.searchParams.set("utm_source", channel);
-      u.searchParams.set("utm_medium", "referral");
-      u.searchParams.set("utm_campaign", "parrainage");
-      return u.toString();
-    } catch {
-      return url;
-    }
-  };
-
-  const shareTextFor = (channel: string) =>
-    `Je vous invite à rejoindre Guardiens, la communauté de garde d'animaux entre gens du coin : ${trackedUrl(channel)}`;
-
-  const copy = () => {
-    navigator.clipboard.writeText(trackedUrl("copy"));
-    toast.success("Lien copié");
-  };
-
-  const shareWhatsApp = () => {
-    window.open(`https://wa.me/?text=${encodeURIComponent(shareTextFor("whatsapp"))}`, "_blank", "noopener");
-  };
-  const shareSMS = () => {
-    window.location.href = `sms:?&body=${encodeURIComponent(shareTextFor("sms"))}`;
-  };
-  const shareEmail = () => {
-    window.location.href = `mailto:?subject=${encodeURIComponent("Rejoignez Guardiens")}&body=${encodeURIComponent(shareTextFor("email"))}`;
-  };
-  const shareNative = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title: "Guardiens", text: shareTextFor("native"), url: trackedUrl("native") }); } catch {}
-    } else copy();
-  };
-
-
-  const tiers = [
-    { count: 3, label: "3 filleuls", reward: "Mise en avant sur votre profil public" },
-    { count: 5, label: "5 filleuls", reward: "Badge Ambassadeur permanent" },
-    { count: 10, label: "10 filleuls", reward: "Statut Ambassadeur, accès prioritaire support" },
-  ];
+  const { user, loading } = useAuth();
+  const { data, isError, refetch } = useQuery({
+    queryKey: ["my-referrals", user?.id],
+    enabled: !!user?.id,
+    queryFn: async (): Promise<MyReferrals> => {
+      const { data: res, error } = await supabase.rpc("my_referrals");
+      if (error) throw error;
+      const r = res as unknown as MyReferrals | null;
+      if (!r?.code) throw new Error("referral_code_missing");
+      return { code: r.code, referrals: Array.isArray(r.referrals) ? r.referrals : [] };
+    },
+  });
 
   return (
     <div>
       <PageMeta
         title="Parrainage Guardiens, invitez vos proches"
-        description="Invitez vos proches à rejoindre Guardiens, gratuit pour tous. Chaque filleul fait grandir la communauté près de chez vous et vous rapproche des paliers Ambassadeur."
+        description="Invitez un ami sur Guardiens avec votre lien personnel. Guardiens est gratuit, et chaque filleul vous rapporte des points."
       />
       <PageBreadcrumb items={[{ label: "Parrainage" }]} />
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-2 pb-8 md:pb-12 space-y-5 md:space-y-8">
-        <header>
-          <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground">
-            Faites grandir la communauté
-          </h1>
-          <p className="text-muted-foreground font-body mt-2">
-            Plus nous sommes nombreux, plus les gardes de confiance se trouvent près de chez vous.
-            Invitez vos proches : chaque inscription compte dans vos paliers de récompense.
-          </p>
-        </header>
-
-        <Card>
-          <CardContent className="py-6">
-            <div className="grid grid-cols-2 gap-4 text-center">
-              <div>
-                <div className="font-heading text-3xl md:text-4xl font-semibold text-primary">{totalCount}</div>
-                <div className="text-xs text-muted-foreground mt-1 uppercase tracking-wide">activations parrainées</div>
-              </div>
-              <div>
-                <div className="font-heading text-3xl md:text-4xl font-semibold text-foreground">{myCount}</div>
-                <div className="text-xs text-muted-foreground mt-1 uppercase tracking-wide">vos filleuls actifs</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {!user ? (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Connectez-vous pour récupérer votre lien</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground font-body">
-                Votre lien de parrainage est généré automatiquement après connexion.
-              </p>
-              <Button onClick={() => navigate("/login")}>
-                Se connecter <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </CardContent>
-          </Card>
-        ) : loading ? (
-          <Card><CardContent className="py-6 text-sm text-muted-foreground">Chargement…</CardContent></Card>
-        ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Votre lien de parrainage</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex gap-2">
-                <input
-                  readOnly
-                  value={url}
-                  className="flex-1 bg-muted border border-border rounded-lg px-3 py-2 text-sm text-muted-foreground font-body truncate"
-                />
-                <Button variant="outline" size="sm" onClick={copy}>
-                  <Copy className="h-4 w-4 mr-1" /> Copier
+      <div className="mx-auto max-w-5xl space-y-10 px-4 pb-12 pt-2 sm:px-6">
+        <div className="grid gap-8 md:grid-cols-2 md:gap-14">
+          <div className="space-y-5">
+            <header className="space-y-3">
+              <img src={letter} alt="" width={384} height={384} className="h-24 w-24 object-contain md:h-32 md:w-32" />
+              <h1 className="font-heading text-3xl font-semibold text-foreground md:text-4xl">Invitez quelqu'un que vous aimez bien</h1>
+              <p className="text-base leading-relaxed text-muted-foreground md:text-lg">Un ami qui voyage, une amie qui adore les chats. Guardiens est gratuit.</p>
+            </header>
+            {data ? (
+              <Invite code={data.code} />
+            ) : isError ? (
+              <LoadFailed what="Votre lien d'invitation est momentanément indisponible." onRetry={() => void refetch()} />
+            ) : user || loading ? (
+              <p role="status" className="min-h-24 text-base text-muted-foreground">Chargement de votre lien…</p>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-base text-foreground">Votre lien personnel vous attend dans votre compte.</p>
+                <Button size="lg" className="min-h-12 w-full md:w-auto" asChild>
+                  <Link to="/login?redirect=/parrainage">Me connecter</Link>
                 </Button>
               </div>
+            )}
+          </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <Button variant="secondary" size="sm" onClick={shareWhatsApp}>
-                  <MessageCircle className="h-4 w-4 mr-1" /> WhatsApp
-                </Button>
-                <Button variant="secondary" size="sm" onClick={shareSMS}>
-                  <MessageCircle className="h-4 w-4 mr-1" /> SMS
-                </Button>
-                <Button variant="secondary" size="sm" onClick={shareEmail}>
-                  <Mail className="h-4 w-4 mr-1" /> Email
-                </Button>
-                <Button variant="secondary" size="sm" onClick={shareNative}>
-                  <Share2 className="h-4 w-4 mr-1" /> Partager
-                </Button>
-              </div>
-
-              <p className="text-xs text-muted-foreground font-body">
-                Chaque filleul compte dans vos paliers : mise en avant sur votre profil, badge puis statut Ambassadeur.
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        <Card>
-          <CardHeader><CardTitle className="text-lg">Paliers de récompense</CardTitle></CardHeader>
-          <CardContent>
-            {(() => {
-              // Barre de progression vers le prochain palier non atteint.
-              // Quand tous les paliers sont franchis, on affiche un état final
-              // valorisant plutôt que masquer la barre (preuve sociale durable).
-              const nextTier = tiers.find((tt) => myCount < tt.count);
-              const prevCount = nextTier
-                ? [...tiers].reverse().find((tt) => myCount >= tt.count)?.count ?? 0
-                : tiers[tiers.length - 1].count;
-              const target = nextTier?.count ?? prevCount;
-              const pct = nextTier
-                ? Math.round(((myCount - prevCount) / (target - prevCount)) * 100)
-                : 100;
-              const remaining = nextTier ? nextTier.count - myCount : 0;
-              return (
-                <div className="mb-5 rounded-xl bg-muted/40 p-4 border border-border">
-                  <div className="flex items-baseline justify-between gap-2 mb-2">
-                    <span className="text-sm font-medium text-foreground">
-                      {nextTier
-                        ? `Plus que ${remaining} filleul${remaining > 1 ? "s" : ""} avant : ${nextTier.label}`
-                        : "Tous les paliers atteints, merci de faire grandir la communauté."}
-                    </span>
-                    <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                      {myCount}/{target}
-                    </span>
-                  </div>
-                  <Progress value={pct} className="h-2" />
-                  {nextTier && (
-                    <p className="text-xs text-muted-foreground mt-2">
-                      Récompense au palier suivant : {nextTier.reward.toLowerCase()}.
-                    </p>
-                  )}
-                </div>
-              );
-            })()}
-
-            <ul className="space-y-3">
-              {tiers.map((t) => {
-                const reached = myCount >= t.count;
-                return (
-                  <li key={t.count} className="flex items-start gap-3">
-                    <div
-                      className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                        reached ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {t.count}
-                    </div>
-                    <div className="flex-1">
-                      <div className={`text-sm font-medium ${reached ? "text-foreground" : "text-muted-foreground"}`}>
-                        {t.label}
-                      </div>
-                      <div className="text-xs text-muted-foreground font-body">{t.reward}</div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle className="text-lg">Comment ça marche</CardTitle></CardHeader>
-          <CardContent>
-            <ol className="space-y-2 text-sm text-muted-foreground font-body list-decimal pl-5">
-              <li>Vous partagez votre lien personnel à un proche.</li>
-              <li>Votre filleul crée son compte via votre lien.</li>
-              <li>Dès qu'il active son espace, son inscription compte dans vos filleuls.</li>
-              <li>À 3, 5 puis 10 filleuls, vous débloquez les paliers de récompense.</li>
+          <section aria-labelledby="points-parrain" className="space-y-2 md:self-center">
+            <h2 id="points-parrain" className="font-heading text-2xl font-semibold text-foreground">Vos points, en deux étapes</h2>
+            <ol className="divide-y divide-border">
+              {REWARDS.map((r) => (
+                <li key={r.points} className="flex items-center justify-between gap-4 py-3.5 text-base text-foreground">
+                  <span>{r.label}</span>
+                  <span className="shrink-0 font-semibold text-primary">+{r.points} points</span>
+                </li>
+              ))}
             </ol>
-            <div className="mt-4">
-              <Link to="/cgs" className="text-xs text-primary underline">Conditions du programme</Link>
-            </div>
-          </CardContent>
-        </Card>
+            <p className="text-[15px] leading-relaxed text-muted-foreground">
+              Jusqu'à 5 filleuls récompensés par an. Les points arrivent dans la nuit et comptent pour{" "}
+              <Link to="/grades" className="text-primary underline underline-offset-2">votre grade</Link>.
+            </p>
+          </section>
+        </div>
+        {data && <Referrals items={data.referrals} />}
       </div>
     </div>
   );

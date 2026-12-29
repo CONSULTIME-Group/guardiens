@@ -77,11 +77,12 @@ describe("E-10 · récompenses sans abonnement", () => {
     expect(page.faq12_a).not.toMatch(/abonnement/i);
   });
 
-  it("parrainage : paliers à 3, 5 et 10 filleuls, sans mois offert", () => {
+  // Lot PAR1 (29/12/2026) : les paliers laissent la place aux points, décision de Jérémie.
+  it("parrainage : des points, sans mois offert ni palier", () => {
     const src = read("src/pages/Parrainage.tsx");
     expect(src).not.toMatch(/mois (d'accès )?offert/);
-    expect(src).not.toContain("count: 1,");
-    expect(src).toContain("À 3, 5 puis 10 filleuls, vous débloquez les paliers de récompense.");
+    expect(src).not.toMatch(/palier|Ambassadeur/);
+    expect(src).toContain("Jusqu'à 5 filleuls récompensés par an.");
   });
 });
 

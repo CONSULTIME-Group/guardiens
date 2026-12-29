@@ -362,7 +362,7 @@ describe("J2-A, rétrocompatibilité de la réponse", () => {
 describe("J2-C, relecture des descriptions", () => {
   const byKey = (k: string) => ALMA_SITE_KNOWLEDGE.find((e) => e.key === k)!;
   it("parrainage et abonnement sans prix ni bascule tarifaire", () => {
-    expect(byKey("parrainage").purpose).toBe("Lien personnel pour inviter des proches et des gens du coin à rejoindre Guardiens.");
+    expect(byKey("parrainage").purpose).toBe("Lien personnel pour inviter des proches et des gens du coin à rejoindre Guardiens. Le parrain gagne 10 points quand la personne invitée a bien rempli son profil, puis 25 points à sa première annonce ou à sa première garde, pour 5 personnes par an. Le suivi est sur la même page.");
     // Lot A5 : entrée réécrite selon la doctrine Y3, page Mon accès.
     expect(byKey("abonnement").purpose).toMatch(/^Guardiens est gratuit, pour tous les membres/);
     expect(byKey("abonnement").label).toBe("Mon accès");

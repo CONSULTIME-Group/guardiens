@@ -16628,6 +16628,7 @@ export type Database = {
           version: string
         }[]
       }
+      my_referrals: { Args: Record<PropertyKey, never>; Returns: Json }
       normalize_analytics_source: { Args: { raw: string }; Returns: string }
       normalize_city_name: { Args: { txt: string }; Returns: string }
       notify_mot_fondateurs_nouveaux_inscrits: {
