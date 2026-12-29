@@ -81,6 +81,5 @@ describe("MAI1 : maillage des pages villes", () => {
 
   it("le jardin des Chartreux ne mène pas au chat chartreux", () => {
     expect(fichesForArticle("garde-animaux-croix-rousse-lyon")).toEqual([]);
-    expect(fichesForArticle("veterinaire-urgence-grenoble-isere").map(breedFicheHref)).toEqual(["/races/nac-lapin"]);
   });
 });

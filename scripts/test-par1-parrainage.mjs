@@ -1,4 +1,4 @@
-// Lot PAR1 (migration 0282), sur Postgres local (PGlite) : le filleul est rattaché à la création
+// Lot PAR1 (migration 0283), sur Postgres local (PGlite) : le filleul est rattaché à la création
 // du compte, le parrain reçoit 10 points au profil rempli, une seule fois, 5 par an.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 const db = new PGlite();
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const sql = read('drizzle/migrations/0282_par1_parrainage.sql');
+const sql = read('drizzle/migrations/0283_par1_parrainage.sql');
 assert.equal(sql, read('scripts/db/a-appliquer/par1.sql'), 'les deux exemplaires sont identiques');
 const m0203 = read('drizzle/migrations/0203_cle1_registre.sql');
 const award = m0203.slice(m0203.indexOf('CREATE OR REPLACE FUNCTION public.keys_award('));

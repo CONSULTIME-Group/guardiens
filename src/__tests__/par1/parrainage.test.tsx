@@ -68,7 +68,7 @@ describe("PAR1, la page Parrainage", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
   it("les points affichés sont ceux de la migration", () => {
-    const sql = readFileSync("drizzle/migrations/0282_par1_parrainage.sql", "utf8");
+    const sql = readFileSync("drizzle/migrations/0283_par1_parrainage.sql", "utf8");
     expect(sql).toMatch(/'parrainage_profil', 'communaute', '[^']+', 10, NULL, NULL, 5, 'year'/);
   });
 });
