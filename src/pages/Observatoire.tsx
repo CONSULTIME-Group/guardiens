@@ -497,7 +497,7 @@ const Observatoire = () => {
                   membres, depuis l'ouverture du site le 13 mai 2026 : elles décrivent une communauté jeune, qui grandit chaque semaine.
                 </p>
                 <p className="mt-3.5">
-                  Un chiffre à corriger, une étude à ajouter : <Link to="/contact" className={LINK}>écrivez-nous</Link>.
+                  Références complètes sur demande. Un chiffre à corriger, une étude à ajouter : <Link to="/contact" className={LINK}>écrivez-nous</Link>.
                 </p>
               </PhoneFold>
             </section>

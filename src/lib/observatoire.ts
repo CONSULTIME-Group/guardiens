@@ -34,7 +34,8 @@ export const SOURCES = {
     label: "Ifop pour la Fondation 30 Millions d'Amis, 10 au 12 mars 2026, 1 069 possesseurs d'animaux",
     url: "https://www.ifopgroup.com/article/les-francais-les-vacances-et-leurs-animaux/",
   },
-  prix: { label: "Saba.pet, annuaire de pensions, tarifs publics relevés en 2026", url: "https://www.saba.pet/blog/combien-coute-pension-chien-france" },
+  /** Acteurs de la garde : décrits sans être nommés (Jérémie, 29/12/2026). Références complètes dans le document de cadrage. */
+  prix: { label: "annuaire national de pensions, tarifs publics relevés en 2026" },
   rspca: { label: "RSPCA", url: "https://www.rspca.org.uk/adviceandwelfare/pets/dogs/behaviour/separationrelatedbehaviour" },
   catsProtection: { label: "Cats Protection", url: "https://www.cats.org.uk/cats-blog/how-long-can-you-leave-a-cat-alone" },
   facco: { label: "Facco-Odoxa, baromètre 2025-2026", url: "https://www.lepointveterinaire.fr/actualites/actualites-professionnelles/possession-suivi-veterinaire-alimentation-que-dit-le-barometre-facco-odoxa-2026.html" },
@@ -59,9 +60,9 @@ export const SOURCES = {
   },
   saison: { label: "Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus", url: "https://www.insee.fr/fr/statistiques/6436866" },
   villes: {
-    label: "Rover, tarifs publiés en novembre 2026",
-    url: "https://www.rover.com/fr/blog/garde-a-domicile-le-guide-des-tarifs-pour-les-chiens/",
+    label: "tarifs publiés par une plateforme de garde payante, novembre 2026",
   },
+  gardes: { label: "Analyse indépendante des annonces publiques de grandes plateformes de garde, sur un an, octobre 2026" },
   foyers: { label: "Facco-Odoxa, baromètre 2025-2026", url: "https://www.facco.fr/qui-possede-un-chien-ou-un-chat-en-france/" },
   retraites: {
     label: "Facco-Odoxa, mai 2024 à février 2025, retraités sans chien ou sans chat",
@@ -194,6 +195,8 @@ export const LANDMARKS: Landmark[] = [
   { group: "Les absences", topic: "Partir l'été", value: "76 % des Français prévoyaient de partir, 1,9 semaine en moyenne", source: SOURCES.ete },
   { group: "Les absences", topic: "Voyages personnels", value: "201,5 millions, environ 5 nuits chacun", source: SOURCES.insee },
   { group: "Les absences", topic: "Séjours à l'hôpital", value: "10,8 millions d'au moins une nuit", source: SOURCES.drees },
+  { group: "Les absences", topic: "Publier son annonce de garde", value: "38 jours avant le départ en France, en médiane", source: SOURCES.gardes },
+  { group: "Les absences", topic: "Trouver un gardien", value: "72 % des annonces pourvues en France", source: SOURCES.gardes },
   { group: "La maison vide", topic: "S'inquiéter pour son domicile lors d'un long départ", value: "56 % des Français", source: SOURCES.odoxa },
   { group: "La maison vide", topic: "S'inquiéter dès une semaine d'absence, ou moins", value: "65 % des Français", source: SOURCES.ima },
   { group: "La maison vide", topic: "Risque le plus redouté", value: "Cambriolage 42 %, incendie 12 %, dégât des eaux 8 %", source: SOURCES.ima },

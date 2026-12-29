@@ -23,7 +23,7 @@ vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn(), trackCtaClick: vi.fn() 
 import Observatoire from "@/pages/Observatoire";
 import {
   absenceCost, DEPARTMENTS, DISTANCE_ROWS, MONTHS, DURATION_ROWS, GUARDIENS, LANDMARKS, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE,
-  observatoireCsv, observatoireJsonLd, observatoireRows, QUESTIONS, STUDIES,
+  observatoireCsv, observatoireJsonLd, observatoireRows, QUESTIONS, STUDIES, SOURCES,
 } from "@/lib/observatoire";
 
 const sit = { id: "s1", slug: "garde-a-pabu", title: "Garde", city: "Pabu", country: "FR", departement_code: "22", start_date: "2027-01-23", end_date: "2027-01-30", created_at: "2026-12-20", user_id: "u1", property_id: null, cover_photo_url: "https://x.test/a.jpg", property: { photos: ["https://x.test/a.jpg"] } };
@@ -142,7 +142,8 @@ describe("OBS1 · les chiffres", () => {
   });
 
   it("les repères nationaux ont une source en ligne, les départements existent", () => {
-    for (const l of LANDMARKS) expect(l.source.url, l.topic).toMatch(/^https:\/\//);
+    for (const l of LANDMARKS) if (l.source !== SOURCES.gardes) expect(l.source.url, l.topic).toMatch(/^https:\/\//);
+    expect(JSON.stringify([SOURCES, LANDMARKS]) + observatoireCsv()).not.toMatch(/saba|rover\b|sittify|nomador|trusted/i);
     for (const d of DEPARTMENTS) expect(deptCodeFromName(d), d).not.toBeNull();
   });
 });

@@ -18,9 +18,9 @@ Temps seul au maximum, chats;Jamais seul;0 %;Données Guardiens au 29 décembre 
 Temps seul au maximum, chiens;Jamais seul;10 %;Données Guardiens au 29 décembre 2026, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
 Foyers;Au moins deux animaux;55 %;Données Guardiens au 29 décembre 2026, 191 foyers;https://guardiens.fr/observatoire-garde-animaux
 Foyers;Chien et chat ensemble;26 %;Données Guardiens au 29 décembre 2026, 191 foyers;https://guardiens.fr/observatoire-garde-animaux
-Prix médian;Nuit en pension, chien;22 €;Saba.pet, annuaire de pensions, tarifs publics relevés en 2026;https://www.saba.pet/blog/combien-coute-pension-chien-france
-Prix médian;Nuit en pension, chat;15 €;Saba.pet, annuaire de pensions, tarifs publics relevés en 2026;https://www.saba.pet/blog/combien-coute-pension-chien-france
-Prix médian;Visite à domicile;17 €;Saba.pet, annuaire de pensions, tarifs publics relevés en 2026;https://www.saba.pet/blog/combien-coute-pension-chien-france
+Prix médian;Nuit en pension, chien;22 €;annuaire national de pensions, tarifs publics relevés en 2026;
+Prix médian;Nuit en pension, chat;15 €;annuaire national de pensions, tarifs publics relevés en 2026;
+Prix médian;Visite à domicile;17 €;annuaire national de pensions, tarifs publics relevés en 2026;
 Gardes;Publication avant le départ (médiane);31 jours;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
 Gardes;Durée médiane;11 nuits;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
 Gardes;Publiées plus de deux mois avant le départ;24 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
@@ -36,9 +36,9 @@ Distance entre le gardien et la garde;Plus de 300 km;30 %;Données Guardiens au 
 Distance entre le gardien et la garde;Médiane;167 km;Données Guardiens au 29 décembre 2026, 278 candidatures;https://guardiens.fr/observatoire-garde-animaux
 Foyers;Chats de 10 ans ou plus;28 %;Données Guardiens au 29 décembre 2026, 166 chats;https://guardiens.fr/observatoire-garde-animaux
 Foyers;Chiens de 10 ans ou plus;24 %;Données Guardiens au 29 décembre 2026, 160 chiens;https://guardiens.fr/observatoire-garde-animaux
-Prix d'une nuit, chien gardé chez son propriétaire;Paris, Nice;25 €;Rover, tarifs publiés en novembre 2026;https://www.rover.com/fr/blog/garde-a-domicile-le-guide-des-tarifs-pour-les-chiens/
-Prix d'une nuit, chien gardé chez son propriétaire;Strasbourg;23 €;Rover, tarifs publiés en novembre 2026;https://www.rover.com/fr/blog/garde-a-domicile-le-guide-des-tarifs-pour-les-chiens/
-Prix d'une nuit, chien gardé chez son propriétaire;Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Montpellier, Rennes;20 €;Rover, tarifs publiés en novembre 2026;https://www.rover.com/fr/blog/garde-a-domicile-le-guide-des-tarifs-pour-les-chiens/
+Prix d'une nuit, chien gardé chez son propriétaire;Paris, Nice;25 €;tarifs publiés par une plateforme de garde payante, novembre 2026;
+Prix d'une nuit, chien gardé chez son propriétaire;Strasbourg;23 €;tarifs publiés par une plateforme de garde payante, novembre 2026;
+Prix d'une nuit, chien gardé chez son propriétaire;Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Montpellier, Rennes;20 €;tarifs publiés par une plateforme de garde payante, novembre 2026;
 Nuits d'absence par mois, 2025;Janvier;57,3 millions;Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus;https://www.insee.fr/fr/statistiques/6436866
 Nuits d'absence par mois, 2025;Février;52,3 millions;Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus;https://www.insee.fr/fr/statistiques/6436866
 Nuits d'absence par mois, 2025;Mars;54,4 millions;Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus;https://www.insee.fr/fr/statistiques/6436866
@@ -67,6 +67,8 @@ Repères nationaux, les animaux;Animaux recueillis l'été;9 508, en hausse de 2
 Repères nationaux, les absences;Partir l'été;76 % des Français prévoyaient de partir, 1,9 semaine en moyenne;Ipsos bva pour Europ Assistance, 27 février au 7 avril 2026, 1 000 Français;https://www.ipsos.com/fr-fr/vacances-dete-2026-les-francais-privilegient-lhexagone-face-aux-crises-mondiales-et-linflation
 Repères nationaux, les absences;Voyages personnels;201,5 millions, environ 5 nuits chacun;Insee, 2025;https://www.insee.fr/fr/statistiques/6436858
 Repères nationaux, les absences;Séjours à l'hôpital;10,8 millions d'au moins une nuit;Drees, 2024;https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse-documents-de-reference/panoramas-de-la-drees/260520-Etablissements-de-sant%C3%A9-en-2024
+Repères nationaux, les absences;Publier son annonce de garde;38 jours avant le départ en France, en médiane;Analyse indépendante des annonces publiques de grandes plateformes de garde, sur un an, octobre 2026;
+Repères nationaux, les absences;Trouver un gardien;72 % des annonces pourvues en France;Analyse indépendante des annonces publiques de grandes plateformes de garde, sur un an, octobre 2026;
 Repères nationaux, la maison vide;S'inquiéter pour son domicile lors d'un long départ;56 % des Français;Odoxa pour Verisure et Le Figaro, juin 2026;https://www.odoxa.fr/sondage/6-francais-sur-10-sont-inquiets-pour-la-securite-de-leur-domicile-pendant-leurs-vacances/
 Repères nationaux, la maison vide;S'inquiéter dès une semaine d'absence, ou moins;65 % des Français;Ipsos bva pour IMA Protect, 3 au 7 avril 2026, 1 000 Français;https://www.imaprotect.com/datasets/
 Repères nationaux, la maison vide;Risque le plus redouté;Cambriolage 42 %, incendie 12 %, dégât des eaux 8 %;Ipsos bva pour IMA Protect, 3 au 7 avril 2026, 1 000 Français;https://www.imaprotect.com/datasets/
