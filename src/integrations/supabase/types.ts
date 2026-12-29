@@ -7275,7 +7275,10 @@ export type Database = {
       notification_preferences: {
         Row: {
           content_highlight: boolean
+<<<<<<< HEAD
           legal_notice_seen: string | null
+=======
+>>>>>>> origin/main
           created_at: string
           email_messages: boolean
           email_new_application: boolean
@@ -7283,6 +7286,7 @@ export type Database = {
           email_review_prompts: boolean
           email_sitter_suggestions: boolean
           id: string
+          legal_notice_seen: string | null
           message_email_delay: string
           profile_visibility: string
           profile_visibility_seen_at: string | null
@@ -7293,7 +7297,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           content_highlight?: boolean
+<<<<<<< HEAD
           legal_notice_seen?: string | null
+=======
+>>>>>>> origin/main
           created_at?: string
           email_messages?: boolean
           email_new_application?: boolean
@@ -7301,6 +7308,7 @@ export type Database = {
           email_review_prompts?: boolean
           email_sitter_suggestions?: boolean
           id?: string
+          legal_notice_seen?: string | null
           message_email_delay?: string
           profile_visibility?: string
           profile_visibility_seen_at?: string | null
@@ -7310,7 +7318,10 @@ export type Database = {
         }
         Update: {
           content_highlight?: boolean
+<<<<<<< HEAD
           legal_notice_seen?: string | null
+=======
+>>>>>>> origin/main
           created_at?: string
           email_messages?: boolean
           email_new_application?: boolean
@@ -7318,6 +7329,7 @@ export type Database = {
           email_review_prompts?: boolean
           email_sitter_suggestions?: boolean
           id?: string
+          legal_notice_seen?: string | null
           message_email_delay?: string
           profile_visibility?: string
           profile_visibility_seen_at?: string | null
@@ -16351,6 +16363,8 @@ export type Database = {
         Returns: number
       }
       mark_user_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
+      member_can_be_highlighted: { Args: { p_user: string }; Returns: boolean }
+      member_opposes_highlight: { Args: { p_user: string }; Returns: boolean }
       member_survey_answer: {
         Args: {
           p_choice: string
@@ -16705,6 +16719,10 @@ export type Database = {
         Returns: Json
       }
       publish_stale_reviews: { Args: { p_days?: number }; Returns: number }
+      purge_analytics_events: {
+        Args: { p_batch?: number; p_retention?: string }
+        Returns: number
+      }
       purge_cron_run_details: {
         Args: { p_batch?: number; p_retention?: string }
         Returns: number
