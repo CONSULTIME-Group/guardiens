@@ -349,7 +349,7 @@ export default function FicheMembre(p: FicheMembreProps) {
   const asked = useRef(false);
   const onRatio = (landscape: boolean) => { if (!asked.current) { asked.current = true; if (landscape) setWide(true); } };
   const canWrite = p.questions.length > 0 && p.plan.kind !== "own";
-  const nearby = p.nearby.length > 0 || p.nearbyMore
+  const nearby = !p.own && (p.nearby.length > 0 || p.nearbyMore)
     ? <div className="mt-11 px-5 lg:mt-[60px] lg:px-0"><NearbySitters areaLabel={p.nearbyLabel} sitters={p.nearby} moreLink={p.nearbyMore} /></div>
     : null;
   const art = (cls: string) => (
