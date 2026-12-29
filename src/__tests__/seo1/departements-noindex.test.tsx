@@ -43,6 +43,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     },
   },
 }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/components/layout/PublicHeader", () => ({ default: () => null }));
 vi.mock("@/components/layout/PublicFooter", () => ({ default: () => null }));
 

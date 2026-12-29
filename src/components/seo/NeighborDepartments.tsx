@@ -35,30 +35,24 @@ const NeighborDepartments = ({ department }: Props) => {
 
   return (
     <section className="max-w-5xl mx-auto px-4 py-10 border-t border-border">
-      <h2 className="font-heading text-2xl font-bold text-foreground mb-3">
-        Les départements limitrophes
-      </h2>
-      <p className="text-sm text-muted-foreground mb-5">
-        Beaucoup de gardes se jouent à quelques dizaines de kilomètres, parfois de l'autre côté
-        d'une frontière départementale. Voici ce qui se passe juste à côté.
-      </p>
-      <ul className="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-3">Chez les voisins</h2>
+      <ul className="flex flex-wrap gap-x-7">
         {pages.map((p) => (
           <li key={p.slug}>
-            <Link to={`/departement/${p.slug}`} className="text-sm text-primary hover:underline">
+            <Link to={`/departement/${p.slug}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">
               {p.department}
             </Link>
           </li>
         ))}
       </ul>
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <Link to="/departement" className="text-primary hover:underline">
+      <div className="mt-3 flex flex-wrap gap-x-5">
+        <Link to="/departement" className="inline-flex min-h-11 items-center text-primary hover:underline">
           Index des départements
         </Link>
-        <Link to="/house-sitting" className="text-primary hover:underline">
+        <Link to="/house-sitting" className="inline-flex min-h-11 items-center text-primary hover:underline">
           Index des villes
         </Link>
-        <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="text-primary hover:underline">
+        <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="inline-flex min-h-11 items-center text-primary hover:underline">
           Devenir home-sitter
         </Link>
       </div>
