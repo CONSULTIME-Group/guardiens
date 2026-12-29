@@ -423,12 +423,12 @@ async function loadArticleExtras(art: ArticleFull): Promise<ArticleExtras> {
   // fait foi. Lecture en échec : les cartes restent affichées (301 au clic).
   let relatedArticles = merged;
   if (merged.length > 0) {
-    const { data: redirected } = await supabase
+    const { data: redirected, error: redirectedError } = await supabase
       .from("redirects")
       .select("slug_from")
       .eq("scope", "article")
       .in("slug_from", merged.map((a) => a.slug));
-    const moved = new Set((redirected ?? []).map((r) => r.slug_from));
+    const moved = new Set(redirectedError ? [] : (redirected ?? []).map((r) => r.slug_from));
     relatedArticles = merged.filter((a) => !moved.has(a.slug));
   }
   relatedArticles = relatedArticles.slice(0, 4);
