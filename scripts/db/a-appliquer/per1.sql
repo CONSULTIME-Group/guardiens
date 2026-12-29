@@ -1,9 +1,9 @@
 -- Lot PER1 (29/12/2026, principe et règles validés par Jérémie, 20 h 57 et 21 h 38) : le perron.
 -- Un membre dit « Ça me dit » (une activité, un mois). À deux, le perron s'ouvre : on choisit la date
--- ensemble, d'autres demandent à rejoindre, un capitaine volontaire fixe l'heure et le lieu.
+-- ensemble, d'autres demandent à rejoindre, chacun vote pour un capitaine, qui fixe le jour, l'heure et le lieu.
 -- Cadrage : document de projet claude/lots/tables-ca-me-dit-29-decembre-2026.md.
 --   public.perrons               : une activité, un coin ou une destination, un mois
---   public.perron_members        : les personnes présentes, et le jour que chacune confirme
+--   public.perron_members        : les personnes présentes ; perron_captain_votes : leur vote, secret
 --   public.perron_requests       : les demandes à rejoindre ; perron_request_votes : les réponses
 --   public.perron_days, perron_day_votes : les jours proposés et ceux qui vont à chacun
 --   public.public_perrons        : lecture ouverte aux visiteurs, sans prénom ni position
@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS public.perrons (
   origin text NOT NULL DEFAULT 'wish',
   status text NOT NULL DEFAULT 'waiting',
   captain_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  captain_since timestamptz,
+  offered_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  offered_at timestamptz,
   outing_id uuid REFERENCES public.outings(id) ON DELETE SET NULL,
   opened_at timestamptz,
   alone_since timestamptz,
@@ -62,7 +65,7 @@ CREATE TABLE IF NOT EXISTS public.perron_members (
   with_dog boolean NOT NULL DEFAULT false,
   pace text,
   wants text,
-  confirmed_day date,
+  captain_ok boolean NOT NULL DEFAULT true,
   joined_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (perron_id, user_id),
@@ -109,11 +112,19 @@ CREATE TABLE IF NOT EXISTS public.perron_day_votes (
   FOREIGN KEY (perron_id, day) REFERENCES public.perron_days(perron_id, day) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS public.perron_captain_votes (
+  perron_id uuid NOT NULL REFERENCES public.perrons(id) ON DELETE CASCADE,
+  voter_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  choice_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  PRIMARY KEY (perron_id, voter_id),
+  CONSTRAINT perron_captain_votes_other CHECK (choice_id IS DISTINCT FROM voter_id)
+);
+
 -- Aucune lecture ni écriture directe par un membre : tout passe par les fonctions.
 DO $do$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['perrons', 'perron_members', 'perron_requests', 'perron_request_votes', 'perron_days', 'perron_day_votes'] LOOP
+  FOREACH t IN ARRAY ARRAY['perrons', 'perron_members', 'perron_requests', 'perron_request_votes', 'perron_days', 'perron_day_votes', 'perron_captain_votes'] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC, anon, authenticated', t);
     EXECUTE format('GRANT SELECT ON public.%I TO authenticated', t);
@@ -416,7 +427,7 @@ BEGIN
   SELECT * INTO v_p FROM public.perrons WHERE id = v_r.perron_id;
   IF v_p.status NOT IN ('waiting', 'open') OR public.perron_seats(v_p.id) >= v_p.capacity OR public.perron_blocked(v_p.id, v_r.user_id) THEN RETURN false; END IF;
   INSERT INTO public.perron_members (perron_id, user_id, joined_at) VALUES (v_p.id, v_r.user_id, p_now)
-  ON CONFLICT (perron_id, user_id) DO UPDATE SET status = 'in', joined_at = EXCLUDED.joined_at, confirmed_day = NULL, seats = 1, updated_at = p_now;
+  ON CONFLICT (perron_id, user_id) DO UPDATE SET status = 'in', joined_at = EXCLUDED.joined_at, captain_ok = true, seats = 1, updated_at = p_now;
   UPDATE public.perron_requests SET status = 'accepted', decided_at = p_now WHERE id = p_request;
   SELECT coalesce(nullif(btrim(first_name), ''), 'Un membre') INTO v_name FROM public.profiles WHERE id = v_r.user_id;
   IF v_p.status = 'waiting' THEN
@@ -457,6 +468,95 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'state', 'pending');
 END $fn$;
 
+-- Le capitaine. Vote secret, jamais pour soi. À égalité : qui l'a été le moins souvent, puis le sort.
+-- La personne choisie est seule prévenue. Elle accepte ou passe son tour ; les autres ne lisent jamais les voix.
+CREATE OR REPLACE FUNCTION public.perron_elect(p_perron uuid, p_now timestamptz) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
+-- per1_perron : interne, le perron est déjà verrouillé par l'appelant.
+DECLARE v_p public.perrons%ROWTYPE; v_who uuid; v_votes integer;
+BEGIN
+  SELECT * INTO v_p FROM public.perrons WHERE id = p_perron;
+  IF v_p.status <> 'open' OR v_p.captain_id IS NOT NULL OR v_p.offered_id IS NOT NULL THEN RETURN NULL; END IF;
+  SELECT m.user_id, (SELECT count(*) FROM public.perron_captain_votes v WHERE v.perron_id = p_perron AND v.choice_id = m.user_id AND public.perron_in(p_perron, v.voter_id))
+    INTO v_who, v_votes
+    FROM public.perron_members m WHERE m.perron_id = p_perron AND m.status = 'in' AND m.captain_ok
+   ORDER BY 2 DESC, (SELECT count(*) FROM public.perrons q WHERE q.captain_id = m.user_id AND q.outing_id IS NOT NULL), random() LIMIT 1;
+  IF v_who IS NULL THEN
+    -- Tout le monde a passé son tour : la place est ouverte à qui veut bien la prendre.
+    PERFORM public.perron_notify(p_perron, 'perron_no_captain', 'Le brassard cherche quelqu''un', public.perron_title(v_p) || ' : qui peut fixer le jour et le lieu ?');
+    RETURN NULL;
+  END IF;
+  UPDATE public.perrons SET offered_id = v_who, offered_at = p_now, updated_at = p_now WHERE id = p_perron;
+  PERFORM public.perron_notify(p_perron, 'perron_captain_offer', CASE WHEN v_votes > 0 THEN 'Capitaine, c''est vous ?' ELSE 'Le sort est tombé sur vous' END,
+    public.perron_title(v_p) || CASE WHEN v_votes > 0 THEN ' : le brassard vous est proposé.' ELSE ' : le brassard est pour vous, si vous voulez.' END, NULL, v_who);
+  RETURN v_who;
+END $fn$;
+
+-- Le vote se clôt quand chacun a voté. À deux, il n'y a rien à départager : les jours choisis suffisent.
+CREATE OR REPLACE FUNCTION public.perron_try_elect(p_perron uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
+-- per1_perron
+DECLARE v_in integer; v_voted integer; v_days integer;
+BEGIN
+  SELECT count(*), count(*) FILTER (WHERE EXISTS (SELECT 1 FROM public.perron_captain_votes v WHERE v.perron_id = p_perron AND v.voter_id = m.user_id)),
+         count(*) FILTER (WHERE EXISTS (SELECT 1 FROM public.perron_day_votes d WHERE d.perron_id = p_perron AND d.user_id = m.user_id))
+    INTO v_in, v_voted, v_days FROM public.perron_members m WHERE m.perron_id = p_perron AND m.status = 'in';
+  IF v_in >= 2 AND EXISTS (SELECT 1 FROM public.perron_members m WHERE m.perron_id = p_perron AND m.status = 'in' AND m.captain_ok)
+     AND (v_voted = v_in OR (v_in = 2 AND v_days = 2)) THEN
+    PERFORM public.perron_elect(p_perron, now());
+  END IF;
+END $fn$;
+
+-- Mon vote : une personne présente, ou personne en particulier. « Plutôt pas moi » se dit au même moment, en privé.
+CREATE OR REPLACE FUNCTION public.perron_vote_captain(p_perron uuid, p_choice uuid DEFAULT NULL, p_me_ok boolean DEFAULT true)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
+-- per1_perron
+DECLARE v_me uuid := auth.uid(); v_p public.perrons%ROWTYPE;
+BEGIN
+  IF NOT public.perrons_open_to(v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'off'); END IF;
+  SELECT * INTO v_p FROM public.perrons WHERE id = p_perron FOR UPDATE;
+  IF NOT FOUND OR v_p.status <> 'open' OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
+  IF v_p.captain_id IS NOT NULL OR v_p.offered_id IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'reason', 'done'); END IF;
+  IF p_choice = v_me THEN RETURN jsonb_build_object('ok', false, 'reason', 'self'); END IF;
+  IF p_choice IS NOT NULL AND NOT public.perron_in(p_perron, p_choice) THEN RETURN jsonb_build_object('ok', false, 'reason', 'choice'); END IF;
+  INSERT INTO public.perron_captain_votes (perron_id, voter_id, choice_id) VALUES (p_perron, v_me, p_choice)
+  ON CONFLICT (perron_id, voter_id) DO UPDATE SET choice_id = EXCLUDED.choice_id;
+  UPDATE public.perron_members SET captain_ok = coalesce(p_me_ok, true), updated_at = now() WHERE perron_id = p_perron AND user_id = v_me;
+  PERFORM public.perron_try_elect(p_perron);
+  RETURN jsonb_build_object('ok', true);
+END $fn$;
+
+-- La réponse de la personne choisie. Le capitaine en place rend le brassard de la même façon.
+CREATE OR REPLACE FUNCTION public.perron_captain(p_perron uuid, p_take boolean)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
+-- per1_perron
+DECLARE v_me uuid := auth.uid(); v_p public.perrons%ROWTYPE; v_name text;
+BEGIN
+  IF NOT public.perrons_open_to(v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'off'); END IF;
+  SELECT * INTO v_p FROM public.perrons WHERE id = p_perron FOR UPDATE;
+  IF NOT FOUND OR v_p.status <> 'open' OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
+  IF coalesce(p_take, false) THEN
+    IF v_p.captain_id = v_me THEN RETURN jsonb_build_object('ok', true, 'already', true); END IF;
+    IF v_p.captain_id IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'reason', 'taken'); END IF;
+    IF v_p.offered_id IS DISTINCT FROM v_me AND (v_p.offered_id IS NOT NULL
+       OR EXISTS (SELECT 1 FROM public.perron_members m WHERE m.perron_id = p_perron AND m.status = 'in' AND m.captain_ok)) THEN
+      RETURN jsonb_build_object('ok', false, 'reason', 'vote');
+    END IF;
+    UPDATE public.perrons SET captain_id = v_me, captain_since = now(), offered_id = NULL, offered_at = NULL, updated_at = now() WHERE id = p_perron;
+    UPDATE public.perron_members SET captain_ok = true WHERE perron_id = p_perron AND user_id = v_me;
+    SELECT coalesce(nullif(btrim(first_name), ''), 'Un membre') INTO v_name FROM public.profiles WHERE id = v_me;
+    PERFORM public.perron_notify(p_perron, 'perron_captain', v_name || ' est capitaine', public.perron_title(v_p) || ' : le jour, l''heure et le lieu arrivent.', v_me);
+  ELSE
+    IF v_me IS DISTINCT FROM v_p.captain_id AND v_me IS DISTINCT FROM v_p.offered_id THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_captain'); END IF;
+    UPDATE public.perron_members SET captain_ok = false WHERE perron_id = p_perron AND user_id = v_me;
+    UPDATE public.perrons SET captain_id = NULL, captain_since = NULL, offered_id = NULL, offered_at = NULL, updated_at = now() WHERE id = p_perron;
+    PERFORM public.perron_elect(p_perron, now());
+  END IF;
+  RETURN jsonb_build_object('ok', true);
+END $fn$;
+
 -- Les jours qui me vont : la liste remplace la précédente. Un jour absent de la proposition s'ajoute (8 au plus).
 CREATE OR REPLACE FUNCTION public.perron_choose_days(p_perron uuid, p_days date[])
 RETURNS jsonb
@@ -477,58 +577,14 @@ BEGIN
   INSERT INTO public.perron_days (perron_id, day, proposed_by) SELECT p_perron, d, v_me FROM unnest(v_days) d ON CONFLICT DO NOTHING;
   DELETE FROM public.perron_day_votes WHERE perron_id = p_perron AND user_id = v_me;
   INSERT INTO public.perron_day_votes (perron_id, day, user_id) SELECT p_perron, d, v_me FROM unnest(v_days) d;
-  UPDATE public.perron_members SET confirmed_day = NULL, updated_at = now()
-   WHERE perron_id = p_perron AND user_id = v_me AND confirmed_day IS NOT NULL AND NOT (confirmed_day = ANY (v_days));
+  PERFORM public.perron_try_elect(p_perron);
   RETURN jsonb_build_object('ok', true);
 END $fn$;
 
--- « Le 13, je viens ».
-CREATE OR REPLACE FUNCTION public.perron_confirm(p_perron uuid, p_day date)
-RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
--- per1_perron
-DECLARE v_me uuid := auth.uid(); v_p public.perrons%ROWTYPE; v_n integer;
-BEGIN
-  IF NOT public.perrons_open_to(v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'off'); END IF;
-  SELECT * INTO v_p FROM public.perrons WHERE id = p_perron FOR UPDATE;
-  IF NOT FOUND OR v_p.status <> 'open' OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
-  IF p_day IS NULL OR p_day <= (now() AT TIME ZONE 'Europe/Paris')::date
-     OR NOT EXISTS (SELECT 1 FROM public.perron_days WHERE perron_id = p_perron AND day = p_day) THEN RETURN jsonb_build_object('ok', false, 'reason', 'day'); END IF;
-  INSERT INTO public.perron_day_votes (perron_id, day, user_id) VALUES (p_perron, p_day, v_me) ON CONFLICT DO NOTHING;
-  UPDATE public.perron_members SET confirmed_day = p_day, updated_at = now() WHERE perron_id = p_perron AND user_id = v_me AND confirmed_day IS DISTINCT FROM p_day;
-  IF NOT FOUND THEN RETURN jsonb_build_object('ok', true, 'already', true); END IF;
-  SELECT count(*) INTO v_n FROM public.perron_members WHERE perron_id = p_perron AND status = 'in' AND confirmed_day = p_day;
-  IF v_n = 2 THEN
-    PERFORM public.perron_notify(p_perron, 'perron_day', 'Le ' || to_char(p_day, 'DD/MM') || ' se confirme',
-      public.perron_title(v_p) || CASE WHEN v_p.captain_id IS NULL THEN ' : qui veut être capitaine, pour l''heure et le lieu ?' ELSE '.' END);
-  END IF;
-  RETURN jsonb_build_object('ok', true, 'confirmed', v_n);
-END $fn$;
 
--- Le capitaine : une personne volontaire choisit l'heure et le lieu. Elle peut rendre le brassard.
-CREATE OR REPLACE FUNCTION public.perron_captain(p_perron uuid, p_take boolean)
-RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
--- per1_perron
-DECLARE v_me uuid := auth.uid(); v_p public.perrons%ROWTYPE; v_name text;
-BEGIN
-  IF NOT public.perrons_open_to(v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'off'); END IF;
-  SELECT * INTO v_p FROM public.perrons WHERE id = p_perron FOR UPDATE;
-  IF NOT FOUND OR v_p.status <> 'open' OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
-  IF coalesce(p_take, false) THEN
-    IF v_p.captain_id = v_me THEN RETURN jsonb_build_object('ok', true, 'already', true); END IF;
-    IF v_p.captain_id IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'reason', 'taken'); END IF;
-    UPDATE public.perrons SET captain_id = v_me, updated_at = now() WHERE id = p_perron;
-    SELECT coalesce(nullif(btrim(first_name), ''), 'Un membre') INTO v_name FROM public.profiles WHERE id = v_me;
-    PERFORM public.perron_notify(p_perron, 'perron_captain', v_name || ' est capitaine', public.perron_title(v_p) || ' : l''heure et le lieu arrivent.', v_me);
-  ELSE
-    IF v_p.captain_id IS DISTINCT FROM v_me THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_captain'); END IF;
-    UPDATE public.perrons SET captain_id = NULL, updated_at = now() WHERE id = p_perron;
-  END IF;
-  RETURN jsonb_build_object('ok', true);
-END $fn$;
 
--- La date est fixée : le perron devient une sortie ordinaire, avec ceux qui ont confirmé ce jour.
+-- Le capitaine fixe le jour, parmi ceux qui vont à deux personnes au moins, lui compris. Ceux à qui ce jour va
+-- sont inscrits à la sortie et peuvent libérer leur place ; les autres sont prévenus et peuvent s'inscrire.
 CREATE OR REPLACE FUNCTION public.perron_fix(p_perron uuid, p_day date, p_time time, p_place_label text, p_latitude numeric DEFAULT NULL, p_longitude numeric DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
@@ -542,20 +598,21 @@ BEGIN
   IF NOT FOUND OR v_p.status <> 'open' OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
   IF v_p.captain_id IS DISTINCT FROM v_me THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_captain'); END IF;
   IF p_time IS NULL OR char_length(v_place) NOT BETWEEN 2 AND 120 THEN RETURN jsonb_build_object('ok', false, 'reason', 'place'); END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.perron_members WHERE perron_id = p_perron AND user_id = v_me AND status = 'in' AND confirmed_day = p_day)
-     OR (SELECT count(*) FROM public.perron_members WHERE perron_id = p_perron AND status = 'in' AND confirmed_day = p_day) < 2 THEN
+  INSERT INTO public.perron_day_votes (perron_id, day, user_id) SELECT p_perron, d.day, v_me FROM public.perron_days d WHERE d.perron_id = p_perron AND d.day = p_day ON CONFLICT DO NOTHING;
+  IF (SELECT count(*) FROM public.perron_day_votes v WHERE v.perron_id = p_perron AND v.day = p_day AND public.perron_in(p_perron, v.user_id)) < 2 THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'two_needed');
   END IF;
   v_starts := (p_day + p_time) AT TIME ZONE 'Europe/Paris';
   IF v_starts <= now() THEN RETURN jsonb_build_object('ok', false, 'reason', 'day'); END IF;
   -- Places déjà prises par le capitaine et par ceux qui viennent à deux : les inscrits comptent chacun pour un.
-  SELECT greatest(1, coalesce(sum(seats), 0) - count(*) + 1) INTO v_seats FROM public.perron_members WHERE perron_id = p_perron AND status = 'in' AND confirmed_day = p_day;
+  SELECT greatest(1, coalesce(sum(seats), 0) - count(*) + 1) INTO v_seats FROM public.perron_members m WHERE m.perron_id = p_perron AND m.status = 'in'
+    AND EXISTS (SELECT 1 FROM public.perron_day_votes v WHERE v.perron_id = p_perron AND v.day = p_day AND v.user_id = m.user_id);
   v_title := left(public.perron_activity_label(v_p.activity, v_p.activity_note) || ' ' || public.perron_place(v_p.scope, v_p.place_label), 80);
   INSERT INTO public.outings (organizer_id, slug, title, category, activity, activity_note, starts_at, place_kind, place_label, city, latitude, longitude, capacity, reserved, place_exact)
   VALUES (v_me, '', v_title, v_p.category, v_p.activity, v_p.activity_note, v_starts, 'public', v_place, v_p.place_label,
           coalesce(p_latitude, v_p.latitude), coalesce(p_longitude, v_p.longitude), least(20, greatest(v_p.capacity, v_seats + 1)), v_seats, p_latitude IS NOT NULL AND p_longitude IS NOT NULL)
   RETURNING id, slug INTO v_outing, v_slug;
-  FOR v_member IN SELECT user_id FROM public.perron_members WHERE perron_id = p_perron AND status = 'in' AND confirmed_day = p_day AND user_id <> v_me LOOP
+  FOR v_member IN SELECT v.user_id FROM public.perron_day_votes v WHERE v.perron_id = p_perron AND v.day = p_day AND v.user_id <> v_me AND public.perron_in(p_perron, v.user_id) LOOP
     INSERT INTO public.outing_attendees (outing_id, user_id, status, source) VALUES (v_outing, v_member.user_id, 'going', 'perron');
   END LOOP;
   UPDATE public.perrons SET status = 'dated', outing_id = v_outing, updated_at = now() WHERE id = p_perron;
@@ -575,18 +632,21 @@ BEGIN
   IF NOT FOUND OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
   -- Une fois la date fixée, la place se libère depuis la sortie (outing_leave, outing_cancel).
   IF v_p.status = 'dated' THEN RETURN jsonb_build_object('ok', false, 'reason', 'dated'); END IF;
-  UPDATE public.perron_members SET status = 'left', confirmed_day = NULL, updated_at = now() WHERE perron_id = p_perron AND user_id = v_me;
+  UPDATE public.perron_members SET status = 'left', updated_at = now() WHERE perron_id = p_perron AND user_id = v_me;
   DELETE FROM public.perron_day_votes WHERE perron_id = p_perron AND user_id = v_me;
-  UPDATE public.perrons SET captain_id = NULL WHERE id = p_perron AND captain_id = v_me;
+  DELETE FROM public.perron_captain_votes WHERE perron_id = p_perron AND (voter_id = v_me OR choice_id = v_me);
+  UPDATE public.perrons SET captain_id = NULL, captain_since = NULL, offered_id = NULL, offered_at = NULL WHERE id = p_perron AND v_me IN (captain_id, offered_id);
   SELECT count(*) INTO v_left FROM public.perron_members WHERE perron_id = p_perron AND status = 'in';
   SELECT coalesce(nullif(btrim(first_name), ''), 'Un membre') INTO v_name FROM public.profiles WHERE id = v_me;
   IF v_left = 0 THEN
     UPDATE public.perrons SET status = 'closed', closed_at = now(), updated_at = now() WHERE id = p_perron;
   ELSIF v_left = 1 THEN
-    UPDATE public.perrons SET status = 'waiting', alone_since = now(), updated_at = now() WHERE id = p_perron AND status = 'open';
+    UPDATE public.perrons SET status = 'waiting', alone_since = now(), captain_id = NULL, captain_since = NULL, offered_id = NULL, offered_at = NULL, updated_at = now() WHERE id = p_perron AND status = 'open';
+    UPDATE public.perron_members SET captain_ok = true WHERE perron_id = p_perron AND status = 'in';
     PERFORM public.perron_notify(p_perron, 'perron_alone', v_name || ' a un empêchement', public.perron_title(v_p) || ' : votre idée reste visible, on vous écrit dès que quelqu''un répond.');
   ELSE
     PERFORM public.perron_notify(p_perron, 'perron_left', v_name || ' a un empêchement', public.perron_title(v_p) || '.');
+    IF v_me IN (v_p.captain_id, v_p.offered_id) THEN PERFORM public.perron_elect(p_perron, now()); ELSE PERFORM public.perron_try_elect(p_perron); END IF;
   END IF;
   RETURN jsonb_build_object('ok', true, 'left', v_left);
 END $fn$;
@@ -603,8 +663,7 @@ BEGIN
   IF NOT FOUND OR v_p.status NOT IN ('waiting', 'open') OR NOT public.perron_in(p_perron, v_me) THEN RETURN jsonb_build_object('ok', false, 'reason', 'not_found'); END IF;
   IF v_p.postponed >= 2 THEN RETURN jsonb_build_object('ok', false, 'reason', 'twice'); END IF;
   DELETE FROM public.perron_days WHERE perron_id = p_perron;
-  UPDATE public.perron_members SET confirmed_day = NULL WHERE perron_id = p_perron;
-  UPDATE public.perrons SET month = (v_p.month + interval '1 month')::date, postponed = postponed + 1, reminded_at = NULL, closing_notice_at = NULL, closing_last_at = NULL, updated_at = now()
+  UPDATE public.perrons SET month = (v_p.month + interval '1 month')::date, postponed = postponed + 1, reminded_at = NULL, closing_notice_at = NULL, closing_last_at = NULL, captain_since = CASE WHEN captain_id IS NOT NULL THEN now() END, updated_at = now()
    WHERE id = p_perron RETURNING * INTO v_p;
   IF v_p.status = 'open' THEN
     PERFORM public.perron_fill_days(p_perron, (now() AT TIME ZONE 'Europe/Paris')::date);
@@ -656,11 +715,13 @@ BEGIN
   IF NOT v_in THEN RETURN v_out; END IF;
   RETURN v_out || jsonb_build_object(
     'captain', v_p.captain_id, 'outing_id', v_p.outing_id, 'can_postpone', v_p.postponed < 2 AND v_p.status IN ('waiting', 'open'),
-    'my_day', (SELECT confirmed_day FROM public.perron_members WHERE perron_id = v_p.id AND user_id = v_me),
+    'captain_offered_to_me', v_p.offered_id IS NOT DISTINCT FROM v_me,
+    'captain_vote', CASE WHEN v_p.status <> 'open' OR v_p.captain_id IS NOT NULL THEN 'done' WHEN v_p.offered_id IS NOT NULL THEN 'asking'
+      WHEN NOT EXISTS (SELECT 1 FROM public.perron_members m WHERE m.perron_id = v_p.id AND m.status = 'in' AND m.captain_ok) THEN 'open_to_all' ELSE 'voting' END,
+    'my_captain_vote', (SELECT jsonb_build_object('choice', v.choice_id) FROM public.perron_captain_votes v WHERE v.perron_id = v_p.id AND v.voter_id = v_me),
     'how', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', m.user_id, 'pace', m.pace, 'wants', m.wants)), '[]'::jsonb) FROM public.perron_members m WHERE m.perron_id = v_p.id AND m.status = 'in'),
     'days', (SELECT coalesce(jsonb_agg(jsonb_build_object('day', d.day,
-        'ok', (SELECT coalesce(jsonb_agg(v.user_id), '[]'::jsonb) FROM public.perron_day_votes v WHERE v.perron_id = d.perron_id AND v.day = d.day),
-        'confirmed', (SELECT count(*) FROM public.perron_members m WHERE m.perron_id = d.perron_id AND m.status = 'in' AND m.confirmed_day = d.day)) ORDER BY d.day), '[]'::jsonb)
+        'ok', (SELECT coalesce(jsonb_agg(v.user_id), '[]'::jsonb) FROM public.perron_day_votes v WHERE v.perron_id = d.perron_id AND v.day = d.day)) ORDER BY d.day), '[]'::jsonb)
       FROM public.perron_days d WHERE d.perron_id = v_p.id),
     'requests', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'user_id', r.user_id, 'first_name', pr.first_name, 'avatar_url', pr.avatar_url,
         'verified', coalesce(pr.identity_verified, false), 'message', r.message, 'created_at', r.created_at,
@@ -669,12 +730,12 @@ BEGIN
 END $fn$;
 
 CREATE OR REPLACE FUNCTION public.my_perrons()
-RETURNS TABLE (id uuid, slug text, title text, status text, month date, people integer, my_day date, waiting_requests integer, needs_me boolean)
+RETURNS TABLE (id uuid, slug text, title text, status text, month date, people integer, captain boolean, waiting_requests integer, needs_me boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $fn$
-  -- per1_perron : needs_me, une date reste à choisir ou une demande attend ma réponse.
-  SELECT p.id, p.slug, public.perron_title(p), p.status, p.month, public.perron_seats(p.id), m.confirmed_day,
+  -- per1_perron : needs_me, un jour à choisir, une demande sans ma réponse, ou le brassard entre mes mains.
+  SELECT p.id, p.slug, public.perron_title(p), p.status, p.month, public.perron_seats(p.id), coalesce(p.captain_id = auth.uid(), false),
     (SELECT count(*)::integer FROM public.perron_requests r WHERE r.perron_id = p.id AND r.status = 'pending'),
-    p.status = 'open' AND (NOT EXISTS (SELECT 1 FROM public.perron_day_votes v WHERE v.perron_id = p.id AND v.user_id = auth.uid())
+    p.status = 'open' AND (auth.uid() IN (p.captain_id, p.offered_id) OR NOT EXISTS (SELECT 1 FROM public.perron_day_votes v WHERE v.perron_id = p.id AND v.user_id = auth.uid())
       OR EXISTS (SELECT 1 FROM public.perron_requests r WHERE r.perron_id = p.id AND r.status = 'pending'
                   AND NOT EXISTS (SELECT 1 FROM public.perron_request_votes v WHERE v.request_id = r.id AND v.user_id = auth.uid())))
   FROM public.perrons p JOIN public.perron_members m ON m.perron_id = p.id AND m.user_id = auth.uid() AND m.status = 'in'
@@ -692,7 +753,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
 DECLARE
   v_today date := (p_now AT TIME ZONE 'Europe/Paris')::date;
   v_p public.perrons%ROWTYPE; v_r record; v_day date; v_closes date; v_yes integer; v_no integer;
-  n_accept integer := 0; n_later integer := 0; n_remind integer := 0; n_notice integer := 0; n_last integer := 0; n_close integer := 0; n_quiet integer := 0;
+  n_accept integer := 0; n_later integer := 0; n_remind integer := 0; n_notice integer := 0; n_last integer := 0; n_close integer := 0; n_quiet integer := 0; n_captain integer := 0;
 BEGIN
   IF NOT coalesce((SELECT enabled FROM public.feature_flags WHERE key = 'perrons'), false) THEN RETURN jsonb_build_object('ok', true, 'off', true); END IF;
 
@@ -711,7 +772,7 @@ BEGIN
       n_close := n_close + 1;
       CONTINUE;
     ELSIF v_yes = 1 AND v_p.status = 'open' THEN
-      UPDATE public.perrons SET status = 'waiting', alone_since = p_now, updated_at = p_now WHERE id = v_p.id RETURNING * INTO v_p;
+      UPDATE public.perrons SET status = 'waiting', alone_since = p_now, captain_id = NULL, captain_since = NULL, offered_id = NULL, offered_at = NULL, updated_at = p_now WHERE id = v_p.id RETURNING * INTO v_p;
     END IF;
 
     FOR v_r IN SELECT r.id, r.user_id, r.created_at FROM public.perron_requests r WHERE r.perron_id = v_p.id AND r.status = 'pending' ORDER BY r.created_at LOOP
@@ -732,6 +793,20 @@ BEGIN
       CONTINUE;
     END IF;
 
+    -- Le vote se clôt après 48 h. Sans réponse en 48 h, ou sans date en trois jours, le brassard passe à quelqu'un d'autre.
+    IF v_p.status = 'open' THEN
+      IF v_p.offered_at <= p_now - interval '48 hours' OR v_p.captain_since <= p_now - interval '3 days' THEN
+        UPDATE public.perron_members SET captain_ok = false WHERE perron_id = v_p.id AND user_id IN (v_p.offered_id, v_p.captain_id);
+        UPDATE public.perrons SET captain_id = NULL, captain_since = NULL, offered_id = NULL, offered_at = NULL, updated_at = p_now WHERE id = v_p.id;
+        PERFORM public.perron_elect(v_p.id, p_now);
+        n_captain := n_captain + 1;
+      ELSIF v_p.captain_id IS NULL AND v_p.offered_id IS NULL AND v_p.opened_at <= p_now - interval '48 hours'
+        AND EXISTS (SELECT 1 FROM public.perron_members m WHERE m.perron_id = v_p.id AND m.status = 'in' AND m.captain_ok) THEN
+        PERFORM public.perron_elect(v_p.id, p_now);
+        n_captain := n_captain + 1;
+      END IF;
+    END IF;
+
     IF v_closes = v_today + 1 AND v_p.closing_last_at IS NULL THEN
       UPDATE public.perrons SET closing_last_at = p_now, closing_notice_at = coalesce(closing_notice_at, p_now) WHERE id = v_p.id;
       PERFORM public.perron_notify(v_p.id, 'perron_closing', 'Le perron se ferme demain soir', public.perron_title(v_p) || ' : choisissez un jour ou gardez l''idée pour le mois suivant.');
@@ -745,7 +820,7 @@ BEGIN
     END IF;
 
     IF v_p.status = 'open' AND v_p.reminded_at IS NULL AND v_p.opened_at <= p_now - interval '5 days'
-       AND (SELECT count(*) FROM public.perron_members WHERE perron_id = v_p.id AND status = 'in' AND confirmed_day IS NOT NULL) < 2 THEN
+       AND (SELECT count(DISTINCT v.user_id) FROM public.perron_day_votes v WHERE v.perron_id = v_p.id) < 2 THEN
       SELECT v.day INTO v_day FROM public.perron_day_votes v WHERE v.perron_id = v_p.id AND v.day > v_today GROUP BY v.day ORDER BY count(*) DESC, v.day LIMIT 1;
       UPDATE public.perrons SET reminded_at = p_now WHERE id = v_p.id;
       PERFORM public.perron_notify(v_p.id, 'perron_remind', CASE WHEN v_day IS NULL THEN 'Quel jour vous va ?' ELSE 'Le ' || to_char(v_day, 'DD/MM') || ', on y va ?' END, public.perron_title(v_p) || '.');
@@ -758,7 +833,7 @@ BEGIN
       n_quiet := n_quiet + 1;
     END IF;
   END LOOP;
-  RETURN jsonb_build_object('ok', true, 'accepted', n_accept, 'later', n_later, 'reminded', n_remind, 'noticed', n_notice, 'last', n_last, 'closed', n_close, 'quiet', n_quiet);
+  RETURN jsonb_build_object('ok', true, 'accepted', n_accept, 'later', n_later, 'reminded', n_remind, 'noticed', n_notice, 'last', n_last, 'closed', n_close, 'quiet', n_quiet, 'captain', n_captain);
 END $fn$;
 
 -- ------------------------------------------------------------------ droits
@@ -768,13 +843,13 @@ DECLARE f text;
 BEGIN
   FOREACH f IN ARRAY ARRAY[
     'perrons_open_to(uuid)', 'perron_in(uuid,uuid)', 'perron_seats(uuid)', 'perron_blocked(uuid,uuid)', 'perron_notify(uuid,text,text,text,uuid,uuid)',
-    'perron_fill_days(uuid,date)', 'perron_open(uuid,timestamptz)', 'perron_accept(uuid,timestamptz)', 'perrons_tick(timestamptz)'] LOOP
+    'perron_fill_days(uuid,date)', 'perron_open(uuid,timestamptz)', 'perron_accept(uuid,timestamptz)', 'perron_elect(uuid,timestamptz)', 'perron_try_elect(uuid)', 'perrons_tick(timestamptz)'] LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon, authenticated', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO service_role', f);
   END LOOP;
   FOREACH f IN ARRAY ARRAY[
     'perron_say_yes(text,text,date,text,text,integer,boolean)', 'perron_say_how(uuid,integer,boolean,text,text)', 'perron_request(uuid,text)', 'perron_answer(uuid,boolean)',
-    'perron_choose_days(uuid,date[])', 'perron_confirm(uuid,date)', 'perron_captain(uuid,boolean)', 'perron_fix(uuid,date,time,text,numeric,numeric)', 'perron_leave(uuid)',
+    'perron_choose_days(uuid,date[])', 'perron_vote_captain(uuid,uuid,boolean)', 'perron_captain(uuid,boolean)', 'perron_fix(uuid,date,time,text,numeric,numeric)', 'perron_leave(uuid)',
     'perron_postpone(uuid)', 'perron_detail(text)', 'my_perrons()'] LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated, service_role', f);

@@ -144,14 +144,34 @@ passed.push('deux personnes dont l\'une a bloqué l\'autre ne se croisent jamais
 const D = days[0].d, D2 = days[1].d;
 assert.equal((await rpc(INES, 'perron_choose_days($1,$2)', [a.perron, [M3]])).reason, 'day');
 assert.equal((await rpc(INES, 'perron_choose_days($1,$2)', [a.perron, [D, D2]])).ok, true);
-assert.equal((await rpc(NADIA, 'perron_confirm($1,$2)', [a.perron, M3])).reason, 'day');
-assert.equal((await rpc(NADIA, 'perron_confirm($1,$2)', [a.perron, D])).confirmed, 1);
-assert.equal((await rpc(INES, 'perron_captain($1,true)', [a.perron])).ok, true);
-assert.equal((await rpc(NADIA, 'perron_captain($1,true)', [a.perron])).reason, 'taken');
-assert.equal((await rpc(INES, 'perron_fix($1,$2,$3,$4)', [a.perron, D, '10:00', 'Mairie de Limonest'])).reason, 'two_needed');
-assert.equal((await rpc(INES, 'perron_confirm($1,$2)', [a.perron, D])).confirmed, 2);
-assert.equal((await bell(LOIC, 'perron_day')).length, 1);
+// Trois présents : Ines, Nadia, Loic. Vote secret, jamais pour soi.
+const cap = () => one(`SELECT captain_id, offered_id FROM public.perrons WHERE id = $1`, [a.perron]);
+assert.equal((await rpc(INES, 'perron_captain($1,true)', [a.perron])).reason, 'vote');
+assert.equal((await rpc(INES, 'perron_vote_captain($1,$2)', [a.perron, INES])).reason, 'self');
+assert.equal((await rpc(INES, 'perron_vote_captain($1,$2)', [a.perron, KARIM])).reason, 'choice');
+assert.equal((await rpc(KARIM, 'perron_vote_captain($1,$2)', [a.perron, INES])).reason, 'not_found');
+assert.equal((await rpc(INES, 'perron_vote_captain($1,$2)', [a.perron, LOIC])).ok, true);
+assert.equal((await rpc(NADIA, 'perron_vote_captain($1,$2)', [a.perron, LOIC])).ok, true);
+assert.equal((await cap()).offered_id, null);
+assert.equal((await rpc(LOIC, 'perron_vote_captain($1,$2)', [a.perron, INES])).ok, true);
+assert.equal((await cap()).offered_id, LOIC);
+assert.equal((await bell(LOIC, 'perron_captain_offer')).length, 1);
+assert.equal((await bell(INES, 'perron_captain_offer')).length, 0);
+const seen = await rpc(NADIA, 'perron_detail($1)', [a.slug]);
+assert.equal(seen.captain_vote, 'asking'); assert.equal(seen.captain_offered_to_me, false);
+assert.equal(JSON.stringify({ ...seen, my_captain_vote: null }).includes('offered_id'), false);
+assert.equal((await rpc(NADIA, 'perron_vote_captain($1,$2)', [a.perron, INES])).reason, 'done');
+passed.push('capitaine élu à la majorité, vote secret, personne ne vote pour soi, seule la personne choisie est prévenue');
+assert.equal((await rpc(NADIA, 'perron_captain($1,true)', [a.perron])).reason, 'vote');
+assert.equal((await rpc(LOIC, 'perron_captain($1,false)', [a.perron])).ok, true);
+assert.equal((await cap()).offered_id, INES);
 assert.equal((await rpc(NADIA, 'perron_fix($1,$2,$3,$4)', [a.perron, D, '10:00', 'Mairie'])).reason, 'not_captain');
+assert.equal((await rpc(INES, 'perron_captain($1,true)', [a.perron])).ok, true);
+assert.equal((await bell(NADIA, 'perron_captain')).length, 1);
+passed.push('la personne choisie peut passer son tour, le brassard va à la suivante sans que les autres le sachent');
+assert.equal((await rpc(INES, 'perron_fix($1,$2,$3,$4)', [a.perron, D, '10:00', 'Mairie de Limonest'])).reason, 'two_needed');
+assert.equal((await rpc(INES, 'perron_fix($1,$2,$3,$4)', [a.perron, M3, '10:00', 'Mairie de Limonest'])).reason, 'two_needed');
+assert.equal((await rpc(NADIA, 'perron_choose_days($1,$2)', [a.perron, [D]])).ok, true);
 assert.equal((await rpc(NADIA, 'perron_say_how($1,2,true,$2,$3)', [a.perron, 'tranquille', 'les_deux'])).ok, true);
 assert.equal((await rpc(NADIA, 'perron_say_how($1,3)', [a.perron])).reason, 'value');
 const fx = await rpc(INES, 'perron_fix($1,$2,$3,$4,$5,$6)', [a.perron, D, '10:00', 'Mairie de Limonest', 45.83, 4.77]);
@@ -164,11 +184,18 @@ assert.equal(o.reserved + att.length, 3);
 assert.equal((await rpc(LOIC, 'outing_join($1)', [fx.outing])).ok, true);
 assert.equal((await rpc(NADIA, 'perron_leave($1)', [a.perron])).reason, 'dated');
 assert.equal((await db.query(`SELECT * FROM public.public_perrons WHERE id = $1`, [a.perron])).rows.length, 0);
-passed.push('deux confirmations et un capitaine : la sortie est créée à l\'heure de Paris, places à deux comptées, l\'annonce du perron laisse la place à la sortie');
+passed.push('le capitaine fixe un jour qui va à deux personnes : la sortie est créée à l\'heure de Paris, places à deux comptées, l\'annonce du perron laisse la place à la sortie');
 
 // 6. Retrait à deux, report, fermeture.
 const p1 = await yes(LOIC, 'velo', M, null, null, 6, false, 'velo'); await yes(RANIA, 'velo', M, null, null, 6, false, 'velo');
+const vd = (await db.query(`SELECT day::text AS d FROM public.perron_days WHERE perron_id = $1 ORDER BY day`, [p1.perron])).rows[0].d;
+await rpc(LOIC, 'perron_vote_captain($1,NULL,false)', [p1.perron]);
+await rpc(LOIC, 'perron_choose_days($1,$2)', [p1.perron, [vd]]);
+await rpc(RANIA, 'perron_choose_days($1,$2)', [p1.perron, [vd]]);
+assert.equal((await one(`SELECT offered_id FROM public.perrons WHERE id = $1`, [p1.perron])).offered_id, RANIA);
+assert.equal((await bell(RANIA, 'perron_captain_offer'))[0].title, 'Le sort est tombé sur vous');
 await rpc(RANIA, 'perron_captain($1,true)', [p1.perron]);
+passed.push('à deux : pas de vote, « Plutôt pas moi » respecté, l\'appli propose le brassard dès que les jours sont choisis');
 assert.equal((await rpc(RANIA, 'perron_leave($1)', [p1.perron])).left, 1);
 const st = await one(`SELECT status, captain_id FROM public.perrons WHERE id = $1`, [p1.perron]);
 assert.deepEqual(st, { status: 'waiting', captain_id: null });
@@ -198,6 +225,21 @@ assert.equal((await one(`SELECT status FROM public.perrons WHERE id = $1`, [p1.p
 await rpc(null, `perrons_tick(${at(1)})`);
 assert.equal((await one(`SELECT status FROM public.perrons WHERE id = $1`, [p1.perron])).status, 'closed');
 passed.push('report deux fois au plus, deux préavis (sept jours, la veille), fermeture le lendemain du dernier jour');
+
+// 6 bis. Silences.
+await db.exec(`DELETE FROM public.perrons; DELETE FROM public.notifications`);
+const q = await yes(INES, 'yoga', M, null, null, 6, false, 'velo'); await yes(LOIC, 'yoga', M, null, null, 6, false, 'velo');
+const who = async () => one(`SELECT captain_id AS c, offered_id AS o FROM public.perrons WHERE id = $1`, [q.perron]);
+await rpc(null, `perrons_tick(now() + interval '47 hours')`); assert.equal((await who()).o, null);
+await rpc(null, `perrons_tick(now() + interval '49 hours')`); const first = (await who()).o; assert.ok(first);
+await rpc(null, `perrons_tick(now() + interval '98 hours')`); const second = (await who()).o; assert.ok(second && second !== first);
+await rpc(second, 'perron_captain($1,true)', [q.perron]); assert.equal((await who()).c, second);
+await rpc(null, `perrons_tick(now() + interval '4 days')`);
+assert.deepEqual(await who(), { c: null, o: null });
+assert.equal((await bell(INES, 'perron_no_captain')).length, 1);
+assert.equal((await rpc(first, 'perron_detail($1)', [q.slug])).captain_vote, 'open_to_all');
+assert.equal((await rpc(first, 'perron_captain($1,true)', [q.perron])).ok, true);
+passed.push('silence : vote clos à 48 h, brassard repassé après 48 h sans réponse ou trois jours sans date, ouvert à tous en dernier recours');
 
 // 7. Destination, activité libre, annonce lancée par un membre.
 await db.exec(`DELETE FROM public.perrons`);
@@ -231,13 +273,13 @@ await rpc(null, 'perrons_tick()');
 assert.equal((await one(`SELECT status FROM public.perrons WHERE id = $1`, [s1.perron])).status, 'waiting');
 passed.push('compte supprimé : le perron redevient une envie');
 const priv = async (role, f) => (await one(`SELECT has_function_privilege($1, $2, 'EXECUTE') AS r`, [role, f])).r;
-for (const f of ['public.perrons_tick(timestamptz)', 'public.perron_accept(uuid,timestamptz)', 'public.perron_open(uuid,timestamptz)', 'public.perron_notify(uuid,text,text,text,uuid,uuid)', 'public.perron_blocked(uuid,uuid)'])
+for (const f of ['public.perrons_tick(timestamptz)', 'public.perron_accept(uuid,timestamptz)', 'public.perron_elect(uuid,timestamptz)', 'public.perron_try_elect(uuid)', 'public.perron_open(uuid,timestamptz)', 'public.perron_notify(uuid,text,text,text,uuid,uuid)', 'public.perron_blocked(uuid,uuid)'])
   for (const r of ['anon', 'authenticated']) assert.equal(await priv(r, f), false, `${r} ${f}`);
 assert.equal(await priv('anon', 'public.perron_say_yes(text,text,date,text,text,integer,boolean)'), false);
 assert.equal(await priv('authenticated', 'public.perron_detail(text)'), true);
 await as(INES);
 await db.exec('SET ROLE authenticated');
-for (const t of ['perrons', 'perron_members', 'perron_requests', 'perron_request_votes', 'perron_days', 'perron_day_votes']) {
+for (const t of ['perrons', 'perron_members', 'perron_requests', 'perron_request_votes', 'perron_days', 'perron_day_votes', 'perron_captain_votes']) {
   assert.equal((await db.query(`SELECT * FROM public.${t}`)).rows.length, 0, t);
   await assert.rejects(db.exec(`DELETE FROM public.${t}`), /permission denied/);
 }
