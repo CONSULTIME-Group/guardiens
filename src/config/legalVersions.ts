@@ -37,6 +37,10 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   { document: "privacy", version: "8", publishedOn: "2026-12-23", effectiveOn: "2026-12-23", requiresReaccept: false },
   // Lot RGPD4 (24/12/2026) : preuve d'une demande de suppression gardée un an, effet immédiat.
   { document: "privacy", version: "9", publishedOn: "2026-12-24", effectiveOn: "2026-12-24", requiresReaccept: false },
+  // CGU11 et RGPD6 (29/12/2026) : article 12 bis Mise en avant des contenus, mesure interne et Matomo.
+  // 30 jours de préavis (article 15.2), mêmes dates dans scripts/db/a-appliquer/cgu11.sql et sa copie 0275.
+  { document: "cgu", version: "11", publishedOn: "2026-12-29", effectiveOn: "2027-01-28", requiresReaccept: true },
+  { document: "privacy", version: "10", publishedOn: "2026-12-29", effectiveOn: "2027-01-28", requiresReaccept: false },
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

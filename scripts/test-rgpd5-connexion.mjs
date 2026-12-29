@@ -48,7 +48,7 @@ for (const r of ['anon', 'authenticated']) assert.equal((await q(`SELECT has_fun
 
 // Un effacement neuf, puis le rattrapage de tous.
 assert.deepEqual((await q('SELECT erase_account_leftovers($1) r', [E]))[0].r, { identities: 1, moderation: 1, push: 1 });
-assert.doesNotMatch(await photo(E), /emile|Prénom|photo"|https:|hash|0600|extrait|Jardin|permis|45\.1|p\.webp/);
+assert.doesNotMatch(await photo(E), /emile|Prénom|photo"|https:|hash|0600|extrait|Jardin|permis|"latitude":"?\d|p\.webp/);
 const total = (await q(readFileSync('scripts/db/a-appliquer/rgpd5-rattrapage.sql', 'utf8')))[0];
 assert.deepEqual([total.comptes, total.liens_google, total.extraits, total.appareils].map(Number), [2, 1, 1, 1], 'rejouable, comptes effacés seulement');
 assert.doesNotMatch(await photo(G), /gaelle|Prénom|https:|hash|extrait/);

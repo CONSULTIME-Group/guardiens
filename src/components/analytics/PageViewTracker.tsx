@@ -4,6 +4,7 @@ import { useLocation } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import { captureUtmFromUrl } from "@/lib/campaignAttribution";
 import { trackGoogleAnalyticsPageView } from "@/lib/cookieConsent";
+import { trackMatomoPageView } from "@/lib/matomo";
 import { recordPath } from "@/lib/navHistory";
 import { markNavigation } from "@/lib/perfMarks";
 import { captureSignupSource, maskClickIds } from "@/lib/signupSource";
@@ -73,6 +74,7 @@ const PageViewTracker = () => {
     });
 
     trackGoogleAnalyticsPageView(`${location.pathname}${location.search}`);
+    if (!sameAsPrevious) trackMatomoPageView(location.pathname);
 
     // Attribution mail : capture les UTM si présents (best-effort, jamais bloquant).
     void captureUtmFromUrl(location.search, location.pathname);

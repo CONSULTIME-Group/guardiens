@@ -14,7 +14,7 @@ import { COOKIE_BANNER_HEIGHT_EVENT, COOKIE_BANNER_HEIGHT_VAR } from "@/lib/cook
 /** Textes du bandeau (lot C1, volet publicitaire ajouté le 31/10/2026). */
 export const COOKIE_BANNER_TEXT = {
   title: "Un mot sur les cookies",
-  body: "Nous mesurons l'audience du site pour l'améliorer, et l'efficacité de nos publicités, seulement avec votre accord. Les cookies nécessaires au fonctionnement, comme votre connexion, restent actifs.",
+  body: "Google Analytics et la mesure de nos publicités se lancent seulement avec votre accord. Les cookies nécessaires au fonctionnement, comme votre connexion, restent actifs.",
   accept: "Tout accepter",
   refuse: "Tout refuser",
   customize: "Personnaliser",
@@ -27,7 +27,7 @@ export const COOKIE_BANNER_TEXT = {
   necessaryText: "Connexion, sécurité et mémorisation de ce choix. Toujours actifs.",
   more: "Tout savoir sur les cookies",
   // Lot COOK1 (12/11/2026) : bandeau compact, une phrase et trois boutons sur une ligne.
-  compactBody: "Nous mesurons l'audience et nos publicités, seulement avec votre accord.",
+  compactBody: "Google Analytics et mesure de nos publicités, seulement avec votre accord.",
   compactMore: "En savoir plus",
   regionLabel: "Cookies",
   // Lot INS4 (05/12/2026) : bandeau replié sur l'inscription au téléphone.

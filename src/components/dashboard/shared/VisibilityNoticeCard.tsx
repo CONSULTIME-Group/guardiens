@@ -1,4 +1,5 @@
 import { saveQuietly } from "@/lib/checkedWrite";
+import { fetchNoticePrefs, forgetNoticePrefs } from "@/lib/noticePrefs";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
@@ -21,11 +22,7 @@ export default function VisibilityNoticeCard() {
     if (!user?.id) return;
     let current = true;
     (async () => {
-      const { data, error } = await supabase
-        .from("notification_preferences")
-        .select("profile_visibility, profile_visibility_seen_at")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      const { data, error } = await fetchNoticePrefs(user.id);
       if (!current || error) return;
       const row = data;
       if (row?.profile_visibility_seen_at) return;
@@ -41,6 +38,7 @@ export default function VisibilityNoticeCard() {
     await saveQuietly(supabase
       .from("notification_preferences")
       .upsert({ user_id: user.id, profile_visibility_seen_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: "user_id" }), "visibilite-vue");
+    forgetNoticePrefs();
   };
 
   if (!show) return null;

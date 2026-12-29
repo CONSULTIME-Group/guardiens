@@ -4,16 +4,18 @@
  * Flow :
  *  1) `captureUtmFromUrl()` est appelé sur chaque changement de route.
  *     Si l'URL contient `?utm_source=email&utm_campaign=…`, on enregistre
- *     un événement `click` en base et on stocke la campagne en sessionStorage
- *     (TTL 7 jours).
+ *     un événement `click` en base et la campagne vit en mémoire de page. Avec l'accord
+ *     « Mesure d'audience », elle est aussi gardée 7 jours dans le navigateur.
  *  2) Quand une `small_mission` est créée avec succès, on appelle
  *     `recordMissionCreatedAttribution(missionId)`. Si une campagne active est
- *     présente en sessionStorage, on enregistre un événement `mission_created`
+ *     présente, on enregistre un événement `mission_created`
  *     attribué à cette campagne.
  *
  * Aucune donnée perso n'est stockée côté client : juste les UTM + un timestamp.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { getStoredConsent } from "@/lib/cookieConsent";
+import { isMeasureOptedOut } from "@/lib/measureOptOut";
 
 const STORAGE_KEY = "guardiens.email_campaign";
 const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -26,33 +28,43 @@ interface ActiveCampaign {
   capturedAt: number;
 }
 
+let memoryCampaign: ActiveCampaign | null = null;
+
+/** Lot RGPD6 : le navigateur ne garde la campagne qu'avec l'accord « Mesure d'audience ». */
+const canPersist = () => getStoredConsent() === "granted" && !isMeasureOptedOut();
+
+const stillActive = (c: ActiveCampaign | null): ActiveCampaign | null =>
+  c?.utm_campaign && typeof c.capturedAt === "number" && Date.now() - c.capturedAt <= TTL_MS ? c : null;
+
 function readStored(): ActiveCampaign | null {
   if (typeof window === "undefined") return null;
   try {
-    // localStorage : partagé entre onglets de la même origine, survit à la fermeture
-    // d'onglet, robuste aux bascules in-app browser → Safari/Chrome sur mobile.
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as ActiveCampaign;
-    if (!parsed?.utm_campaign || typeof parsed.capturedAt !== "number") return null;
-    if (Date.now() - parsed.capturedAt > TTL_MS) {
+    if (!canPersist()) {
+      // Efface aussi une campagne gardée avant ce lot, ou avant un refus.
       window.localStorage.removeItem(STORAGE_KEY);
-      return null;
+      return stillActive(memoryCampaign);
     }
-    return parsed;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const known = stillActive(raw ? (JSON.parse(raw) as ActiveCampaign) : null);
+    if (raw && !known) window.localStorage.removeItem(STORAGE_KEY);
+    return known ?? stillActive(memoryCampaign);
   } catch {
-    return null;
+    return stillActive(memoryCampaign);
   }
 }
 
 function writeStored(c: ActiveCampaign) {
   if (typeof window === "undefined") return;
+  memoryCampaign = c;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+    if (canPersist()) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
   } catch {
     /* quota / mode privé */
   }
 }
+
+/** Tests seulement. */
+export function __resetCampaignForTests(): void { memoryCampaign = null; }
 
 /** Renvoie la campagne active si toujours dans la fenêtre de 7 jours. */
 export function getActiveCampaign(): ActiveCampaign | null {
@@ -64,7 +76,9 @@ export function getActiveCampaign(): ActiveCampaign | null {
  * on persiste la campagne et on enregistre un clic (best-effort, jamais bloquant).
  */
 export async function captureUtmFromUrl(search: string, path: string): Promise<void> {
-  if (!search) return;
+  // La lecture efface une ancienne trace sans accord, même sans campagne dans l'adresse.
+  const existing = readStored();
+  if (!search || isMeasureOptedOut()) return;
   const params = new URLSearchParams(search);
   const utm_source = params.get("utm_source") ?? undefined;
   const utm_campaign = params.get("utm_campaign") ?? undefined;
@@ -74,7 +88,6 @@ export async function captureUtmFromUrl(search: string, path: string): Promise<v
   const utm_medium = params.get("utm_medium") ?? undefined;
 
   // Évite de logger deux fois le même clic en cas de remount React StrictMode.
-  const existing = readStored();
   const sameClick =
     existing &&
     existing.utm_campaign === utm_campaign &&
@@ -112,7 +125,7 @@ export async function captureUtmFromUrl(search: string, path: string): Promise<v
  */
 export async function recordMissionCreatedAttribution(missionId: string): Promise<void> {
   const c = readStored();
-  if (!c) return;
+  if (!c || isMeasureOptedOut()) return;
   const user = (await supabase.auth.getSession()).data.session?.user ?? null; // P1b : session locale
   await supabase
     .from("email_campaign_events")
