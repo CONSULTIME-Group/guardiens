@@ -248,5 +248,8 @@ await assert.rejects(db.query('SELECT * FROM public.perron_members'), /permissio
 await db.query('SELECT * FROM public.public_perrons');
 await db.exec('RESET ROLE');
 passed.push('droits : aucune table lisible ni modifiable en direct, fonctions internes fermées');
+const contract = JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((c) => c.migration === '0285_per1_perron.sql');
+for (const check of contract.checks) assert.equal((await one(check.sql)).ok, true, check.name);
+passed.push('contrat de production vrai après la migration');
 for (const p of passed) console.log('ok ', p);
 console.log(`${passed.length} contrôles PER1 passés`);

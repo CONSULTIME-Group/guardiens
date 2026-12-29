@@ -4260,7 +4260,7 @@
       "checks": [
         {
           "name": "tables fermées",
-          "sql": "SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relrowsecurity AND c.relname IN ('perrons','perron_members','perron_requests','perron_request_votes','perron_days','perron_day_votes')) = 6 AND NOT has_table_privilege('anon','public.perron_members','SELECT') AND NOT has_table_privilege('authenticated','public.perrons','INSERT') AS ok"
+          "sql": "SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relrowsecurity AND c.relname IN ('perrons','perron_members','perron_requests','perron_request_votes','perron_days','perron_day_votes')) = 6 AND NOT has_table_privilege('anon','public.perron_members','SELECT') AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants g WHERE g.table_schema = 'public' AND g.table_name LIKE 'perron%' AND g.grantee = 'authenticated' AND g.privilege_type <> 'SELECT') AS ok"
         },
         {
           "name": "fonctions",
