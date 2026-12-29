@@ -23,7 +23,7 @@ vi.mock("react-router-dom", async (orig) => {
   return { ...real, useNavigate: () => vi.fn(), useSearchParams: () => [search, vi.fn()] };
 });
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, refreshProfile: vi.fn(), register: registerMock }) }));
-vi.mock("@/hooks/useFeatureFlag", () => ({ useFeatureFlag: () => flag }));
+vi.mock("@/hooks/useFeatureFlag", () => ({ useFeatureFlag: (key: string) => (key === "arrival_v3" ? { enabled: false, appliesSince: null, loading: false } : flag) }));
 vi.mock("@/lib/analytics", () => ({
   trackEvent: (type: string, opts?: { metadata?: Record<string, unknown> }) => { tracked.events.push({ type, meta: opts?.metadata }); },
   trackEventWithUserId: vi.fn(),

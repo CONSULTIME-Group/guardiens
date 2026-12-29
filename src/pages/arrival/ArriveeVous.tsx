@@ -14,34 +14,16 @@ import { fetchMyProfile, invalidateMyOnboardingStatus } from "@/lib/myProfile";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import PostalCodeCityFields from "@/components/profile/PostalCodeCityFields";
-import { departmentCodeFromPostal } from "@/lib/postalDepartment";
+import { buildP1Writes } from "@/lib/arrivalPlace";
 import { isPostalCodeValidForCountry } from "@/lib/setupState";
-import { canSkipP1, safeNext, type ArrivalIntent } from "@/lib/arrival";
+import { canSkipP1, safeNext } from "@/lib/arrival";
 import { ArrivalShell, Eyebrow, Gouache, SaveError, SingleChoice, trackArrival, useArrivalT, useArrivalViewed } from "@/components/arrival/ArrivalUI";
 import ArriveeVousGardien from "./ArriveeVousGardien";
 const maisonSeule = new URL("../../assets/aquarelles/arrivee-bonjour-360.webp", import.meta.url).href;
 
 const TYPES = ["house", "apartment", "farm", "chalet", "other"] as const;
 
-export interface P1Input { userId: string; firstName: string; postalCode: string; city: string; country: string; type: string; hasProperty: boolean; /** Lot ONB1 : posé seulement si le profil n'en a pas. */ arrivalIntent?: ArrivalIntent | null }
-
-/** Écritures de P1, pures et testables. */
-export function buildP1Writes(i: P1Input) {
-  const country = i.country || "FR";
-  const profile: Record<string, unknown> = {
-    first_name: i.firstName.trim(),
-    postal_code: i.postalCode.trim(),
-    city: i.city.trim(),
-    country,
-    onboarding_minimal_completed: true,
-  };
-  if (i.arrivalIntent) profile.arrival_intent = i.arrivalIntent;
-  if (country === "FR") profile.departement_code = departmentCodeFromPostal(i.postalCode);
-  const property = i.hasProperty ? null : {
-    user_id: i.userId, type: i.type, environment: null, rooms_count: null, bedrooms_count: null,
-  };
-  return { profile, property };
-}
+export { buildP1Writes } from "@/lib/arrivalPlace";
 
 export function p1Valid(o: { firstName: string; postalCode: string; city: string; country: string; type: string }) {
   return o.firstName.trim().length >= 2 && o.city.trim().length > 0 && !!o.type && !!o.country

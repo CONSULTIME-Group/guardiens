@@ -45,7 +45,7 @@ describe("ALM4 : l'invitation de l'accueil", () => {
   const ok = { isAvailable: false, profileCompletion: 60, almaHidden: false, opening: false, hasGuard: false, snoozed: false };
   it("paraît seulement quand elle est utile", () => {
     expect(canInviteToAvailability(ok)).toBe(true);
-    for (const off of [{ isAvailable: true }, { profileCompletion: 30 }, { profileCompletion: null }, { almaHidden: true }, { opening: true }, { hasGuard: true }, { snoozed: true }]) {
+    for (const off of [{ isAvailable: true }, { profileCompletion: 25 }, { profileCompletion: null }, { almaHidden: true }, { opening: true }, { hasGuard: true }, { snoozed: true }]) {
       expect(canInviteToAvailability({ ...ok, ...off })).toBe(false);
     }
   });

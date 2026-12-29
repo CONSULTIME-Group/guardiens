@@ -174,7 +174,7 @@ const CreateSmallMission = () => {
   const tp = (k: string, opts?: any) => t(`create_mission_page.${k}`, opts) as string;
   const { profileCompletion, identityRecommended, loading: accessLoading } = useAccessLevel();
   // Décision produit : publier une demande ou une offre ne dépend d'aucun taux
-  // de complétion. Seul prérequis, être connecté. Le seuil de 40 % reste exigé
+  // de complétion. Seul prérequis, être connecté. Le seuil de 30 % reste exigé
   // pour répondre au coup de main de quelqu'un d'autre (SmallMissionDetail).
   const canPublish = canPublishSmallMission(!!user);
   // Lot J1 : aucun lien « Compléter mon profil » pendant la saisie, il faisait quitter le

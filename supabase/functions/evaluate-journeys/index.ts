@@ -53,8 +53,8 @@ import {
 } from '../_shared/owner-sequence-rules.ts'
 
 // Étapes dont l'envoi est conditionné à une annonce ouverte à portée.
-// Seuil de candidature d'un gardien (profil à 40 %, décision du 10/11/2026).
-const SITTER_APPLY_THRESHOLD = 40
+// Seuil de candidature d'un gardien (profil à 30 %, décision du 29/12/2026, 40 avant).
+const SITTER_APPLY_THRESHOLD = 30
 
 // Lot NUR3 : le second email de la réactivation (J+60) reçoit les mêmes
 // données que le premier (annonces proches pour un gardien, gardiens proches

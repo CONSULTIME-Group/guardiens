@@ -163,7 +163,7 @@ export interface SitterNextStepInput {
   profileCompletion: number;
   /** Touches manquantes du barème, pour nommer le reste à faire >= 90 %. */
   missing?: RailMissingItem[] | null;
-  /** Lot J5 : données d'action, utilisées à partir du seuil de 40 %. */
+  /** Lot J5 : données d'action, utilisées à partir du seuil de 30 %. */
   action?: Omit<SitterActionInput, "missing"> | null;
 }
 
@@ -244,7 +244,7 @@ export interface OwnerNextStepInput {
   profileCompletion: number;
   /** Touches manquantes du barème, pour nommer le reste à faire >= 90 %. */
   missing?: RailMissingItem[] | null;
-  /** Lot J5 : données d'action, utilisées à partir du seuil de 40 %. */
+  /** Lot J5 : données d'action, utilisées à partir du seuil de 30 %. */
   action?: Omit<OwnerActionInput, "missing"> | null;
 }
 
@@ -278,7 +278,7 @@ export const ownerNextStep = (input: OwnerNextStepInput): RailNextStep | null =>
 
 
 /* ────────────────────────────────────────────────────────────────────────
- * Lot J5 : au dessus du seuil de profil d'Alma (40 %), la carte « Votre
+ * Lot J5 : au dessus du seuil de profil d'Alma (30 %), la carte « Votre
  * prochain pas » propose la prochaine action concrète, avec un seul bouton
  * principal. Le reste du profil devient un lien texte discret, jamais une
  * barre. Le seuil est importé, jamais recopié.

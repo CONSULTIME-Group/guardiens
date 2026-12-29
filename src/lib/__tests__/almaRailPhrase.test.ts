@@ -100,11 +100,11 @@ describe("pickAlmaRailPhrase", () => {
   });
 
   describe("confirmed", () => {
-    it("profil sous 40 % sans checklist visible : phrase profil (lot J3)", () => {
+    it("profil sous 30 % sans checklist visible : phrase profil (lot J3)", () => {
       const p = pickAlmaRailPhrase({
         variant: "confirmed",
         hidden: false,
-        profileCompletion: 30,
+        profileCompletion: 25,
         checklistVisible: false,
       });
       expect(p).toContain("Quelques touches à votre profil");
