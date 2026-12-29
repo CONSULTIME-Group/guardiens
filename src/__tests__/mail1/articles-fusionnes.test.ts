@@ -47,4 +47,13 @@ describe("MAIL1 : le code pointe vers les articles d'arrivée", () => {
     expect(texte("grenoble")).toContain("reserve-naturelle-des-hauts-de-chartreuse");
     for (const v of ["lyon", "grenoble"]) expect(texte(v)).toContain("/actualites/prix-garde-animaux-maison");
   });
+
+  it("les cartes « À lire aussi » écartent les articles fusionnés ou hors index (MAIL2)", () => {
+    const page = read("src/pages/ArticleDetail.tsx");
+    const debut = page.indexOf("async function loadArticleExtras");
+    const bloc = page.slice(debut, page.indexOf("// Cross-link: city guide", debut));
+    expect(bloc.match(/\.not\("noindex", "is", true\)/g)).toHaveLength(3);
+    expect(bloc).toContain('.from("redirects")');
+    expect(bloc).toContain("merged.filter((a) => !moved.has(a.slug))");
+  });
 });

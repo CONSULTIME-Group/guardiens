@@ -385,25 +385,28 @@ async function loadArticleExtras(art: ArticleFull): Promise<ArticleExtras> {
           .from("articles")
           .select("slug, title, excerpt, category")
           .eq("published", true)
+          .not("noindex", "is", true)
           .in("slug", outgoingSlugs)
       : Promise.resolve({ data: [] as RelatedArticle[] }),
     supabase
       .from("articles")
       .select("slug, title, excerpt, category")
       .eq("published", true)
+      .not("noindex", "is", true)
       .neq("slug", slug)
       // Lot ERRFIX du 09/11 : JSON en texte. Un tableau d'objets était écrit
       // « {[object Object]} » (tableau Postgres) et la base répondait 400 :
       // les articles qui citent celui-ci ne s'affichaient jamais.
       .contains("internal_links", JSON.stringify([{ url: `/actualites/${slug}` }]))
-      .limit(6),
+      .limit(30),
     supabase
       .from("articles")
       .select("slug, title, excerpt, category")
       .eq("published", true)
+      .not("noindex", "is", true)
       .eq("category", art.category)
       .neq("slug", slug)
-      .limit(6),
+      .limit(30),
   ]);
 
   const seen = new Set<string>();
@@ -416,7 +419,19 @@ async function loadArticleExtras(art: ArticleFull): Promise<ArticleExtras> {
       }
     }
   }
-  const relatedArticles = merged.slice(0, 4);
+  // Lot MAIL2 : un article fusionné reste publié en base, la table redirects
+  // fait foi. Lecture en échec : les cartes restent affichées (301 au clic).
+  let relatedArticles = merged;
+  if (merged.length > 0) {
+    const { data: redirected } = await supabase
+      .from("redirects")
+      .select("slug_from")
+      .eq("scope", "article")
+      .in("slug_from", merged.map((a) => a.slug));
+    const moved = new Set((redirected ?? []).map((r) => r.slug_from));
+    relatedArticles = merged.filter((a) => !moved.has(a.slug));
+  }
+  relatedArticles = relatedArticles.slice(0, 4);
 
   // Cross-link: city guide
   let cityGuideSlug: string | null = null;
