@@ -74,6 +74,6 @@ describe("department-link-guard", () => {
   it("GuideDetail ne rend le lien département que si la page publiée existe", () => {
     const src = readFileSync(join(SRC, "pages/GuideDetail.tsx"), "utf8");
     expect(src).toContain("useDepartmentPageExists");
-    expect(src).toContain("guide.department && hasDepartmentPage && (");
+    expect(src).toContain("guideDepartment && hasDepartmentPage && (");
   });
 });
