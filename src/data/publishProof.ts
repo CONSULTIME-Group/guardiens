@@ -1,17 +1,15 @@
 /**
- * Lot DEP1 (29/12/2026) : ce qu'obtient une annonce de garde, relevé en base et
- * écrit ici avec sa date. Les candidatures ne sont pas lisibles par un visiteur,
- * le nombre n'est donc pas recalculé à l'affichage : à relire chaque trimestre.
+ * Lot DEP4 (29/12/2026) : ce que la page département dit de Guardiens, relevé en
+ * base et écrit ici avec sa date. À relire chaque trimestre.
  *
- * Relevé : gardes publiées depuis le 13/05/2026, comptes fondateurs écartés des
- * deux côtés (propriétaire et gardien). 90 sur 114 ont au moins une candidature.
- * Délai lisible sur 84 d'entre elles (les autres ont été republiées depuis) :
- * 45 l'ont reçue en moins de 24 heures, médiane 20,5 heures.
+ * Équipe = rôle `admin`. `is_founder` désigne les premiers membres, de vraies
+ * personnes, à compter comme les autres. Première candidature : 46 des 87 délais
+ * lisibles tiennent en moins de 24 heures. Inscrits : 1 690 comptes créés du
+ * 13/05 au 28/12, sur 32,9 semaines.
  */
 export const PUBLISH_PROOF = {
-  published: 114,
-  withApplication: 90,
-  measured: 84,
-  withinOneDay: 45,
+  measured: 87,
+  withinOneDay: 46,
+  signupsPerWeek: 51,
   readOn: "29 décembre 2026",
 } as const;

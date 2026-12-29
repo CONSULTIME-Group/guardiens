@@ -25,7 +25,7 @@ import { trackEvent } from "@/lib/analytics";
 import { cityAt } from "@/lib/cityGrammar";
 import { interpolatePlaceholders } from "@/lib/contentPlaceholders";
 import { departmentIn, departmentOf, rewriteDepartmentMention } from "@/lib/departmentGrammar";
-import { departmentOwnerIntro, departmentSittersLine, departmentWayTexts, isTemplateDepartmentTitle, splitTerritoryIntro, templateMainCity } from "@/lib/departmentOwnerPage";
+import { departmentOwnerIntro, departmentSittersLine, departmentWayTexts, isOverseasCode, isTemplateDepartmentTitle, splitTerritoryIntro, templateMainCity } from "@/lib/departmentOwnerPage";
 import { deptCodeFromName } from "@/lib/deptLookup";
 import { countLabel } from "@/lib/pluralizeFr";
 import DepartmentSitterLinks, { useDepartmentPublicSitters } from "@/components/seo/DepartmentSitterLinks";
@@ -313,8 +313,8 @@ const DepartmentPage = () => {
             />
           </div>
         </div>
-        {/* Village de Provence : absent des pages au texte propre (Polynésie, Nouvelle-Calédonie). */}
-        {isTemplate && (
+        {/* Village de Provence : métropole seulement (lots DEP3 et DEP4). */}
+        {isTemplate && !isOverseasCode(deptCode) && (
           <img src={village1600} srcSet={`${village800} 800w, ${village1600} 1600w`} sizes="(max-width: 1024px) 100vw, 992px" alt="" width={1600} height={427} loading="lazy" decoding="async" className="mt-8 block h-auto w-full" />
         )}
       </section>
@@ -331,9 +331,9 @@ const DepartmentPage = () => {
       <section className={SECTION} data-testid="department-steps">
         <h2 className={`${H2} mb-3`}>Que se passe-t-il quand vous publiez&nbsp;?</h2>
         <p className="max-w-3xl text-lg leading-relaxed text-foreground/80">
-          Sur l'ensemble de Guardiens, <strong className="font-semibold text-foreground">{PUBLISH_PROOF.withApplication} annonces sur {PUBLISH_PROOF.published}</strong> ont reçu au moins une candidature. Une fois sur deux, la première est arrivée en moins de 24 heures.
+          Quand une annonce reçoit une candidature, la première arrive <strong className="font-semibold text-foreground">en moins de 24 heures une fois sur deux</strong>. Et {PUBLISH_PROOF.signupsPerWeek} nouvelles personnes rejoignent Guardiens chaque semaine, en moyenne.
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">Relevé du {PUBLISH_PROOF.readOn}, depuis l'ouverture le 13 mai 2026.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Guardiens est un site récent, ouvert le 13 mai 2026. Relevé du {PUBLISH_PROOF.readOn}, sur toute la France.</p>
         <ol className="mt-6 grid gap-x-10 md:grid-cols-3">
           {STEPS.map((s) => (
             <li key={s.title} className="border-t border-border py-4">
