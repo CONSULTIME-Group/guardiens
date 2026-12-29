@@ -36,6 +36,6 @@ describe("CONF11", () => {
     const v = LEGAL_VERSIONS.find((x) => x.document === "privacy" && x.version === "11")!;
     const sql = read("scripts/db/a-appliquer/conf11.sql");
     expect(sql).toContain(`('privacy', '11', DATE '${v.publishedOn}', DATE '${v.effectiveOn}', ${v.requiresReaccept})`);
-    expect(read("drizzle/migrations/0281_conf11_envies.sql")).toBe(sql);
+    expect(read("drizzle/migrations/0282_conf11_envies.sql")).toBe(sql);
   });
 });
