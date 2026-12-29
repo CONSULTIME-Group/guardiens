@@ -11,7 +11,7 @@ export const EDITION = "2026-12-29";
 export const EDITION_LABEL = "29 décembre 2026";
 export const OBS_PATH = "/observatoire-garde-animaux";
 export const OBS_URL = `https://guardiens.fr${OBS_PATH}`;
-export const OBS_CSV = "/telechargements/observatoire-garde-animaux-guardiens.csv";
+export const OBS_CSV = "/donnees/observatoire-garde-animaux-guardiens.csv";
 export const OBS_TITLE = "Garde d'animaux en France : chiffres et statistiques 2026";
 export const OBS_DESCRIPTION =
   "Qui garde les animaux, combien de temps un chien ou un chat reste seul, combien coûte une garde : chiffres 2025 et 2026, études et données Guardiens.";
