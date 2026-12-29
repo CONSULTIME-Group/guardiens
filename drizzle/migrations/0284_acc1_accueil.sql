@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS public.member_welcome (
   wishes text[] NOT NULL DEFAULT '{}',
   travel_mode text,
   outing_km integer,
+  dream_place text,
   tastes jsonb NOT NULL DEFAULT '{}'::jsonb,
   home_when_away text,
   proposals boolean NOT NULL DEFAULT true,
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS public.member_welcome (
   CONSTRAINT member_welcome_wishes CHECK (wishes <@ ARRAY['garder', 'confier', 'sortir', 'service', 'aventure']),
   CONSTRAINT member_welcome_travel CHECK (travel_mode IS NULL OR travel_mode IN ('voiture', 'transports', 'velo', 'pied')),
   CONSTRAINT member_welcome_km CHECK (outing_km IS NULL OR outing_km BETWEEN 1 AND 200),
+  CONSTRAINT member_welcome_dream CHECK (dream_place IS NULL OR dream_place IN ('region:FR-ARA','region:FR-BFC','region:FR-BRE','region:FR-CVL','region:FR-COR','region:FR-GES','region:FR-HDF','region:FR-IDF','region:FR-NOR','region:FR-NAQ','region:FR-OCC','region:FR-PDL','region:FR-PAC','outremer','europe','monde')),
   CONSTRAINT member_welcome_home CHECK (home_when_away IS NULL OR home_when_away IN ('vide', 'quelquun', 'depend')),
   CONSTRAINT member_welcome_json CHECK (jsonb_typeof(tastes) = 'object' AND jsonb_typeof(answered_at) = 'object' AND length(tastes::text) <= 6000 AND length(answered_at::text) <= 2000)
 );
@@ -38,6 +40,22 @@ DROP POLICY IF EXISTS member_welcome_own_insert ON public.member_welcome;
 CREATE POLICY member_welcome_own_insert ON public.member_welcome FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS member_welcome_own_update ON public.member_welcome;
 CREATE POLICY member_welcome_own_update ON public.member_welcome FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+-- 2 bis. Ce qui se voit sur la fiche (Jérémie, 29/12/2026, 20 h 54) : ce qui tente, le transport, la région rêvée.
+--    Trois réponses et rien d'autre : la distance, le détail des goûts et « personne ne reste chez moi » ne sortent jamais.
+CREATE OR REPLACE FUNCTION public.public_member_wishes(p_user_id uuid)
+RETURNS TABLE(wishes text[], travel_mode text, dream_place text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public', 'pg_temp' AS $$
+  -- acc1_accueil
+  SELECT w.wishes, w.travel_mode, w.dream_place FROM public.member_welcome w
+    JOIN public.profiles p ON p.id = w.user_id
+   WHERE w.user_id = p_user_id AND coalesce(p.account_status, 'active') = 'active'
+$$;
+DO $$
+BEGIN
+  REVOKE ALL ON FUNCTION public.public_member_wishes(uuid) FROM PUBLIC;
+  GRANT EXECUTE ON FUNCTION public.public_member_wishes(uuid) TO anon, authenticated, service_role;
+END $$;
 
 -- 3. Combien de membres aiment la même chose à 30 km. Un nombre seulement, et jamais sous dix.
 CREATE OR REPLACE FUNCTION public.members_sharing_taste(p_tastes text[], p_km integer DEFAULT 30)

@@ -68,6 +68,42 @@ export const TRAVEL_MODES = [
 export type TravelMode = (typeof TRAVEL_MODES)[number]["value"];
 export const cleanTravelMode = (v: unknown): TravelMode | null => TRAVEL_MODES.find((m) => m.value === v)?.value ?? null;
 
+/** La région rêvée, dite en une phrase : « Je rêve d'aller en Bretagne ». Un souhait, sans effet sur les gardes proposées. */
+export const DREAM_PLACES = [
+  { value: "region:FR-BRE", label: "en Bretagne" },
+  { value: "region:FR-NOR", label: "en Normandie" },
+  { value: "region:FR-HDF", label: "dans les Hauts-de-France" },
+  { value: "region:FR-IDF", label: "à Paris et autour" },
+  { value: "region:FR-GES", label: "dans le Grand Est" },
+  { value: "region:FR-BFC", label: "en Bourgogne-Franche-Comté" },
+  { value: "region:FR-CVL", label: "dans le Val de Loire" },
+  { value: "region:FR-PDL", label: "dans les Pays de la Loire" },
+  { value: "region:FR-NAQ", label: "en Nouvelle-Aquitaine" },
+  { value: "region:FR-OCC", label: "en Occitanie" },
+  { value: "region:FR-PAC", label: "en Provence" },
+  { value: "region:FR-ARA", label: "dans les Alpes ou l'Auvergne" },
+  { value: "region:FR-COR", label: "en Corse" },
+  { value: "outremer", label: "outre-mer" },
+  { value: "europe", label: "ailleurs en Europe" },
+  { value: "monde", label: "au bout du monde" },
+] as const;
+export type DreamPlace = (typeof DREAM_PLACES)[number]["value"];
+export const cleanDreamPlace = (v: unknown): DreamPlace | null => DREAM_PLACES.find((d) => d.value === v)?.value ?? null;
+
+/** Ce qui tente, tel qu'on le lit sur une fiche. */
+export const WISH_PUBLIC: Record<WelcomeWish, string> = {
+  garder: "Garder une maison", confier: "Confier la sienne", sortir: "Sortir et se retrouver", service: "Se rendre service", aventure: "Vivre une aventure",
+};
+const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+export interface PublicWishes { wishes: string[]; travel: string; dream: string }
+/** Les trois réponses visibles sur la fiche, en clair ; null si la personne n'a rien répondu. */
+export function publicWishes(row: { wishes?: unknown; travel_mode?: unknown; dream_place?: unknown } | null | undefined): PublicWishes | null {
+  const wishes = cleanWishes(row?.wishes).map((w) => WISH_PUBLIC[w]);
+  const travel = TRAVEL_MODES.find((m) => m.value === row?.travel_mode)?.label ?? "";
+  const dream = DREAM_PLACES.find((d) => d.value === row?.dream_place)?.label ?? "";
+  return wishes.length || travel || dream ? { wishes, travel: upper(travel), dream: upper(dream) } : null;
+}
+
 export const OUTING_DISTANCES = [10, 20, 30, 50, 100] as const;
 export const cleanDistance = (v: unknown): number | null => ((OUTING_DISTANCES as readonly number[]).includes(Number(v)) ? Number(v) : null);
 

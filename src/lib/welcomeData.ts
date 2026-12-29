@@ -6,11 +6,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchMyOwnerProfile, fetchMyProfile, fetchMySitterProfile, invalidateMyOnboardingStatus, invalidateMyProfile, patchMyProfileCache } from "@/lib/myProfile";
 import { buildP1Writes } from "@/lib/arrivalPlace";
 import { cleanTasteAnswers, firstOutingTaste, tasteReach, type TasteAnswers } from "@/lib/tastes";
-import { canSetRole, cleanDistance, cleanTravelMode, cleanWishes, intentForWishes, roleForWishes, shownNeighbours, type MemberRole, type TravelMode, type WelcomeWish } from "@/lib/welcome";
+import { canSetRole, cleanDistance, cleanDreamPlace, cleanTravelMode, cleanWishes, intentForWishes, roleForWishes, shownNeighbours, type DreamPlace, type MemberRole, type TravelMode, type WelcomeWish } from "@/lib/welcome";
 
 export type HomeWhenAway = "vide" | "quelquun" | "depend";
 export interface WelcomeAnswers {
-  wishes: WelcomeWish[]; travelMode: TravelMode | null; outingKm: number | null; tastes: TasteAnswers;
+  wishes: WelcomeWish[]; travelMode: TravelMode | null; outingKm: number | null; dreamPlace: DreamPlace | null; tastes: TasteAnswers;
   homeWhenAway: HomeWhenAway | null; proposals: boolean; answeredAt: Record<string, string>; finishedAt: string | null;
 }
 export interface WelcomeState extends WelcomeAnswers {
@@ -21,12 +21,12 @@ export interface WelcomeState extends WelcomeAnswers {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const table = () => (supabase.from as any)("member_welcome");
 
-export const EMPTY_ANSWERS: WelcomeAnswers = { wishes: [], travelMode: null, outingKm: null, tastes: {}, homeWhenAway: null, proposals: true, answeredAt: {}, finishedAt: null };
+export const EMPTY_ANSWERS: WelcomeAnswers = { wishes: [], travelMode: null, outingKm: null, dreamPlace: null, tastes: {}, homeWhenAway: null, proposals: true, answeredAt: {}, finishedAt: null };
 
 export function readAnswers(row: any): WelcomeAnswers {
   if (!row) return { ...EMPTY_ANSWERS };
   return {
-    wishes: cleanWishes(row.wishes), travelMode: cleanTravelMode(row.travel_mode), outingKm: cleanDistance(row.outing_km),
+    wishes: cleanWishes(row.wishes), travelMode: cleanTravelMode(row.travel_mode), outingKm: cleanDistance(row.outing_km), dreamPlace: cleanDreamPlace(row.dream_place),
     tastes: cleanTasteAnswers(row.tastes), homeWhenAway: ["vide", "quelquun", "depend"].includes(row.home_when_away) ? row.home_when_away : null,
     proposals: row.proposals !== false, answeredAt: row.answered_at && typeof row.answered_at === "object" ? row.answered_at : {}, finishedAt: row.finished_at ?? null,
   };
@@ -50,7 +50,7 @@ export async function loadWelcome(userId: string): Promise<WelcomeState> {
   };
 }
 
-type AnswerKey = "wishes" | "travel_mode" | "outing_km" | "tastes" | "home_when_away" | "proposals" | "interests";
+type AnswerKey = "wishes" | "travel_mode" | "outing_km" | "dream_place" | "tastes" | "home_when_away" | "proposals" | "interests";
 /** Écrit une ou plusieurs réponses et leur date. Rend la nouvelle table des dates. */
 export async function saveAnswers(userId: string, current: Record<string, string>, patch: Partial<Record<AnswerKey | "finished_at", unknown>>, extraKeys: AnswerKey[] = []) {
   const now = new Date().toISOString();
@@ -104,7 +104,7 @@ export async function saveInterests(userId: string, role: MemberRole | null, int
   return saveAnswers(userId, answered, {}, ["interests"]);
 }
 
-export interface WhoAndWhere { firstName: string; city: string; postalCode: string; country: string; travelMode: TravelMode | null; outingKm: number | null }
+export interface WhoAndWhere { firstName: string; city: string; postalCode: string; country: string; travelMode: TravelMode | null; outingKm: number | null; dreamPlace: DreamPlace | null }
 export async function saveWho(userId: string, role: MemberRole | null, v: WhoAndWhere, answered: Record<string, string>) {
   const { profile } = buildP1Writes({ userId, firstName: v.firstName, postalCode: v.postalCode, city: v.city, country: v.country, type: "", hasProperty: true });
   const { error } = await supabase.from("profiles").update(profile as any).eq("id", userId);
@@ -116,8 +116,10 @@ export async function saveWho(userId: string, role: MemberRole | null, v: WhoAnd
   }
   await invalidateMyOnboardingStatus(userId);
   const patch: Partial<Record<AnswerKey, unknown>> = {};
-  if (v.travelMode) patch.travel_mode = v.travelMode;
+  if (v.travelMode || answered.travel_mode) patch.travel_mode = v.travelMode;
   if (v.outingKm) patch.outing_km = v.outingKm;
+  // Une région retirée s'efface aussi de la fiche.
+  if (v.dreamPlace || answered.dream_place) patch.dream_place = v.dreamPlace;
   return Object.keys(patch).length ? saveAnswers(userId, answered, patch) : answered;
 }
 

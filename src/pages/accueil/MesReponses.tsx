@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { AccueilShell, MainButton, SaveFailed, trackAccueil, useAccueilViewed } from "@/components/accueil/AccueilUI";
 import LoadFailed from "@/components/shared/LoadFailed";
 import { loadWelcome, saveAnswers, type WelcomeState } from "@/lib/welcomeData";
-import { TRAVEL_MODES, editPath, type WelcomeWish } from "@/lib/welcome";
+import { DREAM_PLACES, TRAVEL_MODES, editPath, type WelcomeWish } from "@/lib/welcome";
 import { detailsFor, tasteLabel, tasteSentence } from "@/lib/tastes";
 
 const WISH: Record<WelcomeWish, string> = { garder: "garder une maison", confier: "confier la vôtre", sortir: "sortir", service: "rendre service", aventure: "vivre une aventure" };
@@ -26,10 +26,11 @@ export default function MesReponses() {
   if (!s) return <main className="acc" aria-busy="true" />;
   const detail = detailsFor(s.interests).map((d) => tasteSentence(d, s.tastes)).filter(Boolean)[0];
   const rows = [
-    { t: "Ce qui vous tente", v: s.wishes.map((w) => WISH[w]).join(", "), seen: false, use: "Pour organiser votre espace", to: editPath("tente") },
+    { t: "Ce qui vous tente", v: s.wishes.map((w) => WISH[w]).join(", "), seen: true, use: "Pour organiser votre espace", to: editPath("tente") },
     { t: "Vous aimez", v: s.interests.slice(0, 5).map((x) => tasteLabel(x).toLowerCase()).join(", "), seen: true, use: "Pour les sorties et les coups de main", to: editPath("gouts") },
     { t: "En détail", v: detail ?? "", seen: false, use: "Pour les propositions", to: editPath("affiner") },
-    { t: "Vous vous déplacez", v: TRAVEL_MODES.find((m) => m.value === s.travelMode)?.label ?? "", seen: s.travelMode === "voiture" && s.role !== "owner", use: "Pour les gardes et les points de départ", to: editPath("moi") },
+    { t: "Vous vous déplacez", v: TRAVEL_MODES.find((m) => m.value === s.travelMode)?.label ?? "", seen: true, use: "Pour les gardes et les points de départ", to: editPath("moi") },
+    { t: "Vous rêvez d'aller", v: DREAM_PLACES.find((d) => d.value === s.dreamPlace)?.label ?? "", seen: true, use: "Pour donner envie de vous écrire", to: editPath("moi") },
     { t: "Pour une sortie, vous iriez", v: s.outingKm ? `jusqu'à ${s.outingKm} km` : "", seen: false, use: "Pour les sorties", to: editPath("moi") },
   ];
   /** Enregistre l'accord aux propositions ; en échec, la case revient à son état. */
@@ -41,7 +42,7 @@ export default function MesReponses() {
   };
   const confirm = async () => {
     setBusy(true); setFailed(false);
-    try { await saveAnswers(user.id, s.answeredAt, {}, ["wishes", "interests", "tastes", "travel_mode", "outing_km"]); trackAccueil("completed", "mes-reponses"); navigate("/dashboard"); } catch { setFailed(true); } finally { setBusy(false); }
+    try { await saveAnswers(user.id, s.answeredAt, {}, ["wishes", "interests", "tastes", "travel_mode", "outing_km", ...(s.dreamPlace ? ["dream_place" as const] : [])]); trackAccueil("completed", "mes-reponses"); navigate("/dashboard"); } catch { setFailed(true); } finally { setBusy(false); }
   };
   return (
     <AccueilShell step="reponses" title="Ce que vous nous avez dit" onBack={() => navigate(-1)} foot={<MainButton busy={busy} onClick={confirm}>Tout est encore vrai</MainButton>}>

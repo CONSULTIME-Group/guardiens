@@ -52,6 +52,16 @@ assert.match(await as('authenticated', `UPDATE member_welcome SET travel_mode = 
 assert.match(await as('authenticated', `UPDATE member_welcome SET tastes = '[]'`, [], u(1)), /member_welcome_json/);
 assert.match(await as('authenticated', 'DELETE FROM member_welcome', [], u(1)), /permission denied/);
 
+// La fiche : trois réponses, rien d'autre, et plus rien pour un compte fermé.
+assert.match(await as('authenticated', `UPDATE member_welcome SET dream_place = 'lune'`, [], u(1)), /member_welcome_dream/);
+await db.exec(`UPDATE member_welcome SET travel_mode = 'velo', dream_place = 'region:FR-BRE', home_when_away = 'vide', outing_km = 30 WHERE user_id = '${u(1)}'`);
+const shownOnProfile = [{ wishes: ['garder', 'sortir'], travel_mode: 'velo', dream_place: 'region:FR-BRE' }];
+assert.deepEqual(await as('anon', `SELECT * FROM public_member_wishes('${u(1)}')`), shownOnProfile);
+assert.deepEqual(await as('authenticated', `SELECT * FROM public_member_wishes('${u(1)}')`, [], u(2)), shownOnProfile);
+await db.exec(`UPDATE profiles SET account_status = 'suspended' WHERE id = '${u(1)}'`);
+assert.deepEqual(await as('anon', `SELECT * FROM public_member_wishes('${u(1)}')`), []);
+await db.exec(`UPDATE profiles SET account_status = 'active' WHERE id = '${u(1)}'`);
+
 // Le nombre : jamais sous dix, jamais soi-même, jamais l'équipe, un membre compté une fois.
 const share = async (uid, t = ['Randonnée'], km = 30) => { const r = await as('authenticated', 'SELECT members_sharing_taste($1, $2) n', [t, km], uid); return typeof r === 'string' ? r : r[0].n; };
 assert.equal(await share(u(1)), null, 'neuf personnes : rien');
@@ -70,4 +80,4 @@ assert.equal((await db.query('SELECT count(*)::int n FROM member_welcome')).rows
 // Le contrat de production tient.
 const contract = JSON.parse(readFileSync(new URL('./db/production-contracts.json', import.meta.url), 'utf8')).contracts.find((c) => c.migration === '0284_acc1_accueil.sql');
 for (const c of contract.checks) assert.equal((await db.query(c.sql)).rows[0].ok, true, c.name);
-console.log('ACC1 : réponses privées, nombre à partir de dix, seuil à 30 %, effacement et contrat vérifiés.');
+console.log('ACC1 : réponses privées, trois visibles sur la fiche, nombre à partir de dix, seuil à 30 %, effacement et contrat vérifiés.');

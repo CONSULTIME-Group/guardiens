@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { publicWishes } from "@/lib/welcome";
 import { readFileSync } from "node:fs";
 
 const nav = vi.fn();
@@ -25,7 +26,7 @@ import Parcours from "@/pages/accueil/Parcours";
 import MesReponses from "@/pages/accueil/MesReponses";
 import { BienvenueSelon, welcomeEntry } from "@/pages/accueil/Aiguillage";
 
-const base = { wishes: [], travelMode: null, outingKm: null, tastes: {}, homeWhenAway: null, proposals: true, answeredAt: {}, finishedAt: null, firstName: "Marc", city: "Écully", postalCode: "69130", country: "FR", avatarUrl: null, role: "both", interests: ["Randonnée"], seen: false };
+const base = { wishes: [], travelMode: null, outingKm: null, dreamPlace: null, tastes: {}, homeWhenAway: null, proposals: true, answeredAt: {}, finishedAt: null, firstName: "Marc", city: "Écully", postalCode: "69130", country: "FR", avatarUrl: null, role: "both", interests: ["Randonnée"], seen: false };
 const show = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 const at = (step: string, q = "") => { path = `/arrivee/accueil/${step}`; search = new URLSearchParams(q); };
 beforeEach(() => { nav.mockClear(); h.calls.length = 0; h.fail = false; h.state = { ...base }; h.sit = null; h.sharing = 54; h.seenAt = null; flags = {}; window.scrollTo = vi.fn() as never; });
@@ -54,7 +55,7 @@ describe("ACC1, le parcours", () => {
     h.state = { ...base, firstName: "", city: "", postalCode: "" }; at("moi"); const r = show(<Parcours />);
     fireEvent.click(await screen.findByRole("button", { name: "Continuer" }));
     expect(screen.getByRole("alert").textContent).toContain("votre prénom et votre commune");
-    expect(document.body.textContent).toContain("se voient sur votre fiche"); expect(document.body.textContent).toContain("La distance reste entre vous et nous");
+    expect(document.body.textContent).toContain("se voit sur votre fiche"); expect(document.body.textContent).toContain("La distance reste entre vous et nous");
     expect(h.calls).toHaveLength(0); r.unmount();
     h.state = { ...base }; at("moi", "next=%2Fannonces%2Fx"); show(<Parcours />);
     fireEvent.click(await screen.findByRole("button", { name: "Continuer" }));
@@ -78,12 +79,17 @@ describe("ACC1, le parcours", () => {
 });
 
 describe("ACC1, public ou privé", () => {
-  it("chaque réponse dit si elle se voit ; « en voiture » se voit chez un gardien seulement", async () => {
+  it("chaque réponse dit si elle se voit : ce qui tente, le transport et la région rêvée se voient pour tous", async () => {
     h.state = { ...base, travelMode: "voiture", outingKm: 30 }; const r = show(<MesReponses />);
     const row = async (t: string) => (await screen.findByRole("button", { name: `Changer : ${t}` })).closest("li")!.textContent;
     expect(await row("vous aimez")).toContain("Visible sur votre fiche"); expect(await row("vous vous déplacez")).toContain("Visible sur votre fiche");
     expect(await row("pour une sortie, vous iriez")).toContain("Entre vous et nous"); r.unmount();
-    h.state = { ...base, travelMode: "voiture", role: "owner" }; show(<MesReponses />); expect(await row("vous vous déplacez")).toContain("Entre vous et nous");
+    h.state = { ...base, travelMode: "voiture", role: "owner" }; show(<MesReponses />); expect(await row("vous vous déplacez")).toContain("Visible sur votre fiche");
+    expect(await row("ce qui vous tente")).toContain("Visible sur votre fiche"); expect(await row("vous rêvez d'aller")).toContain("Visible sur votre fiche"); expect(await row("en détail")).toContain("Entre vous et nous");
+  });
+  it("la fiche dit les trois réponses en clair, et rien quand la personne n'a rien dit", () => {
+    expect(publicWishes({ wishes: ["garder", "sortir", "pirate"], travel_mode: "velo", dream_place: "region:FR-BRE" })).toEqual({ wishes: ["Garder une maison", "Sortir et se retrouver"], travel: "À vélo", dream: "En Bretagne" });
+    for (const r of [null, undefined, {}, { wishes: [], travel_mode: "fusée", dream_place: "lune" }]) expect(publicWishes(r)).toBeNull();
   });
   it("les réponses privées restent hors de la fiche publique", () => {
     const page = readFileSync("src/pages/PublicSitterProfile.tsx", "utf8");

@@ -4199,6 +4199,10 @@
       "description": "Lot ACC1 : nouvel accueil (interrupteur éteint), réponses du membre, nombre de membres au même goût, candidature à partir de 30 %",
       "checks": [
         {
+          "name": "La fiche lit trois réponses de l'accueil et aucune autre",
+          "sql": "SELECT has_function_privilege('anon','public.public_member_wishes(uuid)','EXECUTE') AND pg_get_function_result('public.public_member_wishes(uuid)'::regprocedure) = 'TABLE(wishes text[], travel_mode text, dream_place text)' AS ok"
+        },
+        {
           "name": "interrupteur",
           "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'arrival_v3') AS ok"
         },

@@ -4,7 +4,7 @@
  * affiner, puis une proposition. Chaque réponse s'enregistre à son écran : on peut s'arrêter et reprendre.
  * Une destination précise (candidater, publier) passe par le seul écran « Et vous ? », puis y mène.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { isExplicitNext, safeNext } from "@/lib/arrival";
@@ -21,7 +21,7 @@ import {
   TASTE_FAMILIES, TASTE_OUTINGS, TOP_TASTES, answerTaste, detailsFor, familyCount, firstOutingTaste, nextOutingSunday, tasteLabel, tasteOutingUrl, tasteSentence, toggleTaste, type TasteFamilyKey,
 } from "@/lib/tastes";
 import {
-  ANSWERS_PATH, OUTING_DISTANCES, TRAVEL_MODES, firstOffer, isWelcomeStep, stepAfter, stepBefore, stepNumber, stepPath, type TravelMode, type WelcomeSit, type WelcomeStep, type WelcomeWish,
+  ANSWERS_PATH, OUTING_DISTANCES, DREAM_PLACES, TRAVEL_MODES, cleanDreamPlace, publicWishes, firstOffer, isWelcomeStep, stepAfter, stepBefore, stepNumber, stepPath, type TravelMode, type WelcomeSit, type WelcomeStep, type WelcomeWish,
 } from "@/lib/welcome";
 import { loadWelcome, markWelcomeSeen, membersSharing, saveAnswers, saveInterests, saveWho, saveWishes, type WelcomeState } from "@/lib/welcomeData";
 
@@ -163,7 +163,7 @@ const Parcours = () => {
     <AccueilShell step={step} title="Ce qui vous tente" onBack={back} right={right} centerFoot
       foot={<MainButton busy={busy} onClick={() => run(async () => { const r = await saveWishes(user.id, s.role, s.wishes, s.answeredAt); void Promise.resolve(refreshProfile?.()).catch(() => {}); return { role: r.role, answeredAt: r.answered }; }, () => forward(step), { wishes: s.wishes })}>Continuer</MainButton>}>
       <h1 className="lg:text-center">Qu'est-ce qui vous tente&nbsp;?</h1>
-      <p className="acc-lead mb-3 mt-2 lg:text-center">Votre accueil s'organise autour de vos choix.</p>
+      <p className="acc-lead mb-3 mt-2 lg:text-center">Votre accueil s'organise autour de vos choix, et ils se voient sur votre fiche.</p>
       <div role="group" aria-label="Ce qui vous tente" className="acc-wishes">
         {WISHES.map((w) => <WishRow key={w.key} art={w.art()} title={w.title} text={w.text} effect={w.effect} on={s.wishes.includes(w.key)}
           onToggle={() => set({ wishes: s.wishes.includes(w.key) ? s.wishes.filter((x) => x !== w.key) : [...s.wishes, w.key] })} />)}
@@ -223,6 +223,7 @@ const Parcours = () => {
 
   if (step === "moi") {
     const abroad = s.country !== "FR";
+    const card = publicWishes({ wishes: s.wishes, travel_mode: s.travelMode, dream_place: s.dreamPlace });
     const nameOk = s.firstName.trim().length >= 2;
     const placeOk = !!s.city.trim() && isPostalCodeValidForCountry(s.postalCode, s.country);
     const save = () => {
@@ -255,11 +256,13 @@ const Parcours = () => {
                   <option value="">à préciser</option>{TRAVEL_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></div>
                 <div>Pour une sortie, j'irais <select className="acc-word acc-select" aria-label="La distance pour une sortie" value={s.outingKm ?? ""} onChange={(e) => set({ outingKm: Number(e.target.value) || null })}>
                   <option value="">à préciser</option>{OUTING_DISTANCES.map((d) => <option key={d} value={d}>jusqu'à {d} km</option>)}</select></div>
+                <div>Je rêve d'aller <select className="acc-word acc-select" style={{ maxWidth: "100%", fieldSizing: "content" } as CSSProperties} aria-label="La région qui vous fait rêver" value={s.dreamPlace ?? ""} onChange={(e) => set({ dreamPlace: cleanDreamPlace(e.target.value) })}>
+                  <option value="">à préciser</option>{DREAM_PLACES.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}</select></div>
               </>}
             </div>
             <button type="button" className="acc-link" onClick={() => set({ country: abroad ? "FR" : "BE", city: "", postalCode: "" })}>{abroad ? "Je vis en France" : "Je vis hors de France"}</button>
             {tried && (!nameOk || !placeOk) && <p role="alert" className="mt-1 text-destructive">{!nameOk && !placeOk ? "Il manque votre prénom et votre commune." : !nameOk ? "Il manque votre prénom." : "Choisissez votre commune dans la liste."}</p>}
-            <p className="acc-rule mt-3 pt-4"><b className="font-semibold">Pourquoi&nbsp;?</b> <span style={{ color: "var(--acc-mut)" }}>Pour vous montrer ce qui se passe à votre portée. Votre prénom, votre commune et vos goûts se voient sur votre fiche. La distance reste entre vous et nous, et votre adresse exacte reste privée.</span></p>
+            <p className="acc-rule mt-3 pt-4"><b className="font-semibold">Pourquoi&nbsp;?</b> <span style={{ color: "var(--acc-mut)" }}>Pour vous montrer ce qui se passe à votre portée. {direct ? "Votre prénom et votre commune se voient sur votre fiche." : "Tout cela se voit sur votre fiche, avec vos goûts et ce qui vous tente. La distance reste entre vous et nous."} Votre adresse exacte reste privée.</span></p>
             <SaveFailed show={failed} />
           </div>
           <aside className="acc-side" aria-hidden="true">
@@ -271,6 +274,8 @@ const Parcours = () => {
               </div>
               {s.interests.length > 0 && <><p className="acc-serif mb-3 mt-5 text-[23px] font-medium leading-snug">Ce que j'aime</p>
                 <div className="acc-chips">{s.interests.slice(0, 6).map((t) => <span key={t} className="acc-chip" aria-pressed="true">{tasteLabel(t)}</span>)}</div></>}
+              {card && <dl className="mt-5 text-[17px]">{[["Ce qui me tente", card.wishes.join(", ").toLowerCase()], ["Je me déplace", card.travel.toLowerCase()], ["Je rêve d'aller", s.dreamPlace ? DREAM_PLACES.find((d) => d.value === s.dreamPlace)!.label : ""]].filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="acc-rule py-2"><dt className="inline" style={{ color: "var(--acc-mut)" }}>{k} : </dt><dd className="inline font-medium">{v}</dd></div>))}</dl>}
             </div>
           </aside>
         </div>
