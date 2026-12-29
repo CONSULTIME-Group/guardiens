@@ -1,8 +1,16 @@
 import PageMeta from "@/components/PageMeta";
 import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
+import LegalVersionNotice from "@/components/legal/LegalVersionNotice";
+import { useSearchParams } from "@/lib/router-compat";
+import { legalVersionHeading, selectLegalPageVersion } from "@/lib/legalPageVersion";
 
 const Privacy = () => {
+  // Lot RGPD6 : la version 10 s'affiche à sa date d'effet, ou avec ?version=10 dès sa publication.
+  const [params] = useSearchParams();
+  const requested = params.get("version");
+  const selection = selectLegalPageVersion("privacy", requested === "10" ? requested : null);
+  const v10 = Number(selection.shown.version) >= 10;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PageMeta
@@ -14,7 +22,12 @@ const Privacy = () => {
 
       <main id="main-content" className="px-6 md:px-12 py-16 max-w-3xl mx-auto">
         <h1 className="font-heading text-3xl md:text-4xl font-bold mb-2">Politique de confidentialité</h1>
-        <p className="text-sm text-muted-foreground mb-8">Version 9, dernière mise à jour : 24 décembre 2026</p>
+        <p className="text-sm text-muted-foreground mb-8">
+          {v10 ? legalVersionHeading("privacy", selection.shown.version) : "Version 9, dernière mise à jour : 24 décembre 2026"}
+        </p>
+        {(selection.upcoming || (v10 && selection.shown !== selection.inForce)) && (
+          <LegalVersionNotice label="règles de confidentialité" path="/confidentialite" selection={selection} />
+        )}
 
         <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
           <p>
@@ -45,7 +58,7 @@ const Privacy = () => {
             <li><strong className="text-foreground">3.4 Communication</strong> : messages internes, candidatures, avis, écussons.</li>
             <li><strong className="text-foreground">3.5 Géolocalisation</strong> : coordonnées approximatives via code postal, adresse précise uniquement après confirmation d'une garde.</li>
             <li><strong className="text-foreground">3.6 Paiement</strong> : aucune donnée bancaire complète conservée, traitement délégué à Stripe Payments Europe Limited (Dublin).</li>
-            <li><strong className="text-foreground">3.7 Technique</strong> : IP, navigateur, système d'exploitation, logs, pages visitées (sous consentement).</li>
+            <li><strong className="text-foreground">3.7 Technique</strong> : IP, navigateur, système d'exploitation, logs, {v10 ? "pages visitées et étapes suivies sur le site (voir l'article 9)" : "pages visitées (sous consentement)"}.</li>
             <li><strong className="text-foreground">3.8 Vérification d'identité (facultative)</strong> : photo d'une pièce d'identité officielle (carte nationale d'identité, passeport, permis de conduire ou titre de séjour) et, à titre facultatif, selfie pris depuis l'application, déposés volontairement par le membre qui souhaite obtenir le badge Identité vérifiée, avec le prénom et le nom inscrits sur la pièce. Finalité : confiance entre membres et prévention des usurpations. Base légale : consentement, retirable à tout moment. Une analyse automatisée, fondée sur l'intelligence artificielle, examine la pièce : nature du document, pays, lisibilité, signes apparents d'authenticité ; les dates, le prénom et le nom lus sur la pièce sont comparés par le code de la Plateforme aux informations données par le membre. Le selfie sert à la relecture par l'équipe. Une pièce claire, valable et au même nom est validée automatiquement ; toute autre pièce est relue par une personne de l'équipe, qui décide : aucun refus n'est automatique. Le seul effet de la décision porte sur le badge : l'inscription et l'usage de la Plateforme restent ouverts à tout membre, avec ou sans badge, y compris après un refus. L'équipe consulte les dossiers et l'historique des décisions dans une interface d'administration dédiée ; elle peut à tout moment revenir sur une décision, demander un nouveau document ou retirer un badge. Toute personne peut demander un réexamen humain en écrivant à <a href="mailto:contact@guardiens.fr" className="text-primary hover:underline">contact@guardiens.fr</a>. La pièce, le selfie, le nom donné à l'envoi et les informations lues sur la pièce sont effacés automatiquement 30 jours après la décision. Le nom reste entre le membre et l'équipe.</li>
             <li><strong className="text-foreground">3.9 Données professionnelles (optionnelles)</strong> : numéro SIRET, raison sociale, spécialité, tarif indicatif, et pièces justificatives (Kbis, diplômes, certificat ACACED, attestation de responsabilité civile professionnelle) déposées par les membres exerçant à titre professionnel. Finalité : affichage du statut professionnel et vérification de son authenticité. Base légale : consentement. Ces pièces font également l'objet d'une analyse automatisée, suivie le cas échéant d'un examen humain.</li>
             <li><strong className="text-foreground">3.10 Échanges avec Alma et aides à la rédaction</strong> : messages écrits ou dictés à Alma, l'assistante de la Plateforme (la voix est transcrite en texte, l'enregistrement est utilisé pour la seule transcription), textes soumis aux aides à la rédaction (annonce, profil) et photos analysées pour en vérifier la qualité. Finalité : répondre au membre et l'aider à utiliser la Plateforme. Base légale : exécution du contrat. Ces contenus sont traités par des modèles d'intelligence artificielle fournis par les sous-traitants décrits à l'article 6.</li>
@@ -56,7 +69,7 @@ const Privacy = () => {
 
           <h2 id="visibilite" className="font-heading text-xl font-bold text-foreground pt-4">3 bis. Ce qui est visible publiquement</h2>
           <p>
-            Sur Guardiens, votre profil sert à vous faire connaître de vos voisins. Certaines informations sont donc visibles par tous, y compris les visiteurs non inscrits et les moteurs de recherche, tant que votre réglage de visibilité le permet :
+            Sur Guardiens, votre profil sert à vous faire connaître des gens du coin. Certaines informations sont donc visibles par tous, y compris les visiteurs non inscrits et les moteurs de recherche, tant que votre réglage de visibilité le permet :
           </p>
           <ul className="list-disc pl-6 space-y-1">
             <li><strong className="text-foreground">Votre profil</strong> : votre prénom, votre photo de profil si vous en avez ajouté une, votre ville, votre présentation, vos avis et vos badges.</li>
@@ -69,6 +82,12 @@ const Privacy = () => {
             <strong className="text-foreground">Vous gardez la main</strong> : la photo est facultative, vous pouvez modifier ou retirer à tout moment vos informations, et le réglage « Visibilité de mon profil » de vos <a href="/settings?section=privacy" className="text-primary hover:underline">paramètres</a> réserve votre profil aux membres connectés, ce qui le retire des moteurs de recherche. Le retrait des résultats de recherche peut prendre quelques semaines, selon les moteurs. Vous pouvez aussi supprimer votre compte. Pour exercer vos droits d'accès, de rectification, d'opposition ou d'effacement : <a href="mailto:contact@guardiens.fr" className="text-primary hover:underline">contact@guardiens.fr</a>.
           </p>
 
+          {v10 && (
+          <p>
+            <strong className="text-foreground">Mise en avant</strong> : si vous avez accepté la version 11 de nos conditions, nous pouvons montrer un extrait de vos avis, vos annonces, votre prénom, votre commune et le nom de vos animaux sur notre accueil, dans nos emails et sur nos réseaux, pour faire connaître Guardiens. Une photo de vous, une publicité ou un article de presse demandent toujours votre accord à part. Vous pouvez vous opposer à toute mise en avant, sans motif, avec le réglage « Mise en avant de mes contenus » de vos <a href="/settings?section=privacy" className="text-primary hover:underline">paramètres</a>.
+          </p>
+          )}
+
           <h2 className="font-heading text-xl font-bold text-foreground pt-4">4. Finalités et bases légales (art. 6 RGPD)</h2>
           <ul className="list-disc pl-6 space-y-1">
             <li>Création et gestion du compte : exécution du contrat (art. 6.1.b)</li>
@@ -76,9 +95,20 @@ const Privacy = () => {
             <li>Messagerie interne : exécution du contrat</li>
             <li>Notifications transactionnelles : exécution du contrat</li>
             <li>Notifications marketing : consentement (art. 6.1.a)</li>
-            <li>Mesure d'audience et mesure des publicités : consentement</li>
+            {v10 ? (
+              <>
+                <li>Mesure d'audience par Google Analytics et mesure des publicités : consentement</li>
+                <li>Mesure interne du site et mesure d'audience par Matomo : intérêt légitime (comprendre ce qui bloque et améliorer le service). Vous pouvez vous y opposer à tout moment, sans motif, sur la page <a href="/cookies#mesure-interne-titre" className="text-primary hover:underline">cookies</a>.</li>
+              </>
+            ) : (
+              <li>Mesure d'audience et mesure des publicités : consentement</li>
+            )}
             <li>Modération et lutte contre la fraude : intérêt légitime (art. 6.1.f)</li>
             <li>Assistance par Alma, aides à la rédaction, analyse de la qualité des photos : exécution du contrat</li>
+            {v10 && <>
+            <li>Mise en avant de contenus déjà publics (avis, annonces) : intérêt légitime (art. 6.1.f), faire connaître la Plateforme par des expériences réelles, avec un droit d'opposition sans motif</li>
+            <li>Photo reconnaissable, publicité nominative, presse, témoignage : consentement (art. 6.1.a)</li>
+            </>}
             <li>Amélioration du service, statistiques anonymisées : intérêt légitime</li>
             <li>Mesure du canal d'arrivée à l'inscription : intérêt légitime. Nous enregistrons le canal par lequel vous êtes arrivé (par exemple un moteur de recherche ou une publicité) pour mesurer nos actions, sans identifiant publicitaire.</li>
             <li>Réponse à « Comment avez-vous connu Guardiens ? » : consentement. Cette question est facultative. Votre réponse sert à savoir où parler de Guardiens et reste réservée à l'équipe.</li>
@@ -99,6 +129,7 @@ const Privacy = () => {
             <li>Logs de connexion : 12 mois (art. L. 34-1 CPCE)</li>
             <li>Facturation : 10 ans (art. L. 123-22 C. com.)</li>
             <li>Cookies de mesure d'audience et de mesure des publicités : 13 mois maximum</li>
+            {v10 && <li>Mesure interne et données de visite Matomo : 13 mois, puis suppression automatique. À la suppression de votre compte, le lien entre la mesure interne et vous est coupé.</li>}
           </ul>
 
           <h2 className="font-heading text-xl font-bold text-foreground pt-4">6. Sous-traitants et destinataires</h2>
@@ -110,6 +141,7 @@ const Privacy = () => {
             <li><strong className="text-foreground">Resend Inc.</strong> : envoi d'emails transactionnels. États-Unis. SCC UE + EU-US Data Privacy Framework.</li>
             <li><strong className="text-foreground">Prerender LLC</strong> : pré-rendu SEO. États-Unis. SCC UE + EU-US Data Privacy Framework.</li>
             <li><strong className="text-foreground">Google LLC</strong> (via Google Ireland Ltd.) : mesure d'audience Google Analytics 4 et mesure des publicités Google Ads (compter les inscriptions issues d'une publicité), uniquement sous consentement. Union européenne (Dublin), transferts US encadrés SCC UE + EU-US Data Privacy Framework.</li>
+            {v10 && <li><strong className="text-foreground">InnoCraft Ltd (Matomo Cloud)</strong> : mesure d'audience sans cookie. Données et sauvegardes hébergées dans l'Union européenne (Francfort et Dublin). Société établie en Nouvelle-Zélande, pays reconnu par la Commission européenne comme offrant un niveau de protection adéquat.</li>}
             <li><strong className="text-foreground">Lovable Labs (passerelle d'intelligence artificielle)</strong> : acheminement des requêtes d'intelligence artificielle (vérification d'identité, analyse de photos, aides à la rédaction, Alma, transcription de la voix) vers les fournisseurs de modèles ci-dessous. Clauses contractuelles types (SCC) Module 2.</li>
             <li><strong className="text-foreground">Google LLC (modèles Gemini)</strong> : analyse automatisée des pièces d'identité et des photos, réponses d'Alma, aides à la rédaction. États-Unis, transferts encadrés par l'EU-US Data Privacy Framework ou les SCC.</li>
             <li><strong className="text-foreground">OpenAI (modèles de transcription)</strong> : transcription en texte des messages vocaux adressés à Alma. États-Unis, transferts encadrés par l'EU-US Data Privacy Framework ou les SCC.</li>
@@ -143,6 +175,20 @@ const Privacy = () => {
           <p>
             <strong className="text-foreground">Cookies de mesure des publicités</strong> (avec consentement) : Google Ads mesure les inscriptions confirmées avec un espace Propriétaire, pour évaluer les publicités et orienter leur diffusion vers cet objectif. Le signal d'inscription ne contient ni nom, ni email, ni identifiant de compte ; Google peut recevoir l'adresse de la page, des informations techniques de connexion et ses identifiants publicitaires. Aucun cookie de retargeting, aucune personnalisation publicitaire. Vous pouvez retirer votre accord via « Gérer mes cookies » dans le pied de page. Les règles de Google pour cette mesure sont décrites sur <a href="https://business.safety.google/privacy/" className="text-primary hover:underline" target="_blank" rel="noreferrer">business.safety.google/privacy</a>. Détail complet sur la page <a href="/cookies" className="text-primary hover:underline">/cookies</a>.
           </p>
+
+          {v10 && (
+            <>
+              <p>
+                <strong className="text-foreground">Mesure interne</strong> (sans cookie) : Guardiens enregistre dans sa propre base les pages vues, les étapes suivies (inscription, publication, candidature), le type d'appareil et le site de provenance. Quand vous êtes connecté, ces informations sont rattachées à votre compte. Elles servent à repérer les blocages, à améliorer le site et à aider un membre qui le demande. Elles sont réservées à l'équipe.
+              </p>
+              <p>
+                <strong className="text-foreground">Matomo</strong> (sans cookie) : à chaque page, Matomo reçoit le chemin de la page sans ses paramètres, le domaine du site de provenance et les informations techniques de connexion. Votre adresse IP est tronquée avant d'être enregistrée. Matomo ne reçoit ni votre nom, ni votre email, ni l'identifiant de votre compte.
+              </p>
+              <p>
+                <strong className="text-foreground">Vous opposer</strong> : un interrupteur sur la page <a href="/cookies#mesure-interne-titre" className="text-primary hover:underline">cookies</a> arrête ces deux mesures sur votre navigateur.
+              </p>
+            </>
+          )}
 
           <h2 className="font-heading text-xl font-bold text-foreground pt-4">10. Sécurité</h2>
           <p>

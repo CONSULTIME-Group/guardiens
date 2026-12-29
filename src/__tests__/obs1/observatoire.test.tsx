@@ -22,7 +22,7 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn(), trackCtaClick: vi.fn() }));
 import Observatoire from "@/pages/Observatoire";
 import {
-  absenceCost, DEPARTMENTS, DURATION_ROWS, GUARDIENS, LANDMARKS, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE,
+  absenceCost, DEPARTMENTS, DISTANCE_ROWS, MONTHS, DURATION_ROWS, GUARDIENS, LANDMARKS, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE,
   observatoireCsv, observatoireJsonLd, observatoireRows, QUESTIONS, STUDIES,
 } from "@/lib/observatoire";
 
@@ -97,6 +97,17 @@ describe("OBS1 · la page", () => {
 });
 
 describe("OBS1 · les chiffres", () => {
+  it("distances et saison : les parts font cent, juillet et août un tiers des nuits", () => {
+    const { total, under30, to100, to300, over300 } = GUARDIENS.distances;
+    expect(under30 + to100 + to300 + over300).toBe(total);
+    expect(DISTANCE_ROWS.reduce((n, r) => n + r.value, 0)).toBe(100);
+    const nights = MONTHS.map((m) => m[2]);
+    expect(MONTHS).toHaveLength(12);
+    expect((nights[6] + nights[7]) / nights.reduce((a, b) => a + b, 0)).toBeCloseTo(1 / 3, 2);
+    expect(MONTHS[7][2] / MONTHS[7][1]).toBeCloseTo(7.8, 1);
+    expect(MONTHS[10][2] / MONTHS[10][1]).toBeCloseTo(3.9, 1);
+  });
+
   it("ne cite que des études de 2022 ou plus récentes", () => {
     for (const s of Object.values(STUDIES).flat()) {
       expect(Number(s.authors.match(/\b(19|20)\d{2}\b/)?.[0]), s.authors).toBeGreaterThanOrEqual(2022);

@@ -57,6 +57,20 @@ export const SOURCES = {
     label: "Ministère de l'Intérieur, 2025, cité par ICI Mayenne",
     url: "https://www.ici.fr/emissions/l-info-d-ici-ici-mayenne/pendant-les-fetes-les-gendarmes-de-la-mayenne-surveillent-les-domiciles-inscrits-a-l-operation-tranquillite-vacances-2515335",
   },
+  saison: { label: "Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus", url: "https://www.insee.fr/fr/statistiques/6436866" },
+  villes: {
+    label: "Rover, tarifs publiés en novembre 2026",
+    url: "https://www.rover.com/fr/blog/garde-a-domicile-le-guide-des-tarifs-pour-les-chiens/",
+  },
+  foyers: { label: "Facco-Odoxa, baromètre 2025-2026", url: "https://www.facco.fr/qui-possede-un-chien-ou-un-chat-en-france/" },
+  retraites: {
+    label: "Facco-Odoxa, mai 2024 à février 2025, retraités sans chien ou sans chat",
+    url: "https://www.depecheveterinaire.com/toujours-plus-de-chats-et-moins-de-chiens_679750843B6CA96A.html",
+  },
+  inoccupation: {
+    label: "France Assureurs, fiche du 16 juillet 2025",
+    url: "https://www.franceassureurs.fr/lassurance-protege-finance-et-emploie/lassurance-protege/lassurance-en-pratique-pour-les-particuliers/sejour-etranger-assurances-et-assistance/",
+  },
 } satisfies Record<string, ObsSource>;
 
 /** Données Guardiens relevées à la date de l'édition, comptes de l'équipe exclus. */
@@ -66,6 +80,10 @@ export const GUARDIENS = {
     dogs: { total: 73, allDay: 12, six: 26, two: 28, never: 7 },
   },
   homes: { total: 191, several: 105, dogAndCat: 49 },
+  /** Animaux dont l'âge est renseigné. */
+  seniors: { cats: { old: 47, total: 166 }, dogs: { old: 38, total: 160 } },
+  /** Distance à vol d'oiseau entre le gardien et la garde, candidatures positionnées. */
+  distances: { total: 278, medianKm: 167, under30: 50, to100: 56, to300: 89, over300: 83 },
   /** Comptes créés du 13/05 au 28/12/2026, hors équipe, sur 32,9 semaines. */
   signups: { total: 1690, perWeek: 51 },
   sits: {
@@ -75,6 +93,8 @@ export const GUARDIENS = {
     firstApplicationHours: 22,
     /** Annonces parues plus de 60 jours avant le départ. */
     early: 27,
+    /** Départs un vendredi, un samedi ou un dimanche. */
+    weekend: 62,
     /** Animaux à garder, sur les annonces dont le logement a au moins un animal décrit. */
     animals: { total: 107, dogs: 36, cats: 35, both: 34, several: 68 },
     durations: [
@@ -89,6 +109,20 @@ export const GUARDIENS = {
 
 /** Médianes de tarifs publics (SOURCES.prix) : par nuit en pension, par visite à domicile. */
 export const PRICES = { dogNight: 22, catNight: 15, visit: 17, visitsPerDay: 2 } as const;
+
+/** Garde d'un chien chez son propriétaire, prix d'une nuit (SOURCES.villes). */
+export const CITY_PRICES: [string, number][] = [
+  ["Paris, Nice", 25],
+  ["Strasbourg", 23],
+  ["Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Montpellier, Rennes", 20],
+];
+
+/** Voyages personnels en 2025 : mois de retour, millions de voyages, millions de nuits (SOURCES.saison). */
+export const MONTHS: [string, number, number][] = [
+  ["Janvier", 12.7, 57.3], ["Février", 12.8, 52.3], ["Mars", 13.3, 54.4], ["Avril", 18.1, 82.4],
+  ["Mai", 18.0, 77.8], ["Juin", 18.2, 78.9], ["Juillet", 20.7, 127.3], ["Août", 27.1, 212.3],
+  ["Septembre", 16.1, 92.9], ["Octobre", 15.1, 69.1], ["Novembre", 11.9, 47.0], ["Décembre", 17.3, 68.8],
+];
 
 export const WHO_KEEPS: [string, number][] = [
   ["Famille", 74],
@@ -151,6 +185,8 @@ export interface Landmark { group: LandmarkGroup; topic: string; value: string; 
  */
 export const LANDMARKS: Landmark[] = [
   { group: "Les animaux", topic: "Animaux en France", value: "16,6 millions de chats, 9,6 millions de chiens", source: SOURCES.facco },
+  { group: "Les animaux", topic: "Avoir un chien", value: "36 % des ruraux, 22 % dans l'agglomération parisienne, 13 % des personnes seules", source: SOURCES.foyers },
+  { group: "Les animaux", topic: "Renoncer à un animal à cause des départs", value: "46 % des retraités sans chien, 39 % des retraités sans chat", source: SOURCES.retraites },
   { group: "Les animaux", topic: "Partir en vacances sans son animal", value: "72 % des maîtres de chats, 36 % des maîtres de chiens", source: SOURCES.ifop },
   { group: "Les animaux", topic: "Choisir sa destination selon son animal", value: "63 % des maîtres de chiens, 34 % des maîtres de chats", source: SOURCES.ifop },
   { group: "Les animaux", topic: "Animaux déclarés perdus", value: "90 081, soit près de 250 par jour", source: SOURCES.icad },
@@ -163,6 +199,7 @@ export const LANDMARKS: Landmark[] = [
   { group: "La maison vide", topic: "Risque le plus redouté", value: "Cambriolage 42 %, incendie 12 %, dégât des eaux 8 %", source: SOURCES.ima },
   { group: "La maison vide", topic: "Opération tranquillité vacances", value: "213 789 demandes", source: SOURCES.otv },
   { group: "La maison vide", topic: "Cambriolages de logements", value: "211 600, soit 5,6 pour 1 000 logements", source: SOURCES.ssmsi },
+  { group: "La maison vide", topic: "Garantie vol suspendue si la maison reste vide", value: "Après 60 ou 90 jours dans la plupart des contrats", source: SOURCES.inoccupation },
   { group: "La maison vide", topic: "Dégâts des eaux", value: "1 263 € en moyenne par sinistre", source: SOURCES.assureurs },
 ];
 
@@ -217,6 +254,10 @@ export const QUESTIONS = {
     q: "Combien coûte une garde pendant mon absence ?",
     a: `En pension, comptez ${PRICES.dogNight} € la nuit pour un chien et ${PRICES.catNight} € pour un chat. Une visite à domicile coûte ${PRICES.visit} €. En garde de maison, le gardien est hébergé chez vous et Guardiens est gratuit : restent la nourriture et les soins de vos animaux.`,
   },
+  season: {
+    q: "Quand les Français s'absentent-ils le plus ?",
+    a: "En juillet et en août : ces deux mois réunissent un tiers des nuits d'absence de l'année. En août, un voyage dure près de huit nuits, contre quatre en novembre.",
+  },
   course: {
     q: "Comment se passe une garde en France ?",
     a: `Les propriétaires publient leur annonce ${GUARDIENS.sits.daysBefore} jours avant le départ, et la moitié des gardes durent ${GUARDIENS.sits.medianNights} nuits ou plus. Près d'une annonce sur quatre paraît plus de deux mois avant.`,
@@ -239,10 +280,18 @@ export const ANIMAL_ROWS = [
   { label: "Chien et chat", value: percent(animals.both, animals.total) },
 ];
 
+const { distances } = GUARDIENS;
+export const DISTANCE_ROWS = [
+  { label: "Moins de 30 km", value: percent(distances.under30, distances.total) },
+  { label: "30 à 100 km", value: percent(distances.to100, distances.total) },
+  { label: "100 à 300 km", value: percent(distances.to300, distances.total) },
+  { label: "Plus de 300 km", value: percent(distances.over300, distances.total) },
+];
+
 /** Tableau à télécharger : thème, indicateur, valeur, source, adresse. */
 export function observatoireRows(): string[][] {
   const g = (n: string) => `Données Guardiens au ${EDITION_LABEL}, ${n}`;
-  const { homes, signups, sits } = GUARDIENS;
+  const { homes, seniors, signups, sits } = GUARDIENS;
   const src = (s: ObsSource) => [s.label, s.url ?? ""];
   return [
     ["Thème", "Indicateur", "Valeur", "Source", "Adresse"],
@@ -265,6 +314,13 @@ export function observatoireRows(): string[][] {
     ["Gardes", "Publiées plus de deux mois avant le départ", `${percent(sits.early, sits.total)} %`, g(`${sits.total} annonces`), OBS_URL],
     ...ANIMAL_ROWS.map((r) => ["Animaux à garder", r.label, `${r.value} %`, g(`${animals.total} annonces avec animaux`), OBS_URL]),
     ["Animaux à garder", "Au moins deux animaux", `${percent(animals.several, animals.total)} %`, g(`${animals.total} annonces avec animaux`), OBS_URL],
+    ["Gardes", "Départ un vendredi, un samedi ou un dimanche", `${percent(sits.weekend, sits.total)} %`, g(`${sits.total} annonces`), OBS_URL],
+    ...DISTANCE_ROWS.map((r) => ["Distance entre le gardien et la garde", r.label, `${r.value} %`, g(`${distances.total} candidatures`), OBS_URL]),
+    ["Distance entre le gardien et la garde", "Médiane", `${distances.medianKm} km`, g(`${distances.total} candidatures`), OBS_URL],
+    ["Foyers", "Chats de 10 ans ou plus", `${percent(seniors.cats.old, seniors.cats.total)} %`, g(`${seniors.cats.total} chats`), OBS_URL],
+    ["Foyers", "Chiens de 10 ans ou plus", `${percent(seniors.dogs.old, seniors.dogs.total)} %`, g(`${seniors.dogs.total} chiens`), OBS_URL],
+    ...CITY_PRICES.map(([city, price]) => ["Prix d'une nuit, chien gardé chez son propriétaire", city, `${price} €`, ...src(SOURCES.villes)]),
+    ...MONTHS.map(([month, , nights]) => ["Nuits d'absence par mois, 2025", month, `${nights.toLocaleString("fr-FR")} millions`, ...src(SOURCES.saison)]),
     ["Communauté", "Nouveaux inscrits par semaine, en moyenne depuis l'ouverture", String(signups.perWeek), g("site ouvert le 13 mai 2026"), OBS_URL],
     ...DURATION_ROWS.map((r) => ["Durée des gardes", r.label, `${r.value} %`, g(`${sits.total} annonces`), OBS_URL]),
     ...LANDMARKS.map((l) => [`Repères nationaux, ${l.group.toLowerCase()}`, l.topic, l.value, ...src(l.source)]),
@@ -294,7 +350,7 @@ export function observatoireJsonLd() {
       spatialCoverage: "France",
       creator: { "@type": "Organization", name: "Guardiens", url: "https://guardiens.fr" },
       publisher,
-      variableMeasured: ["Mode de garde envisagé", "Temps seul au maximum", "Prix d'une garde", "Durée des gardes", "Délai de publication avant le départ"],
+      variableMeasured: ["Mode de garde envisagé", "Temps seul au maximum", "Prix d'une garde", "Durée des gardes", "Délai de publication avant le départ", "Distance entre le gardien et la garde", "Nuits d'absence par mois"],
       distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `https://guardiens.fr${OBS_CSV}` }],
     },
     {

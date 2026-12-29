@@ -161,7 +161,7 @@ describe("robots et laboratoire exclus", () => {
 
   it("trackEvent, trackEventBeacon et trackEventWithUserId sortent pour un robot ou le laboratoire", () => {
     const src = readFileSync("src/lib/analytics.ts", "utf8");
-    expect(src.match(/isLabOrBotTraffic\(\)/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(src.match(/isMeasureBlocked\(\)/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
   it("les jalons sont posés par la recherche, la première photo et les fiches", () => {

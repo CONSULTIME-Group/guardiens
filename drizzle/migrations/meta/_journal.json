@@ -1359,6 +1359,20 @@
       "when": 1798470484800,
       "tag": "0193_duree1_facultative",
       "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1798538328243,
+      "tag": "0194_cgu11_mise_en_avant",
+      "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1798538386613,
+      "tag": "0195_rgpd6_mesure",
+      "breakpoints": true
     }
   ]
 }

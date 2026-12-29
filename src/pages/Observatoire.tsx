@@ -23,7 +23,7 @@ import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 import { trackCtaClick } from "@/lib/analytics";
 import { deptSlug } from "@/lib/deptLookup";
 import {
-  absenceCost, ALONE_ROWS, ANIMAL_ROWS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
+  absenceCost, ALONE_ROWS, ANIMAL_ROWS, CITY_PRICES, DISTANCE_ROWS, MONTHS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
   OBS_CITATION, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE, observatoireJsonLd, pct, percent, QUESTIONS, SOURCES, STUDIES,
   WHO_KEEPS, type ObsSource, type Study,
 } from "@/lib/observatoire";
@@ -76,6 +76,30 @@ const Bars = ({ rows, wide = false }: { rows: { label: string; value: number }[]
         </div>
       ))}
     </dl>
+  );
+};
+
+/** Douze colonnes ; la même série est lue par les lecteurs d'écran dans un tableau. */
+const MonthChart = () => {
+  const max = Math.max(...MONTHS.map(([, , nights]) => nights));
+  return (
+    <>
+      <div aria-hidden="true" className="mt-6 grid h-[230px] grid-cols-12 items-end gap-1 md:gap-3">
+        {MONTHS.map(([month, , nights]) => (
+          <div key={month} className="flex h-full flex-col items-center justify-end">
+            <span className="text-[13px] font-semibold md:text-base">{Math.round(nights)}</span>
+            <span className={`mt-1 w-full rounded-t ${nights > 100 ? "bg-primary" : "bg-primary/40"}`} style={{ height: `${(nights / max) * 170}px` }} />
+            <span className="mt-1.5 text-[13px] text-muted-foreground md:hidden">{month[0]}</span>
+            <span className="mt-1.5 hidden text-[13px] text-muted-foreground md:block">{month}</span>
+          </div>
+        ))}
+      </div>
+      <table className="sr-only">
+        <caption>Nuits d'absence par mois en 2025, en millions</caption>
+        <thead><tr><th scope="col">Mois</th><th scope="col">Nuits, en millions</th></tr></thead>
+        <tbody>{MONTHS.map(([month, , nights]) => <tr key={month}><th scope="row">{month}</th><td>{nights.toLocaleString("fr-FR")}</td></tr>)}</tbody>
+      </table>
+    </>
   );
 };
 
@@ -271,8 +295,9 @@ const Observatoire = () => {
               <div className="mt-4 space-y-5">
                 <Figure value={pct(percent(homes.several, homes.total))}>des foyers ont au moins deux animaux à faire garder ensemble.</Figure>
                 <Figure value={pct(percent(homes.dogAndCat, homes.total))}>font vivre chien et chat sous le même toit.</Figure>
+                <Figure value={pct(percent(GUARDIENS.seniors.cats.old, GUARDIENS.seniors.cats.total))}>des chats et {pct(percent(GUARDIENS.seniors.dogs.old, GUARDIENS.seniors.dogs.total))} des chiens ont dix ans ou plus.</Figure>
               </div>
-              <p className={`mt-4 ${NOTE}`}>Données Guardiens au {EDITION_LABEL} : {homes.total} foyers ayant décrit leurs animaux.</p>
+              <p className={`mt-4 ${NOTE}`}>Données Guardiens au {EDITION_LABEL} : {homes.total} foyers ayant décrit leurs animaux. Âge connu pour {GUARDIENS.seniors.cats.total} chats et {GUARDIENS.seniors.dogs.total} chiens.</p>
               <div className="mt-4">{publish}</div>
             </div>
             <Science studies={STUDIES.boarding}>
@@ -319,6 +344,28 @@ const Observatoire = () => {
             Tarifs médians : 687 pensions pour les chiens, 97 pour les chats, 409 établissements pour les visites. Une nuit pour un chien va de
             18,50{"\u00a0"}€ en Bourgogne-Franche-Comté à 30{"\u00a0"}€ en Île-de-France. Source : <SourceName source={SOURCES.prix} />.
           </p>
+          <h3 className={`mt-10 ${H3}`}>Un gardien payé qui dort chez vous, ville par ville</h3>
+          <table className="mt-1.5 w-full max-w-[820px] border-collapse text-left">
+            <caption className="sr-only">Prix d'une nuit pour un chien gardé chez son propriétaire</caption>
+            <thead className="sr-only"><tr><th scope="col">Ville</th><th scope="col">Prix par nuit</th></tr></thead>
+            <tbody>
+              {CITY_PRICES.map(([city, price]) => (
+                <tr key={city} className="border-b border-border">
+                  <th scope="row" className="py-3 pr-4 font-normal">{city}</th>
+                  <td className="whitespace-nowrap py-3 text-right font-semibold">{euros(price)} la nuit</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={`mt-3 ${NOTE}`}>Pour un chien. Source : <SourceName source={SOURCES.villes} />.</p>
+        </section>
+
+        <section className={SECTION} data-testid="obs-saison">
+          <h2 className={H2}>{nb(QUESTIONS.season.q)}</h2>
+          <p className={LEAD}>{nb(QUESTIONS.season.a)}</p>
+          <h3 className={`mt-9 ${H3}`}>Les nuits d'absence, mois par mois, en millions</h3>
+          <MonthChart />
+          <p className={`mt-4 ${NOTE}`}><SourceName source={SOURCES.saison} />.</p>
         </section>
 
         <div id="ou" className="scroll-mt-20" />
@@ -357,6 +404,7 @@ const Observatoire = () => {
               <Figure value={`${data.daysBefore} jours`}>avant le départ : c'est le moment où les propriétaires publient leur annonce.</Figure>
               <Figure value={`${data.firstApplicationHours} heures`}>pour recevoir la première candidature, en délai médian.</Figure>
               <Figure value={String(GUARDIENS.signups.perWeek)}>nouveaux inscrits par semaine, en moyenne depuis l'ouverture du site.</Figure>
+              <Figure value={pct(percent(data.weekend, data.total))}>des gardes commencent un vendredi, un samedi ou un dimanche.</Figure>
             </div>
             <div>
               <h3 className={H3}>Combien de temps dure une garde</h3>
@@ -365,8 +413,17 @@ const Observatoire = () => {
               <Bars rows={ANIMAL_ROWS} wide />
             </div>
           </div>
+          <div className={`mt-10 ${TWO}`}>
+            <div>
+              <h3 className={H3}>D'où viennent les gardiens</h3>
+              <p className="mt-3">
+                Certains gardent tout près de chez eux, d'autres traversent la France pour découvrir une région. Une candidature sur deux vient de plus de {GUARDIENS.distances.medianKm} km.
+              </p>
+            </div>
+            <Bars rows={DISTANCE_ROWS} wide />
+          </div>
           <p className={`mt-6 ${NOTE}`}>
-            Guardiens est un site récent, ouvert le 13 mai 2026. Données relevées jusqu'au {EDITION_LABEL}, durées et délais médians. Le délai
+            Guardiens est un site récent, ouvert le 13 mai 2026. Données relevées jusqu'au {EDITION_LABEL}, durées et délais médians, distances à vol d'oiseau. Le délai
             de la première candidature porte sur les annonces qui en ont reçu une. Ces chiffres se précisent à chaque édition.
           </p>
         </section>
