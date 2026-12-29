@@ -25,7 +25,7 @@ import { trackEvent } from "@/lib/analytics";
 import { cityAt } from "@/lib/cityGrammar";
 import { interpolatePlaceholders } from "@/lib/contentPlaceholders";
 import { departmentIn, departmentOf, rewriteDepartmentMention } from "@/lib/departmentGrammar";
-import { departmentOwnerIntro, departmentSittersLine, departmentWayTexts, isTemplateDepartmentTitle, splitTerritoryIntro, templateMainCity } from "@/lib/departmentOwnerPage";
+import { departmentOwnerIntro, departmentSittersLine, departmentWayTexts, isOverseasCode, isTemplateDepartmentTitle, splitTerritoryIntro, templateMainCity } from "@/lib/departmentOwnerPage";
 import { deptCodeFromName } from "@/lib/deptLookup";
 import { countLabel } from "@/lib/pluralizeFr";
 import DepartmentSitterLinks, { useDepartmentPublicSitters } from "@/components/seo/DepartmentSitterLinks";
@@ -313,8 +313,8 @@ const DepartmentPage = () => {
             />
           </div>
         </div>
-        {/* Village de Provence : absent des pages au texte propre (Polynésie, Nouvelle-Calédonie). */}
-        {isTemplate && (
+        {/* Village de Provence : métropole seulement (lots DEP3 et DEP4). */}
+        {isTemplate && !isOverseasCode(deptCode) && (
           <img src={village1600} srcSet={`${village800} 800w, ${village1600} 1600w`} sizes="(max-width: 1024px) 100vw, 992px" alt="" width={1600} height={427} loading="lazy" decoding="async" className="mt-8 block h-auto w-full" />
         )}
       </section>
