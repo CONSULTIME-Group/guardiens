@@ -26,6 +26,12 @@ describe("GEN1, page ville", () => {
     expect(t.content.length).toBeGreaterThan(1000);
     expect(JSON.stringify(t)).not.toMatch(/[–—]|voisin|cambriol|pension|stress/i);
   });
+  it("mesure de mairie à mairie dans une commune étendue (lot GEN2)", () => {
+    const HS: [string, string] = ["74", "Haute-Savoie"];
+    const chamonix = { ...c("Chamonix-Mont-Blanc", "74056", HS, 6.9291, 45.9296), mairie: { coordinates: [6.8693, 45.9237] as [number, number] } };
+    const houches = { ...c("Les Houches", "74143", HS, 6.7991, 45.8919), mairie: { coordinates: [6.7985, 45.89] as [number, number] } };
+    expect(nearCommunes(chamonix, [chamonix, houches], [])[0].km).toBe(7);
+  });
   it("accorde la ville et se passe de l'Insee quand il ne répond pas", () => {
     const t = cityPageText({ commune: list[5], housing: null, near: [] });
     expect(t.meta_description).toMatch(/^Home sitting au Vésinet :/);
