@@ -1088,6 +1088,8 @@ export const CURATED_SLUGS = [
   "pau", "quimper", "valence", "colmar", "thonon-les-bains",
   // Lot GFMT2 (12/12/2026), groupe à part.
   "paris", "nantes", "chambery",
+  // Lot GVIL1 (30/12/2026), grandes villes.
+  "marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers",
 ] as const;
 
 const KEPT_TAGS = [

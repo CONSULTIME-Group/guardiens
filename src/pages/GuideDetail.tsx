@@ -26,6 +26,11 @@ import { visibleGuidePlaces, directionsUrl, googlePlaceUrl } from "@/lib/guidePl
 import { nearestGuides, guidePlaceName, guideFacts, type MeshGuide } from "@/lib/guideMesh";
 import HouseSittingGuideInsert from "@/components/city/HouseSittingGuideInsert";
 import GuideOwnerBlock from "@/components/guides/GuideOwnerBlock";
+import GuideParks from "@/components/guides/GuideParks";
+import GuideSeason from "@/components/guides/GuideSeason";
+import { CITY_FACTS } from "@/data/cityGuideFacts";
+import { parisTodayIso } from "@/lib/sitSearchRules";
+import { calendarDate } from "@/lib/calendarDate";
 
 // Carte chargée uniquement quand l'utilisateur s'en approche (lazy + IntersectionObserver)
 // pour préserver le LCP et limiter le poids JS initial.
@@ -148,6 +153,8 @@ const GuideDetail = () => {
 
   // Guides refondus (liste fermée, src/data/guideOverrides.ts) : textes sourcés.
   const override = rawGuide ? GUIDE_OVERRIDES[rawGuide.slug] : undefined;
+  // Lot GVIL1 : parcs, saison et questions de la ville, sur sources officielles.
+  const facts = rawGuide ? CITY_FACTS[rawGuide.slug] : undefined;
   const guide = useMemo(
     () =>
       rawGuide && override
@@ -180,7 +187,10 @@ const GuideDetail = () => {
   // des guides refondus. Guide refondu : conseils corrigés sur sa sélection.
   const places = useMemo(() => {
     const curated = override ? new Set(Object.keys(override.places)) : null;
-    return visibleGuidePlaces(rawPlaces, rawGuide, curated).map((p) => {
+    return visibleGuidePlaces(rawPlaces, rawGuide, curated)
+      // La liste officielle fait foi : un parc OpenStreetMap dont la règle est inconnue ou contraire ne s'affiche plus.
+      .filter((p) => !(facts && p.category === "general_park" && !override?.places[p.id]))
+      .map((p) => {
       const o = override?.places[p.id];
       if (!o) return p;
       const commercial = COMMERCIAL_CATEGORIES.has(p.category);
@@ -193,7 +203,7 @@ const GuideDetail = () => {
         leash_required: commercial ? null : o.leash_required ?? null,
       };
     });
-  }, [rawPlaces, rawGuide, override]);
+  }, [rawPlaces, rawGuide, override, facts]);
 
   // Le contenu principal (entête, intro, liste des lieux) doit être dans le DOM
   // avant que Prerender ne fige la page. La carte Leaflet ne bloque pas.
@@ -311,7 +321,7 @@ const GuideDetail = () => {
       "@type": "WebPage",
       url: `https://guardiens.fr/guides/${guide.slug}`,
       name: `Guide local de ${guidePlaceName(guide)}`,
-      ...(guide.places_sourced_at ? { dateModified: guide.places_sourced_at } : {}),
+      ...(facts || guide.places_sourced_at ? { dateModified: facts?.readAt ?? guide.places_sourced_at } : {}),
       ...(guide.latitude != null && guide.longitude != null
         ? {
             about: {
@@ -326,7 +336,7 @@ const GuideDetail = () => {
     };
   // Dependances en acces optionnel : guide vaut undefined pendant le chargement,
   // dereferencer guide.city ici ferait tomber le composant avant le garde NotFound.
-  }, [places, guide]);
+  }, [places, guide, facts]);
 
   // Bloc « L'essentiel » : chaque entree n'existe que si ses donnees existent.
   // Cette liste unique alimente a la fois l'affichage et le JSON-LD FAQPage,
@@ -335,6 +345,8 @@ const GuideDetail = () => {
     if (!guide) return [];
     const entries: { question: string; answer: string; source?: string }[] = [];
     const city = guide.city;
+
+    for (const f of facts?.faq ?? []) entries.push({ question: f.q, answer: f.a });
 
     if (guide.leash_rule) {
       entries.push({
@@ -385,7 +397,7 @@ const GuideDetail = () => {
     }
 
     return entries;
-  }, [guide, places, t]);
+  }, [guide, places, t, facts]);
 
   const faqSchema = useMemo(() => {
     if (essentials.length === 0) return null;
@@ -439,6 +451,8 @@ const GuideDetail = () => {
     ? new Date(guide.places_sourced_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })
     : null;
 
+  const factsLabel = facts ? calendarDate(facts.readAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
+
   return (
     <>
       <PageMeta
@@ -477,7 +491,7 @@ const GuideDetail = () => {
                 </dl>
               )}
               <p className="text-[13px] text-muted-foreground">
-                {updatedLabel && <>Mis à jour le {updatedLabel} · </>}
+                {facts ? <>Règles lues le {factsLabel} · </> : updatedLabel && <>Mis à jour le {updatedLabel} · </>}
                 <span className="italic">{guide.ideal_for}</span>
               </p>
             </div>
@@ -490,6 +504,7 @@ const GuideDetail = () => {
             />
           </div>
         </header>
+        {facts && <GuideParks key={guide.slug} city={guide.city} facts={facts} />}
         {/* Lot perf 17 (04/11/2026) : tout ce qui dépend des lieux (adresses, carte,
             catégories, questions) arrive d'un seul bloc. Avant leur arrivée, une
             réserve de hauteur tient la place (CLS mobile 0,10 à 0,33). */}
@@ -636,6 +651,7 @@ const GuideDetail = () => {
         <div className="mt-10">
           {override && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
         </div>
+        {facts && <GuideSeason city={guide.city} facts={facts} today={parisTodayIso()} />}
 
         <div className="max-w-5xl mx-auto px-4 pb-16">
           {/* Lot CLE5b2a : les balades des membres autour de la ville, remontées par le lot GUIDE2. */}
