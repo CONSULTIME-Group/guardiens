@@ -6,7 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { petAgeLabel, petAloneLabel, petWalkLabel, petActivityLabel } from "@/lib/petLabels";
-import { renseignesNote } from "@/pages/Observatoire";
+import { ALONE_ROWS, GUARDIENS } from "@/lib/observatoire";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
@@ -54,8 +54,11 @@ describe("ANI1 · animaux non renseignés", () => {
   });
 
   it("l'Observatoire dit sur quelle population la part est calculée", () => {
-    expect(renseignesNote(158)).toBe("Sur les 158 animaux dont le propriétaire l'a précisé.");
-    expect(renseignesNote(0)).toBeNull();
-    expect(renseignesNote(undefined)).toBeNull();
+    // Lot OBS1 : les parts portent sur les seuls animaux renseignés, et l'effectif est affiché.
+    for (const { total, ...answers } of Object.values(GUARDIENS.alone)) {
+      expect(Object.values(answers).reduce<number>((a, b) => a + b, 0)).toBe(total);
+    }
+    expect(ALONE_ROWS).toHaveLength(4);
+    expect(read("src/pages/Observatoire.tsx")).toContain("dont le propriétaire a répondu");
   });
 });

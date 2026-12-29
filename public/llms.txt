@@ -9,7 +9,7 @@ Guardiens est gratuit : vous accédez à l'ensemble des fonctionnalités, et vou
 - [Accueil](/): Découvrir Guardiens, propriétaires et gardiens, garde à domicile, entraide locale.
 - [Tarifs](/tarifs): Guardiens est gratuit.
 - [À propos](/a-propos): Notre mission, nos valeurs, l'équipe derrière Guardiens.
-- [Observatoire](/observatoire-garde-animaux): Chiffres-clés sur la garde d'animaux à domicile en France, datapoints sourcés.
+- [Observatoire](/observatoire-garde-animaux): La garde d'animaux et de maison en France, en chiffres : qui garde, combien de temps un chien ou un chat reste seul, combien coûte une garde, études scientifiques et données Guardiens, avec leurs sources.
 - [FAQ](/faq): Réponses aux questions fréquentes, fonctionnement, sécurité, entraide.
 - [Les grades Guardiens](/grades): Six grades, de Nouvelle tête à Maire de cœur ; chaque clé demande des points et des gestes confirmés.
 - [Actualités](/actualites): Articles de fond sur la garde d'animaux, le house-sitting et la vie de la plateforme.
