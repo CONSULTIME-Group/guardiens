@@ -196,6 +196,7 @@ export const Unsubscribe = lazy(() => import("@/pages/Unsubscribe"), "Unsubscrib
 // /go : redirection d'e-mail, importée directement (module minuscule, sans
 // dépendance hors React Router) pour ne pas dépendre d'un chunk différé.
 export const EmailDeepLink = lazy(() => import("@/pages/EmailDeepLink"), "EmailDeepLink");
+export const MesEnvies = lazy(() => import("@/pages/MesEnvies"), "MesEnvies");
 export const DraftReply = lazy(() => import("@/pages/DraftReply"), "DraftReply");
 export const ApplicationQuickAction = lazy(() => import("@/pages/ApplicationQuickAction"), "ApplicationQuickAction");
 export const MissionChooseHelper = lazy(() => import("@/pages/MissionChooseHelper"), "MissionChooseHelper");
@@ -210,6 +211,7 @@ export const VisitorPrepPage = lazy(() => import("@/pages/VisitorPrepPage"), "Vi
 export const PublicSurveyPage = lazy(() => import("@/pages/PublicSurveyPage"), "PublicSurveyPage");
 export const AdminTools = lazy(() => import("@/pages/admin/AdminTools"), "AdminTools");
 export const AdminMemberChecks = lazy(() => import("@/pages/admin/AdminMemberChecks"), "AdminMemberChecks");
+export const AdminEnvies = lazy(() => import("@/pages/admin/AdminEnvies"), "AdminEnvies");
 export const AdminSurvey = lazy(() => import("@/pages/admin/AdminSurvey"), "AdminSurvey");
 export const CityPage = lazy(() => import("@/pages/CityPage"), "CityPage");
 export const HouseSittingHub = lazy(() => import("@/pages/HouseSittingHub"), "HouseSittingHub");

@@ -12,6 +12,7 @@ export type NurturingOutcome = "sent" | "exited" | "skipped" | "failed";
 /** Écarts voulus : jamais comptés en échec. */
 export const VOLUNTARY_SKIP_REASONS: ReadonlySet<string> = new Set([
   "frequency_capped",
+  "envies_sans_garde",
   "skip_condition_met",
   "skipped_unsubscribed_category",
   "skipped_email_suppressed",
@@ -40,6 +41,7 @@ export function isNurturingFailure(l: { sent: boolean; reason: string | null | u
 export const NURTURING_REASON_LABELS: Record<string, string> = {
   exit_condition_met: "Objectif atteint (sortie normale)",
   frequency_capped: "Reporté par le plafond de fréquence",
+  envies_sans_garde: "A répondu à la lettre sans choisir la garde",
   skip_condition_met: "Étape sautée (condition remplie)",
   skipped_unsubscribed_category: "Catégorie désactivée par le membre",
   skipped_email_suppressed: "Adresse bloquée",

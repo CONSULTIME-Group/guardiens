@@ -1,8 +1,10 @@
 // Règles pures de la séquence propriétaire unique (lot W0, 14/10/2026).
 //
 // Un propriétaire jamais publié reçoit une seule séquence, onboarding-owner :
-// J+1 onboarding-j1, J+3 owner-no-sit-j3, J+21 owner-no-sit-j21, sortie à la
-// publication (J+10 retiré au lot NUR1 bloc B, 08/11/2026). Module sans dépendance,
+// J+1 onboarding-j1, J+3 owner-envies-j3 (la lettre), J+7 owner-no-sit-j3,
+// sortie à la publication (lot ENV1, 29/12/2026 : owner-no-sit-j3 garde son nom
+// pour rester un envoi unique ; owner-no-sit-j21 quitte la séquence avec la
+// migration, son gabarit se retire ensuite). Module sans dépendance,
 // importé par evaluate-journeys, send-sit-draft-reminder, send-onboarding-j1
 // et par les tests Vitest.
 
@@ -22,6 +24,7 @@ export const PUBLISH_ASK_TEMPLATES: ReadonlySet<string> = new Set([
  */
 export const ONCE_PER_PERSON_TEMPLATES: ReadonlySet<string> = new Set([
   'onboarding-j1',
+  'owner-envies-j3',
   'owner-no-sit-j3',
   'owner-no-sit-j21',
 ])
@@ -122,6 +125,8 @@ export interface StepFacts {
   departureHold: boolean
   /** Un brouillon en cours a ses propres rappels (lot BRO1). */
   draftCovers?: boolean
+  /** Le membre a répondu à la lettre sans choisir la garde (lot ENV1). */
+  answeredWithoutGuard?: boolean
 }
 
 /**
@@ -134,6 +139,7 @@ export function decideStep(f: StepFacts): StepVerdict {
   if (sitterVoiceBlocked(f.template, f.role, f.hasPublished)) return { kind: 'exit', reason: 'owner_never_published' }
   if (f.alreadySent && ONCE_PER_PERSON_TEMPLATES.has(f.template)) return { kind: 'skip', reason: 'already_sent_other_path' }
   if (f.draftCovers) return { kind: 'skip', reason: 'draft_reminder_covers' }
+  if (f.answeredWithoutGuard) return { kind: 'skip', reason: 'envies_sans_garde' }
   if (f.skipMet) return { kind: 'skip', reason: 'skip_condition_met' }
   if (f.departureHold && PUBLISH_ASK_TEMPLATES.has(f.template)) return { kind: 'hold', reason: 'departure_hold' }
   return { kind: 'send' }
@@ -145,7 +151,7 @@ export function decideStep(f: StepFacts): StepVerdict {
 // J+3 : avant, 13 premiers rappels sur 16 étaient repoussés par l'email de
 // bienvenue. « J'ai trouvé une solution » et un retour promis (lot ALP1) taisent aussi le J+21.
 
-export const DRAFT_COVERED_TEMPLATES: ReadonlySet<string> = new Set(['onboarding-j1', 'owner-no-sit-j3', 'owner-no-sit-j21'])
+export const DRAFT_COVERED_TEMPLATES: ReadonlySet<string> = new Set(['onboarding-j1', 'owner-envies-j3', 'owner-no-sit-j3', 'owner-no-sit-j21'])
 
 /** Vrai si le brouillon en cours de cette personne tient lieu de cette étape. Lève une erreur si la lecture échoue. */
 export async function draftCoversStep(client: Client, userId: string, template: string, today: string): Promise<boolean> {

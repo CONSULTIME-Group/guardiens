@@ -239,7 +239,7 @@ export function journeySteps(f: MemberFacts): JourneyStep[] {
 
 const TEMPLATE_WORDS: Record<string, string> = {
   signup: "Email de confirmation", recovery: "Mot de passe oublié", "admin-personal-message": "Votre email personnel", "onboarding-j1": "Bienvenue",
-  "owner-no-sit-j3": "Relance « première annonce »", "owner-no-sit-j10": "Relance « première annonce »", "owner-no-sit-j21": "Relance « première annonce »",
+  "owner-envies-j3": "Lettre « Qu'est-ce qui vous ferait envie ? »", "owner-no-sit-j3": "Relance « première annonce »", "owner-no-sit-j10": "Relance « première annonce »", "owner-no-sit-j21": "Relance « première annonce »",
   "relance-profil-incomplet": "Relance du profil", "relance-cp-manquant": "Relance de la commune", "nudge-missing-photo": "Relance de la photo",
   "nudge-sitter-gallery-photo": "Relance de la galerie", "sitter-encourage-candidature": "Encouragement à candidater", "dormant-sitter-nudge": "Relance gardien",
   "reactivation-d30": "Relance après un mois", "reactivation-d60": "Relance après deux mois", "availability-nudge": "Rappel des disponibilités",
