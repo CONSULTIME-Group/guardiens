@@ -296,6 +296,25 @@ export type Database = {
         }
         Relationships: []
       }
+      _backup_retrait_veto_20261229: {
+        Row: {
+          id: string | null
+          ligne: Json | null
+          source: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          ligne?: Json | null
+          source?: string | null
+        }
+        Update: {
+          id?: string | null
+          ligne?: Json | null
+          source?: string | null
+        }
+        Relationships: []
+      }
       _score_rebalance_20260830: {
         Row: {
           apres: number | null
@@ -16628,7 +16647,6 @@ export type Database = {
           version: string
         }[]
       }
-      my_referrals: { Args: Record<PropertyKey, never>; Returns: Json }
       normalize_analytics_source: { Args: { raw: string }; Returns: string }
       normalize_city_name: { Args: { txt: string }; Returns: string }
       notify_mot_fondateurs_nouveaux_inscrits: {
