@@ -93,17 +93,17 @@ export const SPECIES_ARTICLES: Record<string, readonly ArticleRef[]> = {
     { slug: "vacances-longues-garde-animal-2-semaines", title: "Faire garder ses animaux pendant les vacances : deux semaines ou plus" },
   ],
   horse: [
-    { slug: "bien-etre-animal-pendant-absence", title: "Bien-être animal pendant une absence : préparer une garde adaptée" },
+    { slug: "garde-animaux-domicile-chien-chat", title: "Garde d’animaux à domicile : visites, séjour et préparation" },
     { slug: "checklist-partir-vacances-animaux", title: "Checklist avant les vacances : vos animaux sont gardés à domicile" },
   ],
   farm_animal: [
-    { slug: "bien-etre-animal-pendant-absence", title: "Bien-être animal pendant une absence : préparer une garde adaptée" },
+    { slug: "garde-animaux-domicile-chien-chat", title: "Garde d’animaux à domicile : visites, séjour et préparation" },
     { slug: "checklist-partir-vacances-animaux", title: "Checklist avant les vacances : vos animaux sont gardés à domicile" },
   ],
 };
 
 const DEFAULT_SPECIES_ARTICLES: readonly ArticleRef[] = [
-  { slug: "bien-etre-animal-pendant-absence", title: "Bien-être animal pendant une absence : préparer une garde adaptée" },
+  { slug: "garde-animaux-domicile-chien-chat", title: "Garde d’animaux à domicile : visites, séjour et préparation" },
   { slug: "checklist-partir-vacances-animaux", title: "Checklist avant les vacances : vos animaux sont gardés à domicile" },
 ];
 

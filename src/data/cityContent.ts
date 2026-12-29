@@ -126,8 +126,9 @@ Le nombre de candidatures dépend de vos dates, de votre quartier et de la péri
 - **Expérience** : chien réactif, chat qui sort, traitement à donner. Parlez-en franchement avec le gardien, et rencontrez-le si vous le souhaitez.
 - **Frais** : nourriture, litière, éventuelle consultation vétérinaire : qui avance, qui rembourse.
 - **Chaleur** : en été, horaires de sortie tôt le matin et tard le soir, volets, eau à disposition.
+- **Maison dans l'Ouest lyonnais** : à [Écully](/house-sitting/ecully), [Tassin-la-Demi-Lune](/house-sitting/tassin-la-demi-lune), Charbonnières, Francheville ou dans les Monts d'Or, précisez le portail, l'alarme, le jardin et la voiture à prévoir. Signalez la piscine dès l'annonce, avec sa sécurité et le contact du pisciniste. Avant d'arroser, les restrictions d'eau se vérifient à l'adresse sur [VigiEau](https://vigieau.gouv.fr/).
 
-[Préparer sa maison avant une garde](/actualites/preparer-maison-avant-garde) détaille la check-list.`,
+[Préparer sa maison avant une garde](/actualites/preparer-maison-avant-garde) détaille la check-list, et notre relevé des [prix d'une garde d'animaux](/actualites/prix-garde-animaux-maison) aide à comparer les solutions.`,
  },
  {
  id: "sorties-chien",
@@ -136,6 +137,8 @@ Le nombre de candidatures dépend de vos dates, de votre quartier et de la péri
 - La Ville a aménagé des aires canines, notamment au parc de la Tête d'Or (près du vélodrome) et au parc Blandan ; de nombreux parcs acceptent les chiens en laisse ([Lyon avec un chien, ONLYLYON Tourisme](https://www.visiterlyon.com/lyon-pratique/bons-plans/lyon-avec-un-chien)).
 - Autour de Lyon, le parc de la Feyssine et le Grand Parc de Miribel-Jonage accueillent les chiens tenus en laisse (même source).
 - Dans les transports en commun, un petit chien voyage dans un panier ; pour un grand chien, vérifiez les conditions auprès du réseau TCL avant le trajet.
+
+- Côté ouest, le règlement du domaine de Lacroix-Laval demande de tenir les chiens en laisse ; un parc canin est aménagé à l'entrée du plateau Varennes ([règlement du domaine, Grand Lyon](https://www.grandlyon.com/fileadmin/user_upload/media/pdf/environnement/parcs/20170217_gl_domainelacroixlaval_reglement.pdf)).
 
 Les panneaux d'entrée de chaque parc font foi. Pour aller plus loin : le [guide des sorties avec un chien à Lyon](/guides/lyon) et l'article [parcs et balades avec un chien à Lyon](/actualites/parcs-chiens-lyon-guide-complet).`,
  },
@@ -193,10 +196,12 @@ Aucun délai de réponse n'est garanti, il dépend de vos dates et de votre sect
  title: "Ce qu'il faut convenir avant de partir",
  content: `- **Présence** : temps de présence attendu, absences possibles en journée (randonnée, travail), besoins de l'animal.
 - **Pollution et chaleur** : en cas d'épisode de pollution ou de forte chaleur, quels horaires et quelle durée de sortie vous souhaitez.
-- **Accès au logement** : clés, badge, stationnement, et pour une maison en pente, accès par temps de neige.
+- **Accès au logement** : clés, badge, étage, stationnement. Pour une maison sur les hauteurs ou en Chartreuse, décrivez la route en hiver, les équipements à prévoir pour la voiture et le fonctionnement du chauffage.
 - **Expérience** : chien réactif, chat âgé, traitement. Dites-le dans l'annonce et parlez-en avec le gardien.
 - **Frais** : nourriture, litière, soins éventuels : qui avance, qui rembourse.
-- **Relais** : une personne joignable du coin et votre vétérinaire habituel.`,
+- **Relais** : une personne joignable du coin et votre vétérinaire habituel.
+
+Pour comparer les solutions, voyez les [prix d'une garde d'animaux, à la semaine et par région](/actualites/prix-garde-animaux-maison).`,
  },
  {
  id: "sorties-chien",
@@ -207,7 +212,11 @@ Aucun délai de réponse n'est garanti, il dépend de vos dates et de votre sect
 - **Zones de liberté** : depuis l'été 2025, des secteurs signalés de plusieurs parcs (dont le parc Paul-Mistral, le jardin Hoche ou le parc Vallier-Catane) permettent la promenade sans laisse, sous conditions de contrôle du chien ([le chien dans la ville](https://www.grenoble.fr/804-le-chien-dans-la-ville.htm)).
 - **Zones interdites** : notamment autour des aires de jeux, et certains jardins entiers listés par le règlement, comme le Jardin des Plantes ([règlement des espaces verts](https://www.grenoble.fr/803-reglement-des-espaces-verts.htm)).
 
-Dans les bus et tramways, la Ville indique que les chiens voyagent portés, ou tenus en laisse et muselés. La signalétique sur place reste la référence. Pour d'autres idées : [parcs et balades avec un chien à Grenoble](/actualites/parcs-balades-chiens-grenoble-guide).`,
+Dans les bus et tramways, la Ville indique que les chiens voyagent portés, ou tenus en laisse et muselés. La signalétique sur place reste la référence.
+
+**Pour une randonnée en Chartreuse**, la réserve naturelle des Hauts de Chartreuse est interdite aux chiens, même tenus en laisse ([réglementation de la réserve](https://www.parc-chartreuse.net/reserve-naturelle-des-hauts-de-chartreuse/reglementation-mode-demploi/)). Le Parc explique où aller avec un chien [dans les autres secteurs](https://www.parc-chartreuse.net/decouvrir-la-chartreuse/la-chartreuse-en-partage/les-chiens/). Donnez au gardien une ou deux boucles que vous connaissez.
+
+Pour d'autres idées : [parcs et balades avec un chien à Grenoble](/actualites/parcs-balades-chiens-grenoble-guide).`,
  },
  {
  id: "chez-vous",
