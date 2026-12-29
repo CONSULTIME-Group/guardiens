@@ -80,7 +80,7 @@ Chaque animal a ses besoins : un chien très anxieux ou un animal qui demande de
  {
  id: "urgence",
  title: "En cas d'imprévu",
- content: `Notez dans l'accord le vétérinaire habituel, une clinique de garde et une personne relais. Pour les adresses de garde vétérinaire du département, consultez [vétérinaires d'urgence à Annecy et en Haute-Savoie](/actualites/veterinaire-urgence-annecy-haute-savoie), en vérifiant les horaires par téléphone. Le réseau de gardiens d'urgence de Guardiens n'est pas encore activé : prévoyez votre propre solution de secours. [Gérer un imprévu pendant une garde](/actualites/gerer-imprevu-pendant-garde).`,
+ content: `Notez dans l'accord le vétérinaire habituel, une clinique de garde et une personne relais. Le réseau de gardiens d'urgence de Guardiens n'est pas encore activé : prévoyez votre propre solution de secours. [Gérer un imprévu pendant une garde](/actualites/gerer-imprevu-pendant-garde).`,
  },
  ],
  faq: [
@@ -153,7 +153,7 @@ Les panneaux d'entrée de chaque parc font foi. Pour aller plus loin : le [guide
  {
  id: "urgence",
  title: "En cas d'imprévu",
- content: `Écrivez dans l'accord le nom de votre vétérinaire, une clinique de garde et une personne relais joignable. Les cliniques de garde de l'agglomération sont listées dans [vétérinaires d'urgence à Lyon](/actualites/veterinaire-urgence-lyon-guide) ; vérifiez leurs horaires par téléphone avant le départ. Le réseau de gardiens d'urgence de Guardiens n'est pas encore activé : gardez une solution de secours personnelle. [Gérer un imprévu pendant une garde](/actualites/gerer-imprevu-pendant-garde).`,
+ content: `Écrivez dans l'accord le nom de votre vétérinaire, une clinique de garde et une personne relais joignable. Le réseau de gardiens d'urgence de Guardiens n'est pas encore activé : gardez une solution de secours personnelle. [Gérer un imprévu pendant une garde](/actualites/gerer-imprevu-pendant-garde).`,
  },
  ],
  faq: [
@@ -222,7 +222,7 @@ Dans les bus et tramways, la Ville indique que les chiens voyagent portés, ou t
  {
  id: "urgence",
  title: "En cas d'imprévu",
- content: `Notez dans l'accord votre vétérinaire, une clinique de garde et une personne relais. Les adresses de garde de l'agglomération sont réunies dans [vétérinaires d'urgence à Grenoble et en Isère](/actualites/veterinaire-urgence-grenoble-isere) ; vérifiez les horaires par téléphone. Le réseau de gardiens d'urgence de Guardiens n'est pas encore activé : prévoyez votre propre solution de secours. [Gérer un imprévu pendant une garde](/actualites/gerer-imprevu-pendant-garde).`,
+ content: `Notez dans l'accord votre vétérinaire, une clinique de garde et une personne relais. Le réseau de gardiens d'urgence de Guardiens n'est pas encore activé : prévoyez votre propre solution de secours. [Gérer un imprévu pendant une garde](/actualites/gerer-imprevu-pendant-garde).`,
  },
  ],
  faq: [

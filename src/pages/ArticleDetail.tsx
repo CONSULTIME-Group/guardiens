@@ -35,13 +35,6 @@ import { useContentStats } from "@/hooks/useContentStats";
 import { findCitySlug } from "@/lib/articleCityLookup";
 import { withOrganizationGraph } from "@/lib/seo/organizationNode";
 
-// Les numéros utiles passent avant toute image sur ces pages d’urgence.
-const CONTACT_FIRST_ARTICLE_SLUGS = new Set([
-  "veterinaire-urgence-lyon-guide",
-  "veterinaire-urgence-annecy-haute-savoie",
-  "veterinaire-urgence-grenoble-isere",
-]);
-
 // Ces couvertures gardent leur sujet dans le cadre de lecture du guide.
 const GUIDE_COVER_CLASSES: Record<string, string> = {
   "c-est-quoi-le-house-sitting": "w-full h-[360px] sm:h-[520px] object-contain bg-muted/30",
@@ -735,7 +728,7 @@ export default function ArticleDetail() {
       à fond transparent / coups de pinceau) sont rendues sans cadre ni crop,
       pour donner l'impression que l'illustration est peinte directement sur la
       page. Les couvertures JPG/WebP (photos) gardent le rendu encadré. */}
-  {!CONTACT_FIRST_ARTICLE_SLUGS.has(article.slug) && (article.cover_image_url ? (() => {
+  {article.cover_image_url ? (() => {
     const isTransparentArtwork = /\.png(\?|$)/i.test(article.cover_image_url);
     return isTransparentArtwork ? (
       <div className="mb-8 -mx-2 sm:-mx-4">
@@ -766,7 +759,7 @@ export default function ArticleDetail() {
     /* Article sans couverture (7/120) : repli typographique, jamais de trou.
        La lettre des fondateurs (lot LET1) s'ouvre directement sur son texte. */
     <ArticleCoverFallback title={article.title} className="aspect-[16/9] rounded-xl mb-8" />
-  ))}
+  )}
 
  <ArticleRenderer content={article.content} userRole={isAuthenticated ? user?.role : undefined} slug={article.slug} placeholderValues={contentStats} />
  {article.slug === FOUNDERS_LETTER_SLUG && <FoundersLetterActions />}

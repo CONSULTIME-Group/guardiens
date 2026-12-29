@@ -78,7 +78,6 @@ const EXTRA_ARTICLE_FICHES: Record<string, readonly BreedRef[]> = {
     { species: "nac", breed: "lapin" },
     { species: "farm_animal", breed: "poule pondeuse" },
   ],
-  "veterinaire-urgence-grenoble-isere": [{ species: "nac", breed: "lapin" }],
 };
 
 /** Articles du journal par espèce, pour le bas d'une fiche. */
