@@ -18,7 +18,17 @@ import { sortReviewsNewestFirst } from "@/lib/reviewDates";
 import ReviewDatesText from "@/components/reviews/ReviewDatesText";
 import { getMemberAvatarUrl, getMemberPublicFirstName, getMemberInitial } from "@/lib/memberUtils";
 import { capitalizeFirstName } from "@/lib/displayName";
-import { buildPublicSitterProfilePresentation } from "@/lib/publicSitterProfilePresentation";
+import {
+  animalsInSentence,
+  buildPublicSitterProfilePresentation,
+  ownerContactLabels,
+  ownerProfileDescription,
+} from "@/lib/publicSitterProfilePresentation";
+import { profileCameFrom, profileClickTarget, type ProfileClickTarget } from "@/lib/publicProfileClicks";
+import { readOwnerSits } from "@/lib/ownerSitsRead";
+import { publicSitPeriod } from "@/lib/publicOpenSits";
+import { formatCityName } from "@/lib/seoTitle";
+import { previousPath } from "@/lib/navHistory";
 
 import { useParams, Link, useSearchParams, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -565,6 +575,7 @@ export default function PublicSitterProfile() {
       metadata: {
         profile: profile.id,
         source: profileSource,
+        from: profileCameFrom(typeof window === "undefined" ? null : previousPath(window.location.pathname)),
         tab: searchParams.get("tab") ?? null,
         signed_in: !!auth?.user,
         viewer_role: auth?.activeRole ?? null,
@@ -1025,7 +1036,7 @@ export default function PublicSitterProfile() {
           .map((n: any): NearbySitter => ({
             id: n.id,
             firstName: capitalizeFirstName(getMemberPublicFirstName(n, "Gardien")),
-            city: n.city || null,
+            city: formatCityName(n.city) || null,
             avatarUrl: n.avatar_url && !String(n.avatar_url).includes("placeholder.svg") ? n.avatar_url : null,
           })),
         deptSitterCount: typeof count === "number" ? count : null,
@@ -1101,13 +1112,9 @@ export default function PublicSitterProfile() {
 
         // Query 2, Annonces publiées (pagination progressive : 50 par lot, "Voir plus" charge la suite)
         // Ne liste QUE les annonces réellement publiées (pas les gardes confirmées/terminées internes).
-        const { data: sitsData, error: sitsErr, count: sitsCount } = await supabase
-          .from('sits')
-          .select('id, slug, title, city, cover_photo_url, start_date, end_date, status, created_at', { count: 'exact' })
-          .eq('user_id', id)
-          .in('status', ['published'])
-          .order('created_at', { ascending: false })
-          .range(0, OWNER_SITS_PAGE_SIZE - 1);
+        // Lot FP1 : un visiteur n'a plus accès aux dates exactes de la table (RGPD2). Il lit
+        // les annonces ouvertes dans public_open_sits, qui rend une période à la place.
+        const { data: sitsData, error: sitsErr, count: sitsCount } = await readOwnerSits(id, 0, OWNER_SITS_PAGE_SIZE - 1);
         if (sitsErr) console.error('[sits]', sitsErr);
         setOwnerSits(sitsData ?? []);
         setOwnerSitsTotal(sitsCount ?? (sitsData?.length ?? 0));
@@ -1256,13 +1263,7 @@ export default function PublicSitterProfile() {
     setOwnerSitsLoadingMore(true);
     const from = ownerSits.length;
     const to = from + OWNER_SITS_PAGE_SIZE - 1;
-    const { data, error } = await supabase
-      .from('sits')
-      .select('id, slug, title, city, cover_photo_url, start_date, end_date, status, created_at')
-      .eq('user_id', id)
-      .in('status', ['published'])
-      .order('created_at', { ascending: false })
-      .range(from, to);
+    const { data, error } = await readOwnerSits(id, from, to);
     if (error) console.error('[ownerSits loadMore]', error);
     if (data && data.length) setOwnerSits((prev) => [...prev, ...data]);
     setOwnerSitsLoadingMore(false);
@@ -1353,7 +1354,8 @@ export default function PublicSitterProfile() {
 
   // Prénom complet, prénoms composés inclus. Seuls les segments qui portent
   // une marque de nom de famille (capitales, initiales) sont retirés.
-  const city = profile?.city || "";
+  // Lot FP1 : casse usuelle (« MIREPOIX » → « Mirepoix »), la base garde la saisie.
+  const city = formatCityName(profile?.city);
   // Audit international : pays affiché avec la ville hors France (« Montréal, Canada »).
   const profileCountry: string | null = (profile as any)?.country ?? null;
   const locationLabel = city && profileCountry && profileCountry !== "FR" ? `${city}, ${countryName(profileCountry)}` : city;
@@ -1439,7 +1441,8 @@ export default function PublicSitterProfile() {
   // showCTA supprimé (vague 38) : le sticky mobile suit heroCta.kind.
 
    // SEO
-  const animalLabels = animalTypes.map(a => ANIMAL_LABELS[a] || a).join(", ");
+  const animalNames = animalTypes.map((a) => ANIMAL_LABELS[a] || a);
+  const animalLabels = animalNames.filter((a) => a.toLowerCase() !== "tous").join(", ");
   // Title structuré : nom · ville · signaux de confiance, limité à ~60 caractères.
   const trustSignals: string[] = [];
   if (profile?.identity_verified) trustSignals.push("identité vérifiée");
@@ -1448,17 +1451,20 @@ export default function PublicSitterProfile() {
     firstName: profile?.first_name,
     city,
     trustSignals,
+    role: profile?.role,
   });
   // Meta description structurée : promesse + animaux + zone + signaux de confiance.
   // Lot FG1 : description en phrase correcte (espèces en minuscules, majuscule après le point).
-  const animalsForDesc = (animalLabels || "animaux").toLowerCase();
+  const animalsForDesc = animalsInSentence(animalNames);
   const cityForDesc = city ? `à ${locationLabel}${radius ? ` (rayon ${radius} km)` : ''}` : "près de chez vous";
   const trustForDesc = [
     profile?.identity_verified ? "identité vérifiée" : null,
     completedSits > 0 ? `${completedSits} garde${completedSits > 1 ? 's' : ''}` : null,
     reviewCount > 0 ? `${formatRatingFr(avgRating)}/5 (${reviewCount} avis)` : null,
   ].filter(Boolean).join(" · ");
-  const descBase = `${firstName} garde vos ${animalsForDesc} ${cityForDesc}.`;
+  const descBase = profile?.role === "owner"
+    ? ownerProfileDescription(firstName, locationLabel)
+    : `${firstName} garde vos ${animalsForDesc} ${cityForDesc}.`;
   const trustSentence = trustForDesc ? trustForDesc.charAt(0).toUpperCase() + trustForDesc.slice(1) : "";
   const pageDesc = (descBase + (trustSentence ? ` ${trustSentence}.` : '')).slice(0, 160);
   const pageUrl = buildAbsoluteUrl(`/gardiens/${id}`);
@@ -1570,18 +1576,35 @@ export default function PublicSitterProfile() {
     }
   };
 
+  // Lot FP1 : ce qui sert sur la fiche. Envoi « beacon », la page change souvent juste après.
+  const trackProfileClick = (target: ProfileClickTarget | "onglet", value?: ProfileTab) =>
+    void trackEvent("public_profile_clicked", {
+      source: "public_profile",
+      metadata: {
+        profile: id,
+        target,
+        ...(value ? { value } : {}),
+        facet: activeTab,
+        profile_role: profile?.role ?? null,
+        signed_in: !!auth?.user,
+        own: isOwn,
+      },
+      transport: "beacon",
+    });
+
   const heroCtaFor = (tab: ProfileTab): { cta: HeroCtaVariant; reassurance?: string } => {
     if (isOwn) {
       return { cta: { kind: "own" } };
     }
     if (tab === "proprio") {
-      const label = `Proposer une garde à ${firstName}`;
+      // Lot FP1 : c'est le propriétaire qui propose une garde ; un gardien propose ses services.
+      const { visitor: visitorLabel, member: label } = ownerContactLabels(firstName);
       if (!isAuthenticated) {
         return {
           cta: {
             kind: "unauthenticated",
             signupHref: `/inscription?redirect=${encodeURIComponent(`/gardiens/${id}?tab=proprio`)}`,
-            label: `S'inscrire pour proposer une garde à ${firstName}`,
+            label: visitorLabel,
           },
         };
       }
@@ -1603,7 +1626,7 @@ export default function PublicSitterProfile() {
         cta: {
           kind: "muted",
           label: "Réservé aux gardiens",
-          hint: "Seuls les gardiens peuvent proposer une garde.",
+          hint: "Un profil gardien ouvre la conversation avec un propriétaire.",
         },
       };
     }
@@ -1692,7 +1715,14 @@ export default function PublicSitterProfile() {
   );
 
   return (
-    <div id="main-content" className="min-h-screen bg-background">
+    <div
+      id="main-content"
+      className="min-h-screen bg-background"
+      onClickCapture={(e) => {
+        const target = profileClickTarget(e.target as Element);
+        if (target) trackProfileClick(target);
+      }}
+    >
       {/* Coquille connectée : en tête et pilule de navigation, pour ne pas
           enfermer l'utilisateur sur cette page. Visiteur : rendu inchangé. */}
       {hasSession && (
@@ -1805,7 +1835,8 @@ export default function PublicSitterProfile() {
           {hasSitterProfile && (
             <button
               type="button"
-              onClick={() => handleTabChange('gardien')}
+              data-profile-tab="gardien"
+              onClick={() => { trackProfileClick("onglet", "gardien"); handleTabChange('gardien'); }}
               className={[
                 'flex items-center gap-2 px-5 py-3.5',
                 'text-sm font-medium font-body',
@@ -1826,7 +1857,8 @@ export default function PublicSitterProfile() {
           {hasOwnerProfile && (
             <button
               type="button"
-              onClick={() => handleTabChange('proprio')}
+              data-profile-tab="proprio"
+              onClick={() => { trackProfileClick("onglet", "proprio"); handleTabChange('proprio'); }}
               className={[
                 'flex items-center gap-2 px-5 py-3.5',
                 'text-sm font-medium font-body',
@@ -1844,7 +1876,8 @@ export default function PublicSitterProfile() {
           {hasEntraide && (
             <button
               type="button"
-              onClick={() => handleTabChange('entraide')}
+              data-profile-tab="entraide"
+              onClick={() => { trackProfileClick("onglet", "entraide"); handleTabChange('entraide'); }}
               className={[
                 'flex items-center gap-2 px-5 py-3.5',
                 'text-sm font-medium font-body',
@@ -2502,8 +2535,12 @@ export default function PublicSitterProfile() {
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-foreground font-body truncate">{sit.title || 'Garde'}</p>
                             <p className="text-xs text-foreground/50 font-body mt-0.5 truncate">
-                              {sit.city ? `${sit.city} · ` : ''}
-                              {sit.start_date && fmt(sit.start_date)}{sit.end_date && ` → ${fmt(sit.end_date)}`}
+                              {[
+                                formatCityName(sit.city),
+                                sit.by_period
+                                  ? publicSitPeriod(sit.start_date, sit.end_date)
+                                  : sit.start_date && (sit.end_date ? `du ${fmt(sit.start_date)} au ${fmt(sit.end_date)}` : fmt(sit.start_date)),
+                              ].filter(Boolean).join(" · ")}
                             </p>
                           </div>
                           <span className={`text-xs font-medium px-2.5 py-1 rounded-full shrink-0 font-body whitespace-nowrap ${s.style}`}>
@@ -2565,7 +2602,7 @@ export default function PublicSitterProfile() {
                             <p className="text-sm font-medium text-foreground font-body truncate">{sit.title || 'Garde'}</p>
                             {sit.city && (
                               <p className="text-xs text-foreground/50 font-body mt-0.5 truncate">
-                                {sit.city}
+                                {formatCityName(sit.city)}
                               </p>
                             )}
 
@@ -2941,7 +2978,7 @@ export default function PublicSitterProfile() {
         if (heroCta.kind === "own") return null;
         if (heroCta.kind === "muted") {
           return (
-            <div className={baseCls}>
+            <div className={baseCls} data-profile-contact>
               <button type="button" disabled aria-disabled="true" className={mutedCls} title={heroCta.hint}>
                 {heroCta.label}
               </button>
@@ -2950,7 +2987,7 @@ export default function PublicSitterProfile() {
         }
         if (heroCta.kind === "unauthenticated") {
           return (
-            <div className={baseCls}>
+            <div className={baseCls} data-profile-contact>
               <Link to={heroCta.signupHref} className={btnCls}>
                 <span className="line-clamp-2">{heroCta.label ?? `S'inscrire pour contacter ${firstName}`}</span>
               </Link>
@@ -2959,7 +2996,7 @@ export default function PublicSitterProfile() {
         }
         if (heroCta.kind === "owner") {
           return (
-            <div className={baseCls}>
+            <div className={baseCls} data-profile-contact>
               <button type="button" onClick={heroCta.onContact} className={btnCls}>
                 <span className="line-clamp-2">{heroCta.label ?? `Contacter ${firstName}`}</span>
               </button>
@@ -2967,7 +3004,7 @@ export default function PublicSitterProfile() {
           );
         }
         return (
-          <div className={baseCls}>
+          <div className={baseCls} data-profile-contact>
             <button type="button" onClick={heroCta.onActivate} className={btnCls}>
               <span className="line-clamp-2">{heroCta.label ?? `Contacter ${firstName}`}</span>
             </button>
