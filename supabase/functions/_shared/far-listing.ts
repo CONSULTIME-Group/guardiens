@@ -16,6 +16,8 @@
 //   déduplication par annonce et le plafond du gabarit restent la garde.
 
 export const FAR_RECIPIENT_KM = 200;
+/** Lot N0 (29/12/2026) : « près de chez vous » s'écrit jusqu'à cette distance. */
+export const NEAR_RECIPIENT_KM = 50;
 export const NATIONWIDE_RADIUS_KM = 1000;
 export const FAR_OWNER_FROM_FRANCE_KM = 1500;
 
@@ -46,6 +48,11 @@ export function isNationwideRadius(radiusKm: number): boolean {
 export function isFarForRecipient(distanceKm: number | null | undefined, ownerFar: boolean): boolean {
   if (distanceKm == null || !Number.isFinite(distanceKm)) return ownerFar;
   return distanceKm > FAR_RECIPIENT_KM;
+}
+
+/** « Près de chez vous » : distance connue et de 50 km au plus. */
+export function isNearForRecipient(distanceKm: number | null | undefined): boolean {
+  return typeof distanceKm === "number" && Number.isFinite(distanceKm) && distanceKm <= NEAR_RECIPIENT_KM;
 }
 
 /** Objet d'une garde lointaine, sans « près de chez vous ». */
