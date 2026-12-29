@@ -1,14 +1,11 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import aquarelleBonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
 import { useSitterLinkRel } from "@/hooks/useSitterLinkRel";
 import { cityOf } from "@/lib/cityGrammar";
 import { sitterName } from "@/lib/departmentOwnerPage";
 import { animalsLabel, pickDepartmentSitters, type DepartmentSitter } from "@/lib/departmentSitterPick";
 import { DEPT_NAMES } from "@/lib/departments";
-import { avatarImageUrl } from "@/lib/storageImage";
 
 export interface DepartmentSitterCard extends DepartmentSitter {
   /** « Chiens, chats », vide si le gardien n'a rien déclaré. */
@@ -25,14 +22,14 @@ export interface DepartmentPublicSitters {
   isError: boolean;
 }
 
-const COLUMNS = "id, first_name, avatar_url, departement_code, identity_verified";
+const COLUMNS = "id, first_name, departement_code, identity_verified";
 const READ = 60;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * Gardiens montrés sur une page département, lus dans les vues publiques
- * (prénom, photo, animaux, déjà publics sur /gardiens/:id). Le total compte tous
- * les gardiens du département, remplis ou non ; le choix des visages est dans
+ * (prénom et animaux, déjà publics sur /gardiens/:id). Le total compte tous
+ * les gardiens du département, remplis ou non ; le choix des personnes est dans
  * `pickDepartmentSitters`. Une panne des limitrophes ou des animaux réduit la
  * section, elle ne la met pas en erreur.
  */
@@ -60,7 +57,7 @@ export function useDepartmentPublicSitters(departmentName: string | null | undef
           .order("id", { ascending: true })
           .limit(READ),
         neighborCodes.length > 0
-          ? read().in("departement_code", neighborCodes).not("avatar_url", "is", null)
+          ? read().in("departement_code", neighborCodes)
             .order("identity_verified", { ascending: false, nullsFirst: false })
             .order("completed_sits_count", { ascending: false, nullsFirst: false })
             .order("profile_completion", { ascending: false, nullsFirst: false })
@@ -88,24 +85,6 @@ export function useDepartmentPublicSitters(departmentName: string | null | undef
   };
 }
 
-/** Photo du membre ; aquarelle si elle manque ou ne se charge pas. */
-function SitterPhoto({ url }: { url: string | null }) {
-  const [broken, setBroken] = useState(false);
-  const shown = url && !broken;
-  return (
-    <img
-      src={shown ? avatarImageUrl(url, 208) : aquarelleBonjour}
-      onError={shown ? () => setBroken(true) : undefined}
-      alt=""
-      width={104}
-      height={104}
-      loading="lazy"
-      decoding="async"
-      className="h-[72px] w-[72px] shrink-0 rounded-full bg-muted object-cover md:h-[104px] md:w-[104px]"
-    />
-  );
-}
-
 interface Props {
   deptIn: string;
   /** Nom affiché quand le code est absent de la table (Polynésie française, Nouvelle-Calédonie). */
@@ -119,7 +98,7 @@ interface Props {
   mainCity?: string | null;
 }
 
-/** Des personnes, avec leurs animaux et leur département (lot DEP5, avant : une liste de communes). */
+/** Des personnes, avec leurs animaux et leur département (lot DEP5). Sans photo depuis DEP6 : trop peu sont exploitables. */
 const DepartmentSitterLinks = ({ deptIn, department, sitters, total, isError = false, hasNeighbors = false, mainCity = null }: Props) => {
   const linkRel = useSitterLinkRel(sitters.map((s) => s.id));
   return (
@@ -137,12 +116,11 @@ const DepartmentSitterLinks = ({ deptIn, department, sitters, total, isError = f
                 : "Le gardien dort chez vous le temps de votre absence, avec vos animaux."}
           </p>
           {sitters.length > 0 && (
-            <ul className="mt-4 grid gap-x-9 sm:grid-cols-2 md:mt-7 md:gap-y-5 lg:grid-cols-3">
+            <ul className="mt-4 grid gap-x-9 sm:grid-cols-2 md:mt-6 lg:grid-cols-3">
               {sitters.map((s) => (
                 <li key={s.id}>
-                  <Link to={`/gardiens/${s.id}`} rel={linkRel(s.id)} className="group flex items-center gap-4 rounded-xl py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:gap-5 md:py-1">
-                    <SitterPhoto url={s.avatar_url} />
-                    <span className="min-w-0 break-words leading-snug">
+                  <Link to={`/gardiens/${s.id}`} rel={linkRel(s.id)} className="group block rounded-xl py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span className="block break-words leading-snug">
                       <span className="block font-heading text-xl font-bold text-primary underline-offset-4 group-hover:underline">{sitterName(s.first_name)}</span>
                       {s.animals && <span className="block text-base text-foreground">{s.animals}</span>}
                       <span className="block text-base text-muted-foreground">

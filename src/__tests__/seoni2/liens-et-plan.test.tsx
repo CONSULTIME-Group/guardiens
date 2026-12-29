@@ -59,7 +59,7 @@ describe("fiches gardien", () => {
   it("le lien d'une fiche noindex porte nofollow, l'autre reste suivi", () => {
     const client = new QueryClient();
     client.setQueryData(["sitter-link-rel", "a|b"], ["a"]);
-    const rest = { avatar_url: null, departement_code: "73", identity_verified: false };
+    const rest = { departement_code: "73", identity_verified: false };
     const sitters = [{ id: "b", first_name: "Bea", ...rest }, { id: "a", first_name: "Ana", ...rest }];
     render(
       <QueryClientProvider client={client}>
