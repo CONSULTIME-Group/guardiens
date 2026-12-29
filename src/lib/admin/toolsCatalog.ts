@@ -99,6 +99,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ],
   },
   {
+    title: "Écoute des membres",
+    lines: [
+      {
+        links: [{ to: "/admin/envies", label: "Envies des membres" }],
+        state: () => "ce qu'ils ont envie de faire, et où",
+        words: "réponses lettre sorties coup de main projet garde villes",
+      },
+    ],
+  },
+  {
     title: "Contenu du site",
     lines: [
       {

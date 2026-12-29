@@ -673,7 +673,7 @@ export const ALMA_KNOWLEDGE_EXCLUDED_ROUTES: string[] = [
   // Parcours d'arrivée v2 (lot 1) : écrans d'une seule visite, sans Alma
   "/bienvenue", "/arrivee/*",
   // Liens à jeton ou de service ouverts depuis un email
-  "/go", "/acces", "/unsubscribe", "/email-preferences", "/candidature/reponse", "/brouillon/reponse",
+  "/go", "/acces", "/unsubscribe", "/email-preferences", "/candidature/reponse", "/brouillon/reponse", "/envies",
   // Email de Noël v3 (lot V1) : page à jeton, sans connexion
   "/annonce-noel/:token",
   // Proposition de garde privée (lot I2), ouverte depuis la notification ou l'email

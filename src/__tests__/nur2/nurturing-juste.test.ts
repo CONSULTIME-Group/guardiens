@@ -113,7 +113,7 @@ describe("contenus", () => {
   });
 
   it("J+21 propriétaire : expéditeur au nom de Jérémie, réponse vers contact@", () => {
-    expect(JEREMIE_SIGNED_TEMPLATES).toEqual(["owner-no-sit-j21"]);
+    expect(JEREMIE_SIGNED_TEMPLATES).toEqual(["owner-no-sit-j21", "owner-envies-j3"]);
     expect(transactionalSender("owner-no-sit-j21", "Guardiens", "guardiens.fr")).toEqual({
       from: '"Jérémie, Guardiens" <noreply@guardiens.fr>',
       reply_to: "contact@guardiens.fr",

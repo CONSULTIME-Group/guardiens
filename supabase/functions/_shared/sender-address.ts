@@ -85,7 +85,7 @@ export const FOUNDER_SIGNED_TEMPLATES: readonly string[] = [
  * son nom. Avant : expéditeur « Guardiens ».
  */
 export const JEREMIE_SENDER_NAME = "Jérémie, Guardiens";
-export const JEREMIE_SIGNED_TEMPLATES: readonly string[] = ["owner-no-sit-j21"];
+export const JEREMIE_SIGNED_TEMPLATES: readonly string[] = ["owner-no-sit-j21", "owner-envies-j3"];
 
 /** Nom affiché et adresse de réponse selon le gabarit. */
 export function transactionalSender(templateName: string, siteName: string, fromDomain: string): { from: string; reply_to?: string } {

@@ -23,6 +23,7 @@ import { journeySteps, nextStep, ROLE_WORDS, seenLabel, templateWords, whenLabel
 import { fetchMemberJourney } from "@/lib/admin/memberJourneyData";
 import { reportAdminReadError } from "@/lib/admin/readError";
 import { properName } from "@/lib/admin/gestures";
+import { cleanEnvies, ENVIE_TITLE } from "../../../../../supabase/functions/_shared/envies.ts";
 import { MemberActionsMenu, type MemberActionsHandlers } from "./MemberActionsMenu";
 
 const ACCOUNT_STATUS: Record<string, string> = {
@@ -95,6 +96,18 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote, onActio
       try { return await fetchMemberJourney(userId as string); } catch (error) { reportAdminReadError("Fiche membre : parcours", error); throw error; }
     },
   });
+  // Lot ENV1 : sa réponse à la lettre du troisième jour. En échec, la fiche s'affiche sans elle.
+  const eq = useQuery({
+    queryKey: ["admin-member-envies", userId],
+    enabled: !!userId,
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("member_envies").select("envies, word, answered_at").eq("user_id", userId as string).maybeSingle();
+      if (error) { reportAdminReadError("Fiche membre : envies", error); throw error; }
+      return data;
+    },
+  });
+  const envies = cleanEnvies(eq.data?.envies);
   const journey = jq.data ?? null;
   const step = journey ? nextStep(journey) : null;
   const card = q.data;
@@ -251,6 +264,14 @@ export const MemberCardSheet = ({ userId, onClose, handlers, onSaveNote, onActio
                     ))}
                   </ul>
                 )}
+              </Section>
+              )}
+
+              {envies.length > 0 && (
+              <Section title="Ses envies">
+                <p>{envies.map((e) => ENVIE_TITLE[e]).join(", ")}</p>
+                {eq.data?.word && <p className="break-words text-muted-foreground">« {eq.data.word} »</p>}
+                <p className="text-xs text-muted-foreground">Réponse à la lettre du troisième jour, le {fmtDate(eq.data?.answered_at)}</p>
               </Section>
               )}
 
