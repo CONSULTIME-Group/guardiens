@@ -4295,6 +4295,10 @@
           "sql": "SELECT position('per1_perron' IN pg_get_functiondef('public.perron_say_yes(text,text,date,text,text,integer,boolean)'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.perron_detail(text)','EXECUTE') AND NOT has_function_privilege('anon','public.perron_detail(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perrons_tick(timestamptz)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perron_accept(uuid,timestamptz)','EXECUTE') AS ok"
         },
         {
+          "name": "relais du brassard",
+          "sql": "SELECT position('guardiens.outing_relay' IN pg_get_functiondef('public.outings_before_write()'::regprocedure)) > 0 AND NOT has_function_privilege('authenticated','public.perron_relay(uuid,uuid)','EXECUTE') AND has_function_privilege('authenticated','public.perron_sorry(uuid,boolean)','EXECUTE') AS ok"
+        },
+        {
           "name": "drapeau et source",
           "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'perrons') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.outing_attendees'::regclass AND conname = 'outing_attendees_source' AND pg_get_constraintdef(oid) LIKE '%perron%') AS ok"
         }
