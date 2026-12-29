@@ -22,7 +22,7 @@ jobs:
   typecheck-and-test-guard:
     if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft || github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'Merge pull request') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
