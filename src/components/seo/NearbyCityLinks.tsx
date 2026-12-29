@@ -1,6 +1,7 @@
 import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { cityAt } from "@/lib/cityGrammar";
 import { departmentIn } from "@/lib/departmentGrammar";
 
 interface Props {
@@ -44,20 +45,20 @@ const NearbyCityLinks = ({ department, currentSlug }: Props) => {
         {cities.map((c) => (
           <li key={c.slug}>
             <Link to={`/house-sitting/${c.slug}`} className="text-sm text-primary hover:underline">
-              House-sitting {c.city}
+              Home sitting {cityAt(c.city)}
             </Link>
           </li>
         ))}
       </ul>
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <Link to="/house-sitting" className="text-primary hover:underline">
-          Index des villes
+          Toutes les villes
         </Link>
         <Link to="/departement" className="text-primary hover:underline">
-          Index des départements
+          Tous les départements
         </Link>
         <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="text-primary hover:underline">
-          Devenir home-sitter
+          Devenir gardien
         </Link>
       </div>
     </section>

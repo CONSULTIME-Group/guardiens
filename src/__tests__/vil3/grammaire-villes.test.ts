@@ -21,7 +21,7 @@ describe("VIL3, prépositions devant un nom de ville", () => {
     expect(cityOf("La Rochelle")).toBe("de La Rochelle");
   });
   it("s'applique aux textes du gabarit v2", () => {
-    expect(pilotProofLine("Évreux", 1, 61)).toBe("62 gardiens à proximité d'Évreux, dont 1 en ville");
+    expect(pilotProofLine("Évreux", 1, 61)).toBe("62 gardiens à proximité d'Évreux, dont 1 sur place");
     expect(pilotProofLine("Le Mans", 0, 4)).toBe("4 gardiens à proximité du Mans");
     expect(pilotProofLine("Le Mans", 3, 0)).toBe("3 gardiens au Mans");
     const v2 = resolveCityV2("le-mans", "Le Mans", null);

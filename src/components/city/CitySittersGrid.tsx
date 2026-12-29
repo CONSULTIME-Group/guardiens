@@ -8,7 +8,7 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import TrustHaloAvatar from "@/components/sitters/TrustHaloAvatar";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { postalMatchesDepartment } from "@/lib/postalDepartment";
-import { publicFirstName } from "@/lib/displayName";
+import { sitterName } from "@/lib/departmentOwnerPage";
 import { pickNearbySitters, buildCityIlikeOrFilter } from "@/lib/cityProximity";
 import { cityAt, cityOf } from "@/lib/cityGrammar";
 import { tidyCity } from "../../../supabase/functions/_shared/bro1-copy.ts";
@@ -235,7 +235,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
             // RGPD : certains membres saisissent leur nom complet dans le
             // Les prénoms composés restent entiers. Un nom de famille est
             // retiré uniquement quand sa forme permet de le distinguer.
-            const displayName = publicFirstName(s.first_name);
+            const displayName = sitterName(s.first_name);
             return (
             <Link
               key={s.id}

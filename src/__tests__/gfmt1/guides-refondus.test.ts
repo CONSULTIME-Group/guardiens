@@ -44,7 +44,7 @@ describe("GFMT1, guides refondus", () => {
   });
 
   it("bloc propriétaire : chiffre des pages villes, repli sans zéro, publication via=guide", () => {
-    expect(guideOwnerTitle("Nice", 11, 26)).toBe("37 gardiens à proximité de Nice, dont 11 en ville");
+    expect(guideOwnerTitle("Nice", 11, 26)).toBe("37 gardiens à proximité de Nice, dont 11 sur place");
     expect(guideOwnerTitle("Pau", 0, 0)).toBe("Publiez votre garde à Pau");
     expect(PUBLISH_VIA_VALUES).toContain("guide");
     expect(readPublishVia(new URLSearchParams("via=guide"))).toBe("guide");
