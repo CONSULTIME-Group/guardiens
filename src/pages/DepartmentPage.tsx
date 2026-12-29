@@ -318,7 +318,7 @@ const DepartmentPage = () => {
       <DepartmentSitterLinks deptIn={deptIn} sitters={deptSitters.sitters} total={deptSitters.total} isError={deptSitters.isError} />
 
       <section className={SECTION} data-testid="department-steps">
-        <h2 className={`${H2} mb-3`}>Que se passe-t-il quand vous publiez ?</h2>
+        <h2 className={`${H2} mb-3`}>Que se passe-t-il quand vous publiez&nbsp;?</h2>
         <p className="max-w-3xl text-lg leading-relaxed text-foreground/80">
           Sur l'ensemble de Guardiens, <strong className="font-semibold text-foreground">{PUBLISH_PROOF.withApplication} annonces sur {PUBLISH_PROOF.published}</strong> ont reçu au moins une candidature. Une fois sur deux, la première est arrivée en moins de 24 heures.
         </p>
@@ -390,7 +390,7 @@ const DepartmentPage = () => {
       <NeighborDepartments department={page.department} />
 
       <section className="max-w-5xl mx-auto px-4 py-14 text-center border-t border-border">
-        <h2 className={`${H2} mb-3`}>Vous partez bientôt ?</h2>
+        <h2 className={`${H2} mb-3`}>Vous partez bientôt&nbsp;?</h2>
         <p className="mx-auto mb-6 max-w-xl text-base text-muted-foreground">Décrivez votre maison, vos animaux et vos dates. Vous gardez le choix du gardien.</p>
         <Link to={publishHref} onClick={() => onPublish("final")}>
           <Button size="lg" className="min-h-11">Faire garder ma maison</Button>
