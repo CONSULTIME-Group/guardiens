@@ -47,13 +47,13 @@ const NeighborDepartments = ({ department }: Props) => {
       </ul>
       <div className="mt-3 flex flex-wrap gap-x-5">
         <Link to="/departement" className="inline-flex min-h-11 items-center text-primary hover:underline">
-          Index des départements
+          Tous les départements
         </Link>
         <Link to="/house-sitting" className="inline-flex min-h-11 items-center text-primary hover:underline">
-          Index des villes
+          Toutes les villes
         </Link>
         <Link to="/actualites/comment-devenir-home-sitter-france-guide-debutant" className="inline-flex min-h-11 items-center text-primary hover:underline">
-          Devenir home-sitter
+          Devenir gardien
         </Link>
       </div>
     </section>

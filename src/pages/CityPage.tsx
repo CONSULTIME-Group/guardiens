@@ -41,7 +41,6 @@ import CityPageMeta from "@/components/seo/CityPageMeta";
 import PageMeta from "@/components/PageMeta";
 import CitySchemaOrg from "@/components/seo/CitySchemaOrg";
 import LocalExpertise from "@/components/seo/LocalExpertise";
-import LocalSpotsGrid from "@/components/seo/LocalSpotsGrid";
 import LocalNetworkGrid from "@/components/seo/LocalNetworkGrid";
 import NearbyCityLinks from "@/components/seo/NearbyCityLinks";
 import CityArticleBody from "@/components/city/CityArticleBody";
@@ -353,7 +352,7 @@ const CityPage = () => {
      faq={v2Faq}
      cover={heroSrc ? { src: heroSrc, alt: cityContent?.heroAlt || cityData.heroImageAlt || `Vue de ${cityData.name}` } : null}
      editorial={
-      sections.length ? <CityArticleBody sections={sections} /> : <LocalSpotsGrid city={cityData} />
+      sections.length ? <CityArticleBody sections={sections} /> : null
      }
      departmentCode={cityData.departmentCode}
      departmentPage={departmentPageExists && departmentSlug ? { slug: departmentSlug, department: cityData.department } : null}
@@ -613,7 +612,6 @@ const CityPage = () => {
  {!revised && <LocalExpertise city={cityData} />}
 
  {/* Spots */}
- {!revised && <LocalSpotsGrid city={cityData} />}
 
  {/* Nearby towns from cityContent */}
  {content && content.nearbyTowns.length > 0 && (
@@ -932,7 +930,6 @@ const CityPage = () => {
           keywordSecondary: [],
           h1: dbPage.h1_title,
           metaDescription: dbPage.meta_description,
-          localSpots: [],
           riskProfile: [],
           expertiseTips: [],
           heroImageAlt: "",

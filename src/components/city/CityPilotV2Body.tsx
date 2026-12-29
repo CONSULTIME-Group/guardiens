@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@/lib/router-compat";
-import { ArrowRight, Building2, Compass, Plus, ShieldCheck, Siren, Scale, Search } from "lucide-react";
+import { ArrowRight, Building2, Coins, Compass, Plus, ShieldCheck, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -229,14 +229,13 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
       <section className="max-w-5xl mx-auto px-4 py-8 border-t border-border" data-testid="city-v2-links">
         <h2 className="font-heading text-2xl font-bold text-foreground mb-4">Pour aller plus loin</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <LinkCard to={`/recherche-gardiens?ville=${encodeURIComponent(page.city)}`} icon={Search} title={`Les gardiens autour ${cityOf(page.city)}`} text="Profils, avis et rayon d'intervention" />
-          {departmentPage && (
-            <LinkCard to={`/departement/${departmentPage.slug}`} icon={Building2} title={`House-sitting ${departmentIn(departmentPage.department)}`} text="Toutes les villes du département" />
+          {departmentPage && departmentPage.department !== page.city && (
+            <LinkCard to={`/departement/${departmentPage.slug}`} icon={Building2} title={`Faire garder sa maison ${departmentIn(departmentPage.department)}`} text="Les gardiens inscrits et les villes couvertes" />
           )}
           {cityGuide && (
-            <LinkCard to={`/guides/${cityGuide.slug}`} icon={Compass} title={`Guide local de ${cityGuide.city}`} text="Parcs, balades et adresses utiles" />
+            <LinkCard to={`/guides/${cityGuide.slug}`} icon={Compass} title={`Guide local ${cityOf(cityGuide.city)}`} text="Parcs, balades et adresses utiles" />
           )}
-          <LinkCard to="/gardien-urgence" icon={Siren} title="Le réseau des gardiens d'urgence" text="Ouverture prochaine" />
+          <LinkCard to="/actualites/prix-garde-animaux-maison" icon={Coins} title="Combien coûte une garde d'animaux" text="Les prix constatés, à la semaine et par région" />
           <LinkCard to={`/actualites/${LEGAL_HOME_OWNER_ARTICLE_SLUG}`} icon={Scale} title="Le cadre juridique du house-sitting" text="Ce que dit le droit français" />
         </div>
 
@@ -327,7 +326,7 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
   );
 };
 
-function LinkCard({ to, icon: Icon, title, text }: { to: string; icon: typeof Search; title: string; text: string }) {
+function LinkCard({ to, icon: Icon, title, text }: { to: string; icon: typeof Scale; title: string; text: string }) {
   return (
     <Link to={to} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 min-h-11 hover:shadow-md transition-shadow">
       <Icon className="h-5 w-5 text-primary shrink-0" aria-hidden="true" />

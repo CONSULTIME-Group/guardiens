@@ -9,6 +9,12 @@
 
 const H_MUET = new Set(["hyères", "hérouville-saint-clair", "hénin-beaumont", "hendaye", "houilles"]);
 
+/** Lot VIL6 : territoires couverts par une page ville, « dans le Beaujolais », « des Monts du Lyonnais ». */
+const TERRITORIES: Record<string, { at: string; of: string }> = {
+  Beaujolais: { at: "dans le Beaujolais", of: "du Beaujolais" },
+  "Monts du Lyonnais": { at: "dans les Monts du Lyonnais", of: "des Monts du Lyonnais" },
+};
+
 export function startsWithVowelSound(city: string): boolean {
   if (/^[aeiouyàâäéèêëîïôöûüœ]/i.test(city)) return true;
   return H_MUET.has(city.toLowerCase());
@@ -16,6 +22,7 @@ export function startsWithVowelSound(city: string): boolean {
 
 /** « à Lyon », « au Havre », « au Mans », « aux Sables-d'Olonne », « à La Rochelle ». */
 export function cityAt(city: string): string {
+  if (TERRITORIES[city]) return TERRITORIES[city].at;
   if (/^Le /.test(city)) return `au ${city.slice(3)}`;
   if (/^Les /.test(city)) return `aux ${city.slice(4)}`;
   return `à ${city}`;
@@ -23,6 +30,7 @@ export function cityAt(city: string): string {
 
 /** « de Lyon », « d'Évreux », « du Havre », « des Sables-d'Olonne », « de La Rochelle ». */
 export function cityOf(city: string): string {
+  if (TERRITORIES[city]) return TERRITORIES[city].of;
   if (/^Le /.test(city)) return `du ${city.slice(3)}`;
   if (/^Les /.test(city)) return `des ${city.slice(4)}`;
   return startsWithVowelSound(city) ? `d'${city}` : `de ${city}`;

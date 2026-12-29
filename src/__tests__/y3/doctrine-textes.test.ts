@@ -240,7 +240,6 @@ describe("Y3 · fondateurs, comparaisons, chiffres et fonctions réelles", () =>
   it("pages ville : des conseils au propriétaire, plus de protocole des gardiens", () => {
     expect(read("src/data/cities.ts")).not.toMatch(/nos gardiens/i);
     expect(stripComments(read("src/components/seo/LocalExpertise.tsx"))).not.toMatch(/nos gardiens/i);
-    expect(read("src/components/seo/LocalSpotsGrid.tsx")).not.toMatch(/nos gardiens/i);
   });
 });
 
