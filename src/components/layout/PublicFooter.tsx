@@ -209,8 +209,9 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
   const guideLinks: FooterLink[] = guideEntries.map((g) => ({ to: `/guides/${g.slug}`, label: "Promener son chien à", place: g.city }));
 
   return (
-    <footer ref={ref} className="public-footer relative bg-footer border-t border-white/10" aria-labelledby="footer-title">
-      {/* Lot SAIS2 : pendant la saison, neige sur le pied de page et congère posée sur son bord haut (thème clair). */}
+    <footer ref={ref} className={`public-footer relative bg-footer border-t border-white/10${footerSeason ? " mt-[58px] md:mt-[88px] dark:mt-0!" : ""}`} aria-labelledby="footer-title">
+      {/* Lot SAIS2 : pendant la saison, neige sur le pied de page et congère posée sur son bord haut (thème clair).
+          Lot FIN1 : la marge du pied de page réserve sa hauteur, la congère ne recouvre jamais un texte. */}
       {footerSeason && (
         <>
           <Snowdrift season={footerSeason} edge="top" className="h-[58px] dark:hidden md:h-[88px]" testId="footer-snowdrift" />

@@ -2406,6 +2406,14 @@ interface ArticleRendererProps {
    * d'éventuelles accolades résiduelles sont retirées plutôt qu'affichées.
    */
   placeholderValues?: Record<string, PlaceholderValue>;
+  /** Lot FIN1 : l'appel final est rendu par ArticleDepartmentBlock. */
+  withoutEndCta?: boolean;
+}
+
+/** Lot FIN1 : article dont l'appel final s'adresse au seul propriétaire. */
+export function isOwnerEndArticle(slug: string): boolean {
+  const copy = CTA_PAR_SLUG[slug];
+  return !!copy && copy.endPrimary.role === "owner" && !copy.endSecondary;
 }
 
 /**
@@ -2503,7 +2511,7 @@ function wrapTables(html: string): string {
 }
 
 
-export default function ArticleRenderer({ content, userRole, slug, placeholderValues }: ArticleRendererProps) {
+export default function ArticleRenderer({ content, userRole, slug, placeholderValues, withoutEndCta = false }: ArticleRendererProps) {
   // Substitution des variables dynamiques AVANT toute autre transformation,
   // donc avant marked.parse.
   const interpolated = interpolatePlaceholders(content, placeholderValues ?? {});
@@ -2559,7 +2567,7 @@ export default function ArticleRenderer({ content, userRole, slug, placeholderVa
     html = injectCTA(html, slug);
   }
   html = addBandedSections(html);
-  if (slug !== FOUNDERS_LETTER_SLUG) {
+  if (slug !== FOUNDERS_LETTER_SLUG && !withoutEndCta) {
     html = addEndCTA(html, slug);
     html = adaptEndCTAsForRole(html, userRole, slug);
   }
