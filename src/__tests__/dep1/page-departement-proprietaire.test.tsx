@@ -1,11 +1,11 @@
 /** Lot DEP1 (29/12/2026) : la page département parle d'abord au propriétaire. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@/i18n";
 
-const db = vi.hoisted(() => ({ page: {} as Record<string, unknown>, sitters: [] as unknown[], sits: [] as unknown[], cities: [] as unknown[] }));
+const db = vi.hoisted(() => ({ page: {} as Record<string, unknown>, sitters: [] as unknown[], near: [] as unknown[], sits: [] as unknown[], cities: [] as unknown[] }));
 const track = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/analytics", async (o) => ({ ...(await o<typeof import("@/lib/analytics")>()), trackEvent: track }));
@@ -23,9 +23,9 @@ vi.mock("@/integrations/supabase/client", () => ({
         if (table === "seo_department_pages") return { data: single ? db.page : [], error: null };
         if (table === "departements") return { data: { code: "24" }, error: null };
         if (table === "seo_city_pages") return { data: db.cities, error: null };
-        if (table === "public_profiles" && inCodes) return { data: null, count: calls.some(([k, a]) => k === "eq" && a[0] === "available_for_help") ? 55 : 66, error: null };
+        if (table === "public_profiles" && inCodes) return { data: db.near, count: calls.some(([k, a]) => k === "eq" && a[0] === "available_for_help") ? 55 : 66, error: null };
         if (table === "public_profiles" && calls.some(([k, a]) => k === "eq" && a[0] === "departement_code")) return { data: db.sitters, count: db.sitters.length, error: null };
-        if (table === "public_sitter_profiles") return { data: [{ user_id: "s1", animal_types: ["Chiens", "NAC", "Chats"] }], error: null };
+        if (table === "public_sitter_profiles") return { data: [{ user_id: "s1", animal_types: ["Chats", "NAC", "Chiens"] }, { user_id: "n1", animal_types: ["Tous"] }, { user_id: "n2", animal_types: ["Chevaux"] }], error: null };
         if (table === "public_open_sits") return { data: db.sits, error: null };
         return single ? { data: null, error: null } : { data: [], count: 0, error: null };
       };
@@ -42,7 +42,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 import DepartmentPage from "@/pages/DepartmentPage";
-import { isOverseasCode, departmentOwnerIntro, departmentSittersLine, departmentWayTexts, sittersByCommune, templateMainCity } from "@/lib/departmentOwnerPage";
+import { isOverseasCode, departmentOwnerIntro, departmentSittersLine, departmentWayTexts, sitterName, templateMainCity } from "@/lib/departmentOwnerPage";
+import { animalsLabel, pickDepartmentSitters } from "@/lib/departmentSitterPick";
 import { pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
 import { PUBLISH_PROOF } from "@/data/publishProof";
 import { readPublishVia } from "@/lib/formPrefill";
@@ -61,7 +62,8 @@ const renderPage = () => render(
 beforeEach(() => {
   track.mockClear();
   db.page = { slug: "dordogne", department: "Dordogne", h1_title: "Garde d'animaux et house sitting en Dordogne", intro_text: INTRO, noindex: false };
-  db.sitters = [{ id: "s2", first_name: "tatiana", city: "PÉRIGUEUX" }, { id: "s1", first_name: "Estelle", city: "Bergerac" }];
+  db.sitters = [{ id: "s2", first_name: "tatiana", city: "SARLANDE", departement_code: "24", avatar_url: null }, { id: "s1", first_name: "estelle", city: "Bergerac", departement_code: "24", avatar_url: "https://x/e.jpg" }];
+  db.near = [{ id: "n1", first_name: "Nadia", departement_code: "17", avatar_url: "https://x/n.jpg", identity_verified: true }, { id: "n2", first_name: "Thomas", departement_code: "87", avatar_url: "https://x/t.jpg" }];
   db.sits = [sit("correze", "19"), sit("var", "83")];
   db.cities = [];
 });
@@ -85,13 +87,25 @@ describe("page rendue", () => {
     expect(document.querySelector('a[href="/inscription"]')).toBeNull();
     expect(screen.queryByTestId("department-places")).toBeNull();
   });
-  it("gardiens par commune, majuscule au prénom, animaux déclarés", async () => {
+  it("lot DEP5 : des personnes, sans leur commune, voisins compris", async () => {
     renderPage();
-    const estelle = await screen.findByRole("link", { name: "Estelle, Bergerac" });
+    const block = await screen.findByTestId("department-sitters");
+    const estelle = await within(block).findByRole("link", { name: /Estelle/ });
     expect(estelle).toHaveAttribute("href", "/gardiens/s1");
-    await waitFor(() => expect(estelle.parentElement).toHaveTextContent("Estelle : chiens, chats"));
-    expect(screen.getByText("Tatiana")).toBeInTheDocument();
-    expect(screen.getByText("Périgueux")).toBeInTheDocument();
+    expect(estelle).toHaveTextContent("EstelleChiens, chatsDordogne");
+    expect(estelle.querySelector("img")).toHaveAttribute("src", "https://x/e.jpg");
+    expect(within(block).getByRole("link", { name: /Nadia/ })).toHaveTextContent("NadiaTous les animauxCharente-Maritime, identité vérifiée");
+    expect(block).toHaveTextContent("Qui peut venir garder chez vous en Dordogne ?");
+    expect(block).toHaveTextContent("Il peut habiter en Dordogne ou dans un département voisin.");
+    // Trois profils complets : le prénom seul et la commune restent hors de la section.
+    expect(block.textContent).not.toMatch(/Tatiana|Bergerac|Sarlande/i);
+    expect(within(block).getByRole("link", { name: "Voir tous les gardiens autour de Périgueux" })).toHaveAttribute("href", "/recherche-gardiens?ville=P%C3%A9rigueux");
+  });
+  it("lot DEP5 : une photo cassée laisse place à l'aquarelle", async () => {
+    renderPage();
+    const img = (await screen.findByRole("link", { name: /Estelle/ })).querySelector("img")!;
+    fireEvent.error(img);
+    expect(img.getAttribute("src")).toMatch(/arrivee-bonjour/);
   });
   it("gardes du département et des limitrophes seulement", async () => {
     renderPage();
@@ -157,11 +171,30 @@ describe("règles", () => {
     const t = departmentWayTexts("en Lozère", true, 2, null);
     expect(`${t.garder}${t.aide}`).not.toMatch(/\d/);
   });
-  it("une commune, un seul titre ; sans commune en dernier", () => {
-    const g = sittersByCommune([{ id: "1", first_name: "A", city: null }, { id: "2", first_name: "B", city: "PARIS" }, { id: "3", first_name: "C", city: "Paris" }]);
-    expect(g.map((x) => [x.commune, x.sitters.length])).toEqual([["Paris", 2], [null, 1]]);
-    const c = sittersByCommune([{ id: "1", first_name: "A", city: "Caluire Et Cuire" }, { id: "2", first_name: "B", city: "Caluire-et-Cuire" }]);
-    expect(c.map((x) => [x.commune, x.sitters.length])).toEqual([["Caluire-et-Cuire", 2]]);
+  it("lot DEP5 : prénoms écrits proprement", () => {
+    expect(["HELENE", "tatiana", "Marie-victoria-frédérique", "Jean Claude", "JB", "élodie", null].map(sitterName))
+      .toEqual(["Helene", "Tatiana", "Marie-Victoria-Frédérique", "Jean Claude", "JB", "Élodie", "Gardien inscrit"]);
+  });
+  it("lot DEP5 : département d'abord, puis limitrophes, six au plus", () => {
+    const g = (id: string, avatar_url: string | null = "p", first_name: string | null = "A") => ({ id, first_name, avatar_url, departement_code: "24", identity_verified: false });
+    const many = (p: string, n: number) => Array.from({ length: n }, (_, i) => g(`${p}${i}`));
+    const all = (rows: { id: string }[]) => new Map(rows.map((r) => [r.id, "Chats"]));
+    const ids = (r: { id: string }[]) => r.map((x) => x.id);
+    const own = many("o", 2), near = many("n", 5);
+    expect(ids(pickDepartmentSitters(own, near, all([...own, ...near]), 3))).toEqual(["o0", "o1", "n0", "n1", "n2", "n3"]);
+    // Sans animaux déclarés, le profil est laissé de côté ; lecture en panne, la photo suffit.
+    expect(ids(pickDepartmentSitters(own, near, all(near), 0))).toEqual(["n0", "n1", "n2", "n3", "n4"]);
+    expect(pickDepartmentSitters(own, near, null, 0)).toHaveLength(6);
+    // Peu de profils complets : ceux du département complètent jusqu'à trois.
+    expect(ids(pickDepartmentSitters([g("a"), g("b", null), g("c", "p", null), g("d", null)], [], all([g("a")]), 0))).toEqual(["a", "b", "c"]);
+    // Département fourni : d'autres visages chaque semaine, sans doublon.
+    const big = many("b", 60), w = (t: number) => ids(pickDepartmentSitters(big, [], all(big), t));
+    expect(w(0)).not.toEqual(w(1));
+    expect(new Set([0, 1, 2, 3].flatMap(w)).size).toBe(24);
+    // Une identité vérifiée passe devant, quelle que soit la semaine.
+    const mixed = [...many("x", 20), { ...g("v"), identity_verified: true }];
+    for (const t of [0, 1, 2]) expect(ids(pickDepartmentSitters(mixed, [], all(mixed), t))[0]).toBe("v");
+    expect(animalsLabel(["NAC"])).toBe("");
   });
   it("gardes : le département d'abord, puis les illustrées", () => {
     const picked = pickDepartmentSits([sit("a", "19"), sit("b", "19", "p.jpg"), sit("c", "24")] as never, "24", ["19"]);
