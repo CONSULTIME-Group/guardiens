@@ -26,7 +26,7 @@ import Parcours from "@/pages/accueil/Parcours";
 import MesReponses from "@/pages/accueil/MesReponses";
 import { BienvenueSelon, welcomeEntry } from "@/pages/accueil/Aiguillage";
 
-const base = { wishes: [], travelMode: null, outingKm: null, dreamPlace: null, tastes: {}, homeWhenAway: null, proposals: true, answeredAt: {}, finishedAt: null, firstName: "Marc", city: "Écully", postalCode: "69130", country: "FR", avatarUrl: null, role: "both", interests: ["Randonnée"], seen: false };
+const base = { wishes: [], travelMode: null, outingKm: null, dreamPlace: null, tastes: {}, proposals: true, answeredAt: {}, finishedAt: null, firstName: "Marc", city: "Écully", postalCode: "69130", country: "FR", avatarUrl: null, role: "both", interests: ["Randonnée"], seen: false };
 const show = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 const at = (step: string, q = "") => { path = `/arrivee/accueil/${step}`; search = new URLSearchParams(q); };
 beforeEach(() => { nav.mockClear(); h.calls.length = 0; h.fail = false; h.state = { ...base }; h.sit = null; h.sharing = 54; h.seenAt = null; flags = {}; window.scrollTo = vi.fn() as never; });
@@ -93,7 +93,7 @@ describe("ACC1, public ou privé", () => {
   });
   it("les réponses privées restent hors de la fiche publique", () => {
     const page = readFileSync("src/pages/PublicSitterProfile.tsx", "utf8");
-    for (const c of ["member_welcome", "home_when_away", "travel_mode", "outing_km"]) expect(page).not.toContain(c);
+    for (const c of ["member_welcome", "travel_mode", "outing_km"]) expect(page).not.toContain(c);
   });
 });
 

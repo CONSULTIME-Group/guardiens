@@ -12,7 +12,7 @@ import { ARRIVAL_PRESENCE_OPTIONS } from "@/lib/arrival";
 import { sanitizeRedirect } from "@/lib/safeRedirect";
 import { trackEvent } from "@/lib/analytics";
 
-/** Les libellés de la maquette sur les valeurs que l'affinité sait déjà lire. */
+/** Les libellés de la maquette sur les valeurs que l'affinité sait déjà lire. Le télétravail se demande une fois, avec la présence. */
 export const IDEAL = [
   { value: "Retraité·e", label: "À la retraite", phrase: "une personne retraitée" }, { value: "Couple", label: "En couple", phrase: "un couple" }, { value: "Actif·ve solo", label: "En solo", phrase: "une personne seule" },
   { value: "Télétravailleur·euse", label: "En télétravail", phrase: "une personne en télétravail" }, { value: "Famille", label: "En famille", phrase: "une famille" }, { value: "Sans préférence", label: "Peu importe", phrase: "une personne attentive" },
@@ -94,7 +94,7 @@ const GardienIdeal = () => {
       <div className="acc-two"><div>
         {sentence && <p className="acc-serif mb-4 border-b border-[var(--acc-line)] pb-4 text-[22px] font-medium leading-snug lg:hidden">{sentence}</p>}
         <h1>Votre gardien idéal</h1>
-        <ChipQuestion id="ideal" label="Plutôt" multiple options={IDEAL} value={ideal} onPick={(v) => setIdeal(toggleIdeal(ideal, v))} />
+        <ChipQuestion id="ideal" label="Plutôt" multiple options={IDEAL.filter((o) => o.value !== "Télétravailleur·euse" || ideal.includes(o.value))} value={ideal} onPick={(v) => setIdeal(toggleIdeal(ideal, v))} />
         <ChipQuestion id="presence" label="Pendant votre absence" options={ARRIVAL_PRESENCE_OPTIONS} value={presence ? [presence] : []} onPick={setPresence} />
         <ChipQuestion id="rythme" label="Votre rythme, chez vous" options={PACES} value={pace ? [pace] : []} onPick={setPace} />
         <p className="mt-4" style={{ color: "var(--acc-mut)" }}>Toutes les candidatures restent visibles.</p><SaveFailed show={failed} /></div>

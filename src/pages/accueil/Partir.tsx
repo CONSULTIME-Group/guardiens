@@ -1,6 +1,6 @@
 /**
  * Lot ACC1 : « Vous partez bientôt ? ». Le logement et les animaux, puis les dates pour qui les connaît,
- * sinon une période et un rappel. L'annonce se relit et se publie dans le formulaire rapide existant.
+ * sinon une période. L'annonce se relit et se publie dans le formulaire rapide existant.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
@@ -12,7 +12,8 @@ import { PERIOD_LABEL, upcomingPeriods, type ArrivalPeriod } from "@/lib/arrival
 import { callMaPeriode } from "@/lib/ownerDeparture";
 import { proposeExpressTexts } from "@/lib/sitExpress";
 import { HOME_PETS, HOME_PLACES, HOME_TYPES, datesOk, expressUrl, loadHome, rangeFr, saveHome, type HomeInfo, type HomePet, type HomeType } from "@/lib/welcomeSit";
-import { loadWelcome, saveAnswers, type HomeWhenAway, type WelcomeState } from "@/lib/welcomeData";
+import { loadWelcome, type WelcomeState } from "@/lib/welcomeData";
+import { stepPath } from "@/lib/welcome";
 import { Questions } from "./Questions";
 
 type Stage = "depart" | "absence" | "questions" | "maison" | "dates" | "periode" | "note";
@@ -29,7 +30,6 @@ const Partir = () => {
   const [type, setType] = useState<HomeType | null>(null);
   const [place, setPlace] = useState<string | null>(null);
   const [pets, setPets] = useState<{ species: HomePet; name: string }[]>([]);
-  const [away, setAway] = useState<HomeWhenAway | null>(null);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [period, setPeriod] = useState<ArrivalPeriod | "plus_tard" | null>(null);
@@ -41,7 +41,7 @@ const Partir = () => {
     if (!user) return;
     setLoadError(false);
     Promise.all([loadWelcome(user.id), loadHome(user.id)]).then(([w, h]) => {
-      setMe(w); setHome(h); setAway(w.homeWhenAway); setType((h.type as HomeType | null) ?? null); setPlace(h.place);
+      setMe(w); setHome(h); setType((h.type as HomeType | null) ?? null); setPlace(h.place);
       setPets(h.pets.filter((p) => HOME_PETS.some((x) => x.value === p.species)).map((p) => ({ species: p.species as HomePet, name: p.name })));
     }).catch(() => setLoadError(true));
   };
@@ -82,7 +82,8 @@ const Partir = () => {
         <div className="contents lg:block"><h1 className="text-center lg:text-left">Vous partez bientôt&nbsp;?</h1>
           <div className="order-3 mt-5">
             <OfferRow art={ART.chalet()} title="Oui, je connais mes dates" text="On prépare votre annonce ensemble" onClick={() => { setAfter("dates"); move("depart", "maison", { choice: "dates" }); }} />
-            <OfferRow art={ART.depart()} title="Oui, à peu près" text="Un rappel au bon moment" onClick={() => { setAfter("periode"); move("depart", "maison", { choice: "periode" }); }} />
+            <OfferRow art={ART.depart()} title="Oui, à peu près" text="On prépare votre maison, les dates viendront" onClick={() => { setAfter("periode"); move("depart", "maison", { choice: "periode" }); }} />
+            <OfferRow art={ART.sortie()} title="Rien de prévu" text="Vous revenez quand vous voulez" onClick={() => { trackAccueil("completed", "partir-depart", { choice: "rien" }); navigate(stepPath("suite", null)); }} />
             <OfferRow art={ART.clesPetit} title="Je veux d'abord comprendre" text="Une absence, racontée en vrai" onClick={() => move("depart", "absence", { choice: "comprendre" })} />
             <div className="acc-rule" />
           </div></div>
@@ -121,7 +122,6 @@ const Partir = () => {
         setHome({ propertyId, type, place, pets: [...home.pets, ...added] });
         if (me.role === "sitter") { setMe({ ...me, role: "both" }); void Promise.resolve(refreshProfile?.()).catch(() => {}); }
         await invalidateMyOnboardingStatus(user.id);
-        if (away && away !== me.homeWhenAway) setMe({ ...me, homeWhenAway: away, answeredAt: await saveAnswers(user.id, me.answeredAt, { home_when_away: away }) });
         move("maison", after, { pets: pets.length });
       });
     };
@@ -135,8 +135,6 @@ const Partir = () => {
           <ChipQuestion id="animaux" label="Qui vit avec vous ?" multiple options={HOME_PETS} value={kinds} onPick={toggle} />
           {pets.map((p) => known(p.species) ? null : (
             <label key={p.species} className="acc-field mt-4">{HOME_PETS.find((h) => h.value === p.species)!.ask}<input type="text" maxLength={40} value={p.name} onChange={(e) => setPets(pets.map((x) => (x.species === p.species ? { ...x, name: e.target.value } : x)))} /></label>))}
-          <ChipQuestion id="vide" label="Quand vous partez, chez vous" options={[{ value: "vide", label: "Personne ne reste" }, { value: "quelquun", label: "Quelqu'un reste" }, { value: "depend", label: "Ça dépend" }]} value={away ? [away] : []} onPick={(v) => setAway(v as HomeWhenAway)} />
-          <p className="mt-2 text-[15px]" style={{ color: "var(--acc-mut)" }}>Cette dernière réponse reste entre vous et nous.</p>
           <SaveFailed show={failed} />
         </div>{preview()}</div>
       </AccueilShell>
@@ -161,14 +159,14 @@ const Partir = () => {
 
   if (stage === "periode") return (
     <AccueilShell step="partir-periode" title="Vers quelle période ?" onBack={() => setStage("maison")} right="2 sur 2" centerFoot
-      foot={<MainButton busy={busy} disabled={!period} onClick={() => guarded(async () => { const r = await callMaPeriode({ mode: "save", period: period! }); if (!r?.ok) throw new Error("rappel"); move("periode", "note", { period }); })}>Me le rappeler</MainButton>}>
+      foot={<MainButton busy={busy} disabled={!period} onClick={() => guarded(async () => { const r = await callMaPeriode({ mode: "save", period: period! }); if (!r?.ok) throw new Error("periode"); move("periode", "note", { period }); })}>Enregistrer</MainButton>}>
       <div className="text-center"><img src={ART.calendrier()} alt="" aria-hidden="true" className="acc-art mx-auto h-[220px] lg:h-[280px]" />
         <h1 className="mt-4">Vers quelle période, à peu près&nbsp;?</h1>
         <div role="radiogroup" aria-label="Période" className="acc-chips mt-5 justify-center">
           {[...periods.map((p) => ({ value: p as string, label: PERIOD_LABEL[p] })), { value: "plus_tard", label: "Plus tard" }].map((o) => (
             <button key={o.value} type="button" role="radio" aria-checked={period === o.value} className="acc-chip" onClick={() => setPeriod(o.value as ArrivalPeriod)}>{o.label}</button>))}
         </div>
-        <p className="acc-lead mx-auto mt-5 max-w-[560px]">Votre maison et vos animaux sont enregistrés. Le moment venu, il restera les dates à choisir.</p>
+        <p className="acc-lead mx-auto mt-5 max-w-[560px]">Votre maison et vos animaux sont enregistrés. Il restera les dates à choisir.</p>
         <SaveFailed show={failed} /></div>
     </AccueilShell>
   );

@@ -113,7 +113,7 @@ const Garde = () => {
 
   if (stage === "reponses") return (
     <AccueilShell step="garde-reponses" title="Votre mot" onBack={() => setStage("vrai")} right={null}
-      foot={<><span className="contents lg:hidden"><MainButton disabled={!ready} onClick={() => next("reponses", "mot")}>Écrire mon mot</MainButton></span><span className="hidden lg:contents"><MainButton disabled={!ready} busy={busy} onClick={send}>Envoyer ma candidature</MainButton></span></>}>
+      foot={<><span className="contents lg:hidden"><MainButton disabled={!ready} onClick={() => next("reponses", "mot")}>Écrire mon mot</MainButton></span><span className="hidden lg:contents"><MainButton disabled={!ready} busy={busy} onClick={send}>Envoyer ma candidature</MainButton></span><TextButton onClick={() => { trackAccueil("completed", "garde-reponses", { sit_id: g.id, choice: "autres_dates" }); navigate("/annonces"); }}>Ces dates ne me vont pas</TextButton></>}>
       <div className="acc-two !items-start">
         <div>
           <h1>Trois réponses, et votre mot est prêt</h1>

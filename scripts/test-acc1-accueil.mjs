@@ -54,7 +54,7 @@ assert.match(await as('authenticated', 'DELETE FROM member_welcome', [], u(1)), 
 
 // La fiche : trois réponses, rien d'autre, et plus rien pour un compte fermé.
 assert.match(await as('authenticated', `UPDATE member_welcome SET dream_place = 'lune'`, [], u(1)), /member_welcome_dream/);
-await db.exec(`UPDATE member_welcome SET travel_mode = 'velo', dream_place = 'region:FR-BRE', home_when_away = 'vide', outing_km = 30 WHERE user_id = '${u(1)}'`);
+await db.exec(`UPDATE member_welcome SET travel_mode = 'velo', dream_place = 'region:FR-BRE', outing_km = 30 WHERE user_id = '${u(1)}'`);
 const shownOnProfile = [{ wishes: ['garder', 'sortir'], travel_mode: 'velo', dream_place: 'region:FR-BRE' }];
 assert.deepEqual(await as('anon', `SELECT * FROM public_member_wishes('${u(1)}')`), shownOnProfile);
 assert.deepEqual(await as('authenticated', `SELECT * FROM public_member_wishes('${u(1)}')`, [], u(2)), shownOnProfile);

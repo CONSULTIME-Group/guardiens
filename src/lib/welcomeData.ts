@@ -8,10 +8,9 @@ import { buildP1Writes } from "@/lib/arrivalPlace";
 import { cleanTasteAnswers, firstOutingTaste, tasteReach, type TasteAnswers } from "@/lib/tastes";
 import { canSetRole, cleanDistance, cleanDreamPlace, cleanTravelMode, cleanWishes, intentForWishes, roleForWishes, shownNeighbours, type DreamPlace, type MemberRole, type TravelMode, type WelcomeWish } from "@/lib/welcome";
 
-export type HomeWhenAway = "vide" | "quelquun" | "depend";
 export interface WelcomeAnswers {
   wishes: WelcomeWish[]; travelMode: TravelMode | null; outingKm: number | null; dreamPlace: DreamPlace | null; tastes: TasteAnswers;
-  homeWhenAway: HomeWhenAway | null; proposals: boolean; answeredAt: Record<string, string>; finishedAt: string | null;
+  proposals: boolean; answeredAt: Record<string, string>; finishedAt: string | null;
 }
 export interface WelcomeState extends WelcomeAnswers {
   firstName: string; city: string; postalCode: string; country: string; avatarUrl: string | null;
@@ -21,13 +20,13 @@ export interface WelcomeState extends WelcomeAnswers {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const table = () => (supabase.from as any)("member_welcome");
 
-export const EMPTY_ANSWERS: WelcomeAnswers = { wishes: [], travelMode: null, outingKm: null, dreamPlace: null, tastes: {}, homeWhenAway: null, proposals: true, answeredAt: {}, finishedAt: null };
+export const EMPTY_ANSWERS: WelcomeAnswers = { wishes: [], travelMode: null, outingKm: null, dreamPlace: null, tastes: {}, proposals: true, answeredAt: {}, finishedAt: null };
 
 export function readAnswers(row: any): WelcomeAnswers {
   if (!row) return { ...EMPTY_ANSWERS };
   return {
     wishes: cleanWishes(row.wishes), travelMode: cleanTravelMode(row.travel_mode), outingKm: cleanDistance(row.outing_km), dreamPlace: cleanDreamPlace(row.dream_place),
-    tastes: cleanTasteAnswers(row.tastes), homeWhenAway: ["vide", "quelquun", "depend"].includes(row.home_when_away) ? row.home_when_away : null,
+    tastes: cleanTasteAnswers(row.tastes),
     proposals: row.proposals !== false, answeredAt: row.answered_at && typeof row.answered_at === "object" ? row.answered_at : {}, finishedAt: row.finished_at ?? null,
   };
 }
@@ -50,7 +49,7 @@ export async function loadWelcome(userId: string): Promise<WelcomeState> {
   };
 }
 
-type AnswerKey = "wishes" | "travel_mode" | "outing_km" | "dream_place" | "tastes" | "home_when_away" | "proposals" | "interests";
+type AnswerKey = "wishes" | "travel_mode" | "outing_km" | "dream_place" | "tastes" | "proposals" | "interests";
 /** Écrit une ou plusieurs réponses et leur date. Rend la nouvelle table des dates. */
 export async function saveAnswers(userId: string, current: Record<string, string>, patch: Partial<Record<AnswerKey | "finished_at", unknown>>, extraKeys: AnswerKey[] = []) {
   const now = new Date().toISOString();
