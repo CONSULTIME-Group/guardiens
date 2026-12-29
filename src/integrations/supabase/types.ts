@@ -7275,10 +7275,6 @@ export type Database = {
       notification_preferences: {
         Row: {
           content_highlight: boolean
-<<<<<<< HEAD
-          legal_notice_seen: string | null
-=======
->>>>>>> origin/main
           created_at: string
           email_messages: boolean
           email_new_application: boolean
@@ -7297,10 +7293,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           content_highlight?: boolean
-<<<<<<< HEAD
-          legal_notice_seen?: string | null
-=======
->>>>>>> origin/main
           created_at?: string
           email_messages?: boolean
           email_new_application?: boolean
@@ -7318,10 +7310,6 @@ export type Database = {
         }
         Update: {
           content_highlight?: boolean
-<<<<<<< HEAD
-          legal_notice_seen?: string | null
-=======
->>>>>>> origin/main
           created_at?: string
           email_messages?: boolean
           email_new_application?: boolean
