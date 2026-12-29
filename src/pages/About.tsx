@@ -1,9 +1,10 @@
-import { useNavigate } from "@/lib/router-compat";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import PageMeta from "@/components/PageMeta";
 import PublicHeader from "@/components/layout/PublicHeader";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import PublicFooter from "@/components/layout/PublicFooter";
 import { supabase } from "@/integrations/supabase/client";
 import { getAffinityThresholds } from "@/lib/affinityScore";
@@ -39,6 +40,7 @@ function useAffinityThresholdsDisplay() {
 }
 
 const About = () => {
+  const gradesOpen = useFeatureFlag("keys_enabled").enabled === true;
   const navigate = useNavigate();
   const { t } = useTranslation();
   const thresholds = useAffinityThresholdsDisplay();
@@ -114,6 +116,11 @@ const About = () => {
           <p className="text-sm text-foreground/60 italic">
             La règle est publique : vous voyez le détail, vous décidez.
           </p>
+          {gradesOpen && (
+            <p>
+              Les gestes entre membres comptent aussi : <Link to="/grades" className="font-semibold text-primary underline underline-offset-4">les grades Guardiens</Link> racontent ce que chacun a déjà fait.
+            </p>
+          )}
 
           <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Rejoindre Guardiens</h2>
           <p>

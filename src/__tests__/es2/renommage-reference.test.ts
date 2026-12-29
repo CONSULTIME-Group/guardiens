@@ -15,11 +15,10 @@ describe("ES2, nom de la rubrique", () => {
   it("menu public et colonne du pied de page", () => {
     expect(common.nav.small_missions).toBe("Entraide & sorties");
     expect(common.footer.sections.mutual_aid).toBe("Entraide & sorties");
-    expect(common.footer.links.outings).toBe("Sorties près de chez vous");
   });
 
   it("le pied de page lie /sorties", () => {
-    expect(read("src/components/layout/PublicFooter.tsx")).toContain('<Link to="/sorties" className={linkCls}>{t("footer.links.outings")}</Link>');
+    expect(read("src/components/layout/PublicFooter.tsx")).toContain('{ to: "/sorties", label: "Sorties près de chez vous" }');
   });
 
   it("titre et description du hub", () => {
