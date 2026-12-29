@@ -37,7 +37,7 @@ const AdminCityPages = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Ajouter une ville</DialogTitle>
-            <DialogDescription>Un premier texte est écrit automatiquement et mis en ligne. Relisez la page juste après.</DialogDescription>
+            <DialogDescription>La page est mise en ligne avec les données publiques de la commune (Insee, communes proches). Le département départage les villes du même nom.</DialogDescription>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (city.trim() && !known && !busy) void create(); }}>
             <label className="grid gap-1.5 text-base">Ville<Input value={city} onChange={(e) => setCity(e.target.value)} className="h-12 text-base" /></label>
