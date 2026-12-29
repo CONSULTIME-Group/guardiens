@@ -34,7 +34,8 @@ export function otherWayTarget(key: OtherWayKey, city: string, isMember: boolean
   return homeCtaTarget(key === "aide" ? "/petites-missions/creer" : "/sorties/proposer", isMember);
 }
 
-function Ways({ slug, city, isMember, texts }: Props & { texts: Record<OtherWayKey, string> }) {
+/** Les trois portes, partagées avec la page département (lot DEP1). */
+export function OtherWaysList({ texts, target, onOpen }: { texts: Record<OtherWayKey, string>; target: (key: OtherWayKey) => string; onOpen: (key: OtherWayKey) => void }) {
   const hydrated = useHydrated();
   const [dressing] = useState(() => currentDressing());
   return (
@@ -42,8 +43,8 @@ function Ways({ slug, city, isMember, texts }: Props & { texts: Record<OtherWayK
       {WAYS.map((way) => (
         <li key={way.key} className="border-t border-border">
           <Link
-            to={otherWayTarget(way.key, city, isMember)}
-            onClick={() => { void trackEvent("city_other_way_clicked", { source: "city_page_v2", metadata: { city: slug, way: way.key }, transport: "beacon" }); }}
+            to={target(way.key)}
+            onClick={() => onOpen(way.key)}
             className="flex min-h-[90px] items-center gap-3.5 px-1.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [@media(hover:hover)]:hover:bg-primary/5"
           >
             <img src={hydrated ? seasonalArt(way.season, way.image, dressing) : way.image} alt="" width={58} height={58} loading="lazy" className="h-[58px] w-[58px] flex-none object-contain" />
@@ -56,6 +57,16 @@ function Ways({ slug, city, isMember, texts }: Props & { texts: Record<OtherWayK
         </li>
       ))}
     </ul>
+  );
+}
+
+function Ways({ slug, city, isMember, texts }: Props & { texts: Record<OtherWayKey, string> }) {
+  return (
+    <OtherWaysList
+      texts={texts}
+      target={(key) => otherWayTarget(key, city, isMember)}
+      onOpen={(way) => { void trackEvent("city_other_way_clicked", { source: "city_page_v2", metadata: { city: slug, way }, transport: "beacon" }); }}
+    />
   );
 }
 
