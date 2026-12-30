@@ -159,6 +159,8 @@ jobs:
         run: npm run test:sql:asso5b
       - name: "Lot ASSO-5c : qui reçoit l'appel d'une association, et l'arrêt"
         run: npm run test:sql:asso5c
+      - name: Test SQL EML5
+        run: npm run test:sql:eml5
       - name: La page d'une personne, photos au choix et présence, lot FP2 (Postgres local)
         run: npm run test:sql:fp2
 

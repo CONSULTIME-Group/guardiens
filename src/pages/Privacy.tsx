@@ -7,11 +7,11 @@ import { useSearchParams } from "@/lib/router-compat";
 import { legalVersionHeading, selectLegalPageVersion } from "@/lib/legalPageVersion";
 
 const Privacy = () => {
-  // Lot RGPD6 : la version 10 s'affiche à sa date d'effet, ou avec ?version=10 dès sa publication.
+  // Lot RGPD6 : la version 10 s'affiche à sa date d'effet, ou avec ?version=N (10 et suivantes) dès sa publication.
   const [params] = useSearchParams();
   useScrollToHash();
   const requested = params.get("version");
-  const selection = selectLegalPageVersion("privacy", requested === "10" || requested === "11" || requested === "12" || requested === "13" ? requested : null);
+  const selection = selectLegalPageVersion("privacy", requested && /^\d+$/.test(requested) && Number(requested) >= 10 ? requested : null);
   const v10 = Number(selection.shown.version) >= 10;
   // Lot CONF11 : réponses à la lettre du troisième jour (ENV1).
   const v11 = Number(selection.shown.version) >= 11;
@@ -77,7 +77,7 @@ const Privacy = () => {
             <li><strong className="text-foreground">3.12 Vos goûts et vos réponses à l'accueil</strong> : ce qui vous tente sur Guardiens, ce que vous aimez et comment (par exemple une randonnée tranquille, le week-end), votre façon de vous déplacer, la distance que vous feriez pour une sortie et la région où vous rêvez d'aller. Ces réponses sont facultatives. Elles servent à vous proposer des gardes, des sorties et des coups de main qui vous ressemblent, dans votre espace et dans les emails que vous acceptez de recevoir. Base légale : intérêt légitime. Une partie se voit sur votre profil (article 3 bis). La distance et le détail de vos goûts restent entre vous et l'équipe. Vous changez vos réponses, ou vous arrêtez les propositions, à tout moment depuis les centres d'intérêt de votre profil. Nous pouvons aussi indiquer à un membre combien de personnes partagent un goût près de chez lui, à partir de dix et sans nommer personne.</li>
             <li><strong className="text-foreground">3.13 Parrainage</strong> : si vous vous inscrivez grâce au lien d'un membre, nous gardons ce rattachement. Ce membre voit votre prénom et l'étape où vous en êtes (inscription, profil, première annonce ou première garde). Finalité : lui attribuer ses points. Base légale : intérêt légitime.</li>
             </>}
-            {v14 && <li id="aider-une-association" className="scroll-mt-24"><strong className="text-foreground">3.14 Aider une association</strong> : si vous indiquez dans votre profil que vous aimeriez aider une association, nous gardons vos réponses : qui vous aimeriez aider, ce que vous pouvez faire, votre rythme et vos départements. Ces réponses sont facultatives et réservées à l'équipe. Elles nous servent à savoir où se trouvent les personnes prêtes à aider. Nous affichons seulement leur nombre par département, à partir de trois personnes. Si vous cochez « Prévenez-moi par email », nous les utilisons aussi pour vous écrire, une fois par mois au plus, quand une association de vos départements cherche de l'aide. Vos réponses et vos coordonnées restent chez Guardiens : c'est vous qui contactez l'association. Base légale : consentement. Vous modifiez ou effacez vos réponses depuis votre profil, et vous arrêtez les emails depuis chaque message.</li>}
+            {v14 && <li id="aider-une-association" className="scroll-mt-24"><strong className="text-foreground">3.14 Aider une association</strong> : si vous indiquez dans votre profil que vous aimeriez aider une association, nous gardons vos réponses : qui vous aimeriez aider, ce que vous pouvez faire, votre rythme et vos départements. Ces réponses sont facultatives et réservées à l'équipe. Elles nous servent à savoir où se trouvent les personnes prêtes à aider. Nous affichons seulement leur nombre par département, à partir de trois personnes. Si vous cochez « Prévenez-moi par email », nous les utilisons aussi pour vous écrire, une fois par mois au plus, quand une association cherche de l'aide dans vos départements, ou partout en France. Vos réponses et vos coordonnées restent chez Guardiens : c'est vous qui contactez l'association. Base légale : consentement. Vous modifiez ou effacez vos réponses depuis votre profil, et vous arrêtez les emails depuis chaque message.</li>}
           </ul>
           <p>
             Les annonces, les candidatures, les propositions d'aide, les messages et les biographies font l'objet d'un contrôle automatisé, dont certains outils fondés sur l'intelligence artificielle, destiné à repérer les contenus contraires aux conditions d'utilisation. Une personne de l'équipe peut revoir toute décision issue de ces outils, d'office ou à la demande de la personne concernée. Base légale : intérêt légitime.
@@ -126,6 +126,7 @@ const Privacy = () => {
             {v12 && <li>Propositions selon vos goûts et vos réponses : intérêt légitime (vous montrer ce qui vous ressemble), avec un arrêt sans motif depuis votre profil</li>}
             {v12 && <li>Parrainage : intérêt légitime</li>}
             {v14 && <li>Aide aux associations et emails « Prévenez-moi » : consentement (art. 6.1.a)</li>}
+            {v14 && <li>Mesure des ouvertures et des clics dans nos emails : intérêt légitime (savoir quels emails vous sont utiles). Vous arrêtez le suivi de vos ouvertures sans motif, dans vos <a href="/email-preferences" className="text-primary hover:underline">préférences email</a>.</li>}
             <li>Modération et lutte contre la fraude : intérêt légitime (art. 6.1.f)</li>
             <li>Assistance par Alma, aides à la rédaction, analyse de la qualité des photos : exécution du contrat</li>
             {v10 && <>
@@ -151,6 +152,7 @@ const Privacy = () => {
             {v12 && <li>Goûts et réponses à l'accueil : durée du compte, puis effacement</li>}
             {v12 && <li>Parrainage : durée du compte. À la suppression du compte, le rattachement reste sous forme anonymisée et le prénom disparaît.</li>}
             {v14 && <li>Réponses sur l'aide aux associations : jusqu'à ce que vous les effaciez, ou jusqu'à la suppression de votre compte. La date de votre accord aux emails est gardée avec elles.</li>}
+            {v14 && <li>Emails envoyés, ouvertures et clics : durée du compte, puis anonymisation</li>}
             <li>Avis publiés : anonymisés après suppression du compte (intérêt légitime)</li>
             <li>Logs de connexion : 12 mois (art. L. 34-1 CPCE)</li>
             <li>Facturation : 10 ans (art. L. 123-22 C. com.)</li>
@@ -214,6 +216,12 @@ const Privacy = () => {
                 <strong className="text-foreground">Vous opposer</strong> : un interrupteur sur la page <a href="/cookies#mesure-interne-titre" className="text-primary hover:underline">cookies</a> arrête ces deux mesures sur votre navigateur.
               </p>
             </>
+          )}
+
+          {v14 && (
+            <p id="suivi-des-emails" className="scroll-mt-24">
+              <strong className="text-foreground">Suivi de nos emails</strong> : nos emails contiennent une image invisible et des liens suivis. Ils nous disent si un email a été ouvert, à quel moment, et quel lien a été touché. Nous mesurons ainsi ce que chaque email apporte et nous adaptons nos envois. Ces informations sont rattachées à votre adresse et réservées à l'équipe. Nous n'y joignons ni votre adresse IP, ni votre appareil. Vous arrêtez le suivi de vos ouvertures à tout moment dans vos <a href="/email-preferences" className="text-primary hover:underline">préférences email</a>, et vous continuez à recevoir vos emails.
+            </p>
           )}
 
           <h2 className="font-heading text-xl font-bold text-foreground pt-4">10. Sécurité</h2>
