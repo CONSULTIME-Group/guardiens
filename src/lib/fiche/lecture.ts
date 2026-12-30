@@ -25,10 +25,14 @@ export async function readFicheHome(id: string, now: Date = new Date()): Promise
     db.from("public_closed_sits").select("id", { count: "exact", head: true }).eq("user_id", id).in("status", ["archived", "completed"]),
     readAroundLately(id),
   ]);
+  // Une lecture en échec lève : la requête réessaie, et le serveur ne garde pas une page incomplète.
+  const failed = [props, gallery, sits, outings, closed].find((x) => x?.error);
+  if (failed) throw failed.error;
   const properties = (props?.data ?? []) as Array<{ id: string }>;
   let pets: HomePet[] = [];
   if (properties.length > 0) {
-    const { data } = await db.from("public_pets").select("id, name, species, breed, age, photo_url, character").in("property_id", properties.map((p) => p.id));
+    const { data, error } = await db.from("public_pets").select("id, name, species, breed, age, photo_url, character").in("property_id", properties.map((p) => p.id));
+    if (error) throw error;
     pets = (data ?? []) as HomePet[];
   }
   // Galerie du foyer seulement : les photos posées sur la maison restent, pour un visiteur, celles de l'annonce.
@@ -45,12 +49,13 @@ export async function readFicheHome(id: string, now: Date = new Date()): Promise
 
 /** Candidature en attente de cette personne sur une annonce du lecteur. La base ne rend que les siennes. */
 export async function readReceivedApplication(viewerId: string, sitterId: string): Promise<ReceivedApplication | null> {
-  const { data } = await (supabase as any)
+  const { data, error } = await (supabase as any)
     .from("applications")
     .select("id, message, sit_id, status, created_at, sits!applications_sit_id_fkey!inner(id, user_id, start_date, end_date, status)")
     .eq("sitter_id", sitterId).eq("sits.user_id", viewerId).eq("sits.status", "published")
     .in("status", ["pending", "viewed", "discussing"])
     .order("created_at", { ascending: false }).limit(1);
+  if (error) throw error;
   const a = (data ?? [])[0];
   if (!a) return null;
   const { count } = await (supabase as any).from("applications").select("id", { count: "exact", head: true }).eq("sit_id", a.sit_id).in("status", ["pending", "viewed", "discussing"]);
