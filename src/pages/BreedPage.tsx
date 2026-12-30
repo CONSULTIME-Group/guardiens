@@ -33,6 +33,8 @@ import { buildBreedTitle } from "@/lib/seoTitle";
 import ShareLink from "@/components/share/ShareLink";
 import PageMeta from "@/components/PageMeta";
 import { useAlmaCulturalFact } from "@/hooks/useAlmaCulturalFact";
+import { resolveBreedFiche } from "@/lib/breedFicheMatch";
+import { tipBreed } from "@/lib/almaBreedTips";
 import { withOrganizationGraph } from "@/lib/seo/organizationNode";
 
 interface BreedProfile {
@@ -63,7 +65,22 @@ import { LEVEL_BADGE_CLASS, extractDifficultyLevel, visibleBreeds } from "@/lib/
 
 const SPECIES_PREFIXES = ["dog", "cat", "bird", "rodent", "farm_animal", "horse", "nac"];
 
-type BreedPageData = { breed: BreedProfile | null; siblings: BreedProfile[]; redirectTo: string | null };
+type BreedPageData = { breed: BreedProfile | null; siblings: BreedProfile[]; redirectTo: string | null; tips?: string[] };
+
+/** Lot CON1 : ce qu'Alma sait de cette race. Un échec retire le bloc, jamais la fiche. */
+async function readBreedTips(breed: BreedProfile): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("alma_public_tips" as any)
+    .select("content, context_filter")
+    .eq("fact_type", "breed_did_you_know");
+  if (error) return [];
+  return ((data ?? []) as unknown as { content: string; context_filter: Record<string, unknown> | null }[])
+    .filter((t) => {
+      const ref = tipBreed(t.context_filter);
+      return !!ref && ref.species === breed.species && !!resolveBreedFiche(ref.species, ref.breed, [breed]);
+    })
+    .map((t) => t.content);
+}
 
 const BreedPage = () => {
   const { slug = "" } = useParams();
@@ -92,7 +109,7 @@ const BreedPage = () => {
       }
       // Lot RACE6 : fiches voisines de la même espèce, lues dans la
       // même réponse (aucune lecture en plus), fiches fusionnées exclues.
-      return { breed: match, siblings: siblingBreeds(visibleBreeds(rows), match.breed, 6), redirectTo: null };
+      return { breed: match, siblings: siblingBreeds(visibleBreeds(rows), match.breed, 6), redirectTo: null, tips: await readBreedTips(match) };
     },
   });
   const breed = loaded?.breed ?? null;
@@ -132,6 +149,7 @@ const BreedPage = () => {
     );
   }
 
+  const almaTips = loaded?.tips ?? [];
   // Valeur inconnue : terme générique français, jamais la valeur brute DB.
   const speciesLabel = petSpeciesLabelLower(breed.species) ?? "animal";
   const breedCap = capitalizeBreed(breed.breed);
@@ -343,6 +361,15 @@ const BreedPage = () => {
               </section>
             ))}
           </article>
+        )}
+
+        {almaTips.length > 0 && (
+          <section data-testid="breed-alma-tips" className="mt-10">
+            <h2 className="font-heading text-2xl font-semibold text-foreground mb-3">Les conseils d'Alma pour cette race</h2>
+            <ul className="list-disc space-y-2 pl-5 text-lg leading-relaxed text-foreground/85">
+              {almaTips.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+          </section>
         )}
 
         {guideBlock}

@@ -23,6 +23,8 @@ interface HelpButtonProps {
 const HelpButton = ({ propertyId, ownerId, ownerName, sitId, sitCity, conversationId, isOwner }: HelpButtonProps) => {
   const [open, setOpen] = useState(false);
   const [guide, setGuide] = useState<any>(null);
+  // Lot CON1 : sans guide de la maison, ou lecture en échec, le panneau s'ouvrait vide.
+  const [guideRead, setGuideRead] = useState<"loading" | "ok" | "failed">("loading");
   const [alerting, setAlerting] = useState(false);
   const [alerted, setAlerted] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({ animal: "", logement: "", urgence: "" });
@@ -94,12 +96,16 @@ const HelpButton = ({ propertyId, ownerId, ownerName, sitId, sitCity, conversati
 
   useEffect(() => {
     if (!open || !propertyId) return;
+    setGuideRead("loading");
     supabase
       .from("house_guides")
       .select("vet_name, vet_phone, vet_address, emergency_contact_name, emergency_contact_phone, plumber_phone, electrician_phone")
       .eq("property_id", propertyId)
       .maybeSingle()
-      .then(({ data }) => setGuide(withoutUnfilledPlaceholders(data)));
+      .then(({ data, error }) => {
+        setGuide(data ? withoutUnfilledPlaceholders(data) : null);
+        setGuideRead(error ? "failed" : "ok");
+      });
   }, [open, propertyId]);
 
   const handleAlertEmergencySitters = async () => {
@@ -127,22 +133,29 @@ const HelpButton = ({ propertyId, ownerId, ownerName, sitId, sitCity, conversati
     }
   };
 
+  const missing = (what: string) =>
+    guideRead === "loading"
+      ? "Lecture du guide de la maison…"
+      : guideRead === "failed"
+        ? "Le guide de la maison n'a pas pu être lu. Rouvrez cette fenêtre, ou demandez le numéro par message."
+        : `Le guide de la maison ne contient pas encore ${what}.`;
+
   const options = [
     {
       icon: PawPrint,
       label: "Problème avec un animal",
       color: "text-amber-600",
-      content: guide && (
+      content: (
         <div className="space-y-2 text-sm">
-          {guide.vet_name && <p className="font-medium">🩺 Vétérinaire : {guide.vet_name}</p>}
-          {guide.vet_phone && (
+          {guide?.vet_name && <p className="font-medium">🩺 Vétérinaire : {guide.vet_name}</p>}
+          {guide?.vet_phone && (
             <a href={`tel:${guide.vet_phone}`} className="flex items-center gap-2 text-primary hover:underline">
               <Phone className="h-3.5 w-3.5" /> {guide.vet_phone}
             </a>
           )}
-          {guide.vet_address && <p className="text-muted-foreground">{guide.vet_address}</p>}
-          {!guide.vet_name && !guide.vet_phone && (
-            <p className="text-muted-foreground italic">Aucun vétérinaire renseigné dans le guide.</p>
+          {guide?.vet_address && <p className="text-muted-foreground">{guide.vet_address}</p>}
+          {!guide?.vet_phone && (
+            <p className="text-muted-foreground">{missing("le téléphone du vétérinaire")}</p>
           )}
           <p className="text-xs text-muted-foreground mt-2">
             En cas d'urgence animale, appelez d'abord le vétérinaire puis contactez {ownerName}.
@@ -155,30 +168,30 @@ const HelpButton = ({ propertyId, ownerId, ownerName, sitId, sitCity, conversati
       icon: Home,
       label: "Problème avec le logement",
       color: "text-blue-600",
-      content: guide && (
+      content: (
         <div className="space-y-2 text-sm">
-          {guide.plumber_phone && (
+          {guide?.plumber_phone && (
             <div className="flex items-center gap-2">
               <span>🔧 Plombier :</span>
               <a href={`tel:${guide.plumber_phone}`} className="text-primary hover:underline">{guide.plumber_phone}</a>
             </div>
           )}
-          {guide.electrician_phone && (
+          {guide?.electrician_phone && (
             <div className="flex items-center gap-2">
               <span>⚡ Électricien :</span>
               <a href={`tel:${guide.electrician_phone}`} className="text-primary hover:underline">{guide.electrician_phone}</a>
             </div>
           )}
-          {(guide.emergency_contact_name || guide.emergency_contact_phone) && (
+          {guide && (guide.emergency_contact_name || guide.emergency_contact_phone) && (
             <div className="flex items-center gap-2">
               <span>📞 {guide.emergency_contact_name || "Contact d'urgence"} :</span>
-              {guide.emergency_contact_phone && (
+              {guide?.emergency_contact_phone && (
                 <a href={`tel:${guide.emergency_contact_phone}`} className="text-primary hover:underline">{guide.emergency_contact_phone}</a>
               )}
             </div>
           )}
-          {!guide.plumber_phone && !guide.electrician_phone && !guide.emergency_contact_name && !guide.emergency_contact_phone && (
-            <p className="text-muted-foreground italic">Aucun contact d'urgence renseigné.</p>
+          {!guide?.plumber_phone && !guide?.electrician_phone && !guide?.emergency_contact_name && !guide?.emergency_contact_phone && (
+            <p className="text-muted-foreground">{missing("de contact pour le logement")}</p>
           )}
           {conversationId && notifyBox("logement")}
         </div>
