@@ -4743,6 +4743,24 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'mass_emails_goal_known' AND conrelid = 'public.mass_emails'::regclass) AS ok"
         }
       ]
+    },
+    {
+      "migration": "0213_imp1_impact_envois.sql",
+      "description": "Copie de registre de 0301_imp1_impact_envois.sql, mêmes contrôles",
+      "checks": [
+        {
+          "name": "lecture_reservee_a_l_equipe",
+          "sql": "SELECT position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_email_impact(date)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_email_impact_weeks(text,date)'::regprocedure)) > 0 AND position('ADMIN_ONLY' IN pg_get_functiondef('public.admin_set_email_goal(text,text)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.admin_email_impact(date)','EXECUTE') AND has_function_privilege('authenticated','public.admin_email_impact(date)','EXECUTE') AS ok"
+        },
+        {
+          "name": "fonctions_internes_fermees",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.email_impact_period(timestamptz,timestamptz)','EXECUTE') AND NOT has_function_privilege('authenticated','public.email_impact_sends(timestamptz,timestamptz)','EXECUTE') AS ok"
+        },
+        {
+          "name": "objectif_controle",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'mass_emails_goal_known' AND conrelid = 'public.mass_emails'::regclass) AS ok"
+        }
+      ]
     }
   ]
 }

@@ -6767,6 +6767,7 @@ export type Database = {
           enqueued_count: number
           failed_count: number
           filters: Json | null
+          goal: string | null
           heartbeat_at: string | null
           id: string
           locked_at: string | null
@@ -6788,6 +6789,7 @@ export type Database = {
           enqueued_count?: number
           failed_count?: number
           filters?: Json | null
+          goal?: string | null
           heartbeat_at?: string | null
           id?: string
           locked_at?: string | null
@@ -6808,6 +6810,7 @@ export type Database = {
           enqueued_count?: number
           failed_count?: number
           filters?: Json | null
+          goal?: string | null
           heartbeat_at?: string | null
           id?: string
           locked_at?: string | null
@@ -15731,6 +15734,11 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_email_impact: { Args: { p_month: string }; Returns: Json }
+      admin_email_impact_weeks: {
+        Args: { p_month: string; p_name: string }
+        Returns: Json
+      }
       admin_email_pipeline_health: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -16180,6 +16188,10 @@ export type Database = {
       admin_send_message_to_user: {
         Args: { p_content: string; p_target_user_id: string }
         Returns: string
+      }
+      admin_set_email_goal: {
+        Args: { p_goal: string; p_name: string }
+        Returns: number
       }
       admin_set_home_featured: {
         Args: { p_on: boolean; p_sit: string }
@@ -16837,6 +16849,21 @@ export type Database = {
           failed: number
           sent: number
           template_name: string
+        }[]
+      }
+      email_impact_period: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      email_impact_sends: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          clicked_at: string
+          delivered: boolean
+          member: string
+          name: string
+          opened: boolean
+          sent_at: string
         }[]
       }
       email_mirror_drift_count: {
