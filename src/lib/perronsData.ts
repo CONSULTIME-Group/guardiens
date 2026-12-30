@@ -1,4 +1,4 @@
-/** Lot PER2 : lectures et gestes des perrons. Client non typé : perrons_page (0288) arrive après les types générés. */
+/** Lot PER2 : lectures et gestes des perrons. Client non typé : perrons_page (0289) arrive après les types générés. */
 import { supabase } from "@/integrations/supabase/client";
 import type { PageRefusal, PerronResult, PerronsPage } from "@/lib/perrons";
 import type { OutingActivity, OutingCategory } from "@/lib/outings";

@@ -123,6 +123,8 @@ import {
 import { glanceItems as buildGlanceItems, lifestylePublicLabel, readProfileSource, shouldTrackProfileOpen } from "@/lib/sitterProfileV2";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { trackEvent } from "@/lib/analytics";
+import FicheLiee from "@/components/fiche/FicheLiee";
+import { useFicheV2 } from "@/hooks/useFicheV2";
 import ProposeSitDialog from "@/components/sits/owner/ProposeSitDialog";
 import { animalSpotGroups, groupSitterSkills } from "@/lib/sitterSkillGroups";
 import { usePublicGrade } from "@/hooks/useKeysGrades";
@@ -522,6 +524,8 @@ export default function PublicSitterProfile() {
   // Lot LIS8 (14/12/2026, maquette « Profil gardien · après » du canevas v6) : au téléphone avec l'allure,
   // ce qu'il garde et quatre savoir-faire en clair, le reste replié, un seul bouton (la barre fixée).
   const lookPhone = useIsMobile() && isLookOn();
+  // Lot FP2 : la page d'une personne, derrière son interrupteur (fiche_v2).
+  const fiche = useFicheV2(searchParams);
   useEffect(() => {
     if (proposerParam && auth?.activeRole === "owner") setProposeOpen(true);
   }, [proposerParam, auth?.activeRole]);
@@ -813,7 +817,7 @@ export default function PublicSitterProfile() {
     );
     io.observe(target);
     return () => io.disconnect();
-  }, [loading, activeTab]);
+  }, [loading, activeTab, fiche.on, fiche.loading]);
 
   const { data: communityPulse } = useCommunityPulse();
 
@@ -1086,7 +1090,7 @@ export default function PublicSitterProfile() {
   }, [id, auth?.user, sitterProfile?.user_id]);
 
   useEffect(() => {
-    if (activeTab !== 'proprio') return;
+    if (activeTab !== 'proprio' || fiche.on) return;
     if (!id || loading) return;
 
     const loadOwnerData = async () => {
@@ -1158,11 +1162,11 @@ export default function PublicSitterProfile() {
     };
 
     loadOwnerData();
-  }, [activeTab, id, loading]);
+  }, [activeTab, id, loading, fiche.on]);
 
   // Load entraide data on demand
   useEffect(() => {
-    if (activeTab !== 'entraide') return;
+    if (activeTab !== 'entraide' || fiche.on) return;
     if (!id) return;
     const isSignedIn = !!auth?.user;
 
@@ -1201,7 +1205,7 @@ export default function PublicSitterProfile() {
     };
 
     loadEntraideData();
-  }, [activeTab, id, auth?.user]);
+  }, [activeTab, id, auth?.user, fiche.on]);
 
   // Navigation clavier de la visionneuse : Échap ferme, les flèches circulent
   // (boucle aux extrémités) et Tab reste piégé dans la modale.
@@ -1268,7 +1272,7 @@ export default function PublicSitterProfile() {
     setOwnerSitsLoadingMore(false);
   };
 
-  if (loading || resolvedProfileId !== id) {
+  if (loading || resolvedProfileId !== id || fiche.loading) {
     // Squelette qui préfigure la vraie structure : hero pleine largeur à hauteur
     // réservée (responsive), rangée de tuiles, bouton. Objectif : éviter le CLS
     // à l'arrivée des données. Aucun changement visuel par ailleurs.
@@ -1767,6 +1771,41 @@ export default function PublicSitterProfile() {
 
       {/* ── Contenu principal z-1 ── */}
       <div className="relative z-[1]">
+      {fiche.on && profile && id && (() => {
+        const sources = getSitterHeroSources(id, heroWeights, profile?.hero_image_index ?? null);
+        return (
+          <FicheLiee
+            id={id} firstName={firstName} city={city || null} place={locationLabel || null} department={geoInfo.deptName}
+            profile={profile} sitterProfile={sitterProfile} ownerProfile={ownerProfile}
+            targetOwnerAffinity={targetOwnerAffinity} targetPets={targetPets} viewerSitter={viewerSitter}
+            own={isOwn} signedIn={isAuthenticated} hasSession={hasSession}
+            avatarUrl={hasAvatar ? profile.avatar_url : null} heroDesktop={sources.desktop} heroMobile={sources.mobile}
+            bio={bio || ""} motivation={motivation || ""} welcome={sanitizeBioForPublic(ownerProfile?.welcome_notes) || ""}
+            animals={animalNames} certifications={declaredCertifications} helpOffer={helpOffer} wishes={wishes}
+            gallery={gallery} galleryCount={galleryCount} reviews={reviews} grade={publicGrade} stamps={publicStamps}
+            experiences={externalExperiences} completedSits={completedSits}
+            nearby={nearbySitters} nearbyLabel={city ? aroundCity(city) : "du même département"}
+            nearbyMore={geoInfo.deptSlug && geoInfo.deptName ? { href: `/departement/${geoInfo.deptSlug}`, label: `Voir les gardiens du département (${geoInfo.deptName})` } : null}
+            heroCtaVisible={heroCtaVisible}
+            onOpenPhoto={() => hasAvatar && setLightboxIdx(0)}
+            onOpenHeroPicker={() => setHeroPickerOpen(true)}
+            onBecomeOwner={() => setActivateProprioIntent({ recipientId: id, recipientFirstName: firstName, conversationContext: "sitter_inquiry" })}
+            onBecomeSitter={() => setActivateGardienOpen(true)}
+            proposeSit={isOwner && !isOwn && hasSitterProfile && auth?.user?.id ? (
+              <>
+                <button type="button" data-propose-sit-trigger onClick={() => setProposeOpen(true)} className="inline-flex min-h-11 items-center text-[16px] font-medium text-primary underline underline-offset-4">Lui proposer ma garde</button>
+                <ProposeSitDialog
+                  open={proposeOpen} onOpenChange={closePropose} ownerId={auth.user.id} sitter={{ id, first_name: firstName }}
+                  initialSitId={proposerParam} onWriteFirst={() => { closePropose(false); void contactSitterHandler(); }}
+                />
+              </>
+            ) : null}
+            report={reportNode}
+          />
+        );
+      })()}
+
+      {!fiche.on && <>
       {/* Lot F (11/10/2026) : fiche ouverte, gouache en héros pleine largeur,
           sans spirale ni feuille de carnet. */}
       <div className="profile-notebook profile-notebook-sheet profile-open relative" data-profile-notebook>
@@ -3011,6 +3050,8 @@ export default function PublicSitterProfile() {
         );
       })()}
 
+
+      </>}
 
       <PublicFooter local={footerLocal} />
 
