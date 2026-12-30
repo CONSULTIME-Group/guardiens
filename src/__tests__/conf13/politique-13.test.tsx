@@ -37,6 +37,6 @@ describe("CONF13", () => {
     const v = LEGAL_VERSIONS.find((x) => x.document === "privacy" && x.version === "13")!;
     const sql = readFileSync("scripts/db/a-appliquer/conf13.sql", "utf8");
     expect(sql).toContain(`('privacy', '13', DATE '${v.publishedOn}', DATE '${v.effectiveOn}', ${v.requiresReaccept})`);
-    expect(readFileSync("drizzle/migrations/0289_conf13_page_publique.sql", "utf8")).toBe(sql);
+    expect(readFileSync("drizzle/migrations/0290_conf13_page_publique.sql", "utf8")).toBe(sql);
   });
 });
