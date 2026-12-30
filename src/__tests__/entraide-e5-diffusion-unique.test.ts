@@ -51,9 +51,8 @@ describe("diffusion unique des besoins", () => {
     expect(read("supabase/functions/send-nearby-daily-digest/index.ts")).toContain(
       "'mission_type', 'offre'",
     );
-    expect(read("supabase/functions/send-weekly-nearby-digest/index.ts")).toContain(
-      '"mission_type", "offre"',
-    );
+    // Lot REG3 : le résumé du mercredi porte les gardes seules, l'entraide part le mardi.
+    expect(read("supabase/functions/send-weekly-nearby-digest/index.ts")).not.toContain("small_missions");
   });
 
   it("le digest de file écarte les besoins", () => {
