@@ -155,6 +155,8 @@ jobs:
         run: npm run test:sql:per4
       - name: "Lot DATA1 : les listes de membres se lisent par le site"
         run: npm run test:sql:data1
+      - name: "Lot ERR4 : robots déguisés en navigateur, page Erreurs"
+        run: npm run test:sql:err4
       - name: "Lot CON1 : textes et saisons des conseils d'Alma"
         run: npm run test:sql:con1
       - name: "Lot GSIT1 : date de contenu des guides et alerte aux moteurs"
