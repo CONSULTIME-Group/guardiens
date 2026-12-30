@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@/lib/router-compat';
-import { BellRing } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -143,32 +142,32 @@ export default function PushNotificationsSection() {
     setTestBusy(false);
   }
 
-  return <section id="push-notifications" className="mb-8 rounded-xl border border-border p-4 space-y-4" aria-labelledby="push-heading">
-    <div className="flex items-center gap-2"><BellRing className="h-5 w-5" aria-hidden="true" /><h2 id="push-heading" className="font-semibold">Notifications sur cet appareil</h2></div>
-    <p className="text-sm text-muted-foreground">Soyez prévenu d’un nouveau message, d’une candidature ou, si vous l’activez, d’une nouvelle annonce près de chez vous, même lorsque Guardiens est fermé. La notification affiche seulement le type d’événement, le détail reste dans Guardiens.</p>
-    {support === 'ios-install' ? <p className="text-sm">Sur iPhone ou iPad, ajoutez d’abord Guardiens à l’écran d’accueil, puis ouvrez-le depuis son icône. <Link className="underline" to="/settings?section=installation">Voir les étapes d’installation</Link></p>
-      : support === 'unsupported' ? <p className="text-sm">Sur cet appareil, vos alertes arrivent par email.</p>
+  return <section id="push-notifications" className="mt-8 space-y-4" aria-labelledby="push-heading">
+    <h2 id="push-heading" className="font-heading text-xl font-semibold">Notifications sur cet appareil</h2>
+    <p className="text-base leading-relaxed text-foreground/85">Soyez prévenu d’un nouveau message, d’une candidature ou, si vous l’activez, d’une nouvelle annonce près de chez vous, même lorsque Guardiens est fermé. La notification affiche seulement le type d’événement, le détail reste dans Guardiens.</p>
+    {support === 'ios-install' ? <p className="text-base">Sur iPhone ou iPad, ajoutez d’abord Guardiens à l’écran d’accueil, puis ouvrez-le depuis son icône. <Link className="underline" to="/settings?section=installation">Voir les étapes d’installation</Link></p>
+      : support === 'unsupported' ? <p className="text-base">Sur cet appareil, vos alertes arrivent par email.</p>
       : <>
-        {denied && <p className="text-sm">Les notifications sont bloquées dans les réglages de votre navigateur. Vous pouvez y autoriser Guardiens, puis revenir ici.</p>}
-        {!loading && !config.enabled && !message && <p className="text-sm">Les notifications sur cet appareil arrivent bientôt. D’ici là, vos alertes arrivent par email.</p>}
+        {denied && <p className="text-base">Les notifications sont bloquées dans les réglages de votre navigateur. Vous pouvez y autoriser Guardiens, puis revenir ici.</p>}
+        {!loading && !config.enabled && !message && <p className="text-base">Les notifications sur cet appareil arrivent bientôt. D’ici là, vos alertes arrivent par email.</p>}
         {(config.enabled || subscribed) && !uncertain && <>
-          <div className="flex items-center justify-between gap-4"><Label htmlFor="push-messages">Nouveaux messages</Label><Switch id="push-messages" checked={prefs.messages} disabled={busy} onCheckedChange={(messages) => void save({ ...prefs, messages })} /></div>
-          <div className="flex items-center justify-between gap-4"><Label htmlFor="push-applications">Candidatures et propositions d'aide</Label><Switch id="push-applications" checked={prefs.applications} disabled={busy} onCheckedChange={(applications) => void save({ ...prefs, applications })} /></div>
+          <div className="flex min-h-11 items-center justify-between gap-4"><Label className="text-base" htmlFor="push-messages">Nouveaux messages</Label><Switch id="push-messages" checked={prefs.messages} disabled={busy} onCheckedChange={(messages) => void save({ ...prefs, messages })} /></div>
+          <div className="flex min-h-11 items-center justify-between gap-4"><Label className="text-base" htmlFor="push-applications">Candidatures et propositions d'aide</Label><Switch id="push-applications" checked={prefs.applications} disabled={busy} onCheckedChange={(applications) => void save({ ...prefs, applications })} /></div>
           {(nearbyAvailable || !subscribed) && <div className="flex items-center justify-between gap-4">
-            <Label htmlFor="push-nearby">Nouvelles annonces près de chez moi<span className="block text-xs font-normal text-muted-foreground">Dans le rayon de recherche de votre profil, trois au plus par jour.</span></Label>
+            <Label className="text-base" htmlFor="push-nearby">Nouvelles annonces près de chez moi<span className="block text-[15px] font-normal text-muted-foreground">Dans le rayon de recherche de votre profil, trois au plus par jour.</span></Label>
             <Switch id="push-nearby" checked={prefs.nearbySits === true} disabled={busy} onCheckedChange={(nearbySits) => void save({ ...prefs, nearbySits })} /></div>}
-          <Button variant={subscribed ? 'outline' : 'default'} disabled={busy || loading || (!subscribed && (denied || !config.enabled || (!prefs.messages && !prefs.applications && !prefs.nearbySits)))} onClick={() => void toggle()}>
+          <Button size="lg" variant={subscribed ? 'outline' : 'default'} disabled={busy || loading || (!subscribed && (denied || !config.enabled || (!prefs.messages && !prefs.applications && !prefs.nearbySits)))} onClick={() => void toggle()}>
             {busy ? 'Enregistrement…' : subscribed ? 'Désactiver sur cet appareil' : 'Activer sur cet appareil'}
           </Button>
           {subscribed && <div className="space-y-2">
-            <Button variant="outline" disabled={testBusy || busy} onClick={() => void runTest()}>{testBusy ? 'Envoi du test…' : 'Tester sur cet appareil'}</Button>
-            {testMessage && <p role="status" className="text-sm">{testMessage}</p>}
+            <Button size="lg" variant="outline" disabled={testBusy || busy} onClick={() => void runTest()}>{testBusy ? 'Envoi du test…' : 'Tester sur cet appareil'}</Button>
+            {testMessage && <p role="status" className="text-base">{testMessage}</p>}
           </div>}
         </>}
       </>}
-    {loading && <p role="status" className="text-sm">Vérification des notifications…</p>}
-    {message && <p role="status" className="text-sm">{message}</p>}
+    {loading && <p role="status" className="text-base">Vérification des notifications…</p>}
+    {message && <p role="status" className="text-base">{message}</p>}
     {!loading && canRetry && <Button variant="outline" disabled={busy} onClick={() => setAttempt(value => value + 1)}>Réessayer</Button>}
-    <p className="text-xs text-muted-foreground">Ce choix concerne uniquement cet appareil. Vos préférences email ci-dessous restent indépendantes.</p>
+    <p className="text-[15px] text-muted-foreground">Ce choix vaut pour cet appareil seulement. Vos emails se règlent plus haut.</p>
   </section>;
 }

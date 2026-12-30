@@ -163,7 +163,7 @@ export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action:
   { re: /\b(repondre a|entrer en contact|reponses? a mes messages?|lui (ecrire|repondre)|voir mes messages)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_messagerie" } },
   // Lot ALM3 (25/12/2026) : formulations sans ambiguïté des sujets ajoutés à la
   // base. Un mot seul (mari, chat, clés) n'ouvre aucune page.
-  { re: /\b(oublie|perdu|changer|refaire)\b[^.?!]{0,20}\bmot de passe\b|\bdeconnecter\b[^.?!]{0,20}\b(partout|appareils?)\b/, action: { label: "Ouvrir Sécurité et identité", path: "/settings?section=security", reason: "page_securite" } },
+  { re: /\b(oublie|perdu|changer|refaire)\b[^.?!]{0,20}\bmot de passe\b|\bdeconnecter\b[^.?!]{0,20}\b(partout|appareils?)\b/, action: { label: "Ouvrir Identité et sécurité", path: "/settings?section=security", reason: "page_securite" } },
   { re: /\b(retirer|enlever|annuler) ma candidature\b|\bpostule (par erreur|deux fois)\b/, role: "sitter", action: { label: "Voir mes candidatures", path: "/mes-candidatures", reason: "page_candidatures" } },
   { re: /\bappels? video\b|\bs'appeler en video\b|\ben visio\b|\bune visio\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_appel_video" } },
   { re: /\b(bloquer|debloquer|signaler) (un |une |ce |cet |cette |la |le )?(membre|personne|profil|gardien|gardienne|proprietaire|utilisateur|quelqu'un)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_signaler" } },

@@ -302,7 +302,7 @@ export function whisperActionMeasured(t: { emitted: number; actionRate: number }
   return t.emitted === 0 || t.actionRate > 0;
 }
 
-const FREQUENCY_LABELS = { silent: "Silencieuse", low: "Peu bavarde", balanced: "Modérée", talkative: "Bavarde" } as const;
+const FREQUENCY_LABELS = { silent: "Seulement appelée", low: "L'essentiel", balanced: "De temps en temps", talkative: "Souvent" } as const;
 const WHISPER_LABELS: Record<string, string> = {
   cultural_fact: "Un conseil ou un souvenir", usage_nudge: "Une invitation à agir", community_google_review: "Une invitation à laisser un avis Google",
   sitter_popular_sit_context: "Une garde très regardée", owner_conversation_stagnant: "Une conversation en attente",

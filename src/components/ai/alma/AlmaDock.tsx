@@ -202,10 +202,10 @@ import { whisperPanelMessage } from "@/lib/alma/whisper-triggers";
 import { markGoogleReviewInviteRead } from "@/lib/alma/googleReview";
 
 const FREQUENCY_CHOICES: { value: AlmaFrequency; label: string }[] = [
-  { value: "silent", label: "Silencieuse" },
-  { value: "low", label: "Peu bavarde" },
-  { value: "balanced", label: "Modérée (recommandée)" },
-  { value: "talkative", label: "Bavarde" },
+  { value: "silent", label: "Seulement quand je l'appelle" },
+  { value: "low", label: "Pour l'essentiel" },
+  { value: "balanced", label: "De temps en temps" },
+  { value: "talkative", label: "Souvent" },
 ];
 
 /**

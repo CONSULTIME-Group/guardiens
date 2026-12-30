@@ -1,3 +1,4 @@
+import { RUBRICS, SIDE_RUBRICS } from "@/components/settings/rubrics";
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -42,10 +43,9 @@ describe("PAR2, navigation au téléphone", () => {
 });
 
 describe("PAR3, une seule voix", () => {
-  it("une icône par section", () => {
-    const icons = [...settings.matchAll(/\{ id: "[a-z-]+", label: "[^"]+", icon: (\w+),/g)].map((m) => m[1]);
-    expect(icons.length).toBe(15);
-    expect(new Set(icons).size).toBe(15);
+  it("six rubriques, l'aide et le départ (lot REG2)", () => {
+    expect(RUBRICS.map((r) => r.label)).toEqual(["Mon compte", "Identité et sécurité", "Mes espaces", "Emails et alertes", "Confidentialité et données", "Application, affichage et Alma"]);
+    expect(SIDE_RUBRICS.map((r) => r.id)).toEqual(["help", "danger"]);
   });
 
   it("mots retirés et textes sans tiret long", () => {
