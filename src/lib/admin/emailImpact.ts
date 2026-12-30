@@ -67,6 +67,7 @@ const OTHERS: Record<string, [string, Goal]> = {
   "application-declined": ["Candidature déclinée", "apply"],
   "application-closed-listing-withdrawn": ["Annonce retirée, candidature close", "apply"],
   "owner-no-sit-j3": ["Propriétaire sans annonce, 3 jours", "publish"],
+  "owner-no-sit-j10": ["Propriétaire sans annonce, 10 jours", "publish"],
   "sit-draft-reminder": ["Rappel de brouillon", "publish"],
   "sit-draft-almost-ready": ["Brouillon presque prêt", "publish"],
   "listing-unpublished-feedback": ["Annonce dépubliée, votre avis", "visit"],
@@ -160,6 +161,10 @@ const OTHERS: Record<string, [string, Goal]> = {
   "mission-auto-closed": ["Besoin clos", "inform"],
   "signup": ["Confirmer son adresse", "inform"],
   "recovery": ["Mot de passe oublié", "inform"],
+  "email_change": ["Changer d'adresse email", "inform"],
+  "magiclink": ["Lien de connexion", "inform"],
+  "invite": ["Invitation à créer son compte", "inform"],
+  "reauthentication": ["Code de confirmation", "inform"],
   "identity-verified": ["Identité vérifiée", "inform"],
   "account-deleted": ["Compte supprimé", "inform"],
   "contact-reply": ["Réponse à un message de contact", "inform"],
@@ -197,9 +202,24 @@ export function lineOf(email: EmailFacts, groups: GroupSend[]): ImpactLine {
   const goal = known?.[1] ?? (familyOf({ name: email.name, group: false }) === null ? "inform" : "visit");
   return { email, label: known?.[0] ?? adminLabel(email.name), goal, group: false, main: email.name in FOLLOWED };
 }
+/** Lot IMP1c : un message écrit à une seule personne n'est pas une campagne. Ils tiennent en une ligne, qui s'ouvre sur leur liste. */
+export const PERSONAL = "messages-une-personne";
+const isPersonal = (l: ImpactLine, groups: GroupSend[]) => l.email.name.startsWith("mass:") && l.email.sent === 1 && !["tous", "proximity"].includes(groups.find((g) => g.name === l.email.name)?.segment ?? "tous");
+/** Sans objectif choisi, on dit ce qui s'est passé : une annonce, une candidature, sinon l'ouverture. */
+const happened = (e: EmailFacts): Goal => (e.publish > 0 ? "publish" : e.apply > 0 ? "apply" : "inform");
+export function personalLines(d: Pick<EmailImpact, "groups"> & { current: { emails: EmailFacts[] } }): ImpactLine[] {
+  return d.current.emails.map((e) => lineOf(e, d.groups)).filter((l) => isPersonal(l, d.groups)).map((l) => ({ ...l, goal: l.goal ?? happened(l.email) }));
+}
+function personalTotal(parts: ImpactLine[]): ImpactLine {
+  const email = normalizeEmail(PERSONAL, Object.fromEntries(FACTS.map((k) => [k, parts.reduce((n, l) => n + l.email[k], 0)])));
+  return { email, label: "Messages à une seule personne", goal: happened(email), group: false, main: false };
+}
 /** Les emails suivis d'abord, dans l'ordre des gestes ; les envois à tous ; le reste replié. */
 export function impactLines(d: Pick<EmailImpact, "groups"> & { current: { emails: EmailFacts[] } }): { main: ImpactLine[]; others: ImpactLine[] } {
-  const all = d.current.emails.map((e) => lineOf(e, d.groups));
+  const personal = personalLines(d);
+  const alone = new Set(personal.map((l) => l.email.name));
+  const all = d.current.emails.filter((e) => !alone.has(e.name)).map((e) => lineOf(e, d.groups));
+  if (personal.length > 0) all.push(personalTotal(personal));
   const order = Object.keys(FOLLOWED);
   const rank = (l: ImpactLine) => (l.group ? order.length : order.indexOf(l.email.name));
   return {
