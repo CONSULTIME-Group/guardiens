@@ -631,7 +631,7 @@ export function AlmaConversation({
                               followLink(message.action!.path, click);
                             }
                           }}
-                          className="mt-3 h-11 max-w-full justify-start gap-2 whitespace-normal text-left text-[13px] font-bold"
+                          className="mt-3 h-auto min-h-11 max-w-full justify-start gap-2 !whitespace-normal py-2 text-left text-[13px] font-bold leading-snug"
                         >
                           <span>{message.action.label}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
                         </Button>
