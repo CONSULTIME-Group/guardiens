@@ -4581,6 +4581,16 @@
       ]
     },
     {
+      "migration": "0210_eml5_suivi_ouvertures.sql",
+      "description": "Lot EML5 : réglage du suivi des ouvertures d'emails",
+      "checks": [
+        {
+          "name": "reglage_actif_par_defaut",
+          "sql": "SELECT count(*) = 1 AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'email_preferences' AND column_name = 'open_tracking' AND is_nullable = 'NO' AND column_default = 'true'"
+        }
+      ]
+    },
+    {
       "migration": "0295_per3_groupe.sql",
       "description": "Lot PER3 : l'écran du groupe, sa conversation et l'idée du mois (drapeau perrons éteint)",
       "checks": [
