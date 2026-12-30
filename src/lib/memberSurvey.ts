@@ -283,6 +283,8 @@ export const SURVEY_COPY = {
   googleTitle: "Allez, une petite dernière ?",
   googleBody: "Un avis Google aiderait énormément la communauté : c'est lui qui donne confiance aux prochains membres.",
   googleCta: "Laisser un avis Google",
+  socialsTitle: "Et si vous nous suiviez ?",
+  socialsBody: "On essaie de poster des vidéos sympas :",
   back: "Retrouver mon espace",
   word: "Un mot pour nous ?",
   wordPlaceholder: "Une idée, une envie, une remarque",
