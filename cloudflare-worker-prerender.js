@@ -81,7 +81,7 @@
  *  4. PARAMÈTRES DE GOOGLE (gad_*, gbraid, wbraid, srsltid) : ils n'empêchent plus la copie.
  *  Lecture : x-guardiens-html (hit, stale, miss, forced, bypass) et server-timing (lieu, centre).
  *
- * ══ v15 (2026-12-30, PAS ENCORE EN LIGNE) : LES LECTURES DU SITE NE SONT PAS DES PAGES ══
+ * ══ v15 (2026-12-31, en ligne) : LES LECTURES DU SITE NE SONT PAS DES PAGES ══
  *
  *  1. Un robot qui exécute la page lit /api/lecture (lot DATA1). Le Worker traitait cette lecture
  *     comme une page de robot et en retirait les paramètres : photos, prénoms et animaux refusés
@@ -384,7 +384,7 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v14 (en ligne le 30/12/2026 à 16 h 04, version 3f957ae7 ; avant lui : v13, version 2cfa3f4a). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 2cfa3f4a ═══
+// ═══ CODE DÉPLOYÉ : v15 (en ligne le 31/12/2026 à 0 h 17, version 0b17b8b2 ; avant lui : v14, version 3f957ae7). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 3f957ae7 ═══
 /**
  * guardiens-prerender, v14 (30/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
