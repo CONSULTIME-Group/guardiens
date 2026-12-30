@@ -15,7 +15,7 @@ describe("MEN1 : le menu", () => {
     const labels = (apart: boolean) => publicNav(apart).map((l) => nav[l.shortKey ?? l.key]);
     expect(labels(false)).toEqual(["Annonces", "Faire garder sa maison", "Entraide & sorties", "Tarifs"]);
     expect(labels(true)).toEqual(["Annonces", "Faire garder sa maison", "Sorties", "Entraide", "Tarifs"]);
-    expect(SORTIES_APART).toBe(false);
+    expect(SORTIES_APART).toBe(true);
   });
   it("guides et journal restent au menu du téléphone et au pied de page", () => {
     expect(MENU_MORE.map((l) => l.to)).toEqual(["/guides", "/actualites", "/a-propos"]);
@@ -60,8 +60,8 @@ describe("MEN1 : aussi près de chez vous", () => {
     expect(search).toMatch(/results\.length === 0 \? \(\s*<>\s*\{nearby\?\.\(true\)\}/);
     expect(read("src/pages/PublicListings.tsx")).toContain("nearby={alsoNearby}");
   });
-  it("l'entrée Sorties attend une sortie à venir", () => {
-    expect(read("src/components/listings/OnlineTypes.tsx")).toContain("data?.outings.length ? [");
+  it("l'entrée Sorties est toujours là, avec son nombre quand il y en a", () => {
+    expect(read("src/components/listings/OnlineTypes.tsx")).toContain('{ key: "outings", label: withCount("Sorties", data?.outings.length), to: "/sorties" }');
   });
   it("les villes s'accordent dans l'entraide", () => {
     expect([ofCity("Annecy"), ofCity("Lyon"), ofCity("Le Mans")]).toEqual(["d'Annecy", "de Lyon", "du Mans"]);
