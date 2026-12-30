@@ -98,7 +98,7 @@
       "cta_signup": "Créer mon compte gratuitement",
       "subtitle": "Près de chez vous, il y a toujours quelqu'un.",
       "cta_visitor_owner": "Faire garder ma maison",
-      "cta_visitor_sitter": "Je veux garder ou aider"
+      "cta_visitor_sitter": "Je veux garder, aider ou sortir"
     },
     "toc": {
       "aria": "Sommaire de la page",
@@ -425,7 +425,7 @@
   },
   "faq": {
     "title": "Questions fréquentes",
-    "lede": "Tout ce que vous devez savoir sur le house-sitting avec Guardiens.",
+    "lede": "La garde de maison, les coups de main, les sorties et Alma : les réponses aux questions qu'on nous pose.",
     "loading": "Chargement…",
     "empty": "Aucune question pour le moment.",
     "not_found_question": "Vous ne trouvez pas la réponse à votre question ?",
@@ -434,7 +434,7 @@
     "pricing_cta_text": "Une adresse email et un mot de passe suffisent pour commencer.",
     "pricing_cta_link": "Voir nos engagements",
     "meta_title": "FAQ Guardiens, Toutes vos questions",
-    "meta_description": "Toutes vos questions sur Guardiens, accès gardien, espace propriétaire, parrainage et l'entraide.",
+    "meta_description": "Garde de maison et d'animaux, coups de main, sorties, confiance, gratuité : les réponses à vos questions sur Guardiens.",
     "categories": {
       "general": "Questions générales",
       "owner": "Pour les propriétaires",
@@ -649,8 +649,8 @@
     "only_translated": "Uniquement les contenus traduits"
   },
   "guides": {
-    "meta_title": "Guides locaux pet sitting, Parcs, vétos, cafés dog-friendly | Guardiens",
-    "meta_description": "Guides pratiques pour gardiens d'animaux : parcs dog-friendly, vétérinaires, cafés accueillants, sentiers de balade. Tout savoir avant d'arriver dans une nouvelle ville.",
+    "meta_title": "Où promener son chien : nos guides de ville | Guardiens",
+    "meta_description": "Les parcs, les sentiers, les règles pour les chiens et les adresses utiles, ville par ville. Des guides à lire avant une balade ou avant une garde.",
     "breadcrumb": "Guides locaux",
     "title": "Guides locaux",
     "subtitle": "Où promener, où soigner, où bruncher, tout ce qu'un gardien doit savoir en arrivant dans une nouvelle ville.",
@@ -724,8 +724,8 @@
     }
   },
   "about": {
-    "meta_title": "À propos de Guardiens",
-    "meta_description": "Découvrez l'histoire de Guardiens, née d'une passion pour les animaux et le house-sitting de proximité.",
+    "meta_title": "Notre histoire et ce qu'on y fait",
+    "meta_description": "Jérémie et Elisa ont gardé 37 maisons avant de créer Guardiens : garde de maison, coups de main, sorties et balades entre particuliers.",
     "title": "À propos de Guardiens"
   },
   "contact": {

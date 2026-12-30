@@ -33,7 +33,9 @@ describe("ABOUT1, page À propos", () => {
   it("l'histoire garde ses temps forts", () => {
     const text = prose();
     expect(text).toContain("Le retour d'Argentine");
-    expect(text).toContain("régularisation de sa situation");
+    // Lot IA1 (30/12/2026, accord de Jérémie) : la situation personnelle d'Elisa sort de la page publique.
+    expect(text).not.toMatch(/régularisation|visas/);
+    expect(text).toContain("Ce qu'on fait sur Guardiens");
     expect(text).toContain("Du quartier à toute la France");
   });
 
