@@ -18,15 +18,6 @@ const FALLBACK_URL = 'https://guardiens.fr'
 const isUuid = (s: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)
 
-function anonymizeIp(ip: string | null): string | null {
-  if (!ip) return null
-  const first = ip.split(',')[0].trim()
-  if (first.includes(':')) return first.split(':').slice(0, 4).join(':') + '::'
-  const parts = first.split('.')
-  if (parts.length === 4) return `${parts[0]}.${parts[1]}.0.0`
-  return null
-}
-
 function decodeUrl(b64: string): string | null {
   try {
     // base64url-safe decoding
@@ -67,15 +58,10 @@ Deno.serve(async (req) => {
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
       )
 
-      const ip = req.headers.get('x-forwarded-for') ?? req.headers.get('cf-connecting-ip')
-      const ua = req.headers.get('user-agent')?.slice(0, 500) ?? null
-
       await supabase.from('email_engagement_events').insert({
         message_id: mid,
         event_type: 'click',
         target_url: target.slice(0, 2000),
-        user_agent: ua,
-        ip_prefix: anonymizeIp(ip),
       })
     } catch (err) {
       console.error('track-email-click error', err)

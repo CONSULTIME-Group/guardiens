@@ -19,13 +19,13 @@ export const VOLUNTEER_WAITING_SENTENCE =
 
 /** Case email, à part et vide au départ. Son texte est couvert par l'article 3.14 de la politique. */
 export const VOLUNTEER_NOTIFY_LABEL =
-  "Prévenez-moi par email quand une association de mes départements cherche de l'aide";
+  "Prévenez-moi par email quand une association cherche de l'aide dans mes départements, ou partout en France";
 
 export const VOLUNTEER_NOTIFY_HELP =
   "Un email par mois au plus, que vous arrêtez en un clic. Vos réponses restent chez Guardiens : c'est vous qui écrivez à l'association.";
 
 /** Texte accepté, gardé avec la date de l'accord. À changer avec VOLUNTEER_NOTIFY_LABEL ou _HELP. */
-export const VOLUNTEER_NOTIFY_TEXT_VERSION = "asso5b-1";
+export const VOLUNTEER_NOTIFY_TEXT_VERSION = "asso5b-2";
 
 /** La case email s'ouvre avec la politique 14, qui la décrit. */
 export const volunteerNotifyOpen = (): boolean => Number(versionInForce("privacy").version) >= 14;
