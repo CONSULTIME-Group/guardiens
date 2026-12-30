@@ -1,105 +1,142 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Check } from "lucide-react";
+import marche from "@/assets/accueil/f-marche.webp";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
-import { DEPARTMENT_CORNERS, type Corner } from "@/data/departmentCorners";
+import { DEPARTMENT_CORNERS, type Corner, type DepartmentCorners as Data } from "@/data/departmentCorners";
 import { DEPARTMENT_MAPS } from "@/data/departmentMaps";
 import { useCornerSitters } from "@/hooks/useCornerSitters";
+import "./departmentCorners.css";
 
 const H = "font-heading font-bold text-foreground";
+const H4 = `${H} text-xl leading-snug`;
 /** Espace insécable avant « : », « ; », « ? », « ! », « % » et « °C ». */
 const fr = (t: string) => t.replace(/ ([:;?!%]|°C)/g, "\u00a0$1");
+const CHIP: Record<string, string> = { "En laisse": "bg-pastel-sage text-pastel-sage-ink", "Sans laisse": "bg-primary text-primary-foreground", "Fermé": "bg-[#f3dfd3] text-[#7a3f22]" };
+const COLOR = { green: "hsl(var(--primary))", gold: "#e0a93b", blue: "#a9c7d1", terra: "#c9744a" };
+const MONTHS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+/** Position d'un jour MM-JJ dans l'année, en pour cent. */
+const at = (d: string) => ((Date.UTC(2027, Number(d.slice(0, 2)) - 1, Number(d.slice(3))) - Date.UTC(2027, 0, 1)) / 864e5 / 365) * 100;
 
-function DeptMap({ slug, label }: { slug: string; label: string }) {
+function CornerMap({ slug, corners, active, onPick }: { slug: string; corners: Corner[]; active: string; onPick: (id: string) => void }) {
   const m = DEPARTMENT_MAPS[slug];
-  if (!m) return null;
   return (
-    <svg viewBox={`-60 -12 ${m.w + 120} ${m.h + 24}`} role="img" aria-label={label} className="mx-auto block h-auto w-full max-w-[360px] font-sans md:max-w-none">
-      <path d={m.path} className="fill-pastel-sage stroke-primary" strokeWidth={1.6} strokeLinejoin="round" />
-      {m.rivers.map((r) => <path key={r.slice(0, 24)} d={r} fill="none" stroke="#7fa9b8" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />)}
-      {m.estuary && <path d={m.estuary} fill="none" stroke="#7fa9b8" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />}
-      {m.towns.map((t) => (
-        <g key={t.name}>
-          <circle cx={t.x} cy={t.y} r={t.main ? 7 : 4.5} fill="#8a5d3b" className="stroke-background" strokeWidth={2} />
-          <text x={t.left ? t.x - 10 : t.x + 12} y={t.y + 6} textAnchor={t.left ? "end" : "start"} strokeWidth={4} paintOrder="stroke" strokeLinejoin="round"
-            className={`fill-foreground stroke-background ${t.main ? "font-heading font-bold" : "font-medium"}`} fontSize={t.main ? 26 : 18}>{t.name}</text>
-        </g>
+    <svg viewBox={`-10 -10 ${m.w + 24} ${m.h + 20}`} role="group" aria-label="Choisir un coin sur la carte" className="mx-auto block h-auto w-full max-w-[340px] md:max-w-none">
+      {corners.map((c) => (
+        <path key={c.id} d={m.zones[c.id].path} role="button" tabIndex={0} aria-label={c.name} aria-pressed={active === c.id} className="corner-zone" strokeWidth={5} strokeLinejoin="round"
+          onClick={() => onPick(c.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(c.id); } }} />
       ))}
+      <g className="pointer-events-none" aria-hidden="true">
+        {[...m.rivers, ...(m.estuary ? [m.estuary] : [])].map((r) => <path key={r.slice(0, 24)} d={r} fill="none" stroke={COLOR.blue} strokeWidth={r === m.estuary ? 10 : 5} strokeLinecap="round" strokeLinejoin="round" />)}
+        {corners.map((c) => {
+          const z = m.zones[c.id];
+          return (
+            <text key={c.id} x={z.x} y={z.y} textAnchor="middle" fontSize={z.size} className={`font-heading font-bold ${active === c.id && !z.outside ? "fill-primary-foreground" : "fill-pastel-sage-ink"}`}>
+              {z.lines.map((l, i) => <tspan key={l} x={z.x} dy={i ? z.size * 1.08 : 0}>{l}</tspan>)}
+            </text>
+          );
+        })}
+      </g>
     </svg>
   );
 }
 
-function CornerBlock({ corner, sitters, first }: { corner: Corner; sitters?: string | null; first: boolean }) {
-  const [open, setOpen] = useState(first);
+function CornerPanel({ corner: c, sitters, hidden }: { corner: Corner; sitters?: string | null; hidden: boolean }) {
   return (
-    <article className="border-t-2 border-primary">
-      <div className="relative flex items-center justify-between gap-4 py-4 md:pb-0">
-        <div>
-          <h3 className={`${H} text-[22px] leading-tight md:text-2xl`}>{corner.name}</h3>
-          {sitters && <p className="mt-1 text-base font-medium text-primary">{sitters}</p>}
-        </div>
-        <Plus aria-hidden="true" className={`h-5 w-5 shrink-0 text-primary transition-transform motion-reduce:transition-none md:hidden ${open ? "rotate-45" : ""}`} />
-        <button type="button" aria-expanded={open} aria-label={`${open ? "Replier" : "Déplier"} : ${corner.name}`} onClick={() => setOpen(!open)} className="absolute inset-0 md:hidden" />
+    <div hidden={hidden} data-corner={c.id}>
+      <img src={c.image} alt={c.alt} width={960} height={340} loading="lazy" decoding="async" className="corner-art block h-auto w-full" />
+      <h3 className={`${H} mt-3 text-[27px] leading-tight md:text-[34px]`}>{c.name}</h3>
+      {sitters && <p className="mt-1.5 text-[17px] font-medium text-primary">{sitters}</p>}
+      <div className="mt-5 flex items-end gap-3">
+        <h4 className={`${H4} flex-1 pb-2`}>Où va le chien&nbsp;?</h4>
+        <img src={marche} alt="" width={62} height={68} loading="lazy" decoding="async" className="h-[68px] w-[62px] object-contain" />
       </div>
-      <div className={`${open ? "block" : "hidden"} pb-7 md:block`}>
-        {([["Avec le chien", corner.dog], ["À voir, à goûter", corner.enjoy], ["À écrire dans votre annonce", corner.write]] as const).map(([t, x]) => (
-          <p key={t} className="mb-3 text-[17px] leading-relaxed text-foreground/80 md:mt-3">
-            <strong className="block text-base font-semibold text-[#8a5d3b]">{t}</strong>{fr(x)}
-          </p>
+      <dl className="border-b border-border">
+        {c.dog.map(([k, v]) => (
+          <div key={k} className="border-t border-border py-3 md:flex md:gap-[18px]">
+            <dt className={`inline-flex h-[30px] shrink-0 items-center justify-center rounded-full px-3.5 text-base font-medium md:w-[136px] ${CHIP[k] ?? "bg-[#f1e6c9] text-[#5f4a12]"}`}>{k}</dt>
+            <dd className="mt-1.5 text-[17px] leading-normal text-foreground/80 md:mt-0.5">{fr(v)}</dd>
+          </div>
         ))}
-        {corner.guides.length > 0 && (
-          <p className="flex flex-wrap gap-x-5">
-            {corner.guides.map((g) => <Link key={g.slug} to={`/guides/${g.slug}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{g.label}</Link>)}
-          </p>
-        )}
-      </div>
-    </article>
-  );
-}
-
-/** Lot DEP10 : confier sa maison dans le département, coin par coin. Bloc absent sans fiche relue. */
-export default function DepartmentCorners({ slug, department, deptIn, publishHref, onPublish }: { slug: string; department: string; deptIn: string; publishHref: string; onPublish?: () => void }) {
-  const d = DEPARTMENT_CORNERS[slug];
-  const sitters = useCornerSitters(slug, d?.corners ?? []);
-  if (!d) return null;
-  const today = new Date().toISOString().slice(0, 10);
-  return (
-    <section className="mx-auto max-w-5xl border-t border-border px-4 py-10 md:py-14" data-testid="department-corners">
-      <div className="grid items-center gap-x-16 gap-y-6 md:grid-cols-[minmax(0,1fr)_380px]">
-        <div>
-          <h2 className={`${H} text-balance text-[28px] leading-tight md:text-4xl`}>Confier sa maison {deptIn}, coin par coin</h2>
-          <p className="mt-4 text-lg leading-relaxed text-foreground/80">{fr(d.lead)}</p>
-        </div>
-        <DeptMap slug={slug} label={`Carte : ${department}`} />
-      </div>
-
-      <div className="mt-8 grid gap-x-14 md:mt-10 md:grid-cols-2">
-        {d.corners.map((c, i) => <CornerBlock key={c.name} corner={c} sitters={sitters?.[i]} first={i === 0} />)}
-      </div>
-
-      <h3 className={`${H} mt-8 text-[25px] md:text-3xl`}>Quand partez-vous ?</h3>
-      <div className="mt-4 grid gap-x-14 md:grid-cols-2">
-        {d.dates.filter((x) => !x.until || x.until >= today).map((x) => (
-          <div key={x.title} className="border-t border-border py-4">
-            <h4 className={`${H} text-xl lining-nums`}>{x.title}</h4>
-            <p className="mt-1 text-[17px] leading-relaxed text-foreground/80">{fr(x.text)}</p>
+      </dl>
+      <div className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2">
+        {([["À voir", c.see], ["À table", c.table]] as const).map(([t, list]) => (
+          <div key={t}>
+            <h4 className={`${H4} mb-1.5`}>{t}</h4>
+            <ul>{list.map((x) => <li key={x} className="py-1.5 text-[17px] leading-snug text-foreground/80">{fr(x)}</li>)}</ul>
           </div>
         ))}
       </div>
+      <p className="mt-4 text-[17px] leading-normal text-foreground/80"><strong className="font-semibold text-[#8a5d3b]">Bon à savoir.</strong> {fr(c.tip)}</p>
+      {c.guide && <Link to={`/guides/${c.guide.slug}`} className="mt-1 inline-flex min-h-11 items-center text-[17px] font-medium text-primary underline underline-offset-4">{c.guide.label}</Link>}
+    </div>
+  );
+}
 
-      <div className="mt-7 rounded-3xl bg-pastel-sage p-6 text-pastel-sage-ink md:flex md:items-center md:justify-between md:gap-12 md:px-11 md:py-8">
-        <div>
-          <h3 className="font-heading text-[23px] font-bold leading-tight md:text-[26px]">Racontez votre coin à vous</h3>
-          <p className="mt-2 max-w-xl text-lg leading-relaxed">{fr("La boulangerie, la promenade du soir, le meilleur marché : c'est ce qui donne envie de venir. Vos dates et quelques lignes suffisent pour commencer.")}</p>
+function YearBand({ d, deptIn }: { d: Data; deptIn: string }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const holidays = d.holidays.filter((h) => h.to >= today);
+  const items = [
+    ...(holidays.length ? [{ color: "green" as const, title: "Les vacances scolaires", text: `${holidays.map((h) => h.text).join(", puis ")} ${holidays[0].to.slice(0, 4)}. Publiez dès que vos dates sont sûres.`, row: 0, bars: holidays.map((h) => [h.from.slice(5), h.to.slice(5)] as [string, string]) }] : []),
+    ...d.year,
+  ];
+  const rows = Math.max(...items.map((i) => i.row)) + 1;
+  return (
+    <div className="mt-12 border-t border-border pt-9 md:mt-16 md:pt-11">
+      <h3 className={`${H} text-[27px] leading-tight md:text-[34px]`}>Une année {deptIn}</h3>
+      <p className="mt-2 text-lg text-foreground/80">Ce que votre gardien devra savoir selon vos dates. Moyennes relevées {d.station}.</p>
+      <div aria-hidden="true" className="mt-5">
+        <div className="grid grid-cols-12 text-[15px] text-muted-foreground">
+          {MONTHS.map((m) => <span key={m} className="border-l border-border pb-2 text-center md:pl-2 md:text-left"><span className="uppercase md:hidden">{m[0]}</span><span className="hidden md:inline">{m}</span></span>)}
         </div>
-        <Button asChild size="lg" className="mt-9 shrink-0 rounded-full md:mt-0"><Link to={publishHref} onClick={onPublish}>Écrire mon annonce</Link></Button>
+        {Array.from({ length: rows }, (_, r) => (
+          <div key={r} className="relative mb-2 h-[18px] rounded-lg bg-[#f1ebdf]">
+            {items.filter((i) => i.row === r).flatMap((i) => i.bars.map(([a, b]) => <span key={i.title + a} className="absolute inset-y-0 rounded-lg" style={{ left: `${at(a)}%`, width: `${at(b) - at(a) + 0.27}%`, background: COLOR[i.color] }} />))}
+          </div>
+        ))}
       </div>
+      <div className="mt-5 grid gap-x-7 gap-y-4 md:grid-cols-4">
+        {items.map((i) => (
+          <div key={i.title}>
+            <h4 className="flex items-start gap-2.5 font-body text-[17px] font-semibold lining-nums leading-normal text-foreground"><span className="mt-1.5 h-3.5 w-3.5 shrink-0 rounded-[5px]" style={{ background: COLOR[i.color] }} />{fr(i.title)}</h4>
+            <p className="text-[17px] leading-normal text-foreground/80">{fr(i.text)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-      <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-        Sources, lues le 30 décembre 2026 :{" "}
-        {d.sources.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{s.label}</a></span>)}
-        . Les règles peuvent changer, le panneau sur place fait foi.
-      </p>
+/** Lot DEP10 : la fiche du département, un coin à la fois. Les quatre coins restent dans la page servie. Bloc absent sans fiche relue. */
+export default function DepartmentCorners({ slug, deptIn, publishHref, onPublish }: { slug: string; deptIn: string; publishHref: string; onPublish?: () => void }) {
+  const d = DEPARTMENT_CORNERS[slug];
+  const [active, setActive] = useState<string | null>(null);
+  const sitters = useCornerSitters(slug, d?.corners ?? []);
+  if (!d) return null;
+  const current = d.corners.find((c) => c.id === active) ?? d.corners[0];
+  return (
+    <section className="mx-auto max-w-5xl border-t border-border px-4 py-10 md:py-14" data-testid="department-corners">
+      <h2 className={`${H} max-w-3xl text-balance text-[31px] leading-[1.14] md:text-[44px]`}>Où se trouve votre maison {deptIn}&nbsp;?</h2>
+      <p className="mt-3 text-lg leading-normal text-foreground/80 md:text-xl">Touchez votre coin sur la carte pour voir ce qui attend votre gardien.</p>
+      <div className="mt-5 md:mt-8 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-14">
+        <CornerMap slug={slug} corners={d.corners} active={current.id} onPick={setActive} />
+        <div className="mt-4 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0" aria-live="polite">
+          {d.corners.map((c, i) => <CornerPanel key={c.id} corner={c} sitters={sitters?.[i]} hidden={c.id !== current.id} />)}
+        </div>
+        <div className="mt-7 rounded-[22px] bg-[#fbf6ec] p-6 shadow-[0_10px_28px_rgba(90,66,34,.10)]">
+          <h4 className={H4}>À dire dans votre annonce</h4>
+          <ul className="mt-2">{current.write.map((w) => <li key={w} className="flex gap-2.5 py-1 text-lg leading-normal"><Check aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-primary" />{w}</li>)}</ul>
+          <div className="mt-9 flex justify-center"><Button asChild size="lg"><Link to={publishHref} onClick={onPublish}>Écrire mon annonce</Link></Button></div>
+        </div>
+      </div>
+      <YearBand d={d} deptIn={deptIn} />
+      <details className="mt-7 text-[15px] leading-relaxed text-muted-foreground">
+        <summary className="flex min-h-11 cursor-pointer items-center underline underline-offset-4">Nos sources, lues le 30 décembre 2026</summary>
+        <p>
+          {d.sources.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{s.label}</a></span>)}
+          . Les règles peuvent changer, le panneau sur place fait foi.
+        </p>
+      </details>
     </section>
   );
 }

@@ -1,0 +1,14 @@
+/* Lot DEP10 : zones de la carte et bords fondus des aquarelles. */
+.corner-zone { fill: #d5e4d9; stroke: hsl(var(--background)); cursor: pointer; transition: fill .25s; }
+.corner-zone:hover { fill: #bdd5c4; }
+.corner-zone[aria-pressed="true"] { fill: hsl(var(--primary)); }
+.corner-zone:focus { outline: none; }
+.corner-zone:focus-visible { stroke: #8a5d3b; }
+.corner-art {
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+@media (prefers-reduced-motion: reduce) { .corner-zone { transition: none; } }

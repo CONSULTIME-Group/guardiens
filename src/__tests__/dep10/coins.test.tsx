@@ -14,25 +14,37 @@ import { countAround } from "@/hooks/useCornerSitters";
 
 const show = (slug: string) => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>
-    <DepartmentCorners slug={slug} department="Rhône" deptIn="dans le Rhône" publishHref="/inscription" />
+    <DepartmentCorners slug={slug} deptIn="dans le Rhône" publishHref="/inscription" />
   </MemoryRouter></QueryClientProvider>);
 const near = { of: "de Lyon", lat: 1, lng: 2 };
 
 describe("DEP10, confier sa maison coin par coin", () => {
   beforeEach(() => rpc.mockReset().mockResolvedValue({ data: 130, error: null }));
 
-  it("affiche les coins, l'effectif lu en base et le lien vers l'annonce", async () => {
-    show("rhone");
+  it("garde les quatre coins dans la page, l'effectif lu en base et le lien vers l'annonce", async () => {
+    const { container } = show("rhone");
     expect(await screen.findByText("130 gardiens inscrits à moins de 30 km de Lyon")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Écrire mon annonce" })).toHaveAttribute("href", "/inscription");
-    for (const c of DEPARTMENT_CORNERS.rhone.corners) expect(screen.getByRole("heading", { level: 3, name: c.name })).toBeInTheDocument();
+    for (const c of DEPARTMENT_CORNERS.rhone.corners) expect(container.querySelector(`[data-corner="${c.id}"] h3`)).toHaveTextContent(c.name);
+    expect(container.querySelectorAll("[data-corner]:not([hidden])")).toHaveLength(1);
   });
-  it("le premier coin est ouvert, les autres se déplient", () => {
+  it("change de coin à la souris et au clavier", () => {
     show("rhone");
-    const second = screen.getByRole("button", { name: /Déplier : Le Beaujolais/ });
-    expect(screen.getByRole("button", { name: /Replier : Lyon/ })).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(second);
-    expect(second).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: /Le Beaujolais/ }));
+    expect(screen.getByRole("heading", { level: 3, name: /Le Beaujolais/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 3, name: "Lyon et sa couronne" })).toBeNull();
+    expect(screen.getByText("S'il faut une voiture")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("button", { name: /Givors/ }), { key: "Enter" });
+    expect(screen.getByRole("button", { name: /Givors/ })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("les vacances passées disparaissent", () => {
+    vi.useFakeTimers({ toFake: ["Date"] }).setSystemTime(new Date("2027-03-10"));
+    show("rhone");
+    expect(screen.getByText(/^10 au 26 avril 2027/)).toBeInTheDocument();
+    vi.setSystemTime(new Date("2027-05-10"));
+    show("gironde");
+    expect(screen.queryAllByText("Les vacances scolaires")).toHaveLength(1);
+    vi.useRealTimers();
   });
   it("élargit à 60 km sous dix gardiens, et se tait si l'effectif reste faible", async () => {
     rpc.mockResolvedValueOnce({ data: 5, error: null }).mockResolvedValueOnce({ data: 24, error: null });
@@ -45,12 +57,16 @@ describe("DEP10, confier sa maison coin par coin", () => {
     const seen = new Set<string>();
     for (const [slug, d] of Object.entries(DEPARTMENT_CORNERS)) {
       expect(DEPARTMENT_DISCOVER[slug]).toBeUndefined();
-      expect(DEPARTMENT_MAPS[slug]).toBeDefined();
-      expect(d.corners.length).toBe(4);
-      expect(d.dates.length).toBe(4);
+      expect(d.corners.map((c) => c.id).sort()).toEqual(Object.keys(DEPARTMENT_MAPS[slug].zones).sort());
       expect(d.sources.every((s) => s.url.startsWith("https://"))).toBe(true);
       expect(JSON.stringify(d)).not.toMatch(/[\u2013\u2014]|voisin|\d+ gardiens/i);
-      for (const t of [d.lead, ...d.corners.flatMap((c) => [c.name, c.dog, c.enjoy, c.write]), ...d.dates.map((x) => x.text)]) { expect(seen.has(t)).toBe(false); seen.add(t); }
+      for (const c of d.corners) {
+        expect([c.see.length, c.table.length, c.write.length]).toEqual([3, 3, 3]);
+        expect(c.dog.length).toBeGreaterThan(1);
+        // Une information, une seule place : la saison vit dans la frise.
+        expect(c.write.join(" ")).not.toMatch(/gel|canicule|volets fermés/i);
+        for (const t of [c.name, ...c.see, ...c.table]) { expect(seen.has(t)).toBe(false); seen.add(t); }
+      }
     }
   });
 });

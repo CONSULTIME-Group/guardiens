@@ -354,7 +354,7 @@ const DepartmentPage = () => {
 
       <DepartmentDiscover slug={page.slug} deptIn={deptIn} publishHref={publishHref} onPublish={() => onPublish("discover")} />
 
-      <DepartmentCorners slug={page.slug} department={page.department} deptIn={deptIn} publishHref={publishHref} onPublish={() => onPublish("discover")} />
+      <DepartmentCorners slug={page.slug} deptIn={deptIn} publishHref={publishHref} onPublish={() => onPublish("discover")} />
 
       {(cityPages.length > 0 || guides.length > 0) && (
         <section className={SECTION} data-testid="department-places">
