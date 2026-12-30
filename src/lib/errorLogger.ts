@@ -292,6 +292,15 @@ export function causeOf(error: unknown): { message: string; stack: string | null
   return { message: (sanitizeUrlSecrets(message) ?? "").slice(0, 300), stack: typeof c.stack === "string" ? c.stack : null };
 }
 
+/**
+ * Lot ERR4 (30/12/2026) : l'endroit de la page que React a refait. L'erreur 418 ne le dit pas, et
+ * React ne le donne qu'à onRecoverableError (src/client.tsx), jamais à l'événement « error ».
+ */
+const REDRAW_PLACES = new WeakMap<object, string>();
+export function rememberRedrawPlace(error: unknown, componentStack: string | null | undefined): void {
+  if (error && typeof error === "object" && componentStack) REDRAW_PLACES.set(error, componentStack.slice(0, 3000));
+}
+
 /** Nom d'un fichier compilé sans son empreinte : le même dossier d'une mise en ligne à l'autre. */
 export const stableAsset = (source: string): string => source.replace(/-[A-Za-z0-9_-]{8}\.js/g, ".js");
 
@@ -545,12 +554,15 @@ export function installGlobalErrorLogger() {
     const redraw = redrawKey(message, cause?.message ?? null, window.location.pathname);
     // Un fichier d'une version remplacée se recharge seul : la page réaffichée n'est pas un défaut.
     if (redraw && cause && (shouldIgnore(cause.message) || isStaleChunkNoise(cause.message))) return;
+    const place = event.error && typeof event.error === "object" ? REDRAW_PLACES.get(event.error) : undefined;
     void send({
       fingerprint: redraw ? fingerprint(redraw) : fingerprint(message, source ? stableAsset(source) : undefined, event.lineno),
       message,
       // La cause passe en tête : la pile est coupée à 5 000 caractères.
       stack: cause ? `Cause : ${cause.message}\n${cause.stack ?? ""}\n\n${event.error?.stack ?? ""}` : event.error?.stack ?? null,
-      ...(cause ? { context: { cause: cause.message } } : {}),
+      ...(cause || place
+        ? { context: { ...(cause ? { cause: cause.message } : {}), ...(place ? { componentStack: place, page_age_ms: Math.round(performance.now()) } : {}) } }
+        : {}),
       source,
       line_no: event.lineno ?? null,
       col_no: event.colno ?? null,

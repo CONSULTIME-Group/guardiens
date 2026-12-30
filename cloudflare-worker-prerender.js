@@ -81,6 +81,13 @@
  *  4. PARAMÈTRES DE GOOGLE (gad_*, gbraid, wbraid, srsltid) : ils n'empêchent plus la copie.
  *  Lecture : x-guardiens-html (hit, stale, miss, forced, bypass) et server-timing (lieu, centre).
  *
+ * ══ v15 (2026-12-31, en ligne) : LES LECTURES DU SITE NE SONT PAS DES PAGES ══
+ *
+ *  1. Un robot qui exécute la page lit /api/lecture (lot DATA1). Le Worker traitait cette lecture
+ *     comme une page de robot et en retirait les paramètres : photos, prénoms et animaux refusés
+ *     (« Précisez un lieu ou une personne », 30/12). /api/ passe désormais tel quel.
+ *  2. « guardiens.fr// » (lien venu de ChatGPT, 26/12) : redirection 301 vers l'adresse simple.
+ *
  * ══ v14 (2026-12-30, en ligne) : UNE PUBLICATION NE PÉRIME PLUS LES COPIES ══
  *
  *  MESURE du 30/12/2026 (web_vital, téléphone, pages venues de Google, 75e centile) : 532 ms quand
@@ -377,7 +384,7 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v14 (en ligne le 30/12/2026 à 16 h 04, version 3f957ae7 ; avant lui : v13, version 2cfa3f4a). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 2cfa3f4a ═══
+// ═══ CODE DÉPLOYÉ : v15 (en ligne le 31/12/2026 à 0 h 17, version 0b17b8b2 ; avant lui : v14, version 3f957ae7). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 3f957ae7 ═══
 /**
  * guardiens-prerender, v14 (30/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
@@ -517,6 +524,8 @@ function detectBot(request, normalizedPath) {
   if (IGNORED_EXTENSIONS.test(normalizedPath)) reasons.push('static-asset');
   if (request.method !== 'GET' && request.method !== 'HEAD') reasons.push('non-get');
   if (isNeverPrerendered(normalizedPath)) reasons.push('non-indexable-route');
+  // v15 : une lecture de données garde ses paramètres, ce n'est pas une page.
+  if (normalizedPath.startsWith('/api/')) reasons.push('api');
   // Ahrefs, Semrush et Bytespider passent en visiteurs : ils reçoivent la page complète
   // depuis le cache, comme tout le monde.
   return { isBot: BOT_REGEX.test(ua), ua, reasons };
@@ -1430,6 +1439,12 @@ const guardiensWorker = {
       return serveStaticPublic(request, ctx);
     }
 
+    // v15 : barres doublées, une seule adresse par page. Domaine écrit en dur : jamais un autre site.
+    if ((request.method === 'GET' || request.method === 'HEAD') && pathname.includes('//')) {
+      const target = `https://${CANONICAL_ORIGIN}${pathname.replace(/\/{2,}/g, '/')}${urlObj.search}`;
+      return new Response(null, { status: 301, headers: { location: target, 'cache-control': 'public, max-age=3600' } });
+    }
+
     // Adresse canonique d'un robot : sans paramètre, sans barre finale.
     const url = normalizePrerenderUrl(request.url);
     const normalizedPath = new URL(url).pathname;
@@ -1437,7 +1452,7 @@ const guardiensWorker = {
     const diag = (status) =>
       debug
         ? {
-            'X-Worker-Version': 'guardiens-prerender-v14',
+            'X-Worker-Version': 'guardiens-prerender-v15',
             'X-Worker-Status': status,
             'X-Worker-Bot': String(isBot),
             'X-Worker-UA': ua || '(empty)',

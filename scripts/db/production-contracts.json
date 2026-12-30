@@ -4789,6 +4789,16 @@
           "sql": "SELECT NOT has_table_privilege('anon','public.visitor_gate','SELECT') AND NOT has_table_privilege('authenticated','public.visitor_gate','SELECT') AND NOT has_function_privilege('anon','public.visitor_gate_set(boolean)','EXECUTE') AND NOT has_function_privilege('authenticated','public.visitor_gate_set(boolean)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0304_err4_robots_deguises.sql",
+      "description": "Lot ERR4 : robots déguisés en navigateur rangés avec les robots, page Erreurs",
+      "checks": [
+        {
+          "name": "robots_deguises",
+          "sql": "SELECT position('err4_robots_deguises' IN pg_get_functiondef('public.error_audience_of(uuid,text,text,text,text,jsonb)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.error_audience_of(uuid,text,text,text,text,jsonb)','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }
