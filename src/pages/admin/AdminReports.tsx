@@ -23,7 +23,7 @@ const H2 = "font-heading text-xl font-semibold text-foreground sm:text-[22px]";
 
 // Valeurs réelles de la table, « listing » et « user » compris (anciens signalements).
 const targetTypeLabels: Record<string, string> = {
-  sit: "Annonce", listing: "Annonce", user: "Profil", profile: "Profil", review: "Avis", message: "Message",
+  sit: "Annonce", listing: "Annonce", user: "Profil", profile: "Profil", review: "Avis", message: "Message", perron_message: "Message de groupe",
   small_mission: "Entraide",
   mission_question: "Question d'entraide",
   outing: "Sortie",

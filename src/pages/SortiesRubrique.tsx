@@ -43,8 +43,8 @@ const SortiesRubrique = ({ town = null, activity = null, preview = false }: Prop
   const near = city ? nearTown(city) : "près de chez vous";
   const title = activity ? `${activityVerb(activity)} ${near}` : city ? `On sort ensemble ${near}` : "On sort ensemble, près de chez vous";
   const lead = activity
-    ? "À deux, le perron s'ouvre. Un capitaine, choisi par les autres, fixe le rendez-vous."
-    : "Une marche, une belote, un repas à plusieurs. À deux, le perron s'ouvre, et un capitaine fixe le rendez-vous.";
+    ? "À deux, le groupe se forme. Un capitaine, choisi par les autres, fixe le rendez-vous."
+    : "Une marche, une belote, un repas à plusieurs. À deux, le groupe se forme, et un capitaine fixe le rendez-vous.";
   const empty = page.perrons.length === 0 && page.outings.length === 0;
   const wish = readWish(params.get(WISH_PARAM));
   const nextWish = activity && wish?.activity !== activity ? null : wish;
@@ -90,7 +90,7 @@ const SortiesRubrique = ({ town = null, activity = null, preview = false }: Prop
           {page.outings.map((o) => <OutingRow key={o.id} outing={o} />)}
         </ul>
       )}
-      {empty && <p className="mt-5 max-w-2xl text-[17px] leading-relaxed">Le perron attend sa première personne. Dites oui à un mois : la suivante vous rejoint.</p>}
+      {empty && <p className="mt-5 max-w-2xl text-[17px] leading-relaxed">Le groupe attend sa première personne. Dites oui à un mois : la suivante vous rejoint.</p>}
 
       <section className="mt-10 border-t border-border pt-8" aria-labelledby="envie">
         <h2 id="envie" className={H2}>{activity ? "Quel mois vous irait ?" : empty ? "Qu'est-ce qui vous ferait plaisir ?" : "Une autre envie ? Dites-nous quoi."}</h2>

@@ -4547,6 +4547,24 @@
           "sql": "SELECT NOT has_table_privilege('authenticated','public.association_calls','SELECT') AND relrowsecurity AS ok FROM pg_class WHERE oid = 'public.association_calls'::regclass"
         }
       ]
+    },
+    {
+      "migration": "0295_per3_groupe.sql",
+      "description": "Lot PER3 : l'écran du groupe, sa conversation et l'idée du mois (drapeau perrons éteint)",
+      "checks": [
+        {
+          "name": "tables fermées",
+          "sql": "SELECT (SELECT count(*) = 2 FROM pg_class WHERE relname IN ('perron_messages','perron_declines') AND relrowsecurity) AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename IN ('perron_messages','perron_declines') AND cmd <> 'SELECT') AND NOT has_table_privilege('anon','public.perron_messages','SELECT') AS ok"
+        },
+        {
+          "name": "jour au plus grand nombre",
+          "sql": "SELECT position('per3_groupe' IN pg_get_functiondef('public.perron_fix(uuid,date,time,text,numeric,numeric)'::regprocedure)) > 0 AND position('per3_groupe' IN pg_get_functiondef('public.perron_elect(uuid,timestamptz)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "signalement et droits",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_perron_hide_on_reports') AND NOT has_function_privilege('anon','public.perron_room(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perrons_purge(timestamptz)','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }

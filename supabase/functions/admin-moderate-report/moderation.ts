@@ -4,7 +4,7 @@
 import { reportOutcome } from '../_shared/report-resolved-copy.ts'
 
 export type Action = 'warn' | 'hide' | 'suspend' | 'delete' | 'none'
-export type TargetType = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question' | 'outing'
+export type TargetType = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question' | 'outing' | 'perron_message'
 
 /** Valeur acceptée par le trigger validate_review_fields pour un avis masqué. */
 export const REVIEW_HIDDEN_STATUS = 'refuse'
@@ -44,6 +44,13 @@ export async function runModerationMutations(service: any, i: MutationInput): Pr
     const hidden = action === 'hide' || action === 'delete' || action === 'suspend'
     const failure = await check(hidden ? 'masquage de la sortie' : 'remise en ligne de la sortie',
       service.rpc('moderate_outing', { p_outing: targetId, p_hidden: hidden }))
+    if (failure || action !== 'suspend') return failure
+  }
+  // Lot PER3 : même règle pour un message de groupe, masqué d'office après deux signalements.
+  if (targetType === 'perron_message') {
+    const hidden = action === 'hide' || action === 'delete' || action === 'suspend'
+    const failure = await check(hidden ? 'masquage du message' : 'retour du message',
+      service.from('perron_messages').update({ hidden_at: hidden ? now : null }).eq('id', targetId))
     if (failure || action !== 'suspend') return failure
   }
   if (action === 'none') return null

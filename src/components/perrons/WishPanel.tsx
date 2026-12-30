@@ -19,10 +19,10 @@ import {
 const CHOICE = "min-h-11 rounded-full border border-input px-4 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-transparent aria-checked:bg-primary/15 aria-checked:font-semibold aria-checked:text-primary bg-card text-foreground";
 
 const DONE: Readonly<Record<string, { title: string; text: string }>> = {
-  waiting: { title: "C'est noté.", text: "Dès qu'une deuxième personne a la même envie, le perron s'ouvre et une notification vous attend dans Guardiens." },
-  opened: { title: "Vous êtes deux !", text: "Le perron s'ouvre. Il reste à choisir un jour." },
+  waiting: { title: "C'est noté.", text: "Dès qu'une deuxième personne a la même envie, le groupe se forme et une notification vous attend dans Guardiens." },
+  opened: { title: "Vous êtes deux !", text: "Le groupe est formé. Il reste à choisir un jour." },
   already: { title: "Vous y êtes déjà.", text: "Une notification vous préviendra dès que quelqu'un vous rejoint." },
-  exists: { title: "Il y a déjà du monde.", text: "Un perron est déjà ouvert pour ce mois. Il est dans la liste : un mot, et vous entrez." },
+  exists: { title: "Il y a déjà du monde.", text: "Un groupe est déjà ouvert pour ce mois. Il est dans la liste : un mot, et vous entrez." },
 };
 
 interface Props {
@@ -82,6 +82,7 @@ export function WishPanel({ today, path, activity: fixed = null, initial = null,
       <div ref={status} tabIndex={-1} role="status" className="flex flex-col items-start gap-2 focus:outline-none" data-testid="wish-done">
         <p className="font-heading text-2xl font-semibold text-primary">{done.title}</p>
         <p className="max-w-xl text-[17px] leading-relaxed">{done.text}</p>
+        {result.slug && result.state !== "exists" && <Link to={`/perron/${result.slug}`} className={LINK}>{result.state === "waiting" ? "Voir mon envie" : "Entrer dans le groupe"}</Link>}
         <button type="button" className={LINK} onClick={() => { setResult(null); if (!fixed) { setFamily(null); setActivity(null); } }}>Dire oui à autre chose</button>
       </div>
     );

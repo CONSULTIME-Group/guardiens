@@ -209,6 +209,7 @@ import { Route as MemberAppelCallIdIndexRouteImport } from './routes/_member/app
 import { Route as MemberCandidaturesIdIndexRouteImport } from './routes/_member/candidatures/$id/index'
 import { Route as MemberHouseGuidePropertyIdIndexRouteImport } from './routes/_member/house-guide/$propertyId/index'
 import { Route as MemberMessagesConversationIdIndexRouteImport } from './routes/_member/messages/$conversationId/index'
+import { Route as MemberPerronSlugIndexRouteImport } from './routes/_member/perron/$slug/index'
 import { Route as MemberPropositionsIdIndexRouteImport } from './routes/_member/propositions/$id/index'
 import { Route as MemberReviewSitIdIndexRouteImport } from './routes/_member/review/$sitId/index'
 import { Route as MemberSitsIdIndexRouteImport } from './routes/_member/sits/$id/index'
@@ -1278,6 +1279,11 @@ const MemberMessagesConversationIdIndexRoute =
     path: '/messages/$conversationId/',
     getParentRoute: () => MemberRoute,
   } as any)
+const MemberPerronSlugIndexRoute = MemberPerronSlugIndexRouteImport.update({
+  id: '/perron/$slug/',
+  path: '/perron/$slug/',
+  getParentRoute: () => MemberRoute,
+} as any)
 const MemberPropositionsIdIndexRoute =
   MemberPropositionsIdIndexRouteImport.update({
     id: '/propositions/$id/',
@@ -1579,6 +1585,7 @@ export interface FileRoutesByFullPath {
   '/candidatures/$id/': typeof MemberCandidaturesIdIndexRoute
   '/house-guide/$propertyId/': typeof MemberHouseGuidePropertyIdIndexRoute
   '/messages/$conversationId/': typeof MemberMessagesConversationIdIndexRoute
+  '/perron/$slug/': typeof MemberPerronSlugIndexRoute
   '/propositions/$id/': typeof MemberPropositionsIdIndexRoute
   '/review/$sitId/': typeof MemberReviewSitIdIndexRoute
   '/sits/$id/': typeof MemberSitsIdIndexRoute
@@ -1797,6 +1804,7 @@ export interface FileRoutesByTo {
   '/candidatures/$id': typeof MemberCandidaturesIdIndexRoute
   '/house-guide/$propertyId': typeof MemberHouseGuidePropertyIdIndexRoute
   '/messages/$conversationId': typeof MemberMessagesConversationIdIndexRoute
+  '/perron/$slug': typeof MemberPerronSlugIndexRoute
   '/propositions/$id': typeof MemberPropositionsIdIndexRoute
   '/review/$sitId': typeof MemberReviewSitIdIndexRoute
   '/sits/$id': typeof MemberSitsIdIndexRoute
@@ -2018,6 +2026,7 @@ export interface FileRoutesById {
   '/_member/candidatures/$id/': typeof MemberCandidaturesIdIndexRoute
   '/_member/house-guide/$propertyId/': typeof MemberHouseGuidePropertyIdIndexRoute
   '/_member/messages/$conversationId/': typeof MemberMessagesConversationIdIndexRoute
+  '/_member/perron/$slug/': typeof MemberPerronSlugIndexRoute
   '/_member/propositions/$id/': typeof MemberPropositionsIdIndexRoute
   '/_member/review/$sitId/': typeof MemberReviewSitIdIndexRoute
   '/_member/sits/$id/': typeof MemberSitsIdIndexRoute
@@ -2238,6 +2247,7 @@ export interface FileRouteTypes {
     | '/candidatures/$id/'
     | '/house-guide/$propertyId/'
     | '/messages/$conversationId/'
+    | '/perron/$slug/'
     | '/propositions/$id/'
     | '/review/$sitId/'
     | '/sits/$id/'
@@ -2456,6 +2466,7 @@ export interface FileRouteTypes {
     | '/candidatures/$id'
     | '/house-guide/$propertyId'
     | '/messages/$conversationId'
+    | '/perron/$slug'
     | '/propositions/$id'
     | '/review/$sitId'
     | '/sits/$id'
@@ -2676,6 +2687,7 @@ export interface FileRouteTypes {
     | '/_member/candidatures/$id/'
     | '/_member/house-guide/$propertyId/'
     | '/_member/messages/$conversationId/'
+    | '/_member/perron/$slug/'
     | '/_member/propositions/$id/'
     | '/_member/review/$sitId/'
     | '/_member/sits/$id/'
@@ -4246,6 +4258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MemberMessagesConversationIdIndexRouteImport
       parentRoute: typeof MemberRoute
     }
+    '/_member/perron/$slug/': {
+      id: '/_member/perron/$slug/'
+      path: '/perron/$slug'
+      fullPath: '/perron/$slug/'
+      preLoaderRoute: typeof MemberPerronSlugIndexRouteImport
+      parentRoute: typeof MemberRoute
+    }
     '/_member/propositions/$id/': {
       id: '/_member/propositions/$id/'
       path: '/propositions/$id'
@@ -4506,6 +4525,7 @@ interface MemberRouteChildren {
   MemberCandidaturesIdIndexRoute: typeof MemberCandidaturesIdIndexRoute
   MemberHouseGuidePropertyIdIndexRoute: typeof MemberHouseGuidePropertyIdIndexRoute
   MemberMessagesConversationIdIndexRoute: typeof MemberMessagesConversationIdIndexRoute
+  MemberPerronSlugIndexRoute: typeof MemberPerronSlugIndexRoute
   MemberPropositionsIdIndexRoute: typeof MemberPropositionsIdIndexRoute
   MemberReviewSitIdIndexRoute: typeof MemberReviewSitIdIndexRoute
   MemberSitsIdIndexRoute: typeof MemberSitsIdIndexRoute
@@ -4532,6 +4552,7 @@ const MemberRouteChildren: MemberRouteChildren = {
   MemberHouseGuidePropertyIdIndexRoute: MemberHouseGuidePropertyIdIndexRoute,
   MemberMessagesConversationIdIndexRoute:
     MemberMessagesConversationIdIndexRoute,
+  MemberPerronSlugIndexRoute: MemberPerronSlugIndexRoute,
   MemberPropositionsIdIndexRoute: MemberPropositionsIdIndexRoute,
   MemberReviewSitIdIndexRoute: MemberReviewSitIdIndexRoute,
   MemberSitsIdIndexRoute: MemberSitsIdIndexRoute,
