@@ -18,12 +18,12 @@ import { avatarImageUrl } from "@/lib/storageImage";
 import { envPlaceLine, envLabel } from "@/lib/environments";
 import { readerRole } from "@/lib/fiche/lecteur";
 import { FREQUENCY_OPTIONS, MIN_STAY_DURATION_OPTIONS, NOTICE_OPTIONS, mobilityPublicLabel } from "@/lib/mobilityOptions";
-import { gardeZoneLabel, guardExperienceLabel, homeFactLabel, listLabel, meetingPreferenceLabel, noticeDelayLabel, passionsOf, publicRadiusKm, companionsLabel } from "@/lib/sitterProfileFacts";
+import { guardExperienceLabel, homeFactLabel, listLabel, meetingPreferenceLabel, noticeDelayLabel, passionsOf, companionsLabel } from "@/lib/sitterProfileFacts";
 import { lifestylePublicLabel } from "@/lib/sitterProfileV2";
 import { travelZoneLabels } from "@/lib/travelZones";
 import { parisDate } from "@/lib/calendarDate";
 import { EMPTY_HOME, readFicheHome, readPublicSitterGallery, readReceivedApplication, type HomePhoto } from "@/lib/fiche/lecture";
-import { TAB_ANCHORS, canAsk, contactPlan, declaredMobility, firstQuestions, isAroundLately, distinctTastes, livesLine, memberSinceLabel, presenceShort, questionDraft, sentenceUpper, signupHref, togetherRows, type Question } from "@/lib/fiche/regles";
+import { NO_NAME, TAB_ANCHORS, canAsk, contactPlan, declaredMobility, firstQuestions, isAroundLately, distinctTastes, livesLine, memberSinceLabel, presenceShort, questionDraft, sentenceUpper, signupHref, togetherRows, type Question } from "@/lib/fiche/regles";
 import FicheMembre, { YourPage, type FicheReview } from "@/components/fiche/FicheMembre";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -73,7 +73,8 @@ export interface FicheLieeProps {
   report: ReactNode;
 }
 
-export default function FicheLiee(o: FicheLieeProps) {
+export default function FicheLiee(given: FicheLieeProps) {
+  const o = { ...given, firstName: given.firstName.trim() || NO_NAME };
   const auth = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -143,7 +144,7 @@ export default function FicheLiee(o: FicheLieeProps) {
     { label: "Savoir-faire", text: [...(sp.competences ?? []), ...(sp.special_animal_skills ?? [])].filter(Boolean).slice(0, 6).join(", ") },
     { label: "Style de vie", text: (sp.lifestyle ?? []).map(lifestylePublicLabel).join(", ") },
     { label: "Lieux préférés", text: (sp.preferred_environments ?? []).map((e: string) => envLabel(e)).join(", ") },
-    { label: "Où garder", text: gardeZoneLabel({ radiusKm: publicRadiusKm(sp.geographic_radius), city: o.city, zoneLabels: travelZoneLabels(sp.travel_zones) }) },
+    { label: "Où garder", text: travelZoneLabels(sp.travel_zones).join(", ") },
     { label: "Durée des gardes", text: mobilityPublicLabel(MIN_STAY_DURATION_OPTIONS, declaredMobility("min_stay_duration", sp.min_stay_duration)) },
     { label: "Rythme", text: mobilityPublicLabel(FREQUENCY_OPTIONS, declaredMobility("preferred_frequency", sp.preferred_frequency)) },
     { label: "Délai pour prévenir", text: declaredMobility("min_notice", sp.min_notice) ? noticeDelayLabel(NOTICE_OPTIONS.find((n) => n.value === sp.min_notice)?.label) : "" },
@@ -186,7 +187,7 @@ export default function FicheLiee(o: FicheLieeProps) {
     }
     const { toast } = await import("sonner");
     toast.error(error?.includes("propositions spontanées")
-      ? `${o.firstName} reçoit les messages par ses annonces. Ajoutez sa page à vos favoris pour la retrouver.`
+      ? `${sentenceUpper(o.firstName)} reçoit les messages par ses annonces. Ajoutez sa page à vos favoris pour la retrouver.`
       : "Impossible d'ouvrir la conversation. Réessayez dans un instant.");
   };
 
@@ -218,7 +219,7 @@ export default function FicheLiee(o: FicheLieeProps) {
       {!o.own && !o.heroCtaVisible && (
         <div data-sitter-sticky-bar className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h,0px)+var(--cookie-banner-h,0px))] z-40 flex items-center gap-3 border-t border-border bg-card px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 lg:hidden">
           {o.avatarUrl && <img src={avatarImageUrl(o.avatarUrl, 88)} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />}
-          <span className="min-w-0 flex-1 truncate text-[18px] font-semibold">{o.firstName}</span>
+          <span className="min-w-0 flex-1 truncate text-[18px] font-semibold">{sentenceUpper(o.firstName)}</span>
           {application ? <Link to={`/candidatures/${application.id}`} className={barCls}>{barLabel}</Link>
             : plan.kind === "signup" ? <Link to={signupTo} className={barCls}>{barLabel}</Link>
               : <button type="button" className={barCls} onClick={() => void write(null)}>{barLabel}</button>}

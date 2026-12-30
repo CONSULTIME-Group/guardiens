@@ -31,7 +31,7 @@ import { UNSAID, goesFar, helpsInPhrase, nowSteps, outingOf, tastesInPictures, w
 import { membersSharing } from "@/lib/welcomeData";
 import { firstOutingTaste, nextOutingSunday, tasteLabel, tasteOutingUrl } from "@/lib/tastes";
 import { petAgeLabel, petSpeciesLabel } from "@/lib/petLabels";
-import { petNameLabel, stampAlt, stampForReview } from "@/lib/fiche/regles";
+import { isLongName, petNameLabel, stampAlt, stampForReview } from "@/lib/fiche/regles";
 import { groupStamps, stampImage } from "@/lib/keysMenagerie";
 import { reviewDateLabel } from "@/lib/sitterProfileFacts";
 import { formatRatingFr } from "@/lib/formatRatingFr";
@@ -74,7 +74,7 @@ type MaPageData = ReturnType<typeof useMaPage>;
 function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras: NonNullable<MaPageData["extras"]>; userId: string; preview: boolean; onTastes: () => void }) {
   const me = p.answers.sitter;
   const firstName = capitalizeFirstName(me.first_name.trim());
-  const longName = firstName.split(/[\s-]/).some((w) => w.length > 9);
+  const longName = isLongName(firstName);
   const verified = !!p.user?.identityVerified;
   const photoUrl = me.avatar_url || null;
 
