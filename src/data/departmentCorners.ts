@@ -22,6 +22,11 @@ import aravis from "@/assets/corners/aravis.webp";
 import montBlanc from "@/assets/corners/mont-blanc.webp";
 import leman from "@/assets/corners/leman.webp";
 import genevois from "@/assets/corners/genevois.webp";
+import chambery from "@/assets/corners/chambery.webp";
+import bourget from "@/assets/corners/bourget.webp";
+import beaufortain from "@/assets/corners/beaufortain.webp";
+import tarentaise from "@/assets/corners/tarentaise.webp";
+import maurienne from "@/assets/corners/maurienne.webp";
 import camargue from "@/assets/corners/camargue.webp";
 
 export interface Corner {
@@ -566,11 +571,162 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
       { label: "Préfecture de Haute-Savoie, baignade dans les réserves", url: "https://www.haute-savoie.gouv.fr/actions-de-letat/vos-loisirs/pour-que-la-montagne-reste-un-plaisir-lete/bivouac-et-baignade-reglementes-dans-les-reserves-naturelles-nationales-des-contamines-montjoie" },
       { label: "Office de tourisme de Combloux, plan d'eau", url: "https://www.combloux.com/profiter/eau/se-baigner/plan-eau-biotope-combloux/" },
       { label: "Thonon Léman Tourisme, avec son chien", url: "https://www.thonon-leman-tourisme.com/organiser-son-sejour/informations-utiles/avec-mon-chien/" },
-      { label: "Thonon-les-Bains, guide avec un chien, 2024", url: "https://www.thononlesbains.com/content/uploads/2024/05/03_guidetoutou2024_ec_210524.pdf" },
       { label: "Ville d'Annemasse, propreté canine", url: "https://www.annemasse.fr/au-quotidien/proprete/proprete-canine" },
       { label: "Office de tourisme de Samoëns, avec son chien", url: "https://www.samoens.com/vacances-ete-avec-son-chien/" },
       { label: "Service-Public, chiens en forêt", url: "https://www.service-public.gouv.fr/particuliers/actualites/A17343" },
       METEO("Meythet et Megève"),
+      VACANCES,
+    ],
+  },
+  "savoie": {
+    corners: [
+      {
+        id: "chambery", name: "Chambéry, entre Bauges et Chartreuse", image: chambery, alt: "Un parc de ville, ses grands arbres et un banc",
+        near: { of: "de Chambéry", lat: 45.566, lng: 5.921 },
+        intro: "Des appartements dans la vieille ville, des maisons sur les coteaux et des fermes à vingt minutes, dans les Bauges, en Chartreuse ou au bord du lac d'Aiguebelette. Votre gardien peut venir en train, et repartir marcher dès le premier matin.",
+        dogTitle: "Où promener son chien à Chambéry ?",
+        dog: [
+          ["En laisse", "Les parcs et jardins de la Ville : le Verney en plein centre, Buisson-Rond et sa roseraie, le parc des Monts. La même règle vaut dans tous les parcs de [Chambéry](/guides/chambery)."],
+          ["En forêt", "Dans les Bauges et en Chartreuse, la laisse est obligatoire hors des allées forestières, du 15 avril au 30 juin."],
+          ["Fermé", "Certaines zones des parcs de la Ville, signalées sur place."],
+        ],
+        see: [
+          ["La fontaine des Éléphants", "Le rendez-vous de toute la ville, à deux pas des rues couvertes du centre ancien."],
+          ["Le château des ducs de Savoie", "Au-dessus de la vieille ville, avec sa Sainte-Chapelle."],
+          ["Le lac d'Aiguebelette", "Une eau verte et calme, sans moteur thermique, à une vingtaine de minutes."],
+        ],
+        table: [
+          ["La tome des Bauges", "AOP, une croûte grise et épaisse, une pâte souple."],
+          ["Apremont et Chignin", "Deux vins de Savoie dont les vignes poussent au pied de la Chartreuse et des Bauges."],
+          ["Le gâteau de Savoie", "Un biscuit haut et très léger, à servir avec des fruits."],
+        ],
+        tip: "Le grand marché se tient le samedi matin, autour des halles, place de Genève.",
+        write: ["Le quartier et l'étage", "La gare, le bus ou le vélo", "Le chauffage, du poêle au thermostat"],
+        example: "La maison est à dix minutes de Chambéry, sur le coteau, avec deux chats et un petit potager. Le bus passe au bout de la rue. Le samedi, descendez au marché, puis montez voir la ville depuis la Croix du Nivolet.",
+        links: [{ label: "Sortir avec un chien à Chambéry", to: "/guides/chambery" }, { label: "Home sitting à Chambéry", to: "/house-sitting/chambery" }, { label: "Faire garder son chien ou son chat en Savoie", to: "/actualites/garde-animaux-savoie-guide" }, { label: "Se promener à Sonnaz", to: "/guides/sonnaz" }],
+      },
+      {
+        id: "bourget", name: "Aix-les-Bains et le lac du Bourget", image: bourget, alt: "Un chat sur une nappe de pique-nique, au bord de l'eau",
+        near: { of: "d'Aix-les-Bains", lat: 45.689, lng: 5.915 },
+        intro: "Des villas de ville d'eaux, des maisons avec vue sur le lac, et de l'autre côté, vers Yenne et Chanaz, des vignes et des villages. L'été, le jardin et le bateau demandent autant d'attention que la maison.",
+        dogTitle: "Où promener son chien au lac du Bourget ?",
+        dog: [
+          ["En laisse", "L'hippodrome d'[Aix-les-Bains](/guides/aix-les-bains), un tour de deux kilomètres sur l'herbe. La voie verte jusqu'au Bourget-du-Lac, huit kilomètres partagés avec les vélos."],
+          ["Fermé", "L'été, même en laisse : les plages de l'Ardre, de Mémard, du Rowing, du Lido, des Mottets, du Bourget-du-Lac, de Châtillon et de Chatière."],
+        ],
+        see: [
+          ["L'abbaye de Hautecombe", "Posée au bord de l'eau, elle abrite les tombeaux de la maison de Savoie."],
+          ["Le belvédère du Revard", "Le lac tout entier sous les pieds, et le mont Blanc derrière soi."],
+          ["Chanaz", "Un village au bord du canal de Savières, avec ses terrasses et son moulin à huile."],
+        ],
+        table: [
+          ["Le lavaret", "Un poisson fin du lac, simplement poêlé."],
+          ["Le marestel", "Un cru de roussette, né sur les pentes de Jongieux."],
+          ["L'huile de noix", "Pressée au moulin, à Chanaz. Sur une salade, avec un morceau de tomme."],
+        ],
+        tip: "Des bateaux partent du grand port d'Aix pour faire le tour du lac.",
+        write: ["L'arrosage et la tondeuse", "Le bateau, le ponton ou les vélos", "L'heure de sortie du chien en été"],
+        example: "La maison est à Tresserve, avec un vieux labrador et des tomates à arroser. Le lac est au bout du chemin. En juillet, sortez le chien avant neuf heures, il préfère la fraîcheur, et gardez la terrasse pour le soir.",
+        links: [{ label: "Sortir avec un chien à Aix-les-Bains", to: "/guides/aix-les-bains" }, { label: "Faire garder sa maison à Aix-les-Bains", to: "/actualites/house-sitting-aix-les-bains" }],
+      },
+      {
+        id: "beaufortain", name: "Albertville, le Beaufortain et le Val d'Arly", image: beaufortain, alt: "Un chien de berger couché dans l'herbe d'un alpage",
+        near: { of: "d'Albertville", lat: 45.676, lng: 6.393 },
+        intro: "Albertville et Ugine dans la vallée, puis Beaufort, Arêches, Hauteluce, Les Saisies, Crest-Voland, Notre-Dame-de-Bellecombe et Flumet. Des villages qui vivent toute l'année, avec des habitants qui prennent leurs vacances quand les autres arrivent.",
+        dogTitle: "Où promener son chien dans le Beaufortain ?",
+        dog: [
+          ["En laisse", "Aux Saisies, les sentiers aménagés de la tourbière, à la belle saison, sans quitter le tracé."],
+          ["Remontées", "Aux Saisies l'hiver, la télécabine des Rosières accepte les chiens, selon l'avis de l'agent sur place."],
+          ["En alpage", "Près d'un troupeau gardé par un patou : on contourne largement, chien en laisse et au sol."],
+        ],
+        see: [
+          ["Conflans", "La cité médiévale au-dessus d'Albertville, ses portes et ses ateliers."],
+          ["Le lac de Roselend", "Un grand lac bleu de montagne et sa petite chapelle, sur la route du Cormet."],
+          ["Le signal de Bisanne", "Un sommet tout rond, face au mont Blanc et au Beaufortain."],
+        ],
+        table: [
+          ["Le beaufort", "AOP. La coopérative laitière de Beaufort montre ses caves aux visiteurs."],
+          ["Les diots", "Des saucisses mijotées aux oignons et au vin blanc."],
+          ["Le sérac", "Un fromage frais et doux, tiré du petit-lait."],
+        ],
+        tip: "La route du Cormet de Roselend ferme l'hiver : l'accès à la Tarentaise se fait alors par Albertville.",
+        write: ["Le déneigement, et qui s'en charge", "Le poêle et la réserve de bois", "Les clés de l'abri et du garage"],
+        example: "Nous habitons Hauteluce toute l'année et nous partons quinze jours à Pâques. La maison a un chat, six poules et un poêle à bois. La route est dégagée tôt le matin. Le pain se prend au village, à cinq minutes à pied.",
+        links: [{ label: "Le bon réglage du chauffage dans une maison vide", to: "/actualites/maison-inoccupee-hiver-temperature-hors-gel" }, { label: "Se promener à Verrens-Arvey", to: "/guides/verrens-arvey" }],
+      },
+      {
+        id: "tarentaise", name: "La Tarentaise", image: tarentaise, alt: "Une gare, une horloge et des valises sur le quai",
+        near: { of: "de Moûtiers", lat: 45.485, lng: 6.531 },
+        intro: "Moûtiers, Bourg-Saint-Maurice et Bozel dans la vallée. Plus haut, Courchevel, Méribel, Les Menuires, Val Thorens, La Plagne, Les Arcs, La Rosière, Tignes, Val d'Isère, Valmorel et Pralognan. Ceux qui y travaillent partent souvent entre deux saisons, au printemps et à l'automne.",
+        dogTitle: "Où promener son chien en Tarentaise ?",
+        dog: [
+          ["En laisse", "À Méribel, le tour du lac de Tuéda et le chemin de l'Altiport. À Bourg-Saint-Maurice et aux Arcs, toutes les balades balisées, laisse conseillée."],
+          ["Remontées", "Le funiculaire des Arcs est ouvert aux chiens. À Méribel l'hiver, plusieurs télécabines aussi, à l'appréciation de l'agent."],
+          ["Fermé", "Le cœur du parc national de la Vanoise et la réserve de Tuéda, même en laisse. Les pistes de ski."],
+        ],
+        see: [
+          ["Saint-Martin-de-Belleville", "Un village de pierre et de lauzes, à l'écart des grandes stations."],
+          ["Le col du Petit-Saint-Bernard", "L'Italie de l'autre côté, un cercle de pierres antique sur la route. En été."],
+          ["Les églises baroques", "Des façades sobres, et des retables dorés dès que l'on pousse la porte."],
+        ],
+        table: [
+          ["Les crozets", "De petites pâtes carrées, gratinées au fromage."],
+          ["Le persillé de Tignes", "Un fromage de chèvre rare, friable et corsé."],
+          ["Le génépi", "Une liqueur d'herbe de montagne, servie en fin de repas."],
+        ],
+        tip: "Moûtiers et Bourg-Saint-Maurice ont une gare : un gardien peut venir sans voiture, si le logement est près d'un arrêt de bus.",
+        write: ["La gare et le dernier bus", "Les pneus neige ou les chaînes", "Le local à skis et la place de parking"],
+        example: "Nous travaillons en station et nous partons en mai, quand tout ferme. L'appartement est à Bourg-Saint-Maurice, à dix minutes à pied de la gare, avec un chat très bavard. Nous laissons un beaufort au frais pour votre arrivée.",
+        links: [{ label: "Home sitting à Bourg-Saint-Maurice", to: "/house-sitting/bourg-saint-maurice" }, { label: "Confier sa résidence secondaire en station", to: "/actualites/faire-garder-residence-secondaire-montagne" }, { label: "Confier son chalet pendant l'hiver", to: "/actualites/house-sitting-hiver-montagne-savoie" }],
+      },
+      {
+        id: "maurienne", name: "La Maurienne", image: maurienne, alt: "Une maison de pierre, sa porte en bois et des fleurs",
+        near: { of: "de Saint-Jean-de-Maurienne", lat: 45.277, lng: 6.345 },
+        intro: "Saint-Jean-de-Maurienne et Modane au fond de la vallée. Au-dessus, Valloire, Les Sybelles, Saint-François-Longchamp, Aussois, Val-Cenis, Bessans et Bonneval-sur-Arc. Des maisons de pierre, des hivers longs, et beaucoup de place pour marcher.",
+        dogTitle: "Où promener son chien en Maurienne ?",
+        dog: [
+          ["En laisse", "À Val-Cenis, le chemin des Gardes, sept kilomètres, et le chemin de la Ramasse, de juin à mi-octobre."],
+          ["Hors du parc", "Le parc de la Vanoise propose plus de 130 balades ouvertes aux chiens en dehors de son cœur, à choisir sur rando.vanoise.com."],
+          ["Fermé", "Le cœur du parc, au nord de la vallée, même en laisse. Lisez le tracé avant de partir."],
+        ],
+        see: [
+          ["Bonneval-sur-Arc", "Un village de pierre au pied de l'Iseran, dans le silence de la Haute-Maurienne."],
+          ["Les forts de l'Esseillon", "Cinq ouvrages du 19e siècle, suspendus au-dessus des gorges."],
+          ["Le musée Opinel", "Le couteau de poche est né dans la vallée, son histoire se visite à Saint-Jean-de-Maurienne."],
+        ],
+        table: [
+          ["Le bleu de Termignon", "Un fromage d'alpage que très peu de fermes savent faire."],
+          ["Les rioutes", "Des anneaux croquants parfumés à l'anis, à tremper dans le café."],
+          ["La polenta", "Venue du Piémont, avec une viande en sauce."],
+        ],
+        tip: "Les cols de l'Iseran et du Galibier ferment l'hiver. Modane et Saint-Jean-de-Maurienne ont une gare.",
+        write: ["L'eau à couper, et où", "La route, et le temps qu'il faut par neige", "Les commerces ouverts hors saison"],
+        example: "La maison est à Aussois, avec une chienne qui connaît tous les sentiers. Hors saison, l'épicerie ouvre le matin seulement. Le robinet d'arrêt est à la cave, et tout est noté juste à côté.",
+        links: [{ label: "Faire garder ses animaux pendant les vacances d'hiver", to: "/actualites/garde-animaux-vacances-hiver" }, { label: "Confier sa maison ou son chalet, massif par massif", to: "/actualites/house-sitting-haute-savoie-annecy-megeve" }],
+      },
+    ],
+    station: "à Chambéry, à Bourg-Saint-Maurice et à Pralognan",
+    holidays: [{ from: "2027-02-13", to: "2027-03-01", text: "13 février au 1er mars" }, { from: "2027-04-10", to: "2027-04-26", text: "10 au 26 avril" }],
+    year: [
+      { color: "gold", title: "Les samedis de février", text: "La route des stations est la plus chargée. Proposez à votre gardien d'arriver la veille ou le dimanche.", row: 1, bars: [["02-06", "03-06"]] },
+      { color: "blue", title: "66 jours de gel à Chambéry", text: "99 à Bourg-Saint-Maurice et 163 à Pralognan, surtout d'octobre à mai. Le chauffage, l'eau et l'accès s'écrivent dans l'annonce.", row: 2, bars: [["01-01", "05-05"], ["10-10", "12-31"]] },
+      { color: "terra", title: "25 jours à 30 °C et plus", text: "À Chambéry, et encore 22 à Bourg-Saint-Maurice : les vallées chauffent aussi. Volets fermés l'après-midi, promenade tôt le matin.", row: 2, bars: [["06-10", "08-31"]] },
+    ],
+    sources: [
+      { label: "Ville de Chambéry, parcs et jardins", url: "https://www.chambery.fr/382-parcs-et-jardins-chamberiens.htm" },
+      { label: "Grand Lac, règles des plages", url: "https://grand-lac.fr/au-quotidien/services-a-la-population/plages" },
+      { label: "Hippodrome d'Aix-les-Bains, avec un chien", url: "https://wawaf.fr/c/activites-chien/hippodrome-daix-les-bains-73100/" },
+      { label: "Lac du Bourget, voie verte avec un chien", url: "https://emmenetonchien.com/fiches/balade-rando-avec-un-chien/lac-du-bourget/" },
+      { label: "Les Saisies, venir avec son chien", url: "https://www.lessaisies.com/a-la-carte/je-viens-avec-mon-chien/" },
+      { label: "Méribel, venir avec un chien", url: "https://www.meribel.net/venir-a-meribel-avec-un-chien/" },
+      { label: "Les Arcs, venir avec son chien", url: "https://en.lesarcs.com/les-arcs-with-your-dog" },
+      { label: "Val-Cenis, le chemin des Gardes", url: "https://www.valcenis.com/equipement/le-chemin-des-gardes-a-pied-val-cenis/" },
+      { label: "Val-Cenis, le chemin de la Ramasse", url: "https://www.valcenis.com/equipement/chemin-de-la-ramasse-a-pied-val-cenis/" },
+      { label: "FFRandonnée, chiens et parc de la Vanoise", url: "https://www.ffrandonnee.fr/s-informer/actualites/randonner-avec-son-chien-dans-le-parc-de-la-vanoise" },
+      { label: "Service-Public, chiens en forêt", url: "https://www.service-public.gouv.fr/particuliers/actualites/A17343" },
+      { label: "Les marchés de Chambéry", url: "https://tasteofsavoie.com/2026/08/20/chambery-weekly-markets-guide/" },
+      { label: "INAO, fromages de Savoie", url: "https://www.inao.gouv.fr/node/39490/printable/pdf" },
+      METEO("Chambéry-Aix, Bourg-Saint-Maurice et Pralognan"),
       VACANCES,
     ],
   },
