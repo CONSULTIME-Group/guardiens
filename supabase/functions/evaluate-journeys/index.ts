@@ -2,6 +2,7 @@
 // Cron worker: enrolls users into nurturing sequences based on declarative
 // `enrollment_rule` (signup window, inactivity, behavioural conditions) and
 // dispatches due steps via send-transactional-email.
+import { alertedOn, holdForAlert, LISTING_ALERT_TEMPLATES, type AlertLogRow } from '../_shared/alert-same-day.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { startCronRun } from '../_shared/cron-run-log.ts'
 import { ageWindow, sequencePriority } from '../_shared/nurturing-rules.ts'
@@ -348,6 +349,23 @@ async function runEvaluation(
     console.warn('[frequency-cap] draft reminder lookup failed', draftErr)
   }
 
+  // Lot N0 : destinataires d'une alerte ou d'un récapitulatif d'annonces parti
+  // aujourd'hui. Lecture en échec : aucun conseil retenu, comme avant.
+  let alertedToday = new Set<string>()
+  try {
+    const { data: alerts, error: alertsErr } = await supabase
+      .from('email_send_log')
+      .select('recipient_email, created_at')
+      .in('template_name', [...LISTING_ALERT_TEMPLATES])
+      .eq('status', 'sent')
+      .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
+      .limit(10000)
+    if (alertsErr) throw alertsErr
+    alertedToday = alertedOn((alerts ?? []) as AlertLogRow[], Date.now())
+  } catch (alertErr) {
+    console.warn('[alert-same-day] lookup failed', alertErr)
+  }
+
   // Les annonces ouvertes sont peu nombreuses : un seul chargement par
   // passage, partagé entre tous les destinataires.
   let openSitsCache: OpenSitRow[] | null = null
@@ -569,6 +587,19 @@ async function runEvaluation(
         })
         stats.skipped++
         bumpSeq(j.sequence_key, 'skipped')
+        continue
+      }
+
+      // Lot N0 : une annonce réelle est partie aujourd'hui, le conseil attend
+      // le lendemain (72 h au plus après l'échéance). Sans écriture au journal.
+      if (holdForAlert({
+        template: nextStep.template_name,
+        alertedToday: alertedToday.has(profile.email.toLowerCase()),
+        dueAtMs: dueAt,
+        nowMs: Date.now(),
+      })) {
+        stats.skipped++
+        bumpSeq(j.sequence_key, 'held')
         continue
       }
 
