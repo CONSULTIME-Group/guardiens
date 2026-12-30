@@ -1,5 +1,5 @@
 import PublicLoadError from "@/components/seo/ErrorPage";
-import { useParams, Link, useNavigate } from "@/lib/router-compat";
+import { useParams, Link, Navigate, useNavigate } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import { useTranslation } from "@/i18n/react";
 import { slugify } from "@/lib/normalize";
@@ -33,6 +33,7 @@ import GuideSeason from "@/components/guides/GuideSeason";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { cityAt, cityInText, cityOf } from "@/lib/cityGrammar";
 import { keepsOsmPlace } from "@/lib/guideLocal";
+import { GUIDE_MOVED, GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
 import { parisTodayIso } from "@/lib/sitSearchRules";
 import { calendarDate } from "@/lib/calendarDate";
 
@@ -152,7 +153,7 @@ const GuideDetail = () => {
       if (error) throw error;
       return data as unknown as CityGuide | null;
     },
-    enabled: !!slug,
+    enabled: !!slug && !GUIDE_MOVED[slug],
   });
 
   // Guides refondus (liste fermée, src/data/guideOverrides.ts) : textes sourcés.
@@ -422,6 +423,26 @@ const GuideDetail = () => {
     };
   }, [essentials, t]);
 
+  // Lot GVIL6 : guide regroupé. Vrai 301 pour les robots, redirection pour les personnes (modèle des pages ville).
+  const moved = slug ? GUIDE_MOVED[slug] : undefined;
+  if (moved) {
+    const target = `/guides/${moved}`;
+    const isPrerender = typeof navigator !== "undefined" && /Prerender/i.test(navigator.userAgent);
+    return (
+      <>
+        <PageMeta
+          title="Guide de ville déplacé"
+          description="Ce guide a été regroupé avec le guide correspondant."
+          path={target}
+          canonical={`https://guardiens.fr${target}`}
+          statusCode={301}
+          prerenderHeader={`Location: https://guardiens.fr${target}`}
+        />
+        {!isPrerender && <Navigate to={target} replace />}
+      </>
+    );
+  }
+
   if (guideFailed || placesFailed) return <PublicLoadError />;
 
   if (guideLoading) {
@@ -445,7 +466,8 @@ const GuideDetail = () => {
   const h1Title = override ? override.h1 : hasCommercialPlaces
     ? cityInText(t("guide_detail.title", { city: cityLabel }), cityLabel)
     : cityInText(t("guide_detail.title_nature", { city: cityLabel }), cityLabel);
-  const metaDescription = override ? override.metaDescription : hasCommercialPlaces
+  const isWitness = GUIDE_WITNESSES.has(guide.slug);
+  const metaDescription = override ? override.metaDescription : !isWitness ? guideMetaDescription(cityLabel, places, !!guide.leash_rule) : hasCommercialPlaces
     ? cityInText(t("guide_detail.meta_description", { city: cityLabel, ideal: guide.ideal_for }), cityLabel)
     : cityInText(t("guide_detail.meta_description_nature", { city: cityLabel, ideal: guide.ideal_for }), cityLabel);
 
@@ -654,9 +676,9 @@ const GuideDetail = () => {
           </div>
         </div>
 
-        {/* Lot GFMT1 : bloc propriétaire des guides refondus, juste après les adresses. */}
+        {/* Lots GFMT1 et GVIL6 : bloc propriétaire sur tous les guides, juste après les adresses. Témoins de mesure exceptés. */}
         <div className="mt-10">
-          {override && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
+          {!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
         </div>
         {facts && <GuideSeason city={guide.city} facts={facts} today={parisTodayIso()} />}
 

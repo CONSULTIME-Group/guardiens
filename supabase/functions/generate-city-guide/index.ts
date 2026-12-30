@@ -40,14 +40,14 @@ Deno.serve(async (req) => {
     if (!city || !String(city).trim()) return json({ error: "city required" }, 400);
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const cityName = String(city).trim();
-    const slug0 = baseSlug(cityName);
+    const askedName = String(city).trim();
+    const askedSlug = baseSlug(askedName);
 
     // Demande d'origine : pays et lieu du propriétaire pour départager les homonymes.
     const { data: request } = await supabase
       .from("guide_requests")
       .select("country, latitude, longitude")
-      .eq("slug", slug0)
+      .eq("slug", askedSlug)
       .maybeSingle();
     const num = (v: unknown) => (v === null || v === undefined || v === "" ? NaN : Number(v));
     const hintLat = Number.isFinite(num(latitude)) ? num(latitude) : num(request?.latitude);
@@ -56,12 +56,16 @@ Deno.serve(async (req) => {
     const cc = String(country || request?.country || "FR").toUpperCase();
 
     const center = await resolveGuideCenter(
-      { city: cityName, postalCode: postal_code || null, country: cc, hint },
+      { city: askedName, postalCode: postal_code || null, country: cc, hint },
       fetch,
     );
     if (!center) {
-      return json({ error: `Commune introuvable : ${cityName} (${countryLabel(cc)}). Vérifiez le nom et le pays.`, code: "CENTER" }, 422);
+      return json({ error: `Commune introuvable : ${askedName} (${countryLabel(cc)}). Vérifiez le nom et le pays.`, code: "CENTER" }, 422);
     }
+
+    // Lot GVIL6 : nom officiel de la commune (« Saint-Étienne » pour « St Etienne »), et l'adresse qui en découle.
+    const cityName = center.name ?? askedName;
+    const slug0 = baseSlug(cityName);
 
     // Guide existant au même slug : même lieu (moins de 25 km) = on le rend,
     // homonyme éloigné = slug suffixé.
@@ -72,7 +76,18 @@ Deno.serve(async (req) => {
       const near = existing.latitude != null && existing.longitude != null
         ? haversineM(center.lat, center.lon, Number(existing.latitude), Number(existing.longitude)) < 25000
         : sameCountry && (!postal_code || existing.postal_code === postal_code);
-      if (near) return json(existing);
+      if (near) {
+        // Demande écrite autrement (« St Etienne ») : rattachée au guide en ligne, elle ne revient plus.
+        if (existing.published && askedSlug !== slug0) {
+          const { error: linkErr } = await supabase
+            .from("guide_requests")
+            .update({ status: "created", city_guide_id: existing.id })
+            .eq("slug", askedSlug)
+            .eq("status", "pending");
+          if (linkErr) console.warn("guide_requests, rattachement :", linkErr.message);
+        }
+        return json(existing);
+      }
       slug = homonymSlug(slug0, center, postal_code || null);
       const { data: again } = await supabase.from("city_guides").select("*").eq("slug", slug).maybeSingle();
       if (again) return json(again);

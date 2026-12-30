@@ -56,6 +56,8 @@ export interface GuideCenter {
   country: string;
   /** Région administrative lisible (« Québec »), ou null. */
   region: string | null;
+  /** Lot GVIL6 : nom officiel de la commune (BAN), quand c'est bien celle demandée. */
+  name?: string;
 }
 
 /**
@@ -600,9 +602,10 @@ export async function resolveGuideCenter(
   fetchFn: FetchLike,
 ): Promise<GuideCenter | null> {
   const country = (input.country || "FR").toUpperCase();
-  const city = input.city.trim();
+  const french = usesBan(country, input.postalCode);
+  const city = french ? expandSaint(input.city) : input.city.trim();
 
-  if (usesBan(country, input.postalCode)) {
+  if (french) {
     const pc = (input.postalCode ?? "").trim();
     const dept = /^\d{5}$/.test(pc) ? (/^9[78]/.test(pc) ? pc.slice(0, 3) : pc.slice(0, 2)) : null;
     // La BAN rend toujours un résultat approchant : seule une commune au nom
@@ -629,12 +632,14 @@ export async function resolveGuideCenter(
           lon: Number(f?.geometry?.coordinates?.[0]),
           context: String(f?.properties?.context ?? ""),
           citycode: String(f?.properties?.citycode ?? ""),
+          name: String(f?.properties?.name ?? ""),
         }))
         .filter((h: { lat: number; lon: number }) => Number.isFinite(h.lat) && Number.isFinite(h.lon)) as {
           lat: number;
           lon: number;
           context: string;
           citycode?: string;
+          name?: string;
         }[];
     };
     try {
@@ -650,8 +655,9 @@ export async function resolveGuideCenter(
         if (!best && hits.length > 0) return null;
         if (best) {
           const region = best.context.split(",").map((s: string) => s.trim()).filter(Boolean).pop() ?? null;
+          const name = (best as { name?: string }).name;
           const hall = await townHall((best as { citycode?: string }).citycode, fetchFn);
-          return { lat: hall?.lat ?? best.lat, lon: hall?.lon ?? best.lon, country: "FR", region };
+          return { lat: hall?.lat ?? best.lat, lon: hall?.lon ?? best.lon, country: "FR", region, ...(name && normName(name) === normName(city) ? { name } : {}) };
         }
       }
     } catch {
@@ -1093,6 +1099,13 @@ export async function matchGooglePlaceId(
 // ---------------------------------------------------------------------------
 // Slugs
 // ---------------------------------------------------------------------------
+
+/**
+ * Lot GVIL6 : « St Etienne » et « Saint-Étienne » sont la même ville. Sans cela, deux guides
+ * s'ouvraient, et la recherche officielle ne reconnaissait pas la commune.
+ */
+export const expandSaint = (city: string): string =>
+  city.trim().replace(/(^|[\s'-])(st|ste)(?=\.?[\s-])\.?/gi, (_m, before: string, w: string) => `${before}${w.length === 3 ? "Sainte" : "Saint"}`);
 
 export const baseSlug = (city: string) =>
   city

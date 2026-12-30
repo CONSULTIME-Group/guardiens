@@ -241,7 +241,7 @@ describe("GL1, centre réel du guide", () => {
       ban: () => ({ features: [{ geometry: { coordinates: [-1.6778, 48.1173] }, properties: { name: "Rennes", score: 0.97, context: "35, Ille-et-Vilaine, Bretagne" } }] }),
     });
     const c = await resolveGuideCenter({ city: "Rennes", postalCode: "35000", country: "FR", hint: null }, fn);
-    expect(c).toEqual({ lat: 48.1173, lon: -1.6778, country: "FR", region: "Bretagne" });
+    expect(c).toEqual({ lat: 48.1173, lon: -1.6778, country: "FR", region: "Bretagne", name: "Rennes" });
     expect(calls[0]).toContain("postcode=35000");
   });
 
@@ -433,7 +433,7 @@ describe("GL, code postal générique", () => {
             },
     });
     const c = await resolveGuideCenter({ city: "Lyon", postalCode: "69000", country: "FR", hint: null }, fn);
-    expect(c).toEqual({ lat: 45.76, lon: 4.83, country: "FR", region: "Rhône" });
+    expect(c).toEqual({ lat: 45.76, lon: 4.83, country: "FR", region: "Rhône", name: "Lyon" });
     expect(calls.filter((u) => u.includes("api-adresse"))).toHaveLength(2);
   });
 });
