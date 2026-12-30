@@ -741,7 +741,7 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
 
   "bordeaux": {
     metaTitle: "Où promener son chien à Bordeaux : parcs, laisse, tram",
-    metaDescription: "À Bordeaux, le chien en laisse entre dans tous les espaces verts. 19 espaces pour courir sans laisse, avec leurs surfaces, tram et amendes.",
+    metaDescription: "À Bordeaux, le chien en laisse entre dans tous les espaces verts. La Ville compte 19 parcs à chiens : 18 lieux avec leur surface, tram et amendes.",
     h1: "Où promener son chien à Bordeaux : tous les espaces verts en laisse, 19 parcs à chiens",
     intro: "À Bordeaux, votre chien en laisse entre dans tous les espaces verts, hors cimetières, aires de jeux et espaces réservés aux enfants. Il court sans laisse dans 19 parcs à chiens, 11 881 m² au total. Le plus grand se trouve au parc Rivière.",
     idealFor: "Utile pour un gardien qui découvre Bordeaux ou un propriétaire qui prépare les consignes de sortie de son chien.",
