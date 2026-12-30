@@ -9,6 +9,10 @@ import { renderErrorPage } from "./lib/error-page";
 import { withHtmlCache } from "./lib/ssr/htmlCache.server";
 import { relayAuthEmail } from "./lib/authEmailRelay.server";
 import { emailClickPage } from "./lib/emailClickPage.server";
+import { installServerPass, refusedReads, relayVisitorRead } from "./lib/visitorReads.server";
+
+// Lot DATA1 : les lectures du rendu portent le laissez-passer des listes de membres.
+installServerPass();
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -160,6 +164,7 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
   let passes = 0;
   let fetched = 0;
   let failed = 0;
+  const refusedBefore = refusedReads();
 
   while (passes < SSR_MAX_PASSES) {
     passes += 1;
@@ -214,6 +219,8 @@ async function renderDocument(handler: ServerEntry, request: Request, env: unkno
   headers.delete("content-length");
   headers.set("x-ssr-passes", String(passes));
   headers.set("x-ssr-queries", String(fetched));
+  // Lot DATA1 : une liste refusée par la base compte comme une lecture en echec.
+  failed += refusedReads() - refusedBefore;
   // Lot SSR-C : une lecture en echec ou hors delai donne une page incomplete, jamais gardee en cache.
   if (failed > 0) headers.set("x-ssr-failed", String(failed));
 
@@ -255,6 +262,9 @@ export default {
       // Lot MASQ1 : lien d'un email, page minuscule sans l'application.
       const click = emailClickPage(request);
       if (click) return click;
+      // Lot DATA1 : listes de membres d'un visiteur sans compte.
+      const read = await relayVisitorRead(request);
+      if (read) return read;
       const handler = await getServerEntry();
       if (isDocumentRequest(request)) {
         // Lot SSR-C : cache HTML court des pages publiques (regles dans htmlCache.server.ts).

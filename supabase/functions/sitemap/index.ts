@@ -3,6 +3,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { collectSitemapData } from "../_shared/sitemap-data.js";
 import { fetchAllPages, supabasePage } from "../_shared/sitemap-core.js";
+import { visitorPassHeaders } from "../_shared/visitor-pass.ts";
 import { createLiveSitemapHandler, createSitemapDocument, ROUTES_ORIGIN, validateRoutesConfig } from "./live.js";
 
 const handler = createLiveSitemapHandler({
@@ -12,7 +13,8 @@ const handler = createLiveSitemapHandler({
     const config = validateRoutesConfig(await response.json());
     const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
       auth: { persistSession: false, autoRefreshToken: false },
-      global: { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal: AbortSignal.timeout(12_000) }) },
+      // Lot DATA1 : les fiches des gardiens se lisent avec le laissez-passer du site.
+      global: { headers: await visitorPassHeaders(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")), fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal: AbortSignal.timeout(12_000) }) },
     });
     const today = new Date();
     const data = await collectSitemapData({

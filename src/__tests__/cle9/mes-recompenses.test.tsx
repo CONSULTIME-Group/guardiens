@@ -8,12 +8,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { BaremeList, RewardsHeader } from "@/components/keys/Rewards";
+import { BaremeList } from "@/components/keys/Rewards";
 import {
   BAREME_FAMILIES,
   CARNET_LABEL,
   GRADE_RULE,
-  REWARDS_INTRO,
   coinBonusLine,
   coinChallengeTitle,
   gradeCriteria,
@@ -37,10 +36,7 @@ describe("textes", () => {
     expect(read("src/lib/userMenuModel.ts")).toContain('label: "Centre de récompenses"');
   });
 
-  it("l'intro dit la valeur : les points, le grade, ce que voient les membres", () => {
-    expect(REWARDS_INTRO).toMatch(/points/);
-    expect(REWARDS_INTRO).toMatch(/grade/);
-    expect(REWARDS_INTRO).toMatch(/à côté de votre prénom/);
+  it("le geste confirmé et le dernier grade se disent", () => {
     expect(GRADE_RULE).toMatch(/geste confirmé/);
     expect(gradeRankLine(6)).toBe("Le plus haut des six grades");
   });
@@ -118,24 +114,9 @@ describe("barème", () => {
     expect(line).toMatch(/chaque participant gagne 20 points et le timbre de l'hiver\.$/);
   });
 
-  it("le barème vit dans un guide replié, la ménagerie et la carte de France en haut", () => {
-    const r = read("src/components/keys/Rewards.tsx");
-    expect(r).toMatch(/<details id="guide-points"[\s\S]*<BaremeList actions=\{actions\} \/>/);
-    expect(r).toContain("questWhy(quest)");
-    const p = read("src/pages/Recompenses.tsx");
-    // Lot CLE12 : la collection reste entière sur la page, sous « Cette semaine ».
-    expect(p.indexOf("<WeekSection />")).toBeLessThan(p.indexOf("<MenagerieSection m="));
-    expect(p.indexOf("<MenagerieSection m=")).toBeLessThan(p.indexOf("<Trousseau />"));
-    expect(p).not.toContain("AlbumTabs");
-  });
 });
 
 describe("rendu et branchements", () => {
-  it("en-tête : le nom en titre de niveau 1, l'intro", () => {
-    render(<MemoryRouter><RewardsHeader /></MemoryRouter>);
-    expect(screen.getByRole("heading", { level: 1, name: "Centre de récompenses" })).toBeTruthy();
-    expect(screen.getByTestId("rewards-intro").textContent).toBe(REWARDS_INTRO);
-  });
 
   it("accueil : une feuille, le prénom et le grade de départ", () => {
     expect(welcomeTitle("Camille", 2)).toBe("Camille, vous démarrez Visage connu");

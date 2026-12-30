@@ -75,17 +75,16 @@ export const FOUNDER_SIGNED_TEMPLATES: readonly string[] = [
   "dormant-sitter-nudge",
   "owner-activation-nudge",
   "owner-no-sit-j3",
-  "owner-no-sit-j21",
   "sitter-encourage-candidature",
 ];
 
 /**
  * Lot NUR2 (30/11/2026) : un email écrit et signé par Jérémie seul
- * (« Une question de Jérémie », « je lis chaque réponse moi-même ») part à
+ * (« Qu'est-ce qui vous ferait envie ? », « je lis tout ») part à
  * son nom. Avant : expéditeur « Guardiens ».
  */
 export const JEREMIE_SENDER_NAME = "Jérémie, Guardiens";
-export const JEREMIE_SIGNED_TEMPLATES: readonly string[] = ["owner-no-sit-j21", "owner-envies-j3"];
+export const JEREMIE_SIGNED_TEMPLATES: readonly string[] = ["owner-envies-j3"];
 
 /** Nom affiché et adresse de réponse selon le gabarit. */
 export function transactionalSender(templateName: string, siteName: string, fromDomain: string): { from: string; reply_to?: string } {

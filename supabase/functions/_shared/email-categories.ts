@@ -116,7 +116,6 @@ const PRODUCT: ReadonlyArray<string> = [
   // Lot ENV1 : la lettre du troisième jour, une question de Jérémie.
   'owner-envies-j3',
   'owner-no-sit-j3',
-  'owner-no-sit-j21',
   'reactivation-d30',
   'reactivation-d60',
   'discover-entraide',

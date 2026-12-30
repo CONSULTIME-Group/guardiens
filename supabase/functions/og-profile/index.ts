@@ -7,6 +7,7 @@
 // Retourne : image/png (cache 24h edge, revalidation 7j).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { visitorPassHeaders } from "../_shared/visitor-pass.ts";
 import { Resvg, initWasm } from "https://esm.sh/@resvg/resvg-wasm@2.6.2";
 import { sanitizeBioForPublic } from "../_shared/sanitize-bio.ts";
 
@@ -127,7 +128,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Lot DATA1 : la fiche se lit avec le laissez-passer du site, sous les règles d'un visiteur.
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: await visitorPassHeaders(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) },
+    });
 
     const [profileRes, reviewsRes, sitsRes] = await Promise.all([
       supabase

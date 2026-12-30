@@ -72,24 +72,8 @@ export function startReasons(d: KeysWelcomeData): string[] {
   return parts.slice(0, 2);
 }
 
-/** « Grâce à vos 2 gardes et votre profil complet. », ou null sans historique. */
-export function startBecause(d: KeysWelcomeData): string | null {
-  const parts = startReasons(d);
-  if (parts.length === 0) return null;
-  return `Grâce à ${parts.join(" et ")}.`;
-}
-
 export function startGradeName(d: Pick<KeysWelcomeData, "level">): string {
   return gradeDef(Math.max(1, Math.min(6, d.level || 1))).name;
-}
-
-/** La carte du grade de départ reste sur Récompenses 7 jours après l'accueil. */
-export const START_CARD_DAYS = 7;
-
-export function startCardVisible(d: KeysWelcomeData | null | undefined, now: Date = new Date()): boolean {
-  if (!d?.seen_at) return false;
-  const seen = new Date(d.seen_at).getTime();
-  return Number.isFinite(seen) && now.getTime() - seen < START_CARD_DAYS * 24 * 3600 * 1000;
 }
 
 /**
