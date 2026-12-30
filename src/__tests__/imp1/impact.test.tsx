@@ -10,7 +10,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unkno
 vi.mock("@/components/seo/Head", () => ({ default: () => null }));
 
 import AdminEmailImpact from "@/pages/admin/AdminEmailImpact";
-import { currentMonth, detailSentence, GOALS, headline, impactLines, inMonth, monthFrom, monthTitle, normalizeEmail, normalizeImpact, presetGoal, resultText, shiftMonth, volumeText, weekLabel, weekRunning } from "@/lib/admin/emailImpact";
+import { currentMonth, detailSentence, GOALS, headline, impactLines, inMonth, monthFrom, monthTitle, normalizeEmail, normalizeImpact, presetGoal, resultText, shiftMonth, usefulWeeks, volumeText, weekLabel, weekRunning } from "@/lib/admin/emailImpact";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const E = (name: string, x: Record<string, number>) => ({ name, ...x });
@@ -67,6 +67,26 @@ describe("règles", () => {
     expect([monthTitle("2026-08-01"), inMonth("2026-08-01"), inMonth("2026-12-01")]).toEqual(["Août 2026", "d'août", "de décembre"]);
     expect([weekRunning("2026-12-28", now), weekRunning("2026-12-21", now), weekLabel("2026-06-01")]).toEqual([true, false, "1er juin"]);
   });
+  it("avant août 2026, rien n'était mesuré : ces mois ne s'ouvrent pas et ne se comparent pas", () => {
+    const now = new Date("2026-12-30T12:00:00Z");
+    expect([monthFrom("2026-07", now), monthFrom("2026-05", now), monthFrom("2026-08", now)]).toEqual(["2026-12-01", "2026-12-01", "2026-08-01"]);
+    expect(volumeText(d.current, d.previous, "2026-08-01")).not.toContain("juillet");
+    expect(volumeText(d.current, d.previous, "2026-09-01")).toContain("En août");
+  });
+  it("chaque email du site a un nom écrit pour lui, jamais sa clé technique", () => {
+    const keys = [...read("supabase/functions/_shared/transactional-email-templates/registry.ts").matchAll(/^\s+'([a-z0-9-]+)':/gm)].map((m) => m[1]);
+    expect(keys.length).toBeGreaterThan(100);
+    const source = read("src/lib/admin/emailImpact.ts");
+    expect(keys.filter((k) => !source.includes(`"${k}": [`))).toEqual([]);
+  });
+  it("un email de compte sans relevé se dit non mesuré", () => {
+    expect(resultText(normalizeEmail("signup", { sent: 159 }), "inform")).toBe("Non mesuré");
+  });
+  it("un envoi à tous ne montre que ses semaines utiles", () => {
+    const w = [0, 5].map((sent, i) => ({ week: `2026-12-${14 + i * 7}`, email: normalizeEmail("x", { sent }) }));
+    expect(usefulWeeks(w, true)).toHaveLength(1);
+    expect(usefulWeeks(w, false)).toHaveLength(2);
+  });
   it("une réponse illisible n'est jamais lue comme zéro", () => expect(() => normalizeImpact(null)).toThrow());
 });
 
@@ -84,6 +104,12 @@ describe("page", () => {
     expect(screen.getAllByText("Confirmer son adresse").length).toBeGreaterThan(0);
     fireEvent.change(screen.getAllByRole("combobox", { name: "Objectif de Lancement des clés, à tous" })[0], { target: { value: "visit" } });
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("admin_set_email_goal", { p_name: "lancement-les-cles", p_goal: "visit" }));
+  });
+  it("août 2026 : premier mois, sans mois d'avant", async () => {
+    rpc.mockResolvedValue({ data: { ...RAW, month: "2026-08-01" }, error: null });
+    show("/admin/emails/impact?mois=2026-08");
+    expect(await screen.findAllByText("Premier mois mesuré en entier.")).toHaveLength(2);
+    expect((screen.getByRole("button", { name: "Mois précédent" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("un email, semaine par semaine, puis retour", async () => {
     rpc.mockImplementation((fn: string) => Promise.resolve({ data: fn === "admin_email_impact_weeks" ? [{ week: "2026-12-07", email: E("sitter-daily-digest", { sent: 127, opened: 69, clicked: 14, apply: 3 }) }, { week: "2026-11-30", email: null }] : RAW, error: null }));
