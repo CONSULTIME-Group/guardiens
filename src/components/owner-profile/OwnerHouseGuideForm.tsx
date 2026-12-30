@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Key, Home, AlertTriangle, ClipboardList, Heart, Check, Circle, CheckCircle, Loader2, Sparkles } from "lucide-react";
+import AlmaTipLine from "@/components/ai/alma/AlmaTipLine";
+import { houseGuideTip } from "@/lib/almaMoments";
 import { AlmaHouseGuideAssist, type HouseGuideDrafts } from "@/components/ai/alma/AlmaHouseGuideAssist";
 import { trackEvent } from "@/lib/analytics";
 import { isPlausiblePhone, PHONE_MAX_LENGTH, PHONE_ERROR_MESSAGE } from "@/lib/phone";
@@ -99,6 +101,7 @@ const OwnerHouseGuideForm = () => {
   const [propertyId, setPropertyId] = useState<string | null>(null);
   const [guideId, setGuideId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hasPool, setHasPool] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [finalizeLoading, setFinalizeLoading] = useState(false);
@@ -141,11 +144,12 @@ const OwnerHouseGuideForm = () => {
       setLoading(true);
       setLoadFailed(false);
       const { data: prop, error: propError } = await supabase
-        .from("properties").select("id").eq("user_id", user.id).limit(1).maybeSingle();
+        .from("properties").select("id, equipments").eq("user_id", user.id).limit(1).maybeSingle();
       // Sans cette lecture, la saisie créerait un second logement ou écraserait le guide.
       if (propError) { setLoadFailed(true); setLoading(false); return; }
       if (prop) {
         setPropertyId(prop.id);
+        setHasPool((prop.equipments ?? []).includes("Piscine"));
       }
       const { data: hg, error: guideError } = await supabase
         .from("house_guides").select("*").eq("user_id", user.id).limit(1).maybeSingle();
@@ -405,6 +409,8 @@ const OwnerHouseGuideForm = () => {
   if (loading) return <div className="text-sm text-muted-foreground">Chargement du guide...</div>;
   if (loadFailed) return <LoadFailed what="Votre guide de la maison n'a pas pu s'ouvrir." onRetry={() => setAttempt((n) => n + 1)} />;
 
+  const tip = houseGuideTip(guide, hasPool);
+
   return (
     <div className="space-y-4">
       <div>
@@ -415,6 +421,8 @@ const OwnerHouseGuideForm = () => {
       </div>
 
       <AlmaHouseGuideAssist onDrafts={handleAlmaDrafts} />
+
+      {tip && <AlmaTipLine testId="alma-house-guide">{tip}</AlmaTipLine>}
 
       <Accordion type="multiple" className="space-y-3">
         {ACCORDION_SECTIONS.map(section => {
