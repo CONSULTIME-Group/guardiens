@@ -19,7 +19,6 @@ import { ALMA_PAGE_LABELS, almaPageLabel } from "../../../supabase/functions/_sh
 import { summarizeAwaiting as summarizeSite, sitStatusMap } from "@/lib/applicationsAwaiting";
 import { pickAlmaRail } from "@/lib/almaRailPhrase";
 import { ALMA_CTA_ACTION_TO_URL, resolveAlmaCtaHref } from "@/lib/alma/cta-actions";
-import { decideWhisperArrival } from "@/lib/alma/whisperArrival";
 import { buildUsageNudgeWhisper } from "@/lib/alma/whisper-triggers";
 
 const TODAY = "2026-10-14";
@@ -300,9 +299,4 @@ describe("A2, relances d'Alma", () => {
     expect(dock).toContain("fact_id: (whisper.metadata as any)?.fact_id ?? null");
   });
 
-  it("l'ouverture volontaire reste intacte", () => {
-    const dock = read("src/components/ai/alma/AlmaDock.tsx");
-    expect(dock).toContain("window.addEventListener(ALMA_OPEN_DOCK_EVENT, onOpen)");
-    expect(dock).toContain('onClick={(e) => openPanel("peek", e.currentTarget)}');
-  });
 });

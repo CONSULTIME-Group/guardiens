@@ -161,6 +161,8 @@ jobs:
         run: npm run test:sql:asso5b
       - name: "Lot ASSO-5c : qui reçoit l'appel d'une association, et l'arrêt"
         run: npm run test:sql:asso5c
+      - name: Test SQL ALM16
+        run: npm run test:sql:alm16
       - name: Test SQL EML5
         run: npm run test:sql:eml5
       - name: "Lot IMP1 : ce que les membres font après un email"

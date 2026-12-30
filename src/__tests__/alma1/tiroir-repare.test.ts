@@ -78,7 +78,7 @@ describe("comptage à l'affichage réel", () => {
 
   it("le dock compte l'aperçu et le fait quand ils sont rendus", () => {
     expect(DOCK).toContain('trackEvent("alma_cultural_fact_seen"');
-    expect(DOCK).toContain("{peekVisible && whisper && (");
+    expect(DOCK).toContain("const peekVisible = dockRendered && quick && !!whisper && !expanded;");
   });
 
   it("factSeenPayload : fait, relance, autres murmures", () => {

@@ -157,6 +157,20 @@ export function openAlmaConversation(seed?: string) {
   setState({ open: true, error: null });
 }
 
+/** Lot ALM16 : reprend une conversation passée, là où elle s'était arrêtée. */
+export function resumeAlmaConversation(exchanges: Array<{ id: string; question: string; answer: string; action?: AlmaChatAction }>) {
+  conversationGeneration += 1;
+  state = {
+    ...initialState,
+    open: true,
+    messages: exchanges.flatMap((e) => [
+      { id: nextId(), role: "user" as const, content: e.question },
+      { id: nextId(), role: "alma" as const, content: e.answer, action: e.action, conversationId: e.id },
+    ]),
+  };
+  listeners.forEach((l) => l());
+}
+
 export function closeAlmaConversation() {
   setState({ open: false, error: null });
 }
