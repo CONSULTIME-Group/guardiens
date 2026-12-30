@@ -46,6 +46,8 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   { document: "privacy", version: "11", publishedOn: "2026-12-30", effectiveOn: "2026-12-30", requiresReaccept: false },
   // Lot CONF12 (31/12/2026) : réponses de l'accueil (articles 3.12 et 3 bis) et parrainage (3.13), effet immédiat.
   { document: "privacy", version: "12", publishedOn: "2026-12-31", effectiveOn: "2026-12-31", requiresReaccept: false },
+  // Lot CONF13 (01/01/2027) : photos du foyer et photos de gardien sur la page publique (article 3 bis), effet immédiat.
+  { document: "privacy", version: "13", publishedOn: "2027-01-01", effectiveOn: "2027-01-01", requiresReaccept: false },
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */
@@ -67,7 +69,7 @@ export function upcomingVersion(document: LegalDocument, today: string = parisTo
 /** Date lisible en français (16 novembre 2026). */
 export function frenchDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d))).replace(/^1 /, "1er ");
 }
 
 /**
