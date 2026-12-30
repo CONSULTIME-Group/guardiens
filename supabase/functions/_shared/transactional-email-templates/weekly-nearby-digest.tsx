@@ -79,7 +79,7 @@ const Email = ({
             voici votre semaine autour de chez vous
           </Heading>
           <Text style={lead}>
-            {`Nous avons regardé ce qui est ouvert dans un rayon de ${radiusKm} km. Rien d'autre ne part de notre part cette semaine.`}
+            {`Nous avons regardé ce qui est ouvert dans un rayon de ${radiusKm} km.`}
           </Text>
           {wideningNotice ? <Text style={notice}>{wideningNotice}</Text> : null}
 

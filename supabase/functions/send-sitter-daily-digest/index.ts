@@ -311,12 +311,19 @@ Deno.serve(async (req) => {
 
         const { data: prefs } = await supabase
           .from('email_preferences')
-          .select('new_sit_digest')
+          .select('new_sit_digest, sit_alert_frequency')
           .eq('user_id', sitterId)
           .maybeSingle()
 
         if (prefs && prefs.new_sit_digest === false) {
           await markSkipped(supabase, rows.map(r => r.id), 'digest_opt_out', body.dry_run)
+          sittersSkipped++
+          continue
+        }
+        // Lot REG3 : « une fois par semaine » est servi par send-weekly-nearby-digest,
+        // « jamais » par personne. Avant, le résumé quotidien partait quand même.
+        if (prefs && (prefs.sit_alert_frequency ?? 'immediate') !== 'immediate') {
+          await markSkipped(supabase, rows.map(r => r.id), 'digest_other_rhythm', body.dry_run)
           sittersSkipped++
           continue
         }

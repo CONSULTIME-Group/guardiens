@@ -155,6 +155,8 @@ jobs:
         run: npm run test:sql:per4
       - name: "Lot CON1 : textes et saisons des conseils d'Alma"
         run: npm run test:sql:con1
+      - name: "Lot GSIT1 : date de contenu des guides et alerte aux moteurs"
+        run: npm run test:sql:gsit1
       - name: "Lot ASSO-5b : accord aux emails des associations, daté par la base"
         run: npm run test:sql:asso5b
       - name: "Lot ASSO-5c : qui reçoit l'appel d'une association, et l'arrêt"

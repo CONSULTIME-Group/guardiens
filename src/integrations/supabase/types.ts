@@ -2894,6 +2894,7 @@ export type Database = {
       city_guides: {
         Row: {
           city: string
+          content_updated_at: string | null
           country: string
           created_at: string
           department: string
@@ -2923,6 +2924,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           city: string
+          content_updated_at?: string | null
           country?: string
           created_at?: string
           department?: string
@@ -2951,6 +2953,7 @@ export type Database = {
         }
         Update: {
           city?: string
+          content_updated_at?: string | null
           country?: string
           created_at?: string
           department?: string

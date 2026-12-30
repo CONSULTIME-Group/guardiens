@@ -44,7 +44,7 @@ await db.exec(`
   ALTER TABLE public.owner_profiles ADD COLUMN IF NOT EXISTS competences_disponible boolean;
   INSERT INTO public.feature_flags(key, enabled) VALUES ('sorties_emails', true), ('sorties_alertes', true) ON CONFLICT (key) DO UPDATE SET enabled = true;
 `);
-const mig = read('drizzle/migrations/0296_per4_groupe_emails.sql');
+const mig = read('drizzle/migrations/0297_per4_groupe_emails.sql');
 assert.equal(mig, read('scripts/db/a-appliquer/per4.sql'), 'les deux copies de la migration diffèrent');
 await db.exec(mig); await db.exec(mig);
 passed.push('migration rejouable, deux copies identiques');
@@ -194,7 +194,7 @@ assert.deepEqual([(await one('SELECT count(*)::int AS c FROM public.perron_day_v
 const priv = async (role, f) => (await one(`SELECT has_function_privilege($1, $2, 'EXECUTE') AS r`, [role, f])).r;
 for (const f of ['perron_mail(uuid,text,uuid,jsonb)', 'perron_settle(uuid,timestamptz)', 'perron_weekly_plan(integer)', 'perron_request(uuid,text)', 'perron_answer(uuid,boolean)', 'perron_other_days(uuid,uuid)']) for (const x of ['anon', 'authenticated']) assert.equal(await priv(x, `public.${f}`), false, `${x} ${f}`);
 for (const f of ['perron_join(uuid)', 'perron_reply(uuid,date[],boolean,uuid,boolean)', 'perron_other_day(text,text,date,text,text)', 'group_news_set(boolean)']) { assert.equal(await priv('anon', `public.${f}`), false, f); assert.equal(await priv('authenticated', `public.${f}`), true, f); }
-for (const k of ['0286_per1_perron.sql', '0293_blk1_blocage.sql', '0295_per3_groupe.sql', '0296_per4_groupe_emails.sql']) for (const c of JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((x) => x.migration === k).checks) assert.equal((await one(c.sql)).ok, true, `${k} ${c.name}`);
+for (const k of ['0286_per1_perron.sql', '0293_blk1_blocage.sql', '0295_per3_groupe.sql', '0297_per4_groupe_emails.sql']) for (const c of JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((x) => x.migration === k).checks) assert.equal((await one(c.sql)).ok, true, `${k} ${c.name}`);
 passed.push('jours et votes effacés avec la conversation ; droits fermés ; contrats vrais, anciens compris');
 for (const x of passed) console.log('ok ', x);
 console.log(`${passed.length} contrôles PER4 passés`);

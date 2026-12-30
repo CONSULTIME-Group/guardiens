@@ -158,7 +158,7 @@ export const MUTUAL_AID_ALERT_TEMPLATES = new Set<string>(['mission-help-needed'
 
 /**
  * Lot PER4 : rappels et messages d'un groupe de sortie. Leur cadence est tenue par la base (un rappel par tour,
- * un résumé de messages par jour, migration 0296) : hors du quota des récapitulatifs, heures calmes gardées.
+ * un résumé de messages par jour, migration 0297) : hors du quota des récapitulatifs, heures calmes gardées.
  */
 export const GROUP_NEWS_TEMPLATES = new Set<string>(['group-news'])
 

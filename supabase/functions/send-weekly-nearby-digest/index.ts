@@ -1,10 +1,12 @@
 // send-weekly-nearby-digest
 // ---------------------------------------------------------------------------
-// Resume hebdomadaire de proximite, categorie 'digest'.
+// Resume hebdomadaire des gardes, categorie 'digest'.
 //
-// Destinataires : les personnes dont au moins un flux est en 'weekly'
-//   - sit_alert_frequency = 'weekly'   -> section gardes
-//   - mutual_aid_frequency = 'weekly'  -> sections entraide et questions
+// Destinataires : sit_alert_frequency = 'weekly' et alertes ouvertes.
+// Lot REG3 (30/12/2026) : les gardes seules. L'entraide part le mardi avec
+// send-mutual-aid-weekly-digest ; lire aussi ses membres ici faisait parcourir
+// plus de 2 000 comptes un par un, et le passage ne finissait plus depuis le
+// 11/11/2026 (dernier envoi le 23/09/2026).
 //
 // Regles impératives (voir _shared/weekly-digest-rules.ts) :
 //   - total nul, aucun envoi, sortie silencieuse journalisee dans cron_run_log
@@ -27,10 +29,10 @@ import {
   wideningSentence,
 } from "../_shared/weekly-digest-rules.ts";
 import { readAllRows } from "../_shared/read-all-rows.ts";
+import { OUTBOUND_RUN_BUDGET_MS, sendWithinRateLimit } from "../_shared/outbound-rate-limit.ts";
 
 const TARGET_PARIS_HOUR = 10;
 const DEFAULT_RADIUS_KM = 30;
-const LOOKBACK_DAYS = 30;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -103,16 +105,17 @@ Deno.serve(async (req) => {
   const errors: Array<{ user_id: string; reason: string }> = [];
 
   try {
-    const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 3600 * 1000).toISOString();
+    const startedAtMs = Date.now();
     const todayIso = new Date().toISOString().slice(0, 10);
 
-    // 1. Reglages : au moins un flux en hebdomadaire.
+    // 1. Reglages : les gardes en hebdomadaire.
     // Lot LECT1 : lecture par pages, la population dépasse 1 000 membres.
     const prefs = await readAllRows<any>((from, to) => {
       let prefsQ = supabase
         .from("email_preferences")
-        .select("user_id, sit_alert_frequency, mutual_aid_frequency, nearby_daily_radius_km")
-        .or("sit_alert_frequency.eq.weekly,mutual_aid_frequency.eq.weekly");
+        .select("user_id, sit_alert_frequency, alert_emails, nearby_daily_radius_km")
+        .eq("sit_alert_frequency", "weekly")
+        .eq("alert_emails", true);
       if (body.user_id) prefsQ = prefsQ.eq("user_id", body.user_id);
       return prefsQ.order("user_id", { ascending: true }).range(from, to);
     });
@@ -123,51 +126,36 @@ Deno.serve(async (req) => {
     }
 
     // 2. Contenu ouvert, charge une seule fois.
-    const [{ data: sits }, { data: missions }, { data: questions }] = await Promise.all([
-      supabase
-        .from("sits")
-        .select("id, title, city, start_date, end_date, user_id, status, accepting_applications, profiles:user_id (latitude, longitude)")
-        .eq("status", "published")
-        .gte("created_at", since),
-      supabase
-        .from("small_missions")
-        .select("id, title, city, mission_type, latitude, longitude, user_id, status, created_at")
-        .eq("status", "open")
-        // Diffusion unique : les besoins partent par vagues, ce digest porte
-        // les offres de coup de main.
-        .eq("mission_type", "offre")
-        .gte("created_at", since)
-        // Diffusion différée : le premier projet d'un porteur attend son
-        // échéance avant d'être annoncé aux membres.
-        .or(`notify_after.is.null,notify_after.lte.${new Date().toISOString()}`),
-      supabase
-        .from("community_questions")
-        .select("id, title, city, latitude, longitude, author_id, status, accepted_answer_id, answers_count, is_hidden, created_at")
-        .is("accepted_answer_id", null)
-        .gte("created_at", since),
-    ]);
+    const { data: sits, error: sitsError } = await supabase
+      .from("sits")
+      .select("id, title, city, start_date, end_date, user_id, status, accepting_applications, profiles:user_id (latitude, longitude)")
+      .eq("status", "published");
+    // Une lecture refusee ne vaut pas une semaine sans annonce.
+    if (sitsError) throw sitsError;
 
     const openSits = (sits ?? []).filter((s: any) => {
       if (s.accepting_applications === false) return false;
       if (s.end_date && s.end_date < todayIso) return false;
       return true;
     });
-    const openMissions = missions ?? [];
-    const openQuestions = (questions ?? []).filter((q: any) => !q.is_hidden && q.status !== "closed");
-
     // 3. Destinataires.
     const ids = (prefs ?? []).map((p: any) => p.user_id);
     const profiles: any[] = [];
     for (let i = 0; i < ids.length; i += 200) {
-      const { data: chunk } = await supabase
+      const { data: chunk, error: chunkError } = await supabase
         .from("profiles")
         .select("id, first_name, email, latitude, longitude, account_status")
         .in("id", ids.slice(i, i + 200));
+      if (chunkError) throw chunkError;
       profiles.push(...(chunk ?? []));
     }
     const prefByUser = new Map((prefs ?? []).map((p: any) => [p.user_id, p]));
 
     for (const p of profiles) {
+      if (Date.now() - startedAtMs >= OUTBOUND_RUN_BUDGET_MS) {
+        errors.push({ user_id: p.id, reason: "budget_du_passage" });
+        break;
+      }
       try {
         if (p.account_status && p.account_status !== "active") {
           metrics.users_skipped++;
@@ -187,8 +175,6 @@ Deno.serve(async (req) => {
         const origin = { lat, lng };
         const pref = prefByUser.get(p.id) as any;
         const baseRadius = Number(pref?.nearby_daily_radius_km ?? DEFAULT_RADIUS_KM) || DEFAULT_RADIUS_KM;
-        const wantsSits = pref?.sit_alert_frequency === "weekly";
-        const wantsMutualAid = pref?.mutual_aid_frequency === "weekly";
 
         // Adresse supprimee.
         const { data: sup } = await supabase
@@ -214,77 +200,34 @@ Deno.serve(async (req) => {
         }
 
         type Candidate = {
-          kind: "sit" | "mission" | "question";
+          kind: "sit";
           id: string;
           distanceKm: number | null;
           payload: Record<string, unknown>;
         };
         const candidates: Candidate[] = [];
 
-        if (wantsSits) {
-          for (const s of openSits as any[]) {
-            if (s.user_id === p.id) continue;
-            if (alreadyNotified.has(String(s.id))) continue;
-            const o = s.profiles ?? {};
-            const olat = Number(o.latitude);
-            const olng = Number(o.longitude);
-            if (!Number.isFinite(olat) || !Number.isFinite(olng)) continue;
-            const d = haversineKm(origin, { lat: olat, lng: olng });
-            candidates.push({
-              kind: "sit",
+        for (const s of openSits as any[]) {
+          if (s.user_id === p.id) continue;
+          if (alreadyNotified.has(String(s.id))) continue;
+          const o = s.profiles ?? {};
+          const olat = Number(o.latitude);
+          const olng = Number(o.longitude);
+          if (!Number.isFinite(olat) || !Number.isFinite(olng)) continue;
+          const d = haversineKm(origin, { lat: olat, lng: olng });
+          candidates.push({
+            kind: "sit",
+            id: s.id,
+            distanceKm: d,
+            payload: {
               id: s.id,
-              distanceKm: d,
-              payload: {
-                id: s.id,
-                title: s.title,
-                city: s.city,
-                distanceKm: Math.round(d),
-                startDate: formatFrDate(s.start_date),
-                endDate: formatFrDate(s.end_date),
-              },
-            });
-          }
-        }
-
-        if (wantsMutualAid) {
-          for (const m of openMissions as any[]) {
-            if (m.user_id === p.id) continue;
-            const mlat = Number(m.latitude);
-            const mlng = Number(m.longitude);
-            if (!Number.isFinite(mlat) || !Number.isFinite(mlng)) continue;
-            const d = haversineKm(origin, { lat: mlat, lng: mlng });
-            candidates.push({
-              kind: "mission",
-              id: m.id,
-              distanceKm: d,
-              payload: {
-                id: m.id,
-                title: m.title,
-                city: m.city,
-                distanceKm: Math.round(d),
-                missionType: m.mission_type ?? "besoin",
-              },
-            });
-          }
-          for (const q of openQuestions as any[]) {
-            if (q.author_id === p.id) continue;
-            const qlat = Number(q.latitude);
-            const qlng = Number(q.longitude);
-            if (!Number.isFinite(qlat) || !Number.isFinite(qlng)) continue;
-            const d = haversineKm(origin, { lat: qlat, lng: qlng });
-            candidates.push({
-              kind: "question",
-              id: q.id,
-              distanceKm: d,
-              payload: {
-                id: q.id,
-                title: q.title,
-                city: q.city,
-                distanceKm: Math.round(d),
-                answersCount: q.answers_count ?? 0,
-              },
-            });
-          }
+              title: s.title,
+              city: s.city,
+              distanceKm: Math.round(d),
+              startDate: formatFrDate(s.start_date),
+              endDate: formatFrDate(s.end_date),
+            },
+          });
         }
 
         const scope = resolveDigestScope(candidates, baseRadius);
@@ -300,9 +243,7 @@ Deno.serve(async (req) => {
           radiusKm: scope.radiusKm,
           baseRadiusKm: scope.baseRadiusKm,
           wideningNotice: wideningSentence(scope.baseRadiusKm, scope.radiusKm),
-          sits: selected.filter((c) => c.kind === "sit").map((c) => c.payload),
-          missions: selected.filter((c) => c.kind === "mission").map((c) => c.payload),
-          questions: selected.filter((c) => c.kind === "question").map((c) => c.payload),
+          sits: selected.map((c) => c.payload),
         };
 
         if (body.dry_run) {
@@ -310,7 +251,7 @@ Deno.serve(async (req) => {
           continue;
         }
 
-        const sitIds = selected.filter((c) => c.kind === "sit").map((c) => c.id);
+        const sitIds = selected.map((c) => c.id);
         if (!body.manual && sitIds.length > 0) {
           const claim = await claimSitNotification(supabase, p.id, "weekly-nearby-digest", sitIds);
           if (!claim.granted) {
@@ -320,21 +261,23 @@ Deno.serve(async (req) => {
         }
 
         const weekKey = new Date().toISOString().slice(0, 10);
-        const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-transactional-email`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
-          },
-          body: JSON.stringify({
-            templateName: "weekly-nearby-digest",
-            recipientEmail: email,
-            idempotencyKey: `weekly-nearby-${p.id}-${weekKey}`,
-            templateData,
-          }),
-        });
-        if (!res.ok) {
-          const txt = await res.text().catch(() => "");
+        const result = await sendWithinRateLimit(async () => {
+          const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-transactional-email`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+            },
+            body: JSON.stringify({
+              templateName: "weekly-nearby-digest",
+              recipientEmail: email,
+              idempotencyKey: `weekly-nearby-${p.id}-${weekKey}`,
+              templateData,
+            }),
+          });
+          return { ok: res.ok, status: res.status, body: await res.text().catch(() => "") };
+        }, { startedAtMs });
+        if (result.kind !== "sent") {
           metrics.send_failed++;
           await recordDeliveryFailure(supabase, {
             templateName: "weekly-nearby-digest",
@@ -343,13 +286,12 @@ Deno.serve(async (req) => {
             entityType: "user",
             entityId: p.id,
             source: "send-weekly-nearby-digest",
-            errorMessage: `HTTP ${res.status}: ${txt.slice(0, 500)}`,
-            extra: { http_status: res.status },
+            errorMessage: result.detail,
           });
           if (!body.manual && sitIds.length > 0) {
             await releaseSitNotification(supabase, p.id, "send_failed");
           }
-          errors.push({ user_id: p.id, reason: `send_failed ${res.status}` });
+          errors.push({ user_id: p.id, reason: `${result.kind} ${result.detail.slice(0, 60)}` });
           continue;
         }
         metrics.users_sent++;
