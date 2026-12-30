@@ -6,6 +6,7 @@ import {
   PUSH_REPAIR_SESSION_KEY, type PushConfig, type PushPreferences, type PushRepair,
 } from "@/lib/web-push";
 import { trackEvent } from "@/lib/analytics";
+import { useCardTurn } from "./HomeCards";
 
 export const RESUBSCRIBE_SESSION_KEY = "guardiens_push_resubscribe_shown";
 export const OFFER_SESSION_KEY = "guardiens_push_offer_shown";
@@ -28,13 +29,17 @@ export default function PushResubscribeCard({ role }: { role?: string | null }) 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [done, setDone] = useState(false);
+  /** Contrôle de l'abonnement terminé : la carte sait si elle a quelque chose à dire. */
+  const [checked, setChecked] = useState(false);
+  const shown = useRef<Mode | null>(null);
   // Membre affiché : tout résultat arrivé pour un autre compte est ignoré.
   const owner = useRef<string | null>(null);
   owner.current = user?.id ?? null;
 
   useEffect(() => {
     // Changement de compte, de rôle ou déconnexion : aucune carte héritée.
-    setMode(null); setPrefs(null); setConfig(null); setDone(false); setMessage(""); setBusy(false);
+    setMode(null); setPrefs(null); setConfig(null); setDone(false); setMessage(""); setBusy(false); setChecked(false);
+    shown.current = null;
     if (!user?.id) return;
     const userId = user.id;
     let current = true;
@@ -59,26 +64,22 @@ export default function PushResubscribeCard({ role }: { role?: string | null }) 
       if (s.kind === "ok") return;
       if (s.kind === "needs_gesture") {
         try { if (sessionStorage.getItem(RESUBSCRIBE_SESSION_KEY)) return; } catch { /* rien */ }
-        flag(RESUBSCRIBE_SESSION_KEY);
         setPrefs(s.prefs);
         setMode("resubscribe");
         void preload();
-        void trackEvent("push_resubscribe_shown", { source: "dashboard" });
         return;
       }
       // Lot NOTIF1 : proposé aussi aux gardiens, avec les annonces proches
       // (annoncées dans le texte, trois au plus par jour, réglables ensuite).
       if (canOfferPush(userId)) {
         try { if (sessionStorage.getItem(OFFER_SESSION_KEY)) return; } catch { /* rien */ }
-        flag(OFFER_SESSION_KEY);
         setPrefs({ messages: true, applications: true, nearbySits: role !== "owner" });
         setMode("offer");
         void preload();
-        void trackEvent("push_offer_shown", { source: "dashboard" });
       }
       });
     };
-    void check();
+    void check().finally(() => { if (alive()) setChecked(true); });
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type === "GUARDIENS_PUSH_RENEW") { void check(true); }
     };
@@ -87,8 +88,17 @@ export default function PushResubscribeCard({ role }: { role?: string | null }) 
     return () => { current = false; sw?.removeEventListener?.("message", onMessage); };
   }, [user?.id, role]);
 
-  if (!user || !mode || !prefs) return null;
-  if (mode === "offer" && config && !config.enabled) return null;
+  const wants = !!user && !!mode && !!prefs && !(mode === "offer" && config && !config.enabled);
+  const myTurn = useCardTurn("notifications", wants ? true : checked ? false : null);
+  // Vue et comptée seulement quand elle a la parole (lot RCT1).
+  useEffect(() => {
+    if (!myTurn || !mode || shown.current === mode) return;
+    shown.current = mode;
+    try { sessionStorage.setItem(mode === "offer" ? OFFER_SESSION_KEY : RESUBSCRIBE_SESSION_KEY, "1"); } catch { /* rien */ }
+    void trackEvent(mode === "offer" ? "push_offer_shown" : "push_resubscribe_shown", { source: "dashboard" });
+  }, [myTurn, mode]);
+
+  if (!user || !mode || !prefs || !myTurn) return null;
 
   const activate = async () => {
     if (busy || !config || !user) return;

@@ -25,7 +25,7 @@ export const QUEBEC_DESCRIPTION =
 export const QUEBEC_H1 = "Gardiennage de maison et d'animaux au Québec";
 
 export const QUEBEC_INTRO =
-  "Vous partez quelques jours ou quelques semaines et vous cherchez quelqu'un de confiance pour veiller sur votre maison, votre chat ou votre chien ? Sur Guardiens, un gardien de maison s'installe chez vous pendant votre absence, en échange du logement. Vos animaux gardent leurs habitudes et votre maison reste habitée. Guardiens est gratuit, pour les propriétaires comme pour les gardiens.";
+  "Vous partez quelques jours ou quelques semaines et vous cherchez quelqu'un de confiance pour veiller sur votre maison, votre chat ou votre chien ? Sur Guardiens, un gardien de maison veille sur tout pendant votre absence, en échange du logement. Vos animaux gardent leurs habitudes et votre maison reste habitée. Guardiens est gratuit, pour les propriétaires comme pour les gardiens.";
 
 export const AVE_URL =
   "https://www.canada.ca/fr/immigration-refugies-citoyennete/services/visiter-canada/ave.html";

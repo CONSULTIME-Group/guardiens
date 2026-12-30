@@ -19,7 +19,7 @@ export const SIT_MODE_OPTIONS: Array<{
   value: MissionSitMode;
   label: string;
 }> = [
-  { value: "at_home", label: "Quelqu'un s'installe chez moi pendant mon absence" },
+  { value: "at_home", label: "Quelqu'un reste à la maison pendant mon absence" },
   { value: "visits", label: "Quelqu'un passe chez moi" },
   { value: "at_helper", label: "Mon animal va chez la personne" },
 ];
@@ -28,7 +28,7 @@ export const AT_HELPER_NOTE =
   "Un coup de main entre gens du coin, en échange d'un service ou d'une attention.";
 
 export const SIT_MODE_AT_HOME_TITLE =
-  "Quelqu'un s'installe chez vous : c'est une garde, publiez-la comme annonce.";
+  "Quelqu'un reste à la maison : c'est une garde, publiez-la comme annonce.";
 export const SIT_MODE_AT_HOME_TEXT =
   "Les gardiens de votre secteur la reçoivent et vous choisissez la personne qui vous convient.";
 

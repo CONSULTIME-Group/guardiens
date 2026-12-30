@@ -33,7 +33,7 @@ export const SEARCH_FAQ = [
   },
   {
     q: "Le gardien dort-il chez le propriétaire ?",
-    a: "Oui. La garde à domicile signifie que le gardien s'installe chez le propriétaire pendant son absence, prend soin des animaux dans leur environnement habituel et veille sur la maison.",
+    a: "Oui. La garde à domicile signifie que le gardien reste chez le propriétaire pendant son absence, prend soin des animaux dans leur environnement habituel et veille sur la maison.",
   },
   {
     q: "Comment être sûr que le gardien est fiable ?",

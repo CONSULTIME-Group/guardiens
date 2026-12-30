@@ -161,12 +161,12 @@ export default function SitCreateWelcome({ userId, onLeaveForEntraide }: SitCrea
         {sorted ? (
           <div className="w-full flex flex-col gap-3" role="status" data-testid="sit-need-sorted" data-need={sorted}>
             <h2 className="font-heading text-xl leading-7 font-semibold text-center text-foreground">
-              {sorted === "coup_de_main" ? "C'est un coup de main" : "Le gardien s'installe chez vous ?"}
+              {sorted === "coup_de_main" ? "C'est un coup de main" : "Le gardien reste à la maison ?"}
             </h2>
             <p className="text-[15px] leading-[23px] text-foreground/85 text-center">
               {sorted === "coup_de_main"
                 ? "Un service ponctuel se publie dans l'Entraide, l'espace des coups de main entre membres. Je prépare votre demande, vous la relisez."
-                : "Une garde : le gardien s'installe chez vous pendant votre absence. Un coup de main : un service ponctuel, comme une promenade ou un passage."}
+                : "Une garde : le gardien reste à la maison pendant votre absence. Un coup de main : un service ponctuel, comme une promenade ou un passage."}
             </p>
             <p className="rounded-field bg-muted/60 px-3 py-2 text-sm text-foreground/80 italic">« {clean.slice(0, 220)} »</p>
             {sorted === "coup_de_main" ? (
@@ -181,7 +181,7 @@ export default function SitCreateWelcome({ userId, onLeaveForEntraide }: SitCrea
             ) : (
               <>
                 <Button type="button" className="h-12 rounded-full" disabled={loading} onClick={confirmHome}>
-                  {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden="true" />Alma prépare…</> : "Oui, il s'installe chez moi"}
+                  {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden="true" />Alma prépare…</> : "Oui, il reste à la maison"}
                 </Button>
                 <Button type="button" variant="outline" className="h-12 rounded-full" disabled={loading} onClick={() => void goEntraide()}>
                   C'est un service ponctuel

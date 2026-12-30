@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { usePwaInstall } from "@/hooks/usePwaInstall";
+import { homeCardShown } from "@/lib/homeCardTurn";
+import { isHomeV2On } from "@/lib/homeV2Switch";
 import { declareInstalled, firstInstallVisitDue, installPlatform, markInstallWelcome, requestInstall } from "@/lib/pwa-install";
 
 /** First mobile visit, independent of Alma's frequency and install API support. */
@@ -15,7 +17,9 @@ export default function InstallAppWelcome({ paused }: { paused: boolean }) {
   const [visible, setVisible] = useState(document.visibilityState === "visible");
   const firstVisit = useRef(!!user?.id && firstInstallVisitDue(user.id));
   const measured = useRef(false);
-  const quietRoute = /^\/(messages|settings|onboarding|arrivee|bienvenue)(\/|$)|\/(create|edit)(\/|$)/.test(pathname);
+  const quietRoute = /^\/(messages|settings|onboarding|arrivee|bienvenue)(\/|$)|\/(create|edit)(\/|$)/.test(pathname)
+    // Lot RCT1 : l'accueil a sa propre place, une seule carte par visite.
+    || (isHomeV2On() && (pathname === "/dashboard" || homeCardShown()));
   const show = !!user?.id && firstVisit.current && !dismissed && !paused && visible && !quietRoute && installPlatform().mobile && !standalone && !knownInstalled;
 
   useEffect(() => {

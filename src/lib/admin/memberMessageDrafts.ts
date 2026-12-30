@@ -477,7 +477,7 @@ const missionToSit = (c: MemberDraftContext): MemberDraft[] => {
       subject: `Votre demande${where}`,
       body: join([
         hello(c.name),
-        `Merci pour votre demande${t}. Vous cherchez quelqu'un qui s'installe chez vous pendant votre absence : sur Guardiens, c'est une garde, et elle a sa propre annonce.`,
+        `Merci pour votre demande${t}. Vous cherchez quelqu'un qui veille sur votre maison pendant votre absence : sur Guardiens, c'est une garde, et elle a sa propre annonce.`,
         "Une annonce de garde part par email aux gardiens proches de chez vous, qui candidatent directement. Vous choisissez ensuite la personne qui vous convient, et la rencontre se décide entre vous.",
         `Vous pouvez la publier depuis « Publier une annonce » : votre texte se reprend en un instant. ${READ_YOU}`,
         CLOSING,
@@ -488,7 +488,7 @@ const missionToSit = (c: MemberDraftContext): MemberDraft[] => {
       body: join([
         hello(c.name),
         `Je suis Jérémie, l'un des deux fondateurs de Guardiens. J'ai lu votre demande${t}${where}.`,
-        "Comme quelqu'un s'installe chez vous, une annonce de garde vous servira mieux : elle arrive chez les gardiens du coin, ceux qui cherchent justement ce type de séjour.",
+        "Pour faire garder votre maison, une annonce de garde vous servira mieux : elle arrive chez les gardiens du coin, ceux qui cherchent justement ce type de séjour.",
         "Elle se publie depuis votre espace, en reprenant votre texte et vos dates.",
         CLOSING,
       ]),

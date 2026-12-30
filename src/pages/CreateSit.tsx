@@ -3007,7 +3007,7 @@ const CreateSit = () => {
               Où se déroulera la garde&nbsp;?
             </p>
             <p className="text-sm text-muted-foreground mb-4">
-              Les annonces de garde concernent uniquement les gardes à votre domicile (le gardien s'installe chez vous).
+              Les annonces de garde concernent uniquement les gardes à votre domicile (le gardien reste à la maison).
             </p>
             <div className="grid sm:grid-cols-2 gap-2">
               <button
@@ -3021,7 +3021,7 @@ const CreateSit = () => {
                 )}
               >
                 <p className="font-medium text-sm text-foreground">À mon domicile</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Le gardien s'installe chez vous pendant votre absence</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Le gardien reste à la maison pendant votre absence</p>
               </button>
               <button
                 type="button"

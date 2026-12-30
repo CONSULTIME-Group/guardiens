@@ -220,7 +220,7 @@
       "q4": "Qui sont les gardiens sur Guardiens ?",
       "a4": "Des particuliers dont le profil correspond au vôtre : mode de vie, confiance, profil de gardien recherché. Le score d'affinité calcule cette correspondance à chaque candidature. La confiance se construit ensuite par vos échanges, une rencontre si vous le souhaitez, les avis croisés publiés après chaque expérience, et l'historique visible sur chaque profil.",
       "q5": "Comment se déroule une garde sur Guardiens ?",
-      "a5": "Vous publiez votre annonce, des gardiens dont le profil correspond postulent, vous échangez, vous pouvez vous rencontrer, puis vous choisissez. Votre gardien s'installe ensuite. Un accord de garde optionnel encadre les engagements de chacun pendant la garde.",
+      "a5": "Vous publiez votre annonce, des gardiens dont le profil correspond postulent, vous échangez, vous pouvez vous rencontrer, puis vous choisissez. Votre gardien prend ensuite le relais. Un accord de garde optionnel encadre les engagements de chacun pendant la garde.",
       "q6": "Guardiens est-il disponible partout en France ?",
       "a6": "Oui, le service est ouvert dans toute la France : vous pouvez publier votre annonce où que vous habitiez. Le réseau, lui, se construit commune par commune, et sa densité varie encore selon les zones. C'est assumé, parce que la proximité est justement ce qui nous intéresse : un gardien qui habite à côté peut vous rencontrer avant, s'organiser plus simplement, et installer la confiance avant même votre départ. Publier votre annonce est le premier geste utile, elle est visible par les gardiens de votre secteur et au-delà.",
       "q7": "Quel est le modèle économique de Guardiens ?",
@@ -334,7 +334,7 @@
     "what_is": {
       "title": "Qu'est-ce que Guardiens ?",
       "body_1": "Guardiens est un réseau d'entraide entre particuliers, organisé par affinité autant que par proximité. On y garde des maisons, on s'y rend des services, on y rencontre des gens. À un kilomètre comme à mille.",
-      "body_2": "La garde de maison et la garde d'animaux à domicile en sont l'usage principal. Un gardien s'installe chez vous pendant votre absence et veille sur ce que vous laissez : votre maison, votre jardin, vos animaux.",
+      "body_2": "La garde de maison et la garde d'animaux à domicile en sont l'usage principal. Pendant votre absence, un gardien veille sur ce que vous laissez : votre maison, votre jardin, vos animaux.",
       "body_3": "À côté des gardes, les membres se rendent des coups de main : arrosage, courses, compagnie, un colis à réceptionner. L'échange se décide entre vous. La mise en relation s'appuie sur un score d'affinité calculé sur plusieurs critères pondérés, propres à chaque couple. Les membres font vérifier leur identité et publient des avis croisés après leurs expériences.",
       "body_4": "La mise en relation s'appuie sur un score d'affinité calculé sur plusieurs critères pondérés, propres à chaque couple, où le mode de vie compte autant que la distance. Les membres documentent leur profil, font vérifier leur identité et publient des avis croisés après leurs expériences. Un réseau de gardiens d'urgence est en préparation.",
       "body_5": "Guardiens publie aussi des guides de race et des guides locaux ville par ville, une sélection d'associations et de refuges présentés avec leurs besoins du moment, et un journal de conseils pratiques.",

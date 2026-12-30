@@ -1,7 +1,7 @@
 import HomePreviewGate from "@/components/home2/HomePreviewGate";
 import { formatFirstName } from "@/lib/formatFirstName";
 import { DeferredMount, StagedMount, useIsDesktopRail } from "@/components/dashboard/shared/DeferredMount";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 
 import { nearbyWaitingSentence } from "@/lib/nearbySittersSentence";
 import { useAuth } from "@/contexts/AuthContext";
@@ -97,8 +97,11 @@ import { useCompactStory } from "./story/useCompactStory";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
 import { useMyProfile } from "@/lib/myProfile";
 import { isHomeV2On } from "@/lib/homeV2";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { isTeamWithdrawn } from "@/lib/unpublishReason";
 import OwnerHomeV2, { buildCandidates } from "@/components/home2/OwnerHomeV2";
+
+const MemberHomeCards = lazyWithRetry(() => import("./shared/MemberHomeCards"), "MemberHomeCards");
 
 const OwnerDashboard = () => {
   const { user } = useAuth();
@@ -484,6 +487,7 @@ const OwnerDashboard = () => {
           onAnswered={reload}
           review={pendingReviews[0] ? { name: formatFirstName(pendingReviews[0].sitterName) || null, sitId: pendingReviews[0].sitId, leads: story.chapter === "review" } : null}
           story={storyLeads ? <StoryHero story={story} compact={compactStory} layout={isDesktopRail ? "desktop" : "phone"} /> : undefined}
+          cards={<Suspense fallback={null}><MemberHomeCards role="owner" /></Suspense>}
           notices={<><PublishedNotice waitingName={waitingName} /><MissingSitCityBanner userId={user.id} /><div className="-mx-4 empty:hidden sm:-mx-5 lg:-mx-8"><ApplicationCapSection sits={sits} onUpdated={reload} /></div></>}
           follow={<>{storyLeads && showEmergencyHelp && <NearbyEmergencySitters />}<EntraideFollowUp /></>}
         />
