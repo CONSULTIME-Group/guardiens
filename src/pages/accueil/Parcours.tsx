@@ -31,7 +31,7 @@ const BUILD = [
   { art: ART.marche, title: "Il se passe quelque chose", text: "Une garde, une sortie, un coup de main, et parfois une amitié." },
 ];
 const WISHES: { key: WelcomeWish; art: () => string; title: string; text: string; effect: string }[] = [
-  { key: "garder", art: ART.arrivee, title: "Garder une maison", text: "Une région à vivre, un chat pour compagnie", effect: "Les gardes en tête, et une alerte là où vous rêvez d'aller" },
+  { key: "garder", art: ART.arrivee, title: "Garder une maison", text: "Une région à vivre, un chat pour compagnie", effect: "Les gardes ouvertes en tête, à commencer par les plus proches" },
   { key: "confier", art: () => ART.clesPetit, title: "Confier la mienne", text: "Les animaux chez eux, la maison vivante", effect: "Les gardiens à proximité, et votre annonce prête à écrire" },
   { key: "sortir", art: ART.sortie, title: "Sortir et se retrouver", text: "Une rando, un repas, une partie de cartes", effect: "Des sorties selon vos goûts, à rejoindre ou à proposer" },
   { key: "service", art: () => ART.jardin, title: "Se rendre service", text: "Un potager, un trajet, des courses", effect: "Les coups de main demandés autour de vous" },
