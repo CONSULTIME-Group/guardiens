@@ -104,6 +104,8 @@ const TRANSACTIONAL: ReadonlyArray<string> = [
   'admin-team-alert',
   // Lot SORT3 : suivi d'une sortie où le membre est inscrit ou organisateur.
   'outing-update',
+  // Lot PER4 : un groupe de sortie attend un geste, ou son rendez-vous change.
+  'group-update',
   'content-quality-digest',
 ]
 
@@ -195,6 +197,8 @@ const ALERT: ReadonlyArray<string> = [
   'mission-help-needed',
   // Lot SORT4 : alerte « nouvelle sortie », arrêt propre aux sorties.
   'outing-alert',
+  // Lot PER4 : rappels et messages d'un groupe, arrêt propre aux groupes.
+  'group-news',
   // Lot ASSO-5c : appel d'une association, sur accord, arrêt propre.
   'association-call',
   'sitter-daily-digest',

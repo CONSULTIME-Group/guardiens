@@ -156,6 +156,12 @@ export const CAP_MUTUAL_AID_PER_WEEK = 10
  */
 export const MUTUAL_AID_ALERT_TEMPLATES = new Set<string>(['mission-help-needed'])
 
+/**
+ * Lot PER4 : rappels et messages d'un groupe de sortie. Leur cadence est tenue par la base (un rappel par tour,
+ * un résumé de messages par jour, migration 0296) : hors du quota des récapitulatifs, heures calmes gardées.
+ */
+export const GROUP_NEWS_TEMPLATES = new Set<string>(['group-news'])
+
 // ---------------------------------------------------------------------------
 // CORRECTIF (07/08/2026) : compteur propre a la categorie 'digest'.
 //
@@ -497,6 +503,11 @@ export function decideDeferral(input: DeferInput): DeferDecision {
         scheduledFor: clamp(new Date(oldest.getTime() + 86400_000 + 30_000)),
       }
     }
+    return { action: 'send' }
+  }
+
+  // Lot PER4 : la base tient la cadence, seules les heures calmes s'appliquent.
+  if (GROUP_NEWS_TEMPLATES.has(templateName)) {
     return { action: 'send' }
   }
 

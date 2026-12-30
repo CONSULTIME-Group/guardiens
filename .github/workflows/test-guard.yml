@@ -151,6 +151,8 @@ jobs:
         run: npm run test:sql:blk1
       - name: L'écran du groupe, lot PER3 (Postgres local)
         run: npm run test:sql:per3
+      - name: À définir puis définie, emails du groupe, lot PER4 (Postgres local)
+        run: npm run test:sql:per4
       - name: "Lot CON1 : textes et saisons des conseils d'Alma"
         run: npm run test:sql:con1
       - name: "Lot ASSO-5b : accord aux emails des associations, daté par la base"

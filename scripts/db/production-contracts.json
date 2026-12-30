@@ -4583,6 +4583,28 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_perron_hide_on_reports') AND NOT has_function_privilege('anon','public.perron_room(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perrons_purge(timestamptz)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0296_per4_groupe_emails.sql",
+      "description": "Lot PER4 : groupe à définir ou défini, entrée directe, emails du groupe (drapeau perrons éteint)",
+      "checks": [
+        {
+          "name": "entrée directe, demande retirée",
+          "sql": "SELECT has_function_privilege('authenticated','public.perron_join(uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.perron_join(uuid)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perron_request(uuid,text)','EXECUTE') AND position('per4_groupe' IN pg_get_functiondef('public.perron_say_yes(text,text,date,text,text,integer,boolean)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "emails fermés aux membres, arrêt ouvert",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.perron_mail(uuid,text,uuid,jsonb)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perron_weekly_plan(integer)','EXECUTE') AND has_function_privilege('anon','public.group_news_set_by_token(text,boolean)','EXECUTE') AND NOT has_table_privilege('authenticated','public.perron_mail_stops','SELECT') AS ok"
+        },
+        {
+          "name": "la sortie et le groupe restent d'accord",
+          "sql": "SELECT count(*) = 3 AS ok FROM pg_trigger WHERE tgname IN ('trg_perron_new_round','trg_perron_on_outing_cancelled','trg_zz_perron_follow_outing') AND tgenabled <> 'D'"
+        },
+        {
+          "name": "emails des sorties sans doublon",
+          "sql": "SELECT position('per4_groupe' IN pg_get_functiondef('public.outing_email_enqueue(text,uuid,uuid,text,text)'::regprocedure)) > 0 AND position('per4_groupe' IN pg_get_functiondef('public.outing_alert_recipients(uuid,timestamptz)'::regprocedure)) > 0 AND position('per4_groupe' IN pg_get_functiondef('public.outing_alert_on_publish()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

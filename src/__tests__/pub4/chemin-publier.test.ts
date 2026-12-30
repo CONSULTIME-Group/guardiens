@@ -65,7 +65,7 @@ describe("emails sans nouveauté", () => {
   });
   it("les deux récapitulatifs exigent une nouveauté", () => {
     expect(read("supabase/functions/send-nearby-daily-digest/index.ts")).toContain("'sans_nouveaute'");
-    expect(read("supabase/functions/send-mutual-aid-weekly-digest/index.ts")).toContain("Number(r.nb_nouvelles ?? 0) > 0");
+    expect(read("supabase/functions/send-mutual-aid-weekly-digest/index.ts")).toContain("newsOf(r) > 0");
   });
 });
 

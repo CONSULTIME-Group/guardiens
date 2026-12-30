@@ -72,6 +72,7 @@ export default function Thread({ room, onReport }: { room: Room; onReport: (m: R
       <ol className="flex list-none flex-col gap-4 p-0" aria-live="polite">
         {visible.map((m) => {
           if (m.kind !== "text") return <li key={m.id} className="text-center font-heading text-[17px] italic text-[#8A5D3B]">{eventLine(m, me)}</li>;
+          if (m.hidden && m.user_id === me) return <li key={m.id} className={cn(NOTE, "text-center")}>Deux membres ont signalé votre message : il est masqué, l'équipe le relit. Pour un réexamen, écrivez à contact@guardiens.fr.</li>;
           if (m.hidden) return <li key={m.id} className={cn(NOTE, "text-center")}>Un message est en cours de relecture par l'équipe.</li>;
           if (m.user_id === me) return <li key={m.id} className="max-w-[82%] self-end rounded-[20px] rounded-br-md bg-primary/10 px-4 py-2.5"><Body text={m.body} /><span className="sr-only">Vous, {when(m.at)}</span></li>;
           return (
