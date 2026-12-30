@@ -31,6 +31,7 @@ const list = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const MOMENTS: [string, string][] = [
   ["candidature", "Écrire une candidature"], ["reponse_candidature", "Répondre à une candidature"],
   ["annonce", "Écrire son annonce de garde"], ["besoin", "Demander un coup de main"], ["premier_message", "Écrire un premier message"],
+  ["reponse_guidee", "Répondre à un candidat, pas à pas"], ["suite_echange", "Reprendre un échange arrêté"], ["relance_candidature", "Relancer sa candidature"],
 ];
 
 export function normalizeAlmaBoard(raw: any): AlmaBoard {

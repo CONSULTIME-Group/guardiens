@@ -40,7 +40,7 @@ describe("MSG1 : la messagerie tient dans l'écran", () => {
 describe("MSG2 : un envoi à la fois", () => {
   it("l'envoi d'un message est verrouillé, Entrée aussi", () => {
     const messages = src("src/pages/Messages.tsx");
-    expect(messages).toMatch(/if \(sendingRef\.current\) return;/);
+    expect(messages).toMatch(/if \(sendingRef\.current\) return false;/);
     expect(src("src/components/messages/MessageComposer.tsx")).toMatch(/if \(sending\) \{ e\.preventDefault\(\); return; \}/);
   });
 

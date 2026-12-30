@@ -43,7 +43,8 @@ import { useAutoOpenConversation } from "@/hooks/useAutoOpenConversation";
 import { toast as toastSonner } from "sonner";
 import AlmaMessageOpener from "@/components/ai/alma/AlmaMessageOpener";
 import { cowriteEdited, trackCowrite, type CowriteMoment } from "@/lib/alma/cowrite";
-import { shouldOfferApplicationReply } from "@/lib/alma/applicationReply";
+import NextStep, { STEP_MOMENT } from "@/components/messages/NextStep";
+import { nextStep, questionsFrom } from "@/lib/messages/nextStep";
 import { AlmaStagnantConversationWhisper } from "@/components/ai/alma/wiring/AlmaStagnantConversationWhisper";
 import { latestVideoInviteId, videoInviteState, isVideoInvite } from "@/lib/videoInvite";
 import { useHideBottomNav, useHideTopBar } from "@/components/layout/ChromeVisibility";
@@ -625,21 +626,23 @@ const Messages = () => {
   // touche Entrée et un double toucher relançaient l'envoi avant le rendu,
   // et le champ n'est vidé qu'après la modération.
   const sendingRef = useRef(false);
-  const handleSend = async () => {
-    if (!user || !activeConv || !newMessage.trim()) return;
-    if (sendingRef.current) return;
+  const sendOnce = async (text: string, fromField: boolean): Promise<boolean> => {
+    if (!user || !activeConv || !text.trim()) return false;
+    if (sendingRef.current) return false;
     sendingRef.current = true;
     try {
-      await sendCurrentMessage();
+      return await sendMessage(text, fromField);
     } finally {
       sendingRef.current = false;
     }
   };
+  const handleSend = () => sendOnce(newMessage, true);
 
-  const sendCurrentMessage = async () => {
-    if (!user || !activeConv) return;
+  /** Rend vrai quand le message est parti. Un texte venu du panneau laisse le champ intact. */
+  const sendMessage = async (text: string, fromField: boolean): Promise<boolean> => {
+    if (!user || !activeConv) return false;
     setSending(true);
-    const trimmed = newMessage.trim();
+    const trimmed = text.trim();
     // Modération pré-envoi sur tous les messages (la passe LLM est arbitrée côté edge function).
     {
       const verdict = await moderateContent("message", trimmed);
@@ -651,7 +654,7 @@ const Messages = () => {
           description: describeRetainedText("message", verdict),
         });
         setSending(false);
-        return;
+        return false;
       }
       if (verdict.status === "warning" && verdict.suggestion) {
         toast({ title: "Conseil", description: verdict.suggestion });
@@ -668,18 +671,19 @@ const Messages = () => {
         description: isMemberUnavailable(error) ? MEMBER_UNAVAILABLE_TEXT : "Votre message a été conservé. Réessayez.",
       });
       setSending(false);
-      return;
+      return false;
     }
     // last_message_at + first_message_sent gérés automatiquement par trigger DB
     try { await trackFirstAction("message_sent", { conversation_id: activeConv.id }); } catch {}
     const almaDraft = almaDraftRef.current;
-    if (almaDraft && almaDraft.convId === activeConv.id) {
+    if (fromField && almaDraft && almaDraft.convId === activeConv.id) {
       trackCowrite("sent", almaDraft.moment, { edited: cowriteEdited(almaDraft.text, trimmed) });
       almaDraftRef.current = null;
     }
-    setNewMessage("");
+    if (fromField) setNewMessage("");
     setSending(false);
     loadConversations();
+    return true;
   };
 
   // (handleKeyDown et handlePhotoUpload sont désormais portés par MessageComposer)
@@ -773,6 +777,18 @@ const Messages = () => {
   const liveCall = user ? bannerCall(videoCalls, user.id) : null;
   const otherFirst = capitalize(getMemberDisplayName(activeConv?.other_user ?? null, "votre contact"));
 
+
+  // Lot MSG6 : la suite à donner, assemblée sur place, sans envoi à une IA.
+  const suite = user && activeConv ? nextStep({
+    loaded: messagesLoadedFor === activeConv.id,
+    partial: hasMoreMessages,
+    userId: user.id,
+    isOwner: activeConv.owner_id === user.id,
+    firstName: activeConv.other_user?.first_name,
+    sit: { id: activeConv.sit_id, status: activeConv.sit?.status, startDate: activeConv.sit?.start_date },
+    applicationStatus: activeConv.application_status ?? null,
+    messages,
+  }) : null;
 
   if (loading) {
     return (
@@ -1307,7 +1323,8 @@ const Messages = () => {
               type="button"
               onClick={scrollToBottom}
               aria-label="Défiler jusqu'aux derniers messages"
-              className="absolute bottom-24 right-4 z-20 bg-card border border-border shadow-md rounded-full w-10 h-10 flex items-center justify-center text-muted-foreground hover:bg-accent transition-all"
+              style={{ bottom: "calc(var(--composer-h, 66px) + 14px)" }}
+              className="absolute right-4 z-10 bg-card border border-border shadow-md rounded-full w-10 h-10 flex items-center justify-center text-muted-foreground hover:bg-accent transition-all"
             >
               <ChevronDown className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
@@ -1351,28 +1368,6 @@ const Messages = () => {
                   }}
                 />
               )}
-              {/* Lot ALMA2 : réponse du propriétaire à une candidature reçue, tant qu'il n'a rien écrit. */}
-              {user && activeConv.other_user?.id && shouldOfferApplicationReply({
-                loaded: messagesLoadedFor === activeConv.id,
-                isOwner: activeConv.owner_id === user.id,
-                sitId: activeConv.sit_id,
-                applicationStatus: activeConv.application_status ?? null,
-                myMessages: messages.filter((m) => m.sender_id === user.id && !m.is_system).length,
-                theirMessages: messages.filter((m) => m.sender_id !== user.id && !m.is_system).length,
-              }) && (
-                <AlmaMessageOpener
-                  key={`reply-${activeConv.id}`}
-                  mode="reply_application"
-                  audience="owner"
-                  otherFirstName={activeConv.other_user?.first_name}
-                  sitId={activeConv.sit_id}
-                  otherUserId={activeConv.other_user.id}
-                  onDraftReady={(text) => {
-                    setNewMessage(text);
-                    almaDraftRef.current = { convId: activeConv.id, text, moment: "reponse_candidature" };
-                  }}
-                />
-              )}
               {user && activeConv.owner_id === user.id && messages.length > 0 && (
                 <AlmaStagnantConversationWhisper
                   conversationId={activeConv.id}
@@ -1393,6 +1388,22 @@ const Messages = () => {
                 />
               )}
               <MessageComposer
+              top={suite && user && (
+                <NextStep
+                  key={`${activeConv.id}-${suite}`}
+                  step={suite}
+                  name={otherFirst}
+                  asked={suite === "reply" ? questionsFrom(messages.filter((m) => !m.is_system && m.sender_id !== user.id).map((m) => m.content)) : []}
+                  startDate={activeConv.sit?.start_date}
+                  endDate={activeConv.sit?.end_date}
+                  onSend={async (text, prepared) => {
+                    const sent = await sendOnce(text, false);
+                    if (sent) trackCowrite("sent", STEP_MOMENT[suite], { edited: cowriteEdited(prepared, text) });
+                    return sent;
+                  }}
+                  onCall={() => { setVideoAnswerCallId(null); setVideoSheetOpen(true); }}
+                />
+              )}
               value={newMessage}
               onChange={setNewMessage}
               onSend={handleSend}

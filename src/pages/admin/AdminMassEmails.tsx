@@ -68,7 +68,7 @@ type StatusMeta = {
 const STATUS_META: Record<string, StatusMeta> = {
   pending: { label: "En attente", variant: "outline" },
   enqueuing: { label: "Mise en file", variant: "secondary" },
-  sending: { label: "En cours", variant: "secondary", className: "bg-info-soft text-info-foreground border-transparent" },
+  sending: { label: "En cours", variant: "secondary", className: "bg-info-soft text-foreground border-transparent" },
   paused: { label: "En pause", variant: "outline", className: "bg-warning-soft text-warning-foreground border-transparent" },
   done: { label: "Terminé", variant: "default" },
   sent: { label: "Envoyé", variant: "default" },

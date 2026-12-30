@@ -16,6 +16,10 @@ export const COWRITE_MOMENTS = [
   "besoin",
   "reponse_candidature",
   "premier_message",
+  // Lot MSG6 : messages assemblés sans IA, à la place de la carte « reponse_candidature ».
+  "reponse_guidee",
+  "suite_echange",
+  "relance_candidature",
 ] as const;
 
 export type CowriteMoment = (typeof COWRITE_MOMENTS)[number];
