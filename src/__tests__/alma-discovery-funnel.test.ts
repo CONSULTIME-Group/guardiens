@@ -40,7 +40,7 @@ describe("entonnoir de découvrabilité d'Alma", () => {
   });
 
   it("la pilule d'entrée est présente avec son libellé court", () => {
-    expect(dock).toContain("Posez moi une question");
+    expect(dock).toContain("Posez-moi une question");
     expect(dock).toContain('data-testid="alma-ask-pill"');
     expect(dock).toContain(">Question<");
   });

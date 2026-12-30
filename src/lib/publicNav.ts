@@ -12,7 +12,7 @@ export const SORTIES_APART: boolean = true;
 
 export const publicNav = (apart: boolean = SORTIES_APART): readonly PublicNavEntry[] => [
   { key: "listings", shortKey: "listings_short", to: "/annonces", art: "porte", line: "Des maisons et des animaux à garder" },
-  { key: "house_sitting", to: "/house-sitting", art: "valise", line: "Quelqu'un s'installe chez vous pendant votre absence" },
+  { key: "house_sitting", to: "/house-sitting", art: "valise", line: "Votre maison et vos animaux gardés en votre absence" },
   ...(apart
     ? [
         { key: "outings", to: "/sorties", art: "marcher" as const, line: "Marcher, jouer, cuisiner près de chez vous" },

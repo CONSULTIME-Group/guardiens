@@ -18,7 +18,7 @@ import PageMeta from "@/components/PageMeta";
 import { format, isToday, isYesterday, isSameDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
-import { useSearchParams, Link, useNavigate, useParams, useLocation } from "@/lib/router-compat";
+import { useSearchParams, Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useIsBelow, useIsMobile } from "@/hooks/use-mobile";
 import HouseGuideBlock from "@/components/messages/HouseGuideBlock";
 import ConversationHeader from "@/components/messages/ConversationHeader";
@@ -51,6 +51,7 @@ import { avatarImageUrl } from "@/lib/storageImage";
 import { compressMessagePhotoFile } from "@/lib/compressImage";
 import { shouldPrefillDraft } from "@/lib/conversation";
 import { keepDraft, takeDraft } from "@/lib/messages/pendingDraft";
+import { hasInAppHistory } from "@/lib/backNavigation";
 import { isConversationVisibleInRole } from "@/lib/conversationVisibility";
 import { isConversationArchived, isUnsentFromOther, scrollThreadToEnd } from "@/lib/messagesInbox";
 
@@ -118,7 +119,6 @@ const Messages = () => {
   const effectiveRole = user?.role === "both" ? activeRole : user?.role;
   const [searchParams, setSearchParams] = useSearchParams();
   const { conversationId: routeConvId } = useParams<{ conversationId: string }>();
-  const location = useLocation();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConv, setActiveConv] = useState<Conversation | null>(null);
   // Lot LIEN1 : conversation demandée par l'URL et rattachée à un autre
@@ -141,10 +141,11 @@ const Messages = () => {
   // l'historique, on depile pour rester coherent avec le geste de retour
   // systeme ; sinon (ouverture directe par lien profond), on remplace.
   const closeConv = useCallback(() => {
-    if (location.key && location.key !== "default") navigate(-1);
+    // Lot MSG5 : la clé d'adresse est toujours remplie depuis TanStack, un lien
+    // d'email ramenait donc hors de Guardiens. Même règle que BackButton.
+    if (hasInAppHistory()) navigate(-1);
     else navigate("/messages", { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.key, navigate]);
+  }, [navigate]);
   const convListRef = useRef<HTMLDivElement | null>(null);
   const savedScrollRef = useRef<number>(0);
   const [messages, setMessages] = useState<Message[]>([]);

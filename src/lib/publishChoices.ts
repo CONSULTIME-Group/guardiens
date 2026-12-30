@@ -36,7 +36,7 @@ const CHOICES: Record<PublishKind, PublishChoice> = {
     to: "/sits/create",
     eyebrow: "Vous partez",
     title: "Une annonce de garde",
-    text: "Quelqu'un s'installe chez vous et veille sur la maison et les animaux.",
+    text: "Un gardien veille sur la maison et les animaux en votre absence.",
   },
   coup_de_main: {
     kind: "coup_de_main",
