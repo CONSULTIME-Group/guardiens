@@ -10,9 +10,9 @@ const GFMT2 = ["paris", "nantes", "chambery"];
 const JARGON = /aires? d'ébats|canisites?|caniparcs?|caniplage/i;
 
 describe("GFMT2, guides au format sourcé", () => {
-  it("les trois guides sont refondus, Marseille reste au gabarit d'origine", () => {
+  // Marseille, en attente de sa source officielle, est entrée au lot GVIL1 (30/12/2026).
+  it("les trois guides sont refondus", () => {
     for (const s of GFMT2) expect(GUIDE_OVERRIDES[s], s).toBeDefined();
-    expect(GUIDE_OVERRIDES.marseille).toBeUndefined();
   });
 
   it("titres sur le vocabulaire des recherches, longueurs tenues", () => {

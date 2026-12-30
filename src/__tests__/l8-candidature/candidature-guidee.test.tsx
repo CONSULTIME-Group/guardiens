@@ -122,6 +122,24 @@ describe("L8, retour au récit après une candidature", () => {
     expect(where).toBe("/sits/s1");
   });
 
+  it("CON1 : sans avis, Alma propose une question, ajoutée d'un toucher puis retirée de l'écran", async () => {
+    setDesktop(false);
+    const width = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { value: 390, configurable: true, writable: true });
+    document.documentElement.setAttribute("data-look", "pinceau");
+    try {
+      mountModal(true);
+      const tip = await screen.findByTestId("alma-first-application");
+      expect(tip.textContent).toContain("Pas encore d'avis ?");
+      fireEvent.click(screen.getByText("Ajouter ma question"));
+      expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toContain("À quoi ressemble une journée habituelle avec Pompon ?");
+      expect(screen.queryByTestId("alma-first-application")).toBeNull();
+    } finally {
+      document.documentElement.removeAttribute("data-look");
+      Object.defineProperty(window, "innerWidth", { value: width, configurable: true, writable: true });
+    }
+  });
+
   it("l'accueil dit la candidature envoyée en role=status, puis retire le paramètre", async () => {
     render(
       <MemoryRouter initialEntries={["/dashboard?candidature=Laurence"]}>

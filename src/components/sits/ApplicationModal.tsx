@@ -29,6 +29,8 @@ import { trackFirstAction, trackEvent } from "@/lib/analytics";
 import { readDigestAttribution, clearDigestAttribution } from "@/lib/digestAttribution";
 
 import AlmaBubble from "@/components/ai/alma/AlmaBubble";
+import AlmaTipLine from "@/components/ai/alma/AlmaTipLine";
+import { dayQuestion } from "@/lib/almaMoments";
 import { cowriteEdited, trackCowrite } from "@/lib/alma/cowrite";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
@@ -615,6 +617,9 @@ const ApplicationModal = ({
     }, 0);
   };
   const lookIdeas = applicationIdeas(startDate, endDate);
+  // Lot CON1 : conseil d'Alma à un gardien encore sans avis, une fois son brouillon proposé, pris ou écarté.
+  const question = dayQuestion(petNames);
+  const showFirstTip = !!sitterInfo && sitterInfo.reviewCount === 0 && (lookPhone || almaDismissed) && !message.includes(question);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -768,6 +773,13 @@ const ApplicationModal = ({
                   </button>
                 )}
               </div>
+            )}
+            {showFirstTip && (
+              <AlmaTipLine testId="alma-first-application" action={
+                <button type="button" onClick={() => addIdea(question)} className="flex min-h-11 items-center text-left font-semibold text-primary underline underline-offset-4">Ajouter ma question</button>
+              }>
+                Pas encore d'avis ? Des propriétaires choisissent des gardiens qui n'en ont aucun. Demandez à quoi ressemble une journée habituelle : votre question lancera la conversation.
+              </AlmaTipLine>
             )}
             <p id="application-message-help" className={lookPhone ? "sr-only" : "text-xs text-muted-foreground"} data-testid="application-message-help">
               Présentez-vous, dites d'où vous venez, comment vous arrivez et à quelle date. Une rencontre avant la garde reste possible, si vous le souhaitez tous les deux.
