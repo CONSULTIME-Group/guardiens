@@ -9040,10 +9040,64 @@ export type Database = {
           },
         ]
       }
+      perron_mail_stops: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_mail_stops_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_mail_stops_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_mail_stops_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_mail_stops_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_mail_stops_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       perron_members: {
         Row: {
           captain_ok: boolean
           joined_at: string
+          mailed_at: string | null
+          nudged_at: string | null
           pace: string | null
           perron_id: string
           seats: number
@@ -9057,6 +9111,8 @@ export type Database = {
         Insert: {
           captain_ok?: boolean
           joined_at?: string
+          mailed_at?: string | null
+          nudged_at?: string | null
           pace?: string | null
           perron_id: string
           seats?: number
@@ -9069,6 +9125,8 @@ export type Database = {
         Update: {
           captain_ok?: boolean
           joined_at?: string
+          mailed_at?: string | null
+          nudged_at?: string | null
           pace?: string | null
           perron_id?: string
           seats?: number
@@ -9341,6 +9399,7 @@ export type Database = {
           activity: string
           activity_note: string | null
           alone_since: string | null
+          asked_at: string | null
           capacity: number
           captain_id: string | null
           captain_open_at: string | null
@@ -9355,6 +9414,7 @@ export type Database = {
           latitude: number | null
           longitude: number | null
           month: string
+          no_day_at: string | null
           offered_at: string | null
           offered_id: string | null
           opened_at: string | null
@@ -9377,6 +9437,7 @@ export type Database = {
           activity: string
           activity_note?: string | null
           alone_since?: string | null
+          asked_at?: string | null
           capacity?: number
           captain_id?: string | null
           captain_open_at?: string | null
@@ -9391,6 +9452,7 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           month: string
+          no_day_at?: string | null
           offered_at?: string | null
           offered_id?: string | null
           opened_at?: string | null
@@ -9409,6 +9471,7 @@ export type Database = {
           activity?: string
           activity_note?: string | null
           alone_since?: string | null
+          asked_at?: string | null
           capacity?: number
           captain_id?: string | null
           captain_open_at?: string | null
@@ -9423,6 +9486,7 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           month?: string
+          no_day_at?: string | null
           offered_at?: string | null
           offered_id?: string | null
           opened_at?: string | null
@@ -17196,6 +17260,11 @@ export type Database = {
           id: string
         }[]
       }
+      group_news_set: { Args: { p_enabled?: boolean }; Returns: boolean }
+      group_news_set_by_token: {
+        Args: { p_enabled: boolean; p_token: string }
+        Returns: Json
+      }
       guide_distance_km: {
         Args: { lat1: number; lat2: number; lon1: number; lon2: number }
         Returns: number
@@ -17992,11 +18061,13 @@ export type Database = {
         }
         Returns: Json
       }
+      perron_hour_label: { Args: { p_at: string }; Returns: string }
       perron_idea: { Args: Record<PropertyKey, never>; Returns: Json }
       perron_in: {
         Args: { p_perron: string; p_user: string }
         Returns: boolean
       }
+      perron_join: { Args: { p_perron: string }; Returns: Json }
       perron_leave: { Args: { p_perron: string }; Returns: Json }
       perron_lived: {
         Args: {
@@ -18006,6 +18077,15 @@ export type Database = {
           >
         }
         Returns: boolean
+      }
+      perron_mail: {
+        Args: {
+          p_extra?: Json
+          p_kind: string
+          p_perron: string
+          p_user: string
+        }
+        Returns: number
       }
       perron_month_label: { Args: { p_month: string }; Returns: string }
       perron_notify: {
@@ -18019,9 +18099,24 @@ export type Database = {
         }
         Returns: number
       }
+      perron_of_outing: { Args: { p_outing: string }; Returns: string }
       perron_open: {
         Args: { p_now: string; p_perron: string }
         Returns: undefined
+      }
+      perron_other_day: {
+        Args: {
+          p_activity: string
+          p_category: string
+          p_destination?: string
+          p_month: string
+          p_note?: string
+        }
+        Returns: Json
+      }
+      perron_other_days: {
+        Args: { p_perron: string; p_user: string }
+        Returns: Json
       }
       perron_pages: {
         Args: Record<PropertyKey, never>
@@ -18037,6 +18132,16 @@ export type Database = {
       perron_postpone: { Args: { p_perron: string }; Returns: Json }
       perron_relay: {
         Args: { p_perron: string; p_user: string }
+        Returns: Json
+      }
+      perron_reply: {
+        Args: {
+          p_choice?: string
+          p_days: string[]
+          p_me_ok?: boolean
+          p_perron: string
+          p_vote?: boolean
+        }
         Returns: Json
       }
       perron_request: {
@@ -18069,6 +18174,10 @@ export type Database = {
       }
       perron_seats: { Args: { p_perron: string }; Returns: number }
       perron_seen: { Args: { p_slug: string }; Returns: undefined }
+      perron_settle: {
+        Args: { p_now: string; p_perron: string }
+        Returns: string
+      }
       perron_shown: {
         Args: {
           p: Omit<
@@ -18111,6 +18220,17 @@ export type Database = {
       perron_vote_captain: {
         Args: { p_choice?: string; p_me_ok?: boolean; p_perron: string }
         Returns: Json
+      }
+      perron_weekly_plan: {
+        Args: { p_max?: number }
+        Returns: {
+          city: string
+          email: string
+          first_name: string
+          fresh: number
+          groups: Json
+          user_id: string
+        }[]
       }
       perrons_open_to: { Args: { p_user: string }; Returns: boolean }
       perrons_page: {

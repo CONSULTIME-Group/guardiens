@@ -7,6 +7,8 @@ import { AlmaSignature, AlmaIntro } from './_alma-signature.tsx'
 import { AlmaSignoff } from './_alma-signoff.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
+import { NearbyWeek } from './_nearby-week.tsx'
+import { weekSummary, type WeekGroup } from '../group-email-copy.ts'
 
 const SITE_URL = 'https://guardiens.fr'
 const utm = (section: string) => `utm_source=email&utm_campaign=mutual_aid_weekly_digest&utm_medium=weekly&utm_content=${section}`
@@ -42,6 +44,8 @@ interface Props {
   missions?: MissionItem[]
   questions?: QuestionItem[]
   topMembers?: TopMemberItem[]
+  /** Lot PER4 : groupes de sortie proches. Avec eux, l'email prend sa mise en page « Près de chez vous cette semaine ». */
+  groups?: WeekGroup[]
 }
 
 const zoneOf = (city?: string | null) => (city ? `${city}` : 'chez vous')
@@ -51,10 +55,25 @@ const headline = (newCount: number, city?: string | null) =>
     ? `${newCount} nouveau${newCount > 1 ? 'x' : ''} coup${newCount > 1 ? 's' : ''} de main autour de ${zoneOf(city)}`
     : `L'entraide ouverte autour de ${zoneOf(city)}`
 
-const Email = ({ firstName, city, radiusKm, newCount = 0, missions = [], questions = [], topMembers = [] }: Props) => {
+const Email = ({ firstName, city, radiusKm, newCount = 0, missions = [], questions = [], topMembers = [], groups = [] }: Props) => {
   const publishUrl = `${SITE_URL}/petites-missions/creer?${utm('cta_publish')}`
   const askUrl = `${SITE_URL}/questions/nouvelle?${utm('cta_ask')}`
   const title = headline(newCount, city)
+  if (groups.length > 0) {
+    return (
+      <Html lang="fr" dir="ltr">
+        <BrandedHead />
+        <Preview>{weekSummary(Math.min(groups.length, 3), Math.min(missions.length, 2))}</Preview>
+        <Body style={{ ...main, backgroundColor: '#FAF8F5' }}>
+          <Container style={container}>
+            <BrandHeader />
+            <NearbyWeek groups={groups} missions={missions} utm={utm} />
+            <LegalFooter purpose="l'envoi du résumé hebdomadaire de l'entraide" basis="6.1.b" />
+          </Container>
+        </Body>
+      </Html>
+    )
+  }
   return (
     <Html lang="fr" dir="ltr">
       <BrandedHead />
@@ -155,6 +174,7 @@ const Email = ({ firstName, city, radiusKm, newCount = 0, missions = [], questio
 export const template = {
   component: Email,
   subject: (data: Record<string, any>) => {
+    if (Array.isArray(data?.groups) && data.groups.length > 0) return 'Près de chez vous cette semaine'
     const city = data?.city
     const n = Number(data?.newCount ?? 0)
     if (n > 0) {

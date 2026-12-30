@@ -16,6 +16,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.0'
 import { requireCronCaller } from '../_shared/require-cron-caller.ts'
 import { startCronRun } from '../_shared/cron-run-log.ts'
 import { DigestErrorCollector, errorStatusKey } from '../_shared/digest-batching.ts'
+import { newsOf, withGroups, type GroupPlanRow } from '../_shared/weekly-groups.ts'
 import { OUTBOUND_SEND_SPACING_MS, sendWithinRateLimit } from '../_shared/outbound-rate-limit.ts'
 
 const corsHeaders = {
@@ -36,6 +37,9 @@ interface PlanRow {
   radius_km: number | null
   nb_nouvelles: number | null
   missions: unknown
+  /** Lot PER4 : groupes de sortie proches, au plus trois ; absents tant que le drapeau « perrons » est éteint. */
+  groups?: unknown
+  nb_groupes?: number | null
 }
 
 Deno.serve(async (req) => {
@@ -63,14 +67,18 @@ Deno.serve(async (req) => {
     if (planErr) throw planErr
 
     let planRows = (planData ?? []) as unknown as PlanRow[]
+    // Lot PER4 : les groupes de sortie entrent dans cet email, sans envoi de plus. Une lecture en échec laisse partir l'entraide.
+    const { data: groupData, error: groupErr } = await admin.rpc('perron_weekly_plan', { p_max: 3 })
+    if (groupErr) console.warn('[send-mutual-aid-weekly-digest] groupes illisibles', groupErr.message)
+    planRows = withGroups(planRows, (groupErr ? [] : groupData ?? []) as GroupPlanRow[])
     if (body.recipient_id) {
       planRows = planRows.filter((r) => r.user_id === body.recipient_id)
     }
     planRows = planRows.filter((r) => !!r.email)
     // Lot PUB4 : l'email part seulement avec un coup de main nouveau à proximité
     // (177 envois les 15 et 22/12 sans aucune nouveauté).
-    const withoutNews = body.manual ? 0 : planRows.filter((r) => Number(r.nb_nouvelles ?? 0) < 1).length
-    if (!body.manual) planRows = planRows.filter((r) => Number(r.nb_nouvelles ?? 0) > 0)
+    const withoutNews = body.manual ? 0 : planRows.filter((r) => newsOf(r) < 1).length
+    if (!body.manual) planRows = planRows.filter((r) => newsOf(r) > 0)
 
     const pass = body.pass === 'catch_up' ? 'catch_up' : 'main'
     const planned = planRows.length
@@ -167,6 +175,7 @@ Deno.serve(async (req) => {
             missions: Array.isArray(row.missions) ? row.missions : [],
             questions,
             topMembers,
+            groups: Array.isArray(row.groups) ? row.groups : [],
           },
           logMetadata: { digest: 'mutual_aid_weekly' },
         })

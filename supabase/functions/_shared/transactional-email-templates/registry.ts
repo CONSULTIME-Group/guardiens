@@ -76,6 +76,8 @@ import { template as adminTeamAlert } from './admin-team-alert.tsx'
 import { template as memberCheckUpdate } from './member-check-update.tsx'
 import { template as outingUpdate } from './outing-update.tsx'
 import { template as outingAlert } from './outing-alert.tsx'
+import { template as groupUpdate } from './group-update.tsx'
+import { template as groupNews } from './group-news.tsx'
 import { template as associationCall } from './association-call.tsx'
 import { template as contentQualityDigest } from './content-quality-digest.tsx'
 import { template as missionFeedbackReceived } from './mission-feedback-received.tsx'
@@ -213,6 +215,8 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'member-check-update': memberCheckUpdate,
   // Lot SORT4 : alerte « nouvelle sortie ».
   'outing-alert': outingAlert,
+  'group-update': groupUpdate,
+  'group-news': groupNews,
   'association-call': associationCall,
   'content-quality-digest': contentQualityDigest,
   'mission-feedback-received': missionFeedbackReceived,

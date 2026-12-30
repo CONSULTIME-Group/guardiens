@@ -31,6 +31,8 @@ const UNSUBSCRIBE_LINK_TEMPLATES: ReadonlySet<string> = new Set(['owner-no-sit-j
 const OUTING_ALERT_TEMPLATE = 'outing-alert'
 // Lot ASSO-5c : appel d'une association, avec son propre arrêt (association_calls_stop_by_token).
 const ASSOCIATION_CALL_TEMPLATE = 'association-call'
+// Lot PER4 : rappels et messages d'un groupe, avec leur propre arrêt (group_news_set_by_token).
+const GROUP_NEWS_TEMPLATE = 'group-news'
 
 // Trace d'un refus d'autorisation : sans elle, un 403 ou un 503 disparaissait
 // sans laisser d'occurrence agrégeable. Aucune adresse email n'est écrite,
@@ -89,7 +91,7 @@ const SENDER_DOMAIN = "notify.guardiens.fr"
 const FROM_DOMAIN = "guardiens.fr"
 
 // Lot EML1 (14/11/2026) : gabarits envoyés sans le suivi du prestataire.
-const PROVIDER_TRACKING_OFF: ReadonlySet<string> = new Set(['outing-update'])
+const PROVIDER_TRACKING_OFF: ReadonlySet<string> = new Set(['outing-update', 'group-update'])
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -967,7 +969,7 @@ Deno.serve(async (req) => {
     const isMutualAid = (r: CatRow) => MUTUAL_AID_ALERT_TEMPLATES.has(r.template_name ?? '')
     const mutualAidWeek = nonTxRows.filter(isMutualAid).map((r) => r.created_at)
     const alertWeek = nonTxRows
-      .filter((r) => r.metadata?.category === 'alert' && !isNearby(r) && !isMutualAid(r) && r.template_name !== OUTING_ALERT_TEMPLATE)
+      .filter((r) => r.metadata?.category === 'alert' && !isNearby(r) && !isMutualAid(r) && r.template_name !== OUTING_ALERT_TEMPLATE && r.template_name !== GROUP_NEWS_TEMPLATE)
       .map((r) => r.created_at)
     // CORRECTIF 07/08/2026 : la categorie 'digest' a ses propres compteurs.
     const digestWeek = nonTxRows
@@ -1479,7 +1481,7 @@ Deno.serve(async (req) => {
   // (owner-no-sit-j21 seul), même jeton que le pied de page, toujours posé ici
   // et jamais repris de l'appelant. Les autres gabarits reçoivent leurs
   // données inchangées.
-  if (UNSUBSCRIBE_LINK_TEMPLATES.has(templateName) || templateName === OUTING_ALERT_TEMPLATE || templateName === ASSOCIATION_CALL_TEMPLATE) {
+  if (UNSUBSCRIBE_LINK_TEMPLATES.has(templateName) || templateName === OUTING_ALERT_TEMPLATE || templateName === ASSOCIATION_CALL_TEMPLATE || templateName === GROUP_NEWS_TEMPLATE) {
     templateData = { ...templateData, unsubscribeAllUrl: `${SITE_URL}/unsubscribe?token=${unsubscribeToken}` }
   }
   templateData = normalizeEmailFirstNames(templateData)
@@ -1634,7 +1636,7 @@ Deno.serve(async (req) => {
   // Lot ALR6 (14/11/2026) : le clic de la messagerie coupe la famille de
   // l'email reçu (conseils, récapitulatifs ou alertes), jamais la messagerie
   // ni les emails de service.
-  const oneClickScope = templateName === ASSOCIATION_CALL_TEMPLATE ? '&scope=association' : templateName === OUTING_ALERT_TEMPLATE ? '&scope=outing' : `&category=${encodeURIComponent(String(category))}`
+  const oneClickScope = templateName === GROUP_NEWS_TEMPLATE ? '&scope=group' : templateName === ASSOCIATION_CALL_TEMPLATE ? '&scope=association' : templateName === OUTING_ALERT_TEMPLATE ? '&scope=outing' : `&category=${encodeURIComponent(String(category))}`
   const headers: Record<string, string> = {}
   if (category !== 'transactional') {
     const oneClickUrl = `https://${SENDER_DOMAIN.replace(/^notify\./, '')}`
