@@ -230,6 +230,42 @@ export async function compressImageFile(
   return new File([blob], newName, { type: mimeType });
 }
 
+/** Côté le plus long de l'image de travail du cadrage : assez pour zoomer, assez léger pour un téléphone. */
+const CROP_SOURCE_MAX = 2400;
+
+/**
+ * Lot PHOTO7 : lit la photo choisie (HEIC compris, orientation du téléphone appliquée) et rend une image
+ * de travail affichable partout, sans la baisse de qualité de `compressImageFile`.
+ */
+export async function prepareCropSource(file: File): Promise<HTMLCanvasElement> {
+  await assertReadable(file);
+  const img = await loadImage(await convertHeicIfNeeded(file));
+  const scale = Math.min(1, CROP_SOURCE_MAX / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+/** Lot PHOTO7 : découpe le cadre choisi. La compression d'avatar habituelle passe ensuite. */
+export async function cropToFile(
+  source: HTMLCanvasElement,
+  rect: { x: number; y: number; width: number; height: number },
+): Promise<File> {
+  const height = Math.min(AVATAR_MAX_DIMENSION, Math.round(rect.height));
+  const canvas = document.createElement("canvas");
+  canvas.height = height;
+  canvas.width = Math.round((height * rect.width) / rect.height);
+  canvas.getContext("2d")!.drawImage(source, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
+  return new File([await canvasToBlob(canvas, "image/jpeg", 0.92)], "photo.jpg", { type: "image/jpeg" });
+}
+
+/** Image de travail en adresse locale, à libérer après usage. */
+export async function canvasToObjectUrl(canvas: HTMLCanvasElement): Promise<string> {
+  return URL.createObjectURL(await canvasToBlob(canvas, "image/jpeg", 0.88));
+}
+
 /**
  * Plafond d'ingestion des avatars. Le plus grand consommateur est la
  * lightbox de la fiche publique (~1000 px affichés) ; toutes les vignettes

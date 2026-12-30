@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, activeRole: "sitter", refreshProfile: async () => {} }) }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("@/components/ai/alma/AlmaAvatar", () => ({ default: () => null }));
 
@@ -38,7 +39,7 @@ describe("LIS6 · profil en sommaire", () => {
     const onOpen = vi.fn();
     render(
       <MemoryRouter>
-        <OwnerProfileSummary firstName="Jérémie" city="Lyon" score={90} sections={sections} petNames={["Rex", "Resa"]} galleryCount={4} publicUrl="/gardiens/u1" onOpen={onOpen} />
+        <OwnerProfileSummary firstName="Jérémie" city="Lyon" score={90} sections={sections} petNames={["Rex", "Resa"]} galleryCount={4} publicUrl="/gardiens/u1" onSavePhoto={async () => null} onOpen={onOpen} />
       </MemoryRouter>,
     );
     expect(screen.getByText("Lyon · 1 rubrique à compléter")).toBeTruthy();
@@ -50,7 +51,7 @@ describe("LIS6 · profil en sommaire", () => {
   it("recette : prénom mis en forme, une rubrique sans manque compte comme faite", () => {
     render(
       <MemoryRouter>
-        <OwnerProfileSummary firstName="jeremie" city="Lyon" score={100} sections={[{ id: "skills", complete: false, missingLabels: [] }]} petNames={[]} galleryCount={0} publicUrl="/gardiens/u1" onOpen={() => {}} />
+        <OwnerProfileSummary firstName="jeremie" city="Lyon" score={100} sections={[{ id: "skills", complete: false, missingLabels: [] }]} petNames={[]} galleryCount={0} publicUrl="/gardiens/u1" onSavePhoto={async () => null} onOpen={() => {}} />
       </MemoryRouter>,
     );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Jeremie");

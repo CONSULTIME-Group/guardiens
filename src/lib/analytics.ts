@@ -611,6 +611,8 @@ export type EventType =
   | "sitter_gallery_upload_failed"               // Galerie gardien (SitterGallery)
   | "avatar_upload_failed"                       // Photo de profil : échec par étape (lot PHOTO5)
   | "avatar_file_selected"                       // Photo de profil : fichier reçu du sélecteur (lot PHOTO5)
+  | "avatar_crop_opened"                         // Photo de profil : cadrage ouvert (lot PHOTO7, new ou recrop)
+  | "avatar_saved"                               // Photo de profil : enregistrée (lot PHOTO7, surface)
   | "avatar_picker_opened"                       // Photo de profil : sélecteur ouvert (lot PHOTO5)
   | "experience_photo_upload_failed"             // Animaux gardés par le passé (StepExperience)
   | "pet_photo_upload_failed"                    // Photo animal (PetForm, OwnerStepAnimals)

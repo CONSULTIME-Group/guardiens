@@ -65,6 +65,7 @@ import {
   SITTER_ANIMAL_TYPES_OPTIONS,
 } from "@/lib/profileMatchingOptions";
 import { avatarImageUrl } from "@/lib/storageImage";
+import { useMemberPhoto } from "@/components/photo/useMemberPhoto";
 import { EFFECTIVE_DEFAULT_RADIUS_KM } from "@/lib/searchRadius";
 import { MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
 
@@ -254,9 +255,7 @@ const CompleteProfileToApplyModal = ({
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [form, setForm] = useState<ProfileState | null>(null);
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
   const [validatedLabels, setValidatedLabels] = useState<string[]>([]);
-  const fileRef = useRef<HTMLInputElement>(null);
   const completedRef = useRef<Set<FieldKey>>(new Set());
   const thresholdSentRef = useRef(false);
   const unreachableSentRef = useRef(false);
@@ -484,19 +483,11 @@ const CompleteProfileToApplyModal = ({
     setForm((prev) => (prev ? { ...prev, ...partial } : prev));
   }, []);
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const url = await uploadAvatar(file);
-      if (url) patch({ avatar_url: url });
-    } finally {
-      input.value = "";
-      setUploading(false);
-    }
-  };
+  // Lot PHOTO7 : la photo se cadre avant l'envoi, comme partout.
+  const photo = useMemberPhoto("apply_gate", {
+    save: (file) => uploadAvatar(file, "apply_gate"),
+    onSaved: (url) => patch({ avatar_url: url }),
+  });
 
   /* ------------------------------------------------------------------ */
   /* Sauvegarde : chemin canonique, puis relecture du score serveur.     */
@@ -712,7 +703,8 @@ const CompleteProfileToApplyModal = ({
                     <div className="flex items-center gap-4">
                       <button
                         type="button"
-                        onClick={() => fileRef.current?.click()}
+                        onClick={photo.pick}
+                        aria-label={form.avatar_url ? "Changer ma photo" : "Ajouter ma photo"}
                         className="w-20 h-20 shrink-0 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden hover:border-primary transition-colors"
                       >
                         {form.avatar_url ? (
@@ -725,19 +717,10 @@ const CompleteProfileToApplyModal = ({
                           <Camera className="w-6 h-6 text-muted-foreground" aria-hidden="true" />
                         )}
                       </button>
-                      <input
-                        ref={fileRef}
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handleAvatarChange}
-                      />
                       <span className="text-sm text-muted-foreground">
-                        {uploading
-                          ? "Envoi en cours..."
-                          : form.avatar_url
-                            ? "Photo enregistrée, vous pouvez la remplacer."
-                            : "Ajouter une photo de profil."}
+                        {form.avatar_url
+                          ? "Photo enregistrée, vous pouvez la remplacer."
+                          : "Ajouter une photo de profil."}
                       </span>
                     </div>
                   )}
@@ -877,6 +860,7 @@ const CompleteProfileToApplyModal = ({
             </>
           )}
         </div>
+        {photo.node}
       </DialogContent>
     </Dialog>
   );

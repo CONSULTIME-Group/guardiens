@@ -5,10 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { logger } from "@/lib/logger";
-import { validateAvatarFile } from "@/lib/validateAvatarFile";
-import { compressAvatarFile } from "@/lib/compressImage";
+import { uploadMemberPhoto, type MemberPhotoSurface } from "@/lib/memberPhotoUpload";
 import { trackEvent } from "@/lib/analytics";
-import { uploadFailureMetadata, photoFailureMessage, type UploadFailureStage } from "@/lib/uploadFailure";
 import { normalizeTravelZones } from "@/lib/travelZones";
 
 export interface SitterProfileData {
@@ -447,68 +445,19 @@ export function useSitterProfile() {
     if (deleted) setPastAnimals(prev => prev.filter(a => a.id !== id));
   }, []);
 
-  const uploadAvatar = useCallback(async (file: File): Promise<string | null> => {
+  // Lot PHOTO7 : chemin commun à toutes les surfaces (contrôle, compression, envoi, écriture, traces).
+  const uploadAvatar = useCallback(async (file: File, surface: MemberPhotoSurface = "sitter_profile"): Promise<string | null> => {
     if (!user) return null;
-    // Lot PHOTO5 : chaque échec de la photo de profil laisse une trace (avant ce lot, refus et échecs d'envoi étaient muets).
-    const traceFailure = (stage: UploadFailureStage, error: unknown) => {
-      void trackEvent("avatar_upload_failed", {
-        metadata: { ...uploadFailureMetadata(file, stage, error), surface: "sitter_profile" },
-      });
-    };
-    void trackEvent("avatar_file_selected", {
-      metadata: { ext: file.name.split(".").pop()?.toLowerCase() || "unknown", size_kb: Math.round(file.size / 1024), surface: "sitter_profile" },
-    });
-
-    // 1) Validation client (type + poids) alignée sur le bucket `avatars`.
-    const check = validateAvatarFile(file);
-    if (check.ok === false) {
-      traceFailure("validate", check.reason);
-      toast({ variant: "destructive", title: "Photo refusée", description: check.reason });
+    const result = await uploadMemberPhoto(user.id, file, surface);
+    if (result.ok === false) {
+      toast({ variant: "destructive", title: result.title, description: result.message });
       return null;
     }
-
-    // 2) Compression avatar (webp/jpg, max 1024 px, ~300 ko). Convertit HEIC en JPG.
-    let toUpload: File;
-    try {
-      toUpload = await compressAvatarFile(file);
-    } catch (err) {
-      logger.error("Sitter avatar compression failed", { error: String(err) });
-      traceFailure("compress", err);
-      toast({ variant: "destructive", title: "Photo de profil", description: photoFailureMessage(err, "Impossible de traiter cette image.") });
-      return null;
-    }
-
-    const ext = toUpload.name.split(".").pop() || "jpg";
-    const path = `${user.id}/avatar-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage
-      .from("avatars")
-      .upload(path, toUpload, { upsert: false, contentType: toUpload.type });
-    if (error) {
-      traceFailure("upload", error);
-      toast({ variant: "destructive", title: "Erreur", description: "Impossible de télécharger la photo." });
-      return null;
-    }
-    const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
-    const publicUrl = urlData.publicUrl;
-    const nextData = { ...data, avatar_url: publicUrl };
-    const { error: updateError } = await supabase
-      .from("profiles")
-      .update({ avatar_url: publicUrl })
-      .eq("id", user.id);
-
-    if (updateError) {
-      logger.error("Failed to persist sitter avatar", { error: String(updateError) });
-      traceFailure("persist", updateError);
-      toast({ variant: "destructive", title: "Erreur", description: "Photo envoyée mais non sauvegardée." });
-      return null;
-    }
-
-    setData(nextData);
-    await supabase.rpc("calculate_profile_completion", { p_user_id: user.id });
+    setData((prev) => ({ ...prev, avatar_url: result.url }));
     await refreshCompletion();
     await refreshProfile();
-    return publicUrl;
-  }, [user, toast, data, refreshCompletion, refreshProfile]);
+    return result.url;
+  }, [user, toast, refreshCompletion, refreshProfile]);
 
   return {
     data, pastAnimals, loading, saving, sitterProfileId, lastSyncedAt,
