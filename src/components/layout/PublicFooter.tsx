@@ -43,6 +43,7 @@ const AID_LINKS: FooterLink[] = [
   { to: "/projets", label: "Chantiers participatifs" },
   { to: "/questions", label: "Questions du coin" },
   { to: "/associations", label: "Associations à soutenir" },
+  { to: "/conseils", label: "Les conseils d'Alma" },
 ];
 const ABOUT_LINKS: FooterLink[] = [
   { to: "/a-propos", label: "À propos" },

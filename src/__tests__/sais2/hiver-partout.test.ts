@@ -197,7 +197,7 @@ describe("images de saison", () => {
   });
   it("l'accueil : quatre vignettes de saison, arrivée sous la neige", () => {
     const activities = read("src/components/landing/HomeActivities.tsx");
-    expect(activities).toContain("seasonalArt(SEASON_VIGNETTE[activity.key], activity.image, dressing)");
+    expect(activities).toContain("seasonalArt(vignette, activity.image, dressing)");
     expect(read("src/components/landing/FinalCtaSection.tsx")).toContain('data-testid="final-season-art"');
   });
 });
