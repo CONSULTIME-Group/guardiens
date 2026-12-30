@@ -18,8 +18,9 @@
  *  7. Rédaction : introduction par l'IA à partir des seuls noms vérifiés,
  *     contrôlée (aucun lieu inventé, aucun tiret long), sinon texte factuel.
  *     Les guides refondus à la main gardent leur texte.
- *  8. Publication et signal SEO : places_sourced_at, publication d'un nouveau
- *     guide, file SEO (prérendu, sitemap) par les déclencheurs existants. Le
+ *  8. Fin du passage : places_sourced_at. Un nouveau guide reste hors ligne
+ *     jusqu'à sa relecture quotidienne (lot GVIL5), qui le publie ; la file SEO
+ *     (prérendu, sitemap) suit par les déclencheurs existants. Le
  *     maillage (guides voisins par distance) se calcule à l'affichage depuis
  *     les coordonnées vérifiées à l'étape 1.
  *
@@ -587,7 +588,7 @@ async function finalize(
     report.google = google;
   }
 
-  // 8. Publication
+  // 8. Fin du passage
   const passes = Number(guide.places_source_passes ?? 0) + 1;
   const incomplete = hadFailures || built.incomplete;
   const sourcedNow = !incomplete || passes >= MAX_PARTIAL_PASSES;
@@ -602,10 +603,9 @@ async function finalize(
     patch.intro = text.intro;
     patch.ideal_for = text.ideal_for;
   }
-  if (sourcedNow && guide.publish_when_sourced && total > 0) {
-    patch.published = true;
-    patch.publish_when_sourced = false;
-  }
+  // Lot GVIL5 : un guide neuf attend sa relecture quotidienne. Il reste hors
+  // ligne avec publish_when_sourced = true et places_sourced_at rempli ; la
+  // relecture le met en ligne (published = true, publish_when_sourced = false).
   const final = { ...report, etape: "termine", total_sources: total, passages: passes, result: String(patch.places_source_result) };
   patch.places_source_report = final;
   await supabase.from("city_guides").update(patch).eq("id", guide.id);
