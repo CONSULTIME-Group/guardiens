@@ -87,13 +87,13 @@ describe("avatar image optimization", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("les trois chemins d'upload d'avatar plafonnent via compressAvatarFile", () => {
+  it("les chemins d'upload d'avatar plafonnent via compressAvatarFile", () => {
     const compress = fs.readFileSync("src/lib/compressImage.ts", "utf8");
     expect(compress).toMatch(/export async function compressAvatarFile/);
     expect(compress).toMatch(/AVATAR_MAX_DIMENSION = 1024/);
     for (const file of [
-      "src/hooks/useSitterProfile.ts",
-      "src/hooks/useOwnerProfile.ts",
+      // Lot PHOTO7 : profil gardien, profil propriétaire, barre et candidature passent par ce fichier.
+      "src/lib/memberPhotoUpload.ts",
       "src/components/onboarding/OnboardingModal.tsx",
     ]) {
       const source = fs.readFileSync(file, "utf8");
