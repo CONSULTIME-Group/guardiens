@@ -438,11 +438,14 @@ const ConversationHeader = ({
     onActionDone();
   };
 
+  // Lot MSG4 : au téléphone, choisir ou décliner passe sous le prénom, qui restait caché.
+  const twoRows = isOwner && (isPendingApp || !!undoDeadline);
+
   return (
     <div className="border-b border-border bg-card">
       {/* Line 1, Avatar + Name + Badge + Actions */}
-      <div className="flex items-start justify-between gap-3 p-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className={`flex items-start justify-between gap-3 p-4 ${twoRows ? "max-md:flex-wrap" : ""}`}>
+        <div className={`flex items-center gap-3 min-w-0 ${twoRows ? "max-md:w-full" : ""}`}>
           {isMobile && (
             <button type="button" onClick={onBack} className="p-1 hover:bg-accent rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Retour à la liste des conversations">
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
@@ -510,16 +513,16 @@ const ConversationHeader = ({
         </div>
 
         {/* Right side */}
-        <div className="flex items-center gap-1 md:gap-2 shrink-0">
+        <div className={`flex items-center gap-1 md:gap-2 shrink-0 ${twoRows ? "max-md:w-full max-md:justify-end" : ""}`}>
           {annonceLinkHref && (
-            <Button asChild size="sm" variant="outline" className="hidden md:inline-flex gap-1.5 border-primary text-primary hover:bg-primary/5">
+            <Button asChild size="sm" variant="outline" className="hidden min-[1400px]:inline-flex gap-1.5 border-primary text-primary hover:bg-primary/5">
               <Link to={annonceLinkHref}>
                 Voir l'annonce <ExternalLink className="h-3.5 w-3.5" />
               </Link>
             </Button>
           )}
           {annonceLinkHref && (
-            <Button asChild size="icon" variant="outline" className="md:hidden h-9 w-9 border-primary text-primary hover:bg-primary/5" data-testid="conv1-annonce-phone">
+            <Button asChild size="icon" variant="outline" className="min-[1400px]:hidden h-9 w-9 border-primary text-primary hover:bg-primary/5" data-testid="conv1-annonce-phone">
               <Link to={annonceLinkHref} aria-label="Voir l'annonce" title="Voir l'annonce">
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -548,20 +551,20 @@ const ConversationHeader = ({
             </Button>
           )}
           {/* Desktop : actions inline */}
-          <button type="button" onClick={() => setReportOpen(true)} className="hidden md:inline-flex p-2 rounded-lg hover:bg-accent text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Signaler ${sitterName}`}>
+          <button type="button" onClick={() => setReportOpen(true)} className="hidden min-[1400px]:inline-flex p-2 rounded-lg hover:bg-accent text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Signaler ${sitterName}`}>
             <Flag className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button type="button" onClick={() => setBlockOpen(true)} className="hidden md:inline-flex p-2 rounded-lg hover:bg-accent text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Bloquer ${sitterName}`}>
+          <button type="button" onClick={() => setBlockOpen(true)} className="hidden min-[1400px]:inline-flex p-2 rounded-lg hover:bg-accent text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Bloquer ${sitterName}`}>
             <Ban className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button type="button" onClick={onArchive} className="hidden md:inline-flex p-2 rounded-lg hover:bg-accent text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Archiver cette conversation">
+          <button type="button" onClick={onArchive} className="hidden min-[1400px]:inline-flex p-2 rounded-lg hover:bg-accent text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Archiver cette conversation">
             <Archive className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          {/* Mobile : menu condensé ⋯ */}
+          {/* Sous 1 400 px (lot MSG4) : menu condensé ⋯ */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="md:hidden p-3 rounded-lg hover:bg-accent text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Plus d'actions">
+              <button type="button" className="min-[1400px]:hidden p-3 rounded-lg hover:bg-accent text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Plus d'actions">
                 <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>

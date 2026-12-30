@@ -238,6 +238,16 @@ export function VoiceStatusLine({
 }
 
 
+/** Tant qu'Alma est là, le dernier message du fil garde sa place sous elle. */
+const ThreadGap = () => {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--alma-thread-gap", "4.5rem");
+    return () => { root.style.removeProperty("--alma-thread-gap"); };
+  }, []);
+  return null;
+};
+
 export function AlmaDock() {
   // Défense en profondeur : ne rien monter pour un visiteur anonyme, même
   // si le composant est appelé hors AppLayout par régression.
@@ -943,7 +953,9 @@ function AlmaDockInner() {
   // L5 : sur les grilles de résultats, la bulle repliée se réduit (avatar,
   // nom et mention IA, menu) pour ne plus recouvrir les cartes ; la
   // conversation reste à un clic sur l'avatar.
-  const compactDock = !expanded && /^\/(recherche-gardiens|search|annonces(\/international)?)\/?$/.test(location.pathname);
+  // Lot MSG4 : dans une conversation, le portrait seul, posé au-dessus du champ.
+  const inThread = /^\/messages\/[\w-]+\/?$/.test(location.pathname);
+  const compactDock = !expanded && (inThread || /^\/(recherche-gardiens|search|annonces(\/international)?)\/?$/.test(location.pathname));
 
 
 
@@ -951,14 +963,17 @@ function AlmaDockInner() {
 
   return (
     <div
+      data-alma-dock={expanded ? "ouvert" : "replie"}
       className={cn(
         "fixed z-40 pointer-events-none flex flex-col items-end",
         "left-3 right-3 md:left-auto md:right-6",
         // Mobile : au-dessus de la BottomNav (h-16 + safe-area) avec marge.
         // Desktop : simple marge basse (pas de BottomNav).
-        "bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem+var(--cookie-banner-h,0px))] md:bottom-[calc(1.5rem+var(--cookie-banner-h,0px))]",
+        // Conversation : au-dessus de la barre d'écriture, qui grandit avec le texte.
+        "bottom-[calc(env(safe-area-inset-bottom,0px)+max(5.5rem,var(--composer-h,0px)+0.75rem)+var(--cookie-banner-h,0px))] md:bottom-[calc(max(1.5rem,var(--composer-h,0px)+0.75rem)+var(--cookie-banner-h,0px))]",
       )}
     >
+      {inThread && <ThreadGap />}
       {expanded && (
         <AlmaConversation
           open={expanded}
