@@ -317,7 +317,10 @@ function Words({ texts }: { texts: string[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div className={`mt-3.5 max-w-[700px] space-y-3.5 font-heading text-[19px] font-medium leading-[1.62] lg:text-[21px] ${long && !open ? "max-h-[340px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent)]" : ""}`}>{texts.map((t, i) => <p key={i} className="whitespace-pre-line break-words">{t}</p>)}</div>
+      <div className={`relative mt-3.5 max-w-[700px] space-y-3.5 font-heading text-[19px] font-medium leading-[1.62] lg:text-[21px] ${long && !open ? "max-h-[340px] overflow-hidden" : ""}`}>
+        {texts.map((t, i) => <p key={i} className="whitespace-pre-line break-words">{t}</p>)}
+        {long && !open && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent" />}
+      </div>
       {long && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-1 inline-flex min-h-11 items-center text-primary underline underline-offset-4">{open ? "Réduire" : "Lire la suite"}</button>}
     </>
   );
@@ -353,7 +356,7 @@ export default function FicheMembre(p: FicheMembreProps) {
     ? <div className="mt-11 px-5 lg:mt-[60px] lg:px-0"><NearbySitters areaLabel={p.nearbyLabel} sitters={p.nearby} moreLink={p.nearbyMore} /></div>
     : null;
   const art = (cls: string) => (
-    <picture className={cls}><source media="(max-width: 639px)" srcSet={p.heroMobile} /><img src={p.heroDesktop} alt="" width={1536} height={544} decoding="async" className="block h-auto w-full object-contain mix-blend-multiply dark:mix-blend-normal" /></picture>
+    <picture className={cls}><source media="(max-width: 639px)" srcSet={p.heroMobile} /><img src={p.heroDesktop} alt="" width={1536} height={544} decoding="async" className="profile-hero-art block h-auto w-full object-contain" /></picture>
   );
   return (
     <article className="bg-background pb-11 text-[17px] leading-normal text-foreground font-body lg:mx-auto lg:grid lg:max-w-[1200px] lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-[60px] lg:px-6 lg:pt-[30px]" data-fiche-membre>
