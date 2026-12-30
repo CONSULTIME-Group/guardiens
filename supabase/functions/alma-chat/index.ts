@@ -44,7 +44,7 @@ import { formatInventory, inventoryItemOfSit, loadAlmaInventory } from "../_shar
 import { almaResponseAction, almaResponseChips, applyDraftToAction, ASKED_GESTURES, computeNextAction, DECLINE_INVITE_INTENT, formatActionDirective, isAnimalEmergency, isInvitationAnswer } from "../_shared/alma-next-action.ts";
 import { isChildCareRequest } from "../_shared/mission-child-care.ts";
 import { ALMA_VERSION } from "../_shared/alma-version.ts";
-import { asksAboutPrice, CONTACT_ACTION, DELICATE_DIRECTIVE, isDelicateMoment, isIncident, isOffer, PRICE_ACTION, PRICE_DIRECTIVE, PRICE_SILENCE, QUIET_DIRECTIVE, tactfulPrice, withoutOffers } from "../_shared/alma-tact.ts";
+import { asksAboutPrice, CONTACT_ACTION, DELICATE_DIRECTIVE, isDelicateMoment, isIncident, isOffer, PRICE_ACTION, PRICE_DIRECTIVE, PRICE_SILENCE, QUIET_DIRECTIVE, SETTING_DIRECTIVE, tactfulPrice, withoutOffers } from "../_shared/alma-tact.ts";
 import { AGENT_FLAG, agentActed, agentAsk, agentDirective, agentFallbackAnswer, agentReaders, agentTrace, agentWorthRunning, runAlmaAgent, withAskedGesture, type AgentOutcome } from "../_shared/alma-agent.ts";
 import { correctionAction, correctionDirective, loadCorrections, parseCorrection, pickCorrection } from "../_shared/alma-corrections.ts";
 import { almaPageKindLabel } from "../_shared/alma-page-labels.ts";
@@ -59,7 +59,7 @@ import {
   REPLY_CHIP_LABELS,
 } from "../_shared/alma-reply-chip.ts";
 import { almaProfileVisibleToModel, polishAlmaAnswer } from "../_shared/alma-output.ts";
-import { QUIET_ALMA_INTENT, sitIdFromPath } from "../_shared/alma-next-action.ts";
+import { QUIET_ALMA_INTENT, SETTING_PAGES, sitIdFromPath } from "../_shared/alma-next-action.ts";
 import {
   asksAboutAlma,
   buildOwnerQuestionAnswer,
@@ -1151,6 +1151,7 @@ Deno.serve(async (req) => {
         ...(correction ? [{ role: "system" as const, content: correctionDirective(correction) }] : []),
         ...(delicate ? [{ role: "system" as const, content: DELICATE_DIRECTIVE }] : []),
         ...(quietAsked ? [{ role: "system" as const, content: QUIET_DIRECTIVE }] : []),
+        ...(!quietAsked && !locked && SETTING_PAGES.has(next?.action?.reason ?? "") ? [{ role: "system" as const, content: SETTING_DIRECTIVE }] : []),
         { role: "system" as const, content: priceAsked ? PRICE_DIRECTIVE : PRICE_SILENCE },
         { role: "system", content: CLASSIFICATION_DIRECTIVE },
         ...(judgeDanger ? [{ role: "system" as const, content: DANGER_DIRECTIVE }] : []),
