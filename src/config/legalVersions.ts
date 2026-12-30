@@ -54,8 +54,12 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   v("privacy", "13", "2027-01-01"),
   // Lot ASSO-5b (02/01/2027) : aider une association, réponses et emails sur accord (article 3.14), effet immédiat.
   v("privacy", "14", "2027-01-02"),
+  // Lot CGU12 (30/12/2026) : groupes de sortie, CGU 7 ter et politique 3.15. Effet immédiat, sur accord exprès
+  // (décision de Jérémie du 30/12/2026 après 15 h 35). La politique 15 reprend les textes 12 à 14, datés d'avance.
+  v("cgu", "12", "2026-12-30", "2026-12-30", true),
+  v("privacy", "15", "2026-12-30"),
   // Lot ALM16 (03/01/2027) : échanges avec Alma gardés 12 mois et effaçables par le membre (articles 3.10 et 5), effet immédiat.
-  v("privacy", "15", "2027-01-03"),
+  v("privacy", "16", "2027-01-03"),
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */
@@ -63,10 +67,13 @@ export function parisToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
+/** Du plus grand numéro au plus petit : à une date donnée, le plus grand numéro en vigueur l'emporte. */
+export const newestFirst = (a: LegalVersion, b: LegalVersion): number => Number(b.version) - Number(a.version);
+
 /** Version en vigueur d'un document à une date donnée. */
 export function versionInForce(document: LegalDocument, today: string = parisToday()): LegalVersion {
   const candidates = LEGAL_VERSIONS.filter((v) => v.document === document && v.effectiveOn <= today);
-  return candidates.sort((a, b) => b.effectiveOn.localeCompare(a.effectiveOn))[0];
+  return candidates.sort(newestFirst)[0];
 }
 
 /** Version publiée mais pas encore en vigueur, s'il y en a une. */

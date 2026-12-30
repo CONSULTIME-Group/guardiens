@@ -80,8 +80,8 @@ BEGIN
   );
 END $$;
 
--- 4. Politique de confidentialité 15 : durée de ces échanges. Même date que src/config/legalVersions.ts.
+-- 4. Politique de confidentialité 16 : durée de ces échanges. Même date que src/config/legalVersions.ts.
 INSERT INTO public.legal_document_versions (document, version, published_on, effective_on, requires_reaccept) VALUES
-  ('privacy', '15', DATE '2027-01-03', DATE '2027-01-03', false)
+  ('privacy', '16', DATE '2027-01-03', DATE '2027-01-03', false)
 ON CONFLICT (document, version) DO UPDATE
   SET published_on = EXCLUDED.published_on, effective_on = EXCLUDED.effective_on, requires_reaccept = EXCLUDED.requires_reaccept;

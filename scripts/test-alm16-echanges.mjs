@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 
 const sql = readFileSync('scripts/db/a-appliquer/alm16.sql', 'utf8');
-assert.equal(sql, readFileSync('drizzle/migrations/0299_alm16_page_alma.sql', 'utf8'), 'les deux exemplaires sont identiques');
+assert.equal(sql, readFileSync('drizzle/migrations/0300_alm16_page_alma.sql', 'utf8'), 'les deux exemplaires sont identiques');
 const db = new PGlite();
 await db.exec(`
   CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA cron; CREATE SCHEMA auth;

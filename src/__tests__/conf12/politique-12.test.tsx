@@ -21,13 +21,13 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("CONF12", () => {
   it("version 12 à sa date : accueil, parrainage et fiche publique", () => {
-    const text = show("2026-12-31");
+    const text = show("2026-12-31", "?version=12");
     expect(text).toContain("Version 12, publiée le 31 décembre 2026, en vigueur le 31 décembre 2026.");
     for (const part of ["3.12 Vos goûts et vos réponses à l'accueil", "3.13 Parrainage", "à partir de dix et sans nommer personne", "la région où vous rêvez d'aller, les animaux que vous gardez", "arrêt sans motif depuis votre profil", "Goûts et réponses à l'accueil : durée du compte"]) expect(text).toContain(part);
     expect(text).not.toMatch(/[\u2013\u2014]/);
   });
   it("les versions 10 et 11 restent lisibles telles quelles", () => {
-    for (const [day, qs] of [["2026-12-30", ""], ["2026-12-31", "?version=11"], ["2026-12-31", "?version=10"]]) {
+    for (const [day, qs] of [["2026-12-30", "?version=11"], ["2026-12-31", "?version=11"], ["2026-12-31", "?version=10"]]) {
       const text = show(day, qs); expect(text).not.toContain("3.12"); expect(text).not.toContain("Parrainage"); expect(text).not.toContain("rêvez d'aller"); cleanup();
     }
   });

@@ -98,8 +98,8 @@ describe("les conversations", () => {
 
 describe("autour", () => {
   it("la page d'Alma reste ouverte à un profil incomplet", () => { expect(isGateAlwaysOpenPath("/alma")).toBe(true); });
-  it("politique 15 : même date dans le site et en base", () => {
-    const v = LEGAL_VERSIONS.find((x) => x.document === "privacy" && x.version === "15")!;
-    expect(readFileSync("scripts/db/a-appliquer/alm16.sql", "utf8")).toContain(`('privacy', '15', DATE '${v.publishedOn}', DATE '${v.effectiveOn}', ${v.requiresReaccept})`);
+  it("politique 16 : même date dans le site et en base", () => {
+    const v = LEGAL_VERSIONS.find((x) => x.document === "privacy" && x.version === "16")!;
+    expect(readFileSync("scripts/db/a-appliquer/alm16.sql", "utf8")).toContain(`('privacy', '16', DATE '${v.publishedOn}', DATE '${v.effectiveOn}', ${v.requiresReaccept})`);
   });
 });

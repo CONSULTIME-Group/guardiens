@@ -10,6 +10,7 @@
 import {
   LEGAL_VERSIONS,
   frenchDate,
+  newestFirst,
   parisToday,
   upcomingVersion,
   versionInForce,
@@ -32,12 +33,12 @@ export function findLegalVersion(document: LegalDocument, version: string): Lega
   return LEGAL_VERSIONS.find((v) => v.document === document && v.version === version);
 }
 
-/** Version qui précède `version` (entrée en vigueur la plus récente avant la sienne). */
+/** Version qui précède `version` (plus grand numéro déjà publié à sa parution). */
 export function previousLegalVersion(document: LegalDocument, version: string): LegalVersion | null {
   const current = findLegalVersion(document, version);
   if (!current) return null;
-  const older = LEGAL_VERSIONS.filter((v) => v.document === document && v.effectiveOn < current.effectiveOn);
-  return older.sort((a, b) => b.effectiveOn.localeCompare(a.effectiveOn))[0] ?? null;
+  const older = LEGAL_VERSIONS.filter((v) => v.document === document && Number(v.version) < Number(version) && v.publishedOn <= current.publishedOn);
+  return older.sort(newestFirst)[0] ?? null;
 }
 
 export function selectLegalPageVersion(
