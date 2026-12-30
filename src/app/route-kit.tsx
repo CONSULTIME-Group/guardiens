@@ -228,7 +228,7 @@ export const AdminLongTailArticles = lazy(() => import("@/pages/admin/AdminLongT
 export const Parrainage = lazy(() => import("@/pages/Parrainage"), "Parrainage");
 export const GardiennageQuebec = lazy(() => import("@/pages/GardiennageQuebec"), "GardiennageQuebec");
 export const AlmaTips = lazy(() => import("@/pages/AlmaTips"), "AlmaTips");
-export const AlmaEvolution = lazy(() => import("@/pages/AlmaEvolution"), "AlmaEvolution");
+export const AlmaPage = lazy(() => import("@/pages/AlmaPage"), "AlmaPage");
 
 export const DepartmentPage = lazy(() => import("@/pages/DepartmentPage"), "DepartmentPage");
 export const Pricing = lazy(() => import("@/pages/Pricing"), "Pricing");

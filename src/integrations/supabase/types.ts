@@ -16874,6 +16874,7 @@ export type Database = {
       enqueue_seo_url: { Args: { p_path: string }; Returns: undefined }
       envies_token: { Args: { p_user: string }; Returns: string }
       erase_account_leftovers: { Args: { _user_id: string }; Returns: Json }
+      erase_my_alma_exchanges: { Args: { _ids?: string[] }; Returns: number }
       error_audience: {
         Args: {
           e: Omit<
@@ -17847,6 +17848,16 @@ export type Database = {
         Returns: string
       }
       my_alma_bond_signals: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_alma_exchanges: {
+        Args: { _limit?: number }
+        Returns: {
+          action: Json
+          answer: string
+          created_at: string
+          id: string
+          question: string
+        }[]
+      }
       my_blocked_members: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -18359,6 +18370,10 @@ export type Database = {
         Returns: Json
       }
       publish_stale_reviews: { Args: { p_days?: number }; Returns: number }
+      purge_alma_conversations: {
+        Args: { p_retention?: string }
+        Returns: number
+      }
       purge_analytics_events: {
         Args: { p_batch?: number; p_retention?: string }
         Returns: number

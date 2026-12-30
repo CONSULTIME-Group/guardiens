@@ -58,6 +58,8 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   // (décision de Jérémie du 30/12/2026 après 15 h 35). La politique 15 reprend les textes 12 à 14, datés d'avance.
   v("cgu", "12", "2026-12-30", "2026-12-30", true),
   v("privacy", "15", "2026-12-30"),
+  // Lot ALM16 (03/01/2027) : échanges avec Alma gardés 12 mois et effaçables par le membre (articles 3.10 et 5), effet immédiat.
+  v("privacy", "16", "2027-01-03"),
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

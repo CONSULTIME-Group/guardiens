@@ -5,7 +5,7 @@ export interface AlmaOpeningIdea { key: string; title: string; hint: string; beg
 
 const HELP: AlmaOpeningIdea = { key: "coup_de_main", title: "Demander un coup de main", hint: "Jardin, courses, trajet, bricolage", begin: "J'ai besoin d'un coup de main pour " };
 const OUTING: AlmaOpeningIdea = { key: "sortie", title: "Organiser une sortie", hint: "Une balade, une partie de cartes", begin: "J'aimerais organiser " };
-const THREAD: AlmaOpeningIdea = { key: "conversation", title: "Retrouver une conversation", hint: "Donnez-moi un prénom", begin: "Retrouvez ma conversation avec " };
+const THREAD: AlmaOpeningIdea = { key: "conversation", title: "Retrouver un message", hint: "Donnez-moi un prénom", begin: "Retrouvez mes messages avec " };
 
 export function almaOpeningIdeas(role: "owner" | "sitter"): AlmaOpeningIdea[] {
   return [

@@ -102,7 +102,8 @@ INSERT INTO public.legal_document_versions (document, version, published_on, eff
   ('privacy', '13', DATE '2027-01-01', DATE '2027-01-01', false),
   ('privacy', '14', DATE '2027-01-02', DATE '2027-01-02', false),
   ('cgu', '12', DATE '2026-12-30', DATE '2026-12-30', true),
-  ('privacy', '15', DATE '2026-12-30', DATE '2026-12-30', false)
+  ('privacy', '15', DATE '2026-12-30', DATE '2026-12-30', false),
+  ('privacy', '16', DATE '2027-01-03', DATE '2027-01-03', false)
 ON CONFLICT (document, version) DO UPDATE
   SET published_on = EXCLUDED.published_on,
       effective_on = EXCLUDED.effective_on,
@@ -120,7 +121,7 @@ DELETE FROM public.legal_document_versions
    ('cgu', '10'),
    ('privacy', '7'),
    ('privacy', '8'),
-   ('privacy', '9'), ('cgu', '11'), ('privacy', '10'), ('privacy', '11'), ('privacy', '12'), ('privacy', '13'), ('privacy', '14'), ('cgu', '12'), ('privacy', '15')
+   ('privacy', '9'), ('cgu', '11'), ('privacy', '10'), ('privacy', '11'), ('privacy', '12'), ('privacy', '13'), ('privacy', '14'), ('cgu', '12'), ('privacy', '15'), ('privacy', '16')
  );
 
 ALTER TABLE public.legal_document_versions ENABLE ROW LEVEL SECURITY;
@@ -275,7 +276,7 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_rows FROM public.legal_document_versions;
-  IF v_rows <> 18 THEN
+  IF v_rows <> 19 THEN
     RAISE EXCEPTION 'legal_document_versions doit compter 8 lignes, trouvé %', v_rows;
   END IF;
 
