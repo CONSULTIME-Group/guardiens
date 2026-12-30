@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useKeysEnabled } from "@/hooks/useKeysGrades";
-import type { KeysWelcomeData } from "@/lib/keysLaunch";
+import { joinedAfterKeysLaunch, type KeysWelcomeData } from "@/lib/keysLaunch";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const db = supabase as unknown as { rpc: (fn: string, args?: Record<string, unknown>) => any };
@@ -23,6 +23,8 @@ export function useKeysWelcome() {
     staleTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
     queryFn: async () => {
+      const { data: auth } = await supabase.auth.getSession();
+      if (joinedAfterKeysLaunch(auth.session?.user.created_at)) return null;
       const { data, error } = await db.rpc("keys_my_welcome");
       if (error || !data || typeof data !== "object") return null;
       return data as KeysWelcomeData;
