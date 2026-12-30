@@ -71,6 +71,10 @@ await db.exec(`CREATE TABLE notification_preferences(user_id uuid PRIMARY KEY, p
 const sql12 = readFileSync(new URL('../drizzle/migrations/0285_conf12_reponses.sql', import.meta.url), 'utf8');
 assert.equal(readFileSync(new URL('./db/a-appliquer/conf12.sql', import.meta.url), 'utf8'), sql12, 'les deux exemplaires sont identiques');
 await db.exec(sql12); await db.exec(sql12);
+// CONF13 : la version suivante s'ajoute, la 12 reste.
+const sql13 = readFileSync(new URL('../drizzle/migrations/0289_conf13_page_publique.sql', import.meta.url), 'utf8');
+assert.equal(readFileSync(new URL('./db/a-appliquer/conf13.sql', import.meta.url), 'utf8'), sql13, 'les deux exemplaires de conf13 sont identiques');
+await db.exec(sql13); await db.exec(sql13);
 const wishesSeen = async (role, uid) => (await as(role, `SELECT * FROM public_member_wishes('${u(1)}')`, [], uid)).length;
 assert.deepEqual([await wishesSeen('anon', ''), await wishesSeen('authenticated', u(2))], [1, 1], 'profil ouvert');
 await db.exec(`INSERT INTO notification_preferences VALUES ('${u(1)}', 'members')`);
