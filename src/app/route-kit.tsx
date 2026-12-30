@@ -245,6 +245,7 @@ export const SortiesAiguillage = lazy(() => import("@/pages/SortiesAiguillage"),
 export const PerronRoom = lazy(() => import("@/pages/PerronRoom"), "PerronRoom");
 export const SortieCreate = lazy(() => import("@/pages/SortieCreate"), "SortieCreate");
 export const Publier = lazy(() => import("@/pages/Publier"), "Publier");
+export const AssociationsAlertes = lazy(() => import("@/pages/AssociationsAlertes"), "AssociationsAlertes");
 export const SortiesAlertes = lazy(() => import("@/pages/SortiesAlertes"), "SortiesAlertes");
 export const QuestionDetail = lazy(() => import("@/pages/QuestionDetail"), "QuestionDetail");
 export const QuestionsHub = lazy(() => import("@/pages/QuestionsHub"), "QuestionsHub");
