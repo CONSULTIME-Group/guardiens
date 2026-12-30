@@ -1,5 +1,6 @@
 import BlockMemberDialog from "@/components/members/BlockMemberDialog";
 import { useState, useEffect } from "react";
+import { capitalizeFirstName } from "@/lib/displayName";
 import { getMemberAvatarUrl, getMemberDisplayName, getMemberInitial, isMemberLinkable } from "@/lib/memberUtils";
 
 import { Link, useNavigate } from "@/lib/router-compat";
@@ -107,7 +108,7 @@ const ConversationHeader = ({
   const isInProgress = sitBanner === "in_progress";
   const isCompleted = sitBanner === "reviewable";
   const isSmallMission = !!(conv as any).small_mission_id;
-  const sitterName = capitalize(conv.other_user?.first_name) || "le gardien";
+  const sitterName = capitalizeFirstName(conv.other_user?.first_name) || "le gardien";
   const appBadge = conv.application_status ? appStatusBadge[conv.application_status] : null;
 
   // Propriétaire ouvre une conversation liée à une candidature : marque
@@ -195,7 +196,7 @@ const ConversationHeader = ({
     }
     setResponseData((prev: any) => ({ ...prev, status: "accepted" }));
     setMissionData((prev: any) => (prev?.status === "open" ? { ...prev, status: "in_progress" } : prev));
-    toast.success(`C'est noté, ${capitalize(conv.other_user?.first_name) || "cette personne"} vous aide.`);
+    toast.success(`C'est noté, ${capitalizeFirstName(conv.other_user?.first_name) || "cette personne"} vous aide.`);
     onActionDone();
   };
 
@@ -368,7 +369,7 @@ const ConversationHeader = ({
         return;
       }
       const { data: profs } = await supabase.from("public_profiles").select("id, first_name").in("id", ids);
-      const names = ids.map((id: string) => capitalize((profs ?? []).find((p: any) => p.id === id)?.first_name) || "un candidat");
+      const names = ids.map((id: string) => capitalizeFirstName((profs ?? []).find((p: any) => p.id === id)?.first_name) || "un candidat");
       if (!cancelled) setOtherCandidates(names);
     })();
     return () => { cancelled = true; };
@@ -511,12 +512,14 @@ const ConversationHeader = ({
               />
             )}
           </div>
+          {/* Lot MSG6c : avec « Choisir » et « Décliner » en dessous, Alma monte à côté du prénom. */}
+          {twoRows && <AlmaEntry origin="thread" className="ml-auto md:hidden" />}
         </div>
 
         {/* Right side */}
         <div className={`flex items-center gap-1 md:gap-2 shrink-0 ${twoRows ? "max-md:w-full max-md:justify-end" : ""}`}>
           {/* Lot ALM14 : au téléphone, l'en-tête de la page s'efface dans une conversation, Alma reste joignable ici. */}
-          <AlmaEntry origin="thread" className="md:hidden" />
+          {!twoRows && <AlmaEntry origin="thread" className="md:hidden" />}
           {annonceLinkHref && (
             <Button asChild size="sm" variant="outline" className="hidden min-[1400px]:inline-flex gap-1.5 border-primary text-primary hover:bg-primary/5">
               <Link to={annonceLinkHref}>
@@ -525,7 +528,7 @@ const ConversationHeader = ({
             </Button>
           )}
           {annonceLinkHref && (
-            <Button asChild size="icon" variant="outline" className="min-[1400px]:hidden h-9 w-9 border-primary text-primary hover:bg-primary/5" data-testid="conv1-annonce-phone">
+            <Button asChild size="icon" variant="outline" className="min-[1400px]:hidden h-9 w-9 shrink-0 border-primary text-primary hover:bg-primary/5" data-testid="conv1-annonce-phone">
               <Link to={annonceLinkHref} aria-label="Voir l'annonce" title="Voir l'annonce">
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -533,10 +536,10 @@ const ConversationHeader = ({
           )}
           {isOwner && isPendingApp && (
             <>
-              <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground" onClick={() => setAcceptConfirmOpen(true)} disabled={accepting}>
-                <CheckCircle2 className="h-3.5 w-3.5" /> {`Choisir ${sitterName}`}
+              <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground max-md:min-w-0" onClick={() => setAcceptConfirmOpen(true)} disabled={accepting}>
+                <CheckCircle2 className="h-3.5 w-3.5 max-[359px]:hidden" /> <span className="truncate">Choisir<span className="max-[359px]:sr-only">{` ${sitterName}`}</span></span>
               </Button>
-              <Button size="sm" variant="outline" onClick={() => setDeclineConfirmOpen(true)} disabled={declining}>
+              <Button size="sm" variant="outline" className="shrink-0" onClick={() => setDeclineConfirmOpen(true)} disabled={declining}>
                 Décliner
               </Button>
             </>
@@ -743,7 +746,7 @@ const ConversationHeader = ({
             <HelpButton
               propertyId={conv.sit.property_id}
               ownerId={conv.owner_id}
-              ownerName={capitalize(conv.other_user?.first_name) || "le propriétaire"}
+              ownerName={capitalizeFirstName(conv.other_user?.first_name) || "le propriétaire"}
               sitId={conv.sit_id || undefined}
               sitCity={conv.sit?.city || undefined}
               conversationId={conv.id}
@@ -821,7 +824,7 @@ const ConversationHeader = ({
           onOpenChange={setFeedbackOpen}
           missionId={missionData.id}
           receiverId={conv.other_user?.id || (isOwner ? conv.sitter_id : conv.owner_id)}
-          receiverName={capitalize(conv.other_user?.first_name) || "ce membre"}
+          receiverName={capitalizeFirstName(conv.other_user?.first_name) || "ce membre"}
           onSubmitted={() => {
             setHasFeedback(true);
             onActionDone();

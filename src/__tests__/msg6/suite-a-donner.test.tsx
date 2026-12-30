@@ -51,6 +51,13 @@ describe("questions reprises mot pour mot", () => {
     expect(questionsFrom(["Y a-t-il un jardin ? Y a-t-il un train ? Y a-t-il du bois ? Y a-t-il un vélo ?"])).toHaveLength(3);
     expect(questionsFrom([`Est-ce que ${"très ".repeat(60)}loin ?`])[0].length).toBeLessThanOrEqual(164);
   });
+  it("repère une question sans point d'interrogation, dans l'ordre et telle quelle", () => {
+    expect(questionsFrom(["Bonjour, est-ce que le chat sort la nuit. Je suis libre. Y a-t-il un train ?"])).toEqual(["Bonjour, est-ce que le chat sort la nuit", "Y a-t-il un train ?"]);
+    for (const q of ["Avez-vous un jardin", "À quelle heure partez-vous", "Combien de chats avez-vous", "Y a t il du wifi", "Et où êtes-vous exactement", "puis-je venir avec mon chien", "Quelles sont leurs habitudes"]) expect(questionsFrom([q]), q).toEqual([q]);
+  });
+  it("ne prend pas une phrase ordinaire pour une question", () => {
+    for (const t of ["Rendez-vous le 13 à la gare", "Quand je garde une maison, je dors sur place.", "Quelle belle maison !", "Où que ce soit, je m'adapte.", "Comment vous dire ma joie.", "Vous avez un beau chat", "N'hésitez pas à m'appeler.", "Bonjour, comment allez-vous", "Je me demande si vous avez un jardin."]) expect(questionsFrom([t]), t).toEqual([]);
+  });
   it("libellés", () => {
     expect(stepLabel("reply", "Nadia", 1)).toBe("Nadia vous a posé une question");
     expect(stepLabel("reply", "Nadia", 2)).toBe("Nadia vous a posé des questions");

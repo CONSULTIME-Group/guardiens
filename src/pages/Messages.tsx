@@ -44,6 +44,7 @@ import { toast as toastSonner } from "sonner";
 import AlmaMessageOpener from "@/components/ai/alma/AlmaMessageOpener";
 import { cowriteEdited, trackCowrite, type CowriteMoment } from "@/lib/alma/cowrite";
 import NextStep, { STEP_MOMENT } from "@/components/messages/NextStep";
+import { capitalizeFirstName } from "@/lib/displayName";
 import { nextStep, questionsFrom } from "@/lib/messages/nextStep";
 import { AlmaStagnantConversationWhisper } from "@/components/ai/alma/wiring/AlmaStagnantConversationWhisper";
 import { latestVideoInviteId, videoInviteState, isVideoInvite } from "@/lib/videoInvite";
@@ -775,7 +776,9 @@ const Messages = () => {
   }
   const callsById = new Map(videoCalls.map((c) => [c.id, c]));
   const liveCall = user ? bannerCall(videoCalls, user.id) : null;
-  const otherFirst = capitalize(getMemberDisplayName(activeConv?.other_user ?? null, "votre contact"));
+  // « Marie-Christine » garde ses deux majuscules ; « votre contact » et « Ancien membre » restent tels quels.
+  const otherShown = getMemberDisplayName(activeConv?.other_user ?? null, "votre contact");
+  const otherFirst = otherShown === activeConv?.other_user?.first_name ? capitalizeFirstName(otherShown) : capitalize(otherShown);
 
 
   // Lot MSG6 : la suite à donner, assemblée sur place, sans envoi à une IA.
