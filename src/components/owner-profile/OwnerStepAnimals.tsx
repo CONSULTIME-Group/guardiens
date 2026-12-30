@@ -55,7 +55,7 @@ const emptyPet: Pet = {
 interface Props {
   pets: Pet[];
   onAddPet: (pet: Pet) => Promise<void>;
-  onUpdatePet: (pet: Pet) => Promise<void>;
+  onUpdatePet: (pet: Pet) => Promise<unknown>;
   onRemovePet: (id: string) => Promise<void>;
 }
 
