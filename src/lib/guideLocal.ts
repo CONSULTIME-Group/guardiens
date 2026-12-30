@@ -58,5 +58,5 @@ export function breaksLine(city: string, zone: CityFacts["zone"], today: string)
 }
 
 export function vetsLine(city: string, vets: number): string {
-  return `L'Insee en compte ${vets} ${cityAt(city)}. Appelez avant de vous déplacer : les adresses sont plus bas.`;
+  return `L'Insee en compte ${vets} ${cityAt(city)}. Appelez avant de vous déplacer.`;
 }
