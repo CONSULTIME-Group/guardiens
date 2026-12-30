@@ -1057,5 +1057,6 @@ BEGIN
     EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon, authenticated', f);
   END LOOP;
 END $do$;
+REVOKE EXECUTE ON FUNCTION public.perron_weekly_plan(integer) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.group_news_set_by_token(text, boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.group_news_set_by_token(text, boolean) TO anon, authenticated, service_role;
