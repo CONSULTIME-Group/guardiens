@@ -110,7 +110,8 @@ describe("Lots 0 C et 0b, notifications arrêtées", () => {
     const { unmount } = render(<PushResubscribeCard />);
     expect(await screen.findByText(TEXT)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Les réactiver" })).toBeInTheDocument();
-    expect(trackEventMock).toHaveBeenCalledWith("push_resubscribe_shown", expect.anything());
+    // La trace part dans l'effet qui suit l'affichage : l'attendre, sinon l'essai dépend de la vitesse de la machine.
+    await waitFor(() => expect(trackEventMock).toHaveBeenCalledWith("push_resubscribe_shown", expect.anything()));
     unmount();
     trackEventMock.mockClear();
     render(<PushResubscribeCard />);

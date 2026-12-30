@@ -68,7 +68,7 @@ describe("noms officiels à la création", () => {
   });
   it("la commune trouvée donne son nom, un nom voisin ne le remplace pas", async () => {
     const ban = (name: string) => async (url: string) =>
-      url.includes("geo.api") ? new Response("{}", { status: 200 }) : new Response(JSON.stringify({ features: [{ geometry: { coordinates: [4.39, 45.43] }, properties: { name, score: 0.95, citycode: "42218", postcode: "42000", context: "42, Loire, Auvergne-Rhône-Alpes" } }] }), { status: 200 });
+      url.includes("geo.api") ? new Response("{}", { status: 200 }) : new Response(JSON.stringify({ features: [{ geometry: { coordinates: [4.39, 45.43] }, properties: { name, score: 0.95, citycode: "42218", postcode: "42000", context: "42, Loire" } }] }), { status: 200 });
     const ask = (city: string, name: string) => resolveGuideCenter({ city, postalCode: "42000", country: "FR", hint: null }, ban(name));
     expect((await ask("ST ETIENNE", "Saint-Étienne"))?.name).toBe("Saint-Étienne");
     expect((await ask("Oullins", "Oullins-Pierre-Bénite"))?.name).toBeUndefined();
