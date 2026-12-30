@@ -116,6 +116,8 @@ export interface SitterHomeV2Props {
   cards?: ReactNode;
   /** Suites qui n'existent qu'ici, seulement quand elles ont quelque chose à dire (lot TDB2g). */
   follow?: ReactNode;
+  /** Aperçu admin des situations. */
+  preview?: boolean;
   /** Invitation d'Alma à se rendre disponible : elle prend la place de sa ligne (lot ALM14). */
   availability?: ReactNode;
 }
@@ -184,7 +186,7 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
 
       {!(p.loading && !p.story && !p.pending) && (p.availability
         ? <div className="mt-5 max-w-[560px]">{p.availability}</div>
-        : <AlmaHomeLine space="sitter" today={p.today} moment={mode === "story" ? "guard" : mode === "profile" ? "profile" : "search"} />)}
+        : <AlmaHomeLine preview={p.preview} space="sitter" today={p.today} moment={mode === "story" ? "guard" : mode === "profile" ? "profile" : "search"} />)}
 
       {!(p.loading && !p.story && !p.pending) && <WeekGestureBand mode={mode} space="sitter" review={p.review} />}
 

@@ -1187,7 +1187,7 @@ const AlmaFrequencySection = () => {
 
   return (
     <section className="space-y-8">
-      <AlmaSpeakChoice source="reglages" />
+      <div><AlmaSpeakChoice source="reglages" /></div>
 
       <div>
         <SectionHeader

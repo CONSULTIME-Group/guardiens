@@ -387,10 +387,10 @@ export function AlmaConversation({
   const messages = useMemo(
     () => state.open
       ? state.messages
-      : hasJournal
+      : hasJournal && !ideas
         ? []
         : [{ id: "alma-opening", role: "alma" as const, content: initialMessage }],
-    [hasJournal, initialMessage, state.messages, state.open],
+    [hasJournal, ideas, initialMessage, state.messages, state.open],
   );
 
   const placeholder = givenPlaceholder ?? (subject === "raconter la maison"
@@ -440,6 +440,34 @@ export function AlmaConversation({
     navigate(path);
   };
 
+  const journalTurns = journalEntries.map((entry, index) => (
+            <article
+              key={entry.ruleKey}
+              data-testid="alma-journal-entry"
+              data-rule-key={entry.ruleKey}
+              className={cn("alma-turn", index > 0 && "border-t border-[hsl(var(--line-soft))]")}
+            >
+              <div className="mb-2 flex items-center gap-2" aria-hidden="true">
+                <span className="text-[10.5px] font-bold uppercase text-terra [letter-spacing:.16em]">{entry.typeLabel}</span>
+                <span className="h-px flex-1 bg-[hsl(var(--line-soft))]" />
+              </div>
+              <p className="alma-turn-alma whitespace-pre-line">{entry.text}</p>
+              {entry.action && (
+                <button
+                  type="button"
+                  data-testid="alma-journal-action"
+                  onClick={() => {
+                    onJournalAction?.(entry);
+                    followLink(entry.action!.href, { kind: "journal", reason: entry.ruleKey });
+                  }}
+                  className="alma-action-link mt-3 inline-flex min-h-11 items-center gap-2 text-left text-[13px] font-bold text-pine focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span>{entry.action.label}</span><ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+              )}
+            </article>
+          ));
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -458,7 +486,7 @@ export function AlmaConversation({
 
         <header className={cn("alma-conversation-header shrink-0", compactHeader && "is-compact")}>
           <div className="alma-sheet-handle md:hidden" aria-hidden="true" />
-          <div className="flex items-center gap-3 pr-11">
+          <div className="flex items-center gap-3 pr-20">
             <AlmaAvatarAnimated
               size={compactHeader ? 32 : desktopLayout ? 64 : 46}
               mood={state.sending ? "thinking" : "idle"}
@@ -494,7 +522,7 @@ export function AlmaConversation({
             </div>
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <button type="button" aria-label="Réglages d'Alma" className="flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-full text-foreground/75 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <button type="button" aria-label="Réglages d'Alma" className="absolute right-12 top-1.5 flex h-11 w-11 items-center justify-center rounded-full text-foreground/75 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <MoreHorizontal className="h-5 w-5" aria-hidden />
                 </button>
               </DropdownMenuTrigger>
@@ -527,33 +555,7 @@ export function AlmaConversation({
             </div>
           )}
 
-          {journalEntries.map((entry, index) => (
-            <article
-              key={entry.ruleKey}
-              data-testid="alma-journal-entry"
-              data-rule-key={entry.ruleKey}
-              className={cn("alma-turn", index > 0 && "border-t border-[hsl(var(--line-soft))]")}
-            >
-              <div className="mb-2 flex items-center gap-2" aria-hidden="true">
-                <span className="text-[10.5px] font-bold uppercase text-terra [letter-spacing:.16em]">{entry.typeLabel}</span>
-                <span className="h-px flex-1 bg-[hsl(var(--line-soft))]" />
-              </div>
-              <p className="alma-turn-alma whitespace-pre-line">{entry.text}</p>
-              {entry.action && (
-                <button
-                  type="button"
-                  data-testid="alma-journal-action"
-                  onClick={() => {
-                    onJournalAction?.(entry);
-                    followLink(entry.action!.href, { kind: "journal", reason: entry.ruleKey });
-                  }}
-                  className="alma-action-link mt-3 inline-flex min-h-11 items-center gap-2 text-left text-[13px] font-bold text-pine focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span>{entry.action.label}</span><ArrowRight className="h-4 w-4" aria-hidden />
-                </button>
-              )}
-            </article>
-          ))}
+          {!ideas && journalTurns}
 
           {hasJournal && journal?.invitation && (
             <p
@@ -569,7 +571,7 @@ export function AlmaConversation({
             return (
               <article
                 key={message.id}
-                className={cn("alma-turn", (index > 0 || hasJournal) && "border-t border-[hsl(var(--line-soft))]")}
+                className={cn("alma-turn", (index > 0 || (hasJournal && !ideas)) && "border-t border-[hsl(var(--line-soft))]")}
               >
                 {message.role === "alma" ? (
                   <div>
@@ -703,7 +705,7 @@ export function AlmaConversation({
             );
           })}
 
-          {!state.open && !hasJournal && ideas && (
+          {!state.open && ideas && (
             <ul className="m-0 list-none p-0" data-testid="alma-opening-ideas" aria-label="Ce que vous pouvez demander">
               {ideas.map((idea) => (
                 <li key={idea.key} className="border-b border-border">
@@ -731,7 +733,9 @@ export function AlmaConversation({
             </ul>
           )}
 
-          {!state.open && action && (
+          {!state.open && ideas && hasJournal && <div className="mt-7">{journalTurns}</div>}
+
+          {!state.open && !(ideas && hasJournal) && action && (
               <Button data-testid="alma-panel-action" variant="link" onClick={action.onClick} className="alma-action-link mt-2 h-11 px-0 text-[13px] font-bold text-pine">
               {action.label}<ArrowRight className="h-4 w-4" aria-hidden />
             </Button>
@@ -749,7 +753,7 @@ export function AlmaConversation({
         </div>
 
         <footer className="alma-conversation-composer shrink-0 border-t border-[hsl(var(--line-soft))] bg-[hsl(var(--hero-paper))] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 md:px-5 md:pb-5">
-          {showIntro && <p data-testid="alma-composer-intro" className="alma-voice mb-2 text-xs">{ALMA_COMPOSER_INTRO}</p>}
+          {showIntro && !ideas && <p data-testid="alma-composer-intro" className="alma-voice mb-2 text-xs">{ALMA_COMPOSER_INTRO}</p>}
           <div className="flex items-end gap-2">
             <textarea
               ref={inputRef}

@@ -29,11 +29,11 @@ export function almaHomeWords(moment: AlmaHomeMoment, today: string): { line: st
   }
 }
 
-export default function AlmaHomeLine({ moment, today, space, className }: { moment: AlmaHomeMoment; today: string; space: "owner" | "sitter"; className?: string }) {
+export default function AlmaHomeLine({ moment, today, space, className, preview = false }: { moment: AlmaHomeMoment; today: string; space: "owner" | "sitter"; className?: string; /** Aperçu admin : rien ne s'écrit. */ preview?: boolean }) {
   const { quiet, loading } = useAlmaQuiet();
   const { shouldShow: first, recordSeen } = useAlmaFirstMeeting();
   const seen = useRef(false);
-  const meet = first && !loading && !quiet;
+  const meet = first && !loading && !quiet && !preview;
   useEffect(() => {
     if (!meet || seen.current) return;
     seen.current = true;

@@ -65,11 +65,11 @@ function Scene({ scene, desktop, today }: { scene: SceneKey; desktop: boolean; t
     <QueryClientProvider client={client}>
       <div onClickCapture={guardPreviewClick} data-testid="home-preview-scene" data-scene={scene}>
         {space === "sitter" ? (
-          <SitterHomeV2 firstName="Camille" desktop={desktop} today={today} loading={false} sits={previewSits(today)} appliedSitIds={[]} openCount={24}
+          <SitterHomeV2 preview firstName="Camille" desktop={desktop} today={today} loading={false} sits={previewSits(today)} appliedSitIds={[]} openCount={24}
             pending={scene === "postule" ? { sitId: PREVIEW_ID, ownerFirstName: "Claire", created_at: plusDays(today, -5), viewed_at: plusDays(today, -4), city: "Mirepoix", start_date: plusDays(today, 22), end_date: plusDays(today, 37), photo: PREVIEW_PHOTOS.lac } : null}
             gaps={profileGaps(scene === "profil" ? { hasAvatar: false, hasBio: false, hasPostalCode: true } : { hasAvatar: true, hasBio: true, hasPostalCode: true })} review={data.review} />
         ) : (
-          <OwnerHomeV2 userId={PREVIEW_ID} desktop={desktop} today={today} city="Annecy" me={null} photo={PREVIEW_PHOTOS.lac} photoCount={1} petNames={["Caramel", "Noisette"]} petSpecies={["cat", "cat"]}
+          <OwnerHomeV2 preview userId={PREVIEW_ID} desktop={desktop} today={today} city="Annecy" me={null} photo={PREVIEW_PHOTOS.lac} photoCount={1} petNames={["Caramel", "Noisette"]} petSpecies={["cat", "cat"]}
             draftId={null} republish={null} nearby={near} onPick={() => undefined} review={data.review} {...ownerProps(scene, today)} />
         )}
       </div>

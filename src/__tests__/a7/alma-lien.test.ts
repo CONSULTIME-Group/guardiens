@@ -304,9 +304,9 @@ describe("A7, câblage", () => {
   it("dock : en-tête du lien, bulle de moment hors silence, lien lu hors du tableau de bord", () => {
     const dock = read("src/components/ai/alma/AlmaDock.tsx");
     expect(dock).toContain("bondLine={bondLine}");
-    expect(dock).toContain("useAlmaBond(expanded || !pillHiddenHere)");
+    expect(dock).toContain("useAlmaBond(expanded || !noBubbleHere)");
     expect(dock).toMatch(/!isSilent && moment\.celebration/);
-    expect(dock).toContain('navigate("/alma#carnet")');
+    expect(read("src/components/ai/alma/AlmaConversation.tsx")).toContain('followLink("/alma#carnet", { kind: "carnet" })');
     const hook = read("src/hooks/useAlmaMoment.ts");
     expect(hook).toContain('trackEvent("alma_moment_shown"');
     expect(hook).toContain('trackEvent("alma_moment_clicked"');

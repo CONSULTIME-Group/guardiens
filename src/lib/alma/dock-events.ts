@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 export const ALMA_OPEN_DOCK_EVENT = "alma:open-dock";
 
 /** Lot ALM14 : d'où le membre a ouvert Alma. */
@@ -31,5 +33,23 @@ export function openAlmaDock(detail: AlmaDockOpenDetail = {}): void {
   if (!listening) pending = detail;
   window.dispatchEvent(
     new CustomEvent<AlmaDockOpenDetail>(ALMA_OPEN_DOCK_EVENT, { detail }),
+  );
+}
+
+// Conversation ouverte : les fenêtres qui s'ouvrent d'elles-mêmes attendent sa fermeture.
+let panelOpen = false;
+const panelListeners = new Set<() => void>();
+
+export function setAlmaPanelOpen(open: boolean): void {
+  if (panelOpen === open) return;
+  panelOpen = open;
+  panelListeners.forEach((l) => l());
+}
+
+export function useAlmaPanelOpen(): boolean {
+  return useSyncExternalStore(
+    (l) => { panelListeners.add(l); return () => { panelListeners.delete(l); }; },
+    () => panelOpen,
+    () => false,
   );
 }

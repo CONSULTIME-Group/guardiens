@@ -59,6 +59,7 @@ import type { AlmaWhisper as AlmaWhisperT, AlmaDismissReason } from "@/lib/alma/
 import {
   ALMA_OPEN_DOCK_EVENT,
   setAlmaDockListening,
+  setAlmaPanelOpen,
   takePendingAlmaOpen,
   type AlmaDockOpenDetail,
 } from "@/lib/alma/dock-events";
@@ -480,10 +481,12 @@ function AlmaDockInner() {
     if (typeof document === "undefined") return;
     if (expanded) {
       document.body.dataset.almaDockExpanded = "true";
+      setAlmaPanelOpen(true);
     } else {
       delete document.body.dataset.almaDockExpanded;
     }
     return () => {
+      setAlmaPanelOpen(false);
       delete document.body.dataset.almaDockExpanded;
     };
   }, [expanded]);
@@ -769,7 +772,7 @@ function AlmaDockInner() {
 
   if (isModalOpen) return null;
   // Lot ALM14 : rien à dire de particulier, Alma se présente par ce qu'elle sait faire.
-  const plainOpening = !whisper && !proposition && !entryContext?.instantLine;
+  const plainOpening = !whisper && !entryContext?.instantLine;
   const role = activeRole === "owner" ? "owner" : "sitter";
 
   return (
@@ -818,7 +821,7 @@ function AlmaDockInner() {
           onFocus={onComposerFocused}
           onTyped={onComposerTyped}
           action={conversationAction}
-          journal={whisperOwnsPanel || replyThread ? null : journal}
+          journal={whisperOwnsPanel || replyThread ? null : plainOpening ? { entries: journal.entries.slice(0, 1), invitation: null } : journal}
           onJournalAction={onJournalAction}
           onJournalReply={onJournalReply}
         />

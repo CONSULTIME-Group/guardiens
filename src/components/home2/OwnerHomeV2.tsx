@@ -134,6 +134,8 @@ export interface OwnerHomeV2Props {
   cards?: ReactNode;
   /** Suites qui n'existent qu'ici, seulement quand elles ont quelque chose à dire (lot TDB2g). */
   follow?: ReactNode;
+  /** Aperçu admin des situations. */
+  preview?: boolean;
 }
 
 /** Sans réponse encore : reçue ou lue. Un message du propriétaire la fait passer en échange. */
@@ -195,7 +197,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           </ul>
           {n > 3 && <Link to={sitIds.length === 1 ? candidateHref(p.candidates[0]) : "/sits"} className={cn(LINK, "mt-1")}>Voir les {n} candidatures</Link>}
           <div className="lg:hidden"><BrushLink to={candidateHref(p.candidates[0])} onClick={() => trackHome("owner", "lire")}>{`Lire la candidature de ${p.candidates[0].name}`}</BrushLink></div>
-          <AlmaHomeLine space="owner" today={p.today} moment="candidates" />
+          <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="candidates" />
           {u > 0 && <WeekGestureBand mode="candidates" space="owner" review={p.review} late={Date.now() - Date.parse(unanswered[0].app.created_at) > 72 * 3_600_000} />}
           {p.cards}
           <section className="mt-9 lg:mt-12">
@@ -211,7 +213,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
         </>
       )}
 
-      {mode === "story" && <><div className="pt-3">{p.story}</div><AlmaHomeLine space="owner" today={p.today} moment="guard" /><WeekGestureBand mode="story" space="owner" review={p.review} />{p.cards}</>}
+      {mode === "story" && <><div className="pt-3">{p.story}</div><AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="guard" /><WeekGestureBand mode="story" space="owner" review={p.review} />{p.cards}</>}
 
       {mode === "online" && p.activeSit && (
         <>
@@ -245,7 +247,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             </section>
           )}
           <div className="lg:hidden"><BrushLink to="/search?role=sitter" onClick={() => trackHome("owner", "chercher")}>Chercher un gardien</BrushLink></div>
-          <AlmaHomeLine space="owner" today={p.today} moment="online" />
+          <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="online" />
           <WeekGestureBand mode="online" space="owner" review={p.review} />
           {p.cards}
           <section className="mt-9 lg:border-t lg:border-border lg:pt-8">
@@ -294,7 +296,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
               )}
             </div>
           </div>
-          <AlmaHomeLine space="owner" today={p.today} moment={p.draftId ? "draft" : "start"} />
+          <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment={p.draftId ? "draft" : "start"} />
           <WeekGestureBand mode="start" space="owner" review={p.review} />
           {p.cards}
           {p.nearby.length > 0 && (
