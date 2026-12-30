@@ -261,7 +261,7 @@ describe("Y3 · voix et vocabulaire", () => {
   it("« tableau de bord » et « affinité » plutôt que « dashboard » et « matching » dans les textes", () => {
     expect(read("src/pages/CreateSit.tsx")).not.toContain("depuis votre dashboard");
     expect(read("src/pages/Dashboard.tsx")).not.toContain('"Le dashboard');
-    for (const f of ["src/components/profile/StepPreferences.tsx", "src/components/owner-profile/OwnerStepIdentity.tsx"]) {
+    for (const f of ["src/pages/Reponses.tsx", "src/components/owner-profile/OwnerStepIdentity.tsx"]) {
       expect(read(f), f).not.toContain("pour un bon matching");
     }
     expect(fr.landing.toc.matching).toBe("Affinité");

@@ -8,10 +8,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import OwnerStepIdentity from "@/components/owner-profile/OwnerStepIdentity";
 import OwnerStepHousing from "@/components/owner-profile/OwnerStepHousing";
 import OwnerStepAnimals from "@/components/owner-profile/OwnerStepAnimals";
-import OwnerStepRules from "@/components/owner-profile/OwnerStepRules";
 import OwnerStepCommunication from "@/components/owner-profile/OwnerStepCommunication";
 import OwnerGallery from "@/components/owner-profile/OwnerGallery";
-import OwnerAffinityBanner from "@/components/matching/OwnerAffinityBanner";
 
 import OwnerHouseGuideForm from "@/components/owner-profile/OwnerHouseGuideForm";
 import OwnerStepSkills from "@/components/owner-profile/OwnerStepSkills";
@@ -30,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { computeOwnerCompletion } from "@/lib/profileCompletion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
+import { isAnswersSection } from "@/lib/reponses";
 import { trackProfileSaved } from "@/lib/profileSaved";
 import { OwnerProfileSummary, ProfileSectionHeader } from "@/components/look/OwnerProfileSummary";
 
@@ -242,6 +241,12 @@ const OwnerProfilePage = () => {
     if (draftKey) localStorage.removeItem(draftKey);
     return true;
   }, [activeSection, draftKey, localData, saveStep]);
+
+  // Lot PRF4 : « Attentes » s'ouvre en phrases à toucher (Reponses.tsx). Ce qui était en cours s'enregistre avant.
+  useEffect(() => {
+    if (!isAnswersSection(activeSection)) return;
+    void handleSave().then(() => setSearchParams({ section: activeSection }));
+  }, [activeSection]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lot LIS6 : retour au sommaire depuis une rubrique, après enregistrement des changements en cours.
   const backToSummary = async () => {
@@ -474,12 +479,6 @@ const OwnerProfilePage = () => {
               {activeSection === "identity" && <OwnerStepIdentity data={mergedData} onChange={handleChange} onUploadPhoto={handleUploadPhoto} />}
               {activeSection === "housing" && <OwnerStepHousing data={mergedData} onChange={handleChange} onUploadPhoto={uploadPhoto} />}
               {activeSection === "animals" && <OwnerStepAnimals pets={pets} onAddPet={addPet} onUpdatePet={updatePet} onRemovePet={removePet} />}
-              {activeSection === "rules" && (
-                <>
-                  <OwnerAffinityBanner context="profile_owner_section" editHref="/owner-profile?section=rules" className="mb-6" />
-                  <OwnerStepRules data={mergedData} onChange={handleChange} />
-                </>
-              )}
               {activeSection === "communication" && (
                 <div className="space-y-8">
                   <OwnerStepCommunication data={mergedData} onChange={handleChange} />

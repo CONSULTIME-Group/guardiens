@@ -1,7 +1,7 @@
 /**
  * Source unique des choix de mobilité gardien.
  * Une seule liste de valeurs, un seul dictionnaire de libellés, partagés par
- * le formulaire (StepMobility), la fiche publique (PublicSitterProfile) et la
+ * la page du gardien (src/lib/maPage.ts), la fiche publique (PublicSitterProfile) et la
  * vue public_sitter_profiles (qui expose la valeur brute).
  *
  * VEHICLE_OPTIONS retiré le 23/08/2026 : `vehicle_type` est un champ mort

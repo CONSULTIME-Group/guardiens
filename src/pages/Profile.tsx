@@ -1,6 +1,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "@/lib/router-compat";
+import { answersTarget } from "@/lib/reponses";
 import { asksForSitterSpace } from "@/lib/profileSpace";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import Head from "@/components/seo/Head";
@@ -10,6 +11,7 @@ import ProfileSkeleton from "@/components/profile/ProfileSkeleton";
 const SitterProfilePage = lazy(() => import("./SitterProfile"), "SitterProfile");
 const OwnerProfilePage = lazy(() => import("./OwnerProfile"), "OwnerProfile");
 
+const Reponses = lazy(() => import("./Reponses"), "Reponses");
 const MaPage = lazy(() => import("./MaPage"), "MaPage");
 
 const Profile = () => {
@@ -21,6 +23,8 @@ const Profile = () => {
   // Lot PRF2 : la page du membre, éteinte par défaut. Un lien vers une rubrique ouvre toujours son formulaire.
   const maPage = useMaPageFlag(params);
   const wantsForm = params.has("section") || params.has("focus");
+  // Lot PRF4 : trois rubriques sont devenues des phrases à toucher, aux mêmes adresses.
+  const answers = user ? answersTarget(params, user.role !== "owner") : null;
   const [seen, setSeen] = useState<string | null>(null);
   const toSitter = seen !== address && activeRole === "owner" && user?.role === "both" && asksForSitterSpace(params);
   useEffect(() => {
@@ -33,7 +37,7 @@ const Profile = () => {
     <>
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <Suspense fallback={<ProfileSkeleton />}>
-        {!wantsForm && maPage.loading ? <ProfileSkeleton /> : !wantsForm && maPage.on ? <MaPage preview={maPage.preview} /> : activeRole === "owner" && !toSitter ? <OwnerProfilePage /> : <SitterProfilePage />}
+        {answers ? <Reponses target={answers} /> : !wantsForm && maPage.loading ? <ProfileSkeleton /> : !wantsForm && maPage.on ? <MaPage preview={maPage.preview} /> : activeRole === "owner" && !toSitter ? <OwnerProfilePage /> : <SitterProfilePage />}
       </Suspense>
     </>
   );

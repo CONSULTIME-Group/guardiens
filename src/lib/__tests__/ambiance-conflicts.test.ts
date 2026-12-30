@@ -2,7 +2,7 @@
  * Verrous sur l'exclusivité des tags d'ambiance (décision du 23/08/2026).
  *
  * La règle déterministe « le dernier tag déclaré l'emporte » est commune
- * au formulaire (OwnerStepRules, OnboardingAffinity) et à la migration de
+ * au formulaire (src/lib/maPage.ts, OnboardingAffinity) et à la migration de
  * nettoyage des profils existants. Si la carte des conflits diverge des
  * options du formulaire, ce test casse.
  */

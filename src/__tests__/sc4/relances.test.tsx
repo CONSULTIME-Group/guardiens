@@ -3,6 +3,7 @@
  * relances vers la question des trajets, question « voiture nécessaire » au
  * propriétaire, cloche ciblée.
  */
+import { answersTarget } from "@/lib/reponses";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { missingOpportunityHref, pickMissingOpportunities } from "../../../supabase/functions/_shared/missing-opportunities/index.ts";
@@ -30,11 +31,8 @@ describe("lot SC4 : les relances mènent à la question", () => {
   });
 
   it("le profil sait ouvrir trips et presence", () => {
-    const page = readFileSync("src/pages/SitterProfile.tsx", "utf8");
-    expect(page).toContain('focus === "trips" || focus === "presence"');
-    const step = readFileSync("src/components/profile/StepSitterProfile.tsx", "utf8");
-    expect(step).toContain('data-field="presence"');
-    expect(readFileSync("src/components/profile/TripsQuestion.tsx", "utf8")).toContain('data-field="trips"');
+    expect(answersTarget(new URLSearchParams("section=profil&focus=trips"), true)).toEqual({ view: "facon", word: "transport" });
+    expect(answersTarget(new URLSearchParams("focus=presence"), true)).toEqual({ view: "facon", word: "presence" });
   });
 });
 

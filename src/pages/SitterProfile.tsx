@@ -2,15 +2,11 @@ import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/react";
 import { ArrowRight, Check, CheckCircle2, Loader2 } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import FormerReferences from "@/components/profile/FormerReferences";
 import StepIdentity from "@/components/profile/StepIdentity";
-import StepSitterProfile from "@/components/profile/StepSitterProfile";
 import StepExperience from "@/components/profile/StepExperience";
-import StepMobility from "@/components/profile/StepMobility";
-import StepPreferences from "@/components/profile/StepPreferences";
 import StepSkills from "@/components/profile/StepSkills";
 import SitterGallery from "@/components/profile/SitterGallery";
 import ExternalExperiences from "@/components/profile/ExternalExperiences";
@@ -32,8 +28,7 @@ import PageMeta from "@/components/PageMeta";
 import FillSavoirFaireBanner from "@/components/profile/FillSavoirFaireBanner";
 import ProfileProgressStrip from "@/components/profile/ProfileProgressStrip";
 import TrustProfile from "@/components/profile/TrustProfile";
-import SitterAffinityBanner from "@/components/matching/SitterAffinityBanner";
-import { isRadiusDeclared } from "@/lib/searchRadius";
+import { isAnswersSection } from "@/lib/reponses";
 import { computeSitterCompletion } from "@/lib/profileCompletion";
 import { OwnerProfileSummary, ProfileSectionHeader } from "@/components/look/OwnerProfileSummary";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -159,42 +154,6 @@ const SitterProfile = () => {
           setTimeout(() => el.classList.remove("ring-2", "ring-primary"), 3000);
         }
       }, 500);
-    } else if (focus === "interests" && lastAppliedFocusRef.current !== focus) {
-      lastAppliedFocusRef.current = focus;
-      setActiveSection("sitter");
-      setTimeout(() => {
-        const el = document.querySelector<HTMLElement>('[data-field="interests"]');
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.classList.add("ring-2", "ring-primary", "rounded-xl");
-          setTimeout(() => el.classList.remove("ring-2", "ring-primary", "rounded-xl"), 3000);
-        }
-      }, 500);
-    } else if ((focus === "trips" || focus === "presence") && lastAppliedFocusRef.current !== focus) {
-      // Lot SC4 : liens des relances (tableau de bord, emails) vers une
-      // question du bloc « Pendant la garde ».
-      lastAppliedFocusRef.current = focus;
-      setActiveSection("sitter");
-      setTimeout(() => {
-        const el = document.querySelector<HTMLElement>(`[data-field="${focus}"]`);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.classList.add("ring-2", "ring-primary", "rounded-xl");
-          setTimeout(() => el.classList.remove("ring-2", "ring-primary", "rounded-xl"), 3000);
-        }
-      }, 500);
-    } else if (focus === "availability" && lastAppliedFocusRef.current !== focus) {
-      // Lot M2 : bouton « Dispo » de la barre basse, interrupteur « Je suis disponible ».
-      lastAppliedFocusRef.current = focus;
-      setActiveSection("sitter");
-      setTimeout(() => {
-        const el = document.getElementById("is-available-switch")?.closest<HTMLElement>("div.rounded-lg");
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.classList.add("ring-2", "ring-primary");
-          setTimeout(() => el.classList.remove("ring-2", "ring-primary"), 3000);
-        }
-      }, 500);
     } else if (section && (SECTION_PARAM_MAP[section] || SECTIONS_BASE.some((s) => s.id === section)) && lastAppliedSectionRef.current !== section) {
       lastAppliedSectionRef.current = section;
       const mapped = SECTION_PARAM_MAP[section] ?? section;
@@ -287,11 +246,6 @@ const SitterProfile = () => {
   const handleSave = useCallback(async (): Promise<boolean> => {
     if (Object.keys(localData).length === 0) return true;
 
-    // Snapshot AVANT save : la section Mobilité était-elle déjà complète ?
-    // (si oui, on ne re-toaste pas inutilement à chaque clic)
-    // 30 est le marqueur de silence (ancien défaut de colonne) : pas une réponse.
-    const mobilityWasComplete = isRadiusDeclared(data.geographic_radius);
-
     const success = await saveStep(localData);
     setSaveError(!success);
     if (!success) return false;
@@ -311,25 +265,19 @@ const SitterProfile = () => {
       }).then(() => {});
     }
 
-    // Toast de confirmation spécifique à l'étape Mobilité (étape 4) :
-    // déclenché uniquement si la section devient complète suite à ce save.
-    if (activeSection === "mobility") {
-      const merged = { ...data, ...localData } as SitterProfileData;
-      const mobilityNowComplete = isRadiusDeclared(merged.geographic_radius);
-      if (mobilityNowComplete && !mobilityWasComplete) {
-        toast({
-          title: tp("mobility_toast_title"),
-          description: tp("mobility_toast_desc"),
-        });
-      }
-    }
-
     setLocalData({});
     setDirty(false);
     setSaved(true);
     if (draftKey) localStorage.removeItem(draftKey);
     return true;
-  }, [activeSection, data, draftKey, localData, saveStep, searchParams, user]);
+  }, [activeSection, draftKey, localData, saveStep, searchParams, user]);
+
+  // Lot PRF4 : ces rubriques s'ouvrent en phrases à toucher (Reponses.tsx). Ce qui était en cours s'enregistre avant.
+  useEffect(() => {
+    if (!isAnswersSection(activeSection)) return;
+    void handleSave().then(() => setSearchParams({ section: activeSection }));
+  }, [activeSection]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   // Lot LIS16 : retour au sommaire après enregistrement des changements en cours.
   const backToSummary = async () => {
@@ -546,15 +494,6 @@ const SitterProfile = () => {
                   <FormerReferences references={mergedData.references_text} bio={mergedData.bio} onAdd={(bio) => handleChange({ bio })} />
                 </>
               )}
-              {activeSection === "sitter" && (
-                <>
-                  <SitterAffinityBanner context="profile_sitter_section" editHref="/profile?section=sitter" className="mb-6" />
-                  <StepSitterProfile data={mergedData} onChange={handleChange} />
-                  <div className="mt-8 pt-8 border-t border-border">
-                    <StepPreferences data={mergedData} onChange={handleChange} />
-                  </div>
-                </>
-              )}
               {activeSection === "experience" && (
                 <StepExperience
                   data={mergedData}
@@ -563,9 +502,6 @@ const SitterProfile = () => {
                   onAddAnimal={addPastAnimal}
                   onRemoveAnimal={removePastAnimal}
                 />
-              )}
-              {activeSection === "mobility" && (
-                <StepMobility data={mergedData} onChange={handleChange} />
               )}
               {activeSection === "gallery" && <SitterGallery />}
               {activeSection === "experiences" && <ExternalExperiences />}

@@ -5,6 +5,7 @@
  * mer » pouvait renvoyer une annonce) ; les préférences gardien n'offraient pas
  * « Bord de mer » (0 gardien sur 222).
  */
+import { WORDS } from "@/lib/maPage";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ENVIRONMENTS, ENV_KEY_LIST, envLabel, sitEnvKeys, toEnvKey, toEnvKeys } from "@/lib/environments";
@@ -64,8 +65,7 @@ describe("RCH16, recherche d'annonces", () => {
 
 describe("RCH16, préférences et affinité du gardien", () => {
   it("le gardien peut choisir Bord de mer", () => {
-    const src = read("src/components/profile/StepMobility.tsx");
-    expect(src).toContain("ENVIRONMENTS.map((e) => e.label)");
+    expect(WORDS.environnements.choices.map((c) => c.id)).toEqual(ENVIRONMENTS.map((e) => e.label));
   });
 
   it("une préférence « Bord de mer » rejoint une annonce « mer »", () => {
