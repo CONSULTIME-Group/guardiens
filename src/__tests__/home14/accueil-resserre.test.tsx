@@ -61,7 +61,8 @@ describe("HOME14 · histoire et faits", () => {
 
 describe("HOME14 · menu", () => {
   it("la garde de maison entre au menu, les associations restent sur l'accueil et au pied de page", () => {
-    expect(NAV_DEFS.map((l) => l.to)).toEqual(["/annonces", "/house-sitting", "/petites-missions", "/guides", "/tarifs", "/actualites"]);
+    // Lot MEN1 : guides et journal passent au menu du téléphone et au pied de page.
+    expect(NAV_DEFS.map((l) => l.to)).toEqual(["/annonces", "/house-sitting", "/petites-missions", "/tarifs"]);
     for (const l of NAV_DEFS) expect(fr.nav[l.shortKey ?? l.key], l.key).toBeTruthy();
     expect(read("src/components/landing/HomeActivities.tsx")).toContain('to="/associations"');
     expect(read("src/components/layout/PublicFooter.tsx")).toContain('to: "/associations"');

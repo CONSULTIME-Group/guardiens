@@ -162,9 +162,9 @@ describe("textes membres", () => {
 describe("câblage", () => {
   const app = legacyAppSource();
   it("trois adresses, la fiche lisible sans compte, la publication réservée aux membres", () => {
-    expect(app).toContain('<Route path="/sorties" element={<PublicShellRoute><Sorties /></PublicShellRoute>} />');
+    expect(app).toContain('<Route path="/sorties" element={<PublicShellRoute><SortiesAiguillage page="accueil" /></PublicShellRoute>} />');
     expect(app).toContain('<Route path="/sorties/proposer" element={<ProtectedRoute><SortieCreate /></ProtectedRoute>} />');
-    expect(app).toContain('<Route path="/sorties/:slug" element={<PublicShellRoute><SortieDetail /></PublicShellRoute>} />');
+    expect(app).toContain('<Route path="/sorties/:slug" element={<PublicShellRoute><SortiesAiguillage page="fiche" /></PublicShellRoute>} />');
     expect(app.indexOf('path="/sorties/proposer"')).toBeLessThan(app.indexOf('path="/sorties/:slug"'));
   });
 

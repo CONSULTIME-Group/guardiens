@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PublicShellRoute, Sorties } from "@/app/route-kit";
+import { PublicShellRoute, SortiesAiguillage } from "@/app/route-kit";
 
 export const Route = createFileRoute("/sorties/")({
   component: () => (
-    <PublicShellRoute><Sorties /></PublicShellRoute>
+    <PublicShellRoute><SortiesAiguillage page="accueil" /></PublicShellRoute>
   ),
 });

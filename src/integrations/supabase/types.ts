@@ -9184,10 +9184,13 @@ export type Database = {
           scope: string
           slug: string
           status: string
+          town_slug: string | null
           updated_at: string
+          perron_lived: boolean | null
+          perron_shown: boolean | null
           perron_title: string | null
         }
-        ComputedFields: "perron_title"
+        ComputedFields: "perron_lived" | "perron_shown" | "perron_title"
         Insert: {
           activity: string
           activity_note?: string | null
@@ -9217,6 +9220,7 @@ export type Database = {
           scope?: string
           slug: string
           status?: string
+          town_slug?: string | null
           updated_at?: string
         }
         Update: {
@@ -9248,6 +9252,7 @@ export type Database = {
           scope?: string
           slug?: string
           status?: string
+          town_slug?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -14697,6 +14702,14 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      public_perron_pages: {
+        Row: {
+          activity: string | null
+          town_slug: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       public_perrons: {
         Row: {
           activity: string | null
@@ -17745,6 +17758,15 @@ export type Database = {
         Returns: boolean
       }
       perron_leave: { Args: { p_perron: string }; Returns: Json }
+      perron_lived: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["perrons"]["Row"],
+            Database["public"]["Tables"]["perrons"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       perron_month_label: { Args: { p_month: string }; Returns: string }
       perron_notify: {
         Args: {
@@ -17760,6 +17782,13 @@ export type Database = {
       perron_open: {
         Args: { p_now: string; p_perron: string }
         Returns: undefined
+      }
+      perron_pages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activity: string
+          town_slug: string
+        }[]
       }
       perron_place: {
         Args: { p_label: string; p_scope: string }
@@ -17797,6 +17826,15 @@ export type Database = {
         Returns: Json
       }
       perron_seats: { Args: { p_perron: string }; Returns: number }
+      perron_shown: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["perrons"]["Row"],
+            Database["public"]["Tables"]["perrons"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       perron_sorry: {
         Args: { p_perron: string; p_stay?: boolean }
         Returns: Json
@@ -17810,12 +17848,20 @@ export type Database = {
         }
         Returns: string
       }
+      perron_town: {
+        Args: { p_label: string; p_lat: number; p_lng: number; p_scope: string }
+        Returns: string
+      }
       perron_try_elect: { Args: { p_perron: string }; Returns: undefined }
       perron_vote_captain: {
         Args: { p_choice?: string; p_me_ok?: boolean; p_perron: string }
         Returns: Json
       }
       perrons_open_to: { Args: { p_user: string }; Returns: boolean }
+      perrons_page: {
+        Args: { p_activity?: string; p_town?: string }
+        Returns: Json
+      }
       perrons_public: {
         Args: Record<PropertyKey, never>
         Returns: {
