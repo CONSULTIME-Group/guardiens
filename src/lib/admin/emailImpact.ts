@@ -21,7 +21,7 @@ export interface EmailFacts {
 }
 export interface PeriodFacts { sent: number; delivered: number; opened: number; clicked: number; applications: number; applications_after: number; sits: number; sits_after: number }
 export interface GroupSend { name: string; subject: string; segment: string; goal: Goal | null }
-export interface EmailImpact { month: string; firstMonth: string; current: PeriodFacts & { emails: EmailFacts[] }; previous: PeriodFacts; groups: GroupSend[] }
+export interface EmailImpact { month: string; current: PeriodFacts & { emails: EmailFacts[] }; previous: PeriodFacts; groups: GroupSend[] }
 
 const FACTS = ["sent", "delivered", "opened", "clicked", "apply", "apply_people", "publish", "publish_people", "reply", "help", "visit", "survey"] as const;
 const PERIOD = ["sent", "delivered", "opened", "clicked", "applications", "applications_after", "sits", "sits_after"] as const;
@@ -35,7 +35,7 @@ export function normalizeImpact(raw: unknown): EmailImpact {
   const r = (raw ?? {}) as Record<string, any>;
   if (typeof r.month !== "string" || !r.current) throw new Error("admin_email_impact : réponse illisible");
   return {
-    month: r.month, firstMonth: typeof r.first_month === "string" ? r.first_month : r.month,
+    month: r.month,
     current: { ...pick(PERIOD, r.current), emails: list(r.current.emails).map((e) => normalizeEmail(String(e.name), e)) },
     previous: pick(PERIOD, r.previous),
     groups: list(r.groups).map((g) => ({ name: String(g.name), subject: String(g.subject ?? ""), segment: String(g.segment ?? ""), goal: isGoal(g.goal) ? g.goal : null })),
@@ -50,6 +50,7 @@ const FOLLOWED: Record<string, [string, Goal]> = {
   "nearby-sit-alert": ["Nouvelle garde près de chez vous", "apply"],
   "nearby-daily-digest": ["Autour de vous, le résumé", "apply"],
   "onboarding-j1": ["Bienvenue, le lendemain", "publish"],
+  "owner-envies-j3": ["Lettre de Jérémie, 3 jours", "publish"],
   "owner-no-sit-j21": ["Propriétaire sans annonce, 21 jours", "publish"],
   "new-message": ["Nouveau message", "reply"],
   "new-application": ["Candidature reçue", "reply"],
@@ -95,6 +96,60 @@ const OTHERS: Record<string, [string, Goal]> = {
   "review-reminder": ["Avis après la garde", "visit"],
   "review-received": ["Avis reçu, à votre tour", "visit"],
   "outing-alert": ["Nouvelle sortie", "visit"],
+  "founder-personal-notice": ["Note personnelle du fondateur", "inform"],
+  "dispute-resolved": ["Contestation d'avis réglée", "inform"],
+  "report-resolved": ["Signalement traité", "inform"],
+  "moderation-decision": ["Décision de modération", "inform"],
+  "review-refused": ["Avis refusé", "inform"],
+  "application-under-review": ["Candidature vue", "inform"],
+  "subscription-expires-30d": ["Abonnement, fin dans 30 jours", "visit"],
+  "subscription-expires-7d": ["Abonnement, fin dans 7 jours", "visit"],
+  "subscription-expired": ["Abonnement terminé", "visit"],
+  "identity-rejected": ["Identité à revoir", "visit"],
+  "mission-response": ["Réponse à un besoin", "reply"],
+  "mission-response-received": ["Réponse reçue sur un besoin", "reply"],
+  "mission-response-withdrawn": ["Réponse retirée sur un besoin", "inform"],
+  "mission-choose-helper": ["Choisir la personne qui aide", "visit"],
+  "mission-proposal-accepted": ["Proposition d'aide acceptée", "visit"],
+  "mission-proposal-declined": ["Besoin déjà pourvu, merci", "inform"],
+  "mission-meetup-confirm-owner": ["Fin d'un coup de main, côté demandeur", "visit"],
+  "mission-meetup-confirm-helper": ["Fin d'un coup de main, côté aidant", "visit"],
+  "mission-feedback-received": ["Retour reçu après un coup de main", "visit"],
+  "mission-thanks-received": ["Merci reçu après un coup de main", "visit"],
+  "mission-daily-digest": ["L'entraide du jour", "help"],
+  "mission-nudge-feedback": ["Donner son retour, côté demandeur", "visit"],
+  "mission-nudge-feedback-helper": ["Donner son retour, côté aidant", "visit"],
+  "mission-nudge-close": ["Clore un besoin", "visit"],
+  "mission-nudge-no-response": ["Besoin sans réponse après une semaine", "visit"],
+  "sitter-mutual-aid-invite": ["Invitation à l'entraide, gardiens", "help"],
+  "discover-mutual-aid-0": ["Découvrir l'entraide, présentation", "help"],
+  "discover-mutual-aid-1": ["Découvrir l'entraide, invitation", "help"],
+  "discover-mutual-aid-2": ["Découvrir l'entraide, proposer", "help"],
+  "cancellation-by-owner": ["Garde annulée par le propriétaire", "visit"],
+  "cancellation-by-sitter": ["Garde annulée par le gardien", "visit"],
+  "cancellation-review-published": ["Avis d'annulation publié", "inform"],
+  "cancellation-response-published": ["Réponse à un avis d'annulation", "inform"],
+  "conseils-annonce-personnalises": ["Conseils pour son annonce", "visit"],
+  "conseils-publication-annonce": ["Conseils après publication", "visit"],
+  "relance-piece-identite": ["Pièce d'identité manquante", "visit"],
+  "referral-boost-monthly": ["Appel au partage", "visit"],
+  "summer-listing-reminder": ["Rappel d'été, propriétaires", "publish"],
+  "seasonal-nurture": ["Message de saison", "visit"],
+  "owner-activation-nudge": ["Réveil des propriétaires", "publish"],
+  "analysis-requests-digest": ["Demandes d'analyse, pour l'équipe", "inform"],
+  "member-check-update": ["Suivi d'un dossier", "inform"],
+  "association-call": ["Appel d'une association", "visit"],
+  "application-message-restored": ["Message de candidature rétabli", "inform"],
+  "application-reopened": ["Candidature rouverte", "visit"],
+  "help-during-sit": ["Aide pendant la garde", "inform"],
+  "affinity-completion-sitter": ["Compléter son affinité, gardien", "visit"],
+  "affinity-completion-owner": ["Compléter son affinité, propriétaire", "visit"],
+  "affinity-onboarding-nudge": ["Affinité, parcours interrompu", "visit"],
+  "question-answer-received": ["Réponse à sa question", "visit"],
+  "unsubscribe-link": ["Lien de désinscription", "inform"],
+  "owner-noel-v3-pret": ["Noël, annonce prête", "publish"],
+  "owner-noel-v3-photo": ["Noël, il manque la photo", "publish"],
+  "owner-noel-v3-logement": ["Noël, trois questions", "publish"],
   "group-update": ["Suivi d'un groupe de sortie", "visit"],
   "group-news": ["Nouvelles d'un groupe de sortie", "visit"],
   "outing-update": ["Suivi d'une sortie", "visit"],
@@ -154,9 +209,10 @@ export function impactLines(d: Pick<EmailImpact, "groups"> & { current: { emails
 }
 
 const s = (n: number) => (n > 1 ? "s" : "");
-export const share = (n: number, of: number): string => (of > 0 ? `${Math.round((n / of) * 100)} %` : "sans objet");
+export const share = (n: number, of: number): string => (of > 0 ? `${Math.round((n / of) * 100)} %` : "non mesuré");
 
 export function resultText(e: EmailFacts, goal: Goal | null): string {
+  if (goal === "inform" && e.sent > 0 && e.delivered === 0) return "Non mesuré";
   switch (goal) {
     case null: return "Objectif à choisir";
     case "apply": return e.apply === 0 ? "Aucune candidature" : `${fr(e.apply)} candidature${s(e.apply)}`;
@@ -178,6 +234,7 @@ export function detailSentence(e: EmailFacts, goal: Goal | null, month: string):
   const tail = " dans les sept jours après un clic.";
   const who = (n: number) => `${fr(n)} membre${s(n)} ${n > 1 ? "ont" : "a"}`;
   if (goal === null) return "Dites ce que vous attendiez de cet envoi : la page comptera ce que les membres ont fait ensuite.";
+  if (goal === "inform" && e.delivered === 0) return "Les ouvertures de cet email ne sont pas mesurées.";
   if (goal === "inform") return `${lead}${share(e.opened, e.delivered)} des emails reçus ont été ouverts.`;
   if (goal === "visit") return e.visit === 0 ? `${lead}aucun membre n'est revenu sur le site par cet email.` : `${lead}${fr(e.visit)} membre${s(e.visit)} ${e.visit > 1 ? "sont revenus" : "est revenu"} sur le site par cet email.`;
   if (resultCount(e, goal) === 0) {
@@ -214,11 +271,16 @@ export function monthTitle(month: string): string { const t = say(month, { month
 export function shiftMonth(month: string, by: number): string { const d = utc(month); d.setUTCMonth(d.getUTCMonth() + by); return d.toISOString().slice(0, 10); }
 const parisDay = (now: Date) => now.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
 export const currentMonth = (now = new Date()): string => `${parisDay(now).slice(0, 7)}-01`;
-/** Le mois demandé dans l'adresse, ou celui en cours si elle est illisible ou à venir. */
+/** Lot IMP1b : ouvertures et clics sont relevés depuis fin juillet 2026. Août est le premier mois entier : avant, un zéro voudrait dire « non mesuré ». */
+export const FIRST_MEASURED_MONTH = "2026-08-01";
+/** Le mois demandé dans l'adresse, ou celui en cours si elle est illisible, à venir ou d'avant la mesure. */
 export function monthFrom(param: string | null, now = new Date()): string {
   const max = currentMonth(now);
-  return param && /^20\d\d-(0[1-9]|1[0-2])$/.test(param) && `${param}-01` <= max ? `${param}-01` : max;
+  return param && /^20\d\d-(0[1-9]|1[0-2])$/.test(param) && `${param}-01` <= max && `${param}-01` >= FIRST_MEASURED_MONTH ? `${param}-01` : max;
 }
+export const measured = (month: string): boolean => month >= FIRST_MEASURED_MONTH;
+/** Un envoi à tous part en un jour : ses semaines vides ne disent rien. */
+export const usefulWeeks = (weeks: WeekFacts[], group: boolean): WeekFacts[] => (group ? weeks.filter((w) => w.email.sent > 0 || w.email.apply > 0 || w.email.publish > 0) : weeks);
 export const weekLabel = (week: string): string => say(week, { day: "numeric", month: "long" }).replace(/^1 /, "1er ");
 export const weekRunning = (week: string, now = new Date()): boolean => { const end = utc(week); end.setUTCDate(end.getUTCDate() + 7); return parisDay(now) < end.toISOString().slice(0, 10); };
 
@@ -226,5 +288,5 @@ export function volumeText(cur: PeriodFacts, prev: PeriodFacts, month: string): 
   const part = (p: PeriodFacts) => `${share(p.opened, p.delivered)} ouverts, ${share(p.clicked, p.delivered)} cliqués`;
   if (cur.sent === 0) return "";
   const now = `${fr(cur.sent)} email${s(cur.sent)} envoyé${s(cur.sent)} en ${monthName(month)}, ${part(cur)}.`;
-  return prev.sent === 0 ? now : `${now} En ${monthName(shiftMonth(month, -1))} : ${fr(prev.sent)} envoyés, ${part(prev)}.`;
+  return prev.sent === 0 || !measured(shiftMonth(month, -1)) ? now : `${now} En ${monthName(shiftMonth(month, -1))} : ${fr(prev.sent)} envoyés, ${part(prev)}.`;
 }

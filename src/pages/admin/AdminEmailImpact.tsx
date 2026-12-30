@@ -13,8 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { reportAdminReadError } from "@/lib/admin/readError";
 import { fr } from "@/lib/admin/emailsBoard";
 import {
-  currentMonth, detailSentence, goalShort, headline, impactLines, inMonth, lineOf, monthFrom, monthName, monthTitle, normalizeEmail, normalizeImpact, normalizeWeeks,
-  resultColumn, resultCount, resultText, share, shiftMonth, volumeText, weekLabel, weekRunning, type EmailImpact, type Goal, type ImpactLine,
+  currentMonth, detailSentence, goalShort, headline, impactLines, inMonth, lineOf, measured, monthFrom, monthName, monthTitle, normalizeEmail, normalizeImpact, normalizeWeeks,
+  resultColumn, resultCount, resultText, share, shiftMonth, usefulWeeks, volumeText, weekLabel, weekRunning, type EmailImpact, type Goal, type ImpactLine,
 } from "@/lib/admin/emailImpact";
 
 const LINK = "inline-flex min-h-11 items-center rounded text-left font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -76,7 +76,7 @@ const Detail = ({ data, month, name, onBack, onGoal, saving }: { data: EmailImpa
     queryFn: async () => {
       const { data: raw, error } = await supabase.rpc("admin_email_impact_weeks" as never, { p_name: name, p_month: month } as never);
       if (error) { reportAdminReadError("Impact, semaine par semaine", error); throw error; }
-      return normalizeWeeks(name, raw);
+      return usefulWeeks(normalizeWeeks(name, raw), line.group);
     },
   });
   const openMail = async () => {
@@ -180,13 +180,13 @@ const AdminEmailImpact = () => {
 
   const lines = data ? impactLines(data) : null;
   const previous = data ? monthName(shiftMonth(month, -1)) : "";
-  const before = (on: number, of: number) => (of === 0 ? `Aucune en ${previous}.` : `En ${previous}, ${fr(on)} sur ${fr(of)}.`);
+  const before = (on: number, of: number) => (!measured(shiftMonth(month, -1)) ? "Premier mois mesuré en entier." : of === 0 ? `Aucune en ${previous}.` : `En ${previous}, ${fr(on)} sur ${fr(of)}.`);
   const isNow = month === currentMonth();
   return (
     <div className="mx-auto max-w-[1160px] pb-10">
       <AdminPageHeader title="Impact de mes envois" actions={!name ? (
         <>
-          <Button size="icon" variant="outline" className="h-11 w-11 rounded-full" aria-label="Mois précédent" disabled={!data || month <= data.firstMonth} onClick={() => go(shiftMonth(month, -1))}><ChevronLeft className="h-4 w-4" /></Button>
+          <Button size="icon" variant="outline" className="h-11 w-11 rounded-full" aria-label="Mois précédent" disabled={!measured(shiftMonth(month, -1))} onClick={() => go(shiftMonth(month, -1))}><ChevronLeft className="h-4 w-4" /></Button>
           <span className="min-w-[148px] text-center text-base font-semibold" aria-live="polite">{monthTitle(month)}</span>
           <Button size="icon" variant="outline" className="h-11 w-11 rounded-full" aria-label="Mois suivant" disabled={isNow} onClick={() => go(shiftMonth(month, 1))}><ChevronRight className="h-4 w-4" /></Button>
         </>
