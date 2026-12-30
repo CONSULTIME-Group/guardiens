@@ -1,6 +1,7 @@
 /** Lot MSG6 : panneau de la suite à donner. Feuille au téléphone, encart à droite du fil à l'ordinateur. */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight, Check, Mic, Square, X } from "lucide-react";
+import { useAlmaVoiceInput } from "@/hooks/useAlmaVoiceInput";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -29,6 +30,13 @@ export default function NextStepPanel({ step, name, asked, startDate, endDate, m
   const [text, setText] = useState(nudge);
   const [sending, setSending] = useState(false);
   const box = useRef<HTMLDivElement | null>(null);
+  // Lot MSG6b : le membre peut dicter sa propre réponse. Seule sa voix est transcrite.
+  const voice = useAlmaVoiceInput((said) => setAnswer((a) => (a.trim() ? `${a.trim()} ${said}` : said).slice(0, 600)));
+  const recording = voice.status === "recording";
+  const busy = voice.status !== "idle";
+  const stopVoice = useRef(voice.stop);
+  stopVoice.current = voice.stop;
+  useEffect(() => () => stopVoice.current(), []);
 
   useEffect(() => { if (step === "nudge") trackCowrite("used", moment); }, [step, moment]);
   // À l'ordinateur, le titre de chaque écran reçoit le focus ; au téléphone, la feuille s'en charge.
@@ -84,12 +92,20 @@ export default function NextStepPanel({ step, name, asked, startDate, endDate, m
                 <span className="font-semibold">{name} demande :</span>{" "}
                 {asked.length === 1 ? `« ${asked[0]} »` : asked.map((q) => <span key={q} className="mt-1 block">{`« ${q} »`}</span>)}
               </label>
-              <textarea id={`${id}-a`} rows={1} maxLength={600} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Votre réponse, en deux mots" className={`${FIELD} mt-2.5 min-h-[52px] max-h-32 rounded-[26px] px-[18px] py-[13px] leading-[1.5]`} />
+              <div className="mt-2.5 flex items-end gap-2">
+                <textarea id={`${id}-a`} rows={1} maxLength={600} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={recording ? "Je vous écoute…" : "Votre réponse, en deux mots"} className={`${FIELD} min-h-[52px] max-h-32 min-w-0 flex-1 rounded-[26px] px-[18px] py-[13px] leading-[1.5]`} />
+                {voice.supported && (
+                  <button type="button" aria-label={recording ? "Terminer la dictée" : "Dicter ma réponse"} aria-pressed={recording} disabled={voice.status === "transcribing"} onClick={voice.toggle} className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${recording ? "bg-destructive text-destructive-foreground" : "bg-primary/10 text-primary hover:bg-primary/15"}`}>
+                    {recording ? <Square className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-5 w-5" aria-hidden="true" />}
+                  </button>
+                )}
+              </div>
+              <p aria-live="polite" className={`m-0 text-[14px] leading-snug text-foreground/75 ${busy || voice.error ? "mt-1.5" : ""}`}>{recording ? "Je vous écoute. Touchez le carré quand vous avez fini." : voice.status === "transcribing" ? "J'écris ce que vous avez dit…" : voice.error}</p>
             </>
           )}
           <p id={`${id}-q`} className="m-0 mt-5 text-[16px] font-semibold leading-snug text-foreground">{asked.length ? "Et de votre côté, que voulez-vous savoir ?" : "Que voulez-vous savoir ?"}</p>
           {ticks}
-          {go("Voir mon message", !answer.trim() && !picked.length, () => review(composeReply(name, asked.length, answer, picked)))}
+          {go("Voir mon message", busy || (!answer.trim() && !picked.length), () => review(composeReply(name, asked.length, answer, picked)))}
         </>
       )}
       {view === "questions" && (
