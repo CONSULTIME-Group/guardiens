@@ -250,7 +250,7 @@ export const CITY_FACTS: Record<string, CityFacts> = {
   "bordeaux": {
     readAt: "2026-12-30",
     parksTitle: "Les parcs avec espace canin",
-    parksNote: "Espaces de 200 m² et plus. Surfaces mesurées sur le plan de la métropole.",
+    parksNote: "La Ville annonce 19 parcs à chiens, les données de la métropole montrent 23 lieux. Voici ceux d'environ 200 m² et plus, avec leur surface mesurée sur le plan.",
     parks: [
       { name: "Parc Rivière", area: "", status: "canin", rule: "En laisse dans les allées. Espace canin d'environ 1 400 m²" },
       { name: "Jardin de la Béchade", area: "", status: "canin", rule: "En laisse dans les allées. Espace canin d'environ 1 000 m²" },
