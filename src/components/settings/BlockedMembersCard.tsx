@@ -4,14 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "@/hooks/use-toast";
+import { fetchBlockedMembers, type BlockedMember } from "@/lib/blocking";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-
-interface BlockedMember {
-  id: string;
-  blocked_id: string;
-  first_name: string | null;
-  avatar_url: string | null;
-}
 
 /**
  * Liste des membres bloqués, avec déblocage.
@@ -26,30 +20,8 @@ const BlockedMembersCard = () => {
   const load = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
-    const { data: blocks } = await supabase
-      .from("blocked_users")
-      .select("id, blocked_id")
-      .eq("blocker_id", user.id)
-      .order("created_at", { ascending: false });
-    const list = (blocks ?? []) as { id: string; blocked_id: string }[];
-    if (list.length === 0) {
-      setRows([]);
-      setLoading(false);
-      return;
-    }
-    const { data: profiles } = await supabase
-      .from("public_profiles" as any)
-      .select("id, first_name, avatar_url")
-      .in("id", list.map((b) => b.blocked_id));
-    const byId = new Map(((profiles ?? []) as any[]).map((p) => [p.id, p]));
-    setRows(
-      list.map((b) => ({
-        id: b.id,
-        blocked_id: b.blocked_id,
-        first_name: byId.get(b.blocked_id)?.first_name ?? null,
-        avatar_url: byId.get(b.blocked_id)?.avatar_url ?? null,
-      })),
-    );
+    // Lot BLK1 : leurs fiches me sont masquées, la base rend les prénoms.
+    setRows((await fetchBlockedMembers()).rows);
     setLoading(false);
   }, [user?.id]);
 
@@ -70,7 +42,7 @@ const BlockedMembersCard = () => {
       <div>
         <h3 className="font-heading font-semibold text-foreground text-sm">Membres bloqués</h3>
         <p className="text-xs text-muted-foreground mt-1">
-          Bloquer un membre ferme ses messages vers vous et lui masque vos publications. Vous pouvez le débloquer à tout moment.
+          Vous ne vous voyez plus sur Guardiens : messages, recherche, annonces, entraide et sorties. Pendant une garde acceptée, vos messages restent ouverts jusqu'à sa fin. Vous pouvez débloquer un membre à tout moment.
         </p>
       </div>
       {loading ? (
