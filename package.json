@@ -35,6 +35,7 @@
     "test:sql:art6": "node scripts/test-art6-notes-internes.mjs",
     "test:sql:par1": "node scripts/test-par1-parrainage.mjs",
     "test:sql:acc1": "node scripts/test-acc1-accueil.mjs",
+    "test:sql:asso5c": "node scripts/test-asso5c-envoi.mjs",
     "test:sql:asso5b": "node scripts/test-asso5b-prevenir.mjs",
     "test:sql:con1": "node scripts/test-con1-conseils.mjs",
     "test:sql:dep7": "node scripts/test-dep7-gardes-passees.mjs",

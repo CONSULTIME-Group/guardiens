@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
       // Sans famille (email envoyé avant le lot), il coupe les trois familles,
       // sans liste de suppression : messages des membres, candidatures et
       // emails de service continuent. Portée « outing » : lot SORT4.
-      if (scope !== 'outing') {
+      if (scope !== 'outing' && scope !== 'association') {
         if (category && FAMILIES.includes(category)) oneClickFamily = category
         else oneClickAllFamilies = true
       }
@@ -139,6 +139,15 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'Invalid or expired token' }, 404)
     }
     return jsonResponse({ success: true, mode: 'outing_alerts' })
+  }
+
+  // Lot ASSO-5c : même principe pour les appels d'associations.
+  if (req.method === 'POST' && scope === 'association') {
+    const { data: stopped, error: stopError } = await supabase.rpc('association_calls_stop_by_token', { p_token: token })
+    if (stopError || (stopped as { ok?: boolean } | null)?.ok !== true) {
+      return jsonResponse({ error: 'Invalid or expired token' }, 404)
+    }
+    return jsonResponse({ success: true, mode: 'association_calls' })
   }
 
   const { data: tokenRecord, error: lookupError } = await supabase
