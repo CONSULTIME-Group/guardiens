@@ -348,9 +348,22 @@ export function formatDistance(distanceM: number): string {
   return `${Math.round(km)} km`;
 }
 
+/**
+ * Lot GVIL8 : « d'Arles », « du Puy-en-Velay », « des Monts du Lyonnais », « de Lyon ».
+ * Même règle que `cityOf` (src/lib/cityGrammar.ts), comparée par un test.
+ */
+export function ofCity(city: string): string {
+  if (city === "Beaujolais") return "du Beaujolais";
+  if (city === "Monts du Lyonnais") return "des Monts du Lyonnais";
+  if (/^Le /.test(city)) return `du ${city.slice(3)}`;
+  if (/^Les /.test(city)) return `des ${city.slice(4)}`;
+  const mute = ["hyères", "hérouville-saint-clair", "hénin-beaumont", "hendaye", "houilles"].includes(city.toLowerCase());
+  return mute || /^[aeiouyàâäéèêëîïôöûüœ]/i.test(city) ? `d'${city}` : `de ${city}`;
+}
+
 function where(distanceM: number, city: string): string {
-  if (distanceM < 400) return `au centre de ${city}`;
-  return `à ${formatDistance(distanceM)} du centre de ${city}`;
+  if (distanceM < 400) return `au centre ${ofCity(city)}`;
+  return `à ${formatDistance(distanceM)} du centre ${ofCity(city)}`;
 }
 
 /**
@@ -1001,7 +1014,7 @@ export async function buildRows(
         rejectedAddress++;
         continue;
       }
-      address = `${formatDistance(c.distanceM)} du centre de ${guide.city}`;
+      address = `${formatDistance(c.distanceM)} du centre ${ofCity(guide.city)}`;
     }
     const phone = formatPhone(c.tags.phone ?? c.tags["contact:phone"], center.country);
     const flags = dogFlags(c);
