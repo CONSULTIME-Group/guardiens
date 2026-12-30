@@ -2,12 +2,14 @@ import PageMeta from "@/components/PageMeta";
 import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
 import LegalVersionNotice from "@/components/legal/LegalVersionNotice";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { useSearchParams } from "@/lib/router-compat";
 import { legalVersionHeading, selectLegalPageVersion } from "@/lib/legalPageVersion";
 
 const Privacy = () => {
   // Lot RGPD6 : la version 10 s'affiche à sa date d'effet, ou avec ?version=10 dès sa publication.
   const [params] = useSearchParams();
+  useScrollToHash();
   const requested = params.get("version");
   const selection = selectLegalPageVersion("privacy", requested === "10" || requested === "11" || requested === "12" || requested === "13" ? requested : null);
   const v10 = Number(selection.shown.version) >= 10;
@@ -81,7 +83,7 @@ const Privacy = () => {
             Les annonces, les candidatures, les propositions d'aide, les messages et les biographies font l'objet d'un contrôle automatisé, dont certains outils fondés sur l'intelligence artificielle, destiné à repérer les contenus contraires aux conditions d'utilisation. Une personne de l'équipe peut revoir toute décision issue de ces outils, d'office ou à la demande de la personne concernée. Base légale : intérêt légitime.
           </p>
 
-          <h2 id="visibilite" className="font-heading text-xl font-bold text-foreground pt-4">3 bis. Ce qui est visible publiquement</h2>
+          <h2 id="visibilite" className="scroll-mt-24 font-heading text-xl font-bold text-foreground pt-4">3 bis. Ce qui est visible publiquement</h2>
           <p>
             Sur Guardiens, votre profil sert à vous faire connaître des gens du coin. Certaines informations sont donc visibles par tous, y compris les visiteurs non inscrits et les moteurs de recherche, tant que votre réglage de visibilité le permet :
           </p>

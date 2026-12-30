@@ -110,6 +110,13 @@ describe("la politique 14", () => {
     expect(page.querySelector("#aider-une-association")).not.toBeNull();
     expect(text).not.toMatch(/[\u2013\u2014]/);
   });
+  it("le lien « Ce que nous gardons » descend au bon article", async () => {
+    const down = vi.fn();
+    Element.prototype.scrollIntoView = down;
+    const page = show("2027-01-02", "#aider-une-association");
+    await waitFor(() => expect(down).toHaveBeenCalled());
+    expect(down.mock.contexts[0]).toBe(page.querySelector("#aider-une-association"));
+  });
   it("la version 13 garde son texte", () => {
     for (const [day, qs] of [["2027-01-01", ""], ["2027-01-02", "?version=13"]]) {
       expect(show(day, qs).textContent).not.toContain("3.14");
