@@ -31,6 +31,7 @@ import GuideOwnerBlock from "@/components/guides/GuideOwnerBlock";
 import GuideParks from "@/components/guides/GuideParks";
 import GuideSeason from "@/components/guides/GuideSeason";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
+import { keepsOsmPlace } from "@/lib/guideLocal";
 import { parisTodayIso } from "@/lib/sitSearchRules";
 import { calendarDate } from "@/lib/calendarDate";
 
@@ -193,7 +194,7 @@ const GuideDetail = () => {
     const curated = override ? new Set(Object.keys(override.places)) : null;
     return visibleGuidePlaces(rawPlaces, rawGuide, curated)
       // La liste officielle fait foi : un parc OpenStreetMap dont la règle est inconnue ou contraire ne s'affiche plus.
-      .filter((p) => !(facts && !override?.places[p.id] && (p.category === "general_park" || (p.category === "dog_park" && !/chien|canin|canis/i.test(p.name)))))
+      .filter((p) => !facts || !!override?.places[p.id] || keepsOsmPlace(p))
       .map((p) => {
       const o = override?.places[p.id];
       if (!o) return p;

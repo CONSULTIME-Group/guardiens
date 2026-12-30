@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
-import { breaksLine, parkFilters, parkRouteUrl, seasonLines } from "@/lib/guideLocal";
+import { breaksLine, keepsOsmPlace, parkFilters, parkRouteUrl, seasonLines } from "@/lib/guideLocal";
 import { guideFiche } from "@/lib/guideFiche";
 import GuideParks from "@/components/guides/GuideParks";
 
@@ -88,7 +88,7 @@ describe("GVIL1, écran", () => {
     const page = readFileSync("src/pages/GuideDetail.tsx", "utf8");
     expect(page).toContain("{facts && <GuideParks");
     expect(page).toContain("{facts && <GuideSeason");
-    expect(page).toContain('facts && !override?.places[p.id] && (p.category === "general_park"');
+    expect(page).toContain("!facts || !!override?.places[p.id] || keepsOsmPlace(p)");
   });
   it("le filtre montre une règle à la fois, tous les parcs restent dans la page", () => {
     render(<GuideParks city="Marseille" facts={CITY_FACTS.marseille} />);
@@ -100,6 +100,15 @@ describe("GVIL1, écran", () => {
     fireEvent.click(screen.getByTestId("guide-parks-more"));
     expect(list.querySelectorAll("li:not([hidden])")).toHaveLength(21);
     expect(screen.queryByRole("link", { name: "Itinéraire vers Parc Borély" })).toBeNull();
+  });
+  it("les adresses OpenStreetMap mal classées sont écartées", () => {
+    const k = (category: string, name: string) => keepsOsmPlace({ category, name });
+    expect(k("general_park", "Grand parc du XXVIème centenaire")).toBe(false);
+    for (const n of ["Association : les Amis du Chat Libre", "Club canin de la Hève", "Toulouse Veto Agility"]) expect(k("dog_park", n), n).toBe(false);
+    for (const n of ["Espace canin", "Espace Cani-Ludique", "Allées des Chiens"]) expect(k("dog_park", n), n).toBe(true);
+    expect(k("walk_trail", "Chemin Privé")).toBe(false);
+    expect(k("walk_trail", "Promenade de l'Ouche")).toBe(true);
+    expect(k("vet", "Clinique vétérinaire")).toBe(true);
   });
   it("textes tirés des faits", () => {
     expect(parkFilters(CITY_FACTS.dijon.parks).map((f) => f.key)).toEqual(["libre", "laisse"]);

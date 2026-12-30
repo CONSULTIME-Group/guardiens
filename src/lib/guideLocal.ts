@@ -60,3 +60,15 @@ export function breaksLine(city: string, zone: CityFacts["zone"], today: string)
 export function vetsLine(city: string, vets: number): string {
   return `L'Insee en compte ${vets} ${cityAt(city)}. Appelez avant de vous déplacer.`;
 }
+
+/**
+ * Adresse OpenStreetMap gardée à côté de la liste officielle : les parcs
+ * viennent de la Ville, un espace canin porte un nom qui le dit (clubs et
+ * associations écartés), un chemin privé n'est pas une balade.
+ */
+export function keepsOsmPlace(p: { category: string; name: string }): boolean {
+  if (p.category === "general_park") return false;
+  if (p.category === "dog_park") return /chien|cani/i.test(p.name) && !/club|école|association|véto/i.test(p.name);
+  if (p.category === "walk_trail") return !/\bpriv/i.test(p.name);
+  return true;
+}
