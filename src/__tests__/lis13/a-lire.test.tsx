@@ -15,10 +15,10 @@ describe("LIS13 · pages « À lire » au téléphone", () => {
   it("races : une espèce par ligne repliée", () => {
     expect(read("src/pages/BreedsListing.tsx")).toContain('id={`espece-${species}`}');
   });
-  it("associations : huit fiches puis « Voir les suivantes », le reste replié", () => {
-    const src = read("src/pages/AssociationsListing.tsx");
-    expect(src).toContain("const LOOK_ASSOS_PAGE = 8;");
-    expect(src).toContain('<LookFold id="faq"');
+  it("associations : au-delà de cinq fiches, un groupe se déplie et garde ses liens dans la page (ASSO-5a)", () => {
+    const src = read("src/components/associations/AssociationRows.tsx");
+    expect(src).toContain("const ROWS_SHOWN = 5;");
+    expect(src).toContain("hidden={i >= limit}");
   });
   it("journal : un article par ligne", () => {
     expect(read("src/pages/News.tsx")).toContain('data-testid="news-look-list"');

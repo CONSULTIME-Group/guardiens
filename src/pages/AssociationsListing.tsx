@@ -1,207 +1,80 @@
-import { useMemo, useState } from "react";
-import LookFold from "@/components/look/LookFold";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { isLookOn } from "@/lib/lookPreview";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import PageMeta from "@/components/PageMeta";
 import { SECTION_OG_IMAGES } from "@/data/siteConstants";
 import { SITE_URL } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  ASSOCIATION_NEEDS_VALUES,
-  ASSOCIATION_SPECIES_VALUES,
-  ASSOCIATION_THEMES,
-  ASSOCIATION_TYPE_VALUES,
-  associationInitials,
-  associationNeedChipLabel,
-  associationNeedLabel,
-  associationPlaceLabel,
-  associationSpeciesLabel,
-  associationThemeRank,
-  associationTypeLabel,
-} from "@/lib/associationLabels";
+import LoadFailed from "@/components/shared/LoadFailed";
+import { DEPT_NAMES } from "@/lib/departments";
+import { departmentIn, departmentInCapitalized } from "@/lib/departmentGrammar";
 import { ASSOCIATIONS_FAQ, faqPageJsonLd } from "@/lib/associationFaq";
 import { AssociationFaq } from "@/components/associations/AssociationFaq";
+import AssociationRows from "@/components/associations/AssociationRows";
 import VolunteerInviteBlock from "@/components/associations/VolunteerInviteBlock";
 import { isAssociationIndexable } from "@/lib/associationIndexability";
-import {
-  PUBLIC_ASSOCIATION_COLUMNS,
-  type PublicAssociation,
-} from "@/components/associations/types";
-import { associationMedia } from "@/lib/associationMedia";
+import { coversDepartment, isNationwide } from "@/lib/associationRhythm";
+import { PUBLIC_ASSOCIATION_COLUMNS, type PublicAssociation } from "@/components/associations/types";
+import ensemble440 from "@/assets/aquarelles/univers-ensemble-440.webp";
+import ensemble880 from "@/assets/aquarelles/univers-ensemble-880.webp";
 
-const META_TITLE = "Associations à soutenir : animaux, nature, solidarité | Guardiens";
+export const ASSOCIATIONS_TITLE = "Devenir bénévole près de chez vous";
 const META_DESCRIPTION =
-  "Refuges pour animaux, chantiers participatifs, nature, jardins partagés, solidarité et randonnées : des associations à soutenir, leurs besoins du moment et comment les aider.";
+  "Donner de son temps près de chez soi : des associations qui accueillent des bénévoles, rangées selon le rythme qui vous va, de temps en temps ou chaque semaine.";
 
-const NEED_CHIP_CLASS: Record<string, string> = {
-  benevoles: "bg-pastel-peach text-pastel-peach-ink",
-  familles_accueil: "bg-pastel-sage text-pastel-sage-ink",
-  dons: "bg-pastel-honey text-pastel-honey-ink",
-  participants: "bg-pastel-sage text-pastel-sage-ink",
-};
+/** En dessous, la liste du département se complète des associations présentes partout en France. */
+const FEW = 6;
 
-/** Rang d'affichage : le thème (animaux en premier), puis le besoin de bénévoles, le type de structure, le nom. */
-const TYPE_RANK: Record<string, number> = {
-  faune_sauvage: 0,
-  refuge: 1,
-  sanctuaire: 2,
-  familles_accueil: 3,
-  autre: 4,
-};
+const DEPARTMENTS = Object.entries(DEPT_NAMES).sort((a, b) => a[1].localeCompare(b[1], "fr"));
 
-const sortAssociations = (a: PublicAssociation, b: PublicAssociation) => {
-  const themeA = associationThemeRank(a.association_type);
-  const themeB = associationThemeRank(b.association_type);
-  if (themeA !== themeB) return themeA - themeB;
-  const needA = a.needs?.includes("benevoles") ? 0 : 1;
-  const needB = b.needs?.includes("benevoles") ? 0 : 1;
-  if (needA !== needB) return needA - needB;
-  const typeA = TYPE_RANK[a.association_type] ?? 4;
-  const typeB = TYPE_RANK[b.association_type] ?? 4;
-  if (typeA !== typeB) return typeA - typeB;
-  return a.name.localeCompare(b.name, "fr");
-};
-
-const AssociationCard = ({ association }: { association: PublicAssociation }) => {
-  const [logoFailed, setLogoFailed] = useState(false);
-  // Lot ASSO-1 : logo servi tant que l'association n'a pas refusé.
-  const media = associationMedia(association);
-  const firstNeed = association.needs?.[0];
-  const needChip = firstNeed ? associationNeedChipLabel(firstNeed) : "";
-  const summary = association.tagline || association.description;
-
-  return (
-    <Link to={`/associations/${association.slug}`} className="group block">
-      <Card className="flex h-full flex-col gap-3 rounded-2xl p-5 transition-shadow group-hover:shadow-md">
-        <div className="flex items-center gap-3.5">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-white">
-            {media.logoUrl && !logoFailed ? (
-              <img
-                src={media.logoUrl}
-                alt={`Logo de ${association.name}`}
-                width={64}
-                height={64}
-                loading="lazy"
-                decoding="async"
-                onError={() => setLogoFailed(true)}
-                className="h-full w-full object-contain p-1.5"
-              />
-            ) : (
-              <span className="font-heading text-xl font-bold text-pastel-sage-ink">
-                {associationInitials(association.name)}
-              </span>
-            )}
-          </span>
-          <div className="min-w-0">
-            <h2 className="font-heading text-lg font-semibold leading-tight text-foreground">
-              {association.name}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {associationPlaceLabel(association.city, association.departement_name)}
-            </p>
-          </div>
-        </div>
-        {summary && (
-          <p className="line-clamp-3 text-[15px] leading-relaxed text-foreground">{summary}</p>
-        )}
-        <div className="mt-auto flex flex-wrap gap-2">
-          {needChip && (
-            <span
-              className={`rounded-full px-2.5 py-1 text-[13px] font-medium ${
-                NEED_CHIP_CLASS[firstNeed] ?? "bg-muted text-muted-foreground"
-              }`}
-            >
-              {needChip}
-            </span>
-          )}
-          <span className="rounded-full bg-muted px-2.5 py-1 text-[13px] text-muted-foreground">
-            {associationTypeLabel(association.association_type)}
-          </span>
-        </div>
-        {association.species.length > 0 && (
-          <p className="text-[13px] text-muted-foreground">
-            {association.species.map((sp) => associationSpeciesLabel(sp)).join(" · ")}
-          </p>
-        )}
-      </Card>
-    </Link>
-  );
-};
-
-/** Lot LIS13 : au téléphone, fiches d'associations par huit. */
-const LOOK_ASSOS_PAGE = 8;
+const plural = (n: number) => `${n} ${n > 1 ? "associations" : "association"}`;
 
 export default function AssociationsListing() {
   const [searchParams, setSearchParams] = useSearchParams();
-  // Lot LIS13 (14/12/2026, lot C « À lire ») : 15,1 écrans mesurés. Au téléphone, huit fiches puis
-  // « Voir les suivantes » ; questions et invitations repliées.
-  const lookPhone = useIsMobile() && isLookOn();
-  const [lookShown, setLookShown] = useState(LOOK_ASSOS_PAGE);
-  const themeParam = searchParams.get("theme");
-  const theme = ASSOCIATION_THEMES.some((t) => t.key === themeParam) ? (themeParam as string) : "all";
-  const themeTypes: readonly string[] =
-    ASSOCIATION_THEMES.find((t) => t.key === theme)?.types ?? ASSOCIATION_TYPE_VALUES;
-  const showSpecies = theme === "all" || theme === "animaux";
-  const [departement, setDepartement] = useState<string>("all");
-  const [type, setType] = useState<string>("all");
-  const [species, setSpecies] = useState<string>("all");
-  const [need, setNeed] = useState<string>("all");
+  const param = (searchParams.get("departement") ?? "").toUpperCase();
+  const departement = Object.hasOwn(DEPT_NAMES, param) ? param : null;
+  const departementName = departement ? DEPT_NAMES[departement] : null;
 
-  const { data: associations = [], isLoading } = useQuery<PublicAssociation[]>({
+  const { data: associations = [], isLoading, isError, refetch } = useQuery<PublicAssociation[]>({
     queryKey: ["public-associations"],
     staleTime: 10 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("public_animal_associations" as any)
         .select(PUBLIC_ASSOCIATION_COLUMNS)
         .order("name");
+      if (error) throw error;
       return ((data as any) ?? []) as PublicAssociation[];
     },
   });
 
-  const departements = useMemo(() => {
-    const map = new Map<string, string>();
-    associations.forEach((a) => map.set(a.departement_code, a.departement_name));
-    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], "fr"));
-  }, [associations]);
-
-  const chooseTheme = (key: string) => {
+  const chooseDepartment = (code: string) => {
     const next = new URLSearchParams(searchParams);
-    if (key === "all") next.delete("theme");
-    else next.set("theme", key);
+    if (code) next.set("departement", code);
+    else next.delete("departement");
     setSearchParams(next, { replace: true });
-    setType("all");
-    setSpecies("all");
   };
 
-  const filtered = useMemo(
+  const here = useMemo(
+    () => (departement ? associations.filter((a) => coversDepartment(a, departement)) : associations),
+    [associations, departement],
+  );
+  const everywhere = useMemo(
     () =>
-      associations.filter((a) => {
-        if (theme !== "all" && !themeTypes.includes(a.association_type)) return false;
-        if (departement !== "all" && a.departement_code !== departement) return false;
-        if (type !== "all" && a.association_type !== type) return false;
-        if (species !== "all" && !a.species.includes(species)) return false;
-        if (need !== "all" && !(a.needs ?? []).includes(need)) return false;
-        return true;
-      })
-      .sort(sortAssociations),
-    [associations, theme, departement, type, species, need],
+      departement && here.length < FEW
+        ? associations.filter((a) => isNationwide(a) && !here.includes(a))
+        : [],
+    [associations, departement, here],
   );
 
   const indexable = associations.filter((a) => isAssociationIndexable(a));
-
-  const departementCount = new Set(filtered.map((a) => a.departement_code)).size;
 
   const jsonLd = [
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: "Associations à soutenir",
+      name: ASSOCIATIONS_TITLE,
       description: META_DESCRIPTION,
       url: `${SITE_URL}/associations`,
       inLanguage: "fr",
@@ -234,23 +107,25 @@ export default function AssociationsListing() {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE_URL}/` },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Associations",
-          item: `${SITE_URL}/associations`,
-        },
+        { "@type": "ListItem", position: 2, name: "Associations", item: `${SITE_URL}/associations` },
       ],
     },
   ];
 
-  const selectClass =
-    "h-10 rounded-md border border-input bg-background px-3 text-sm md:max-w-[240px]";
+  const heading = !departementName
+    ? `${plural(associations.length)} à rejoindre ou à soutenir`
+    : here.length > 0
+      ? `${plural(here.length)} ${departmentIn(departementName)}`
+      : `${departmentInCapitalized(departementName)}, commencez par celles-ci`;
+  const intro =
+    departementName && here.length === 0
+      ? "Elles accueillent du monde dans toute la France. D'autres arriveront ici au fil des rencontres."
+      : "Choisissez selon le temps que vous avez. Certaines vous attendent une seule fois.";
 
   return (
     <div className="bg-background">
       <PageMeta
-        title={META_TITLE}
+        title={ASSOCIATIONS_TITLE}
         description={META_DESCRIPTION}
         path="/associations"
         canonical={`${SITE_URL}/associations`}
@@ -260,159 +135,108 @@ export default function AssociationsListing() {
         ready={!isLoading}
       />
 
-      <div className="container mx-auto px-4 py-6 md:py-10 max-w-6xl min-w-0">
-        <header className="mb-6 md:mb-8">
-          <h1 className="text-2xl md:text-4xl font-display font-bold">
-            Associations à soutenir près de chez vous
-          </h1>
-          <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-3xl">
-            Cet espace fait connaître des associations auprès des membres de Guardiens : protection
-            animale, chantiers participatifs, nature, jardins partagés, solidarité et randonnées.
-            Pour chacune, vous trouvez son activité et ce dont elle a besoin aujourd'hui : des
-            bénévoles, des dons, des familles d'accueil, des participants. Vous êtes une
-            association ? Présentez la vôtre, l'espace est ouvert à toutes.
-          </p>
-          <Button asChild size="sm" className="mt-4">
-            <Link to="/contact?sujet=association">Présenter mon association</Link>
-          </Button>
-        </header>
-
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Thème">
-          {[{ key: "all", label: "Toutes" }, ...ASSOCIATION_THEMES].map((t) => {
-            const active = theme === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => chooseTheme(t.key)}
-                className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background text-foreground hover:bg-muted/40"
-                }`}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mb-6 flex flex-col gap-2 md:flex-row">
-          <select
-            value={departement}
-            onChange={(e) => setDepartement(e.target.value)}
-            className={selectClass}
-            aria-label="Département"
-          >
-            <option value="all">Tous les départements</option>
-            {departements.map(([code, nom]) => (
-              <option key={code} value={code}>
-                {code} {nom}
-              </option>
-            ))}
-          </select>
-          <select
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            className={selectClass}
-            aria-label="Type d'association"
-          >
-            <option value="all">Tous les types</option>
-            {ASSOCIATION_TYPE_VALUES.filter((v) => themeTypes.includes(v)).map((v) => (
-              <option key={v} value={v}>
-                {associationTypeLabel(v)}
-              </option>
-            ))}
-          </select>
-          {showSpecies && (
+      <div className="container mx-auto max-w-6xl min-w-0 px-4 pb-12 pt-5 md:pt-8">
+        <header className="flex flex-wrap items-center justify-between gap-x-12 gap-y-5">
+          <div className="min-w-0 flex-[1_1_320px] md:max-w-[600px]">
+            <h1 className="text-balance font-heading text-[31px] font-bold leading-[1.12] md:text-5xl">
+              Donner de son temps à une association près de chez vous
+            </h1>
+            <label htmlFor="associations-departement" className="mt-5 block text-[17px] font-semibold text-foreground">
+              Où êtes-vous&nbsp;?
+            </label>
             <select
-              value={species}
-              onChange={(e) => setSpecies(e.target.value)}
-              className={selectClass}
-              aria-label="Espèce accueillie"
+              id="associations-departement"
+              value={departement ?? ""}
+              onChange={(e) => chooseDepartment(e.target.value)}
+              className="mt-2 h-[52px] w-full max-w-[340px] rounded-[14px] border border-input bg-card px-3.5 text-[17px] font-medium text-foreground"
             >
-              <option value="all">Toutes les espèces</option>
-              {ASSOCIATION_SPECIES_VALUES.map((v) => (
-                <option key={v} value={v}>
-                  {associationSpeciesLabel(v)}
+              <option value="">Toute la France</option>
+              {DEPARTMENTS.map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name} ({code})
                 </option>
               ))}
             </select>
+          </div>
+          <img
+            src={ensemble440}
+            srcSet={`${ensemble440} 440w, ${ensemble880} 880w`}
+            sizes="(min-width: 768px) 420px, 180px"
+            alt="Trois personnes plantent une haie, un chien assis à côté d'elles"
+            width={440}
+            height={311}
+            decoding="async"
+            className="h-auto w-[180px] md:w-[420px]"
+          />
+        </header>
+
+        <section className="mt-9 md:mt-12" aria-labelledby="associations-liste">
+          {isError ? (
+            <LoadFailed what="La liste des associations n'a pas pu se charger." onRetry={() => void refetch()} />
+          ) : isLoading ? (
+            <div className="space-y-4" aria-busy="true">
+              <h2 id="associations-liste" className="sr-only">Chargement des associations</h2>
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-28 rounded-2xl" />
+              ))}
+            </div>
+          ) : (
+            <>
+              <div aria-live="polite">
+                <h2 id="associations-liste" className="font-heading text-2xl font-semibold leading-tight md:text-[28px]">
+                  {heading}
+                </h2>
+                <p className="mt-1.5 max-w-[60ch] text-[17px] text-foreground/80">{intro}</p>
+              </div>
+              {here.length > 0 && <AssociationRows key={departement ?? "france"} items={here} />}
+              {everywhere.length > 0 && (
+                <>
+                  {here.length > 0 && (
+                    <h2 className="mt-10 font-heading text-2xl font-semibold leading-tight md:text-[28px]">
+                      Et partout en France
+                    </h2>
+                  )}
+                  <AssociationRows key={`partout-${departement}`} items={everywhere} />
+                </>
+              )}
+            </>
           )}
-          <select
-            value={need}
-            onChange={(e) => setNeed(e.target.value)}
-            className={selectClass}
-            aria-label="Besoin de l'association"
-          >
-            <option value="all">Tous les besoins</option>
-            {ASSOCIATION_NEEDS_VALUES.map((v) => (
-              <option key={v} value={v}>
-                {associationNeedLabel(v)}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
-          {isLoading
-            ? "Chargement des associations"
-            : `${filtered.length} ${filtered.length > 1 ? "associations" : "association"}, ${departementCount} ${departementCount > 1 ? "départements" : "département"}`}
-        </p>
-
-        {isLoading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-56 rounded-2xl" />
-            ))}
-          </div>
-        ) : filtered.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {(lookPhone ? filtered.slice(0, lookShown) : filtered).map((a) => (
-              <AssociationCard key={a.id} association={a} />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-            Aucune association ne correspond à ces filtres. Les premières fiches arrivent, revenez
-            bientôt pour découvrir les associations présentées ici.
-          </p>
-        )}
-
-        {lookPhone && !isLoading && filtered.length > lookShown && (
-          <button type="button" onClick={() => setLookShown((n) => n + LOOK_ASSOS_PAGE)} className="mt-4 flex min-h-[54px] w-full items-center justify-center rounded-2xl border border-border bg-card text-[17px] font-semibold text-primary" data-testid="assos-look-more">
-            {`Voir les ${Math.min(filtered.length - lookShown, LOOK_ASSOS_PAGE)} suivantes`}
-          </button>
-        )}
-
-        {lookPhone ? (
-          <div className="mt-8">
-            <LookFold id="faq" title="Questions fréquentes" sub={`${ASSOCIATIONS_FAQ.length} questions`}><AssociationFaq items={ASSOCIATIONS_FAQ} /></LookFold>
-            <LookFold id="benevole" title="Donner un coup de main" sub="Devenir bénévole près de chez vous"><VolunteerInviteBlock /></LookFold>
-            <LookFold id="presenter" title="Vous connaissez une association ?" sub="Nous prenons contact avec elle" last>
-              <Button asChild size="sm"><Link to="/contact?sujet=association">Présenter mon association</Link></Button>
-            </LookFold>
-          </div>
-        ) : (
-        <>
-        <AssociationFaq items={ASSOCIATIONS_FAQ} />
-
-        <VolunteerInviteBlock />
-
-        <section className="mt-10 rounded-2xl border border-border bg-card p-5 md:p-6">
-          <h2 className="font-heading text-lg md:text-xl font-semibold text-foreground">
-            Vous connaissez une association à présenter ?
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Écrivez-nous : nous prenons contact avec elle et rédigeons sa fiche.
-          </p>
-          <Button asChild size="sm" className="mt-4">
-            <Link to="/contact?sujet=association">Présenter mon association</Link>
-          </Button>
         </section>
-        </>
-        )}
+
+        <VolunteerInviteBlock departementCode={departement} />
+
+        <AssociationFaq items={ASSOCIATIONS_FAQ} title="Vos questions" />
+
+        <section className="mt-12 grid gap-8 md:grid-cols-2 md:gap-14">
+          <div>
+            <h2 className="font-heading text-2xl font-semibold leading-tight">Aussi près de chez vous</h2>
+            <ul className="mt-2 text-[17px]">
+              {[
+                { to: "/petites-missions", label: "Donner un coup de main à quelqu'un du coin" },
+                { to: "/projets", label: "Rejoindre un chantier participatif" },
+                { to: "/sorties", label: "Les sorties à venir" },
+              ].map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="font-heading text-2xl font-semibold leading-tight">Vous animez une association&nbsp;?</h2>
+            <p className="mt-3 max-w-[48ch] text-[17px] text-foreground/80">
+              Présentez-la ici, et dites-nous de qui vous avez besoin en ce moment.
+            </p>
+            <Link
+              to="/contact?sujet=association"
+              className="inline-flex min-h-11 items-center text-[17px] font-semibold text-primary underline underline-offset-4"
+            >
+              Présenter mon association
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );

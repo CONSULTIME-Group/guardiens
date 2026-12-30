@@ -48,7 +48,9 @@ describe("associationMedia", () => {
 describe("rendu public", () => {
 
   it("aucun rendu public d'association ne pose referrerPolicy ni ne lit photos ou logo sans passer par l'accord", () => {
-    for (const f of ["src/pages/AssociationDetail.tsx", "src/pages/AssociationsListing.tsx"]) {
+    // ASSO-5a : la liste ne montre plus de logo, la fiche reste le seul rendu d'images.
+    expect(read("src/components/associations/AssociationRows.tsx")).not.toMatch(/logo_url|photos\b/);
+    for (const f of ["src/pages/AssociationDetail.tsx"]) {
       const src = read(f);
       expect(src, f).not.toContain("referrerPolicy");
       expect(src, f).toContain("associationMedia(");

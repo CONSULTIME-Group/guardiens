@@ -28,6 +28,16 @@ export interface AssociationNeedDetail {
   need?: string | null;
   detail?: string | null;
   url?: string | null;
+  /** Lot ASSO-5a : temps demandé (clé de ASSOCIATION_RHYTHMS). */
+  rhythm?: string | null;
+  /** Phrase courte de la liste et du haut de la fiche : ce que l'on y fait. */
+  summary?: string | null;
+  /** Missions, une par ligne sur la fiche. */
+  tasks?: string[] | null;
+  /** Autres départements où l'association accueille aussi. */
+  areas?: string[] | null;
+  /** Accueille dans toute la France. */
+  nationwide?: boolean | null;
   local_action?: import("@/lib/localUsefulActions").AssociationLocalAction | null;
 }
 

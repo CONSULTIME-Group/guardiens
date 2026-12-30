@@ -10,8 +10,8 @@ describe("LIS14 · fiches au téléphone", () => {
   });
   it("fiche association : liens et boutons à 44 px", () => {
     const src = read("src/pages/AssociationDetail.tsx");
-    expect(src).toContain('className="inline-flex min-h-11 items-center text-primary underline"');
-    expect(src).toContain('<Button asChild className="min-h-11">');
+    expect(src).toContain('const linkClass = "inline-flex min-h-11 items-center');
+    expect(src).toContain('<Button asChild className="mt-4 min-h-[50px]');
   });
   it("partage : boutons à 44 px", () => {
     expect(read("src/components/share/ShareLink.tsx")).toContain('className="min-h-11" onClick={handleFacebook}');
