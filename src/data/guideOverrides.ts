@@ -4,7 +4,8 @@
  * pau, quimper, valence, colmar, thonon-les-bains (lot GFMT1, 07/12/2026, groupe
  * test ; témoins inchangés : aix-les-bains, roanne, echirolles, carpentras,
  * romans-sur-isere, saint-chamond, bourg-en-bresse, annemasse, frejus, begles),
- * puis paris, nantes, chambery (lot GFMT2, 12/12/2026, groupe à part).
+ * puis paris, nantes, chambery (lot GFMT2, 12/12/2026, groupe à part),
+ * puis marseille et huit grandes villes créées (lot GVIL1, 30/12/2026).
  *
  * Les lignes de city_guides et city_guide_places restent intactes en base.
  * Ce fichier ne fait que deux choses pour ces guides :
@@ -59,22 +60,26 @@ const C = { tips: COMMERCIAL_TIP };
 export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
   lyon: {
     metaTitle: "Que faire à Lyon avec son chien : parcs, aires canines, règles",
-    metaDescription: "Laisse, aires canines de la Tête d'Or et de Blandan, berges du Rhône : les règles pour sortir avec un chien à Lyon, avec leurs sources.",
+    metaDescription: "Tête d'Or, Gerland et Blandan en laisse, les autres parcs selon leur panneau, espaces canins et TCL : les règles pour sortir avec un chien à Lyon.",
     h1: "Que faire à Lyon avec son chien : parcs, aires canines et règles",
-    intro: "En ville, la laisse est la règle. Lyon compte des aires canines aménagées, notamment au parc de la Tête d'Or (près du vélodrome), au parc Blandan (derrière les terrains de sport) et près du Clos Layat dans le 8e, et de nombreux parcs acceptent les chiens tenus en laisse. Les panneaux à l'entrée de chaque parc font foi.",
+    intro: "À Lyon, le parc de la Tête d'Or, le parc de Gerland et le parc Blandan accueillent votre chien en laisse, 1 mètre au plus à la Tête d'Or. Ailleurs, lisez le panneau d'entrée : la Ville écrit que la plupart de ses parcs et jardins sont en principe fermés aux chiens. Pour courir, des espaces canins l'attendent, dont celui du Clos Layat, 800 m² dans le 8e.",
     idealFor: "Utile pour un gardien qui découvre Lyon ou un propriétaire qui prépare les consignes de sortie de son chien.",
-    leashRule: "Oui. Les chiens doivent être tenus en laisse en ville, y compris sur les berges du Rhône ; des aires canines et des espaces canins de liberté sur les quais hauts permettent de les lâcher.",
-    leashRuleSource: "ONLYLYON Tourisme",
+    leashRule: "Oui en ville, y compris sur les berges du Rhône et dans les parcs qui accueillent les chiens. Le chien court sans laisse dans les espaces canins.",
+    leashRuleSource: "Ville de Lyon et ONLYLYON Tourisme",
     sources: [
+      { label: "Règlement du parc de Gerland, article 10, Ville de Lyon (lu le 30 décembre 2026)", url: "https://www.lyon.fr/sites/lyonfr/files/content/documents/2021-07/r%C3%A8glement_parc_gerland.pdf" },
+      { label: "La place du chien en ville, enquête de la Ville de Lyon (lu le 30 décembre 2026)", url: "https://oye.participer.lyon.fr/processes/chiensenville" },
+      { label: "Les aires d'ébats canins du 8e, Ville de Lyon (lu le 30 décembre 2026)", url: "https://mairie8.lyon.fr/vie-pratique/nature-en-ville/les-aires-debats-canins" },
+      { label: "Règlement des transports, réseau TCL (novembre 2025)", url: "https://www.tcl.fr/sites/default/files/2025-11/REGLEMENT_TCL_v251107.pdf" },
       { label: "Lyon avec un chien, ONLYLYON Tourisme", url: "https://www.visiterlyon.com/lyon-pratique/bons-plans/lyon-avec-un-chien" },
       { label: "Les berges du Rhône, ONLYLYON Tourisme", url: "https://www.visiterlyon.com/sortir/parcs-jardins-et-lieux-de-balade/les-berges-du-rhone" },
       { label: "Le parc de la Tête d'Or, Ville de Lyon", url: "https://www.lyon.fr/sortir-et-decouvrir/profiter-de-la-nature-en-ville/le-parc-de-la-tete-dor" },
     ],
     keyPoints: [
-      "Aires canines : parc de la Tête d'Or, parc Blandan, Clos Layat (8e) ; d'autres parcs disposent de leur propre aire.",
+      "Parcs ouverts en laisse : Tête d'Or (1 mètre au plus), Gerland et Blandan. Pour les autres, le panneau d'entrée donne la règle.",
+      "Espaces canins : Tête d'Or près du vélodrome, Blandan, Gerland, Clos Layat (8e, 800 m²), stade Dargent (8e, 559 m²).",
       "Autour de Lyon : le parc de la Feyssine (Villeurbanne) et le Grand Parc de Miribel-Jonage accueillent les chiens tenus en laisse.",
-      "Transports en commun : petit chien dans un panier ; pour un grand chien, vérifiez les conditions de transport auprès du réseau TCL avant le trajet.",
-      "Ramassage des déjections : sacs à prévoir, distributeurs non garantis partout.",
+      "Réseau TCL : moins de 6 kg dans un panier, un sac ou une cage fermés. Au-delà, attestation, laisse et muselière.",
     ],
     places: {
       "0a3581bd-8dc1-4f4b-b101-efec619346e4": {
@@ -249,23 +254,23 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
 
   toulon: {
     metaTitle: "Où promener son chien à Toulon : parcs à chiens, plage, règles",
-    metaDescription: "Laisse sur toute la commune, 30 canisites dont 15 caniparcs, caniplage de Pipady, sentier des douaniers l'hiver : les règles à Toulon, sourcées.",
+    metaDescription: "Deux zones de baignade pour chiens, Tabarly et Pipady, espaces canins et leurs adresses, sentier des douaniers l'hiver : les règles à Toulon.",
     h1: "Où promener son chien à Toulon : parcs à chiens, plage et règles",
-    intro: "À Toulon, la laisse est obligatoire sur toute la commune. Le chien court ou se baigne librement dans les 30 canisites de la Ville, dont 15 caniparcs clos, comme le parc des Lices et son parcours canin. Depuis juillet 2026, la caniplage de Pipady, à droite de la Tour Royale, réserve 2 000 m² de bord de mer aux chiens.",
+    intro: "À Toulon, votre chien a deux zones de baignade : l'anse Tabarly, au Mourillon, et depuis juillet 2026 la caniplage de Pipady, 2 000 m² clos au pied de la Tour Royale. La laisse est obligatoire sur toute la commune, hors espaces canins, comme celui du parc des Lices et sa zone d'agility.",
     idealFor: "Utile pour un gardien qui découvre Toulon ou un propriétaire qui prépare les consignes de sortie de son chien.",
     leashRule: "Oui sur l'ensemble de la commune. Dans les canisites et caniparcs, le chien peut courir ou se baigner sans laisse.",
     leashRuleSource: "Ville de Toulon",
     sources: [
+      { label: "Une nouvelle plage réservée aux chiens à Pipady, Ville de Toulon (6 juillet 2026)", url: "https://toulon.fr/actualites/ouverture-dune-nouvelle-plage-reservee-aux-chiens-pipady" },
       { label: "Toulon, ville amie des chiens : lieux dédiés aux chiens, Ville de Toulon", url: "https://toulon.fr/sites/default/files/2025-11/Lieux%20d%C3%A9di%C3%A9s%20aux%20chiens.pdf" },
       { label: "Inauguration de la caniplage de Pipady, communiqué du 30 juillet 2026, Ville de Toulon", url: "https://toulon.fr/sites/default/files/2026-07/Communiqu%C3%A9-Presse-Inauguration-Caniplage-28072026.pdf" },
     ],
     keyPoints: [
-      "Espaces canins listés par la Ville : parc des Lices (zone d'agility), jardin Alexandre-Ier, square Kennedy, parc des Cèdres, parc de la Florane, jardin de Claret, parc des plages du Mourillon, entre autres.",
-      "Caniplage de Pipady : 2 000 m² clos sur un bras de mer à droite de la Tour Royale, signalés depuis la plage surveillée.",
-      "Sentier des douaniers et chemin de la Mitre : chiens admis en laisse du 1er octobre au 30 avril.",
+      "Baignade : anse Tabarly (plages du Mourillon) et caniplage de Pipady, 2 000 m² clos à droite de la Tour Royale.",
+      "Sentier des douaniers : chiens admis en laisse du 1er octobre au 30 avril, comme sur le chemin de la Mitre.",
       "Massif du Faron : chiens admis, téléphérique gratuit pour eux.",
-      "Bus et bateaux Mistral : petits chiens gratuits en panier ; grands chiens en laisse, muselés, avec un titre payant ; chiens de 1re catégorie interdits.",
-      "Déjections ramassées partout, caniparcs compris : 340 distributeurs de sacs, contravention de 135 € en cas d'oubli.",
+      "Bus et bateaux Mistral : petits chiens gratuits en panier. Grands chiens en laisse, muselés, avec un titre de transport.",
+      "Déjections : 135 € d'amende, 340 distributeurs de sacs dans la ville.",
     ],
     places: {
       "b84c94c8-a4fb-423f-ab4a-e4194a7264ac": C, "47df9d3f-3f51-4d59-90db-6adee6f79742": C, "a1b7b950-b0af-478b-8a0b-05415cb1466e": C,
@@ -300,22 +305,26 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
 
   "saint-etienne": {
     metaTitle: "Où promener son chien à Saint-Étienne : laisse, bus, tram",
-    metaDescription: "Laisse contrôlée par la police municipale, 215 distributeurs de sacs, chiens dans les bus et trams STAS : les règles à Saint-Étienne, sourcées.",
+    metaDescription: "Parc de Montaud, 55 hectares avec espace canin, laisse contrôlée, près de 300 distributeurs de sacs, bus et trams STAS : les règles à Saint-Étienne.",
     h1: "Où promener son chien à Saint-Étienne : laisse, parcs et transports",
-    intro: "À Saint-Étienne, la police municipale verbalise les chiens non tenus en laisse et les déjections laissées sur le trottoir ; 215 distributeurs de sacs canins équipent la ville. La Ville ne publie pas de règle parc par parc : à l'entrée de chaque parc, l'affichage fait foi. Dans les bus et trams STAS, le chien voyage muselé et tenu en laisse.",
+    intro: "À Saint-Étienne, le parc de Montaud, 55 hectares de bois et de prairies au-dessus de la ville, accueille votre chien et dispose d'un espace canin. Le parc de l'Europe, en haut du cours Fauriel, l'accepte aussi. En ville, la police municipale contrôle la laisse et les déjections.",
     idealFor: "Utile pour un gardien qui découvre Saint-Étienne ou un propriétaire qui prépare les consignes de sortie de son chien.",
-    leashRule: "Oui sur la voie publique : la police municipale verbalise les chiens non tenus en laisse. Dans les parcs, suivez l'affichage à l'entrée.",
+    leashRule: "Oui sur la voie publique : la police municipale verbalise les chiens sans laisse. Dans les parcs, suivez l'affichage à l'entrée.",
     leashRuleSource: "Ville de Saint-Étienne, Guide du civisme",
     sources: [
+      { label: "L'animal en ville, Ville de Saint-Étienne (lu le 30 décembre 2026)", url: "https://www.saint-etienne.fr/lanimal-en-ville" },
+      { label: "Parc de Montaud, Saint-Étienne Hors-Cadre (lu le 30 décembre 2026)", url: "https://www.saint-etienne-hors-cadre.fr/patrimoine-culturel/parc-de-montaud-saint-etienne/" },
+      { label: "Parc de l'Europe, Saint-Étienne Hors-Cadre (lu le 30 décembre 2026)", url: "https://www.saint-etienne-hors-cadre.fr/patrimoine-culturel/parc-de-leurope-saint-etienne/" },
+      { label: "Engagés pour les animaux, Ville de Saint-Étienne (juillet 2026)", url: "https://www.saint-etienne.fr/actualites/engages-pour-les-animaux" },
       { label: "Guide du civisme, Ville de Saint-Étienne (2019)", url: "https://www.saint-etienne.fr/sites/default/files/media/downloads/guide_web.pdf" },
       { label: "Règles de transport : animaux dans le bus et le tram, réseau STAS", url: "https://www.reseau-stas.fr/en/questions/12?pageId=165" },
     ],
     keyPoints: [
+      "Parcs ouverts aux chiens : Montaud (55 hectares, espace canin) et parc de l'Europe (11 hectares).",
       "Laisse : la police municipale verbalise les chiens non tenus en laisse sur la voie publique.",
-      "Déjections laissées dans la rue ou sur le trottoir : jusqu'à 180 € d'amende ; 215 distributeurs de sacs canins dans la ville.",
-      "Bus et tram STAS : chien muselé et tenu en laisse par un adulte, jamais sur un siège ; petits animaux en panier fermé ; titre de transport pour l'animal, sauf en panier ou chien guide.",
-      "STAS : chiens de 1re catégorie interdits, et l'accès reste à l'appréciation du personnel.",
-      "Parcs et bois de la ville : règles à lire sur l'affichage à l'entrée de chaque site.",
+      "Déjections : jusqu'à 180 € d'amende (guide de 2019). Près de 300 distributeurs de sacs dans la ville.",
+      "Bus et tram STAS : chien muselé, en laisse, avec un titre de transport. Petit animal en panier fermé.",
+      "Bientôt : la Ville annonce de nouveaux parcours d'agility pour les chiens (juillet 2026).",
     ],
     places: {
       "cb316418-0f3c-4f19-b8dc-e89b8b92163d": C, "3030a4ee-f0f4-45e9-9cfb-dd42b9e3f5c4": C, "13edf654-3498-49a8-afeb-f924a76b845c": C, "0659a1f8-0402-443c-8a33-c1ee61d146ff": C,
@@ -325,23 +334,24 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
 
   villeurbanne: {
     metaTitle: "Où promener son chien à Villeurbanne : Feyssine, TCL, règles",
-    metaDescription: "Parc de la Feyssine en laisse, parcs canins de Parilly tout proches, chiens dans le métro et le tram TCL : les règles à Villeurbanne, sourcées.",
+    metaDescription: "Deux espaces verts ouverts aux chiens en laisse, cinq espaces pour courir et leurs adresses, chiens dans le métro TCL : les règles à Villeurbanne.",
     h1: "Où promener son chien à Villeurbanne : Feyssine, Parilly et règles",
-    intro: "À Villeurbanne, le parc de la Feyssine, entre le campus de la Doua et le Rhône, accueille les chiens tenus en laisse. La Ville ne publie pas de règle parc par parc : ailleurs, l'affichage à l'entrée fait foi. Tout près, le parc de Parilly offre deux parcs canins. Sur le réseau TCL, les petits chiens voyagent en panier, les grands avec une attestation, en laisse et muselés.",
+    intro: "À Villeurbanne, deux espaces verts accueillent votre chien en laisse : le parc de la Feyssine, au bord du Rhône, et le square Nathalie-Gautier. Les autres parcs et jardins lui sont fermés. Pour courir sans laisse, la Ville a ouvert cinq espaces équipés d'agrès, dont celui du square Félix-Lebossé, 570 m² en deux parties.",
     idealFor: "Utile pour un gardien qui découvre Villeurbanne ou un propriétaire qui prépare les consignes de sortie de son chien.",
-    leashRule: "Oui au parc de la Feyssine et au parc de Parilly, hors parcs canins. Pour les autres parcs de Villeurbanne, suivez l'affichage à l'entrée.",
-    leashRuleSource: "ONLYLYON Tourisme et Métropole de Lyon",
+    leashRule: "Oui à la Feyssine et au square Nathalie-Gautier. Le chien court sans laisse dans les cinq espaces de la Ville.",
+    leashRuleSource: "Ville de Villeurbanne",
     sources: [
+      { label: "Mon chien en ville, Ville de Villeurbanne (lu le 30 décembre 2026)", url: "https://www.villeurbanne.fr/fiches-pratiques/cabinet-du-maire/mon-chien-en-ville" },
+      { label: "Un square qui a du chien, Viva Villeurbanne (octobre 2025)", url: "https://viva.villeurbanne.fr/l-essentiel/2025/octobre/un-square-qui-a-du-chien" },
       { label: "Lyon with a dog, ONLYLYON Tourisme", url: "https://en.visiterlyon.com/practical-lyon/good-tips/lyon-with-a-dog" },
       { label: "Les chiens au parc de Parilly, Métropole de Lyon", url: "https://www.grandlyon.com/fileadmin/user_upload/media/pdf/environnement/parcs/20230502_parcparilly_chien.pdf" },
       { label: "Règlement des transports, réseau TCL (novembre 2025)", url: "https://www.tcl.fr/sites/default/files/2025-11/REGLEMENT_TCL_v251107.pdf" },
     ],
     keyPoints: [
-      "Parc de la Feyssine : chiens admis en laisse, entre le campus de la Doua et les rives du Rhône.",
-      "Parc de Parilly (Bron et Vénissieux) : tout le parc accueille les chiens en laisse, avec deux parcs canins, avenue Charles-de-Gaulle côté Vénissieux et au parc Alpestre côté Bron.",
-      "À Parilly, aires de jeux et plaine des sports sont réservées aux promeneurs sans chien ; déjections à ramasser.",
-      "Réseau TCL : chien de moins de 6 kg dans un panier, un sac ou une cage fermés ; au-delà, attestation valant titre de transport, laisse et muselière obligatoires ; chiens classés dangereux exclus.",
-      "Parcs et squares de Villeurbanne : règles à lire sur l'affichage à l'entrée.",
+      "Parcs ouverts en laisse : la Feyssine (12 avenue Monin) et le square Nathalie-Gautier (4 rue Galilée). Les autres sont fermés aux chiens.",
+      "Sans laisse : square Félix-Lebossé, parc Gisèle-Halimi, square du Couchant, Tonkin et Luizet.",
+      "Parc de Parilly : tout le parc accueille les chiens en laisse, avec deux parcs à chiens, côté Vénissieux et côté Bron.",
+      "Réseau TCL : moins de 6 kg dans un panier, un sac ou une cage fermés. Au-delà, attestation, laisse et muselière.",
     ],
     places: {
       "c26fd358-0d30-4d68-8382-900061d7cc65": C, "a693abb2-c8bf-4be6-a613-9369e71b74b1": C, "0e1c1141-d6bd-4aff-b9b5-c9354d12ada1": C, "4dc0f51b-ddf2-4b9d-8de9-29f16151057b": C,
@@ -776,5 +786,204 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
       "46eff119-062d-4aad-99da-e510b6727b4e": C, "f71c4052-66cf-4956-ba0b-8858339c41c3": C, "114e5c1e-2e88-43ff-807f-066a3c18e8a7": C,
       "3b0f69f6-b0fe-4cf8-b448-61681c62938f": C,
     },
+  },
+
+  // Lot GVIL1 (30/12/2026) : Marseille et huit grandes villes, au gabarit avec parcs (cityGuideFacts.ts).
+  "marseille": {
+    metaTitle: "Où promener son chien à Marseille : 65 parcs, leurs règles",
+    metaDescription: "44 parcs de Marseille ouverts aux chiens, 21 fermés, 9 où le chien court sans laisse : la règle de chacun, avec les plages, les calanques et la RTM.",
+    h1: "Où promener son chien à Marseille : 44 parcs ouverts, 21 fermés, la règle de chacun",
+    intro: "La Ville de Marseille ouvre 44 parcs aux chiens. Dans 9 d'entre eux, votre chien court sans laisse sur tout ou partie du site, et 8 autres mènent à un espace canin. Le parc Borély et le parc du 26e centenaire leur sont fermés.",
+    idealFor: "Utile pour un gardien qui découvre Marseille ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui dans les rues et dans les parcs ouverts aux chiens. Sans laisse : 9 parcs, sur tout ou partie du site, et les espaces canins.",
+    leashRuleSource: "Ville de Marseille",
+    sources: [
+      { label: "Parcs et jardins du 8e arrondissement, Ville de Marseille (lu le 30 décembre 2026)", url: "https://www.marseille.fr/environnement/parcs-et-jardins-du-8e-arrondissement" },
+      { label: "Parcs et jardins du 10e arrondissement, Ville de Marseille (lu le 30 décembre 2026)", url: "https://www.marseille.fr/environnement/parcs-et-jardins-du-10e-arrondissement" },
+      { label: "Règlementation des plages, Ville de Marseille (lu le 30 décembre 2026)", url: "https://www.marseille.fr/index.php/mer/preservation-du-littoral/reglementation-des-plages" },
+      { label: "Balades et randonnées, Parc national des Calanques (lu le 30 décembre 2026)", url: "https://www.calanques-parcnational.fr/fr/balades-et-randonnees-dans-les-calanques-de-marseille-cassis-la-ciotat" },
+      { label: "Visiter Marseille avec un chien, Office de tourisme (lu le 30 décembre 2026)", url: "https://www.marseille-tourisme.com/organisez-votre-sejour/visiter-marseille-avec-un-chien/" },
+    ],
+    keyPoints: [
+      "Dans les calanques : chien en laisse, sur les sentiers balisés. De juin à septembre, l'accès dépend du risque de feu du jour.",
+      "À la plage : les plages de la Ville sont fermées aux chiens toute l'année.",
+      "En métro, tram et bus : les petits chiens voyagent dans un sac, un panier ou une cage fermés, sur vos genoux.",
+      "Chiens catégorisés : 2e catégorie en laisse et muselée, 1re catégorie interdite dans les parcs.",
+    ],
+    places: {},
+  },
+
+  "toulouse": {
+    metaTitle: "Où promener son chien à Toulouse : parcs, laisse, métro",
+    metaDescription: "50 espaces canins recensés par Toulouse, avec leur adresse et leur surface, 12 jardins et promenades en laisse, règles du métro et amende.",
+    h1: "Où promener son chien à Toulouse : 50 espaces canins, leurs adresses et leurs surfaces",
+    intro: "Toulouse recense 50 espaces canins, de quelques mètres carrés à plus de 900. Les deux plus grands, le parc de Bourrassol et le Jardin en Mouvement, datent de décembre 2025. En laisse, votre chien se promène aussi au Jardin Royal, à la Prairie des Filtres et au bord de la Garonne.",
+    idealFor: "Utile pour un gardien qui découvre Toulouse ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui en ville, sous peine d'amende. Le chien court sans laisse dans les espaces canins clos.",
+    leashRuleSource: "Toulouse Métropole",
+    sources: [
+      { label: "Caniparcs, données ouvertes de Toulouse Métropole, à jour du 27 décembre 2026 (lu le 30 décembre 2026)", url: "https://data.toulouse-metropole.fr/explore/dataset/caniparcs/" },
+      { label: "Les animaux de compagnie, Toulouse Métropole (lu le 30 décembre 2026)", url: "https://metropole.toulouse.fr/mon-environnement/nature-et-climat/animal-dans-la-ville/les-animaux-de-compagnie" },
+      { label: "Visiter Toulouse avec son chien, Toulouse Tourisme (lu le 30 décembre 2026)", url: "https://www.toulouse-tourisme.com/preparer-son-sejour/visiter-toulouse-avec-son-chien/" },
+    ],
+    keyPoints: [
+      "En métro, tram et bus : seuls les petits chiens voyagent, portés dans les bras ou dans un sac.",
+      "Déjections : 150 € d'amende pour un oubli.",
+      "Chiens catégorisés : 1re catégorie exclue des jardins, 2e catégorie muselée.",
+      "Apprendre : la mairie organise des cours d'éducation canine et des balades, gratuits, sur inscription.",
+    ],
+    places: {},
+  },
+
+  "montpellier": {
+    metaTitle: "Où promener son chien à Montpellier : parcs, plages, tram",
+    metaDescription: "6 000 m² pour courir au parc Méric, les autres parcs avec espace canin, les plages ouvertes aux chiens et leurs accès : les règles à Montpellier.",
+    h1: "Où promener son chien à Montpellier : parcs avec espace canin, bords du Lez et plages",
+    intro: "À Montpellier, le parc Méric offre 6 000 m² d'espace canin au bord du Lez, avec jeux, tables et bancs. Montcalm, Malbosc et le Mas Nouguier ont aussi le leur. Pour la mer, une portion de la plage de Carnon reçoit les chiens toute l'année.",
+    idealFor: "Utile pour un gardien qui découvre Montpellier ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui dans la rue et dans les parcs. Le chien court sans laisse dans les espaces canins clos.",
+    leashRuleSource: "Ville de Montpellier",
+    sources: [
+      { label: "Montpellier avec son chien, Office de tourisme (lu le 30 décembre 2026)", url: "https://www.montpellier-tourisme.fr/sejourner/nos-sejours/idees-sejours-et-week-ends/montpellier-dog-friendly-vacances-avec-mon-chien/" },
+      { label: "Guide pratique Cœur animal, Ville de Montpellier (2023)", url: "https://www.montpellier.fr/sites/default/files/2024-12/Guide-pratique-coeur-animal-2023.pdf" },
+      { label: "Cours collectifs gratuits d'éducation canine, Ville de Montpellier (lu le 30 décembre 2026)", url: "https://www.montpellier.fr/vie-quotidienne/vivre-ici/proteger-les-animaux/cours-collectifs-gratuits-d-education-canine" },
+    ],
+    keyPoints: [
+      "À la plage : Carnon toute l'année entre les accès 66 et 67, Grand Travers entre les bornes 59 et 60, Aresquiers en laisse entre les accès 34 et 40.",
+      "Plages fermées aux chiens : Palavas-les-Flots et Villeneuve-lès-Maguelone, même en laisse.",
+      "En tram et bus : chien en laisse et muselé, petit animal dans un panier ou une cage fermés.",
+      "Déjections : jusqu'à 135 € d'amende.",
+      "Apprendre : 28 séances gratuites d'éducation canine à l'automne 2026, dans les parcs de la Ville.",
+    ],
+    places: {},
+  },
+
+  "strasbourg": {
+    metaTitle: "Où promener son chien à Strasbourg : parcs, tram, règles",
+    metaDescription: "17 espaces pour courir sans laisse à Strasbourg, avec leur surface, tram gratuit pour les chiens, bus fermés : les règles et les adresses.",
+    h1: "Où promener son chien à Strasbourg : 17 espaces sans laisse et le tram gratuit",
+    intro: "À Strasbourg, votre chien prend le tram gratuitement, en laisse et muselé s'il est trop grand pour un sac. La laisse est obligatoire dans toute la ville. Pour courir, 17 espaces clos l'attendent, dont un de 2 161 m² quai de la Bergerie.",
+    idealFor: "Utile pour un gardien qui découvre Strasbourg ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui, dans toute la ville. Le chien court sans laisse dans les 17 espaces clos de la Ville.",
+    leashRuleSource: "Ville et Eurométropole de Strasbourg",
+    sources: [
+      { label: "Les chiens, Ville et Eurométropole de Strasbourg (lu le 30 décembre 2026)", url: "https://www.strasbourg.eu/les-chiens" },
+      { label: "Aires d'ébat, données ouvertes de Strasbourg, à jour du 19 octobre 2026 (lu le 30 décembre 2026)", url: "https://data.strasbourg.eu/explore/dataset/aires_ebat/" },
+    ],
+    keyPoints: [
+      "En tram : gratuit pour les chiens depuis juillet 2023, hors 1re catégorie. Laisse et muselière si le chien dépasse d'un sac.",
+      "En bus : les bus CTS sont fermés aux chiens.",
+      "Déjections : 135 € d'amende. Sachets dans les toilettes publiques, les mairies de quartier et certains commerces.",
+      "Épillets : inspectez le pelage après chaque balade, conseille la Ville. Les espaces clos sont entretenus.",
+    ],
+    places: {},
+  },
+
+  "bordeaux": {
+    metaTitle: "Où promener son chien à Bordeaux : parcs, laisse, tram",
+    metaDescription: "À Bordeaux, le chien en laisse entre dans tous les espaces verts. 19 espaces pour courir sans laisse, avec leurs surfaces, tram et amendes.",
+    h1: "Où promener son chien à Bordeaux : tous les espaces verts en laisse, 19 parcs à chiens",
+    intro: "À Bordeaux, votre chien en laisse entre dans tous les espaces verts, hors cimetières, aires de jeux et espaces réservés aux enfants. Il court sans laisse dans 19 parcs à chiens, 11 881 m² au total. Le plus grand se trouve au parc Rivière.",
+    idealFor: "Utile pour un gardien qui découvre Bordeaux ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui dans tous les espaces verts, dans les allées. Le chien court sans laisse dans les parcs à chiens et les allées qui lui sont réservées.",
+    leashRuleSource: "Ville de Bordeaux",
+    sources: [
+      { label: "Les chiens dans la vie urbaine, Ville de Bordeaux (lu le 30 décembre 2026)", url: "https://www.bordeaux.fr/le-mag/les-chiens-dans-la-vie-urbaine-comment-harmoniser-notre-cohabitation" },
+      { label: "Espaces canins, données ouvertes de Bordeaux Métropole, à jour du 29 décembre 2026 (lu le 30 décembre 2026)", url: "https://datahub.bordeaux-metropole.fr/explore/dataset/ec_topo_surf_entretien_s/" },
+      { label: "Les animaux autorisés sur le réseau, TBM (lu le 30 décembre 2026)", url: "https://aide.infotbm.com/?question=animaux-autorises-sur-reseau-tbm" },
+    ],
+    keyPoints: [
+      "En tram et bus : chien admis en laisse, hors 1re et 2e catégories. Petit animal dans un panier, un sac ou une cage.",
+      "Dans les parcs : allées ouvertes aux chiens, pelouses et massifs réservés.",
+      "Lieux fermés aux chiens : cimetières, aires de jeux et espaces réservés aux enfants.",
+      "Déjections : 35 € d'amende.",
+    ],
+    places: {},
+  },
+
+  "lille": {
+    metaTitle: "Où promener son chien à Lille : parcs à chiens, métro",
+    metaDescription: "10 parcs à chiens à Lille, Lomme et Hellemmes, quartier par quartier, règle de laisse dans les jardins, métro et amende : les réponses sourcées.",
+    h1: "Où promener son chien à Lille : dix parcs à chiens, quartier par quartier",
+    intro: "À Lille, dix parcs à chiens permettent de courir sans laisse, de la Citadelle aux Dondaines, avec deux adresses à Lomme et une à Hellemmes. Dans les parcs et jardins sans aire de jeux, votre chien est en général admis en laisse : le panneau d'entrée le confirme.",
+    idealFor: "Utile pour un gardien qui découvre Lille ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui dans les parcs et jardins qui admettent les chiens. Le chien court sans laisse dans les dix parcs à chiens.",
+    leashRuleSource: "Ville de Lille",
+    sources: [
+      { label: "Accueillir un chien en ville, Ville de Lille (lu le 30 décembre 2026)", url: "https://www.lille.fr/Nature-a-Lille/Bien-etre-animal/Accueillir-un-chien-en-ville" },
+      { label: "Règlement du métro et du tramway, Ilévia (lu le 30 décembre 2026)", url: "https://media.ilevia.fr/prod-cms/docs-utiles/reglements/ru-tramway.pdf" },
+    ],
+    keyPoints: [
+      "En métro, tram et bus : seuls les petits animaux voyagent, dans un panier, un sac ou une cage fermés.",
+      "Dans les jardins : laisse, et panneau d'entrée à lire quand il y a une aire de jeux.",
+      "Chiens de 2e catégorie : admis dans les parcs à chiens avec une muselière.",
+      "Déjections : 135 € d'amende.",
+    ],
+    places: {},
+  },
+
+  "le-havre": {
+    metaTitle: "Où promener son chien au Havre : plage, parcs, laisse",
+    metaDescription: "Plage du Havre fermée aux chiens d'avril à septembre, 3 parcs à chiens et leurs horaires, forêt de Montgeon, Rouelles : les règles sourcées.",
+    h1: "Où promener son chien au Havre : la plage selon la saison, les parcs toute l'année",
+    intro: "Au Havre, votre chien se baigne à la plage d'octobre à mars. Du 1er avril au 30 septembre, elle lui est fermée et la digue-promenade lui reste ouverte, en laisse. Toute l'année, il court sans laisse dans trois parcs à chiens, dont un de 4 000 m² dans la forêt de Montgeon.",
+    idealFor: "Utile pour un gardien qui découvre Le Havre ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui sur le domaine public. Le chien court sans laisse dans les trois parcs à chiens.",
+    leashRuleSource: "Ville du Havre",
+    sources: [
+      { label: "Les animaux de compagnie, les activités à faire, Ville du Havre (lu le 30 décembre 2026)", url: "https://lehavre.fr/services-au-quotidien/cadre-de-vie/animal-en-ville/les-animaux-de-compagnie/les-activites-faire" },
+    ],
+    keyPoints: [
+      "À la plage : baignade du 1er octobre au 31 mars. D'avril à septembre, galets, jardins et rivage sont fermés aux chiens.",
+      "Parcs à chiens : ouverts de 9 h à 20 h d'avril à septembre, de 9 h à 17 h d'octobre à mars.",
+      "En bus et tram : chien en laisse et muselé sur le réseau LiA.",
+      "Chiens de 2e catégorie : en laisse et muselés dans les parcs, exclus des parcs à chiens.",
+    ],
+    places: {},
+  },
+
+  "dijon": {
+    metaTitle: "Où promener son chien à Dijon : parcs, lac Kir, laisse",
+    metaDescription: "Tous les parcs de Dijon en laisse, 13 enclos pour courir, un espace d'agility de 1 000 m², baignade au lac Kir : les règles et les adresses.",
+    h1: "Où promener son chien à Dijon : tous les parcs en laisse, 13 enclos et le lac Kir",
+    intro: "À Dijon, tous les parcs accueillent votre chien en laisse. La Ville entretient 13 enclos où il court librement, et un espace de 1 000 m² avec parcours d'agility au parc de la Toison d'Or. La coulée verte mène au lac Kir, où il peut se baigner.",
+    idealFor: "Utile pour un gardien qui découvre Dijon ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui, sur la voie publique et dans tous les parcs. Le chien court sans laisse dans les 13 enclos et au parc de la Toison d'Or.",
+    leashRuleSource: "Ville de Dijon",
+    sources: [
+      { label: "Dijon mère poule pour ses animaux, Ville de Dijon (lu le 30 décembre 2026)", url: "https://www.dijon.fr/dijon-a-votre-service/nature-et-animaux/dijon-mere-poule-pour-ses-animaux/" },
+      { label: "Déjections canines, Ville de Dijon (lu le 30 décembre 2026)", url: "https://www.dijon.fr/dijon-a-votre-service/proprete/dejections-canines/" },
+      { label: "Dijon avec son chien, Office de tourisme (lu le 30 décembre 2026)", url: "https://www.destinationdijon.com/sejourner/nos-idees-sejour/dijon-avec-son-chien/" },
+      { label: "Règlement d'usage du réseau, Divia (lu le 30 décembre 2026)", url: "https://information.divia.fr/informations-legales/reglement-dusage" },
+    ],
+    keyPoints: [
+      "En tram et bus : seuls les petits animaux voyagent, dans un sac, un panier, une poussette ou une cage fermés, sur vos genoux.",
+      "Baignade : possible au lac Kir. Les bassins publics sont fermés aux chiens.",
+      "Déjections : ramassage obligatoire partout, 144 totems de sacs dans la ville.",
+      "Chiens catégorisés : muselière obligatoire pendant la sortie.",
+    ],
+    places: {},
+  },
+
+  "angers": {
+    metaTitle: "Où promener son chien à Angers : parcs à chiens, laisse",
+    metaDescription: "5 parcs à chiens à Angers, de 200 à 3 000 m², laisse de moins de 2 mètres dans les jardins, bus et tram : les règles et les adresses sourcées.",
+    h1: "Où promener son chien à Angers : cinq parcs à chiens, de Balzac à Saint-Serge",
+    intro: "À Angers, cinq parcs à chiens permettent de courir sans laisse. Le plus grand, 3 000 m², se trouve dans le nouveau parc Saint-Serge. Dans les autres parcs et jardins, votre chien se promène avec une laisse de moins de 2 mètres.",
+    idealFor: "Utile pour un gardien qui découvre Angers ou un propriétaire qui prépare les consignes de sortie de son chien.",
+    leashRule: "Oui, laisse de moins de 2 mètres dans les parcs et jardins. Le chien court sans laisse dans les cinq espaces de la Ville.",
+    leashRuleSource: "Ville d'Angers",
+    sources: [
+      { label: "Espaces canins de liberté, Ville d'Angers (lu le 30 décembre 2026)", url: "https://www.angers.fr/vivre-a-angers/la-nature-a-angers/les-parcs-et-jardins-publics/patrimoine/espaces-canins-de-liberte/index.html" },
+      { label: "Règlement des parcs et jardins, arrêté 2013-24, Ville d'Angers (lu le 30 décembre 2026)", url: "https://www.angers.fr/vivre-a-angers/la-nature-a-angers/les-parcs-et-jardins-publics/reglement-des-parcs-et-jardins/index.html" },
+      { label: "Règlement d'usage dans les transports 2026, Irigo", url: "https://files.irigo.fr/s3fs-public/fichiers/documents/R%C3%A8glement%20d'usage%20dans%20les%20transports%20-%202026.pdf?VersionId=P2unWfIFgZrzMXL97hHHWIfWShLTeCSI" },
+    ],
+    keyPoints: [
+      "Dans les parcs à chiens : chiens vaccinés, vermifugés et sociables, dix au plus dans les grands espaces, jeux de balle interdits.",
+      "Lieux fermés aux chiens : aires de jeux, plans d'eau de baignade et plans d'eau décoratifs.",
+      "En tram et bus : seuls les petits animaux voyagent, dans un panier.",
+      "Chiens catégorisés : exclus des parcs à chiens.",
+    ],
+    places: {},
   },
 };
