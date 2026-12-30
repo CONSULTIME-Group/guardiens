@@ -1,5 +1,5 @@
 import { cityAt } from "@/lib/cityGrammar";
-import { formatDistance } from "../../supabase/functions/_shared/guide-places/source.ts";
+import { bestWalks, formatDistance } from "../../supabase/functions/_shared/guide-places/source.ts";
 
 /** Témoins de la mesure GFMT1 : gabarit d'origine, sans aucun changement avant le 18/01/2027. */
 export const GUIDE_WITNESSES: ReadonlySet<string> = new Set([
@@ -14,6 +14,7 @@ interface MetaPlace {
   category: string;
   name: string;
   distance_km?: number | string | null;
+  place_kind?: string | null;
 }
 
 const km = (p: MetaPlace): number => {
@@ -31,8 +32,8 @@ export function guideMetaDescription(city: string, places: MetaPlace[], hasLeash
   const walks = places.filter((p) => ["dog_park", "general_park", "walk_trail"].includes(p.category));
   const dogPark = nearest(places.filter((p) => p.category === "dog_park"));
   const vet = nearest(places.filter((p) => p.category === "vet"));
-  // Un chemin plutôt qu'un parc : la règle d'un parc n'est pas toujours connue. Un nom technique (« path1 ») est écarté.
-  const first = nearest(places.filter((p) => p.category === "walk_trail" && /^\p{Lu}/u.test(p.name)));
+  // Même choix que l'introduction du guide : jamais un parc dont la règle est inconnue, ni un nom technique (« path1 »).
+  const first = bestWalks(places.filter((p) => Number.isFinite(km(p))).map((p) => ({ category: p.category, name: p.name, place_kind: p.place_kind, distance_km: km(p) })))[0];
 
   const lead = walks.length > 1 ? `Avec un chien ${cityAt(city)} : ${walks.length} parcs et balades` : `Avec un chien ${cityAt(city)} : les adresses utiles`;
   const parts = [

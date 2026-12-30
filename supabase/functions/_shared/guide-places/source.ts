@@ -1179,6 +1179,12 @@ const atCity = (city: string) =>
   /^Le /.test(city) ? `au ${city.slice(3)}` : /^Les /.test(city) ? `aux ${city.slice(4)}` : `à ${city}`;
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Promenades que le texte peut conseiller : ouvertes, au nom clair, les plus proches et les mieux balisées d'abord. */
+export function bestWalks<T extends FactPlace & { distance_km: number }>(places: T[]): T[] {
+  const score = (p: T) => p.distance_km + 2 * walkRank(p);
+  return places.filter((p) => isOpenWalk(p) && p.distance_km <= 12 && isSpeakable(p.name)).sort((x, y) => score(x) - score(y));
+}
+
 /**
  * Introduction factuelle (lot GVIL6), écrite depuis les seuls lieux vérifiés :
  * deux promenades, l'espace pour chiens, le vétérinaire le plus proche, avec
@@ -1190,9 +1196,7 @@ export function factualIntro(city: string, places: FactPlace[]): { intro: string
   const located = places.filter((p): p is FactPlace & { distance_km: number } => p.distance_km != null);
   const byDistance = [...located].sort((a, b) => a.distance_km - b.distance_km);
   const outdoor = byDistance.filter((p) => p.category === "walk_trail" || p.category === "general_park");
-  const near = outdoor.filter((p) => isOpenWalk(p) && p.distance_km <= 12 && isSpeakable(p.name));
-  const score = (p: { distance_km: number } & FactPlace) => p.distance_km + 2 * walkRank(p);
-  const walks = [...near].sort((x, y) => score(x) - score(y)).slice(0, 2).sort((x, y) => x.distance_km - y.distance_km);
+  const walks = bestWalks(byDistance).slice(0, 2).sort((x, y) => x.distance_km - y.distance_km);
   const dogPark = byDistance.find((p) => p.category === "dog_park" && p.distance_km <= 10 && !UNFIT_NAME.test(p.name));
   const vet = byDistance.find((p) => p.category === "vet");
   const close = outdoor.filter((p) => p.distance_km <= 5).length;

@@ -36,6 +36,7 @@ UPDATE public.city_guides g SET
   intro = replace(replace(g.intro, n.ancien, n.officiel), coalesce(n.variante, n.ancien), n.officiel),
   ideal_for = replace(replace(g.ideal_for, n.ancien, n.officiel), coalesce(n.variante, n.ancien), n.officiel)
 FROM gvil7 n WHERE g.slug = n.slug AND g.city = n.ancien;
+UPDATE public.city_guides SET intro = replace(intro, 'À Quissac,', 'À Quissac-en-Quercy,') WHERE slug = 'quissac-en-quercy';
 
 DO $verif$
 DECLARE v integer;

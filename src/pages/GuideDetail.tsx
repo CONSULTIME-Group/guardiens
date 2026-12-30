@@ -1,5 +1,5 @@
 import PublicLoadError from "@/components/seo/ErrorPage";
-import { useParams, Link, Navigate, useNavigate } from "@/lib/router-compat";
+import { useParams, Link, useNavigate } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import { useTranslation } from "@/i18n/react";
 import { slugify } from "@/lib/normalize";
