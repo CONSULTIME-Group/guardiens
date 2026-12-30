@@ -5,6 +5,7 @@
  * d'avant + 2, 3 au moins). Le mot « tampon » reste hors des textes (décision
  * du 09/12) : on parle de gestes, les cercles encrés le montrent.
  */
+import { cityOf } from "@/lib/cityGrammar";
 
 export const COIN_RADIUS_KM = 15;
 /** En dessous, l'invitation remplace les chiffres. */
@@ -114,7 +115,7 @@ export function coinShown(s: Pick<CoinStats, "gestes"> | null | undefined): bool
 export function coinSentence(s: CoinStats): string {
   const figs = coinFigures(s).map((f) => `${f.n} ${f.label}`);
   const list = figs.length > 1 ? `${figs.slice(0, -1).join(", ")} et ${figs[figs.length - 1]}` : figs[0] ?? "";
-  return `${coinDateLine(s.window_from, s.window_to).replace(/^du/, "Du")}, à ${COIN_RADIUS_KM} km de ${s.city} : ${list}.`;
+  return `${coinDateLine(s.window_from, s.window_to).replace(/^du/, "Du")}, à ${COIN_RADIUS_KM} km ${cityOf(s.city)} : ${list}.`;
 }
 
 const SEASON_ARTICLE: Record<string, { le: string; du: string }> = {
@@ -139,7 +140,7 @@ export const SEASON_HOW =
 export function seasonWhisper(s: Pick<CoinStats, "season_start" | "season_target" | "season_done" | "season_reached" | "city">): string {
   const season = seasonName(s.season_start).split(" ")[0];
   const art = SEASON_ARTICLE[season] ?? SEASON_ARTICLE.hiver;
-  if (s.season_reached || s.season_done >= s.season_target) return `Le coin de ${s.city} a fait son ${season}.`;
+  if (s.season_reached || s.season_done >= s.season_target) return `Le coin ${cityOf(s.city)} a fait son ${season}.`;
   if (s.season_done === 0) return `Le premier geste ${art.du} attend quelqu'un.`;
   const left = s.season_target - s.season_done;
   return `Encore ${left} ${plural(left, "geste", "gestes")} pour boucler ${art.le}.`;
