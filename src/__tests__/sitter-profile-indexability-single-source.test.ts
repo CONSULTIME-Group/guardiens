@@ -1,3 +1,4 @@
+import { AI_BOTS_ALLOWED, isAllowed, LINK_PREVIEW_BOTS, SEARCH_BOTS } from "../../scripts/robots-lib.mjs";
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,8 +35,13 @@ describe("règle d'indexabilité des fiches gardien : source unique", () => {
     expect(src).not.toMatch(/bio\.length\s*>\s*50/);
   });
 
-  it("aucun Disallow sur /gardiens", () => {
-    expect(read("public/robots.txt")).not.toMatch(/Disallow:\s*\/gardiens/);
+  // Lot DATA1 (30/12/2026) : seuls les robots d'entraînement et les outils SEO sont écartés des fiches.
+  // Moteurs, IA qui citent leurs sources et tout robot non nommé doivent pouvoir lire leur noindex.
+  it("aucun Disallow sur /gardiens pour les moteurs et les robots non nommés", () => {
+    const robots = read("public/robots.txt");
+    for (const ua of [...SEARCH_BOTS, ...AI_BOTS_ALLOWED, ...LINK_PREVIEW_BOTS, "RobotInconnu"]) {
+      expect(isAllowed(robots, ua, "/gardiens/00000000-0000-0000-0000-000000000000"), ua).toBe(true);
+    }
     expect(read("scripts/generate-robots.mjs")).not.toMatch(/"Disallow: \/gardiens/);
     expect(read("src/data/siteRoutes.ts")).not.toMatch(/privateDisallowPaths[\s\S]*?\/gardiens[\s\S]*?\]/);
   });

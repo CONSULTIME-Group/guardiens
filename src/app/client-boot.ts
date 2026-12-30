@@ -13,6 +13,7 @@ import { initPwaInstall } from "@/lib/pwa-install";
 import { prefetchRouteChunk, setPreloadLists } from "@/lib/bootSchedule";
 import { PRELOAD_LISTS } from "@/app/preloadLists";
 import { supabase } from "@/integrations/supabase/client";
+import { installVisitorReads } from "@/lib/visitorReads";
 import { guardRealtimeConnect } from "@/lib/realtimeGuard";
 import { applySeasonalFavicon } from "@/lib/seasonalBrand";
 import { applySeasonDressing } from "@/lib/seasonDressing";
@@ -30,6 +31,8 @@ export function runClientBoot(): void {
 
   installDomTranslationGuard();
   installStorageFallback();
+  // Lot DATA1 : avant toute lecture, un visiteur lit les listes de membres par le site.
+  if (import.meta.env.PROD) installVisitorReads(window, import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
   // Lot F2 : un WebSocket refuse ne fait jamais tomber une page.
   guardRealtimeConnect(supabase);
   initPwaInstall();

@@ -59,14 +59,20 @@ export function readRobotsConfig(source) {
 // ne serait plus lu. Garde-fou si quelqu'un les ajoutait aux chemins prives.
 export const CRAWLABLE_NOINDEX = ["/search", "/recherche", "/recherche-gardiens", "/login", "/inscription", "/gardiens"];
 
-// Politique AI/GEO juillet 2026, inchangee : moteurs, IA et outils SEO
-// autorises, deux scrapers bloques.
+// Politique AI/GEO de juillet 2026, precisee le 30/12/2026 (lot DATA1, demande de
+// Jeremie : garder la visibilite sans laisser exploiter les donnees des membres).
+//   - moteurs et robots de reponse des IA (ceux qui citent leurs sources) : tout le site public ;
+//   - robots d'entrainement des IA et outils SEO : le site public, sauf les pages de membres
+//     (fiches et annonces). Guides, articles, pages villes, coups de main et sorties restent ouverts ;
+//   - deux scrapers bloques partout.
+// Google-Extended et Applebot-Extended ne changent rien au classement dans Google et Siri.
 export const SEARCH_BOTS = ["Googlebot", "Googlebot-Image", "Googlebot-Video", "Bingbot", "DuckDuckBot", "Yandex"];
 export const AI_BOTS_ALLOWED = [
-  "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot",
-  "PerplexityBot", "Perplexity-User", "MistralAI-User", "Google-Extended", "Applebot",
-  "Applebot-Extended", "Amazonbot", "CCBot", "Meta-ExternalAgent", "FacebookBot",
+  "OAI-SearchBot", "ChatGPT-User", "Claude-User", "Claude-SearchBot",
+  "PerplexityBot", "Perplexity-User", "MistralAI-User", "Applebot", "FacebookBot",
 ];
+export const AI_TRAINING_BOTS = ["GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Amazonbot", "Meta-ExternalAgent"];
+export const MEMBER_PAGES = ["/gardiens/", "/annonces/"];
 export const SEO_TOOLS = ["DataForSeoBot", "AhrefsBot", "SemrushBot"];
 export const SCRAPERS_BLOCKED = ["ByteSpider", "cohere-ai"];
 export const TRACKING_DISALLOW = ["/*?*utm_", "/*?*sessionid="];
@@ -91,7 +97,7 @@ export function buildRobotsTxt({ siteUrl, privatePaths, sitemapUrl }) {
   if (blocked.length > 0) {
     throw new Error(`Chemins publics noindex interdits en Disallow : ${blocked.join(", ")}`);
   }
-  const allowed = [...SEARCH_BOTS, ...AI_BOTS_ALLOWED, ...SEO_TOOLS];
+  const allowed = [...SEARCH_BOTS, ...AI_BOTS_ALLOWED];
   return [
     "# AUTO-GENERE par scripts/generate-robots.mjs, NE PAS EDITER A LA MAIN.",
     "# Source : src/data/siteRoutes.ts (privateDisallowPaths).",
@@ -106,11 +112,19 @@ export function buildRobotsTxt({ siteUrl, privatePaths, sitemapUrl }) {
     ...SCRAPERS_BLOCKED.map((ua) => `User-agent: ${ua}`),
     "Disallow: /",
     "",
-    "# Moteurs, IA (politique AI/GEO juillet 2026) et outils SEO, plus tous les autres",
+    "# Moteurs et IA qui citent leurs sources, plus tous les autres",
     ...allowed.map((ua) => `User-agent: ${ua}`),
     "User-agent: *",
     "Allow: /",
     ...TRACKING_DISALLOW.map((p) => `Disallow: ${p}`),
+    "# Espace authentifie et endpoints systeme",
+    ...privatePaths.map((p) => `Disallow: ${p}`),
+    "",
+    "# Entrainement des IA et outils SEO : tout le site public, sauf les pages de membres",
+    ...[...AI_TRAINING_BOTS, ...SEO_TOOLS].map((ua) => `User-agent: ${ua}`),
+    "Allow: /",
+    ...TRACKING_DISALLOW.map((p) => `Disallow: ${p}`),
+    ...MEMBER_PAGES.map((p) => `Disallow: ${p}`),
     "# Espace authentifie et endpoints systeme",
     ...privatePaths.map((p) => `Disallow: ${p}`),
     "",
