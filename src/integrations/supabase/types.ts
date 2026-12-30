@@ -7555,6 +7555,7 @@ export type Database = {
           email_reminders: boolean
           email_review_prompts: boolean
           email_sitter_suggestions: boolean
+          gallery_public: boolean
           id: string
           legal_notice_seen: string | null
           message_email_delay: string
@@ -7573,6 +7574,7 @@ export type Database = {
           email_reminders?: boolean
           email_review_prompts?: boolean
           email_sitter_suggestions?: boolean
+          gallery_public?: boolean
           id?: string
           legal_notice_seen?: string | null
           message_email_delay?: string
@@ -7590,6 +7592,7 @@ export type Database = {
           email_reminders?: boolean
           email_review_prompts?: boolean
           email_sitter_suggestions?: boolean
+          gallery_public?: boolean
           id?: string
           legal_notice_seen?: string | null
           message_email_delay?: string
@@ -17397,6 +17400,7 @@ export type Database = {
         Returns: number
       }
       mark_user_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
+      member_around_lately: { Args: { p_user_id: string }; Returns: boolean }
       member_can_be_highlighted: { Args: { p_user: string }; Returns: boolean }
       member_opposes_highlight: { Args: { p_user: string }; Returns: boolean }
       member_survey_answer: {
@@ -17905,6 +17909,14 @@ export type Database = {
           sit_start_date: string
           welcome_rating: number
           would_recommend: boolean
+        }[]
+      }
+      public_sitter_gallery: {
+        Args: { p_user_id: string }
+        Returns: {
+          caption: string
+          id: string
+          photo_url: string
         }[]
       }
       public_survey_answer: {
