@@ -1199,7 +1199,7 @@ function AlmaDockInner() {
           onClick={(e) => openFromPill(e.currentTarget)}
           className="flex h-11 shrink-0 items-center rounded-full border border-border bg-muted/40 px-3 font-body text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="hidden sm:inline">Posez moi une question</span>
+          <span className="hidden sm:inline">Posez-moi une question</span>
           <span className="sm:hidden">Question</span>
         </button>
 

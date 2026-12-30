@@ -145,7 +145,7 @@ export function resolvePromptStarters({
 
 /** Phrase de présentation, affichée une seule fois par personne. */
 export const ALMA_COMPOSER_INTRO =
-  "Je lis votre dossier et je connais les guides du site. Posez moi votre question.";
+  "Je lis votre dossier et je connais les guides du site. Posez-moi votre question.";
 
 export const ALMA_COMPOSER_INTRO_STORAGE_KEY = "alma_composer_intro_seen";
 

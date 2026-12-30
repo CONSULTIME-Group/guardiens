@@ -3,9 +3,10 @@ import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { usePwaInstall } from "@/hooks/usePwaInstall";
-import { firstInstallVisitDue, installPlatform, markInstallSuggestion, reminderDue, requestInstall } from "@/lib/pwa-install";
-import { canOfferPush, hasLocalPushSubscription, nearbySettingToDiscover, pushSupport } from "@/lib/web-push";
+import { firstInstallVisitDue, installPlatform, markInstallSuggestion, markInstallWelcome, reminderDue, requestInstall } from "@/lib/pwa-install";
+import { canOfferPush, hasLocalPushSubscription, hasPushOptOut, nearbySettingToDiscover, pushSupport } from "@/lib/web-push";
 import { trackEvent } from "@/lib/analytics";
+import { useCardTurn, useInHomeCards } from "./HomeCards";
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
 const MAX_DISMISSALS = 3;
@@ -43,7 +44,10 @@ export default function InstallAppCard() {
   // Invitation à installer : rappel partagé avec l'accueil et Alma (même compteur,
   // 3 fois au plus, 14 jours d'écart), lu une fois par visite. Jamais à la
   // première visite, où le bandeau d'accueil s'en charge.
-  const installDue = useRef(!!user?.id && !firstInstallVisitDue(user.id) && reminderDue());
+  // Lot RCT1 : dans la place unique, la carte sert aussi à la première visite.
+  const inSlot = useInHomeCards();
+  const firstVisit = useRef(!!user?.id && firstInstallVisitDue(user.id));
+  const installDue = useRef(!!user?.id && (inSlot || !firstVisit.current) && reminderDue());
 
   const installed = standalone || knownInstalled;
   const pushReady = typeof Notification !== "undefined" && Notification.permission !== "denied"
@@ -57,19 +61,19 @@ export default function InstallAppCard() {
   const mode: Mode | null = !user?.id || !platform.mobile || platform.embedded || pushOfferFirst ? null
     : !installed ? (installDue.current ? "install" : null)
     : !pushReady ? null
-    : !subscribedHere ? "notifications"
+    : !subscribedHere ? (hasPushOptOut(user.id) ? null : "notifications")
     : nearbySettingToDiscover(user.id) ? "nearby" : null;
   const key = mode && mode !== "install" && user?.id ? `guardiens_${mode}_card:${user.id}` : "";
-  const visible = !!mode && !hidden && (mode === "install" || cardDue(key));
+  const visible = useCardTurn("application", !!mode && !hidden && (mode === "install" || cardDue(key)));
 
   useEffect(() => {
     if (!visible || !mode || shown.current === mode) return;
     shown.current = mode;
     // Une exposition compte dans le rappel partagé : Alma ne la répète pas.
-    if (mode === "install") markInstallSuggestion();
+    if (mode === "install") { if (firstVisit.current && user?.id) markInstallWelcome(user.id); else markInstallSuggestion(); }
     void trackEvent(mode === "install" ? "pwa_install_cta_shown" : "push_activation_cta_shown",
       { source: "dashboard_card", metadata: { mode, platform: platform.ios ? "ios" : "android", can_prompt: canPrompt } });
-  }, [visible, mode, canPrompt, platform.ios]);
+  }, [visible, mode, canPrompt, platform.ios, user?.id]);
 
   if (!visible || !mode) return null;
 
@@ -103,11 +107,11 @@ export default function InstallAppCard() {
           <h2 id="install-card-title" className="font-heading text-base font-semibold">Installer l'app Guardiens</h2>
           <p className="mt-1 text-sm text-muted-foreground">Une icône sur votre écran d'accueil, pour ouvrir Guardiens en un geste.</p>
         </div>
-        <ul className="list-disc pl-5 text-sm space-y-1">
+        {inSlot ? <p className="text-sm text-muted-foreground">Vos messages à portée de main. Les alertes s'activent ensuite, séparément.</p> : <ul className="list-disc pl-5 text-sm space-y-1">
           <li>Accès direct, sans chercher le site</li>
           <li>Vos messages à portée de main</li>
           <li>Des alertes pour vos messages et les annonces près de chez vous, si vous activez ensuite les notifications (étape séparée)</li>
-        </ul>
+        </ul>}
         <p className="text-xs text-muted-foreground">
           {canPrompt ? "Votre navigateur vous demandera de confirmer."
             : platform.ios ? "Sur iPhone, l'ajout se fait depuis le menu de partage : nous vous montrons les étapes."

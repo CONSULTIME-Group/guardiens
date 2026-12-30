@@ -8,8 +8,9 @@
  *   y 520 à 564, bouton y 528 à 576), le bouton n'est plus touchable. Le
  *   formulaire garde son encart Alma « Décrire en une phrase ». Le parcours
  *   express (lot N7) était déjà concerné.
- * - /perron/… (lot PER3) : la pastille recouvrirait le champ de la conversation du groupe.
+ * - /publier (lot RCT1, 30/12/2026) : la pastille cachait le dernier choix.
+ * - /perron/… (lot PER3) : elle recouvrirait le champ de la conversation du groupe.
  */
 export function isAlmaPillHiddenOn(pathname: string): boolean {
-  return pathname === "/dashboard" || pathname === "/sits/create" || pathname.startsWith("/perron/");
+  return pathname === "/dashboard" || pathname === "/sits/create" || pathname === "/publier" || pathname.startsWith("/perron/");
 }

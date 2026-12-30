@@ -83,7 +83,7 @@ describe("amorces contextuelles d'Alma", () => {
 
   it("affiche la phrase de présentation une seule fois", () => {
     expect(ALMA_COMPOSER_INTRO).toBe(
-      "Je lis votre dossier et je connais les guides du site. Posez moi votre question.",
+      "Je lis votre dossier et je connais les guides du site. Posez-moi votre question.",
     );
     expect(shouldShowComposerIntro(null)).toBe(true);
     expect(shouldShowComposerIntro("true")).toBe(false);

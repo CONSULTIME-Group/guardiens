@@ -111,6 +111,8 @@ export interface SitterHomeV2Props {
   review?: HomeReview | null;
   /** Bandeaux qui demandent une action (réponse à une candidature reçue, annonce publiée…). */
   notices?: ReactNode;
+  /** Cartes d'information, une seule à la fois, sous l'action principale et le geste (lot RCT1). */
+  cards?: ReactNode;
   /** Suites qui n'existent qu'ici, seulement quand elles ont quelque chose à dire (lot TDB2g). */
   follow?: ReactNode;
 }
@@ -140,7 +142,8 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
       {p.notices && <div className="space-y-3 pt-3 empty:hidden">{p.notices}</div>}
 
       {p.loading && !p.story && !p.pending ? (
-        <div aria-busy="true" className="min-h-[430px] animate-pulse rounded-[20px] bg-muted/40 motion-reduce:animate-none" />
+        // Lot RCT1 : l'écran entier est gardé, la suite de la page attend plus bas au lieu d'être repoussée.
+        <div aria-busy="true" className="min-h-[100svh]"><div className="h-[430px] animate-pulse rounded-[20px] bg-muted/40 motion-reduce:animate-none" /></div>
       ) : mode === "story" ? (
         <div className="pt-3">{p.story}</div>
       ) : star ? wrap(star.house_photo_url || star.pet_photo_url, `Photo de l'annonce, ${sitTitle(star)}`, <>
@@ -177,6 +180,8 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
       )}
 
       {!(p.loading && !p.story && !p.pending) && <WeekGestureBand mode={mode} space="sitter" review={p.review} />}
+
+      {p.cards}
 
       {(others.length > 0 || waiting) && (
         <section className="mt-9 lg:mt-12" data-testid="home2-others" aria-busy={waiting || undefined}>

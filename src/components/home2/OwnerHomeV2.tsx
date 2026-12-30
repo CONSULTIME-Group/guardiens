@@ -129,6 +129,8 @@ export interface OwnerHomeV2Props {
   /** Garde finie dont l'avis du propriétaire est attendu (lot CLE15). */
   review?: HomeReview | null;
   notices?: ReactNode;
+  /** Cartes d'information, une seule à la fois, sous l'action principale (lot RCT1). */
+  cards?: ReactNode;
   /** Suites qui n'existent qu'ici, seulement quand elles ont quelque chose à dire (lot TDB2g). */
   follow?: ReactNode;
 }
@@ -193,6 +195,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           {n > 3 && <Link to={sitIds.length === 1 ? candidateHref(p.candidates[0]) : "/sits"} className={cn(LINK, "mt-1")}>Voir les {n} candidatures</Link>}
           <div className="lg:hidden"><BrushLink to={candidateHref(p.candidates[0])} onClick={() => trackHome("owner", "lire")}>{`Lire la candidature de ${p.candidates[0].name}`}</BrushLink></div>
           {u > 0 && <WeekGestureBand mode="candidates" space="owner" review={p.review} late={Date.now() - Date.parse(unanswered[0].app.created_at) > 72 * 3_600_000} />}
+          {p.cards}
           <section className="mt-9 lg:mt-12">
             <Heading>Pas encore décidé ?</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
@@ -206,7 +209,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
         </>
       )}
 
-      {mode === "story" && <><div className="pt-3">{p.story}</div><WeekGestureBand mode="story" space="owner" review={p.review} /></>}
+      {mode === "story" && <><div className="pt-3">{p.story}</div><WeekGestureBand mode="story" space="owner" review={p.review} />{p.cards}</>}
 
       {mode === "online" && p.activeSit && (
         <>
@@ -241,6 +244,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           )}
           <div className="lg:hidden"><BrushLink to="/search?role=sitter" onClick={() => trackHome("owner", "chercher")}>Chercher un gardien</BrushLink></div>
           <WeekGestureBand mode="online" space="owner" review={p.review} />
+          {p.cards}
           <section className="mt-9 lg:border-t lg:border-border lg:pt-8">
             <Heading>Votre annonce</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
@@ -288,6 +292,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             </div>
           </div>
           <WeekGestureBand mode="start" space="owner" review={p.review} />
+          {p.cards}
           {p.nearby.length > 0 && (
             <section className="mt-8 lg:mt-12">
               <Heading>Ils peuvent venir chez vous</Heading>

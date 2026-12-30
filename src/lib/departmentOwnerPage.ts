@@ -34,7 +34,7 @@ export function splitTerritoryIntro(intro: string | null | undefined): { lead: s
 
 export function departmentOwnerIntro(mainCity: string | null, department: string): string {
   const where = mainCity && mainCity !== department ? `, ${cityAt(mainCity)} comme dans les autres communes du département` : "";
-  return `Un gardien s'installe chez vous pendant votre absence${where}. Vos animaux gardent leurs habitudes et votre maison reste habitée. On parle aussi de house sitting ou de home sitting.`;
+  return `Un gardien veille sur votre maison pendant votre absence${where}. Vos animaux gardent leurs habitudes et votre maison reste habitée. On parle aussi de house sitting ou de home sitting.`;
 }
 
 /** Lot DEP7 : jusqu'à ce nombre, les gardiens du département et des limitrophes se lisent ensemble. */

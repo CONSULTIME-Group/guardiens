@@ -15,7 +15,7 @@ import {
  * homonyme éloigné reçoit son propre slug), sans lieu ni texte. Le guide suit
  * ensuite le protocole de génération (supabase/functions/_shared/guide-places/
  * pipeline.ts) par la file source-guide-places : lieux sourcés, contrôles,
- * rédaction vérifiée, publication dès qu'il a des lieux.
+ * rédaction vérifiée. Le guide attend ensuite sa relecture quotidienne (GVIL5).
  *
  * Avant le 13/10/2026 : l'IA inventait les lieux « de [ville] en France » ; le
  * guide de Saint-Ludger (Québec) a été publié avec 20 lieux fictifs en France.

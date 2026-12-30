@@ -12,13 +12,14 @@ import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import {
-  almaStatus, missesDates, missesPhoto, monthDays, monthLabel, monthOf, nextAlmaStep, parisToday, pickDay,
+  almaStatus, missesDates, missesPhoto, monthDays, monthLabel, monthOf, nextAlmaStep, openingMonth, parisToday, pickDay,
   returnChoices, returnDay, shiftMonth, type AlmaPublishStep, type AlmaReturnAbout,
 } from "@/lib/almaPublish";
 import { shortNoticeTip } from "@/lib/almaMoments";
 import { calendarDate } from "@/lib/calendarDate";
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { localTodayIso } from "@/lib/localDate";
+import type { DeparturePeriod } from "@/lib/ownerDeparture";
 import { useCloseOnBack } from "@/lib/sheetBackClose";
 import { joinPetNames } from "@/lib/sitExpress";
 import { cn } from "@/lib/utils";
@@ -50,8 +51,8 @@ const LEAD = "text-[16px] leading-[1.5] text-foreground/85 md:text-[18px]";
 const MAIN_BTN = "h-[56px] w-full rounded-full text-[17px]";
 const DAY_LABEL = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-function MonthPicker({ start, end, today, onPick }: { start: string; end: string; today: string; onPick: (day: string) => void }) {
-  const [month, setMonth] = useState(() => monthOf(start || today));
+function MonthPicker({ start, end, today, period, onPick }: { start: string; end: string; today: string; period: DeparturePeriod; onPick: (day: string) => void }) {
+  const [month, setMonth] = useState(() => start ? monthOf(start) : openingMonth(period, today));
   const first = monthOf(today);
   const canGoBack = month.y * 12 + month.m > first.y * 12 + first.m;
   const arrow = "flex h-[44px] w-[44px] items-center justify-center rounded-full disabled:opacity-30";
@@ -224,7 +225,7 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
                     : missesPhoto(p.blocking) ? "Votre texte est prêt. Il me manque vos dates et une photo, et votre annonce peut partir." : "Votre texte est prêt. Il me manque vos dates, et votre annonce peut partir."}
                 </p>
               </div>
-              <MonthPicker start={startShown} end={endShown} today={today} onPick={(d) => { const n = pickDay(d, startShown, endShown); p.onDates(n.start, n.end, "autres"); }} />
+              <MonthPicker start={startShown} end={endShown} today={today} period={p.period} onPick={(d) => { const n = pickDay(d, startShown, endShown); p.onDates(n.start, n.end, "autres"); }} />
               <p aria-live="polite" className="min-h-[24px] text-center text-[16px] font-semibold text-foreground" data-testid="alma-range">
                 {rangeLine ?? (startShown ? "Et le jour du retour ?" : "Touchez le jour du départ")}
               </p>
