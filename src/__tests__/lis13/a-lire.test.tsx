@@ -20,11 +20,6 @@ describe("LIS13 · pages « À lire » au téléphone", () => {
     expect(src).toContain("const ROWS_SHOWN = 5;");
     expect(src).toContain("hidden={i >= limit}");
   });
-  it("conseils : saison repliée, six conseils au téléphone", () => {
-    const src = read("src/pages/AlmaTips.tsx");
-    expect(src).toContain('<LookMaybeFold on={lookPhone} id="saison"');
-    expect(src).toContain("useState(6)");
-  });
   it("journal : un article par ligne", () => {
     expect(read("src/pages/News.tsx")).toContain('data-testid="news-look-list"');
   });

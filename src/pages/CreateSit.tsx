@@ -58,6 +58,8 @@ import { photoUploadErrorMessage, uploadOwnerGalleryPhoto } from "@/lib/uploadOw
 import type { InlineHousingResult } from "@/components/sits/create/InlineHousingBlock";
 import AnnouncementPreviewDialog from "@/components/sits/owner/AnnouncementPreviewDialog";
 import { AlmaBubble } from "@/components/ai/alma/AlmaBubble";
+import AlmaTipLine from "@/components/ai/alma/AlmaTipLine";
+import { shortNoticeTip } from "@/lib/almaMoments";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import {
   Sheet,
@@ -3179,6 +3181,7 @@ const CreateSit = () => {
                 Durée : <span className="font-medium text-foreground">{nDays} {nDays > 1 ? "jours" : "jour"}</span>
               </p>
             ) : null}
+            {nDays > 0 && shortNoticeTip(startDate, today) && <AlmaTipLine className="mt-4" testId="alma-short-notice">{shortNoticeTip(startDate, today)}</AlmaTipLine>}
             {overlappingLiveSit && !overlapAcknowledged && (
               <div
                 data-testid="create-dates-overlap"

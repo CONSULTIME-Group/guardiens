@@ -4397,6 +4397,16 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'fiche_v2') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0289_con1_conseils.sql",
+      "description": "Lot CON1 : textes et saisons des conseils d'Alma",
+      "checks": [
+        {
+          "name": "conseils relus",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.alma_cultural_facts WHERE (id = '739a4b50-aa49-41f5-bd98-0ee5940ecd3b' AND content LIKE '%40 km par jour%') OR (id = '262a2f75-74e4-4b0d-9868-3202b838da1f' AND active AND content LIKE '%nos données%') OR (id = 'fd0b6105-e7fb-4acb-8c2a-9d18554d812d' AND seasonal_start_month = 6) OR (id = '1e30a73e-bdf5-4b9a-ace2-f1f80d1c1113' AND content LIKE '%comptent double%')) AS ok"
+        }
+      ]
     }
   ]
 }
