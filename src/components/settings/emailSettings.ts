@@ -68,3 +68,17 @@ export async function saveEmailSettings(next: EmailSettings): Promise<boolean> {
   }
   return true;
 }
+
+/**
+ * Lot EML5 : le pixel lit ce réglage avant d'enregistrer une ouverture. Lu et
+ * écrit à part ; null (lecture en échec) : la ligne ne s'affiche pas.
+ */
+export async function fetchOpenTracking(userId: string): Promise<boolean | null> {
+  const { data, error } = await supabase.from("email_preferences").select("open_tracking").eq("user_id", userId).maybeSingle();
+  return error || !data ? null : data.open_tracking !== false;
+}
+
+export async function saveOpenTracking(userId: string, value: boolean): Promise<boolean> {
+  const { data, error } = await supabase.from("email_preferences").update({ open_tracking: value }).eq("user_id", userId).select("user_id");
+  return !error && (data?.length ?? 0) > 0;
+}

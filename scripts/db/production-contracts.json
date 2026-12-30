@@ -4611,6 +4611,16 @@
           "sql": "SELECT position('gsit1_date_contenu_guides' IN pg_get_functiondef('public.trg_indexnow_city_guides()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0297_eml5_suivi_ouvertures.sql",
+      "description": "Lot EML5 : réglage du suivi des ouvertures d'emails",
+      "checks": [
+        {
+          "name": "reglage_actif_par_defaut",
+          "sql": "SELECT count(*) = 1 AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'email_preferences' AND column_name = 'open_tracking' AND is_nullable = 'NO' AND column_default = 'true'"
+        }
+      ]
     }
   ]
 }

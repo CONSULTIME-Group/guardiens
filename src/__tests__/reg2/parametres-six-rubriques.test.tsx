@@ -182,6 +182,17 @@ describe("REG2, emails", () => {
     expect(db.upserts).toHaveLength(0);
   });
 
+  it("dire quels emails on ouvre : relu en base, enregistré au toucher, sans toucher au reste (EML5)", async () => {
+    db.tables.email_preferences = [{ ...ALL_ON, open_tracking: true }];
+    open("?section=notifications");
+    const control = await screen.findByRole("switch", { name: "Nous dire quels emails vous ouvrez" });
+    expect(control).toBeChecked();
+    fireEvent.click(control);
+    await waitFor(() => expect(db.upserts).toEqual([{ table: "email_preferences", row: { open_tracking: false } }]));
+    await waitFor(() => expect(control).not.toBeChecked());
+    expect(upserts()).toHaveLength(0);
+  });
+
   it("un enregistrement refusé remet l'état réel", async () => {
     db.fail.add("upsert_my_email_preferences");
     open("?section=notifications");

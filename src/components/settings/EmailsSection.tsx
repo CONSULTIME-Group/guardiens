@@ -9,9 +9,9 @@ import LoadFailed from "@/components/shared/LoadFailed";
 import PushNotificationsSection from "@/components/settings/PushNotificationsSection";
 import AdminTeamAlertsSection from "@/components/settings/AdminTeamAlertsSection";
 import AlertsSection from "@/components/settings/AlertsSection";
-import { ChoiceRow, Group, LINK, Row, Rows, type Choice } from "@/components/settings/kit";
+import { ChoiceRow, Group, LINK, Row, Rows, SwitchRow, type Choice } from "@/components/settings/kit";
 import { Switch } from "@/components/ui/switch";
-import { HOME_RADII, fetchEmailSettings, saveEmailSettings, type AidRhythm, type EmailSettings, type SitRhythm } from "@/components/settings/emailSettings";
+import { HOME_RADII, fetchEmailSettings, fetchOpenTracking, saveEmailSettings, saveOpenTracking, type AidRhythm, type EmailSettings, type SitRhythm } from "@/components/settings/emailSettings";
 
 const SAVED = "Réglage enregistré";
 const FAILED = "L'enregistrement a échoué. Vérifiez vos réglages, puis réessayez dans un instant.";
@@ -48,6 +48,7 @@ export default function EmailsSection({ user, prefs, onSave }: {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [opens, setOpens] = useState<boolean | null>(null);
   const [outing, setOuting] = useState<OutingAlertPreference | null>(null);
 
   useEffect(() => {
@@ -59,6 +60,7 @@ export default function EmailsSection({ user, prefs, onSave }: {
       // Sans les réglages réels, un geste rallumerait des emails coupés.
       if (s) setSettings(s); else setFailed(true);
     });
+    void fetchOpenTracking(user.id).then((v) => { if (current) setOpens(v); });
     return () => { current = false; };
   }, [user?.id, attempt]);
 
@@ -97,6 +99,17 @@ export default function EmailsSection({ user, prefs, onSave }: {
     toast.success(OUTING_ALERT_COPY.saved);
     trackEvent("outing_alert_setting_changed", { metadata: { enabled: next.enabled, radius: next.radius } });
     return true;
+  };
+
+  const saveOpens = async (value: boolean) => {
+    if (saving) return;
+    setOpens(value);
+    setSaving(true);
+    const ok = await saveOpenTracking(user.id, value);
+    setSaving(false);
+    if (ok) { toast.success(SAVED); return; }
+    setOpens(!value);
+    toast.error(FAILED);
   };
 
   const keepExchangesOnly = async () => {
@@ -164,6 +177,8 @@ export default function EmailsSection({ user, prefs, onSave }: {
               <Rows>
                 <ChoiceRow name="Conseils et rappels d'avis" choices={TIPS_CHOICES} value={settings.tips ? "on" : "off"} off="off" disabled={saving}
                   onChange={(v) => void save({ tips: v === "on" })} />
+                {opens !== null && <SwitchRow id="pref-open-tracking" name="Nous dire quels emails vous ouvrez" hint="Nous voyons ainsi ceux qui vous sont utiles. Vos emails arrivent de la même façon avec ou sans ce réglage."
+                  checked={opens} disabled={saving} onChange={(v) => void saveOpens(v)} />}
               </Rows>
               {!onlyExchanges && (
                 <button type="button" disabled={saving} onClick={() => void keepExchangesOnly()} className={`${LINK} mt-4 min-h-11 text-left`}>
