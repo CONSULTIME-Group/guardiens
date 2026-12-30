@@ -81,7 +81,7 @@ export default function AnswerPanel({ room, onDone, onRefused }: { room: Room; o
               <Link to={sitterProfileHref(p.id, "sortie")} className={LINK} aria-label={`Voir le profil de ${nameOf(p)}`}>Son profil</Link>
             </div>
           ))}
-          <button type="button" role="radio" aria-checked={choice === null} onClick={() => setChoice(null)} className={cn(LINK, "self-start", choice === null && "font-bold no-underline")}>Peu importe</button>
+          <button type="button" role="radio" aria-checked={choice === null} onClick={() => setChoice(null)} className={cn(LINK, "col-span-3 justify-self-start", choice === null && "font-bold no-underline")}>Peu importe</button>
         </div>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
           <input type="checkbox" checked={!meOk} onChange={(e) => setMeOk(!e.target.checked)} className="h-5 w-5 accent-primary" />

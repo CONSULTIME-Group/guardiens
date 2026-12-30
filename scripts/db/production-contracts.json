@@ -4526,7 +4526,7 @@
       "checks": [
         {
           "name": "tables fermées",
-          "sql": "SELECT (SELECT count(*) = 2 FROM pg_class WHERE relname IN ('perron_messages','perron_declines') AND relrowsecurity) AND NOT has_table_privilege('authenticated','public.perron_messages','INSERT') AND NOT has_table_privilege('anon','public.perron_messages','SELECT') AS ok"
+          "sql": "SELECT (SELECT count(*) = 2 FROM pg_class WHERE relname IN ('perron_messages','perron_declines') AND relrowsecurity) AND NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename IN ('perron_messages','perron_declines') AND cmd <> 'SELECT') AND NOT has_table_privilege('anon','public.perron_messages','SELECT') AS ok"
         },
         {
           "name": "jour au plus grand nombre",
