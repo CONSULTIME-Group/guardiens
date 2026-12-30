@@ -77,7 +77,7 @@ describe("Accueil gardien", () => {
     expect(screen.queryByTestId("sitter-cockpit-line")).toBeNull();
     expect(screen.queryByTestId("sitter-cockpit-todos")).toBeNull();
     expect(screen.getByText("Indisponible")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Modifier" }).getAttribute("href")).toBe("/profile?section=profil");
+    expect(screen.getByRole("link", { name: "Modifier" }).getAttribute("href")).toBe("/profile?focus=availability");
     expect(screen.getByTestId("sitter-cockpit-gouache").getAttribute("src")).toContain("sitter-match-empty");
   });
   it("branche nouveau gardien : « Bienvenue »", () => {
