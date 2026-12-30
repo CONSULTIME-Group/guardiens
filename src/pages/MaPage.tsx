@@ -264,7 +264,7 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
           <div className="mb-3"><H2>Vos coups de main</H2></div>
           {writing === "aide"
             ? <HelpWriter value={helps} saving={p.saving} onSave={async (t) => { const ok = await p.saveAbout({ helps_with: t }); if (ok) setKept("aide"); return ok; }} onClose={() => setWriting(null)} />
-            : <p className="font-heading text-[20px] font-medium leading-[1.8] lg:text-[21px]">Ce que je propose volontiers : <Word text={helps.replace(/\.$/, "") || UNSAID} said={!!helps} open={false} onToggle={() => write("aide")} after="." /></p>}
+            : <p className="font-heading text-[20px] font-medium leading-[1.8] lg:text-[21px]">Ce que je propose volontiers : <Word text={helps.replace(/\.$/, "").replace(/^\p{Lu}(?!\p{Lu})/u, (c) => c.toLowerCase()) || UNSAID} said={!!helps} open={false} onToggle={() => write("aide")} after="." /></p>}
           {kept === "aide" && writing !== "aide" && <Done />}
           <Link to="/profile?section=savoir-faire" className={LINK}>Mes savoir-faire, et qui peut me les demander</Link>
         </section>
