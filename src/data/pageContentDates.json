@@ -3,5 +3,36 @@
   "pages": {
     "/house-sitting": "2026-12-26",
     "/observatoire-garde-animaux": "2026-12-29"
+  },
+  "guides": {
+    "angers": "2026-12-30",
+    "annecy": "2026-12-12",
+    "bordeaux": "2026-12-30",
+    "chambery": "2026-12-13",
+    "clermont-ferrand": "2026-12-12",
+    "colmar": "2026-12-12",
+    "dijon": "2026-12-30",
+    "grenoble": "2026-12-30",
+    "le-havre": "2026-12-30",
+    "lille": "2026-12-30",
+    "lyon": "2026-12-30",
+    "marseille": "2026-12-30",
+    "montpellier": "2026-12-30",
+    "nantes": "2026-12-30",
+    "nice": "2026-12-30",
+    "paris": "2026-12-30",
+    "pau": "2026-12-12",
+    "quimper": "2026-12-12",
+    "reims": "2026-12-30",
+    "rennes": "2026-12-30",
+    "rouen": "2026-12-12",
+    "saint-denis-reunion": "2026-12-30",
+    "saint-etienne": "2026-12-30",
+    "strasbourg": "2026-12-30",
+    "thonon-les-bains": "2026-12-12",
+    "toulon": "2026-12-30",
+    "toulouse": "2026-12-30",
+    "valence": "2026-12-12",
+    "villeurbanne": "2026-12-30"
   }
 }

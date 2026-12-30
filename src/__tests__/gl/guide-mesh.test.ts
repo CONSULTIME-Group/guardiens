@@ -90,8 +90,8 @@ describe("GL4, liste des guides", () => {
     expect(counts).toEqual({ "fr-old": 2, "fr-new": 1 });
   });
 
-  it("sitemap : date de vérification comme lastmod d'un guide", () => {
+  it("sitemap : lieux vérifiés ou contenu changé, la date la plus récente (GSIT1)", () => {
     const sm = readFileSync("supabase/functions/_shared/sitemap-data.js", "utf8");
-    expect(sm).toContain("normalizeLastmod(cg.places_sourced_at, today)");
+    expect(sm).toContain("[cg.places_sourced_at, cg.content_updated_at].map(d => normalizeLastmod(d, today))");
   });
 });
