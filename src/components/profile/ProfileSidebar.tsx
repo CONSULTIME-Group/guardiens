@@ -9,6 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import ProfilePhoto from "@/components/photo/ProfilePhoto";
 import { MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
 
 export interface SidebarSection {
@@ -27,6 +28,8 @@ interface ProfileSidebarProps {
   firstName?: string;
   city?: string;
   avatarUrl?: string;
+  /** Lot PHOTO7 : enregistre la photo cadrée, rend son adresse. */
+  onSavePhoto: (file: File) => Promise<string | null>;
   completion: number;
   sections: SidebarSection[];
   activeSection: string;
@@ -47,7 +50,7 @@ interface ProfileSidebarProps {
 }
 
 const ProfileSidebar = ({
-  firstName, city, avatarUrl, completion, sections,
+  firstName, city, avatarUrl, onSavePhoto, completion, sections,
   activeSection, dirtySection, onSectionClick, publicProfileUrl, role, isFounder,
   scoreBreakdown, trustSlot, missingScoreItems,
 }: ProfileSidebarProps) => {
@@ -167,14 +170,7 @@ const ProfileSidebar = ({
       <div className="hidden lg:block space-y-5">
         {/* Avatar + nom + ville */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="shrink-0">
-            <Avatar className="h-16 w-16 border border-border">
-              {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
-              <AvatarFallback className="text-base font-semibold bg-muted">
-                {firstName ? firstName.charAt(0).toUpperCase() : "?"}
-              </AvatarFallback>
-            </Avatar>
-          </div>
+          <ProfilePhoto url={avatarUrl} width={168} surface={role === "owner" ? "owner_profile" : "sitter_profile"} onSave={onSavePhoto} />
           <div className="space-y-0.5">
             <p className="text-base font-semibold text-foreground">{displayName}</p>
             {city && <p className="text-sm text-muted-foreground">{city}</p>}

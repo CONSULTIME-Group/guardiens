@@ -379,6 +379,7 @@ const OwnerProfilePage = () => {
             firstName={mergedData.first_name}
             city={mergedData.city}
             avatarUrl={mergedData.avatar_url || user?.avatarUrl}
+            onSavePhoto={(file) => handleUploadPhoto(file, "avatars")}
             score={liveScore}
             sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels })) as never}
             petNames={pets.map((p: any) => p?.name ?? "")}
@@ -394,6 +395,7 @@ const OwnerProfilePage = () => {
             firstName={mergedData.first_name}
             city={mergedData.city}
             avatarUrl={mergedData.avatar_url || user?.avatarUrl}
+            onSavePhoto={(file) => handleUploadPhoto(file, "avatars")}
             completion={liveScore}
             sections={sidebarSections}
             activeSection={activeSection}

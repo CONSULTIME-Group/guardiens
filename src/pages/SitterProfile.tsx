@@ -464,6 +464,7 @@ const SitterProfile = () => {
             firstName={mergedData.first_name}
             city={mergedData.city}
             avatarUrl={mergedData.avatar_url || user?.avatarUrl}
+            onSavePhoto={handleUploadAvatar}
             score={liveScore}
             sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels })) as never}
             petNames={[]}
@@ -479,6 +480,7 @@ const SitterProfile = () => {
             firstName={mergedData.first_name}
             city={mergedData.city}
             avatarUrl={mergedData.avatar_url || user?.avatarUrl}
+            onSavePhoto={handleUploadAvatar}
             completion={liveScore}
             sections={sidebarSections}
             activeSection={activeSection}
