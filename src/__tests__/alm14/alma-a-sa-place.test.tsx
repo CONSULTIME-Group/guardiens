@@ -14,6 +14,8 @@ import AlmaHomeLine, { almaHomeWords, type AlmaHomeMoment } from "@/components/h
 import AlmaEntry from "@/components/ai/alma/AlmaEntry";
 import AlmaSpeakChoice from "@/components/ai/alma/AlmaSpeakChoice";
 import { ALMA_OPEN_DOCK_EVENT, setAlmaDockListening, takePendingAlmaOpen } from "@/lib/alma/dock-events";
+import { TOPIC_PAGES } from "../../../supabase/functions/_shared/alma-next-action";
+import { foldText } from "../../../supabase/functions/_shared/alma-site-knowledge";
 import { almaGreeting, almaOpeningIdeas } from "@/lib/alma/openingIdeas";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -78,5 +80,17 @@ describe("l'accueil", () => {
     expect(almaOpeningIdeas("owner")[0].key).toBe("garde");
     expect(almaOpeningIdeas("sitter")[0].key).toBe("chercher");
     expect(almaGreeting(null)).toBe("Bonjour. Je cherche, je prépare, vous décidez.");
+  });
+  it("ALM14b : prénom avec sa majuscule, bouton long sur deux lignes", () => {
+    expect(almaGreeting("jeremie")).toContain("Bonjour Jeremie.");
+    expect(read("src/components/ai/alma/AlmaConversation.tsx")).toContain("!whitespace-normal py-2");
+  });
+  it.each([
+    "Comment faire pour que tu ne me parles plus toute seule ?", "tu parles trop", "arrête de me parler", "tais-toi", "je voudrais te faire taire", "ne me dérange plus",
+  ])("ALM14b, demande de discrétion : %s", (q) => {
+    expect(TOPIC_PAGES.find((t) => t.re.test(foldText(q)))?.action.reason).toBe("page_alma");
+  });
+  it.each(["le gardien ne me parle plus", "mon voisin a arrêté de me parler", "ma chienne parle moins"])("ALM14b, on parle de quelqu'un d'autre : %s", (q) => {
+    expect(TOPIC_PAGES.find((t) => t.re.test(foldText(q)))?.action.reason ?? null).toBeNull();
   });
 });

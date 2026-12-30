@@ -1,4 +1,6 @@
 /** Lot ALM14 : ce qu'Alma sait faire, dit dès l'ouverture. Chaque demande commence la phrase, le membre la termine. */
+import { formatFirstName } from "@/lib/formatFirstName";
+
 export interface AlmaOpeningIdea { key: string; title: string; hint: string; begin: string }
 
 const HELP: AlmaOpeningIdea = { key: "coup_de_main", title: "Demander un coup de main", hint: "Jardin, courses, trajet, bricolage", begin: "J'ai besoin d'un coup de main pour " };
@@ -15,6 +17,6 @@ export function almaOpeningIdeas(role: "owner" | "sitter"): AlmaOpeningIdea[] {
 }
 
 export function almaGreeting(firstName?: string | null): string {
-  const name = (firstName ?? "").trim();
+  const name = formatFirstName(firstName).trim();
   return `Bonjour${name ? ` ${name}` : ""}. Je cherche, je prépare, vous décidez.`;
 }
