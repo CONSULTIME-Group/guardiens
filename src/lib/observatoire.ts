@@ -257,7 +257,7 @@ export const QUESTIONS = {
   },
   who: {
     q: "Qui peut garder mon animal si je m'absente ou si je suis hospitalisé ?",
-    a: "Les propriétaires pensent d'abord à la famille (74 %), puis aux amis (47 %). Pour 46 % d'entre eux, ce sont même les seules solutions envisagées. Un gardien peut aussi s'installer chez vous : l'animal garde sa maison et ses habitudes.",
+    a: "Les propriétaires pensent d'abord à la famille (74 %), puis aux amis (47 %). Pour 46 % d'entre eux, ce sont même les seules solutions envisagées. Un gardien peut aussi venir chez vous : l'animal garde sa maison et ses habitudes.",
   },
   alone: {
     q: "Combien de temps un chat ou un chien peut-il rester seul ?",

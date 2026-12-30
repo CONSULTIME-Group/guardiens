@@ -72,7 +72,7 @@ const STEPS = [
   { title: "Publiez votre garde", text: "Votre logement, vos animaux et vos dates." },
   { title: "Les gardiens proches postulent", text: "Votre annonce part par email aux gardiens de votre secteur. Lisez leurs profils et leurs avis." },
   { title: "Échangez et choisissez", text: "Par la messagerie, et en vous rencontrant avant si vous le souhaitez." },
-  { title: "Partez l'esprit léger", text: "Votre gardien s'installe et suit le guide de la maison." },
+  { title: "Partez l'esprit léger", text: "Votre gardien prend le relais et suit le guide de la maison." },
 ];
 
 const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, departmentCode, departmentPage, cityGuide, articles = [], localBlocks }: Props) => {

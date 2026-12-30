@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { saveQuietly } from "@/lib/checkedWrite";
 import { fetchNoticePrefs, forgetNoticePrefs } from "@/lib/noticePrefs";
 import { selectLegalPageVersion } from "@/lib/legalPageVersion";
+import { useCardTurn } from "./HomeCards";
 
 /**
  * Nouvelle version des CGU publiée et pas encore en vigueur : une carte courte,
@@ -17,14 +18,20 @@ export default function LegalUpdateCard() {
   const { user } = useAuth();
   const [version, setVersion] = useState<{ version: string; effectiveOn: string } | null>(null);
 
+  const [read, setRead] = useState(false);
+
   useEffect(() => {
     setVersion(null);
+    setRead(false);
     const upcoming = selectLegalPageVersion("cgu", null).upcoming;
-    if (!user?.id || !upcoming) return;
+    if (!user?.id) return;
+    if (!upcoming) { setRead(true); return; }
     let current = true;
     void (async () => {
       const { data, error } = await fetchNoticePrefs(user.id);
-      if (!current || error || data?.legal_notice_seen === upcoming.version) return;
+      if (!current) return;
+      setRead(true);
+      if (error || data?.legal_notice_seen === upcoming.version) return;
       setVersion(upcoming);
     })();
     return () => { current = false; };
@@ -39,7 +46,8 @@ export default function LegalUpdateCard() {
     forgetNoticePrefs();
   };
 
-  if (!version) return null;
+  const myTurn = useCardTurn("conditions", version ? true : read ? false : null);
+  if (!version || !myTurn) return null;
   return (
     <section aria-label="Nos conditions évoluent" className="mx-4 md:mx-auto md:max-w-5xl mt-4 rounded-xl border border-border bg-card p-4 space-y-3">
       <p className="text-sm text-foreground">

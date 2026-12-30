@@ -515,6 +515,7 @@ function writeMap(key: string, userId: string, value: number | null): void {
   } catch { /* stockage indisponible */ }
 }
 export const markPushOptOut = (userId: string) => writeMap(OPT_OUT_KEY, userId, Date.now());
+export const hasPushOptOut = (userId: string): boolean => !!readMap(OPT_OUT_KEY)[userId];
 export const clearPushOptOut = (userId: string) => { writeMap(OPT_OUT_KEY, userId, null); writeMap(OFFER_LATER_KEY, userId, null); };
 export const postponePushOffer = (userId: string, now = Date.now()) => writeMap(OFFER_LATER_KEY, userId, now);
 

@@ -229,6 +229,19 @@ describe("GL4, passages successifs (Saint-Ludger)", () => {
     expect(IN_FLIGHT_MAX).toBe(6);
   });
 
+  it("GVIL5 : un guide neuf reste hors ligne et attend sa relecture, un guide en ligne le reste", async () => {
+    const answer = (q: string) => ok(q.includes("forest") ? [node(10, { landuse: "forest", name: "Forêt de Saint-Ludger" }, north(2))] : []);
+    for (const [published, waiting] of [[false, true], [true, false]]) {
+      const d = fakeDb({ city_guides: [guideRow({ published, publish_when_sourced: waiting })] });
+      await advanceGuide(d.client, d.tables.city_guides[0], { dryRun: false, googleKey: null });
+      await runUntil(d, answer, (r) => r.etape === "termine");
+      const g = d.tables.city_guides[0];
+      expect(g.places_sourced_at).toBeTruthy();
+      expect(d.tables.city_guide_places.length).toBeGreaterThan(0);
+      expect([g.published, g.publish_when_sourced]).toEqual([published, waiting]);
+    }
+  });
+
   it("essai à blanc : rapport et lignes, rien d'inséré, file vidée", async () => {
     await advanceGuide(db.client, db.tables.city_guides[0], { dryRun: true, googleKey: null });
     const r = await runUntil(db, () => ok([]), (x) => x.etape === "termine");

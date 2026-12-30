@@ -3,6 +3,7 @@ import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useCardTurn } from "./HomeCards";
 
 export const READ_DELAY = 2500;
 interface EmailStatus { email: string; full: boolean; can_retry: boolean }
@@ -36,7 +37,8 @@ export default function EmailAddressCard() {
     setState(!error && (data as unknown) === true ? "done" : "failed");
   };
 
-  if (!status) return null;
+  const myTurn = useCardTurn("email", !!status);
+  if (!status || !myTurn) return null;
   const frame = "mx-4 mt-4 rounded-2xl border border-border bg-card p-5 md:mx-auto md:max-w-5xl";
   if (state === "done") {
     return <section aria-label="Votre adresse email" className={frame}><p role="status" className="text-base text-foreground">Merci. Nos emails repartent vers {status.email}.</p></section>;

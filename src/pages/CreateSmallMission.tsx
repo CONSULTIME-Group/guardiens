@@ -972,7 +972,7 @@ const CreateSmallMission = () => {
 
                 {/* Garde-fous éditoriaux, non bloquants */}
                 {/* Lot E9 : une garde d'animaux se décide à l'étape suivante, par la
-                    question « Comment ça se passe ? » (s'installer chez vous = garde). */}
+                    question « Comment ça se passe ? » (rester à la maison = garde). */}
                 {moneyWording && (
                   <div className="rounded-xl border border-warning/40 bg-warning/10 p-4 space-y-1" role="note">
                     <p className="text-sm font-semibold text-foreground">
