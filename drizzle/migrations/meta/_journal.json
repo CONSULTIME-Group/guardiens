@@ -1443,6 +1443,13 @@
       "when": 1798623380000,
       "tag": "0205_asso5b_prevenir",
       "breakpoints": true
+    },
+    {
+      "idx": 206,
+      "version": "7",
+      "when": 1798624872832,
+      "tag": "0206_blk1_blocage",
+      "breakpoints": true
     }
   ]
 }
