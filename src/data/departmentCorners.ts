@@ -875,7 +875,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
       { label: "La Dordogne avec un chien, Dordogne Périgord Tourisme", url: "https://www.dordogne-perigord-tourisme.fr/preparer-son-sejour/top-13-lieux-dog-friendly-perigord-ou-partir-avec-votre-compagnon-a-quatre-pattes-en-dordogne/" },
       { label: "Le Périgord vert avec un chien, 2026", url: "https://perigord-dronne-belle.fr/wp-content/uploads/2026/01/Sejour-destination-perigord-vert-avec-son-chien.pdf" },
       { label: "Grand étang de Saint-Estèphe", url: "https://www.dordogne-perigord-tourisme.fr/offres/site-departemental-du-grand-etang-de-saint-estephe-saint-estephe-saint-estephe-fr-2941864/" },
-      { label: "Grand étang de la Jemaye, Département de la Dordogne", url: "https://www.dordogne.fr/que-faire-en-dordogne/les-incontournables/grand-etang-de-la-jemaye" },
+      { label: "Grand étang de la Jemaye, baignade et chiens", url: "https://bienendordogne.fr/lieu/etang-de-la-jemaye/" },
       { label: "La Roque Saint-Christophe", url: "https://www.dordogne-perigord-tourisme.fr/sinspirer/les-incontournables/les-sites-les-plus-visites/la-roque-saint-christophe/" },
       { label: "Lascaux, questions fréquentes", url: "https://lascaux.fr/fr/foire-aux-questions/" },
       { label: "Châteaux ouverts aux chiens", url: "https://www.lanouvellecroze.com/visiter-avec-son-chien-chateaux-dordogne/" },
