@@ -9,12 +9,14 @@ const Privacy = () => {
   // Lot RGPD6 : la version 10 s'affiche à sa date d'effet, ou avec ?version=10 dès sa publication.
   const [params] = useSearchParams();
   const requested = params.get("version");
-  const selection = selectLegalPageVersion("privacy", requested === "10" || requested === "11" ? requested : null);
+  const selection = selectLegalPageVersion("privacy", requested === "10" || requested === "11" || requested === "12" ? requested : null);
   const v10 = Number(selection.shown.version) >= 10;
   // Lot CONF11 : réponses à la lettre du troisième jour (ENV1).
   const v11 = Number(selection.shown.version) >= 11;
   // Lot CONF12 : réponses de l'accueil (ACC1) et parrainage (PAR1).
   const v12 = Number(selection.shown.version) >= 12;
+  // Lot CONF13 (1er janvier 2027) : photos du foyer et photos de gardien sur la page publique.
+  const v13 = Number(selection.shown.version) >= 13;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PageMeta
@@ -82,7 +84,11 @@ const Privacy = () => {
           </p>
           <ul className="list-disc pl-6 space-y-1">
             <li><strong className="text-foreground">Votre profil</strong> : votre prénom, votre photo de profil si vous en avez ajouté une, votre ville, votre présentation, vos avis et vos badges.{v12 && " Si vous les avez remplis : vos goûts, ce qui vous tente sur Guardiens, votre façon de vous déplacer, la région où vous rêvez d'aller, les animaux que vous gardez et votre façon de venir."}</li>
-            <li><strong className="text-foreground">Vos annonces de garde</strong> : votre prénom, votre photo, la commune, la période de la garde (par exemple « fin décembre »), une présentation de votre logement avec sa photo principale, et vos animaux. Les dates exactes et les autres photos du logement sont réservées aux membres connectés.</li>
+            <li><strong className="text-foreground">Vos annonces de garde</strong> : votre prénom, votre photo, la commune, la période de la garde (par exemple « fin décembre »), une présentation de votre logement avec sa photo principale, et vos animaux. {v13 ? "Les dates exactes sont réservées aux membres connectés, ainsi que les autres photos du logement sur l'annonce." : "Les dates exactes et les autres photos du logement sont réservées aux membres connectés."}</li>
+            {v13 && <>
+              <li><strong className="text-foreground">Votre foyer</strong> : les photos que vous ajoutez à la galerie de votre maison, et vos animaux, apparaissent sur votre page publique.</li>
+              <li><strong className="text-foreground">Vos photos de gardien</strong> : elles sont réservées aux membres connectés, sauf si vous choisissez de les montrer à tous depuis votre galerie. Vous pouvez changer d'avis à tout moment.</li>
+            </>}
           </ul>
           <p>
             <strong className="text-foreground">Ne sont jamais publics</strong> : votre nom de famille, votre adresse email, votre adresse exacte (partagée seulement avec le gardien choisi), votre date de naissance et vos documents d'identité, conservés dans un espace privé.
