@@ -50,6 +50,13 @@ export const REACCEPT_SUMMARY_V11 = [
   "Une photo de vous, une publicité ou un article de presse demandent toujours votre accord à part.",
 ] as const;
 
+/** Lot CGU12 : l'essentiel de la version 12, les groupes de sortie. */
+export const REACCEPT_SUMMARY_V12 = [
+  "Vous pouvez rejoindre un groupe de sortie : à deux ou plus, vous choisissez un jour, et une personne du groupe fixe l'heure et le lieu.",
+  "L'annonce d'un groupe est publique, sans prénom ni photo. La conversation reste entre ses membres.",
+  "Vous répondez oui seulement si vous en avez envie, et vous quittez un groupe à tout moment, sans motif.",
+] as const;
+
 const LegalReacceptGate = () => {
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -82,7 +89,8 @@ const LegalReacceptGate = () => {
 
   // Un membre qui n'a jamais accepté les CGS en vigueur lit aussi le résumé des versions précédentes.
   const v11 = pending.some((d) => d.document === "cgu" && Number(d.version) >= 11);
-  const summary = [...(v11 ? REACCEPT_SUMMARY_V11 : []), ...(!v11 || pending.some((d) => d.document === "cgs") ? REACCEPT_SUMMARY : [])];
+  const v12 = pending.some((d) => d.document === "cgu" && Number(d.version) >= 12);
+  const summary = [...(v12 ? REACCEPT_SUMMARY_V12 : []), ...(v11 ? REACCEPT_SUMMARY_V11 : []), ...(!v11 || pending.some((d) => d.document === "cgs") ? REACCEPT_SUMMARY : [])];
   const effectiveOn = pending.map((d) => d.effective_on).sort().pop();
 
   const handleContinue = async () => {

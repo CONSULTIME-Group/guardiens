@@ -17,6 +17,11 @@ import estGironde from "@/assets/corners/est-gironde.webp";
 import marseille from "@/assets/corners/marseille.webp";
 import aix from "@/assets/corners/aix.webp";
 import alpilles from "@/assets/corners/alpilles.webp";
+import annecy from "@/assets/corners/annecy.webp";
+import aravis from "@/assets/corners/aravis.webp";
+import montBlanc from "@/assets/corners/mont-blanc.webp";
+import leman from "@/assets/corners/leman.webp";
+import genevois from "@/assets/corners/genevois.webp";
 import camargue from "@/assets/corners/camargue.webp";
 
 export interface Corner {
@@ -408,6 +413,164 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
       { label: "My Provence, balades avec son chien", url: "https://www.myprovence.fr/ca-s-agite-dans-le-local/au-grand-air/top/bouches-du-rhone/partir-en-balade-avec-son-chien" },
       { label: "Service-Public, chiens en forêt", url: "https://www.service-public.gouv.fr/particuliers/actualites/A17343" },
       METEO("Cassis"),
+      VACANCES,
+    ],
+  },
+  "haute-savoie": {
+    corners: [
+      {
+        id: "annecy", name: "Annecy et son lac", image: annecy, alt: "Un vélo et ses paniers remplis de pain et de fleurs",
+        near: { of: "d'Annecy", lat: 45.899, lng: 6.129 },
+        intro: "Des appartements près des canaux, des maisons sur les hauteurs du lac, puis l'Albanais et ses fermes vers Rumilly. L'été, tout le monde veut venir. L'hiver, la maison a surtout besoin de chaleur et de lumière.",
+        dogTitle: "Où promener son chien à Annecy ?",
+        dog: [
+          ["En laisse", "La ville et les balades autour du lac. Le Semnoz, pour une journée en forêt."],
+          ["Sans laisse", "Quatre endroits, sauf du 15 avril au 30 juin : une partie du parcours des Glaisins, la prairie de Sainte-Catherine, une partie de la promenade du Thiou et de la prairie Fier Erbe."],
+          ["Fermé", "Les plages du lac et le parc du Haras."],
+        ],
+        see: [
+          ["La vieille ville et ses canaux", "À parcourir tôt, avant les groupes, quand les volets s'ouvrent."],
+          ["La voie verte du lac", "À plat sur la rive ouest, à vélo ou à pied, avec les montagnes en face."],
+          ["Le château de Menthon", "Des tours de conte au-dessus de l'eau, dans la même famille depuis des siècles."],
+        ],
+        table: [
+          ["Les poissons du lac", "Féra et omble chevalier, chez les pêcheurs et dans les petites auberges."],
+          ["La tomme de Savoie", "IGP, une croûte grise et un cœur souple. Chaque ferme a la sienne."],
+          ["Le roseau du lac", "Un bâtonnet de chocolat au café, créé à Annecy en 1924."],
+        ],
+        tip: "Le marché de la vieille ville se tient le mardi, le vendredi et le dimanche matin.",
+        write: ["L'étage, le code et l'ascenseur", "Où laisser la voiture", "Où sont les vélos"],
+        example: "L'appartement est à dix minutes à pied du lac, avec un chat et beaucoup de plantes. La voiture dort au garage, les vélos sont à vous. Le mardi matin, allez au marché rue Sainte-Claire.",
+        links: [{ label: "Sortir avec un chien à Annecy", to: "/guides/annecy" }, { label: "Où promener son chien à Annecy, balade par balade", to: "/actualites/parcs-balades-chiens-annecy-guide" }, { label: "Faire arroser ses plantes à Annecy", to: "/actualites/arroser-plantes-vacances-annecy" }, { label: "Home sitting à Annecy", to: "/house-sitting/annecy" }],
+      },
+      {
+        id: "aravis", name: "Les Aravis", image: aravis, alt: "Un chalet de bois, une réserve de bûches et deux chiens",
+        near: { of: "de Thônes, Annecy compris", lat: 45.882, lng: 6.324 },
+        intro: "La Clusaz, Le Grand-Bornand, Manigod, Saint-Jean-de-Sixt, Thônes. Des chalets habités à l'année, et des habitants qui partent parfois quand les skieurs arrivent. La maison demande alors une présence : un poêle, une allée, des volets.",
+        dogTitle: "Où promener son chien dans les Aravis ?",
+        dog: [
+          ["En laisse", "À La Clusaz, les chemins piétons et les itinéraires raquettes des Confins. Au Grand-Bornand, les sentiers et les chemins de raquettes."],
+          ["En forêt", "Du 15 avril au 30 juin, la laisse est obligatoire dès que l'on quitte les allées."],
+          ["Fermé", "Les pistes de ski alpin et de ski de fond."],
+        ],
+        see: [
+          ["Le col des Aravis", "Une chapelle, des vaches l'été, et le mont Blanc juste en face."],
+          ["Le plateau de Beauregard", "Une balade douce au-dessus de La Clusaz, à pied ou en raquettes."],
+          ["La vallée du Bouchet", "Au Grand-Bornand, des fermes anciennes et la chaîne des Aravis au fond."],
+        ],
+        table: [
+          ["Le reblochon", "AOP, né dans ces vallées. À acheter à la ferme, à cœur."],
+          ["La péla", "Pommes de terre, oignons et reblochon : la grand-mère de la tartiflette."],
+          ["Le chevrotin", "AOP, un petit fromage fermier au lait cru de chèvre."],
+        ],
+        tip: "Les marchés du matin : lundi à La Clusaz, mercredi au Grand-Bornand, samedi à Thônes.",
+        write: ["Le chauffage et le bois", "L'accès, et la pelle à neige", "Qui appeler en cas de panne"],
+        example: "Nous vivons au Grand-Bornand à l'année et nous partons la deuxième semaine de février. Le chalet a un poêle à granulés et un chat. S'il neige, dix minutes de pelle suffisent pour l'allée. Le bus pour les pistes passe en bas.",
+        links: [{ label: "Faire garder son chalet en hiver", to: "/actualites/house-sitting-hiver-montagne-savoie" }, { label: "Faire garder sa maison ou son chalet pendant les vacances", to: "/actualites/house-sitting-haute-savoie-annecy-megeve" }, { label: "Quelle température laisser dans une maison vide", to: "/actualites/maison-inoccupee-hiver-temperature-hors-gel" }],
+      },
+      {
+        id: "montblanc", name: "Le pays du Mont-Blanc", image: montBlanc, alt: "Deux fauteuils et des plaids devant un feu de cheminée",
+        near: { of: "de Megève", lat: 45.857, lng: 6.618 },
+        intro: "Chamonix, Megève, Combloux, Saint-Gervais, Sallanches, Les Contamines. Des chalets en station et des maisons de vallée, à l'année ou pour les vacances. Ici, le froid dure : une présence évite bien des soucis de chauffage et d'eau.",
+        dogTitle: "Où promener son chien au pays du Mont-Blanc ?",
+        dog: [
+          ["En laisse", "À [Chamonix](/house-sitting/chamonix), les Petits Balcons, en forêt. Aux Houches, le hameau de Charousse. À Combloux, la balade qui part de l'office de tourisme."],
+          ["Fermé", "Les réserves des Aiguilles Rouges, lac Blanc compris, et de Passy, même en laisse. Le plan d'eau de Combloux."],
+          ["Baignade", "Aux Contamines, la laisse est obligatoire dans la réserve, et les lacs sont interdits aux chiens."],
+        ],
+        see: [
+          ["Le Montenvers et la mer de Glace", "Un train rouge à crémaillère monte de Chamonix jusqu'au glacier."],
+          ["Le tramway du Mont-Blanc", "Au départ de Saint-Gervais ou du Fayet, le train le plus haut de France."],
+          ["Megève, au petit matin", "Une place, une église, des calèches, et le village pour soi avant dix heures."],
+        ],
+        table: [
+          ["Le farcement", "Un gâteau de pommes de terre, lard et pruneaux, cuit des heures. Le plat du dimanche."],
+          ["La fondue", "Trois fromages, un vin blanc de Savoie, et personne n'est pressé."],
+          ["Les rissoles", "De petits chaussons à la poire ou à la pomme, à emporter en balade."],
+        ],
+        tip: "Dans les trains et les bus de la vallée de Chamonix, le chien voyage en laisse, avec un billet pour le train.",
+        write: ["Le chauffage, et la température à garder", "Le déneigement et les pneus neige", "Le robinet d'arrêt d'eau"],
+        example: "Nous partons une semaine pendant les vacances de février. La maison est à Combloux, face au mont Blanc, avec un chat qui vit au coin du poêle. L'allée est à déneiger s'il tombe beaucoup, la pelle est dans l'entrée. Les départs de raquettes sont à cinq minutes.",
+        links: [{ label: "Faire garder sa résidence secondaire à la montagne", to: "/actualites/faire-garder-residence-secondaire-montagne" }, { label: "Home sitting à Chamonix", to: "/house-sitting/chamonix" }, { label: "Home sitting à Megève", to: "/house-sitting/megeve" }, { label: "Sortir avec un chien à Megève", to: "/guides/megeve" }],
+      },
+      {
+        id: "leman", name: "Le Léman et le Chablais", image: leman, alt: "Des canards sur un lac, entre les roseaux",
+        near: { of: "de Thonon-les-Bains", lat: 46.371, lng: 6.479 },
+        intro: "Des villas et des maisons de pêcheurs au bord de l'eau, puis, plus haut dans les vallées, Morzine, Les Gets, Châtel et Abondance. Le même département, deux climats : dites bien de quel côté vous êtes.",
+        dogTitle: "Où promener son chien au bord du Léman ?",
+        dog: [
+          ["En laisse", "À [Thonon-les-Bains](/guides/thonon-les-bains), les parcs et jardins de la ville. À Excenevex, le domaine de Rovorée. Pour marcher en forêt, les Bois de Ville, au-dessus de Thonon."],
+          ["Selon la plage", "À Sciez, un coin réservé aux chiens, toute l'année. À Messery, de 19 h à 8 h, du 1er mai au 30 septembre. À Chens-sur-Léman, de 20 h à 9 h."],
+          ["Fermé", "Le delta de la Dranse et l'arboretum de Ripaille, même en laisse."],
+        ],
+        see: [
+          ["Yvoire", "Une cité médiévale fleurie, parmi les Plus Beaux Villages de France."],
+          ["La plage d'Excenevex", "Du vrai sable, des dunes et des pins, au bord d'un lac."],
+          ["L'abbaye d'Abondance", "Un cloître peint au 15e siècle, au bout d'une vallée d'alpages."],
+        ],
+        table: [
+          ["Les filets de perche", "Dorés au beurre, avec des frites, face à l'eau."],
+          ["Le berthoud", "De l'abondance fondu avec de l'ail et du vin blanc, dans un petit ramequin."],
+          ["Les vins de Ripaille et de Crépy", "Des blancs de chasselas, légers, nés au bord du lac."],
+        ],
+        tip: "À Thonon, un funiculaire relie le centre-ville au port des pêcheurs.",
+        write: ["Le bateau ou les vélos, s'il y en a", "L'arrosage du jardin", "La route jusqu'à la station"],
+        example: "La maison est à Sciez, à cinq minutes du lac, avec une chienne qui adore l'eau et un potager. Morzine est à une petite heure. L'été, arrosez le soir, puis descendez voir le coucher du soleil.",
+        links: [{ label: "Sortir avec un chien à Thonon-les-Bains", to: "/guides/thonon-les-bains" }, { label: "Faire garder son chien ou son chat en Haute-Savoie", to: "/actualites/garde-animaux-haute-savoie-guide" }],
+      },
+      {
+        id: "genevois", name: "Le Genevois, l'Arve et le Giffre", image: genevois, alt: "Un chien court dans l'herbe, près d'un pommier",
+        near: { of: "d'Annemasse", lat: 46.193, lng: 6.236 },
+        intro: "D'Annemasse et Saint-Julien, tournées vers Genève, jusqu'à Cluses, Samoëns, Les Carroz et Flaine. Des maisons récentes près de la frontière, des fermes et des chalets au fond des vallées.",
+        dogTitle: "Où promener son chien près d'Annemasse et de Samoëns ?",
+        dog: [
+          ["Sans laisse", "À [Annemasse](/guides/annemasse), le parc de la Gambade, 1 500 m² réservés aux chiens."],
+          ["En laisse", "Les rues d'Annemasse, et les sentiers de Samoëns en été comme en hiver."],
+          ["Fermé", "La réserve de Sixt-Passy, même en laisse, et le lac Bleu de Morillon."],
+        ],
+        see: [
+          ["Le Salève", "Le balcon de Genève : un téléphérique, et la vue du Léman au mont Blanc."],
+          ["Samoëns", "Un village de tailleurs de pierre, un vieux tilleul et un jardin alpin."],
+          ["Le cirque du Fer-à-Cheval", "Des falaises en demi-cercle et des dizaines de cascades au printemps."],
+        ],
+        table: [
+          ["La longeole", "Une saucisse au fenouil, longuement pochée. Une spécialité partagée avec Genève."],
+          ["La soupe châtrée", "À Samoëns, du pain, des oignons et de la tomme, gratinés au four."],
+          ["La roussette de Frangy", "AOP, un blanc sec de l'ouest du département."],
+        ],
+        tip: "En alpage, des chiens de protection gardent les troupeaux. On les contourne au large, son propre chien en laisse.",
+        write: ["Le train ou le bus pour Genève", "L'alarme et le portail", "L'état de la route en hiver"],
+        example: "La maison est à Collonges-sous-Salève, avec deux chats et un jardin. Genève est à vingt minutes. Le samedi, montez au Salève : par temps clair, on voit le lac et le mont Blanc.",
+        links: [{ label: "Sortir avec un chien à Annemasse", to: "/guides/annemasse" }, { label: "Se promener à Collonges-sous-Salève", to: "/guides/collonges-sous-saleve" }],
+      },
+    ],
+    station: "à Annecy et à Megève",
+    holidays: [{ from: "2027-02-13", to: "2027-03-01", text: "13 février au 1er mars" }, { from: "2027-04-10", to: "2027-04-26", text: "10 au 26 avril" }],
+    year: [
+      { color: "gold", title: "Début octobre", text: "Le deuxième samedi, le Retour des Alpages remplit la vieille ville d'Annecy de troupeaux et de monde.", row: 0, bars: [["10-08", "10-12"]] },
+      { color: "blue", title: "74 jours de gel à Annecy", text: "Et 141 à Megève, d'octobre à mai. Le réglage du chauffage, l'eau du jardin à couper, et le numéro de la déneigeuse.", row: 1, bars: [["01-01", "05-05"], ["10-10", "12-31"]] },
+      { color: "terra", title: "17 jours à 30 °C et plus", text: "À Annecy, contre 3 à Megève. Au bord des lacs : les volets, l'arrosage, et la sortie du chien, tôt le matin.", row: 1, bars: [["06-10", "08-31"]] },
+    ],
+    sources: [
+      { label: "Sallanches Mont-Blanc, brochure chiens", url: "https://sallanchesmontblanc.com/sites/default/files/Brochure%20Chiens_web.pdf" },
+      { label: "Lac Annecy Tourisme, les chocolatiers", url: "https://en.lac-annecy.com/webzine/a-chocolaty-year" },
+      { label: "Les marchés de Haute-Savoie", url: "https://www.tourisme-haute-savoie.com/les-marches-en-haute-savoie/" },
+      { label: "Routard, cuisine des Alpes", url: "https://www.routard.com/guide/alpes/1061/cuisine_et_boissons.htm" },
+      { label: "Lac Annecy Tourisme, avec un chien", url: "https://www.lac-annecy.com/idees-de-sejour/que-faire-au-lac-d-annecy-avec-un-chien/" },
+      { label: "Ville d'Annecy, arrêté CN-2025-281", url: "https://www.annecy.fr/fileadmin/mediatheque_annecy/Actes_administratifs/Arretes-municipaux/2025/2025_juillet/CN_2025_281.pdf" },
+      { label: "La Clusaz, espace nordique des Confins", url: "https://www.laclusaz-nordic.com/reglementation/" },
+      { label: "Le Grand-Bornand, questions fréquentes", url: "https://ski.legrandbornand.com/hiver/faq/" },
+      { label: "Office de tourisme de Chamonix, randonner avec son chien", url: "https://www.chamonix.com/infos-et-services/espace-presse/idees-de-randonees-avec-son-chien" },
+      { label: "Conservatoire d'espaces naturels, Aiguilles Rouges", url: "https://www.cen-haute-savoie.org/reserves-naturelles/aiguilles-rouges/" },
+      { label: "Conservatoire d'espaces naturels, delta de la Dranse", url: "https://www.cen-haute-savoie.org/reserves-naturelles/delta-de-la-dranse/" },
+      { label: "Préfecture de Haute-Savoie, baignade dans les réserves", url: "https://www.haute-savoie.gouv.fr/actions-de-letat/vos-loisirs/pour-que-la-montagne-reste-un-plaisir-lete/bivouac-et-baignade-reglementes-dans-les-reserves-naturelles-nationales-des-contamines-montjoie" },
+      { label: "Office de tourisme de Combloux, plan d'eau", url: "https://www.combloux.com/profiter/eau/se-baigner/plan-eau-biotope-combloux/" },
+      { label: "Thonon Léman Tourisme, avec son chien", url: "https://www.thonon-leman-tourisme.com/organiser-son-sejour/informations-utiles/avec-mon-chien/" },
+      { label: "Thonon-les-Bains, guide avec un chien, 2024", url: "https://www.thononlesbains.com/content/uploads/2024/05/03_guidetoutou2024_ec_210524.pdf" },
+      { label: "Ville d'Annemasse, propreté canine", url: "https://www.annemasse.fr/au-quotidien/proprete/proprete-canine" },
+      { label: "Office de tourisme de Samoëns, avec son chien", url: "https://www.samoens.com/vacances-ete-avec-son-chien/" },
+      { label: "Service-Public, chiens en forêt", url: "https://www.service-public.gouv.fr/particuliers/actualites/A17343" },
+      METEO("Meythet et Megève"),
       VACANCES,
     ],
   },

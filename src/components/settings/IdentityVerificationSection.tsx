@@ -353,12 +353,7 @@ const IdentityVerificationSection = ({ user }: { user: any }) => {
 
   return (
     <section id="verification">
-      <div className="flex items-center gap-2 mb-4">
-        <ShieldCheck className="h-5 w-5 text-primary" />
-        <h2 className="font-heading text-lg font-semibold">Vérification d'identité</h2>
-      </div>
-
-      <div className="rounded-xl border border-border p-5">
+      <div>
         <div className="flex items-start gap-3 mb-4">
           <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
             status === "verified" ? "bg-success/15" :

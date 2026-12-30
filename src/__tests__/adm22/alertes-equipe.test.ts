@@ -23,7 +23,7 @@ describe("ADM22, alertes de l'équipe", () => {
 
   it("le bloc est réservé aux comptes admin, à l'écran et en base", () => {
     expect(component).toContain("if (!user?.id || !isAdmin) return null;");
-    expect(read("src/pages/Settings.tsx")).toContain("<AdminTeamAlertsSection />");
+    expect(read("src/components/settings/EmailsSection.tsx")).toContain("<AdminTeamAlertsSection />");
     expect(migration.match(/has_role\(auth\.uid\(\), 'admin'::public\.app_role\)/g)?.length).toBeGreaterThanOrEqual(4);
     expect(migration).toContain("JOIN public.user_roles r ON r.user_id = p.user_id AND r.role = 'admin'::public.app_role");
     expect(migration).toContain("REVOKE ALL ON FUNCTION public.admin_alert_enqueue(text, text, text, text, text, text) FROM PUBLIC, anon, authenticated;");

@@ -31,6 +31,6 @@ describe("ASSO-5d", () => {
     cleanup();
     expect(show("2027-02-01", "?version=13")).not.toContain("3.14 Aider une association");
     cleanup();
-    expect(show("2026-12-30", "?version=14")).toContain("Version 11,");
+    expect(show("2026-12-30", "?version=14")).toContain("Version 15,");
   });
 });

@@ -112,9 +112,9 @@ describe("send-nearby-daily-digest, ventilation des exclusions", () => {
       small_missions: [],
       properties: [],
       email_preferences: [
-        { user_id: "u1", nearby_daily_radius_km: 100, product_emails: true },
-        { user_id: "u2", nearby_daily_radius_km: 100, product_emails: true },
-        { user_id: "u3", nearby_daily_radius_km: 100, product_emails: false },
+        { user_id: "u1", nearby_daily_radius_km: 100, digest_emails: true },
+        { user_id: "u2", nearby_daily_radius_km: 100, digest_emails: true },
+        { user_id: "u3", nearby_daily_radius_km: 100, digest_emails: false },
       ],
       profiles: [
         { id: "u1", first_name: "A", email: "u1@fixture.test", latitude: 45.75, longitude: 4.85, departement_code: "69", account_status: "suspended" },
@@ -126,6 +126,6 @@ describe("send-nearby-daily-digest, ventilation des exclusions", () => {
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(payload.users_skipped ?? payload.skipped).toBe(3);
-    expect(payload.skipped_by_reason).toEqual({ compte_inactif: 2, emails_produit_coupes: 1 });
+    expect(payload.skipped_by_reason).toEqual({ compte_inactif: 2, resumes_coupes: 1 });
   });
 });

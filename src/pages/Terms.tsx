@@ -9,15 +9,16 @@ import TermsV8 from "@/components/legal/TermsV8";
 import TermsV9 from "@/components/legal/TermsV9";
 import TermsV10 from "@/components/legal/TermsV10";
 import TermsV11 from "@/components/legal/TermsV11";
+import TermsV12 from "@/components/legal/TermsV12";
 import { selectLegalPageVersion } from "@/lib/legalPageVersion";
 
 /** Texte de chaque version publiée des CGU (calendrier : src/config/legalVersions.ts). */
-const TERMS_BY_VERSION: Record<string, ComponentType> = { "8": TermsV8, "9": TermsV9, "10": TermsV10, "11": TermsV11 };
+const TERMS_BY_VERSION: Record<string, ComponentType> = { "8": TermsV8, "9": TermsV9, "10": TermsV10, "11": TermsV11, "12": TermsV12 };
 
 const Terms = () => {
   const [params] = useSearchParams();
   const selection = selectLegalPageVersion("cgu", params.get("version"));
-  const Text = TERMS_BY_VERSION[selection.shown.version] ?? TermsV11;
+  const Text = TERMS_BY_VERSION[selection.shown.version] ?? TermsV12;
   useScrollToHash();
 
   return (

@@ -10,7 +10,7 @@
  * et des versions enregistrées (record_my_legal_acceptance('reaccept')).
  */
 import { supabase } from "@/integrations/supabase/client";
-import { LEGAL_VERSIONS, parisToday, type LegalDocument } from "@/config/legalVersions";
+import { LEGAL_VERSIONS, newestFirst, parisToday, type LegalDocument } from "@/config/legalVersions";
 
 export interface PendingLegalDocument {
   document: LegalDocument;
@@ -53,8 +53,7 @@ export function reacceptVersionsInForce(today: string = parisToday()) {
   const order: LegalDocument[] = ["cgu", "cgs", "privacy"];
   return order
     .map((doc) =>
-      LEGAL_VERSIONS.filter((v) => v.document === doc && v.effectiveOn <= today)
-        .sort((a, b) => b.effectiveOn.localeCompare(a.effectiveOn))[0],
+      LEGAL_VERSIONS.filter((v) => v.document === doc && v.effectiveOn <= today).sort(newestFirst)[0],
     )
     .filter((v): v is (typeof LEGAL_VERSIONS)[number] => !!v && v.requiresReaccept);
 }
