@@ -21,7 +21,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("CONF11", () => {
   it("version 11 à sa date, article 3.11 complet, sans perdre la version 10", () => {
-    const text = show("2026-12-30");
+    const text = show("2026-12-30", "?version=11");
     expect(text).toContain("Version 11, publiée le 30 décembre 2026, en vigueur le 30 décembre 2026.");
     expect(text).toContain("3.11 Vos envies");
     for (const part of ["facultative et réservée à l'équipe", "intérêt légitime", "modifier depuis le lien reçu", "effacée avec votre compte"]) expect(text).toContain(part);

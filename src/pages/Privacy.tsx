@@ -21,6 +21,8 @@ const Privacy = () => {
   const v13 = Number(selection.shown.version) >= 13;
   // Lot ASSO-5b (2 janvier 2027) : aider une association.
   const v14 = Number(selection.shown.version) >= 14;
+  // Lot CGU12 (30/12/2026) : groupes de sortie.
+  const v15 = Number(selection.shown.version) >= 15;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PageMeta
@@ -78,6 +80,7 @@ const Privacy = () => {
             <li><strong className="text-foreground">3.13 Parrainage</strong> : si vous vous inscrivez grâce au lien d'un membre, nous gardons ce rattachement. Ce membre voit votre prénom et l'étape où vous en êtes (inscription, profil, première annonce ou première garde). Finalité : lui attribuer ses points. Base légale : intérêt légitime.</li>
             </>}
             {v14 && <li id="aider-une-association" className="scroll-mt-24"><strong className="text-foreground">3.14 Aider une association</strong> : si vous indiquez dans votre profil que vous aimeriez aider une association, nous gardons vos réponses : qui vous aimeriez aider, ce que vous pouvez faire, votre rythme et vos départements. Ces réponses sont facultatives et réservées à l'équipe. Elles nous servent à savoir où se trouvent les personnes prêtes à aider. Nous affichons seulement leur nombre par département, à partir de trois personnes. Si vous cochez « Prévenez-moi par email », nous les utilisons aussi pour vous écrire, une fois par mois au plus, quand une association cherche de l'aide dans vos départements, ou partout en France. Vos réponses et vos coordonnées restent chez Guardiens : c'est vous qui contactez l'association. Base légale : consentement. Vous modifiez ou effacez vos réponses depuis votre profil, et vous arrêtez les emails depuis chaque message.</li>}
+            {v15 && <li id="groupes-de-sortie" className="scroll-mt-24"><strong className="text-foreground">3.15 Groupes de sortie</strong> : si vous répondez « Oui » à une activité, nous enregistrons cette envie, le mois et votre secteur, pour vous réunir avec des membres qui ont la même, à 30 km au plus ou pour la même destination. Dans le groupe, nous enregistrons vos jours libres, votre vote, votre place à la sortie et vos messages. Les membres du groupe voient votre prénom, votre photo de profil, votre badge d'identité, vos jours et vos messages. Votre vote reste secret pour les autres membres. La page publique du groupe montre l'activité, le secteur, le mois, le nombre de personnes, puis le jour et le lieu, sans votre prénom ni votre photo. Si vous acceptez d'être capitaine, la fiche de la sortie affiche à tous votre prénom, votre badge d'identité et la date de votre inscription. Si vous répondez « Pas ce mois-ci », nous le retenons pour ne plus vous poser la question ce mois-là.</li>}
           </ul>
           <p>
             Les annonces, les candidatures, les propositions d'aide, les messages et les biographies font l'objet d'un contrôle automatisé, dont certains outils fondés sur l'intelligence artificielle, destiné à repérer les contenus contraires aux conditions d'utilisation. Une personne de l'équipe peut revoir toute décision issue de ces outils, d'office ou à la demande de la personne concernée. Base légale : intérêt légitime.
@@ -127,6 +130,11 @@ const Privacy = () => {
             {v12 && <li>Parrainage : intérêt légitime</li>}
             {v14 && <li>Aide aux associations et emails « Prévenez-moi » : consentement (art. 6.1.a)</li>}
             {v14 && <li>Mesure des ouvertures et des clics dans nos emails : intérêt légitime (savoir quels emails vous sont utiles). Vous arrêtez le suivi de vos ouvertures sans motif, dans vos <a href="/email-preferences" className="text-primary hover:underline">préférences email</a>.</li>}
+            {v15 && <>
+            <li>Former et faire vivre un groupe de sortie après votre « Oui » : exécution du contrat</li>
+            <li>Vous suggérer une activité selon vos centres d'intérêt : intérêt légitime, avec un arrêt sans motif depuis votre profil</li>
+            <li>Signalements et blocages dans un groupe : intérêt légitime, la sécurité des membres</li>
+            </>}
             <li>Modération et lutte contre la fraude : intérêt légitime (art. 6.1.f)</li>
             <li>Assistance par Alma, aides à la rédaction, analyse de la qualité des photos : exécution du contrat</li>
             {v10 && <>
@@ -148,7 +156,12 @@ const Privacy = () => {
             <li>Pièce d'identité, nom lu sur la pièce et selfie facultatif : effacement automatique 30 jours après la décision de vérification</li>
             <li>Documents professionnels : effacement 30 jours après la décision, ou sur demande du membre</li>
             <li>Journal des vérifications : conservation du résultat sans le document, 12 mois</li>
-            <li>Messages : durée du compte, anonymisés à la suppression</li>
+            <li>{v15 ? "Messages entre deux membres" : "Messages"} : durée du compte, anonymisés à la suppression</li>
+            {v15 && <>
+            <li>Messages, jours et votes d'un groupe de sortie : vie du groupe, puis 30 jours après sa fermeture. Un message signalé est gardé jusqu'à la décision de l'équipe.</li>
+            <li>Réponse « Pas ce mois-ci » : trois mois après le mois concerné</li>
+            <li>Participation à une sortie : durée du compte</li>
+            </>}
             {v12 && <li>Goûts et réponses à l'accueil : durée du compte, puis effacement</li>}
             {v12 && <li>Parrainage : durée du compte. À la suppression du compte, le rattachement reste sous forme anonymisée et le prénom disparaît.</li>}
             {v14 && <li>Réponses sur l'aide aux associations : jusqu'à ce que vous les effaciez, ou jusqu'à la suppression de votre compte. La date de votre accord aux emails est gardée avec elles.</li>}
