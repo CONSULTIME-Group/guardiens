@@ -15,10 +15,10 @@ const read = (p: string) => readFileSync(p, "utf8");
 const fr = JSON.parse(read("src/i18n/locales/fr/common.json"));
 
 describe("HOME14 · usages", () => {
-  it("quatre usages, un seul lien chacun, la garde vers sa page guide", () => {
+  it("six entrées (lot HOME16), un seul lien chacune, la garde vers sa page guide", () => {
     const activities = homeActivities(150);
-    expect(activities.map((a) => a.title)).toEqual(["Garder une maison", "Se rendre service", "Se retrouver", "Se balader"]);
-    expect(activities.map((a) => a.link.to)).toEqual(["/house-sitting", "/petites-missions", "/sorties", "/guides"]);
+    expect(activities.map((a) => a.title)).toEqual(["Faire garder sa maison", "Se donner un coup de main", "Sortir à plusieurs", "Se balader avec son chien", "Donner de son temps", "Alma vous accompagne"]);
+    expect(activities.map((a) => a.link.to)).toEqual(["/house-sitting", "/petites-missions", "/sorties", "/guides", "/associations", "/conseils"]);
   });
 
   it("le nombre de guides est lu en base, la phrase s'en passe sinon", () => {
@@ -51,8 +51,8 @@ describe("HOME14 · histoire et faits", () => {
     expect(fr.landing.manifesto.signature).toBe("Jérémie et Elisa");
   });
 
-  it("quatre faits, sans promesse de durée", () => {
-    expect(HOME_FACTS).toHaveLength(4);
+  it("la définition puis trois faits, sans promesse de durée", () => {
+    expect(HOME_FACTS).toHaveLength(3);
     expect(JSON.stringify(HOME_FACTS)).not.toMatch(/à vie|toujours gratuit|[—–]/);
     render(<MemoryRouter><HomeFacts /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "Guardiens en bref" })).toBeTruthy();
@@ -64,7 +64,7 @@ describe("HOME14 · menu", () => {
     // Lot MEN1 : guides et journal passent au menu du téléphone et au pied de page.
     expect(NAV_DEFS.map((l) => l.to)).toEqual(["/annonces", "/house-sitting", "/sorties", "/petites-missions", "/tarifs"]);
     for (const l of NAV_DEFS) expect(fr.nav[l.shortKey ?? l.key], l.key).toBeTruthy();
-    expect(read("src/components/landing/HomeActivities.tsx")).toContain('to="/associations"');
+    expect(read("src/components/landing/HomeActivities.tsx")).toContain('to: "/associations"');
     expect(read("src/components/layout/PublicFooter.tsx")).toContain('to: "/associations"');
   });
 });

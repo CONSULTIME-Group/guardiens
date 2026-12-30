@@ -30,7 +30,7 @@ export function memberPreloadPlugin() {
     // sous le même nom demanderait les fichiers d'une version retirée.
     augmentChunkHash(chunk) {
       const ids = chunk.moduleIds ?? Object.keys(chunk.modules ?? {});
-      return ids.some((id) => id.endsWith("src/lib/bootSchedule.ts")) ? BUILD_GRAIN : undefined;
+      return ids.some((id) => id.endsWith("src/app/preloadLists.ts")) ? BUILD_GRAIN : undefined;
     },
     generateBundle(_opts, bundle) {
       const chunks = Object.values(bundle).filter((c) => c.type === "chunk");
@@ -38,10 +38,13 @@ export function memberPreloadPlugin() {
       if (!entry) return;
       const byFile = new Map(chunks.map((c) => [c.fileName, c]));
       const entryFiles = new Set([entry.fileName, ...entry.imports]);
+      // La coquille est demandée dès le démarrage : ses fichiers ne sont pas répétés dans les
+      // autres listes, qui pèsent dans le fichier d'entrée (lot VIT14).
+      const shell = new Set();
       for (const [marker, roots] of Object.entries(ROOTS)) {
         const seen = new Set();
         const walk = (f) => {
-          if (seen.has(f) || entryFiles.has(f)) return;
+          if (seen.has(f) || entryFiles.has(f) || shell.has(f)) return;
           seen.add(f);
           for (const i of byFile.get(f)?.imports ?? []) walk(i);
         };
@@ -54,8 +57,12 @@ export function memberPreloadPlugin() {
           if (!start) throw new Error(`[p2b-member-preload] racine introuvable : ${root}`);
           walk(start.fileName);
         }
-        const list = JSON.stringify([...seen]);
-        // Le repère suit src/lib/bootSchedule.ts, dans l'entrée ou dans un fichier partagé, et le
+        if (marker === "__P2B_PRELOAD_APPLAYOUT__") seen.forEach((f) => shell.add(f));
+        // Forme courte « f:Nom-abc Autre-def » : la liste pèse dans le fichier d'entrée.
+        const names = [...seen].map((f) => /^assets\/([\w.-]+)\.js$/.exec(f)?.[1]);
+        if (names.includes(undefined)) throw new Error(`[p2b-member-preload] nom inattendu dans ${marker}`);
+        const list = `f:${names.join(" ")}`;
+        // Le repère suit src/app/preloadLists.ts, dans l'entrée ou dans un fichier partagé, et le
         // minifieur choisit ses guillemets.
         const needle = new RegExp(`(["'\`])${marker}\\1`, "g");
         const holders = chunks.filter((c) => c.code.includes(marker));

@@ -1,3 +1,4 @@
+import { BUILD_META, BUILD_STAMP } from "@/app/buildStamp";
 import { useEffect } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
@@ -187,6 +188,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Guardiens" },
       { name: "geo.region", content: "FR" },
       { name: "geo.placename", content: "France" },
+      { name: BUILD_META, content: BUILD_STAMP },
     ], pageHead),
     links: [
       { rel: "stylesheet", href: appCss },
