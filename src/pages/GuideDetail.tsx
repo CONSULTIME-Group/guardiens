@@ -35,6 +35,7 @@ import GuideSeason from "@/components/guides/GuideSeason";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { cityAt, cityInText, cityOf } from "@/lib/cityGrammar";
 import { keepsOsmPlace } from "@/lib/guideLocal";
+import { GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
 import { parisTodayIso } from "@/lib/sitSearchRules";
 import { calendarDate } from "@/lib/calendarDate";
 
@@ -447,7 +448,8 @@ const GuideDetailPage = () => {
   const h1Title = override ? override.h1 : hasCommercialPlaces
     ? cityInText(t("guide_detail.title", { city: cityLabel }), cityLabel)
     : cityInText(t("guide_detail.title_nature", { city: cityLabel }), cityLabel);
-  const metaDescription = override ? override.metaDescription : hasCommercialPlaces
+  const isWitness = GUIDE_WITNESSES.has(guide.slug);
+  const metaDescription = override ? override.metaDescription : !isWitness ? guideMetaDescription(cityLabel, places, !!guide.leash_rule) : hasCommercialPlaces
     ? cityInText(t("guide_detail.meta_description", { city: cityLabel, ideal: guide.ideal_for }), cityLabel)
     : cityInText(t("guide_detail.meta_description_nature", { city: cityLabel, ideal: guide.ideal_for }), cityLabel);
 
@@ -656,9 +658,9 @@ const GuideDetailPage = () => {
           </div>
         </div>
 
-        {/* Lot GFMT1 : bloc propriétaire des guides refondus, juste après les adresses. */}
+        {/* Lots GFMT1 et GVIL7 : bloc propriétaire sur tous les guides, juste après les adresses. Témoins de mesure exceptés. */}
         <div className="mt-10">
-          {override && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
+          {!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
         </div>
         {facts && <GuideSeason city={guide.city} facts={facts} today={parisTodayIso()} />}
 

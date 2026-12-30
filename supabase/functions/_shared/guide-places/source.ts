@@ -56,6 +56,8 @@ export interface GuideCenter {
   country: string;
   /** Région administrative lisible (« Québec »), ou null. */
   region: string | null;
+  /** Lot GVIL7 : nom officiel de la commune (BAN), quand c'est bien celle demandée. */
+  name?: string;
 }
 
 /**
@@ -600,9 +602,10 @@ export async function resolveGuideCenter(
   fetchFn: FetchLike,
 ): Promise<GuideCenter | null> {
   const country = (input.country || "FR").toUpperCase();
-  const city = input.city.trim();
+  const french = usesBan(country, input.postalCode);
+  const city = french ? expandSaint(input.city) : input.city.trim();
 
-  if (usesBan(country, input.postalCode)) {
+  if (french) {
     const pc = (input.postalCode ?? "").trim();
     const dept = /^\d{5}$/.test(pc) ? (/^9[78]/.test(pc) ? pc.slice(0, 3) : pc.slice(0, 2)) : null;
     // La BAN rend toujours un résultat approchant : seule une commune au nom
@@ -629,12 +632,14 @@ export async function resolveGuideCenter(
           lon: Number(f?.geometry?.coordinates?.[0]),
           context: String(f?.properties?.context ?? ""),
           citycode: String(f?.properties?.citycode ?? ""),
+          name: String(f?.properties?.name ?? ""),
         }))
         .filter((h: { lat: number; lon: number }) => Number.isFinite(h.lat) && Number.isFinite(h.lon)) as {
           lat: number;
           lon: number;
           context: string;
           citycode?: string;
+          name?: string;
         }[];
     };
     try {
@@ -650,8 +655,9 @@ export async function resolveGuideCenter(
         if (!best && hits.length > 0) return null;
         if (best) {
           const region = best.context.split(",").map((s: string) => s.trim()).filter(Boolean).pop() ?? null;
+          const name = (best as { name?: string }).name;
           const hall = await townHall((best as { citycode?: string }).citycode, fetchFn);
-          return { lat: hall?.lat ?? best.lat, lon: hall?.lon ?? best.lon, country: "FR", region };
+          return { lat: hall?.lat ?? best.lat, lon: hall?.lon ?? best.lon, country: "FR", region, ...(name && normName(name) === normName(city) ? { name } : {}) };
         }
       }
     } catch {
@@ -1066,6 +1072,13 @@ export async function matchGooglePlaceId(
 // Slugs
 // ---------------------------------------------------------------------------
 
+/**
+ * Lot GVIL7 : « St Etienne » et « Saint-Étienne » sont la même ville. Sans cela, deux guides
+ * s'ouvraient, et la recherche officielle ne reconnaissait pas la commune.
+ */
+export const expandSaint = (city: string): string =>
+  city.trim().replace(/(^|[\s'-])(st|ste)(?=\.?[\s-])\.?/gi, (_m, before: string, w: string) => `${before}${w.length === 3 ? "Sainte" : "Saint"}`);
+
 export const baseSlug = (city: string) =>
   city
     .toLowerCase()
@@ -1166,6 +1179,12 @@ const atCity = (city: string) =>
   /^Le /.test(city) ? `au ${city.slice(3)}` : /^Les /.test(city) ? `aux ${city.slice(4)}` : `à ${city}`;
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Promenades que le texte peut conseiller : ouvertes, au nom clair, les plus proches et les mieux balisées d'abord. */
+export function bestWalks<T extends FactPlace & { distance_km: number }>(places: T[]): T[] {
+  const score = (p: T) => p.distance_km + 2 * walkRank(p);
+  return places.filter((p) => isOpenWalk(p) && p.distance_km <= 12 && isSpeakable(p.name)).sort((x, y) => score(x) - score(y));
+}
+
 /**
  * Introduction factuelle (lot GVIL6), écrite depuis les seuls lieux vérifiés :
  * deux promenades, l'espace pour chiens, le vétérinaire le plus proche, avec
@@ -1177,9 +1196,7 @@ export function factualIntro(city: string, places: FactPlace[]): { intro: string
   const located = places.filter((p): p is FactPlace & { distance_km: number } => p.distance_km != null);
   const byDistance = [...located].sort((a, b) => a.distance_km - b.distance_km);
   const outdoor = byDistance.filter((p) => p.category === "walk_trail" || p.category === "general_park");
-  const near = outdoor.filter((p) => isOpenWalk(p) && p.distance_km <= 12 && isSpeakable(p.name));
-  const score = (p: { distance_km: number } & FactPlace) => p.distance_km + 2 * walkRank(p);
-  const walks = [...near].sort((x, y) => score(x) - score(y)).slice(0, 2).sort((x, y) => x.distance_km - y.distance_km);
+  const walks = bestWalks(byDistance).slice(0, 2).sort((x, y) => x.distance_km - y.distance_km);
   const dogPark = byDistance.find((p) => p.category === "dog_park" && p.distance_km <= 10 && !UNFIT_NAME.test(p.name));
   const vet = byDistance.find((p) => p.category === "vet");
   const close = outdoor.filter((p) => p.distance_km <= 5).length;
