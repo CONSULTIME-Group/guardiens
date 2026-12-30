@@ -4341,6 +4341,20 @@
       ]
     },
     {
+      "migration": "0201_dep7_gardes_passees.sql",
+      "description": "Lot DEP7 : gardes passées montrées au mois près, en lecture seule",
+      "checks": [
+        {
+          "name": "lecture_seule",
+          "sql": "SELECT has_table_privilege('anon','public.public_past_sits','SELECT') AND NOT EXISTS (SELECT 1 FROM pg_class c, aclexplode(c.relacl) a WHERE c.oid = 'public.public_past_sits'::regclass AND a.grantee IN (0, 'anon'::regrole, 'authenticated'::regrole) AND a.privilege_type <> 'SELECT') AS ok"
+        },
+        {
+          "name": "mois_seulement",
+          "sql": "SELECT string_agg(column_name, ',' ORDER BY ordinal_position) = 'id,city,country,departement_code,cover_photo_url,month' AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_past_sits'"
+        }
+      ]
+    },
+    {
       "migration": "0288_fp2_fiche.sql",
       "description": "Lot FP2 : la page d'une personne (choix des photos, présence récente, drapeau fiche_v2)",
       "checks": [
