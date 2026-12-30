@@ -43,6 +43,8 @@ import {
 import { startConversationAndNavigate } from "@/lib/conversation";
 import { capitalizeFirstName } from "@/lib/displayName";
 import { trackEvent } from "@/lib/analytics";
+import { usePerronsEnabled } from "@/hooks/usePerronsEnabled";
+import { fetchGroupOfOuting } from "@/lib/perronsData";
 import { toast } from "sonner";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
 import { useMyProfile } from "@/lib/myProfile";
@@ -71,6 +73,8 @@ const SortieDetail = () => {
   const { user, isAuthenticated } = useAuth();
   const { data: profile } = useMyProfile(user?.id);
   const [mapOpen, setMapOpen] = useState(false);
+  const { enabled: perrons } = usePerronsEnabled();
+  const [group, setGroup] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -115,6 +119,14 @@ const SortieDetail = () => {
     load().then((o) => { if (!cancelled) loadMine(o); });
     return () => { cancelled = true; };
   }, [enabled, load, loadMine]);
+
+  // Lot PER4 : une sortie née d'un groupe a sa conversation, ouverte à qui prend une place.
+  useEffect(() => {
+    if (!perrons || !outing?.id || (myStatus !== "going" && outing.organizer_id !== user?.id)) { setGroup(null); return; }
+    let stale = false;
+    void fetchGroupOfOuting(outing.id).then((slugOf) => { if (!stale) setGroup(slugOf); });
+    return () => { stale = true; };
+  }, [perrons, outing?.id, outing?.organizer_id, myStatus, user?.id]);
 
   useEffect(() => {
     if (!outing || viewed.current) return;
@@ -258,8 +270,13 @@ const SortieDetail = () => {
           <Banner tone="ok" title={`${organizerName} vous invite`}>Guardiens réunit les gens du coin autour de gardes, de coups de main et de sorties. Guardiens est gratuit.</Banner>
         )}
         {going && state !== "cancelled" && (
-          <Banner tone="ok" title="Vous venez">Votre place est réservée. {organizerName} vous donne le rendez-vous par message.</Banner>
+          <Banner tone="ok" title="Vous venez">
+            {group
+              ? <>Votre place est prise, et le rendez-vous est sur cette page. {new Date(outing.starts_at).getTime() - Date.now() < 3 * 3_600_000 ? "Le départ est proche : écrivez au groupe pour prévenir. " : ""}<Link to={`/perron/${group}`} className="font-semibold underline underline-offset-4">Ouvrir la conversation du groupe</Link></>
+              : <>Votre place est réservée. {organizerName} vous donne le rendez-vous par message.</>}
+          </Banner>
         )}
+        {isOrganizer && group && state !== "cancelled" && <Link to={`/perron/${group}`} className="flex min-h-11 items-center text-base font-semibold underline underline-offset-4">Ouvrir la conversation du groupe</Link>}
         {state === "cancelled" && (
           <Banner tone="info" title="Sortie annulée">
             {outing.cancel_note ? `${organizerName} a écrit : « ${outing.cancel_note} »` : "D'autres sorties vous attendent près de chez vous."}

@@ -95,6 +95,8 @@ const OTHERS: Record<string, [string, Goal]> = {
   "review-reminder": ["Avis après la garde", "visit"],
   "review-received": ["Avis reçu, à votre tour", "visit"],
   "outing-alert": ["Nouvelle sortie", "visit"],
+  "group-update": ["Suivi d'un groupe de sortie", "visit"],
+  "group-news": ["Nouvelles d'un groupe de sortie", "visit"],
   "outing-update": ["Suivi d'une sortie", "visit"],
   "mission-question-received": ["Question sur un besoin", "reply"],
   "mission-question-answered": ["Réponse à une question", "visit"],

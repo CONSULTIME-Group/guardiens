@@ -103,6 +103,7 @@
     "test:sql:ann8": "node scripts/test-ann8-memoire-des-gestes.mjs",
     "test:sql:blk1": "node scripts/test-blk1-blocage.mjs",
     "test:sql:per3": "node scripts/test-per3-groupe.mjs",
+    "test:sql:per4": "node scripts/test-per4-groupe.mjs",
     "test:sql:vid1": "node scripts/test-vid1-appels-video.mjs",
     "format": "prettier --write ."
   },

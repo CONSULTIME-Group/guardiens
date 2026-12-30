@@ -28,15 +28,25 @@ export async function fetchIdea(): Promise<Idea> {
 }
 export const markSeen = (slug: string) => db.rpc("perron_seen", { p_slug: slug });
 export const say = (perron: string, body: string) => gesture("perron_say", { p_perron: perron, p_body: body });
-export const chooseDays = (perron: string, days: string[]) => gesture("perron_choose_days", { p_perron: perron, p_days: days });
-export const voteCaptain = (perron: string, choice: string | null, meOk: boolean) => gesture("perron_vote_captain", { p_perron: perron, p_choice: choice, p_me_ok: meOk });
+/** Lot PER4 : jours et voix en un envoi. La dernière réponse du groupe fait avancer la sortie. */
+export const reply = (perron: string, days: string[], vote: { choice: string | null; meOk: boolean } | null) =>
+  gesture("perron_reply", { p_perron: perron, p_days: days, p_vote: vote !== null, p_choice: vote?.choice ?? null, p_me_ok: vote?.meOk ?? true });
 export const answerCaptain = (perron: string, take: boolean) => gesture("perron_captain", { p_perron: perron, p_take: take });
 export const fixOuting = (perron: string, day: string, time: string, place: string) => gesture("perron_fix", { p_perron: perron, p_day: day, p_time: time, p_place_label: place.trim() });
-export const answerRequest = (request: string, welcome: boolean) => gesture("perron_answer", { p_request: request, p_welcome: welcome });
 export const sorry = (perron: string, stay: boolean) => gesture("perron_sorry", { p_perron: perron, p_stay: stay });
 export const leaveRoom = (perron: string) => gesture("perron_leave", { p_perron: perron });
 export const postpone = (perron: string) => gesture("perron_postpone", { p_perron: perron });
 export const declineIdea = (activity: string, month: string) => gesture("perron_decline", { p_activity: activity, p_month: month });
+
+/** Les rappels des groupes par email : lire le réglage, ou le changer. */
+export async function groupNews(enabled: boolean | null = null): Promise<boolean | null> {
+  const { data, error } = await db.rpc("group_news_set", { p_enabled: enabled });
+  return error || typeof data !== "boolean" ? null : data;
+}
+export async function groupNewsByToken(token: string, enabled: boolean): Promise<boolean> {
+  const { data, error } = await db.rpc("group_news_set_by_token", { p_token: token, p_enabled: enabled });
+  return !error && data?.ok === true;
+}
 
 export async function reportMessage(reporter: string, message: string, reason: string, details: string): Promise<boolean> {
   const { error } = await supabase.from("reports").insert({ reporter_id: reporter, target_type: "perron_message", target_id: message, report_type: "perron_message", reason, details: details.trim().slice(0, 300) || null });

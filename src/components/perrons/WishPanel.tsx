@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
-import { sayYes } from "@/lib/perronsData";
+import { sayOtherDay, sayYes } from "@/lib/perronsData";
+import { outingDateLabel, outingPath } from "@/lib/outings";
 import { FAMILY_ART, LINK } from "@/components/perrons/PerronUI";
 import {
-  PERRON_FAMILIES, WISH_PARAM, activityLabel, activityVerb, capital, familyOf, monthName, monthsAhead, nearTown, refusalText, signupFor, wishParam,
+  PERRON_FAMILIES, WISH_PARAM, activityLabel, activityVerb, capital, count, familyOf, monthName, monthsAhead, nearTown, refusalText, signupFor, wishParam,
   type FamilyKey, type NamedActivity, type PerronResult,
 } from "@/lib/perrons";
 
@@ -22,7 +23,7 @@ const DONE: Readonly<Record<string, { title: string; text: string }>> = {
   waiting: { title: "C'est noté.", text: "Dès qu'une deuxième personne a la même envie, le groupe se forme et une notification vous attend dans Guardiens." },
   opened: { title: "Vous êtes deux !", text: "Le groupe est formé. Il reste à choisir un jour." },
   already: { title: "Vous y êtes déjà.", text: "Une notification vous préviendra dès que quelqu'un vous rejoint." },
-  exists: { title: "Il y a déjà du monde.", text: "Un groupe est déjà ouvert pour ce mois. Il est dans la liste : un mot, et vous entrez." },
+  joined: { title: "Vous êtes dans le groupe.", text: "D'autres ont la même envie. Dites quels jours vous vont." },
 };
 
 interface Props {
@@ -60,7 +61,7 @@ export function WishPanel({ today, path, activity: fixed = null, initial = null,
     setActivity(next.activities.length === 1 ? next.activities[0] : null);
   };
 
-  const confirm = async () => {
+  const confirm = async (otherDay = false) => {
     if (busy || !ready) return;
     trackEvent("perron_wish", { metadata: { activity: activity ?? "autre", month: month.slice(0, 7), member: isAuthenticated } });
     if (!isAuthenticated) {
@@ -68,7 +69,7 @@ export function WishPanel({ today, path, activity: fixed = null, initial = null,
       return;
     }
     setBusy(true);
-    const r = await sayYes(free
+    const r = await (otherDay ? sayOtherDay : sayYes)(free
       ? { category: "autre", activity: "autre", month, note, destination: place }
       : { category: familyOf(activity).category, activity: activity!, month });
     setBusy(false);
@@ -76,13 +77,23 @@ export function WishPanel({ today, path, activity: fixed = null, initial = null,
     if (r.ok) void client.invalidateQueries({ queryKey: ["perrons-page"] });
   };
 
+  if (result?.ok && result.state === "dated" && result.outing_slug && result.starts_at) {
+    return (
+      <div ref={status} tabIndex={-1} role="status" className="flex flex-col items-start gap-3 focus:outline-none" data-testid="wish-dated">
+        <p className="font-heading text-2xl font-semibold text-primary">Une sortie est déjà prévue.</p>
+        <p className="max-w-xl text-[17px] leading-relaxed">{outingDateLabel(result.starts_at)}, {result.meeting}. {count(result.left ?? 0, "place à prendre", "places à prendre")}.</p>
+        <Button asChild size="lg"><Link to={outingPath(result.outing_slug)}>Je viens</Link></Button>
+        <button type="button" className={LINK} disabled={busy} onClick={() => void confirm(true)}>Je préfère un autre jour</button>
+      </div>
+    );
+  }
   if (result?.ok) {
     const done = DONE[result.state ?? "waiting"] ?? DONE.waiting;
     return (
       <div ref={status} tabIndex={-1} role="status" className="flex flex-col items-start gap-2 focus:outline-none" data-testid="wish-done">
         <p className="font-heading text-2xl font-semibold text-primary">{done.title}</p>
         <p className="max-w-xl text-[17px] leading-relaxed">{done.text}</p>
-        {result.slug && result.state !== "exists" && <Link to={`/perron/${result.slug}`} className={LINK}>{result.state === "waiting" ? "Voir mon envie" : "Entrer dans le groupe"}</Link>}
+        {result.slug && <Link to={`/perron/${result.slug}`} className={LINK}>{result.state === "waiting" ? "Voir mon envie" : "Entrer dans le groupe"}</Link>}
         <button type="button" className={LINK} onClick={() => { setResult(null); if (!fixed) { setFamily(null); setActivity(null); } }}>Dire oui à autre chose</button>
       </div>
     );
