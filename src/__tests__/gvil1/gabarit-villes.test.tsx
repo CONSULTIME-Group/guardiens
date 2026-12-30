@@ -88,7 +88,7 @@ describe("GVIL1, écran", () => {
     const page = readFileSync("src/pages/GuideDetail.tsx", "utf8");
     expect(page).toContain("{facts && <GuideParks");
     expect(page).toContain("{facts && <GuideSeason");
-    expect(page).toContain('facts && p.category === "general_park" && !override?.places[p.id]');
+    expect(page).toContain('facts && !override?.places[p.id] && (p.category === "general_park"');
   });
   it("le filtre montre une règle à la fois, tous les parcs restent dans la page", () => {
     render(<GuideParks city="Marseille" facts={CITY_FACTS.marseille} />);

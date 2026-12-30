@@ -189,7 +189,7 @@ const GuideDetail = () => {
     const curated = override ? new Set(Object.keys(override.places)) : null;
     return visibleGuidePlaces(rawPlaces, rawGuide, curated)
       // La liste officielle fait foi : un parc OpenStreetMap dont la règle est inconnue ou contraire ne s'affiche plus.
-      .filter((p) => !(facts && p.category === "general_park" && !override?.places[p.id]))
+      .filter((p) => !(facts && !override?.places[p.id] && (p.category === "general_park" || (p.category === "dog_park" && !/chien|canin|canis/i.test(p.name)))))
       .map((p) => {
       const o = override?.places[p.id];
       if (!o) return p;
