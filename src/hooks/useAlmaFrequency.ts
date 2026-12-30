@@ -33,7 +33,8 @@ export function useAlmaFrequency(): {
     (async () => {
       const { data } = await fetchMyProfile(user.id!);
       if (cancelled) return;
-      const raw = (data as any)?.alma_frequency;
+      // Lot ALM14 : l'ancien « Masquer Alma » vaut « Silencieuse », elle reste joignable.
+      const raw = (data as any)?.alma_hidden === true ? "silent" : (data as any)?.alma_frequency;
       if (raw === "silent" || raw === "low" || raw === "balanced" || raw === "talkative") {
         setFrequencyState(raw);
       }
@@ -50,10 +51,10 @@ export function useAlmaFrequency(): {
     setFrequencyState(f);
     const saved = await saveOrWarn(supabase
       .from("profiles")
-      .update({ alma_frequency: f } as any)
+      .update({ alma_frequency: f, alma_hidden: false } as any)
       .eq("id", user.id), "alma-frequence");
     if (!saved) { setFrequencyState(previous); return; }
-    patchMyProfileCache(user.id, { alma_frequency: f });
+    patchMyProfileCache(user.id, { alma_frequency: f, alma_hidden: false });
   };
 
   return { frequency, loading, setFrequency };

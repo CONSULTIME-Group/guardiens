@@ -300,15 +300,6 @@ describe("A2, relances d'Alma", () => {
     expect(dock).toContain("fact_id: (whisper.metadata as any)?.fact_id ?? null");
   });
 
-  it("une relance d'usage s'affiche en aperçu seul sur ordinateur, les autres whispers inchangés", () => {
-    const desk = { isMobile: false, pathname: "/sits", spontaneousAlreadyUsed: false, formFieldFocused: false };
-    expect(decideWhisperArrival({ ...desk, whisperType: "usage_nudge" })).toBe("peek");
-    expect(decideWhisperArrival({ ...desk, whisperType: "cultural_fact" })).toBe("open_spontaneous");
-    expect(decideWhisperArrival({ ...desk, whisperType: "usage_nudge", formFieldFocused: true })).toBe("badge_only");
-    expect(decideWhisperArrival({ ...desk, isMobile: true, pathname: "/dashboard", whisperType: "usage_nudge" })).toBe("badge_only");
-    expect(read("src/components/ai/alma/AlmaDock.tsx")).toContain("whisperType: currentWhisper.type");
-  });
-
   it("l'ouverture volontaire reste intacte", () => {
     const dock = read("src/components/ai/alma/AlmaDock.tsx");
     expect(dock).toContain("window.addEventListener(ALMA_OPEN_DOCK_EVENT, onOpen)");

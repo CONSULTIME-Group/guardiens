@@ -17,7 +17,6 @@ const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 const promptSource = read("supabase/functions/_shared/alma-system-prompt.ts");
 const edgeSource = read("supabase/functions/alma-chat/index.ts");
 const storeSource = read("src/lib/alma/conversation-store.ts");
-const avatarSource = read("src/components/ai/alma/AlmaAvatarAnimated.tsx");
 
 describe("identité d'Alma dans le prompt", () => {
   it("porte une section IDENTITÉ de chienne de la maison", () => {
@@ -129,34 +128,6 @@ describe("humeur transmise à la conversation", () => {
   it("la fonction alma-chat pose un message système d'humeur et monte la température", () => {
     expect(edgeSource).toContain("Ton humeur en ce moment");
     expect(edgeSource).toContain("temperature: 0.85");
-  });
-});
-
-describe("avatar, humeurs et vie non linéaire", () => {
-  it("chaque humeur pointe vers une animation distincte", () => {
-    expect(ALMA_MOOD_KEYS).toHaveLength(6);
-    expect(MOOD_AVATAR.petillante).toBe("playful");
-    expect(MOOD_AVATAR.attentive).toBe("attentive");
-    expect(MOOD_AVATAR.chiffonnee).toBe("thinking");
-    expect(MOOD_AVATAR.reveuse).toBe("gentle");
-    expect(MOOD_AVATAR.pelotonnee).toBe("idle");
-    expect(MOOD_AVATAR.endormie).toBe("sleepy");
-    expect(new Set(Object.values(MOOD_AVATAR)).size).toBe(6);
-  });
-
-  it("porte les deux animations ponctuelles, sous prefers-reduced-motion", () => {
-    expect(avatarSource).toContain("@keyframes alma-pirouette");
-    expect(avatarSource).toContain("@keyframes alma-pounce");
-    expect(avatarSource).toContain("prefers-reduced-motion: reduce");
-    const burstRules = avatarSource.slice(avatarSource.indexOf("data-burst=\"pirouette\""));
-    expect(avatarSource.slice(0, avatarSource.indexOf("data-burst=\"pirouette\""))).toContain(
-      "prefers-reduced-motion: no-preference",
-    );
-    expect(burstRules.length).toBeGreaterThan(0);
-  });
-
-  it("programme un intervalle aléatoire entre 25 et 50 secondes", () => {
-    expect(avatarSource).toContain("25000 + Math.random() * 25000");
   });
 });
 

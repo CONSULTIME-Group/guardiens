@@ -2,7 +2,7 @@
 // pastille d'Alma retirée du formulaire d'annonce.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { countPropertyPhotos, publishPhotoPromptTitle, withUploadedPhoto } from "@/lib/publishPhotoPrompt";
-import { isAlmaPillHiddenOn } from "@/lib/alma/dockPillVisibility";
+import { isAlmaBubbleHiddenOn } from "@/lib/alma/bubbleVisibility";
 
 vi.mock("@/lib/compressImage", () => ({ compressImageFile: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { storage: { from: vi.fn() }, from: vi.fn() } }));
@@ -72,12 +72,12 @@ describe("photo sans type (sélecteur de Safari, stockage en ligne)", () => {
 
 describe("pastille d'Alma", () => {
   it("absente du formulaire d'annonce, tous parcours, et du tableau de bord", () => {
-    expect(isAlmaPillHiddenOn("/sits/create")).toBe(true);
-    expect(isAlmaPillHiddenOn("/dashboard")).toBe(true);
+    expect(isAlmaBubbleHiddenOn("/sits/create")).toBe(true);
+    expect(isAlmaBubbleHiddenOn("/dashboard")).toBe(true);
   });
 
   it("présente ailleurs", () => {
-    expect(isAlmaPillHiddenOn("/sits")).toBe(false);
-    expect(isAlmaPillHiddenOn("/annonces")).toBe(false);
+    expect(isAlmaBubbleHiddenOn("/sits")).toBe(false);
+    expect(isAlmaBubbleHiddenOn("/annonces")).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 /** Lot TDB2 : « Près de chez vous », trois portes au plus, des gestes réels d'abord. */
+import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocalUsefulActions } from "@/hooks/useLocalUsefulActions";
@@ -11,6 +12,8 @@ import { useMyProfile } from "@/lib/myProfile";
 import { useAlmaIdea } from "@/hooks/useAlmaIdea";
 import type { AlmaIdea } from "@/lib/almaIdeas";
 import AlmaAvatar from "@/components/ai/alma/AlmaAvatar";
+import AlmaIdeaCard from "@/components/dashboard/story/AlmaIdeaCard";
+import { trackEvent } from "@/lib/analytics";
 import { PUBLISH_PATH } from "@/lib/publishChoices";
 import { DESK_LINK, Heading, LINK, SOFT, trackHome } from "./parts";
 import coup from "@/assets/aquarelles/coup-de-main-448.webp";
@@ -27,7 +30,7 @@ export function withAlma(rows: NearRow[], idea: AlmaIdea | null | undefined): Ne
   return at === undefined ? rows : rows.map((r, i) => (i === at ? row : r));
 }
 
-export function useNearRows(): NearRow[] {
+export function useNearRows(): { rows: NearRow[]; ideas: AlmaIdea[] | null } {
   const { user } = useAuth();
   const { near, open } = useNearOuting();
   const { data: profile } = useMyProfile(user?.id);
@@ -48,18 +51,25 @@ export function useNearRows(): NearRow[] {
     ? { key: "aide", img: coup, title: help.title, sub: `${formatCityLabel(help.city)}, ${kmLabel(help.distanceKm)}.`, cta: "Je peux", to: help.href }
     : { key: "aide_demander", img: coup, title: "Un coup de main", sub: "Jardin, courses, trajet : une phrase suffit.", cta: "Demander de l'aide", to: "/petites-missions/creer" });
   rows.push({ key: "balade", img: "/cles/cartes/laisse_et_chemin.webp", title: "Votre balade préférée", sub: "Elle rejoint le guide de votre ville.", cta: "La partager", to: "/balades/partager" });
-  return withAlma(rows, ideas?.[0]);
+  return { rows: withAlma(rows, ideas?.[0]), ideas };
 }
 
 export default function NearYou({ space }: { space: "owner" | "sitter" }) {
-  const rows = useNearRows();
+  const { user } = useAuth();
+  const { rows, ideas } = useNearRows();
+  // Lot ALM14 : l'idée d'Alma se prépare sur place, avec « Une autre idée » et « Plus tard ».
+  const [preparing, setPreparing] = useState(false);
+  const shown = rows.find((r) => r.alma)?.key;
+  useEffect(() => {
+    if (shown) void trackEvent("alma_idea_shown", { source: "alma_accueil", metadata: { idea: shown.replace("alma_", "") } });
+  }, [shown]);
   return (
     <section data-testid="home2-near">
       <Heading side={<Link to={PUBLISH_PATH} onClick={() => trackHome(space, "proposer")} className={DESK_LINK}>Proposer quelque chose</Link>}>Près de chez vous</Heading>
       <ul className="m-0 mt-1 list-none p-0 lg:mt-4 lg:grid lg:grid-cols-3 lg:gap-8">
         {rows.map((r) => (
           <li key={r.key} className="border-b border-border lg:border-0">
-            <Link to={r.to} onClick={() => trackHome(space, r.key)} data-testid={`home2-near-${r.key}`} className="flex items-center gap-3.5 py-3 text-foreground no-underline lg:items-start">
+            <Link to={r.to} onClick={(e) => { trackHome(space, r.key); if (r.alma && ideas?.[0] && !["coup_de_main", "maison"].includes(ideas[0].id)) { e.preventDefault(); void trackEvent("alma_idea_picked", { source: "alma_accueil", metadata: { idea: ideas[0].id } }); setPreparing(true); } }} data-testid={`home2-near-${r.key}`} className="flex items-center gap-3.5 py-3 text-foreground no-underline lg:items-start">
               {r.alma
                 ? <span className="flex h-[72px] w-[76px] shrink-0 items-center justify-center"><AlmaAvatar size={56} mood="gentle" aria-hidden={true} /></span>
                 : <img src={r.img} alt="" loading="lazy" decoding="async" className="h-[72px] w-[76px] shrink-0 object-contain" />}
@@ -72,6 +82,7 @@ export default function NearYou({ space }: { space: "owner" | "sitter" }) {
           </li>
         ))}
       </ul>
+      {preparing && ideas && user?.id && <div className="max-w-[560px]" data-testid="home2-alma-idea"><AlmaIdeaCard userId={user.id} ideas={ideas} start="prepare" /></div>}
       <p className="m-0 mt-1 text-center lg:hidden"><Link to={PUBLISH_PATH} onClick={() => trackHome(space, "proposer")} className={LINK}>Proposer quelque chose</Link></p>
     </section>
   );

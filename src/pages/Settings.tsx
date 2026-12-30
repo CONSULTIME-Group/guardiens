@@ -30,8 +30,7 @@ import SitterEmergencyCardCompact from "@/components/dashboard/sitter/SitterEmer
 import { useProfileReputation } from "@/hooks/useProfileReputation";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getPasswordStrength, validateStrongPassword } from "@/lib/passwordStrength";
-import { useAlmaFrequency, type AlmaFrequency } from "@/hooks/useAlmaFrequency";
-import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import AlmaSpeakChoice from "@/components/ai/alma/AlmaSpeakChoice";
 import InstallAppSection from "@/components/settings/InstallAppSection";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Group, LINK, RadioList, Row, Rows, SwitchRow, type Choice } from "@/components/settings/kit";
@@ -339,7 +338,7 @@ const Settings = () => {
       : prefs.profile_visibility === "all" ? "Fiche visible par tous"
       : prefs.profile_visibility === "members" ? "Fiche visible par les membres connectés"
       : "Fiche visible par les membres vérifiés",
-    installation: "Écran d'accueil, couleurs, présence d'Alma",
+    installation: "Écran d'accueil, couleurs, parole d'Alma",
   };
   const who = [user?.firstName, city].filter(Boolean).join(", ");
 
@@ -868,15 +867,6 @@ const ThemeSection = () => {
   );
 };
 
-type AlmaPresence = AlmaFrequency | "hidden";
-const ALMA_CHOICES: Choice<AlmaPresence>[] = [
-  { value: "hidden", label: "Masquée" },
-  { value: "silent", label: "Seulement quand je l'appelle" },
-  { value: "low", label: "Pour l'essentiel" },
-  { value: "balanced", label: "De temps en temps" },
-  { value: "talkative", label: "Souvent" },
-];
-
 interface AlmaCategoryGroup {
   label: string;
   types: { id: string; label: string }[];
@@ -919,8 +909,6 @@ const ALMA_CATEGORY_GROUPS: AlmaCategoryGroup[] = [
 
 const AlmaSection = () => {
   const { user } = useAuth();
-  const { frequency, loading, setFrequency } = useAlmaFrequency();
-  const { hidden, loading: hiddenLoading, setHidden } = useAlmaHidden();
   const [topicsOpen, setTopicsOpen] = useState(false);
   const [muted, setMuted] = useState<Set<string>>(new Set());
   const [mutedLoaded, setMutedLoaded] = useState(false);
@@ -960,20 +948,13 @@ const AlmaSection = () => {
     void persistMuted(next);
   };
 
-  const choosePresence = async (next: AlmaPresence) => {
-    if (next === "hidden") { await setHidden(true); return; }
-    if (next !== frequency) await setFrequency(next);
-    if (hidden) await setHidden(false);
-  };
-
   const topic = (id: string, label: string) => (
     <SwitchRow key={id} id={`alma-${id}`} name={label} checked={!muted.has(id)} disabled={!mutedLoaded} onChange={(v) => toggleCategory(id, v)} />
   );
 
   return (
-    <Group title="Alma" anchor="alma" intro="La chienne de la maison répond à vos questions, et parfois prend la parole.">
-      <RadioList label="Présence d'Alma" choices={ALMA_CHOICES} disabled={loading || hiddenLoading}
-        value={loading || hiddenLoading ? null : hidden ? "hidden" : frequency} onChange={(v) => void choosePresence(v)} />
+    <Group title="Alma" anchor="alma">
+      <div className="mt-2"><AlmaSpeakChoice source="reglages" /></div>
       <button type="button" aria-expanded={topicsOpen} onClick={() => setTopicsOpen(!topicsOpen)} className={`${LINK} min-h-11`}>
         {topicsOpen ? "Fermer ses sujets" : "Choisir ses sujets"}
       </button>
