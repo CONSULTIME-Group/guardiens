@@ -17,6 +17,7 @@ import EntraideProofs from "@/components/entraide/EntraideProofs";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAccessLevel } from "@/hooks/useAccessLevel";
 import { supabase } from "@/integrations/supabase/client";
+import { ofCity } from "@/lib/cityWords";
 import { geocodeCity } from "@/lib/geocode";
 import { trackEvent } from "@/lib/analytics";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
@@ -523,7 +524,7 @@ const EntraideHub = () => {
               <>
                 <HubSettingsLine
                   summary={origin
-                    ? <>Autour de <b className="font-semibold">{originCity || "votre position"}</b>{radiusKm !== null && <>, <b className="font-semibold">{radiusKm} km</b></>}</>
+                    ? <>Autour <b className="font-semibold">{originCity ? ofCity(originCity) : "de votre position"}</b>{radiusKm !== null && <>, <b className="font-semibold">{radiusKm} km</b></>}</>
                     : <>Autour de <b className="font-semibold">votre ville</b></>}
                   action={placeOpen ? "Fermer" : origin ? "Changer" : "Choisir"}
                   onClick={() => setPlaceOpen((open) => !open)}
@@ -547,7 +548,7 @@ const EntraideHub = () => {
             <div className="flex items-center justify-between gap-3 sm:items-end">
               <div className="min-w-0">
                 <h2 id="entraide-needs-title" className="font-heading text-xl font-semibold text-foreground sm:text-2xl">Besoins ouverts</h2>
-                {placeCity && <p className="hidden text-sm text-muted-foreground sm:block">Autour de {placeCity}</p>}
+                {placeCity && <p className="hidden text-sm text-muted-foreground sm:block">Autour {ofCity(placeCity)}</p>}
               </div>
               {viewToggle}
             </div>
@@ -569,7 +570,7 @@ const EntraideHub = () => {
                 {sectorQuiet ? (
                   <div className="mt-5 rounded-lg border border-border bg-card p-5">
                     <p className="font-heading text-lg font-semibold text-foreground">
-                      {placeCity ? `Le fil est calme autour de ${placeCity} aujourd'hui` : "Le fil est calme dans votre secteur aujourd'hui"}
+                      {placeCity ? `Le fil est calme autour ${ofCity(placeCity)} aujourd'hui` : "Le fil est calme dans votre secteur aujourd'hui"}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">Votre demande sera la première du secteur. Elle part vers les personnes disponibles les plus proches, dix à la fois.</p>
                     <Button variant="outline" className="mt-3" onClick={goNeed}>Écrire ma demande</Button>
@@ -629,7 +630,7 @@ const EntraideHub = () => {
 
           {lookPhone ? (
             <div className="mt-2" data-testid="entraide-look-folds">
-              <LookFold id="personnes" title={nearHelpersCount === 1 ? "1 personne prête à aider" : `${nearHelpersCount} personnes prêtes à aider`} sub={placeCity && placeCity !== "vous" ? `À moins de 30 km de ${placeCity}` : "Ce qu'elles savent faire"}>
+              <LookFold id="personnes" title={nearHelpersCount === 1 ? "1 personne prête à aider" : `${nearHelpersCount} personnes prêtes à aider`} sub={placeCity && placeCity !== "vous" ? `À moins de 30 km ${ofCity(placeCity)}` : "Ce qu'elles savent faire"}>
                 <section aria-labelledby="entraide-helpers-title">
             <p className="text-xs font-semibold uppercase tracking-wide text-primary">Le pouls de la communauté</p>
             <h2 id="entraide-helpers-title" className="mt-1 font-heading text-2xl font-semibold text-foreground">{helpersSectionTitle(nearHelpersCount, placeCity)}</h2>
@@ -664,7 +665,7 @@ const EntraideHub = () => {
               {!isAuthenticated && <LookFold id="comment" title="Comment ça se passe" sub="Vous demandez, quelqu'un répond"><EntraideHowItWorks /></LookFold>}
               <LookFold id="idees" title="Une idée pour commencer" sub="Arroser le potager, faire les courses, un trajet"><EntraideIdeas onPick={pickIdea} /></LookFold>
               <EntraideProofs origin={origin} look />
-              <LookFold id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.entraide.length} articles`} last={isAuthenticated}>
+              <LookFold id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.entraide.length} ${HUB_ARTICLES.entraide.length > 1 ? "articles" : "article"}`} last={isAuthenticated}>
                 <HubWhy />
                 <HubArticles articles={HUB_ARTICLES.entraide} />
               </LookFold>

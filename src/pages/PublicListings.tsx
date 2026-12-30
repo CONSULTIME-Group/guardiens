@@ -51,10 +51,8 @@ export default function PublicListings() {
   const { data: profile } = useMyProfile(user?.id);
   const [params] = useSearchParams();
   const city = params.get("ville")?.trim() || null;
-  const home = typeof profile?.latitude === "number" && typeof profile?.longitude === "number" ? { lat: profile.latitude, lng: profile.longitude } : null;
-  const alsoNearby = <AlsoNearby city={city} home={home} member={!!user} />;
-  // Aucune garde là où l'on cherche : le bloc passe sous la recherche, avant tout le reste.
-  const noSit = listState?.status === "ready" && listState.items.length === 0;
+  const home = useMemo(() => (typeof profile?.latitude === "number" && typeof profile?.longitude === "number" ? { lat: profile.latitude, lng: profile.longitude } : null), [profile?.latitude, profile?.longitude]);
+  const alsoNearby = useCallback((first: boolean) => <AlsoNearby city={city} home={home} member={!!user} first={first} />, [city, home, user]);
   // Lot SSR-D (20/12/2026) : annonces lues par le serveur. Tant que la recherche du navigateur
   // n'a pas rendu ses cartes, la page montre celles-ci (cartes, compteurs, ItemList) : le HTML
   // servi porte la liste, pour un moteur comme pour un visiteur.
@@ -316,10 +314,8 @@ export default function PublicListings() {
             </div>
           }
         >
-          <SearchSitter mode="public" onShownListChange={onListChange} seedCardsHtml={seedCardsHtml} whenEmpty={alsoNearby} />
+          <SearchSitter mode="public" onShownListChange={onListChange} seedCardsHtml={seedCardsHtml} nearby={alsoNearby} />
         </Suspense>
-
-        {!noSit && <div className="mx-auto w-full max-w-6xl px-4 md:px-6">{alsoNearby}</div>}
 
         <PastListingsSection />
         <SearchSeoFooter />

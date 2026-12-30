@@ -12,7 +12,8 @@ export default function OnlineTypes({ sits, city, member }: { sits: number; city
   const needs = data?.needs.filter((n) => visibleToPublic(n, member)).length;
   const others = [
     { key: "needs", label: withCount("Coups de main", needs), to: `/petites-missions${city ? `?ville=${encodeURIComponent(city)}` : ""}` },
-    { key: "outings", label: withCount("Sorties", data?.outings.length), to: "/sorties" },
+    // Lot REC1 : une entrée d'annonces mène à des annonces. Sans sortie à venir, elle attend.
+    ...(data?.outings.length ? [{ key: "outings", label: withCount("Sorties", data.outings.length), to: "/sorties" }] : []),
   ];
   return (
     <nav aria-label="Type d'annonces" className="mt-4 flex flex-wrap gap-1.5 sm:gap-2" data-testid="online-types">
