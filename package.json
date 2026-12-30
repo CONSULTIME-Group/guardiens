@@ -35,6 +35,7 @@
     "test:sql:art6": "node scripts/test-art6-notes-internes.mjs",
     "test:sql:par1": "node scripts/test-par1-parrainage.mjs",
     "test:sql:acc1": "node scripts/test-acc1-accueil.mjs",
+    "test:sql:dep7": "node scripts/test-dep7-gardes-passees.mjs",
     "test:sql:per1": "node scripts/test-per1-perron.mjs",
     "test:sql:per2": "node scripts/test-per2-sorties.mjs",
     "test:sql:env1": "node scripts/test-env1-envies.mjs",

@@ -44,7 +44,7 @@ export async function readWalkSitemap(readAll, today = new Date()) {
 
 /**
  * Lot PER2 (30/12/2026) : pages de sorties par ville et par activité, une fois qu'un perron y a vécu.
- * Vue vide tant que le drapeau « perrons » est éteint ; vue absente (0287 pas encore appliquée) : aucune page.
+ * Vue vide tant que le drapeau « perrons » est éteint ; vue absente (0288 pas encore appliquée) : aucune page.
  */
 export async function readPerronSitemap(readAll) {
   try {
