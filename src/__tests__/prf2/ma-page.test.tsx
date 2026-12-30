@@ -1,0 +1,148 @@
+import { useState } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+
+const flag = vi.hoisted(() => ({ on: false, loading: false }));
+vi.mock("@/hooks/useFeatureFlag", () => ({ useFeatureFlag: () => ({ enabled: flag.on, loading: flag.loading, appliesSince: null }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", role: "both" }, activeRole: "sitter", switchRole: vi.fn() }) }));
+vi.mock("@/components/seo/Head", () => ({ default: () => null }));
+vi.mock("@/pages/SitterProfile", () => ({ default: () => <p>formulaire gardien</p> }));
+vi.mock("@/pages/OwnerProfile", () => ({ default: () => <p>formulaire propriétaire</p> }));
+vi.mock("@/pages/MaPage", () => ({ default: () => <p>ma page</p> }));
+
+import Profile from "@/pages/Profile";
+import Phrase, { type PhraseControl } from "@/components/ma-page/Phrase";
+import type { SitterProfileData } from "@/hooks/useSitterProfile";
+import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
+import { UNSAID, WORDS, nowSteps, previousOf, starterBio, tasteWrites, tastesInPictures, toggleAnimal, wordView, type WordKey } from "@/lib/maPage";
+
+const sitter = (o: Partial<SitterProfileData> = {}) => ({ animal_types: [], geographic_radius: null, travel_zones: null, min_stay_duration: "flexible", work_during_sit: "", has_license: null, has_vehicle: null, is_available: false, ...o }) as SitterProfileData;
+const owner = (o: Partial<OwnerProfileData> = {}) => ({ presence_expected: "", news_frequency: "", meeting_preference: [], ...o }) as OwnerProfileData;
+const answers = (s = {}, o = {}, dream: string | null = null) => ({ sitter: sitter(s), owner: owner(o), dream });
+
+describe("PRF2 · éteinte pour les membres", () => {
+  beforeEach(() => { flag.on = false; flag.loading = false; });
+  const open = (url: string) => render(<MemoryRouter initialEntries={[url]}><Profile /></MemoryRouter>);
+  it("sans l'interrupteur, le profil actuel s'ouvre", async () => {
+    open("/profile");
+    expect(await screen.findByText("formulaire gardien")).toBeTruthy();
+    expect(screen.queryByText("ma page")).toBeNull();
+  });
+  it("s'ouvre avec l'interrupteur, ou en aperçu", async () => {
+    open("/profile?apercu=page");
+    expect(await screen.findByText("ma page")).toBeTruthy();
+    flag.on = true;
+    open("/profile");
+    expect((await screen.findAllByText("ma page")).length).toBe(2);
+  });
+  it("un lien vers une rubrique ouvre toujours son formulaire", async () => {
+    flag.on = true;
+    open("/profile?section=mobilite");
+    expect(await screen.findByText("formulaire gardien")).toBeTruthy();
+    open("/profile?focus=availability");
+    expect((await screen.findAllByText("formulaire gardien")).length).toBe(2);
+    expect(screen.queryByText("ma page")).toBeNull();
+  });
+});
+
+describe("PRF2 · les mots", () => {
+  it("ce que la base écrit seule se lit « à vous de dire »", () => {
+    const a = answers({ geographic_radius: 30 });
+    for (const k of ["rayon", "duree", "animaux", "presence", "transport", "attente", "nouvelles", "avant", "reve"] as WordKey[]) {
+      expect(wordView(k, a)).toMatchObject({ said: false, text: UNSAID, selected: [] });
+    }
+  });
+  it("lit les réponses enregistrées en phrases", () => {
+    const a = answers({ animal_types: ["Chiens", "Chats"], geographic_radius: 40, travel_zones: ["local", "region:FR-BRE"], has_vehicle: true }, {}, "region:FR-COR");
+    expect(wordView("animaux", a).text).toBe("des chiens et des chats");
+    expect(wordView("rayon", a).text).toBe("40 km de chez moi, et plus loin (Bretagne)");
+    expect(wordView("rayon", a).choices.map((c) => c.id)).toEqual(["10", "20", "40", "50", "100"]);
+    expect(wordView("transport", a).text).toBe("en voiture");
+    expect(wordView("reve", a).text).toBe("en Corse");
+  });
+  it("chaque mot n'écrit que dans la fiche dont il parle", () => {
+    for (const k of ["dispo", "animaux", "rayon", "duree", "presence", "transport"] as WordKey[]) expect(WORDS[k].write([]).side).toBe("sitter");
+    for (const k of ["attente", "nouvelles", "avant"] as WordKey[]) expect(WORDS[k].write([]).side).toBe("owner");
+  });
+  it("aucun choix n'est le marqueur de silence, et chaque choix se relit", () => {
+    for (const k of Object.keys(WORDS) as WordKey[]) {
+      for (const c of WORDS[k].choices) {
+        const p = WORDS[k].write([c.id]);
+        const a = p.side === "sitter" ? answers(p.patch) : p.side === "owner" ? answers({}, p.patch) : answers({}, {}, p.patch.dream_place);
+        expect(wordView(k, a)).toMatchObject({ said: true, selected: [c.id] });
+      }
+    }
+  });
+  it("la rencontre n'est jamais une condition", () => {
+    const v = wordView("avant", answers({}, { meeting_preference: ["Obligatoire pour moi"] }));
+    expect(v.text).toBe("faire connaissance de vive voix");
+    expect(v.choices.map((c) => c.id)).not.toContain("Obligatoire pour moi");
+    expect(v.help).toContain("facultatif");
+  });
+  it("« Annuler » rend les valeurs d'avant", () => {
+    const a = answers({ has_license: true, has_vehicle: false });
+    expect(previousOf(WORDS.transport.write(["own_vehicle"]), a)).toEqual({ side: "sitter", patch: { has_license: true, has_vehicle: false } });
+  });
+  it("« tous les animaux » se choisit seul", () => {
+    expect(toggleAnimal(["Chiens"], "Tous")).toEqual(["Tous"]);
+    expect(toggleAnimal(["Tous"], "Chats")).toEqual(["Chats"]);
+  });
+});
+
+describe("PRF2 · les goûts d'un double rôle", () => {
+  const both = { sitter: ["Randonnée", "Potager"], owner: ["Randonnée", "Lecture"], shown: ["Randonnée", "Potager", "Lecture"], guards: true, hosts: true };
+  it("enregistrer sans rien changer n'écrit rien", () => {
+    expect(tasteWrites({ ...both, next: both.shown })).toEqual({ sitter: null, owner: null });
+  });
+  it("n'ajoute que ce qui vient d'être coché, sans recopier l'autre fiche", () => {
+    expect(tasteWrites({ ...both, next: [...both.shown, "Ski"] })).toEqual({ sitter: ["Randonnée", "Potager", "Ski"], owner: ["Randonnée", "Lecture", "Ski"] });
+  });
+  it("un goût retiré part des deux fiches, avec son pluriel", () => {
+    expect(tasteWrites({ sitter: ["Voyage"], owner: ["Voyages", "Lecture"], shown: ["Voyage", "Lecture"], next: ["Lecture"], guards: true, hosts: true })).toEqual({ sitter: [], owner: ["Lecture"] });
+  });
+  it("un gardien seul n'écrit jamais côté propriétaire", () => {
+    expect(tasteWrites({ sitter: [], owner: [], shown: [], next: ["Ski"], guards: true, hosts: false })).toEqual({ sitter: ["Ski"], owner: null });
+  });
+  it("montre trois goûts de familles différentes d'abord", () => {
+    expect(tastesInPictures(["Randonnée", "Cueillette", "Lecture", "Inconnu", "Cuisine"])).toEqual(["Randonnée", "Lecture", "Cuisine"]);
+  });
+});
+
+describe("PRF2 · le bloc « Maintenant »", () => {
+  const done = { photo: true, bio: "x".repeat(50), tastes: 2, guards: true, hosts: true, animalsSaid: true, quietPet: false, housePhotos: 1, verified: true, outing: false };
+  it("se tait quand tout est dit", () => expect(nowSteps(done)).toEqual([]));
+  it("commence par la photo, puis les mots", () => expect(nowSteps({ ...done, photo: false, bio: "", tastes: 0 })).toEqual(["photo", "bio", "gouts"]));
+  it("ne demande pas de maison à qui ne fait pas garder", () => expect(nowSteps({ ...done, hosts: false, housePhotos: 0, quietPet: true })).toEqual([]));
+  it("le premier jour, deux mots font une présentation comptée", () => {
+    expect(starterBio("Ana", { aime: "les jardins" })).toBe("");
+    expect(starterBio("Ana", { aime: "les jardins", suis: "à l'écoute" }).length).toBeGreaterThanOrEqual(50);
+  });
+});
+
+describe("PRF2 · toucher un mot", () => {
+  const onPick = vi.fn();
+  const Try = ({ word }: { word: WordKey }) => {
+    const [open, setOpen] = useState<WordKey | null>(null);
+    const c: PhraseControl = { view: (k) => wordView(k, answers({ geographic_radius: 50 })), open, setOpen, done: null, saving: false, onPick, onUndo: vi.fn() };
+    return <Phrase c={c} parts={["Je vais jusqu'à ", { word }, "."]} />;
+  };
+  beforeEach(() => onPick.mockClear());
+  it("s'ouvre au clavier et enregistre au toucher", () => {
+    render(<Try word="rayon" />);
+    const word = screen.getByRole("button", { name: /50 km de chez moi/ });
+    fireEvent.keyDown(word, { key: "Enter" });
+    expect(word.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "20 km de chez moi" }));
+    expect(onPick).toHaveBeenCalledWith("rayon", ["20"]);
+  });
+  it("plusieurs réponses s'enregistrent ensemble", () => {
+    render(<Try word="animaux" />);
+    fireEvent.click(screen.getByRole("button", { name: /à vous de dire/ }));
+    fireEvent.click(screen.getByRole("button", { name: "des chiens" }));
+    fireEvent.click(screen.getByRole("button", { name: "des chats" }));
+    expect(onPick).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "C'est bon" }));
+    expect(onPick).toHaveBeenCalledWith("animaux", ["Chiens", "Chats"]);
+  });
+});

@@ -312,7 +312,8 @@ export function useSitterProfile() {
   }, [user]);
 
 
-  const saveStep = useCallback(async (stepData: Partial<SitterProfileData>): Promise<boolean> => {
+  /** `quiet` (lot PRF2) : la page du membre dit elle-même ce qui a changé, sans bulle en plus. Un échec se dit toujours. */
+  const saveStep = useCallback(async (stepData: Partial<SitterProfileData>, opts?: { quiet?: boolean }): Promise<boolean> => {
     if (!user) return false;
     setSaving(true);
     const previousData = data;
@@ -388,7 +389,7 @@ export function useSitterProfile() {
       await refreshCompletion();
       await refreshProfile();
 
-      toast({ title: "Sauvegardé", description: "Vos modifications ont été enregistrées." });
+      if (!opts?.quiet) toast({ title: "Sauvegardé", description: "Vos modifications ont été enregistrées." });
       return true;
     } catch (error) {
       logger.error("Failed to save sitter profile", { error: String(error) });

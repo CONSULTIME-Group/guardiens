@@ -132,7 +132,7 @@ export const VideoCall = lazy(() => import("@/pages/VideoCall"), "VideoCall");
 export const MesAvis = lazy(() => import("@/pages/MesAvis"), "MesAvis");
 export const Notifications = lazy(() => import("@/pages/Notifications"), "Notifications");
 export const Settings = lazy(() => import("@/pages/Settings"), "Settings");
-export const OwnerProfile = lazy(() => import("@/pages/OwnerProfile"), "OwnerProfile");
+export const OwnerProfile = lazy(() => import("@/pages/OwnerProfileEntry"), "OwnerProfileEntry");
 export const News = lazy(() => import("@/pages/News"), "News");
 export const ArticleDetail = lazy(() => import("@/pages/ArticleDetail"), "ArticleDetail");
 export const ArticleInventaire = lazy(() => import("@/pages/ArticleInventaire"), "ArticleInventaire");
