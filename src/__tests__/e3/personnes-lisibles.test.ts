@@ -72,8 +72,8 @@ describe("E3, premier message", () => {
 describe("E3, brouillon dans la messagerie", () => {
   it("lu une fois, posé après le chargement des messages, seulement sur une conversation vierge", () => {
     const src = readFileSync("src/pages/Messages.tsx", "utf8");
-    expect(src).toContain("pendingDraftRef.current = { convId: searchParams.get(\"c\"), text: draft };");
-    expect(src).toContain("shouldPrefillDraft({ messages: ordered, currentInput: current })");
+    expect(src).toContain("keepDraft({ convId: searchParams.get(\"c\") ?? routeConvId ?? null, text: draft");
+    expect(src).toContain("shouldPrefillDraft({ messages: ordered, currentInput: current, chosen: pending.chosen })");
     expect(src).toContain("if (inputConvIdRef.current !== convId) {");
   });
 });

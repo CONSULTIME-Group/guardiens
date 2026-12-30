@@ -9,6 +9,8 @@ export interface BreadcrumbItem {
 
 interface PageBreadcrumbProps {
   items: BreadcrumbItem[];
+  /** Page de 1200 px : le fil s'aligne sur son contenu. */
+  wide?: boolean;
 }
 
 const BASE_URL = "https://guardiens.fr";
@@ -18,7 +20,7 @@ const BASE_URL = "https://guardiens.fr";
  * 1. Visible HTML breadcrumb trail (semantic <nav>)
  * 2. Schema.org BreadcrumbList JSON-LD in <head>
  */
-const PageBreadcrumb = ({ items }: PageBreadcrumbProps) => {
+const PageBreadcrumb = ({ items, wide = false }: PageBreadcrumbProps) => {
   const location = useLocation();
   const { t } = useTranslation();
 
@@ -68,7 +70,7 @@ const PageBreadcrumb = ({ items }: PageBreadcrumbProps) => {
         aria-label="Fil d'Ariane"
         /* Règle unique du produit : aucun fil d'Ariane sous 768 px, comme dans
            la coquille applicative. Le balisage Schema.org reste émis. */
-        className="hidden md:block max-w-5xl mx-auto px-4 pt-4 pb-2"
+        className={`hidden md:block mx-auto pt-4 pb-2 ${wide ? "max-w-[1200px] px-5 lg:px-6" : "max-w-5xl px-4"}`}
       >
         <ol className="flex items-center flex-wrap gap-0 text-sm text-muted-foreground">
           {allItems.map((item, i) => {

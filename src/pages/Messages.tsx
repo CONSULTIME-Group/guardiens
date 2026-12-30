@@ -49,8 +49,9 @@ import { useHideBottomNav, useHideTopBar } from "@/components/layout/ChromeVisib
 import { avatarImageUrl } from "@/lib/storageImage";
 import { compressMessagePhotoFile } from "@/lib/compressImage";
 import { shouldPrefillDraft } from "@/lib/conversation";
+import { keepDraft, takeDraft } from "@/lib/messages/pendingDraft";
 import { isConversationVisibleInRole } from "@/lib/conversationVisibility";
-import { isConversationArchived, scrollThreadToEnd } from "@/lib/messagesInbox";
+import { isConversationArchived, isUnsentFromOther, scrollThreadToEnd } from "@/lib/messagesInbox";
 
 
 const MESSAGES_PAGE_SIZE = 50;
@@ -64,6 +65,7 @@ interface Conversation {
   updated_at: string;
   archived_by: string[];
   context_type: string | null;
+  last_message_at?: string | null;
   sit?: { title: string; status: string; property_id: string; start_date?: string | null; end_date?: string | null; city?: string | null } | null;
   small_mission?: { id: string; title?: string | null; city?: string | null; date_needed?: string | null } | null;
   other_user?: { id: string; first_name: string; avatar_url: string | null; identity_verified: boolean; pro_status?: string | null; city?: string | null; is_founder?: boolean; last_seen_at?: string | null; show_last_seen?: boolean } | null;
@@ -399,13 +401,18 @@ const Messages = () => {
   // après le chargement des messages de la conversation visée (la remise à
   // zéro du champ au changement de conversation ne l'efface plus), et
   // seulement si la conversation est vierge (shouldPrefillDraft).
-  const pendingDraftRef = useRef<{ convId: string | null; text: string } | null>(null);
+  // Lot FP2b : gardé hors du composant (la page est remontée entre `?c=` et
+  // `/messages/:id`). `choisie=1` : la personne vient de toucher une question,
+  // son brouillon est posé même dans une conversation déjà entamée.
+  const routeConvIdRef = useRef(routeConvId);
+  routeConvIdRef.current = routeConvId;
   useEffect(() => {
     const draft = searchParams.get("draft");
     if (!draft) return;
-    pendingDraftRef.current = { convId: searchParams.get("c"), text: draft };
+    keepDraft({ convId: searchParams.get("c") ?? routeConvId ?? null, text: draft, chosen: searchParams.get("choisie") === "1" });
     const next = new URLSearchParams(searchParams);
     next.delete("draft");
+    next.delete("choisie");
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -462,11 +469,12 @@ const Messages = () => {
     setMessagesLoadedFor(convId);
     setHasMoreMessages((count || 0) > ordered.length);
 
-    const pending = pendingDraftRef.current;
-    if (pending && (!pending.convId || pending.convId === convId)) {
-      pendingDraftRef.current = null;
+    // Seule la page posée sur l'adresse finale prend le brouillon : celle qui
+    // va être remontée le poserait dans un champ sur le point de disparaître.
+    const pending = routeConvIdRef.current === convId ? takeDraft(convId) : null;
+    if (pending) {
       setNewMessage((current) =>
-        shouldPrefillDraft({ messages: ordered, currentInput: current }).shouldPrefill ? pending.text : current,
+        shouldPrefillDraft({ messages: ordered, currentInput: current, chosen: pending.chosen }).shouldPrefill ? pending.text : current,
       );
     }
 
@@ -698,6 +706,7 @@ const Messages = () => {
 
   // ─── Filtering ───
   const filteredConversations = conversations.filter(conv => {
+    if (user && isUnsentFromOther(conv, user.id)) return false;
     // Lot MSG3 : archivée à la main, ou garde terminée ou annulée depuis plus
     // de 30 jours sans message ; un message non lu la garde dans la liste.
     const isArchived = isConversationArchived({

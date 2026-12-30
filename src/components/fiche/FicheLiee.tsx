@@ -23,7 +23,7 @@ import { lifestylePublicLabel } from "@/lib/sitterProfileV2";
 import { travelZoneLabels } from "@/lib/travelZones";
 import { parisDate } from "@/lib/calendarDate";
 import { EMPTY_HOME, readFicheHome, readPublicSitterGallery, readReceivedApplication, type HomePhoto } from "@/lib/fiche/lecture";
-import { TAB_ANCHORS, canAsk, contactPlan, declaredMobility, firstQuestions, isAroundLately, livesLine, memberSinceLabel, presenceShort, questionDraft, sentenceUpper, signupHref, togetherRows, type Question } from "@/lib/fiche/regles";
+import { TAB_ANCHORS, canAsk, contactPlan, declaredMobility, firstQuestions, isAroundLately, distinctTastes, livesLine, memberSinceLabel, presenceShort, questionDraft, sentenceUpper, signupHref, togetherRows, type Question } from "@/lib/fiche/regles";
 import FicheMembre, { YourPage, type FicheReview } from "@/components/fiche/FicheMembre";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -126,7 +126,7 @@ export default function FicheLiee(o: FicheLieeProps) {
     sits: sitting, owns: !!op, helps: o.helpOffer.offered, openSitId: home.sit?.id ?? null,
   });
 
-  const tastes = [...new Set([...(sp?.interests ?? []), ...(op?.interests ?? []), ...passionsOf(sp), ...passionsOf(op)].map((v: string) => v?.trim()).filter((v: string) => v && v !== "Autre"))] as string[];
+  const tastes = distinctTastes([...(sp?.interests ?? []), ...(op?.interests ?? []), ...passionsOf(sp), ...passionsOf(op)].map((v: string) => v?.trim()).filter((v: string) => v && v !== "Autre")) as string[];
   const lovesParts = [
     tastes.length > 0 ? `Aime\u00a0: ${tastes.map((t) => t.toLowerCase()).join(", ")}.` : "",
     o.wishes?.dream ? `Rêve d'aller ${o.wishes.dream.charAt(0).toLowerCase()}${o.wishes.dream.slice(1)}.` : "",
@@ -181,7 +181,7 @@ export default function FicheLiee(o: FicheLieeProps) {
       ...(plan.kind === "sit" ? { sitId: plan.sitId } : {}),
     });
     if (conversationId) {
-      navigate(`/messages?c=${conversationId}${q ? `&draft=${encodeURIComponent(questionDraft(o.firstName, q))}` : ""}`);
+      navigate(`/messages?c=${conversationId}${q ? `&draft=${encodeURIComponent(questionDraft(o.firstName, q))}&choisie=1` : ""}`);
       return;
     }
     const { toast } = await import("sonner");

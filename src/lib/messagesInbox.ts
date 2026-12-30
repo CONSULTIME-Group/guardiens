@@ -46,3 +46,15 @@ export function isConversationArchived(input: ArchiveInput, now: number = Date.n
   if (!Number.isFinite(last)) return true;
   return now - last > AUTO_ARCHIVE_DAYS * DAY_MS;
 }
+
+/**
+ * Lot FP2b : une conversation ouverte sans qu'aucun message soit parti ne se montre
+ * qu'à la personne qui l'a ouverte. L'autre découvrait un échange vide à son nom.
+ * Pour une prise de contact, celle qui ouvre est toujours `owner_id`
+ * (fonction get_or_create_conversation). Sans date connue, on la montre.
+ */
+export function isUnsentFromOther(c: { context_type: string | null; owner_id: string; last_message_at?: string | null; unread_count: number }, userId: string): boolean {
+  if (c.unread_count > 0 || c.last_message_at !== null) return false;
+  if (c.context_type !== "sitter_inquiry" && c.context_type !== "helper_inquiry") return false;
+  return c.owner_id !== userId;
+}

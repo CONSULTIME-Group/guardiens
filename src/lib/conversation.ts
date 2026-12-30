@@ -142,16 +142,20 @@ export function buildFirstMessageDraft(args: {
  */
 export type PrefillDecision =
   | { shouldPrefill: true; reason: "empty_conversation_and_input" }
+  | { shouldPrefill: true; reason: "chosen_by_member" }
   | { shouldPrefill: false; reason: "conversation_already_started" }
   | { shouldPrefill: false; reason: "input_not_empty" };
 
 export function shouldPrefillDraft(args: {
   messages: ReadonlyArray<{ is_system: boolean }>;
   currentInput: string;
+  /** La personne vient de choisir ce texte (une question touchée) : un échange entamé ne le retient pas. */
+  chosen?: boolean;
 }): PrefillDecision {
   const realMsgs = args.messages.filter(m => !m.is_system);
   const inputIsEmpty = args.currentInput.trim() === "";
 
+  if (args.chosen && inputIsEmpty) return { shouldPrefill: true, reason: "chosen_by_member" };
   if (realMsgs.length > 0) {
     return { shouldPrefill: false, reason: "conversation_already_started" };
   }
