@@ -13005,10 +13005,14 @@ export type Database = {
       volunteer_availability: {
         Row: {
           available: boolean
+          causes: string[] | null
           created_at: string
           current_association: string | null
           departments: string[]
           frequency: string | null
+          notify_consented_at: string | null
+          notify_email: boolean
+          notify_text_version: string | null
           skills: string[]
           structure_types: string[]
           updated_at: string
@@ -13017,10 +13021,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           available?: boolean
+          causes?: string[] | null
           created_at?: string
           current_association?: string | null
           departments?: string[]
           frequency?: string | null
+          notify_consented_at?: string | null
+          notify_email?: boolean
+          notify_text_version?: string | null
           skills?: string[]
           structure_types?: string[]
           updated_at?: string
@@ -13028,10 +13036,14 @@ export type Database = {
         }
         Update: {
           available?: boolean
+          causes?: string[] | null
           created_at?: string
           current_association?: string | null
           departments?: string[]
           frequency?: string | null
+          notify_consented_at?: string | null
+          notify_email?: boolean
+          notify_text_version?: string | null
           skills?: string[]
           structure_types?: string[]
           updated_at?: string
