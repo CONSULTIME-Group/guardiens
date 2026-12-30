@@ -148,6 +148,6 @@ describe("PER4, les emails", () => {
 
 it("les deux copies de la migration sont identiques, sans tâche planifiée", () => {
   const sql = read("scripts/db/a-appliquer/per4.sql");
-  expect(read("drizzle/migrations/0297_per4_groupe_emails.sql")).toBe(sql);
+  expect(read("drizzle/migrations/0298_per4_groupe_emails.sql")).toBe(sql);
   expect(sql).not.toMatch(/cron\./);
 });

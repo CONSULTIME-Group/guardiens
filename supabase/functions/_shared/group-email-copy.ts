@@ -1,6 +1,6 @@
 /**
  * Lot PER4 (30/12/2026, maquettes https://claude.ai/artifact/RTWq8PfcRAumzvxupD4jHp, version 18) :
- * les phrases des emails d'un groupe. La base donne les faits (perron_mail, migration 0297), ce module
+ * les phrases des emails d'un groupe. La base donne les faits (perron_mail, migration 0298), ce module
  * écrit. Module pur, lu par les gabarits et par les tests du site.
  */
 export type GroupKind = 'formed' | 'no_day' | 'offer' | 'dated' | 'relay' | 'alone' | 'hidden' | 'remind' | 'messages' | 'closing'

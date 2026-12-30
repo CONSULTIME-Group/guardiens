@@ -9,7 +9,7 @@ import { groupCopy, groupStopUrl, type GroupMail } from '../group-email-copy.ts'
 import type { TemplateEntry } from './registry.ts'
 
 // Lot PER4 : le rappel des jours, les messages en attente, la fermeture proche. Ces trois-là s'arrêtent en un geste,
-// sans toucher aux emails du rendez-vous (perron_mail_stops, migration 0297).
+// sans toucher aux emails du rendez-vous (perron_mail_stops, migration 0298).
 const Email = (d: GroupMail) => (
   <Html lang="fr" dir="ltr">
     <BrandedHead />

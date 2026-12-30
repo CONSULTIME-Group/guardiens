@@ -4214,6 +4214,7 @@ export type Database = {
           nearby_daily_radius_km: number
           new_mission_digest: boolean
           new_sit_digest: boolean
+          open_tracking: boolean
           product_emails: boolean
           sit_alert_frequency: string
           updated_at: string
@@ -4229,6 +4230,7 @@ export type Database = {
           nearby_daily_radius_km?: number
           new_mission_digest?: boolean
           new_sit_digest?: boolean
+          open_tracking?: boolean
           product_emails?: boolean
           sit_alert_frequency?: string
           updated_at?: string
@@ -4243,6 +4245,7 @@ export type Database = {
           nearby_daily_radius_km?: number
           new_mission_digest?: boolean
           new_sit_digest?: boolean
+          open_tracking?: boolean
           product_emails?: boolean
           sit_alert_frequency?: string
           updated_at?: string
