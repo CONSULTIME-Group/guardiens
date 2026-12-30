@@ -110,6 +110,7 @@ export function HomeActivities() {
         </ul>
         <p className="border-t border-border pt-5 font-body text-base leading-loose text-muted-foreground md:mt-6 md:border-0 md:pt-0">
           Et aussi :{" "}
+          <Link to="/departement" className="text-primary underline underline-offset-4">les gardiens de votre département</Link>,{" "}
           <Link to="/questions" className="text-primary underline underline-offset-4">une question à poser</Link>,{" "}
           <Link to="/projets" className="text-primary underline underline-offset-4">un chantier participatif</Link>,{" "}
           <Link to="/associations" className="text-primary underline underline-offset-4">une association à soutenir</Link>.

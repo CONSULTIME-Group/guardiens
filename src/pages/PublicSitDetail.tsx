@@ -51,6 +51,7 @@ import { STARTED_SIT_NOTICE, isStartedOpenSit } from "@/lib/sitStarted";
 import { markMilestone } from "@/lib/perfMarks";
 import { takeSitPrefetch } from "@/lib/sitPrefetch";
 import { deptCodeFromPostal } from "@/lib/sitLocation";
+import SitDepartmentLink from "@/components/seo/SitDepartmentLink";
 import { DEPT_NAMES } from "@/lib/departments";
 import { buildSitTitle } from "@/lib/seoTitle";
 import { publicPeriodLabel } from "@/lib/sitPeriod";
@@ -1009,6 +1010,9 @@ const PublicSitDetail = () => {
 
       {/* Rebond : annonces ouvertes à proximité, sous le contenu de la fiche. */}
       {isClosedSit && <NearbySitsModule city={sitCity} departementCode={ownerCountry === "FR" ? deptCodeFromPostal((owner as any)?.postal_code) : null} excludeId={sit.id} />}
+
+      {/* Lot DEP7 : le visiteur propriétaire trouve son département depuis une annonce. */}
+      {!user && <SitDepartmentLink code={sitDeptCode} />}
 
       <PublicFooter />
 

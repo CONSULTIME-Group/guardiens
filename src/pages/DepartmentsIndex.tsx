@@ -81,8 +81,8 @@ const DepartmentsIndex = () => {
           </h1>
           <p className="text-lg text-muted-foreground max-w-3xl leading-relaxed">
             Guardiens fonctionne partout en France, du littoral aux zones de montagne. Chaque page
-            département recense les villes couvertes, les gardiens inscrits et les guides locaux
-            rédigés à partir de gardes réelles. Choisissez le vôtre pour voir ce qui s'y passe.
+            département réunit les gardiens inscrits, les gardes ouvertes autour, les villes et les
+            guides de balades. Choisissez le vôtre pour voir ce qui s'y passe.
           </p>
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <Link to="/house-sitting" className="text-primary hover:underline">
