@@ -5,6 +5,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMyOwnerProfile, fetchMyProfile, fetchMySitterProfile, invalidateMyOnboardingStatus, invalidateMyProfile, patchMyProfileCache } from "@/lib/myProfile";
 import { buildP1Writes } from "@/lib/arrivalPlace";
+import { changeMyRole } from "@/lib/changeMyRole";
 import { cleanTasteAnswers, firstOutingTaste, tasteReach, type TasteAnswers } from "@/lib/tastes";
 import { canSetRole, cleanDistance, cleanDreamPlace, cleanTravelMode, cleanWishes, intentForWishes, roleForWishes, shownNeighbours, type DreamPlace, type MemberRole, type TravelMode, type WelcomeWish } from "@/lib/welcome";
 
@@ -78,8 +79,8 @@ export async function saveWishes(userId: string, role: MemberRole | null, wishes
   const patch: Record<string, unknown> = { arrival_intent: intentForWishes(wishes) };
   const nextRole = roleForWishes(wishes);
   const free = canSetRole({ sits: sits.count ?? 0, applications: apps.count ?? 0 });
-  if (free && nextRole !== role) patch.role = nextRole;
-  const finalRole = (patch.role as MemberRole | undefined) ?? role ?? nextRole;
+  const finalRole = free ? nextRole : role ?? nextRole;
+  if (free) await changeMyRole(userId, role, nextRole);
   // Les fiches du rôle existent avant que l'on écrive dedans.
   const rows: PromiseLike<{ error: unknown }>[] = [];
   if (finalRole !== "owner") rows.push(supabase.from("sitter_profiles").upsert({ user_id: userId } as any, { onConflict: "user_id", ignoreDuplicates: true }));
@@ -87,7 +88,7 @@ export async function saveWishes(userId: string, role: MemberRole | null, wishes
   for (const r of await Promise.all(rows)) if (r.error) throw r.error;
   const { error } = await supabase.from("profiles").update(patch as any).eq("id", userId);
   if (error) throw error;
-  patchMyProfileCache(userId, patch);
+  patchMyProfileCache(userId, { ...patch, role: finalRole });
   await invalidateMyOnboardingStatus(userId);
   return { role: finalRole, answered: await saveAnswers(userId, answered, { wishes }) };
 }

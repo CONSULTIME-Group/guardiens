@@ -3,6 +3,7 @@
  * Les règles restent en base (annonce ouverte, profil à 30 %, une candidature par garde) et la
  * publication reste celle du formulaire rapide : ces écrans préparent, ils ne contournent rien.
  */
+import { changeMyRole } from "@/lib/changeMyRole";
 import { supabase } from "@/integrations/supabase/client";
 import { calendarDate } from "@/lib/calendarDate";
 import { cityAt } from "@/lib/cityGrammar";
@@ -90,7 +91,7 @@ export async function saveSitterAnswers(userId: string, role: MemberRole | null,
   const { error } = await supabase.from("sitter_profiles").upsert(row as any, { onConflict: "user_id" });
   if (error) throw error;
   const patch: Record<string, unknown> = {};
-  if (role === "owner") patch.role = "both";
+  if (role === "owner") await changeMyRole(userId, role, "both");
   if (!((prof as any)?.bio ?? "").trim()) patch.bio = openingBio(me, a);
   if (Object.keys(patch).length) {
     const { error: e } = await supabase.from("profiles").update(patch as any).eq("id", userId);
@@ -147,10 +148,7 @@ export async function loadHome(userId: string): Promise<HomeInfo> {
 
 /** Écrit le logement et ses animaux. Un animal déjà décrit n'est jamais remplacé ni ajouté deux fois. */
 export async function saveHome(userId: string, role: MemberRole | null, home: HomeInfo, v: { type: HomeType; place: string | null; pets: { species: HomePet; name: string }[] }): Promise<string> {
-  if (role === "sitter") {
-    const { error } = await supabase.from("profiles").update({ role: "both" } as any).eq("id", userId);
-    if (error) throw error;
-  }
+  if (role === "sitter") await changeMyRole(userId, role, "both");
   const { error: ownerError } = await supabase.from("owner_profiles").upsert({ user_id: userId } as any, { onConflict: "user_id", ignoreDuplicates: true });
   if (ownerError) throw ownerError;
   let id = home.propertyId;
