@@ -11,13 +11,13 @@ import { Link, useNavigate } from "@/lib/router-compat";
 import { trackHome } from "@/components/home2/parts";
 import { FAMILY_ART, LINK } from "@/components/perrons/PerronUI";
 import { Portrait } from "@/components/perrons/room/RoomParts";
-import { askToJoin, sayYes } from "@/lib/perronsData";
+import { joinGroup, sayOtherDay, sayYes } from "@/lib/perronsData";
 import { declineIdea, fetchIdea } from "@/lib/perronRoomData";
 import { nameOf, type Idea } from "@/lib/perronRoom";
 import { activityVerb, count, familyOf, isNamedActivity, monthName, refusalText } from "@/lib/perrons";
 import type { OutingCategory } from "@/lib/outings";
 import { ofCity } from "@/lib/cityWords";
-import { outingDateLabel } from "@/lib/outings";
+import { outingDateLabel, outingPath } from "@/lib/outings";
 import fond from "@/assets/perrons/fond-sauge.webp";
 
 const H = "m-0 font-heading text-[27px] font-semibold leading-tight [text-wrap:balance] lg:text-[32px]";
@@ -30,10 +30,9 @@ export default function PerronInvite({ space }: { space: "owner" | "sitter" }) {
   const key = ["perron-idea", user?.id ?? null];
   const { data: idea } = useQuery({ queryKey: key, queryFn: fetchIdea, enabled: enabled && !!user?.id, staleTime: 60_000 });
   const [busy, setBusy] = useState(false);
-  const [asked, setAsked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!enabled || !idea || idea.state === "none") return null;
-  if (idea.state === "ask" && !isNamedActivity(idea.activity)) return null;
+  if ((idea.state === "ask" || idea.state === "outing") && !isNamedActivity(idea.activity)) return null;
 
   const act = async (go: () => Promise<{ ok: boolean; reason?: string; state?: string; slug?: string }>, after?: (r: { state?: string; slug?: string }) => void) => {
     if (busy) return;
@@ -47,8 +46,13 @@ export default function PerronInvite({ space }: { space: "owner" | "sitter" }) {
   };
   const yes = (i: Extract<Idea, { state: "ask" }>) => {
     trackHome(space, "sortie_oui");
-    if (i.perron) return act(() => askToJoin(i.perron!, ""), () => setAsked(true));
-    return act(() => sayYes({ category: i.category as OutingCategory, activity: i.activity, month: i.month }) as Promise<{ ok: boolean; reason?: string; state?: string; slug?: string }>, (r) => { if (r.state === "opened" && r.slug) navigate(`/perron/${r.slug}`); });
+    const enter = (r: { state?: string; slug?: string }) => { if ((r.state === "opened" || r.state === "joined") && r.slug) navigate(`/perron/${r.slug}`); };
+    if (i.perron) return act(() => joinGroup(i.perron!), enter);
+    return act(() => sayYes({ category: i.category as OutingCategory, activity: i.activity, month: i.month }) as Promise<{ ok: boolean; reason?: string; state?: string; slug?: string }>, enter);
+  };
+  const otherDay = (i: Extract<Idea, { state: "outing" }>) => {
+    trackHome(space, "sortie_autre_jour");
+    return act(() => sayOtherDay({ category: i.category as OutingCategory, activity: i.activity, month: i.month }), (r) => { if (r.slug && r.state !== "waiting") navigate(`/perron/${r.slug}`); });
   };
 
   const verb = isNamedActivity(idea.activity) ? activityVerb(idea.activity) : null;
@@ -56,10 +60,17 @@ export default function PerronInvite({ space }: { space: "owner" | "sitter" }) {
   let title: string;
   let text: string;
   let gestures: React.ReactNode;
-  if (asked) {
-    title = "Votre demande est envoyée.";
-    text = "Un seul oui suffit. Une notification vous préviendra.";
-    gestures = null;
+  if (idea.state === "outing") {
+    const o = idea.outing;
+    title = `${outingDateLabel(o.starts_at).replace(/(\d+) h/, "$1\u00a0h").replace(/h (\d+)/, "h\u00a0$1")}, ça vous tente ?`;
+    text = `${o.title}. Rendez-vous : ${o.meeting}. ${count(o.people, "personne y va", "personnes y vont")}, ${count(o.left, "place à prendre", "places à prendre").toLowerCase()}.`;
+    gestures = (
+      <>
+        <Button asChild size="lg" className="min-w-[132px] text-lg"><Link to={outingPath(o.slug)} onClick={() => trackHome(space, "sortie_je_viens")}>Je viens</Link></Button>
+        <Button type="button" size="lg" variant="outline" className="text-base" disabled={busy} onClick={() => void otherDay(idea)}>Un autre jour</Button>
+        <button type="button" className={LINK} disabled={busy} onClick={() => { trackHome(space, "sortie_non"); void act(() => declineIdea(idea.activity, idea.month)); }}>Pas ce mois-ci</button>
+      </>
+    );
   } else if (idea.state === "ask") {
     title = `${verb} en ${month}, ça vous tente ?`;
     text = idea.perron ? `${count(idea.people, "personne", "personnes")} en parlent déjà, à 30 km de chez vous au plus.`.replace("Une personne en parlent", "Une personne en parle")

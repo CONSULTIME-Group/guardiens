@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const h = vi.hoisted(() => ({ member: false, navigate: vi.fn(), sayYes: vi.fn(), ask: vi.fn() }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: h.member ? { id: "u1" } : null, isAuthenticated: h.member }) }));
 vi.mock("@/lib/router-compat", () => ({ useNavigate: () => h.navigate, Link: ({ to, children, ...p }: { to: string; children: React.ReactNode }) => <a href={to} {...p}>{children}</a> }));
-vi.mock("@/lib/perronsData", () => ({ sayYes: h.sayYes, askToJoin: h.ask, fetchTowns: async () => [] }));
+vi.mock("@/lib/perronsData", () => ({ sayYes: h.sayYes, sayOtherDay: h.sayYes, joinGroup: h.ask, fetchTowns: async () => [] }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 
 import WishPanel from "@/components/perrons/WishPanel";
@@ -43,14 +43,12 @@ describe("PER2 : « Ça me dit »", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Indiquez votre commune");
     expect(screen.getByRole("link", { name: "Ouvrir mon profil" })).toBeTruthy();
   });
-  it("rejoindre un perron ouvert : un mot, puis un seul envoi", async () => {
-    h.member = true; h.ask.mockResolvedValue({ ok: true });
+  it("rejoindre un groupe à définir : un geste, et l'on y est", async () => {
+    h.member = true; h.ask.mockResolvedValue({ ok: true, state: "joined", slug: "belote" });
     wrap(<ul><PerronRow perron={perron} back="/sorties" /></ul>);
     fireEvent.click(screen.getByRole("button", { name: /Ça me dit/ }));
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Bonjour" } });
-    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
-    expect((await screen.findByRole("status")).textContent).toContain("Votre mot est envoyé");
-    expect(h.ask).toHaveBeenCalledWith("p1", "Bonjour");
+    await waitFor(() => expect(h.navigate).toHaveBeenCalledWith("/perron/belote"));
+    expect(h.ask).toHaveBeenCalledWith("p1");
   });
   it("complet ou déjà dedans : aucun bouton", () => {
     wrap(<ul><PerronRow perron={{ ...perron, places_left: 0 }} back="/sorties" /><PerronRow perron={{ ...perron, id: "p2", mine: true }} back="/sorties" /></ul>);

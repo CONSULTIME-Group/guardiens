@@ -103,7 +103,9 @@ export function readWish(value: string | null | undefined): { activity: NamedAct
 }
 export const signupFor = (path: string): string => `/inscription?redirect=${encodeURIComponent(path)}`;
 
-export type PerronResult = { ok: boolean; reason?: string; state?: "waiting" | "opened" | "already" | "exists"; perron?: string; slug?: string; already?: boolean };
+export type PerronResult = { ok: boolean; reason?: string; state?: "waiting" | "opened" | "joined" | "already" | "dated"; perron?: string; slug?: string; already?: boolean;
+  /** « dated » : la sortie déjà définie, proposée à la place d'une envie de plus. */
+  outing?: string; outing_slug?: string; starts_at?: string; meeting?: string; left?: number };
 
 const REFUSALS: Readonly<Record<string, string>> = {
   no_place: "Indiquez votre commune dans votre profil, et nous cherchons autour de vous.",
@@ -113,7 +115,7 @@ const REFUSALS: Readonly<Record<string, string>> = {
   place: "Indiquez un lieu de 2 à 80 caractères.",
   child_care: "La garde d'enfants reste hors de Guardiens.",
   full: "Toutes les places sont prises. Choisissez un autre mois, ou une autre idée.",
-  later: "Ce groupe vous a répondu « une prochaine fois ». D'autres idées vous attendent.",
-  message: "Gardez 300 caractères au plus.",
+  dated: "Le jour vient d'être fixé. Rechargez la page pour prendre votre place.",
+  not_found: "Ce groupe a changé. Rechargez la page pour voir ceux qui sont ouverts.",
 };
 export const refusalText = (reason: string | undefined): string => REFUSALS[reason ?? ""] ?? "L'envoi n'a pas abouti. Réessayez dans un instant.";

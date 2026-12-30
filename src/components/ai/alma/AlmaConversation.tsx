@@ -386,7 +386,8 @@ export function AlmaConversation({
     const last = state.messages[state.messages.length - 1];
     if (last?.results || last?.tasks) { scrollToAnswer(); return; }
     const thread = threadRef.current;
-    if (thread) thread.scrollTop = thread.scrollHeight;
+    // Rien n'est encore écrit : la page se lit depuis le haut.
+    if (thread) thread.scrollTop = page && state.messages.length === 0 ? 0 : thread.scrollHeight;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.messages.length, state.sending]);
 

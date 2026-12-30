@@ -19,7 +19,7 @@ describe("pied de page (lot PIED2)", () => {
   it("les groupes de la maquette, liens présents même fermés", () => {
     mount();
     expect(hrefs("Faire garder")).toEqual(["/house-sitting", "/actualites/confier-sa-maison-absence-risques", "/actualites/garde-chien-faire-garder-son-chien", "/actualites/expat-proprietaire-faire-garder-maison-etranger", "/gardien-urgence"]);
-    expect(hrefs("Entraide & sorties")).toEqual(["/petites-missions", "/sorties", "/projets", "/questions", "/associations"]);
+    expect(hrefs("Entraide & sorties")).toEqual(["/petites-missions", "/sorties", "/projets", "/questions", "/associations", "/conseils"]);
     expect(hrefs("Outre-mer et Québec")).toEqual(["/actualites/garde-kaz-house-sitting-la-reunion", "/house-sitting/tahiti", "/house-sitting/noumea", "/house-sitting/fort-de-france", "/gardiennage-maison-quebec"]);
     expect(hrefs("Home sitting par ville")).toHaveLength(10);
     expect(hrefs("Balades avec son chien")).toHaveLength(7);
