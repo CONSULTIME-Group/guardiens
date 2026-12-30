@@ -18,7 +18,7 @@ import { format, isToday, isYesterday, isSameDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams, Link, useNavigate, useParams, useLocation } from "@/lib/router-compat";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsBelow, useIsMobile } from "@/hooks/use-mobile";
 import HouseGuideBlock from "@/components/messages/HouseGuideBlock";
 import ConversationHeader from "@/components/messages/ConversationHeader";
 import MissionChooseBanner from "@/components/messages/MissionChooseBanner";
@@ -106,6 +106,9 @@ type ConvPill = "all" | "garde" | "mission" | "archived";
 const Messages = () => {
   const { user, activeRole, logout } = useAuth();
   const isMobile = useIsMobile();
+  // Lot MSG4 : sous 1 200 px, menu, liste et fil côte à côte poussaient le bouton
+  // d'envoi hors de l'écran. Un seul volet à la fois, comme au téléphone.
+  const onePane = useIsBelow(1200);
   const { toast } = useToast();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -377,7 +380,7 @@ const Messages = () => {
     activeConv,
     setActiveConv,
     loading,
-    isMobile,
+    isMobile: onePane,
     routeConvId: routeConvId ?? null,
     onUnavailable: (convId) => setUnavailableConvId(convId),
     enrichConv: (raw, otherProfile) => ({
@@ -744,7 +747,7 @@ const Messages = () => {
     return matchName || matchSit;
   });
 
-  const showList = !activeConv || !isMobile;
+  const showList = !activeConv || !onePane;
   const lookList = isMobile && isLookOn();
   const lookWaiting = displayConversations.filter((c) => c.unread_count > 0).length;
   const showThread = !!activeConv;
@@ -773,10 +776,10 @@ const Messages = () => {
     return (
       <div className="flex h-screen overflow-hidden">
         <Head><meta name="robots" content="noindex, nofollow" /></Head>
-        <div className={`${isMobile ? "w-full" : "w-80 border-r border-border"} flex flex-col bg-card`}>
+        <div className={`${onePane ? "w-full" : "w-80 shrink-0 border-r border-border"} flex flex-col bg-card`}>
           <MessagesListSkeleton />
         </div>
-        {!isMobile && <div className="flex-1 bg-background" aria-hidden="true" />}
+        {!onePane && <div className="flex-1 bg-background" aria-hidden="true" />}
       </div>
     );
   }
@@ -975,7 +978,7 @@ const Messages = () => {
 
       {/* ═══ CONVERSATION LIST ═══ */}
       {showList && (
-        <div className={`${isMobile && activeConv ? "hidden" : ""} ${isMobile ? "w-full" : "w-80 border-r border-border"} flex flex-col bg-card`}>
+        <div className={`${onePane && activeConv ? "hidden" : ""} ${onePane ? "w-full" : "w-80 shrink-0 border-r border-border"} flex flex-col bg-card`}>
           <div className="sticky top-[var(--app-topbar-h,0px)] md:top-0 z-10 bg-card border-b border-border px-4 pt-3 pb-3 space-y-3">
             {lookList ? (
               <div className="flex flex-col gap-1" data-testid="messages-look-head">
@@ -1155,12 +1158,12 @@ const Messages = () => {
 
       {/* ═══ MESSAGE THREAD ═══ */}
       {showThread ? (
-        <div className={`${isMobile ? "w-full" : "flex-1"} flex flex-col bg-background relative`}>
+        <div className={`${onePane ? "w-full" : "flex-1"} min-w-0 flex flex-col bg-background relative`}>
           <ConversationHeader
             conv={activeConv}
             userId={user?.id}
             userRole={effectiveRole}
-            isMobile={isMobile}
+            isMobile={onePane}
             onBack={closeConv}
             onArchive={() => activeConv && handleArchive(activeConv)}
             onActionDone={() => { loadConversations(); if (activeConv) loadMessages(activeConv.id); }}
@@ -1201,7 +1204,7 @@ const Messages = () => {
           <div
             ref={messagesScrollRef}
             onScroll={handleMessagesScroll}
-            className="flex-1 overflow-y-auto space-y-0 pb-4 bg-background"
+            className="flex-1 overflow-y-auto space-y-0 pb-[calc(1rem+var(--alma-thread-gap,0px))] bg-background"
             role="log"
             aria-live="polite"
             aria-relevant="additions"
@@ -1443,7 +1446,7 @@ const Messages = () => {
             />
           )}
         </div>
-      ) : !isMobile ? (
+      ) : !onePane ? (
         /* Empty state desktop, gouache emptyMailbox conforme à la charte */
         <div className="flex-1 flex flex-col items-center justify-center h-full bg-background">
           {(() => {

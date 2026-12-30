@@ -24,10 +24,23 @@ interface MessageComposerProps {
  */
 const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoCall, sending, sendingVideoInvite, videoLabel }: MessageComposerProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const proStatus = useMyProStatus();
   const pricingWarning = shouldWarnPricing(value, proStatus);
 
+
+  // Lot MSG4 : hauteur de la barre publiée pour Alma, qui se pose au-dessus.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty("--composer-h", `${bar.offsetHeight}px`);
+    publish();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(publish);
+    ro?.observe(bar);
+    return () => { ro?.disconnect(); root.style.removeProperty("--composer-h"); };
+  }, []);
 
   // Auto-grow : ajuste la hauteur au contenu, plafonnée à ~6 lignes
   useEffect(() => {
@@ -63,6 +76,7 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
 
   return (
     <div
+      ref={barRef}
       className={[
         // Sticky bottom + safe-area iOS
         "sticky bottom-0 z-10",
@@ -102,7 +116,7 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
           onClick={onProposeVideoCall}
           disabled={sendingVideoInvite}
           className={[
-            videoLabel ? "h-11 px-3.5 gap-2 text-[14px]" : "h-11 w-11",
+            videoLabel ? "h-11 min-w-11 px-3 gap-2 text-[14px]" : "h-11 w-11",
             "flex items-center justify-center rounded-full bg-background border border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0",
             sendingVideoInvite
               ? "opacity-50 cursor-not-allowed text-muted-foreground"
@@ -126,7 +140,7 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
         aria-label="Écrire un message"
         rows={1}
         className={[
-          "flex-1 resize-none",
+          "min-w-0 flex-1 resize-none",
           "rounded-2xl border border-border bg-background",
           "px-4 py-[10px] text-sm leading-[22px]",
           "min-h-[44px]",

@@ -101,7 +101,7 @@ export function AlmaMessageOpener({
   };
 
   return (
-    <div className="px-4 pt-3">
+    <div className="px-4 pt-3" data-alma-inline>
       <div
         className="bg-card border border-dashed border-border rounded-2xl p-4 flex gap-3 items-start"
       >
