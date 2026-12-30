@@ -41,7 +41,7 @@ GRANT EXECUTE ON FUNCTION public.visitor_pass_ok() TO anon, authenticated, servi
 CREATE OR REPLACE FUNCTION public.visitor_gate_set(p_open boolean) RETURNS boolean
 LANGUAGE sql SECURITY DEFINER SET search_path = public AS $fn$
   -- data1_visiteur
-  UPDATE public.visitor_gate SET is_open = p_open, updated_at = now() RETURNING is_open;
+  UPDATE public.visitor_gate SET is_open = p_open, updated_at = now() WHERE id RETURNING is_open;
 $fn$;
 REVOKE EXECUTE ON FUNCTION public.visitor_gate_set(boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.visitor_gate_set(boolean) TO service_role;
