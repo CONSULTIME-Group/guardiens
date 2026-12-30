@@ -38,15 +38,17 @@ export function pickDepartmentSits(sits: RecentPublishedSit[], code: string | nu
 const SHOWN = 2;
 
 /** Lot DEP1 : bloc absent sans garde ouverte dans la zone. */
-export default function DepartmentOpenSits({ sits, deptIn, onlyHere }: { sits: RecentPublishedSit[]; deptIn: string; onlyHere: boolean }) {
+export default function DepartmentOpenSits({ sits, deptIn, code }: { sits: RecentPublishedSit[]; deptIn: string; code: string | null }) {
   if (sits.length === 0) return null;
+  const shown = sits.slice(0, SHOWN);
+  const here = shown.filter((s) => s.departement_code === code).length;
   return (
     <section className="max-w-5xl mx-auto px-4 py-10 md:py-12 border-t border-border" data-testid="department-sits">
       <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-6">
-        Des maisons à garder {deptIn}{onlyHere ? "" : " et à côté"}
+        Des maisons à garder {here === 0 ? "tout près" : `${deptIn}${here === shown.length ? "" : " et à côté"}`}
       </h2>
       <ul className="grid gap-8 sm:grid-cols-2">
-        {sits.slice(0, SHOWN).map((s) => (
+        {shown.map((s) => (
           <li key={s.id}>
             <Link to={`/annonces/${s.slug || s.id}`} className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
               {s.cover_photo_url ? (
