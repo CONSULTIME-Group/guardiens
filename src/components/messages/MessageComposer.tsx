@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Send, Image as ImageIcon, Video } from "lucide-react";
 import { shouldWarnPricing } from "@/lib/pricingDetection";
@@ -15,6 +15,8 @@ interface MessageComposerProps {
   sendingVideoInvite?: boolean;
   /** Lot VID1 : à l'ordinateur, « Proposer un appel » en toutes lettres. */
   videoLabel?: boolean;
+  /** Lot MSG6 : ligne « suite à donner », au-dessus du champ. */
+  top?: ReactNode;
 }
 
 /**
@@ -22,7 +24,7 @@ interface MessageComposerProps {
  * et Shift+Enter pour nouvelle ligne.
  * Safe-area iOS : pb-[env(safe-area-inset-bottom)] pour le notch.
  */
-const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoCall, sending, sendingVideoInvite, videoLabel }: MessageComposerProps) => {
+const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoCall, sending, sendingVideoInvite, videoLabel, top }: MessageComposerProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -79,7 +81,7 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
       ref={barRef}
       className={[
         // Sticky bottom + safe-area iOS
-        "sticky bottom-0 z-10",
+        "sticky bottom-0 z-20",
         "border-t border-border bg-card/95 backdrop-blur-sm",
         "px-3 pt-2.5 pb-2.5",
         // Safe area iOS (notch / home indicator)
@@ -87,6 +89,7 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
         "shadow-[0_-1px_0_0_hsl(var(--border)),0_-8px_16px_-8px_hsl(var(--foreground)/0.06)]",
       ].join(" ")}
     >
+      {top}
       {pricingWarning && <PricingAuthorWarning className="mb-2" />}
       <div className="flex items-end gap-2">
 

@@ -529,8 +529,10 @@ export const ALMA_REPLAY_CASES: AlmaReplayCase[] = [
     "question": "Je veux supprimer la photo de ma maison",
     "history": [],
     "expect": {
-      "mentions": [
-        "Galerie"
+      "mentionsAny": [
+        [
+          "galerie"
+        ]
       ],
       "actionPath": "/owner-profile?section=gallery",
       "forbidden": [
@@ -554,8 +556,10 @@ export const ALMA_REPLAY_CASES: AlmaReplayCase[] = [
       "Je veux supprimer la photo de ma maison"
     ],
     "expect": {
-      "mentions": [
-        "Galerie"
+      "mentionsAny": [
+        [
+          "galerie"
+        ]
       ],
       "actionPath": "/owner-profile?section=gallery",
       "forbidden": [

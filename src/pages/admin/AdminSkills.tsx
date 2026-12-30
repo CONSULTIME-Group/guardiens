@@ -450,7 +450,7 @@ const AdminSkills = () => {
                         case "duplicate":
                           return { label: "Doublon", cls: "bg-warning/15 text-warning-foreground" };
                         case "to_review":
-                          return { label: "À examiner", cls: "bg-info/10 text-info-foreground" };
+                          return { label: "À examiner", cls: "bg-info/10 text-foreground" };
                         default:
                           return null;
                       }

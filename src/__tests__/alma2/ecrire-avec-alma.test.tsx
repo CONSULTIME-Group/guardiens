@@ -30,11 +30,11 @@ beforeEach(() => {
 });
 
 describe("mesure commune", () => {
-  it("trois événements, cinq moments", () => {
+  it("trois événements, huit moments", () => {
     expect(cowriteEventName("shown")).toBe("alma_cowrite_shown");
     expect(cowriteEventName("used")).toBe("alma_cowrite_used");
     expect(cowriteEventName("sent")).toBe("alma_cowrite_sent");
-    expect([...COWRITE_MOMENTS]).toEqual(["annonce", "candidature", "besoin", "reponse_candidature", "premier_message"]);
+    expect([...COWRITE_MOMENTS]).toEqual(["annonce", "candidature", "besoin", "reponse_candidature", "premier_message", "reponse_guidee", "suite_echange", "relance_candidature"]);
     const analytics = read("src/lib/analytics.ts");
     for (const e of ["alma_cowrite_shown", "alma_cowrite_used", "alma_cowrite_sent"]) expect(analytics).toContain(`"${e}"`);
   });
@@ -90,7 +90,9 @@ describe("réponse du propriétaire à une candidature", () => {
     const page = read("src/pages/Messages.tsx");
     expect(page).toContain("setMessagesLoadedFor(convId)");
     expect(page).toContain("messagesLoadedFor === activeConv.id && messages.length === 0");
-    expect(page).toContain('mode="reply_application"');
+    // Lot MSG6 : la carte de réponse est remplacée par la ligne « suite à donner ».
+    expect(page).not.toContain("reply_application");
+    expect(page).toContain('trackCowrite("sent", STEP_MOMENT[suite]');
     expect(page).toContain('trackCowrite("sent", almaDraft.moment');
   });
 });
