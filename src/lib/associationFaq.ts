@@ -24,6 +24,11 @@ export const ASSOCIATIONS_FAQ: AssociationFaqItem[] = [
       "Oui. Les associations rangées sous « De temps en temps » accueillent un coup de main ponctuel : un ramassage de déchets, une collecte, un trajet, un atelier. L'inscription se fait directement auprès d'elles.",
   },
   {
+    question: "Quelles associations trouve-t-on sur Guardiens ?",
+    answer:
+      "Des associations pour les animaux, la nature et la montagne, des chantiers participatifs, des jardins partagés, du réemploi, de la solidarité et de la randonnée. Guardiens les choisit une par une et date la vérification de chaque fiche.",
+  },
+  {
     question: "Comment devenir famille d'accueil pour un chat ou un chien ?",
     answer:
       "Une famille d'accueil héberge un animal chez elle jusqu'à son adoption. Chaque association fixe ses conditions et son secteur : sa fiche les indique et mène à sa page.",
