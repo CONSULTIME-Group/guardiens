@@ -26,7 +26,8 @@ import { useHeroWeights } from "@/hooks/useHeroWeights";
 import { usePublicStamps } from "@/hooks/useKeysRewards";
 import type { Pet } from "@/hooks/useOwnerProfile";
 import { getSitterHeroSources } from "@/lib/heroBank";
-import { UNSAID, nowSteps, outingOf, tastesInPictures, wordView, type NowKind, type WordKey, type WordPatch } from "@/lib/maPage";
+import { ALERT_SETTINGS_PATH, useMutualAidRadiusKm } from "@/components/entraide/MutualAidRadiusLine";
+import { UNSAID, helpsInPhrase, nowSteps, outingOf, tastesInPictures, wordView, type NowKind, type WordKey, type WordPatch } from "@/lib/maPage";
 import { membersSharing } from "@/lib/welcomeData";
 import { firstOutingTaste, nextOutingSunday, tasteLabel, tasteOutingUrl } from "@/lib/tastes";
 import { petAgeLabel, petSpeciesLabel } from "@/lib/petLabels";
@@ -66,11 +67,14 @@ export default function MaPage({ preview = false }: { preview?: boolean }) {
   return <Page p={p} extras={p.extras} userId={p.user.id!} preview={preview} onTastes={() => setView("gouts")} />;
 }
 
+/** Au-delà, un lien : certains foyers ont trente photos. */
+const SHOWN_PHOTOS = 8;
 type MaPageData = ReturnType<typeof useMaPage>;
 
 function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras: NonNullable<MaPageData["extras"]>; userId: string; preview: boolean; onTastes: () => void }) {
   const me = p.answers.sitter;
-  const firstName = capitalizeFirstName(me.first_name || "Vous");
+  const firstName = capitalizeFirstName(me.first_name.trim());
+  const longName = firstName.split(/[\s-]/).some((w) => w.length > 9);
   const verified = !!p.user?.identityVerified;
   const photoUrl = me.avatar_url || null;
 
@@ -134,9 +138,13 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
 
   const pet = p.pets.find((a) => a.id === petId) ?? null;
   const helps = me.helps_with.trim();
+  // La distance des coups de main est à part : elle ne dit rien des gardes.
+  const helpKm = useMutualAidRadiusKm(me.available_for_help);
   const publicUrl = `/gardiens/${userId}${preview ? "?apercu=fiche" : ""}`;
   const pictures = tastesInPictures(p.tastes);
   const newcomer = !me.bio.trim();
+  const longBio = me.bio.trim().length > 700;
+  const [readAll, setReadAll] = useState(false);
   const dispo = control.view("dispo");
 
   const nowNode = now && (
@@ -175,8 +183,9 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
             </button>
           </div>
           <div className="min-w-0 flex-1 pt-1 lg:pt-5">
-            <h1 className="break-words font-heading text-[36px] font-semibold leading-[1.08] lg:text-[46px]">{firstName}</h1>
-            <p className="mt-1.5"><Word id="mot-ville" text={me.city || UNSAID} said={!!me.city} open={writing === "ville"} onToggle={() => write(writing === "ville" ? null : "ville")} /></p>
+            <h1 className={cn("break-words font-heading font-semibold leading-[1.08]", longName ? "text-[25px] lg:text-[34px]" : "text-[36px] lg:text-[46px]")}>{firstName || "Votre page"}</h1>
+            {!firstName && <p><Link to={p.guards ? "/profile?section=identite" : "/owner-profile?section=identity"} className={LINK}>Dire mon prénom</Link></p>}
+            <p className="mt-1.5"><Word id="mot-ville" text={me.city || "Dire ma ville"} said open={writing === "ville"} onToggle={() => write(writing === "ville" ? null : "ville")} /></p>
             <ul className="mt-2 grid gap-1 text-[16px] lg:text-[17px]" aria-label="Ce que l'on voit d'abord">
               {verified && <li className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />Identité vérifiée</li>}
               {note > 0 && <li className="flex items-center gap-2"><span aria-hidden="true" className="w-5 text-center text-founder">★</span>{formatRatingFr(note)} sur 5, {rated.length} avis</li>}
@@ -208,7 +217,10 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
             ? <BioWriter bio={me.bio} saving={p.saving} onSave={async (bio) => { const ok = await p.saveAbout({ bio }); if (ok) setKept("bio"); return ok; }} onClose={() => setWriting(null)} />
             : newcomer
               ? <FirstWords firstName={firstName} saving={p.saving} onSave={async (bio) => { const ok = await p.saveAbout({ bio }); if (ok) setKept("bio"); return ok; }} onWrite={() => write("bio")} />
-              : <p className="whitespace-pre-line break-words font-heading text-[20px] font-medium leading-[1.62] lg:text-[23px]">{me.bio.trim()}</p>}
+              : <>
+                <p className={cn("whitespace-pre-line break-words font-heading text-[20px] font-medium leading-[1.62] lg:text-[23px]", longBio && !readAll && "line-clamp-[10]")}>{me.bio.trim()}</p>
+                {longBio && <button type="button" className={LINK} aria-expanded={readAll} onClick={() => setReadAll(!readAll)}>{readAll ? "Replier" : "Tout lire"}</button>}
+              </>}
           {kept === "bio" && writing !== "bio" && <Done />}
         </section>
 
@@ -240,11 +252,12 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
               return <Tirage key={a.id} index={i} title={name} line={[a.name ? petSpeciesLabel(a.species) : null, petAgeLabel(a.age)].filter(Boolean).join(", ")} photo={a.photo_url} art={nourrir} open={petId === a.id} onClick={() => { setKept(null); setPetId(petId === a.id ? null : a.id!); }} />;
             })}
             {p.pets.length === 0 && <Tirage index={0} title="Vos animaux" action="Les présenter" art={nourrir} to="/owner-profile?section=animals" />}
-            {extras.housePhotos.map((f, i) => <Tirage key={f.id} index={p.pets.length + i} title={f.caption?.trim() || "Chez vous"} alt={f.caption?.trim() || `Chez vous, photo ${i + 1}`} photo={f.photo_url} to="/owner-profile?section=gallery" />)}
+            {extras.housePhotos.slice(0, SHOWN_PHOTOS).map((f, i) => <Tirage key={f.id} index={p.pets.length + i} title={f.caption?.trim() || "Chez vous"} alt={f.caption?.trim() || `Chez vous, photo ${i + 1}`} photo={f.photo_url} to="/owner-profile?section=gallery" />)}
             {extras.housePhotos.length === 0
               ? <Tirage index={1} title="Votre maison" action="Ajouter une photo" art={gardes} to="/owner-profile?section=gallery" />
               : extras.housePhotos.length < 3 && <Tirage index={2} title={extras.housePhotos.some((f) => /chambre/i.test(f.caption ?? "")) ? "Une autre pièce" : "La chambre du gardien"} action="Ajouter une photo" to="/owner-profile?section=gallery" />}
           </Strip>
+          {extras.housePhotos.length > SHOWN_PHOTOS && <Link to="/owner-profile?section=gallery" className={LINK}>Voir mes {extras.housePhotos.length} photos</Link>}
           {pet && <PetWriter pet={pet} p={p} onClose={(ok) => { setPetId(null); if (ok) setKept("animal"); }} />}
           {!pet && kept === "animal" && <Done />}
           <Phrase className="mt-5 max-w-[760px]" c={control} parts={["Quand je pars, j'aimerais une présence ", { word: "attente" }, ", et des nouvelles ", { word: "nouvelles" }, ". Avant la garde, je préfère ", { word: "avant" }, "."]} />
@@ -255,8 +268,9 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
         {p.guards && (
           <section aria-label="Quand vous gardez" className="mt-11 lg:mt-14">
             <div className="mb-3"><H2>Quand vous gardez</H2></div>
-            <Phrase c={control} parts={["Je garde ", { word: "animaux" }, ", jusqu'à ", { word: "rayon" }, ". Je pars volontiers pour ", { word: "duree" }, " ou plus. Sur place, je suis là ", { word: "presence" }, ". Je viens ", { word: "transport" }, "."]} />
-            {extras.sittingPhotos.length > 0 && <div className="mt-5"><Strip label="Vos photos de gardes">{extras.sittingPhotos.map((f, i) => <Tirage key={f.id} index={i} title={f.caption?.trim() || "En garde"} photo={f.photo_url} to="/profile?section=galerie" />)}</Strip></div>}
+            <Phrase c={control} parts={["Je garde ", { word: "animaux" }, ". Je pars volontiers ", { word: "lieux" }, ", pour ", { word: "duree" }, " ou plus. Sur place, je suis là ", { word: "presence" }, ". Je viens ", { word: "transport" }, "."]} />
+            {extras.sittingPhotos.length > 0 && <div className="mt-5"><Strip label="Vos photos de gardes">{extras.sittingPhotos.slice(0, SHOWN_PHOTOS).map((f, i) => <Tirage key={f.id} index={i} title={f.caption?.trim() || "En garde"} photo={f.photo_url} to="/profile?section=galerie" />)}</Strip></div>}
+            {extras.sittingPhotos.length > SHOWN_PHOTOS && <Link to="/profile?section=galerie" className={LINK}>Voir mes {extras.sittingPhotos.length} photos</Link>}
             {extras.sittingPhotos.length === 0 && <Link to="/profile?section=galerie" className={LINK}>Ajouter une photo de vous avec un animal</Link>}
           </section>
         )}
@@ -264,8 +278,9 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
           <div className="mb-3"><H2>Vos coups de main</H2></div>
           {writing === "aide"
             ? <HelpWriter value={helps} saving={p.saving} onSave={async (t) => { const ok = await p.saveAbout({ helps_with: t }); if (ok) setKept("aide"); return ok; }} onClose={() => setWriting(null)} />
-            : <p className="font-heading text-[20px] font-medium leading-[1.8] lg:text-[21px]">Ce que je propose volontiers : <Word text={helps.replace(/\.$/, "").replace(/^\p{Lu}(?!\p{Lu})/u, (c) => c.toLowerCase()) || UNSAID} said={!!helps} open={false} onToggle={() => write("aide")} after="." /></p>}
+            : <p className="font-heading text-[20px] font-medium leading-[1.8] lg:text-[21px]">Ce que je propose volontiers : <Word text={helpsInPhrase(helps) || UNSAID} said={!!helpsInPhrase(helps)} open={false} onToggle={() => write("aide")} after="." /></p>}
           {kept === "aide" && writing !== "aide" && <Done />}
+          {helpKm !== null && <p className="mt-2">Les demandes vous arrivent jusqu'à {helpKm} km autour de chez vous. <Link to={ALERT_SETTINGS_PATH} className={LINK}>Changer la distance</Link></p>}
           <Link to="/profile?section=savoir-faire" className={LINK}>Mes savoir-faire, et qui peut me les demander</Link>
         </section>
       </div>

@@ -7,14 +7,13 @@
  */
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
-import { isRadiusDeclared } from "@/lib/searchRadius";
 import { travelZoneLabels } from "@/lib/travelZones";
 import { tripsAnswerOf, tripsColumns, type TripsAnswer } from "@/lib/trips";
 import { declaredMobility, distinctTastes, sentenceList } from "@/lib/fiche/regles";
 import { DREAM_PLACES } from "@/lib/welcome";
 import { TASTE_FAMILIES, TASTE_OUTINGS, TASTE_PARENT, type TasteFamilyKey } from "@/lib/tastes";
 
-export type WordKey = "dispo" | "animaux" | "rayon" | "duree" | "presence" | "transport" | "attente" | "nouvelles" | "avant" | "reve";
+export type WordKey = "dispo" | "animaux" | "lieux" | "duree" | "presence" | "transport" | "attente" | "nouvelles" | "avant" | "reve";
 export type Side = "sitter" | "owner" | "welcome";
 type Answers = { sitter: SitterProfileData; owner: OwnerProfileData; dream: string | null };
 export type WordPatch =
@@ -48,27 +47,43 @@ const MEETING: readonly Choice[] = [
   { id: "Non nécessaire", label: "s'écrire ou s'appeler" },
 ];
 
+/** La réponse tient en un mot quand une seule zone dit tout : « local » s'efface devant plus large. */
+const widestZone = (zones: readonly string[] | null | undefined): string | null => {
+  const z = zones ?? [];
+  if (z.includes("world")) return "world";
+  const far = z.filter((v) => v !== "local");
+  if (far.length === 0) return z.includes("local") ? "local" : null;
+  return far.length === 1 && (far[0] === "country:FR" || far[0] === "continent:EU") ? far[0] : null;
+};
+
 export const WORDS: Readonly<Record<WordKey, WordRule>> = {
   dispo: {
     intro: "En ce moment, vous êtes",
     choices: [{ id: "oui", label: "Disponible pour garder" }, { id: "non", label: "Pas disponible en ce moment" }],
     read: (a) => [a.sitter.is_available ? "oui" : "non"],
     write: ([v]) => ({ side: "sitter", patch: { is_available: v === "oui" } }),
+    // La base écrit « non » à l'inscription (1 527 gardiens sur 1 825 au 30/12/2026) : la page invite, elle n'affirme pas.
+    text: (a) => (a.sitter.is_available ? "Disponible pour garder" : "Dire que je suis disponible"),
   },
   animaux: {
     intro: "Vous gardez", multiple: true, choices: ANIMALS,
     read: (a) => a.sitter.animal_types,
     write: (ids) => ({ side: "sitter", patch: { animal_types: ids } }),
   },
-  rayon: {
-    intro: "Vous allez jusqu'à", help: "Pour les gardes. Vos sorties et coups de main ont leur propre distance.",
-    choices: [10, 20, 50, 100].map((km) => ({ id: String(km), label: `${km} km de chez moi` })),
-    read: (a) => (isRadiusDeclared(a.sitter.geographic_radius) ? [String(a.sitter.geographic_radius)] : []),
-    write: ([v]) => ({ side: "sitter", patch: { geographic_radius: v ? Number(v) : null } }),
+  // Jérémie, 30/12/2026 : on part souvent bien plus loin que 50 km pour une garde. La page demande où, jamais combien de kilomètres.
+  lieux: {
+    intro: "Vous iriez garder", help: "Pour choisir des régions ou des pays précis : « Où et quand je peux garder », en bas de la page.",
+    choices: [{ id: "local", label: "près de chez moi" }, { id: "country:FR", label: "partout en France" }, { id: "continent:EU", label: "partout en Europe" }, { id: "world", label: "partout dans le monde" }],
+    read: (a) => { const w = widestZone(a.sitter.travel_zones); return w ? [w] : []; },
+    write: ([v]) => ({ side: "sitter", patch: { travel_zones: v ? [v] : null } }),
     text: (a) => {
-      const km = isRadiusDeclared(a.sitter.geographic_radius) ? `${a.sitter.geographic_radius} km de chez moi` : "";
-      const far = travelZoneLabels((a.sitter.travel_zones ?? []).filter((z) => z !== "local")).map((l) => l.replace(/^Région /, ""));
-      return km && far.length ? `${km}, et plus loin (${far.join(", ")})` : km || (far.length ? `plus loin (${far.join(", ")})` : "");
+      const zones = a.sitter.travel_zones ?? [];
+      const wide = widestZone(zones);
+      if (wide) return WORDS.lieux.choices.find((c) => c.id === wide)!.label;
+      const far = travelZoneLabels(zones.filter((z) => z !== "local")).map((l) => l.replace(/^Région /, ""));
+      if (!far.length) return "";
+      const names = far.length > 3 ? `${far.slice(0, 3).join(", ")} et ailleurs` : sentenceList(far);
+      return zones.includes("local") ? `près de chez moi et plus loin (${names})` : `là où j'ai envie d'aller (${names})`;
     },
   },
   duree: {
@@ -131,10 +146,7 @@ export function wordView(key: WordKey, a: Answers): WordView {
   const selected = w.read(a);
   const all = selected.includes("Tous") ? ["tous les animaux"] : w.choices.filter((c) => selected.includes(c.id)).map((c) => c.label);
   const text = w.text ? w.text(a) : sentenceList(all);
-  // Une valeur déjà enregistrée hors de la liste reste proposée, elle ne disparaît pas.
-  const extra = key === "rayon" && selected[0] && !w.choices.some((c) => c.id === selected[0]) ? [{ id: selected[0], label: `${selected[0]} km de chez moi` }] : [];
-  const choices = [...w.choices, ...extra].sort((x, y) => (key === "rayon" ? Number(x.id) - Number(y.id) : 0));
-  return { key, text: text || UNSAID, said: !!text, selected, choices, intro: w.intro, help: w.help, multiple: !!w.multiple };
+  return { key, text: text || UNSAID, said: !!text, selected, choices: w.choices, intro: w.intro, help: w.help, multiple: !!w.multiple };
 }
 
 /** « Tous » vaut toutes les espèces : il se choisit seul. */
@@ -188,8 +200,13 @@ export const STARTERS = {
   suis: ["facile à vivre", "à l'écoute", "de bonne humeur", "quelqu'un de confiance"],
 } as const;
 export type Starter = keyof typeof STARTERS;
+/** Un compte sur cinq n'a pas encore dit son prénom : la phrase commence alors par ce qu'il aime. */
+export const starterOpening = (firstName: string) => (firstName.trim() ? `Je m'appelle ${firstName.trim()}, et j'aime ` : "J'aime ");
 export const starterBio = (firstName: string, s: Partial<Record<Starter, string>>): string =>
-  s.aime && s.suis ? `Je m'appelle ${firstName}, et j'aime ${s.aime}. On me dit souvent que je suis ${s.suis}.` : "";
+  s.aime && s.suis ? `${starterOpening(firstName)}${s.aime}. On me dit souvent que je suis ${s.suis}.` : "";
+
+/** Le coup de main, écrit librement, se pose au milieu d'une phrase : ni majuscule ni ponctuation en trop. */
+export const helpsInPhrase = (text: string) => text.trim().replace(/[\s.,;:!…]+$/u, "").replace(/^\p{Lu}(?!\p{Lu})/u, (c) => c.toLowerCase());
 
 /* ── Le bloc « Maintenant » ───────────────────────────────────────── */
 

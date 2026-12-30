@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import GenerateBioButton from "@/components/ai/GenerateBioButton";
-import { STARTERS, UNSAID, starterBio, type Starter } from "@/lib/maPage";
+import { STARTERS, UNSAID, starterBio, starterOpening, type Starter } from "@/lib/maPage";
 import { LINK, Pick, Word } from "./Phrase";
 
 /** Un texte que l'on écrit sur place. Rien ne se perd si l'enregistrement échoue : le champ reste ouvert. */
@@ -37,7 +37,7 @@ export function FirstWords({ firstName, saving, onSave, onWrite }: { firstName: 
   const bio = starterBio(firstName, said);
   return (
     <div>
-      <p className="font-heading text-[20px] font-medium leading-[1.8] lg:text-[22px]">Je m'appelle {firstName}, et j'aime {word("aime", ".")} On me dit souvent que je suis {word("suis", ".")}</p>
+      <p className="font-heading text-[20px] font-medium leading-[1.8] lg:text-[22px]">{starterOpening(firstName)}{word("aime", ".")} On me dit souvent que je suis {word("suis", ".")}</p>
       {open && (
         <div role="group" aria-label={INTRO[open]} className="mt-3 border-t border-border pt-4">
           <p className="mb-1 text-muted-foreground">{INTRO[open]}</p>

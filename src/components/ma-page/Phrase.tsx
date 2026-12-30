@@ -21,11 +21,13 @@ export function Pick({ on, disabled, onClick, className, children }: { on: boole
 export function Word({ id, text, said, open, onToggle, after = "" }: { id?: string; text: string; said: boolean; open: boolean; onToggle: () => void; after?: string }) {
   const onKey = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(); } };
   const cut = said ? text.lastIndexOf(" ") + 1 : 0;
+  // Un nom de commune à rallonge doit pouvoir passer à la ligne.
+  const whole = text.length - cut <= 18;
   return (
     <span role="button" tabIndex={0} id={id} aria-expanded={open} onClick={onToggle} onKeyDown={onKey}
       className={cn("cursor-pointer rounded-[3px] py-1 underline decoration-[1.5px] underline-offset-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         said ? "text-primary" : "text-secondary decoration-dashed", open && "bg-primary/10")}>
-      {text.slice(0, cut)}<span className="whitespace-nowrap">{text.slice(cut)}{after && <span className="inline-block text-foreground no-underline">{after}</span>}</span>
+      {text.slice(0, cut)}<span className={whole ? "whitespace-nowrap" : "break-words"}>{text.slice(cut)}{after && <span className="inline-block text-foreground no-underline">{after}</span>}</span>
     </span>
   );
 }

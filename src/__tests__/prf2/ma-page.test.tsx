@@ -15,7 +15,7 @@ import Profile from "@/pages/Profile";
 import Phrase, { type PhraseControl } from "@/components/ma-page/Phrase";
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
-import { UNSAID, WORDS, nowSteps, previousOf, starterBio, tasteWrites, tastesInPictures, toggleAnimal, wordView, type WordKey } from "@/lib/maPage";
+import { UNSAID, WORDS, helpsInPhrase, nowSteps, previousOf, starterBio, tasteWrites, tastesInPictures, toggleAnimal, wordView, type WordKey } from "@/lib/maPage";
 
 const sitter = (o: Partial<SitterProfileData> = {}) => ({ animal_types: [], geographic_radius: null, travel_zones: null, min_stay_duration: "flexible", work_during_sit: "", has_license: null, has_vehicle: null, is_available: false, ...o }) as SitterProfileData;
 const owner = (o: Partial<OwnerProfileData> = {}) => ({ presence_expected: "", news_frequency: "", meeting_preference: [], ...o }) as OwnerProfileData;
@@ -48,21 +48,20 @@ describe("PRF2 · éteinte pour les membres", () => {
 
 describe("PRF2 · les mots", () => {
   it("ce que la base écrit seule se lit « à vous de dire »", () => {
-    const a = answers({ geographic_radius: 30 });
-    for (const k of ["rayon", "duree", "animaux", "presence", "transport", "attente", "nouvelles", "avant", "reve"] as WordKey[]) {
+    const a = answers({ geographic_radius: 100 });
+    for (const k of ["lieux", "duree", "animaux", "presence", "transport", "attente", "nouvelles", "avant", "reve"] as WordKey[]) {
       expect(wordView(k, a)).toMatchObject({ said: false, text: UNSAID, selected: [] });
     }
   });
   it("lit les réponses enregistrées en phrases", () => {
-    const a = answers({ animal_types: ["Chiens", "Chats"], geographic_radius: 40, travel_zones: ["local", "region:FR-BRE"], has_vehicle: true }, {}, "region:FR-COR");
+    const a = answers({ animal_types: ["Chiens", "Chats"], travel_zones: ["local", "region:FR-BRE"], has_vehicle: true }, {}, "region:FR-COR");
     expect(wordView("animaux", a).text).toBe("des chiens et des chats");
-    expect(wordView("rayon", a).text).toBe("40 km de chez moi, et plus loin (Bretagne)");
-    expect(wordView("rayon", a).choices.map((c) => c.id)).toEqual(["10", "20", "40", "50", "100"]);
+    expect(wordView("lieux", a).text).toBe("près de chez moi et plus loin (Bretagne)");
     expect(wordView("transport", a).text).toBe("en voiture");
     expect(wordView("reve", a).text).toBe("en Corse");
   });
   it("chaque mot n'écrit que dans la fiche dont il parle", () => {
-    for (const k of ["dispo", "animaux", "rayon", "duree", "presence", "transport"] as WordKey[]) expect(WORDS[k].write([]).side).toBe("sitter");
+    for (const k of ["dispo", "animaux", "lieux", "duree", "presence", "transport"] as WordKey[]) expect(WORDS[k].write([]).side).toBe("sitter");
     for (const k of ["attente", "nouvelles", "avant"] as WordKey[]) expect(WORDS[k].write([]).side).toBe("owner");
   });
   it("aucun choix n'est le marqueur de silence, et chaque choix se relit", () => {
@@ -79,6 +78,22 @@ describe("PRF2 · les mots", () => {
     expect(v.text).toBe("faire connaissance de vive voix");
     expect(v.choices.map((c) => c.id)).not.toContain("Obligatoire pour moi");
     expect(v.help).toContain("facultatif");
+  });
+  it("tient avec les réponses réelles des membres (relevé du 30/12/2026)", () => {
+    expect(wordView("dispo", answers()).text).toBe("Dire que je suis disponible");
+    expect(wordView("dispo", answers({ is_available: true })).text).toBe("Disponible pour garder");
+    const zones = ["region:FR-ARA", "region:FR-BRE", "region:FR-COR", "country:ES"];
+    expect(wordView("lieux", answers({ travel_zones: zones })).text).toMatch(/ et ailleurs\)$/);
+    expect(wordView("attente", answers({}, { presence_expected: "absent" })).said).toBe(false);
+    expect(helpsInPhrase("Le jardin, avec plaisir !")).toBe("le jardin, avec plaisir");
+    expect(helpsInPhrase("SOS ordinateur.")).toBe("SOS ordinateur");
+    expect(starterBio("", { aime: "les jardins", suis: "à l'écoute" })).toMatch(/^J'aime les jardins\./);
+  });
+  it("une garde ne se dit jamais en kilomètres, et la distance enregistrée ne bouge pas", () => {
+    expect(JSON.stringify(Object.values(WORDS).map((w) => w.choices))).not.toMatch(/\bkm\b/);
+    expect(WORDS.lieux.write(["world"]).patch).toEqual({ travel_zones: ["world"] });
+    expect(wordView("lieux", answers({ travel_zones: ["country:FR", "local"] }))).toMatchObject({ text: "partout en France", selected: ["country:FR"] });
+    expect(wordView("lieux", answers({ travel_zones: ["local"] })).text).toBe("près de chez moi");
   });
   it("« Annuler » rend les valeurs d'avant", () => {
     const a = answers({ has_license: true, has_vehicle: false });
@@ -124,17 +139,17 @@ describe("PRF2 · toucher un mot", () => {
   const onPick = vi.fn();
   const Try = ({ word }: { word: WordKey }) => {
     const [open, setOpen] = useState<WordKey | null>(null);
-    const c: PhraseControl = { view: (k) => wordView(k, answers({ geographic_radius: 50 })), open, setOpen, done: null, saving: false, onPick, onUndo: vi.fn() };
-    return <Phrase c={c} parts={["Je vais jusqu'à ", { word }, "."]} />;
+    const c: PhraseControl = { view: (k) => wordView(k, answers({ travel_zones: ["country:FR"] })), open, setOpen, done: null, saving: false, onPick, onUndo: vi.fn() };
+    return <Phrase c={c} parts={["Je garde ", { word }, "."]} />;
   };
   beforeEach(() => onPick.mockClear());
   it("s'ouvre au clavier et enregistre au toucher", () => {
-    render(<Try word="rayon" />);
-    const word = screen.getByRole("button", { name: /50 km de chez moi/ });
+    render(<Try word="lieux" />);
+    const word = screen.getByRole("button", { name: /partout en France/ });
     fireEvent.keyDown(word, { key: "Enter" });
     expect(word.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "20 km de chez moi" }));
-    expect(onPick).toHaveBeenCalledWith("rayon", ["20"]);
+    fireEvent.click(screen.getByRole("button", { name: "partout en Europe" }));
+    expect(onPick).toHaveBeenCalledWith("lieux", ["continent:EU"]);
   });
   it("plusieurs réponses s'enregistrent ensemble", () => {
     render(<Try word="animaux" />);
