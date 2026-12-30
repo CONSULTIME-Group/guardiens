@@ -145,6 +145,19 @@ export function aroundCity(city: string): string {
 }
 
 /**
+ * Lot FP1b (30/12/2026) : distance qu'une fiche publique peut attribuer au gardien.
+ *
+ * 30 puis, depuis le 20/08/2026, 100 sont les valeurs que la base écrit seule à
+ * la création du profil : rien ne dit que le gardien les a choisies. Elles
+ * servent à proposer des gardes, jamais à parler à sa place.
+ */
+export const COLUMN_DEFAULT_RADII_KM: readonly number[] = [30, 100];
+
+export function publicRadiusKm(raw: number | null | undefined): number | null {
+  return typeof raw === "number" && Number.isFinite(raw) && raw > 0 && !COLUMN_DEFAULT_RADII_KM.includes(raw) ? raw : null;
+}
+
+/**
  * Zone de garde : le rayon déclaré précise « près de chez soi », les autres
  * zones disent jusqu'où le gardien accepte d'aller. Une seule ligne, pour
  * qu'un rayon de 40 km ne contredise plus une région entière affichée à côté.
