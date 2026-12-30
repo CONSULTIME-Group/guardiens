@@ -92,9 +92,8 @@ describe("avatar image optimization", () => {
     expect(compress).toMatch(/export async function compressAvatarFile/);
     expect(compress).toMatch(/AVATAR_MAX_DIMENSION = 1024/);
     for (const file of [
-      // Lot PHOTO7 : profil gardien, profil propriétaire, barre et candidature passent par ce fichier.
+      // Lots PHOTO7 et PHOTO8 : toutes les surfaces passent par ce fichier (verrou : photo8).
       "src/lib/memberPhotoUpload.ts",
-      "src/components/onboarding/OnboardingModal.tsx",
     ]) {
       const source = fs.readFileSync(file, "utf8");
       expect(source, file).toMatch(/compressAvatarFile\(/);
