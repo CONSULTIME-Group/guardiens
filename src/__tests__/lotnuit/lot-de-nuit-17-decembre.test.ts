@@ -27,11 +27,10 @@ describe("Lot de nuit du 17/12/2026", () => {
     expect(src).toContain("{!compact && !ctaFirst && (desktop");
   });
 
-  it("/recompenses : la section « Cette semaine » tient sa place pendant la lecture des gestes", () => {
+  it("/recompenses : le bloc de tête tient sa place pendant la lecture (lot CLE16)", () => {
     const src = read("src/components/keys/Rewards.tsx");
-    expect(src).toContain("const { quests, loading } = useMyQuests();");
-    expect(src).toContain('data-testid="rewards-week-loading"');
-    expect(src).toContain("min-h-[300px]");
+    expect(src).toContain('data-testid="rewards-top-loading"');
+    expect(src).toContain("min-h-[560px]");
   });
 
   it("les deux fonctions lues par la fiche publique du gardien restent ouvertes aux visiteurs", () => {

@@ -7,7 +7,7 @@ import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
 import { roundDistanceKm } from '../place-label.ts'
-import { farSubject, isFarForRecipient } from '../far-listing.ts'
+import { farSubject, isFarForRecipient, isNearForRecipient } from '../far-listing.ts'
 
 const SITE_URL = 'https://guardiens.fr'
 
@@ -57,6 +57,17 @@ interface Props {
 export const isFarAlert = (data: { farAway?: boolean; distanceKm?: number | null }) =>
   typeof data.farAway === 'boolean' ? data.farAway : isFarForRecipient(data.distanceKm ?? null, false)
 
+/**
+ * Lot N0 : « près de chez vous » seulement jusqu'à 50 km. Entre 50 et 200 km,
+ * la distance est écrite ; lieu du gardien inconnu, aucune promesse.
+ */
+export const alertHeading = (data: { farAway?: boolean; distanceKm?: number | null }) => {
+  if (isFarAlert(data)) return 'Une garde pour partir loin'
+  if (isNearForRecipient(data.distanceKm)) return 'Une annonce près de chez vous'
+  const km = roundDistanceKm(data.distanceKm)
+  return km ? `Une annonce à ${km} km de chez vous` : 'Une nouvelle annonce'
+}
+
 const buildProfileUrl = (href?: string) => {
   const path = href && href.startsWith('/') ? href : '/profile'
   return `${SITE_URL}${path}`
@@ -89,12 +100,12 @@ const NearbySitAlertEmail = ({
       <Preview>
         {far
           ? (city ? `Une garde à ${city}` : 'Une nouvelle garde à découvrir')
-          : `Une nouvelle annonce près de chez vous${city ? ` à ${city}` : ''}`}
+          : `${alertHeading({ farAway, distanceKm })}${city ? ` : ${city}` : ''}`}
       </Preview>
       <Body style={main}>
         <Container style={container}>
           <BrandHeader />
-          <Heading style={h1}>{far ? 'Une garde pour partir loin' : 'Une annonce près de chez vous'}</Heading>
+          <Heading style={h1}>{alertHeading({ farAway, distanceKm })}</Heading>
 
           <Text style={text}>
             Bonjour{sitterFirstName ? ` ${sitterFirstName}` : ''},
@@ -107,7 +118,7 @@ const NearbySitAlertEmail = ({
             </Text>
           ) : (
             <Text style={text}>
-              Une nouvelle garde vient d'être publiée dans votre secteur
+              Une nouvelle garde vient d'être publiée
               {city ? <> à <strong>{city}</strong></> : null}
               {typeof distanceKm === 'number' ? <> (à environ {roundDistanceKm(distanceKm)} km de chez vous)</> : null}.
             </Text>
@@ -145,8 +156,8 @@ const NearbySitAlertEmail = ({
             </Text>
           ) : (
             <Text style={text}>
-              Le secteur compte encore peu de gardiens disponibles : votre profil
-              peut vraiment faire la différence pour cette famille.
+              Les dates vous conviennent ? Quelques mots sur vous suffisent pour
+              vous présenter{ownerFirstName ? ` à ${ownerFirstName}` : ''}.
             </Text>
           )}
 
@@ -206,7 +217,7 @@ export const template = {
       ? farSubject(data.ownerFirstName, data.city)
       : data.city
         ? `Nouvelle annonce à ${data.city}`
-        : 'Nouvelle annonce près de chez vous',
+        : alertHeading(data),
   displayName: 'Alerte annonce locale (gardien)',
   previewData: {
     sitterFirstName: 'Faïza',

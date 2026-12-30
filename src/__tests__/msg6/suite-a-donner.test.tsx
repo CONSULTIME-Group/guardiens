@@ -1,10 +1,14 @@
 /** Lot MSG6 : la suite à donner dans une conversation de garde, sans intelligence artificielle. */
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const events: Array<[string, any]> = [];
 vi.mock("@/lib/analytics", () => ({ trackEvent: (t: string, o: any = {}) => { events.push([t, o.metadata]); return Promise.resolve(); } }));
+
+const voice = { status: "idle", error: null as string | null, supported: false, start: vi.fn(), stop: vi.fn(), toggle: vi.fn() };
+let say: (t: string) => void = () => {};
+vi.mock("@/hooks/useAlmaVoiceInput", () => ({ useAlmaVoiceInput: (cb: (t: string) => void) => { say = cb; return voice; } }));
 
 import NextStep from "@/components/messages/NextStep";
 import * as N from "@/lib/messages/nextStep";
@@ -78,7 +82,7 @@ describe("messages assemblés", () => {
   it("aucun tiret long, aucun appel à une IA", () => {
     const all = [...deadlines(NOW).map((d) => composeThinking("A", d)), composeNudge("A"), composeReply("A", 2, "oui", q)].join(" ");
     expect(all).not.toMatch(/[\u2013\u2014]/);
-    for (const f of ["src/lib/messages/nextStep.ts", "src/components/messages/NextStep.tsx", "src/components/messages/NextStepPanel.tsx"]) expect(readFileSync(f, "utf8"), f).not.toMatch(/functions\.invoke|fetch\(|useAlmaVoiceInput/);
+    for (const f of ["src/lib/messages/nextStep.ts", "src/components/messages/NextStep.tsx", "src/components/messages/NextStepPanel.tsx"]) expect(readFileSync(f, "utf8"), f).not.toMatch(/functions\.invoke|fetch\(/);
   });
 });
 
@@ -106,6 +110,19 @@ describe("parcours", () => {
     fireEvent.click(screen.getByRole("button", { name: "Envoyer à Nadia" }));
     await waitFor(() => expect(screen.queryByTestId("next-step")).toBeNull());
     expect(events.some(([t, d]) => t === "alma_cowrite_used" && d.moment === "reponse_guidee")).toBe(true);
+  });
+  it("dicter sa réponse : la voix remplit le champ, se relit, et s'arrête avec le panneau", async () => {
+    voice.supported = true;
+    const { unmount } = render(<NextStep step="reply" {...props} onSend={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Nadia vous a posé une question" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Dicter ma réponse" }));
+    expect(voice.toggle).toHaveBeenCalled();
+    act(() => say("Non"));
+    act(() => say("jamais"));
+    expect((screen.getByLabelText(/Nadia demande/) as HTMLTextAreaElement).value).toBe("Non jamais");
+    unmount();
+    expect(voice.stop).toHaveBeenCalled();
+    voice.supported = false;
   });
   it("proposer un appel ouvre la fenêtre existante", async () => {
     render(<NextStep step="resume" {...props} asked={[]} onSend={vi.fn()} />);

@@ -8,7 +8,10 @@ const routesSrc = fs.readFileSync(path.join(root, "src/data/siteRoutes.ts"), "ut
 const robots = fs.readFileSync(path.join(root, "public/robots.txt"), "utf-8");
 const sitemapPaths = [...fs.readFileSync(path.join(root, "public/sitemap.xml"), "utf-8").matchAll(/<loc>https:\/\/guardiens\.fr([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
 
-const ALLOWED_UAS = ["Googlebot", "Googlebot-Image", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot", "UnBotQuelconque/1.0"];
+const ALLOWED_UAS = ["Googlebot", "Googlebot-Image", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "UnBotQuelconque/1.0"];
+// Lot DATA1 : entraînement des IA et outils SEO, tout le site public sauf les fiches et annonces de membres.
+const NO_MEMBER_PAGES = ["GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "AhrefsBot", "SemrushBot"];
+const isMemberPage = (p: string) => /^\/(?:gardiens|annonces)\/./.test(p);
 const PRIVATE = ["/admin", "/admin/users", "/dashboard", "/messages", "/messages/abc", "/sits", "/sits/123", "/settings", "/auth/confirm", "/review/x", "/house-guide/x", "/profile", "/mon-abonnement"];
 const PUBLIC_NOINDEX = ["/login", "/inscription", "/search", "/recherche", "/recherche-gardiens", "/gardiens/00000000-0000-0000-0000-000000000000"];
 
@@ -32,6 +35,12 @@ describe("robots.txt, interprétation par groupe le plus spécifique", () => {
   it(`les ${sitemapPaths.length} URL du plan du site restent explorables pour tous`, () => {
     expect(sitemapPaths.length).toBeGreaterThan(600);
     for (const ua of ALLOWED_UAS) for (const p of sitemapPaths) expect(isAllowed(robots, ua, p), `${ua} ${p}`).toBe(true);
+  });
+
+  it.each(NO_MEMBER_PAGES)("%s : le site public, sans les fiches ni les annonces de membres", (ua) => {
+    expect(sitemapPaths.some(isMemberPage)).toBe(true);
+    for (const p of sitemapPaths) expect(isAllowed(robots, ua, p), `${ua} ${p}`).toBe(!isMemberPage(p));
+    for (const p of PRIVATE) expect(isAllowed(robots, ua, p), `${ua} ${p}`).toBe(false);
   });
 
   it.each(["facebookexternalhit/1.1", "Twitterbot", "LinkedInBot", "WhatsApp/2.23", "Slackbot-LinkExpanding"])(

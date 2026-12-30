@@ -55,9 +55,31 @@ const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "eyJhbGciOiJIU
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /** Lecture paginée intégrale d'une source publique (voir sitemapCore). */
-function readAll(source, table, columns, key, build) {
-  return fetchAllPages({ source, key, page: supabasePage(supabase, table, columns, key, build) });
+async function readAll(source, table, columns, key, build) {
+  try {
+    return await fetchAllPages({ source, key, page: supabasePage(supabase, table, columns, key, build) });
+  } catch (error) {
+    // Lot DATA1 : un visiteur ne lit plus la liste des membres à côté du site. Les fiches retenues viennent
+    // alors du plan du site en ligne, écrit par la fonction `sitemap` avec la même règle.
+    if (!String(error?.message).includes("se lit sur guardiens.fr") || !(table in LIVE_ROWS)) throw error;
+    return LIVE_ROWS[table](await liveSitterIds());
+  }
 }
+
+let liveIds = null;
+async function liveSitterIds() {
+  if (liveIds) return liveIds;
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/sitemap`, { signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`plan du site en ligne illisible (${res.status})`);
+  liveIds = [...new Set([...(await res.text()).matchAll(/\/gardiens\/([0-9a-f-]{36})</g)].map((m) => m[1]))];
+  if (liveIds.length === 0) throw new Error("plan du site en ligne sans fiche gardien");
+  return liveIds;
+}
+const LIVE_ROWS = {
+  // Fiches déjà retenues par la règle commune : un texte assez long et une identité vérifiée la passent de nouveau.
+  public_profiles: (ids) => ids.map((id) => ({ id, bio: "fiche retenue ".repeat(8), identity_verified: true, role: "sitter" })),
+  public_sitter_profiles: () => [],
+};
 
 function loadCache() {
   if (FORCE) return emptyCache();

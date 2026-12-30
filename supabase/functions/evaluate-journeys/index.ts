@@ -2,6 +2,7 @@
 // Cron worker: enrolls users into nurturing sequences based on declarative
 // `enrollment_rule` (signup window, inactivity, behavioural conditions) and
 // dispatches due steps via send-transactional-email.
+import { alertedOn, holdForAlert, LISTING_ALERT_TEMPLATES, type AlertLogRow } from '../_shared/alert-same-day.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { startCronRun } from '../_shared/cron-run-log.ts'
 import { ageWindow, sequencePriority } from '../_shared/nurturing-rules.ts'
@@ -30,7 +31,6 @@ import {
 import { deferDecision } from '../_shared/journey-defer.ts'
 import { ENVIES_TEMPLATE, loadAnsweredWithoutGuard } from '../_shared/envies.ts'
 import { journeyIsOwner } from '../_shared/journey-audience.ts'
-import { communityTotals } from '../_shared/community-totals.js'
 import { loadPublishedOwnerIdSet, ownerHasPublished } from '../_shared/published-sit.ts'
 import {
   loadOwnerSitterPool,
@@ -348,6 +348,23 @@ async function runEvaluation(
     console.warn('[frequency-cap] draft reminder lookup failed', draftErr)
   }
 
+  // Lot N0 : destinataires d'une alerte ou d'un récapitulatif d'annonces parti
+  // aujourd'hui. Lecture en échec : aucun conseil retenu, comme avant.
+  let alertedToday = new Set<string>()
+  try {
+    const { data: alerts, error: alertsErr } = await supabase
+      .from('email_send_log')
+      .select('recipient_email, created_at')
+      .in('template_name', [...LISTING_ALERT_TEMPLATES])
+      .eq('status', 'sent')
+      .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
+      .limit(10000)
+    if (alertsErr) throw alertsErr
+    alertedToday = alertedOn((alerts ?? []) as AlertLogRow[], Date.now())
+  } catch (alertErr) {
+    console.warn('[alert-same-day] lookup failed', alertErr)
+  }
+
   // Les annonces ouvertes sont peu nombreuses : un seul chargement par
   // passage, partagé entre tous les destinataires.
   let openSitsCache: OpenSitRow[] | null = null
@@ -396,23 +413,6 @@ async function runEvaluation(
   const loadSitterPool = async (): Promise<SitterRow[]> => {
     if (sitterPoolCache === null) sitterPoolCache = await loadOwnerSitterPool(supabase)
     return sitterPoolCache
-  }
-
-  // Lot NUR1 (08/11/2026, décision de Jérémie : « 43 et 248, dynamique ») :
-  // maisons gardées et animaux accompagnés, même cumul que l'accueil et
-  // llms.txt (communityTotals). Un seul chargement par passage ; lecture en
-  // échec = aucun chiffre dans l'email, jamais un chiffre figé.
-  let communityTotalsCache: { houses: number; animals: number } | null | undefined
-  const loadCommunityTotals = async (): Promise<{ houses: number; animals: number } | null> => {
-    if (communityTotalsCache !== undefined) return communityTotalsCache
-    try {
-      const { data, error } = await supabase.rpc('get_public_stats')
-      const row = Array.isArray(data) ? data[0] : data
-      communityTotalsCache = error || !row ? null : communityTotals(row)
-    } catch {
-      communityTotalsCache = null
-    }
-    return communityTotalsCache
   }
 
   for (const j of activeJourneys ?? []) {
@@ -572,6 +572,19 @@ async function runEvaluation(
         continue
       }
 
+      // Lot N0 : une annonce réelle est partie aujourd'hui, le conseil attend
+      // le lendemain (72 h au plus après l'échéance). Sans écriture au journal.
+      if (holdForAlert({
+        template: nextStep.template_name,
+        alertedToday: alertedToday.has(profile.email.toLowerCase()),
+        dueAtMs: dueAt,
+        nowMs: Date.now(),
+      })) {
+        stats.skipped++
+        bumpSeq(j.sequence_key, 'held')
+        continue
+      }
+
       // Relances « candidatez » : on montre les annonces ouvertes les plus
       // proches, sans limite de distance. Le report ne survient que lorsque la
       // France entière est vide, et le parcours sort au delà de 21 jours pour
@@ -709,10 +722,6 @@ async function runEvaluation(
           ownerContext = ownerNearbyTemplateData(ctx)
         } catch (ctxErr) {
           console.warn('[owner-context] nearby lookup failed, sending without enrichment', ctxErr)
-        }
-        if (template === 'owner-no-sit-j21') {
-          const totals = await loadCommunityTotals()
-          if (totals) ownerContext = { ...ownerContext, communityHouses: totals.houses, communityAnimals: totals.animals }
         }
         if (template === 'owner-no-sit-j3') {
           try {

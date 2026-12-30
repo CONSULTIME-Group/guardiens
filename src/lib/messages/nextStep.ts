@@ -5,7 +5,8 @@
  *   reply   le propriétaire n'a encore rien répondu à une candidature ;
  *   resume  les deux se sont écrit, puis plus rien depuis trois jours ;
  *   nudge   le gardien a écrit une seule fois et attend depuis trois jours.
- * Le message est assemblé ici, sans intelligence artificielle : la question d'un
+ * Le message est assemblé ici, sans intelligence artificielle (seule la voix du membre, s'il
+ * choisit de dicter, est transcrite) : la question d'un
  * autre membre ne quitte pas la conversation (accord de Jérémie, 30/12, 18 h 03).
  */
 import { shouldOfferApplicationReply, OPEN_APPLICATION_STATUSES } from "@/lib/alma/applicationReply";

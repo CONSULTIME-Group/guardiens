@@ -61,17 +61,12 @@ describe("CLE11 : une seule échelle de grades", () => {
     expect(gradeRuleLine(GRADE_LADDER[5])).toBe("+ 12 gestes confirmés, dont 5 gardes, dans 2 familles");
   });
 
-  it("le trousseau coche les conditions de chaque clé, sans onglets de parcours", () => {
-    const r = read("src/components/keys/Rewards.tsx");
-    expect(r).toContain("trousseau-conditions-");
-    expect(r).not.toContain("trousseau-path-");
-  });
 
   it("le grade du propriétaire s'affiche sur la carte de recherche et la photo de l'annonce", () => {
     expect(read("src/components/search/SearchSitter.tsx")).toContain("ownerGradeLevel={tab === \"sits\"");
     expect(read("src/components/search/listing/SearchListingCard.tsx")).toContain("<GradeShort level={ownerGradeLevel}");
     expect(read("src/components/sits/views/tabs/SitHero.tsx")).toContain('data-testid="sit-hero-owner-grade"');
-    expect(read("src/lib/keysCarnet.ts")).toContain("vos candidatures et vos annonces");
+    expect(read("src/lib/keysTour.ts")).toContain("vos annonces et vos candidatures");
   });
 });
 

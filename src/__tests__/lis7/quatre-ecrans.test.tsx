@@ -37,15 +37,7 @@ describe("LIS7 · recherche de gardiens au téléphone", () => {
   });
 });
 
-describe("LIS7 · centre de récompenses replié", () => {
-  it("collection et grades repliés au téléphone, déroulés pendant la visite d'Alma", () => {
-    const src = read("src/pages/Recompenses.tsx");
-    // Repliée puis dépliée par la visite : la page est jouée en entier dans src/__tests__/cle16.
-    expect(src).toContain('<RewardsFold id="collection"');
-    expect(src).toContain('<RewardsFold id="grades"');
-    expect(src).toContain("{open && <div");
-  });
-});
+// Lot CLE16 : le centre de récompenses est joué en entier dans src/__tests__/cle16.
 
 describe("LIS7 · Mes annonces sans annonce", () => {
   it("ni recherche ni tri, aquarelle, phrase, bouton peint, lien vers les gardiens", () => {

@@ -15,6 +15,7 @@ import { trackEvent } from "@/lib/analytics";
 import { useCommunityPulse } from "@/hooks/useCommunityPulse";
 import { pinceauProps } from "@/lib/lookPreview";
 import { Button } from "@/components/ui/button";
+import { SurveySocials } from "@/components/survey/SurveySocials";
 import {
   OTHER_CHOICE,
   OTHER_LABEL,
@@ -341,6 +342,7 @@ export default function PublicSurveyPage() {
               <Link to="/" className="flex h-12 w-full items-center justify-center rounded-full border-[1.5px] border-primary text-[16px] font-semibold text-[#235741] hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:w-[320px]">
                 {PUBLIC_COPY.discover}
               </Link>
+              <SurveySocials source="public" />
               {!wordSent && done && tokenRef.current ? (
                 <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void sendWord(); }}>
                   <label htmlFor="public-survey-word" className="text-[15px] font-semibold">{SURVEY_COPY.word}</label>

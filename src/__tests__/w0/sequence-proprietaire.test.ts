@@ -156,7 +156,7 @@ describe("W0.2 une seule séquence propriétaire", () => {
 
   it("saut d'étape : profil à 60 % saute onboarding-j1 sans sortir ; la publication sort", () => {
     expect(decideStep(facts({ template: "onboarding-j1", skipMet: true }))).toEqual({ kind: "skip", reason: "skip_condition_met" });
-    expect(decideStep(facts({ template: "owner-no-sit-j21", exitMet: true }))).toEqual({ kind: "exit", reason: "exit_condition_met" });
+    expect(decideStep(facts({ template: "owner-no-sit-j3", exitMet: true }))).toEqual({ kind: "exit", reason: "exit_condition_met" });
     expect(decideStep(facts({ template: "owner-no-sit-j3" }))).toEqual({ kind: "send" });
   });
 
@@ -203,15 +203,9 @@ describe("W0.3 gabarits J+3, J+21 et textes affirmatifs", () => {
     expect(draftResumeUrl("abc")).toMatch(/^https:\/\/guardiens\.fr\/sits\/create\?resume=abc&/);
   });
 
-  it("J+21 : lien de désinscription à jeton et une seule signature", () => {
-    const tpl = read(`${TPL}/owner-no-sit-j21.tsx`);
-    expect(tpl).not.toContain("scope=all");
-    expect(tpl).toContain("const unsubUrl = unsubscribeAllUrl ||");
-    expect(tpl).not.toMatch(/<AlmaSignature|<AlmaSignoff/);
-    expect((tpl.match(/<JeremieSignature \/>/g) ?? []).length).toBe(1);
+  it("alerte sorties : lien de désinscription à jeton posé avant le rendu", () => {
     const ste = read(`${FN}/send-transactional-email/index.ts`);
     expect(ste).toContain("templateData = { ...templateData, unsubscribeAllUrl: `${SITE_URL}/unsubscribe?token=${unsubscribeToken}` }");
-    expect(ste).toContain("new Set(['owner-no-sit-j21'])");
     expect(ste.indexOf("unsubscribeAllUrl")).toBeLessThan(ste.indexOf("let html = render("));
   });
 
@@ -221,7 +215,7 @@ describe("W0.3 gabarits J+3, J+21 et textes affirmatifs", () => {
     .filter((l) => !/^\s*(fontSize|color|margin|padding|backgroundColor|borderRadius|display|textDecoration|fontWeight|lineHeight|textAlign|width|height|border\w*|fontFamily|maxWidth|verticalAlign|fontStyle|marginBottom):/.test(l))
     .join("\n");
 
-  for (const name of ["onboarding-j1", "owner-no-sit-j3", "owner-no-sit-j21", "sit-draft-reminder"]) {
+  for (const name of ["onboarding-j1", "owner-no-sit-j3", "sit-draft-reminder"]) {
     it(`${name} : aucune construction négative, aucun accord présumé, aucun tiret`, () => {
       const text = visible(read(`${TPL}/${name}.tsx`));
       expect(text).not.toMatch(/\bne\s+(?:\S+\s+){0,2}(pas|plus|jamais|rien)\b/i);
@@ -280,7 +274,7 @@ describe("W0.4 un seul calcul des gardiens à proximité", () => {
       expect(src, f).not.toContain("get_owner_nurturing_context");
       expect(src, f).not.toMatch(/NEARBY_RADIUS_KM = 30/);
     }
-    for (const t of ["onboarding-j1", "owner-no-sit-j3", "owner-no-sit-j21", "sit-draft-reminder"]) {
+    for (const t of ["onboarding-j1", "owner-no-sit-j3", "sit-draft-reminder"]) {
       const src = read(`${TPL}/${t}.tsx`);
       expect(src, t).toContain("nearbySittersLabel");
       expect(src, t).not.toMatch(/gardien\{?[^}]*\}? vérifié/);
@@ -329,8 +323,8 @@ describe("W0.6 réponse à la question de départ respectée", () => {
   });
 
   it("seules les relances « publier » attendent ; onboarding-j1 part", () => {
-    expect([...PUBLISH_ASK_TEMPLATES].sort()).toEqual(["owner-no-sit-j21", "owner-no-sit-j3", "sit-draft-reminder"]);
-    expect(decideStep(facts({ template: "owner-no-sit-j21", departureHold: true }))).toEqual({ kind: "hold", reason: "departure_hold" });
+    expect([...PUBLISH_ASK_TEMPLATES].sort()).toEqual(["owner-no-sit-j3", "sit-draft-reminder"]);
+    expect(decideStep(facts({ template: "owner-no-sit-j3", departureHold: true }))).toEqual({ kind: "hold", reason: "departure_hold" });
     expect(decideStep(facts({ template: "onboarding-j1", departureHold: true }))).toEqual({ kind: "send" });
     const draft = read(`${FN}/_shared/draft-reminder-eligibility.ts`);
     expect(draft).toContain("departureHoldsPublishAsk(await loadLastDepartureAnswer(client, draft.user_id), new Date(now))");

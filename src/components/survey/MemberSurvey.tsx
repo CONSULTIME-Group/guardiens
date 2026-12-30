@@ -18,6 +18,7 @@ import { isReturningMember } from "@/lib/googleReviewPopup";
 import { formatFirstName } from "@/lib/formatFirstName";
 import { pinceauProps } from "@/lib/lookPreview";
 import { Button } from "@/components/ui/button";
+import { SurveySocials } from "@/components/survey/SurveySocials";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   OTHER_CHOICE,
@@ -465,6 +466,7 @@ export default function MemberSurvey({ paused = false, onActiveChange }: { pause
               >
                 {SURVEY_COPY.back}
               </button>
+              <SurveySocials source="membre" />
               {wordOpen ? (
                 <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void sendWord(); }}>
                   <label htmlFor="survey-word" className="text-[15px] font-semibold">{SURVEY_COPY.word}</label>
