@@ -1,4 +1,4 @@
-/* Lot DEP10 : zones de la carte. Le fondu des dessins est dans les fichiers de src/assets/corners/. */
+/* Lot DEP10 : zones de la carte. Le fondu des dessins, sur la couleur de la page, est dans les fichiers de src/assets/corners/. */
 .corner-zone { fill: #d5e4d9; stroke: hsl(var(--background)); cursor: pointer; transition: fill .25s; }
 .corner-zone:hover { fill: #bdd5c4; }
 .corner-zone[aria-pressed="true"] { fill: hsl(var(--primary)); }
