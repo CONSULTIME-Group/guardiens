@@ -37,16 +37,16 @@ import {
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import { DEPT_NAMES } from "@/lib/departments";
-import { VOLUNTEER_FREQUENCIES } from "@/lib/volunteerAvailability";
+import { VOLUNTEER_FREQUENCIES, currentCauses, currentSkills } from "@/lib/volunteerAvailability";
 
 type VolunteerRow = {
   user_id: string;
   available: boolean;
-  structure_types: string[] | null;
+  causes: string[] | null;
   skills: string[] | null;
   departments: string[] | null;
   frequency: string | null;
-  current_association: string | null;
+  notify_email: boolean;
   created_at: string | null;
   first_name?: string | null;
   email?: string | null;
@@ -82,7 +82,7 @@ export const VolunteersTab = () => {
       const { data, error } = await supabase
         .from("volunteer_availability" as any)
         .select(
-          "user_id, available, structure_types, skills, departments, frequency, current_association, created_at",
+          "user_id, available, causes, skills, departments, frequency, notify_email, created_at",
         )
         .order("created_at", { ascending: false });
       if (error) reportAdminReadError("Bénévoles : déclarations", error);
@@ -208,10 +208,10 @@ export const VolunteersTab = () => {
             <TableRow>
               <TableHead>Prénom</TableHead>
               <TableHead>Départements</TableHead>
-              <TableHead>Types de structure</TableHead>
-              <TableHead>Ce qu'elle peut apporter</TableHead>
+              <TableHead>Qui elle aimerait aider</TableHead>
+              <TableHead>Ce qu'elle peut faire</TableHead>
               <TableHead>Rythme</TableHead>
-              <TableHead>Association actuelle</TableHead>
+              <TableHead>Email accepté</TableHead>
               <TableHead>Déclarée le</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -248,16 +248,16 @@ export const VolunteersTab = () => {
                     {(r.departments ?? []).map(deptLabel).join(", ")}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {listCell(r.structure_types)}
+                    {listCell(currentCauses(r))}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground max-w-[280px]">
-                    {listCell(r.skills)}
+                    {listCell(currentSkills(r.skills))}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {frequencyLabel(r.frequency)}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {r.current_association ?? ""}
+                    {r.notify_email ? "Oui" : ""}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {shortDate(r.created_at)}

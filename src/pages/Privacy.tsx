@@ -2,14 +2,16 @@ import PageMeta from "@/components/PageMeta";
 import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
 import LegalVersionNotice from "@/components/legal/LegalVersionNotice";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { useSearchParams } from "@/lib/router-compat";
 import { legalVersionHeading, selectLegalPageVersion } from "@/lib/legalPageVersion";
 
 const Privacy = () => {
   // Lot RGPD6 : la version 10 s'affiche à sa date d'effet, ou avec ?version=10 dès sa publication.
   const [params] = useSearchParams();
+  useScrollToHash();
   const requested = params.get("version");
-  const selection = selectLegalPageVersion("privacy", requested === "10" || requested === "11" || requested === "12" ? requested : null);
+  const selection = selectLegalPageVersion("privacy", requested === "10" || requested === "11" || requested === "12" || requested === "13" ? requested : null);
   const v10 = Number(selection.shown.version) >= 10;
   // Lot CONF11 : réponses à la lettre du troisième jour (ENV1).
   const v11 = Number(selection.shown.version) >= 11;
@@ -17,6 +19,8 @@ const Privacy = () => {
   const v12 = Number(selection.shown.version) >= 12;
   // Lot CONF13 (1er janvier 2027) : photos du foyer et photos de gardien sur la page publique.
   const v13 = Number(selection.shown.version) >= 13;
+  // Lot ASSO-5b (2 janvier 2027) : aider une association.
+  const v14 = Number(selection.shown.version) >= 14;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PageMeta
@@ -73,12 +77,13 @@ const Privacy = () => {
             <li><strong className="text-foreground">3.12 Vos goûts et vos réponses à l'accueil</strong> : ce qui vous tente sur Guardiens, ce que vous aimez et comment (par exemple une randonnée tranquille, le week-end), votre façon de vous déplacer, la distance que vous feriez pour une sortie et la région où vous rêvez d'aller. Ces réponses sont facultatives. Elles servent à vous proposer des gardes, des sorties et des coups de main qui vous ressemblent, dans votre espace et dans les emails que vous acceptez de recevoir. Base légale : intérêt légitime. Une partie se voit sur votre profil (article 3 bis). La distance et le détail de vos goûts restent entre vous et l'équipe. Vous changez vos réponses, ou vous arrêtez les propositions, à tout moment depuis les centres d'intérêt de votre profil. Nous pouvons aussi indiquer à un membre combien de personnes partagent un goût près de chez lui, à partir de dix et sans nommer personne.</li>
             <li><strong className="text-foreground">3.13 Parrainage</strong> : si vous vous inscrivez grâce au lien d'un membre, nous gardons ce rattachement. Ce membre voit votre prénom et l'étape où vous en êtes (inscription, profil, première annonce ou première garde). Finalité : lui attribuer ses points. Base légale : intérêt légitime.</li>
             </>}
+            {v14 && <li id="aider-une-association" className="scroll-mt-24"><strong className="text-foreground">3.14 Aider une association</strong> : si vous indiquez dans votre profil que vous aimeriez aider une association, nous gardons vos réponses : qui vous aimeriez aider, ce que vous pouvez faire, votre rythme et vos départements. Ces réponses sont facultatives et réservées à l'équipe. Elles nous servent à savoir où se trouvent les personnes prêtes à aider. Nous affichons seulement leur nombre par département, à partir de trois personnes. Si vous cochez « Prévenez-moi par email », nous les utilisons aussi pour vous écrire, une fois par mois au plus, quand une association de vos départements cherche de l'aide. Vos réponses et vos coordonnées restent chez Guardiens : c'est vous qui contactez l'association. Base légale : consentement. Vous modifiez ou effacez vos réponses depuis votre profil, et vous arrêtez les emails depuis chaque message.</li>}
           </ul>
           <p>
             Les annonces, les candidatures, les propositions d'aide, les messages et les biographies font l'objet d'un contrôle automatisé, dont certains outils fondés sur l'intelligence artificielle, destiné à repérer les contenus contraires aux conditions d'utilisation. Une personne de l'équipe peut revoir toute décision issue de ces outils, d'office ou à la demande de la personne concernée. Base légale : intérêt légitime.
           </p>
 
-          <h2 id="visibilite" className="font-heading text-xl font-bold text-foreground pt-4">3 bis. Ce qui est visible publiquement</h2>
+          <h2 id="visibilite" className="scroll-mt-24 font-heading text-xl font-bold text-foreground pt-4">3 bis. Ce qui est visible publiquement</h2>
           <p>
             Sur Guardiens, votre profil sert à vous faire connaître des gens du coin. Certaines informations sont donc visibles par tous, y compris les visiteurs non inscrits et les moteurs de recherche, tant que votre réglage de visibilité le permet :
           </p>
@@ -120,6 +125,7 @@ const Privacy = () => {
             )}
             {v12 && <li>Propositions selon vos goûts et vos réponses : intérêt légitime (vous montrer ce qui vous ressemble), avec un arrêt sans motif depuis votre profil</li>}
             {v12 && <li>Parrainage : intérêt légitime</li>}
+            {v14 && <li>Aide aux associations et emails « Prévenez-moi » : consentement (art. 6.1.a)</li>}
             <li>Modération et lutte contre la fraude : intérêt légitime (art. 6.1.f)</li>
             <li>Assistance par Alma, aides à la rédaction, analyse de la qualité des photos : exécution du contrat</li>
             {v10 && <>
@@ -144,6 +150,7 @@ const Privacy = () => {
             <li>Messages : durée du compte, anonymisés à la suppression</li>
             {v12 && <li>Goûts et réponses à l'accueil : durée du compte, puis effacement</li>}
             {v12 && <li>Parrainage : durée du compte. À la suppression du compte, le rattachement reste sous forme anonymisée et le prénom disparaît.</li>}
+            {v14 && <li>Réponses sur l'aide aux associations : jusqu'à ce que vous les effaciez, ou jusqu'à la suppression de votre compte. La date de votre accord aux emails est gardée avec elles.</li>}
             <li>Avis publiés : anonymisés après suppression du compte (intérêt légitime)</li>
             <li>Logs de connexion : 12 mois (art. L. 34-1 CPCE)</li>
             <li>Facturation : 10 ans (art. L. 123-22 C. com.)</li>

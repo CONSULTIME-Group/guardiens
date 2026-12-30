@@ -98,7 +98,7 @@ export function useMemberPhoto(surface: MemberPhotoSurface, options: { save?: (f
     </>
   );
 
-  return { pick, recrop, preparing, node };
+  return { pick, recrop, preparing, cropping: source !== null, node };
 }
 
 let count = 0;
