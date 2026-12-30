@@ -145,6 +145,8 @@ jobs:
         run: npm run test:sql:acc1
       - name: Le perron, de « Ça me dit » à la sortie, lot PER1 (Postgres local)
         run: npm run test:sql:per1
+      - name: La rubrique Sorties, ses pages de ville et d'activité, lot PER2 (Postgres local)
+        run: npm run test:sql:per2
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs

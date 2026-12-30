@@ -39,6 +39,7 @@ export const ALMA_PAGE_LABELS: Record<string, string> = {
   // Lot ALMA5 (14/11/2026) : la rubrique Sorties.
   "/sorties": "Sorties près de chez vous",
   "/sorties/:slug": "Une sortie",
+  "/sorties/:slug/:activity": "Sorties d'une ville",
   "/sorties/proposer": "Proposer une sortie",
   "/sorties/alertes": "Alertes sorties",
   "/petites-missions": "L'entraide près de chez vous",

@@ -46,9 +46,9 @@ export function createSitemapDocument(config, collections, today = new Date()) {
     .filter(page => page.loc !== "/projets" || projetsIndexable)
     .map(page => ({ loc: page.loc, lastmod: pageDate(page.loc), changefreq: page.changefreq, priority: page.priority }));
   for (const slug of config.cityLandingPages) raw.push({ loc: `/house-sitting/${slug}`, lastmod: cityTemplateDate, changefreq: "weekly", priority: "0.9" });
-  for (const key of ["articles", "seoCity", "guides", "depts", "breeds", "profiles", "sits", "entraideMissions", "projetMissions", "associations", "entraideCities", "walks"]) {
-    // Lot CLE5b2b : les balades sont facultatives (vue lue en douceur).
-    const list = key === "walks" ? (collections.walks ?? []) : collections[key];
+  for (const key of ["articles", "seoCity", "guides", "depts", "breeds", "profiles", "sits", "entraideMissions", "projetMissions", "associations", "entraideCities", "walks", "perrons"]) {
+    // Lots CLE5b2b et PER2 : balades et pages de sorties sont facultatives (vues lues en douceur).
+    const list = key === "walks" || key === "perrons" ? (collections[key] ?? []) : collections[key];
     if (!Array.isArray(list)) throw new Error(`Missing sitemap source: ${key}`);
     for (const entry of list) {
       if (!/^\/(?:[a-zA-Z0-9_-]+\/?)*$/.test(entry.loc)) throw new Error(`Invalid sitemap path: ${key}`);

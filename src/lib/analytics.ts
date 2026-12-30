@@ -18,6 +18,10 @@ export type EventType =
   // Lot SORT1 : sorties à places comptées.
   | "outings_list_viewed"
   | "outing_propose_clicked"
+  // Lot PER2 : la rubrique des perrons.
+  | "perron_wish"                     // « Ça me dit » (activity, month, member)
+  | "perron_join_opened"              // « Ça me dit » sur un perron ouvert (perron, member)
+  | "perron_requested"                // mot envoyé (perron)
   | "publish_chooser_viewed"
   | "publish_chooser_clicked"
   // Lot PUB-R1 : base avant le passage du rond « Dispo » à « Publier ».
