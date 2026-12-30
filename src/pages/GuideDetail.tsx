@@ -198,8 +198,9 @@ const GuideDetail = () => {
       .filter((p) => !facts || !!override?.places[p.id] || keepsOsmPlace(p))
       .map((p) => {
       const o = override?.places[p.id];
-      if (!o) return p;
       const commercial = COMMERCIAL_CATEGORIES.has(p.category);
+      // Lot GVIL3 : ancienne description technique, sans source sur l'accueil des chiens.
+      if (!o) return commercial && /géocodage/.test(p.description ?? "") ? { ...p, description: COMMERCIAL_DESCRIPTION[p.category], dogs_welcome: false, leash_required: null } : p;
       return {
         ...p,
         ...o,

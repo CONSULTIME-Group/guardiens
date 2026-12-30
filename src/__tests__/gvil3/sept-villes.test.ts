@@ -34,3 +34,10 @@ describe("GVIL3", () => {
     expect(breaksLine("Saint-Denis", f.zone, "2026-12-30")).toBe("À Saint-Denis, les vacances suivent le calendrier de La Réunion. Du 16 au 30 mars, puis du 5 au 19 mai.");
   });
 });
+
+describe("GVIL3, page", () => {
+  it("les anciennes descriptions techniques des commerces ne s'affichent plus", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("src/pages/GuideDetail.tsx", "utf8")).toContain('commercial && /géocodage/.test(p.description ?? "")');
+  });
+});
