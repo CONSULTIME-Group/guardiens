@@ -10,7 +10,7 @@ vi.mock("@/hooks/useLocalUsefulActions", () => ({ useLocalUsefulActions: () => (
 vi.mock("@/hooks/useViewerOwnerForAffinity", () => ({ useViewerOwnerForAffinity: () => ({ owner: null, loading: false }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", role: "owner" }, activeRole: "owner" }) }));
 vi.mock("@/hooks/useAlmaIdea", () => ({ useAlmaIdea: () => null }));
-vi.mock("@/lib/myProfile", () => ({ useMyProfile: () => ({ data: null }) }));
+vi.mock("@/lib/myProfile", () => ({ useMyProfile: () => ({ data: null }), fetchMyProfile: async () => ({ data: null }), patchMyProfileCache: () => undefined }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("@/lib/moderation", () => ({ moderateContent: async () => ({ status: "ok" }), describeRetainedText: () => "" }));
 vi.mock("@/lib/conversation", () => ({ startConversation: async () => ({ conversationId: "c1" }) }));

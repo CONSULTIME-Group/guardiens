@@ -8,6 +8,7 @@ const AlmaDock = lazy(() =>
 );
 import { AlmaProvider } from "@/contexts/AlmaContext";
 import { AlmaGoogleReviewWhisper } from "@/components/ai/alma/wiring/AlmaGoogleReviewWhisper";
+import { useAlmaPanelOpen } from "@/lib/alma/dock-events";
 import { useAuth } from "@/contexts/AuthContext";
 import { useArrivalV2Account } from "@/hooks/useArrivalV2Account";
 const OnboardingModal = lazy(() => import("@/components/onboarding/OnboardingModal"));
@@ -64,6 +65,7 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
   // la page affichée (temps libre du navigateur, 2 s au plus).
   const [idleReady, setIdleReady] = useState(false);
   const { active: surveyActive } = useSurveyGate();
+  const almaOpen = useAlmaPanelOpen();
   useEffect(() => {
     let alive = true;
     void afterIdle(2000).then(() => { if (alive) setIdleReady(true); });
@@ -137,7 +139,7 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
       <ShellMain>
         {idleReady && (
           <Suspense fallback={null}>
-            <InstallAppWelcome key={user?.id ?? "signed-out"} paused={!!showOnboarding} />
+            <InstallAppWelcome key={user?.id ?? "signed-out"} paused={!!showOnboarding || almaOpen} />
           </Suspense>
         )}
         <div className="hidden md:block">
@@ -167,8 +169,8 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
         <Suspense fallback={null}>
           <AlmaDock />
           <AlmaGoogleReviewWhisper />
-          <GoogleReviewPopup paused={!!showOnboarding || surveyActive} />
-          <KeysWelcome paused={!!showOnboarding || surveyActive} />
+          <GoogleReviewPopup paused={!!showOnboarding || surveyActive || almaOpen} />
+          <KeysWelcome paused={!!showOnboarding || surveyActive || almaOpen} />
         </Suspense>
       )}
       {/* DuplicateAccountGuard mont\u00e9 globalement dans App.tsx */}

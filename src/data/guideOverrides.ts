@@ -675,8 +675,8 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
 
   "toulouse": {
     metaTitle: "Où promener son chien à Toulouse : parcs, laisse, métro",
-    metaDescription: "50 espaces canins recensés par Toulouse, avec leur adresse et leur surface, 12 jardins et promenades en laisse, règles du métro et amende.",
-    h1: "Où promener son chien à Toulouse : 50 espaces canins, leurs adresses et leurs surfaces",
+    metaDescription: "43 espaces canins de Toulouse avec leur adresse et leur surface, les jardins et promenades en laisse, les règles du métro et l'amende.",
+    h1: "Où promener son chien à Toulouse : 43 espaces canins, leurs adresses et leurs surfaces",
     intro: "Toulouse recense 50 espaces canins, de quelques mètres carrés à plus de 900. Les deux plus grands, le parc de Bourrassol et le Jardin en Mouvement, datent de décembre 2025. En laisse, votre chien se promène aussi au Jardin Royal, à la Prairie des Filtres et au bord de la Garonne.",
     idealFor: "Utile pour un gardien qui découvre Toulouse ou un propriétaire qui prépare les consignes de sortie de son chien.",
     leashRule: "Oui en ville, sous peine d'amende. Le chien court sans laisse dans les espaces canins clos.",

@@ -17,22 +17,20 @@ const corsHeaders = {
 const isUuid = (s: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)
 
-function anonymizeIp(ip: string | null): string | null {
-  if (!ip) return null
-  // Take first IP from x-forwarded-for chain
-  const first = ip.split(',')[0].trim()
-  if (first.includes(':')) {
-    // IPv6 → keep first 4 hextets
-    return first.split(':').slice(0, 4).join(':') + '::'
-  }
-  // IPv4 → /16
-  const parts = first.split('.')
-  if (parts.length === 4) return `${parts[0]}.${parts[1]}.0.0`
-  return null
-}
-
 /** Jeton de désinscription : lettres, chiffres, tirets, 16 à 128 caractères. */
 const isToken = (s: string) => /^[A-Za-z0-9_-]{16,128}$/.test(s)
+
+/** Lot EML5 : le membre a-t-il laissé le suivi de ses ouvertures actif ? Lecture impossible : on n'enregistre rien. */
+// deno-lint-ignore no-explicit-any
+async function openTrackingAllowed(supabase: any, email: string): Promise<boolean> {
+  const pattern = email.replace(/[\\%_]/g, (m: string) => `\\${m}`)
+  const { data: profile, error } = await supabase.from('profiles').select('id').ilike('email', pattern).limit(1).maybeSingle()
+  if (error) return false
+  if (!profile) return true
+  const { data: prefs, error: prefsError } = await supabase.from('email_preferences').select('open_tracking').eq('user_id', profile.id).maybeSingle()
+  if (prefsError) return false
+  return prefs?.open_tracking !== false
+}
 
 const gifResponse = () =>
   new Response(GIF_BYTES, {
@@ -64,15 +62,15 @@ Deno.serve(async (req) => {
     const now = new Date().toISOString()
 
     if (isUuid(mid)) {
-      const ip = req.headers.get('x-forwarded-for') ?? req.headers.get('cf-connecting-ip')
-      const ua = req.headers.get('user-agent')?.slice(0, 500) ?? null
+      const { data: sent } = await supabase
+        .from('email_send_log').select('recipient_email').eq('message_id', mid).limit(1).maybeSingle()
+      if (sent?.recipient_email && !(await openTrackingAllowed(supabase, sent.recipient_email))) return gifResponse()
 
+      // Lot EML5 : la date et l'email ouvert suffisent, ni adresse IP ni logiciel.
       // Insert; conflict on unique partial index → first open wins
       await supabase.from('email_engagement_events').insert({
         message_id: mid,
         event_type: 'open',
-        user_agent: ua,
-        ip_prefix: anonymizeIp(ip),
       })
       // Lot MAIL2 : le suivi d'ouverture de Resend est coupé ; le pixel maison
       // tient à jour les colonnes que le webhook alimentait (email_send_log).
@@ -102,7 +100,7 @@ Deno.serve(async (req) => {
         const { data } = await supabase.from('profiles').select('email').eq('id', userId).maybeSingle()
         email = (data as { email?: string } | null)?.email ?? null
       }
-      if (email) {
+      if (email && (await openTrackingAllowed(supabase, email))) {
         const pattern = email.replace(/[\\%_]/g, (m) => `\\${m}`)
         const { data: send } = await supabase
           .from('mass_email_sends')

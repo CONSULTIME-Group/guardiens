@@ -64,7 +64,7 @@ describe("la case du profil", () => {
     fireEvent.click(notify()!);
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     await waitFor(() => expect(upsert).toHaveBeenCalledTimes(2));
-    expect(upsert.mock.calls[1][0]).toMatchObject({ notify_email: true, notify_text_version: "asso5b-1" });
+    expect(upsert.mock.calls[1][0]).toMatchObject({ notify_email: true, notify_text_version: "asso5b-2" });
   });
   it("avant la politique 14, aucun accord n'est demandé ni écrit", async () => {
     at("2027-01-01");

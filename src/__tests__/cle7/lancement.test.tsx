@@ -80,7 +80,7 @@ describe("accueil", () => {
 
 describe("branchements", () => {
   it("accueil monté dans l'espace membre (lot LANC1), grade de départ sur Récompenses", () => {
-    expect(read("src/components/layout/AppLayout.tsx")).toContain("<KeysWelcome paused={!!showOnboarding || surveyActive} />");
+    expect(read("src/components/layout/AppLayout.tsx")).toContain("<KeysWelcome paused={!!showOnboarding || surveyActive || almaOpen} />");
     for (const f of ["src/components/dashboard/OwnerDashboard.tsx", "src/components/dashboard/SitterDashboard.tsx"]) {
       expect(read(f)).not.toContain("<KeysWelcome");
     }

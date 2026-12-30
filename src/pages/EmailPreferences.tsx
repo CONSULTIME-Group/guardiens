@@ -21,6 +21,7 @@ type Prefs = {
   sit_alert_frequency: SitFrequency;
   mutual_aid_frequency: MutualAidFrequency;
   nearby_daily_radius_km: Radius;
+  open_tracking: boolean;
 };
 
 const SIT_CHOICES: Array<{ value: SitFrequency; label: string; help: string }> = [
@@ -100,6 +101,7 @@ const EmailPreferences = () => {
     sit_alert_frequency: "immediate",
     mutual_aid_frequency: "weekly",
     nearby_daily_radius_km: 30,
+    open_tracking: true,
   });
 
   useEffect(() => {
@@ -110,7 +112,7 @@ const EmailPreferences = () => {
       const { data, error } = await supabase
         .from("email_preferences")
         .select(
-          "product_emails, alert_emails, digest_emails, sit_alert_frequency, mutual_aid_frequency, nearby_daily_radius_km",
+          "product_emails, alert_emails, digest_emails, sit_alert_frequency, mutual_aid_frequency, nearby_daily_radius_km, open_tracking",
         )
         .eq("user_id", user.id)
         .maybeSingle();
@@ -125,6 +127,7 @@ const EmailPreferences = () => {
           sit_alert_frequency: (data.alert_emails === false ? "none" : data.sit_alert_frequency ?? "immediate") as SitFrequency,
           mutual_aid_frequency: (data.digest_emails === false ? "none" : data.mutual_aid_frequency ?? "weekly") as MutualAidFrequency,
           nearby_daily_radius_km: ((data as any).nearby_daily_radius_km ?? 30) as Radius,
+          open_tracking: data.open_tracking ?? true,
         });
       }
       setLoading(false);
@@ -148,6 +151,11 @@ const EmailPreferences = () => {
       p_sit_alert_frequency: prefs.sit_alert_frequency,
       p_mutual_aid_frequency: prefs.mutual_aid_frequency,
     } as any);
+    // Lot EML5 : réglage à part, lu par track-email-pixel.
+    const { error: trackingError } = await supabase
+      .from("email_preferences")
+      .update({ open_tracking: prefs.open_tracking })
+      .eq("user_id", user!.id);
     // Lot ALR6 : garder au moins une famille lève une ancienne désinscription
     // totale (clic de messagerie d'avant le 14/11/2026), sinon rien ne partait.
     const keepsAFamily =
@@ -157,7 +165,7 @@ const EmailPreferences = () => {
       if (liftError) console.warn("[email-preferences] lift_my_unsubscribe", liftError.message);
     }
     setSaving(false);
-    if (error) toast.error("Impossible d'enregistrer vos préférences");
+    if (error || trackingError) toast.error("Impossible d'enregistrer vos préférences");
     else {
       setSavedFrequency(prefs.sit_alert_frequency);
       toast.success("Préférences enregistrées");
@@ -177,7 +185,7 @@ const EmailPreferences = () => {
         <header>
           <h1 className="font-heading text-2xl md:text-3xl mb-2">Préférences email</h1>
           <p className="text-muted-foreground">
-            Trois réglages, un par type d'email. Couper les conseils met aussi en pause vos
+            Un réglage par type d'email, et un pour la mesure de nos envois. Couper les conseils met aussi en pause vos
             zones d'alerte et le résumé quotidien. Les emails essentiels (confirmations de garde,
             identité, sécurité) restent toujours envoyés.
           </p>
@@ -238,6 +246,22 @@ const EmailPreferences = () => {
                   checked={prefs.product_emails}
                   onCheckedChange={(v) => setPrefs((p) => ({ ...p, product_emails: v }))}
                   aria-label="Conseils et accompagnement"
+                />
+              </CardHeader>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-start justify-between gap-4">
+                <div>
+                  <CardTitle className="text-base">Nous dire quels emails vous ouvrez</CardTitle>
+                  <CardDescription>
+                    Nous voyons ainsi ceux qui vous sont utiles. Vos emails arrivent de la même façon avec ou sans ce réglage.
+                  </CardDescription>
+                </div>
+                <Switch
+                  checked={prefs.open_tracking}
+                  onCheckedChange={(v) => setPrefs((p) => ({ ...p, open_tracking: v }))}
+                  aria-label="Nous dire quels emails vous ouvrez"
                 />
               </CardHeader>
             </Card>

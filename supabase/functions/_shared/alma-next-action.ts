@@ -146,6 +146,9 @@ export const OUTING_INTENT = /(jeux? de societe|belote|tarot|scrabble|echecs|par
  */
 export const SITTER_SEARCH_WORDS = /\b(cherch\w*|recherch\w*|trouv\w*|alertes?|secteur|annonces?|pres de|proches?|proximite|coin|rien|gardes? (a|en|dans|pour|dispo\w*|proposee?s?)|(des|une|quelles?|quels?|aucune|nouvelles?|premiere) gardes?|garder|postuler|candidater|km|rayon|par ou (je )?commence\w*|commencer|etape suivante|et maintenant|quoi faire|que faire)\b/;
 
+/** Lot ALM14b : le membre demande à Alma de se faire discrète (texte replié). Elle donne le réglage, rien d'autre. */
+export const QUIET_ALMA_INTENT = /\btu (parles trop|apparais)\b|\bparles moins\b|^parle moins\b|\btu (ne |n')?(me |m')?(parles?|deranges?|embetes?|interromps?|ecris) plus\b|^(arrete|cesse) de (me |m')?(parler|deranger|embeter|interrompre)\b|^ne me (parle|derange) (plus|pas)\b|\b(tais[ -]toi|te taire|te faire taire)\b|\barrete avec tes blagues\b|\b(te masquer|je t'ai masquee?|fais disparaitre)\b|\bje l'ai masquee\b/;
+
 /** Lot ALM5 : régler son alerte de gardes, d'un geste dans la conversation. */
 export const ALERT_GESTURE_REASON = "geste_alertes";
 const ALERT_GESTURE_INTENT = /^(?!.*\b(couper|arreter|desactiver|supprimer|enlever|retirer|stop|trop|plus recevoir|entraide|coups? de main|sorties?|notifications?|messages?)\b).*\b(regler|activer|creer|ajouter|mettre|recevoir|modifier|changer|elargir|agrandir|avoir|programmer|enregistrer)\b[^.?!]{0,25}\b(alertes?|zone d'alerte)\b/;
@@ -170,7 +173,7 @@ export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action:
   { re: /\bmon profil\b[^.?!]{0,25}\b(sur google|visible par)\b|\bqui (peut voir|voit) mon (profil|nom)\b|\b(cacher|masquer) mon (profil|grade|nom)\b/, action: { label: "Régler ma confidentialité", path: "/settings?section=privacy", reason: "page_confidentialite" } },
   { re: /\bmon affinite\b|\bquestions? d'affinite\b/, role: "sitter", action: { label: "Compléter mon profil", path: "/profile", reason: "page_affinite" } },
   { re: /\b(installer|telecharger)\b[^.?!]{0,20}\b(guardiens|appli|application)\b|\bl'appli(cation)? (elle )?est ou\b|\becran d'accueil\b|\bplay store\b|\bapp store\b|\bcomme une appli\b/, action: { label: "Installer Guardiens", path: "/settings?section=installation", reason: "page_installer" } },
-  { re: /\btu (parles trop|apparais)\b|\bparles? moins\b|\barrete avec tes blagues\b|\b(te masquer|je t'ai masquee?|fais disparaitre)\b|\bje l'ai masquee\b/, action: { label: "Régler ma présence", path: "/settings?section=alma", reason: "page_alma" } },
+  { re: QUIET_ALMA_INTENT, action: { label: "Régler ma présence", path: "/settings?section=alma", reason: "page_alma" } },
   { re: /\b(mes|des|ses|de) points\b|\bgrades?\b|\bgeste confirme\b|\bvisage connu\b|\bnouvelle tete\b|\bmaire de coeur\b|\bdevien\w* pilier\b/, action: { label: "Voir mes récompenses", path: "/recompenses", reason: "page_recompenses" } },
   { re: /\bmes favoris\b|\b(un|en) favoris?\b/, action: { label: "Voir mes favoris", path: "/favoris", reason: "page_favoris" } },
   { re: /\b(laisser?|deposer|contester|corriger|modifier)\b[^.?!]{0,12}\bavis\b|\bmon avis n'apparait\b/, action: { label: "Voir mes avis", path: "/mes-avis", reason: "page_avis" } },

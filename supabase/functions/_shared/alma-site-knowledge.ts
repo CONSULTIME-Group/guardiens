@@ -444,7 +444,7 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
     key: "regler_alma",
     path: "/settings?section=alma",
     label: "Régler la présence d'Alma",
-    purpose: "Paramètres, rubrique Alma : quatre rythmes, Silencieuse (Alma répond seulement quand on l'appelle), Peu bavarde, Modérée, Bavarde, et le choix des sujets (animaux, maison et saison, entraide, humour). On la retrouve au même endroit après l'avoir masquée. Une réponse fausse se signale depuis la page Contact.",
+    purpose: "Paramètres, rubrique Alma : elle parle quand elle a quelque chose pour vous, une fois par visite au plus, ou seulement quand on vient la voir. Le choix des sujets (animaux, maison et saison, entraide, humour) est au même endroit. On lui parle depuis son portrait en haut de l'écran au téléphone, ou « Demander à Alma » dans le menu à l'ordinateur. Une réponse fausse se signale depuis la page Contact.",
     audience: "all",
     triggers: ["petit chien", "tu parles trop", "parles moins", "te masquer", "masquee", "faire revenir alma", "enleve alma", "enlever alma", "disparaitre de l'ecran", "arreter les blagues", "arrete avec tes blagues", "laisse moi tranquille", "tu apparais", "reponse etait fausse", "conseils sur les chats", "conseils sur les chiens"],
     opener: "Ma présence se règle dans vos Paramètres, rubrique Alma.",

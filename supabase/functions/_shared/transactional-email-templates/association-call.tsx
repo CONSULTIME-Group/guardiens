@@ -47,7 +47,7 @@ const Email = ({
         <Text style={text}>Si le cœur vous en dit, écrivez-leur : ils vous répondent directement.</Text>
         <Text style={text}>Jérémie, de Guardiens</Text>
         <Text style={small}>
-          Vous avez demandé à être prévenu quand une association de vos départements cherche de l'aide : un email par mois au plus.
+          Vous avez demandé à être prévenu quand une association cherche de l'aide dans vos départements, ou partout en France : un email par mois au plus.
         </Text>
         <Text style={small}>
           <Link href={associationCallStopUrl(unsubscribeAllUrl)} style={smallLink}>Arrêter ces messages</Link>

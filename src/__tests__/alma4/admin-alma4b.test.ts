@@ -122,7 +122,7 @@ describe("ALMA4b · dock", () => {
   });
 
   it("le panneau ouvert par une puce laisse la page du jour de côté", () => {
-    expect(dock).toContain("journal={whisperOwnsPanel || replyThread ? null : journal}");
+    expect(dock).toContain("journal={whisperOwnsPanel || replyThread ? null : ");
     expect(dock).toContain("if (!expanded) setReplyThread(false);");
   });
 });

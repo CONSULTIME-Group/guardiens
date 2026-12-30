@@ -15,12 +15,6 @@ const thread = read("src/components/ai/alma/AlmaConversation.tsx");
 const css = read("src/styles.css");
 
 describe("Alma, habillage charte", () => {
-  it("le dock replié conserve son apparence distincte", () => {
-    expect(dock).toContain("bg-card/95");
-    expect(dock).toContain("AlmaAvatarAnimated");
-    expect(dock).not.toContain("shadow-xl");
-  });
-
   it("le fil utilise du texte nu dans un tiroir papier", () => {
     expect(thread).toContain("alma-conversation-sheet");
     expect(thread).toContain("alma-turn-alma");

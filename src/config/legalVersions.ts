@@ -20,36 +20,40 @@ export interface LegalVersion {
   requiresReaccept: boolean;
 }
 
+/** Écriture courte : ce calendrier part au démarrage du site. Sans date d'effet, effet immédiat ; sans précision, pas de réacceptation. */
+const v = (document: LegalDocument, version: string, publishedOn: string, effectiveOn = publishedOn, requiresReaccept = false): LegalVersion =>
+  ({ document, version, publishedOn, effectiveOn, requiresReaccept });
+
 export const LEGAL_VERSIONS: readonly LegalVersion[] = [
-  { document: "cgu", version: "8", publishedOn: "2026-10-14", effectiveOn: "2026-10-14", requiresReaccept: false },
-  { document: "cgs", version: "2", publishedOn: "2026-10-14", effectiveOn: "2026-10-14", requiresReaccept: false },
-  { document: "privacy", version: "5", publishedOn: "2026-10-14", effectiveOn: "2026-10-14", requiresReaccept: false },
-  { document: "cgu", version: "9", publishedOn: "2026-10-16", effectiveOn: "2026-11-16", requiresReaccept: true },
-  { document: "cgs", version: "3", publishedOn: "2026-10-16", effectiveOn: "2026-11-16", requiresReaccept: true },
+  v("cgu", "8", "2026-10-14"),
+  v("cgs", "2", "2026-10-14"),
+  v("privacy", "5", "2026-10-14"),
+  v("cgu", "9", "2026-10-16", "2026-11-16", true),
+  v("cgs", "3", "2026-10-16", "2026-11-16", true),
   // Information alignée sur les CGU v9 (identité, mineurs, contrôle automatisé), effet immédiat.
-  { document: "privacy", version: "6", publishedOn: "2026-10-16", effectiveOn: "2026-10-16", requiresReaccept: false },
+  v("privacy", "6", "2026-10-16"),
   // Lot CGU10 (14/11/2026) : article 7 bis Sorties, préavis de 30 jours (article 15.2).
-  { document: "cgu", version: "10", publishedOn: "2026-11-14", effectiveOn: "2026-12-14", requiresReaccept: true },
+  v("cgu", "10", "2026-11-14", "2026-12-14", true),
   // Lot RGPD1 (08/12/2026) : article 3 bis « Ce qui est visible publiquement »,
   // information et protection renforcée (dates exactes réservées aux membres), effet immédiat.
-  { document: "privacy", version: "7", publishedOn: "2026-12-08", effectiveOn: "2026-12-08", requiresReaccept: false },
+  v("privacy", "7", "2026-12-08"),
   // Lot IDN1 (23/12/2026) : nom de la pièce comparé à celui du compte, plus aucun refus automatique, effet immédiat.
-  { document: "privacy", version: "8", publishedOn: "2026-12-23", effectiveOn: "2026-12-23", requiresReaccept: false },
+  v("privacy", "8", "2026-12-23"),
   // Lot RGPD4 (24/12/2026) : preuve d'une demande de suppression gardée un an, effet immédiat.
-  { document: "privacy", version: "9", publishedOn: "2026-12-24", effectiveOn: "2026-12-24", requiresReaccept: false },
+  v("privacy", "9", "2026-12-24"),
   // CGU11 et RGPD6 (29/12/2026) : article 12 bis Mise en avant des contenus, mesure interne et Matomo.
   // Effet immédiat, à titre exceptionnel (décision de Jérémie du 29/12/2026, 11 h 28) : sans préavis, la version 11
   // engage un membre déjà inscrit par son accord exprès (case de LegalReacceptGate). Même date en base : cgu11-effet-immediat.sql.
-  { document: "cgu", version: "11", publishedOn: "2026-12-29", effectiveOn: "2026-12-29", requiresReaccept: true },
-  { document: "privacy", version: "10", publishedOn: "2026-12-29", effectiveOn: "2026-12-29", requiresReaccept: false },
+  v("cgu", "11", "2026-12-29", "2026-12-29", true),
+  v("privacy", "10", "2026-12-29"),
   // Lot CONF11 (30/12/2026) : réponses à la lettre « Qu'est-ce qui vous ferait envie ? », article 3.11, effet immédiat.
-  { document: "privacy", version: "11", publishedOn: "2026-12-30", effectiveOn: "2026-12-30", requiresReaccept: false },
+  v("privacy", "11", "2026-12-30"),
   // Lot CONF12 (31/12/2026) : réponses de l'accueil (articles 3.12 et 3 bis) et parrainage (3.13), effet immédiat.
-  { document: "privacy", version: "12", publishedOn: "2026-12-31", effectiveOn: "2026-12-31", requiresReaccept: false },
+  v("privacy", "12", "2026-12-31"),
   // Lot CONF13 (01/01/2027) : photos du foyer et photos de gardien sur la page publique (article 3 bis), effet immédiat.
-  { document: "privacy", version: "13", publishedOn: "2027-01-01", effectiveOn: "2027-01-01", requiresReaccept: false },
+  v("privacy", "13", "2027-01-01"),
   // Lot ASSO-5b (02/01/2027) : aider une association, réponses et emails sur accord (article 3.14), effet immédiat.
-  { document: "privacy", version: "14", publishedOn: "2027-01-02", effectiveOn: "2027-01-02", requiresReaccept: false },
+  v("privacy", "14", "2027-01-02"),
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

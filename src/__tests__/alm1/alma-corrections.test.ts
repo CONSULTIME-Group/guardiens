@@ -69,9 +69,9 @@ describe("ALM1, discrète le jour de l'inscription", () => {
     expect(isAlmaFirstDay("2026-12-22T11:59:59Z", now)).toBe(false);
     expect(isAlmaFirstDay(null, now)).toBe(false); expect(isAlmaFirstDay("?", now)).toBe(false);
   });
-  it("le dock réduit la pastille et se tait", () => {
+  it("le dock se tait", () => {
     const dock = readFileSync("src/components/ai/alma/AlmaDock.tsx", "utf8");
-    expect(dock).toContain("articleCollapsed || (quietToday && !expanded)"); expect(dock).toContain("!hiddenLoading && !quietToday");
+    expect(dock).toContain("!frequencyLoading && !quietToday");
     expect(readFileSync("src/contexts/AlmaContext.tsx", "utf8")).toContain("if (quietToday) return true;");
   });
 });

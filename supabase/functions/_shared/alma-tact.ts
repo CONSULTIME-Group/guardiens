@@ -88,3 +88,6 @@ export const CONTACT_ACTION: AlmaAction = { label: "Écrire à Jérémie et Elis
 export const PRICE_ACTION: AlmaAction = { label: "Voir la page Tarifs", path: "/tarifs", reason: "page_tarifs" };
 
 export const DELICATE_DIRECTIVE = "MOMENT DÉLICAT : la personne a un problème, une déception ou une peine. Occupe-toi de cela, et de rien d'autre. Ne propose aucune garde, sortie, coup de main, projet ni candidature, même en dernière phrase.";
+
+/** Lot ALM14b : « comment faire pour que tu ne me parles plus ? » recevait un brouillon d'annonce à publier (question test du 30/12/2026). */
+export const QUIET_DIRECTIVE = "LA PERSONNE VEUT QUE TU TE FASSES DISCRÈTE : dis en deux phrases au plus que tu peux ne parler que lorsqu'elle vient te voir, et que ce choix se fait dans ses réglages, rubrique Alma. Puis arrête-toi : aucune proposition, aucun rappel de brouillon, de garde ni de profil, aucun regret.";
