@@ -1,4 +1,4 @@
-import { saveOrWarn, saveQuietly } from "@/lib/checkedWrite";
+import { saveOrWarn } from "@/lib/checkedWrite";
 import { fetchMyProfile } from "@/lib/myProfile";
 import { useState, useEffect } from "react";
 import { alertRadiusOptions, clampAlertRadius, MUTUAL_AID_RADIUS_LINE, showMutualAidRadiusLine } from "@/lib/alertRadius";
@@ -16,6 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import PostalCodeCityFields from "@/components/profile/PostalCodeCityFields";
+import { Link } from "@/lib/router-compat";
 import OutingAlertsCard from "@/components/settings/OutingAlertsCard";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { OUTINGS_FLAG } from "@/lib/outingsFlag";
@@ -36,6 +37,15 @@ interface AlertPref {
   created_at: string;
 }
 
+interface EmailPrefs {
+  product: boolean;
+  alerts: boolean;
+  digests: boolean;
+  daily: boolean;
+  frequency: string;
+  radius: number;
+}
+
 const AlertsSection = ({ user }: { user: any }) => {
   const [alertes, setAlertes] = useState<AlertPref[]>([]);
   const [loadingAlertes, setLoadingAlertes] = useState(true);
@@ -47,8 +57,9 @@ const AlertsSection = ({ user }: { user: any }) => {
   // Lot SORT4 : réglage des alertes sorties, quand la rubrique est ouverte.
   const outingsOpen = useFeatureFlag(OUTINGS_FLAG).enabled;
   const [myPostalCode, setMyPostalCode] = useState<string | null>(null);
-  const [autourDeVous, setAutourDeVous] = useState(false);
-  const [loadingAutour, setLoadingAutour] = useState(true);
+  // Lot REG1 : ce que lisent les envois (email_preferences), jamais l'ancien champ du profil.
+  const [emailPrefs, setEmailPrefs] = useState<EmailPrefs | null>(null);
+  const [resuming, setResuming] = useState(false);
 
   const [formLabel, setFormLabel] = useState("");
   const [formZoneType, setFormZoneType] = useState<"rayon" | "departement" | "region">("rayon");
@@ -76,10 +87,21 @@ const AlertsSection = ({ user }: { user: any }) => {
     if (!user) return;
     fetchMyProfile(user.id!, { fresh: true })
       .then(({ data }) => {
-        const prefs = (data as any)?.email_preferences as any;
-        setAutourDeVous(prefs?.autour_de_vous ?? false);
         setMyPostalCode(((data as any)?.postal_code as string | null) || null);
-        setLoadingAutour(false);
+      });
+    supabase.from("email_preferences")
+      .select("product_emails, alert_emails, digest_emails, nearby_daily_digest, sit_alert_frequency, nearby_daily_radius_km")
+      .eq("user_id", user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (error) return;
+        setEmailPrefs({
+          product: data?.product_emails !== false,
+          alerts: data?.alert_emails !== false,
+          digests: data?.digest_emails !== false,
+          daily: data ? data.nearby_daily_digest === true : false,
+          frequency: data?.sit_alert_frequency ?? "immediate",
+          radius: data?.nearby_daily_radius_km ?? 30,
+        });
       });
   }, [user]);
 
@@ -162,20 +184,27 @@ const AlertsSection = ({ user }: { user: any }) => {
     resetForm();
   };
 
-  const handleAutourToggle = async (newValue: boolean) => {
-    setAutourDeVous(newValue);
-    // Source de verite unique : la table email_preferences.
-    const { error } = await supabase.rpc("patch_my_email_preferences" as any, {
-      p_nearby_daily_digest: newValue,
-    } as any);
-    // Compatibilite lecture : on garde l'ancien JSONB aligne le temps de la transition.
-    const { data: profileData } = await fetchMyProfile(user.id!, { fresh: true });
-    const currentPrefs = ((profileData as any)?.email_preferences as any) || {};
-    await saveQuietly(supabase.from("profiles").update({ email_preferences: { ...currentPrefs, autour_de_vous: newValue } } as any).eq("id", user.id), "autour-de-vous-ancien");
-    if (error) {
-      setAutourDeVous(!newValue);
-      toast.error("Une erreur est survenue. Veuillez réessayer.");
-    }
+  /** Le résumé part quand ses trois conditions sont réunies (send-nearby-daily-digest et son contrôle d'envoi). */
+  const dailyOn = !!emailPrefs && emailPrefs.daily && emailPrefs.product && emailPrefs.digests;
+  const zonesPaused = !!emailPrefs && (!emailPrefs.product || !emailPrefs.alerts) && alertes.some((a) => a.active);
+
+  const handleDailyToggle = async (next: boolean) => {
+    if (!emailPrefs) return;
+    const previous = emailPrefs;
+    setEmailPrefs({ ...emailPrefs, daily: next });
+    const saved = await saveOrWarn(supabase.rpc("patch_my_email_preferences" as any, { p_nearby_daily_digest: next } as any), "resume-quotidien");
+    if (!saved) setEmailPrefs(previous);
+  };
+
+  const handleResume = async () => {
+    if (!emailPrefs) return;
+    setResuming(true);
+    const saved = await saveOrWarn(supabase.rpc("patch_my_email_preferences" as any, { p_product_emails: true, p_alert_emails: true } as any), "zones-reprise")
+      && await saveOrWarn(supabase.rpc("lift_my_unsubscribe" as any), "zones-reprise-desinscription");
+    setResuming(false);
+    if (!saved) return;
+    setEmailPrefs({ ...emailPrefs, product: true, alerts: true });
+    toast.success("Vos zones d'alerte reprennent.");
   };
 
   const zoneDescription = (a: AlertPref) => {
@@ -185,7 +214,6 @@ const AlertsSection = ({ user }: { user: any }) => {
     return "France entière";
   };
 
-  const firstActiveAlert = alertes.find((a) => a.active);
   // Lot E20 : une alerte « Entraide » seule propose au plus 30 km ; avec les
   // gardes, 50 et 100 km restent pour les gardes et une phrase dit la règle.
   const radiusOptions = alertRadiusOptions(formAlertTypes);
@@ -202,6 +230,17 @@ const AlertsSection = ({ user }: { user: any }) => {
         <p className="text-sm text-muted-foreground mb-4">
           Recevez un email quand de nouvelles annonces apparaissent dans vos zones configurées.
         </p>
+
+        {zonesPaused && (
+          <div data-testid="zones-paused" className="mb-4 space-y-3 rounded-lg border border-warning/30 bg-warning/10 p-4">
+            <p className="text-sm">
+              <strong>Vos zones sont en pause.</strong> Vous avez coupé une partie de nos emails, et ces alertes se sont arrêtées avec eux. Les rallumer remet aussi en route les conseils et les rappels d'avis.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => void handleResume()} disabled={resuming}>
+              {resuming ? "Enregistrement…" : "Rallumer ces emails"}
+            </Button>
+          </div>
+        )}
 
         {loadingAlertes ? (
           <div className="space-y-3">{[1, 2, 3].map((i) => (<Skeleton key={i} className="h-16 w-full rounded-lg" />))}</div>
@@ -393,18 +432,18 @@ const AlertsSection = ({ user }: { user: any }) => {
         <h2 className="font-heading text-lg font-semibold mb-2">Autour de vous</h2>
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm">Membres disponibles pour aider</p>
+            <p className="text-sm">Résumé quotidien</p>
             <p className="text-sm text-muted-foreground">
-              Chaque lundi matin, découvrez les membres disponibles près de chez vous et leurs compétences.
+              Le matin, les annonces et coups de main publiés depuis la veille{emailPrefs ? ` à moins de ${emailPrefs.radius} km` : ""} de chez vous, quand il y en a.
             </p>
           </div>
-          <Switch aria-label="Membres disponibles pour aider" checked={autourDeVous} onCheckedChange={handleAutourToggle} disabled={loadingAutour} />
+          <Switch aria-label="Résumé quotidien des annonces" checked={dailyOn && emailPrefs?.frequency === "immediate"} onCheckedChange={handleDailyToggle}
+            disabled={!emailPrefs || !emailPrefs.product || !emailPrefs.digests || emailPrefs.frequency !== "immediate"} />
         </div>
-        {autourDeVous && (
-          <p className="text-xs text-muted-foreground mt-2">
-            {firstActiveAlert
-              ? `Dans un rayon de ${firstActiveAlert.radius_km || 15} km autour de ${firstActiveAlert.city || "votre ville"}`
-              : "Dans un rayon de 15 km autour de votre ville"}
+        {emailPrefs && (!emailPrefs.product || !emailPrefs.digests || emailPrefs.frequency !== "immediate") && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Ce résumé suit vos choix d'emails.{" "}
+            <Link to="/email-preferences" className="text-primary underline underline-offset-2">Régler mes emails</Link>
           </p>
         )}
       </section>

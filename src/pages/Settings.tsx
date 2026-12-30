@@ -1,5 +1,8 @@
 import LoadFailed from "@/components/shared/LoadFailed";
 import { saveOrWarn } from "@/lib/checkedWrite";
+import { buildAccountExport } from "@/lib/accountExport";
+import { getRecoveryRedirectUrl } from "@/lib/authRedirect";
+import { applicationStillCommits } from "../../supabase/functions/_shared/active-commitments";
 import { useState, useEffect, useMemo } from "react";
 import BlockedMembersCard from "@/components/settings/BlockedMembersCard";
 import { useSearchParams } from "@/lib/router-compat";
@@ -49,8 +52,8 @@ interface NotifPrefs {
   email_new_application: boolean;
   email_messages: boolean;
   email_reminders: boolean;
-  email_sitter_suggestions: boolean;
-  email_review_prompts: boolean;
+  /** Lot REG1 : lu et écrit dans email_preferences, la table que lisent les envois. */
+  product_emails: boolean;
   message_email_delay: string;
   profile_visibility: string;
   /** Lot RGPD1 : choix de visibilité vu ou modifié. */
@@ -64,8 +67,7 @@ const defaultPrefs: NotifPrefs = {
   email_new_application: true,
   email_messages: true,
   email_reminders: true,
-  email_sitter_suggestions: true,
-  email_review_prompts: true,
+  product_emails: true,
   message_email_delay: "30min",
   profile_visibility: "all",
   show_last_seen: true,
@@ -153,7 +155,7 @@ const Settings = () => {
   const allNotifsOn = useMemo(
     () =>
       prefs.email_new_application && prefs.email_messages && prefs.email_reminders &&
-      prefs.email_sitter_suggestions && prefs.email_review_prompts,
+      prefs.product_emails,
     [prefs],
   );
 
@@ -174,20 +176,21 @@ const Settings = () => {
     if (!user) return;
     const load = async () => {
       setPrefsFailed(false);
-      const { data, error } = await supabase
-        .from("notification_preferences")
-        .select("*")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      const [{ data, error: notifError }, { data: emailPrefs, error: emailError }] = await Promise.all([
+        supabase.from("notification_preferences").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.from("email_preferences").select("product_emails").eq("user_id", user.id).maybeSingle(),
+      ]);
+      const error = notifError ?? emailError;
       // Sans les réglages réels, toucher un interrupteur enregistrerait les valeurs par défaut.
       if (error) { setPrefsFailed(true); setLoading(false); return; }
-      if (data) {
+      const productEmails = emailPrefs?.product_emails !== false;
+      if (!data) setPrefs({ ...defaultPrefs, product_emails: productEmails });
+      else {
         setPrefs({
           email_new_application: data.email_new_application,
           email_messages: data.email_messages,
           email_reminders: data.email_reminders,
-          email_sitter_suggestions: data.email_sitter_suggestions,
-          email_review_prompts: data.email_review_prompts,
+          product_emails: productEmails,
           message_email_delay: data.message_email_delay,
           profile_visibility: data.profile_visibility,
           show_last_seen: data.show_last_seen,
@@ -209,13 +212,12 @@ const Settings = () => {
           .select("id", { count: "exact", head: true })
           .eq("user_id", user.id)
           .in("status", ["confirmed", "in_progress"]),
-        supabase
-          .from("applications")
-          .select("id", { count: "exact", head: true })
-          .eq("sitter_id", user.id)
-          .in("status", ["pending", "accepted"]),
+        supabase.rpc("get_my_applications"),
       ]);
-      setActiveCommitmentsCount((ownerSits.count || 0) + (sitterApps.count || 0));
+      // Lecture en échec : le serveur refait ce contrôle avant tout effacement.
+      if (ownerSits.error || sitterApps.error) return;
+      const open = ((sitterApps.data as any[]) ?? []).filter((a) => applicationStillCommits(a.status, a.sit_status)).length;
+      setActiveCommitmentsCount((ownerSits.count || 0) + open);
     })();
   }, [user]);
 
@@ -226,21 +228,19 @@ const Settings = () => {
     setPrefs(newPrefs);
     const key = Object.keys(updated)[0];
     setSavingKey(key);
-    const { error } = await supabase
-      .from("notification_preferences")
-      .upsert({ user_id: user.id, ...newPrefs, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-    // Miroir vers la source de verite unique utilisee par la chaine d'envoi.
-    // On ne reecrit product_emails QUE si l'utilisateur a touche l'un des deux
-    // reglages concernes. Sinon on preserve la valeur existante (une
-    // desinscription faite depuis un email ne doit jamais etre annulee par le
-    // basculement d'un reglage sans rapport).
-    const touchesProduct =
-      Object.prototype.hasOwnProperty.call(updated, "email_sitter_suggestions") ||
-      Object.prototype.hasOwnProperty.call(updated, "email_review_prompts");
-    if (touchesProduct) {
-      await supabase.rpc("patch_my_email_preferences" as any, {
-        p_product_emails: Boolean(newPrefs.email_sitter_suggestions || newPrefs.email_review_prompts),
-      } as any);
+    const { product_emails: productEmails, ...notif } = newPrefs;
+    let error: unknown = null;
+    if (Object.keys(updated).some((k) => k !== "product_emails")) {
+      ({ error } = await supabase
+        .from("notification_preferences")
+        .upsert({ user_id: user.id, ...notif, updated_at: new Date().toISOString() }, { onConflict: "user_id" }));
+    }
+    // Écrit seulement quand ce réglage est touché : une désinscription faite
+    // depuis un email ne se lève jamais par un réglage sans rapport.
+    if (!error && updated.product_emails !== undefined) {
+      ({ error } = await supabase.rpc("patch_my_email_preferences" as any, { p_product_emails: productEmails } as any));
+      // Lot ALR6 : rallumer lève aussi une ancienne désinscription totale.
+      if (!error && productEmails) ({ error } = await supabase.rpc("lift_my_unsubscribe" as any));
     }
     setSavingKey(null);
     // Lot PAR1 : l'écran dit l'état réel. Échec = retour à l'ancien réglage.
@@ -257,8 +257,7 @@ const Settings = () => {
       email_new_application: v,
       email_messages: v,
       email_reminders: v,
-      email_sitter_suggestions: v,
-      email_review_prompts: v,
+      product_emails: v,
     });
   };
 
@@ -332,31 +331,7 @@ const Settings = () => {
     if (!user) return;
     setExporting(true);
     try {
-      const [profile, sitterProfile, ownerProfile, properties, sits, applications, reviews] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", user.id).single(),
-        supabase.from("sitter_profiles").select("*").eq("user_id", user.id).maybeSingle(),
-        supabase.from("owner_profiles").select("*").eq("user_id", user.id).maybeSingle(),
-        supabase.from("properties").select("*").eq("user_id", user.id),
-        supabase.from("sits").select("*").eq("user_id", user.id),
-        supabase.from("applications").select("*").eq("sitter_id", user.id),
-        supabase.from("reviews").select("*").or(`reviewer_id.eq.${user.id},reviewee_id.eq.${user.id}`),
-      ]);
-      const propIds = properties.data?.map(p => p.id) || [];
-      const pets = propIds.length > 0
-        ? await supabase.from("pets").select("*").in("property_id", propIds)
-        : { data: [] };
-      const conversations = await supabase.from("conversations").select("*").or(`owner_id.eq.${user.id},sitter_id.eq.${user.id}`);
-      const convIds = conversations.data?.map(c => c.id) || [];
-      const messages = convIds.length > 0
-        ? await supabase.from("messages").select("*").in("conversation_id", convIds)
-        : { data: [] };
-      const exportData = {
-        exported_at: new Date().toISOString(),
-        profile: profile.data, sitter_profile: sitterProfile.data, owner_profile: ownerProfile.data,
-        properties: properties.data, pets: pets.data, sits: sits.data,
-        applications: applications.data, conversations: conversations.data,
-        messages: messages.data, reviews: reviews.data,
-      };
+      const exportData = await buildAccountExport(user.id!);
       const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -366,7 +341,7 @@ const Settings = () => {
       URL.revokeObjectURL(url);
       toast.success("Export terminé !");
     } catch {
-      toast.error("Erreur lors de l'export.");
+      toast.error("Votre export n'a pas pu être préparé en entier, aucun fichier n'a été créé. Réessayez dans un instant.");
     }
     setExporting(false);
   };
@@ -405,7 +380,10 @@ const Settings = () => {
   }
 
   // Group sections for sidebar
-  const groupedSections = SECTIONS.reduce<Record<string, SectionDef[]>>((acc, s) => {
+  // Lot REG1 : une rubrique réservée à un espace se montre à qui a cet espace.
+  const groupedSections = SECTIONS.filter((s) =>
+    s.id === "owner-pitch" ? user?.role !== "sitter" : s.id === "emergency" ? user?.role !== "owner" : true,
+  ).reduce<Record<string, SectionDef[]>>((acc, s) => {
     (acc[s.group] ||= []).push(s);
     return acc;
   }, {});
@@ -692,10 +670,57 @@ const SectionHeader = ({ icon: Icon, title, description }: { icon: React.Element
   </div>
 );
 
+/**
+ * Lot REG1 : 483 membres actifs sont entrés par Google, sans mot de passe
+ * (30/12/2026), alors que changer d'email ou de mot de passe demande l'actuel.
+ * Ils en créent un par le lien de réinitialisation, envoyé à leur adresse.
+ */
+const GooglePasswordNotice = ({ email }: { email?: string | null }) => {
+  const [googleOnly, setGoogleOnly] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    let current = true;
+    supabase.auth.getUser().then(({ data }) => {
+      const providers = (data?.user?.identities ?? []).map((i) => i.provider);
+      if (current) setGoogleOnly(providers.includes("google") && !providers.includes("email"));
+    }).catch(() => { /* sans réponse, le formulaire habituel reste seul */ });
+    return () => { current = false; };
+  }, []);
+  if (!googleOnly || !email) return null;
+  const send = async () => {
+    setSending(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: getRecoveryRedirectUrl() });
+    setSending(false);
+    if (error) { toast.error("Le lien n'est pas parti. Réessayez dans quelques minutes."); return; }
+    setSent(true);
+  };
+  return (
+    <div data-testid="google-password-notice" className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
+      <p className="text-sm font-medium">Vous vous connectez avec Google</p>
+      {sent ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Un lien est parti à {email}. Ouvrez-le pour choisir votre mot de passe, puis revenez ici.
+        </p>
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">
+            Pour changer d'email ou de mot de passe, créez d'abord un mot de passe Guardiens. La connexion avec Google continue de fonctionner. Si vous en avez déjà un, remplissez le formulaire ci-dessous.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => void send()} disabled={sending}>
+            {sending ? "Envoi…" : "Recevoir le lien par email"}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+};
+
 const AccountSection = ({ user, profileHref, newEmail, setNewEmail, currentPasswordForEmail, setCurrentPasswordForEmail, onSubmitEmail }: any) => (
   <section>
     <SectionHeader icon={User} title="Mon compte" description="Email, photo de profil et identifiants de connexion." />
     <div className="space-y-6">
+      <GooglePasswordNotice email={user?.email} />
       <div className="space-y-2">
         <Label className="text-sm">Email actuel</Label>
         <p className="text-sm font-medium text-foreground">{user?.email}</p>
@@ -759,7 +784,7 @@ const SecurityHub = ({ onOpen }: { onOpen: (part: SecurityPartId) => void }) => 
 );
 
 const SecuritySection = ({
-  currentPassword, setCurrentPassword, newPassword, setNewPassword, confirmPassword, setConfirmPassword,
+  user, currentPassword, setCurrentPassword, newPassword, setNewPassword, confirmPassword, setConfirmPassword,
   showCurrent, setShowCurrent, showNew, setShowNew, onSubmit, onSignOutOthers, signingOutOthers, part,
 }: any) => {
   const strength = useMemo(() => getPasswordStrength(newPassword), [newPassword]);
@@ -773,6 +798,7 @@ const SecuritySection = ({
       />
 
       <div className="space-y-6">
+        {part !== "sessions" && <GooglePasswordNotice email={user?.email} />}
         {part !== "sessions" && <div className="space-y-3">
           <Label htmlFor="current-pw">Mot de passe actuel</Label>
           <div className="relative">
@@ -849,15 +875,14 @@ const EMAIL_GROUPS = [
       { key: "email_messages", label: "Messages", hint: "Un membre vous écrit." },
       { key: "email_new_application", label: "Candidatures", hint: "Sur vos annonces." },
       { key: "email_reminders", label: "Rappels de garde", hint: "Avant et pendant une garde." },
-      { key: "email_review_prompts", label: "Avis à laisser", hint: "Après une garde." },
     ],
   },
   {
     title: "Près de chez vous",
-    hint: "Les nouveautés de votre secteur.",
+    hint: "Nos conseils, et les nouveautés de votre secteur.",
     zonesLink: true,
     rows: [
-      { key: "email_sitter_suggestions", label: "Suggestions de gardiens", hint: "Pour vos annonces en ligne." },
+      { key: "product_emails", label: "Conseils et rappels d'avis", hint: "Commande aussi vos zones d'alerte et le résumé quotidien." },
     ],
   },
 ] as const;
@@ -1337,13 +1362,14 @@ const BillingSection = ({ user }: { user: any }) => {
 
 const DataSection = ({ onExport, exporting }: any) => (
   <section>
-    <SectionHeader icon={Download} title="Mes données" description="Exportez l'ensemble de vos données personnelles (RGPD)." />
+    <SectionHeader icon={Download} title="Mes données" description="Recevez une copie de vos données dans un fichier (RGPD)." />
     <Button variant="outline" onClick={onExport} disabled={exporting} className="gap-2">
       <Download className="h-4 w-4" />
       {exporting ? "Export en cours..." : "Exporter mes données (JSON)"}
     </Button>
     <p className="text-xs text-muted-foreground mt-3">
-      Inclut votre profil, propriétés, gardes, candidatures, conversations et avis.
+      Le fichier contient votre profil, vos logements et animaux, vos gardes, candidatures, avis et messages, l'entraide, les sorties, les balades, vos galeries (adresses des photos), vos points, vos alertes et vos réglages. Pour vos échanges avec Alma ou toute autre donnée,{" "}
+      <Link to="/contact" className="text-primary underline underline-offset-2">écrivez-nous</Link>.
     </p>
   </section>
 );

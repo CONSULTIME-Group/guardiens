@@ -7,9 +7,9 @@ import { resolve } from "node:path";
 const settings = readFileSync(resolve(process.cwd(), "src/pages/Settings.tsx"), "utf8");
 
 describe("PAR4", () => {
-  it("les cinq emails sont rangés en deux sujets, sans en perdre un", () => {
+  it("les emails sont rangés en deux sujets, un interrupteur par réglage réel (REG1)", () => {
     const groups = settings.slice(settings.indexOf("const EMAIL_GROUPS"), settings.indexOf("const NotificationsSection"));
-    for (const key of ["email_messages", "email_new_application", "email_reminders", "email_review_prompts", "email_sitter_suggestions"]) {
+    for (const key of ["email_messages", "email_new_application", "email_reminders", "product_emails"]) {
       expect(groups.split(`"${key}"`).length).toBe(2);
     }
     expect(groups).toContain("Vos échanges");
