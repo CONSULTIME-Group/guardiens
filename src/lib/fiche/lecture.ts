@@ -58,7 +58,8 @@ export async function readReceivedApplication(viewerId: string, sitterId: string
   if (error) throw error;
   const a = (data ?? [])[0];
   if (!a) return null;
-  const { count } = await (supabase as any).from("applications").select("id", { count: "exact", head: true }).eq("sit_id", a.sit_id).in("status", ["pending", "viewed", "discussing"]);
+  const { count, error: countError } = await (supabase as any).from("applications").select("id", { count: "exact", head: true }).eq("sit_id", a.sit_id).in("status", ["pending", "viewed", "discussing"]);
+  if (countError) throw countError;
   return { id: a.id, message: a.message ?? null, sitId: a.sit_id, start: a.sits?.start_date ?? null, end: a.sits?.end_date ?? null, others: Math.max(0, (count ?? 1) - 1) };
 }
 
