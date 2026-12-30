@@ -4457,6 +4457,20 @@
       ]
     },
     {
+      "migration": "0294_asso5c_envoi.sql",
+      "description": "Lot ASSO-5c : destinataires des appels d'associations, réserve d'envoi et arrêt par lien",
+      "checks": [
+        {
+          "name": "fonctions_de_service_fermees",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.association_call_recipients(uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.association_call_claim(uuid,uuid)','EXECUTE') AND has_function_privilege('anon','public.association_calls_stop_by_token(text)','EXECUTE') AS ok"
+        },
+        {
+          "name": "trace_illisible_des_membres",
+          "sql": "SELECT NOT has_table_privilege('authenticated','public.association_calls','SELECT') AND relrowsecurity AS ok FROM pg_class WHERE oid = 'public.association_calls'::regclass"
+        }
+      ]
+    },
+    {
       "migration": "0292_asso5b_prevenir.sql",
       "description": "Lot ASSO-5b : causes, case email datée par la base, politique 14",
       "checks": [
@@ -4503,16 +4517,20 @@
       ]
     },
     {
-      "migration": "0294_asso5c_envoi.sql",
-      "description": "Lot ASSO-5c : destinataires des appels d'associations, réserve d'envoi et arrêt par lien",
+      "migration": "0206_blk1_blocage.sql",
+      "description": "Lot BLK1 : le blocage tient en base (messages, candidatures, entraide, sorties, listes, fiches)",
       "checks": [
         {
-          "name": "fonctions_de_service_fermees",
-          "sql": "SELECT NOT has_function_privilege('authenticated','public.association_call_recipients(uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.association_call_claim(uuid,uuid)','EXECUTE') AND has_function_privilege('anon','public.association_calls_stop_by_token(text)','EXECUTE') AS ok"
+          "name": "gardes en place",
+          "sql": "SELECT count(*) = 5 AS ok FROM pg_trigger WHERE tgname IN ('ab_blk1_messages','ab_blk1_conversations','ab_blk1_applications','ab_blk1_responses','ab_blk1_invitations')"
         },
         {
-          "name": "trace_illisible_des_membres",
-          "sql": "SELECT NOT has_table_privilege('authenticated','public.association_calls','SELECT') AND relrowsecurity AS ok FROM pg_class WHERE oid = 'public.association_calls'::regclass"
+          "name": "listes et fiches filtrées",
+          "sql": "SELECT (SELECT count(*) = 3 FROM pg_views WHERE schemaname = 'public' AND viewname IN ('public_open_sits','public_small_missions','public_outings') AND position('member_hidden' IN definition) > 0) AND position('blk1_blocage' IN pg_get_functiondef('public.profile_visible_to_viewer(uuid,text)'::regprocedure)) > 0 AND position('blk1_blocage' IN pg_get_functiondef('public.outing_join(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "aides fermées, visiteurs servis",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.members_blocked(uuid,uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.block_member(uuid,boolean)','EXECUTE') AND has_function_privilege('anon','public.member_hidden(uuid)','EXECUTE') AND has_table_privilege('anon','public.public_open_sits','SELECT') AS ok"
         }
       ]
     }
