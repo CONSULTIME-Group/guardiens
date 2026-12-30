@@ -93,6 +93,7 @@ const AdminEmailsHome = () => {
   const review = data ? toReview(data) : [];
   const paused = data ? pausedText(data.paused) : null;
   const rest = data ? [
+    { to: "/admin/emails/impact", label: "Impact de mes envois", state: "Ce que les membres font après un email" },
     { to: "/admin/nurturing", label: "Parcours automatiques", state: `${data.journeys} en marche` },
     { to: "/admin/emails-transactionnels", label: "Modèles et essais", state: `${data.templates.length} modèles utilisés sur 30 jours` },
     { to: "/admin/emails/etat", label: "Adresses bloquées", state: `${fr(data.blocked.total)}, dont ${fr(data.blocked.deleted)} compte${data.blocked.deleted > 1 ? "s" : ""} supprimé${data.blocked.deleted > 1 ? "s" : ""}` },

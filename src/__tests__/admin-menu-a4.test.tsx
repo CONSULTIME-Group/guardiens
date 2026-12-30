@@ -42,7 +42,7 @@ describe("outils : groupe Emails", () => {
     expect(g.lines.map((l) => l.links.map((k) => k.label))).toEqual([
       ["Emails"], ["Préparer un envoi"],
     ]);
-    expect(EMAIL_PAGES.map((p) => p.label)).toEqual(["Résultats des envois", "Emails automatiques", "Modèles et tests", "État des envois"]);
+    expect(EMAIL_PAGES.map((p) => p.label)).toEqual(["Résultats des envois", "Emails automatiques", "Modèles et tests", "Impact de mes envois", "État des envois"]);
   });
 
 

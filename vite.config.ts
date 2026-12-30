@@ -20,6 +20,13 @@ const BUILD_ID =
   process.env["GIT_COMMIT"] ||
   BUILD_TIME.replace(/[:.]/g, "-");
 
+/**
+ * Lot IMP1 : fichiers présents dès le démarrage de toute page. Vite les répétait dans la liste
+ * à précharger de chaque page (deux fois par route), et ces listes partent avec le démarrage.
+ * Un nom absent d'ici se précharge deux fois sans effet ; un nom en trop se charge à l'import.
+ */
+const STARTUP_FILES = /(^|\/)(rolldown-runtime|react|react-dom|jsx-runtime|router-compat|useQuery|QueryClientProvider|preload-helper|logger|client|staleChunk|errorLogger|cookieConsent|lazyWithRetry|createLucideIcon|AuthContext)-[\w-]{8}\.js$/;
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
@@ -27,6 +34,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    build: { modulePreload: { resolveDependencies: (_file: string, deps: string[]) => deps.filter((d) => !STARTUP_FILES.test(d)) } },
     define: {
       __BUILD_ID__: JSON.stringify(BUILD_ID),
       __BUILD_TIME__: JSON.stringify(BUILD_TIME),

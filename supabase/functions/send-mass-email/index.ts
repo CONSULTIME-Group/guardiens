@@ -225,6 +225,8 @@ const LINE_TOKEN_TEMPLATES: Record<string, string> = {
 
 const UNSUB_TOKEN_PLACEHOLDER = "__UNSUB_TOKEN__";
 const DEDUPE_WINDOW_MINUTES = 5;
+/** Lot IMP1 : mêmes valeurs que la contrainte mass_emails_goal_known et que src/lib/admin/emailImpact.ts. */
+const MASS_EMAIL_GOALS = new Set(["apply", "publish", "reply", "help", "visit", "survey", "inform"]);
 
 // Generate a cryptographically random 32-byte hex token (aligned with send-transactional-email)
 function generateToken(): string {
@@ -844,6 +846,8 @@ Deno.serve(async (req) => {
     const mode: "count" | "send" = payload.mode || "send";
     const segment: string = payload.segment || "tous";
     const filters: MassEmailFilters = payload.filters || {};
+    // Lot IMP1 : ce que l'équipe attend de cet envoi. Une valeur inconnue s'enregistre vide, l'envoi part quand même.
+    const goal = typeof payload.goal === "string" && MASS_EMAIL_GOALS.has(payload.goal) ? payload.goal : null;
 
     // Lot V1 : relance J+3 sans campagne désignée, la dernière campagne v3 non annulée.
     if (filters.noel_v3 && filters.template_name === NOEL_V3_RELANCE_TEMPLATE && !filters.noel_v3_relance_of) {
@@ -1105,6 +1109,7 @@ Deno.serve(async (req) => {
             filters: filters as any,
             subject,
             body,
+            goal,
             cta_label: cta_label || null,
             cta_url: cta_url || null,
             recipients_count: 0, // sera mis à jour après envoi

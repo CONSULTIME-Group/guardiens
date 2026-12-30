@@ -153,6 +153,7 @@ export const EMAIL_PAGES: (ToolLink & { words?: string })[] = [
   { to: "/admin/envois-groupes/stats", label: "Résultats des envois", words: "campagnes stats clics" },
   { to: "/admin/nurturing", label: "Emails automatiques", words: "nurturing relances séquences parcours" },
   { to: "/admin/emails-transactionnels", label: "Modèles et tests", words: "emails transactionnels gabarits essais" },
+  { to: "/admin/emails/impact", label: "Impact de mes envois", words: "ouvertures clics résultats candidatures annonces statistiques taux" },
   { to: "/admin/emails/etat", label: "État des envois", words: "santé email rebonds désabonnement adresses bloquées" },
 ];
 export const isEmailPath = (pathname: string): boolean => ["/admin/envois-groupes", ...EMAIL_PAGES.map((t) => t.to)].includes(pathname.replace(/\/+$/, ""));

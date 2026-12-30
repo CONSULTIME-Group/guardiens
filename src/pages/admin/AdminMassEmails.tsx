@@ -29,6 +29,8 @@ import { Send, Loader2, Sparkles, Bold, Link as LinkIcon, MailCheck, Copy, Alert
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { EmailGoalSelect } from "@/components/admin/EmailGoalSelect";
+import { presetGoal, type Goal } from "@/lib/admin/emailImpact";
 import { AUDIENCES, audienceReady, missingBeforeSend, peopleText, recentText, type Audience, type RecentCounts } from "@/lib/admin/massEmailAudience";
 import { MassEmailFiltersPanel } from "@/components/admin/mass-email/MassEmailFilters";
 import type { MassEmailFilters, Segment } from "@/components/admin/mass-email/filters.types";
@@ -727,6 +729,8 @@ const AdminMassEmails = () => {
   const [confirmInput, setConfirmInput] = useState("");
   const [sending, setSending] = useState(false);
   const [activePreset, setActivePreset] = useState<string>("");
+  /** Lot IMP1 : ce qu'on attend de cet envoi, relu par « Impact de mes envois ». */
+  const [goal, setGoal] = useState<Goal | null>(null);
 
   // Assistant IA
   const [aiObjective, setAiObjective] = useState("");
@@ -881,6 +885,7 @@ const AdminMassEmails = () => {
     if (!p) return;
     setSegment(p.segment);
     setFilters(p.filters);
+    setGoal(presetGoal(p.filters.template_name));
     setSubject(p.subject);
     setBody(p.body);
     setCtaEnabled(p.ctaEnabled);
@@ -977,6 +982,7 @@ const AdminMassEmails = () => {
   // Lot A8 : retour à une campagne vide (préréglage, gabarit, corps, exclusions).
   const resetCampaign = useCallback(() => {
     setActivePreset("");
+    setGoal(null);
     setSubject("");
     setBody("");
     setCtaEnabled(false);
@@ -1080,6 +1086,7 @@ const AdminMassEmails = () => {
     ready &&
     subject.trim().length > 0 &&
     body.trim().length >= 20 &&
+    goal !== null &&
     (recipientCount ?? 0) > 0 &&
     !helpsWithBlocked &&
     internalBlock.length === 0 &&
@@ -1121,6 +1128,7 @@ const AdminMassEmails = () => {
           utm_campaign: filters.template_name ? undefined : effectiveCampaign,
           // Lot A8 : le nombre saisi à la confirmation, refusé par le serveur s'il diffère.
           expected_count: Number(confirmInput),
+          goal,
           ...(typeof recipientCount === "number" ? { expected_recipient_count: recipientCount } : {}),
         },
       });
@@ -1129,7 +1137,7 @@ const AdminMassEmails = () => {
       const launched = typeof data?.queued === "number" ? data.queued : typeof data?.sent === "number" ? data.sent : 0;
       toast.success(`Envoi lancé, ${launched} emails en cours d'expédition`);
       setSubject(""); setBody(""); setCtaEnabled(false); setCtaLabel(""); setCtaUrl("");
-      setAudience(null); setActivePreset(""); setSegment("tous"); setFilters({});
+      setAudience(null); setActivePreset(""); setGoal(null); setSegment("tous"); setFilters({});
       loadHistory();
     } catch (err: any) {
       toast.error(err.message || "Erreur lors de l'envoi");
@@ -1155,7 +1163,7 @@ const AdminMassEmails = () => {
     setSegment("tous");
     setFilters({});
   };
-  const missing = missingBeforeSend({ ready, subject, body, count: recipientCount, counting: countLoading });
+  const missing = missingBeforeSend({ ready, subject, body, count: recipientCount, counting: countLoading, goal });
 
   return (
     <div className="mx-auto max-w-[1160px]">
@@ -1432,6 +1440,11 @@ const AdminMassEmails = () => {
 
         <section className={cn(PANEL, "space-y-3 lg:sticky lg:top-4")} aria-labelledby="envoi-avant">
           <h2 id="envoi-avant" className={H2}>Avant d'envoyer</h2>
+          <div className="space-y-1.5">
+            <Label htmlFor="envoi-objectif" className="text-base">Ce que vous attendez de cet envoi</Label>
+            <EmailGoalSelect id="envoi-objectif" value={goal} onChange={setGoal} className="w-full" />
+            <p className="text-[15px] text-muted-foreground">La page Impact de mes envois comptera les membres qui l'ont fait.</p>
+          </div>
           <div aria-live="polite" className="space-y-2 text-base text-foreground" data-testid="envoi-resume">
             {!ready ? (
               <p>Choisissez les destinataires et écrivez le message. Vous verrez ici le nombre de personnes, ce qu'elles ont déjà reçu cette semaine et l'email tel qu'il arrivera.</p>

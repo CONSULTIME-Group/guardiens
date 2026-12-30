@@ -33,10 +33,11 @@ export function recentText(recent: RecentCounts | null, count: number): string {
 }
 
 /** Ce qui manque pour ouvrir l'envoi, une seule chose à la fois. */
-export function missingBeforeSend(x: { ready: boolean; subject: string; body: string; count: number | null; counting: boolean }): string {
+export function missingBeforeSend(x: { ready: boolean; subject: string; body: string; count: number | null; counting: boolean; goal: string | null }): string {
   if (!x.ready) return "Il manque les destinataires.";
   if (!x.subject.trim()) return "Il manque l'objet.";
   if (x.body.trim().length < 20) return "Il manque le message, 20 caractères au moins.";
+  if (!x.goal) return "Il manque ce que vous attendez de cet envoi.";
   if (!x.counting && x.count === 0) return "Élargissez les destinataires.";
   return "";
 }
