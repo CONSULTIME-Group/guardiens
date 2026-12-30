@@ -102,7 +102,6 @@ import type { FooterLocalContext } from "@/components/layout/PublicFooter";
 import { useCommunityPulse } from "@/hooks/useCommunityPulse";
 import { avatarImageUrl, storageImageUrl } from "@/lib/storageImage";
 import { petSpeciesLabel } from "@/lib/petLabels";
-import { isRadiusDeclared } from "@/lib/searchRadius";
 import { countLabel } from "@/lib/pluralizeFr";
 import {
   EditorialReview,
@@ -137,7 +136,7 @@ import {
   listLabel,
   companionsLabel,
   ownerHostedSitsCount,
-  gardeZoneLabel,
+  gardeZoneLabel, publicRadiusKm,
   noticeDelayLabel,
   aroundCity,
 } from "@/lib/sitterProfileFacts";
@@ -1371,7 +1370,7 @@ export default function PublicSitterProfile() {
   // Cohérence : la valeur DB est désormais maintenue par un trigger sur la table
   // reviews (recalc_completed_sits_count). Plus besoin de Math.max côté client.
   const completedSits = profile?.completed_sits_count ?? 0;
-  const radius = isRadiusDeclared(rawRadius) ? rawRadius : null; // 30 = silence, jamais affiché
+  const radius = publicRadiusKm(rawRadius); // Lot FP1b : une valeur écrite d'office ne s'affiche jamais
   const isOwn = auth?.user?.id === id;
   // Variante connectée gatée sur la présence réelle du profil, pour ne jamais
   // remplacer le teaser visiteur par des actions inopérantes.
