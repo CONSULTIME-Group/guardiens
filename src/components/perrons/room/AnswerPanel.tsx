@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LINK } from "@/components/perrons/PerronUI";
 import { capital, monthName } from "@/lib/perrons";
-import { chooseDays, voteCaptain } from "@/lib/perronRoomData";
+import { reply } from "@/lib/perronRoomData";
 import { dayLabel, meIn, monthDays, myDays, nameOf, needsVote, roomRefusal, type Room } from "@/lib/perronRoom";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
 import { Link } from "@/lib/router-compat";
@@ -57,11 +57,9 @@ export default function AnswerPanel({ room, onDone, onRefused }: { room: Room; o
     if (busy) return;
     setBusy(true);
     setError(null);
-    let r = await chooseDays(room.id, days);
-    if (r.ok && vote) r = await voteCaptain(room.id, choice ?? null, meOk);
+    const r = await reply(room.id, days, vote ? { choice: choice ?? null, meOk } : null);
     setBusy(false);
-    // Le vote s'est clos entre-temps : les jours, eux, sont bien partis.
-    if (r.ok || r.reason === "done") { onDone(); return; }
+    if (r.ok) { onDone(); return; }
     setError(roomRefusal(r.reason));
     onRefused();
   };

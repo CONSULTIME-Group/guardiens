@@ -8,10 +8,9 @@ import { LINK } from "@/components/perrons/PerronUI";
 import { count, monthName } from "@/lib/perrons";
 import { outingDateLabel, outingPath } from "@/lib/outings";
 import { joinOuting } from "@/lib/outingsData";
-import { answerCaptain, answerRequest, postpone, sorry, type GestureResult } from "@/lib/perronRoomData";
+import { answerCaptain, postpone, sorry, type GestureResult } from "@/lib/perronRoomData";
 import { mapsUrl, nameOf, outingIcs, personOf, roomRefusal, stageOf, waitingFor, type Room } from "@/lib/perronRoom";
-import { sitterProfileHref } from "@/lib/sitterProfileV2";
-import { Armband, NOTE, Portrait, StageBand, TEXT } from "./RoomParts";
+import { Armband, NOTE, StageBand, TEXT } from "./RoomParts";
 
 interface Props { room: Room; onChanged: () => void; onAnswer: () => void; onFix: () => void; onInvite: () => void }
 
@@ -27,21 +26,6 @@ export default function Stage({ room, onChanged, onAnswer, onFix, onInvite }: Pr
   };
   const main = "px-10 text-lg";
   const stage = stageOf(room);
-  const request = room.status === "open" || room.status === "waiting" ? room.requests.find((r) => r.my_answer === null) : undefined;
-
-  if (request && stage !== "offer") {
-    const n = nameOf(request);
-    return (
-      <StageBand title={`${n} aimerait venir.`}>
-        {request.message && <p className={TEXT}>« {request.message} »</p>}
-        <div className="flex items-center gap-3.5"><Portrait person={request} size={56} /><span className="text-base">{request.verified ? "Identité vérifiée" : "Membre de Guardiens"}<br /><Link to={sitterProfileHref(request.user_id, "sortie")} className={LINK}>Son profil</Link></span></div>
-        <Button size="lg" className={main} disabled={busy} onClick={() => void run(() => answerRequest(request.id, true), `${n} rejoint le groupe.`)}>Bienvenue</Button>
-        <button type="button" className={LINK} disabled={busy} onClick={() => void run(() => answerRequest(request.id, false))}>Une prochaine fois</button>
-        <p className={NOTE}>Un seul oui suffit. {n} lira les messages à partir de son arrivée.</p>
-      </StageBand>
-    );
-  }
-
   switch (stage) {
     case "closed":
       return <StageBand title="Ce groupe est fermé."><p className={TEXT}>D'autres idées vous attendent près de chez vous.</p><Button asChild size="lg" className={main}><Link to="/sorties">Voir les sorties</Link></Button></StageBand>;
@@ -56,22 +40,24 @@ export default function Stage({ room, onChanged, onAnswer, onFix, onInvite }: Pr
     case "answer":
       return (
         <StageBand title={`${count(room.people.length, "personne", "personnes")} dans le groupe. Quand partez-vous ?`}>
-          <p className={TEXT}>{room.people.length > 2 ? "Donnez vos jours et votez pour un capitaine. Deux minutes." : "Donnez vos jours : le premier qui vous va à tous les deux l'emporte."}</p>
+          <p className={TEXT}>{room.people.length > 2 ? "Donnez vos jours et votez pour un capitaine. Dès que tout le monde a répondu, on avance." : "Donnez vos jours. Dès qu'un jour vous est commun, la sortie peut se fixer."}</p>
           <Button size="lg" className={main} onClick={onAnswer}>Donner mes jours</Button>
         </StageBand>
       );
     case "wait":
-      return <StageBand title="Vos jours sont donnés." tone="sage"><p className={TEXT}>{waitingFor(room)}</p><button type="button" className={LINK} onClick={onAnswer}>Changer mes réponses</button></StageBand>;
+      return room.people.every((p) => room.answered.includes(p.id))
+        ? <StageBand title="Il manque un jour commun."><p className={TEXT}>{waitingFor(room)}</p><Button size="lg" className={main} onClick={onAnswer}>Voir les jours des autres</Button></StageBand>
+        : <StageBand title="Vos jours sont donnés." tone="sage"><p className={TEXT}>{waitingFor(room)}</p><button type="button" className={LINK} onClick={onAnswer}>Changer mes réponses</button></StageBand>;
     case "asking":
       return <StageBand title="Le groupe a voté." tone="sage"><p className={TEXT}>Le brassard est proposé. Le rendez-vous arrive ensuite.</p></StageBand>;
     case "captain_works":
       return <StageBand title={`Capitaine ${nameOf(personOf(room, room.captain))} prépare le rendez-vous.`} tone="sage"><p className={TEXT}>L'heure et le lieu arrivent. Une notification vous préviendra.</p><button type="button" className={LINK} onClick={onAnswer}>Changer mes jours</button></StageBand>;
     case "offer":
       return (
-        <StageBand title="Le groupe vous choisit. Vous prenez le brassard ?">
+        <StageBand title={room.people.length > 2 ? "Le groupe vous choisit. Vous prenez le brassard ?" : "Le jour est trouvé. Vous prenez le brassard ?"}>
           <Armband size={74} />
-          <p className={TEXT}>Vous fixez l'heure et le lieu du départ, et veillez à l'ambiance.</p>
-          <Button size="lg" className={main} disabled={busy} onClick={() => void run(async () => { const r = await answerCaptain(room.id, true); if (r.ok) onFix(); return r; })}>Je prends le brassard</Button>
+          <p className={TEXT}>Vous donnez l'heure et le lieu du départ, et veillez à l'ambiance.</p>
+          <Button size="lg" className={main} onClick={onFix}>Fixer l'heure et le lieu</Button>
           <button type="button" className={LINK} disabled={busy} onClick={() => void run(() => answerCaptain(room.id, false))}>Je passe mon tour</button>
           <p className={NOTE}>Vous êtes la seule personne prévenue. Si vous passez votre tour, on demande à la suivante, sans en parler aux autres.</p>
         </StageBand>
@@ -83,7 +69,7 @@ export default function Stage({ room, onChanged, onAnswer, onFix, onInvite }: Pr
         <StageBand title="Le brassard est libre.">
           <Armband size={74} />
           <p className={TEXT}>{room.outing ? `La sortie tient : ${outingDateLabel(room.outing.starts_at)}, ${room.outing.place}. Qui veille sur le groupe ?` : "Qui fixe l'heure et le lieu ?"}</p>
-          <Button size="lg" className={main} disabled={busy} onClick={() => void run(async () => { const r = await answerCaptain(room.id, true); if (r.ok && !room.outing) onFix(); return r; })}>Je le prends</Button>
+          <Button size="lg" className={main} disabled={busy} onClick={() => (room.outing ? void run(() => answerCaptain(room.id, true)) : onFix())}>Je le prends</Button>
         </StageBand>
       );
     case "past":
@@ -106,12 +92,12 @@ export default function Stage({ room, onChanged, onAnswer, onFix, onInvite }: Pr
       };
       return (
         <StageBand title={outingDateLabel(o.starts_at).replace(/(\d+) (\p{L}+)/u, "$1\u00a0$2")} tone="sage">
-          <p className={TEXT}>{o.place}. {o.going ? "Votre place est prise." : o.left > 0 ? "Votre place vous attend." : "La sortie est complète."}</p>
+          <p className={TEXT}>{o.place}. {o.going ? "Votre place est prise." : o.left > 0 ? `Vous suivez la conversation. ${count(o.left, "place reste à prendre", "places restent à prendre")}.` : "La sortie est complète."}</p>
           {o.going ? <Button size="lg" className={main} onClick={agenda}>Ajouter à mon agenda</Button>
             : o.left > 0 ? <Button size="lg" className={main} disabled={busy} onClick={() => void run(() => joinOuting(o.id, "site"), "Votre place est prise.")}>Je viens</Button> : null}
           <div className="flex flex-wrap gap-x-6">
             <a href={mapsUrl(o, room.place_label)} target="_blank" rel="noopener noreferrer" className={LINK}>Y aller</a>
-            {o.going && <ConfirmDialog trigger={<button type="button" className={LINK}>Ça ne me convient pas</button>} title="Libérer votre place ?" description="Le groupe est prévenu, sans motif. Vous restez dans la conversation." confirmLabel="Libérer ma place" onConfirm={() => run(() => sorry(room.id, true), "Votre place est libérée.")} />}
+            {o.going && <ConfirmDialog trigger={<button type="button" className={LINK}>Ça ne me convient pas</button>} title="Libérer votre place ?" description={room.taken <= 2 ? "La sortie s'annule, et le groupe cherche un autre jour. L'autre personne est prévenue tout de suite." : "Le groupe est prévenu, sans motif. Vous restez dans la conversation."} confirmLabel="Libérer ma place" onConfirm={() => run(() => sorry(room.id, true), "Votre place est libérée.")} />}
           </div>
         </StageBand>
       );

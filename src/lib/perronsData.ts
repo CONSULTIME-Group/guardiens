@@ -23,7 +23,16 @@ async function gesture(name: string, args: Record<string, unknown>): Promise<Per
 
 export const sayYes = (w: { category: OutingCategory; activity: OutingActivity; month: string; note?: string; destination?: string }) =>
   gesture("perron_say_yes", { p_category: w.category, p_activity: w.activity, p_month: w.month, p_note: w.note?.trim() || null, p_destination: w.destination?.trim() || null });
-export const askToJoin = (perron: string, message: string) => gesture("perron_request", { p_perron: perron, p_message: message.trim() });
+/** Lot PER4 : la même envie, un autre jour que la sortie déjà définie. */
+export const sayOtherDay = (w: { category: OutingCategory; activity: OutingActivity; month: string; note?: string; destination?: string }) =>
+  gesture("perron_other_day", { p_category: w.category, p_activity: w.activity, p_month: w.month, p_note: w.note?.trim() || null, p_destination: w.destination?.trim() || null });
+/** Lot PER4 : entrer dans un groupe à définir, d'un seul geste. */
+export const joinGroup = (perron: string) => gesture("perron_join", { p_perron: perron });
+/** Le groupe d'où vient une sortie, pour qui en fait partie. */
+export async function fetchGroupOfOuting(outing: string): Promise<string | null> {
+  const { data, error } = await db.rpc("perron_of_outing", { p_outing: outing });
+  return error || typeof data !== "string" ? null : data;
+}
 
 /** Villes qui ont une page, pour « Changer de ville ». Lues dans le navigateur, à la demande. */
 export async function fetchTowns(): Promise<Array<{ slug: string; city: string }>> {

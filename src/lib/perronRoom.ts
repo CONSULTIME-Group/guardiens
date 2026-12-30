@@ -7,7 +7,6 @@ import { capitalizeFirstName } from "@/lib/displayName";
 import type { OutingActivity } from "@/lib/outings";
 
 export interface RoomPerson { id: string; first_name: string | null; avatar_url: string | null; verified: boolean; seats: number; with_dog: boolean; me: boolean }
-export interface RoomRequest { id: string; user_id: string; first_name: string | null; avatar_url: string | null; verified: boolean; message: string; created_at: string; my_answer: boolean | null }
 export interface RoomOuting { id: string; slug: string; title: string; starts_at: string; place: string; status: string; past: boolean; lat: number | null; lng: number | null; exact: boolean; going: boolean; left: number }
 export interface Room {
   ok: true; inside: true; id: string; slug: string; title: string; activity: OutingActivity; month: string; scope: "near" | "destination"; place_label: string;
@@ -15,7 +14,8 @@ export interface Room {
   people: RoomPerson[]; captain: string | null; can_postpone: boolean; captain_offered_to_me: boolean;
   captain_vote: "open_to_all" | "done" | "asking" | "voting"; my_captain_vote: { choice: string | null } | null;
   days: Array<{ day: string; ok: string[] }>; best_days: string[]; vote_ends_at: string | null; answered: string[];
-  requests: RoomRequest[]; outing: RoomOuting | null; blocked: string[];
+  /** Une fois la sortie définie : qui y va. Les autres restent dans la conversation. */
+  going: string[] | null; outing: RoomOuting | null; blocked: string[];
 }
 export interface RoomMessage { id: string; user_id: string; first_name: string | null; avatar_url: string | null; kind: "text" | "joined" | "left" | "captain" | "dated"; body: string; hidden: boolean; at: string }
 
@@ -25,11 +25,11 @@ export const nameOf = (p: { first_name: string | null } | null | undefined): str
 export const meIn = (r: Room): RoomPerson | undefined => r.people.find((p) => p.me);
 export const personOf = (r: Room, id: string | null): RoomPerson | undefined => r.people.find((p) => p.id === id);
 
-/** À deux, les jours suffisent ; à trois et plus, on vote aussi. */
+/** Qui a donné ses jours a répondu : une arrivée ne redemande rien à personne. À trois et plus, on vote dans le même envoi. */
 export const needsVote = (r: Room): boolean => r.people.length > 2 && r.captain_vote === "voting";
 export function hasAnswered(r: Room): boolean {
   const me = meIn(r);
-  return !!me && r.answered.includes(me.id) && (!needsVote(r) || r.my_captain_vote !== null);
+  return !!me && r.answered.includes(me.id);
 }
 
 /** Une étape à la fois, en tête de l'écran. */
@@ -75,6 +75,12 @@ export function captainDays(r: Room): string[] {
   const me = meIn(r);
   return r.days.filter((d) => d.day > r.today && d.ok.some((id) => id !== me?.id)).map((d) => d.day);
 }
+/** La sortie définie d'abord : qui y va, puis qui suit la conversation. */
+export function whoGoes(r: Room): { going: RoomPerson[]; others: RoomPerson[] } {
+  if (!r.going) return { going: r.people, others: [] };
+  const ids = new Set(r.going);
+  return { going: r.people.filter((p) => ids.has(p.id)), others: r.people.filter((p) => !ids.has(p.id)) };
+}
 export const freeOn = (r: Room, day: string): RoomPerson[] => { const ok = r.days.find((d) => d.day === day)?.ok ?? []; return r.people.filter((p) => ok.includes(p.id)); };
 
 const list = (names: string[]): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`);
@@ -82,9 +88,11 @@ const list = (names: string[]): string => (names.length < 2 ? names.join("") : `
 export function peopleLine(r: Room): string {
   const cap = personOf(r, r.captain);
   const left = r.outing ? r.outing.left : Math.max(0, r.capacity - r.taken);
+  const size = r.outing && !r.outing.past ? `${count(r.taken, "personne y va", "personnes y vont")}.` : "";
   const over = r.status === "closed" || r.outing?.past;
   return [
     cap ? (cap.me ? "Vous portez le brassard." : `Capitaine : ${nameOf(cap)}.`) : "",
+    size,
     over ? "" : left === 0 ? "C'est complet." : `${count(left, "place à prendre", "places à prendre")}.`,
   ].filter(Boolean).join(" ");
 }
@@ -92,9 +100,11 @@ export function peopleLine(r: Room): string {
 /** Qui répond encore, sans pointer une seule personne quand le groupe est grand. */
 export function waitingFor(r: Room): string {
   const names = r.people.filter((p) => !p.me && !r.answered.includes(p.id)).map(nameOf);
+  // Tout le monde a répondu : le délai ne concerne plus personne, il manque un jour commun.
+  if (names.length === 0) return "Vos jours ne se croisent pas encore. Regardez ceux des autres, ou parlez-en ci-dessous.";
   const end = r.vote_ends_at ? new Date(r.vote_ends_at).toLocaleString("fr-FR", { weekday: "long", hour: "numeric", timeZone: "Europe/Paris" }).replace(" à ", ", ") : null;
-  const who = names.length === 0 ? "Les dernières réponses arrivent" : names.length <= 3 ? `${list(names)} ${names.length > 1 ? "répondent" : "répond"} encore` : `${names.length} personnes répondent encore`;
-  return `${who}${end ? `, jusqu'à ${end}` : ""}. Ensuite, le capitaine fixe le rendez-vous.`;
+  const who = names.length <= 3 ? `${list(names)} ${names.length > 1 ? "répondent" : "répond"} encore` : `${names.length} personnes répondent encore`;
+  return `${who}${end ? `, jusqu'à ${end}` : ""}. Dès que tout le monde a répondu, on avance.`;
 }
 
 export function eventLine(m: RoomMessage, meId: string | undefined): string {
@@ -147,6 +157,8 @@ const REFUSALS: Readonly<Record<string, string>> = {
   too_many: "Beaucoup de messages d'un coup. Reprenez dans un moment.",
   twice: "Ce groupe a déjà été reporté deux fois.",
   full: "Toutes les places sont prises.",
+  self: "Votre voix va à quelqu'un d'autre que vous.",
+  choice: "Cette personne a quitté le groupe. Choisissez quelqu'un d'autre.",
   past: "Cette sortie a déjà eu lieu.",
   not_found: "Ce groupe a changé. La page se met à jour.",
 };
@@ -157,5 +169,8 @@ export const ROOM_REFRESH_MS = 12_000;
 export type Idea =
   | { state: "none" }
   | { state: "ask"; activity: OutingActivity; category: string; month: string; city: string; others: number; perron: string | null; people: number }
+  /** Lot PER4 : une sortie déjà définie, avec ses places. */
+  | { state: "outing"; activity: OutingActivity; category: string; month: string; city: string; others: number; perron: string | null; people: number;
+      outing: { id: string; slug: string; title: string; starts_at: string; meeting: string; people: number; left: number } }
   | { state: "waiting" | "room"; perron: string; slug: string; title: string; activity: OutingActivity; activity_note: string | null; month: string; status: "waiting" | "open" | "dated"; needs_me: boolean;
       place_label: string; starts_at: string | null; meeting: string | null; people: Array<{ id: string; first_name: string | null; avatar_url: string | null }> };
