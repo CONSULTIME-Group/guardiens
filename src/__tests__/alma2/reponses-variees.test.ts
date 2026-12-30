@@ -124,9 +124,9 @@ describe("page du jour : invitations variées", () => {
 });
 
 describe("comptage seulement quand le dock est rendu", () => {
-  it("Alma masquée ou fenêtre ouverte : ni aperçu ni fait compté", () => {
+  it("fenêtre ouverte : ni aperçu ni fait compté", () => {
     const dock = readFileSync("src/components/ai/alma/AlmaDock.tsx", "utf8");
-    expect(dock).toContain("const dockRendered = !hidden && !hiddenLoading && !isModalOpen;");
+    expect(dock).toContain("const dockRendered = !isModalOpen;");
     expect(dock).toContain("const peekVisible = dockRendered &&");
     expect(dock).toContain("const panelShowsWhisper = dockRendered &&");
   });

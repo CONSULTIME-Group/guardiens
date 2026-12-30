@@ -1,35 +1,26 @@
 /**
- * <AlmaDock />, présence persistante d'Alma en bas à droite.
+ * <AlmaDock />, la conversation avec Alma et ses bulles.
  *
- * Remplace le rendu flottant indépendant des whispers (ancien AlmaWhisperOutlet).
- * Le dock est monté une seule fois dans AppLayout (surfaces authentifiées).
- *
- * - État REPLIÉ : avatar Alma (image PNG réelle) posé dans un contenant arrondi
- *   avec ombre de contact (grounded), petit label « Alma », animation de
- *   respiration continue en motion-safe. Frétillement au survol.
- * - État DÉPLIÉ : panneau au-dessus du dock affichant currentWhisper (message,
- *   action principale, dismiss). Se déplie automatiquement quand un whisper
- *   apparaît, se replie sur dismiss ou au clic sur le chevron.
- * - Bouton silence : bascule profiles.alma_frequency entre "silent" et
- *   "balanced". En silence, le dock reste visible mais ne s'ouvre plus tout seul.
+ * Lot ALM14 (30/12/2026) : plus de pastille flottante. On ouvre Alma par son
+ * portrait dans l'en-tête, par « Demander à Alma » dans le menu, ou depuis
+ * l'accueil (`AlmaEntry`, `AlmaHomeLine`, évènement `alma:open-dock`). Ce
+ * composant rend le panneau et, au plus une fois par visite, une bulle courte
+ * à côté du portrait. Le panneau ne s'ouvre jamais de lui-même.
  *
  * Ne change AUCUNE logique du scheduler (canEmit, queue, dismissCurrent).
- * Ne rend jamais AlmaAvatarLottie.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocation, useNavigate } from "@/lib/router-compat";
-import { isAlmaPillHiddenOn } from "@/lib/alma/dockPillVisibility";
-import { isArticleReadingPath, useArticleReadingCollapse } from "@/lib/alma/readingCollapse";
+import { isAlmaBubbleHiddenOn } from "@/lib/alma/bubbleVisibility";
+import { almaGreeting, almaOpeningIdeas } from "@/lib/alma/openingIdeas";
 
-import { ChevronDown, MoreHorizontal, EyeOff, Lightbulb, Route, MessageCircle, Mail } from "lucide-react";
-import { openAlmaHumanContact, sendAlmaReplyChip } from "@/lib/alma/conversation-store";
+import { sendAlmaReplyChip } from "@/lib/alma/conversation-store";
 import { AlmaConversation } from "./AlmaConversation";
 import { useAlmaJournal } from "@/hooks/useAlmaJournal";
 import type { AlmaJournalEntry } from "@/lib/alma/journal";
 import {
   getAlmaConversationState,
-  openAlmaConversation,
   setAlmaMoodContext,
   subscribeAlmaConversation,
 } from "@/lib/alma/conversation-store";
@@ -45,11 +36,9 @@ import {
 } from "@/lib/alma/prompt-starters";
 
 import { cn } from "@/lib/utils";
-import { AlmaAvatarAnimated } from "./AlmaAvatarAnimated";
 import { useAlmaMood } from "@/hooks/useAlmaMood";
 import { useAlma } from "@/contexts/AlmaContext";
-import { useAlmaFrequency, type AlmaFrequency } from "@/hooks/useAlmaFrequency";
-import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import { useAlmaFrequency } from "@/hooks/useAlmaFrequency";
 import { useAlmaInstallSuggestion } from "@/hooks/usePwaInstall";
 import { useAlmaEvolution, type AlmaStage } from "@/hooks/useAlmaEvolution";
 import { useAlmaBond } from "@/hooks/useAlmaBond";
@@ -58,43 +47,25 @@ import { bondHeaderLine, todayParis } from "@/lib/alma/bond";
 import { AlmaMomentBubble } from "./AlmaMomentBubble";
 import { profileNudgeAllowed } from "@/lib/alma/profileNudge";
 import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/analytics";
 import {
   ALMA_PEEK_DURATION_MS,
   decideWhisperArrival,
   isFormFieldFocused,
-  isMobileViewport,
-  markSpontaneousUsed,
-  spontaneousUsedThisSession,
 } from "@/lib/alma/whisperArrival";
 import { resolveAlmaCtaHref } from "@/lib/alma/cta-actions";
 import { PEEK_SCROLL_ARM_MS, peekLines, replyChipForWhisper } from "@/lib/alma/peekReply";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import type { AlmaWhisper as AlmaWhisperT, AlmaDismissReason } from "@/lib/alma/whisper-types";
 import {
   ALMA_OPEN_DOCK_EVENT,
+  setAlmaDockListening,
+  setAlmaPanelOpen,
+  takePendingAlmaOpen,
   type AlmaDockOpenDetail,
 } from "@/lib/alma/dock-events";
 
 
-const STAGE_DOT_CLASS: Record<AlmaStage, string> = {
-  nouvelle: "bg-muted-foreground/70",
-  eveillee: "bg-sky-500",
-  complice: "bg-primary",
-  fidele: "bg-amber-500",
-};
-
-// Libellé court affiché sous l'avatar Alma. La clé technique « complice »
+// Libellé court affiché dans l'en-tête du panneau. La clé technique « complice »
 // est conservée pour la rétrocompat BDD, seul le rendu FR change en « Proche ».
 const STAGE_SHORT_LABEL: Record<AlmaStage, string> = {
   nouvelle: "Nouvelle",
@@ -201,13 +172,6 @@ import { markHumorShown } from "@/lib/alma/factSurfaces";
 import { whisperPanelMessage } from "@/lib/alma/whisper-triggers";
 import { markGoogleReviewInviteRead } from "@/lib/alma/googleReview";
 
-const FREQUENCY_CHOICES: { value: AlmaFrequency; label: string }[] = [
-  { value: "silent", label: "Silencieuse" },
-  { value: "low", label: "Peu bavarde" },
-  { value: "balanced", label: "Modérée (recommandée)" },
-  { value: "talkative", label: "Bavarde" },
-];
-
 /**
  * Retour visible de la dictée : écoute en cours, transcription en cours,
  * et message d'échec renvoyé par la fonction quand il existe.
@@ -238,16 +202,6 @@ export function VoiceStatusLine({
 }
 
 
-/** Tant qu'Alma est là, le dernier message du fil garde sa place sous elle. */
-const ThreadGap = () => {
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("--alma-thread-gap", "4.5rem");
-    return () => { root.style.removeProperty("--alma-thread-gap"); };
-  }, []);
-  return null;
-};
-
 export function AlmaDock() {
   // Défense en profondeur : ne rien monter pour un visiteur anonyme, même
   // si le composant est appelé hors AppLayout par régression.
@@ -258,8 +212,7 @@ export function AlmaDock() {
 
 function AlmaDockInner() {
   const { currentWhisper, dismissCurrent, requestNextTip, quietToday } = useAlma();
-  const { frequency, setFrequency, loading: frequencyLoading } = useAlmaFrequency();
-  const { hidden, setHidden, loading: hiddenLoading } = useAlmaHidden();
+  const { frequency, loading: frequencyLoading } = useAlmaFrequency();
   const { activeRole, user } = useAuth();
   const userId = user?.id ?? null;
 
@@ -267,22 +220,12 @@ function AlmaDockInner() {
   const isModalOpen = useIsRadixModalOpen();
   const location = useLocation();
   const navigate = useNavigate();
-  const { toast } = useToast();
 
   const [expanded, setExpanded] = useState(false);
   // Lot A7 : le lien avec Alma (en-tête et bulle de moment). Lu hors du
   // tableau de bord ou panneau ouvert, pour garder le budget de /dashboard.
-  const pillHiddenHere = isAlmaPillHiddenOn(location.pathname);
-  const compactHere = /^\/(recherche-gardiens|search|annonces(\/international)?)\/?$/.test(location.pathname);
-  // Lot ART1 : pendant la lecture d'un article au téléphone, la pastille se
-  // réduit à l'avatar et à la mention IA, et revient entière en remontant.
-  const articleCollapsed = useArticleReadingCollapse(
-    !expanded && isArticleReadingPath(location.pathname),
-    location.pathname,
-  );
-  // Lot ALM1 : même forme réduite le jour de l'inscription ; le panneau ouvert garde tout.
-  const readingCollapsed = articleCollapsed || (quietToday && !expanded);
-  const { bond } = useAlmaBond(expanded || !pillHiddenHere);
+  const noBubbleHere = isAlmaBubbleHiddenOn(location.pathname);
+  const { bond } = useAlmaBond(expanded || !noBubbleHere);
   const bondLine = bondHeaderLine(bond, todayParis());
   const moment = useAlmaMoment({
     userId,
@@ -290,11 +233,8 @@ function AlmaDockInner() {
     frequency,
     frequencyLoading,
     role: activeRole === "owner" ? "owner" : "sitter",
-    enabled: !expanded && !pillHiddenHere && !compactHere && !hidden && !hiddenLoading && !quietToday,
+    enabled: !expanded && !noBubbleHere && !frequencyLoading && !quietToday,
   });
-  // Vrai quand Alma s'ouvre d'elle-même : le panneau reste alors non bloquant
-  // et ne prend pas le curseur de saisie.
-  const [spontaneous, setSpontaneous] = useState(false);
   const [userCollapsed, setUserCollapsed] = useState(false);
   // Bulle courte mobile (lot P1), une fois par whisper.
   const [peekId, setPeekId] = useState<string | null>(null);
@@ -326,7 +266,7 @@ function AlmaDockInner() {
     subscribeAlmaConversation,
     getAlmaConversationState,
   );
-  useAlmaInstallSuggestion(!quietToday && !frequencyLoading && !hiddenLoading && !hidden && frequency !== "silent" && !isModalOpen && !conversation.open);
+  useAlmaInstallSuggestion(!quietToday && !frequencyLoading && frequency !== "silent" && !isModalOpen && !conversation.open);
 
   // Humeur du jour. Elle colore la ligne du panneau, l'avatar, et elle est
   // transmise à la conversation pour qu'Alma parle de l'humeur affichée.
@@ -339,30 +279,6 @@ function AlmaDockInner() {
     setAlmaMoodContext({ mood: almaMood.chatMood, line: almaMood.chatLine });
   }, [almaMood.chatMood, almaMood.chatLine]);
 
-  // Réactions ponctuelles de l'avatar, toutes brèves, puis retour à
-  // l'humeur du moment.
-  const [reaction, setReaction] = useState<"happy" | "playful" | null>(null);
-  const lastAlmaCountRef = useRef(0);
-  useEffect(() => {
-    const almaCount = conversation.messages.filter((m) => m.role === "alma").length;
-    if (almaCount > lastAlmaCountRef.current) {
-      lastAlmaCountRef.current = almaCount;
-      setReaction("happy");
-      const t = setTimeout(() => setReaction(null), 2500);
-      return () => clearTimeout(t);
-    }
-    lastAlmaCountRef.current = almaCount;
-    return undefined;
-  }, [conversation.messages]);
-
-  const playPlayful = useCallback(() => {
-    setReaction("playful");
-    setTimeout(() => setReaction((r) => (r === "playful" ? null : r)), 1500);
-  }, []);
-
-
-
-
   // Auto-timer d'auto-dismiss pour le whisper courant.
   const timerRef = useRef<number | null>(null);
   const remainingRef = useRef<number>(0);
@@ -371,32 +287,12 @@ function AlmaDockInner() {
 
   const isSilent = frequency === "silent";
 
-  // Ouvre le dock automatiquement à l'arrivée d'un whisper (sauf si l'utilisateur
-  // a explicitement replié et qu'aucun nouveau whisper n'est venu depuis).
+  // Lot ALM14 : un whisper s'annonce par une bulle, ou par le seul point du portrait.
   useEffect(() => {
     if (currentWhisper) {
       setUserCollapsed(false);
-      // Lot P1 : plus d'ouverture spontanée sur mobile.
-      const arrival = decideWhisperArrival({
-        isMobile: isMobileViewport(),
-        pathname: location.pathname,
-        spontaneousAlreadyUsed: spontaneousUsedThisSession(),
-        formFieldFocused: isFormFieldFocused(),
-        // Lot A2 : une relance d'usage s'annonce en aperçu, sans déplier le panneau.
-        whisperType: currentWhisper.type,
-      });
-      if (arrival === "open_spontaneous") {
-        markSpontaneousUsed();
-        setEntryContext(null);
-        setSpontaneous(true);
-        setExpanded(true);
-        trackEvent("alma_dock_expanded" as any, {
-          metadata: {
-            surface: surfaceFromPath(location.pathname, activeRole),
-            origin: "whisper",
-          },
-        });
-      } else if (arrival === "peek") {
+      const arrival = decideWhisperArrival({ pathname: location.pathname, formFieldFocused: isFormFieldFocused() });
+      if (arrival === "peek") {
         // Lot ALMA1 : alma_whisper_peek_shown part au rendu réel de l'aperçu
         // (effet « affichage réel » plus bas), plus à la décision d'arrivée.
         setPeekId(currentWhisper.id);
@@ -408,22 +304,19 @@ function AlmaDockInner() {
   }, [currentWhisper?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
-  // Ouverture programmatique depuis une carte du produit. Le détail reste
-  // optionnel pour préserver les appels existants sans sujet explicite.
+  // Lot ALM14 : la porte d'entrée (portrait, menu, accueil) passe par cet évènement. Un geste
+  // fait avant que ce composant soit chargé est repris au montage.
+  const openRef = useRef<(detail: AlmaDockOpenDetail) => void>(() => undefined);
   useEffect(() => {
-    const onOpen = (event: Event) => {
-      const detail = (event as CustomEvent<AlmaDockOpenDetail>).detail ?? {};
-      triggerRef.current = detail.trigger ?? (
-        document.activeElement instanceof HTMLElement ? document.activeElement : null
-      );
-      setEntryContext(detail);
-      setSpontaneous(false);
-      setExpanded(true);
-      setUserCollapsed(false);
-      setFocusSignal((value) => value + 1);
-    };
+    const onOpen = (event: Event) => openRef.current((event as CustomEvent<AlmaDockOpenDetail>).detail ?? {});
     window.addEventListener(ALMA_OPEN_DOCK_EVENT, onOpen);
-    return () => window.removeEventListener(ALMA_OPEN_DOCK_EVENT, onOpen);
+    setAlmaDockListening(true);
+    const waiting = takePendingAlmaOpen();
+    if (waiting) openRef.current(waiting);
+    return () => {
+      setAlmaDockListening(false);
+      window.removeEventListener(ALMA_OPEN_DOCK_EVENT, onOpen);
+    };
   }, []);
 
   const doDismiss = useCallback(
@@ -522,11 +415,9 @@ function AlmaDockInner() {
   // Lot ALMA1 : comptage à l'affichage réel. Un aperçu rendu, ou le panneau
   // ouvert sur le murmure, compte une fois par murmure ; un fait compté vu
   // porte son mode d'affichage, une blague montrée ferme l'humour de la visite.
-  // Lot ALMA2 : Alma masquée par le membre ou fenêtre ouverte, le dock ne
-  // rend rien (retours plus bas) : rien n'est compté vu (126 membres
-  // masquent Alma au 10/11/2026, leurs faits partaient comptés).
-  const dockRendered = !hidden && !hiddenLoading && !isModalOpen;
-  const peekVisible = dockRendered && !pillHiddenHere && !!peekId && !!whisper && !expanded && peekId === whisper.id;
+  // Lot ALMA2 : fenêtre ouverte, rien n'est rendu : rien n'est compté vu.
+  const dockRendered = !isModalOpen;
+  const peekVisible = dockRendered && !noBubbleHere && !!peekId && !!whisper && !expanded && peekId === whisper.id;
   const panelShowsWhisper = dockRendered && expanded && !!whisper && !entryContext?.instantLine;
   const peekTrackedRef = useRef<Set<string>>(new Set());
   const factSeenRef = useRef<Set<string>>(new Set());
@@ -561,33 +452,6 @@ function AlmaDockInner() {
   };
 
 
-  const changeFrequency = useCallback(
-    async (next: AlmaFrequency) => {
-      if (next === frequency) return;
-      await setFrequency(next);
-      trackEvent("alma_frequency_changed", {
-        metadata: { from: frequency, to: next, source: "dock_menu" },
-      });
-      if (next === "silent") {
-        setExpanded(false);
-        setUserCollapsed(true);
-      }
-    },
-    [frequency, setFrequency],
-  );
-
-  const handleHide = useCallback(async () => {
-    await setHidden(true);
-    trackEvent("alma_frequency_changed" as any, {
-      metadata: { hidden: true, source: "dock_menu", action: "hide" },
-    });
-
-    toast({
-      title: "Alma est masquée.",
-      description: "Vous pouvez la réafficher dans Réglages, section Alma.",
-    });
-  }, [setHidden, toast]);
-
   const restoreTriggerFocus = useCallback(() => {
     const trigger = triggerRef.current;
     triggerRef.current = null;
@@ -596,36 +460,12 @@ function AlmaDockInner() {
     });
   }, []);
 
-  const collapse = () => {
-    setExpanded(false);
-    setUserCollapsed(true);
-    if (whisper) doDismiss("closed_manually");
-    restoreTriggerFocus();
-  };
-
-  const mood = whisper?.primaryAction ? "attentive" : "idle";
   const rawProposition = !whisper && !isSilent ? buildProposition(evolution, activeRole) : null;
   // Ne jamais proposer une action qui pointe vers la page courante.
   const proposition = rawProposition && rawProposition.ctaTo.split(/[?#]/)[0] === location.pathname ? null : rawProposition;
   const stage = bond?.stage ?? evolution?.stage ?? null;
-  const avatarSize = stage
-    ? ({ nouvelle: 40, eveillee: 44, complice: 46, fidele: 48 } as const)[stage]
-    : 40;
-
   const surface = surfaceFromPath(location.pathname, activeRole);
 
-  // Humeur affichée par l'avatar : le silence prime, puis la réflexion
-  // pendant qu'une réponse charge, puis la réaction brève, puis
-  // l'attention d'un whisper, puis l'humeur du jour.
-  const panelAvatarMood = isSilent
-    ? "sleepy"
-    : conversation.sending
-      ? "thinking"
-      : reaction
-        ? reaction
-        : mood === "attentive"
-          ? "attentive"
-          : almaMood.avatar;
   // Une seule ligne de texte dans le panneau : le whisper prime, puis la
   // proposition contextuelle, puis l'humeur du jour.
   const panelLine = resolvePanelLine({
@@ -641,23 +481,38 @@ function AlmaDockInner() {
     if (typeof document === "undefined") return;
     if (expanded) {
       document.body.dataset.almaDockExpanded = "true";
+      setAlmaPanelOpen(true);
     } else {
       delete document.body.dataset.almaDockExpanded;
     }
     return () => {
+      setAlmaPanelOpen(false);
       delete document.body.dataset.almaDockExpanded;
     };
   }, [expanded]);
 
   // Ouverture du panneau tracée avec son origine (N6).
+  openRef.current = (detail) => {
+    setPeekId(null);
+    triggerRef.current = detail.trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    setEntryContext(detail);
+    setExpanded(true);
+    setUserCollapsed(false);
+    composerSeenRef.current = false;
+    composerFocusedRef.current = false;
+    composerTypedRef.current = false;
+    trackEvent("alma_dock_expanded" as any, {
+      metadata: { surface: surfaceFromPath(location.pathname, activeRole), origin: detail.origin ?? "card" },
+    });
+    setFocusSignal((value) => value + 1);
+  };
   const openPanel = useCallback(
-    (origin: "whisper" | "avatar" | "pill" | "peek" | "reply_chip", trigger?: HTMLElement | null) => {
+    (origin: "peek" | "reply_chip", trigger?: HTMLElement | null) => {
       setPeekId(null);
       triggerRef.current = trigger ?? (
         document.activeElement instanceof HTMLElement ? document.activeElement : null
       );
       setEntryContext(null);
-      setSpontaneous(false);
       setExpanded(true);
       setUserCollapsed(false);
       composerSeenRef.current = false;
@@ -707,10 +562,6 @@ function AlmaDockInner() {
     },
     [whisper, peekChip, location.pathname, activeRole, openPanel, doDismiss],
   );
-
-  const openFromPill = useCallback((trigger: HTMLElement) => {
-    openPanel("pill", trigger);
-  }, [openPanel]);
 
   const composerSurface = surfaceFromPath(location.pathname, activeRole);
 
@@ -898,9 +749,9 @@ function AlmaDockInner() {
   // de session proactif et le verrou de surface (initiée par l'utilisateur),
   // et affiche un repli bienveillant si tout a déjà été vu.
   const askForTip = useCallback(
-    (source: "popover" | "proposition") => {
+    () => {
       trackEvent("alma_whisper_action_clicked", {
-        metadata: { whisper_type: "on_demand_tip", action_id: `on_demand_${source}` },
+        metadata: { whisper_type: "on_demand_tip", action_id: "on_demand_popover" },
       });
       void requestNextTip({
         surface: surfaceFromPath(location.pathname, activeRole),
@@ -912,7 +763,6 @@ function AlmaDockInner() {
         ? document.activeElement
         : null;
       setEntryContext(null);
-      setSpontaneous(false);
       setExpanded(true);
       setUserCollapsed(false);
       setFocusSignal((value) => value + 1);
@@ -920,65 +770,23 @@ function AlmaDockInner() {
     [location.pathname, activeRole, requestNextTip],
   );
 
-  // Ouvre le fil. Le whisper courant devient le premier message, sinon
-  // c'est la proposition contextuelle déjà calculée qui sert d'amorce.
-  const startConversation = () => {
-    const seed =
-      whisper?.message ??
-      proposition?.message ??
-      "Je vous écoute. Dites-moi ce que vous cherchez.";
-    openAlmaConversation(seed);
-    trackEvent("alma_conversation_opened" as any, {
-      metadata: { surface: surfaceFromPath(location.pathname, activeRole) },
-    });
-    triggerRef.current = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    setSpontaneous(false);
-    setExpanded(true);
-    setUserCollapsed(false);
-    setFocusSignal((value) => value + 1);
-  };
-
   if (isModalOpen) return null;
-  if (hidden) return null;
-
-  // Lots D1 et D2 : sur /dashboard, la pastille flottante est masquée pour
-  // les deux rôles (Alma vit dans la colonne de droite). « Parler à Alma »
-  // ouvre le même panneau, qui reste rendu ici.
-  // Lot N7 : parcours express, la pastille recouvrirait le pied « Publier ».
-  // Lot PUB2 : formulaire d'annonce, tous parcours (src/lib/alma/dockPillVisibility.ts).
-  const hideCollapsedPill = isAlmaPillHiddenOn(location.pathname);
-  if (hideCollapsedPill && !expanded) return null;
-  // L5 : sur les grilles de résultats, la bulle repliée se réduit (avatar,
-  // nom et mention IA, menu) pour ne plus recouvrir les cartes ; la
-  // conversation reste à un clic sur l'avatar.
-  // Lot MSG4 : dans une conversation, le portrait seul, posé au-dessus du champ.
-  const inThread = /^\/messages\/[\w-]+\/?$/.test(location.pathname);
-  const compactDock = !expanded && (inThread || /^\/(recherche-gardiens|search|annonces(\/international)?)\/?$/.test(location.pathname));
-
-
-
-
+  // Lot ALM14 : rien à dire de particulier, Alma se présente par ce qu'elle sait faire.
+  const plainOpening = !whisper && !entryContext?.instantLine;
+  const role = activeRole === "owner" ? "owner" : "sitter";
 
   return (
     <div
       data-alma-dock={expanded ? "ouvert" : "replie"}
       className={cn(
         "fixed z-40 pointer-events-none flex flex-col items-end",
-        "left-3 right-3 md:left-auto md:right-6",
-        // Mobile : au-dessus de la BottomNav (h-16 + safe-area) avec marge.
-        // Desktop : simple marge basse (pas de BottomNav).
-        // Conversation : au-dessus de la barre d'écriture, qui grandit avec le texte.
-        "bottom-[calc(env(safe-area-inset-bottom,0px)+max(5.5rem,var(--composer-h,0px)+0.75rem)+var(--cookie-banner-h,0px))] md:bottom-[calc(max(1.5rem,var(--composer-h,0px)+0.75rem)+var(--cookie-banner-h,0px))]",
+        // Téléphone : sous l'en-tête, au pied du portrait. Ordinateur : à côté de « Demander à Alma ».
+        "left-3 right-3 top-[calc(var(--app-topbar-h,3.75rem)+0.5rem)] md:left-[16.75rem] md:right-auto md:top-[12.5rem] md:items-start",
       )}
     >
-      {inThread && <ThreadGap />}
       {expanded && (
         <AlmaConversation
           open={expanded}
-          modal={!spontaneous}
-          autoFocusInput={!spontaneous}
           onOpenChange={(open) => {
             if (open) return;
             setExpanded(false);
@@ -988,7 +796,10 @@ function AlmaDockInner() {
           }}
           surface={surfaceFromPath(location.pathname, activeRole)}
           activeRole={activeRole === "owner" ? "owner" : "sitter"}
-          initialMessage={panelLine}
+          initialMessage={plainOpening ? almaGreeting(user?.firstName) : panelLine}
+          ideas={plainOpening ? almaOpeningIdeas(role) : undefined}
+          placeholder={entryContext?.placeholder}
+          onAskTip={askForTip}
           moodLine={isSilent || whisper ? null : almaMood.line}
           stageLabel={stage ? STAGE_SHORT_LABEL[stage] : undefined}
           stage={stage ?? undefined}
@@ -1010,14 +821,14 @@ function AlmaDockInner() {
           onFocus={onComposerFocused}
           onTyped={onComposerTyped}
           action={conversationAction}
-          journal={whisperOwnsPanel || replyThread ? null : journal}
+          journal={whisperOwnsPanel || replyThread ? null : plainOpening ? { entries: journal.entries.slice(0, 1), invitation: null } : journal}
           onJournalAction={onJournalAction}
           onJournalReply={onJournalReply}
         />
       )}
 
       {/* Lot A7 : moment réel, aperçu seulement, jamais d'ouverture du panneau. */}
-      {!hideCollapsedPill && !compactDock && !expanded && !peekId && !isSilent && moment.celebration && (
+      {!noBubbleHere && !expanded && !peekId && !isSilent && moment.celebration && (
         <AlmaMomentBubble
           celebration={moment.celebration}
           onDismiss={moment.dismiss}
@@ -1029,8 +840,6 @@ function AlmaDockInner() {
         />
       )}
 
-      {/* Lot ALMA1 : l'aperçu se rend aussi sur /search et /annonces (dock
-          compact), une ligne au-dessus de la pastille réduite. */}
       {/* Lot ALMA4 : texte entier, quatre lignes au plus (une ligne sur un
           écran d'action), et sous un fait une puce de réponse d'un geste. */}
       {peekVisible && whisper && (
@@ -1070,261 +879,6 @@ function AlmaDockInner() {
             </div>
           )}
         </div>
-      )}
-
-      {!hideCollapsedPill && (
-      <>
-      {/* Dock replié (avatar + label + contrôles) */}
-      <div
-        className={cn(
-          "relative pointer-events-auto flex items-center gap-2 rounded-full pl-1.5 pr-2 py-1.5",
-          "bg-card/95 backdrop-blur border border-border shadow-lg",
-        )}
-      >
-        {/* Wrapper relatif autour de l'avatar : la pastille de stade
-            et l'indicateur whisper sont positionnés par rapport à
-            cette zone, qui a exactement la taille de l'avatar. */}
-        <div className="relative">
-          <button
-            type="button"
-            onClick={(e) => {
-              if (expanded) {
-                setExpanded(false);
-                setUserCollapsed(true);
-                restoreTriggerFocus();
-              } else {
-                openPanel("avatar", e.currentTarget);
-              }
-            }}
-
-            onPointerEnter={playPlayful}
-            onTouchStart={playPlayful}
-            className="relative inline-flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={
-              whisper
-                ? "Voir le message d'Alma"
-                : proposition
-                ? "Voir la proposition d'Alma"
-                : "Ouvrir Alma"
-            }
-            aria-expanded={expanded}
-          >
-            <AlmaAvatarAnimated
-              size={avatarSize}
-              mood={panelAvatarMood}
-              stage={stage ?? undefined}
-              showHalo={!isSilent}
-            />
-            <span
-              aria-hidden
-              className="absolute -bottom-0.5 h-1.5 w-8 rounded-full bg-foreground/25 blur-[3px]"
-            />
-          </button>
-
-          {/* Indicateur "message en attente" : haut gauche, couleur
-              warning distincte du vert, taille légèrement supérieure. */}
-          {whisper && !expanded && (
-            <span
-              aria-hidden
-              className="absolute -top-1 left-0 h-3 w-3 rounded-full bg-warning ring-2 ring-card"
-            />
-          )}
-
-          {/* Pastille de stade : simple indicateur non interactif. Le contrôle
-              passe désormais par le menu unique ci-dessous. */}
-          {stage && (
-            <span
-              aria-hidden
-              title={STAGE_SHORT_LABEL[stage] ? `Alma · ${STAGE_SHORT_LABEL[stage]}` : "Alma"}
-              className={cn(
-                "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-card",
-                STAGE_DOT_CLASS[stage],
-              )}
-            />
-          )}
-        </div>
-
-        {/* Lot ART1 : en lecture, l'avatar garde la mention IA (règlement
-            européen sur l'IA, article 50, lot L4). */}
-        {readingCollapsed && (
-          <span
-            data-testid="alma-reading-ia"
-            className="pr-1 text-[10px] font-semibold text-muted-foreground"
-            title="Alma, compagne IA de Guardiens"
-          >
-            IA
-          </span>
-        )}
-        {/* Label Alma / stade (déclencheur du panneau) */}
-        {!readingCollapsed && (
-        <button
-          type="button"
-          tabIndex={-1}
-          onClick={(e) => {
-            if (expanded) {
-              setExpanded(false);
-              setUserCollapsed(true);
-              restoreTriggerFocus();
-            } else {
-              openPanel("avatar", e.currentTarget);
-            }
-          }}
-
-          className="flex flex-col items-start leading-tight pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-hidden
-        >
-          <span className="text-xs font-semibold text-foreground/80">Alma</span>
-          {/* Lot L4, transparence (règlement européen sur l'IA, article 50). */}
-          <span className="text-[10px] text-muted-foreground">Compagne IA de Guardiens</span>
-          {/* Sous le nom : le stade de relation, jamais l'humeur. L'humeur
-              se lit dans le texte du panneau et dans l'avatar. */}
-          {compactDock ? null : stage && STAGE_SHORT_LABEL[stage] ? (
-            <span className="text-[10px] font-medium text-muted-foreground">
-              {STAGE_SHORT_LABEL[stage]}
-            </span>
-          ) : (
-            <span className="text-[10px] font-medium text-muted-foreground">votre assistante</span>
-          )}
-        </button>
-        )}
-
-        {/* N4 : porte d'entrée visible de la conversation. Elle reste
-            affichée en mode silencieux, le silence portant sur les messages
-            spontanés d'Alma, pas sur la possibilité de lui parler. */}
-{!compactDock && !readingCollapsed && (
-        <>
-        <button
-          type="button"
-          data-testid="alma-ask-pill"
-          onClick={(e) => openFromPill(e.currentTarget)}
-          className="flex h-11 shrink-0 items-center rounded-full border border-border bg-muted/40 px-3 font-body text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="hidden sm:inline">Posez-moi une question</span>
-          <span className="sm:hidden">Question</span>
-        </button>
-
-        <div className="h-6 w-px bg-border/70" aria-hidden />
-        </>
-        )}
-
-
-        {/* Menu unique : parcours, conseil, fréquence, masquer. */}
-        {!readingCollapsed && (
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label="Options d'Alma"
-              className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <MoreHorizontal className="h-5 w-5" aria-hidden />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="end" className="w-72" sideOffset={12}>
-            <DropdownMenuLabel className="pb-1">
-              <div className="flex items-center gap-2">
-                {stage && (
-                  <span
-                    aria-hidden
-                    className={cn("h-2.5 w-2.5 rounded-full", STAGE_DOT_CLASS[stage])}
-                  />
-                )}
-                <span className="text-sm font-semibold text-foreground">
-                  {stage && STAGE_SHORT_LABEL[stage] ? `Alma, stade ${STAGE_SHORT_LABEL[stage]}` : "Alma, votre assistante"}
-                </span>
-              </div>
-              {evolution?.nextMilestone && (
-                <p className="mt-1 text-xs font-normal text-muted-foreground leading-snug">
-                  {evolution.nextMilestone}
-                </p>
-              )}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="min-h-11 cursor-pointer"
-              onSelect={() => navigate("/alma#carnet")}
-            >
-              <Route className="mr-2 h-4 w-4" aria-hidden />
-              <span>Notre carnet</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="min-h-11 cursor-pointer"
-              onSelect={(e) => {
-                e.preventDefault();
-                askForTip("popover");
-              }}
-            >
-              <Lightbulb className="mr-2 h-4 w-4" aria-hidden />
-              <span>Un conseil ?</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="min-h-11 cursor-pointer"
-              onSelect={(e) => {
-                e.preventDefault();
-                startConversation();
-              }}
-            >
-              <MessageCircle className="mr-2 h-4 w-4" aria-hidden />
-              <span>Parler à Alma</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="min-h-11 cursor-pointer"
-              onSelect={(e) => {
-                e.preventDefault();
-                startConversation();
-                openAlmaHumanContact();
-              }}
-            >
-              <Mail className="mr-2 h-4 w-4" aria-hidden />
-              <span>Écrire à Jérémie et Elisa</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-              Fréquence
-            </DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={frequency}
-              onValueChange={(v) => {
-                void changeFrequency(v as AlmaFrequency);
-              }}
-            >
-              {FREQUENCY_CHOICES.map((c) => (
-                <DropdownMenuRadioItem
-                  key={c.value}
-                  value={c.value}
-                  className="min-h-11 cursor-pointer text-sm"
-                >
-                  {c.label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="min-h-11 cursor-pointer text-destructive focus:text-destructive"
-              onSelect={(e) => {
-                e.preventDefault();
-                void handleHide();
-              }}
-            >
-              <EyeOff className="mr-2 h-4 w-4" aria-hidden />
-              <span>Masquer Alma</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        )}
-
-        {expanded && whisper && (
-          <button
-            type="button"
-            onClick={collapse}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="Replier Alma"
-          >
-            <ChevronDown className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-      </>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import { Menu } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInAppShell } from "./AppShellContext";
 import UserMenu from "./LazyUserMenu";
+import AlmaEntry from "@/components/ai/alma/LazyAlmaEntry";
 import AppTopBar from "./AppTopBar";
 import BrandWordmark from "./BrandWordmark";
 import { useShellMode } from "./useShellMode";
@@ -223,6 +224,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
               <Button asChild size="sm" className="min-h-11 whitespace-nowrap px-2 xl:px-3">
                 <Link to="/dashboard" onClick={() => trackNav("/dashboard", "barre")}>{mySpaceLabel}</Link>
               </Button>
+              {!isCompact && !inAppShell && <AlmaEntry origin="header" standalone />}
               {!isCompact && bells}
               <UserMenu />
             </>
@@ -242,7 +244,10 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
           {memberExpected ? (
             <div className="h-9 w-9 rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />
           ) : showBells ? (
-            <UserMenu compact />
+            <>
+              {isCompact && !inAppShell && <AlmaEntry origin="header" standalone />}
+              <UserMenu compact />
+            </>
           ) : null}
 
           <Button

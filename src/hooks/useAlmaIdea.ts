@@ -1,6 +1,6 @@
 /** Lot ALM7 : l'idée du jour d'Alma, ou rien. La météo du jour vient du cache, jamais d'une carte qui change sous les yeux. */
 import { useEffect, useMemo, useState } from "react";
-import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import { useAlmaQuiet } from "@/hooks/useAlmaQuiet";
 import { useOutingsEnabled } from "@/hooks/useOutingsEnabled";
 import { almaIdeas, isIdeaSnoozed, type AlmaIdea } from "@/lib/almaIdeas";
 import { useAlmaPublishOn } from "@/hooks/useAlmaPublishOn";
@@ -11,7 +11,7 @@ import { loadTasteIdea } from "@/lib/welcomeData";
 import { getDailyWeather, readCachedWeather } from "@/lib/alma/weatherCache";
 
 export function useAlmaIdea({ userId, city, allowed, home = false }: { userId: string | undefined; city: string | null; allowed: boolean; /** Lot ALP1 : proposer aussi de confier sa propre maison. */ home?: boolean }): AlmaIdea[] | null {
-  const { hidden, loading } = useAlmaHidden();
+  const { quiet: hidden, loading } = useAlmaQuiet();
   const { enabled } = useOutingsEnabled();
   const open = allowed && !!userId && enabled && !loading && !hidden;
   const [ideas, setIdeas] = useState<AlmaIdea[] | null>(null);

@@ -91,7 +91,7 @@ import { useAlmaIdea } from "@/hooks/useAlmaIdea";
 import { useAlmaCircle } from "@/hooks/useAlmaCircle";
 import { useMyProfile } from "@/lib/myProfile";
 import { profileNudgeAllowed } from "@/lib/alma/profileNudge";
-import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import { useAlmaQuiet } from "@/hooks/useAlmaQuiet";
 import { canInviteToAvailability, isAvailabilitySnoozed } from "@/lib/availabilityGesture";
 
 const DAY_MONTH = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
@@ -181,7 +181,7 @@ const SitterDashboard = () => {
   const storyWaits = nbaLoading && !ongoingGuard && !nextGuard && !reviewDue;
 
   // Lot ALM4 : au téléphone, Alma propose de se rendre disponible d'un toucher.
-  const { hidden: almaHidden, loading: almaHiddenLoading } = useAlmaHidden();
+  const { quiet: almaHidden, loading: almaHiddenLoading } = useAlmaQuiet();
   const [availabilityTouched, setAvailabilityTouched] = useState(false);
   const [availabilityLater, setAvailabilityLater] = useState(false);
 
@@ -323,6 +323,15 @@ const SitterDashboard = () => {
   const keysBlock = (
     <DashboardBlock block="keys" space="sitter" layout={blockLayout}><div className="space-y-4"><KeysCarnetBand role="sitter" /></div></DashboardBlock>
   );
+  // Lot ALM14 : l'invitation à se rendre disponible revient sur le nouvel accueil, téléphone et ordinateur.
+  const homeAvailability = !!user?.id && !availabilityLater && (availabilityTouched || (!almaHiddenLoading && canInviteToAvailability({
+    isAvailable: !!isAvailable,
+    profileCompletion,
+    almaHidden,
+    opening: showAlmaFirstMeeting,
+    hasGuard: !!nextGuard || !!ongoingGuard,
+    snoozed: isAvailabilitySnoozed(user.id),
+  })));
   /* Lot TDB2 : nouvel accueil, fermé pour tous tant que HOME_V2_LIVE est faux (?accueil=2 pour le voir). */
   if (isHomeV2On() && user?.id) {
     const storyLeads = !!ongoingGuard || !!nextGuard || !!reviewDue;
@@ -351,6 +360,13 @@ const SitterDashboard = () => {
             </>
           ) : undefined}
           cards={<Suspense fallback={null}><MemberHomeCards role="sitter" /></Suspense>}
+          availability={homeAvailability ? (
+            <AlmaAvailabilityInvite
+              userId={user.id}
+              onChange={(available) => { setAvailabilityTouched(true); setPartial({ isAvailable: available }); }}
+              onLater={() => setAvailabilityLater(true)}
+            />
+          ) : undefined}
           notices={<><PublishedNotice /><OwnerInboxNudge /></>}
           follow={<>
             {circleOpen && nextGuard && <AlmaCircleCard key={nextGuard.id} userId={user.id} guard={nextGuard} rail={isDesktopRail} />}

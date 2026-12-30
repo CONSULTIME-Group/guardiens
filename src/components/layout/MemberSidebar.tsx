@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import FeedbackDialog from "@/components/feedback/FeedbackDialog";
 import ActivateRoleDialog from "@/components/premium/ActivateRoleDialog";
 import PremiumGateDialog from "@/components/premium/PremiumGateDialog";
+import AlmaEntry from "@/components/ai/alma/AlmaEntry";
 import BrandWordmark from "./BrandWordmark";
 import UserMenu from "./UserMenu";
 
@@ -156,6 +157,7 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
           <Plus className="h-4 w-4" aria-hidden="true" />
           Publier
         </Button>
+        <AlmaEntry variant="menu" origin="menu" className="mt-2" />
       </div>
 
       <nav className="min-h-0 flex-1 overflow-y-auto px-2.5 py-1" aria-label="Navigation principale">

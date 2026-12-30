@@ -5,7 +5,7 @@ import { execSync } from "node:child_process";
 import { HomeCards, TURN_WAIT, useCardTurn } from "@/components/dashboard/shared/HomeCards";
 import { homeCardClosed, homeCardShown, nextTurn, type HomeCard, type HomeCardWish } from "@/lib/homeCardTurn";
 import { openingMonth } from "@/lib/almaPublish";
-import { isAlmaPillHiddenOn } from "@/lib/alma/dockPillVisibility";
+import { isAlmaBubbleHiddenOn } from "@/lib/alma/bubbleVisibility";
 
 const Card = ({ name, wish }: { name: HomeCard; wish: HomeCardWish }) => (useCardTurn(name, wish) ? <p>{name}</p> : null);
 const all = (w: Partial<Record<HomeCard, HomeCardWish>>) => (
@@ -52,7 +52,7 @@ describe("la saison choisie ouvre le calendrier", () => {
   ] as const)("%s, le %s", (period, today, y, m) => expect(openingMonth(period, today)).toEqual({ y, m }));
 });
 
-it("la pastille d'Alma laisse voir les choix de « Publier »", () => expect(isAlmaPillHiddenOn("/publier")).toBe(true));
+it("la pastille d'Alma laisse voir les choix de « Publier »", () => expect(isAlmaBubbleHiddenOn("/publier")).toBe(true));
 
 it("« s'installe chez vous » ne s'écrit plus sur le site (Jérémie, 27 et 29/12/2026)", () => {
   const hits = execSync(`grep -rnE "install(e|ent|er) chez (vous|moi)" src --include=*.ts --include=*.tsx --include=*.json --exclude-dir=__tests__ || true`, { encoding: "utf8" })
