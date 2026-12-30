@@ -49,6 +49,8 @@ const ALWAYS_OPEN_PREFIXES = [
   // quatre destinations sont déjà ouvertes (/sits, /petites-missions, /sorties,
   // /projets) ; seul l'écran de choix renvoyait vers le questionnaire.
   "/publier",
+  // Lot ALM16 : la page d'Alma. On vient y demander de l'aide, souvent pour ce questionnaire même.
+  "/alma",
 ];
 
 function matchesPrefix(path: string, prefix: string): boolean {

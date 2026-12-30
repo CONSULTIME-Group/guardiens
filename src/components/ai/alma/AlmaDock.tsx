@@ -3,19 +3,21 @@
  *
  * Lot ALM14 (30/12/2026) : plus de pastille flottante. On ouvre Alma par son
  * portrait dans l'en-tête, par « Demander à Alma » dans le menu, ou depuis
- * l'accueil (`AlmaEntry`, `AlmaHomeLine`, évènement `alma:open-dock`). Ce
- * composant rend le panneau et, au plus une fois par visite, une bulle courte
- * à côté du portrait. Le panneau ne s'ouvre jamais de lui-même.
+ * l'accueil (`AlmaEntry`, `AlmaHomeLine`, évènement `alma:open-dock`).
+ *
+ * Lot ALM16 (30/12/2026) : repliée par défaut. Rien ne s'affiche de soi-même,
+ * un point sur le portrait dit qu'elle a un mot. Un toucher ouvre une petite
+ * demande (`AlmaQuickAsk`, écrire ou parler) ; la conversation vient avec la réponse.
  *
  * Ne change AUCUNE logique du scheduler (canEmit, queue, dismissCurrent).
  */
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocation, useNavigate } from "@/lib/router-compat";
 import { isAlmaBubbleHiddenOn } from "@/lib/alma/bubbleVisibility";
 import { almaGreeting, almaOpeningIdeas } from "@/lib/alma/openingIdeas";
 
-import { sendAlmaReplyChip } from "@/lib/alma/conversation-store";
+import { openAlmaConversation, sendAlmaMessage, sendAlmaReplyChip } from "@/lib/alma/conversation-store";
 import { AlmaConversation } from "./AlmaConversation";
 import { useAlmaJournal } from "@/hooks/useAlmaJournal";
 import type { AlmaJournalEntry } from "@/lib/alma/journal";
@@ -36,6 +38,7 @@ import {
 } from "@/lib/alma/prompt-starters";
 
 import { cn } from "@/lib/utils";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { useAlmaMood } from "@/hooks/useAlmaMood";
 import { useAlma } from "@/contexts/AlmaContext";
 import { useAlmaFrequency } from "@/hooks/useAlmaFrequency";
@@ -45,20 +48,17 @@ import { useAlmaBond } from "@/hooks/useAlmaBond";
 import { useAlmaMoment } from "@/hooks/useAlmaMoment";
 import { bondHeaderLine, todayParis } from "@/lib/alma/bond";
 import { AlmaMomentBubble } from "./AlmaMomentBubble";
+import AlmaQuickAsk from "./AlmaQuickAsk";
 import { profileNudgeAllowed } from "@/lib/alma/profileNudge";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
-import {
-  ALMA_PEEK_DURATION_MS,
-  decideWhisperArrival,
-  isFormFieldFocused,
-} from "@/lib/alma/whisperArrival";
 import { resolveAlmaCtaHref } from "@/lib/alma/cta-actions";
-import { PEEK_SCROLL_ARM_MS, peekLines, replyChipForWhisper } from "@/lib/alma/peekReply";
+import { replyChipForWhisper } from "@/lib/alma/peekReply";
 import type { AlmaWhisper as AlmaWhisperT, AlmaDismissReason } from "@/lib/alma/whisper-types";
 import {
   ALMA_OPEN_DOCK_EVENT,
   setAlmaDockListening,
+  setAlmaHasWord,
   setAlmaPanelOpen,
   takePendingAlmaOpen,
   type AlmaDockOpenDetail,
@@ -236,27 +236,10 @@ function AlmaDockInner() {
     enabled: !expanded && !noBubbleHere && !frequencyLoading && !quietToday,
   });
   const [userCollapsed, setUserCollapsed] = useState(false);
-  // Bulle courte mobile (lot P1), une fois par whisper.
-  const [peekId, setPeekId] = useState<string | null>(null);
-  useEffect(() => {
-    if (!peekId) return;
-    const t = setTimeout(() => setPeekId(null), ALMA_PEEK_DURATION_MS);
-    return () => clearTimeout(t);
-  }, [peekId]);
-  // Lot ALMA4 : un défilement referme l'aperçu, une fois passé le saut de
-  // page d'une navigation. Écoute en capture : les listes défilent dans
-  // leur propre conteneur.
-  useEffect(() => {
-    if (!peekId) return;
-    let armed = false;
-    const arm = window.setTimeout(() => { armed = true; }, PEEK_SCROLL_ARM_MS);
-    const onScroll = () => { if (armed) setPeekId(null); };
-    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    return () => {
-      window.clearTimeout(arm);
-      window.removeEventListener("scroll", onScroll, { capture: true } as EventListenerOptions);
-    };
-  }, [peekId]);
+  // Lot ALM16 : la petite demande, ouverte par un toucher sur le portrait ou le menu.
+  const [quick, setQuick] = useState(false);
+  // Ordinateur : à côté du menu, ou sous le portrait des pages publiques. Téléphone : sous l'en-tête (classes).
+  const [quickPlace, setQuickPlace] = useState<CSSProperties | undefined>();
   const [entryContext, setEntryContext] = useState<AlmaDockOpenDetail | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -287,22 +270,11 @@ function AlmaDockInner() {
 
   const isSilent = frequency === "silent";
 
-  // Lot ALM14 : un whisper s'annonce par une bulle, ou par le seul point du portrait.
+  // Lot ALM16 : un whisper ne s'affiche plus de lui-même, il attend derrière le point du portrait.
   useEffect(() => {
-    if (currentWhisper) {
-      setUserCollapsed(false);
-      const arrival = decideWhisperArrival({ pathname: location.pathname, formFieldFocused: isFormFieldFocused() });
-      if (arrival === "peek") {
-        // Lot ALMA1 : alma_whisper_peek_shown part au rendu réel de l'aperçu
-        // (effet « affichage réel » plus bas), plus à la décision d'arrivée.
-        setPeekId(currentWhisper.id);
-      }
-    } else {
-      setPeekId(null);
-      if (userCollapsed) setExpanded(false);
-    }
+    if (currentWhisper) setUserCollapsed(false);
+    else if (userCollapsed) setExpanded(false);
   }, [currentWhisper?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
 
   // Lot ALM14 : la porte d'entrée (portrait, menu, accueil) passe par cet évènement. Un geste
   // fait avant que ce composant soit chargé est repris au montage.
@@ -327,6 +299,15 @@ function AlmaDockInner() {
   );
 
 
+  // Lot ALM16 : un mot resté replié vaut pour la page où il est né. Il part avec elle.
+  const pathRef = useRef(location.pathname);
+  useEffect(() => {
+    if (pathRef.current === location.pathname) return;
+    pathRef.current = location.pathname;
+    setQuick(false);
+    if (currentWhisper && !expanded) doDismiss("navigation");
+  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Auto-dismiss timer (20s défaut, ou whisper.autoDismissMs).
   // Une conversation ouverte suspend ce timer : le message reste à l'écran,
   // il est devenu le premier message du fil.
@@ -334,7 +315,7 @@ function AlmaDockInner() {
     if (
       !shouldScheduleAutoDismiss({
         hasWhisper: !!currentWhisper,
-        conversationOpen: conversation.open,
+        conversationOpen: conversation.open || !expanded,
       })
     ) {
       if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -353,7 +334,7 @@ function AlmaDockInner() {
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = null;
     };
-  }, [currentWhisper?.id, conversation.open, doDismiss]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentWhisper?.id, conversation.open, expanded, doDismiss]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pauseTimer = () => {
     if (pausedRef.current || !timerRef.current) return;
@@ -417,7 +398,7 @@ function AlmaDockInner() {
   // porte son mode d'affichage, une blague montrée ferme l'humour de la visite.
   // Lot ALMA2 : fenêtre ouverte, rien n'est rendu : rien n'est compté vu.
   const dockRendered = !isModalOpen;
-  const peekVisible = dockRendered && !noBubbleHere && !!peekId && !!whisper && !expanded && peekId === whisper.id;
+  const peekVisible = dockRendered && quick && !!whisper && !expanded;
   const panelShowsWhisper = dockRendered && expanded && !!whisper && !entryContext?.instantLine;
   const peekTrackedRef = useRef<Set<string>>(new Set());
   const factSeenRef = useRef<Set<string>>(new Set());
@@ -493,7 +474,26 @@ function AlmaDockInner() {
 
   // Ouverture du panneau tracée avec son origine (N6).
   openRef.current = (detail) => {
-    setPeekId(null);
+    if (location.pathname === "/alma") return; // La page d'Alma place le curseur elle-même.
+    // Portrait et menu : la petite demande, sauf si l'on se parle déjà. Un second toucher la replie.
+    const door = detail.origin === "header" || detail.origin === "menu" || detail.origin === "thread";
+    if (door && !detail.subject && !detail.instantLine && !conversation.open && !expanded) {
+      triggerRef.current = detail.trigger ?? null;
+      setEntryContext(null);
+      composerTypedRef.current = false;
+      if (!quick) trackEvent("alma_quick_opened" as any, { metadata: { surface: surfaceFromPath(location.pathname, activeRole), origin: detail.origin, has_word: hasWord } });
+      const r = detail.trigger?.getBoundingClientRect();
+      setQuickPlace(
+        !r || window.innerWidth < 768
+          ? undefined
+          : r.left < window.innerWidth / 2
+            ? { left: r.right + 14, right: "auto", top: Math.max(12, Math.min(r.top - 8, window.innerHeight - 420)) }
+            : { left: "auto", right: Math.max(16, window.innerWidth - r.right), top: r.bottom + 10 },
+      );
+      setQuick(!quick);
+      return;
+    }
+    setQuick(false);
     triggerRef.current = detail.trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     setEntryContext(detail);
     setExpanded(true);
@@ -507,8 +507,8 @@ function AlmaDockInner() {
     setFocusSignal((value) => value + 1);
   };
   const openPanel = useCallback(
-    (origin: "peek" | "reply_chip", trigger?: HTMLElement | null) => {
-      setPeekId(null);
+    (origin: "reply_chip" | "quick", trigger?: HTMLElement | null) => {
+      setQuick(false);
       triggerRef.current = trigger ?? (
         document.activeElement instanceof HTMLElement ? document.activeElement : null
       );
@@ -770,7 +770,16 @@ function AlmaDockInner() {
     [location.pathname, activeRole, requestNextTip],
   );
 
-  if (isModalOpen) return null;
+  const hasWord = !isSilent && (!!currentWhisper || (!noBubbleHere && !!moment.celebration));
+  useEffect(() => {
+    setAlmaHasWord(hasWord);
+    return () => setAlmaHasWord(false);
+  }, [hasWord]);
+  useEffect(() => {
+    if (!expanded) setAlmaPanelOpen(quick);
+  }, [quick, expanded]);
+
+  if (isModalOpen || location.pathname === "/alma") return null;
   // Lot ALM14 : rien à dire de particulier, Alma se présente par ce qu'elle sait faire.
   const plainOpening = !whisper && !entryContext?.instantLine;
   const role = activeRole === "owner" ? "owner" : "sitter";
@@ -780,9 +789,10 @@ function AlmaDockInner() {
       data-alma-dock={expanded ? "ouvert" : "replie"}
       className={cn(
         "fixed z-40 pointer-events-none flex flex-col items-end",
-        // Téléphone : sous l'en-tête, au pied du portrait. Ordinateur : à côté de « Demander à Alma ».
-        "left-3 right-3 top-[calc(var(--app-topbar-h,3.75rem)+0.5rem)] md:left-[16.75rem] md:right-auto md:top-[12.5rem] md:items-start",
+        // Téléphone : sous l'en-tête, au pied du portrait.
+        "left-3 right-3 top-[calc(var(--app-topbar-h,3.75rem)+0.5rem)]",
       )}
+      style={quickPlace}
     >
       {expanded && (
         <AlmaConversation
@@ -827,58 +837,41 @@ function AlmaDockInner() {
         />
       )}
 
-      {/* Lot A7 : moment réel, aperçu seulement, jamais d'ouverture du panneau. */}
-      {!noBubbleHere && !expanded && !peekId && !isSilent && moment.celebration && (
-        <AlmaMomentBubble
-          celebration={moment.celebration}
-          onDismiss={moment.dismiss}
-          onAction={() => {
-            const href = moment.celebration!.action.href;
-            moment.act();
-            navigate(href);
+      {quick && !expanded && (
+        <AlmaQuickAsk
+          greeting={user?.firstName ? `Je vous écoute, ${formatFirstName(user.firstName)}.` : "Je vous écoute."}
+          placeholder="Écrivez-moi"
+          onTyped={onComposerTyped}
+          onClose={() => { setQuick(false); restoreTriggerFocus(); }}
+          onSend={(text, inputMode) => {
+            openPanel("quick", triggerRef.current);
+            openAlmaConversation();
+            void sendAlmaMessage({ text, surface, activeRole: role, inputMode });
           }}
-        />
-      )}
-
-      {/* Lot ALMA4 : texte entier, quatre lignes au plus (une ligne sur un
-          écran d'action), et sous un fait une puce de réponse d'un geste. */}
-      {peekVisible && whisper && (
-        <div
-          data-testid="alma-whisper-peek-card"
-          className={cn(
-            "pointer-events-auto mb-2 max-w-[min(24rem,100%)] border border-border bg-card/95 text-left shadow-md backdrop-blur",
-            peekLines(whisper.surface) === 1 && !peekChip ? "rounded-full" : "rounded-2xl",
-          )}
-        >
-          <button
-            type="button"
-            data-testid="alma-whisper-peek"
-            onClick={(e) => openPanel("peek", e.currentTarget)}
-            className={cn(
-              "block w-full px-3 text-left text-sm leading-snug text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              peekLines(whisper.surface) === 1 ? "rounded-full py-1.5" : "rounded-2xl pt-2",
-              peekLines(whisper.surface) !== 1 && !peekChip && "pb-2",
-            )}
-          >
-            {/* La coupe vit sur un élément sans marge intérieure : une marge
-                basse sur l'élément coupé laisserait voir la ligne suivante. */}
-            <span className={peekLines(whisper.surface) === 1 ? "block truncate" : "line-clamp-4"}>
-              {whisper.message}
-            </span>
-          </button>
-          {peekChip && (
-            <div className="px-2 pb-1.5 pt-1">
-              <button
-                type="button"
-                data-testid="alma-whisper-peek-chip"
-                onClick={(e) => onPeekChip(e.currentTarget)}
-                className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {peekChip.label}
-              </button>
+          word={whisper && !isSilent ? (
+            <div data-testid="alma-word" className="mt-2 rounded-[16px] bg-[#FBF6EB] px-3.5 pb-1 pt-3 dark:bg-muted">
+              <p className="m-0 text-[16px] leading-snug text-foreground">{whisper.message}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-5">
+                {peekChip && <button type="button" data-testid="alma-word-chip" onClick={(e) => onPeekChip(e.currentTarget)} className="min-h-11 text-[16px] font-semibold text-primary underline underline-offset-4">{peekChip.label}</button>}
+                {whisper.primaryAction && <button type="button" onClick={() => { setQuick(false); handleAction(whisper.primaryAction!.onClick, whisper.primaryAction!.actionId); }} className="min-h-11 text-left text-[16px] font-semibold text-primary underline underline-offset-4">{whisper.primaryAction.label}</button>}
+                <button type="button" onClick={() => doDismiss("closed_manually")} className="min-h-11 text-[16px] text-foreground/75 underline underline-offset-4">C'est lu</button>
+              </div>
             </div>
-          )}
-        </div>
+          ) : !noBubbleHere && !isSilent && moment.celebration ? (
+            <div className="mt-2">
+              <AlmaMomentBubble
+                celebration={moment.celebration}
+                onDismiss={moment.dismiss}
+                onAction={() => {
+                  const href = moment.celebration!.action.href;
+                  setQuick(false);
+                  moment.act();
+                  navigate(href);
+                }}
+              />
+            </div>
+          ) : null}
+        />
       )}
     </div>
   );

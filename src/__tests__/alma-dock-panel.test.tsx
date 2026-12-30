@@ -62,7 +62,7 @@ function renderDock(path = "/sits") {
 }
 
 function expand() {
-  act(() => openAlmaDock({ origin: "header" }));
+  act(() => openAlmaDock({ origin: "home" }));
 }
 
 describe("panneau déplié du dock Alma", () => {
@@ -110,9 +110,10 @@ describe("panneau déplié du dock Alma", () => {
       primaryAction: { label: "Voir", actionId: "go", onClick: vi.fn() },
     };
     renderDock();
-    // Lot P1 : sous md, le whisper n'ouvre plus le panneau, la bulle le fait.
+    // Lot ALM16 : repliée, rien ne s'affiche de soi-même.
     expect(screen.queryByTestId("alma-dock-panel")).toBeNull();
-    fireEvent.click(screen.getByTestId("alma-whisper-peek"));
+    expect(screen.queryByTestId("alma-word")).toBeNull();
+    expand();
     const panel = screen.getByTestId("alma-dock-panel");
     expect(panel.querySelectorAll(".alma-turn-alma")).toHaveLength(1);
     expect(panel).toHaveTextContent("Pensez à aerer la maison.");
@@ -146,7 +147,7 @@ describe("panneau déplié du dock Alma", () => {
     renderDock();
     const trigger = document.createElement("button");
     document.body.appendChild(trigger);
-    act(() => openAlmaDock({ origin: "menu", trigger }));
+    act(() => openAlmaDock({ origin: "home", trigger }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -158,7 +159,7 @@ describe("panneau déplié du dock Alma", () => {
   it("un geste fait avant le chargement ouvre Alma au montage", () => {
     openAlmaDock({ origin: "header" });
     renderDock();
-    expect(screen.getByTestId("alma-dock-panel")).toBeInTheDocument();
+    expect(screen.getByTestId("alma-quick-ask")).toBeInTheDocument();
   });
 
   it("reprend la promesse et les réponses transmises par une carte", async () => {

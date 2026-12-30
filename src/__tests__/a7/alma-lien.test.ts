@@ -313,8 +313,7 @@ describe("A7, câblage", () => {
   });
 
   it("/alma : carnet pour un membre connecté seulement", () => {
-    const page = read("src/pages/AlmaEvolution.tsx");
-    expect(page).toContain("useAlmaBond(!!user?.id)");
-    expect(page).toContain("{bond && <AlmaCarnet bond={bond} />}");
+    expect(read("src/pages/AlmaPage.tsx")).toContain("{user?.id ? (");
+    expect(read("src/components/ai/alma/AlmaMemberPage.tsx")).toContain("{bond && bond.moments.length > 0 && <AlmaCarnet bond={bond} />}");
   });
 });
