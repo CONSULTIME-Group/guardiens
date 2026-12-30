@@ -10,6 +10,8 @@
  * Le grade s'affiche, il ne classe pas : aucun tri ne lit ce fichier.
  */
 
+import { identityCtaHref } from "@/lib/identityCta";
+
 export type GradeLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface GradeDef {
@@ -223,7 +225,7 @@ export function nextGesture(input: {
     return { text: "Complétez votre profil", points: 20, href: "/profile" };
   }
   if (!input.identityVerified) {
-    return { text: "Faites vérifier votre identité", points: 30, href: "/profile?section=identite" };
+    return { text: "Faites vérifier votre identité", points: 30, href: identityCtaHref("rewards_center") };
   }
   if (role === "owner" && !grade.published) {
     return { text: "Publiez votre première annonce", points: 40, href: "/sits/create" };

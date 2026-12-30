@@ -5,6 +5,7 @@ import { ArrowRight, Check, CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import FormerReferences from "@/components/profile/FormerReferences";
 import StepIdentity from "@/components/profile/StepIdentity";
 import StepSitterProfile from "@/components/profile/StepSitterProfile";
 import StepExperience from "@/components/profile/StepExperience";
@@ -37,6 +38,7 @@ import { computeSitterCompletion } from "@/lib/profileCompletion";
 import { OwnerProfileSummary, ProfileSectionHeader } from "@/components/look/OwnerProfileSummary";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
+import { trackProfileSaved } from "@/lib/profileSaved";
 
 const SECTIONS_BASE: Array<{ id: string; num: number; optional?: boolean }> = [
   { id: "identity", num: 1 },
@@ -293,6 +295,7 @@ const SitterProfile = () => {
     const success = await saveStep(localData);
     setSaveError(!success);
     if (!success) return false;
+    trackProfileSaved("sitter", activeSection, localData);
 
     // Track cp_recovered event when postal_code was saved via email relance
     if (
@@ -386,7 +389,7 @@ const SitterProfile = () => {
     bio: { section: "identity", kind: "bonus", labelKey: "criteria.bio_50", hint: tp("hints.chars_50", { count: mergedData.bio?.length ?? 0 }) },
     affinity: { section: "sitter", kind: "bonus", labelKey: "criteria.affinity_sitter" },
     gallery: { section: "gallery", kind: "bonus", labelKey: "criteria.sitter_gallery_one", hint: tp("hints.tab_gallery") },
-    identity: { section: "identity", kind: "bonus", labelKey: "criteria.identity_verified", hint: tp("hints.settings_verif") },
+    identity: { section: "_score", kind: "bonus", labelKey: "criteria.identity_verified", hint: tp("hints.settings_verif") },
   };
 
   const scoredCriteria: (ScoredCriterion & { group: ScoreGroupId })[] = completionResult.items.map(item => {
@@ -469,6 +472,7 @@ const SitterProfile = () => {
             sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels })) as never}
             petNames={[]}
             galleryCount={galleryCount}
+            identityVerified={!!user?.identityVerified}
             publicUrl={user ? `/gardiens/${user.id}` : "#"}
             onOpen={(id) => setSearchParams({ section: id })}
           />
@@ -537,7 +541,10 @@ const SitterProfile = () => {
             {!lookPhone && <FillSavoirFaireBanner />}
             <div id="profile-section-content" className="bg-card rounded-2xl border border-border p-5 md:p-8 scroll-mt-24">
               {activeSection === "identity" && (
-                <StepIdentity data={mergedData} onChange={handleChange} onUploadAvatar={handleUploadAvatar} />
+                <>
+                  <StepIdentity data={mergedData} onChange={handleChange} onUploadAvatar={handleUploadAvatar} />
+                  <FormerReferences references={mergedData.references_text} bio={mergedData.bio} onAdd={(bio) => handleChange({ bio })} />
+                </>
               )}
               {activeSection === "sitter" && (
                 <>

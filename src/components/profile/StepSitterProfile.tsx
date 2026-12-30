@@ -12,7 +12,6 @@ import FieldRole from "./FieldRole";
 import SectionBadge from "./SectionBadge";
 
 const SITTER_TYPES = SITTER_TYPE_OPTIONS;
-const AVAILABILITY_OPTIONS = ["100% en congés", "En télétravail", "Flexible"];
 const LIFESTYLE_OPTIONS = [
   "Sportif / grandes balades", "Joueur", "Tranquille / casanier", "Lève-tôt", "Couche-tard"
 ];
@@ -84,21 +83,11 @@ const StepSitterProfile = ({ data, onChange }: Props) => {
         <YesNoChips ariaLabelledBy="lbl-smoker" value={data.smoker} onChange={v => onChange({ smoker: v })} />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="availability-during-trigger">Disponibilité pendant le séjour</Label>
-        <Select value={data.availability_during} onValueChange={v => onChange({ availability_during: v })}>
-          <SelectTrigger id="availability-during-trigger" className="rounded-lg h-12"><SelectValue placeholder="Choisir" /></SelectTrigger>
-          <SelectContent>
-            {AVAILABILITY_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-
       {/* Availability toggle, moved here from Mobility */}
       <div className="flex items-center justify-between rounded-lg border border-primary/20 bg-primary/5 p-4">
         <div>
           <Label htmlFor="is-available-switch" className="text-base font-semibold">Je suis disponible</Label>
-          <p className="text-sm text-muted-foreground mt-0.5">Activez pour apparaître dans les résultats de recherche avec un badge vert.</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Ajoute le badge « Disponible » et vous montre aux propriétaires qui ne cherchent que des gardiens disponibles. Éteint, votre profil reste visible.</p>
         </div>
         <Switch id="is-available-switch" checked={data.is_available} onCheckedChange={v => onChange({ is_available: v })} />
       </div>

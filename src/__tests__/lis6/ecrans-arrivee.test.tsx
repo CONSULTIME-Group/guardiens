@@ -66,7 +66,7 @@ describe("LIS6 · profil en sommaire", () => {
   it("la page passe en sommaire au téléphone avec l'allure, une rubrique par écran ensuite", () => {
     const src = read("src/pages/OwnerProfile.tsx");
     expect(src).toContain("const lookPhone = isMobile && isLookOn();");
-    expect(src).toContain("const summaryMode = lookPhone && !sectionParam;");
+    expect(src).toContain("const summaryMode = lookPhone && !sectionParam && !focusParam;");
     expect(src).toContain("<ProfileSectionHeader");
     expect(src).toContain("{nextSection && !lookPhone && (");
     expect(src).toContain("if (dirty && !(await handleSave())) return;");

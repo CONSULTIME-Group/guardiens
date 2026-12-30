@@ -15,6 +15,8 @@ export type EventType =
   | "sitter_profile_opened"
   // Lot FP1 : clic sur une fiche publique (target, facet, profile_role).
   | "public_profile_clicked"
+  // Lot PRF1 : rubrique du profil enregistrée (section, noms des champs, jamais leur contenu).
+  | "profile_section_saved"
   // Lot ASSO-5a : lien vers une association, depuis sa fiche (slug, kind, host).
   | "association_link_clicked"
   | "fiche_question_clicked"

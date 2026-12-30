@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { RUBRICS } from "@/components/settings/rubrics";
 import { legacyAppSource } from "@/test/legacyAppSource";
 
 /**
@@ -78,7 +79,10 @@ describe("liens de complétion (emails et dashboard)", () => {
       if (section && !section.startsWith("$") && !section.startsWith("{")) {
         // Deux conventions distinctes : ids bruts côté propriétaire,
         // clés françaises côté gardien (SECTION_PARAM_MAP).
-        const allowed = path === "/owner-profile" ? ownerSections : acceptedSections;
+        // Lot PRF1 : la vérification d'identité vit dans les paramètres.
+        const allowed = path === "/settings"
+          ? new Set<string>(RUBRICS.map((r) => r.id))
+          : path === "/owner-profile" ? ownerSections : acceptedSections;
         expect(
           allowed.has(section),
           `Section "${section}" refusée par la page ${path} (href "${href}").`,

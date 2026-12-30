@@ -4,6 +4,7 @@
  * vérifiée, le nom avec le premier geste confirmé. La règle du grade (50 points et un geste confirmé,
  * décision du 13/12) reste celle de GRADE_LADDER : ce module montre le chemin, il ne donne aucun grade.
  */
+import { identityCtaHref } from "@/lib/identityCta";
 import { deName } from "@/lib/dashboardStory";
 import type { MyGrade } from "@/lib/keysGrades";
 
@@ -39,7 +40,7 @@ export function firstKey(grade: MyGrade, profile: RibbonProfile | null | undefin
   if (ribbon) return { ribbon, image, current: "name", link: null, text: space === "owner" ? "Le ruban est à vous. L'avis de votre premier gardien inscrira votre nom." : "Le ruban est à vous. L'avis de votre premier hôte inscrira votre nom." };
   if (!complete) return { ribbon, image, current: "ribbon", text: verified ? "Votre profil complété ajoute le ruban." : "Votre profil complété et votre identité vérifiée ajoutent le ruban.", link: { to: "/profile", label: "Compléter mon profil" } };
   if (profile.identity_verification_status === "pending") return { ribbon, image, current: "ribbon", text: "Votre identité est en cours de vérification. Le ruban arrive avec elle.", link: null };
-  return { ribbon, image, current: "ribbon", text: "Votre identité vérifiée ajoute le ruban.", link: { to: "/profile?section=identite", label: "Vérifier mon identité" } };
+  return { ribbon, image, current: "ribbon", text: "Votre identité vérifiée ajoute le ruban.", link: { to: identityCtaHref("first_key"), label: "Vérifier mon identité" } };
 }
 
 /** Balade ou coup de main au programme : c'est ce geste qui inscrit le nom, et la phrase le dit. */

@@ -2,6 +2,7 @@ import ProfilePhoto from "@/components/photo/ProfilePhoto";
 import { Link } from "@/lib/router-compat";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { petNamesLine } from "@/lib/lookDashboard";
+import { identityCtaHref } from "@/lib/identityCta";
 import { formatFirstName } from "@/lib/formatFirstName";
 
 /**
@@ -51,7 +52,7 @@ const SITTER_SECTION_SUBS: Record<string, string> = {
   identity: "Photo, prénom, présentation",
   sitter: "Votre rythme, vos préférences",
   experience: "Espèces, expérience, animaux déjà gardés",
-  mobility: "Votre rayon, vos trajets",
+  mobility: "Votre distance, vos zones, vos durées",
   experiences: "Gardes faites hors de Guardiens",
   skills: "Coups de main, soins particuliers, formations",
 };
@@ -80,6 +81,7 @@ export function OwnerProfileSummary({
   galleryCount,
   publicUrl,
   onOpen,
+  identityVerified = true,
   role = "owner",
 }: {
   firstName: string;
@@ -93,6 +95,8 @@ export function OwnerProfileSummary({
   galleryCount: number;
   publicUrl: string;
   onOpen: (id: string) => void;
+  /** Lot PRF1 : au téléphone, la vérification n'avait aucun chemin depuis le profil. */
+  identityVerified?: boolean;
   /** Lot LIS16 : « sitter » pour le profil gardien (titres, phrases, public qui regarde). */
   role?: "owner" | "sitter";
 }) {
@@ -103,7 +107,7 @@ export function OwnerProfileSummary({
   const isDone = (s: SummarySection) => s.complete || (!s.optional && s.missingLabels.length === 0);
   const todo = sections.filter((s) => !s.optional && !isDone(s)).length;
   const name = formatFirstName(firstName);
-  const status = todo === 0 ? "profil complet" : `${todo} ${todo > 1 ? "rubriques" : "rubrique"} à compléter`;
+  const status = todo === 0 ? (score >= 100 ? "profil complet" : "l'essentiel est rempli") : `${todo} ${todo > 1 ? "rubriques" : "rubrique"} à compléter`;
   return (
     <div className="flex flex-col gap-4 px-1 pb-10" data-testid="owner-profile-summary">
       <div className="flex flex-col items-center gap-3 pt-1 text-center">
@@ -121,7 +125,7 @@ export function OwnerProfileSummary({
       </Link>
       <section aria-labelledby="profil-rubriques">
         <h2 id="profil-rubriques" className="m-0 mb-0.5 text-[14px] font-bold uppercase tracking-[0.12em] text-[#8A5D3B]">
-          {sitter ? "Ce que les propriétaires voient" : "Ce que les gardiens voient"}
+          Vos rubriques
         </h2>
         <ul className="m-0 list-none p-0">
           {sections.map((s, i) => {
@@ -158,6 +162,19 @@ export function OwnerProfileSummary({
           })}
         </ul>
       </section>
+      {!identityVerified && (
+        <Link
+          to={identityCtaHref("profile_summary")}
+          data-testid="profile-summary-verify"
+          className="flex min-h-[72px] items-center gap-3.5 rounded-2xl border border-border bg-card px-4 py-3"
+        >
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[18px] font-semibold text-foreground">Vérifier votre identité</span>
+            <span className="text-[16px] leading-snug text-muted-foreground">Votre pièce s'envoie depuis les paramètres</span>
+          </span>
+          <ChevronRight className="h-[22px] w-[22px] shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      )}
       <p className="m-0 text-[16px] leading-relaxed text-muted-foreground">Une rubrique à la fois : vous touchez, vous complétez, vous revenez ici.</p>
     </div>
   );

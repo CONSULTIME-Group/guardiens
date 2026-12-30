@@ -1,7 +1,5 @@
 import { TasteSelect } from "@/components/profile/TasteSelect";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ChipSelect from "./ChipSelect";
 import YesNoChips from "./YesNoChips";
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
@@ -19,7 +17,6 @@ const MEETING_OPTIONS = [
   "Dîner/apéro avant", "Visite la veille", "Passage le jour même",
   "Visio avant", "Échange messagerie suffit", "S'adapte au propriétaire"
 ];
-const HANDOVER_OPTIONS = ["La veille avec nuit commune", "Le jour du départ", "À distance OK", "S'adapte"];
 
 /**
  * Indicateur de progression pour les centres d'intérêt.
@@ -100,17 +97,6 @@ const StepPreferences = ({ data, onChange }: Props) => (
       <YesNoChips ariaLabelledBy="lbl-farm-animals" value={data.farm_animals_ok} onChange={v => onChange({ farm_animals_ok: v })} />
     </div>
 
-    <div className="space-y-2">
-      <Label>Précisions</Label>
-      <Textarea
-        value={data.preferences_notes}
-        onChange={e => onChange({ preferences_notes: e.target.value })}
-        placeholder="Précisez vos préférences..."
-        className="rounded-lg min-h-[80px]"
-        maxLength={1000}
-      />
-    </div>
-
     <h3 className="font-heading text-lg font-semibold mt-4">Comment j'aime arriver</h3>
 
     <div className="space-y-2">
@@ -118,19 +104,9 @@ const StepPreferences = ({ data, onChange }: Props) => (
       <ChipSelect options={MEETING_OPTIONS} selected={data.meeting_preference} onChange={v => onChange({ meeting_preference: v })} />
     </div>
 
-    <div className="space-y-2">
-      <Label>Passage de relais préféré</Label>
-      <Select value={data.handover_preference} onValueChange={v => onChange({ handover_preference: v })}>
-        <SelectTrigger className="rounded-lg h-12"><SelectValue placeholder="Choisir" /></SelectTrigger>
-        <SelectContent>
-          {HANDOVER_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-        </SelectContent>
-      </Select>
-    </div>
-
     <h3 className="font-heading text-lg font-semibold mt-4">À propos de moi</h3>
     <p className="text-sm text-muted-foreground -mt-3">
-      Aide les propriétaires à voir si vous matchez avec eux et leurs animaux.
+      Aide les propriétaires à voir ce que vous avez en commun.
     </p>
 
     <div className="space-y-2">

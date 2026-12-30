@@ -125,7 +125,7 @@ const OwnerStepSkills = ({
 
       <div className="flex items-center justify-between py-2 border-t border-border pt-4">
         <div className="flex-1 pr-4">
-          <Label className="text-sm">Visible dans le feed d'entraide</Label>
+          <Label className="text-sm">Visible dans l'entraide</Label>
           <p className="text-xs text-muted-foreground mt-0.5">
             {competencesDisponible
               ? "Vos compétences peuvent être proposées en échange."

@@ -30,9 +30,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { computeOwnerCompletion } from "@/lib/profileCompletion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
+import { trackProfileSaved } from "@/lib/profileSaved";
 import { OwnerProfileSummary, ProfileSectionHeader } from "@/components/look/OwnerProfileSummary";
 
-const OWNER_SECTION_ALIASES: Record<string, string> = { "savoir-faire": "skills", competences: "skills" };
+const OWNER_SECTION_ALIASES: Record<string, string> = { "savoir-faire": "skills", competences: "skills", identite: "identity" };
+
+/** Champs de la rubrique Identité ouverts par ?focus=. */
+const OWNER_FOCUS_FIELDS: Record<string, string> = { bio: "#o_bio", postal_code: "#o_postal", interests: '[data-field="interests"]' };
 
 const SECTIONS_BASE: Array<{ id: string; num: number; optional?: boolean }> = [
   { id: "identity", num: 1 },
@@ -53,7 +57,12 @@ type ScoredCriterion = ScoreCriterion & { section: string; kind: "essential" | "
 
 function sectionComplete(sectionId: string, criteria: ScoredCriterion[]): boolean {
   const essentialsForSection = criteria.filter(c => c.section === sectionId && c.kind === "essential");
-  if (essentialsForSection.length === 0) return false;
+  // Lot PRF1 : même règle que côté gardien. Les savoir-faire n'ont qu'un bonus :
+  // la rubrique restait « à faire » avec un profil à 100 %.
+  if (essentialsForSection.length === 0) {
+    const all = criteria.filter(c => c.section === sectionId);
+    return all.length > 0 && all.every(c => c.ok);
+  }
   return essentialsForSection.every(c => c.ok);
 }
 
@@ -92,7 +101,8 @@ const OwnerProfilePage = () => {
   const isMobile = useIsMobile();
   const lookPhone = isMobile && isLookOn();
   const sectionParam = searchParams.get("section");
-  const summaryMode = lookPhone && !sectionParam;
+  const focusParam = searchParams.get("focus");
+  const summaryMode = lookPhone && !sectionParam && !focusParam;
   const lastAppliedSectionRef = useRef<string | null>(null);
 
   // Ouvre directement la section ciblée par ?section= (CTA dashboard, emails).
@@ -115,6 +125,19 @@ const OwnerProfilePage = () => {
       });
     }
   }, [loading, searchParams]);
+
+  // Lot PRF1 : les liens vers un champ (?focus=) existaient côté gardien seulement.
+  useEffect(() => {
+    const field = focusParam ? OWNER_FOCUS_FIELDS[focusParam] : undefined;
+    if (loading || !field) return;
+    setActiveSection("identity");
+    const timer = setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(field);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el && /^(INPUT|TEXTAREA)$/.test(el.tagName)) el.focus({ preventScroll: true });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [loading, focusParam]);
 
   // Compte les photos dans owner_gallery (source de vérité unique).
   useEffect(() => {
@@ -212,12 +235,13 @@ const OwnerProfilePage = () => {
     const success = await saveStep(localData);
     setSaveError(!success);
     if (!success) return false;
+    trackProfileSaved("owner", activeSection, localData);
     setLocalData({});
     setDirty(false);
     setSaved(true);
     if (draftKey) localStorage.removeItem(draftKey);
     return true;
-  }, [draftKey, localData, saveStep]);
+  }, [activeSection, draftKey, localData, saveStep]);
 
   // Lot LIS6 : retour au sommaire depuis une rubrique, après enregistrement des changements en cours.
   const backToSummary = async () => {
@@ -293,7 +317,7 @@ const OwnerProfilePage = () => {
     // section "_score" volontairement hors SECTIONS_META : porte les points,
     // les deux lignes à 0 point ci-dessous portent l'attribution par section.
     affinity: { section: "_score", kind: "bonus", labelKey: "criteria.affinity" },
-    identity: { section: "identity", kind: "bonus", labelKey: "criteria.identity_verified", hint: tp("hints.settings_verif") },
+    identity: { section: "_score", kind: "bonus", labelKey: "criteria.identity_verified", hint: tp("hints.settings_verif") },
   };
 
   const scoredCriteria: (ScoredCriterion & { group?: ScoreGroupId })[] = [
@@ -384,6 +408,7 @@ const OwnerProfilePage = () => {
             sections={sidebarSections.map((s) => ({ id: s.id, complete: s.complete, optional: s.optional, missingLabels: s.missingLabels })) as never}
             petNames={pets.map((p: any) => p?.name ?? "")}
             galleryCount={galleryCount}
+            identityVerified={!!user?.identityVerified}
             publicUrl={user ? `/gardiens/${user.id}?tab=proprio` : "#"}
             onOpen={(id) => setSearchParams({ section: id })}
           />

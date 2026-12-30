@@ -2,7 +2,6 @@ import { useState, useRef } from "react";
 import { uploadFailureMetadata, type UploadFailureStage } from "@/lib/uploadFailure";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, X, Camera, ImageIcon } from "lucide-react";
@@ -173,18 +172,6 @@ const StepExperience = ({ data, pastAnimals, onChange, onAddAnimal, onRemoveAnim
             {EXPERIENCE_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="references-text">Références / gardes passées</Label>
-        <Textarea
-          id="references-text"
-          value={data.references_text}
-          onChange={e => onChange({ references_text: e.target.value })}
-          placeholder="Décrivez vos expériences précédentes : nombre de gardes, types d'animaux, durées..."
-          className="rounded-lg min-h-[120px]"
-          maxLength={3000}
-        />
       </div>
 
       {/* Past animals */}
