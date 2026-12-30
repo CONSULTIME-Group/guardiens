@@ -9,7 +9,8 @@
  *   formulaire garde son encart Alma « Décrire en une phrase ». Le parcours
  *   express (lot N7) était déjà concerné.
  * - /publier (lot RCT1, 30/12/2026) : la pastille cachait le dernier choix.
+ * - /perron/… (lot PER3) : elle recouvrirait le champ de la conversation du groupe.
  */
 export function isAlmaPillHiddenOn(pathname: string): boolean {
-  return pathname === "/dashboard" || pathname === "/sits/create" || pathname === "/publier";
+  return pathname === "/dashboard" || pathname === "/sits/create" || pathname === "/publier" || pathname.startsWith("/perron/");
 }

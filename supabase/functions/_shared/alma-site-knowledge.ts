@@ -138,7 +138,7 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
   {
     key: "sorties",
     path: "/sorties",
-    aliases: ["/sorties/:slug", "/sorties/:slug/:activity"],
+    aliases: ["/sorties/:slug", "/sorties/:slug/:activity", "/perron/:slug"],
     label: "Sorties près de chez vous",
     purpose: "Des moments à quelques-uns entre membres, avec des places comptées (2 à 20) : jeux de société, balades et randonnées, sorties avec les chiens, sport, jardin et potager, repas et cuisine, culture, ateliers. On s'inscrit d'un geste avec « Je viens », l'organisateur donne le rendez-vous par message. Une participation aux frais réels peut être indiquée, personne ne gagne d'argent à organiser.",
     audience: "all",
@@ -673,7 +673,7 @@ export const ALMA_KNOWLEDGE_EXCLUDED_ROUTES: string[] = [
   // Parcours d'arrivée v2 (lot 1) : écrans d'une seule visite, sans Alma
   "/bienvenue", "/arrivee/*",
   // Liens à jeton ou de service ouverts depuis un email
-  "/go", "/acces", "/unsubscribe", "/email-preferences", "/candidature/reponse", "/brouillon/reponse", "/envies",
+  "/go", "/acces", "/unsubscribe", "/associations/alertes", "/email-preferences", "/candidature/reponse", "/brouillon/reponse", "/envies",
   // Email de Noël v3 (lot V1) : page à jeton, sans connexion
   "/annonce-noel/:token",
   // Proposition de garde privée (lot I2), ouverte depuis la notification ou l'email

@@ -29,6 +29,8 @@ const UNSUBSCRIBE_LINK_TEMPLATES: ReadonlySet<string> = new Set(['owner-no-sit-j
 // la catégorie alert, qui sert les récapitulatifs de gardes, et son bouton de
 // désinscription en un geste coupe les seules alertes sorties.
 const OUTING_ALERT_TEMPLATE = 'outing-alert'
+// Lot ASSO-5c : appel d'une association, avec son propre arrêt (association_calls_stop_by_token).
+const ASSOCIATION_CALL_TEMPLATE = 'association-call'
 
 // Trace d'un refus d'autorisation : sans elle, un 403 ou un 503 disparaissait
 // sans laisser d'occurrence agrégeable. Aucune adresse email n'est écrite,
@@ -1477,7 +1479,7 @@ Deno.serve(async (req) => {
   // (owner-no-sit-j21 seul), même jeton que le pied de page, toujours posé ici
   // et jamais repris de l'appelant. Les autres gabarits reçoivent leurs
   // données inchangées.
-  if (UNSUBSCRIBE_LINK_TEMPLATES.has(templateName) || templateName === OUTING_ALERT_TEMPLATE) {
+  if (UNSUBSCRIBE_LINK_TEMPLATES.has(templateName) || templateName === OUTING_ALERT_TEMPLATE || templateName === ASSOCIATION_CALL_TEMPLATE) {
     templateData = { ...templateData, unsubscribeAllUrl: `${SITE_URL}/unsubscribe?token=${unsubscribeToken}` }
   }
   templateData = normalizeEmailFirstNames(templateData)
@@ -1632,7 +1634,7 @@ Deno.serve(async (req) => {
   // Lot ALR6 (14/11/2026) : le clic de la messagerie coupe la famille de
   // l'email reçu (conseils, récapitulatifs ou alertes), jamais la messagerie
   // ni les emails de service.
-  const oneClickScope = templateName === OUTING_ALERT_TEMPLATE ? '&scope=outing' : `&category=${encodeURIComponent(String(category))}`
+  const oneClickScope = templateName === ASSOCIATION_CALL_TEMPLATE ? '&scope=association' : templateName === OUTING_ALERT_TEMPLATE ? '&scope=outing' : `&category=${encodeURIComponent(String(category))}`
   const headers: Record<string, string> = {}
   if (category !== 'transactional') {
     const oneClickUrl = `https://${SENDER_DOMAIN.replace(/^notify\./, '')}`

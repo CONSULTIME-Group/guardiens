@@ -13,6 +13,7 @@ import NeighborDepartments from "@/components/seo/NeighborDepartments";
 import DepartmentAssociations from "@/components/associations/DepartmentAssociations";
 import DepartmentOpenSits, { hasStarted, pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
 import DepartmentPastSits from "@/components/seo/DepartmentPastSits";
+import DepartmentDiscover from "@/components/seo/DepartmentDiscover";
 import { OtherWaysList, otherWayTarget } from "@/components/city/CityOtherWays";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
@@ -260,7 +261,7 @@ const DepartmentPage = () => {
   const intro = territory ? territory.lead : departmentOwnerIntro(mainCity, page.department);
   const sittersLine = departmentSittersLine(deptIn, deptSitters.total, around.neighborSitters);
   const publishHref = ownerPublishHref(!user, "departement");
-  const onPublish = (place: "hero" | "final") => {
+  const onPublish = (place: "hero" | "discover" | "final") => {
     void trackEvent("owner_publish_bar_clicked", { source: "department_page", metadata: { department: page.slug, place } });
   };
   const metaTitle = page.meta_title
@@ -346,9 +347,11 @@ const DepartmentPage = () => {
         </ol>
       </section>
 
-      <DepartmentOpenSits sits={openSits} deptIn={deptIn} onlyHere={openSits.slice(0, 2).every((s) => s.departement_code === deptCode)} />
+      <DepartmentOpenSits sits={openSits} deptIn={deptIn} code={deptCode} />
 
       <DepartmentPastSits code={deptCode} neighborCodes={neighborCodes} deptIn={deptIn} />
+
+      <DepartmentDiscover slug={page.slug} deptIn={deptIn} publishHref={publishHref} onPublish={() => onPublish("discover")} />
 
       {(cityPages.length > 0 || guides.length > 0) && (
         <section className={SECTION} data-testid="department-places">

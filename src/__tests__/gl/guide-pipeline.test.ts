@@ -26,14 +26,11 @@ import {
   parseOsmResponse,
   poolFrom,
   statementsFor,
-  writeIntro,
 } from "../../../supabase/functions/_shared/guide-places/pipeline";
 import {
   CURATED_SLUGS,
   compactElements,
   factualIntro,
-  introProblems,
-  placeLabel,
 } from "../../../supabase/functions/_shared/guide-places/source";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
 
@@ -221,7 +218,7 @@ describe("GL4, passages successifs (Saint-Ludger)", () => {
     expect(places.every((p) => /^https:\/\/www\.openstreetmap\.org\//.test(p.source_url))).toBe(true);
     const g = db.tables.city_guides[0];
     expect(g.places_sourced_at).toBeTruthy();
-    expect(g.intro).toContain("Saint Ludger (Québec, Canada)");
+    expect(g.intro).toContain("Saint Ludger");
     expect(g.intro).toContain("Hôpital vétérinaire du Granit");
     expect(g.places_source_report.redaction.source).toBe("factuel");
     expect(db.tables.guide_osm_requests).toHaveLength(0);
@@ -267,32 +264,42 @@ describe("GL4, rédaction vérifiée", () => {
     { category: "vet", name: "Hôpital vétérinaire du Granit", distance_km: 25 },
   ];
 
-  it("un texte qui nomme un lieu absent de la liste est remplacé par le texte factuel", async () => {
-    const ai = async () => ({ intro: "Promenez-vous au Parc de la Ludgerette, puis au bord du lac.", ideal_for: "Idéal pour les gardiens qui aiment marcher." });
-    const t = await writeIntro({ city: "Saint Ludger", slug: "saint-ludger" }, SL, places, ai);
-    expect(t.source).toBe("factuel");
-    expect(t.problemes.join(" ")).toContain("Ludgerette");
-    expect(t.intro).toContain("Saint Ludger (Québec, Canada)");
+  it("GVIL6 : le générateur écrit depuis les lieux vérifiés, sans appel à l'IA", () => {
+    const src = readFileSync("supabase/functions/_shared/guide-places/pipeline.ts", "utf8");
+    expect(src).toContain("factualIntro(guide.city, facts)");
+    expect(src).not.toContain("ai.gateway");
   });
 
-  it("un texte qui ne cite que des lieux vérifiés est gardé, tirets longs retirés", async () => {
-    const ai = async () => ({ intro: "Un village calme — la Forêt de Saint-Ludger est à deux pas.", ideal_for: "Idéal pour les gardiens qui aiment la forêt." });
-    const t = await writeIntro({ city: "Saint Ludger", slug: "saint-ludger" }, SL, places, ai);
-    expect(t.source).toBe("ia");
-    expect(t.intro).not.toMatch(/[–—]/);
-  });
-
-  it("texte factuel : nombre de lieux, balades, vétérinaire le plus proche, sans tiret ni négation", () => {
-    const f = factualIntro("Saint Ludger", placeLabel("Saint Ludger", "CA", "Québec"), places);
-    expect(f.intro).toBe(
-      "Ce guide réunit 2 lieux vérifiés dans OpenStreetMap autour de Saint Ludger (Québec, Canada). Pour promener un chien : Forêt de Saint-Ludger. Le vétérinaire le plus proche, Hôpital vétérinaire du Granit, se trouve à 25 km du centre.",
-    );
+  it("GVIL6 : promenades, vétérinaire et distances, sans tiret ni négation", () => {
+    const f = factualIntro("Saint Ludger", [{ ...places[0], place_kind: "forest" }, places[1]]);
+    expect(f.intro).toContain("Forêt de Saint-Ludger (à 2,0 km du centre)");
+    expect(f.intro).toContain("le plus proche, Hôpital vétérinaire du Granit, est à 25 km du centre.");
+    expect(f.ideal_for).toBe("À commencer par Forêt de Saint-Ludger, à 2,0 km du centre.");
     expect(f.intro + f.ideal_for).not.toMatch(/[–—]|\b(ne|pas|aucun|sans)\b/);
   });
 
-  it("contrôle des lieux nommés", () => {
-    expect(introProblems("La Clinique Vétérinaire des Bords de l'Oise est proche.", ["Forêt de Saint-Ludger"])).not.toEqual([]);
-    expect(introProblems("La Forêt de Saint-Ludger est à deux pas.", ["Forêt de Saint-Ludger"])).toEqual([]);
+  it("GVIL6 : la voie verte passe avant le chemin de quartier, aucun parc ni réserve conseillé sans règle connue", () => {
+    const f = factualIntro("Le Havre", [
+      { category: "general_park", name: "Square du Centre", distance_km: 0.1, place_kind: "park" },
+      { category: "general_park", name: "Réserve des Marais", distance_km: 0.2, place_kind: "nature_reserve" },
+      { category: "walk_trail", name: "Chemin des Vignes", distance_km: 0.9, place_kind: "path" },
+      { category: "walk_trail", name: "Voie Verte du Canal", distance_km: 1.1, place_kind: "path" },
+      { category: "walk_trail", name: "Chemin du Lavoir", distance_km: 1.2, place_kind: "path" },
+      { category: "walk_trail", name: "Chemin privé des Ormes", distance_km: 0.1, place_kind: "path" },
+      { category: "dog_park", name: "Espace canin", distance_km: 1.4, place_kind: "dog_park" },
+      { category: "vet", name: "Clinique vétérinaire", distance_km: 0.3 },
+    ]);
+    expect(f.intro).toMatch(/\b(?:Au|au) Havre\b/);
+    expect(f.intro).toContain("Chemin des Vignes (à 900 m du centre) et Voie Verte du Canal (à 1,1 km du centre)");
+    expect(f.intro).toContain("Un espace aménagé pour les chiens se trouve à 1,4 km du centre.");
+    expect(f.intro).toContain("Le vétérinaire le plus proche est au centre.");
+    expect(f.intro).not.toMatch(/Square|Réserve|privé|charmante|douceur de vivre/);
+  });
+
+  it("GVIL6 : sans promenade retenue, le texte reste juste", () => {
+    const f = factualIntro("Poussan", [{ category: "vet", name: "Dr Stroot", distance_km: 4.9 }]);
+    expect(f.intro).toBe("Le vétérinaire le plus proche, Dr Stroot, est à 4,9 km du centre.");
+    expect(f.ideal_for).toBe("Les adresses utiles à Poussan, avec leur distance au centre.");
   });
 
   it("les guides refondus à la main gardent leur texte : même liste que guideOverrides", () => {
@@ -334,14 +341,6 @@ describe("GL4, file et générateur", () => {
 });
 
 describe("GL4, relecture (contrôles de rédaction et de collecte)", () => {
-  it("contrôle : les mots communs passent, un nom propre absent est refusé, les tournures négatives aussi", () => {
-    const ok = "Une place animée, un bois du coin et un jardin public autour de la Forêt de Saint-Ludger.";
-    expect(introProblems(ok, ["Forêt de Saint-Ludger", "Saint Ludger"])).toEqual([]);
-    expect(introProblems("Flânez sur les quais du Rhône.", ["Saint Ludger"])).not.toEqual([]);
-    expect(introProblems("Ne manquez pas la forêt.", ["Saint Ludger"])).toContain("tournure_negative");
-    expect(introProblems("Un coin calme, sans voitures.", ["Saint Ludger"])).toContain("tournure_negative");
-  });
-
   it("un chemin découpé en tronçons ne prend qu'une place parmi les 60", () => {
     const segs = Array.from({ length: 80 }, (_, i) => ({ type: "way", id: i, lat: north(1 + i / 100), lon: SL.lon, tags: { highway: "path", name: "Sentier du Lac" } }));
     const other = { type: "way", id: 999, lat: north(4), lon: SL.lon, tags: { highway: "path", name: "Chemin des Érables" } };

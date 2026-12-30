@@ -15,8 +15,7 @@
  *  4. Contrôles : distance au centre, noms écartés, doublons, adresse.
  *  5. Insertion des seuls lieux sourcés (index unique guide et source).
  *  6. Rapprochement Google : identifiant de lieu seul (liens itinéraire, avis).
- *  7. Rédaction : introduction par l'IA à partir des seuls noms vérifiés,
- *     contrôlée (aucun lieu inventé, aucun tiret long), sinon texte factuel.
+ *  7. Rédaction : texte factuel bâti sur les seuls lieux vérifiés (lot GVIL6).
  *     Les guides refondus à la main gardent leur texte.
  *  8. Fin du passage : places_sourced_at. Un nouveau guide reste hors ligne
  *     jusqu'à sa relecture quotidienne (lot GVIL5), qui le publie ; la file SEO
@@ -40,17 +39,13 @@ import {
   countryLabel,
   factualIntro,
   haversineM,
-  introProblems,
-  introPrompt,
   matchGooglePlaceId,
   normName,
   overpassFilters,
-  placeLabel,
   resolveGuideCenter,
   nominatimParams,
   usesBan,
   selectByCategory,
-  stripDashes,
   toCandidates,
   type Candidate,
   type GuideCategory,
@@ -80,7 +75,6 @@ export const REQUEST_STALE_MS = 6 * 60 * 1000;
 /** Passages partiels au-delà desquels le guide est sourcé avec ce qui a répondu. */
 export const MAX_PARTIAL_PASSES = 3;
 
-const LOVABLE_API_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 /** Département hérité invalide (« G0 » pour un code postal canadien). */
 const looksLikeBadDepartment = (d: string | null | undefined) =>
@@ -388,44 +382,6 @@ async function pollRequests(supabase: any, rows: OsmRequestRow[], center: GuideC
   return { waiting, outcomes };
 }
 
-async function callAI(prompt: string): Promise<{ intro?: string; ideal_for?: string } | null> {
-  const key = (globalThis as any).Deno?.env?.get("LOVABLE_API_KEY") as string | undefined;
-  if (!key) return null;
-  try {
-    const res = await fetch(LOVABLE_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: "google/gemini-3.8-flash", reasoning_effort: "low", messages: [{ role: "user", content: prompt }], max_tokens: 2000, temperature: 0.4 }),
-      signal: AbortSignal.timeout(20000),
-    });
-    if (!res.ok) return null;
-    const content = (await res.json())?.choices?.[0]?.message?.content ?? "";
-    const m = String(content).match(/\{[\s\S]*\}/);
-    return m ? JSON.parse(m[0]) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Étape 7 : rédaction vérifiée, ou texte factuel. */
-export async function writeIntro(
-  guide: { city: string; slug: string },
-  center: GuideCenter,
-  places: { category: string; name: string; distance_km: number | null }[],
-  ai: (prompt: string) => Promise<{ intro?: string; ideal_for?: string } | null> = callAI,
-): Promise<{ intro: string; ideal_for: string; source: "ia" | "factuel"; problemes: string[] }> {
-  const label = placeLabel(guide.city, center.country, center.region);
-  const fallback = factualIntro(guide.city, label, places);
-  const names = places.map((p) => p.name);
-  const data = await ai(introPrompt(guide.city, center, names));
-  if (!data?.intro) return { ...fallback, source: "factuel", problemes: ["ia_indisponible"] };
-  const intro = stripDashes(String(data.intro)).trim();
-  const ideal = stripDashes(String(data.ideal_for ?? "")).trim();
-  const problems = [...introProblems(intro, [...names, guide.city]), ...introProblems(ideal, [...names, guide.city])];
-  if (problems.length) return { ...fallback, source: "factuel", problemes: problems };
-  return { intro, ideal_for: ideal || fallback.ideal_for, source: "ia", problemes: [] };
-}
-
 /**
  * Fait avancer un guide d'une étape. Sans attente : chaque appel envoie,
  * relit ou termine, puis rend la main. Appelée par la file toutes les deux
@@ -529,15 +485,15 @@ async function finalize(
   report.par_categorie = rows.reduce((acc: Record<string, number>, r) => ((acc[r.category] = (acc[r.category] ?? 0) + 1), acc), {});
 
   const facts = [
-    ...sourced.map((p: any) => ({ category: p.category, name: p.name, distance_km: p.distance_km == null ? null : Number(p.distance_km) })),
-    ...rows.map((r) => ({ category: r.category, name: r.name, distance_km: r.distance_km })),
+    ...sourced.map((p: any) => ({ category: p.category, name: p.name, place_kind: p.place_kind, distance_km: p.distance_km == null ? null : Number(p.distance_km) })),
+    ...rows.map((r) => ({ category: r.category, name: r.name, place_kind: r.place_kind, distance_km: r.distance_km })),
   ];
 
   // 7. Rédaction (aussi en essai à blanc, pour la relire)
   const curated = (CURATED_SLUGS as readonly string[]).includes(guide.slug);
   // Sans lieu sourcé, le texte existant reste (aucun « 0 lieu » publié).
-  const text = curated || facts.length === 0 ? null : await writeIntro(guide, center, facts);
-  if (text) report.redaction = { source: text.source, problemes: text.problemes, intro: text.intro };
+  const text = curated || facts.length === 0 ? null : factualIntro(guide.city, facts);
+  if (text) report.redaction = { source: "factuel", intro: text.intro };
 
   if (opts.dryRun) {
     await supabase.from("guide_osm_requests").delete().eq("city_guide_id", guide.id);

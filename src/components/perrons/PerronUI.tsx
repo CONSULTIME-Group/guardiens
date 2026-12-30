@@ -75,7 +75,7 @@ export function PerronRow({ perron: p, back }: { perron: Perron; back: string })
 
   return (
     <Row family={familyOf(p.activity).key} title={p.title.replace(/ en \S+ \d{4}$/, "")} when={when} places={places}>
-      {p.mine ? <p className="text-base font-semibold text-primary">Vous y êtes.</p>
+      {p.mine ? <Button asChild variant="outline" size="lg"><Link to={`/perron/${p.slug}`}>Entrer dans le groupe</Link></Button>
         : dated ? <Button asChild variant="outline" size="lg"><Link to={outingPath(p.outing_slug!)}>{p.places_left > 0 ? "Je veux venir" : "Voir la sortie"}</Link></Button>
         : answer?.ok ? <p role="status" className="text-base font-semibold text-primary">{answer.text}</p>
         : p.places_left === 0 ? null

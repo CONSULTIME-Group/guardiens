@@ -38,6 +38,7 @@ import { ContentMenuItem, ContentTable, PANEL } from "@/components/admin/content
 import { DecisionLine, PILL } from "@/components/admin/contents/GuideRequests";
 import { useContentActions } from "@/hooks/useContents";
 import { reminderRefusal } from "../../../supabase/functions/_shared/association-consent-email";
+import { AssociationCallDialog, type CalledAssociation } from "./_components/associations/AssociationCallDialog";
 import { ReminderDialog } from "./_components/associations/ReminderDialog";
 import VolunteersTab from "./_components/associations/VolunteersTab";
 import { VolunteerAvailabilityCard } from "./_components/dashboard/VolunteerAvailabilityCard";
@@ -146,6 +147,7 @@ export default function AdminAssociations() {
   const [tab, setTab] = useState<"fiches" | "benevoles">("fiches");
   const [allWaiting, setAllWaiting] = useState(false);
   const [reminding, setReminding] = useState(false);
+  const [calling, setCalling] = useState<CalledAssociation | null>(null);
   const [ask, setAsk] = useState<{ title: string; description: string; confirm: string; run: () => unknown } | null>(null);
   const { refresh } = useContentActions();
 
@@ -330,6 +332,7 @@ export default function AdminAssociations() {
           })} />
         </>
       )}
+      {row.status === "published" && <ContentMenuItem icon={<Send className="h-4 w-4" />} title="Prévenir les volontaires" text="Ceux qui ont demandé un email" onSelect={() => setCalling(row as unknown as CalledAssociation)} />}
       {row.status === "published" ? (
         <ContentMenuItem icon={<EyeOff className="h-4 w-4" />} title="Masquer du site" text="La fiche se remet en un geste" onSelect={() => setAsk({
           title: `Masquer « ${row.name} » ?`, confirm: "Masquer", description: "La fiche quitte le site public et reste ici.",
@@ -418,6 +421,7 @@ export default function AdminAssociations() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {calling && <AssociationCallDialog association={calling} onClose={() => setCalling(null)} />}
       {reminding && <ReminderDialog rows={waiting} onClose={() => setReminding(false)} onSent={load} />}
 
       {editing && (

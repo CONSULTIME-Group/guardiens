@@ -2320,6 +2320,50 @@ export type Database = {
         }
         Relationships: []
       }
+      association_calls: {
+        Row: {
+          association_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          association_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          association_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_calls_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "animal_associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_calls_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "public_animal_associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_calls_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "volunteer_availability"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       backup_qualite_20260908: {
         Row: {
           champ: string | null
@@ -8932,6 +8976,64 @@ export type Database = {
           },
         ]
       }
+      perron_declines: {
+        Row: {
+          activity: string
+          created_at: string
+          month: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity: string
+          created_at?: string
+          month: string
+          user_id: string
+        }
+        Update: {
+          activity?: string
+          created_at?: string
+          month?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_declines_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_declines_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_declines_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_declines_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_declines_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
       perron_members: {
         Row: {
           captain_ok: boolean
@@ -9008,6 +9110,80 @@ export type Database = {
           },
           {
             foreignKeyName: "perron_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seo_couverture_manquante"
+            referencedColumns: ["profil_id"]
+          },
+        ]
+      }
+      perron_messages: {
+        Row: {
+          body: string
+          created_at: string
+          hidden_at: string | null
+          id: string
+          kind: string
+          perron_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          kind?: string
+          perron_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          kind?: string
+          perron_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perron_messages_perron_id_fkey"
+            columns: ["perron_id"]
+            isOneToOne: false
+            referencedRelation: "perrons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_reputation"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "perron_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_helpers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "perron_messages_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "seo_couverture_manquante"
@@ -16054,6 +16230,22 @@ export type Database = {
         Returns: boolean
       }
       archive_sit: { Args: { p_sit_id: string }; Returns: undefined }
+      association_call_claim: {
+        Args: { p_association: string; p_user: string }
+        Returns: string
+      }
+      association_call_recipients: {
+        Args: { p_association: string }
+        Returns: {
+          email: string
+          first_name: string
+          user_id: string
+        }[]
+      }
+      association_calls_stop_by_token: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       association_photos_consented: {
         Args: { _slug: string }
         Returns: boolean
@@ -17749,6 +17941,13 @@ export type Database = {
         Args: { p_request: string; p_welcome: boolean }
         Returns: Json
       }
+      perron_best_days: {
+        Args: { p_perron: string }
+        Returns: {
+          day: string
+          people: number
+        }[]
+      }
       perron_blocked: {
         Args: { p_perron: string; p_user: string }
         Returns: boolean
@@ -17763,6 +17962,10 @@ export type Database = {
         Returns: Json
       }
       perron_closes_on: { Args: { p_month: string }; Returns: string }
+      perron_decline: {
+        Args: { p_activity: string; p_month: string }
+        Returns: Json
+      }
       perron_detail: { Args: { p_slug: string }; Returns: Json }
       perron_elect: {
         Args: { p_now: string; p_perron: string }
@@ -17783,6 +17986,7 @@ export type Database = {
         }
         Returns: Json
       }
+      perron_idea: { Args: Record<PropertyKey, never>; Returns: Json }
       perron_in: {
         Args: { p_perron: string; p_user: string }
         Returns: boolean
@@ -17833,6 +18037,8 @@ export type Database = {
         Args: { p_message?: string; p_perron: string }
         Returns: Json
       }
+      perron_room: { Args: { p_slug: string }; Returns: Json }
+      perron_say: { Args: { p_body: string; p_perron: string }; Returns: Json }
       perron_say_how: {
         Args: {
           p_pace?: string
@@ -17856,6 +18062,7 @@ export type Database = {
         Returns: Json
       }
       perron_seats: { Args: { p_perron: string }; Returns: number }
+      perron_seen: { Args: { p_slug: string }; Returns: undefined }
       perron_shown: {
         Args: {
           p: Omit<
@@ -17867,6 +18074,18 @@ export type Database = {
       }
       perron_sorry: {
         Args: { p_perron: string; p_stay?: boolean }
+        Returns: Json
+      }
+      perron_tastes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activity: string
+          category: string
+          taste: string
+        }[]
+      }
+      perron_thread: {
+        Args: { p_before?: string; p_perron: string }
         Returns: Json
       }
       perron_title: {
@@ -17910,6 +18129,7 @@ export type Database = {
           title: string
         }[]
       }
+      perrons_purge: { Args: { p_now?: string }; Returns: number }
       perrons_tick: { Args: { p_now?: string }; Returns: Json }
       post_sit_event: {
         Args: { p_conversation_id: string; p_event: string }

@@ -107,7 +107,8 @@ describe("page rendue", () => {
     const block = await screen.findByTestId("department-sits");
     expect(within(block).getByText("Garde correze")).toBeInTheDocument();
     expect(within(block).queryByText("Garde var")).toBeNull();
-    expect(block).toHaveTextContent("en Dordogne et à côté");
+    // DEP8 : la seule garde est en Corrèze, le titre ne cite plus la Dordogne.
+    expect(block).toHaveTextContent("Des maisons à garder tout près");
     expect(block.textContent).not.toMatch(/\b(1|31) août/);
   });
   it("les réponses des questions sont dans la page, ouvertes ou non", async () => {

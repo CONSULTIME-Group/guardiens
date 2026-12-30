@@ -149,10 +149,14 @@ jobs:
         run: npm run test:sql:per2
       - name: Le blocage tient partout, lot BLK1 (Postgres local)
         run: npm run test:sql:blk1
+      - name: L'écran du groupe, lot PER3 (Postgres local)
+        run: npm run test:sql:per3
       - name: "Lot CON1 : textes et saisons des conseils d'Alma"
         run: npm run test:sql:con1
       - name: "Lot ASSO-5b : accord aux emails des associations, daté par la base"
         run: npm run test:sql:asso5b
+      - name: "Lot ASSO-5c : qui reçoit l'appel d'une association, et l'arrêt"
+        run: npm run test:sql:asso5c
       - name: La page d'une personne, photos au choix et présence, lot FP2 (Postgres local)
         run: npm run test:sql:fp2
 

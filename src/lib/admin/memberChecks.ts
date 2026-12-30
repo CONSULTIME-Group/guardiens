@@ -93,7 +93,7 @@ export const matchSkills = (query: string, library: string[]) => library.filter(
 
 // ── Signalement ouvert ──────────────────────────────────────────────────────
 
-export type ReportKind = "outing" | "sit" | "small_mission" | "mission_question" | "review" | "message" | "profile";
+export type ReportKind = "outing" | "sit" | "small_mission" | "mission_question" | "review" | "message" | "perron_message" | "profile";
 export type ReportChoice = "none" | "warn" | "hide" | "suspend";
 export interface OpenReport {
   id: string; type: ReportKind; target_id: string; reason: string; details: string | null; status: string; note: string | null; created_at: string;
@@ -108,6 +108,7 @@ const THING: Record<ReportKind, { the: string; e: string; stays: string; gone: s
   mission_question: { the: "la question", e: "e", stays: "La question reste en ligne.", gone: "Elle quitte le site." },
   review: { the: "l'avis", e: "", stays: "L'avis reste en ligne.", gone: "Il quitte le site." },
   message: { the: "le message", e: "", stays: "Le message reste lisible.", gone: "Son texte est remplacé dans la conversation." },
+  perron_message: { the: "le message", e: "", stays: "Le message reste lisible dans le groupe.", gone: "Il disparaît de la conversation du groupe." },
   profile: { the: "le profil", e: "", stays: "Le profil reste en ligne.", gone: "" },
 };
 const thing = (k: ReportKind) => THING[k] ?? { the: "le contenu", e: "", stays: "Le contenu reste en ligne.", gone: "Il quitte le site." };
@@ -116,7 +117,8 @@ export function reportChoices(r: OpenReport): { key: ReportChoice; label: string
   const t = thing(r.type);
   if (!r.exists) return [{ key: "none", label: "Clore le signalement", effect: "Le contenu a déjà quitté le site." }];
   // Deux signalements masquent une sortie d'office : la garder la remet en ligne.
-  const stays = r.type === "outing" && r.hidden ? "La sortie, masquée après deux signalements, revient en ligne." : t.stays;
+  const stays = !r.hidden ? t.stays : r.type === "outing" ? "La sortie, masquée après deux signalements, revient en ligne."
+    : r.type === "perron_message" ? "Le message, masqué après deux signalements, redevient lisible." : t.stays;
   return [
     { key: "none", label: "Rien à reprocher", effect: stays },
     { key: "warn", label: "Avertir", effect: `${stays} ${r.owner ?? "La personne"} reçoit un rappel des règles.` },
@@ -132,7 +134,7 @@ export function reportTitle(r: OpenReport): string {
   const who = r.owner ?? "un membre";
   if (!r.exists) return "Contenu déjà retiré";
   if (r.type === "profile") return `Profil ${de(who)}`;
-  if (r.type === "message") return `Message ${de(who)}`;
+  if (r.type === "message" || r.type === "perron_message") return `Message ${de(who)}`;
   if (r.type === "review") return `Avis ${de(who)}`;
   if (r.type === "mission_question") return `Question ${de(who)}`;
   return r.title || "Annonce sans titre";
@@ -140,14 +142,14 @@ export function reportTitle(r: OpenReport): string {
 export function reportContext(r: OpenReport): string {
   if (!r.exists) return "";
   const when = r.day ? day(r.day) : "";
-  const kind: Partial<Record<ReportKind, string>> = { outing: "Sortie", sit: "Annonce de garde", small_mission: "Besoin d'entraide" };
+  const kind: Partial<Record<ReportKind, string>> = { outing: "Sortie", sit: "Annonce de garde", small_mission: "Besoin d'entraide", perron_message: "Conversation de groupe, message" };
   const head = kind[r.type];
   const parts = [head ? `${head} ${de(r.owner ?? "un membre")}` : "", when ? `le ${when}` : "", r.city ?? ""].filter(Boolean).join(", ");
   const people = r.type === "outing" && r.people !== null ? `${r.people} inscrit${s(r.people)}.` : "";
   return [parts ? `${parts.charAt(0).toUpperCase()}${parts.slice(1)}.` : "", people].filter(Boolean).join(" ");
 }
 
-const EMAIL_TARGET: Record<string, ModerationTarget> = { sit: "listing" };
+const EMAIL_TARGET: Record<string, ModerationTarget> = { sit: "listing", perron_message: "message" };
 /** Les deux emails, avec les textes réellement envoyés. */
 export function reportEmails(r: OpenReport, choice: ReportChoice | "", rule: string | null, facts: string, message: string): { to: string; lines: string[] }[] {
   if (!choice) return [];

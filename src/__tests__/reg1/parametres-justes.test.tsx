@@ -64,6 +64,7 @@ vi.mock("@/hooks/useFeatureFlag", () => ({ useFeatureFlag: () => ({ enabled: fal
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 
 import Settings from "@/pages/Settings";
+import EmailPreferences from "@/pages/EmailPreferences";
 import AlertsSection from "@/components/settings/AlertsSection";
 import { EXPORT_SOURCES, buildAccountExport } from "@/lib/accountExport";
 import { applicationStillCommits } from "../../../supabase/functions/_shared/active-commitments";
@@ -159,6 +160,23 @@ describe("REG1, emails", () => {
     db.fail.add("email_preferences");
     open("notifications");
     expect(await screen.findByText(/Vos réglages n'ont pas pu s'afficher/)).toBeInTheDocument();
+  });
+});
+
+describe("REG1, page des emails", () => {
+  const page = () => render(<MemoryRouter><EmailPreferences /></MemoryRouter>);
+
+  it("une panne de lecture n'ouvre pas un formulaire qui rallumerait tout", async () => {
+    db.fail.add("email_preferences");
+    page();
+    expect(await screen.findByText(/n'ont pas pu s'afficher/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Enregistrer/ })).toBeNull();
+  });
+
+  it("une famille coupée depuis un email s'affiche sur « Jamais »", async () => {
+    db.tables.email_preferences = [{ user_id: "moi", product_emails: true, alert_emails: false, digest_emails: false, sit_alert_frequency: "immediate", mutual_aid_frequency: "weekly", nearby_daily_radius_km: 30 }];
+    page();
+    for (const jamais of await screen.findAllByRole("radio", { name: /^Jamais/ })) expect(jamais).toHaveAttribute("aria-checked", "true");
   });
 });
 

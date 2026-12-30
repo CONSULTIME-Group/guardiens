@@ -246,7 +246,9 @@ const Settings = () => {
     // Lot PAR1 : l'écran dit l'état réel. Échec = retour à l'ancien réglage.
     if (error) {
       setPrefs(previousPrefs);
-      toast.error("Ce réglage reste comme avant : l'enregistrement a échoué. Réessayez dans un instant.");
+      // Deux tables : la première a pu s'enregistrer. L'écran relit l'état réel.
+      if (Object.keys(updated).length > 1) setPrefsAttempt((n) => n + 1);
+      toast.error("L'enregistrement a échoué. Vérifiez vos réglages, puis réessayez dans un instant.");
     } else {
       toast.success("Réglage enregistré");
     }

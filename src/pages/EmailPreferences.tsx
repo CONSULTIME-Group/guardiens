@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import LoadFailed from "@/components/shared/LoadFailed";
 import { toast } from "sonner";
 
 type Radius = 5 | 15 | 30 | 50 | 100;
@@ -90,6 +91,8 @@ const EmailPreferences = () => {
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   /** Rythme lu en base : sert à ne pas rallumer un résumé quotidien coupé dans Paramètres. */
   const [savedFrequency, setSavedFrequency] = useState<SitFrequency>("immediate");
   const [prefs, setPrefs] = useState<Prefs>({
@@ -102,13 +105,17 @@ const EmailPreferences = () => {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data } = await supabase
+      setLoading(true);
+      setFailed(false);
+      const { data, error } = await supabase
         .from("email_preferences")
         .select(
           "product_emails, alert_emails, digest_emails, sit_alert_frequency, mutual_aid_frequency, nearby_daily_radius_km",
         )
         .eq("user_id", user.id)
         .maybeSingle();
+      // Sans les réglages réels, enregistrer rallumerait des emails coupés.
+      if (error) { setFailed(true); setLoading(false); return; }
       if (data) {
         // Lot REG1 : une désinscription faite depuis un email coupe la famille
         // entière. L'écran montre « Jamais », l'état réel des envois.
@@ -122,7 +129,7 @@ const EmailPreferences = () => {
       }
       setLoading(false);
     })();
-  }, [user]);
+  }, [user, attempt]);
 
   if (!authLoading && !user) return <Navigate to="/login" replace />;
 
@@ -180,6 +187,8 @@ const EmailPreferences = () => {
           <div className="flex justify-center py-12">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
+        ) : failed ? (
+          <LoadFailed what="Vos réglages d'emails n'ont pas pu s'afficher." onRetry={() => setAttempt((n) => n + 1)} />
         ) : (
           <>
             <Card>
