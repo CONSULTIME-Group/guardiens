@@ -8,6 +8,7 @@ import UserMenu from "./LazyUserMenu";
 import { MemberTopBarSeason } from "@/components/season/HeroSnow";
 import { isLookOn } from "@/lib/lookPreview";
 const NotificationBell = lazy(() => import("./NotificationBell"));
+const MemberPhotoEntry = lazy(() => import("@/components/photo/MemberPhotoEntry"));
 const MessageBell = lazy(() => import("./MessageBell"));
 const KeysIdentityBits = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysIdentityBits })));
 
@@ -100,6 +101,12 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
               <NotificationBell />
             </Suspense>
           </>
+        )}
+        {/* Lot PHOTO7 : au téléphone, la photo du membre revient à côté de la cloche. */}
+        {lookPhone && (
+          <Suspense fallback={<div className="h-11 w-11" aria-hidden />}>
+            <MemberPhotoEntry width={29} surface="top_bar" />
+          </Suspense>
         )}
         {/* Lot CLE9b : la clé du grade se pose sur l'avatar (la pastille serrait le logo). */}
         {!lookPhone && (

@@ -46,7 +46,7 @@ describe("première connexion mobile", () => {
     if (condition === "seen") mock.due = false;
     if (condition === "form") mock.path = "/sits/create";
     if (condition === "messages") mock.path = "/messages";
-    if (condition === "accueil") mock.path = "/dashboard"; // Lot REC1 : l'accueil a sa propre place.
+    if (condition === "accueil") mock.path = "/dashboard"; // Lot RCT1 : l'accueil a sa propre place.
     render(<InstallAppWelcome paused={false} />);
     expect(screen.queryByRole("button")).toBeNull(); expect(mock.mark).not.toHaveBeenCalled();
   });

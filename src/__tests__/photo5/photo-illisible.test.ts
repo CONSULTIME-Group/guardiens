@@ -35,12 +35,17 @@ describe("PHOTO5, photo illisible", () => {
   });
 
   it("la photo de profil trace chaque étape d'échec", () => {
-    const src = readFileSync("src/hooks/useSitterProfile.ts", "utf8");
+    // Lot PHOTO7 : le chemin est commun au gardien, au propriétaire, à la barre et à la candidature.
+    const src = readFileSync("src/lib/memberPhotoUpload.ts", "utf8");
     for (const stage of ["validate", "compress", "upload", "persist"]) {
-      expect(src).toContain(`traceFailure("${stage}"`);
+      expect(src).toContain(`fail("${stage}"`);
     }
-    expect(src).toContain("avatar_file_selected");
-    expect(readFileSync("src/components/profile/StepIdentity.tsx", "utf8")).toContain("avatar_picker_opened");
+    const picker = readFileSync("src/components/photo/useMemberPhoto.tsx", "utf8");
+    expect(picker).toContain("avatar_file_selected");
+    expect(picker).toContain("avatar_picker_opened");
+    for (const hook of ["useSitterProfile", "useOwnerProfile"]) {
+      expect(readFileSync(`src/hooks/${hook}.ts`, "utf8")).toContain("uploadMemberPhoto(");
+    }
   });
 
   it("la galerie donne un seul message pour un lot illisible", () => {

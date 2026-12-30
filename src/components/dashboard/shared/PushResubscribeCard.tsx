@@ -90,7 +90,7 @@ export default function PushResubscribeCard({ role }: { role?: string | null }) 
 
   const wants = !!user && !!mode && !!prefs && !(mode === "offer" && config && !config.enabled);
   const myTurn = useCardTurn("notifications", wants ? true : checked ? false : null);
-  // Vue et comptée seulement quand elle a la parole (lot REC1).
+  // Vue et comptée seulement quand elle a la parole (lot RCT1).
   useEffect(() => {
     if (!myTurn || !mode || shown.current === mode) return;
     shown.current = mode;

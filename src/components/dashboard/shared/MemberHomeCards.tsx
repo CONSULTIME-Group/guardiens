@@ -1,4 +1,4 @@
-/** Lot REC1 : les cinq cartes d'information du nouvel accueil, une seule visible. */
+/** Lot RCT1 : les cinq cartes d'information du nouvel accueil, une seule visible. */
 import EmailAddressCard from "./EmailAddressCard";
 import { HomeCards } from "./HomeCards";
 import InstallAppCard from "./InstallAppCard";

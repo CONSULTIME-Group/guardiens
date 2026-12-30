@@ -1,5 +1,5 @@
 /**
- * Lot REC1 (30/12/2026, « ok go » de Jérémie) : une seule carte d'information à la fois sur l'accueil membre.
+ * Lot RCT1 (30/12/2026, « ok go » de Jérémie) : une seule carte d'information à la fois sur l'accueil membre.
  * Chaque carte dit si elle a quelque chose à montrer ; la plus importante prend la place, les autres
  * attendent une prochaine visite. Logique pure, sans écran.
  */

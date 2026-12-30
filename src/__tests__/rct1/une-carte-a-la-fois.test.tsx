@@ -1,4 +1,4 @@
-/** Lot REC1 : une seule carte d'information à la fois, la saison choisie ouvre le bon mois, la formule refusée ne revient pas. */
+/** Lot RCT1 : une seule carte d'information à la fois, la saison choisie ouvre le bon mois, la formule refusée ne revient pas. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { execSync } from "node:child_process";

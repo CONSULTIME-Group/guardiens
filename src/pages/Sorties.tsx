@@ -196,7 +196,7 @@ const Sorties = () => {
       </div>
         }
       />
-      <LookMaybeFold on={lookPhone} id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.sorties.length} articles`} last>
+      <LookMaybeFold on={lookPhone} id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.sorties.length} ${HUB_ARTICLES.sorties.length > 1 ? "articles" : "article"}`} last>
         <HubWhy />
         <HubArticles articles={HUB_ARTICLES.sorties} />
       </LookMaybeFold>

@@ -44,7 +44,7 @@ export default function InstallAppCard() {
   // Invitation à installer : rappel partagé avec l'accueil et Alma (même compteur,
   // 3 fois au plus, 14 jours d'écart), lu une fois par visite. Jamais à la
   // première visite, où le bandeau d'accueil s'en charge.
-  // Lot REC1 : dans la place unique, la carte sert aussi à la première visite.
+  // Lot RCT1 : dans la place unique, la carte sert aussi à la première visite.
   const inSlot = useInHomeCards();
   const firstVisit = useRef(!!user?.id && firstInstallVisitDue(user.id));
   const installDue = useRef(!!user?.id && (inSlot || !firstVisit.current) && reminderDue());

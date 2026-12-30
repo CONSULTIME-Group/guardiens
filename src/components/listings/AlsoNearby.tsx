@@ -16,9 +16,9 @@ import { outingDateLabel, outingPath } from "@/lib/outings";
 import { distanceLabel } from "@/lib/outingPlace";
 import { trackEvent } from "@/lib/analytics";
 
-interface Props { city: string | null; home: { lat: number; lng: number } | null; member: boolean }
+interface Props { city: string | null; home: { lat: number; lng: number } | null; member: boolean; /** En tête de liste : deux lignes au plus, les gardes restent en vue. */ first?: boolean }
 
-export default function AlsoNearby({ city, home, member }: Props) {
+export default function AlsoNearby({ city, home, member, first = false }: Props) {
   const { data: now } = useOnlineNow();
   const { data: chosen } = useQuery({
     queryKey: ["also-nearby-city", city],
@@ -26,11 +26,11 @@ export default function AlsoNearby({ city, home, member }: Props) {
     staleTime: Infinity,
     queryFn: async () => { const r = await geocodeCity(city!, "FR"); return r ? { lat: r.lat, lng: r.lng } : null; },
   });
-  const items = nearbyItems(now, city ? chosen ?? null : home, member);
+  const items = nearbyItems(now, city ? chosen ?? null : home, member, first ? 2 : 4);
   if (items.length === 0) return null;
 
   return (
-    <section aria-labelledby="aussi-pres" className="w-full py-6 text-left md:py-8" data-testid="also-nearby">
+    <section aria-labelledby="aussi-pres" className={`w-full text-left ${first ? "pb-6 pt-1" : "py-6 md:py-8"}`} data-testid="also-nearby">
       <h2 id="aussi-pres" className="font-heading text-2xl font-semibold leading-tight text-foreground sm:text-[28px]">Aussi {city ? nearTown(capitalizeFirstName(city) || city) : "près de chez vous"}</h2>
       <ul className="mt-4 grid list-none gap-x-10 gap-y-5 p-0 md:grid-cols-2">
         {items.map((i) => {

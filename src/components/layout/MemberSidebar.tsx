@@ -22,6 +22,7 @@ import BrandWordmark from "./BrandWordmark";
 import UserMenu from "./UserMenu";
 
 // Lazy : NotificationBell tire date-fns. On évite vendor-date dans l'entry.
+const MemberPhotoEntry = lazy(() => import("@/components/photo/MemberPhotoEntry"));
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const KeysIdentityBits = lazy(() => import("@/components/keys/Carnet").then((m) => ({ default: m.KeysIdentityBits })));
 
@@ -119,7 +120,11 @@ export const Sidebar = ({ showHeaderBells = true }: { showHeaderBells?: boolean 
         )}
       </div>
 
-      <div className="mx-3 mb-2.5 shrink-0" data-testid="sidebar-identity">
+      <div className="mx-3 mb-2.5 flex shrink-0 items-center gap-1 rounded-2xl border border-[#EADFCD] bg-[#FBF6EC] py-1.5 pl-2.5 pr-1 dark:border-border dark:bg-muted" data-testid="sidebar-identity">
+        {/* Lot PHOTO7 : le tirage ouvre le profil, ou le choix d'une photo s'il est vide. */}
+        <Suspense fallback={<div className="h-[70px] w-[50px] shrink-0" aria-hidden />}>
+          <MemberPhotoEntry width={42} surface="side_menu" />
+        </Suspense>
         <UserMenu card onSelectEntry={track} onBecomeSitter={() => setSitterDialogOpen(true)} />
       </div>
 

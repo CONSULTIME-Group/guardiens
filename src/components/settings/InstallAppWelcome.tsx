@@ -18,7 +18,7 @@ export default function InstallAppWelcome({ paused }: { paused: boolean }) {
   const firstVisit = useRef(!!user?.id && firstInstallVisitDue(user.id));
   const measured = useRef(false);
   const quietRoute = /^\/(messages|settings|onboarding|arrivee|bienvenue)(\/|$)|\/(create|edit)(\/|$)/.test(pathname)
-    // Lot REC1 : l'accueil a sa propre place, une seule carte par visite.
+    // Lot RCT1 : l'accueil a sa propre place, une seule carte par visite.
     || (isHomeV2On() && (pathname === "/dashboard" || homeCardShown()));
   const show = !!user?.id && firstVisit.current && !dismissed && !paused && visible && !quietRoute && installPlatform().mobile && !standalone && !knownInstalled;
 

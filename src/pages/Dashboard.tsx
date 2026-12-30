@@ -196,7 +196,7 @@ const Dashboard = () => {
   return (
     <div className="overflow-x-clip">
       <Head><title>Mon accueil | Guardiens</title><meta name="robots" content="noindex, nofollow" /></Head>
-      {/* Lot REC1 : le nouvel accueil porte ces cartes lui-même, une à la fois (MemberHomeCards). */}
+      {/* Lot RCT1 : le nouvel accueil porte ces cartes lui-même, une à la fois (MemberHomeCards). */}
       {!isHomeV2On() && <>
       <Suspense fallback={null}><EmailAddressCard /></Suspense>
       <Suspense fallback={null}><InstallAppCard /></Suspense>

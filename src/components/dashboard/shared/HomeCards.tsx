@@ -1,4 +1,4 @@
-/** Lot REC1 : la place unique des cartes d'information, sous l'action principale de l'accueil membre. */
+/** Lot RCT1 : la place unique des cartes d'information, sous l'action principale de l'accueil membre. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { homeCardClosed, markHomeCardClosed, markHomeCardShown, nextTurn, type HomeCard, type HomeCardState, type HomeCardWish } from "@/lib/homeCardTurn";
 

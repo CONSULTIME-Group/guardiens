@@ -65,7 +65,7 @@ export const shiftMonth = ({ y, m }: MonthRef, by: number): MonthRef => {
   const n = y * 12 + (m - 1) + by;
   return { y: Math.floor(n / 12), m: (n % 12) + 1 };
 };
-/** Lot REC1 : le mois où l'on part le plus, dans chaque saison (vacances scolaires des trois zones). */
+/** Lot RCT1 : le mois où l'on part le plus, dans chaque saison (vacances scolaires des trois zones). */
 const SEASON: Partial<Record<DeparturePeriod, { from: number; peak: number; to: number }>> = {
   hiver: { from: 1, peak: 2, to: 3 },
   printemps: { from: 4, peak: 4, to: 6 },

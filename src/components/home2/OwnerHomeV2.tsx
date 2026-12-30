@@ -128,7 +128,7 @@ export interface OwnerHomeV2Props {
   /** Garde finie dont l'avis du propriétaire est attendu (lot CLE15). */
   review?: HomeReview | null;
   notices?: ReactNode;
-  /** Cartes d'information, une seule à la fois, sous l'action principale (lot REC1). */
+  /** Cartes d'information, une seule à la fois, sous l'action principale (lot RCT1). */
   cards?: ReactNode;
   /** Suites qui n'existent qu'ici, seulement quand elles ont quelque chose à dire (lot TDB2g). */
   follow?: ReactNode;
