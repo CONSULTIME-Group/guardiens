@@ -9,7 +9,7 @@ import { DecisionLine, PILL } from "@/components/admin/contents/GuideRequests";
 import { Button } from "@/components/ui/button";
 import { useAdminRead } from "@/hooks/useAdminRead";
 import { normalizeSpeed, pageName, seconds, SPEED_LABELS, SPEED_LIMITS, speedHeadline, type Speed } from "@/lib/admin/technique";
-import { BUILD_TIME, getCurrentBundleHash } from "@/lib/buildInfo";
+import { getBuildTime, getCurrentBundleHash } from "@/lib/buildInfo";
 
 const Chart = ({ days }: { days: Speed["days"] }) => {
   const top = Math.max(1200, ...days.map((d) => d.ms)) * 1.08;
@@ -44,11 +44,11 @@ const Version = () => {
       return live && mine ? live === mine : null;
     },
   });
-  const at = new Date(BUILD_TIME);
+  const at = getBuildTime();
   return (
     <Panel title="Version en ligne">
       <ul><DecisionLine
-        title={`Préparée le ${at.toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" })} à ${at.toLocaleTimeString("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ")}`}
+        title={at ? `Préparée le ${at.toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" })} à ${at.toLocaleTimeString("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ")}` : "Version de travail"}
         text={upToDate === true ? "Votre navigateur affiche bien la dernière version." : upToDate === false ? "Une version plus récente est en ligne. Rechargez la page pour l'avoir." : "La version que votre navigateur affiche."}>
         <Button variant="outline" className={PILL} onClick={() => window.location.reload()}>Recharger</Button>
       </DecisionLine></ul>
