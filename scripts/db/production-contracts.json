@@ -4583,6 +4583,20 @@
           "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_perron_hide_on_reports') AND NOT has_function_privilege('anon','public.perron_room(text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perrons_purge(timestamptz)','EXECUTE') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0296_gsit1_date_contenu_guides.sql",
+      "description": "Lot GSIT1 : date de contenu des guides de ville et alerte IndexNow sur un nouveau texte",
+      "checks": [
+        {
+          "name": "date_de_contenu_des_guides",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'zz_city_guides_content_date') AND position('gsit1_date_contenu_guides' IN pg_get_functiondef('public.trg_city_guide_content_date()'::regprocedure)) > 0 AND EXISTS (SELECT 1 FROM public.city_guides WHERE content_updated_at IS NOT NULL) AS ok"
+        },
+        {
+          "name": "alerte_sur_nouveau_texte",
+          "sql": "SELECT position('gsit1_date_contenu_guides' IN pg_get_functiondef('public.trg_indexnow_city_guides()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

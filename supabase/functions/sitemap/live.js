@@ -20,7 +20,8 @@ export function validateRoutesConfig(config) {
   const dates = config.contentDates;
   if (dates !== undefined) {
     const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
-    if (!dates || typeof dates !== "object" || !dates.pages || typeof dates.pages !== "object" || (dates.cityTemplate !== undefined && !isDay(dates.cityTemplate)) || !Object.values(dates.pages).every(isDay)) {
+    if (!dates || typeof dates !== "object" || !dates.pages || typeof dates.pages !== "object" || (dates.cityTemplate !== undefined && !isDay(dates.cityTemplate)) || !Object.values(dates.pages).every(isDay)
+      || (dates.guides !== undefined && (!dates.guides || typeof dates.guides !== "object" || !Object.values(dates.guides).every(isDay)))) {
       throw new Error("Invalid content dates");
     }
   }
@@ -40,6 +41,8 @@ export function createSitemapDocument(config, collections, today = new Date()) {
   // écarte une date future.
   const pageDate = loc => normalizeLastmod(config.contentDates?.pages[loc], today);
   const cityTemplateDate = normalizeLastmod(config.contentDates?.cityTemplate, today);
+  // Lot GSIT1 : guides de ville dont le texte vit dans le code (guideOverrides).
+  const guideDate = loc => normalizeLastmod(config.contentDates?.guides?.[loc.slice("/guides/".length)], today);
   const latest = (a, b) => (!a || (b && b > a) ? b : a);
   const raw = config.staticPages
     .filter(page => !isEntraideCityPath(page.loc))
@@ -53,7 +56,8 @@ export function createSitemapDocument(config, collections, today = new Date()) {
     for (const entry of list) {
       if (!/^\/(?:[a-zA-Z0-9_-]+\/?)*$/.test(entry.loc)) throw new Error(`Invalid sitemap path: ${key}`);
       const rowDate = normalizeLastmod(entry.lastmod, today);
-      raw.push({ loc: entry.loc, lastmod: key === "seoCity" ? latest(rowDate, cityTemplateDate) : rowDate, changefreq: entry.changefreq, priority: entry.priority });
+      const lastmod = key === "seoCity" ? latest(rowDate, cityTemplateDate) : key === "guides" ? latest(rowDate, guideDate(entry.loc)) : rowDate;
+      raw.push({ loc: entry.loc, lastmod, changefreq: entry.changefreq, priority: entry.priority });
     }
   }
   const { entries, dupes } = dedupeEntries(raw);
