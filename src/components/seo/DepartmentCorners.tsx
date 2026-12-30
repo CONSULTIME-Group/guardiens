@@ -12,6 +12,11 @@ const H = "font-heading font-bold text-foreground";
 const H4 = `${H} text-xl leading-snug`;
 /** Espace insécable avant « : », « ; », « ? », « ! », « % » et « °C ». */
 const fr = (t: string) => t.replace(/ ([:;?!%]|°C)/g, "\u00a0$1");
+/** Texte avec liens internes : « à [Bron](/guides/bron) ». */
+const rich = (t: string) => fr(t).split(/(\[[^\]]+\]\([^)]+\))/).map((x) => {
+  const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(x);
+  return m ? <Link key={x} to={m[2]} className="font-medium text-primary underline underline-offset-4">{m[1]}</Link> : x;
+});
 const CHIP: Record<string, string> = { "En laisse": "bg-pastel-sage text-pastel-sage-ink", "Sans laisse": "bg-primary text-primary-foreground", "Fermé": "bg-[#f3dfd3] text-[#7a3f22]" };
 const COLOR = { green: "hsl(var(--primary))", gold: "#e0a93b", blue: "#a9c7d1", terra: "#c9744a" };
 const MONTHS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -47,15 +52,16 @@ function CornerPanel({ corner: c, sitters, hidden }: { corner: Corner; sitters?:
       <img src={c.image} alt={c.alt} width={960} height={340} loading="lazy" decoding="async" className="corner-art block h-auto w-full" />
       <h3 className={`${H} mt-3 text-[27px] leading-tight md:text-[34px]`}>{c.name}</h3>
       {sitters && <p className="mt-1.5 text-[17px] font-medium text-primary">{sitters}</p>}
+      <p className="mt-3 text-[17px] leading-relaxed text-foreground/80">{fr(c.intro)}</p>
       <div className="mt-5 flex items-end gap-3">
-        <h4 className={`${H4} flex-1 pb-2`}>Où va le chien&nbsp;?</h4>
+        <h4 className={`${H4} flex-1 text-balance pb-2`}>{fr(c.dogTitle)}</h4>
         <img src={marche} alt="" width={62} height={68} loading="lazy" decoding="async" className="h-[68px] w-[62px] object-contain" />
       </div>
       <dl className="border-b border-border">
         {c.dog.map(([k, v]) => (
           <div key={k} className="border-t border-border py-3 md:flex md:gap-[18px]">
             <dt className={`inline-flex h-[30px] shrink-0 items-center justify-center rounded-full px-3.5 text-base font-medium md:w-[136px] ${CHIP[k] ?? "bg-[#f1e6c9] text-[#5f4a12]"}`}>{k}</dt>
-            <dd className="mt-1.5 text-[17px] leading-normal text-foreground/80 md:mt-0.5">{fr(v)}</dd>
+            <dd className="mt-1.5 text-[17px] leading-normal text-foreground/80 md:mt-0.5">{rich(v)}</dd>
           </div>
         ))}
       </dl>
@@ -63,12 +69,17 @@ function CornerPanel({ corner: c, sitters, hidden }: { corner: Corner; sitters?:
         {([["À voir", c.see], ["À table", c.table]] as const).map(([t, list]) => (
           <div key={t}>
             <h4 className={`${H4} mb-1.5`}>{t}</h4>
-            <ul>{list.map((x) => <li key={x} className="py-1.5 text-[17px] leading-snug text-foreground/80">{fr(x)}</li>)}</ul>
+            <ul>{list.map(([name, text]) => <li key={name} className="py-2 text-[17px] leading-normal text-foreground/80"><strong className="block font-semibold text-foreground">{fr(name)}</strong>{fr(text)}</li>)}</ul>
           </div>
         ))}
       </div>
       <p className="mt-4 text-[17px] leading-normal text-foreground/80"><strong className="font-semibold text-[#8a5d3b]">Bon à savoir.</strong> {fr(c.tip)}</p>
-      {c.guide && <Link to={`/guides/${c.guide.slug}`} className="mt-1 inline-flex min-h-11 items-center text-[17px] font-medium text-primary underline underline-offset-4">{c.guide.label}</Link>}
+      {c.links.length > 0 && (
+        <>
+          <h4 className={`${H4} mt-5`}>Pour aller plus loin</h4>
+          <ul className="mt-1 flex flex-wrap gap-x-6">{c.links.map((l) => <li key={l.to}><Link to={l.to} className="inline-flex min-h-11 items-center text-[17px] font-medium text-primary underline underline-offset-4">{l.label}</Link></li>)}</ul>
+        </>
+      )}
     </div>
   );
 }
@@ -126,6 +137,7 @@ export default function DepartmentCorners({ slug, deptIn, publishHref, onPublish
         <div className="mt-7 rounded-[22px] bg-[#fbf6ec] p-6 shadow-[0_10px_28px_rgba(90,66,34,.10)]">
           <h4 className={H4}>À dire dans votre annonce</h4>
           <ul className="mt-2">{current.write.map((w) => <li key={w} className="flex gap-2.5 py-1 text-lg leading-normal"><Check aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-primary" />{w}</li>)}</ul>
+          <p className="mt-4 text-[17px] leading-relaxed text-foreground/80"><strong className="block font-semibold text-[#8a5d3b]">Par exemple</strong>{"«\u00a0"}{fr(current.example)}{"\u00a0»"}</p>
           <div className="mt-9 flex justify-center"><Button asChild size="lg"><Link to={publishHref} onClick={onPublish}>Écrire mon annonce</Link></Button></div>
         </div>
       </div>

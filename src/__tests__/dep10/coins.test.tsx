@@ -65,7 +65,9 @@ describe("DEP10, confier sa maison coin par coin", () => {
         expect(c.dog.length).toBeGreaterThan(1);
         // Une information, une seule place : la saison vit dans la frise.
         expect(c.write.join(" ")).not.toMatch(/gel|canicule|volets fermés/i);
-        for (const t of [c.name, ...c.see, ...c.table]) { expect(seen.has(t)).toBe(false); seen.add(t); }
+        for (const [, t] of [...c.see, ...c.table]) expect(t.length).toBeGreaterThan(20);
+        for (const l of c.links) expect(l.to).toMatch(/^\/(guides|house-sitting|actualites)\/[a-z0-9-]+$/);
+        for (const t of [c.name, c.intro, c.dogTitle, c.example, ...c.see.flat(), ...c.table.flat()]) { expect(seen.has(t)).toBe(false); seen.add(t); }
       }
     }
   });
