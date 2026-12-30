@@ -58,6 +58,9 @@ const widestZone = (zones: readonly string[] | null | undefined): string | null 
 
 /** Partir loin n'élargit pas les alertes (100 km, 200 km dans le récapitulatif) : la page le dit et mène au réglage. */
 export const goesFar = (zones: readonly string[] | null | undefined) => (zones ?? []).some((z) => z !== "local");
+/** La France entière fait partie de la réponse : l'alerte « partout en France » se propose. */
+export const goesAllOverFrance = (zones: readonly string[] | null | undefined) =>
+  (zones ?? []).some((z) => z === "country:FR" || z === "continent:EU" || z === "world");
 
 export const WORDS: Readonly<Record<WordKey, WordRule>> = {
   dispo: {
