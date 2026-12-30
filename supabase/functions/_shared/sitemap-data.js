@@ -169,13 +169,17 @@ export async function collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWi
       }))
     ),
     fetchOrCache(
-      "city_guides", cache,
+      "city_guides_v2", cache,
       () => maxUpdatedAtWithCount("city_guides", "updated_at", q => q.eq("published", true)),
-      () => readAll("city_guides", "city_guides", "id, slug, updated_at, places_sourced_at", "id", q => q.eq("published", true)),
+      () => {
+        const read = columns => readAll("city_guides", "city_guides", columns, "id", q => q.eq("published", true));
+        // La construction du site lit la vraie base : avant la migration 0296, la colonne manque encore.
+        return read("id, slug, updated_at, places_sourced_at, content_updated_at").catch(() => read("id, slug, updated_at, places_sourced_at"));
+      },
       rows => rows.map(cg => ({
         loc: `/guides/${cg.slug}`,
-        // Lot GL4 : date fiable seulement pour un guide sourcé (lieux vérifiés ce jour-là).
-        lastmod: normalizeLastmod(cg.places_sourced_at, today),
+        // Lots GL4 et GSIT1 : la plus récente entre la vérification des lieux et le dernier changement de contenu.
+        lastmod: [cg.places_sourced_at, cg.content_updated_at].map(d => normalizeLastmod(d, today)).filter(Boolean).sort().pop() ?? null,
         changefreq: "weekly",
         priority: "0.7",
       }))
