@@ -45,7 +45,7 @@ function keyLine(grade: MyGrade, space: Space): string {
   if (!next) return "Chaque garde ajoute un timbre à votre carte de France et des animaux à votre ménagerie.";
   if ((grade.level || 1) > 1) return `Une garde notée compte pour ${gradeDef(next.level).name}, votre prochaine clé.`;
   return space === "owner"
-    ? "Un gardien s'installe chez vous, il laisse son avis, et votre nom s'écrit sur la clé."
+    ? "La garde se fait, votre gardien laisse son avis, et votre nom s'écrit sur la clé."
     : "La garde se fait, votre hôte laisse son avis, et votre nom s'écrit sur la clé.";
 }
 
