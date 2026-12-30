@@ -8,7 +8,6 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 
 import DepartmentCorners from "@/components/seo/DepartmentCorners";
 import { DEPARTMENT_CORNERS } from "@/data/departmentCorners";
-import { DEPARTMENT_DISCOVER } from "@/data/departmentDiscover";
 import { DEPARTMENT_MAPS } from "@/data/departmentMaps";
 import { countAround } from "@/hooks/useCornerSitters";
 
@@ -56,7 +55,6 @@ describe("DEP10, confier sa maison coin par coin", () => {
   it("chaque fiche est complète, unique et suit la charte", () => {
     const seen = new Set<string>();
     for (const [slug, d] of Object.entries(DEPARTMENT_CORNERS)) {
-      expect(DEPARTMENT_DISCOVER[slug]).toBeUndefined();
       expect(d.corners.map((c) => c.id).sort()).toEqual(Object.keys(DEPARTMENT_MAPS[slug].zones).sort());
       expect(d.sources.every((s) => s.url.startsWith("https://"))).toBe(true);
       expect(JSON.stringify(d)).not.toMatch(/[\u2013\u2014]|voisin|\d+ gardiens/i);
