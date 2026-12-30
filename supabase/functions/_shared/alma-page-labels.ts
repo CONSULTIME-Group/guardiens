@@ -40,6 +40,7 @@ export const ALMA_PAGE_LABELS: Record<string, string> = {
   "/sorties": "Sorties près de chez vous",
   "/sorties/:slug": "Une sortie",
   "/sorties/:slug/:activity": "Sorties d'une ville",
+  "/perron/:slug": "Un groupe de sortie",
   "/sorties/proposer": "Proposer une sortie",
   "/sorties/alertes": "Alertes sorties",
   "/petites-missions": "L'entraide près de chez vous",

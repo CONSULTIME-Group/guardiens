@@ -25,10 +25,10 @@ const corsHeaders = {
 }
 
 type Action = 'warn' | 'hide' | 'suspend' | 'delete' | 'none'
-type TargetType = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question' | 'outing'
+type TargetType = 'profile' | 'listing' | 'review' | 'message' | 'small_mission' | 'mission_question' | 'outing' | 'perron_message'
 
 const VALID_ACTIONS: Action[] = ['warn', 'hide', 'suspend', 'delete', 'none']
-const VALID_TARGETS: TargetType[] = ['profile', 'listing', 'review', 'message', 'small_mission', 'mission_question', 'outing']
+const VALID_TARGETS: TargetType[] = ['profile', 'listing', 'review', 'message', 'small_mission', 'mission_question', 'outing', 'perron_message']
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -152,6 +152,11 @@ Deno.serve(async (req) => {
       if (data) { targetExists = true; ownerUserId = data.organizer_id; targetLabel = data.title ?? 'sortie' }
       break
     }
+    case 'perron_message': {
+      const { data } = await service.from('perron_messages').select('user_id').eq('id', targetId).maybeSingle()
+      if (data) { targetExists = true; ownerUserId = data.user_id; targetLabel = 'message' }
+      break
+    }
     case 'message': {
       const { data } = await service.from('messages')
         .select('id, sender_id, conversation_id, content').eq('id', targetId).maybeSingle()
@@ -206,17 +211,19 @@ Deno.serve(async (req) => {
 
   // Emails après clôture : le membre concerné (moderation-decision) puis le
   // signaleur (report-resolved). Seul member_message est transmis.
+  // Lot PER3 : un message de groupe se dit « message » dans les emails.
+  const emailTarget = targetType === 'perron_message' ? 'message' : targetType
   if (action !== 'none' && ownerUserId) {
     const ownerEmail = await emailOf(service, ownerUserId)
     if (ownerEmail) {
       await sendTemplate('moderation-decision', ownerEmail, `moderation-${reportId}-${action}`,
-        buildModerationEmailData(action, targetType, memberMessage, { ruleStatement: rule?.statement ?? null, facts }))
+        buildModerationEmailData(action, emailTarget, memberMessage, { ruleStatement: rule?.statement ?? null, facts }))
     }
   }
   const reporterEmail = report.reporter_id ? await emailOf(service, report.reporter_id) : null
   if (reporterEmail) {
     await sendTemplate('report-resolved', reporterEmail, `report-resolved-${reportId}`,
-      buildReporterEmailData(report.reason, memberMessage, targetExists ? action : 'delete', targetType))
+      buildReporterEmailData(report.reason, memberMessage, targetExists ? action : 'delete', emailTarget))
   }
 
   return json({ success: true, action, target_type: targetType, target_id: targetId })

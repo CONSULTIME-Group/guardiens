@@ -1,5 +1,5 @@
 /** Lot TDB2 : nouvel accueil gardien. Une maison en tête, d'autres gardes, puis ce qui se passe à côté. */
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import type { AffinitySitCard } from "@/hooks/useSitterTopAffinitySits";
@@ -17,6 +17,8 @@ import WeekGestureBand from "./WeekGestureBand";
 import { BrushLink, DESK_LINK, EYEBROW, Heading, HousePhoto, LINK, SOFT, trackHome } from "./parts";
 import bonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
 import maison from "@/assets/aquarelles/univers-gardes-320.webp";
+
+const PerronInvite = lazy(() => import("@/components/perrons/PerronInvite"));
 
 export interface ProfileGap { key: "photo" | "mots" | "ville"; title: string; hint: string; cta: string; to: string; done: boolean }
 
@@ -191,6 +193,8 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
       )}
 
       {p.follow && <div className="mt-8 max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div>}
+
+      <Suspense fallback={null}><PerronInvite space="sitter" /></Suspense>
 
       <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="sitter" /></div>
     </div>

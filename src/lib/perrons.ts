@@ -103,7 +103,7 @@ export function readWish(value: string | null | undefined): { activity: NamedAct
 }
 export const signupFor = (path: string): string => `/inscription?redirect=${encodeURIComponent(path)}`;
 
-export type PerronResult = { ok: boolean; reason?: string; state?: "waiting" | "opened" | "already" | "exists"; perron?: string; already?: boolean };
+export type PerronResult = { ok: boolean; reason?: string; state?: "waiting" | "opened" | "already" | "exists"; perron?: string; slug?: string; already?: boolean };
 
 const REFUSALS: Readonly<Record<string, string>> = {
   no_place: "Indiquez votre commune dans votre profil, et nous cherchons autour de vous.",
