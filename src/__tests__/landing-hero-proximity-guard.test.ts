@@ -26,7 +26,7 @@ describe("landing.hero, entraide près de chez soi", () => {
     expect(landing["hero.title_main"]).toBe("On se garde la maison, on se rend service.");
     expect(landing["hero.subtitle"]).toBe("Près de chez vous, il y a toujours quelqu'un.");
     expect(landing["hero.cta_visitor_owner"]).toBe("Faire garder ma maison");
-    expect(landing["hero.cta_visitor_sitter"]).toBe("Je veux garder ou aider");
+    expect(landing["hero.cta_visitor_sitter"]).toBe("Je veux garder, aider ou sortir");
     expect(landing["hero.motto"]).toBe("Tout commence par un échange, et finit par une rencontre.");
     expect(landing["hero.cta_signup"]).toBe("Créer mon compte gratuitement");
     expect(landing["hero.nearby_title"]).toBe("Qui est près de chez vous ?");

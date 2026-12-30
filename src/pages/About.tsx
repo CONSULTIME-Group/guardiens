@@ -9,6 +9,8 @@ import PublicFooter from "@/components/layout/PublicFooter";
 import { supabase } from "@/integrations/supabase/client";
 import { getAffinityThresholds } from "@/lib/affinityScore";
 import PressQuote from "@/components/shared/PressQuote";
+import { SITE_URL } from "@/data/siteConstants";
+import { SITE_DEFINITION } from "@/data/siteDefinition";
 
 const CRITERIA_WORDS = ["zéro", "un", "deux", "trois", "quatre", "cinq"];
 
@@ -39,6 +41,18 @@ function useAffinityThresholdsDisplay() {
   return data ?? fallback;
 }
 
+/** Lot IA1 : la page se relie à l'Organization décrite sur l'accueil. */
+const ABOUT_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "@id": `${SITE_URL}/a-propos#webpage`,
+  url: `${SITE_URL}/a-propos`,
+  name: "À propos de Guardiens",
+  description: SITE_DEFINITION,
+  inLanguage: "fr-FR",
+  about: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Guardiens", url: SITE_URL },
+};
+
 const About = () => {
   const gradesOpen = useFeatureFlag("keys_enabled").enabled === true;
   const navigate = useNavigate();
@@ -60,6 +74,7 @@ const About = () => {
         description={t("about.meta_description")}
         path="/a-propos"
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT_JSON_LD) }} />
       <PublicHeader />
 
       <main id="main-content" className="px-6 md:px-12 py-8 md:py-16 max-w-3xl mx-auto">
@@ -73,7 +88,7 @@ const About = () => {
 
           <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Le retour d'Argentine</h2>
           <p>
-            En 2021, nous rentrons d'Argentine. Le Covid se prolonge, les visas prennent du temps, et Elisa attend notre mariage et la régularisation de sa situation pour travailler. Elle a du temps, et elle adore les animaux.
+            En 2021, nous rentrons d'Argentine. Elisa a du temps, et elle adore les animaux.
           </p>
           <p>
             Elle commence par des <strong className="text-foreground">promenades de chiens</strong> dans le quartier : une personne qui part au travail, une autre qui se remet d'une opération. Le bouche-à-oreille fait le reste.
@@ -101,6 +116,17 @@ const About = () => {
             Cette communauté restait invisible. Guardiens est né d'un souhait simple : que les gens du coin puissent se faire confiance et s'entraider, comme Elisa le fait depuis 2021. C'est un <strong className="text-foreground">réseau local de confiance</strong>, basé à Lyon et ouvert à toute la France.
           </p>
 
+          <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Ce qu'on fait sur Guardiens</h2>
+          <p>
+            Tout a commencé par la garde, et beaucoup arrivent encore par elle. Mais Elisa, au début, promenait simplement le chien d'une personne qui se remettait d'une opération. Un service rendu, puis un café, puis une clé confiée.
+          </p>
+          <p>
+            C'est ce chemin qu'on a voulu garder. On vient pour <Link to="/house-sitting" className="font-semibold text-primary underline underline-offset-4">faire garder sa maison</Link>, et l'on revient pour <Link to="/petites-missions" className="font-semibold text-primary underline underline-offset-4">une étagère à monter</Link>, <Link to="/sorties" className="font-semibold text-primary underline underline-offset-4">une belote ou une randonnée</Link>. On peut aussi donner un samedi à <Link to="/associations" className="font-semibold text-primary underline underline-offset-4">une association</Link>, ou regarder <Link to="/guides" className="font-semibold text-primary underline underline-offset-4">où emmener son chien</Link> dans une ville qu'on découvre.
+          </p>
+          <p>
+            Et il y a Alma, notre petite chienne à l'aquarelle. Elle connaît le site par cœur, elle répond aux questions des membres et prépare avec eux une annonce ou une sortie. <Link to="/conseils" className="font-semibold text-primary underline underline-offset-4">Ses conseils</Link> sont ouverts à tous.
+          </p>
+
           <PressQuote className="my-2" />
 
           <h2 id="affinite" className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4 scroll-mt-24">Le score d'affinité, né de notre expérience</h2>
@@ -124,7 +150,7 @@ const About = () => {
 
           <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground pt-4">Rejoindre Guardiens</h2>
           <p>
-            Guardiens est gratuit. Publiez votre garde, ou devenez gardien près de chez vous.
+            Guardiens est gratuit. Publiez une annonce, répondez à un coup de main, proposez une sortie.
           </p>
           <div className="flex flex-wrap gap-3 not-prose">
             <Button onClick={() => navigate("/sits/create")}>Publier une annonce</Button>

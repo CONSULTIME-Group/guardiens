@@ -19,7 +19,7 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.jpg`;
  * la baseline tarifaire vit dans src/lib/pricing.ts (getPricingBaseline).
  */
 export const SITE_DESCRIPTION_LONG =
-  "Guardiens met en relation des propriétaires et des gardiens pour la garde de maison et d'animaux, partout en France, et réunit l'entraide du quotidien entre particuliers. Vous publiez votre annonce, les gardiens à proximité vous écrivent, vous échangez et vous choisissez ; la rencontre est facultative. Guardiens est gratuit, pour les propriétaires comme pour les gardiens.";
+  "Guardiens est un site français et gratuit où des particuliers se gardent la maison et les animaux, se donnent des coups de main et sortent ensemble. On y trouve aussi des chantiers participatifs, des associations à aider et des guides pour promener son chien, ville par ville. Alma, l'assistante du site, répond aux membres et les aide à préparer une annonce ou une sortie. Pour une garde, vous publiez vos dates, les gardiens à proximité vous écrivent et vous choisissez. Pour un coup de main, vous décrivez votre besoin et les membres proches répondent « Je peux ». Pour une sortie, vous proposez un jour et un lieu, et les membres proches s'inscrivent.";
 
 export interface SiteRoute {
  path: string;
@@ -336,8 +336,8 @@ export const staticRoutes: SiteRoute[] = [
  },
  {
  path: "/guides",
- title: "Guides locaux, villes dog-friendly | Guardiens",
- metaDescription: "Guides locaux Guardiens : parcs à chien, vétérinaires, cafés dog-friendly et bonnes adresses dans chaque ville.",
+ title: "Où promener son chien : nos guides de ville | Guardiens",
+ metaDescription: "Les parcs, les sentiers, les règles pour les chiens et les adresses utiles, ville par ville. Des guides à lire avant une balade ou avant une garde.",
  h1: "Guides locaux",
  sitemapPriority: "0.8",
  changeFreq: "weekly",
@@ -380,8 +380,8 @@ export const staticRoutes: SiteRoute[] = [
  },
  {
  path: "/a-propos",
- title: "À propos, notre histoire et nos valeurs | Guardiens",
- metaDescription: "Découvrez l'histoire de Guardiens, notre vision du house-sitting de proximité, nos engagements de confiance et l'équipe derrière la plateforme.",
+ title: "Notre histoire et ce qu'on y fait | Guardiens",
+ metaDescription: "Jérémie et Elisa ont gardé 37 maisons avant de créer Guardiens : garde de maison, coups de main, sorties et balades entre particuliers.",
  h1: "À propos de Guardiens",
  sitemapPriority: "0.6",
  changeFreq: "monthly",
@@ -477,6 +477,14 @@ export const staticRoutes: SiteRoute[] = [
   h1: "La garde d'animaux département par département",
   sitemapPriority: "0.9",
   changeFreq: "weekly",
+ },
+ {
+  path: "/conseils",
+  title: "Les conseils d'Alma : garde, balades, jeux | Guardiens",
+  metaDescription: "Confier sa maison, garder, marcher, jouer aux cartes, s'entraider : les conseils pratiques d'Alma et les guides qui vont avec.",
+  h1: "Les conseils d'Alma",
+  sitemapPriority: "0.7",
+  changeFreq: "monthly",
  },
  {
   path: "/races",
