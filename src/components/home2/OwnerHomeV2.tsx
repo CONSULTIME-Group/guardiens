@@ -23,6 +23,7 @@ import WeekGestureBand from "./WeekGestureBand";
 import { BrushLink, DoorRow, EYEBROW, Face, Heading, HousePhoto, LINK, SOFT, trackHome } from "./parts";
 import type { TimeTarget } from "./TimeSheet";
 
+const PerronInvite = lazy(() => import("@/components/perrons/PerronInvite"));
 const TimeSheet = lazy(() => import("./TimeSheet"));
 const InviteSitterDialog = lazy(() => import("@/components/sits/owner/InviteSitterDialog"));
 const RepublishAlmaDialog = lazy(() => import("@/components/ai/alma/RepublishAlmaDialog").then((m) => ({ default: m.RepublishAlmaDialog })));
@@ -304,6 +305,8 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
       )}
 
       {p.follow && <div className="mt-8 max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div>}
+
+      {mode !== "candidates" && <Suspense fallback={null}><PerronInvite space="owner" /></Suspense>}
 
       {mode !== "candidates" && <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="owner" /></div>}
 
