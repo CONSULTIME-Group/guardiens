@@ -1,8 +1,8 @@
-/** Lot GVIL6 : description honnête, bloc propriétaire partout, noms officiels, guide en double redirigé. */
+/** Lot GVIL7 : description honnête, bloc propriétaire partout, noms officiels. */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
-import { GUIDE_DESCRIPTION_MAX, GUIDE_MOVED, GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
+import { GUIDE_DESCRIPTION_MAX, GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
 import { baseSlug, expandSaint, resolveGuideCenter } from "../../../supabase/functions/_shared/guide-places/source";
 
 const places = [
@@ -42,20 +42,13 @@ describe("description Google", () => {
   });
 });
 
-describe("témoins et guide en double", () => {
+describe("témoins", () => {
   it("les dix témoins gardent le gabarit d'origine", () => {
     expect(GUIDE_WITNESSES.size).toBe(10);
     for (const s of GUIDE_WITNESSES) expect(GUIDE_OVERRIDES[s], s).toBeUndefined();
     const page = readFileSync("src/pages/GuideDetail.tsx", "utf8");
     expect(page).toContain("!isWitness ? guideMetaDescription(");
     expect(page).toContain("{!isWitness && <GuideOwnerBlock");
-  });
-  it("chaque guide déplacé mène à un autre guide, en 301", () => {
-    for (const [from, to] of Object.entries(GUIDE_MOVED)) {
-      expect(GUIDE_MOVED[to]).toBeUndefined();
-      expect(from).not.toBe(to);
-    }
-    expect(readFileSync("src/pages/GuideDetail.tsx", "utf8")).toMatch(/if \(moved\)[\s\S]{0,700}statusCode=\{301\}/);
   });
 });
 

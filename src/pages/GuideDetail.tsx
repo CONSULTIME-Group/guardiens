@@ -35,7 +35,7 @@ import GuideSeason from "@/components/guides/GuideSeason";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { cityAt, cityInText, cityOf } from "@/lib/cityGrammar";
 import { keepsOsmPlace } from "@/lib/guideLocal";
-import { GUIDE_MOVED, GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
+import { GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
 import { parisTodayIso } from "@/lib/sitSearchRules";
 import { calendarDate } from "@/lib/calendarDate";
 
@@ -155,7 +155,7 @@ const GuideDetailPage = () => {
       if (error) throw error;
       return data as unknown as CityGuide | null;
     },
-    enabled: !!slug && !GUIDE_MOVED[slug],
+    enabled: !!slug,
   });
 
   // Guides refondus (liste fermée, src/data/guideOverrides.ts) : textes sourcés.
@@ -425,26 +425,6 @@ const GuideDetailPage = () => {
     };
   }, [essentials, t]);
 
-  // Lot GVIL6 : guide regroupé. Vrai 301 pour les robots, redirection pour les personnes (modèle des pages ville).
-  const moved = slug ? GUIDE_MOVED[slug] : undefined;
-  if (moved) {
-    const target = `/guides/${moved}`;
-    const isPrerender = typeof navigator !== "undefined" && /Prerender/i.test(navigator.userAgent);
-    return (
-      <>
-        <PageMeta
-          title="Guide de ville déplacé"
-          description="Ce guide a été regroupé avec le guide correspondant."
-          path={target}
-          canonical={`https://guardiens.fr${target}`}
-          statusCode={301}
-          prerenderHeader={`Location: https://guardiens.fr${target}`}
-        />
-        {!isPrerender && <Navigate to={target} replace />}
-      </>
-    );
-  }
-
   if (guideFailed || placesFailed) return <PublicLoadError />;
 
   if (guideLoading) {
@@ -678,7 +658,7 @@ const GuideDetailPage = () => {
           </div>
         </div>
 
-        {/* Lots GFMT1 et GVIL6 : bloc propriétaire sur tous les guides, juste après les adresses. Témoins de mesure exceptés. */}
+        {/* Lots GFMT1 et GVIL7 : bloc propriétaire sur tous les guides, juste après les adresses. Témoins de mesure exceptés. */}
         <div className="mt-10">
           {!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
         </div>

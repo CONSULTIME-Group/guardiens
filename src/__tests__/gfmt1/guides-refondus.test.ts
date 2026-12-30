@@ -52,7 +52,7 @@ describe("GFMT1, guides refondus", () => {
     expect(ownerPublishHref(true, "guide")).toBe(`/inscription?role=owner&redirect=${encodeURIComponent("/sits/create?via=guide")}`);
   });
 
-  it("le bloc est sur tous les guides, sauf les dix témoins (lot GVIL6)", () => {
+  it("le bloc est sur tous les guides, sauf les dix témoins (lot GVIL7)", () => {
     const page = readFileSync("src/pages/GuideDetail.tsx", "utf8");
     expect(page).toContain("{!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}");
   });

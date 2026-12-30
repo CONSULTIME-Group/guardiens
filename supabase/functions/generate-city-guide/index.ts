@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       return json({ error: `Commune introuvable : ${askedName} (${countryLabel(cc)}). Vérifiez le nom et le pays.`, code: "CENTER" }, 422);
     }
 
-    // Lot GVIL6 : nom officiel de la commune (« Saint-Étienne » pour « St Etienne »), et l'adresse qui en découle.
+    // Lot GVIL7 : nom officiel de la commune (« Saint-Étienne » pour « St Etienne »), et l'adresse qui en découle.
     const cityName = center.name ?? askedName;
     const slug0 = baseSlug(cityName);
 

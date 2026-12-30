@@ -7,9 +7,6 @@ export const GUIDE_WITNESSES: ReadonlySet<string> = new Set([
   "saint-chamond", "bourg-en-bresse", "annemasse", "frejus", "begles",
 ]);
 
-/** Guides regroupés : l'ancienne adresse mène à la bonne, en 301. */
-export const GUIDE_MOVED: Readonly<Record<string, string>> = { "st-etienne": "saint-etienne" };
-
 /** Longueur au-delà de laquelle Google coupe une description. */
 export const GUIDE_DESCRIPTION_MAX = 155;
 
@@ -27,7 +24,7 @@ const nearest = (list: MetaPlace[]) => [...list].sort((a, b) => km(a) - km(b))[0
 const away = (p: MetaPlace) => (Number.isFinite(km(p)) ? ` à ${formatDistance(km(p) * 1000)}` : "");
 
 /**
- * Lot GVIL6 : description Google bâtie sur ce que le guide montre. Chaque morceau vient d'un lieu
+ * Lot GVIL7 : description Google bâtie sur ce que le guide montre. Chaque morceau vient d'un lieu
  * affiché, la laisse n'est citée que si sa règle est connue, et rien n'affirme l'accueil des chiens.
  */
 export function guideMetaDescription(city: string, places: MetaPlace[], hasLeashRule: boolean): string {

@@ -56,7 +56,7 @@ export interface GuideCenter {
   country: string;
   /** Région administrative lisible (« Québec »), ou null. */
   region: string | null;
-  /** Lot GVIL6 : nom officiel de la commune (BAN), quand c'est bien celle demandée. */
+  /** Lot GVIL7 : nom officiel de la commune (BAN), quand c'est bien celle demandée. */
   name?: string;
 }
 
@@ -1073,7 +1073,7 @@ export async function matchGooglePlaceId(
 // ---------------------------------------------------------------------------
 
 /**
- * Lot GVIL6 : « St Etienne » et « Saint-Étienne » sont la même ville. Sans cela, deux guides
+ * Lot GVIL7 : « St Etienne » et « Saint-Étienne » sont la même ville. Sans cela, deux guides
  * s'ouvraient, et la recherche officielle ne reconnaissait pas la commune.
  */
 export const expandSaint = (city: string): string =>
