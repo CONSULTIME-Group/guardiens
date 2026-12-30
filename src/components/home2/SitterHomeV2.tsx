@@ -11,6 +11,7 @@ import { formatDateFr } from "@/lib/formatDateRangeFr";
 import { getOptimizedImageUrl } from "@/lib/imageOptim";
 import { capFirst, inLetters, kmLabel, petsLine, shortRange, signalLine, type SitSignals } from "@/lib/homeV2";
 import { cn } from "@/lib/utils";
+import AlmaHomeLine from "./AlmaHomeLine";
 import NearYou from "./NearYou";
 import type { HomeReview } from "@/lib/firstKey";
 import WeekGestureBand from "./WeekGestureBand";
@@ -115,6 +116,8 @@ export interface SitterHomeV2Props {
   cards?: ReactNode;
   /** Suites qui n'existent qu'ici, seulement quand elles ont quelque chose à dire (lot TDB2g). */
   follow?: ReactNode;
+  /** Invitation d'Alma à se rendre disponible : elle prend la place de sa ligne (lot ALM14). */
+  availability?: ReactNode;
 }
 
 export default function SitterHomeV2(p: SitterHomeV2Props) {
@@ -178,6 +181,10 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
           <BrushLink to="/search">Voir les gardes ouvertes</BrushLink>
         </div>
       )}
+
+      {!(p.loading && !p.story && !p.pending) && (p.availability
+        ? <div className="mt-5 max-w-[560px]">{p.availability}</div>
+        : <AlmaHomeLine space="sitter" today={p.today} moment={mode === "story" ? "guard" : mode === "profile" ? "profile" : "search"} />)}
 
       {!(p.loading && !p.story && !p.pending) && <WeekGestureBand mode={mode} space="sitter" review={p.review} />}
 

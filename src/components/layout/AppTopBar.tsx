@@ -7,6 +7,7 @@ import UserMenu from "./LazyUserMenu";
 
 import { MemberTopBarSeason } from "@/components/season/HeroSnow";
 import { isLookOn } from "@/lib/lookPreview";
+import AlmaEntry from "@/components/ai/alma/AlmaEntry";
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MemberPhotoEntry = lazy(() => import("@/components/photo/MemberPhotoEntry"));
 const MessageBell = lazy(() => import("./MessageBell"));
@@ -89,9 +90,11 @@ export const AppTopBar = ({ standalone = false }: { standalone?: boolean }) => {
           />
         </Link>
       </div>
-      <div className="relative flex items-center gap-2 shrink-0">
+      <div className="relative flex items-center gap-1 min-[360px]:gap-2 shrink-0">
         {mobileHeader && (
           <>
+            {/* Lot ALM14 : Alma, toujours à la même place. */}
+            <AlmaEntry origin="header" standalone={standalone} />
             {!lookPhone && (
               <Suspense fallback={<div className="w-11 h-11" aria-hidden />}>
                 <MessageBell />

@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, Mic, Send, Square } from "lucide-react";
+import { ArrowRight, Lightbulb, Mail, Mic, MoreHorizontal, Route, SlidersHorizontal, Send, Square } from "lucide-react";
 import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import type { AlmaOpeningIdea } from "@/lib/alma/openingIdeas";
+import AlmaSpeakChoice from "./AlmaSpeakChoice";
 import { AlmaAvatarAnimated } from "./AlmaAvatarAnimated";
 import { VoiceStatusLine } from "./AlmaDock";
 import { useAlmaVoiceInput } from "@/hooks/useAlmaVoiceInput";
@@ -289,13 +292,11 @@ interface AlmaConversationProps {
   journal?: AlmaJournalPage | null;
   onJournalAction?: (entry: AlmaJournalEntry) => void;
   onJournalReply?: (reply: string, ruleKey: string) => void;
-  /**
-   * Panneau bloquant (voile sombre, page inerte). Faux quand Alma s'ouvre
-   * d'elle-même : la personne garde la main sur la page et le clavier.
-   */
-  modal?: boolean;
-  /** Place le curseur dans la zone de saisie à l'ouverture. */
-  autoFocusInput?: boolean;
+  /** Lot ALM14 : ce qu'elle sait faire, montré tant que rien n'a été écrit. */
+  ideas?: AlmaOpeningIdea[];
+  /** Exemple montré dans le champ, donné par la page d'où l'on vient. */
+  placeholder?: string;
+  onAskTip?: () => void;
 }
 
 export function AlmaConversation({
@@ -323,8 +324,9 @@ export function AlmaConversation({
   journal,
   onJournalAction,
   onJournalReply,
-  modal = true,
-  autoFocusInput = true,
+  ideas,
+  placeholder: givenPlaceholder,
+  onAskTip,
 }: AlmaConversationProps) {
   const state = useSyncExternalStore(subscribeAlmaConversation, getAlmaConversationState);
   const shownStarters = open && !(journal?.invitation && !state.open) && starters && starters.length > 0
@@ -335,6 +337,7 @@ export function AlmaConversation({
     if (shownStartersKey) onStartersShown?.(shownStartersKey.split("|"));
   }, [shownStartersKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const [draft, setDraft] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [compactHeader, setCompactHeader] = useState(false);
   const [thinkingLine, setThinkingLine] = useState<string>(ALMA_THINKING_LINES[0]);
   const previousThinkingRef = useRef(-1);
@@ -390,11 +393,11 @@ export function AlmaConversation({
     [hasJournal, initialMessage, state.messages, state.open],
   );
 
-  const placeholder = subject === "raconter la maison"
+  const placeholder = givenPlaceholder ?? (subject === "raconter la maison"
     ? "Répondre à Alma"
     : subject
       ? `Répondre au sujet : ${subject}`
-      : "Posez votre question à Alma";
+      : "Posez votre question à Alma");
 
   const send = (text: string) => {
     const message = text.trim();
@@ -438,17 +441,16 @@ export function AlmaConversation({
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} modal={modal}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="alma"
-        hideOverlay={!modal}
         data-alma-conversation-dialog="true"
         data-testid="alma-dock-panel"
         className="alma-conversation-sheet flex gap-0 overflow-hidden p-0"
         style={{ height: viewportHeight }}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
-          if (autoFocusInput) inputRef.current?.focus({ preventScroll: true });
+          inputRef.current?.focus({ preventScroll: true });
         }}
       >
         <SheetTitle className="sr-only">Conversation avec Alma</SheetTitle>
@@ -456,7 +458,7 @@ export function AlmaConversation({
 
         <header className={cn("alma-conversation-header shrink-0", compactHeader && "is-compact")}>
           <div className="alma-sheet-handle md:hidden" aria-hidden="true" />
-          <div className="flex items-center gap-3 pr-12">
+          <div className="flex items-center gap-3 pr-11">
             <AlmaAvatarAnimated
               size={compactHeader ? 32 : desktopLayout ? 64 : 46}
               mood={state.sending ? "thinking" : "idle"}
@@ -464,7 +466,7 @@ export function AlmaConversation({
               showHalo
               aria-hidden
             />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="font-heading text-[19px] leading-tight text-foreground">Alma</p>
               {/* Lot L4, transparence (règlement européen sur l'IA, article 50). */}
               <p className="text-[11px] text-muted-foreground">Compagne IA de Guardiens</p>
@@ -490,6 +492,19 @@ export function AlmaConversation({
                 </p>
               )}
             </div>
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <button type="button" aria-label="Réglages d'Alma" className="flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-full text-foreground/75 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <MoreHorizontal className="h-5 w-5" aria-hidden />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="z-[80] w-72">
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => setSettingsOpen(true)}><SlidersHorizontal className="mr-2 h-4 w-4" aria-hidden />Quand Alma vous parle</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => { setSettingsOpen(false); onAskTip?.(); }}><Lightbulb className="mr-2 h-4 w-4" aria-hidden />Un conseil</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => followLink("/alma#carnet", { kind: "carnet" })}><Route className="mr-2 h-4 w-4" aria-hidden />Notre carnet</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => { setSettingsOpen(false); openAlmaConversation(initialMessage); openAlmaHumanContact(); }}><Mail className="mr-2 h-4 w-4" aria-hidden />Écrire à Jérémie et Elisa</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <div className="alma-gold-rule mt-3 h-px w-[85%]" aria-hidden="true" />
         </header>
@@ -505,6 +520,13 @@ export function AlmaConversation({
             }
           }}
         >
+          {settingsOpen && (
+            <div className="pb-5">
+              <AlmaSpeakChoice source="conversation" />
+              <button type="button" onClick={() => setSettingsOpen(false)} className="mt-2 inline-flex min-h-11 items-center text-[16px] font-semibold text-primary underline underline-offset-4">Revenir à la conversation</button>
+            </div>
+          )}
+
           {journalEntries.map((entry, index) => (
             <article
               key={entry.ruleKey}
@@ -680,6 +702,34 @@ export function AlmaConversation({
               </article>
             );
           })}
+
+          {!state.open && !hasJournal && ideas && (
+            <ul className="m-0 list-none p-0" data-testid="alma-opening-ideas" aria-label="Ce que vous pouvez demander">
+              {ideas.map((idea) => (
+                <li key={idea.key} className="border-b border-border">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onStarterClick?.(idea.title);
+                      setDraft(idea.begin);
+                      requestAnimationFrame(() => {
+                        const field = inputRef.current;
+                        field?.focus({ preventScroll: true });
+                        field?.setSelectionRange(field.value.length, field.value.length);
+                      });
+                    }}
+                    className="flex min-h-[62px] w-full items-center gap-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[17px] font-semibold leading-snug text-foreground">{idea.title}</span>
+                      <span className="mt-0.5 block text-[15px] leading-snug text-foreground/75">{idea.hint}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {!state.open && action && (
               <Button data-testid="alma-panel-action" variant="link" onClick={action.onClick} className="alma-action-link mt-2 h-11 px-0 text-[13px] font-bold text-pine">
