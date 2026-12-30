@@ -134,7 +134,8 @@ describe("Préparer un envoi", () => {
     expect(audienceReady("wake", "tous", {})).toBe(false);
     expect(recentText({ some: 0, three: 0 }, 5)).toBe("Aucune n'a reçu d'email de Guardiens cette semaine.");
     expect(recentText({ some: 5, three: 0 }, 5)).toBe("Toutes ont déjà reçu un email de Guardiens cette semaine.");
-    expect(missingBeforeSend({ ready: true, subject: "a", body: "b".repeat(20), count: 3, counting: false })).toBe("");
+    expect(missingBeforeSend({ ready: true, subject: "a", body: "b".repeat(20), count: 3, counting: false, goal: "visit" })).toBe("");
+    expect(missingBeforeSend({ ready: true, subject: "a", body: "b".repeat(20), count: 3, counting: false, goal: null })).toBe("Il manque ce que vous attendez de cet envoi.");
   });
   it("autour d'un lieu : distance exacte, lieu illisible refusé", () => {
     const lyon = { lat: 45.76, lng: 4.84, km: 30 };

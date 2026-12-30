@@ -37,6 +37,7 @@
     "test:sql:acc1": "node scripts/test-acc1-accueil.mjs",
     "test:sql:asso5c": "node scripts/test-asso5c-envoi.mjs",
     "test:sql:eml5": "node scripts/test-eml5-suivi.mjs",
+    "test:sql:imp1": "node scripts/test-imp1-impact.mjs",
     "test:sql:gsit1": "node scripts/test-gsit1-dates-guides.mjs",
     "test:sql:asso5b": "node scripts/test-asso5b-prevenir.mjs",
     "test:sql:con1": "node scripts/test-con1-conseils.mjs",

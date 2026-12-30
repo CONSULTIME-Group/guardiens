@@ -161,6 +161,8 @@ jobs:
         run: npm run test:sql:asso5c
       - name: Test SQL EML5
         run: npm run test:sql:eml5
+      - name: "Lot IMP1 : ce que les membres font après un email"
+        run: npm run test:sql:imp1
       - name: La page d'une personne, photos au choix et présence, lot FP2 (Postgres local)
         run: npm run test:sql:fp2
 

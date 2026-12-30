@@ -177,6 +177,7 @@ export const AdminEmails = lazy(() => import("@/pages/admin/AdminEmails"), "Admi
 export const AdminEmailsHome = lazy(() => import("@/pages/admin/AdminEmailsHome"), "AdminEmailsHome");
 export const AdminContents = lazy(() => import("@/pages/admin/AdminContents"), "AdminContents");
 export const AdminEmailHealth = lazy(() => import("@/pages/admin/AdminEmailHealth"), "AdminEmailHealth");
+export const AdminEmailImpact = lazy(() => import("@/pages/admin/AdminEmailImpact"), "AdminEmailImpact");
 export const AdminAlma = lazy(() => import("@/pages/admin/AdminAlma"), "AdminAlma");
 export const AdminExperienceVerification = lazy(() => import("@/pages/admin/AdminExperienceVerification"), "AdminExperienceVerification");
 export const PlancheBadges = lazy(() => import("@/pages/PlancheBadges"), "PlancheBadges");
