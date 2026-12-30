@@ -1,3 +1,4 @@
+import BlockMemberLink from "@/components/members/BlockMemberLink";
 import { deptCodeFromName } from "@/lib/deptLookup";
 import { useHydrated } from "@/lib/ssr/sink";
 import { calendarDate, parisDate } from "@/lib/calendarDate";
@@ -1672,6 +1673,7 @@ export default function PublicSitterProfile() {
   // Signalement : lien discret en bas du rail, jamais sur sa propre fiche.
   // Valeurs `reason` alignées sur les conventions existantes de la table reports.
   const reportNode = !isOwn && id ? (
+    <>
     <ReportButton
       targetId={id}
       targetType="profile"
@@ -1684,6 +1686,8 @@ export default function PublicSitterProfile() {
         { value: "other", label: "Autre" },
       ]}
     />
+    <BlockMemberLink userId={id} name={firstName} />
+    </>
   ) : null;
 
   // Périmètre du pouls local : le titre et le chiffre désignent la même zone,

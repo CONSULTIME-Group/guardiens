@@ -13005,10 +13005,14 @@ export type Database = {
       volunteer_availability: {
         Row: {
           available: boolean
+          causes: string[] | null
           created_at: string
           current_association: string | null
           departments: string[]
           frequency: string | null
+          notify_consented_at: string | null
+          notify_email: boolean
+          notify_text_version: string | null
           skills: string[]
           structure_types: string[]
           updated_at: string
@@ -13017,10 +13021,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           available?: boolean
+          causes?: string[] | null
           created_at?: string
           current_association?: string | null
           departments?: string[]
           frequency?: string | null
+          notify_consented_at?: string | null
+          notify_email?: boolean
+          notify_text_version?: string | null
           skills?: string[]
           structure_types?: string[]
           updated_at?: string
@@ -13028,10 +13036,14 @@ export type Database = {
         }
         Update: {
           available?: boolean
+          causes?: string[] | null
           created_at?: string
           current_association?: string | null
           departments?: string[]
           frequency?: string | null
+          notify_consented_at?: string | null
+          notify_email?: boolean
+          notify_text_version?: string | null
           skills?: string[]
           structure_types?: string[]
           updated_at?: string
@@ -16077,6 +16089,10 @@ export type Database = {
         }
         Returns: string
       }
+      block_member: {
+        Args: { p_leave?: boolean; p_user: string }
+        Returns: Json
+      }
       calculate_affinity_score_pg: {
         Args: { owner_id: string; sitter_id: string }
         Returns: number
@@ -17009,6 +17025,7 @@ export type Database = {
         Returns: boolean
       }
       has_active_subscription: { Args: { p_user_id: string }; Returns: boolean }
+      has_any_application: { Args: { p_sit: string }; Returns: boolean }
       has_published_sit: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -17415,6 +17432,7 @@ export type Database = {
       mark_user_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
       member_around_lately: { Args: { p_user_id: string }; Returns: boolean }
       member_can_be_highlighted: { Args: { p_user: string }; Returns: boolean }
+      member_hidden: { Args: { p_other: string }; Returns: boolean }
       member_opposes_highlight: { Args: { p_user: string }; Returns: boolean }
       member_survey_answer: {
         Args: {
@@ -17431,6 +17449,9 @@ export type Database = {
       }
       member_survey_context: { Args: { p_survey: string }; Returns: Json }
       member_survey_is_open: { Args: { p_survey: string }; Returns: boolean }
+      members_apart: { Args: { p_a: string; p_b: string }; Returns: boolean }
+      members_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean }
+      members_live_sit: { Args: { p_a: string; p_b: string }; Returns: string }
       members_sharing_taste: {
         Args: { p_km?: number; p_tastes: string[] }
         Returns: number
@@ -17559,6 +17580,15 @@ export type Database = {
         Returns: string
       }
       my_alma_bond_signals: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_blocked_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          blocked_id: string
+          first_name: string
+          id: string
+        }[]
+      }
       my_email_status: { Args: Record<PropertyKey, never>; Returns: Json }
       my_mission_meetup_tokens: {
         Args: { p_mission_id: string }
@@ -18466,6 +18496,7 @@ export type Database = {
         Args: { p_enabled: boolean; p_radius: string }
         Returns: Json
       }
+      shared_with_member: { Args: { p_user: string }; Returns: Json }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       signal_sit_publish_error: {

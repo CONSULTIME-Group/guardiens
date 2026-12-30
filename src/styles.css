@@ -1494,6 +1494,12 @@
     }
   }
 
+  /* Lot MSG4 : quand Alma propose déjà quelque chose dans la conversation,
+     sa pastille repliée s'efface pour ne pas recouvrir sa propre carte. */
+  body:has([data-alma-inline]) [data-alma-dock="replie"] {
+    display: none;
+  }
+
   /* Fond d'attente aquarelle des bandeaux photo : appliqué SOUS l'image,
      jamais conditionnellement, pour éviter le rectangle blanc au chargement.
      Classe (et non style inline) pour rester testable et thémé via token. */
