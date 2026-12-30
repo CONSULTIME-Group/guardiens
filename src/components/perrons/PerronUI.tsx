@@ -3,11 +3,10 @@ import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
 import { outingDateLabel, outingPath } from "@/lib/outings";
-import { askToJoin, fetchTowns } from "@/lib/perronsData";
+import { fetchTowns, joinGroup } from "@/lib/perronsData";
 import { capital, count, familyOf, monthLabel, refusalText, signupFor, townPath, type FamilyKey, type Perron, type PerronOuting } from "@/lib/perrons";
 import marcher from "@/assets/sorties/marcher-240.webp";
 import glisser from "@/assets/sorties/glisser-240.webp";
@@ -47,54 +46,46 @@ const Row = ({ family, title, when, places, children }: { family: FamilyKey; tit
 
 const leftLabel = (n: number) => (n === 0 ? "Complet" : count(n, "place à prendre", "places à prendre"));
 
-/** Un perron ouvert : un mot suffit pour demander à entrer. `back` : la page où revenir après l'inscription. */
+/**
+ * Un groupe, dans l'un de ses deux états. À définir : on entre d'un geste, et le jour se choisit ensemble.
+ * Définie : la date, le lieu, la taille, et « Je viens ». `back` : la page où revenir après l'inscription.
+ */
 export function PerronRow({ perron: p, back }: { perron: Perron; back: string }) {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [answer, setAnswer] = useState<{ ok: boolean; text: string } | null>(p.asked ? { ok: true, text: "Votre mot est envoyé. Un oui suffit." } : null);
+  const [error, setError] = useState<string | null>(null);
   const dated = p.status === "dated" && !!p.starts_at && !!p.outing_slug;
   const when = dated ? `${outingDateLabel(p.starts_at!)}${p.meeting ? `, ${p.meeting}` : ""}` : `En ${monthLabel(p.month)}, le jour se choisit`;
   const places = `${count(p.people, "personne", "personnes")}, ${leftLabel(p.places_left).toLowerCase()}`;
 
-  const start = () => {
+  const join = async () => {
     trackEvent("perron_join_opened", { metadata: { perron: p.id, member: isAuthenticated } });
     if (!isAuthenticated) { navigate(signupFor(back)); return; }
-    setOpen(true);
-  };
-  const send = async () => {
     if (busy) return;
     setBusy(true);
-    const r = await askToJoin(p.id, message);
+    setError(null);
+    const r = await joinGroup(p.id);
     setBusy(false);
-    if (r.ok) { trackEvent("perron_requested", { metadata: { perron: p.id } }); setOpen(false); }
-    setAnswer({ ok: r.ok, text: r.ok ? "Votre mot est envoyé. Un oui suffit." : refusalText(r.reason) });
+    if (!r.ok) { setError(refusalText(r.reason)); return; }
+    trackEvent("perron_joined", { metadata: { perron: p.id } });
+    navigate(`/perron/${r.slug ?? p.slug}`);
   };
 
   return (
     <Row family={familyOf(p.activity).key} title={p.title.replace(/ en \S+ \d{4}$/, "")} when={when} places={places}>
       {p.mine ? <Button asChild variant="outline" size="lg"><Link to={`/perron/${p.slug}`}>Entrer dans le groupe</Link></Button>
-        : dated ? <Button asChild variant="outline" size="lg"><Link to={outingPath(p.outing_slug!)}>{p.places_left > 0 ? "Je veux venir" : "Voir la sortie"}</Link></Button>
-        : answer?.ok ? <p role="status" className="text-base font-semibold text-primary">{answer.text}</p>
+        : dated ? <Button asChild variant="outline" size="lg"><Link to={outingPath(p.outing_slug!)}>{p.places_left > 0 ? "Je viens" : "Voir la sortie"}</Link></Button>
         : p.places_left === 0 ? null
-        : open ? (
-          <form className="flex max-w-md flex-col items-start gap-3" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-            <label className="w-full text-base font-medium">Un mot pour dire bonjour
-              <Textarea autoFocus value={message} maxLength={300} rows={3} onChange={(e) => setMessage(e.target.value)} className="mt-1.5 text-base" />
-            </label>
-            <Button type="submit" size="lg" disabled={busy} aria-busy={busy || undefined}>Envoyer</Button>
-          </form>
-        ) : <Button type="button" variant="outline" size="lg" onClick={start} aria-label={`Ça me dit : ${p.title}`}>Ça me dit</Button>}
-      {answer && !answer.ok && <p role="alert" className="mt-2 text-base text-destructive">{answer.text}</p>}
+        : <Button type="button" variant="outline" size="lg" disabled={busy} aria-busy={busy || undefined} onClick={() => void join()} aria-label={`Ça me dit : ${p.title}`}>Ça me dit</Button>}
+      {error && <p role="alert" className="mt-2 text-base text-destructive">{error}</p>}
     </Row>
   );
 }
 
 export const OutingRow = ({ outing: o }: { outing: PerronOuting }) => (
   <Row family={familyOf(o.activity).key} title={o.title} when={`${outingDateLabel(o.starts_at)}${o.city ? `, ${o.city}` : ""}`} places={leftLabel(o.places_left)}>
-    <Button asChild variant="outline" size="lg"><Link to={outingPath(o.slug)}>{o.places_left > 0 ? "Je veux venir" : "Voir la sortie"}</Link></Button>
+    <Button asChild variant="outline" size="lg"><Link to={outingPath(o.slug)}>{o.places_left > 0 ? "Je viens" : "Voir la sortie"}</Link></Button>
   </Row>
 );
 

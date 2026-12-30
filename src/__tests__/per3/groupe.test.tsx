@@ -20,7 +20,7 @@ const p = (id: string, first_name: string) => ({ id, first_name, avatar_url: nul
 const room = (x: Partial<Room> = {}): Room => ({
   ok: true, inside: true, id: "g", slug: "rando", title: "Une randonnée près de Lyon en février", activity: "randonnee", month: "2027-02-01", scope: "near", place_label: "Lyon",
   capacity: 12, taken: 3, status: "open", closes_on: "2027-02-28", today: "2026-12-30", people: [p("me", "Ana"), p("a", "Claire"), p("b", "Loïc")], captain: null, can_postpone: true, captain_offered_to_me: false,
-  captain_vote: "voting", my_captain_vote: null, days: [{ day: "2027-02-13", ok: ["a", "b"] }, { day: "2027-02-20", ok: ["a", "b"] }], best_days: ["2027-02-13", "2027-02-20"], vote_ends_at: null, answered: ["a", "b"], requests: [], outing: null, blocked: [], ...x,
+  captain_vote: "voting", my_captain_vote: null, days: [{ day: "2027-02-13", ok: ["a", "b"] }, { day: "2027-02-20", ok: ["a", "b"] }], best_days: ["2027-02-13", "2027-02-20"], vote_ends_at: null, answered: ["a", "b"], going: null, outing: null, blocked: [], ...x,
 });
 const outing = { id: "o", slug: "o", title: "Randonnée", starts_at: "2027-02-20T08:30:00Z", place: "Gare, quai 1", status: "open", past: false, lat: null, lng: null, exact: false, going: true, left: 4 };
 const calls = (name: string) => rpc.mock.calls.filter((c) => c[0] === name);
@@ -76,18 +76,13 @@ describe("PER3, l'écran", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Claire/ }));
     fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
     await waitFor(() => expect(done).toHaveBeenCalled());
-    expect(rpc).toHaveBeenCalledWith("perron_choose_days", { p_perron: "g", p_days: ["2027-02-13"] });
-    expect(calls("perron_vote_captain")[0][1]).toMatchObject({ p_choice: "a", p_me_ok: true });
+    expect(calls("perron_reply")).toHaveLength(1);
+    expect(calls("perron_reply")[0][1]).toEqual({ p_perron: "g", p_days: ["2027-02-13"], p_vote: true, p_choice: "a", p_me_ok: true });
   });
   it("le brassard se propose en privé, et se décline", async () => {
     stage(room({ captain_offered_to_me: true }));
     fireEvent.click(screen.getByRole("button", { name: "Je passe mon tour" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("perron_captain", { p_perron: "g", p_take: false }));
-  });
-  it("une demande passe avant le reste", () => {
-    stage(room({ requests: [{ id: "r", user_id: "z", first_name: "Inès", avatar_url: null, verified: true, message: "Bonjour", created_at: "2026-12-30T08:00:00Z", my_answer: null }] }));
-    expect(screen.getByRole("button", { name: "Bienvenue" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Donner mes jours" })).toBeNull();
   });
   it("hors du groupe : la porte, et rien du groupe", async () => {
     show(<PerronRoom />);
@@ -109,12 +104,12 @@ describe("PER3, la proposition de l'accueil", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Oui" }));
     await waitFor(() => expect(calls("perron_say_yes")).toHaveLength(1));
   });
-  it("un groupe existe déjà : oui demande à le rejoindre", async () => {
+  it("un groupe existe déjà : oui y fait entrer", async () => {
     idea = { ...ask, perron: "g", people: 1 };
     show(<PerronInvite space="owner" />);
     expect(await screen.findByText(/Une personne en parle déjà/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Oui" }));
-    expect(await screen.findByText("Votre demande est envoyée.")).toBeInTheDocument();
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("perron_join", { p_perron: "g" }));
     expect(calls("perron_say_yes")).toHaveLength(0);
   });
   it("pas ce mois-ci se retient", async () => {
