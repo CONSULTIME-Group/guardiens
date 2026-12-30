@@ -5,6 +5,7 @@
  */
 import type { OutingActivity, OutingCategory } from "@/lib/outings";
 import { OUTING_ACTIVITY_LABELS } from "@/lib/outings";
+import { ofCity } from "@/lib/cityWords";
 
 export const PERRONS_FLAG = "perrons";
 
@@ -34,11 +35,7 @@ export const townPath = (town: string, activity?: NamedActivity | null): string 
 export const isOutingSlug = (slug: string): boolean => /-[0-9a-f]{8}$/.test(slug);
 
 /** « près de Lyon », « près d'Annecy », « près du Mans » : même règle que perron_place en base. */
-export function nearTown(city: string): string {
-  if (/^Le /.test(city)) return `près du ${city.slice(3)}`;
-  if (/^Les /.test(city)) return `près des ${city.slice(4)}`;
-  return /^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(city) ? `près d'${city}` : `près de ${city}`;
-}
+export const nearTown = (city: string): string => `près ${ofCity(city)}`;
 
 export type FamilyKey = "marcher" | "glisser" | "cuisiner" | "jouer" | "jardiner" | "fabriquer" | "lire" | "souffler" | "autre";
 export interface PerronFamily { key: FamilyKey; label: string; category: OutingCategory; activities: readonly NamedActivity[] }
