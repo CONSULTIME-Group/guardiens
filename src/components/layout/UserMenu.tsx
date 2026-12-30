@@ -66,16 +66,18 @@ const UserMenu = ({ compact = false, className, card = false, onSelectEntry, onB
           aria-label="Mon compte et mon profil"
           className={cn(
             "shrink-0 inline-flex items-center justify-center rounded-full transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 min-h-11 min-w-11",
-            card && "w-full justify-start gap-3 rounded-2xl border border-[#EADFCD] bg-[#FBF6EC] px-3 py-2 text-left hover:bg-[#F7EFE0] dark:border-border dark:bg-muted",
+            card && "min-w-0 flex-1 justify-start gap-2 rounded-xl px-2 py-2 text-left hover:bg-[#F7EFE0] dark:hover:bg-accent",
             className,
           )}
         >
-          <Avatar className={cn("border border-border", compact ? "h-8 w-8" : card ? "h-10 w-10" : "h-9 w-9")}>
-            {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-            <AvatarFallback className="text-xs font-semibold bg-muted">
-              {initial}
-            </AvatarFallback>
-          </Avatar>
+          {!card && (
+            <Avatar className={cn("border border-border", compact ? "h-8 w-8" : "h-9 w-9")}>
+              {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
+              <AvatarFallback className="text-xs font-semibold bg-muted">
+                {initial}
+              </AvatarFallback>
+            </Avatar>
+          )}
           {card && (
             <>
               <span className="min-w-0 flex-1">

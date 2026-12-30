@@ -41,6 +41,8 @@ import { publicFirstName } from "@/lib/displayName";
 import { asksSentence } from "@/lib/fiche1";
 import { applicationOpening, clearStoredAlmaLetter, readStoredAlmaLetter, storeAlmaLetter } from "@/lib/applicationOpening";
 import AffinityBadge from "@/components/matching/AffinityBadge";
+import PhotoPrint from "@/components/photo/PhotoPrint";
+import { useMemberPhoto } from "@/components/photo/useMemberPhoto";
 import LookFold from "@/components/look/LookFold";
 import { queElide } from "@/lib/elision";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
@@ -89,7 +91,7 @@ const ApplicationModal = ({
   petNames, city, startDate, endDate, onSuccess, hideIdentityHint = false, returnToStory = false, reapply = false,
   questions,
 }: ApplicationModalProps) => {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const { identityRecommended } = useAccessLevel();
   const lookPhone = useIsMobile() && isLookOn();
@@ -140,6 +142,20 @@ const ApplicationModal = ({
   }, [open, reapply, user, sitId]);
   const [sending, setSending] = useState(false);
   const [sitterInfo, setSitterInfo] = useState<any>(null);
+  const photoSavedRef = useRef(false);
+  const photo = useMemberPhoto("application", {
+    keepAccount: true,
+    onSaved: (url) => {
+      photoSavedRef.current = true;
+      setSitterInfo((cur: any) => (cur ? { ...cur, profile: { ...cur.profile, avatar_url: url } } : cur));
+    },
+  });
+  // Lot PHOTO7 : le compte est relu à la fermeture, pour ne pas recharger l'annonce pendant l'écriture du mot.
+  useEffect(() => {
+    if (open || !photoSavedRef.current) return;
+    photoSavedRef.current = false;
+    void refreshProfile();
+  }, [open, refreshProfile]);
   const [almaLoading, setAlmaLoading] = useState(false);
   const [almaDismissed, setAlmaDismissed] = useState(() => storedAlmaLetter !== null);
   const [almaUsed, setAlmaUsed] = useState(() => storedAlmaLetter !== null);
@@ -869,6 +885,18 @@ const ApplicationModal = ({
             </p>
           </div>
         )}
+
+        {/* Lot PHOTO7 : rappel facultatif, l'envoi reste possible sans photo. */}
+        {p && !p.avatar_url && (
+          <div className="flex items-center gap-4 rounded-2xl bg-[hsl(var(--hero-paper))] p-4" data-testid="application-photo-reminder">
+            <PhotoPrint width={42} />
+            <div className="min-w-0">
+              <p className="m-0 text-[16px] leading-snug">{ownerName} aimera voir à qui sa maison est confiée. C'est facultatif.</p>
+              <button type="button" onClick={photo.pick} disabled={photo.preparing} className="inline-flex min-h-[44px] items-center text-[16px] font-semibold text-primary underline underline-offset-4 disabled:opacity-50">Ajouter ma photo</button>
+            </div>
+          </div>
+        )}
+        {photo.node}
 
         {lookPhone ? (
           <div className="sticky bottom-0 -mx-5 border-t border-border bg-background px-5 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-3">

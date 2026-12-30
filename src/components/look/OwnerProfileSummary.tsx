@@ -1,4 +1,4 @@
-import { avatarImageUrl } from "@/lib/storageImage";
+import ProfilePhoto from "@/components/photo/ProfilePhoto";
 import { Link } from "@/lib/router-compat";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { petNamesLine } from "@/lib/lookDashboard";
@@ -73,6 +73,7 @@ export function OwnerProfileSummary({
   firstName,
   city,
   avatarUrl,
+  onSavePhoto,
   score,
   sections,
   petNames,
@@ -84,6 +85,8 @@ export function OwnerProfileSummary({
   firstName: string;
   city: string;
   avatarUrl?: string | null;
+  /** Lot PHOTO7 : enregistre la photo cadrée, rend son adresse. */
+  onSavePhoto: (file: File) => Promise<string | null>;
   score: number;
   sections: SummarySection[];
   petNames: string[];
@@ -103,12 +106,8 @@ export function OwnerProfileSummary({
   const status = todo === 0 ? "profil complet" : `${todo} ${todo > 1 ? "rubriques" : "rubrique"} à compléter`;
   return (
     <div className="flex flex-col gap-4 px-1 pb-10" data-testid="owner-profile-summary">
-      <div className="flex items-center gap-3.5">
-        {avatarUrl ? (
-          <img src={avatarImageUrl(avatarUrl, 128)} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span className="h-16 w-16 shrink-0 rounded-full bg-muted" aria-hidden="true" />
-        )}
+      <div className="flex flex-col items-center gap-3 pt-1 text-center">
+        <ProfilePhoto url={avatarUrl} width={152} surface={sitter ? "sitter_profile" : "owner_profile"} onSave={onSavePhoto} />
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="m-0 font-heading text-[26px] font-semibold leading-tight">{name || "Mon profil"}</h1>
           <span className="text-[16px] text-muted-foreground">
@@ -117,7 +116,7 @@ export function OwnerProfileSummary({
           </span>
         </div>
       </div>
-      <Link to={publicUrl} className="flex min-h-[44px] items-center text-[17px] font-semibold text-primary underline underline-offset-4">
+      <Link to={publicUrl} className="flex min-h-[44px] items-center justify-center text-[17px] font-semibold text-primary underline underline-offset-4">
         {sitter ? "Voir mon profil comme les propriétaires" : "Voir mon profil comme les gardiens"}
       </Link>
       <section aria-labelledby="profil-rubriques">

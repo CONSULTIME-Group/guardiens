@@ -7,8 +7,8 @@ import type { FamilyKey } from "@/lib/perrons";
 
 export interface PublicNavEntry { key: string; shortKey?: string; to: string; art?: FamilyKey | "porte" | "valise"; line?: string }
 
-/** À passer à vrai le jour où la rubrique des perrons s'ouvre à tous : Sorties et Entraide se séparent. */
-export const SORTIES_APART: boolean = false;
+/** Sorties et Entraide, chacune son entrée (Jérémie, 30/12/2026, 9 h 51 : construire pour le volume à venir). */
+export const SORTIES_APART: boolean = true;
 
 export const publicNav = (apart: boolean = SORTIES_APART): readonly PublicNavEntry[] => [
   { key: "listings", shortKey: "listings_short", to: "/annonces", art: "porte", line: "Des maisons et des animaux à garder" },

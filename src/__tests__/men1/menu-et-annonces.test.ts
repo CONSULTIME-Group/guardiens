@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import fr from "@/i18n/locales/fr/common.json";
 import { MENU_MORE, SORTIES_APART, publicNav } from "@/lib/publicNav";
 import { nearbyItems, onlineLine, type OnlineNow } from "@/lib/onlineNow";
+import { ofCity } from "@/lib/cityWords";
+import { noSitNearby } from "@/components/search/SearchSitter";
 import type { PublicOuting } from "@/lib/outings";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -13,7 +15,7 @@ describe("MEN1 : le menu", () => {
     const labels = (apart: boolean) => publicNav(apart).map((l) => nav[l.shortKey ?? l.key]);
     expect(labels(false)).toEqual(["Annonces", "Faire garder sa maison", "Entraide & sorties", "Tarifs"]);
     expect(labels(true)).toEqual(["Annonces", "Faire garder sa maison", "Sorties", "Entraide", "Tarifs"]);
-    expect(SORTIES_APART).toBe(false);
+    expect(SORTIES_APART).toBe(true);
   });
   it("guides et journal restent au menu du téléphone et au pied de page", () => {
     expect(MENU_MORE.map((l) => l.to)).toEqual(["/guides", "/actualites", "/a-propos"]);
@@ -47,8 +49,22 @@ describe("MEN1 : aussi près de chez vous", () => {
     const many: OnlineNow = { needs: Array.from({ length: 9 }, (_, i) => need(`n${i}`, 45.76, 4.83)), outings: [] };
     expect(nearbyItems(many, lyon, false)).toHaveLength(4);
   });
-  it("sous la recherche quand aucune garde ne répond", () => {
-    expect(read("src/pages/PublicListings.tsx")).toContain("whenEmpty={alsoNearby}");
-    expect(read("src/components/search/SearchSitter.tsx")).toMatch(/results\.length === 0 \? \(\s*<>\s*\{whenEmpty\}/);
+  it("en tête quand la garde la plus proche est à 30 km ou plus, jamais sans ville connue (relevé réel du 30/12, Annecy : 31 km)", () => {
+    expect(noSitNearby([{ distance: 31 }, { distance: 106 }])).toBe(true);
+    expect(noSitNearby([{ distance: 12 }, { distance: 106 }])).toBe(false);
+    expect(noSitNearby([{ distance: 12, isAssigned: true }, { distance: 106 }])).toBe(true);
+    expect(noSitNearby([{}, {}])).toBe(false);
+    const search = read("src/components/search/SearchSitter.tsx");
+    expect(search).toContain("{nothingNear && nearby?.(true)}");
+    expect(search).toContain("{!nothingNear && nearby?.(false)}");
+    expect(search).toMatch(/results\.length === 0 \? \(\s*<>\s*\{nearby\?\.\(true\)\}/);
+    expect(read("src/pages/PublicListings.tsx")).toContain("nearby={alsoNearby}");
+  });
+  it("l'entrée Sorties est toujours là, avec son nombre quand il y en a", () => {
+    expect(read("src/components/listings/OnlineTypes.tsx")).toContain('{ key: "outings", label: withCount("Sorties", data?.outings.length), to: "/sorties" }');
+  });
+  it("les villes s'accordent dans l'entraide", () => {
+    expect([ofCity("Annecy"), ofCity("Lyon"), ofCity("Le Mans")]).toEqual(["d'Annecy", "de Lyon", "du Mans"]);
+    expect(read("src/pages/EntraideHub.tsx")).not.toMatch(/ de (\$)?\{placeCity\}/);
   });
 });

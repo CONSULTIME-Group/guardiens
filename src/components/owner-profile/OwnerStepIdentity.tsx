@@ -1,11 +1,9 @@
 import { TasteSelect } from "@/components/profile/TasteSelect";
 import OtherPassionsField from "@/components/profile/OtherPassionsField";
-import { useState, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera } from "lucide-react";
 import HintBubble from "../profile/HintBubble";
 import AiSuggestButton from "../profile/AiSuggestButton";
 import PostalCodeCityFields from "../profile/PostalCodeCityFields";
@@ -17,7 +15,7 @@ import {
 } from "@/lib/profileMatchingOptions";
 import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
 import { trackEvent } from "@/lib/analytics";
-import { avatarImageUrl } from "@/lib/storageImage";
+import ProfilePhoto from "@/components/photo/ProfilePhoto";
 
 /**
  * Indicateur de progression centres d'intérêt côté propriétaire.
@@ -78,34 +76,14 @@ interface Props {
 }
 
 const OwnerStepIdentity = ({ data, onChange, onUploadPhoto }: Props) => {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-
-  const handleAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      await onUploadPhoto(file, "avatars");
-    } finally {
-      input.value = "";
-      setUploading(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       <h2 className="font-heading text-2xl font-bold">Vous et votre présentation</h2>
 
-      <div className="flex flex-col items-center gap-3">
-        <button type="button" onClick={() => fileRef.current?.click()}
-          className="w-28 h-28 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden hover:border-primary transition-colors">
-          {data.avatar_url ? <img src={avatarImageUrl(data.avatar_url, 112)} alt="Avatar" className="w-full h-full object-cover" /> : <Camera className="w-8 h-8 text-muted-foreground" />}
-        </button>
-        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatar} />
-        <span className="text-sm text-muted-foreground">{uploading ? "Envoi..." : data.avatar_url ? "Cliquez pour changer la photo" : "Cliquez pour ajouter une photo"}</span>
-        <HintBubble>Les propriétaires avec une photo inspirent davantage confiance aux gardiens.</HintBubble>
+      {/* Lot PHOTO7 : sur grand écran, la photo est dans la colonne de gauche. */}
+      <div className="lg:hidden">
+        <ProfilePhoto url={data.avatar_url} width={152} surface="owner_profile" onSave={(file) => onUploadPhoto(file, "avatars")} />
+        <HintBubble>Les gardiens aiment voir chez qui ils viennent.</HintBubble>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
