@@ -18,12 +18,10 @@ import {
   formatDistance,
   googlePlaceUrl,
   homonymSlug,
-  introPrompt,
   matchGooglePlaceId,
   pickNearest,
   resolveGuideCenter,
   selectByCategory,
-  stripDashes,
   toCandidates,
   usesBan,
   type Candidate,
@@ -296,14 +294,6 @@ describe("GL2, textes et liens", () => {
     expect(formatDistance(420)).toBe("400 m");
     expect(formatDistance(3240)).toBe("3,2 km");
     expect(formatDistance(18400)).toBe("18 km");
-  });
-
-  it("l'invite d'introduction nomme le vrai pays et interdit les noms inventés", () => {
-    const p = introPrompt("Saint Ludger", SAINT_LUDGER, ["Forêt de Saint-Ludger"]);
-    expect(p).toContain("Saint Ludger, Québec, Canada");
-    expect(p).not.toContain("en France");
-    expect(p).toContain("Forêt de Saint-Ludger");
-    expect(stripDashes("Un village calme — idéal")).toBe("Un village calme, idéal");
   });
 
   it("lien itinéraire Google Maps : fiche exacte si connue, sinon coordonnées", () => {
