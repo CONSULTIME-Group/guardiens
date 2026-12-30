@@ -347,7 +347,7 @@ const DepartmentPage = () => {
         </ol>
       </section>
 
-      <DepartmentOpenSits sits={openSits} deptIn={deptIn} onlyHere={openSits.slice(0, 2).every((s) => s.departement_code === deptCode)} />
+      <DepartmentOpenSits sits={openSits} deptIn={deptIn} code={deptCode} />
 
       <DepartmentPastSits code={deptCode} neighborCodes={neighborCodes} deptIn={deptIn} />
 
