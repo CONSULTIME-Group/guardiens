@@ -27,6 +27,11 @@ import bourget from "@/assets/corners/bourget.webp";
 import beaufortain from "@/assets/corners/beaufortain.webp";
 import tarentaise from "@/assets/corners/tarentaise.webp";
 import maurienne from "@/assets/corners/maurienne.webp";
+import perigueux from "@/assets/corners/perigueux.webp";
+import perigordVert from "@/assets/corners/perigord-vert.webp";
+import vezere from "@/assets/corners/vezere.webp";
+import sarlat from "@/assets/corners/sarlat.webp";
+import bergerac from "@/assets/corners/bergerac.webp";
 import camargue from "@/assets/corners/camargue.webp";
 
 export interface Corner {
@@ -727,6 +732,161 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
       { label: "Les marchés de Chambéry", url: "https://tasteofsavoie.com/2026/08/20/chambery-weekly-markets-guide/" },
       { label: "INAO, fromages de Savoie", url: "https://www.inao.gouv.fr/node/39490/printable/pdf" },
       METEO("Chambéry-Aix, Bourg-Saint-Maurice et Pralognan"),
+      VACANCES,
+    ],
+  },
+  "dordogne": {
+    corners: [
+      {
+        id: "perigueux", name: "Périgueux et la vallée de l'Isle", image: perigueux, alt: "Un étal de marché, ses courges, ses pommes et ses raisins",
+        near: { of: "de Périgueux", lat: 45.184, lng: 0.721 },
+        intro: "Des appartements et des maisons de ville à Périgueux, puis des bourgs le long de la rivière : Saint-Astier, Neuvic, Mussidan, Montpon. Le train de Bordeaux s'y arrête, et un gardien sans voiture peut y vivre une garde entière.",
+        dogTitle: "Où promener son chien à Périgueux ?",
+        dog: [
+          ["En laisse", "Tout le centre ancien de Périgueux, les abords de la tour de Vésone et la voie verte au bord de l'Isle. La même voie continue par [Saint-Astier](/guides/saint-astier) et Mussidan, au plat, sur une centaine de kilomètres."],
+          ["Au château", "À Hautefort, le parc et les jardins accueillent les chiens, avec de l'eau à l'entrée. À l'intérieur, seuls les chiens guides entrent."],
+          ["Fermé", "Les musées de Périgueux et la cathédrale Saint-Front."],
+        ],
+        see: [
+          ["La cathédrale Saint-Front", "Cinq coupoles blanches au-dessus de la rivière, et les ruelles du Moyen Âge tout autour."],
+          ["Vesunna", "Une grande maison romaine à visiter sous une verrière, à côté de la tour de Vésone."],
+          ["Le château de Hautefort", "Des jardins à la française sur un éperon, et un parc à l'anglaise pour marcher à l'ombre."],
+        ],
+        table: [
+          ["La truffe noire", "À Sorges, le marché se tient le dimanche matin en décembre et en janvier. À Périgueux, le samedi."],
+          ["La fraise du Périgord", "IGP, née sur les coteaux de Vergt. Sur les étals d'avril à octobre."],
+          ["Le pâté de Périgueux", "Une farce de porc avec, au centre, du foie gras et de la truffe."],
+        ],
+        tip: "À Périgueux, le marché a lieu le mercredi et le samedi matin, place de la Clautre et place du Coderc.",
+        write: ["La gare la plus proche, et à combien de minutes", "Le vélo que vous pouvez prêter", "Le jour du marché, et votre étal préféré"],
+        example: "La maison est à Saint-Astier, à dix minutes à pied de la gare, avec une chienne de six ans et deux poules. La voie verte passe en bas du jardin. Le jeudi, c'est jour de marché : la chienne connaît le chemin.",
+        links: [{ label: "Sortir avec un chien à Saint-Astier", to: "/guides/saint-astier" }, { label: "Partir deux semaines ou plus, avec des animaux", to: "/actualites/vacances-longues-garde-animal-2-semaines" }],
+      },
+      {
+        id: "vert", name: "Le Périgord vert", image: perigordVert, alt: "Un potager en carrés, une cabane et une brouette",
+        near: { of: "de Brantôme", lat: 45.364, lng: 0.648 },
+        intro: "Brantôme, Nontron, Ribérac, Thiviers et les forêts de la Double. Des fermes, des longères et des hameaux loin des grands axes : ici, la voiture fait partie de la garde, et le silence aussi.",
+        dogTitle: "Où promener son chien en Périgord vert ?",
+        dog: [
+          ["En laisse", "Le tour du grand étang de Saint-Estèphe et le Roc Branlant, tout proche. Le Saut du Chalard, à Champs-Romain. À Brantôme, le cloître de l'abbaye et le jardin des Moines."],
+          ["À l'eau", "La Dronne, autour de Ribérac et de Brantôme, en dehors des plages surveillées."],
+          ["Fermé", "La plage de Saint-Estèphe et la zone de baignade du grand étang de la Jemaye."],
+        ],
+        see: [
+          ["Brantôme", "Une abbaye adossée à la falaise, et une petite ville entourée par la rivière."],
+          ["Saint-Jean-de-Côle", "Une place, une église ronde, un château et des toits de tuiles brunes."],
+          ["Bourdeilles", "Deux châteaux côte à côte, l'un médiéval, l'autre Renaissance, au-dessus de la Dronne."],
+        ],
+        table: [
+          ["Le fromage d'Échourgnac", "Affiné à la liqueur de noix par les sœurs de l'abbaye, dans la Double."],
+          ["La châtaigne", "Grillée dans la cheminée ou en confiture, dès les premiers jours d'octobre."],
+          ["Les cèpes", "En persillade ou en omelette. Dites à votre gardien si vos bois sont à vous."],
+        ],
+        tip: "Le vendredi matin, deux marchés au choix : Brantôme, au bord de l'eau, et Ribérac, plus grand.",
+        write: ["La distance jusqu'au premier commerce", "La connexion et le réseau du téléphone", "Le potager, le verger et les bêtes"],
+        example: "La ferme est à un quart d'heure de Nontron, au bout d'un chemin. Il y a un chien, trois chèvres et un grand potager. Prenez ce qui est mûr, c'est fait pour ça. Le réseau passe mieux près du tilleul.",
+        links: [{ label: "Organiser le relais au jardin", to: "/actualites/entretenir-jardin-pendant-absence" }, { label: "Préparer la maison et les consignes", to: "/actualites/preparer-maison-avant-garde" }],
+      },
+      {
+        id: "vezere", name: "La vallée de la Vézère", image: vezere, alt: "Un chien court dans les feuilles, sous un grand chêne",
+        near: { of: "de Montignac", lat: 45.066, lng: 1.161 },
+        intro: "De Terrasson au Bugue, par Montignac et Les Eyzies : des maisons de pierre blonde sous les falaises, et des villages très visités l'été, très calmes le reste de l'année.",
+        dogTitle: "Où promener son chien dans la vallée de la Vézère ?",
+        dog: [
+          ["En laisse", "La Roque Saint-Christophe, ses terrasses et son kilomètre de falaise. Le château de Commarque, au bout d'un chemin en forêt."],
+          ["Fermé", "Lascaux IV, où seuls les chiens guides entrent. Pour les autres grottes, la règle change d'un site à l'autre : appelez avant."],
+        ],
+        see: [
+          ["Lascaux IV", "La réplique complète de la grotte, à Montignac. En saison, on réserve."],
+          ["Saint-Léon-sur-Vézère", "Un village dans une boucle de la rivière, avec son église romane au bord de l'eau."],
+          ["La côte de Jor", "Un belvédère sur toute la vallée, face à la Roque Saint-Christophe."],
+        ],
+        table: [
+          ["La noix du Périgord", "AOP, fraîche en septembre, puis sèche ou en cerneaux tout l'hiver."],
+          ["Le cabécou du Périgord", "Un petit chèvre rond, tiède sur une salade."],
+          ["La mique", "Une grosse boule de pâte levée, cuite dans le bouillon avec du petit salé."],
+        ],
+        tip: "Le Bugue, Les Eyzies et Terrasson ont une gare. À Montignac, le marché se tient le mercredi et le samedi.",
+        write: ["La réserve de bois et le poêle", "Le site à voir hors saison", "Les noix à ramasser, si vous en avez"],
+        example: "Nous partons trois semaines en octobre. La maison est au-dessus de Montignac, avec un vieux setter et un chat d'intérieur. Les noix tombent à ce moment-là : ramassez-les, et gardez-en un panier pour vous.",
+        links: [{ label: "Confier sa maison à des retraités", to: "/actualites/faire-garder-maison-animaux-retraites" }, { label: "Faire garder une maison sans animaux", to: "/actualites/garder-une-maison-ce-n-est-pas-garder-un-animal" }],
+      },
+      {
+        id: "sarlat", name: "Sarlat et la vallée de la Dordogne", image: sarlat, alt: "Une porte en bois, un rosier grimpant et des pots de fleurs",
+        near: { of: "de Sarlat", lat: 44.89, lng: 1.217 },
+        intro: "Sarlat, Domme, Beynac, La Roque-Gageac, puis Belvès et Villefranche vers le sud. Beaucoup de maisons d'été, et des habitants qui partent souffler quand la saison se termine.",
+        dogTitle: "Où promener son chien autour de Sarlat ?",
+        dog: [
+          ["En laisse", "La voie verte de Sarlat vers Cazoulès, vingt-trois kilomètres souvent à l'ombre. Les jardins de Marqueyssac, plus de six kilomètres d'allées, et ceux d'Eyrignac."],
+          ["À l'eau", "Les accès à la Dordogne, près de Vitrac et de La Roque-Gageac."],
+          ["Au château", "Castelnaud se découvre dehors avec un chien. Pour l'intérieur, il doit être petit et porté."],
+        ],
+        see: [
+          ["Le vieux Sarlat", "Des façades ocre et des cours cachées, à voir tôt le matin ou à la tombée du jour."],
+          ["Domme", "Une bastide perchée, avec toute la vallée au pied de ses remparts."],
+          ["Beynac et La Roque-Gageac", "Deux villages serrés entre la falaise et la rivière, à quelques minutes l'un de l'autre."],
+        ],
+        table: [
+          ["Le foie gras", "IGP Périgord. L'hiver, Sarlat a son marché au gras le samedi."],
+          ["Les pommes sarladaises", "Sautées à la graisse d'oie, avec de l'ail et du persil."],
+          ["Le gâteau aux noix", "Dense et moelleux, meilleur encore le lendemain."],
+        ],
+        tip: "Le grand marché du samedi remplit la vieille ville : faites arriver votre gardien le vendredi ou le dimanche.",
+        write: ["La piscine, et qui s'en occupe", "Où se garer les jours de marché", "Les visites prévues : artisan, facteur, famille"],
+        example: "Nous partons dix jours en mai. La maison est au calme, à un quart d'heure de Sarlat, avec un chien de huit ans et un potager à arroser le soir. Nous vous laissons nos deux boucles de balade préférées, et la clé du portail du bas.",
+        links: [{ label: "Faire garder sa maison en France depuis l'étranger", to: "/actualites/francais-etranger-garde-maison-france" }, { label: "Préparer une garde en été", to: "/actualites/house-sitting-ete-aura-guide" }],
+      },
+      {
+        id: "bergerac", name: "Bergerac, ses vignes et ses bastides", image: bergerac, alt: "Une grande table en bois dressée sous une treille",
+        near: { of: "de Bergerac", lat: 44.853, lng: 0.483 },
+        intro: "Des maisons de ville près du vieux port, des domaines dans les vignes, et vers le sud les bastides d'Eymet, d'Issigeac et de Monpazier. Un pays de grandes tables, de jardins et de portes ouvertes.",
+        dogTitle: "Où promener son chien à Bergerac ?",
+        dog: [
+          ["En laisse", "Toute la ville, et le parc de Pombonne, soixante hectares de prairies et de bois. Plus à l'ouest, les chemins de [Montcaret](/guides/montcaret)."],
+          ["En poche", "Deux sacs à déjections par sortie : à Bergerac, un arrêté municipal demande de les avoir sur soi."],
+          ["Fermé", "L'eau et la zone de baignade du lac de Pombonne."],
+        ],
+        see: [
+          ["Le vieux port de Bergerac", "Des maisons à colombages et des places tranquilles, à deux pas de la Dordogne."],
+          ["Le château de Monbazillac", "Une demeure du 16e siècle au milieu de ses vignes, avec la vallée pour horizon."],
+          ["Monpazier", "Une bastide au plan carré, ses arcades et sa halle en bois."],
+        ],
+        table: [
+          ["Le monbazillac", "Un blanc doux et doré, servi frais avec un bleu ou un dessert."],
+          ["Le pécharmant", "Le rouge des coteaux au nord de la ville, à ouvrir une heure avant."],
+          ["Le tourin", "Une soupe à l'ail liée au jaune d'œuf, avec du pain au fond de l'assiette."],
+        ],
+        tip: "Marché le mercredi et le samedi à Bergerac, le jeudi à Eymet, le dimanche à Issigeac.",
+        write: ["Les vignes ou le verger autour de la maison", "Les outils que le gardien peut utiliser", "L'heure des repas du chien et du chat"],
+        example: "Nous habitons entre Eymet et Bergerac, avec un épagneul et deux chattes. Le soir, on dîne sous la treille. Le dimanche, montez à Issigeac pour le marché, et prenez un pain aux noix pour le lendemain.",
+        links: [{ label: "Sortir avec un chien à Montcaret", to: "/guides/montcaret" }, { label: "Organiser l'arrosage pendant une absence", to: "/actualites/arroser-plantes-pendant-vacances-guide" }, { label: "Protéger sa maison pendant une longue absence", to: "/actualites/securiser-maison-absence-prolongee" }],
+      },
+    ],
+    station: "à Bergerac et à Coulounieix, sur les hauteurs de Périgueux",
+    holidays: [{ from: "2027-02-13", to: "2027-03-01", text: "13 février au 1er mars" }, { from: "2027-04-10", to: "2027-04-26", text: "10 au 26 avril" }],
+    year: [
+      { color: "gold", title: "L'eau, de juin à octobre", text: "En 2026, dans les secteurs les plus secs, l'arrosage du potager était permis de 20 h à 8 h, et le remplissage des piscines interdit. La règle du moment est sur le site de la préfecture.", row: 1, bars: [["06-01", "10-31"]] },
+      { color: "blue", title: "50 jours de gel à Bergerac", text: "Et 32 à Coulounieix, surtout de novembre à mars. Montrez le chauffage, le bois et l'arrivée d'eau du jardin.", row: 2, bars: [["01-01", "03-31"], ["11-01", "12-31"]] },
+      { color: "terra", title: "29 jours à 30 °C et plus", text: "À Bergerac, et 22 à Coulounieix. Volets fermés l'après-midi, eau fraîche dans deux gamelles, promenade tôt le matin.", row: 2, bars: [["06-10", "09-10"]] },
+    ],
+    sources: [
+      { label: "Périgueux avec un chien, office de tourisme", url: "https://www.destination-perigueux.fr/la-destination-perigueux/visiter-perigueux/decouvrir-perigueux-avec-vos-compagnons-a-quatre-pattes/" },
+      { label: "Hautefort, accueil des chiens", url: "https://www.dordogne-perigord-tourisme.fr/chateaux-en-fete/tous-les-chateaux-participants/chateau-de-hautefort/" },
+      { label: "La Dordogne avec un chien, Dordogne Périgord Tourisme", url: "https://www.dordogne-perigord-tourisme.fr/preparer-son-sejour/top-13-lieux-dog-friendly-perigord-ou-partir-avec-votre-compagnon-a-quatre-pattes-en-dordogne/" },
+      { label: "Le Périgord vert avec un chien, 2026", url: "https://perigord-dronne-belle.fr/wp-content/uploads/2026/01/Sejour-destination-perigord-vert-avec-son-chien.pdf" },
+      { label: "Grand étang de Saint-Estèphe", url: "https://www.dordogne-perigord-tourisme.fr/offres/site-departemental-du-grand-etang-de-saint-estephe-saint-estephe-saint-estephe-fr-2941864/" },
+      { label: "Grand étang de la Jemaye, baignade et chiens", url: "https://bienendordogne.fr/lieu/etang-de-la-jemaye/" },
+      { label: "La Roque Saint-Christophe", url: "https://www.dordogne-perigord-tourisme.fr/sinspirer/les-incontournables/les-sites-les-plus-visites/la-roque-saint-christophe/" },
+      { label: "Lascaux, questions fréquentes", url: "https://lascaux.fr/fr/foire-aux-questions/" },
+      { label: "Châteaux ouverts aux chiens", url: "https://www.lanouvellecroze.com/visiter-avec-son-chien-chateaux-dordogne/" },
+      { label: "Le Périgord noir avec un chien, office de tourisme de Sarlat", url: "https://www.sarlat-tourisme.com/je-decouvre-sarlat-et-le-perigord/que-faire-avec-son-chien-en-perigord-noir/" },
+      { label: "Ville de Bergerac, parc de Pombonne", url: "https://www.bergerac.fr/directory/pombonne/" },
+      { label: "Ville de Bergerac, arrêté sur les déjections", url: "https://www.bergerac.fr/documents/arrete-dejection-canine-sur-le-domaine-public/" },
+      { label: "Marchés aux truffes 2026-2027", url: "https://www.dordogne-perigord-tourisme.fr/preparer-son-sejour/agenda-des-animations/a-ne-pas-manquer/marches-aux-truffes/" },
+      { label: "Jours de marché", url: "https://bienendordogne.fr/meilleurs-marches-perigord/" },
+      { label: "INAO, fraise du Périgord", url: "https://www.inao.gouv.fr/node/5776/printable/pdf" },
+      { label: "Restrictions d'eau en Dordogne, juin 2026", url: "https://info.fr/dordogne-restrictions-eau-26-cours-d-eau-20/" },
+      { label: "Météo-France, moyennes 1991-2020 à Bergerac, 2004-2020 à Coulounieix", url: "https://meteo.data.gouv.fr" },
       VACANCES,
     ],
   },

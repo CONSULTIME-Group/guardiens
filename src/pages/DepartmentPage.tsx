@@ -13,7 +13,6 @@ import NeighborDepartments from "@/components/seo/NeighborDepartments";
 import DepartmentAssociations from "@/components/associations/DepartmentAssociations";
 import DepartmentOpenSits, { hasStarted, pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
 import DepartmentPastSits from "@/components/seo/DepartmentPastSits";
-import DepartmentDiscover from "@/components/seo/DepartmentDiscover";
 import DepartmentCorners from "@/components/seo/DepartmentCorners";
 import { OtherWaysList, otherWayTarget } from "@/components/city/CityOtherWays";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -351,8 +350,6 @@ const DepartmentPage = () => {
       <DepartmentOpenSits sits={openSits} deptIn={deptIn} code={deptCode} />
 
       <DepartmentPastSits code={deptCode} neighborCodes={neighborCodes} deptIn={deptIn} />
-
-      <DepartmentDiscover slug={page.slug} deptIn={deptIn} publishHref={publishHref} onPublish={() => onPublish("discover")} />
 
       <DepartmentCorners slug={page.slug} deptIn={deptIn} publishHref={publishHref} onPublish={() => onPublish("discover")} />
 
