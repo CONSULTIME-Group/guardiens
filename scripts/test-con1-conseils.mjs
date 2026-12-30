@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const sql = readFileSync('scripts/db/a-appliquer/con1.sql', 'utf8');
-assert.equal(sql, readFileSync('drizzle/migrations/0287_con1_conseils.sql', 'utf8'), 'les deux exemplaires sont identiques');
+assert.equal(sql, readFileSync('drizzle/migrations/0289_con1_conseils.sql', 'utf8'), 'les deux exemplaires sont identiques');
 const db = new PGlite();
 await db.exec(`
   CREATE TABLE alma_cultural_facts(id uuid PRIMARY KEY, content text NOT NULL, active boolean NOT NULL DEFAULT true, seasonal_start_month int, seasonal_end_month int);
