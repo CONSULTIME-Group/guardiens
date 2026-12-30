@@ -346,7 +346,7 @@ export const staticRoutes: SiteRoute[] = [
    path: "/annonces",
    title: "Annonces de garde d'animaux à domicile en France | Guardiens",
    metaDescription: "Toutes les annonces de garde de chats, chiens et NAC à domicile, partout en France. Filtres par ville, département et critères. Consultation libre, Guardiens est gratuit.",
-   h1: "Annonces de garde d'animaux à domicile",
+   h1: "Annonces de garde de maison et d'animaux",
    sitemapPriority: "0.9",
    changeFreq: "daily",
    // Hub canonique des annonces de garde (modèle public, sans sidebar).

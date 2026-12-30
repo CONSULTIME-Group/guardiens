@@ -138,7 +138,7 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
   {
     key: "sorties",
     path: "/sorties",
-    aliases: ["/sorties/:slug"],
+    aliases: ["/sorties/:slug", "/sorties/:slug/:activity"],
     label: "Sorties près de chez vous",
     purpose: "Des moments à quelques-uns entre membres, avec des places comptées (2 à 20) : jeux de société, balades et randonnées, sorties avec les chiens, sport, jardin et potager, repas et cuisine, culture, ateliers. On s'inscrit d'un geste avec « Je viens », l'organisateur donne le rendez-vous par message. Une participation aux frais réels peut être indiquée, personne ne gagne d'argent à organiser.",
     audience: "all",
