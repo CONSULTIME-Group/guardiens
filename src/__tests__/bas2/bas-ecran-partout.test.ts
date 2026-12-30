@@ -26,7 +26,6 @@ const BOTTOM_FIXED = [
   "src/components/missions/PublicMissionView.tsx",
   "src/components/seo/StickyCTA.tsx",
   "src/components/analytics/FacebookReferralFeedback.tsx",
-  "src/components/ai/alma/AlmaDock.tsx",
   "src/pages/CreateSit.tsx",
   "src/pages/EditSit.tsx",
   "src/components/sits/create/CreateSitExpress.tsx",

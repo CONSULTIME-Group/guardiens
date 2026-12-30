@@ -5,12 +5,6 @@ import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import ArticleRenderer from "@/components/articles/ArticleRenderer";
 import { labelTableForCards, MAX_CARD_COLUMNS } from "@/lib/articleTableCards";
-import {
-  isArticleReadingPath,
-  nextReadingState,
-  READING_INITIAL,
-  READING_DIRECTION_PX,
-} from "@/lib/alma/readingCollapse";
 
 const TABLE3 =
   "<table><thead><tr><th>Formule</th><th>Ce qu’elle apporte</th><th>Pour quel <em>animal</em></th></tr></thead>" +
@@ -58,40 +52,5 @@ describe("ART1, tableaux en cartes", () => {
     expect(block).toMatch(/@media \(max-width: 639px\)/);
     expect(block).toMatch(/content: attr\(data-label\)/);
     expect(block).toMatch(/\.article-table-hint-cards \{\s*display: none;/);
-  });
-});
-
-describe("ART1, Alma en lecture", () => {
-  it("ne vise que la page d'un article ou d'un guide", () => {
-    expect(isArticleReadingPath("/actualites/pet-sitting-villeurbanne")).toBe(true);
-    expect(isArticleReadingPath("/guides/lyon")).toBe(true);
-    expect(isArticleReadingPath("/actualites")).toBe(false);
-    expect(isArticleReadingPath("/actualites/page/2")).toBe(false);
-    expect(isArticleReadingPath("/annonces")).toBe(false);
-  });
-
-  it("se réduit en descendant, revient en remontant, en haut et en fin de page", () => {
-    const maxY = 6000;
-    let s = nextReadingState(READING_INITIAL, 400, maxY);
-    s = nextReadingState(s, 400 + READING_DIRECTION_PX + 1, maxY);
-    expect(s.collapsed).toBe(true);
-    s = nextReadingState(s, 2000, maxY);
-    expect(s.collapsed).toBe(true);
-    s = nextReadingState(s, 2000 - READING_DIRECTION_PX + 10, maxY);
-    expect(s.collapsed).toBe(true);
-    s = nextReadingState(s, 2000 - READING_DIRECTION_PX - 1, maxY);
-    expect(s.collapsed).toBe(false);
-    s = nextReadingState({ collapsed: true, anchor: 3000 }, 100, maxY);
-    expect(s.collapsed).toBe(false);
-    s = nextReadingState({ collapsed: true, anchor: 5800 }, 5900, maxY);
-    expect(s.collapsed).toBe(false);
-  });
-
-  it("la pastille réduite garde la mention IA et cache nom, question et menu", () => {
-    const src = readFileSync(resolve(__dirname, "../../components/ai/alma/AlmaDock.tsx"), "utf8");
-    expect(src).toContain('data-testid="alma-reading-ia"');
-    expect(src).toContain("{!compactDock && !readingCollapsed && (");
-    expect(src).toMatch(/\{!readingCollapsed && \(\s*<DropdownMenu/);
-    expect(src).toMatch(/\{!readingCollapsed && \(\s*<button/);
   });
 });

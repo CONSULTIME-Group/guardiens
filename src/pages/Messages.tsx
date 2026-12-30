@@ -1206,7 +1206,7 @@ const Messages = () => {
           <div
             ref={messagesScrollRef}
             onScroll={handleMessagesScroll}
-            className="flex-1 overflow-y-auto space-y-0 pb-[calc(1rem+var(--alma-thread-gap,0px))] bg-background"
+            className="flex-1 overflow-y-auto space-y-0 pb-4 bg-background"
             role="log"
             aria-live="polite"
             aria-relevant="additions"

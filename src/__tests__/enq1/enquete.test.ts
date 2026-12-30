@@ -132,8 +132,8 @@ describe("ENQ1, ouverture", () => {
     expect(read("src/routes/__root.tsx")).toContain("<MemberSurveyMount />");
     expect(layout).not.toContain("<MemberSurvey");
     expect(layout).toContain("const { active: surveyActive } = useSurveyGate();");
-    expect(layout).toContain("<GoogleReviewPopup paused={!!showOnboarding || surveyActive} />");
-    expect(layout).toContain("<KeysWelcome paused={!!showOnboarding || surveyActive} />");
+    expect(layout).toContain("<GoogleReviewPopup paused={!!showOnboarding || surveyActive || almaOpen} />");
+    expect(layout).toContain("<KeysWelcome paused={!!showOnboarding || surveyActive || almaOpen} />");
   });
 
   it("efface le bandeau cookies pendant l'enquête, sans décider à la place du membre (lot ENQ1c)", () => {

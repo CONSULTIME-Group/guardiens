@@ -306,7 +306,7 @@ export function AlmaProvider({ children }: { children: ReactNode }) {
       ]);
       if (cancelled) return;
       setFirstDay(isAlmaFirstDay((profile as any)?.created_at));
-      const raw = (profile as any)?.alma_frequency;
+      const raw = (profile as any)?.alma_hidden === true ? "silent" : (profile as any)?.alma_frequency;
       const freq: AlmaFrequency =
         raw === "silent" || raw === "low" || raw === "balanced" || raw === "talkative"
           ? raw

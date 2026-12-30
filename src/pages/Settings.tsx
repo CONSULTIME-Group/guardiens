@@ -40,8 +40,7 @@ import { useProfileReputation } from "@/hooks/useProfileReputation";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getPasswordStrength, validateStrongPassword } from "@/lib/passwordStrength";
 import { Link } from "@/lib/router-compat";
-import { useAlmaFrequency, type AlmaFrequency } from "@/hooks/useAlmaFrequency";
-import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import AlmaSpeakChoice from "@/components/ai/alma/AlmaSpeakChoice";
 import InstallAppSection from "@/components/settings/InstallAppSection";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PushNotificationsSection from "@/components/settings/PushNotificationsSection";
@@ -1104,29 +1103,6 @@ const ThemeSection = () => {
   );
 };
 
-const ALMA_OPTIONS: { value: AlmaFrequency; label: string; description: string }[] = [
-  {
-    value: "silent",
-    label: "Silencieuse",
-    description: "Alma répond quand vous l'appelez. Vous restez maître du tempo.",
-  },
-  {
-    value: "low",
-    label: "Peu bavarde",
-    description: "Seulement l'essentiel : des conseils utiles, liés à ce que vous faites.",
-  },
-  {
-    value: "balanced",
-    label: "Modérée (recommandée)",
-    description: "Un conseil au maximum toutes les 3 minutes, conseils utiles et petites touches d'ambiance.",
-  },
-  {
-    value: "talkative",
-    label: "Bavarde",
-    description: "Un conseil possible toutes les minutes, toutes les familles de contenu.",
-  },
-];
-
 interface AlmaCategoryGroup {
   label: string;
   types: { id: string; label: string }[];
@@ -1169,8 +1145,6 @@ const ALMA_CATEGORY_GROUPS: AlmaCategoryGroup[] = [
 
 const AlmaFrequencySection = () => {
   const { user } = useAuth();
-  const { frequency, loading, setFrequency } = useAlmaFrequency();
-  const { hidden, setHidden } = useAlmaHidden();
   const [muted, setMuted] = useState<Set<string>>(new Set());
   const [mutedLoaded, setMutedLoaded] = useState(false);
 
@@ -1213,62 +1187,7 @@ const AlmaFrequencySection = () => {
 
   return (
     <section className="space-y-8">
-      <div>
-        <SectionHeader
-          icon={MessageCircle}
-          title="Afficher Alma"
-          description="Le dock d'Alma peut être complètement masqué. Vous pouvez le réafficher à tout moment ici."
-        />
-        <label className="flex items-start gap-3 rounded-lg border border-border bg-card p-4 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={!hidden}
-            onChange={(e) => setHidden(!e.target.checked)}
-            className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-primary/40"
-          />
-          <span>
-            <span className="text-sm font-semibold">Afficher Alma dans l'application</span>
-            <span className="block text-xs text-muted-foreground mt-0.5">
-              Décochez pour masquer complètement le dock. La fréquence ci-dessous reste conservée si vous réactivez l'affichage.
-            </span>
-          </span>
-        </label>
-      </div>
-
-      <div>
-
-        <SectionHeader
-          icon={MessageCircle}
-          title="Fréquence d'Alma"
-          description="Réglez à quel point la narratrice Guardiens prend la parole dans votre parcours."
-        />
-        <div className="space-y-3" aria-busy={loading}>
-          {ALMA_OPTIONS.map((opt) => {
-            const active = frequency === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setFrequency(opt.value)}
-                aria-pressed={active}
-                className={`w-full text-left rounded-lg border p-4 transition-colors ${
-                  active
-                    ? "border-primary bg-primary/5"
-                    : "border-border bg-card hover:bg-accent"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-semibold">{opt.label}</span>
-                  {active && (
-                    <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">{opt.description}</p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <div><AlmaSpeakChoice source="reglages" /></div>
 
       <div>
         <SectionHeader

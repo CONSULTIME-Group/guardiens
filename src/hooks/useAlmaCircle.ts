@@ -1,14 +1,14 @@
 /** Lot ALM7 : le cercle, pour un gardien retenu dont la maison est libre à ces dates. */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAlmaHidden } from "@/hooks/useAlmaHidden";
+import { useAlmaQuiet } from "@/hooks/useAlmaQuiet";
 import { circleFits, isCircleClosed, type CircleGuard } from "@/lib/almaIdeas";
 import { logger } from "@/lib/logger";
 
 const todayParis = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
 
 export function useAlmaCircle(userId: string | undefined, guard: CircleGuard | null | undefined): boolean {
-  const { hidden, loading } = useAlmaHidden();
+  const { quiet: hidden, loading } = useAlmaQuiet();
   const [free, setFree] = useState(false);
   const key = userId && !loading && !hidden && guard ? `${guard.id}:${guard.start_date}:${guard.end_date}` : null;
   useEffect(() => {

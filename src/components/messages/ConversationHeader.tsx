@@ -5,6 +5,7 @@ import { getMemberAvatarUrl, getMemberDisplayName, getMemberInitial, isMemberLin
 import { Link, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Archive, ExternalLink, CheckCircle2, Star, Home, Calendar, MapPin, Flag, CheckCircle, XCircle, Loader2, Ban, MoreHorizontal } from "lucide-react";
+import AlmaEntry from "@/components/ai/alma/AlmaEntry";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -514,6 +515,8 @@ const ConversationHeader = ({
 
         {/* Right side */}
         <div className={`flex items-center gap-1 md:gap-2 shrink-0 ${twoRows ? "max-md:w-full max-md:justify-end" : ""}`}>
+          {/* Lot ALM14 : au téléphone, l'en-tête de la page s'efface dans une conversation, Alma reste joignable ici. */}
+          <AlmaEntry origin="thread" className="md:hidden" />
           {annonceLinkHref && (
             <Button asChild size="sm" variant="outline" className="hidden min-[1400px]:inline-flex gap-1.5 border-primary text-primary hover:bg-primary/5">
               <Link to={annonceLinkHref}>

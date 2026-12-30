@@ -17,9 +17,9 @@ export const AlmaCardHead = ({ children }: { children: string }) => (
   </div>
 );
 
-export default function AlmaIdeaCard({ userId, ideas, rail }: { userId: string; ideas: AlmaIdea[]; rail?: boolean }) {
+export default function AlmaIdeaCard({ userId, ideas, rail, start = "idea" }: { userId: string; ideas: AlmaIdea[]; rail?: boolean; /** Lot ALM14 : l'idée est déjà choisie. */ start?: "idea" | "prepare" }) {
   const [at, setAt] = useState(0);
-  const [step, setStep] = useState<"idea" | "prepare" | "later">("idea");
+  const [step, setStep] = useState<"idea" | "prepare" | "later">(start);
   const navigate = useNavigate();
   const seen = useRef(new Set<string>());
   const idea = ideas[at % ideas.length];

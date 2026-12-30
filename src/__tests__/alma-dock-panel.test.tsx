@@ -33,9 +33,6 @@ vi.mock("@/contexts/AlmaContext", () => ({
 vi.mock("@/hooks/useAlmaFrequency", () => ({
   useAlmaFrequency: () => ({ frequency: "balanced", setFrequency: vi.fn() }),
 }));
-vi.mock("@/hooks/useAlmaHidden", () => ({
-  useAlmaHidden: () => ({ hidden: false, setHidden: vi.fn() }),
-}));
 vi.mock("@/hooks/useAlmaEvolution", () => ({
   useAlmaEvolution: () => evolutionState,
 }));
@@ -45,13 +42,13 @@ vi.mock("@/hooks/useAlmaMood", () => ({
 vi.mock("@/hooks/useAlmaVoiceInput", () => ({
   useAlmaVoiceInput: () => ({ supported: false, status: "idle", toggle: vi.fn(), error: null }),
 }));
-vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("@/components/ai/alma/AlmaAvatarAnimated", () => ({
   AlmaAvatarAnimated: () => <div data-testid="alma-avatar" />,
 }));
 
 import { AlmaDock } from "@/components/ai/alma/AlmaDock";
+import { openAlmaDock } from "@/lib/alma/dock-events";
 
 
 // Lot D1 : sur /dashboard côté propriétaire la pastille est masquée ; le
@@ -65,11 +62,7 @@ function renderDock(path = "/sits") {
 }
 
 function expand() {
-  fireEvent.click(
-    screen.getByRole("button", {
-      name: /Ouvrir Alma|Voir la proposition d'Alma|Voir le message d'Alma/,
-    }),
-  );
+  act(() => openAlmaDock({ origin: "header" }));
 }
 
 describe("panneau déplié du dock Alma", () => {
@@ -84,12 +77,15 @@ describe("panneau déplié du dock Alma", () => {
     delete document.body.dataset.almaDockExpanded;
   });
 
-  it("rend un seul tour d'Alma, aucune action, et le champ de saisie", () => {
+  it("se présente par ce qu'elle sait faire, aucune action, et le champ de saisie", () => {
     moodState.line = "Toujours pas sortie en forêt aujourd'hui.";
     const { container } = renderDock();
     expand();
     const panel = screen.getByTestId("alma-dock-panel");
     expect(panel.querySelectorAll(".alma-turn-alma")).toHaveLength(1);
+    expect(panel).toHaveTextContent("Je cherche, je prépare, vous décidez.");
+    fireEvent.click(screen.getByRole("button", { name: /Préparer mon annonce/ }));
+    expect(screen.getByLabelText("Votre message pour Alma")).toHaveValue("Je pars du ");
     expect(panel).toHaveTextContent("Toujours pas sortie en forêt aujourd'hui.");
     expect(screen.getByLabelText("Votre message pour Alma")).toBeInTheDocument();
     expect(container.querySelectorAll('[data-testid="alma-panel-action"]')).toHaveLength(0);
@@ -146,24 +142,23 @@ describe("panneau déplié du dock Alma", () => {
     expect(document.activeElement).toBe(field);
   });
 
-  it("rend le focus au déclencheur à la fermeture", async () => {
-    renderDock();
-    const trigger = screen.getByRole("button", { name: /Ouvrir Alma/ });
-    fireEvent.click(trigger);
-    fireEvent.click(trigger);
-    await new Promise((resolve) => window.requestAnimationFrame(resolve));
-    expect(document.activeElement).toBe(trigger);
-  });
-
   it("Échap ferme le dialogue et rend le focus au déclencheur", async () => {
     renderDock();
-    const trigger = screen.getByRole("button", { name: /Ouvrir Alma/ });
-    fireEvent.click(trigger);
+    const trigger = document.createElement("button");
+    document.body.appendChild(trigger);
+    act(() => openAlmaDock({ origin: "menu", trigger }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await new Promise((resolve) => window.requestAnimationFrame(resolve));
     expect(document.activeElement).toBe(trigger);
+    trigger.remove();
+  });
+
+  it("un geste fait avant le chargement ouvre Alma au montage", () => {
+    openAlmaDock({ origin: "header" });
+    renderDock();
+    expect(screen.getByTestId("alma-dock-panel")).toBeInTheDocument();
   });
 
   it("reprend la promesse et les réponses transmises par une carte", async () => {
@@ -204,6 +199,7 @@ describe("panneau déplié du dock Alma", () => {
       signals: { profileCompletion: 100, identityVerified: true, publishedSitsCount: 1, allSitsCount: 1 },
     };
     renderDock();
+    expand();
     expect(screen.queryByText("chiffonnée")).toBeNull();
     expect(screen.getByText("Fidèle")).toBeInTheDocument();
   });
@@ -279,27 +275,9 @@ describe("verrous de structure du dock", () => {
   });
 });
 
-describe("pastille flottante, lots D1 et D2", () => {
-  it("est masquée sur /dashboard pour le gardien aussi (lot D2)", () => {
-    authRole.current = "sitter";
-    try {
-      renderDock("/dashboard");
-      expect(screen.queryByRole("button", { name: /Ouvrir Alma|Voir la proposition d'Alma|Voir le message d'Alma/ })).toBeNull();
-    } finally {
-      authRole.current = "owner";
-    }
-  });
-  it("reste visible hors /dashboard pour le gardien", () => {
-    authRole.current = "sitter";
-    try {
-      renderDock("/sits");
-      expect(screen.getByRole("button", { name: /Ouvrir Alma|Voir la proposition d'Alma|Voir le message d'Alma/ })).toBeInTheDocument();
-    } finally {
-      authRole.current = "owner";
-    }
-  });
-  it("est masquée sur /dashboard pour le propriétaire", () => {
-    renderDock("/dashboard");
-    expect(screen.queryByRole("button", { name: /Ouvrir Alma|Voir la proposition d'Alma|Voir le message d'Alma/ })).toBeNull();
+describe("plus de pastille flottante (ALM14)", () => {
+  it.each(["/dashboard", "/sits"])("%s : rien ne flotte tant qu'Alma se tait", (path) => {
+    renderDock(path);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 });
