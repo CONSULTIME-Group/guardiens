@@ -1,3 +1,4 @@
+import BlockMemberDialog from "@/components/members/BlockMemberDialog";
 import { useState, useEffect } from "react";
 import { getMemberAvatarUrl, getMemberDisplayName, getMemberInitial, isMemberLinkable } from "@/lib/memberUtils";
 
@@ -85,7 +86,6 @@ const ConversationHeader = ({
   const [reportDetails, setReportDetails] = useState("");
   const [reportSending, setReportSending] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
-  const [blockSending, setBlockSending] = useState(false);
   const [missionData, setMissionData] = useState<any>(null);
   const [responseData, setResponseData] = useState<any>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -799,47 +799,14 @@ const ConversationHeader = ({
         </DialogContent>
       </Dialog>
 
-      {/* Block dialog */}
-      <Dialog open={blockOpen} onOpenChange={setBlockOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Bloquer {capitalize(getMemberDisplayName(conv.other_user, 'Membre'))} ?</DialogTitle>
-            <DialogDescription>
-              Cette personne ne pourra plus vous envoyer de messages et n'apparaîtra plus dans vos conversations.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setBlockOpen(false)}>Annuler</Button>
-            <Button
-              variant="destructive"
-              disabled={blockSending}
-              onClick={async () => {
-                if (!userId || !reportedUserId) return;
-                setBlockSending(true);
-                const { error } = await supabase.from("blocked_users").insert({
-                  blocker_id: userId,
-                  blocked_id: reportedUserId,
-                } as any);
-                setBlockSending(false);
-                if (error) {
-                  if (error.code === "23505") {
-                    toast.info("Ce membre est déjà bloqué");
-                  } else {
-                    toast.error("Erreur, réessayez.");
-                  }
-                  setBlockOpen(false);
-                  return;
-                }
-                toast.success(`${capitalize(getMemberDisplayName(conv.other_user, 'Membre'))} a été bloqué(e)`);
-                setBlockOpen(false);
-                onBlock?.();
-              }}
-            >
-              {blockSending ? "…" : "Bloquer"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Lot BLK1 : le blocage, avec ce que l'on partage encore. */}
+      <BlockMemberDialog
+        userId={reportedUserId}
+        name={capitalize(getMemberDisplayName(conv.other_user, 'Membre'))}
+        open={blockOpen}
+        onOpenChange={setBlockOpen}
+        onBlocked={onBlock}
+      />
 
       {/* Mission feedback modal */}
       {isSmallMission && missionData && (

@@ -1,3 +1,4 @@
+import { isMemberUnavailable, MEMBER_UNAVAILABLE_TEXT } from "@/lib/blocking";
 import LoadFailed from "@/components/shared/LoadFailed";
 import { saveQuietly } from "@/lib/checkedWrite";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -660,7 +661,7 @@ const Messages = () => {
       toast({
         variant: "destructive",
         title: "Message non envoyé",
-        description: "Votre message a été conservé. Réessayez.",
+        description: isMemberUnavailable(error) ? MEMBER_UNAVAILABLE_TEXT : "Votre message a été conservé. Réessayez.",
       });
       setSending(false);
       return;
