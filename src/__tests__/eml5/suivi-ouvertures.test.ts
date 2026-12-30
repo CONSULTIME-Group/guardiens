@@ -20,6 +20,6 @@ describe("EML5", () => {
   it("la politique décrit le suivi et mène au réglage", () => {
     const t = readFileSync("src/pages/Privacy.tsx", "utf8");
     expect(t).toContain("Suivi de nos emails");
-    expect(readFileSync("src/pages/EmailPreferences.tsx", "utf8")).toContain(".update({ open_tracking: prefs.open_tracking })");
+    expect(readFileSync("src/components/settings/emailSettings.ts", "utf8")).toContain(".update({ open_tracking: value })");
   });
 });

@@ -1,15 +1,17 @@
-// Build metadata injected at build time via vite `define`.
-// See vite.config.ts.
-declare const __BUILD_ID__: string;
-declare const __BUILD_TIME__: string;
-declare const __BUILD_MODE__: string;
+// Version affichée, lue dans la page : src/app/buildStamp.ts la pose, src/routes/__root.tsx l'écrit.
+const stamp = (): string[] => {
+  if (typeof document === "undefined") return [];
+  return (document.querySelector('meta[name="guardiens-version"]')?.getAttribute("content") ?? "").split("|");
+};
 
-export const BUILD_ID: string =
-  typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev";
-export const BUILD_TIME: string =
-  typeof __BUILD_TIME__ !== "undefined" ? __BUILD_TIME__ : new Date().toISOString();
-export const BUILD_MODE: string =
-  typeof __BUILD_MODE__ !== "undefined" ? __BUILD_MODE__ : "development";
+/** Numéro de la version affichée, « dev » hors publication. */
+export const getBuildId = (): string => stamp()[0] || "dev";
+
+/** Heure de préparation de la version affichée, ou null. */
+export const getBuildTime = (): Date | null => {
+  const at = new Date(stamp()[1] ?? "");
+  return Number.isNaN(at.getTime()) ? null : at;
+};
 
 /**
  * Extract the hash from the currently loaded main JS bundle.

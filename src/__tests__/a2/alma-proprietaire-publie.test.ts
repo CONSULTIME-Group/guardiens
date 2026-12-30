@@ -5,6 +5,7 @@
  * candidatures en attente selon la règle X3a, carte du site (espaces, emails
  * et alertes, savoir-faire), relances avec bouton lu en base, aperçu seul.
  */
+import { resolveSection } from "@/components/settings/rubrics";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALMA_SITE_KNOWLEDGE, selectKnowledge } from "../../../supabase/functions/_shared/alma-site-knowledge";
@@ -223,17 +224,16 @@ describe("A2, carte du site", () => {
   });
 
   it("les rubriques visées existent dans les pages", () => {
-    const settings = read("src/pages/Settings.tsx");
-    for (const id of ["spaces", "alerts", "notifications"]) expect(settings).toContain(`id: "${id}"`);
-    expect(settings).toContain('searchParams.get("section")');
+    for (const id of ["spaces", "alerts", "notifications"]) expect(resolveSection(id).rubric, id).toBeTruthy();
+    expect(read("src/pages/Settings.tsx")).toContain('searchParams.get("section")');
     expect(read("src/pages/SitterProfile.tsx")).toContain('"savoir-faire": "skills"');
     expect(read("src/pages/OwnerProfile.tsx")).toContain('"savoir-faire": "skills"');
   });
 
   it("chaque rubrique porte un libellé de page, la rubrique exacte d'abord", () => {
     expect(almaPageLabel("/settings?section=spaces")).toBe("Mes espaces");
-    expect(almaPageLabel("/settings?section=alerts")).toBe("Alertes annonces");
-    expect(almaPageLabel("/settings?section=notifications")).toBe("Notifications email");
+    expect(almaPageLabel("/settings?section=alerts")).toBe("Emails et alertes");
+    expect(almaPageLabel("/settings?section=notifications")).toBe("Emails et alertes");
     expect(almaPageLabel("/profile?section=savoir-faire")).toBe("Mes savoir-faire");
     expect(almaPageLabel("/settings?section=account")).toBe("Réglages");
     for (const e of ALMA_SITE_KNOWLEDGE.filter((x) => ["mes_espaces", "emails_alertes", "savoir_faire"].includes(x.key))) {

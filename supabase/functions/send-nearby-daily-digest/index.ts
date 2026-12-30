@@ -211,7 +211,7 @@ Deno.serve(async (req) => {
     const prefs = await fetchAllPreferenceRows((from, to) => {
       let q = supabase
         .from('email_preferences')
-        .select('user_id, nearby_daily_radius_km, product_emails, new_mission_digest, sit_alert_frequency')
+        .select('user_id, nearby_daily_radius_km, digest_emails, new_mission_digest, sit_alert_frequency')
         .eq('nearby_daily_digest', true)
         .neq('sit_alert_frequency', 'weekly')
         .neq('sit_alert_frequency', 'none')
@@ -314,10 +314,9 @@ Deno.serve(async (req) => {
         if (p.account_status && p.account_status !== 'active') { skip('compte_inactif'); continue }
         const pref = prefByUser.get(p.id)
         const radiusKm = pref?.nearby_daily_radius_km ?? 100
-        // product_emails=false ne coupe PAS ce digest (opt-in dédié), mais on
-        // respecte quand même si l'utilisateur a explicitement tout coupé côté
-        // produit — cohérent avec les autres digests.
-        if (pref?.product_emails === false) { skip('emails_produit_coupes'); continue }
+        // Lot REG2 : couper les conseils ne coupe plus ce résumé, réglé à part.
+        // La famille « digest » coupée depuis un email l'arrête toujours.
+        if (pref?.digest_emails === false) { skip('resumes_coupes'); continue }
 
         const origin = { lat: Number(p.latitude), lng: Number(p.longitude) }
         const hasOrigin = Number.isFinite(origin.lat) && Number.isFinite(origin.lng)

@@ -32,13 +32,18 @@ export function hasStoredSession(): boolean {
   return false;
 }
 
-// Remplacés au build par la liste JSON des fichiers (scripts/vite-plugin-member-preload.mjs).
-const PRELOAD_APPLAYOUT = "__P2B_PRELOAD_APPLAYOUT__";
-const PRELOAD_DASHBOARD = "__P2B_PRELOAD_DASHBOARD__";
+type PreloadLists = { appLayout: string; dashboard: string; searchSitter: string; searchOwner: string };
+let lists: PreloadLists = { appLayout: "", dashboard: "", searchSitter: "", searchOwner: "" };
+
+/** Reçoit les listes du fichier d'entrée (src/app/preloadLists.ts), au démarrage. */
+export function setPreloadLists(next: PreloadLists): void {
+  lists = next;
+}
 
 /** Fichiers à précharger, [] si le repère n'a pas été remplacé (développement, tests). */
 export function preloadList(raw: string): string[] {
   if (raw.startsWith("__P2B_")) return [];
+  if (raw.startsWith("f:")) return raw.slice(2).split(" ").filter(Boolean).map((n) => `assets/${n}.js`);
   try {
     const v = JSON.parse(raw);
     return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
@@ -67,17 +72,14 @@ function addModulePreload(files: string[]): void {
 export function prefetchRouteChunk(pathname: string): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (!hasStoredSession()) return;
-  const files = [...preloadList(PRELOAD_APPLAYOUT)];
+  const files = [...preloadList(lists.appLayout)];
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
-    files.push(...preloadList(PRELOAD_DASHBOARD));
+    files.push(...preloadList(lists.dashboard));
     // Lot TDB2c : la photo de tête du nouvel accueil, celle de la dernière visite.
     preloadHomePhoto();
   }
   addModulePreload([...new Set(files)]);
 }
-
-const PRELOAD_SEARCH_SITTER = "__P2B_PRELOAD_SEARCH_SITTER__";
-const PRELOAD_SEARCH_OWNER = "__P2B_PRELOAD_SEARCH_OWNER__";
 
 /** Délai après le temps libre du navigateur, pour laisser passer la page en cours. */
 export const SEARCH_PRELOAD_DELAY_MS = 3000;
@@ -116,7 +118,7 @@ export function prefetchMemberSearch(pathname: string, role: "sitter" | "owner")
   if (searchPreloadScheduled) return false;
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (!searchPreloadAllowed(pathname, conn)) return false;
-  const files = preloadList(role === "owner" ? PRELOAD_SEARCH_OWNER : PRELOAD_SEARCH_SITTER);
+  const files = preloadList(role === "owner" ? lists.searchOwner : lists.searchSitter);
   if (files.length === 0) return false;
   searchPreloadScheduled = true;
   runAfterFirstPaint(() => {

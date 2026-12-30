@@ -16,6 +16,8 @@ Ordre de priorité : la demande en cours de Jérémie, ce fichier, puis l'histor
 - Fusionner seulement quand tous les contrôles sont verts. Un test rouge bloque la publication : on corrige la cause, on ne relève pas un plafond et on ne retire pas un test pour passer.
 - Attendent l'accord de Jérémie : fusion, publication, migration, envoi à des membres, suppression, modification de données réelles.
 - Une seule publication par jour, la nuit : chaque publication périme toutes les copies de pages et ralentit les visiteurs. Les lots fusionnés attendent la suivante. Exception : une panne, une fuite de données ou une urgence demandée par Jérémie.
+- Relire une page juste après une publication : avec l'en-tête `Cache-Control: no-cache`, sinon la première lecture peut rendre l'ancienne copie (Worker v14). Correction urgente : `scripts/retrait-copies.json`.
+- Une valeur qui change à chaque version (numéro, listes de fichiers) reste dans le fichier d'entrée : `src/app/buildStamp.ts` et `src/app/preloadLists.ts`.
 - Une refonte visuelle se montre en maquette avant d'être codée.
 - Annoncer « en ligne » seulement après l'avoir relu sur guardiens.fr.
 - Un test lit un écran servi, jamais un composant que rien ne monte. Un test de la garde du build ne fige jamais une donnée lue en base.
