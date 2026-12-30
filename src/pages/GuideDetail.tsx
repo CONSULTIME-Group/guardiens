@@ -10,6 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCityPageExists } from "@/hooks/useCityPageExists";
 import { useDepartmentPageExists } from "@/hooks/useDepartmentPageExists";
 import PageMeta from "@/components/PageMeta";
+import LegacyProjetRedirect from "@/components/seo/LegacyProjetRedirect";
+import { mergedGuide } from "@/lib/mergedGuides";
 import { buildOgImageUrl } from "@/lib/ogImage";
 import { MapPin, TreePine, Stethoscope, Coffee, Store, Footprints, Droplets, Trees, ArrowRight, Navigation, ExternalLink } from "lucide-react";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
@@ -135,7 +137,7 @@ const PlaceLinks = ({ place }: { place: GuidePlace }) => {
   );
 };
 
-const GuideDetail = () => {
+const GuideDetailPage = () => {
   const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -848,6 +850,20 @@ const GuideDetail = () => {
         )}
       </div>
     </>
+  );
+};
+
+/** Lot GVIL6 : un guide réuni à un autre renvoie vers lui, avant toute lecture en base. */
+const GuideDetail = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const merged = mergedGuide(slug);
+  if (!merged) return <GuideDetailPage />;
+  return (
+    <LegacyProjetRedirect
+      target={`/guides/${merged.slug}`}
+      title={`Guide de ${merged.city}`}
+      description={`Le guide de ${merged.city} a changé d'adresse.`}
+    />
   );
 };
 

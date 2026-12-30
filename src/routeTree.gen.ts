@@ -108,6 +108,7 @@ import { Route as AnnoncesIdIndexRouteImport } from './routes/annonces/$id/index
 import { Route as AnnoncesInternationalIndexRouteImport } from './routes/annonces/international/index'
 import { Route as ArticlesSlugIndexRouteImport } from './routes/articles/$slug/index'
 import { Route as AssociationsSlugIndexRouteImport } from './routes/associations/$slug/index'
+import { Route as AssociationsAlertesIndexRouteImport } from './routes/associations/alertes/index'
 import { Route as AuteursSlugIndexRouteImport } from './routes/auteurs/$slug/index'
 import { Route as AuthConfirmIndexRouteImport } from './routes/auth/confirm/index'
 import { Route as BaladesPartagerIndexRouteImport } from './routes/balades/partager/index'
@@ -727,6 +728,12 @@ const AssociationsSlugIndexRoute = AssociationsSlugIndexRouteImport.update({
   path: '/associations/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssociationsAlertesIndexRoute =
+  AssociationsAlertesIndexRouteImport.update({
+    id: '/associations/alertes/',
+    path: '/associations/alertes/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuteursSlugIndexRoute = AuteursSlugIndexRouteImport.update({
   id: '/auteurs/$slug/',
   path: '/auteurs/$slug/',
@@ -1471,6 +1478,7 @@ export interface FileRoutesByFullPath {
   '/annonces/international/': typeof AnnoncesInternationalIndexRoute
   '/articles/$slug/': typeof ArticlesSlugIndexRoute
   '/associations/$slug/': typeof AssociationsSlugIndexRoute
+  '/associations/alertes/': typeof AssociationsAlertesIndexRoute
   '/auteurs/$slug/': typeof AuteursSlugIndexRoute
   '/auth/confirm/': typeof AuthConfirmIndexRoute
   '/balades/partager/': typeof BaladesPartagerIndexRoute
@@ -1688,6 +1696,7 @@ export interface FileRoutesByTo {
   '/annonces/international': typeof AnnoncesInternationalIndexRoute
   '/articles/$slug': typeof ArticlesSlugIndexRoute
   '/associations/$slug': typeof AssociationsSlugIndexRoute
+  '/associations/alertes': typeof AssociationsAlertesIndexRoute
   '/auteurs/$slug': typeof AuteursSlugIndexRoute
   '/auth/confirm': typeof AuthConfirmIndexRoute
   '/balades/partager': typeof BaladesPartagerIndexRoute
@@ -1908,6 +1917,7 @@ export interface FileRoutesById {
   '/annonces/international/': typeof AnnoncesInternationalIndexRoute
   '/articles/$slug/': typeof ArticlesSlugIndexRoute
   '/associations/$slug/': typeof AssociationsSlugIndexRoute
+  '/associations/alertes/': typeof AssociationsAlertesIndexRoute
   '/auteurs/$slug/': typeof AuteursSlugIndexRoute
   '/auth/confirm/': typeof AuthConfirmIndexRoute
   '/balades/partager/': typeof BaladesPartagerIndexRoute
@@ -2127,6 +2137,7 @@ export interface FileRouteTypes {
     | '/annonces/international/'
     | '/articles/$slug/'
     | '/associations/$slug/'
+    | '/associations/alertes/'
     | '/auteurs/$slug/'
     | '/auth/confirm/'
     | '/balades/partager/'
@@ -2344,6 +2355,7 @@ export interface FileRouteTypes {
     | '/annonces/international'
     | '/articles/$slug'
     | '/associations/$slug'
+    | '/associations/alertes'
     | '/auteurs/$slug'
     | '/auth/confirm'
     | '/balades/partager'
@@ -2563,6 +2575,7 @@ export interface FileRouteTypes {
     | '/annonces/international/'
     | '/articles/$slug/'
     | '/associations/$slug/'
+    | '/associations/alertes/'
     | '/auteurs/$slug/'
     | '/auth/confirm/'
     | '/balades/partager/'
@@ -2770,6 +2783,7 @@ export interface RootRouteChildren {
   AnnoncesInternationalIndexRoute: typeof AnnoncesInternationalIndexRoute
   ArticlesSlugIndexRoute: typeof ArticlesSlugIndexRoute
   AssociationsSlugIndexRoute: typeof AssociationsSlugIndexRoute
+  AssociationsAlertesIndexRoute: typeof AssociationsAlertesIndexRoute
   AuteursSlugIndexRoute: typeof AuteursSlugIndexRoute
   AuthConfirmIndexRoute: typeof AuthConfirmIndexRoute
   BaladesPartagerIndexRoute: typeof BaladesPartagerIndexRoute
@@ -3523,6 +3537,13 @@ declare module '@tanstack/react-router' {
       path: '/associations/$slug'
       fullPath: '/associations/$slug/'
       preLoaderRoute: typeof AssociationsSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/associations/alertes/': {
+      id: '/associations/alertes/'
+      path: '/associations/alertes'
+      fullPath: '/associations/alertes/'
+      preLoaderRoute: typeof AssociationsAlertesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auteurs/$slug/': {
@@ -4610,6 +4631,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnnoncesInternationalIndexRoute: AnnoncesInternationalIndexRoute,
   ArticlesSlugIndexRoute: ArticlesSlugIndexRoute,
   AssociationsSlugIndexRoute: AssociationsSlugIndexRoute,
+  AssociationsAlertesIndexRoute: AssociationsAlertesIndexRoute,
   AuteursSlugIndexRoute: AuteursSlugIndexRoute,
   AuthConfirmIndexRoute: AuthConfirmIndexRoute,
   BaladesPartagerIndexRoute: BaladesPartagerIndexRoute,

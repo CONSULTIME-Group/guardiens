@@ -705,34 +705,6 @@ export async function resolveGuideCenter(
 // Prompt d'introduction
 // ---------------------------------------------------------------------------
 
-/**
- * Invite de l'introduction. Le pays réel est nommé, les seuls lieux cités
- * sont ceux trouvés en base, et l'IA n'invente aucun nom.
- */
-export function introPrompt(city: string, center: GuideCenter, placeNames: string[]): string {
-  const where = center.country === "FR"
-    ? `${city}${center.region ? ` (${center.region})` : ""}, en France`
-    : `${city}${center.region ? `, ${center.region}` : ""}, ${countryLabel(center.country)}`;
-  const names = placeNames.slice(0, 8);
-  return [
-    `Écris une introduction de 3 phrases pour un guide destiné aux gardiens de maison et d'animaux qui séjournent à ${where}.`,
-    `Ton chaleureux et concret. Ne cite aucun nom de lieu, de rue, de commerce ou de rivière${names.length ? ` en dehors de cette liste de lieux réels : ${names.join(" ; ")}` : ""}.`,
-    `N'invente aucun fait. Décris l'ambiance de façon générale et ce qui rend le coin agréable pour promener un chien.`,
-    `Ponctuation : virgules, points, deux-points, parenthèses. Aucun tiret.`,
-    `Écris uniquement des phrases affirmatives : dis ce que le lieu est et offre, jamais ce qu'il n'est pas (aucun « ne », « pas », « sans », « aucun », « jamais »).`,
-    `Termine par une phrase séparée qui commence par « Idéal pour les gardiens qui ».`,
-    `Réponds UNIQUEMENT en JSON valide : {"intro": "...", "ideal_for": "Idéal pour les gardiens qui..."}`,
-  ].join("\n");
-}
-
-/** Retire les tirets longs qu'un modèle glisserait malgré la consigne. */
-export const stripDashes = (s: string) =>
-  (s ?? "")
-    .replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, "$1 à $2")
-    .replace(/\s*[\u2013\u2014]\s*/g, ", ")
-    .replace(/\s+-\s+/g, ", ")
-    .replace(/,\s*,/g, ",");
-
 // ---------------------------------------------------------------------------
 // Collecte : Overpass, rayon élargi par catégorie, adresses
 // ---------------------------------------------------------------------------
@@ -1181,60 +1153,78 @@ export interface FactPlace {
   category: string;
   name: string;
   distance_km: number | null;
+  place_kind?: string | null;
 }
 
-/** Libellé de lieu : « Saint Ludger (Québec, Canada) », « Lyon (Rhône) ». */
-export function placeLabel(city: string, country: string, region: string | null): string {
-  const parts = [region, country.toUpperCase() !== "FR" ? countryLabel(country) : null].filter(Boolean);
-  return parts.length ? `${city} (${parts.join(", ")})` : city;
+/** Nom exploitable dans une phrase : ni club, ni lieu privé, ni libellé vide de sens. */
+const UNFIT_NAME =
+  /club|école|primaire|éduc|chenil|\bpriv|chasse|lycée|collège|cimeti|camping|résidence|parking|stade|piéton|\brural|^(?:chemin|sentier) public|commerces|chemin de croix|chemin de fer|chemin dit|^(?:le |la |les )?(?:place|jonction|puits|rue|avenue|boulevard|impasse|allée) |^\d/iu;
+const isSpeakable = (name: string) =>
+  name.trim().split(/\s+/).length > 1 && !UNFIT_NAME.test(name) && !/[\u2013\u2014]| - /.test(name) && name !== name.toUpperCase() && /^\p{Lu}/u.test(name)
+  && !/^(?:voie verte|chemin de randonnée|sentier de randonnée|parc canin|espace canin)$/iu.test(name.trim());
+
+/** Une voie verte ou un sentier balisé passe avant un bois, puis avant un chemin de quartier. */
+function walkRank(p: FactPlace): number {
+  if (/voie verte|véloroute|halage/iu.test(p.name) || p.place_kind === "hiking_route") return 0;
+  if (p.category === "general_park" || /^(?:promenade|sentier|circuit|boucle|berge|quai)/iu.test(p.name)) return 1;
+  return 2;
 }
 
-const km = (d: number | null) => (d == null ? null : formatDistance(d * 1000));
+/** Un parc, un square ou une réserve suit sa propre règle : le texte n'en conseille aucun tant qu'elle est inconnue. */
+const isOpenWalk = (p: FactPlace) =>
+  p.category === "walk_trail" || (p.category === "general_park" && p.place_kind === "forest" && !/^(?:parc|square|jardin)\b/iu.test(p.name));
+
+const inFrench = (d: number) => (d < 0.4 ? "au centre" : `à ${formatDistance(d * 1000)} du centre`);
+const atCity = (city: string) =>
+  /^Le /.test(city) ? `au ${city.slice(3)}` : /^Les /.test(city) ? `aux ${city.slice(4)}` : `à ${city}`;
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
- * Introduction factuelle, écrite depuis les seules données vérifiées : sert de
- * texte de repli quand la rédaction par l'IA échoue au contrôle, et de résumé
- * citable par les moteurs.
+ * Introduction factuelle (lot GVIL6), écrite depuis les seuls lieux vérifiés :
+ * deux promenades, l'espace pour chiens, le vétérinaire le plus proche, avec
+ * leurs distances. Elle remplace le texte de l'IA, qui décrivait chaque ville
+ * avec les mêmes mots (« charmante », « douceur de vivre »). `ideal_for` sert
+ * aussi à la description Google : il porte le lieu le plus utile de la ville.
  */
-export function factualIntro(city: string, label: string, places: FactPlace[]): { intro: string; ideal_for: string } {
-  const nature = places.filter((p) => ["general_park", "walk_trail", "dog_park"].includes(p.category));
-  const vets = places.filter((p) => p.category === "vet").sort((a, b) => (a.distance_km ?? 999) - (b.distance_km ?? 999));
+export function factualIntro(city: string, places: FactPlace[]): { intro: string; ideal_for: string } {
+  const located = places.filter((p): p is FactPlace & { distance_km: number } => p.distance_km != null);
+  const byDistance = [...located].sort((a, b) => a.distance_km - b.distance_km);
+  const outdoor = byDistance.filter((p) => p.category === "walk_trail" || p.category === "general_park");
+  const near = outdoor.filter((p) => isOpenWalk(p) && p.distance_km <= 12 && isSpeakable(p.name));
+  const score = (p: { distance_km: number } & FactPlace) => p.distance_km + 2 * walkRank(p);
+  const walks = [...near].sort((x, y) => score(x) - score(y)).slice(0, 2).sort((x, y) => x.distance_km - y.distance_km);
+  const dogPark = byDistance.find((p) => p.category === "dog_park" && p.distance_km <= 10 && !UNFIT_NAME.test(p.name));
+  const vet = byDistance.find((p) => p.category === "vet");
+  const close = outdoor.filter((p) => p.distance_km <= 5).length;
+
+  const at = atCity(city);
   const parts: string[] = [];
-  parts.push(`Ce guide réunit ${places.length} lieu${places.length > 1 ? "x" : ""} vérifié${places.length > 1 ? "s" : ""} dans OpenStreetMap autour de ${label}.`);
-  if (nature.length) {
-    const names = nature.slice(0, 3).map((p) => p.name).join(", ");
-    parts.push(`Pour promener un chien : ${names}${nature.length > 3 ? ", et d'autres balades listées plus bas" : ""}.`);
+  if (walks.length > 0) {
+    const list = walks.map((w) => `${w.name} (${inFrench(w.distance_km)})`).join(" et ");
+    const many = walks.length > 1;
+    // Trois tournures, choisies par le nom de la ville : le texte d'une ville ne change pas d'un passage à l'autre.
+    const openings = [
+      `${upperFirst(at)}, ${many ? "deux sorties" : "une sortie"} pour commencer avec un chien : ${list}.`,
+      `Pour promener un chien ${at}, repérez d'abord ${list}.`,
+      `${many ? "Vos premières balades" : "Votre première balade"} ${at} : ${list}.`,
+    ];
+    parts.push(openings[[...city].reduce((n, c) => n + c.charCodeAt(0), 0) % openings.length]);
   }
-  if (vets[0]) {
-    const d = km(vets[0].distance_km);
-    parts.push(`Le vétérinaire le plus proche, ${vets[0].name}, se trouve ${d ? `à ${d} du centre` : "dans le secteur"}.`);
+  if (dogPark) parts.push(`Un espace aménagé pour les chiens se trouve ${inFrench(dogPark.distance_km)}.`);
+  if (!dogPark && close > 2) parts.push(`Ce guide situe ${close} parcs, bois et chemins à moins de 5 km du centre.`);
+  if (vet) {
+    const named = /^(?:(?:clinique |cabinet )?vétérinaire|v[ée]to)$/iu.test(vet.name.trim()) ? "" : `, ${vet.name},`;
+    parts.push(
+      vet.distance_km > 15
+        ? `Prévoyez le trajet jusqu'au vétérinaire : le plus proche${named} est ${inFrench(vet.distance_km)}.`
+        : `Le vétérinaire le plus proche${named} est ${inFrench(vet.distance_km)}.`,
+    );
   }
+  if (parts.length === 0) parts.push(`Ce guide réunit ${places.length > 1 ? `${places.length} lieux vérifiés` : "un lieu vérifié"} autour du centre.`);
+  const first = walks[0];
   return {
     intro: parts.join(" "),
-    ideal_for: `Idéal pour les gardiens qui veulent repérer avant d'arriver les balades et les adresses utiles autour de ${city}.`,
+    ideal_for: first ? `À commencer par ${first.name}, ${inFrench(first.distance_km)}.` : `Les adresses utiles ${atCity(city)}, avec leur distance au centre.`,
   };
 }
 
-// Mot-clé de lieu sans casse imposée, nom propre qui suit en majuscule.
-const PROPER_PLACE = /\b(?:[Pp]arc|[Ff]orêt|[Ff]oret|[Bb]ois|[Jj]ardin|[Ss]quare|[Rr]ue|[Aa]venue|[Bb]oulevard|[Pp]lace|[Cc]hemin|[Ss]entier|[Ll]ac|[Rr]ivière|[Rr]iviere|[Cc]linique|[Cc]abinet|[Cc]afé|[Cc]afe|[Rr]estaurant|[Aa]nimalerie|[Pp]lage|[Mm]ont|[Cc]ol|[Vv]allée|[Vv]allee|[Qq]uais?|[Bb]erges?)\s+(?:de\s+la\s+|du\s+|des\s+|de\s+l'|d'|de\s+)?(\p{Lu}[\p{L}'-]+)/gu;
-
-/** Tournures négatives, proscrites dans les textes publics. */
-const NEGATIVE = /(?:^|[\s,.;:(])(?:ne|n'|n’|pas|aucune?|sans|jamais|rien|ni)(?=[\s,.;:)!?]|$)/iu;
-
-/**
- * Contrôle de la rédaction : refuse un texte qui contient un tiret long ou qui
- * nomme un lieu (« Parc de la Ludgerette ») absent de la liste vérifiée.
- */
-export function introProblems(text: string, allowedNames: string[]): string[] {
-  const problems: string[] = [];
-  if (/[\u2013\u2014]/.test(text)) problems.push("tiret_long");
-  // « à deux pas » est une tournure affirmative.
-  if (NEGATIVE.test(text.replace(/à deux pas/giu, ""))) problems.push("tournure_negative");
-  const allowed = allowedNames.map(normName).join(" | ");
-  for (const m of text.matchAll(PROPER_PLACE)) {
-    const phrase = normName(m[0]);
-    const word = normName(m[1]);
-    if (!allowed.includes(word) && !allowed.includes(phrase)) problems.push(`lieu_non_verifie:${m[0]}`);
-  }
-  return problems;
-}

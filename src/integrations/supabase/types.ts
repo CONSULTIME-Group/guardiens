@@ -2320,6 +2320,50 @@ export type Database = {
         }
         Relationships: []
       }
+      association_calls: {
+        Row: {
+          association_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          association_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          association_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_calls_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "animal_associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_calls_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "public_animal_associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_calls_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "volunteer_availability"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       backup_qualite_20260908: {
         Row: {
           champ: string | null
@@ -16054,6 +16098,22 @@ export type Database = {
         Returns: boolean
       }
       archive_sit: { Args: { p_sit_id: string }; Returns: undefined }
+      association_call_claim: {
+        Args: { p_association: string; p_user: string }
+        Returns: string
+      }
+      association_call_recipients: {
+        Args: { p_association: string }
+        Returns: {
+          email: string
+          first_name: string
+          user_id: string
+        }[]
+      }
+      association_calls_stop_by_token: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       association_photos_consented: {
         Args: { _slug: string }
         Returns: boolean
