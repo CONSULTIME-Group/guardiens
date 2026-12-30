@@ -13251,6 +13251,28 @@ export type Database = {
           },
         ]
       }
+      visitor_gate: {
+        Row: {
+          id: boolean
+          is_open: boolean
+          pass: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          is_open?: boolean
+          pass?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          is_open?: boolean
+          pass?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       volunteer_availability: {
         Row: {
           available: boolean
@@ -15006,34 +15028,6 @@ export type Database = {
           walk_duration: Database["public"]["Enums"]["walk_duration"] | null
         }
         ComputedFields: never
-        Insert: {
-          activity_level?: Database["public"]["Enums"]["activity_level"] | null
-          age?: number | null
-          alone_duration?: Database["public"]["Enums"]["alone_duration"] | null
-          breed?: string | null
-          character?: string | null
-          id?: string | null
-          name?: string | null
-          photo_url?: string | null
-          property_id?: string | null
-          special_needs?: string | null
-          species?: Database["public"]["Enums"]["pet_species"] | null
-          walk_duration?: Database["public"]["Enums"]["walk_duration"] | null
-        }
-        Update: {
-          activity_level?: Database["public"]["Enums"]["activity_level"] | null
-          age?: number | null
-          alone_duration?: Database["public"]["Enums"]["alone_duration"] | null
-          breed?: string | null
-          character?: string | null
-          id?: string | null
-          name?: string | null
-          photo_url?: string | null
-          property_id?: string | null
-          special_needs?: string | null
-          species?: Database["public"]["Enums"]["pet_species"] | null
-          walk_duration?: Database["public"]["Enums"]["walk_duration"] | null
-        }
         Relationships: [
           {
             foreignKeyName: "pets_property_id_fkey"
@@ -19060,6 +19054,8 @@ export type Database = {
         Returns: undefined
       }
       video_call_when_label: { Args: { p_at: string }; Returns: string }
+      visitor_gate_set: { Args: { p_open: boolean }; Returns: boolean }
+      visitor_pass_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
       walk_admin_queue: { Args: Record<PropertyKey, never>; Returns: Json }
       walk_clean_text: { Args: { p_text: string }; Returns: string }
       walk_guide_for: {
