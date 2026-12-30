@@ -1,5 +1,7 @@
+import { versionInForce } from "@/config/legalVersions";
+
 /**
- * Bénévolat en association animalière, référentiel partagé.
+ * Donner de son temps à une association, référentiel partagé (lot ASSO-5b : toutes les causes, plus les animaux seuls).
  *
  * Une seule source de vérité pour les deux profils (gardien et propriétaire),
  * car une même personne peut porter les deux rôles : la déclaration vit dans
@@ -10,53 +12,82 @@
  * `src/__tests__/volunteer-availability-out-of-completion.test.ts`.
  */
 
-export const VOLUNTEER_CHECKBOX_LABEL =
-  "J'aimerais donner un coup de main à une association animalière près de chez moi";
+export const VOLUNTEER_CHECKBOX_LABEL = "J'aimerais aider une association près de chez moi";
 
 export const VOLUNTEER_WAITING_SENTENCE =
-  "Cette déclaration nous aide à savoir où se trouvent les personnes prêtes à donner un coup de main.";
+  "Vos réponses nous aident à savoir où se trouvent les personnes prêtes à donner un coup de main.";
 
-export const VOLUNTEER_STRUCTURE_TYPES: readonly string[] = [
-  "Centre de soins et faune sauvage",
-  "Refuge et fourrière",
-  "Sanctuaire et ferme",
-  "Association de familles d'accueil",
-  "Autre",
+/** Case email, à part et vide au départ. Son texte est couvert par l'article 3.14 de la politique. */
+export const VOLUNTEER_NOTIFY_LABEL =
+  "Prévenez-moi par email quand une association de mes départements cherche de l'aide";
+
+export const VOLUNTEER_NOTIFY_HELP =
+  "Un email par mois au plus, que vous arrêtez en un clic. Vos réponses restent chez Guardiens : c'est vous qui écrivez à l'association.";
+
+/** Texte accepté, gardé avec la date de l'accord. À changer avec VOLUNTEER_NOTIFY_LABEL ou _HELP. */
+export const VOLUNTEER_NOTIFY_TEXT_VERSION = "asso5b-1";
+
+/** La case email s'ouvre avec la politique 14, qui la décrit. */
+export const volunteerNotifyOpen = (): boolean => Number(versionInForce("privacy").version) >= 14;
+
+export const VOLUNTEER_ANIMALS = "Les animaux";
+
+export const VOLUNTEER_CAUSES: readonly string[] = [
+  VOLUNTEER_ANIMALS,
+  "La nature",
+  "Les personnes isolées ou en difficulté",
+  "Les chantiers et le réemploi",
 ];
 
 export const VOLUNTEER_SKILLS: readonly string[] = [
+  "Conduire un animal",
   "Accueillir un animal chez moi",
-  "Transporter un animal",
-  "Donner un coup de main sur place, nourrissage et nettoyage",
+  "Aider sur place",
   "Accueillir du public",
-  "Communication et réseaux",
-  "Comptabilité",
-  "Juridique",
-  "Informatique",
-  "Bricolage",
-  "Autre",
+  "Bricoler",
+  "Aider à distance",
 ];
 
+/** Réponses d'avant le lot ASSO-5b : la base les garde, l'écran les dit avec les mots d'aujourd'hui. */
+const FORMER_SKILLS: Record<string, string> = {
+  "Transporter un animal": "Conduire un animal",
+  "Donner un coup de main sur place, nourrissage et nettoyage": "Aider sur place",
+  "Bricolage": "Bricoler",
+  "Communication et réseaux": "Aider à distance",
+  "Comptabilité": "Aider à distance",
+  "Juridique": "Aider à distance",
+  "Informatique": "Aider à distance",
+};
+
+export const currentSkills = (skills: readonly string[] | null | undefined): string[] => {
+  const said = new Set((skills ?? []).map((s) => FORMER_SKILLS[s] ?? s));
+  return VOLUNTEER_SKILLS.filter((s) => said.has(s));
+};
+
+/** Avant le lot ASSO-5b, la case ne parlait que des associations animalières. */
+export const currentCauses = (row: { available: boolean; causes?: string[] | null }): string[] =>
+  row.causes?.length ? row.causes : row.available && row.causes === null ? [VOLUNTEER_ANIMALS] : [];
+
 export const VOLUNTEER_FREQUENCIES: readonly { value: string; label: string }[] = [
-  { value: "ponctuel", label: "Ponctuellement" },
+  { value: "ponctuel", label: "De temps en temps" },
   { value: "mensuel", label: "Une fois par mois" },
-  { value: "hebdomadaire", label: "Une fois par semaine" },
+  { value: "hebdomadaire", label: "Chaque semaine" },
 ];
 
 export interface VolunteerAvailabilityRow {
   available: boolean;
-  structure_types: string[];
+  causes: string[];
   skills: string[];
   departments: string[];
   frequency: string | null;
-  current_association: string | null;
+  notify_email: boolean;
 }
 
 export const EMPTY_VOLUNTEER_AVAILABILITY: VolunteerAvailabilityRow = {
   available: false,
-  structure_types: [],
+  causes: [],
   skills: [],
   departments: [],
   frequency: null,
-  current_association: null,
+  notify_email: false,
 };

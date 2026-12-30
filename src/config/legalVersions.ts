@@ -48,6 +48,8 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   { document: "privacy", version: "12", publishedOn: "2026-12-31", effectiveOn: "2026-12-31", requiresReaccept: false },
   // Lot CONF13 (01/01/2027) : photos du foyer et photos de gardien sur la page publique (article 3 bis), effet immédiat.
   { document: "privacy", version: "13", publishedOn: "2027-01-01", effectiveOn: "2027-01-01", requiresReaccept: false },
+  // Lot ASSO-5b (02/01/2027) : aider une association, réponses et emails sur accord (article 3.14), effet immédiat.
+  { document: "privacy", version: "14", publishedOn: "2027-01-02", effectiveOn: "2027-01-02", requiresReaccept: false },
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

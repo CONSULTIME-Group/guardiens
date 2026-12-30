@@ -1,5 +1,5 @@
 /**
- * Verrou d'invariant : le bloc « Bénévolat en association animalière » reste
+ * Verrou d'invariant : le bloc « Donner de mon temps à une association » reste
  * hors du barème de complétion du profil.
  *
  * Le barème a déjà connu un incident de barèmes divergents. Ajouter ces champs
@@ -16,7 +16,7 @@ import {
 import {
   VOLUNTEER_CHECKBOX_LABEL,
   VOLUNTEER_WAITING_SENTENCE,
-  VOLUNTEER_STRUCTURE_TYPES,
+  VOLUNTEER_CAUSES,
   VOLUNTEER_SKILLS,
   VOLUNTEER_FREQUENCIES,
 } from "@/lib/volunteerAvailability";
@@ -28,11 +28,11 @@ const baseOwner = { role: "owner" as const, first_name: "Alma", postal_code: "75
 
 const volunteerNoise = {
   available: true,
-  structure_types: ["Refuge et fourrière"],
-  skills: ["Transporter un animal"],
+  causes: ["Les animaux"],
+  skills: ["Conduire un animal"],
   departments: ["75"],
   frequency: "mensuel",
-  current_association: "Une association",
+  notify_email: true,
 };
 
 describe("bénévolat en association, hors du barème de complétion", () => {
@@ -56,7 +56,7 @@ describe("bénévolat en association, hors du barème de complétion", () => {
     ]) {
       const src = read(f);
       expect(src).not.toContain("volunteer_availability");
-      expect(src).not.toContain("structure_types");
+      expect(src).not.toContain("notify_email");
     }
   });
 
@@ -70,7 +70,7 @@ describe("bénévolat en association, hors du barème de complétion", () => {
     const src = read("src/components/profile/VolunteerAvailabilityBlock.tsx");
     expect(src).toContain("volunteer_availability_saved");
     expect(src).toContain("active_role");
-    expect(src).toContain("structure_types_count");
+    expect(src).toContain("causes_count");
     expect(src).toContain("skills_count");
   });
 });
@@ -78,24 +78,22 @@ describe("bénévolat en association, hors du barème de complétion", () => {
 describe("bénévolat en association, libellés au mot près", () => {
   it("la case à cocher et la phrase d'attente sont exactes", () => {
     expect(VOLUNTEER_CHECKBOX_LABEL).toBe(
-      "J'aimerais donner un coup de main à une association animalière près de chez moi",
+      "J'aimerais aider une association près de chez moi",
     );
     expect(VOLUNTEER_WAITING_SENTENCE).toBe(
-      "Cette déclaration nous aide à savoir où se trouvent les personnes prêtes à donner un coup de main.",
+      "Vos réponses nous aident à savoir où se trouvent les personnes prêtes à donner un coup de main.",
     );
   });
 
   it("les listes portent les options attendues", () => {
-    expect(VOLUNTEER_STRUCTURE_TYPES).toHaveLength(5);
-    expect(VOLUNTEER_STRUCTURE_TYPES[0]).toBe("Centre de soins et faune sauvage");
-    expect(VOLUNTEER_SKILLS).toHaveLength(10);
-    expect(VOLUNTEER_SKILLS[2]).toBe(
-      "Donner un coup de main sur place, nourrissage et nettoyage",
-    );
+    expect(VOLUNTEER_CAUSES).toHaveLength(4);
+    expect(VOLUNTEER_CAUSES[0]).toBe("Les animaux");
+    expect(VOLUNTEER_SKILLS).toHaveLength(6);
+    expect(VOLUNTEER_SKILLS[0]).toBe("Conduire un animal");
     expect(VOLUNTEER_FREQUENCIES.map((f) => f.label)).toEqual([
-      "Ponctuellement",
+      "De temps en temps",
       "Une fois par mois",
-      "Une fois par semaine",
+      "Chaque semaine",
     ]);
   });
 
@@ -103,7 +101,7 @@ describe("bénévolat en association, libellés au mot près", () => {
     const all = [
       VOLUNTEER_CHECKBOX_LABEL,
       VOLUNTEER_WAITING_SENTENCE,
-      ...VOLUNTEER_STRUCTURE_TYPES,
+      ...VOLUNTEER_CAUSES,
       ...VOLUNTEER_SKILLS,
       ...VOLUNTEER_FREQUENCIES.map((f) => f.label),
     ].join(" ");
