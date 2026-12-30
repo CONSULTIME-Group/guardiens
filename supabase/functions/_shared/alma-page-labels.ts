@@ -34,7 +34,7 @@ export const ALMA_PAGE_LABELS: Record<string, string> = {
   "/recompenses": "Centre de récompenses",
   "/grades": "Les grades",
   "/profile?section=savoir-faire": "Mes savoir-faire",
-  "/alma": "Mon parcours avec Alma",
+  "/alma": "La page d'Alma",
   "/petites-missions/creer": "Demander un coup de main",
   // Lot ALMA5 (14/11/2026) : la rubrique Sorties.
   "/sorties": "Sorties près de chez vous",

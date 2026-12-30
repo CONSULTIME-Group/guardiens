@@ -8,7 +8,6 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { functions: { invoke }, from: vi.fn(() => chain) } };
 });
 
-import { decideWhisperArrival, ALMA_PEEK_DURATION_MS } from "@/lib/alma/whisperArrival";
 import { getDailyWeather } from "@/lib/alma/weatherCache";
 import { fetchMyProfile, patchMyProfileCache } from "@/lib/myProfile";
 import { registerAppQueryClient } from "@/lib/appQueryClient";
@@ -18,19 +17,9 @@ import { supabase } from "@/integrations/supabase/client";
 const DOCK = readFileSync("src/components/ai/alma/AlmaDock.tsx", "utf8");
 
 describe("Alma discrète, téléphone et ordinateur (P1, puis ALM14)", () => {
-  it("un mot d'Alma s'annonce par une bulle, jamais par le panneau", () => {
-    expect(decideWhisperArrival({ pathname: "/petites-missions", formFieldFocused: false })).toBe("peek");
-    expect(DOCK).not.toContain("open_spontaneous");
-  });
-  it.each(["/dashboard", "/sits/create", "/publier", "/messages/abc-1"])("%s : aucune bulle, le point du portrait suffit", (pathname) => {
-    expect(decideWhisperArrival({ pathname, formFieldFocused: false })).toBe("badge_only");
-  });
-  it("jamais pendant qu'un champ a le focus", () => {
-    expect(decideWhisperArrival({ pathname: "/sits", formFieldFocused: true })).toBe("badge_only");
-  });
-  it("bulle : 12 s (lot ALMA4), toucher ouvre le panneau avec origin peek, mesure peek_shown", () => {
-    expect(ALMA_PEEK_DURATION_MS).toBe(12000);
-    expect(DOCK).toContain('onClick={(e) => openPanel("peek", e.currentTarget)}');
+  it("repliée par défaut (ALM16) : aucun minuteur, aucune bulle, un point sur le portrait", () => {
+    for (const gone of ["open_spontaneous", "decideWhisperArrival", "alma-whisper-peek", "peekId"]) expect(DOCK).not.toContain(gone);
+    expect(DOCK).toContain("setAlmaHasWord(hasWord)");
     expect(DOCK).toContain('"alma_whisper_peek_shown"');
   });
   it("conteneur en pointer-events-none", () => {

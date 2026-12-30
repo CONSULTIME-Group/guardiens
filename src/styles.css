@@ -1537,7 +1537,8 @@
     body.has-global-bottom-nav .public-footer {
       padding-bottom: calc(var(--bottom-nav-h, 4rem) + env(safe-area-inset-bottom) + 1rem);
     }
-    body.has-global-bottom-nav:has(.public-footer) {
+    body.has-global-bottom-nav:has(.public-footer),
+    body.has-global-bottom-nav:has(.alma-page) {
       padding-bottom: 0;
     }
   }
@@ -1877,6 +1878,11 @@
     text-decoration-thickness: 1.5px;
     text-underline-offset: 5px;
   }
+
+  /* Lot ALM16 : sur sa page, la conversation se lit en grand. */
+  .alma-page-conversation .alma-turn-alma { font-size: 17px; line-height: 1.55; }
+  .alma-page-conversation .alma-turn-user { font-size: 16px; line-height: 1.5; }
+  .alma-page-conversation .alma-field { font-size: 16px; padding: 13px 18px; }
 
   /* Composeur : pilule crème sourde, anneau de focus vert pin. */
   .alma-field {

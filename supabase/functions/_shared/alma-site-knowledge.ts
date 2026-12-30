@@ -444,9 +444,9 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
     key: "regler_alma",
     path: "/settings?section=alma",
     label: "Régler la présence d'Alma",
-    purpose: "Paramètres, rubrique Application, affichage et Alma : elle parle quand elle a quelque chose pour vous, une fois par visite au plus, ou seulement quand on vient la voir. Le choix des sujets (animaux, maison et saison, entraide, humour) est au même endroit. On lui parle depuis son portrait en haut de l'écran au téléphone, ou « Demander à Alma » dans le menu à l'ordinateur. Une réponse fausse se signale depuis la page Contact.",
+    purpose: "Paramètres, rubrique Application, affichage et Alma : quand elle a quelque chose pour vous, un point apparaît sur son portrait, et on l'ouvre en le touchant ; ou bien elle attend qu'on vienne la voir. Sur sa page (/alma), on relit nos conversations, on les reprend, on en efface une ou toutes ; elles sont gardées 12 mois. Le choix des sujets (animaux, maison et saison, entraide, humour) est au même endroit. On lui parle depuis son portrait en haut de l'écran au téléphone, ou « Demander à Alma » dans le menu à l'ordinateur. Une réponse fausse se signale depuis la page Contact.",
     audience: "all",
-    triggers: ["petit chien", "tu parles trop", "parles moins", "te masquer", "masquee", "faire revenir alma", "enleve alma", "enlever alma", "disparaitre de l'ecran", "arreter les blagues", "arrete avec tes blagues", "laisse moi tranquille", "tu apparais", "reponse etait fausse", "conseils sur les chats", "conseils sur les chiens"],
+    triggers: ["petit chien", "effacer nos conversations", "effacer mes echanges", "relire nos conversations", "ancienne conversation", "tu parles trop", "parles moins", "te masquer", "masquee", "faire revenir alma", "enleve alma", "enlever alma", "disparaitre de l'ecran", "arreter les blagues", "arrete avec tes blagues", "laisse moi tranquille", "tu apparais", "reponse etait fausse", "conseils sur les chats", "conseils sur les chiens"],
     opener: "Ma présence se règle dans vos Paramètres, rubrique Application, affichage et Alma.",
   },
   {

@@ -36,6 +36,24 @@ export function openAlmaDock(detail: AlmaDockOpenDetail = {}): void {
   );
 }
 
+// Lot ALM16 : elle a un mot à dire. Un point sur son portrait, rien ne s'ouvre.
+let hasWord = false;
+const wordListeners = new Set<() => void>();
+
+export function setAlmaHasWord(on: boolean): void {
+  if (hasWord === on) return;
+  hasWord = on;
+  wordListeners.forEach((l) => l());
+}
+
+export function useAlmaHasWord(): boolean {
+  return useSyncExternalStore(
+    (l) => { wordListeners.add(l); return () => { wordListeners.delete(l); }; },
+    () => hasWord,
+    () => false,
+  );
+}
+
 // Conversation ouverte : les fenêtres qui s'ouvrent d'elles-mêmes attendent sa fermeture.
 let panelOpen = false;
 const panelListeners = new Set<() => void>();

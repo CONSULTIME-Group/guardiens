@@ -34,7 +34,11 @@ describe("CGU12", () => {
   });
 
   it("la politique 15 l'emporte sur les textes 12 à 14, datés d'avance, et les reprend", () => {
-    for (const day of ["2026-12-30", "2026-12-31", "2027-01-01", "2027-02-01"]) expect(versionInForce("privacy", day).version, day).toBe("15");
+    for (const day of ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]) expect(versionInForce("privacy", day).version, day).toBe("15");
+    // Dès le 3 janvier 2027, la 16 (lot ALM16, échanges avec Alma) la suit et garde ses articles.
+    expect(versionInForce("privacy", "2027-01-03").version).toBe("16");
+    expect(show(Privacy, "2027-01-03", "/confidentialite")).toContain("3.15 Groupes de sortie");
+    cleanup();
     const text = show(Privacy, "2026-12-30", "/confidentialite");
     for (const part of ["Version 15, publiée le 30 décembre 2026", "3.12 Vos goûts", "3.13 Parrainage", "3.14 Aider une association", "3.15 Groupes de sortie", "Messages entre deux membres : durée du compte", "puis 30 jours après sa fermeture"]) expect(text).toContain(part);
     expect(text).not.toMatch(/perron/i);

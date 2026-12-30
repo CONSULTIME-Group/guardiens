@@ -9,7 +9,6 @@ import { resolve } from "node:path";
 import {
   isInSeason,
   isReplyFactCompatible,
-  peekLines,
   pickReplyFact,
   replyActionChip,
   replyChipForWhisper,
@@ -18,7 +17,6 @@ import {
   REPLY_CHIP_INPUT_MODE,
   REPLY_CHIP_LABELS,
 } from "@/lib/alma/peekReply";
-import { ALMA_PEEK_DURATION_MS } from "@/lib/alma/whisperArrival";
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -54,13 +52,6 @@ describe("ALMA4 · puce de réponse sous l'aperçu", () => {
     expect(replyChipForWhisper({ type: "cultural_fact", surface: "search", metadata: { fact_id: "abc", fact_type: "animal_humor" } })).toBeNull();
     expect(replyChipForWhisper({ type: "community_google_review", surface: "dashboard", metadata: { fact_id: FACT, fact_type: "animal_humor" } })).toBeNull();
     expect(replyChipForWhisper(null)).toBeNull();
-  });
-
-  it("aperçu : texte entier en découverte (quatre lignes au plus), une ligne sur la fiche d'une garde, 12 s", () => {
-    expect(peekLines("search")).toBe(4);
-    expect(peekLines("sitter_profile")).toBe(4);
-    expect(peekLines("sit_detail")).toBe(1);
-    expect(ALMA_PEEK_DURATION_MS).toBe(12000);
   });
 });
 
@@ -157,12 +148,9 @@ describe("ALMA4 · câblage", () => {
   const dock = read("src/components/ai/alma/AlmaDock.tsx");
   const chat = read("supabase/functions/alma-chat/index.ts");
 
-  it("le dock rend l'aperçu en entier, la puce de 44 px, et referme au défilement", () => {
-    expect(dock).toContain('data-testid="alma-whisper-peek-chip"');
-    expect(dock).toContain("line-clamp-4");
-    expect(dock).toContain("max-w-[min(24rem,100%)]");
+  it("la petite demande (ALM16) montre le mot entier et sa puce de 44 px", () => {
+    expect(dock).toContain('data-testid="alma-word-chip"');
     expect(dock).toContain("min-h-11");
-    expect(dock).toContain("PEEK_SCROLL_ARM_MS");
     expect(dock).toContain('"alma_whisper_reply_clicked"');
     expect(dock).toContain('openPanel("reply_chip"');
   });
