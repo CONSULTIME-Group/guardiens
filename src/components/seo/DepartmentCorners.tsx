@@ -26,13 +26,15 @@ const at = (d: string) => ((Date.UTC(2027, Number(d.slice(0, 2)) - 1, Number(d.s
 function CornerMap({ slug, corners, active, onPick }: { slug: string; corners: Corner[]; active: string; onPick: (id: string) => void }) {
   const m = DEPARTMENT_MAPS[slug];
   return (
-    <svg viewBox={`-10 -10 ${m.w + 24} ${m.h + 20}`} role="group" aria-label="Choisir un coin sur la carte" className="mx-auto block h-auto w-full max-w-[340px] md:max-w-none">
+    <svg viewBox={`-10 ${-10 - (m.top ?? 0)} ${m.w + 24} ${m.h + 20 + (m.top ?? 0)}`} role="group" aria-label="Choisir un coin sur la carte" className="mx-auto block h-auto w-full max-w-[340px] md:max-w-none">
+      {m.shore && <path d={m.shore} fill={COLOR.blue} aria-hidden="true" />}
       {corners.map((c) => (
         <path key={c.id} d={m.zones[c.id].path} role="button" tabIndex={0} aria-label={c.name} aria-pressed={active === c.id} className="corner-zone" strokeWidth={5} strokeLinejoin="round"
           onClick={() => onPick(c.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(c.id); } }} />
       ))}
       <g className="pointer-events-none" aria-hidden="true">
         {[...m.rivers, ...(m.estuary ? [m.estuary] : [])].map((r) => <path key={r.slice(0, 24)} d={r} fill="none" stroke={COLOR.blue} strokeWidth={r === m.estuary ? 10 : 5} strokeLinecap="round" strokeLinejoin="round" />)}
+        {m.lake && <path d={m.lake} fill={COLOR.blue} />}
         {corners.map((c) => {
           const z = m.zones[c.id];
           return (

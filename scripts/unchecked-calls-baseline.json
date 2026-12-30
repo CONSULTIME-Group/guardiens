@@ -15,7 +15,6 @@
   "src/components/city/CitySittersGrid.tsx": 1,
   "src/components/dashboard/MesCoupsDeMain.tsx": 3,
   "src/components/dashboard/NearbyEmergencySitters.tsx": 4,
-  "src/components/dashboard/sitter/EmailDigestCard.tsx": 1,
   "src/components/entraide/EntraideProofs.tsx": 1,
   "src/components/entraide/HelpCounts.tsx": 1,
   "src/components/entraide/MutualAidRadiusLine.tsx": 1,

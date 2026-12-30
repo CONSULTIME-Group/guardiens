@@ -50,25 +50,24 @@ export default function AdminTeamAlertsSection() {
   };
 
   return (
-    <div data-testid="admin-team-alerts" className="mb-8 rounded-xl border border-border bg-muted/30 p-4">
-      <div className="mb-3 flex items-start gap-3">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+    <div data-testid="admin-team-alerts" className="mt-8">
+      <div className="mb-2">
         <div className="min-w-0">
-          <h2 className="font-heading text-lg font-semibold">Alertes de l'équipe</h2>
-          <p className="text-sm text-muted-foreground">
+          <h2 className="font-heading text-xl font-semibold">Alertes de l'équipe</h2>
+          <p className="text-base text-foreground/85">
             Réservé à l'équipe Guardiens. Un email immédiat à {user.email ?? "votre adresse de compte"}, en plus du point du matin.
           </p>
         </div>
       </div>
-      <div className="space-y-3">
+      <div className="divide-y divide-border border-y border-border">
         {TEAM_ALERTS.map(({ key, label, hint }) => (
-          <div key={key} className="flex min-h-[44px] items-center justify-between gap-3">
+          <div key={key} className="flex min-h-[68px] items-center py-2 justify-between gap-3">
             <div className="min-w-0">
-              <Label htmlFor={`team-alert-${key}`} className="text-sm">
+              <Label htmlFor={`team-alert-${key}`} className="text-[17px]">
                 {label}
                 {savingKey === key && <span className="ml-2 text-xs text-muted-foreground">Enregistrement…</span>}
               </Label>
-              <p className="text-xs text-muted-foreground">{hint}</p>
+              <p className="text-[15px] leading-snug text-muted-foreground">{hint}</p>
             </div>
             <Switch
               id={`team-alert-${key}`}

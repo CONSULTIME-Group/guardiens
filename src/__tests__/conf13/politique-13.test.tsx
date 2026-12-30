@@ -20,13 +20,13 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("CONF13", () => {
   it("version 13 à sa date : foyer et photos de gardien", () => {
-    const text = show("2027-01-01");
+    const text = show("2027-01-01", "?version=13");
     expect(text).toContain("Version 13, publiée le 1er janvier 2027, en vigueur le 1er janvier 2027.");
     for (const part of ["Votre foyer : les photos que vous ajoutez à la galerie de votre maison", "Vos photos de gardien : elles sont réservées aux membres connectés, sauf si vous choisissez", "ainsi que les autres photos du logement sur l'annonce", "3.13 Parrainage"]) expect(text).toContain(part);
     expect(text).not.toMatch(/[\u2013\u2014]/);
   });
   it("la version 12 garde son texte, la veille et par son adresse", () => {
-    for (const [day, qs] of [["2026-12-31", ""], ["2027-01-01", "?version=12"]]) {
+    for (const [day, qs] of [["2026-12-31", "?version=12"], ["2027-01-01", "?version=12"]]) {
       const text = show(day, qs);
       expect(text).toContain("Les dates exactes et les autres photos du logement sont réservées aux membres connectés.");
       expect(text).not.toContain("Vos photos de gardien");

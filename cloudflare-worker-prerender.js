@@ -81,7 +81,7 @@
  *  4. PARAMÈTRES DE GOOGLE (gad_*, gbraid, wbraid, srsltid) : ils n'empêchent plus la copie.
  *  Lecture : x-guardiens-html (hit, stale, miss, forced, bypass) et server-timing (lieu, centre).
  *
- * ══ v14 (2026-12-30, préparée) : UNE PUBLICATION NE PÉRIME PLUS LES COPIES ══
+ * ══ v14 (2026-12-30, en ligne) : UNE PUBLICATION NE PÉRIME PLUS LES COPIES ══
  *
  *  MESURE du 30/12/2026 (web_vital, téléphone, pages venues de Google, 75e centile) : 532 ms quand
  *  le site n'est pas republié, 1 408 ms quand les publications se suivent (12 à 14 par jour).
@@ -377,7 +377,7 @@
  *  - bytespider isolé, activable par env.PRERENDER_ALLOW_BYTESPIDER.
  */
 
-// ═══ CODE DÉPLOYÉ : v13 (en ligne le 28/12/2026, version 2cfa3f4a ; avant lui : v12, version 7daf6cef). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 7daf6cef ═══
+// ═══ CODE DÉPLOYÉ : v14 (en ligne le 30/12/2026 à 16 h 04, version 3f957ae7 ; avant lui : v13, version 2cfa3f4a). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 2cfa3f4a ═══
 /**
  * guardiens-prerender, v14 (30/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*

@@ -470,7 +470,7 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      // Suppression et opt-out product
+      // Suppression et choix du membre
       const emailLower = String(profile.email).trim().toLowerCase();
       const { data: sup } = await supabase
         .from("suppressed_emails")
@@ -481,10 +481,13 @@ Deno.serve(async (req) => {
 
       const { data: emailPrefs } = await supabase
         .from("email_preferences")
-        .select("product_emails")
+        .select("alert_emails, sit_alert_frequency")
         .eq("user_id", profile.id)
         .maybeSingle();
-      if (emailPrefs?.product_emails === false) { skipped++; mark("desabonne", pref); continue; }
+      // Lot REG2 : « Gardes » commande les lieux, « Conseils » ne commande que
+      // les conseils. « Un seul email, le mercredi » et « Jamais » les arrêtent.
+      if (emailPrefs?.alert_emails === false) { skipped++; mark("desabonne", pref); continue; }
+      if (emailPrefs && (emailPrefs.sit_alert_frequency ?? "immediate") !== "immediate") { skipped++; mark("autre_rythme", pref); continue; }
 
       // Le digest gardien passe en premier : on ne réclame pas le créneau de
       // ce gardien, il recevra son digest gardien au passage horaire suivant.

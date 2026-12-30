@@ -129,7 +129,7 @@ describe("ActiveRolesSection — bascule symétrique", () => {
   it("role='both' → sélecteur d'espace par défaut bascule activeRole", () => {
     currentActiveRole = "owner";
     renderSection();
-    const sitterRadio = screen.getByRole("radio", { name: /Gardien/i });
+    const sitterRadio = screen.getByRole("radio", { name: "Je garde" });
     fireEvent.click(sitterRadio);
     expect(mockSwitchRole).toHaveBeenCalledWith("sitter", "reglages");
     expect(toastSuccess).toHaveBeenCalledWith(expect.stringMatching(/gardien.*par défaut/i));
@@ -138,7 +138,7 @@ describe("ActiveRolesSection — bascule symétrique", () => {
   it("role='both' → re-cliquer sur l'espace déjà actif ne fait rien", () => {
     currentActiveRole = "owner";
     renderSection();
-    const ownerRadio = screen.getByRole("radio", { name: /Propriétaire/i });
+    const ownerRadio = screen.getByRole("radio", { name: "Je fais garder" });
     fireEvent.click(ownerRadio);
     expect(mockSwitchRole).not.toHaveBeenCalled();
   });

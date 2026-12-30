@@ -89,12 +89,8 @@ const ProVerificationSection = ({ user }: { user: any }) => {
   return (
     <section id="pro" className="space-y-6">
       <header className="flex items-start gap-3">
-        <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
-          <ShieldCheck className="h-5 w-5" />
-        </div>
         <div className="flex-1 min-w-0">
-          <h2 className="font-heading text-xl font-bold text-foreground">Statut professionnel</h2>
-          <p className="text-sm text-muted-foreground mt-1" data-testid="pro-status-intro">
+          <p className="text-base leading-relaxed" data-testid="pro-status-intro">
             Vous exercez une activité animalière déclarée (éducateur, vétérinaire, toiletteur, comportementaliste,
             pension agréée) ? Indiquez votre spécialité : elle informe les propriétaires de votre expérience. Sur
             Guardiens, chaque garde est un échange bénévole et gratuit entre particuliers (
@@ -109,7 +105,7 @@ const ProVerificationSection = ({ user }: { user: any }) => {
         )}
       </header>
 
-      <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+      <div className="space-y-4">
         <div className="space-y-1.5 sm:max-w-md">
           <Label>Spécialité</Label>
           <Select value={specialty} onValueChange={setSpecialty}>
@@ -131,7 +127,7 @@ const ProVerificationSection = ({ user }: { user: any }) => {
       </div>
 
       {(proStatus !== "none" || specialty) && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 space-y-3">
+        <div className="border-t border-border pt-5 space-y-3">
           <h3 className="font-heading font-semibold text-foreground">Retirer ma déclaration</h3>
           <p className="text-sm text-muted-foreground">
             Votre spécialité est effacée et votre statut repasse à « aucun ». Vous pourrez déclarer à nouveau votre
@@ -139,7 +135,7 @@ const ProVerificationSection = ({ user }: { user: any }) => {
           </p>
           <ConfirmDialog
             trigger={
-              <Button variant="destructive" disabled={clearing} className="w-full sm:w-auto">
+              <Button variant="outline" size="sm" disabled={clearing} className="w-full sm:w-auto">
                 {clearing ? "Retrait en cours…" : "Retirer ma déclaration"}
               </Button>
             }

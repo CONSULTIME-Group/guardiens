@@ -71,13 +71,10 @@ describe("arrêt des seules alertes sorties", () => {
 });
 
 describe("Paramètres", () => {
-  it("le bloc Sorties vit dans la section Alertes, quand la rubrique est ouverte", () => {
-    const section = read("src/components/settings/AlertsSection.tsx");
-    expect(section).toContain("{outingsOpen && <OutingAlertsCard postalCode={myPostalCode} />}");
-    const card = read("src/components/settings/OutingAlertsCard.tsx");
-    expect(card).toContain('aria-label={OUTING_ALERT_COPY.switchLabel}');
-    expect(card).toContain('role="radiogroup"');
-    expect(card).toContain("setPref(previous)");
+  it("les sorties se règlent avec les autres emails, quand la rubrique est ouverte (REG2)", () => {
+    const section = read("src/components/settings/EmailsSection.tsx");
+    expect(section).toContain("{outingsOpen && outing && (");
+    expect(section).toContain("setOuting(previous)");
   });
   it("textes affirmatifs, ponctuation du projet", () => {
     const texts = Object.values(OUTING_ALERT_COPY).map((v) => (typeof v === "function" ? v("69005") : v));

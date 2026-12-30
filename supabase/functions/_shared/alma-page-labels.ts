@@ -24,11 +24,11 @@ export const ALMA_PAGE_LABELS: Record<string, string> = {
   "/settings": "Réglages",
   // Lot A2 : rubriques des réglages et du profil, nommées par leur titre à l'écran.
   "/settings?section=spaces": "Mes espaces",
-  "/settings?section=alerts": "Alertes annonces",
-  "/settings?section=notifications": "Notifications email",
+  "/settings?section=alerts": "Emails et alertes",
+  "/settings?section=notifications": "Emails et alertes",
   // Lot ALM3 : rubriques des Paramètres et récompenses, citées par les fiches.
-  "/settings?section=privacy": "Confidentialité",
-  "/settings?section=security": "Sécurité et identité",
+  "/settings?section=privacy": "Confidentialité et données",
+  "/settings?section=security": "Identité et sécurité",
   "/settings?section=installation": "Installer Guardiens",
   "/settings?section=alma": "Alma",
   "/recompenses": "Centre de récompenses",

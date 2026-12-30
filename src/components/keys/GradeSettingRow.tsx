@@ -4,8 +4,7 @@
  * la table des profils. Visible seulement drapeau keys_enabled ouvert (ou
  * compte admin pour la recette).
  */
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { SwitchRow } from "@/components/settings/kit";
 import { useGradeSetting, useKeysEnabled } from "@/hooks/useKeysGrades";
 
 export default function GradeSettingRow() {
@@ -13,19 +12,9 @@ export default function GradeSettingRow() {
   const { showGrade, setShowGrade, saving, loading } = useGradeSetting();
   if (!enabled) return null;
   return (
-    <div className="space-y-1" data-testid="grade-setting-row">
-      <div className="flex items-center justify-between gap-4">
-        <Label htmlFor="pref-show-grade" className="text-sm">Afficher mon grade sur mon profil</Label>
-        <Switch
-          id="pref-show-grade"
-          checked={showGrade}
-          disabled={saving || loading}
-          onCheckedChange={(v) => { void setShowGrade(v); }}
-        />
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Votre titre et votre clé apparaissent sur votre profil et vos candidatures. Vos points restent visibles de vous seul.
-      </p>
+    <div data-testid="grade-setting-row">
+      <SwitchRow id="pref-show-grade" name="Votre grade" hint="Votre titre et votre clé, sur votre fiche et vos candidatures. Vos points restent visibles de vous seul."
+        checked={showGrade} disabled={saving || loading} onChange={(v) => { void setShowGrade(v); }} />
     </div>
   );
 }

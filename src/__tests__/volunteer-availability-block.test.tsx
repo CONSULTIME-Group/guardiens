@@ -104,7 +104,7 @@ describe("la case du profil", () => {
 describe("la politique 14", () => {
   const show = (day: string, qs = "") => { at(day); return render(<MemoryRouter initialEntries={[`/confidentialite${qs}`]}><Privacy /></MemoryRouter>).container; };
   it("décrit les réponses et les emails, à sa date", () => {
-    const page = show("2027-01-02");
+    const page = show("2027-01-02", "?version=14");
     const text = page.textContent ?? "";
     for (const part of ["Version 14", "3.14 Aider une association", "une fois par mois au plus", "Aide aux associations et emails « Prévenez-moi » : consentement", "Réponses sur l'aide aux associations : jusqu'à ce que vous les effaciez"]) expect(text).toContain(part);
     expect(page.querySelector("#aider-une-association")).not.toBeNull();
@@ -118,7 +118,7 @@ describe("la politique 14", () => {
     expect(down.mock.contexts[0]).toBe(page.querySelector("#aider-une-association"));
   });
   it("la version 13 garde son texte", () => {
-    for (const [day, qs] of [["2027-01-01", ""], ["2027-01-02", "?version=13"]]) {
+    for (const [day, qs] of [["2027-01-01", "?version=13"], ["2027-01-02", "?version=13"]]) {
       expect(show(day, qs).textContent).not.toContain("3.14");
       cleanup();
     }

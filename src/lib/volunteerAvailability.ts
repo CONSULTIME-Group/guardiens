@@ -1,4 +1,4 @@
-import { versionInForce } from "@/config/legalVersions";
+import { LEGAL_VERSIONS, parisToday } from "@/config/legalVersions";
 
 /**
  * Donner de son temps à une association, référentiel partagé (lot ASSO-5b : toutes les causes, plus les animaux seuls).
@@ -27,8 +27,9 @@ export const VOLUNTEER_NOTIFY_HELP =
 /** Texte accepté, gardé avec la date de l'accord. À changer avec VOLUNTEER_NOTIFY_LABEL ou _HELP. */
 export const VOLUNTEER_NOTIFY_TEXT_VERSION = "asso5b-2";
 
-/** La case email s'ouvre avec la politique 14, qui la décrit. */
-export const volunteerNotifyOpen = (): boolean => Number(versionInForce("privacy").version) >= 14;
+/** La case email s'ouvre à la date de la politique 14, qui la décrit (la 15, parue avant, en reprend le texte). */
+export const volunteerNotifyOpen = (): boolean =>
+  LEGAL_VERSIONS.some((v) => v.document === "privacy" && v.version === "14" && v.effectiveOn <= parisToday());
 
 export const VOLUNTEER_ANIMALS = "Les animaux";
 
