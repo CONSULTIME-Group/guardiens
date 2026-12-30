@@ -17,6 +17,7 @@ vi.mock("@/integrations/supabase/client", () => {
 
 import { readOwnerSits } from "@/lib/ownerSitsRead";
 import { animalsInSentence, buildPublicSitterProfilePresentation, ownerContactLabels, ownerProfileDescription } from "@/lib/publicSitterProfilePresentation";
+import { publicRadiusKm } from "@/lib/sitterProfileFacts";
 import { profileCameFrom, profileClickTarget } from "@/lib/publicProfileClicks";
 
 describe("FP1, annonces d'un propriétaire sur sa fiche", () => {
@@ -58,6 +59,13 @@ describe("FP1, textes", () => {
   it("prénom long : bouton sans prénom", () => {
     expect(ownerContactLabels("Magali").member).toBe("Proposer mes services à Magali");
     expect(ownerContactLabels("Christophe et Laurence").visitor).toBe("S'inscrire pour lui écrire");
+  });
+});
+
+describe("FP1b, distance", () => {
+  it("une valeur écrite d'office par la base n'est jamais prêtée au gardien", () => {
+    expect([null, undefined, 0, 30, 100].map(publicRadiusKm)).toEqual([null, null, null, null, null]);
+    expect([10, 50, 200].map(publicRadiusKm)).toEqual([10, 50, 200]);
   });
 });
 
