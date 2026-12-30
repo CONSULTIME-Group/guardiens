@@ -510,13 +510,11 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
       { label: "Peut-on promener son chien sans laisse ?, Service-Public.fr", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F35062" },
     ],
     keyPoints: [
-      "Plage de la Pinède (domaine de Ripaille) : animaux non acceptés.",
-      "Arboretum de Ripaille : interdit aux chiens, même tenus en laisse.",
-      "Réserve naturelle du delta de la Dranse, à Publier : chiens interdits, même tenus en laisse.",
-      "En forêt, du 15 avril au 30 juin : chien en laisse hors des allées forestières (règle nationale).",
       "Parcs et jardins de la ville : chien accepté en laisse, selon le guide 2024 de l'office de tourisme.",
-      "Bois de Ville, au-dessus de Thonon : une forêt conseillée par l'office de tourisme pour marcher avec un chien.",
-      "Se baigner avec son chien autour de Thonon : à Sciez toute l'année, dans l'espace réservé ; à Messery, site de la pointe, de 19 h à 8 h, du 1er mai au 30 septembre ; à Chens-sur-Léman, plage de Beauregard, de 20 h à 9 h.",
+      "Se baigner avec son chien : à Sciez toute l'année, dans l'espace réservé ; à Messery, site de la pointe, de 19 h à 8 h, du 1er mai au 30 septembre ; à Chens-sur-Léman, plage de Beauregard, de 20 h à 9 h.",
+      "Fermés aux chiens : la plage de la Pinède, l'arboretum de Ripaille et la réserve du delta de la Dranse, à Publier, même en laisse.",
+      "Marcher en forêt : les Bois de Ville, au-dessus de Thonon, conseillés par l'office de tourisme.",
+      "En forêt, du 15 avril au 30 juin : chien en laisse hors des allées forestières (règle nationale).",
     ],
     places: {
       "c70c9b2b-ea2a-4ebf-ad1c-f332336a08f7": {
@@ -606,7 +604,7 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     ],
     places: {
       "6a81429f-f55c-49eb-a8bd-d2403e26c745": {
-        description: "Espace canin référencé dans OpenStreetMap, à 6,9 km du centre. Règles et horaires sur l'affichage à l'entrée.",
+        description: "Espace canin référencé dans OpenStreetMap. Règles et horaires sur l'affichage à l'entrée.",
         tips: "L'affichage à l'entrée fait foi.",
         dogs_welcome: true,
         leash_required: null,
