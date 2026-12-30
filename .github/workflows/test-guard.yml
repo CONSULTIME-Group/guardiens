@@ -147,6 +147,8 @@ jobs:
         run: npm run test:sql:per1
       - name: "Lot CON1 : textes et saisons des conseils d'Alma"
         run: npm run test:sql:con1
+      - name: La page d'une personne, photos au choix et présence, lot FP2 (Postgres local)
+        run: npm run test:sql:fp2
 
       - name: Diagnostic des brouillons, préférences réservées aux admins
         run: node scripts/test-draft-reminder-admin-privacy.mjs
