@@ -6,7 +6,7 @@ import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
-import { Camera, CheckCircle, User, Circle } from "lucide-react";
+import { CheckCircle, User, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +32,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import PostalCodeCityFields from "@/components/profile/PostalCodeCityFields";
 import ChipSelect from "@/components/profile/ChipSelect";
-import { compressAvatarFile } from "@/lib/compressImage";
+import PhotoPrint from "@/components/photo/PhotoPrint";
+import { useMemberPhoto } from "@/components/photo/useMemberPhoto";
 import { trackEvent } from "@/lib/analytics";
 import { COUNTRIES } from "@/lib/countries";
 import { hasMoneyMention } from "@/lib/missionContentGuards";
@@ -90,8 +91,8 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
   // ── Slide 1: photo + bio ──
   const [avatarUrl, setAvatarUrl] = useState("");
   const [bio, setBio] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  // Lot PHOTO8 : la photo se cadre avant l'envoi. Le compte est relu à la fermeture de la fenêtre, comme avant.
+  const photo = useMemberPhoto("onboarding", { keepAccount: true, onSaved: setAvatarUrl });
 
   // ── Slide 2: compétences + lifestyle ──
   const [lifestyle, setLifestyle] = useState<string[]>([]);
@@ -195,14 +196,16 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
 
   // Keyboard navigation
   useEffect(() => {
-    if (!open) return;
+    // Lot PHOTO8 : pendant le cadrage ou la saisie, les flèches déplacent la photo ou le curseur, pas l'étape.
+    if (!open || photo.cropping) return;
     const handler = (e: KeyboardEvent) => {
+      if ((e.target as Element | null)?.closest?.("input, textarea, select, [role=combobox], [role=listbox]")) return;
       if (e.key === "ArrowRight") handleNextRef.current();
       if (e.key === "ArrowLeft") setSlide((s) => Math.max(s - 1, 0));
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [open]);
+  }, [open, photo.cropping]);
 
   // ── Save functions ──
 
@@ -298,65 +301,6 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
   };
 
 
-
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.currentTarget.files?.[0];
-    if (!file || !user) return;
-    e.currentTarget.value = "";
-
-    // HEIC/HEIF iPhone : conversion auto en JPG via compressImageFile, pas de blocage.
-    if (file.type && !file.type.startsWith("image/") && !/heic|heif/i.test(file.name)) {
-      toast.error("Format non supporté. Utilisez une image JPG, PNG, WebP ou HEIC.");
-      return;
-    }
-    if (file.size > 15 * 1024 * 1024) {
-      toast.error("Image trop lourde (max 15 Mo). Réduisez la taille puis réessayez.");
-      return;
-    }
-
-    setUploading(true);
-    try {
-      // Pas de repli sur le fichier original : un échec de compression doit
-      // échouer franchement plutôt que stocker une photo brute de plusieurs Mo.
-      let toUpload: File;
-      try {
-        toUpload = await compressAvatarFile(file);
-      } catch (compressErr) {
-        console.warn("[avatar] compression failed", compressErr);
-        toast.error("Impossible de traiter cette image. Essayez une autre photo.");
-        return;
-      }
-      let ext = (toUpload.name.split(".").pop() || "jpg").toLowerCase();
-      // Le stockage refuse le HEIC/HEIF brut : si la conversion n'a pas abouti,
-      // on arrête proprement plutôt que d'envoyer un fichier voué au rejet.
-      if (/heic|heif/.test(ext) || /heic|heif/i.test(toUpload.type)) {
-        toast.error("Cette photo est au format HEIC et n'a pas pu être convertie. Enregistrez-la en JPG depuis votre téléphone, puis réessayez.");
-        return;
-      }
-      if (!/^(jpe?g|png|webp)$/.test(ext)) ext = "jpg";
-      const path = `${user.id}/avatar.${ext}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("avatars")
-        .upload(path, toUpload, { upsert: true, contentType: toUpload.type || undefined });
-      if (uploadError) throw uploadError;
-      const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
-      const url = `${urlData.publicUrl}?t=${Date.now()}`;
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: url })
-        .eq("id", user.id);
-      if (updateError) throw updateError;
-      setAvatarUrl(url);
-      toast.success("Photo de profil mise à jour.");
-    } catch (err: any) {
-      console.error("[avatar] upload failed", err);
-      const msg = err?.message || "Erreur inconnue";
-      toast.error(`Envoi de la photo impossible : ${msg}`);
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const handleNext = async () => {
     if (slide === 0 && !minimalSaved) {
@@ -483,7 +427,7 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
         onEscapeKeyDown={(e) => { if (!canDismiss) e.preventDefault(); }}
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
-        className={`max-w-2xl w-[calc(100%-1.5rem)] sm:w-full max-h-[90vh] overflow-y-auto p-6 md:p-10 rounded-2xl ${canDismiss ? "" : "[&>button.absolute]:hidden"}`}
+        className={`max-w-2xl w-[calc(100%-1.5rem)] sm:w-full max-h-[90vh] grid-cols-[minmax(0,1fr)] overflow-y-auto p-6 md:p-10 rounded-2xl ${canDismiss ? "" : "[&>button.absolute]:hidden"}`}
       >
         <DialogTitle className="sr-only">Bienvenue sur Guardiens</DialogTitle>
         <DialogDescription className="sr-only">
@@ -679,21 +623,12 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
               <div className="flex flex-col sm:flex-row gap-6">
                 {/* Photo upload */}
                 <div className="flex flex-col items-center gap-2 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => fileRef.current?.click()}
-                    className="w-24 h-24 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden hover:border-primary transition-colors"
-                  >
-                    {avatarUrl ? (
-                      <img src={avatarImageUrl(avatarUrl, 96)} alt="Avatar" className="w-full h-full object-cover" />
-                    ) : (
-                      <Camera className="w-7 h-7 text-muted-foreground" />
-                    )}
+                  <button type="button" onClick={photo.pick} disabled={photo.preparing} aria-label={avatarUrl ? "Changer la photo" : "Ajouter une photo"} className="m-1 rounded-sm">
+                    <PhotoPrint url={avatarUrl} width={96} />
                   </button>
-                  <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-                  <span className="text-xs text-muted-foreground">
-                    {uploading ? "Envoi…" : avatarUrl ? "Changer la photo" : "Ajouter une photo"}
-                  </span>
+                  <button type="button" onClick={photo.pick} disabled={photo.preparing} className="min-h-[44px] text-[15px] font-semibold text-primary underline underline-offset-4 disabled:opacity-50">
+                    {avatarUrl ? "Changer la photo" : "Ajouter une photo"}
+                  </button>
                 </div>
 
                 {/* Bio */}
@@ -922,7 +857,7 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
         </div>
 
         {/* ── Footer navigation ── */}
-        <div className="flex items-center justify-between mt-6">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
             {canDismiss && slide < 5 ? (
               <>
@@ -950,7 +885,7 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
             ) : null}
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {slide > 0 && slide < 5 && (
               <Button variant="outline" size="sm" onClick={() => setSlide((s) => s - 1)}>
                 Précédent
@@ -979,6 +914,7 @@ const OnboardingModal = ({ open, onClose, onMinimalComplete }: OnboardingModalPr
             )}
           </div>
         </div>
+        {photo.node}
       </DialogContent>
     </Dialog>
 

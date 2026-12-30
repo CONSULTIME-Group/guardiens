@@ -5,7 +5,7 @@ import { photoFailureMessage, uploadFailureMetadata, type UploadFailureStage } f
 import { logger } from "@/lib/logger";
 import { trackEvent } from "@/lib/analytics";
 
-export type MemberPhotoSurface = "sitter_profile" | "owner_profile" | "top_bar" | "side_menu" | "application" | "apply_gate";
+export type MemberPhotoSurface = "sitter_profile" | "owner_profile" | "top_bar" | "side_menu" | "application" | "apply_gate" | "arrival" | "onboarding";
 
 export type MemberPhotoResult = { ok: true; url: string } | { ok: false; title: string; message: string };
 

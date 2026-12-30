@@ -85,7 +85,7 @@ export default function PhotoCropDialog({ source, onKeep, onOther, onClose }: Pr
   return (
     <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
       <DialogContent
-        className="bottom-0 top-auto max-h-[100dvh] max-w-none translate-y-0 grid-cols-[minmax(0,1fr)] gap-3 overflow-y-auto rounded-t-[22px] px-5 pb-[calc(env(safe-area-inset-bottom)+18px)] pt-4 sm:bottom-auto sm:top-[50%] sm:max-w-[780px] sm:translate-y-[-50%] sm:gap-5 sm:rounded-[22px] sm:p-8"
+        className="bottom-[var(--cookie-banner-h,0px)] top-auto max-h-[calc(100dvh-var(--cookie-banner-h,0px))] max-w-none translate-y-0 grid-cols-[minmax(0,1fr)] gap-3 overflow-y-auto rounded-t-[22px] px-5 pb-[calc(env(safe-area-inset-bottom)+18px)] pt-4 sm:bottom-auto sm:top-[50%] sm:max-w-[780px] sm:translate-y-[-50%] sm:gap-5 sm:rounded-[22px] sm:p-8"
         data-testid="photo-crop"
       >
         <DialogTitle className="pr-10 font-heading text-[22px] font-semibold leading-tight sm:text-[28px]">Votre visage dans le cercle</DialogTitle>
