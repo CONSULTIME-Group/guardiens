@@ -136,11 +136,11 @@ Deno.serve(async (req) => {
         // 2b) Prefs
         const { data: prefs } = await supabase
           .from('email_preferences')
-          .select('new_mission_digest, product_emails')
+          .select('new_mission_digest, digest_emails')
           .eq('user_id', helperId)
           .maybeSingle()
 
-        if (prefs && (prefs.new_mission_digest === false || prefs.product_emails === false)) {
+        if (prefs && (prefs.new_mission_digest === false || prefs.digest_emails === false)) {
           await markSkipped(supabase, rows.map(r => r.id), 'digest_opt_out', body.dry_run)
           helpersSkipped++
           continue

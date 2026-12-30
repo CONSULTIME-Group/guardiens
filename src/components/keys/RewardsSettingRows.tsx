@@ -4,8 +4,7 @@
  * du grade. Enregistrés dans keys_member_settings. Drapeau keys_enabled ouvert
  * (ou compte admin) seulement.
  */
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { SwitchRow } from "@/components/settings/kit";
 import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { useRewardsSettings } from "@/hooks/useKeysRewards";
 
@@ -15,29 +14,13 @@ export default function RewardsSettingRows() {
   if (!enabled) return null;
   return (
     <>
-      <div className="space-y-1" data-testid="menagerie-setting-row">
-        <div className="flex items-center justify-between gap-4">
-          <Label htmlFor="pref-show-menagerie-settings" className="text-sm">Afficher ma ménagerie sur mon profil</Label>
-          <Switch
-            id="pref-show-menagerie-settings"
-            checked={s.showMenagerie}
-            disabled={s.saving || s.loading}
-            onCheckedChange={(v) => { void s.setSetting("show_menagerie", v); }}
-          />
-        </div>
-        <p className="text-xs text-muted-foreground">Le nombre d'animaux gardés et de races apparaît sous votre titre.</p>
+      <div data-testid="menagerie-setting-row">
+        <SwitchRow id="pref-show-menagerie-settings" name="Votre ménagerie" hint="Le nombre d'animaux gardés et de races, sous votre titre"
+          checked={s.showMenagerie} disabled={s.saving || s.loading} onChange={(v) => { void s.setSetting("show_menagerie", v); }} />
       </div>
-      <div className="space-y-1" data-testid="stamps-setting-row">
-        <div className="flex items-center justify-between gap-4">
-          <Label htmlFor="pref-show-stamps-settings" className="text-sm">Afficher mes timbres sur mon profil</Label>
-          <Switch
-            id="pref-show-stamps-settings"
-            checked={s.showStamps}
-            disabled={s.saving || s.loading}
-            onCheckedChange={(v) => { void s.setSetting("show_stamps", v); }}
-          />
-        </div>
-        <p className="text-xs text-muted-foreground">Les communes de vos gardes, coups de main et sorties, avec leur région.</p>
+      <div data-testid="stamps-setting-row">
+        <SwitchRow id="pref-show-stamps-settings" name="Vos timbres" hint="Les communes de vos gardes, coups de main et sorties"
+          checked={s.showStamps} disabled={s.saving || s.loading} onChange={(v) => { void s.setSetting("show_stamps", v); }} />
       </div>
     </>
   );

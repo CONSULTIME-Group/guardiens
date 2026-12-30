@@ -7,7 +7,7 @@ import { describe, it, expect } from "vitest";
 const read = (p: string) => readFileSync(p, "utf8");
 const handler = read("supabase/functions/handle-email-unsubscribe/index.ts");
 const sender = read("supabase/functions/send-transactional-email/index.ts");
-const prefsPage = read("src/pages/EmailPreferences.tsx");
+const prefsPage = read("src/components/settings/emailSettings.ts");
 const sql = read("drizzle/migrations/0161_alr6_reglage_desinscription.sql");
 const fr = JSON.parse(read("src/i18n/locales/fr/common.json"));
 
@@ -32,9 +32,9 @@ describe("ALR6 · désabonnement par famille", () => {
     expect(handler).toMatch(/valid: true,\s*already_unsubscribed: false/);
   });
 
-  it("la page Préférences email lève la désinscription quand une famille reste allumée", () => {
+  it("la page Emails et alertes lève la désinscription quand une famille reste allumée", () => {
     expect(prefsPage).toMatch(/supabase\.rpc\("lift_my_unsubscribe" as any\)/);
-    expect(prefsPage).toMatch(/keepsAFamily/);
+    expect(prefsPage).toContain('if (next.tips || next.sits !== "none" || next.aid !== "none")');
     expect(sql).toContain("alr6_reglage_desinscription");
     expect(sql).toContain("s.reason = 'unsubscribe'");
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.lift_my_unsubscribe() FROM anon;");

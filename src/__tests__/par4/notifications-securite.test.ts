@@ -7,20 +7,11 @@ import { resolve } from "node:path";
 const settings = readFileSync(resolve(process.cwd(), "src/pages/Settings.tsx"), "utf8");
 
 describe("PAR4", () => {
-  it("les emails sont rangés en deux sujets, un interrupteur par réglage réel (REG1)", () => {
-    const groups = settings.slice(settings.indexOf("const EMAIL_GROUPS"), settings.indexOf("const NotificationsSection"));
-    for (const key of ["email_messages", "email_new_application", "email_reminders", "product_emails"]) {
-      expect(groups.split(`"${key}"`).length).toBe(2);
-    }
-    expect(groups).toContain("Vos échanges");
-    expect(groups).toContain("Près de chez vous");
-    expect(settings).toContain('to="/settings?section=alerts"');
-  });
-
-  it("ordre de lecture : cet appareil, les emails, puis les alertes de l'équipe", () => {
-    const section = settings.slice(settings.indexOf("const NotificationsSection"));
-    expect(section.indexOf("<PushNotificationsSection />")).toBeLessThan(section.indexOf('title="Par email"'));
-    expect(section.indexOf('title="Par email"')).toBeLessThan(section.indexOf("<AdminTeamAlertsSection />"));
+  it("une seule page d'emails : vos échanges, près de chez vous, Guardiens, cet appareil, l'équipe (REG2)", () => {
+    const page = readFileSync(resolve(process.cwd(), "src/components/settings/EmailsSection.tsx"), "utf8");
+    const order = ['title="Vos échanges"', 'title="Près de chez vous"', 'title="De la part de Guardiens"', "<PushNotificationsSection />", "<AdminTeamAlertsSection />"].map((t) => page.indexOf(t));
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
   it("sécurité : un sommaire de quatre sujets, chacun à son adresse", () => {

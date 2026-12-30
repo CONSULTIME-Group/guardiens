@@ -107,9 +107,9 @@ describe("E-11 · ponctuation des emails d'authentification et du partage", () =
 });
 
 describe("P2 · textes visibles", () => {
-  it("réglages : onglet et section « Gratuité »", () => {
+  it("réglages : la gratuité, dite une fois (REG2)", () => {
     const src = read("src/pages/Settings.tsx");
-    expect(src).toContain('{ id: "billing", label: "Gratuité"');
+    expect(src.split("Guardiens est gratuit").length - 1).toBe(1);
     expect(src).not.toContain("Abonnement & facturation");
   });
 
