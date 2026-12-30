@@ -40,7 +40,9 @@ const ShellMain = ({ children }: { children?: ReactNode }) => {
   const { bottomNavHidden, topBarHidden } = useChromeVisibility();
   // Lot MSG1 : la messagerie occupe tout l'écran à l'ordinateur ; la marge
   // basse de 96 px faisait défiler la page entière sous la conversation.
-  const fullHeight = isMessagesFullHeight(useLocation().pathname);
+  // Lot ALM16 : la page d'Alma aussi.
+  const { pathname } = useLocation();
+  const fullHeight = isMessagesFullHeight(pathname) || pathname === "/alma";
   return (
     <main
       id="main-content"

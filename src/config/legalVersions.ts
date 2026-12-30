@@ -54,6 +54,8 @@ export const LEGAL_VERSIONS: readonly LegalVersion[] = [
   v("privacy", "13", "2027-01-01"),
   // Lot ASSO-5b (02/01/2027) : aider une association, réponses et emails sur accord (article 3.14), effet immédiat.
   v("privacy", "14", "2027-01-02"),
+  // Lot ALM16 (03/01/2027) : échanges avec Alma gardés 12 mois et effaçables par le membre (articles 3.10 et 5), effet immédiat.
+  v("privacy", "15", "2027-01-03"),
 ];
 
 /** Jour courant à Paris, AAAA-MM-JJ. */

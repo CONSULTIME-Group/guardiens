@@ -2,8 +2,7 @@
 import { Suspense, useState } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { cn } from "@/lib/utils";
-import { useAlma } from "@/contexts/AlmaContext";
-import { openAlmaDock, type AlmaEntryOrigin } from "@/lib/alma/dock-events";
+import { openAlmaDock, useAlmaHasWord, type AlmaEntryOrigin } from "@/lib/alma/dock-events";
 import face from "@/assets/aquarelles/alma-tete-156.webp";
 
 const AlmaDock = lazy(() => import("./AlmaDock").then((m) => ({ default: m.AlmaDock })), "AlmaDock");
@@ -17,14 +16,14 @@ interface Props {
 }
 
 export default function AlmaEntry({ variant = "portrait", origin, standalone = false, className }: Props) {
-  const { currentWhisper } = useAlma();
+  const hasWord = useAlmaHasWord();
   const [mounted, setMounted] = useState(false);
   const open = (trigger: HTMLElement) => {
     if (standalone) setMounted(true);
     openAlmaDock({ origin, trigger });
   };
-  const dot = currentWhisper ? <span aria-hidden="true" data-testid="alma-entry-dot" className="absolute right-0 top-0 h-3 w-3 rounded-full bg-warning ring-2 ring-card" /> : null;
-  const label = currentWhisper ? "Demander à Alma, elle a un mot pour vous" : "Demander à Alma";
+  const dot = hasWord ? <span aria-hidden="true" data-testid="alma-entry-dot" className="absolute right-0 top-0 h-3 w-3 rounded-full bg-warning ring-2 ring-card" /> : null;
+  const label = hasWord ? "Demander à Alma, elle a un mot pour vous" : "Demander à Alma";
   return (
     <>
       {variant === "menu" ? (

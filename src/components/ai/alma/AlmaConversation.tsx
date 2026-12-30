@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, Lightbulb, Mail, Mic, MoreHorizontal, Route, SlidersHorizontal, Send, Square } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ArrowRight, Lightbulb, Mail, MessagesSquare, Mic, MoreHorizontal, Route, SlidersHorizontal, Send, Square } from "lucide-react";
 import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -297,6 +297,11 @@ interface AlmaConversationProps {
   /** Exemple montré dans le champ, donné par la page d'où l'on vient. */
   placeholder?: string;
   onAskTip?: () => void;
+  /** Lot ALM16 : « page », la conversation occupe la page d'Alma, sans fenêtre. */
+  layout?: "sheet" | "page";
+  /** Page : ce qui précède et ce qui suit les demandes, tant que rien n'est écrit. */
+  welcome?: ReactNode;
+  after?: ReactNode;
 }
 
 export function AlmaConversation({
@@ -327,7 +332,11 @@ export function AlmaConversation({
   ideas,
   placeholder: givenPlaceholder,
   onAskTip,
+  layout = "sheet",
+  welcome,
+  after,
 }: AlmaConversationProps) {
+  const page = layout === "page";
   const state = useSyncExternalStore(subscribeAlmaConversation, getAlmaConversationState);
   const shownStarters = open && !(journal?.invitation && !state.open) && starters && starters.length > 0
     ? starters.slice(0, 2)
@@ -387,10 +396,10 @@ export function AlmaConversation({
   const messages = useMemo(
     () => state.open
       ? state.messages
-      : hasJournal && !ideas
+      : page || (hasJournal && !ideas)
         ? []
         : [{ id: "alma-opening", role: "alma" as const, content: initialMessage }],
-    [hasJournal, ideas, initialMessage, state.messages, state.open],
+    [hasJournal, ideas, initialMessage, page, state.messages, state.open],
   );
 
   const placeholder = givenPlaceholder ?? (subject === "raconter la maison"
@@ -468,78 +477,11 @@ export function AlmaConversation({
             </article>
           ));
 
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="alma"
-        data-alma-conversation-dialog="true"
-        data-testid="alma-dock-panel"
-        className="alma-conversation-sheet flex gap-0 overflow-hidden p-0"
-        style={{ height: viewportHeight }}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          inputRef.current?.focus({ preventScroll: true });
-        }}
-      >
-        <SheetTitle className="sr-only">Conversation avec Alma</SheetTitle>
-        <SheetDescription className="sr-only">Posez une question à Alma.</SheetDescription>
-
-        <header className={cn("alma-conversation-header shrink-0", compactHeader && "is-compact")}>
-          <div className="alma-sheet-handle md:hidden" aria-hidden="true" />
-          <div className="flex items-center gap-3 pr-20">
-            <AlmaAvatarAnimated
-              size={compactHeader ? 32 : desktopLayout ? 64 : 46}
-              mood={state.sending ? "thinking" : "idle"}
-              stage={stage}
-              showHalo
-              aria-hidden
-            />
-            <div className="min-w-0 flex-1">
-              <p className="font-heading text-[19px] leading-tight text-foreground">Alma</p>
-              {/* Lot L4, transparence (règlement européen sur l'IA, article 50). */}
-              <p className="text-[11px] text-muted-foreground">Compagne IA de Guardiens</p>
-              {bondLine ? (
-                // Lot A7 : le lien, calculé par le module partagé ; mène au carnet.
-                <button
-                  type="button"
-                  data-testid="alma-bond-line"
-                  onClick={() => followLink("/alma#carnet", { kind: "carnet" })}
-                  aria-label={`${bondLine}. Ouvrir notre carnet`}
-                  className="mt-1 text-left text-[11.5px] font-semibold text-terra underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {bondLine}
-                </button>
-              ) : (
-                <p className="mt-1 text-[10.5px] font-bold uppercase text-terra [letter-spacing:.16em]">
-                  {stageLabel ?? "Votre assistante"}
-                </p>
-              )}
-              {moodLine && (
-                <p className="alma-header-mood mt-1 font-heading text-[13px] italic text-muted-foreground">
-                  {moodLine}
-                </p>
-              )}
-            </div>
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <button type="button" aria-label="Réglages d'Alma" className="absolute right-12 top-1.5 flex h-11 w-11 items-center justify-center rounded-full text-foreground/75 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <MoreHorizontal className="h-5 w-5" aria-hidden />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="z-[80] w-72">
-                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => setSettingsOpen(true)}><SlidersHorizontal className="mr-2 h-4 w-4" aria-hidden />Quand Alma vous parle</DropdownMenuItem>
-                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => { setSettingsOpen(false); onAskTip?.(); }}><Lightbulb className="mr-2 h-4 w-4" aria-hidden />Un conseil</DropdownMenuItem>
-                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => followLink("/alma#carnet", { kind: "carnet" })}><Route className="mr-2 h-4 w-4" aria-hidden />Notre carnet</DropdownMenuItem>
-                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => { setSettingsOpen(false); openAlmaConversation(initialMessage); openAlmaHumanContact(); }}><Mail className="mr-2 h-4 w-4" aria-hidden />Écrire à Jérémie et Elisa</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <div className="alma-gold-rule mt-3 h-px w-[85%]" aria-hidden="true" />
-        </header>
-
+  const thread = (
+    <>
         <div
           ref={threadRef}
-          className="alma-conversation-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 md:px-6"
+          className={cn("alma-conversation-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain", page ? "px-4 py-5 md:px-8 md:py-8" : "px-5 py-4 md:px-6")}
           role="log"
           aria-live="polite"
           onScroll={(event) => {
@@ -548,6 +490,8 @@ export function AlmaConversation({
             }
           }}
         >
+          <div className={page ? "mx-auto max-w-[40rem]" : undefined}>
+          {!state.open && welcome}
           {settingsOpen && (
             <div className="pb-5">
               <AlmaSpeakChoice source="conversation" />
@@ -750,9 +694,12 @@ export function AlmaConversation({
           )}
           {state.error && <p className="py-3 text-xs text-destructive">{state.error}</p>}
           {state.contactOpen && <AlmaHumanContactForm surface={surface} />}
+          {!state.open && after}
+          </div>
         </div>
 
-        <footer className="alma-conversation-composer shrink-0 border-t border-[hsl(var(--line-soft))] bg-[hsl(var(--hero-paper))] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 md:px-5 md:pb-5">
+        <footer className={cn("alma-conversation-composer shrink-0 border-t border-[hsl(var(--line-soft))] px-4 pt-3 md:pb-5", page ? "bg-background pb-2 md:px-8" : "bg-[hsl(var(--hero-paper))] pb-[calc(env(safe-area-inset-bottom)+1rem)] md:px-5")}>
+          <div className={page ? "mx-auto max-w-[40rem]" : undefined}>
           {showIntro && !ideas && <p data-testid="alma-composer-intro" className="alma-voice mb-2 text-xs">{ALMA_COMPOSER_INTRO}</p>}
           <div className="flex items-end gap-2">
             <textarea
@@ -837,7 +784,84 @@ export function AlmaConversation({
             </div>
           )}
           <VoiceStatusLine status={voice.status} error={voice.error} />
+          </div>
         </footer>
+    </>
+  );
+
+  if (page) return <div data-testid="alma-page-conversation" className="alma-page-conversation flex min-h-0 flex-1 flex-col">{thread}</div>;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="alma"
+        data-alma-conversation-dialog="true"
+        data-testid="alma-dock-panel"
+        className="alma-conversation-sheet flex gap-0 overflow-hidden p-0"
+        style={{ height: viewportHeight }}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          inputRef.current?.focus({ preventScroll: true });
+        }}
+      >
+        <SheetTitle className="sr-only">Conversation avec Alma</SheetTitle>
+        <SheetDescription className="sr-only">Posez une question à Alma.</SheetDescription>
+
+        <header className={cn("alma-conversation-header shrink-0", compactHeader && "is-compact")}>
+          <div className="alma-sheet-handle md:hidden" aria-hidden="true" />
+          <div className="flex items-center gap-3 pr-20">
+            <AlmaAvatarAnimated
+              size={compactHeader ? 32 : desktopLayout ? 64 : 46}
+              mood={state.sending ? "thinking" : "idle"}
+              stage={stage}
+              showHalo
+              aria-hidden
+            />
+            <div className="min-w-0 flex-1">
+              <p className="font-heading text-[19px] leading-tight text-foreground">Alma</p>
+              {/* Lot L4, transparence (règlement européen sur l'IA, article 50). */}
+              <p className="text-[11px] text-muted-foreground">Compagne IA de Guardiens</p>
+              {bondLine ? (
+                // Lot A7 : le lien, calculé par le module partagé ; mène au carnet.
+                <button
+                  type="button"
+                  data-testid="alma-bond-line"
+                  onClick={() => followLink("/alma#carnet", { kind: "carnet" })}
+                  aria-label={`${bondLine}. Ouvrir notre carnet`}
+                  className="mt-1 text-left text-[11.5px] font-semibold text-terra underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {bondLine}
+                </button>
+              ) : (
+                <p className="mt-1 text-[10.5px] font-bold uppercase text-terra [letter-spacing:.16em]">
+                  {stageLabel ?? "Votre assistante"}
+                </p>
+              )}
+              {moodLine && (
+                <p className="alma-header-mood mt-1 font-heading text-[13px] italic text-muted-foreground">
+                  {moodLine}
+                </p>
+              )}
+            </div>
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <button type="button" aria-label="Réglages d'Alma" className="absolute right-12 top-1.5 flex h-11 w-11 items-center justify-center rounded-full text-foreground/75 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <MoreHorizontal className="h-5 w-5" aria-hidden />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="z-[80] w-72">
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => setSettingsOpen(true)}><SlidersHorizontal className="mr-2 h-4 w-4" aria-hidden />Quand Alma vous parle</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => { setSettingsOpen(false); onAskTip?.(); }}><Lightbulb className="mr-2 h-4 w-4" aria-hidden />Un conseil</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => followLink("/alma#carnet", { kind: "carnet" })}><Route className="mr-2 h-4 w-4" aria-hidden />Notre carnet</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => followLink("/alma", { kind: "carnet" })}><MessagesSquare className="mr-2 h-4 w-4" aria-hidden />Nos conversations</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 cursor-pointer text-[15px]" onSelect={() => { setSettingsOpen(false); openAlmaConversation(initialMessage); openAlmaHumanContact(); }}><Mail className="mr-2 h-4 w-4" aria-hidden />Écrire à Jérémie et Elisa</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <div className="alma-gold-rule mt-3 h-px w-[85%]" aria-hidden="true" />
+        </header>
+
+        {thread}
       </SheetContent>
     </Sheet>
   );

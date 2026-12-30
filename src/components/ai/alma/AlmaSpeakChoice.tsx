@@ -3,8 +3,8 @@ import { useAlmaFrequency } from "@/hooks/useAlmaFrequency";
 import { trackEvent } from "@/lib/analytics";
 
 const CHOICES = [
-  { key: "utile", title: "Quand j'ai quelque chose pour vous", hint: "Un conseil, une idée, une garde qui vous ressemble. Une fois par visite, au plus." },
-  { key: "venir", title: "Quand je viens vous voir", hint: "Je reste en haut de l'écran, et je vous laisse tranquille." },
+  { key: "utile", title: "Quand j'ai quelque chose pour vous", hint: "Un point apparaît sur mon portrait. Rien ne s'ouvre tant que vous ne le touchez pas." },
+  { key: "venir", title: "Quand je viens vous voir", hint: "Mon portrait reste à sa place, sans point ni idée." },
 ] as const;
 
 export default function AlmaSpeakChoice({ source }: { source: "reglages" | "conversation" }) {
