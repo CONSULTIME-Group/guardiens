@@ -434,7 +434,7 @@ describe("GL, code postal générique", () => {
     });
     const c = await resolveGuideCenter({ city: "Lyon", postalCode: "69000", country: "FR", hint: null }, fn);
     expect(c).toEqual({ lat: 45.76, lon: 4.83, country: "FR", region: "Rhône" });
-    expect(calls).toHaveLength(2);
+    expect(calls.filter((u) => u.includes("api-adresse"))).toHaveLength(2);
   });
 });
 

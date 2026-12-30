@@ -173,15 +173,33 @@ export function displayName(tags: Record<string, string> | undefined): string {
   return latin || name;
 }
 
+/** Accès réservé : un gardien ne peut pas y entrer librement avec le chien confié. */
+const CLOSED_ACCESS = new Set(["private", "no", "customers", "permit"]);
+const OPEN_ON_FOOT = new Set(["yes", "designated", "permissive"]);
+
+/**
+ * Lot GVIL4 : lieu de promenade où le chien n'entre pas, d'après OpenStreetMap
+ * (« dog=no »), ou lieu fermé au public (parc privé, club canin réservé à ses
+ * membres). Un chemin fermé aux voitures mais ouvert à pied reste retenu.
+ * Relevé du 30/12/2026 : 38 lieux de ce type étaient affichés dans les guides.
+ */
+export function isClosedToDogWalks(tags: Record<string, string> | undefined): boolean {
+  const t = tags ?? {};
+  if (t.dog === "no") return true;
+  return CLOSED_ACCESS.has(t.access ?? "") && !OPEN_ON_FOOT.has(t.foot ?? "");
+}
+
 export function categorize(el: OsmElement): { category: GuideCategory; kind: PlaceKind } | null {
   const t = el.tags ?? {};
   if (t.name && EXCLUDED_NAME.test(t.name)) return null;
   if (t.name && PLACEHOLDER_NAME.test(t.name.trim())) return null;
+  if (t.leisure === "dog_park" && isClosedToDogWalks(t)) return null;
   if (t.leisure === "dog_park" && (!t.name || !t.name.trim())) return { category: "dog_park", kind: "dog_park" };
   if (!t.name || !t.name.trim()) return null;
   const dogOk = t.dog === "yes" || t.dog === "leashed";
   if (t.amenity === "veterinary") return { category: "vet", kind: "vet" };
   if (t.shop === "pet") return { category: "pet_shop", kind: "pet_shop" };
+  if (isClosedToDogWalks(t)) return null;
   if (t.leisure === "dog_park") return { category: "dog_park", kind: "dog_park" };
   if (t.amenity === "cafe" && dogOk) return { category: "dog_friendly_cafe", kind: "cafe" };
   if (["restaurant", "pub", "bar"].includes(t.amenity ?? "") && dogOk) {
@@ -555,6 +573,23 @@ export async function banByPostcode(
   return ranked.slice(0, 1).map(({ lat, lon, context }: any) => ({ lat, lon, context }));
 }
 
+/**
+ * Lot GVIL4 : la BAN rend le milieu du territoire communal, loin de la ville
+ * quand la commune est vaste (9 km à Arles, 3,6 km à Aix). La mairie, donnée par
+ * le découpage administratif de l'État, est le repère. Sans réponse : la BAN.
+ */
+async function townHall(citycode: string | undefined, fetchFn: FetchLike): Promise<{ lat: number; lon: number } | null> {
+  if (!/^\d[\dAB]\d{3}$/.test(citycode ?? "")) return null;
+  try {
+    const r = await fetchFn(`https://geo.api.gouv.fr/communes/${citycode}?fields=mairie`, { headers: UA });
+    if (!r.ok) return null;
+    const [lon, lat] = (await r.json())?.mairie?.coordinates ?? [];
+    return typeof lat === "number" && typeof lon === "number" ? { lat, lon } : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function resolveGuideCenter(
   input: {
     city: string;
@@ -593,11 +628,13 @@ export async function resolveGuideCenter(
           lat: Number(f?.geometry?.coordinates?.[1]),
           lon: Number(f?.geometry?.coordinates?.[0]),
           context: String(f?.properties?.context ?? ""),
+          citycode: String(f?.properties?.citycode ?? ""),
         }))
         .filter((h: { lat: number; lon: number }) => Number.isFinite(h.lat) && Number.isFinite(h.lon)) as {
           lat: number;
           lon: number;
           context: string;
+          citycode?: string;
         }[];
     };
     try {
@@ -613,7 +650,8 @@ export async function resolveGuideCenter(
         if (!best && hits.length > 0) return null;
         if (best) {
           const region = best.context.split(",").map((s: string) => s.trim()).filter(Boolean).pop() ?? null;
-          return { lat: best.lat, lon: best.lon, country: "FR", region };
+          const hall = await townHall((best as { citycode?: string }).citycode, fetchFn);
+          return { lat: hall?.lat ?? best.lat, lon: hall?.lon ?? best.lon, country: "FR", region };
         }
       }
     } catch {
@@ -1095,7 +1133,7 @@ export const CURATED_SLUGS = [
 ] as const;
 
 const KEPT_TAGS = [
-  "name", "dog", "distance", "phone", "contact:phone", "emergency", "leisure", "amenity", "shop",
+  "name", "dog", "access", "foot", "distance", "phone", "contact:phone", "emergency", "leisure", "amenity", "shop",
   "route", "highway", "landuse", "natural", "network",
   "addr:housenumber", "addr:street", "addr:postcode", "addr:city",
 ];
