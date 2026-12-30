@@ -56,6 +56,9 @@ const widestZone = (zones: readonly string[] | null | undefined): string | null 
   return far.length === 1 && (far[0] === "country:FR" || far[0] === "continent:EU") ? far[0] : null;
 };
 
+/** Partir loin n'élargit pas les alertes (100 km, 200 km dans le récapitulatif) : la page le dit et mène au réglage. */
+export const goesFar = (zones: readonly string[] | null | undefined) => (zones ?? []).some((z) => z !== "local");
+
 export const WORDS: Readonly<Record<WordKey, WordRule>> = {
   dispo: {
     intro: "En ce moment, vous êtes",
@@ -72,7 +75,7 @@ export const WORDS: Readonly<Record<WordKey, WordRule>> = {
   },
   // Jérémie, 30/12/2026 : on part souvent bien plus loin que 50 km pour une garde. La page demande où, jamais combien de kilomètres.
   lieux: {
-    intro: "Vous iriez garder", help: "Pour choisir des régions ou des pays précis : « Où et quand je peux garder », en bas de la page.",
+    intro: "Vous iriez garder", help: "Les propriétaires de ces lieux pourront vous trouver. Les annonces que vous recevez se choisissent à part. Régions et pays précis : « Où et quand je peux garder », en bas de la page.",
     choices: [{ id: "local", label: "près de chez moi" }, { id: "country:FR", label: "partout en France" }, { id: "continent:EU", label: "partout en Europe" }, { id: "world", label: "partout dans le monde" }],
     read: (a) => { const w = widestZone(a.sitter.travel_zones); return w ? [w] : []; },
     write: ([v]) => ({ side: "sitter", patch: { travel_zones: v ? [v] : null } }),

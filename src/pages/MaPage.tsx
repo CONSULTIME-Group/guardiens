@@ -27,7 +27,7 @@ import { usePublicStamps } from "@/hooks/useKeysRewards";
 import type { Pet } from "@/hooks/useOwnerProfile";
 import { getSitterHeroSources } from "@/lib/heroBank";
 import { ALERT_SETTINGS_PATH, useMutualAidRadiusKm } from "@/components/entraide/MutualAidRadiusLine";
-import { UNSAID, helpsInPhrase, nowSteps, outingOf, tastesInPictures, wordView, type NowKind, type WordKey, type WordPatch } from "@/lib/maPage";
+import { UNSAID, goesFar, helpsInPhrase, nowSteps, outingOf, tastesInPictures, wordView, type NowKind, type WordKey, type WordPatch } from "@/lib/maPage";
 import { membersSharing } from "@/lib/welcomeData";
 import { firstOutingTaste, nextOutingSunday, tasteLabel, tasteOutingUrl } from "@/lib/tastes";
 import { petAgeLabel, petSpeciesLabel } from "@/lib/petLabels";
@@ -269,6 +269,7 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
           <section aria-label="Quand vous gardez" className="mt-11 lg:mt-14">
             <div className="mb-3"><H2>Quand vous gardez</H2></div>
             <Phrase c={control} parts={["Je garde ", { word: "animaux" }, ". Je pars volontiers ", { word: "lieux" }, ", pour ", { word: "duree" }, " ou plus. Sur place, je suis là ", { word: "presence" }, ". Je viens ", { word: "transport" }, "."]} />
+            {goesFar(me.travel_zones) && <p className="mt-2">Pour recevoir aussi les annonces lointaines : <Link to={ALERT_SETTINGS_PATH} className={LINK}>choisir mes alertes</Link></p>}
             {extras.sittingPhotos.length > 0 && <div className="mt-5"><Strip label="Vos photos de gardes">{extras.sittingPhotos.slice(0, SHOWN_PHOTOS).map((f, i) => <Tirage key={f.id} index={i} title={f.caption?.trim() || "En garde"} photo={f.photo_url} to="/profile?section=galerie" />)}</Strip></div>}
             {extras.sittingPhotos.length > SHOWN_PHOTOS && <Link to="/profile?section=galerie" className={LINK}>Voir mes {extras.sittingPhotos.length} photos</Link>}
             {extras.sittingPhotos.length === 0 && <Link to="/profile?section=galerie" className={LINK}>Ajouter une photo de vous avec un animal</Link>}

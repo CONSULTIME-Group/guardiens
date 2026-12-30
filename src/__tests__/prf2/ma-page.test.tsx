@@ -15,7 +15,7 @@ import Profile from "@/pages/Profile";
 import Phrase, { type PhraseControl } from "@/components/ma-page/Phrase";
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
-import { UNSAID, WORDS, helpsInPhrase, nowSteps, previousOf, starterBio, tasteWrites, tastesInPictures, toggleAnimal, wordView, type WordKey } from "@/lib/maPage";
+import { UNSAID, WORDS, goesFar, helpsInPhrase, nowSteps, previousOf, starterBio, tasteWrites, tastesInPictures, toggleAnimal, wordView, type WordKey } from "@/lib/maPage";
 
 const sitter = (o: Partial<SitterProfileData> = {}) => ({ animal_types: [], geographic_radius: null, travel_zones: null, min_stay_duration: "flexible", work_during_sit: "", has_license: null, has_vehicle: null, is_available: false, ...o }) as SitterProfileData;
 const owner = (o: Partial<OwnerProfileData> = {}) => ({ presence_expected: "", news_frequency: "", meeting_preference: [], ...o }) as OwnerProfileData;
@@ -94,6 +94,8 @@ describe("PRF2 · les mots", () => {
     expect(WORDS.lieux.write(["world"]).patch).toEqual({ travel_zones: ["world"] });
     expect(wordView("lieux", answers({ travel_zones: ["country:FR", "local"] }))).toMatchObject({ text: "partout en France", selected: ["country:FR"] });
     expect(wordView("lieux", answers({ travel_zones: ["local"] })).text).toBe("près de chez moi");
+    expect([goesFar(null), goesFar(["local"]), goesFar(["local", "country:FR"])]).toEqual([false, false, true]);
+    expect(WORDS.lieux.help).toContain("se choisissent à part");
   });
   it("« Annuler » rend les valeurs d'avant", () => {
     const a = answers({ has_license: true, has_vehicle: false });
