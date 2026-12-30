@@ -7,7 +7,7 @@ import UserMenu from "./LazyUserMenu";
 
 import { MemberTopBarSeason } from "@/components/season/HeroSnow";
 import { isLookOn } from "@/lib/lookPreview";
-import AlmaEntry from "@/components/ai/alma/AlmaEntry";
+import AlmaEntry from "@/components/ai/alma/LazyAlmaEntry";
 const NotificationBell = lazy(() => import("./NotificationBell"));
 const MemberPhotoEntry = lazy(() => import("@/components/photo/MemberPhotoEntry"));
 const MessageBell = lazy(() => import("./MessageBell"));

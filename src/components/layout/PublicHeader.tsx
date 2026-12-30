@@ -9,7 +9,7 @@ import { Menu } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInAppShell } from "./AppShellContext";
 import UserMenu from "./LazyUserMenu";
-import AlmaEntry from "@/components/ai/alma/AlmaEntry";
+import AlmaEntry from "@/components/ai/alma/LazyAlmaEntry";
 import AppTopBar from "./AppTopBar";
 import BrandWordmark from "./BrandWordmark";
 import { useShellMode } from "./useShellMode";
