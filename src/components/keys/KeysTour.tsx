@@ -11,7 +11,7 @@ import { useSearchParams } from "@/lib/router-compat";
 import { trackEvent } from "@/lib/analytics";
 import {
   TOUR_BACK, TOUR_DONE, TOUR_END_STAY, TOUR_END_TEXT, TOUR_END_TITLE, TOUR_EYEBROW, TOUR_NEXT, TOUR_PARAM, TOUR_SKIP,
-  bubblePlacement, presentSteps, spotlightRect, tourEndAction, tourSteps,
+  bubblePlacement, presentSteps, spotlightRect, TOUR_END_ACTION, tourSteps,
 } from "@/lib/keysTour";
 
 const ALMA = "/alma.png";
@@ -31,8 +31,7 @@ export function startKeysTour() {
   window.dispatchEvent(new CustomEvent(TOUR_START_EVENT));
 }
 
-/** onStart : la page déplie ses blocs avant que la visite ne cherche ses étapes. */
-export default function KeysTour({ level, ready, onStart }: { level: number; ready: boolean; onStart?: () => void }) {
+export default function KeysTour({ level, ready }: { level: number; ready: boolean }) {
   const [params, setParams] = useSearchParams();
   const [active, setActive] = useState(false);
   const [index, setIndex] = useState(0);
@@ -44,7 +43,7 @@ export default function KeysTour({ level, ready, onStart }: { level: number; rea
   const [bubbleH, setBubbleH] = useState(260);
   const sourceRef = useRef<string>("page");
 
-  // Lot CLE16 : les étapes se lisent une fois la page à l'écran, blocs dépliés compris (null : pas encore lues).
+  // Lot CLE16 : les étapes se lisent une fois la page à l'écran (null : pas encore lues).
   const [found, setFound] = useState<ReturnType<typeof presentSteps> | null>(null);
   useLayoutEffect(() => {
     setFound(active ? presentSteps(tourSteps(level), (s) => !!document.querySelector(s)) : null);
@@ -53,12 +52,11 @@ export default function KeysTour({ level, ready, onStart }: { level: number; rea
 
   const start = useCallback((source: string) => {
     sourceRef.current = source;
-    onStart?.();
     setIndex(0);
     setEnded(false);
     setActive(true);
     void trackEvent("keys_tour_started", { metadata: { source } });
-  }, [onStart]);
+  }, []);
 
   // ?visite=1 : lancée par la fenêtre d'annonce ou l'email, une fois la page prête.
   useEffect(() => {
@@ -164,7 +162,7 @@ export default function KeysTour({ level, ready, onStart }: { level: number; rea
 
   if (!active || typeof document === "undefined") return null;
 
-  const endAction = tourEndAction(level);
+  const endAction = TOUR_END_ACTION;
   const goEnd = () => {
     setActive(false);
     const el = document.querySelector(endAction.target) as HTMLElement | null;

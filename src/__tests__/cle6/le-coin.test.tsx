@@ -143,8 +143,7 @@ describe("branchements", () => {
   });
 
   it("coin dans Mes récompenses (lot CLE9 : carte « Le coin de … » du temps « Gagner des points »)", () => {
-    expect(read("src/pages/Recompenses.tsx")).toContain("<WeekSection />");
-    expect(read("src/components/keys/Rewards.tsx")).toContain("useMyCoin()");
+    expect(read("src/pages/Recompenses.tsx")).toContain("useMyCoin()");
     expect(read("src/pages/Recompenses.tsx")).toContain("<SeasonStampsSection />");
   });
 

@@ -249,6 +249,8 @@ export type EventType =
   | "movement_click"                  // Lot D4 : tuile cliquée (space, mode, key)
   | "dashboard_block_seen"            // Lot D5 : bloc de l'accueil vu, une fois par session (block, space, layout, above_fold, viewport_h)
   | "keys_first_gesture_clicked"      // Lot CLE12 : premier geste confirmé proposé au grade 1 (key)
+  | "keys_next_step_clicked"          // Lot CLE16 : prochain pas du centre de récompenses (key, week, second)
+  | "keys_rewards_row_opened"         // Lot CLE16 : ligne ouverte sur le centre de récompenses (row)
   | "keys_google_review_clicked"      // Lot CLE12 : ligne « avis Google » du centre de récompenses
   | "keys_quest_clicked"              // Lot CLE3 : bouton d'une quête de la semaine (code, rank, role)
   | "question_posted"                 // Lot QDC1 : question publiée depuis /questions (question_id, category, with_details)

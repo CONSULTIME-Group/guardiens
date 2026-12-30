@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import {
+import { groupStamps,
   menagerieProfileLine,
   ownerPendantLine,
   recordLines,
@@ -15,7 +15,6 @@ import {
   type SitterMenagerie,
 } from "@/lib/keysMenagerie";
 import { buildUserMenuEntries, type UserMenuItem } from "@/lib/userMenuModel";
-import { groupStamps } from "@/pages/Recompenses";
 import { legacyAppSource } from "@/test/legacyAppSource";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -44,6 +43,8 @@ describe("textes de la ménagerie", () => {
 
   it("pastilles par espèce, les plus nombreuses d'abord", () => {
     expect(speciesChips(sitter.by_species).map((c) => `${c.label} ${c.count}`)).toEqual(["Chiens 8", "Chats 4", "Animaux de ferme 2"]);
+    // Lot CLE16 : un seul animal se dit au singulier.
+    expect(speciesChips({ dog: 1, cat: 1 }).map((c) => `${c.count} ${c.label.toLowerCase()}`)).toEqual(["1 chat", "1 chien"]);
   });
 
   it("phrase « team », seulement avec chiens et chats", () => {

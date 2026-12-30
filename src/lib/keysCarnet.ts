@@ -3,10 +3,8 @@
  * du 10/12 : Mes récompenses, en trois temps », « ok go » de Jérémie) : textes
  * et calculs de la page /recompenses.
  *
- * La page s'appelle « Mes récompenses ». Elle dit d'abord à quoi elle sert,
- * puis se lit en trois temps : mon grade (un repère d'expérience visible des
- * membres), gagner des points (barème, idées de la semaine, coin), ma
- * collection (ménagerie, carte de France, cartes).
+ * Lot CLE16 (27/12/2026) : la page montre la clé du membre et son prochain pas
+ * (src/lib/rewardsStep.ts), puis les six clés, les cartes et la collection.
  */
 import { GRADES, GRADE_LADDER, gradeConditions, gradeDef, gradeRuleLine, gradeTitle, nextGrade, type GradeRule, type MyGrade } from "@/lib/keysGrades";
 import { seasonName } from "@/lib/keysCoin";
@@ -15,36 +13,9 @@ export const CARNET_PATH = "/recompenses";
 /** Libellé de l'entrée : menu latéral, menu du compte, pastille, titre de page. */
 export const CARNET_LABEL = "Centre de récompenses";
 
-/**
- * Lot CLE10 (12/12/2026, maquette « Proposition v4 du 12/12 », « oui ça me
- * plaît, go » de Jérémie) : la page se lit en quatre blocs, la valeur d'abord.
- */
-export const REWARDS_INTRO =
-  "Vos gestes rapportent des points. Points et gestes confirmés font monter votre grade, affiché à côté de votre prénom.";
-
-/**
- * Lot CLE12 (13/12/2026, audit claude/lots/audit-centre-recompenses-13-decembre-2026.md,
- * maquettes « Proposition CLE12 », « ok go » de Jérémie) : trois liens courts
- * sous l'intro à la place des trois blocs de texte, le grade au premier écran.
- */
-export const REWARDS_LINKS: ReadonlyArray<{ key: string; href: string; label: string }> = [
-  { key: "cles", href: "#trousseau", label: "Les six clés" },
-  { key: "points", href: "#guide-points", label: "Le guide des points" },
-  { key: "collection", href: "#album", label: "Ma collection" },
-];
-
-/** Sous le trousseau. */
+/** Ce que vaut un geste confirmé (guide des points, page des grades). */
 export const GRADE_RULE =
   "Un geste confirmé : une garde notée par l'autre membre, un coup de main réalisé, une sortie tenue, ou une balade publiée après relecture.";
-export const TROUSSEAU_SUB =
-  "Six clés, les mêmes pour les gardiens et les propriétaires. Chaque clé demande ses points et ses gestes confirmés.";
-
-/** Sous l'aperçu du profil. */
-export const PROFILE_PREVIEW_NOTE = "Vos points restent visibles de vous seul.";
-export const PROFILE_PREVIEW_CAPTION = "Ce que voient les membres, à côté de votre prénom";
-
-export const ALBUM_SUB = "Vos animaux gardés, vos communes, et une carte pour chaque première fois.";
-
 /** Rang du grade : « Le plus haut des six grades », « Grade 2 sur 6 ». */
 export function gradeRankLine(level: number): string {
   const n = Math.max(1, Math.min(6, Math.round(level || 1)));
@@ -238,9 +209,6 @@ export const BAREME_FAMILIES: ReadonlyArray<{ title: string; rows: ReadonlyArray
   ] },
 ];
 
-export const WEEK_SUB =
-  "Choisis pour vous. Chacun ajoute un bonus à ses points habituels. La liste change chaque lundi.";
-
 const seasonOf = (start: string) => {
   const season = seasonName(start).split(" ")[0] || "hiver";
   return { season, ofSeason: /^[aeiouéèh]/i.test(season) ? `de l'${season}` : `du ${season}` };
@@ -262,58 +230,9 @@ export function coinBonusLine(c: { season_start: string; season_target: number; 
 }
 
 
-/* ------------------------------------------------------------------ */
-/* Lot CLE12 : premier geste confirmé, avis Google, récompenses à venir */
-/* ------------------------------------------------------------------ */
-
-export interface FirstGesturePath { key: string; card: string; title: string; text: string; cta: string; href: string }
-
-export const FIRST_GESTURE_EYEBROW = "Votre premier geste confirmé";
-export const FIRST_GESTURE_TITLE = "Deux chemins courts, au choix";
-export const FIRST_GESTURE_MORE = { label: "Aussi : un coup de main réalisé, une sortie tenue", href: "/petites-missions" };
-/** Sous les critères d'un compte au grade 1 : ce que le prochain grade change. */
-export const FIRST_GRADE_NOTE = "Dès Visage connu, votre clé s'affiche à côté de votre prénom, sur votre profil, vos candidatures et vos annonces.";
-
-/**
- * Les deux gestes confirmés les plus proches d'un compte au grade 1, selon
- * son rôle. Un propriétaire qui publie gagne des points ; sa clé demande en
- * plus une garde notée, une balade publiée, une sortie tenue ou un coup de main.
- */
-export function firstGesturePaths(role: "owner" | "sitter", published: boolean): FirstGesturePath[] {
-  const walk: FirstGesturePath = {
-    key: "balade",
-    card: "laisse_et_chemin",
-    title: role === "owner" ? "Partagez la balade préférée de votre animal" : "Partagez une balade que vous aimez",
-    text: "Relue par l'équipe, puis publiée dans le guide de votre commune. +10 points.",
-    cta: "Partager une balade",
-    href: "/balades/partager",
-  };
-  if (role === "owner") {
-    const garde: FirstGesturePath = published
-      ? { key: "garde", card: "retour_maison", title: "Votre annonce est en ligne", text: "Une fois la garde terminée et notée par votre gardien, elle compte. +30 points.", cta: "Voir mes annonces", href: "/sits" }
-      : { key: "garde", card: "retour_maison", title: "Publiez vos dates", text: "Une garde terminée et notée par votre gardien compte. +30 points.", cta: "Publier une annonce", href: "/sits/create" };
-    return [walk, garde];
-  }
-  return [
-    { key: "garde", card: "cle_confiee", title: "Postulez à une garde", text: "Une garde terminée et notée par le propriétaire compte. +30 points.", cta: "Voir les gardes", href: "/search" },
-    walk,
-  ];
-}
-
-/** L'avis Google reste hors du jeu (décision du 08/12/2026) : un geste libre. */
-export const GOOGLE_LINE = {
-  title: "Un coup de pouce pour Guardiens",
-  tag: "Geste libre",
-  text: "Guardiens est gratuit. Votre avis Google aide la communauté à grandir.",
-  cta: "Laisser un avis Google",
-};
+/** L'avis Google reste hors du jeu (décision du 08/12/2026) : un geste libre, dit en une phrase. */
+export const GOOGLE_LINE = { text: "Guardiens est gratuit. Un avis Google aide la communauté à grandir.", cta: "Laisser un avis Google" };
 export const GOOGLE_LINE_DONE_KEY = "guardiens_keys_google_line_done";
-
-export const SOON = {
-  eyebrow: "En préparation",
-  title: "De vraies récompenses arrivent",
-  text: "Nous préparons de vraies récompenses pour les membres engagés. Vos points comptent dès aujourd'hui.",
-};
 
 export const COIN_ACTION = { label: "Faire un geste pour le défi", href: "/publier" };
 

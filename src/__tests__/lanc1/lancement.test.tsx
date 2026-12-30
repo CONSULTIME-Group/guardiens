@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { bubblePlacement, presentSteps, spotlightRect, tourEndAction, tourSteps, TOUR_HREF } from "@/lib/keysTour";
+import { bubblePlacement, presentSteps, spotlightRect, TOUR_END_ACTION, tourSteps, TOUR_HREF } from "@/lib/keysTour";
 import { launchStartLine, launchTitle } from "@/lib/keysLaunch";
 
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
@@ -26,17 +26,17 @@ describe("LANC1 : textes", () => {
 });
 
 describe("LANC1 : étapes", () => {
-  it("sept étapes, l'étape 2 suit le grade", () => {
-    expect(tourSteps(1).map((s) => s.key)).toEqual(["grade", "premier-geste", "semaine", "coin", "collection", "trousseau", "recompenses"]);
-    expect(tourSteps(3)[1].key).toBe("cle-suivante");
-    expect(tourEndAction(1).label).toBe("Choisir mon premier geste");
-    expect(tourEndAction(2).label).toBe("Voir les gestes de la semaine");
+  it("six étapes, la première suit le grade", () => {
+    expect(tourSteps(1).map((s) => s.key)).toEqual(["cle", "prochain-pas", "six-cles", "cartes", "coin", "collection"]);
+    expect(tourSteps(1)[0].title).toBe("Votre clé");
+    expect(tourSteps(3)[0].title).toBe("Votre grade");
+    expect(TOUR_END_ACTION.label).toBe("Voir mon prochain pas");
   });
   it("une étape sans bloc se saute", () => {
-    const present = new Set(['[data-tour="grade"]', '[data-testid="rewards-week"]', '[data-testid="trousseau"]']);
+    const present = new Set(['[data-tour="grade"]', '[data-testid="six-cles"]', '[data-tour="collection"]']);
     const out = presentSteps(tourSteps(1), (s) => present.has(s));
-    expect(out.map((s) => s.key)).toEqual(["grade", "semaine", "trousseau"]);
-    expect(out[1].target).toBe('[data-testid="rewards-week"]');
+    expect(out.map((s) => s.key)).toEqual(["cle", "six-cles", "collection"]);
+    expect(out[1].target).toBe('[data-testid="six-cles"]');
   });
   it("la zone éclairée laisse la place à la bulle au téléphone", () => {
     const s = spotlightRect({ top: 72, left: 16, width: 358, height: 900 }, 390, 844, 260, true);
@@ -53,31 +53,31 @@ describe("LANC1 : étapes", () => {
 describe("LANC1 : visite", () => {
   beforeEach(() => { document.body.innerHTML = ""; window.scrollTo = vi.fn() as never; });
   function Loc() { const l = useLocation(); return <span data-testid="loc">{l.pathname + l.search}</span>; }
-  it("?visite=1 ouvre la visite, Suivant passe d'étape, la fin propose le premier geste", async () => {
+  it("?visite=1 ouvre la visite, Suivant passe d'étape, la fin mène au prochain pas", async () => {
     vi.useFakeTimers();
     const { default: KeysTour } = await import("@/components/keys/KeysTour");
     render(
       <MemoryRouter initialEntries={[TOUR_HREF]}>
         <div data-tour="grade">grade</div>
-        <div data-testid="first-gesture">geste</div>
-        <div data-testid="trousseau">trousseau</div>
+        <div data-testid="next-step">geste</div>
+        <div data-testid="six-cles">clés</div>
         <KeysTour level={1} ready />
         <Loc />
       </MemoryRouter>,
     );
     await act(async () => { vi.advanceTimersByTime(900); });
     expect(screen.getByTestId("loc").textContent).toBe("/recompenses");
-    expect(screen.getByTestId("keys-tour-bubble").getAttribute("data-step")).toBe("grade");
+    expect(screen.getByTestId("keys-tour-bubble").getAttribute("data-step")).toBe("cle");
     expect(screen.getByText("Alma vous fait visiter · 1 sur 3")).toBeTruthy();
     fireEvent.click(screen.getByTestId("keys-tour-next"));
     await act(async () => { vi.advanceTimersByTime(500); });
-    expect(screen.getByTestId("keys-tour-bubble").getAttribute("data-step")).toBe("premier-geste");
+    expect(screen.getByTestId("keys-tour-bubble").getAttribute("data-step")).toBe("prochain-pas");
     fireEvent.click(screen.getByTestId("keys-tour-next"));
     await act(async () => { vi.advanceTimersByTime(500); });
     expect(screen.getByTestId("keys-tour-next").textContent).toBe("Terminer");
     fireEvent.click(screen.getByTestId("keys-tour-next"));
     expect(screen.getByTestId("keys-tour-end")).toBeTruthy();
-    expect(screen.getByTestId("keys-tour-end-action").textContent).toBe("Choisir mon premier geste");
+    expect(screen.getByTestId("keys-tour-end-action").textContent).toBe("Voir mon prochain pas");
     fireEvent.click(screen.getByTestId("keys-tour-end-action"));
     expect(screen.queryByTestId("keys-tour-end")).toBeNull();
     vi.useRealTimers();
@@ -108,7 +108,7 @@ describe("LANC1 : branchements", () => {
     expect(page).toContain('data-tour="collection"');
     const rewards = read("src/components/keys/Rewards.tsx");
     expect(rewards).toContain('data-tour="grade"');
-    expect(rewards).toContain('data-testid="rewards-relaunch-tour"');
+    expect(page).toContain('data-testid="rewards-relaunch-tour"');
     const welcome = read("src/components/keys/KeysWelcome.tsx");
     expect(welcome).toContain("navigate(TOUR_HREF)");
     expect(welcome).toContain("viaTour");

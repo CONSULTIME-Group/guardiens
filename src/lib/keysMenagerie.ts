@@ -124,7 +124,8 @@ export function speciesChips(by: Record<string, number> | null | undefined): Arr
   return Object.entries(by ?? {})
     .filter(([, n]) => typeof n === "number" && n > 0)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([species, count]) => ({ species, label: MENAGERIE_SPECIES_PLURAL[species] ?? "Autres", count }));
+    // Lot CLE16 : « 1 chat », et non plus « 1 chats ».
+    .map(([species, count]) => ({ species, label: count === 1 && SPECIES_ONE[species] ? cap(SPECIES_ONE[species][0]) : MENAGERIE_SPECIES_PLURAL[species] ?? "Autres", count }));
 }
 
 /**
