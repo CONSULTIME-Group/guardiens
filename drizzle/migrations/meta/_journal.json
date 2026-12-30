@@ -1478,6 +1478,13 @@
       "when": 1798638304485,
       "tag": "0210_eml5_suivi_ouvertures",
       "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1798639965985,
+      "tag": "0211_per4_groupe_emails",
+      "breakpoints": true
     }
   ]
 }
