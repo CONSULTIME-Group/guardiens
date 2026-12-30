@@ -149,9 +149,26 @@ export const SITTER_SEARCH_WORDS = /\b(cherch\w*|recherch\w*|trouv\w*|alertes?|s
 /** Lot ALM14b : le membre demande à Alma de se faire discrète (texte replié). Elle donne le réglage, rien d'autre. */
 export const QUIET_ALMA_INTENT = /\btu (parles trop|apparais)\b|\bparles moins\b|^parle moins\b|\btu (ne |n')?(me |m')?(parles?|deranges?|embetes?|interromps?|ecris) plus\b|^(arrete|cesse) de (me |m')?(parler|deranger|embeter|interrompre)\b|^ne me (parle|derange) (plus|pas)\b|\b(tais[ -]toi|te taire|te faire taire)\b|\barrete avec tes blagues\b|\b(te masquer|je t'ai masquee?|fais disparaitre)\b|\bje l'ai masquee\b/;
 
+/**
+ * Lot ALM17 : trop d'emails, les couper, les régler (texte replié). Un email
+ * attendu et jamais arrivé, ou une adresse à changer, sont d'autres sujets.
+ */
+const MAILS = "(?:e-?mails|mails|courriels|newsletters?|spams?)";
+const MAIL_ANY = "(?:e-?mails?|mails?|courriels?|newsletters?|spams?)";
+export const EMAIL_SETTINGS_INTENT = new RegExp(
+  String.raw`^(?!.*\b(?:recois|recoit|recu|recus|recevoir|arrive\w*|vois|trouve) (?:pas|plus|aucun\w*|jamais|rien)\b)(?!.*\bpas (?:encore )?(?:recu|eu)\b)(?:.*\b(?:trop|moins|autant|tant|plein) (?:de |d')(?:vos )?${MAILS}\b`
+  + String.raw`|.*\b(?:veux|voudrais|souhaite|aimerais)\b[^.?!]{0,12}\bplus\b[^.?!]{0,30}\b${MAIL_ANY}\b`
+  + String.raw`|.*\bne plus (?:recevoir|avoir)\b[^.?!]{0,20}\b${MAIL_ANY}\b`
+  + String.raw`|.*\b(?:regl\w+|reglages?|gerer|coup(?:er|ez|e)|arret\w+|stop\w*|diminu\w+|redui\w+|limiter|choisir|desactiver|annuler|parametrer|suspendre)\b[^.?!]{0,30}\b${MAILS}\b`
+  + String.raw`|.*\b(?:marre|ras le bol|assez)\b[^.?!]{0,20}\b${MAILS}\b`
+  + String.raw`|.*\bfrequence\b[^.?!]{0,15}\b${MAILS}\b`
+  + String.raw`|.*\b(?:desabonn\w*|desinscri\w*)\b[^.?!]{0,30}\b${MAIL_ANY}\b`
+  + String.raw`|.*\b(?:me|se) desabonner\b)`,
+);
+
 /** Lot ALM5 : régler son alerte de gardes, d'un geste dans la conversation. */
 export const ALERT_GESTURE_REASON = "geste_alertes";
-const ALERT_GESTURE_INTENT = /^(?!.*\b(couper|arreter|desactiver|supprimer|enlever|retirer|stop|trop|plus recevoir|entraide|coups? de main|sorties?|notifications?|messages?)\b).*\b(regler|activer|creer|ajouter|mettre|recevoir|modifier|changer|elargir|agrandir|avoir|programmer|enregistrer)\b[^.?!]{0,25}\b(alertes?|zone d'alerte)\b/;
+const ALERT_GESTURE_INTENT = /^(?!.*\b(couper|arreter|annuler|desactiver|supprimer|enlever|retirer|stop|trop|plus recevoir|entraide|coups? de main|sorties?|notifications?|messages?)\b).*\b(regler|activer|creer|ajouter|mettre|recevoir|modifier|changer|elargir|agrandir|avoir|programmer|enregistrer)\b[^.?!]{0,25}\b(alertes?|zone d'alerte)\b/;
 
 export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action: AlmaAction }> = [
   // Lot ALM9 : la page qui règle le problème, là où tombait une garde à proposer.
@@ -159,7 +176,8 @@ export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action:
   { re: /\b(envoye|ecrit)\b[^.?!]{0,20}\bmessages?\b[^?!]{0,60}\b(vois|voit|apparai\w*|trouve|parti|recu)\b/, action: { label: "Ouvrir ma messagerie", path: "/messages", reason: "page_messagerie" } },
   { re: /\b(selfie|(piece|carte|verif\w*|documents?|papiers?)\b[^.?!]{0,20}\bidentite|passeport|ecusson verifie)\b/, action: { label: "Vérifier mon identité", path: "/settings?section=security&src=alma", reason: "page_identite" } },
   { re: ALERT_GESTURE_INTENT, role: "sitter", action: { label: "Régler mes alertes", path: "/mon-secteur", reason: ALERT_GESTURE_REASON } },
-  { re: /\b(regler|activer|modifier|changer|couper|arreter|gerer|desactiver)\b[^.?!]{0,25}\b(alertes?|notifications?)\b/, action: { label: "Régler mes alertes", path: "/mon-secteur", reason: "page_alertes" } },
+  { re: /\b(regler|activer|modifier|changer|couper|arreter|gerer|desactiver|annuler|supprimer|enlever|retirer|stopper|trop de)\b[^.?!]{0,25}\b(alertes?|notifications?)\b|\btrop d'alertes?\b/, action: { label: "Régler mes alertes", path: "/settings?section=alerts", reason: "page_alertes" } },
+  { re: EMAIL_SETTINGS_INTENT, action: { label: "Régler mes emails", path: "/settings?section=notifications", reason: "page_emails" } },
   { re: /\bphotos? de (mon )?profil\b/, role: "sitter", action: { label: "Ouvrir mon profil", path: "/profile", reason: "page_photo" } },
   { re: /\bphotos? de (mon )?profil\b/, role: "owner", action: { label: "Ouvrir mon profil", path: "/owner-profile", reason: "page_photo" } },
   { re: /\b(contacter|joindre|ecrire a|parler a)\b[^.?!]{0,25}\b(administrateur|equipe|jeremie|elisa|support)\b/, action: { label: "Écrire à Jérémie et Elisa", path: "/contact", reason: "page_contact" } },
@@ -178,6 +196,9 @@ export const TOPIC_PAGES: Array<{ re: RegExp; role?: "sitter" | "owner"; action:
   { re: /\bmes favoris\b|\b(un|en) favoris?\b/, action: { label: "Voir mes favoris", path: "/favoris", reason: "page_favoris" } },
   { re: /\b(laisser?|deposer|contester|corriger|modifier)\b[^.?!]{0,12}\bavis\b|\bmon avis n'apparait\b/, action: { label: "Voir mes avis", path: "/mes-avis", reason: "page_avis" } },
 ];
+
+/** Lot ALM17 : pages de réglage servies seules, sans brouillon ni annonce en pastille. */
+export const SETTING_PAGES: ReadonlySet<string> = new Set(["page_emails", "page_alertes", "page_alma"]);
 
 const withTitle = (path: string, title: string) => `${path}?titre=${encodeURIComponent(title)}`;
 
@@ -426,6 +447,9 @@ export function computeNextAction(input: NextActionInput): NextActionResult {
   const unique = candidates.filter((c) => !otherSit(c.path) && (seen.has(c.path) ? false : (seen.add(c.path), true)));
 
   const action = placement === "none" ? null : unique[0] ?? null;
+
+  // Lot ALM17 : un réglage demandé reçoit son réglage, et rien à côté.
+  if (action && SETTING_PAGES.has(action.reason)) return { action, chips: [], placement };
 
   // Pastilles : écran courant, puis actions suivantes, puis une question utile.
   const chips: AlmaChip[] = [];

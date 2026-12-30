@@ -58,8 +58,9 @@ describe("A2, le propriétaire sans annonce publie d'abord", () => {
     expect(r.action?.path.startsWith("/sits/create?titre=")).toBe(true);
   });
 
-  it("« annuler les alertes mail » : la publication reste en tête pour le propriétaire sans annonce", () => {
-    expect(computeNextAction(ask("annuler les alertes mail")).action?.reason).toBe("intention_garde");
+  // Lot ALM17 : la publication gardait la tête ici aussi. Un réglage demandé reçoit son réglage.
+  it("« annuler les alertes mail » : le réglage des alertes, même sans annonce publiée", () => {
+    expect(computeNextAction(ask("annuler les alertes mail")).action?.reason).toBe("page_alertes");
   });
 
   it("un brouillon passe devant : le publier, sans seconde annonce", () => {
