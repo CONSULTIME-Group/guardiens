@@ -8,9 +8,10 @@
 //       30min, 1h, 3h : au plus un email de message par conversation dans
 //       cette fenêtre ; never : aucun email de message.
 //
-// email_sitter_suggestions et email_review_prompts sont déjà reportés sur
-// email_preferences.product_emails par les réglages (patch_my_email_preferences),
-// la porte de catégorie de send-transactional-email les applique.
+// Conseils et rappels d'avis : l'écran lit et écrit directement
+// email_preferences.product_emails (lot REG1), que la porte de catégorie de
+// send-transactional-email applique. Les colonnes email_sitter_suggestions et
+// email_review_prompts ne sont plus lues.
 //
 // Module pur (aucune variable globale Deno) : il est aussi chargé par Vitest.
 // Une absence de ligne vaut les valeurs par défaut de la table (tout activé, 30 min).

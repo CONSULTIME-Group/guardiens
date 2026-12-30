@@ -300,10 +300,7 @@ const ActiveRolesSection = () => {
                   className="w-full"
                   onClick={() => {
                     setTarget(null);
-                    // remonte vers la section suppression
-                    document
-                      .querySelector('[data-section="delete-account"]')
-                      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    navigate("/settings?section=danger");
                   }}
                 >
                   Supprimer mon compte

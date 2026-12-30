@@ -13,6 +13,7 @@
 //      suppressed_emails_reason_check.
 
 import type { SuppressionReason } from "./email-suppression.ts";
+import { CLOSED_SIT_STATUSES, COMMITTING_APPLICATION_STATUSES } from "./active-commitments.ts";
 
 // deno-lint-ignore no-explicit-any
 type Client = any;
@@ -128,7 +129,7 @@ export async function countActiveCommitments(
   adminClient: Client,
   userId: string,
 ): Promise<{ sits: number; applications: number; total: number }> {
-  const [{ count: sitsCount }, { count: appsCount }] = await Promise.all([
+  const [sitsRead, appsRead] = await Promise.all([
     adminClient
       .from("sits")
       .select("id", { count: "exact", head: true })
@@ -136,12 +137,17 @@ export async function countActiveCommitments(
       .in("status", ["confirmed", "in_progress"]),
     adminClient
       .from("applications")
-      .select("id", { count: "exact", head: true })
+      // Lot REG1 : une garde terminée, archivée, annulée ou expirée n'engage plus.
+      .select("id, sits!inner(status)", { count: "exact", head: true })
       .eq("sitter_id", userId)
-      .in("status", ["pending", "accepted"]),
+      .in("status", [...COMMITTING_APPLICATION_STATUSES])
+      .not("sits.status", "in", `(${CLOSED_SIT_STATUSES.join(",")})`),
   ]);
-  const sits = sitsCount ?? 0;
-  const applications = appsCount ?? 0;
+  // Une lecture en échec ne vaut pas « aucun engagement » : l'effacement est définitif.
+  const failed = sitsRead.error ?? appsRead.error;
+  if (failed) throw new Error(`Engagements illisibles : ${failed.message ?? "sans détail"}`);
+  const sits = sitsRead.count ?? 0;
+  const applications = appsRead.count ?? 0;
   return { sits, applications, total: sits + applications };
 }
 

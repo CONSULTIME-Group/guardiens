@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import LoadFailed from "@/components/shared/LoadFailed";
 import { toast } from "sonner";
 
 type Radius = 5 | 15 | 30 | 50 | 100;
@@ -44,7 +45,7 @@ const MUTUAL_AID_CHOICES: Array<{ value: MutualAidFrequency; label: string; help
   {
     value: "weekly",
     label: "Une fois par semaine",
-    help: "Les coups de main et les questions ouvertes autour de vous, le mercredi matin.",
+    help: "Les nouveaux coups de main autour de vous, le mardi matin.",
   },
   { value: "none", label: "Jamais", help: "Aucun email d'entraide." },
 ];
@@ -90,6 +91,10 @@ const EmailPreferences = () => {
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  /** Rythme lu en base : sert à ne pas rallumer un résumé quotidien coupé dans Paramètres. */
+  const [savedFrequency, setSavedFrequency] = useState<SitFrequency>("immediate");
   const [prefs, setPrefs] = useState<Prefs>({
     product_emails: true,
     sit_alert_frequency: "immediate",
@@ -100,24 +105,31 @@ const EmailPreferences = () => {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data } = await supabase
+      setLoading(true);
+      setFailed(false);
+      const { data, error } = await supabase
         .from("email_preferences")
         .select(
-          "product_emails, sit_alert_frequency, mutual_aid_frequency, nearby_daily_radius_km",
+          "product_emails, alert_emails, digest_emails, sit_alert_frequency, mutual_aid_frequency, nearby_daily_radius_km",
         )
         .eq("user_id", user.id)
         .maybeSingle();
+      // Sans les réglages réels, enregistrer rallumerait des emails coupés.
+      if (error) { setFailed(true); setLoading(false); return; }
       if (data) {
+        // Lot REG1 : une désinscription faite depuis un email coupe la famille
+        // entière. L'écran montre « Jamais », l'état réel des envois.
+        setSavedFrequency((data.alert_emails === false ? "none" : data.sit_alert_frequency ?? "immediate") as SitFrequency);
         setPrefs({
           product_emails: data.product_emails ?? true,
-          sit_alert_frequency: ((data as any).sit_alert_frequency ?? "immediate") as SitFrequency,
-          mutual_aid_frequency: ((data as any).mutual_aid_frequency ?? "weekly") as MutualAidFrequency,
+          sit_alert_frequency: (data.alert_emails === false ? "none" : data.sit_alert_frequency ?? "immediate") as SitFrequency,
+          mutual_aid_frequency: (data.digest_emails === false ? "none" : data.mutual_aid_frequency ?? "weekly") as MutualAidFrequency,
           nearby_daily_radius_km: ((data as any).nearby_daily_radius_km ?? 30) as Radius,
         });
       }
       setLoading(false);
     })();
-  }, [user]);
+  }, [user, attempt]);
 
   if (!authLoading && !user) return <Navigate to="/login" replace />;
 
@@ -130,7 +142,8 @@ const EmailPreferences = () => {
       p_digest: prefs.sit_alert_frequency !== "none" || prefs.mutual_aid_frequency !== "none",
       p_alert: prefs.sit_alert_frequency !== "none",
       p_new_mission_digest: prefs.mutual_aid_frequency !== "none",
-      p_nearby_daily_digest: prefs.sit_alert_frequency === "immediate",
+      // Lot REG1 : sans changement de rythme, le choix fait dans Paramètres est gardé.
+      p_nearby_daily_digest: prefs.sit_alert_frequency !== "immediate" ? false : savedFrequency === "immediate" ? null : true,
       p_nearby_daily_radius_km: prefs.nearby_daily_radius_km,
       p_sit_alert_frequency: prefs.sit_alert_frequency,
       p_mutual_aid_frequency: prefs.mutual_aid_frequency,
@@ -145,7 +158,10 @@ const EmailPreferences = () => {
     }
     setSaving(false);
     if (error) toast.error("Impossible d'enregistrer vos préférences");
-    else toast.success("Préférences enregistrées");
+    else {
+      setSavedFrequency(prefs.sit_alert_frequency);
+      toast.success("Préférences enregistrées");
+    }
   };
 
   const showRadius =
@@ -161,8 +177,8 @@ const EmailPreferences = () => {
         <header>
           <h1 className="font-heading text-2xl md:text-3xl mb-2">Préférences email</h1>
           <p className="text-muted-foreground">
-            Trois réglages, un par type d'email. Chaque flux est indépendant : couper l'un
-            n'éteint jamais les autres. Les emails essentiels (confirmations de garde,
+            Trois réglages, un par type d'email. Couper les conseils met aussi en pause vos
+            zones d'alerte et le résumé quotidien. Les emails essentiels (confirmations de garde,
             identité, sécurité) restent toujours envoyés.
           </p>
         </header>
@@ -171,6 +187,8 @@ const EmailPreferences = () => {
           <div className="flex justify-center py-12">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
+        ) : failed ? (
+          <LoadFailed what="Vos réglages d'emails n'ont pas pu s'afficher." onRetry={() => setAttempt((n) => n + 1)} />
         ) : (
           <>
             <Card>

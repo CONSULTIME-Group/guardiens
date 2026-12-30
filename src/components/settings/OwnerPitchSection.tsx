@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Handshake } from "lucide-react";
+import { Link } from "@/lib/router-compat";
 
 const OwnerPitchSection = ({ user }: { user: any }) => {
   const [loaded, setLoaded] = useState(false);
@@ -27,7 +28,13 @@ const OwnerPitchSection = ({ user }: { user: any }) => {
     })();
   }, [user]);
 
-  if (!loaded || !isOwner) return null;
+  if (!loaded) return null;
+  if (!isOwner) return (
+    <p className="text-sm text-muted-foreground">
+      Ce réglage appartient à l'espace propriétaire.{" "}
+      <Link to="/settings?section=spaces" className="text-primary underline underline-offset-2">Voir mes espaces</Link>
+    </p>
+  );
 
   const handleToggle = async (v: boolean) => {
     setAccept(v);
