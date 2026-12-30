@@ -35,7 +35,7 @@ const STEPS = [
   { title: "Vous publiez", text: "Vos dates, votre maison, vos animaux et des photos." },
   { title: "Vous choisissez", text: "Les gardiens se proposent. Vous lisez leur profil et leurs avis, vous échangez, vous décidez." },
   { title: "Vous préparez", text: "Les consignes, les contacts utiles, le guide de la maison et les clés." },
-  { title: "Vous partez", text: "Le gardien s'installe et vous donne des nouvelles. Au retour, chacun laisse un avis." },
+  { title: "Vous partez", text: "Le gardien veille sur la maison et vous donne des nouvelles. Au retour, chacun laisse un avis." },
 ];
 
 const COSTS = [

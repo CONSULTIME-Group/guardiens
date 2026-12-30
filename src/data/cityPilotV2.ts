@@ -389,7 +389,7 @@ export function resolveCityV2(slug: string, city: string, dbIntro?: string | nul
 /** Ouverture commune du gabarit v2 : « home sitting » et « home sitter » dans la première phrase (lot VIL5). */
 export function pilotIntro(city: string, v2: { cityLine?: string }): string {
   const line = v2.cityLine ?? `Sur Guardiens, vous publiez votre garde ${cityAt(city)} et les gardiens proches de chez vous postulent.`;
-  return `Le home sitting ${cityAt(city)}, c'est confier sa maison et ses animaux à un gardien, ou home sitter, qui s'installe chez vous pendant votre absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
+  return `Le home sitting ${cityAt(city)}, c'est confier sa maison et ses animaux à un gardien, ou home sitter, le temps d'une absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
 }
 
 /** FAQ du gabarit v2 : une seule liste, visible et JSON-LD. */
@@ -419,7 +419,7 @@ export function pilotFaq(
     },
     {
       q: `Comment se passe la garde d'animaux à domicile ${cityAt(city)} ?`,
-      a: "Le gardien s'installe chez vous et s'occupe de votre chien, de votre chat ou de vos autres animaux, dans leurs habitudes : les repas, les sorties, la présence. Vous notez vos consignes dans le guide de la maison.",
+      a: "Le gardien reste à la maison et s'occupe de votre chien, de votre chat ou de vos autres animaux, dans leurs habitudes : les repas, les sorties, la présence. Vous notez vos consignes dans le guide de la maison.",
     },
     ...local,
     {
