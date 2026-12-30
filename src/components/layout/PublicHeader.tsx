@@ -15,6 +15,7 @@ import { useShellMode } from "./useShellMode";
 import { hasStoredSession, runAfterFirstPaint } from "@/lib/bootSchedule";
 import { useHydrated } from "@/lib/ssr/sink";
 import { trackEvent } from "@/lib/analytics";
+import { publicNav } from "@/lib/publicNav";
 
 /** Vrai sous le point de rupture md de Tailwind (768 px). */
 const useIsMobileShell = () => {
@@ -65,17 +66,8 @@ const useIsCompactViewport = () => {
 
 // `key` reste la notion de marque (breadcrumbs, footer, sidebar). `shortKey`
 // est le libellé court réservé à la navigation principale, en tête et burger.
-export const NAV_DEFS: ReadonlyArray<{ key: string; shortKey?: string; to: string }> = [
-  { key: "listings", shortKey: "listings_short", to: "/annonces" },
-  // Lot HOME14 : la page guide de la garde de maison entre au menu, les associations vivent sur l'accueil et au pied de page.
-  { key: "house_sitting", to: "/house-sitting" },
-  // Lot HOME1 : les projets participatifs sont une forme d'entraide. Ils se
-  // rangent sous Entraide (onglets de la rubrique), le menu garde trois familles.
-  { key: "small_missions", to: "/petites-missions" },
-  { key: "guides", shortKey: "guides_short", to: "/guides" },
-  { key: "pricing", to: "/tarifs" },
-  { key: "news", to: "/actualites" },
-];
+// Lot MEN1 : la liste vit dans src/lib/publicNav.ts.
+export const NAV_DEFS = publicNav();
 
 /** Classes partagées des liens Connexion et Inscription sur ordinateur. */
 const AUTH_BTN = "min-h-11 whitespace-nowrap px-2 text-sm xl:px-3";
@@ -214,7 +206,7 @@ export default function PublicHeader({ authedVariant = false }: { authedVariant?
               asChild
               variant="ghost"
               size="sm"
-              className={`min-h-11 whitespace-nowrap px-1.5 text-sm xl:px-2 2xl:px-3 ${isActive(l.to) ? "text-primary font-semibold" : ""}`}
+              className={`min-h-11 whitespace-nowrap px-2 text-base xl:px-3 ${isActive(l.to) ? "text-primary font-semibold" : ""}`}
             >
               <Link to={l.to} onClick={() => trackNav(l.to, "barre")} aria-current={isActive(l.to) ? "page" : undefined}>
                 {t(`nav.${l.shortKey ?? l.key}`)}

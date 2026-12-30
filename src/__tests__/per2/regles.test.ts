@@ -64,9 +64,9 @@ describe("PER2 : plan du site et adresses servies", () => {
   it("les trois adresses passent par l'aiguillage", () => {
     for (const [f, p] of [["index.tsx", "accueil"], ["$slug/index.tsx", "fiche"], ["$slug/$activity/index.tsx", "activite"]]) expect(read(`src/routes/sorties/${f}`)).toContain(`page="${p}"`);
   });
-  it("neuf aquarelles et le lavis, légers", () => {
+  it("aquarelles légères", () => {
     const files = readdirSync("src/assets/sorties");
-    expect(files).toHaveLength(10);
+    expect(files).toHaveLength(12);
     for (const f of files) expect(readFileSync(`src/assets/sorties/${f}`).byteLength).toBeLessThan(24_000);
   });
 });

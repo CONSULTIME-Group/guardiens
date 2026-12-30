@@ -350,18 +350,27 @@ const EntraideHub = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, isAuthenticated, loading, helpers]);
 
-  const locate = async () => {
-    if (city.trim().length < 2 || locating) return;
+  const locate = async (wanted: string = city) => {
+    if (wanted.trim().length < 2 || locating) return;
     setLocating(true);
-    const result = await geocodeCity(city, "FR");
+    const result = await geocodeCity(wanted, "FR");
     setLocating(false);
     if (result) {
       setSearchedOrigin([result.lat, result.lng]);
-      setSearchedCity(city.trim());
+      setSearchedCity(wanted.trim());
       setHelpersShown(HELPERS_FIRST_SHOWN);
       setFarOpen(null);
     }
   };
+
+  // Lot MEN1 : la ville choisie sur la page Annonces suit jusqu'ici (?ville=).
+  const carriedCity = searchParams.get("ville");
+  useEffect(() => {
+    if (!carriedCity) return;
+    setCity(carriedCity);
+    void locate(carriedCity);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carriedCity]);
 
   const goNeed = () => navigate(needFormPath(isAuthenticated));
   const pickIdea = (key: EntraideIdeaKey, label: string) => {
@@ -453,7 +462,7 @@ const EntraideHub = () => {
   const locationField = (
     <div className="flex max-w-md gap-2">
       <Input value={city} onChange={(event) => setCity(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void locate(); }} placeholder="Votre ville" aria-label="Votre ville" className="min-w-0" />
-      <Button type="button" variant="outline" onClick={locate} disabled={locating}>{locating ? "Recherche..." : "Afficher"}</Button>
+      <Button type="button" variant="outline" onClick={() => void locate()} disabled={locating}>{locating ? "Recherche..." : "Afficher"}</Button>
     </div>
   );
 

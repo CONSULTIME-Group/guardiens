@@ -16,7 +16,7 @@ import {
   type FamilyKey, type NamedActivity, type PerronResult,
 } from "@/lib/perrons";
 
-const CHOICE = "min-h-11 rounded-full px-4 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:bg-primary/15 aria-checked:font-semibold aria-checked:text-primary bg-muted text-foreground";
+const CHOICE = "min-h-11 rounded-full border border-input px-4 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-transparent aria-checked:bg-primary/15 aria-checked:font-semibold aria-checked:text-primary bg-card text-foreground";
 
 const DONE: Readonly<Record<string, { title: string; text: string }>> = {
   waiting: { title: "C'est noté.", text: "Dès qu'une deuxième personne a la même envie, le perron s'ouvre et une notification vous attend dans Guardiens." },

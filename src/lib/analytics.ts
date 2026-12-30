@@ -18,6 +18,9 @@ export type EventType =
   // Lot SORT1 : sorties à places comptées.
   | "outings_list_viewed"
   | "outing_propose_clicked"
+  // Lot MEN1 : page Annonces.
+  | "listing_type_clicked"            // Coups de main ou Sorties depuis /annonces (type, city)
+  | "also_nearby_clicked"             // « Aussi près de chez vous » (kind, km)
   // Lot PER2 : la rubrique des perrons.
   | "perron_wish"                     // « Ça me dit » (activity, month, member)
   | "perron_join_opened"              // « Ça me dit » sur un perron ouvert (perron, member)

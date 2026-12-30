@@ -9,19 +9,18 @@ import { trackEvent } from "@/lib/analytics";
 import { outingDateLabel, outingPath } from "@/lib/outings";
 import { askToJoin, fetchTowns } from "@/lib/perronsData";
 import { capital, count, familyOf, monthLabel, refusalText, signupFor, townPath, type FamilyKey, type Perron, type PerronOuting } from "@/lib/perrons";
+import marcher from "@/assets/sorties/marcher-240.webp";
+import glisser from "@/assets/sorties/glisser-240.webp";
+import cuisiner from "@/assets/sorties/cuisiner-240.webp";
+import jouer from "@/assets/sorties/jouer-240.webp";
+import jardiner from "@/assets/sorties/jardiner-240.webp";
+import fabriquer from "@/assets/sorties/fabriquer-240.webp";
+import lire from "@/assets/sorties/lire-240.webp";
+import souffler from "@/assets/sorties/souffler-240.webp";
+import autre from "@/assets/sorties/autre-240.webp";
+import lavis from "@/assets/sorties/lavis-240.webp";
 
-export const FAMILY_ART: Readonly<Record<FamilyKey, string>> = {
-  marcher: new URL("../../assets/sorties/marcher-240.webp", import.meta.url).href,
-  glisser: new URL("../../assets/sorties/glisser-240.webp", import.meta.url).href,
-  cuisiner: new URL("../../assets/sorties/cuisiner-240.webp", import.meta.url).href,
-  jouer: new URL("../../assets/sorties/jouer-240.webp", import.meta.url).href,
-  jardiner: new URL("../../assets/sorties/jardiner-240.webp", import.meta.url).href,
-  fabriquer: new URL("../../assets/sorties/fabriquer-240.webp", import.meta.url).href,
-  lire: new URL("../../assets/sorties/lire-240.webp", import.meta.url).href,
-  souffler: new URL("../../assets/sorties/souffler-240.webp", import.meta.url).href,
-  autre: new URL("../../assets/sorties/autre-240.webp", import.meta.url).href,
-};
-const WASH = new URL("../../assets/sorties/lavis-240.webp", import.meta.url).href;
+export const FAMILY_ART: Readonly<Record<FamilyKey, string>> = { marcher, glisser, cuisiner, jouer, jardiner, fabriquer, lire, souffler, autre };
 
 export const LINK = "inline-flex min-h-11 items-center text-base font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 export const H2 = "font-heading text-2xl font-semibold leading-tight text-foreground [text-wrap:balance] sm:text-[28px]";
@@ -29,7 +28,7 @@ export const H2 = "font-heading text-2xl font-semibold leading-tight text-foregr
 /** Une aquarelle posée sur son lavis. */
 export const Scene = ({ family, size = 92, eager = false }: { family: FamilyKey; size?: number; eager?: boolean }) => (
   <span aria-hidden="true" className="relative flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-    <img src={WASH} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} className="absolute inset-0 h-full w-full" />
+    <img src={lavis} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} className="absolute inset-0 h-full w-full" />
     <img src={FAMILY_ART[family]} alt="" width={size} height={size} loading={eager ? "eager" : "lazy"} className="relative object-contain" style={{ width: size * 0.82, height: size * 0.82 }} />
   </span>
 );
