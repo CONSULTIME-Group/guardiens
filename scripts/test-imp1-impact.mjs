@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const sql = readFileSync('scripts/db/a-appliquer/imp1.sql', 'utf8');
-assert.equal(sql, readFileSync('drizzle/migrations/0298_imp1_impact_envois.sql', 'utf8'), 'les deux exemplaires sont identiques');
+assert.equal(sql, readFileSync('drizzle/migrations/0299_imp1_impact_envois.sql', 'utf8'), 'les deux exemplaires sont identiques');
 assert.doesNotMatch(sql, /[\u2013\u2014]/);
 const u = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const db = new PGlite();
