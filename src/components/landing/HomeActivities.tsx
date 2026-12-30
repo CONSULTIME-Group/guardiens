@@ -51,7 +51,7 @@ export const homeActivities = (guides: number | null): readonly HomeActivity[] =
   {
     key: "sorties",
     title: "Sortir à plusieurs",
-    text: "Une randonnée, une partie de cartes, un match, un marché : proposez un jour, les membres proches s'inscrivent.",
+    text: "Une randonnée, une partie de cartes, un marché. Dites ce qui vous tente et quel mois : à deux, un groupe se forme et choisit le jour.",
     image: imgSorties,
     link: { to: "/sorties", label: "Voir les sorties" },
   },
