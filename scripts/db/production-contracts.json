@@ -4353,6 +4353,28 @@
           "sql": "SELECT string_agg(column_name, ',' ORDER BY ordinal_position) = 'id,city,country,departement_code,cover_photo_url,month' AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_past_sits'"
         }
       ]
+    },
+    {
+      "migration": "0288_fp2_fiche.sql",
+      "description": "Lot FP2 : la page d'une personne (choix des photos, présence récente, drapeau fiche_v2)",
+      "checks": [
+        {
+          "name": "choix des photos, non par défaut",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'notification_preferences' AND column_name = 'gallery_public' AND is_nullable = 'NO' AND column_default = 'false') AS ok"
+        },
+        {
+          "name": "photos servies selon le choix et la visibilité",
+          "sql": "SELECT position('np.gallery_public' IN pg_get_functiondef('public.public_sitter_gallery(uuid)'::regprocedure)) > 0 AND position('profile_visible_to_viewer' IN pg_get_functiondef('public.public_sitter_gallery(uuid)'::regprocedure)) > 0 AND has_function_privilege('anon','public.public_sitter_gallery(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "présence, un oui ou un non",
+          "sql": "SELECT pg_get_function_result('public.member_around_lately(uuid)'::regprocedure) = 'boolean' AND position('profile_visible_to_viewer' IN pg_get_functiondef('public.member_around_lately(uuid)'::regprocedure)) > 0 AND has_function_privilege('anon','public.member_around_lately(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "drapeau",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'fiche_v2') AS ok"
+        }
+      ]
     }
   ]
 }
