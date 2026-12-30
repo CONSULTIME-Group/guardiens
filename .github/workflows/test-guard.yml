@@ -147,6 +147,8 @@ jobs:
         run: npm run test:sql:per1
       - name: La rubrique Sorties, ses pages de ville et d'activité, lot PER2 (Postgres local)
         run: npm run test:sql:per2
+      - name: Le blocage tient partout, lot BLK1 (Postgres local)
+        run: npm run test:sql:blk1
       - name: "Lot CON1 : textes et saisons des conseils d'Alma"
         run: npm run test:sql:con1
       - name: "Lot ASSO-5b : accord aux emails des associations, daté par la base"

@@ -427,6 +427,7 @@ export const JOIN_REFUSAL: Record<string, string> = {
   organizer: "Vous organisez cette sortie, votre place est déjà comptée.",
   not_found: "Cette sortie est indisponible pour le moment.",
   auth: "Connectez-vous pour prendre une place.",
+  blocked_there: "Une personne que vous avez bloquée participe à cette sortie.",
 };
 
 /** Lot SORT4 : distances de l'alerte « nouvelle sortie » (décision du 11/11/2026). */

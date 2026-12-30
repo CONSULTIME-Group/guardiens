@@ -408,7 +408,7 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
     key: "bloquer_signaler",
     path: "/messages",
     label: "Bloquer ou signaler un membre",
-    purpose: "En haut de la conversation (sur téléphone, dans le menu « Plus d'actions ») : « Signaler » transmet à l'équipe, qui examine chaque signalement ; « Bloquer » ferme ses messages vers vous et lui masque vos publications. Un membre se débloque dans les Paramètres, liste des membres bloqués. Une demande de paiement se signale.",
+    purpose: "En haut de la conversation (sur téléphone, dans le menu « Plus d'actions ») : « Signaler » transmet à l'équipe, qui examine chaque signalement ; « Bloquer » arrête ses messages, et vous ne vous voyez plus dans la recherche, les annonces, l'entraide et les sorties (pendant une garde acceptée, vos messages restent ouverts jusqu'à sa fin). Les deux liens existent aussi en bas d'une fiche de membre. Un membre se débloque dans les Paramètres, liste des membres bloqués. Une demande de paiement se signale.",
     audience: "all",
     triggers: ["bloquer", "bloque", "debloquer", "signaler", "signale", "messages lourds", "insultant", "insulte", "harcele", "arnaque", "virement", "faux profil", "se fait passer", "annonce bizarre"],
     opener: "Vous pouvez signaler ou bloquer cette personne depuis la conversation.",
