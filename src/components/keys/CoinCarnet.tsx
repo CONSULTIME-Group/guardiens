@@ -13,6 +13,7 @@ import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { trackEvent } from "@/lib/analytics";
+import { cityAt, cityOf } from "@/lib/cityGrammar";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { stampImage } from "@/lib/keysMenagerie";
 import {
@@ -175,7 +176,7 @@ export function CoinInvitation({ guideSlug, city, region }: { guideSlug: string;
         <p className="mb-1.5 font-heading text-[15px] italic text-muted-foreground">Un timbre encore vierge.</p>
       </div>
       <h2 id={titleId} className="m-0 font-heading text-[28px] font-semibold leading-tight text-foreground">
-        Le coin de {city} attend son premier geste
+        Le coin {cityOf(city)} attend son premier geste
       </h2>
       <p className="m-0 text-[15px] leading-relaxed text-foreground">
         Une balade avec votre chien, une soirée jeux : le premier geste donne le ton.
@@ -227,7 +228,7 @@ export default function CoinCarnet({
         className={`${primaryBtn} self-start`}
         onClick={() => trackEvent("coin_block_clicked", { metadata: { source: "city_page", action: "annonce", guide: s.guide_slug } })}
       >
-        Publier une annonce à {s.city}
+        Publier une annonce {cityAt(s.city)}
       </Link>
     ) : null;
 
@@ -245,7 +246,7 @@ export default function CoinCarnet({
         <div className="flex items-center gap-2.5">
           <StampWithPostmark region={s.region} ring={ring} center="3 MOIS" size={variant === "city" ? 112 : 92} />
           <h2 id={titleId} className="m-0 font-heading text-[30px] font-semibold leading-[1.05] text-foreground">
-            Le coin de {s.city}
+            Le coin {cityOf(s.city)}
           </h2>
         </div>
         <div className="flex flex-col gap-2">

@@ -35,3 +35,13 @@ export function cityOf(city: string): string {
   if (/^Les /.test(city)) return `des ${city.slice(4)}`;
   return startsWithVowelSound(city) ? `d'${city}` : `de ${city}`;
 }
+
+/**
+ * Lot GVIL2 : corrige l'article dans un texte déjà écrit avec « à {ville} » ou
+ * « de {ville} » (traductions, descriptions de lieux en base) : « au Havre »,
+ * « du centre d'Angers ».
+ */
+export function cityInText(text: string, city: string | null | undefined): string {
+  if (!text || !city) return text;
+  return text.split(` à ${city}`).join(` ${cityAt(city)}`).split(` de ${city}`).join(` ${cityOf(city)}`);
+}
