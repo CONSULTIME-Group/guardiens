@@ -49,13 +49,29 @@ export function nextStep(i: NextStepInput): NextStep | null {
   return !i.partial && mine === 1 && theirs === 0 ? "nudge" : null;
 }
 
+/**
+ * Une question tapée sans point d'interrogation. Seulement les tournures sûres, en tête de phrase :
+ * mieux vaut en manquer une que d'appeler question une phrase qui n'en est pas (« Rendez-vous le 13 »,
+ * « Quand je garde une maison », « Quelle belle maison »).
+ */
+const ASKS = new RegExp(
+  "^(?:(?:et|sinon|aussi|du coup|par contre|bonjour|bonsoir|merci)[\\s,]+)*(?:" + [
+    "est[- ]ce qu(?:e\\b|['’])",
+    "(?:à )?quel(?:le)?s? (?:est|sont|serait|seraient|heure|jours?)\\b",
+    "combien (?:de|d['’]|avez|y)",
+    "y[ -]a[- ]t[- ]il\\b",
+    "(?:puis-je|faut-il|faudra-t-il|serait-il|est-il|est-elle|sont-ils|sont-elles)(?![\\wà-ÿ-])",
+    "(?:(?:où|quand|comment|pourquoi) )?(?:avez|aurez|auriez|êtes|serez|seriez|pouvez|pourrez|pourriez|voulez|voudriez|souhaitez|préférez|acceptez|cherchez|pensez|partez|habitez|recherchez)-vous\\b",
+  ].join("|") + ")", "i");
+
 /** Les vraies questions posées par l'autre personne, mot pour mot. */
 export function questionsFrom(texts: Array<string | null | undefined>): string[] {
   const out: string[] = [];
   for (const raw of texts) {
     const text = (raw ?? "").replace(/https?:\/\/\S+/g, " ");
-    for (const m of text.match(/[^.!?…\n]+\?/g) ?? []) {
-      const q = m.replace(/\s+/g, " ").replace(/^[\s,;:)»-]+/, "").trim();
+    for (const m of text.match(/[^.!?…\n]+[.!?…]?/g) ?? []) {
+      const q = m.replace(/\s+/g, " ").replace(/^[\s,;:)»-]+/, "").replace(/[.!…]$/, "").trim();
+      if (!q.endsWith("?") && !ASKS.test(q)) continue;
       if (q.length < 8 || /\b(comment (allez|vas)|vous allez bien|(ç|c)a va)\b/i.test(q)) continue;
       const shown = q.length > MAX_QUESTION_LENGTH ? `${q.slice(0, MAX_QUESTION_LENGTH).replace(/\s+\S*$/, "")}… ?` : q;
       if (!out.includes(shown)) out.push(shown);

@@ -147,7 +147,7 @@ const MessageComposer = ({ value, onChange, onSend, onPickPhoto, onProposeVideoC
           "rounded-2xl border border-border bg-background",
           "px-4 py-[10px] text-sm leading-[22px]",
           "min-h-[44px]",
-          "placeholder:text-muted-foreground",
+          "placeholder:text-muted-foreground placeholder:whitespace-nowrap",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           "transition-[height] duration-100",
         ].join(" ")}
