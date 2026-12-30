@@ -83,6 +83,9 @@ beforeEach(() => {
           status: u.pathname === `/assets/index-${version}.js` ? 200 : 404,
         });
       }
+      // Origine d'avant le lot VIT14 : aucune liste de fichiers.
+      if (u.pathname === "/fichiers-version.json")
+        return new Response(null, { status: 404 });
       const ua = new Headers(init?.headers).get("user-agent") ?? "";
       calls.push({ path: u.pathname + u.search, ua });
       const mobile = /Mobi/.test(ua);
