@@ -45,6 +45,8 @@ assert.equal(mig, read('scripts/db/a-appliquer/blk1.sql'), 'les deux copies de l
 await db.exec(mig); await db.exec(mig);
 passed.push('migration rejouable, deux copies identiques');
 
+// Le jour de Paris, comme la règle en base : entre minuit et 2 h, celui du serveur est encore la veille.
+const TODAY = `(now() AT TIME ZONE 'Europe/Paris')::date`;
 const one = async (sql, p = []) => (await db.query(sql, p)).rows[0];
 const as = (u) => db.exec(`SELECT set_config('fixture.uid', '${u ?? ''}', false)`);
 const rpc = async (u, call, p = []) => { await as(u); return (await one(`SELECT public.${call} AS r`, p)).r; };
@@ -65,7 +67,7 @@ const outing = async (u, title) => { await as(u); return id(`INSERT INTO public.
 
 const conv = await id(`INSERT INTO public.conversations(owner_id, sitter_id) VALUES ($1,$2)`, [INES, LOIC]);
 const convTeam = await id(`INSERT INTO public.conversations(owner_id, sitter_id) VALUES ($1,$2)`, [ADMIN, INES]);
-const sit = await id(`INSERT INTO public.sits(user_id, title, start_date, end_date) VALUES ($1,'Chez Ines', current_date + 20, current_date + 30)`, [INES]);
+const sit = await id(`INSERT INTO public.sits(user_id, title, start_date, end_date) VALUES ($1,'Chez Ines', ${TODAY} + 20, ${TODAY} + 30)`, [INES]);
 const mission = await id(`INSERT INTO public.small_missions(user_id, title) VALUES ($1,'Arroser')`, [INES]);
 await say(LOIC, conv);
 
@@ -144,8 +146,8 @@ const c2 = await id(`INSERT INTO public.conversations(owner_id, sitter_id) VALUE
 await say(RANIA, c2); await say(INES, c2);
 assert.equal((await rpc(INES, 'shared_with_member($1)', [RANIA])).sit.id, sit);
 await as(INES); assert.equal((await db.query(`SELECT * FROM public.filter_blocked_partners(ARRAY[$1,$2]::uuid[])`, [LOIC, RANIA])).rows.length, 1);
-await db.query(`UPDATE public.sits SET status='in_progress', start_date=current_date-9, end_date=current_date WHERE id=$1`, [sit]); await say(RANIA, c2);
-await db.query(`UPDATE public.sits SET end_date=current_date-1 WHERE id=$1`, [sit]); await no(say(RANIA, c2));
+await db.query(`UPDATE public.sits SET status='in_progress', start_date=${TODAY}-9, end_date=${TODAY} WHERE id=$1`, [sit]); await say(RANIA, c2);
+await db.query(`UPDATE public.sits SET end_date=${TODAY}-1 WHERE id=$1`, [sit]); await no(say(RANIA, c2));
 passed.push("garde acceptée : les messages passent jusqu'au dernier jour, puis s'arrêtent");
 
 // 7. Débloquer rend tout.
