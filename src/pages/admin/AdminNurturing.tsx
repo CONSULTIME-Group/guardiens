@@ -126,7 +126,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
   "owner-envies-j3": "Lettre de Jérémie : qu'est-ce qui vous ferait envie ? (J+3)",
   "owner-no-sit-j3": "Propriétaire sans annonce, gardiens à proximité (J+7)",
   "owner-no-sit-j10": "Propriétaire sans annonce (J+10, retiré le 08/11/2026)",
-  "owner-no-sit-j21": "Propriétaire sans annonce (J+21, arrêté par la lettre du J+3)",
+  "owner-no-sit-j21": "Propriétaire sans annonce (J+21, retiré le 29/12/2026)",
   "helper-to-guard": "De l'entraide à la garde",
   "discover-mutual-aid-0": "Découverte de l'entraide, premier email",
   "discover-mutual-aid-1": "Découverte de l'entraide, deuxième email",

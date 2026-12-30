@@ -22,8 +22,6 @@ import { authorizeDeferredMemberEmail, EMAIL_ORIGIN_FIELD, MEMBER_EMAIL_TEMPLATE
 import { acquireMemberSendClaim, finishMemberSendClaim, memberSendOutcome, type SendClaim } from '../_shared/member-email-send-claim.ts'
 
 const SITE_URL = 'https://guardiens.fr'
-// Lot W0 : gabarits qui affichent un lien de désinscription à jeton dans leur corps.
-const UNSUBSCRIBE_LINK_TEMPLATES: ReadonlySet<string> = new Set(['owner-no-sit-j21'])
 // Lot SORT4 : l'alerte « nouvelle sortie » a son propre budget, tenu par la
 // base (une par semaine et par membre). Elle reste hors du compteur partagé de
 // la catégorie alert, qui sert les récapitulatifs de gardes, et son bouton de
@@ -136,7 +134,6 @@ import { applicationDeepLinkPath, withApplicationIdFromKey } from '../_shared/ap
 const ALMA_SIGNED_TEMPLATES = new Set<string>([
   'sitter-daily-digest',
   'mission-daily-digest',
-  'owner-no-sit-j21',
 ])
 export function isAlmaSigned(templateName: string): boolean {
   return ALMA_SIGNED_TEMPLATES.has(templateName)
@@ -1478,10 +1475,10 @@ Deno.serve(async (req) => {
   // 4. Render React Email template to HTML and plain text (synchrone,
   // voir la note d'import : renderAsync corrompt les accents).
   // Lot W0 : lien de désinscription à jeton mis à disposition du gabarit
-  // (owner-no-sit-j21 seul), même jeton que le pied de page, toujours posé ici
+  // (alerte sorties seule), même jeton que le pied de page, toujours posé ici
   // et jamais repris de l'appelant. Les autres gabarits reçoivent leurs
   // données inchangées.
-  if (UNSUBSCRIBE_LINK_TEMPLATES.has(templateName) || templateName === OUTING_ALERT_TEMPLATE || templateName === ASSOCIATION_CALL_TEMPLATE || templateName === GROUP_NEWS_TEMPLATE) {
+  if (templateName === OUTING_ALERT_TEMPLATE || templateName === ASSOCIATION_CALL_TEMPLATE || templateName === GROUP_NEWS_TEMPLATE) {
     templateData = { ...templateData, unsubscribeAllUrl: `${SITE_URL}/unsubscribe?token=${unsubscribeToken}` }
   }
   templateData = normalizeEmailFirstNames(templateData)

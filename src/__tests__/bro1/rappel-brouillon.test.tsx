@@ -59,8 +59,7 @@ describe("BRO1 puis ALP1, calendrier", () => {
     expect(await draftCoversStep(client([{ id: SIT }]), "u", "onboarding-j1", TODAY)).toBe(true);
     expect(await draftCoversStep(client([]), "u", "onboarding-j1", TODAY)).toBe(false);
     expect(await draftCoversStep(client([{ id: SIT }]), "u", "reactivation-d30", TODAY)).toBe(false);
-    expect(await draftCoversStep(client([{ id: SIT }]), "u", "owner-no-sit-j21", TODAY)).toBe(false);
-    expect(await draftCoversStep(client([{ id: SIT }], [{ sit_id: SIT }]), "u", "owner-no-sit-j21", TODAY)).toBe(true);
+    expect(await draftCoversStep(client([{ id: SIT }]), "u", "owner-no-sit-j3", TODAY)).toBe(true);
     await expect(draftCoversStep(client([], [], { message: "x" }), "u", "onboarding-j1", TODAY)).rejects.toThrow();
   });
   it("les deux fonctions d'envoi lisent la réponse et créent le jeton à l'envoi", () => {
