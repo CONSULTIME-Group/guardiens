@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
 import { guideFiche } from "@/lib/guideFiche";
 
@@ -54,7 +55,8 @@ describe("GFMT2, guides au format sourcé", () => {
       for (const p of Object.values(GUIDE_OVERRIDES[s].places)) {
         if (p.dogs_welcome) expect(p.description ?? "", s).toMatch(/OpenStreetMap|Ville|Nantes/);
       }
-      expect(Object.keys(GUIDE_OVERRIDES[s].places).length, s).toBeGreaterThan(0);
+      // Lot GVIL3 : une ville passée au gabarit montre sa liste officielle de parcs.
+      if (!CITY_FACTS[s]) expect(Object.keys(GUIDE_OVERRIDES[s].places).length, s).toBeGreaterThan(0);
     }
   });
 
