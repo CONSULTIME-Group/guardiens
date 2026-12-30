@@ -195,6 +195,8 @@ const ALERT: ReadonlyArray<string> = [
   'mission-help-needed',
   // Lot SORT4 : alerte « nouvelle sortie », arrêt propre aux sorties.
   'outing-alert',
+  // Lot ASSO-5c : appel d'une association, sur accord, arrêt propre.
+  'association-call',
   'sitter-daily-digest',
   'alert-digest',
 ]
