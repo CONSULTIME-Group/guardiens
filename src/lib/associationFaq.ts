@@ -14,39 +14,34 @@ export interface AssociationFaqItem {
 
 export const ASSOCIATIONS_FAQ: AssociationFaqItem[] = [
   {
-    question: "Comment aider une association près de chez moi ?",
+    question: "Comment devenir bénévole près de chez moi ?",
     answer:
-      "Choisissez votre département et le thème qui vous parle (animaux, chantiers et nature, partage et solidarité, randonnées) : chaque fiche indique ce dont l'association a besoin aujourd'hui (bénévoles, dons, familles d'accueil, participants) et renvoie vers sa propre page pour agir. Partager une fiche aide aussi l'association à se faire connaître.",
+      "Choisissez votre département, puis une association selon le temps que vous avez. Sa fiche dit ce que vous pouvez y faire et mène à sa page d'inscription.",
   },
   {
-    question: "Quelles associations Guardiens présente-t-il en dehors de la protection animale ?",
+    question: "Peut-on aider une seule fois ?",
     answer:
-      "Guardiens présente aussi des associations de chantiers participatifs, de nature et d'environnement, de jardins partagés et de réemploi, de solidarité et de randonnée. Le filtre « Thème » en haut de la page les regroupe, et les associations pour animaux restent en tête de liste.",
+      "Oui. Les associations rangées sous « De temps en temps » accueillent un coup de main ponctuel : un ramassage de déchets, une collecte, un trajet, un atelier. L'inscription se fait directement auprès d'elles.",
   },
   {
-    question: "Comment donner un coup de main ponctuel à une association ?",
+    question: "Quelles associations trouve-t-on sur Guardiens ?",
     answer:
-      "Plusieurs fiches proposent des missions courtes : un chantier nature d'une demi-journée, une collecte de denrées, un ramassage de déchets, une sortie en groupe. Le détail et la prochaine date figurent sur la fiche, et l'inscription se fait directement auprès de l'association.",
+      "Des associations pour les animaux, la nature et la montagne, des chantiers participatifs, des jardins partagés, du réemploi, de la solidarité et de la randonnée. Guardiens les choisit une par une et date la vérification de chaque fiche.",
   },
   {
     question: "Comment devenir famille d'accueil pour un chat ou un chien ?",
     answer:
-      "Une famille d'accueil héberge un animal chez elle le temps qu'il trouve une famille pour la vie. Chaque association fixe ses conditions et son secteur : sur les fiches qui recherchent des familles d'accueil, le bouton « Devenir famille d'accueil » mène directement à sa page.",
+      "Une famille d'accueil héberge un animal chez elle jusqu'à son adoption. Chaque association fixe ses conditions et son secteur : sa fiche les indique et mène à sa page.",
   },
   {
-    question: "Quelle différence entre un refuge, un sanctuaire et un réseau de familles d'accueil ?",
+    question: "Quelle différence entre un refuge et un sanctuaire ?",
     answer:
-      "Un refuge accueille les animaux dans ses propres locaux avant leur adoption. Un sanctuaire garde ses pensionnaires toute leur vie. Un réseau de familles d'accueil héberge les animaux chez des bénévoles jusqu'à leur adoption. Un centre de soins pour la faune sauvage soigne des animaux sauvages avant de les relâcher dans la nature.",
+      "Un refuge accueille les animaux avant leur adoption. Un sanctuaire garde ses pensionnaires toute leur vie. Un réseau de familles d'accueil les héberge chez des bénévoles, et un centre de soins pour la faune sauvage les soigne avant de les relâcher.",
   },
   {
     question: "Comment faire un don à une association ?",
     answer:
-      "Sur chaque fiche qui propose un don, le bouton « Faire un don » ouvre la page de dons de l'association elle-même. Le don se fait directement auprès d'elle.",
-  },
-  {
-    question: "Comment devenir bénévole dans une association animale ?",
-    answer:
-      "Les fiches précisent les missions quand l'association les publie : soins, nourrissage, transport vers le vétérinaire, collectes de nourriture, événements. Le bouton « Devenir bénévole » mène à sa page d'inscription.",
+      "Sur chaque fiche qui propose un don, le lien « Faire un don » ouvre la page de l'association elle-même. Le don se fait directement auprès d'elle.",
   },
   {
     question: "Je suis famille d'accueil, comment partir en vacances ?",
@@ -57,7 +52,8 @@ export const ASSOCIATIONS_FAQ: AssociationFaqItem[] = [
   {
     question: "Comment présenter mon association sur Guardiens ?",
     answer:
-      "Écrivez-nous depuis le bouton « Présenter mon association ». On échange avec vous, on vérifie l'existence de l'association (numéro SIREN ou RNA), puis on rédige sa fiche avec vous.",
+      "Écrivez-nous depuis le lien « Présenter mon association ». Nous échangeons avec vous, nous vérifions l'existence de l'association (numéro SIREN ou RNA), puis nous rédigeons sa fiche avec vous.",
+    link: { text: "Écrivez-nous", to: "/contact?sujet=association" },
   },
 ];
 

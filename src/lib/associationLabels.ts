@@ -55,7 +55,7 @@ export const ASSOCIATION_TYPE_LABELS: Record<AssociationType, string> = {
 };
 
 /**
- * Thèmes du filtre de la page /associations. Les animaux restent en premier ;
+ * Thèmes des associations, pour proposer une suite proche sur une fiche ;
  * chaque thème regroupe les types de structure qui lui appartiennent.
  */
 export const ASSOCIATION_THEMES = [
@@ -80,9 +80,6 @@ export const associationThemeRank = (type: string): number => {
   const i = ASSOCIATION_THEMES.findIndex((t) => (t.types as readonly string[]).includes(type));
   return i === -1 ? 0 : i;
 };
-
-/** Vrai pour les structures de protection animale (espèces, adoption, familles d'accueil). */
-export const isAnimalAssociationType = (type: string): boolean => associationThemeRank(type) === 0;
 
 export const ASSOCIATION_SPECIES_LABELS: Record<AssociationSpecies, string> = {
   chiens: "Chiens",
@@ -134,18 +131,6 @@ export const associationInitials = (name: string): string =>
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
-
-/** Puce affichée sur la carte de liste, à partir du premier besoin déclaré. */
-export const ASSOCIATION_NEED_CHIP_LABELS: Record<string, string> = {
-  familles_accueil: "Cherche des familles d'accueil",
-  benevoles: "Cherche des bénévoles",
-  dons: "Accepte vos dons",
-  materiel: "Cherche du matériel",
-  participants: "Accueille de nouveaux participants",
-};
-
-export const associationNeedChipLabel = (value: string): string =>
-  ASSOCIATION_NEED_CHIP_LABELS[value] ?? "";
 
 /** Libellé du bouton d'action pour un besoin détaillé de la fiche. */
 export const ASSOCIATION_NEED_CTA_LABELS: Record<string, string> = {
