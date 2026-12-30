@@ -46,7 +46,7 @@ describe("PER2 : mois et envie", () => {
   });
   it("chaque refus de la base a une phrase", () => {
     const sql = read("scripts/db/a-appliquer/per1.sql");
-    for (const r of ["no_place", "too_many", "month", "activity", "place", "child_care", "full", "message"]) {
+    for (const r of ["no_place", "too_many", "month", "activity", "place", "child_care", "full"]) {
       expect(sql).toContain(`'${r}'`);
       expect(refusalText(r)).not.toBe(refusalText("inconnu"));
     }

@@ -26,7 +26,7 @@ describe("EML1, la personne dans l'email d'inscription", () => {
   });
   it("l'expéditeur porte le prénom, le prestataire ne suit plus ces emails", () => {
     expect(sender).toContain("personSenderFrom(templateData?.actor?.firstName, FROM_DOMAIN)");
-    expect(sender).toContain("new Set(['outing-update'])");
+    expect(sender).toContain("new Set(['outing-update', 'group-update'])");
     expect(sender).toContain("PROVIDER_TRACKING_OFF.has(templateName) ? { opens: false, clicks: false }");
   });
 });

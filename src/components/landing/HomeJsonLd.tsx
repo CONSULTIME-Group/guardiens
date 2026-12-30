@@ -1,16 +1,50 @@
 import { SOCIAL_LINKS } from "@/data/socialLinks";
 // Lot P2b : constante légère, siteRoutes (22 Ko) reste hors de la page d'accueil.
 import { HOME_OG_IMAGE } from "@/data/siteConstants";
+import { SITE_DEFINITION } from "@/data/siteDefinition";
 
 // Mise à jour manuelle à chaque retouche du contenu de la home.
-const HOME_CONTENT_LAST_MODIFIED = "2026-12-13";
+const HOME_CONTENT_LAST_MODIFIED = "2026-12-30";
 
+const SERVICES = [
+  {
+    id: "service-garde",
+    name: "Garde de maison et d'animaux entre particuliers",
+    description: "Un gardien habite chez le propriétaire pendant son absence et s'occupe de ses animaux (house-sitting).",
+    path: "/house-sitting",
+    serviceType: ["House-sitting", "Pet sitting", "Garde d'animaux à domicile", "Garde de maison", "Garde de chien", "Garde de chat"],
+  },
+  {
+    id: "service-entraide",
+    name: "Coups de main entre particuliers",
+    description: "Potager, courses, trajets, bricolage : une personne décrit son besoin, les membres proches répondent.",
+    path: "/petites-missions",
+    serviceType: ["Entraide locale", "Coup de main"],
+  },
+  {
+    id: "service-sorties",
+    name: "Sorties entre particuliers",
+    description: "Randonnées, parties de cartes, sport, marchés : des moments à plusieurs, près de chez soi.",
+    path: "/sorties",
+    serviceType: ["Sorties entre particuliers", "Randonnée à plusieurs", "Jeux de cartes à plusieurs"],
+  },
+];
+
+const HOME_SERVICES = SERVICES.map(({ id, path, ...service }) => ({
+  "@type": "Service",
+  "@id": `https://guardiens.fr/#${id}`,
+  ...service,
+  url: `https://guardiens.fr${path}`,
+  provider: { "@id": "https://guardiens.fr/#organization" },
+  areaServed: { "@type": "Country", name: "France" },
+}));
 
 /**
  * JSON-LD consolidé de la page d'accueil : un seul @graph
  * (Organization, WebSite, WebPage, BreadcrumbList, Service, Person).
  * Lot HOME11 (13/12/2026) : le balisage des questions quitte l'accueil avec
  * leur bloc (Google demande des questions visibles) ; il reste sur /faq.
+ * Lot IA1 (30/12/2026) : un Service par activité, chacun relié à sa page.
  */
 export default function HomeJsonLd() {
   return (
@@ -32,8 +66,7 @@ export default function HomeJsonLd() {
                 width: 512,
                 height: 512,
               },
-              description:
-                "Site français et gratuit de garde de maison et d'animaux entre particuliers (house-sitting), d'entraide et de sorties près de chez soi, partout en France. Mise en relation par affinité, identité vérifiable, avis publiés après chaque garde.",
+              description: SITE_DEFINITION,
               areaServed: { "@type": "Country", name: "France" },
               knowsAbout: [
                 "House-sitting",
@@ -44,7 +77,9 @@ export default function HomeJsonLd() {
                 "Garde de chien",
                 "Garde de chat",
                 "Entraide entre particuliers",
-                "Entraide entre particuliers",
+                "Sorties, randonnées et jeux de cartes entre particuliers",
+                "Balades avec un chien",
+                "Bénévolat dans les associations",
                 "Score d'affinité entre propriétaires et gardiens",
                 "Guides de race et de ville",
                 "Chantiers participatifs entre particuliers",
@@ -97,9 +132,7 @@ export default function HomeJsonLd() {
                 url: HOME_OG_IMAGE,
               },
               dateModified: HOME_CONTENT_LAST_MODIFIED,
-              mainEntity: [
-                { "@id": "https://guardiens.fr/#service" },
-              ],
+              mainEntity: HOME_SERVICES.map((service) => ({ "@id": service["@id"] })),
             },
             {
               "@type": "BreadcrumbList",
@@ -113,26 +146,7 @@ export default function HomeJsonLd() {
                 },
               ],
             },
-            {
-              "@type": "Service",
-              "@id": "https://guardiens.fr/#service",
-              name: "Garde de maison et d'animaux, entraide et sorties entre particuliers",
-              description:
-                "Garde de maison et d'animaux à domicile entre particuliers (house-sitting), coups de main et sorties près de chez soi. Gratuit pour tous les membres, partout en France.",
-              provider: { "@id": "https://guardiens.fr/#organization" },
-              areaServed: { "@type": "Country", name: "France" },
-              serviceType: [
-                "House-sitting",
-                "Pet sitting",
-                "Garde d'animaux à domicile",
-                "Garde de maison",
-                "Garde de jardin pendant une absence",
-                "Garde de chien",
-                "Garde de chat",
-                "Entraide locale",
-                "Sorties entre particuliers",
-              ],
-            },
+            ...HOME_SERVICES,
             {
               "@type": "Person",
               "@id": "https://guardiens.fr/#founder-jeremie",

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LINK } from "@/components/perrons/PerronUI";
 import { answerCaptain, fixOuting } from "@/lib/perronRoomData";
-import { captainDays, dayLabel, freeOn, roomRefusal, weekday, type Room } from "@/lib/perronRoom";
+import { captainDays, dayLabel, freeOn, meIn, roomRefusal, weekday, type Room } from "@/lib/perronRoom";
 import { count, monthName } from "@/lib/perrons";
 import { FIELD, NOTE, Portrait, TEXT, TITLE } from "./RoomParts";
 
@@ -37,6 +37,8 @@ function DayTile({ room, day, on, big, onPick }: { room: Room; day: string; on: 
 export default function FixPanel({ room, onDone, onRefused }: { room: Room; onDone: () => void; onRefused: () => void }) {
   const days = captainDays(room);
   const best = room.best_days.length > 0;
+  // Le brassard m'est proposé, ou je le porte : je peux le rendre. Libre, il n'est encore à personne.
+  const mine = room.captain_offered_to_me || (!!room.captain && room.captain === meIn(room)?.id);
   const [picked, setPicked] = useState<string | null>(null);
   const day = picked && days.includes(picked) ? picked : days.length === 1 ? days[0] : null;
   const [time, setTime] = useState("");
@@ -57,9 +59,9 @@ export default function FixPanel({ room, onDone, onRefused }: { room: Room; onDo
   if (days.length === 0) {
     return (
       <div className="flex flex-col items-start gap-4" data-testid="room-fix">
-        <h2 className={TITLE}>Capitaine, il manque un jour commun.</h2>
-        <p className={TEXT}>Écrivez au groupe ci-dessous : dès qu'un jour convient à deux personnes, vous pourrez fixer le rendez-vous.</p>
-        <button type="button" className={LINK} disabled={busy} onClick={() => void run(() => answerCaptain(room.id, false))}>J'ai un empêchement</button>
+        <h2 className={TITLE}>Il manque un jour commun.</h2>
+        <p className={TEXT}>Écrivez au groupe : dès qu'un jour convient à deux personnes, vous pourrez fixer le rendez-vous.</p>
+        {mine && <button type="button" className={LINK} disabled={busy} onClick={() => void run(() => answerCaptain(room.id, false))}>{room.captain_offered_to_me ? "Je passe mon tour" : "J'ai un empêchement"}</button>}
         {error && <p role="alert" className="text-base text-destructive">{error}</p>}
       </div>
     );
@@ -77,8 +79,9 @@ export default function FixPanel({ room, onDone, onRefused }: { room: Room; onDo
         <input type="text" required minLength={2} maxLength={120} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="La mairie, une gare, un parking" className={cn(FIELD, "placeholder:text-muted-foreground/70")} />
         <span className={cn(NOTE, "mt-1.5 block font-body font-normal")}>Un lieu public, facile à trouver. Il sera visible de tous.</span>
       </label>
+      <p className={NOTE}>La sortie est publiée à votre nom : votre prénom, votre badge d'identité et la date de votre inscription y sont visibles de tous.</p>
       <Button type="submit" size="lg" className="px-10 text-lg" disabled={!day || !time || place.trim().length < 2 || busy} aria-busy={busy || undefined}>Fixer la sortie</Button>
-      <button type="button" className={LINK} disabled={busy} onClick={() => void run(() => answerCaptain(room.id, false))}>J'ai un empêchement</button>
+      {mine && <button type="button" className={LINK} disabled={busy} onClick={() => void run(() => answerCaptain(room.id, false))}>{room.captain_offered_to_me ? "Je passe mon tour" : "J'ai un empêchement"}</button>}
       {error && <p role="alert" className="text-base text-destructive">{error}</p>}
       <p className={NOTE}>{best ? "Le jour va au plus grand nombre. En cas d'empêchement, le brassard passe à quelqu'un d'autre." : "Les personnes libres ce jour-là sont inscrites d'office, et peuvent libérer leur place."}</p>
     </form>

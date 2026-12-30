@@ -24,8 +24,8 @@ import ReportSheet, { type ReportTarget } from "@/components/perrons/room/Report
 import Stage, { roomWhen } from "@/components/perrons/room/Stage";
 import Thread from "@/components/perrons/room/Thread";
 import { NOTE, Portrait, TEXT, TITLE } from "@/components/perrons/room/RoomParts";
-import { fetchRoom, leaveRoom, markSeen, postpone } from "@/lib/perronRoomData";
-import { ROOM_REFRESH_MS, dayLabel, nameOf, peopleLine, roomRefusal, stageOf, type Room, type RoomPerson } from "@/lib/perronRoom";
+import { fetchRoom, groupNews, leaveRoom, markSeen, postpone } from "@/lib/perronRoomData";
+import { ROOM_REFRESH_MS, dayLabel, nameOf, peopleLine, roomRefusal, stageOf, whoGoes, type Room, type RoomPerson } from "@/lib/perronRoom";
 import { activityLabel, capital, isNamedActivity } from "@/lib/perrons";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
 
@@ -50,6 +50,7 @@ function Settings({ room, onInvite, onLeft, onChanged }: { room: Room; onInvite:
         {live && room.can_postpone && <button type="button" className={LINK} onClick={() => void act("postpone")}>Garder l'idée pour le mois suivant</button>}
         <ConfirmDialog trigger={<button type="button" className={LINK}>{alone ? "Retirer mon envie" : "Quitter le groupe"}</button>} title={alone ? "Retirer votre envie ?" : "Quitter le groupe ?"} description={alone ? "Le groupe se ferme. Vous pourrez en proposer un autre quand vous voulez." : "Votre place se libère tout de suite. Les autres voient votre départ, sans explication."} confirmLabel={alone ? "Retirer" : "Quitter"} onConfirm={() => act("leave")} />
       </div>
+      <MailSwitch />
       <p className={NOTE}>Pour signaler ou bloquer quelqu'un, touchez son portrait. Chaque message porte aussi son propre signalement.</p>
     </div>
   );
@@ -75,6 +76,40 @@ function PersonSheet({ person, onClose, onBlock, onReport }: { person: RoomPerso
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+const People = ({ people, room, onOpen }: { people: RoomPerson[]; room: Room; onOpen: (p: RoomPerson) => void }) => (
+  <ul className="flex list-none flex-wrap gap-x-1 gap-y-3 p-0 lg:gap-x-2">
+    {people.map((p) => (
+      <li key={p.id}>
+        {p.me ? <span className="flex w-[64px] flex-col items-center gap-1"><Portrait person={p} size={54} captain={room.captain === p.id} /><span className="text-[15px]">Vous</span></span> : (
+          <button type="button" onClick={() => onOpen(p)} aria-label={`${nameOf(p)} : profil, bloquer, signaler`} className="flex w-[64px] flex-col items-center gap-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Portrait person={p} size={54} captain={room.captain === p.id} /><span className="max-w-full truncate text-[15px] underline underline-offset-4">{nameOf(p)}</span>
+          </button>
+        )}
+      </li>
+    ))}
+  </ul>
+);
+
+/** Les rappels par email, pour tous mes groupes. Le rendez-vous et ce qui demande un geste arrivent toujours. */
+function MailSwitch() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { let stale = false; void groupNews().then((v) => { if (!stale) setOn(v); }); return () => { stale = true; }; }, []);
+  if (on === null) return null;
+  const change = async (next: boolean) => {
+    setBusy(true);
+    const saved = await groupNews(next);
+    setBusy(false);
+    if (saved === null) toast.error("Le réglage n'a pas pu s'enregistrer. Réessayez dans un instant."); else setOn(saved);
+  };
+  return (
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 text-base leading-relaxed">
+      <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void change(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-primary" />
+      <span>Recevoir les rappels et le résumé des messages par email, pour tous mes groupes. Le rendez-vous et ses changements arrivent toujours.</span>
+    </label>
   );
 }
 
@@ -110,6 +145,7 @@ const PerronRoom = () => {
   }
 
   const stage = stageOf(room);
+  const who = whoGoes(room);
   const refresh = () => { void client.invalidateQueries({ queryKey: ["perron-room", slug] }); void client.invalidateQueries({ queryKey: ["perron-thread", room.id] }); void client.invalidateQueries({ queryKey: ["perron-idea"] }); };
   const back = () => { setView("room"); refresh(); };
   const left = () => { refresh(); toast.success("Vous avez quitté le groupe."); navigate("/sorties"); };
@@ -125,7 +161,7 @@ const PerronRoom = () => {
     }
   };
   // Une étape passée entre-temps referme son panneau.
-  const shown: View = (view === "answer" && room.status !== "open") || (view === "fix" && stage !== "fix") ? "room" : view;
+  const shown: View = (view === "answer" && room.status !== "open") || (view === "fix" && !(stage === "fix" || stage === "offer" || (stage === "brassard" && !room.outing))) ? "room" : view;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 pb-28 pt-4 text-foreground sm:px-8" data-testid="perron-room">
@@ -151,20 +187,11 @@ const PerronRoom = () => {
       ) : (
         <div className="mt-4 grid items-start gap-x-14 gap-y-6 lg:grid-cols-[400px_1fr]">
           <div className="flex flex-col gap-6">
-            <Stage room={room} onChanged={refresh} onAnswer={() => setView("answer")} onFix={() => { refresh(); setView("fix"); }} onInvite={() => void invite()} />
+            <Stage room={room} onChanged={refresh} onAnswer={() => setView("answer")} onFix={() => setView("fix")} onInvite={() => void invite()} />
             <section aria-label="Qui est là">
-              <ul className="flex list-none flex-wrap gap-x-1 gap-y-3 p-0 lg:gap-x-2">
-                {room.people.map((p) => (
-                  <li key={p.id}>
-                    {p.me ? <span className="flex w-[64px] flex-col items-center gap-1"><Portrait person={p} size={54} captain={room.captain === p.id} /><span className="text-[15px]">Vous</span></span> : (
-                      <button type="button" onClick={() => setPerson(p)} aria-label={`${nameOf(p)} : profil, bloquer, signaler`} className="flex w-[64px] flex-col items-center gap-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                        <Portrait person={p} size={54} captain={room.captain === p.id} /><span className="max-w-full truncate text-[15px] underline underline-offset-4">{nameOf(p)}</span>
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <People people={who.going} room={room} onOpen={setPerson} />
               <p className="mt-2 text-base text-muted-foreground">{peopleLine(room)}</p>
+              {who.others.length > 0 && <><p className="mb-2 mt-4 text-base text-muted-foreground">Dans la conversation</p><People people={who.others} room={room} onOpen={setPerson} /></>}
               {room.blocked.length > 0 && <p className="mt-1 text-base">{room.people.filter((p) => room.blocked.includes(p.id)).map(nameOf).join(", ")} : vous avez bloqué cette personne, ses messages vous sont masqués. Elle peut venir le jour de la sortie.</p>}
             </section>
           </div>
