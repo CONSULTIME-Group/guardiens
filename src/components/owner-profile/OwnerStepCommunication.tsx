@@ -8,7 +8,6 @@ import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
 
 const HANDOVER = ["La veille avec nuit commune", "Le jour du départ", "À distance, clés chez une personne de confiance ou boîte à clé"];
 const FORMAT = ["Photos + texte court", "Simple message texte", "Appel vidéo ponctuel"];
-const TIME = ["Matin", "Soir", "Pas de préférence"];
 
 interface Props {
   data: OwnerProfileData;
@@ -44,14 +43,6 @@ const OwnerStepCommunication = ({ data, onChange }: Props) => (
     <div className="space-y-2">
       <Label>Format souhaité</Label>
       <ChipSelect options={FORMAT} selected={data.news_format} onChange={v => onChange({ news_format: v })} />
-    </div>
-
-    <div className="space-y-2">
-      <Label>Moment privilégié</Label>
-      <Select value={data.preferred_time} onValueChange={v => onChange({ preferred_time: v })}>
-        <SelectTrigger className="rounded-lg h-12"><SelectValue placeholder="Choisir" /></SelectTrigger>
-        <SelectContent>{TIME.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-      </Select>
     </div>
 
     <div className="space-y-2">

@@ -6,6 +6,7 @@
  * a été proposée 2 014 fois et faite une fois, la balade 223 fois sans suite. Le bouton mène donc à la garde,
  * qui suffit à obtenir la clé ; le reste passe en lien secondaire.
  */
+import { identityCtaHref } from "@/lib/identityCta";
 import { deName } from "@/lib/dashboardStory";
 import { RIBBON_COMPLETION, reviewTitle, type HomeReview, type RibbonProfile } from "@/lib/firstKey";
 import { pointsOf } from "@/lib/homeV2";
@@ -68,7 +69,7 @@ function secondLink(i: StepInput, main: string): StepLink | null {
   const p = i.profile;
   if (p && main !== "profil" && (p.profile_completion ?? 0) < RIBBON_COMPLETION) return { to: "/profile", label: plus("Compléter mon profil", pointsOf(i.actions, "profil_60")), key: "profil" };
   if (p && !p.identity_verified && p.identity_verification_status !== "pending") {
-    return { to: "/profile?section=identite", label: plus("Vérifier mon identité", pointsOf(i.actions, "identite_verifiee")), key: "identite" };
+    return { to: identityCtaHref("rewards_center"), label: plus("Vérifier mon identité", pointsOf(i.actions, "identite_verifiee")), key: "identite" };
   }
   return { to: "/balades/partager", label: i.space === "owner" ? "Ou partager la balade de votre animal" : "Ou partager une balade", key: "balade" };
 }

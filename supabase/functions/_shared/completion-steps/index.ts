@@ -128,7 +128,7 @@ const STEPS: StepDef[] = [
     points: 5,
     single: "l'envoi de vos documents d'identité",
     opener: "commençons par vos documents d'identité",
-    href: "/profile?section=identite",
+    href: "/settings?section=security&src=profile_completion",
     ok: (d) => !!d.identity_verified,
   },
 ];

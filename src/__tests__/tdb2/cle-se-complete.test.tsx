@@ -16,7 +16,7 @@ describe("étapes de la clé", () => {
   it("la règle du grade reste 50 points et un geste confirmé", () => expect(GRADE_LADDER[2]).toEqual({ points: 50, facts: 1 }));
   it("ruban : profil à 60 % et identité vérifiée", () => {
     expect(firstKey(grade(), full, "sitter", null)).toMatchObject({ ribbon: true, image: 2, current: "name", link: null });
-    expect(firstKey(grade(), { ...full, identity_verified: false }, "sitter", null)).toMatchObject({ ribbon: false, image: 1, link: { to: "/profile?section=identite" } });
+    expect(firstKey(grade(), { ...full, identity_verified: false }, "sitter", null)).toMatchObject({ ribbon: false, image: 1, link: { to: "/settings?section=security&src=first_key" } });
     expect(firstKey(grade(), { ...full, profile_completion: 40 }, "sitter", null)?.link?.to).toBe("/profile");
     expect(firstKey(grade(), { ...full, identity_verified: false, identity_verification_status: "pending" }, "sitter", null)?.link).toBeNull();
   });

@@ -69,7 +69,7 @@ const StepIdentity = ({ data, onChange, onUploadAvatar }: Props) => {
           maxLength={2000}
         />
         <p className="text-xs text-muted-foreground">
-          Les numéros de téléphone et les adresses email saisis ici sont masqués automatiquement sur votre profil public. Pour les transmettre à un gardien, utilisez la messagerie.
+          Les numéros de téléphone et les adresses email saisis ici sont masqués automatiquement sur votre profil public. Pour les transmettre à un propriétaire, utilisez la messagerie.
         </p>
       </div>
 

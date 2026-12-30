@@ -6,6 +6,7 @@ import {
   MIN_STAY_DURATION_OPTIONS,
   FREQUENCY_OPTIONS,
   NOTICE_OPTIONS,
+  type MobilityOption,
 } from "@/lib/mobilityOptions";
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import { isRadiusDeclared, RADIUS_CHOICE_OPTIONS } from "@/lib/searchRadius";
@@ -16,11 +17,19 @@ import {
   type ContinentCode,
 } from "@/lib/travelZones";
 
+import { declaredMobility } from "@/lib/fiche/regles";
 import { ENVIRONMENTS } from "@/lib/environments";
-const PERIOD_OPTIONS = ["Toute l'année", "Été", "Hiver", "Vacances scolaires", "Week-ends"];
 // Lot RCH16 : mêmes environnements que les annonces (libellés enregistrés tels quels,
 // ramenés aux clés par toEnvKey) ; « Bord de mer » manquait.
 const ENVIRONMENT_OPTIONS = ENVIRONMENTS.map((e) => e.label);
+
+/**
+ * Lot PRF1 : « Flexible » et « Dès que possible » sont écrits par la base à la
+ * création du profil. Ils ne se montrent plus comme une réponse choisie :
+ * aucune pastille cochée veut dire la même chose.
+ */
+const declarable = (field: Parameters<typeof declaredMobility>[0], options: MobilityOption[]) =>
+  options.filter((o) => declaredMobility(field, o.value) !== "");
 
 interface Props {
   data: SitterProfileData;
@@ -48,7 +57,7 @@ const StepMobility = ({ data, onChange }: Props) => {
           value={isRadiusDeclared(data.geographic_radius) ? String(data.geographic_radius) : ""}
           onChange={v => onChange({ geographic_radius: v === "" ? null : Number(v) })}
         />
-        <HintBubble>Sans réponse, nous retenons 100 km autour de chez vous. Choisissez la distance qui vous convient vraiment : elle sert à vous proposer les gardes à votre portée.</HintBubble>
+        <HintBubble>Sans choix de votre part, 100 km sont retenus autour de chez vous. Choisissez la distance qui vous convient vraiment : elle sert à vous proposer les gardes à votre portée.</HintBubble>
       </div>
 
       <TravelZonesField data={data} onChange={onChange} />
@@ -58,12 +67,12 @@ const StepMobility = ({ data, onChange }: Props) => {
         <Label id="lbl-min-stay">Durée minimum souhaitée</Label>
         <RadioChipGroup
           ariaLabelledBy="lbl-min-stay"
-          options={MIN_STAY_DURATION_OPTIONS}
-          value={data.min_stay_duration || ""}
+          options={declarable("min_stay_duration", MIN_STAY_DURATION_OPTIONS)}
+          value={declaredMobility("min_stay_duration", data.min_stay_duration)}
           onChange={v => onChange({ min_stay_duration: v })}
         />
         <p className="text-xs text-muted-foreground">
-          Nous vous montrons les annonces qui correspondent à cette durée minimum.
+          Affichée sur votre fiche. Ne cochez rien si toutes les durées vous conviennent.
         </p>
       </div>
 
@@ -72,8 +81,8 @@ const StepMobility = ({ data, onChange }: Props) => {
         <Label id="lbl-frequency">Fréquence souhaitée</Label>
         <RadioChipGroup
           ariaLabelledBy="lbl-frequency"
-          options={FREQUENCY_OPTIONS}
-          value={data.preferred_frequency || ""}
+          options={declarable("preferred_frequency", FREQUENCY_OPTIONS)}
+          value={declaredMobility("preferred_frequency", data.preferred_frequency)}
           onChange={v => onChange({ preferred_frequency: v })}
         />
       </div>
@@ -83,21 +92,9 @@ const StepMobility = ({ data, onChange }: Props) => {
         <Label id="lbl-notice">Préavis minimum</Label>
         <RadioChipGroup
           ariaLabelledBy="lbl-notice"
-          options={NOTICE_OPTIONS}
-          value={data.min_notice || ""}
+          options={declarable("min_notice", NOTICE_OPTIONS)}
+          value={declaredMobility("min_notice", data.min_notice)}
           onChange={v => onChange({ min_notice: v })}
-        />
-      </div>
-
-      {/* Période de l'année (multi, 3 max) */}
-      <div className="space-y-2">
-        <Label>Période de l'année</Label>
-        <ChipSelect
-          options={PERIOD_OPTIONS}
-          selected={data.preferred_periods}
-          onChange={v => {
-            if (v.length <= 3) onChange({ preferred_periods: v });
-          }}
         />
       </div>
 

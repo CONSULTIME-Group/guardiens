@@ -107,7 +107,7 @@ export function computeSitterCompletion(d: ProfileCompletionInput): CompletionRe
     { key: "competences", label: "Savoir-faire", points: 15, ok: (d.competences?.length ?? 0) > 0, href: "/profile?section=competences" },
     { key: "lifestyle", label: "Vos habitudes", points: 10, ok: (d.lifestyle?.length ?? 0) > 0, href: "/profile?section=profil" },
     { key: "gallery", label: "Galerie de 3 photos", points: 10, ok: galleryOk, hint: galleryCount > 0 && !galleryOk ? `${galleryCount} photo${galleryCount > 1 ? "s" : ""} pour l'instant.` : undefined, href: "/profile?section=galerie" },
-    { key: "identity", label: "Identité vérifiée", points: 5, ok: !!d.identity_verified, hint: "Traitée par notre équipe après envoi de vos documents.", href: "/profile?section=identite" },
+    { key: "identity", label: "Identité vérifiée", points: 5, ok: !!d.identity_verified, hint: "Traitée par notre équipe après envoi de vos documents.", href: "/settings?section=security&src=profile_completion" },
     { key: "affinity", label: "Affinités (3 sur 4)", points: 10, ok: affinityOk, hint: `Complété à ${affinityCount}/4.`, href: "/profile?section=profil" },
   ];
 
@@ -145,7 +145,7 @@ export function computeOwnerCompletion(d: ProfileCompletionInput): CompletionRes
     { key: "pet", label: "Au moins un animal présenté", points: 20, ok: !!d.has_pet, href: "/owner-profile?section=animals" },
     { key: "property_desc", label: "Logement décrit (50 caractères ou plus)", points: 10, ok: (d.property_description?.length ?? 0) >= 50, href: "/owner-profile?section=housing" },
     { key: "gallery", label: "Une photo de votre maison", points: 15, ok: !!d.has_owner_gallery, href: "/owner-profile?section=gallery" },
-    { key: "identity", label: "Identité vérifiée", points: 5, ok: !!d.identity_verified, hint: "Traitée par notre équipe après envoi de vos documents.", href: "/owner-profile?section=identity" },
+    { key: "identity", label: "Identité vérifiée", points: 5, ok: !!d.identity_verified, hint: "Traitée par notre équipe après envoi de vos documents.", href: "/settings?section=security&src=profile_completion" },
     { key: "affinity", label: "Affinités (3 sur 5)", points: 10, ok: affinityOk, hint: `Complété à ${affinityCount}/5.`, href: "/owner-profile?section=rules" },
   ];
 

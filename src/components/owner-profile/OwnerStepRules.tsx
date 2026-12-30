@@ -66,7 +66,7 @@ const OwnerStepRules = ({ data, onChange }: Props) => {
       <div className="space-y-1">
         <Label id={meetingId} className="text-sm font-medium">Rencontre avant la garde</Label>
         <p className="text-xs text-muted-foreground mb-3">
-          Dans le house-sitting, une rencontre physique avant la garde est fortement recommandée. Elle permet aux animaux de s'habituer au gardien et d'établir la confiance.
+          Se voir avant la garde est toujours facultatif. Dites ce que vous préférez : une rencontre, une visio ou un échange par messages conviennent aussi.
         </p>
         <ChipSelect ariaLabelledBy={meetingId} options={MEETING_OPTIONS} selected={data.meeting_preference} onChange={v => onChange({ meeting_preference: v })} />
       </div>
