@@ -12,7 +12,7 @@ CREATE TABLE notification_preferences(user_id uuid unique, profile_visibility te
 CREATE TABLE sitter_gallery(id uuid default gen_random_uuid(), user_id uuid, photo_url text, caption text, created_at timestamptz default now());
 CREATE TABLE feature_flags(key text primary key, enabled boolean, description text);
 CREATE FUNCTION profile_visible_to_viewer(_s uuid,_v text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT CASE coalesce(_v,'all') WHEN 'all' THEN true ELSE auth.uid() IS NOT NULL END $$;`);
-const sql=readFileSync(new URL("drizzle/migrations/0287_fp2_fiche.sql", root),"utf8"); assert.equal(sql, readFileSync(new URL("scripts/db/a-appliquer/fp2.sql", root), "utf8"), "les deux exemplaires de la migration sont identiques");
+const sql=readFileSync(new URL("drizzle/migrations/0288_fp2_fiche.sql", root),"utf8"); assert.equal(sql, readFileSync(new URL("scripts/db/a-appliquer/fp2.sql", root), "utf8"), "les deux exemplaires de la migration sont identiques");
 await db.exec(sql);
 await db.exec(sql); // rejouable
 const A="00000000-0000-4000-8000-00000000000a";
@@ -27,7 +27,7 @@ await own(`UPDATE notification_preferences SET profile_visibility='all'; UPDATE 
 await db.exec("RESET ROLE"); out.push(["interrupteur",(await db.query("SELECT enabled FROM feature_flags")).rows[0].enabled,false]);
 for (const [name, got, want] of out) assert.equal(got, want, name);
 const manifest = JSON.parse(readFileSync(new URL("scripts/db/production-contracts.json", root), "utf8"));
-for (const check of manifest.contracts.find((c) => c.migration === "0287_fp2_fiche.sql").checks) {
+for (const check of manifest.contracts.find((c) => c.migration === "0288_fp2_fiche.sql").checks) {
   assert.equal((await db.query(check.sql)).rows[0].ok, true, check.name);
 }
 console.log(`FP2 : ${out.length} cas et le contrat de production vérifiés.`);

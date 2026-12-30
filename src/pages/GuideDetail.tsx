@@ -3,6 +3,8 @@ import { useParams, Link, useNavigate } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import { useTranslation } from "@/i18n/react";
 import { slugify } from "@/lib/normalize";
+import { departmentIn } from "@/lib/departmentGrammar";
+import { guideGroupLabel, type ListedGuide } from "@/lib/guidesListing";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCityPageExists } from "@/hooks/useCityPageExists";
@@ -159,7 +161,9 @@ const GuideDetail = () => {
   // La page ville /house-sitting/<slug> n'existe pas pour chaque guide :
   // ne lier que si elle est réellement servie, sinon le lien mène à un 404.
   const hasCityPage = useCityPageExists(guide?.slug ?? null);
-  const hasDepartmentPage = useDepartmentPageExists(guide?.department ? slugify(guide.department) : null);
+  // Lot DEP7 : la base mêle codes (« 24 ») et noms (« Dordogne ») ; le lien se construit sur le nom.
+  const guideDepartment = guide ? guideGroupLabel(guide as unknown as ListedGuide) : "";
+  const hasDepartmentPage = useDepartmentPageExists(guideDepartment ? slugify(guideDepartment) : null);
 
   const { data: rawPlaces = [], isSuccess: placesLoaded, isError: placesFailed } = useQuery({
     queryKey: ["guide-places", guide?.id],
@@ -287,7 +291,7 @@ const GuideDetail = () => {
             "@type": "PostalAddress",
             streetAddress: place.address,
             addressLocality: guide.city,
-            addressRegion: guide.department,
+            addressRegion: guideDepartment || undefined,
             addressCountry: guide.country || "FR",
           },
         };
@@ -696,10 +700,10 @@ const GuideDetail = () => {
                   </Link>
                 </p>
               )}
-              {guide.department && hasDepartmentPage && (
+              {guideDepartment && hasDepartmentPage && (
                 <p className="mt-2 text-sm">
-                  <Link to={`/departement/${slugify(guide.department)}`} className="text-primary underline underline-offset-4">
-                    {t("guide_detail.see_department", { department: guide.department })}
+                  <Link to={`/departement/${slugify(guideDepartment)}`} className="text-primary underline underline-offset-4">
+                    {t("guide_detail.see_department", { department: guideDepartment })}
                   </Link>
                 </p>
               )}
@@ -771,6 +775,14 @@ const GuideDetail = () => {
                 {t("guide_detail.see_sits", { city: guide.city })}
               </Link>
             </div>
+          )}
+          {/* Lot DEP7 : chaque guide mène à son département (les guides refondus ont déjà le lien dans leurs sources). */}
+          {!override && guideDepartment && hasDepartmentPage && (
+            <p className="mt-6 text-center" data-testid="guide-department-link">
+              <Link to={`/departement/${slugify(guideDepartment)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
+                Faire garder sa maison {departmentIn(guideDepartment)}
+              </Link>
+            </p>
           )}
         </div>
         </>

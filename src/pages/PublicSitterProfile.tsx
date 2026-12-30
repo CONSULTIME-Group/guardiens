@@ -1,3 +1,4 @@
+import { deptCodeFromName } from "@/lib/deptLookup";
 import { useHydrated } from "@/lib/ssr/sink";
 import { calendarDate, parisDate } from "@/lib/calendarDate";
 import { travelZoneLabels, countryName } from "@/lib/travelZones";
@@ -1007,7 +1008,7 @@ export default function PublicSitterProfile() {
       const { data: guidePages } = await (supabase as any)
         .from("city_guides")
         .select("city, slug")
-        .eq("department", deptName)
+        .in("department", [deptName, deptCodeFromName(deptName)].filter(Boolean) as string[])
         .eq("published", true)
         .order("city")
         .limit(4);

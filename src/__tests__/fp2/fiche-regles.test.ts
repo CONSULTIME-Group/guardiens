@@ -87,7 +87,7 @@ describe("FP2, la page d'une personne", () => {
   });
 
   it("photos d'un gardien : publiques seulement s'il l'a choisi", () => {
-    const sql = read("drizzle/migrations/0287_fp2_fiche.sql");
+    const sql = read("drizzle/migrations/0288_fp2_fiche.sql");
     expect(sql).toContain("gallery_public boolean NOT NULL DEFAULT false");
     expect(sql).toMatch(/np\.gallery_public\s+AND public\.profile_visible_to_viewer/);
     expect(sql).toContain("('fiche_v2', false,");
