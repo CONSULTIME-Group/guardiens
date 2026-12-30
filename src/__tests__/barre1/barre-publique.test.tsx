@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const trackEvent = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<typeof import("@/lib/analytics")>()), trackEvent }));
@@ -12,7 +13,7 @@ vi.mock("@/components/layout/useShellMode", () => ({ useShellMode: () => "public
 import PublicHeader, { NAV_DEFS } from "@/components/layout/PublicHeader";
 
 const zOf = (el: Element) => Number(/(?:^|\s)z-\[(\d+)\]/.exec(el.className)?.[1] ?? 0);
-const mount = () => render(<MemoryRouter initialEntries={["/"]}><PublicHeader authedVariant /></MemoryRouter>);
+const mount = () => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/"]}><PublicHeader authedVariant /></MemoryRouter></QueryClientProvider>);
 const openMenu = async () => {
   fireEvent.click(screen.getByRole("button", { name: /ouvrir la navigation/ }));
   return screen.findByRole("dialog", undefined, { timeout: 10000 });

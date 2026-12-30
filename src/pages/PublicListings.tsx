@@ -8,7 +8,11 @@ import { handOverListingsSeed, useListingsSeed } from "@/lib/listingsSeed";
 import { BOOT_VISIBLE, bootCardHtml, buildBootModel } from "@/boot/bootListingsView";
 import { itemListPlace, itemListSpecies } from "@/lib/itemListFacts";
 import { parisTodayIso } from "@/lib/sitSearchRules";
-import { Link } from "@/lib/router-compat";
+import { Link, useSearchParams } from "@/lib/router-compat";
+import { useAuth } from "@/contexts/AuthContext";
+import { useMyProfile } from "@/lib/myProfile";
+import OnlineTypes from "@/components/listings/OnlineTypes";
+import AlsoNearby from "@/components/listings/AlsoNearby";
 import { useTranslation } from "@/i18n/react";
 import PageMeta from "@/components/PageMeta";
 import PublicHeader from "@/components/layout/PublicHeader";
@@ -42,6 +46,15 @@ export default function PublicListings() {
   const [listState, setListState] = useState<ShownListState | null>(null);
   const onListChange = useCallback((s: ShownListState) => setListState(s), []);
   const listError = listState?.status === "error";
+  // Lot MEN1 : la ville choisie dans la recherche (?ville=), sinon le profil du membre.
+  const { user } = useAuth();
+  const { data: profile } = useMyProfile(user?.id);
+  const [params] = useSearchParams();
+  const city = params.get("ville")?.trim() || null;
+  const home = typeof profile?.latitude === "number" && typeof profile?.longitude === "number" ? { lat: profile.latitude, lng: profile.longitude } : null;
+  const alsoNearby = <AlsoNearby city={city} home={home} member={!!user} />;
+  // Aucune garde là où l'on cherche : le bloc passe sous la recherche, avant tout le reste.
+  const noSit = listState?.status === "ready" && listState.items.length === 0;
   // Lot SSR-D (20/12/2026) : annonces lues par le serveur. Tant que la recherche du navigateur
   // n'a pas rendu ses cartes, la page montre celles-ci (cartes, compteurs, ItemList) : le HTML
   // servi porte la liste, pour un moteur comme pour un visiteur.
@@ -236,16 +249,10 @@ export default function PublicListings() {
             {eyebrowDynamic}
           </p>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8">
-            <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-foreground tracking-tight max-w-3xl">
+            <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-foreground tracking-tight max-w-3xl [text-wrap:balance]">
               {t("public_listings.h1")}
             </h1>
             <nav aria-label="Liens annexes" className="hidden md:flex flex-wrap items-center gap-x-5 gap-y-1 text-sm shrink-0">
-              <Link
-                to="/petites-missions"
-                className="inline-flex items-center gap-1.5 text-primary font-semibold hover:underline underline-offset-4"
-              >
-                {t("public_listings.see_also_missions")} <span aria-hidden>→</span>
-              </Link>
               <Link
                 to="/guides"
                 className="text-muted-foreground hover:text-foreground transition-colors"
@@ -278,6 +285,7 @@ export default function PublicListings() {
           <p className="mt-4 md:mt-5 text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed">
             {t("public_listings.subtitle_short")}
           </p>
+          <OnlineTypes sits={openCount} city={city} member={!!user} />
           {(intlPending || intlCount === null || intlCount > 0) && (
             <Link
               to="/annonces/international"
@@ -308,8 +316,10 @@ export default function PublicListings() {
             </div>
           }
         >
-          <SearchSitter mode="public" onShownListChange={onListChange} seedCardsHtml={seedCardsHtml} />
+          <SearchSitter mode="public" onShownListChange={onListChange} seedCardsHtml={seedCardsHtml} whenEmpty={alsoNearby} />
         </Suspense>
+
+        {!noSit && <div className="mx-auto w-full max-w-6xl px-4 md:px-6">{alsoNearby}</div>}
 
         <PastListingsSection />
         <SearchSeoFooter />

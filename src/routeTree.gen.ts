@@ -218,6 +218,7 @@ import { Route as DevPreviewCockpitsIndexRouteImport } from './routes/dev/previe
 import { Route as DevPreviewMissionCardsIndexRouteImport } from './routes/dev/preview/mission-cards/index'
 import { Route as DevPreviewOngoingSitHeroIndexRouteImport } from './routes/dev/preview/ongoing-sit-hero/index'
 import { Route as ProsCategorieCatSlugIndexRouteImport } from './routes/pros/categorie/$catSlug/index'
+import { Route as SortiesSlugActivityIndexRouteImport } from './routes/sorties/$slug/$activity/index'
 import { Route as AdminAdminArticlesIdIndexRouteImport } from './routes/_admin/admin/articles/$id/index'
 import { Route as AdminAdminEmailsEtatIndexRouteImport } from './routes/_admin/admin/emails/etat/index'
 import { Route as AdminAdminEnvoisGroupesStatsIndexRouteImport } from './routes/_admin/admin/envois-groupes/stats/index'
@@ -1324,6 +1325,12 @@ const ProsCategorieCatSlugIndexRoute =
     path: '/pros/categorie/$catSlug/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const SortiesSlugActivityIndexRoute =
+  SortiesSlugActivityIndexRouteImport.update({
+    id: '/sorties/$slug/$activity/',
+    path: '/sorties/$slug/$activity/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminAdminArticlesIdIndexRoute =
   AdminAdminArticlesIdIndexRouteImport.update({
     id: '/admin/articles/$id/',
@@ -1574,6 +1581,7 @@ export interface FileRoutesByFullPath {
   '/dev/preview/mission-cards/': typeof DevPreviewMissionCardsIndexRoute
   '/dev/preview/ongoing-sit-hero/': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug/': typeof ProsCategorieCatSlugIndexRoute
+  '/sorties/$slug/$activity/': typeof SortiesSlugActivityIndexRoute
   '/admin/articles/$id/': typeof AdminAdminArticlesIdIndexRoute
   '/admin/emails/etat/': typeof AdminAdminEmailsEtatIndexRoute
   '/admin/envois-groupes/stats/': typeof AdminAdminEnvoisGroupesStatsIndexRoute
@@ -1790,6 +1798,7 @@ export interface FileRoutesByTo {
   '/dev/preview/mission-cards': typeof DevPreviewMissionCardsIndexRoute
   '/dev/preview/ongoing-sit-hero': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug': typeof ProsCategorieCatSlugIndexRoute
+  '/sorties/$slug/$activity': typeof SortiesSlugActivityIndexRoute
   '/admin/articles/$id': typeof AdminAdminArticlesIdIndexRoute
   '/admin/emails/etat': typeof AdminAdminEmailsEtatIndexRoute
   '/admin/envois-groupes/stats': typeof AdminAdminEnvoisGroupesStatsIndexRoute
@@ -2009,6 +2018,7 @@ export interface FileRoutesById {
   '/dev/preview/mission-cards/': typeof DevPreviewMissionCardsIndexRoute
   '/dev/preview/ongoing-sit-hero/': typeof DevPreviewOngoingSitHeroIndexRoute
   '/pros/categorie/$catSlug/': typeof ProsCategorieCatSlugIndexRoute
+  '/sorties/$slug/$activity/': typeof SortiesSlugActivityIndexRoute
   '/_admin/admin/articles/$id/': typeof AdminAdminArticlesIdIndexRoute
   '/_admin/admin/emails/etat/': typeof AdminAdminEmailsEtatIndexRoute
   '/_admin/admin/envois-groupes/stats/': typeof AdminAdminEnvoisGroupesStatsIndexRoute
@@ -2227,6 +2237,7 @@ export interface FileRouteTypes {
     | '/dev/preview/mission-cards/'
     | '/dev/preview/ongoing-sit-hero/'
     | '/pros/categorie/$catSlug/'
+    | '/sorties/$slug/$activity/'
     | '/admin/articles/$id/'
     | '/admin/emails/etat/'
     | '/admin/envois-groupes/stats/'
@@ -2443,6 +2454,7 @@ export interface FileRouteTypes {
     | '/dev/preview/mission-cards'
     | '/dev/preview/ongoing-sit-hero'
     | '/pros/categorie/$catSlug'
+    | '/sorties/$slug/$activity'
     | '/admin/articles/$id'
     | '/admin/emails/etat'
     | '/admin/envois-groupes/stats'
@@ -2661,6 +2673,7 @@ export interface FileRouteTypes {
     | '/dev/preview/mission-cards/'
     | '/dev/preview/ongoing-sit-hero/'
     | '/pros/categorie/$catSlug/'
+    | '/sorties/$slug/$activity/'
     | '/_admin/admin/articles/$id/'
     | '/_admin/admin/emails/etat/'
     | '/_admin/admin/envois-groupes/stats/'
@@ -2812,6 +2825,7 @@ export interface RootRouteChildren {
   DevPreviewMissionCardsIndexRoute: typeof DevPreviewMissionCardsIndexRoute
   DevPreviewOngoingSitHeroIndexRoute: typeof DevPreviewOngoingSitHeroIndexRoute
   ProsCategorieCatSlugIndexRoute: typeof ProsCategorieCatSlugIndexRoute
+  SortiesSlugActivityIndexRoute: typeof SortiesSlugActivityIndexRoute
   GuidesSlugBaladesWalkSlugIndexRoute: typeof GuidesSlugBaladesWalkSlugIndexRoute
   ProsCategorieCatSlugVilleSlugIndexRoute: typeof ProsCategorieCatSlugVilleSlugIndexRoute
 }
@@ -4281,6 +4295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProsCategorieCatSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sorties/$slug/$activity/': {
+      id: '/sorties/$slug/$activity/'
+      path: '/sorties/$slug/$activity'
+      fullPath: '/sorties/$slug/$activity/'
+      preLoaderRoute: typeof SortiesSlugActivityIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_admin/admin/articles/$id/': {
       id: '/_admin/admin/articles/$id/'
       path: '/admin/articles/$id'
@@ -4644,6 +4665,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevPreviewMissionCardsIndexRoute: DevPreviewMissionCardsIndexRoute,
   DevPreviewOngoingSitHeroIndexRoute: DevPreviewOngoingSitHeroIndexRoute,
   ProsCategorieCatSlugIndexRoute: ProsCategorieCatSlugIndexRoute,
+  SortiesSlugActivityIndexRoute: SortiesSlugActivityIndexRoute,
   GuidesSlugBaladesWalkSlugIndexRoute: GuidesSlugBaladesWalkSlugIndexRoute,
   ProsCategorieCatSlugVilleSlugIndexRoute:
     ProsCategorieCatSlugVilleSlugIndexRoute,

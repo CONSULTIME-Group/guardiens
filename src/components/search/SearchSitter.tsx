@@ -1,6 +1,6 @@
 import { saveOrWarn } from "@/lib/checkedWrite";
 import { calendarDate, daysBetween } from "@/lib/calendarDate";
-import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment, type ReactNode } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
 import { sitHasPhotos } from "@/lib/cardFacts";
@@ -191,6 +191,8 @@ interface SearchSitterProps {
    * montrées à la place des formes d'attente tant que la première recherche n'a pas abouti.
    */
   seedCardsHtml?: string;
+  /** Lot MEN1 : ce qui se passe tout près, en tête quand aucune garde ne répond. */
+  whenEmpty?: ReactNode;
 }
 
 export type ShownListState = {
@@ -199,7 +201,7 @@ export type ShownListState = {
   items: { id?: string; path: string; title: string | null; place?: string | null; species?: string | null }[];
 };
 
-const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: SearchSitterProps = {}) => {
+const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml, whenEmpty }: SearchSitterProps = {}) => {
   const isPublic = mode === "public";
  const { user, loading: authLoading } = useAuth();
  const { hasAccess } = useSubscriptionAccess();
@@ -2865,6 +2867,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
  })()
   ) : results.length === 0 ? (
     <>
+      {whenEmpty}
       {nearestShown.length === 0 && (
       <AlmaEmptySearchBubble
         hasFilters={hasActiveFilters}
