@@ -140,6 +140,8 @@ for (const f of ['perron_say(uuid,text)', 'perron_thread(uuid,timestamptz)', 'pe
 await as(INES); await db.exec('SET ROLE authenticated'); assert.equal((await db.query('SELECT 1 FROM public.perron_messages')).rows.length, 0); await assert.rejects(db.exec(`INSERT INTO public.perron_messages(perron_id, user_id, body) VALUES ('${g}','${INES}','x')`), /permission denied/); await db.exec('RESET ROLE');
 const contract = JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((c) => c.migration === '0295_per3_groupe.sql');
 for (const c of contract.checks) assert.equal((await one(c.sql)).ok, true, c.name);
+await db.query(`SELECT public.perron_notify($1, 'perron_closing', 'Le perron se ferme demain soir', 'x', NULL, $2)`, [g, INES]);
+assert.equal((await one(`SELECT title FROM public.notifications WHERE type = 'perron_closing' AND user_id = '${INES}' ORDER BY created_at DESC LIMIT 1`)).title, 'Le groupe se ferme demain soir');
 passed.push('droits fermés, contrat de production vrai');
 for (const x of passed) console.log('ok ', x);
 console.log(`${passed.length} contrôles PER3 passés`);

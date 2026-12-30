@@ -8,7 +8,7 @@ import { chooseDays, voteCaptain } from "@/lib/perronRoomData";
 import { dayLabel, meIn, monthDays, myDays, nameOf, needsVote, roomRefusal, type Room } from "@/lib/perronRoom";
 import { sitterProfileHref } from "@/lib/sitterProfileV2";
 import { Link } from "@/lib/router-compat";
-import chosen from "@/assets/sorties/jour-choisi.webp";
+import chosen from "@/assets/perrons/jour-choisi.webp";
 import { NOTE, Portrait, TEXT, TITLE } from "./RoomParts";
 
 const WEEK = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];

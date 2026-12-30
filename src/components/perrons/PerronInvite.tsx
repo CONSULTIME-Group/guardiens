@@ -18,7 +18,7 @@ import { activityVerb, count, familyOf, isNamedActivity, monthName, refusalText 
 import type { OutingCategory } from "@/lib/outings";
 import { ofCity } from "@/lib/cityWords";
 import { outingDateLabel } from "@/lib/outings";
-import fond from "@/assets/sorties/fond-sauge.webp";
+import fond from "@/assets/perrons/fond-sauge.webp";
 
 const H = "m-0 font-heading text-[27px] font-semibold leading-tight [text-wrap:balance] lg:text-[32px]";
 

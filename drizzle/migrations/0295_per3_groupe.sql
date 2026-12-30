@@ -190,6 +190,25 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'id', v_id);
 END $fn$;
 
+CREATE OR REPLACE FUNCTION public.perron_notify(p_perron uuid, p_type text, p_title text, p_body text, p_except uuid DEFAULT NULL, p_only uuid DEFAULT NULL)
+RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
+-- per1_perron
+-- per3_groupe : à l'écran on dit « groupe » ; les titres écrits par perrons_tick suivent ici.
+DECLARE v_slug text; v_count integer := 0;
+BEGIN
+  SELECT slug INTO v_slug FROM public.perrons WHERE id = p_perron;
+  INSERT INTO public.notifications (user_id, type, title, body, link)
+  SELECT x.id, p_type, replace(p_title, 'Le perron ', 'Le groupe '), replace(p_body, 'autres perrons ouverts', 'autres groupes ouverts'), '/perron/' || v_slug
+  FROM (SELECT m.user_id AS id FROM public.perron_members m
+         WHERE p_only IS NULL AND m.perron_id = p_perron AND m.status = 'in' AND m.user_id IS DISTINCT FROM p_except
+        UNION SELECT p_only WHERE p_only IS NOT NULL) x;
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+EXCEPTION WHEN OTHERS THEN
+  RETURN 0; -- la cloche ne bloque jamais un geste
+END $fn$;
+
 -- Chacun lit depuis son arrivée. Les textes d'une personne bloquée disparaissent, ses arrivées et départs restent.
 CREATE OR REPLACE FUNCTION public.perron_thread(p_perron uuid, p_before timestamptz DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $fn$

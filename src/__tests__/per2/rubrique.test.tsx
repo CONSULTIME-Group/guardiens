@@ -55,6 +55,6 @@ describe("PER2 : « Ça me dit »", () => {
   it("complet ou déjà dedans : aucun bouton", () => {
     wrap(<ul><PerronRow perron={{ ...perron, places_left: 0 }} back="/sorties" /><PerronRow perron={{ ...perron, id: "p2", mine: true }} back="/sorties" /></ul>);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    expect(screen.getByText("Vous y êtes.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Entrer dans le groupe" })).toHaveAttribute("href", "/perron/" + perron.slug);
   });
 });
