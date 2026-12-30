@@ -134,6 +134,8 @@ assert.equal(await seen(ADMIN, `SELECT 1 FROM public.public_profiles WHERE id='$
 passed.push("listes, annonces, besoins, sorties et fiches masqués dans les deux sens ; visiteurs et équipe voient tout");
 
 // 6. Garde acceptée : joignables jusqu'à la fin.
+// Le jour de Paris, comme la règle en base : entre minuit et 1 h (2 h l'été), la date UTC est encore celle de la veille.
+const TODAY = `(now() AT TIME ZONE 'Europe/Paris')::date`;
 await db.query(`INSERT INTO public.blocked_users(blocker_id, blocked_id) VALUES ($1,$2)`, [RANIA, INES]);
 await as(INES);
 await no(db.query(`INSERT INTO public.conversations(owner_id, sitter_id) VALUES ($1,$2)`, [INES, RANIA]));
@@ -144,8 +146,8 @@ const c2 = await id(`INSERT INTO public.conversations(owner_id, sitter_id) VALUE
 await say(RANIA, c2); await say(INES, c2);
 assert.equal((await rpc(INES, 'shared_with_member($1)', [RANIA])).sit.id, sit);
 await as(INES); assert.equal((await db.query(`SELECT * FROM public.filter_blocked_partners(ARRAY[$1,$2]::uuid[])`, [LOIC, RANIA])).rows.length, 1);
-await db.query(`UPDATE public.sits SET status='in_progress', start_date=current_date-9, end_date=current_date WHERE id=$1`, [sit]); await say(RANIA, c2);
-await db.query(`UPDATE public.sits SET end_date=current_date-1 WHERE id=$1`, [sit]); await no(say(RANIA, c2));
+await db.query(`UPDATE public.sits SET status='in_progress', start_date=current_date-9, end_date=${TODAY} WHERE id=$1`, [sit]); await say(RANIA, c2);
+await db.query(`UPDATE public.sits SET end_date=${TODAY}-1 WHERE id=$1`, [sit]); await no(say(RANIA, c2));
 passed.push("garde acceptée : les messages passent jusqu'au dernier jour, puis s'arrêtent");
 
 // 7. Débloquer rend tout.
