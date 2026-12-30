@@ -18,8 +18,6 @@ export interface DepartmentDiscover {
 
 const INAO = { label: "INAO, produits par commune", url: "https://www.data.gouv.fr/organizations/institut-national-de-lorigine-et-de-la-qualite/datasets" };
 const INSEE = (code: string) => ({ label: "Insee, logements 2023 et équipements 2025", url: `https://www.insee.fr/fr/statistiques/2011101?geo=DEP-${code}` });
-const FROMAGES = { label: "INAO, fromages de Savoie", url: "https://www.inao.gouv.fr/node/39490/printable/pdf" };
-const SMB = { label: "Savoie Mont Blanc", url: "https://www.savoie-mont-blanc.com/visite-culture/sites-incontournables/" };
 
 export const DEPARTMENT_DISCOVER: Record<string, DepartmentDiscover> = {
   dordogne: {
@@ -66,57 +64,6 @@ export const DEPARTMENT_DISCOVER: Record<string, DepartmentDiscover> = {
       { label: "ses 13 lieux où aller avec un chien", url: "https://www.dordogne-perigord-tourisme.fr/preparer-son-sejour/top-13-lieux-dog-friendly-perigord-ou-partir-avec-votre-compagnon-a-quatre-pattes-en-dordogne/" },
       INAO,
       INSEE("24"),
-    ],
-  },
-  savoie: {
-    portrait:
-      "Chambéry et le lac du Bourget à l'ouest, les Bauges et la Chartreuse tout près, puis les grandes vallées : Tarentaise, Maurienne, Beaufortain. En Savoie, 37 % des logements sont des résidences secondaires, et ceux qui vivent en station à l'année partent, eux aussi, aux vacances scolaires. L'Insee compte 98 boucles de randonnée.",
-    dogs: {
-      walks: [
-        { name: "Voie verte du lac du Bourget", text: "Huit kilomètres au bord de l'eau entre Aix-les-Bains et Le Bourget-du-Lac. Laisse conseillée, les vélos y passent." },
-        { name: "Hippodrome d'Aix-les-Bains", text: "Un tour d'un peu plus de deux kilomètres sur l'herbe, chien en laisse." },
-        { name: "Alpage de Plan Lombardie", text: "Douze kilomètres faciles au départ de La Flachère, à Saint-Jean-de-Belleville." },
-        { name: "Autour de la Vanoise", text: "Plus de 130 balades ouvertes aux chiens hors du cœur du parc, à choisir sur rando.vanoise.com." },
-      ],
-      rules: [
-        "Le cœur du parc national de la Vanoise est interdit aux chiens, même en laisse. Vérifiez le tracé avant de partir.",
-        "Au lac du Bourget, les plages surveillées sont interdites aux chiens.",
-        "En alpage, un patou garde peut-être le troupeau : contournez, chien en laisse et sans le porter.",
-      ],
-      guides: [{ city: "Chambéry", slug: "chambery" }, { city: "Aix-les-Bains", slug: "aix-les-bains" }],
-    },
-    see: [
-      { name: "Le lac du Bourget", text: "Dix-huit kilomètres de long. Aix-les-Bains sur une rive, l'abbaye de Hautecombe sur l'autre." },
-      { name: "La Vanoise", text: "Le premier parc national français, créé en 1963." },
-      { name: "Chambéry", text: "Le château des ducs de Savoie, les allées couvertes et la fontaine des Éléphants." },
-      { name: "Les forts de l'Esseillon", text: "Des forts du 19e siècle au-dessus de la Maurienne, avec trois parcours à pied." },
-      { name: "Bonneval-sur-Arc", text: "Un village de pierre en Haute-Maurienne, au pied du col de l'Iseran." },
-      { name: "Conflans", text: "La cité médiévale au-dessus d'Albertville." },
-    ],
-    taste: [
-      { name: "Le beaufort", text: "AOP. La coopérative laitière du Beaufortain se visite." },
-      { name: "La tome des Bauges", text: "AOP, croûte grise et pâte fondante." },
-      { name: "Les crozets", text: "De petites pâtes carrées nées en Tarentaise, souvent gratinées au fromage." },
-      { name: "Les diots", text: "Des saucisses mijotées aux oignons et au vin blanc." },
-      { name: "Apremont et Chignin", text: "Deux vins de Savoie, au sud de Chambéry." },
-      { name: "Le gâteau de Savoie", text: "Un biscuit très léger, pour finir." },
-    ],
-    seasons: [
-      { name: "En hiver", text: "Neige à dégager, chauffage à surveiller, pneus adaptés : écrivez-le dans l'annonce, le gardien viendra équipé." },
-      { name: "Au printemps et en été", text: "Le lac d'un côté, les alpages de l'autre. Prévoyez les consignes du jardin et les heures de sortie du chien." },
-      { name: "En automne", text: "La saison calme, idéale pour les longues absences. Dites si la route est vite enneigée." },
-    ],
-    example:
-      "Nous partons une semaine pendant les vacances de février. L'appartement est à Bourg-Saint-Maurice, avec un chat à nourrir et à câliner. La gare est à dix minutes à pied, le chauffage est automatique, et nous laissons un beaufort au frais pour votre arrivée.",
-    sources: [
-      SMB,
-      FROMAGES,
-      { label: "France.fr, spécialités des Alpes", url: "https://www.france.fr/fr/article/5-specialites-de-montagne-a-gouter-absolument-dans-les-alpes/" },
-      { label: "FFRandonnée, chiens et Vanoise", url: "https://www.ffrandonnee.fr/s-informer/actualites/randonner-avec-son-chien-dans-le-parc-de-la-vanoise" },
-      { label: "emmenetonchien.com, lac du Bourget", url: "https://emmenetonchien.com/fiches/balade-rando-avec-un-chien/lac-du-bourget/" },
-      { label: "Sallanches Mont-Blanc, conseils face aux patous", url: "https://sallanchesmontblanc.com/sites/default/files/Brochure%20Chiens_web.pdf" },
-      INAO,
-      INSEE("73"),
     ],
   },
 };
