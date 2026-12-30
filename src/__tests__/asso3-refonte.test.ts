@@ -12,19 +12,18 @@ describe("ASSO-2 : liste des associations", () => {
     expect(associationPlaceLabel("Sevrier", "Haute-Savoie")).toBe("Sevrier, Haute-Savoie");
   });
 
-  it("une seule grille, avec un filtre de besoin et sans regroupement par département", () => {
+  it("ASSO-5a : un seul choix, le département, et une liste rangée par rythme", () => {
     const src = read("src/pages/AssociationsListing.tsx");
-    expect(src).toContain('aria-label="Besoin de l\'association"');
-    expect(src).not.toContain("Associations de protection animale : {departementName}");
-    expect(src).not.toContain("AssociationNeedsHighlight");
+    expect(src.match(/<select/g)).toHaveLength(1);
+    expect(src).toContain("<AssociationRows");
   });
 });
 
 describe("ASSO-3 : fiche association", () => {
   const src = read("src/pages/AssociationDetail.tsx");
 
-  it("porte un bloc Infos pratiques et un menu Partager (WhatsApp, Facebook, Copier le lien)", () => {
-    expect(src).toContain("Infos pratiques");
+  it("porte un bloc En pratique et un menu Partager (WhatsApp, Facebook, Copier le lien)", () => {
+    expect(src).toContain("En pratique");
     for (const label of ["WhatsApp", "Facebook", "Copier le lien"]) expect(src).toContain(label);
     expect(src).not.toContain("Partager sur WhatsApp");
   });

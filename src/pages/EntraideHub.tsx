@@ -43,6 +43,7 @@ import {
 } from "@/lib/entraideIdeas";
 import EntraideIdeas from "@/components/entraide/EntraideIdeas";
 import LookFold from "@/components/look/LookFold";
+import AssociationsTeaser from "@/components/associations/AssociationsTeaser";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn } from "@/lib/lookPreview";
 import { respondToMission } from "@/lib/missionRespond";
@@ -731,6 +732,7 @@ const EntraideHub = () => {
           )}
             </>
           )}
+          <AssociationsTeaser className="mt-10 border-t border-border pt-8" />
           <CanHelpDialog
             open={confirmNeed !== null}
             firstName={confirmFirstName}

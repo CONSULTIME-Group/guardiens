@@ -41,6 +41,7 @@ import { reminderRefusal } from "../../../supabase/functions/_shared/association
 import { ReminderDialog } from "./_components/associations/ReminderDialog";
 import VolunteersTab from "./_components/associations/VolunteersTab";
 import { VolunteerAvailabilityCard } from "./_components/dashboard/VolunteerAvailabilityCard";
+import AssociationNeedTimeFields from "./_components/associations/AssociationNeedTimeFields";
 import LocalActionEditor from "./_components/associations/LocalActionEditor";
 import { associationLocalActionReady, isRecentActionConfirmation } from "@/lib/localUsefulActions";
 
@@ -723,6 +724,12 @@ export default function AdminAssociations() {
                           i === index ? { ...n, detail: e.target.value } : n,
                         ),
                       })
+                    }
+                  />
+                  <AssociationNeedTimeFields
+                    need={need}
+                    onChange={(changes) =>
+                      patch({ needs_details: editingNeeds.map((n, i) => (i === index ? { ...n, ...changes } : n)) })
                     }
                   />
                   <Input
