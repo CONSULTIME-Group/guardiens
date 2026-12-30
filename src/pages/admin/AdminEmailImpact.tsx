@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { reportAdminReadError } from "@/lib/admin/readError";
 import { fr } from "@/lib/admin/emailsBoard";
 import {
-  currentMonth, detailSentence, goalShort, headline, impactLines, inMonth, lineOf, measured, monthFrom, monthName, monthTitle, normalizeEmail, normalizeImpact, normalizeWeeks,
+  currentMonth, detailSentence, goalShort, headline, impactLines, inMonth, lineOf, measured, monthFrom, monthName, monthTitle, normalizeEmail, normalizeImpact, normalizeWeeks, PERSONAL, personalLines,
   resultColumn, resultCount, resultText, share, shiftMonth, usefulWeeks, volumeText, weekLabel, weekRunning, type EmailImpact, type Goal, type ImpactLine,
 } from "@/lib/admin/emailImpact";
 
@@ -58,7 +58,7 @@ const Lines = ({ lines, onOpen, onGoal, saving }: { lines: ImpactLine[]; onOpen:
         <li key={email.name} className="py-3">
           <button type="button" className={`${LINK} text-[17px]`} onClick={() => onOpen(email.name)}>{label}</button>
           <p className="text-[17px] font-semibold text-foreground">{resultText(email, goal)}</p>
-          <p className="text-[15px] text-muted-foreground">{fr(email.sent)} envoyés, {share(email.opened, email.delivered)} ouverts, {share(email.clicked, email.delivered)} cliqués</p>
+          <p className="text-[15px] text-muted-foreground">{fr(email.sent)} envoyé{email.sent > 1 ? "s" : ""}, {share(email.opened, email.delivered)} ouverts, {share(email.clicked, email.delivered)} cliqués</p>
           {!goal && <div className="mt-2"><EmailGoalSelect label={`Objectif de ${label}`} value={null} disabled={saving} className="w-full" onChange={(g) => onGoal(email.name, g)} /></div>}
         </li>
       ))}
@@ -150,6 +150,18 @@ const Detail = ({ data, month, name, onBack, onGoal, saving }: { data: EmailImpa
   );
 };
 
+const PersonalList = ({ data, month, onBack, onOpen, onGoal, saving }: { data: EmailImpact; month: string; onBack: () => void; onOpen: (name: string) => void; onGoal: (name: string, goal: Goal) => void; saving: boolean }) => {
+  const lines = personalLines(data);
+  return (
+    <div>
+      <button type="button" className={LINK} onClick={onBack}><ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />Tous les emails {inMonth(month)}</button>
+      <h2 className="mt-9 font-heading text-3xl font-bold text-foreground sm:text-4xl">Messages à une seule personne</h2>
+      <p className="mt-4 text-lg text-foreground">{lines.length === 0 ? `Aucun en ${monthName(month)}.` : `Écrits un par un, depuis «\u00a0Préparer un envoi\u00a0». ${fr(lines.length)} en ${monthName(month)}.`}</p>
+      {lines.length > 0 && <Lines lines={lines} onOpen={onOpen} onGoal={onGoal} saving={saving} />}
+    </div>
+  );
+};
+
 const AdminEmailImpact = () => {
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -191,7 +203,9 @@ const AdminEmailImpact = () => {
           <Button size="icon" variant="outline" className="h-11 w-11 rounded-full" aria-label="Mois suivant" disabled={isNow} onClick={() => go(shiftMonth(month, 1))}><ChevronRight className="h-4 w-4" /></Button>
         </>
       ) : undefined} />
-      {isError && !data ? <ErrorState detail="Impact de mes envois" onRetry={() => void refetch()} /> : !data || !lines ? <LoadingState /> : name ? (
+      {isError && !data ? <ErrorState detail="Impact de mes envois" onRetry={() => void refetch()} /> : !data || !lines ? <LoadingState /> : name === PERSONAL ? (
+        <PersonalList data={data} month={month} onBack={() => go(month)} onOpen={(n) => go(month, n)} onGoal={onGoal} saving={setGoal.isPending} />
+      ) : name ? (
         <Detail key={name} data={data} month={month} name={name} onBack={() => go(month)} onGoal={onGoal} saving={setGoal.isPending} />
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 text-foreground">

@@ -10,7 +10,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unkno
 vi.mock("@/components/seo/Head", () => ({ default: () => null }));
 
 import AdminEmailImpact from "@/pages/admin/AdminEmailImpact";
-import { currentMonth, detailSentence, GOALS, headline, impactLines, inMonth, monthFrom, monthTitle, normalizeEmail, normalizeImpact, presetGoal, resultText, shiftMonth, usefulWeeks, volumeText, weekLabel, weekRunning } from "@/lib/admin/emailImpact";
+import { currentMonth, detailSentence, GOALS, headline, impactLines, inMonth, monthFrom, monthTitle, normalizeEmail, normalizeImpact, PERSONAL, personalLines, presetGoal, resultText, shiftMonth, usefulWeeks, volumeText, weekLabel, weekRunning } from "@/lib/admin/emailImpact";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const E = (name: string, x: Record<string, number>) => ({ name, ...x });
@@ -87,6 +87,16 @@ describe("règles", () => {
     expect(usefulWeeks(w, true)).toHaveLength(1);
     expect(usefulWeeks(w, false)).toHaveLength(2);
   });
+  it("les messages à une seule personne tiennent en une ligne, un appel de proximité reste à part", () => {
+    const one = (id: number, x = {}) => E(`mass:${id}`, { sent: 1, delivered: 1, opened: 1, ...x });
+    const raw = { ...RAW, current: { ...RAW.current, emails: [one(1), one(2, { opened: 0 }), one(3, { clicked: 1, publish: 1, publish_people: 1 }), one(4), one(5), E("mass:7", { sent: 12, delivered: 12 })] },
+      groups: [...[1, 2, 3].map((n) => ({ name: `mass:${n}`, subject: `Sujet ${n}`, segment: "proprios", goal: null })), { name: "mass:4", subject: "Carole", segment: "proximity", goal: null }, { name: "mass:5", subject: "Reste d'un envoi", segment: "tous", goal: null }, RAW.groups[2]] };
+    const x = normalizeImpact(raw);
+    const { main, others } = impactLines(x);
+    expect(main.map((l) => l.email.name)).toEqual(["mass:7", "mass:4", "mass:5"]);
+    expect(others.map((l) => [l.label, l.email.name, l.email.sent, l.email.opened, resultText(l.email, l.goal)])).toEqual([["Messages à une seule personne", PERSONAL, 3, 2, "1 annonce publiée"]]);
+    expect(personalLines(x).map((l) => resultText(l.email, l.goal))).toEqual(["1 ouverture", "0 ouverture", "1 annonce publiée"]);
+  });
   it("une réponse illisible n'est jamais lue comme zéro", () => expect(() => normalizeImpact(null)).toThrow());
 });
 
@@ -121,6 +131,16 @@ describe("page", () => {
     invoke.mockResolvedValue({ data: { html: "<p>ok</p>" }, error: null });
     fireEvent.click(screen.getByRole("button", { name: "Voir l'email" }));
     expect(await screen.findByTitle("Email : Gardes du jour près de chez vous")).toBeTruthy();
+  });
+  it("la ligne des messages à une seule personne s'ouvre sur leur liste", async () => {
+    rpc.mockResolvedValue({ data: { ...RAW, current: { ...RAW.current, emails: [E("mass:9", { sent: 1, delivered: 1, opened: 1 })] }, groups: [{ name: "mass:9", subject: "Votre annonce pour Gex", segment: "proprios", goal: null }] }, error: null });
+    show("/admin/emails/impact?mois=2026-12");
+    fireEvent.click(await screen.findByRole("button", { name: "Voir tous les emails de décembre" }));
+    expect(screen.queryByText("Votre annonce pour Gex")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: "Messages à une seule personne" })[0]);
+    expect(await screen.findByRole("heading", { name: "Messages à une seule personne" })).toBeTruthy();
+    expect(screen.getAllByText("Votre annonce pour Gex").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
   it("une panne se dit, sans aucun zéro", async () => {
     rpc.mockResolvedValue({ data: null, error: { message: "x", code: "57014" } });
