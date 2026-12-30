@@ -109,7 +109,7 @@ describe("sources", () => {
     const keys = GOALS.map((g) => g.key).sort();
     const inList = (t: string) => [...t.matchAll(/["'](\w+)["']/g)].map((m) => m[1]).sort();
     expect(inList(read("supabase/functions/send-mass-email/index.ts").match(/MASS_EMAIL_GOALS = new Set\(\[(.+?)\]\)/)![1])).toEqual(keys);
-    expect(inList(read("drizzle/migrations/0300_imp1_impact_envois.sql").match(/CHECK \(goal IN \((.+?)\)\)/)![1])).toEqual(keys);
+    expect(inList(read("drizzle/migrations/0301_imp1_impact_envois.sql").match(/CHECK \(goal IN \((.+?)\)\)/)![1])).toEqual(keys);
   });
   it("aucun tiret long", () => { for (const f of ["src/lib/admin/emailImpact.ts", "src/pages/admin/AdminEmailImpact.tsx", "src/components/admin/EmailGoalSelect.tsx"]) expect(read(f), f).not.toMatch(/[\u2013\u2014]/); });
 });

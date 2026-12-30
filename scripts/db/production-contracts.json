@@ -4691,7 +4691,7 @@
       ]
     },
     {
-      "migration": "0300_imp1_impact_envois.sql",
+      "migration": "0301_imp1_impact_envois.sql",
       "description": "Lot IMP1 : impact des emails, objectif d'un envoi à tous",
       "checks": [
         {
