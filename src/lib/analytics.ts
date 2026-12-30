@@ -44,6 +44,7 @@ export type EventType =
   | "alma_bubble_opened"              // Lot ALM13 : bulle dépliée (idea)
   | "alma_bubble_clicked"             // Lot ALM13 : choix dans la bulle (choice)
   | "alma_agent_shown"                // Lot ALM6 : résultats et préparations de l'agent (results, tasks)
+  | "alma_advice_clicked"             // Lot CON1 : lien suivi depuis /conseils (topic, to)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
   | "outing_submit_blocked"            // Lot SORT-CH1 : « Publier » refusé par la validation (fields)

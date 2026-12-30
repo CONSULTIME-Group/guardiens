@@ -14,6 +14,8 @@ import { readFormDraft, writeFormDraft, clearFormDraft, getFormDraftSavedAt } fr
 import DraftStatus, { type DraftState } from "@/components/shared/DraftStatus";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { markHouseGuideRead } from "@/lib/houseGuideRead";
+import AlmaTipLine from "@/components/ai/alma/AlmaTipLine";
+import { houseGuideTip } from "@/lib/almaMoments";
 
 interface GuideData {
   id?: string;
@@ -141,6 +143,7 @@ const HouseGuide = () => {
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [hasPool, setHasPool] = useState(false);
   const [access, setAccess] = useState<AccessState>("denied");
   const markedReadRef = useRef<string | null>(null);
   const [openDate, setOpenDate] = useState<Date | null>(null);
@@ -177,13 +180,14 @@ const HouseGuide = () => {
       setLoading(true);
       setLoadFailed(false);
       const [{ data: property, error: propertyError }, { data, error: guideError }] = await Promise.all([
-        supabase.from("properties").select("id, user_id").eq("id", propertyId).maybeSingle(),
+        supabase.from("properties").select("id, user_id, equipments").eq("id", propertyId).maybeSingle(),
         supabase.from("house_guides").select("*").eq("property_id", propertyId).maybeSingle(),
       ]);
       // Un guide non lu ne s'ouvre jamais vide : l'enregistrer remplacerait le vrai.
       if (propertyError || guideError) { setLoadFailed(true); setLoading(false); return; }
 
       const isOwner = !!property && property.user_id === user.id;
+      setHasPool((property?.equipments ?? []).includes("Piscine"));
       const base = emptyGuide(propertyId, user.id);
       let loaded: GuideData = base;
       if (data) {
@@ -425,6 +429,8 @@ const HouseGuide = () => {
 
 
 
+
+      {isOwner && houseGuideTip(guide, hasPool) && <AlmaTipLine testId="alma-house-guide">{houseGuideTip(guide, hasPool)}</AlmaTipLine>}
 
       <Section icon={Home} title="Adresse & accès">
         <Field label="Adresse exacte" value={guide.exact_address} onChange={v => update("exact_address", v)} placeholder="12 rue des Lilas, 75011 Paris" />
