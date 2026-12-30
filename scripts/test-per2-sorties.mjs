@@ -49,7 +49,7 @@ await db.exec(`
   INSERT INTO public.city_guide_places(city_guide_id, category, name, verified_at) SELECT id, 'walk_trail', 'Chemin du Rosaire', now() FROM public.city_guides;
   INSERT INTO public.city_guide_places(city_guide_id, category, name) SELECT id, 'walk_trail', 'Chemin à vérifier' FROM public.city_guides;
 `);
-const mig = read('drizzle/migrations/0290_per2_sorties.sql');
+const mig = read('drizzle/migrations/0291_per2_sorties.sql');
 assert.equal(mig, read('scripts/db/a-appliquer/per2.sql'), 'les deux copies de la migration diffèrent');
 await db.exec(mig); await db.exec(mig);
 passed.push('migration rejouable, deux copies identiques');
@@ -152,7 +152,7 @@ await db.query('SELECT * FROM public.public_perron_pages');
 await assert.rejects(db.exec('DELETE FROM public.public_perron_pages'), /permission denied|cannot delete/);
 await db.exec('RESET ROLE');
 passed.push('droits : la page et le plan du site sont lisibles, le reste est fermé');
-const contract = JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((c) => c.migration === '0290_per2_sorties.sql');
+const contract = JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((c) => c.migration === '0291_per2_sorties.sql');
 for (const check of contract.checks) assert.equal((await one(check.sql)).ok, true, check.name);
 passed.push('contrat de production vrai après la migration');
 for (const x of passed) console.log('ok ', x);
