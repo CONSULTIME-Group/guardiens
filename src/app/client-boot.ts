@@ -10,7 +10,8 @@ import { initConsent } from "@/lib/cookieConsent";
 import { installStorageFallback } from "@/lib/storageFallback";
 import { installDomTranslationGuard } from "@/lib/domTranslationGuard";
 import { initPwaInstall } from "@/lib/pwa-install";
-import { prefetchRouteChunk } from "@/lib/bootSchedule";
+import { prefetchRouteChunk, setPreloadLists } from "@/lib/bootSchedule";
+import { PRELOAD_LISTS } from "@/app/preloadLists";
 import { supabase } from "@/integrations/supabase/client";
 import { installVisitorReads } from "@/lib/visitorReads";
 import { guardRealtimeConnect } from "@/lib/realtimeGuard";
@@ -51,6 +52,7 @@ export function runClientBoot(): void {
   if (import.meta.env.DEV) {
     void import("@/lib/oauthLogger").then((m) => m.installOAuthDebugHelper());
   }
+  setPreloadLists(PRELOAD_LISTS);
   prefetchRouteChunk(window.location.pathname);
 
   // RGPD : en production, niveau de journal restrictif pour les bibliotheques tierces.

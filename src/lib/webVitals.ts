@@ -52,7 +52,7 @@
 import { onCLS, onINP, onFCP, onLCP, onTTFB, type MetricWithAttribution } from "web-vitals/attribution";
 import { currentPerfView, perfViewAt, subscribePerfMarks, type Milestone, type PerfView } from "@/lib/perfMarks";
 import { trackEventBeacon } from "@/lib/analytics";
-import { BUILD_ID } from "@/lib/buildInfo";
+import { getBuildId } from "@/lib/buildInfo";
 import { isBotUserAgent } from "@/lib/cookieConsent";
 import { isAutomatedBrowser, isPerfLabSession } from "@/lib/labTraffic";
 
@@ -165,7 +165,7 @@ export function createVitalsCollector(env: CollectorEnv) {
     device,
     auth: env.connected ? "member" : "visitor",
     connection: env.connection ?? null,
-    build: BUILD_ID,
+    build: getBuildId(),
   };
   return {
     sampled,

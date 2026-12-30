@@ -81,6 +81,21 @@
  *  4. PARAMÈTRES DE GOOGLE (gad_*, gbraid, wbraid, srsltid) : ils n'empêchent plus la copie.
  *  Lecture : x-guardiens-html (hit, stale, miss, forced, bypass) et server-timing (lieu, centre).
  *
+ * ══ v14 (2026-12-30, préparée) : UNE PUBLICATION NE PÉRIME PLUS LES COPIES ══
+ *
+ *  MESURE du 30/12/2026 (web_vital, téléphone, pages venues de Google, 75e centile) : 532 ms quand
+ *  le site n'est pas republié, 1 408 ms quand les publications se suivent (12 à 14 par jour).
+ *  Lovable retire les fichiers de la version précédente : les copies de pages devenaient inutiles.
+ *  1. FICHIERS GARDÉS : après une publication, le Worker lit /fichiers-version.json et range les
+ *     fichiers JavaScript et CSS nouveaux dans HTML_KV, trois jours. Une fois tous rangés, la
+ *     version entre dans la liste « versions:1 ».
+ *  2. COPIE D'UNE VERSION GARDÉE : servie jusqu'à 24 heures après son remplacement, pendant
+ *     qu'elle est refaite. Sans question à l'origine. Les robots, eux, reçoivent une page à neuf.
+ *  3. FICHIER RETIRÉ par Lovable : rendu depuis HTML_KV.
+ *  4. URGENCE : une heure dans scripts/retrait-copies.json retire les copies plus anciennes à la
+ *     publication suivante. À la main : supprimer la clé « versions:1 » de l'espace KV.
+ *  Sans /fichiers-version.json, tout se passe comme en v13.
+ *
  * ══ v13 (2026-12-28) : TOUTES LES PAGES VENUES DE GOOGLE SONT PRÉPARÉES ══
  *
  *  MESURE du 28/12/2026 (web_vital, téléphone, 75e centile, depuis la v12) : accueil 771 ms, mais
@@ -364,7 +379,7 @@
 
 // ═══ CODE DÉPLOYÉ : v13 (en ligne le 28/12/2026, version 2cfa3f4a ; avant lui : v12, version 7daf6cef). Variables : SSR_HTML_CACHE = 1. Liaison KV : HTML_KV (espace guardiens_html). Déclencheur : * * * * *. Retour arrière : version 7daf6cef ═══
 /**
- * guardiens-prerender, v13 (28/12/2026)
+ * guardiens-prerender, v14 (30/12/2026)
  * Proxy de guardiens.fr devant l'hébergement Lovable. Route : guardiens.fr/* et *guardiens.fr/*
  *
  * Historique détaillé, mesures et audits : dépôt Lovable, cloudflare-worker-prerender.js.
@@ -594,7 +609,7 @@ function isImmutableAsset(pathname) {
   return IMMUTABLE_PREFIXES.some((prefix) => p.startsWith(prefix));
 }
 
-async function serveImmutableAsset(request, ctx) {
+async function serveImmutableAsset(request, ctx, kv) {
   const url = new URL(request.url);
   // Chemin effondré et query retirée : un nom haché ne change jamais de
   // contenu, donc ?v=123 ou un slash doublé ne doivent pas créer une seconde
@@ -625,8 +640,14 @@ async function serveImmutableAsset(request, ctx) {
   try {
     originResponse = await fetch(originUrl, { method: 'GET', headers, redirect: 'manual' });
   } catch (err) {
-    // Jamais de page blanche sur un asset : le chemin normal reprend.
-    return fetchOrigin(request);
+    // Jamais de page blanche sur un asset : le fichier gardé, sinon le chemin normal.
+    const kept = await keptFile(kv, url.pathname);
+    return kept ? sendKeptFile(kept, cacheKey, cache, ctx) : fetchOrigin(request);
+  }
+  // v14 : fichier d'une version remplacée, retiré par l'hébergement.
+  if (originResponse.status === 404) {
+    const kept = await keptFile(kv, url.pathname);
+    if (kept) return sendKeptFile(kept, cacheKey, cache, ctx);
   }
 
   // Seul un 200 franc est stocké : une 404 transitoire pendant un déploiement
@@ -976,6 +997,113 @@ function remainingSeconds(copy) {
   return Math.floor(keep - age);
 }
 
+// === v14 : fichiers et versions gardés après une publication ===
+const FILE_LIST_PATH = '/fichiers-version.json';
+const FILE_NAME_RE = /^[\w.-]+\.(?:js|css)$/;
+const FILE_PREFIX = 'fichier:1:';
+const FILE_INDEX = 'fichiers:1';
+const FILE_TTL_S = 3 * 24 * 60 * 60;
+const FILE_RENEW_MS = 24 * 60 * 60 * 1000;
+const FILE_PARALLEL = 10;
+const FILE_LIST_MAX = 5000;
+const VERSIONS = 'versions:1';
+const VERSIONS_MAX = 60;
+const OLD_VERSION_MS = 24 * 60 * 60 * 1000;
+
+/** Fichier rangé au passage d'une publication, ou null. Une panne du stockage rend null. */
+async function keptFile(kv, pathname) {
+  const name = canonicalPath(pathname).replace(/^\/assets\//, '');
+  if (!kv || !FILE_NAME_RE.test(name)) return null;
+  try {
+    const body = await kv.get(FILE_PREFIX + name, { type: 'arrayBuffer', cacheTtl: 3600 });
+    return body ? { body, type: name.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8' } : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function sendKeptFile(kept, cacheKey, cache, ctx) {
+  const out = new Response(kept.body, {
+    status: 200,
+    headers: {
+      'content-type': kept.type,
+      'cache-control': `public, max-age=${IMMUTABLE_TTL}, immutable`,
+      'x-content-type-options': 'nosniff',
+      'x-guardiens-asset-cache': 'garde',
+    },
+  });
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(cache.put(cacheKey, out.clone()).catch(() => {}));
+  return out;
+}
+
+/** Versions dont tous les fichiers sont gardés, la plus récente d'abord : [{ entry, at }]. */
+async function keptVersions(kv) {
+  if (!kv) return [];
+  let timer;
+  try {
+    const list = await Promise.race([
+      kv.get(VERSIONS, { type: 'json', cacheTtl: KV_CACHE_TTL_S }),
+      new Promise((resolve) => { timer = setTimeout(() => resolve(null), KV_READ_TIMEOUT_MS); }),
+    ]);
+    return Array.isArray(list) ? list : [];
+  } catch (_e) {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Où en est la version de cette copie : 'courante', 'ancienne' (remplacée, fichiers gardés ; la
+ * copie elle-même ne vit que 24 heures) ou 'inconnue' (la question va alors à l'origine, comme en v13).
+ */
+function versionState(copy, versions) {
+  const i = versions.findIndex((v) => v.entry === copy.headers.get(HTML_ENTRY));
+  if (i === 0) return 'courante';
+  return i > 0 ? 'ancienne' : 'inconnue';
+}
+
+/**
+ * Range les fichiers de la version en ligne, puis l'inscrit. Une version à moitié rangée n'est
+ * jamais inscrite : le passage suivant reprend où celui-ci s'est arrêté.
+ */
+async function keepVersion(kv, entry, start) {
+  const versions = await keptVersions(kv);
+  const r = await fetchOrigin(new Request(`https://${CANONICAL_ORIGIN}${FILE_LIST_PATH}`, { headers: { accept: 'application/json', 'cache-control': 'no-cache' } }));
+  const list = r.status === 200 ? await r.json().catch(() => null) : null;
+  const names = list && Array.isArray(list.files) ? list.files.filter((f) => typeof f === 'string' && FILE_NAME_RE.test(f)) : [];
+  if (!names.includes(entry.replace('/assets/', '')) || names.length > FILE_LIST_MAX) return 'sans liste';
+
+  const index = (await kv.get(FILE_INDEX, { type: 'json' })) || {};
+  for (const [name, at] of Object.entries(index)) if (start - at > FILE_TTL_S * 1000) delete index[name];
+  const todo = names.filter((n) => !(start - index[n] < FILE_RENEW_MS));
+  let missing = todo.length;
+  const worker = async () => {
+    while (todo.length && Date.now() - start < WARM_BUDGET_MS) {
+      const name = todo.shift();
+      try {
+        const file = await fetchOrigin(new Request(`https://${CANONICAL_ORIGIN}/assets/${name}`));
+        if (file.status !== 200 || !/javascript|css/.test(file.headers.get('content-type') || '')) continue;
+        await kv.put(FILE_PREFIX + name, await file.arrayBuffer(), { expirationTtl: FILE_TTL_S });
+        index[name] = start;
+        missing--;
+      } catch (_e) {
+        // Le fichier sera repris au passage suivant.
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: FILE_PARALLEL }, worker));
+  await kv.put(FILE_INDEX, JSON.stringify(index));
+  if (missing) return `${missing} fichiers en attente`;
+
+  const withdrawn = Date.parse(list.avant || '') || 0;
+  const others = versions.filter((v, i) => v.entry !== entry && v.at >= withdrawn && start - (i ? versions[i - 1].at : start) < OLD_VERSION_MS);
+  // Une version déjà en tête garde son heure d'arrivée : elle date la fin de la précédente.
+  const at = versions[0] && versions[0].entry === entry ? versions[0].at : start;
+  await kv.put(VERSIONS, JSON.stringify([{ entry, at, seen: start }, ...others].slice(0, VERSIONS_MAX)));
+  return `version gardee, ${names.length} fichiers`;
+}
+
 /** Range une page fraîche dans le centre et dans le stockage commun. */
 async function keepHtml(response, slot, cache, kv) {
   const stored = await toStored(response, slot.path);
@@ -1006,11 +1134,12 @@ function toClient(response, state, place) {
  * HTML du rendu serveur, depuis le cache edge quand c'est possible. Une panne
  * de lecture du cache retombe sur l'origine, une panne d'écriture est ignorée.
  */
-async function serveSsrHtml(request, urlObj, ctx, cache, kv) {
+async function serveSsrHtml(request, urlObj, ctx, cache, kv, strict = false) {
   const slot = htmlCacheKey(request, urlObj);
   if (!slot || !cache) return toClient(await fetchOrigin(request), 'bypass');
   const canWait = Boolean(ctx && typeof ctx.waitUntil === 'function');
   const forced = forcedReload(request);
+  let versions = [];
 
   if (!forced) {
     let local;
@@ -1019,11 +1148,14 @@ async function serveSsrHtml(request, urlObj, ctx, cache, kv) {
     } catch (_e) {
       local = undefined;
     }
-    const served = local && (await serveCopy(local, 'centre'));
+    versions = await keptVersions(kv);
+    // v14 : une copie d'une version remplacée attend, le stockage commun a peut-être mieux.
+    const older = local && versionState(local, versions) === 'ancienne' ? local : undefined;
+    const served = local && !older && (await serveCopy(local, 'centre'));
     if (served) return served;
     // La copie du centre est absente ou d'une version retirée : celle des autres centres ?
     const shared = kv ? await readShared(kv, slot) : undefined;
-    const retired = local && shared && shared.headers.get(HTML_ENTRY) === local.headers.get(HTML_ENTRY);
+    const retired = !older && local && shared && shared.headers.get(HTML_ENTRY) === local.headers.get(HTML_ENTRY);
     if (shared && !retired) {
       const forCentre = shared.clone();
       const ok = await serveCopy(shared, 'commun');
@@ -1033,6 +1165,8 @@ async function serveSsrHtml(request, urlObj, ctx, cache, kv) {
         return ok;
       }
     }
+    const last = older && (await serveCopy(older, 'centre'));
+    if (last) return last;
   }
 
   const response = await fetchPage(request, urlObj);
@@ -1048,8 +1182,10 @@ async function serveSsrHtml(request, urlObj, ctx, cache, kv) {
   async function serveCopy(copy, place) {
     const fresh = Date.now() - Number(copy.headers.get(HTML_STORED_AT) || 0) < HTML_FRESH_MS;
     if (!fresh && !canWait) return null;
-    if ((!fresh || kv) && !(await entryIsLive(copy))) return null;
-    if (fresh) return toClient(copy, 'hit', place);
+    const version = versionState(copy, versions);
+    if (version === 'ancienne' && (strict || !canWait)) return null;
+    if (version === 'inconnue' && (!fresh || kv) && !(await entryIsLive(copy))) return null;
+    if (fresh && version !== 'ancienne') return toClient(copy, 'hit', place);
     // Rafraîchissement en arrière-plan, sans cookie ni en-tête conditionnel.
     const headers = new Headers(request.headers);
     for (const h of ['cookie', 'authorization', 'if-none-match', 'if-modified-since', 'cache-control', 'pragma']) headers.delete(h);
@@ -1063,7 +1199,7 @@ async function serveSsrHtml(request, urlObj, ctx, cache, kv) {
         })
         .catch(() => {}),
     );
-    return toClient(copy, 'stale', place);
+    return toClient(copy, version === 'ancienne' ? 'old' : 'stale', place);
   }
 }
 
@@ -1087,7 +1223,7 @@ async function serveBot(request, canonicalUrl, ctx, kv) {
     out.headers.set('x-guardiens-bot', 'ssr');
     return out;
   };
-  const first = await serveSsrHtml(canonical, new URL(canonicalUrl), ctx, edgeCache(), kv);
+  const first = await serveSsrHtml(canonical, new URL(canonicalUrl), ctx, edgeCache(), kv, true);
   if (first.status < 500 && !first.headers.has('x-ssr-failed')) return markBot(first);
   let retry = null;
   try {
@@ -1231,11 +1367,21 @@ async function prepare(env) {
   if (status !== 200 && status !== 404) return 'origin-silent';
   const published = status === 404;
   const all = published || start - (state.allAt || 0) > WARM_ALL_EVERY_MS;
-  if (!all && start - (state.liveAt || 0) < WARM_LIVE_EVERY_MS) return prepareTail(kv, state, start);
+  if (!all && start - (state.liveAt || 0) < WARM_LIVE_EVERY_MS) {
+    // v14 : les fichiers d'abord. Tant qu'il en manque, chaque passage les reprend ; ensuite, une
+    // fois par demi-journée, pour qu'ils ne s'effacent pas sous une version qui dure.
+    const [current] = await keptVersions(kv);
+    if (!current || current.entry !== state.entry || start - current.seen > FILE_RENEW_MS / 2) {
+      const kept = await keepVersion(kv, state.entry, start).catch(() => 'fichiers: panne');
+      if (kept !== 'sans liste') return kept;
+    }
+    return prepareTail(kv, state, start);
+  }
 
   // L'accueil d'abord : il donne la version en ligne. Pas encore stable : passage suivant.
   const entry = await warmPage('/', 'm', kv);
   if (!entry || (await entryStatus(entry)) !== 200) return 'not-ready';
+  const files = published ? await keepVersion(kv, entry, start).catch(() => 'fichiers: panne') : '';
 
   const pages = WARM_PAGES.filter((p) => all || HTML_LIVE_FAMILIES.test(p));
   const jobs = [
@@ -1256,7 +1402,7 @@ async function prepare(env) {
   };
   await Promise.all(Array.from({ length: WARM_PARALLEL }, worker));
   await kv.put(WARM_STATE, JSON.stringify({ entry, liveAt: start, allAt: all ? start : state.allAt, done, failed, left: jobs.length }));
-  return `${published ? 'published' : 'refreshed'} ${done} ok, ${failed} ko, ${jobs.length} left`;
+  return `${published ? 'published' : 'refreshed'} ${done} ok, ${failed} ko, ${jobs.length} left ${files}`;
 }
 
 const guardiensWorker = {
@@ -1278,7 +1424,7 @@ const guardiensWorker = {
 
     // Fichiers à empreinte : GET sans Range uniquement, jamais de réponse partielle stockée.
     if (request.method === 'GET' && !request.headers.get('range') && isImmutableAsset(pathname)) {
-      return serveImmutableAsset(request, ctx);
+      return serveImmutableAsset(request, ctx, sharedStore(env));
     }
     if (request.method === 'GET' && !request.headers.get('range') && isStaticPublic(pathname)) {
       return serveStaticPublic(request, ctx);
@@ -1291,7 +1437,7 @@ const guardiensWorker = {
     const diag = (status) =>
       debug
         ? {
-            'X-Worker-Version': 'guardiens-prerender-v13',
+            'X-Worker-Version': 'guardiens-prerender-v14',
             'X-Worker-Status': status,
             'X-Worker-Bot': String(isBot),
             'X-Worker-UA': ua || '(empty)',
