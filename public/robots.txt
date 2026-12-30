@@ -12,36 +12,62 @@ User-agent: ByteSpider
 User-agent: cohere-ai
 Disallow: /
 
-# Moteurs, IA (politique AI/GEO juillet 2026) et outils SEO, plus tous les autres
+# Moteurs et IA qui citent leurs sources, plus tous les autres
 User-agent: Googlebot
 User-agent: Googlebot-Image
 User-agent: Googlebot-Video
 User-agent: Bingbot
 User-agent: DuckDuckBot
 User-agent: Yandex
-User-agent: GPTBot
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
-User-agent: ClaudeBot
 User-agent: Claude-User
 User-agent: Claude-SearchBot
 User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: MistralAI-User
-User-agent: Google-Extended
 User-agent: Applebot
-User-agent: Applebot-Extended
-User-agent: Amazonbot
-User-agent: CCBot
-User-agent: Meta-ExternalAgent
 User-agent: FacebookBot
-User-agent: DataForSeoBot
-User-agent: AhrefsBot
-User-agent: SemrushBot
 User-agent: *
 Allow: /
 Disallow: /*?*utm_
 Disallow: /*?*sessionid=
+# Espace authentifie et endpoints systeme
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /mon-abonnement
+Disallow: /notifications
+Disallow: /sits
+Disallow: /review/
+Disallow: /house-guide/
+Disallow: /profile
+Disallow: /owner-profile
+Disallow: /favoris
+Disallow: /mes-avis
+Disallow: /settings
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /unsubscribe
+Disallow: /test-accord
+Disallow: /auth/
+
+# Entrainement des IA et outils SEO : tout le site public, sauf les pages de membres
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: Meta-ExternalAgent
+User-agent: DataForSeoBot
+User-agent: AhrefsBot
+User-agent: SemrushBot
+Allow: /
+Disallow: /*?*utm_
+Disallow: /*?*sessionid=
+Disallow: /gardiens/
+Disallow: /annonces/
 # Espace authentifie et endpoints systeme
 Disallow: /admin
 Disallow: /dashboard
