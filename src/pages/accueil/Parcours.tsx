@@ -129,12 +129,18 @@ const Parcours = () => {
     <AccueilShell step={step} title="Bienvenue" centerFoot="side"
       foot={<MainButton busy={busy} onClick={() => run(async () => { if (s.seen) return undefined; await markWelcomeSeen(user.id); return { seen: true }; }, () => go("construit"))}>Ce qu'on construit</MainButton>}>
       <div className="acc-two" data-art="left">
-        <div className="acc-side"><img src={ART.cles} alt="Aquarelle : deux personnes devant une porte, l'une tend des clés à l'autre, un chien assis entre elles" className="acc-art h-[520px] w-full" /></div>
+        <div className="acc-side acc-scenes">
+          <img src={ART.cles} alt="Aquarelle : deux personnes devant une porte, l'une tend des clés à l'autre, un chien assis entre elles" className="acc-art" />
+          <img src={ART.jeux} alt="Aquarelle : deux personnes jouent aux cartes autour d'un café" className="acc-art" />
+          <img src={ART.ensemble} alt="Aquarelle : trois personnes plantent un potager ensemble, un chien les regarde" className="acc-art" />
+        </div>
         <div>
           <Founders />
           <h1 className="mt-4">La technologie, pour se rencontrer.</h1>
           <p className="acc-serif mt-4 text-[22px] font-medium leading-snug" style={{ color: "var(--acc-green)" }}>Confier ses clés, c'est ouvrir bien plus qu'une porte.</p>
-          <p className="mt-4">Une maison reste vivante, un chat garde ses habitudes, quelqu'un découvre une région et la vie qui va avec.</p>
+          <div className="acc-scenes-tel" aria-hidden="true"><img src={ART.clesPetit} alt="" /><img src={ART.jeux} alt="" /><img src={ART.ensemble} alt="" /></div>
+          <p className="mt-4">Une maison reste vivante, un chat garde ses habitudes, quelqu'un découvre une région.</p>
+          <p className="mt-3">Et puis il y a tout le reste&nbsp;: une rando le dimanche, une partie de cartes, un potager à arroser, un chantier à plusieurs.</p>
           <p className="mt-3">On fait connaissance, on se rend service, on se revoit. De proche en proche, un réseau se tisse, avec des gens sur qui compter.</p>
           <p className="acc-rule mt-5 pt-4" style={{ color: "var(--acc-mut)" }}>37 maisons gardées en cinq ans, et Rio, un chien chez qui nous sommes retournés six fois. Guardiens est né de ces rencontres.</p>
           <p className="acc-serif mt-2 text-xl italic">Jérémie et Elisa</p>

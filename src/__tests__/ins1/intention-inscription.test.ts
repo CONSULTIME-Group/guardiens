@@ -70,7 +70,8 @@ describe("destination après confirmation", () => {
 describe("email de confirmation", () => {
   it("annonce ce que le parcours demande vraiment", () => {
     const s = read("supabase/functions/_shared/email-templates/signup.tsx");
-    expect(s).toContain("un prénom, une commune, puis vos affinités");
+    // Lot ACC4 : l'email annonce les goûts, première question du nouvel accueil.
+    expect(s).toContain("dites-nous ce que vous aimez");
     expect(s).not.toContain("rapport aux animaux");
     expect(s).not.toMatch(/[–—]/);
   });
