@@ -18,6 +18,23 @@ export function sentenceList(items: ReadonlyArray<string | null | undefined>): s
   return l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} et ${l[l.length - 1]}`;
 }
 
+/** « resa » : un prénom d'animal prend sa majuscule, le reste est laissé comme écrit. */
+export const petNameLabel = (v: string | null | undefined): string => {
+  const s = clean(v);
+  return s ? s.charAt(0).toLocaleUpperCase("fr-FR") + s.slice(1) : "";
+};
+
+/** « Voyage » et « Voyages » ne comptent qu'une fois : même mot au pluriel, à la casse ou aux accents près. */
+export function distinctTastes(items: ReadonlyArray<string>): string[] {
+  const seen = new Set<string>();
+  return items.filter((v) => {
+    const key = clean(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[sx]\b/g, "");
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 /** Une dénomination de race ou d'espèce ne s'écrit pas en capitales dans une phrase. */
 export const lowerFirst = (v: string): string => (v ? v.charAt(0).toLowerCase() + v.slice(1) : v);
 

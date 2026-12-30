@@ -5,7 +5,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { readOwnerSits, type OwnerSitRow } from "@/lib/ownerSitsRead";
-import type { HomePet } from "@/lib/fiche/regles";
+import { petNameLabel, type HomePet } from "@/lib/fiche/regles";
 
 export type HomePhoto = { id: string; photo_url: string; caption: string | null };
 export type NextOuting = { slug: string; title: string; starts_at: string; city: string | null; category: string | null };
@@ -33,7 +33,7 @@ export async function readFicheHome(id: string, now: Date = new Date()): Promise
   if (properties.length > 0) {
     const { data, error } = await db.from("public_pets").select("id, name, species, breed, age, photo_url, character").in("property_id", properties.map((p) => p.id));
     if (error) throw error;
-    pets = (data ?? []) as HomePet[];
+    pets = ((data ?? []) as HomePet[]).map((p) => ({ ...p, name: petNameLabel(p.name) }));
   }
   // Galerie du foyer seulement : les photos posées sur la maison restent, pour un visiteur, celles de l'annonce.
   const photos = ((gallery?.data ?? []) as HomePhoto[]).filter((p) => p.photo_url).map(({ id: pid, photo_url, caption }) => ({ id: pid, photo_url, caption }));

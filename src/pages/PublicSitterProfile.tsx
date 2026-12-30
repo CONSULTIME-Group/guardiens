@@ -1697,6 +1697,7 @@ export default function PublicSitterProfile() {
   const breadcrumbNode = (
     <div className="[&_nav_a]:inline-flex [&_nav_a]:min-h-11 [&_nav_a]:min-w-11 [&_nav_a]:items-center [&_nav_a]:justify-center">
         <PageBreadcrumb
+          wide={fiche.on}
           items={[
           { label: "Gardiens", href: "/recherche-gardiens" },
           ...(geoInfo.deptName
