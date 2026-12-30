@@ -69,6 +69,7 @@ import type { PrepareSitTarget } from "./story/PrepareSitSheet";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
 // Lot L9 : chargée au premier geste « Écrire à » d'une garde confirmée.
+const MemberHomeCards = lazyWithRetry(() => import("./shared/MemberHomeCards"), "MemberHomeCards");
 const PrepareSitSheet = lazyWithRetry(() => import("./story/PrepareSitSheet"), "PrepareSitSheet");
 import RoleSwitch from "./story/RoleSwitch";
 import EntraideLine from "./story/EntraideLine";
@@ -349,6 +350,7 @@ const SitterDashboard = () => {
               )}
             </>
           ) : undefined}
+          cards={<Suspense fallback={null}><MemberHomeCards role="sitter" /></Suspense>}
           notices={<><PublishedNotice /><OwnerInboxNudge /></>}
           follow={<>
             {circleOpen && nextGuard && <AlmaCircleCard key={nextGuard.id} userId={user.id} guard={nextGuard} rail={isDesktopRail} />}

@@ -396,7 +396,7 @@ const CityPage = () => {
  { q: `Comment trouver un gardien de maison à ${cityData.name} ?`, a: `Sur Guardiens, vous publiez une annonce et les gardiens disponibles à ${cityData.name} et ses environs postulent directement. La vérification d'identité est ouverte à tous les membres : la pièce envoyée est analysée automatiquement, les dossiers qui ne passent pas sont revus par l'équipe, et les profils validés affichent l'écusson « Identité vérifiée ». Regardez cet écusson sur les profils avant de choisir.` },
  { q: `Combien coûte Guardiens à ${cityData.name} ?`, a: "Guardiens est gratuit, pour les propriétaires comme pour les gardiens, et aucune commission n'est prélevée sur les gardes." },
  { q: `Que se passe-t-il en cas d'urgence pendant la garde à ${cityData.name} ?`, a: `Le gardien suit les consignes du guide de la maison : vétérinaire habituel, clinique d'urgence, contacts et personne relais. Le réseau de gardiens d'urgence ouvrira dès que la ville comptera assez de gardiens expérimentés.` },
- { q: `Comment se passe une garde à domicile à ${cityData.name} ?`, a: `Le gardien s'installe chez vous et s'occupe de vos animaux dans leur environnement habituel. L'échange se fait en temps et en services, et Guardiens est gratuit.` },
+ { q: `Comment se passe une garde à domicile à ${cityData.name} ?`, a: `Le gardien reste à la maison et s'occupe de vos animaux dans leur environnement habituel. L'échange se fait en temps et en services, et Guardiens est gratuit.` },
  { q: `Comment devenir gardien à ${cityData.name} ?`, a: `Inscrivez-vous, complétez votre profil et faites vérifier votre identité. Vous pourrez ensuite postuler aux gardes disponibles ${departmentIn(cityData.department)}. L'inscription est gratuite.` },
  ];
 
@@ -870,7 +870,7 @@ const CityPage = () => {
     },
     {
       q: `Comment se passe une garde à domicile à ${dbPage.city} ?`,
-      a: `Le gardien s'installe chez vous et s'occupe de vos animaux dans leur environnement habituel. L'échange se fait en temps et en services, et Guardiens est gratuit.`,
+      a: `Le gardien reste à la maison et s'occupe de vos animaux dans leur environnement habituel. L'échange se fait en temps et en services, et Guardiens est gratuit.`,
     },
     {
       q: `Comment devenir gardien à ${dbPage.city} ?`,

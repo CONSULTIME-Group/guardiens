@@ -17,6 +17,7 @@ import DashboardSkeleton from "@/components/skeletons/DashboardSkeleton";
 import { useFirstSpace } from "@/hooks/useFirstSpace";
 import { DashboardErrorBoundary } from "@/components/dashboard/DashboardErrorBoundary";
 import { trackEvent } from "@/lib/analytics";
+import { isHomeV2On } from "@/lib/homeV2Switch";
 import { supabase } from "@/integrations/supabase/client";
 
 
@@ -195,11 +196,14 @@ const Dashboard = () => {
   return (
     <div className="overflow-x-clip">
       <Head><title>Mon accueil | Guardiens</title><meta name="robots" content="noindex, nofollow" /></Head>
+      {/* Lot REC1 : le nouvel accueil porte ces cartes lui-même, une à la fois (MemberHomeCards). */}
+      {!isHomeV2On() && <>
       <Suspense fallback={null}><EmailAddressCard /></Suspense>
       <Suspense fallback={null}><InstallAppCard /></Suspense>
       <Suspense fallback={null}><PushResubscribeCard role={activeRole} /></Suspense>
       <Suspense fallback={null}><VisibilityNoticeCard /></Suspense>
       <Suspense fallback={null}><LegalUpdateCard /></Suspense>
+      </>}
 
       <div
         key={displayedRole}

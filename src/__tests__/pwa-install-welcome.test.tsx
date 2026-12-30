@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import InstallAppWelcome from "@/components/settings/InstallAppWelcome";
 const mock = vi.hoisted(() => ({
-  user: { id: "A" } as { id: string } | null, path: "/dashboard", due: true, mobile: true,
+  user: { id: "A" } as { id: string } | null, path: "/annonces", due: true, mobile: true,
   state: { standalone: false, knownInstalled: false, canPrompt: false },
   mark: vi.fn(), navigate: vi.fn(), declare: vi.fn(),
 }));
@@ -14,7 +14,7 @@ vi.mock("@/lib/pwa-install", () => ({
   markInstallWelcome: mock.mark, declareInstalled: mock.declare,
 }));
 beforeEach(() => {
-  vi.clearAllMocks(); mock.user = { id: "A" }; mock.path = "/dashboard"; mock.due = true; mock.mobile = true;
+  vi.clearAllMocks(); mock.user = { id: "A" }; mock.path = "/annonces"; mock.due = true; mock.mobile = true;
   Object.assign(mock.state, { standalone: false, knownInstalled: false, canPrompt: false });
   Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
 });
@@ -38,7 +38,7 @@ describe("première connexion mobile", () => {
     fireEvent.click(screen.getByRole("button", { name: "Plus tard" }));
     expect(screen.queryByText("Guardiens sur votre téléphone")).toBeNull();
   });
-  it.each(["anonymous", "desktop", "standalone", "known", "seen", "form", "messages"])("ne présente pas l'encart : %s", (condition) => {
+  it.each(["anonymous", "desktop", "standalone", "known", "seen", "form", "messages", "accueil"])("ne présente pas l'encart : %s", (condition) => {
     if (condition === "anonymous") mock.user = null;
     if (condition === "desktop") mock.mobile = false;
     if (condition === "standalone") mock.state.standalone = true;
@@ -46,6 +46,7 @@ describe("première connexion mobile", () => {
     if (condition === "seen") mock.due = false;
     if (condition === "form") mock.path = "/sits/create";
     if (condition === "messages") mock.path = "/messages";
+    if (condition === "accueil") mock.path = "/dashboard"; // Lot REC1 : l'accueil a sa propre place.
     render(<InstallAppWelcome paused={false} />);
     expect(screen.queryByRole("button")).toBeNull(); expect(mock.mark).not.toHaveBeenCalled();
   });

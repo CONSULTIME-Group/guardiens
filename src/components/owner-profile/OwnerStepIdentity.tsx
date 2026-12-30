@@ -141,7 +141,7 @@ const OwnerStepIdentity = ({ data, onChange, onUploadPhoto }: Props) => {
         <Textarea id="o_bio" value={data.bio} onChange={e => onChange({ bio: e.target.value })}
           placeholder="Parlez de vous, de votre famille, de ce qui fait votre quotidien..."
           className="rounded-lg min-h-[120px]" maxLength={2000} />
-        <HintBubble>Racontez votre quotidien : les gardiens veulent savoir dans quel univers ils vont s'installer.</HintBubble>
+        <HintBubble>Racontez votre quotidien : les gardiens veulent savoir dans quel univers ils vont arriver.</HintBubble>
         <p className="text-xs text-muted-foreground">
           Les numéros de téléphone et les adresses email saisis ici sont masqués automatiquement sur votre profil public. Pour les transmettre à un gardien, utilisez la messagerie.
         </p>

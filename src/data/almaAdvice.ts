@@ -69,7 +69,7 @@ export const SEASON_ADVICE: Record<Season, SeasonAdvice> = {
   },
   ete: {
     title: "Vous partez cet été ? Votre maison peut rester habitée.",
-    text: "Un gardien s'installe chez vous, arrose le jardin et prend soin des animaux. Publiez dès que vos dates sont fixées.",
+    text: "Un gardien veille sur elle, arrose le jardin et prend soin des animaux. Publiez dès que vos dates sont fixées.",
     action: { label: "Publier mon annonce", to: OWNER_START },
     more: { label: "Préparer sa maison", to: post("preparer-maison-avant-garde") },
     art: ART.cles,

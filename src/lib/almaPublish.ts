@@ -4,6 +4,7 @@
  * question à la fois (dates, puis photo), une relecture, et un seul retour le
  * jour choisi. Logique pure, sans écran.
  */
+import type { DeparturePeriod } from "@/lib/ownerDeparture";
 import type { PublishBlocker } from "@/lib/sitPublishRules";
 import { calendarDate, daysBetween } from "@/lib/calendarDate";
 
@@ -64,6 +65,20 @@ export const shiftMonth = ({ y, m }: MonthRef, by: number): MonthRef => {
   const n = y * 12 + (m - 1) + by;
   return { y: Math.floor(n / 12), m: (n % 12) + 1 };
 };
+/** Lot REC1 : le mois où l'on part le plus, dans chaque saison (vacances scolaires des trois zones). */
+const SEASON: Partial<Record<DeparturePeriod, { from: number; peak: number; to: number }>> = {
+  hiver: { from: 1, peak: 2, to: 3 },
+  printemps: { from: 4, peak: 4, to: 6 },
+  ete: { from: 7, peak: 7, to: 9 },
+};
+/** Saison choisie sur l'accueil : le calendrier s'ouvre sur son mois, ou sur le mois en cours si elle est déjà bien entamée. */
+export function openingMonth(period: DeparturePeriod, today: string): MonthRef {
+  const now = monthOf(today);
+  const s = SEASON[period];
+  if (!s) return now;
+  if (now.m > s.peak && now.m <= s.to) return now;
+  return { y: now.m > s.to ? now.y + 1 : now.y, m: s.peak };
+}
 export const monthLabel = ({ y, m }: MonthRef): string => {
   const s = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(y, m - 1, 1));
   return s.charAt(0).toUpperCase() + s.slice(1);
