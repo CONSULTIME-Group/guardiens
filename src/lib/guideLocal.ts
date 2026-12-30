@@ -28,11 +28,12 @@ const fr = (n: number) => String(Math.round(n));
 
 export function seasonLines(season: CityFacts["season"]): { title: string; figures: string; advice: string | null } {
   const { station, km, hotDays, july, august, frostDays } = season;
+  const [m1, m2] = season.months ?? ["juillet", "août"];
   const from = `Moyennes relevées de 1991 à 2020 à la station ${station}, à ${km} km de la mairie.`;
   if (hotDays >= 10) {
     return {
-      title: "L'été, sortez tôt",
-      figures: `${fr(hotDays)} jours par an à 30 degrés ou plus, dont ${fr(july)} en juillet et ${fr(august)} en août. ${from}`,
+      title: season.months ? "À la saison chaude, sortez tôt" : "L'été, sortez tôt",
+      figures: `${fr(hotDays)} jours par an à 30 degrés ou plus, dont ${fr(july)} en ${m1} et ${fr(august)} en ${m2}. ${from}`,
       advice: "Sortez avant 9 heures, emportez de l'eau et touchez le sol de la main : s'il brûle, attendez le soir.",
     };
   }
@@ -48,13 +49,14 @@ const BREAKS: Record<CityFacts["zone"], string> = {
   A: "Hiver : du 13 février au 1er mars. Printemps : du 10 au 26 avril.",
   B: "Hiver : du 20 février au 8 mars. Printemps : du 17 avril au 3 mai.",
   C: "Hiver : du 6 au 22 février. Printemps : du 3 au 19 avril.",
+  R: "Du 16 au 30 mars, puis du 5 au 19 mai.",
 };
 export const BREAKS_TITLE = "Les départs à prévoir en 2027";
 export const BREAKS_UNTIL = "2027-05-03";
 
 export function breaksLine(city: string, zone: CityFacts["zone"], today: string): string | null {
   if (today > BREAKS_UNTIL) return null;
-  return `${cityAt(city).replace(/^./, (c) => c.toUpperCase())}, les vacances suivent la zone ${zone}. ${BREAKS[zone]}`;
+  return `${cityAt(city).replace(/^./, (c) => c.toUpperCase())}, les vacances suivent ${zone === "R" ? "le calendrier de La Réunion" : `la zone ${zone}`}. ${BREAKS[zone]}`;
 }
 
 export function vetsLine(city: string, vets: number): string {

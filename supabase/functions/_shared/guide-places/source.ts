@@ -1090,6 +1090,8 @@ export const CURATED_SLUGS = [
   "paris", "nantes", "chambery",
   // Lot GVIL1 (30/12/2026), grandes villes.
   "marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers",
+  // Lot GVIL3 (30/12/2026).
+  "grenoble", "reims", "saint-denis-reunion",
 ] as const;
 
 const KEPT_TAGS = [
