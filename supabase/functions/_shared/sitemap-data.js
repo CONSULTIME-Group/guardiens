@@ -42,6 +42,26 @@ export async function readWalkSitemap(readAll, today = new Date()) {
   }
 }
 
+/**
+ * Lot PER2 (30/12/2026) : pages de sorties par ville et par activité, une fois qu'un perron y a vécu.
+ * Vue vide tant que le drapeau « perrons » est éteint ; vue absente (0291 pas encore appliquée) : aucune page.
+ */
+export async function readPerronSitemap(readAll) {
+  try {
+    const rows = await readAll("public_perron_pages", "public_perron_pages", "town_slug, activity", "town_slug");
+    console.log(`[sitemap] sorties : ${rows.length} pages de villes et d'activités`);
+    return rows.filter((r) => r.town_slug).map((r) => ({
+      loc: `/sorties/${r.town_slug}${r.activity ? `/${r.activity.replace(/_/g, "-")}` : ""}`,
+      lastmod: null,
+      changefreq: "weekly",
+      priority: r.activity ? "0.6" : "0.7",
+    }));
+  } catch (e) {
+    console.warn(`[sitemap] sorties : vue illisible (${e?.message ?? e}), aucune page listée`);
+    return [];
+  }
+}
+
 const PRIORITY_MAP = {
   guide_central: "0.9",
   ville: "0.9",
@@ -382,5 +402,8 @@ export async function collectSitemapData({ readAll, fetchOrCache, maxUpdatedAtWi
   // (migration 0219). Vue absente ou illisible : aucune fiche, le build passe.
   const walks = await readWalkSitemap(readAll, today);
 
-  return { articles, seoCity, guides, depts, breeds, profiles, sits, associations, entraideMissions, projetMissions, entraideCities, walks };
+  // Lot PER2 : villes et activités où l'on est déjà sorti ensemble.
+  const perrons = await readPerronSitemap(readAll);
+
+  return { articles, seoCity, guides, depts, breeds, profiles, sits, associations, entraideMissions, projetMissions, entraideCities, walks, perrons };
 }

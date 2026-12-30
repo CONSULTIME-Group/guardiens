@@ -108,20 +108,6 @@ export function ArrivalShell({ header, children, stepBar, sitterStep, doorStep, 
   );
 }
 
-/** Envoi de l'avatar, même chemin que la modale d'accueil (bucket avatars). */
-export async function uploadAvatar(userId: string, original: File): Promise<string> {
-  const { compressAvatarFile } = await import("@/lib/compressImage");
-  const file = await compressAvatarFile(original);
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-  const path = `${userId}/avatar.${ext}`;
-  const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type || undefined });
-  if (error) throw error;
-  const url = `${supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl}?t=${Date.now()}`;
-  const { error: e2 } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", userId);
-  if (e2) throw e2;
-  return url;
-}
-
 /** Choix multiple : bouton type="button" avec aria-pressed. */
 export function MultiChoice({ options, value, onChange, label }: {
   options: { value: string; label: string }[]; value: string[]; onChange: (v: string[]) => void; label: string;

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
 import { guideFiche } from "@/lib/guideFiche";
 
@@ -10,9 +11,9 @@ const GFMT2 = ["paris", "nantes", "chambery"];
 const JARGON = /aires? d'ébats|canisites?|caniparcs?|caniplage/i;
 
 describe("GFMT2, guides au format sourcé", () => {
-  it("les trois guides sont refondus, Marseille reste au gabarit d'origine", () => {
+  // Marseille, en attente de sa source officielle, est entrée au lot GVIL1 (30/12/2026).
+  it("les trois guides sont refondus", () => {
     for (const s of GFMT2) expect(GUIDE_OVERRIDES[s], s).toBeDefined();
-    expect(GUIDE_OVERRIDES.marseille).toBeUndefined();
   });
 
   it("titres sur le vocabulaire des recherches, longueurs tenues", () => {
@@ -54,7 +55,8 @@ describe("GFMT2, guides au format sourcé", () => {
       for (const p of Object.values(GUIDE_OVERRIDES[s].places)) {
         if (p.dogs_welcome) expect(p.description ?? "", s).toMatch(/OpenStreetMap|Ville|Nantes/);
       }
-      expect(Object.keys(GUIDE_OVERRIDES[s].places).length, s).toBeGreaterThan(0);
+      // Lot GVIL3 : une ville passée au gabarit montre sa liste officielle de parcs.
+      if (!CITY_FACTS[s]) expect(Object.keys(GUIDE_OVERRIDES[s].places).length, s).toBeGreaterThan(0);
     }
   });
 

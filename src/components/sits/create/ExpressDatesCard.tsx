@@ -15,6 +15,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { daysBetween } from "@/lib/calendarDate";
+import AlmaTipLine from "@/components/ai/alma/AlmaTipLine";
+import { shortNoticeTip } from "@/lib/almaMoments";
 import { storyDate } from "@/lib/dashboardStory";
 import { isIsoDay, nextDay, validPresets, type DatePreset } from "@/lib/sitExpress";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
@@ -74,6 +76,7 @@ export default function ExpressDatesCard(p: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, p.startDate, p.endDate]);
 
+  const shortNotice = datesValid(p.startDate, p.endDate, p.today) ? shortNoticeTip(p.startDate, p.today) : null;
   const draftOk = datesValid(draft.start, draft.end, p.today);
   const draftPhrase = expressDatesPhrase(draft.start, draft.end);
 
@@ -106,6 +109,7 @@ export default function ExpressDatesCard(p: Props) {
       )}
 
       {p.dateError && <p className="mt-2 text-sm text-destructive">{p.dateError}</p>}
+      {!p.dateError && shortNotice && <AlmaTipLine className="mt-4" testId="alma-short-notice">{shortNotice}</AlmaTipLine>}
 
       <label className="mt-4 flex min-h-[44px] items-center gap-3 text-[15px] text-foreground">
         <Checkbox checked={p.flexibleDates} onCheckedChange={(v) => p.onFlexibleDates(v === true)} />

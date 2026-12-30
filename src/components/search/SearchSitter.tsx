@@ -1,6 +1,6 @@
 import { saveOrWarn } from "@/lib/checkedWrite";
 import { calendarDate, daysBetween } from "@/lib/calendarDate";
-import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense, Fragment, type ReactNode } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
 import { sitHasPhotos } from "@/lib/cardFacts";
@@ -141,6 +141,11 @@ const animalChipToSpecies: Record<string, string> = {
  * 1 : de 30 à 100 km, 2 : au-delà ou distance inconnue).
  */
 export const distanceBandOf = (r: any): 0 | 1 | 2 => (typeof r.distance !== "number" ? 2 : r.distance < 30 ? 0 : r.distance <= 100 ? 1 : 2);
+/** Lot REC1 : une ville est connue, et aucune garde ouverte n'est à moins de 30 km. */
+export const noSitNearby = (list: any[]): boolean => {
+  const open = list.filter((r) => !r.is_demo && !r.isAssigned && !r.isCompleted && !r.isPast);
+  return open.some((r) => typeof r.distance === "number") && !open.some((r) => distanceBandOf(r) === 0);
+};
 
 /** Lot RCH10 : nombre de colonnes de la grille des gardes (sm 2, lg 3, xl 4). */
 function useGridColumns(): number {
@@ -191,6 +196,11 @@ interface SearchSitterProps {
    * montrées à la place des formes d'attente tant que la première recherche n'a pas abouti.
    */
   seedCardsHtml?: string;
+  /**
+   * Lots MEN1 et REC1 : ce qui se passe tout près. En tête (first) quand aucune garde ouverte n'est à moins
+   * de 30 km de la ville choisie, sous la liste sinon.
+   */
+  nearby?: (first: boolean) => ReactNode;
 }
 
 export type ShownListState = {
@@ -199,7 +209,7 @@ export type ShownListState = {
   items: { id?: string; path: string; title: string | null; place?: string | null; species?: string | null }[];
 };
 
-const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: SearchSitterProps = {}) => {
+const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml, nearby }: SearchSitterProps = {}) => {
   const isPublic = mode === "public";
  const { user, loading: authLoading } = useAuth();
  const { hasAccess } = useSubscriptionAccess();
@@ -775,6 +785,8 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
  const bandsAvailable = tab === "sits" && appliedZone === "france" && results.some((r: any) => !r.is_demo && typeof r.distance === "number");
  const bandLabels = [t("search_results.band_near"), t("search_results.band_mid"), t("search_results.band_far")];
  useEffect(() => { if (!bandsAvailable && distanceBand !== null) setDistanceBand(null); }, [bandsAvailable, distanceBand]);
+ // Lot REC1 : la recherche montre toute la France, la plus proche d'abord ; « rien ici » se lit donc à la distance.
+ const nothingNear = noSitNearby(results);
  const mapResults = useMemo(
    () => (bandsAvailable && distanceBand !== null ? results.filter((r: any) => distanceBandOf(r) === distanceBand) : results),
    [bandsAvailable, distanceBand, results],
@@ -2865,6 +2877,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
  })()
   ) : results.length === 0 ? (
     <>
+      {nearby?.(true)}
       {nearestShown.length === 0 && (
       <AlmaEmptySearchBubble
         hasFilters={hasActiveFilters}
@@ -2979,6 +2992,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
       let globalIdx = 0;
       return (
         <>
+          {nothingNear && nearby?.(true)}
           {visibleActive.length > 0 && (
             <section className="mb-10">
               {(() => {
@@ -3041,7 +3055,7 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml }: S
               )}
             </section>
           )}
-
+          {!nothingNear && nearby?.(false)}
         </>
       );
     })()}

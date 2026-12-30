@@ -142,10 +142,11 @@ describe("LIS3 · navigation à deux étages", () => {
     expect(read("src/components/look/LookMenu.tsx")).not.toContain("Fermer le menu");
   });
 
-  it("en-tête du téléphone : le logo et la cloche", () => {
+  it("en-tête du téléphone : le logo, la cloche et la photo du membre (PHOTO7)", () => {
     const bar = read("src/components/layout/AppTopBar.tsx");
     expect(bar).toContain("const lookPhone = mobileHeader && isLookOn();");
     expect(bar).toContain("{!lookPhone && (\n              <Suspense");
     expect(bar).toContain("{!lookPhone && (\n        <span className=\"relative shrink-0\">");
+    expect(bar).toContain('<MemberPhotoEntry width={29} surface="top_bar" />');
   });
 });

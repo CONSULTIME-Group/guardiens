@@ -15,6 +15,7 @@ import {
   almaStatus, missesDates, missesPhoto, monthDays, monthLabel, monthOf, nextAlmaStep, parisToday, pickDay,
   returnChoices, returnDay, shiftMonth, type AlmaPublishStep, type AlmaReturnAbout,
 } from "@/lib/almaPublish";
+import { shortNoticeTip } from "@/lib/almaMoments";
 import { calendarDate } from "@/lib/calendarDate";
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import { localTodayIso } from "@/lib/localDate";
@@ -136,6 +137,8 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
   const choices = returnChoices(about, p.startDate, paris);
   const chosen = choices.find((c) => c.days === days) ?? choices[Math.min(1, choices.length - 1)];
 
+  const shortNotice = valid ? shortNoticeTip(p.startDate, today) : null;
+
   const later = (a: AlmaReturnAbout) => { setAbout(a); setDays(null); setFailed(false); setStep("plus_tard"); };
   const confirmLater = async () => {
     setBusy(true);
@@ -225,6 +228,8 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
               <p aria-live="polite" className="min-h-[24px] text-center text-[16px] font-semibold text-foreground" data-testid="alma-range">
                 {rangeLine ?? (startShown ? "Et le jour du retour ?" : "Touchez le jour du départ")}
               </p>
+              {/* Lot CON1 : Alma parle déjà à cet écran, son conseil est une phrase. */}
+              {shortNotice && <p className="text-[16px] leading-relaxed text-foreground" data-testid="alma-short-notice">{shortNotice}</p>}
               {failure}
               <div className="flex flex-col gap-1">
                 <Button type="button" className={MAIN_BTN} disabled={!onDates} onClick={() => setStep(nextAlmaStep(p.blocking))}>Garder ces dates</Button>

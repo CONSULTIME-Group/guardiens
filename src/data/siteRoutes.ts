@@ -327,9 +327,9 @@ export const staticRoutes: SiteRoute[] = [
  },
  {
  path: "/associations",
- title: "Associations à soutenir : animaux, nature, solidarité | Guardiens",
- metaDescription: "Refuges pour animaux, chantiers participatifs, nature, jardins partagés, solidarité et randonnées : des associations à soutenir, leurs besoins du moment et comment les aider.",
- h1: "Associations à soutenir près de chez vous",
+ title: "Devenir bénévole près de chez vous | Guardiens",
+ metaDescription: "Donner de son temps près de chez soi : des associations qui accueillent des bénévoles, rangées selon le rythme qui vous va, de temps en temps ou chaque semaine.",
+ h1: "Donner de son temps à une association près de chez vous",
  sitemapPriority: "0.8",
  changeFreq: "weekly",
  ogImage: "https://guardiens.fr/og/og-associations.jpg",
@@ -346,7 +346,7 @@ export const staticRoutes: SiteRoute[] = [
    path: "/annonces",
    title: "Annonces de garde d'animaux à domicile en France | Guardiens",
    metaDescription: "Toutes les annonces de garde de chats, chiens et NAC à domicile, partout en France. Filtres par ville, département et critères. Consultation libre, Guardiens est gratuit.",
-   h1: "Annonces de garde d'animaux à domicile",
+   h1: "Annonces de garde de maison et d'animaux",
    sitemapPriority: "0.9",
    changeFreq: "daily",
    // Hub canonique des annonces de garde (modèle public, sans sidebar).

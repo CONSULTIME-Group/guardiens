@@ -4,7 +4,7 @@
  */
 import { FrenchPlaceHint } from "@/components/arrival/FrenchPlaceHint";
 import { useFrenchPlaceHint } from "@/hooks/useFrenchPlaceHint";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import Head from "@/components/seo/Head";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,10 +15,11 @@ import { Label } from "@/components/ui/label";
 import PostalCodeCityFields from "@/components/profile/PostalCodeCityFields";
 import { departmentCodeFromPostal } from "@/lib/postalDepartment";
 import { isPostalCodeValidForCountry } from "@/lib/setupState";
-import { avatarImageUrl } from "@/lib/storageImage";
+import PhotoPrint from "@/components/photo/PhotoPrint";
+import { useMemberPhoto } from "@/components/photo/useMemberPhoto";
 import { afterG1, canSkipG1, readCarry, type ArrivalIntent } from "@/lib/arrival";
 import { markArrivalOnboardingDone } from "@/lib/arrivalOnboardingDone";
-import { ArrivalShell, Eyebrow, Gouache, SaveError, trackArrival, uploadAvatar, useArrivalT, useArrivalViewed } from "@/components/arrival/ArrivalUI";
+import { ArrivalShell, Eyebrow, Gouache, SaveError, trackArrival, useArrivalT, useArrivalViewed } from "@/components/arrival/ArrivalUI";
 const maisonSeule = new URL("../../assets/aquarelles/arrivee-bonjour-360.webp", import.meta.url).href;
 
 /** Écritures de G1, pures et testables. */
@@ -52,10 +53,10 @@ const ArriveeVousGardien = () => {
   const [avatar, setAvatar] = useState("");
   // Lot ONB1 : intention absente (compte arrivé sans C4) écrite à la première étape.
   const [intentMissing, setIntentMissing] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  // Lot PHOTO8 : la photo se cadre dès l'arrivée. Le compte est relu à « Continuer », la saisie en cours reste.
+  const photo = useMemberPhoto("arrival", { keepAccount: true, onSaved: setAvatar });
 
   useEffect(() => {
     if (!user) return;
@@ -81,14 +82,6 @@ const ArriveeVousGardien = () => {
   useArrivalViewed("G1", !loading);
 
   const valid = firstName.trim().length >= 2 && city.trim().length > 0 && !!country && isPostalCodeValidForCountry(postalCode, country);
-
-  const onFile = async (f: File | undefined) => {
-    if (!f || !user) return;
-    setUploading(true);
-    setFailed(false);
-    try { setAvatar(await uploadAvatar(user.id, f)); } catch { setFailed(true); }
-    setUploading(false);
-  };
 
   const save = async () => {
     if (!user || !valid) return;
@@ -151,15 +144,15 @@ const ArriveeVousGardien = () => {
         <p className="text-sm font-medium">{t("arrival.g1.photo_label")}</p>
         <p className="text-sm text-muted-foreground">{t("arrival.g1.photo_help")}</p>
         <div className="flex items-center gap-4">
-          {avatar && <img src={avatarImageUrl(avatar, 64)} alt="" className="h-16 w-16 rounded-full object-cover" />}
-          <button type="button" className="arrival-choice" disabled={uploading} onClick={() => fileRef.current?.click()}>
-            {uploading ? t("arrival.g1.photo_sending") : avatar ? t("arrival.g1.photo_change") : t("arrival.g1.photo_add")}
+          <button type="button" onClick={photo.pick} disabled={photo.preparing} aria-label={avatar ? t("arrival.g1.photo_change") : t("arrival.g1.photo_add")} className="m-1 rounded-sm"><PhotoPrint url={avatar} width={84} /></button>
+          <button type="button" className="arrival-choice" disabled={photo.preparing} onClick={photo.pick}>
+            {avatar ? t("arrival.g1.photo_change") : t("arrival.g1.photo_add")}
           </button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" data-testid="g1-avatar" onChange={(e) => onFile(e.target.files?.[0])} />
+          {photo.node}
         </div>
       </div>
       <SaveError show={failed} />
-      <button type="button" className="arrival-primary" onClick={save} disabled={!valid || saving || uploading}>{t("arrival.continue")}</button>
+      <button type="button" className="arrival-primary" onClick={save} disabled={!valid || saving}>{t("arrival.continue")}</button>
     </ArrivalShell>
   );
 };

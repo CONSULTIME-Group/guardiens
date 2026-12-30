@@ -8,6 +8,7 @@
  *   moins de 15 km, date de vérification), tirés des seuls lieux sourcés.
  */
 import { parisDate } from "@/lib/calendarDate";
+import { cityOf } from "@/lib/cityGrammar";
 import { countryLabel, formatDistance, haversineM } from "../../supabase/functions/_shared/guide-places/source.ts";
 
 export interface MeshGuide {
@@ -78,14 +79,14 @@ export function guideFacts(
     .sort((a, b) => dist(a)! - dist(b)!);
   if (vets[0]) {
     out.push({
-      question: `Où est le vétérinaire le plus proche de ${city} ?`,
-      answer: `${vets[0].name}, à ${formatDistance(dist(vets[0])! * 1000)} du centre de ${city}.`,
+      question: `Où est le vétérinaire le plus proche ${cityOf(city)} ?`,
+      answer: `${vets[0].name}, à ${formatDistance(dist(vets[0])! * 1000)} du centre ${cityOf(city)}.`,
     });
   }
   const nature = sourced.filter((p) => ["general_park", "walk_trail", "dog_park"].includes(p.category) && dist(p) != null && dist(p)! <= 15);
   if (nature.length) {
     out.push({
-      question: `Combien de lieux de promenade pour chien à moins de 15 km de ${city} ?`,
+      question: `Combien de lieux de promenade pour chien à moins de 15 km ${cityOf(city)} ?`,
       answer: `${nature.length} lieu${nature.length > 1 ? "x" : ""} de promenade référencé${nature.length > 1 ? "s" : ""} à moins de 15 km, dont ${nature
         .slice(0, 3)
         .map((p) => p.name)

@@ -6,8 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { logger } from "@/lib/logger";
-import { validateAvatarFile } from "@/lib/validateAvatarFile";
-import { compressAvatarFile } from "@/lib/compressImage";
+import { uploadMemberPhoto } from "@/lib/memberPhotoUpload";
 import { clearViewerOwnerCache } from "@/hooks/useViewerOwnerForAffinity";
 import { ENV_KEYS } from "@/components/shared/EnvironmentPills";
 
@@ -574,55 +573,26 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
   const uploadPhoto = useCallback(async (file: File, bucket: string): Promise<string | null> => {
     if (!user) return null;
 
-    // Bucket avatars : validation stricte type/poids + compression avant upload.
-    let toUpload: File = file;
+    // Lot PHOTO7 : la photo de profil suit le chemin commun à toutes les surfaces.
     if (bucket === "avatars") {
-      const check = validateAvatarFile(file);
-      if (check.ok === false) {
-        toast({ variant: "destructive", title: "Photo refusée", description: check.reason });
+      const result = await uploadMemberPhoto(user.id, file, "owner_profile");
+      if (result.ok === false) {
+        toast({ variant: "destructive", title: result.title, description: result.message });
         return null;
       }
-      try {
-        toUpload = await compressAvatarFile(file);
-      } catch (err) {
-        logger.error("Owner avatar compression failed", { error: String(err) });
-        toast({ variant: "destructive", title: "Erreur", description: "Impossible de traiter cette image." });
-        return null;
-      }
-    }
-
-    const ext = toUpload.name.split(".").pop() || "jpg";
-    const path = bucket === "avatars"
-      ? `${user.id}/avatar-${Date.now()}.${ext}`
-      : `${user.id}/${Date.now()}.${ext}`;
-    const { error } = await supabase.storage
-      .from(bucket)
-      .upload(path, toUpload, { upsert: false, contentType: toUpload.type || undefined });
-    if (error) { toast({ variant: "destructive", title: "Erreur", description: "Upload échoué." }); return null; }
-    const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(path);
-    const publicUrl = urlData.publicUrl;
-
-    if (bucket === "avatars") {
-      const nextData = { ...data, avatar_url: publicUrl };
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: publicUrl })
-        .eq("id", user.id);
-
-      if (updateError) {
-        logger.error("Failed to persist owner avatar", { error: String(updateError) });
-        toast({ variant: "destructive", title: "Erreur", description: "Photo envoyée mais non sauvegardée." });
-        return null;
-      }
-
-      setData(nextData);
-      await supabase.rpc("calculate_profile_completion", { p_user_id: user.id });
+      setData((prev) => ({ ...prev, avatar_url: result.url }));
       await refreshCompletion();
       await refreshProfile();
+      return result.url;
     }
 
-    return publicUrl;
-  }, [user, toast, data, refreshCompletion, refreshProfile]);
+    const path = `${user.id}/${Date.now()}.${file.name.split(".").pop() || "jpg"}`;
+    const { error } = await supabase.storage
+      .from(bucket)
+      .upload(path, file, { upsert: false, contentType: file.type || undefined });
+    if (error) { toast({ variant: "destructive", title: "Erreur", description: "Upload échoué." }); return null; }
+    return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  }, [user, toast, refreshCompletion, refreshProfile]);
 
   return {
     data, pets, loading, saving, propertyId, lastSyncedAt,

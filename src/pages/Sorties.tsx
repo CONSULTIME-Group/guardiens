@@ -1,3 +1,4 @@
+import AssociationsTeaser from "@/components/associations/AssociationsTeaser";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import OutingMapSlot from "@/components/outings/OutingMapSlot";
@@ -195,10 +196,11 @@ const Sorties = () => {
       </div>
         }
       />
-      <LookMaybeFold on={lookPhone} id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.sorties.length} articles`} last>
+      <LookMaybeFold on={lookPhone} id="loin" title="Pour aller plus loin" sub={`${HUB_ARTICLES.sorties.length} ${HUB_ARTICLES.sorties.length > 1 ? "articles" : "article"}`} last>
         <HubWhy />
         <HubArticles articles={HUB_ARTICLES.sorties} />
       </LookMaybeFold>
+      <AssociationsTeaser className="mt-4 border-t border-border pt-8" />
     </div>
   );
 };

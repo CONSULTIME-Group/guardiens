@@ -28,6 +28,13 @@ import { visibleGuidePlaces, directionsUrl, googlePlaceUrl } from "@/lib/guidePl
 import { nearestGuides, guidePlaceName, guideFacts, type MeshGuide } from "@/lib/guideMesh";
 import HouseSittingGuideInsert from "@/components/city/HouseSittingGuideInsert";
 import GuideOwnerBlock from "@/components/guides/GuideOwnerBlock";
+import GuideParks from "@/components/guides/GuideParks";
+import GuideSeason from "@/components/guides/GuideSeason";
+import { CITY_FACTS } from "@/data/cityGuideFacts";
+import { cityAt, cityInText, cityOf } from "@/lib/cityGrammar";
+import { keepsOsmPlace } from "@/lib/guideLocal";
+import { parisTodayIso } from "@/lib/sitSearchRules";
+import { calendarDate } from "@/lib/calendarDate";
 
 // Carte chargée uniquement quand l'utilisateur s'en approche (lazy + IntersectionObserver)
 // pour préserver le LCP et limiter le poids JS initial.
@@ -150,6 +157,8 @@ const GuideDetail = () => {
 
   // Guides refondus (liste fermée, src/data/guideOverrides.ts) : textes sourcés.
   const override = rawGuide ? GUIDE_OVERRIDES[rawGuide.slug] : undefined;
+  // Lot GVIL1 : parcs, saison et questions de la ville, sur sources officielles.
+  const facts = rawGuide ? CITY_FACTS[rawGuide.slug] : undefined;
   const guide = useMemo(
     () =>
       rawGuide && override
@@ -184,10 +193,14 @@ const GuideDetail = () => {
   // des guides refondus. Guide refondu : conseils corrigés sur sa sélection.
   const places = useMemo(() => {
     const curated = override ? new Set(Object.keys(override.places)) : null;
-    return visibleGuidePlaces(rawPlaces, rawGuide, curated).map((p) => {
+    return visibleGuidePlaces(rawPlaces, rawGuide, curated)
+      // La liste officielle fait foi : un parc OpenStreetMap dont la règle est inconnue ou contraire ne s'affiche plus.
+      .filter((p) => !facts || !!override?.places[p.id] || keepsOsmPlace(p))
+      .map((p) => {
       const o = override?.places[p.id];
-      if (!o) return p;
       const commercial = COMMERCIAL_CATEGORIES.has(p.category);
+      // Lot GVIL3 : ancienne description technique, sans source sur l'accueil des chiens.
+      if (!o) return commercial && /géocodage/.test(p.description ?? "") ? { ...p, description: COMMERCIAL_DESCRIPTION[p.category], dogs_welcome: false, leash_required: null } : p;
       return {
         ...p,
         ...o,
@@ -197,7 +210,7 @@ const GuideDetail = () => {
         leash_required: commercial ? null : o.leash_required ?? null,
       };
     });
-  }, [rawPlaces, rawGuide, override]);
+  }, [rawPlaces, rawGuide, override, facts]);
 
   // Le contenu principal (entête, intro, liste des lieux) doit être dans le DOM
   // avant que Prerender ne fige la page. La carte Leaflet ne bloque pas.
@@ -280,13 +293,13 @@ const GuideDetail = () => {
     // Page (lot GL4) : date de vérification et lieu décrit, la liste des lieux en entité principale.
     const list = {
       "@type": "ItemList",
-      name: `Lieux utiles pour garder un chien à ${guide.city}`,
+      name: `Lieux utiles pour garder un chien ${cityAt(guide.city)}`,
       numberOfItems: places.length,
       itemListElement: places.map((place, index) => {
         const item: Record<string, any> = {
           "@type": SCHEMA_TYPE_MAP[place.category] || "Place",
           name: place.name,
-          description: place.description,
+          description: cityInText(place.description, guide.city),
           address: {
             "@type": "PostalAddress",
             streetAddress: place.address,
@@ -314,8 +327,8 @@ const GuideDetail = () => {
       "@context": "https://schema.org",
       "@type": "WebPage",
       url: `https://guardiens.fr/guides/${guide.slug}`,
-      name: `Guide local de ${guidePlaceName(guide)}`,
-      ...(guide.places_sourced_at ? { dateModified: guide.places_sourced_at } : {}),
+      name: `Guide local ${cityOf(guidePlaceName(guide))}`,
+      ...(facts || guide.places_sourced_at ? { dateModified: facts?.readAt ?? guide.places_sourced_at } : {}),
       ...(guide.latitude != null && guide.longitude != null
         ? {
             about: {
@@ -330,7 +343,7 @@ const GuideDetail = () => {
     };
   // Dependances en acces optionnel : guide vaut undefined pendant le chargement,
   // dereferencer guide.city ici ferait tomber le composant avant le garde NotFound.
-  }, [places, guide]);
+  }, [places, guide, facts]);
 
   // Bloc « L'essentiel » : chaque entree n'existe que si ses donnees existent.
   // Cette liste unique alimente a la fois l'affichage et le JSON-LD FAQPage,
@@ -340,9 +353,11 @@ const GuideDetail = () => {
     const entries: { question: string; answer: string; source?: string }[] = [];
     const city = guide.city;
 
+    for (const f of facts?.faq ?? []) entries.push({ question: f.q, answer: f.a });
+
     if (guide.leash_rule) {
       entries.push({
-        question: t("guide_detail.essentials.leash_q", { city }),
+        question: cityInText(t("guide_detail.essentials.leash_q", { city }), city),
         answer: guide.leash_rule,
         source: guide.leash_rule_source || undefined,
       });
@@ -355,7 +370,7 @@ const GuideDetail = () => {
       const rest = walkPlaces.length - names.length;
       if (rest > 0) list = `${list}, ${t("guide_detail.essentials.and_more", { count: rest })}`;
       entries.push({
-        question: t("guide_detail.questions.dog_park", { city }),
+        question: cityInText(t("guide_detail.questions.dog_park", { city }), city),
         answer: t("guide_detail.essentials.places_answer", { count: walkPlaces.length, names: list }),
       });
     }
@@ -363,7 +378,7 @@ const GuideDetail = () => {
     const vets = places.filter((p) => p.category === "vet").slice(0, 4);
     if (vets.length > 0) {
       entries.push({
-        question: t("guide_detail.questions.vet", { city }),
+        question: cityInText(t("guide_detail.questions.vet", { city }), city),
         answer: vets.map((p) => `${p.name} (${p.address})`).join("; "),
       });
     }
@@ -371,7 +386,7 @@ const GuideDetail = () => {
     const cafes = places.filter((p) => ["dog_friendly_cafe", "dog_friendly_restaurant"].includes(p.category)).slice(0, 5);
     if (cafes.length > 0) {
       entries.push({
-        question: t("guide_detail.questions.dog_friendly_cafe", { city }),
+        question: cityInText(t("guide_detail.questions.dog_friendly_cafe", { city }), city),
         answer: cafes.map((p) => p.name).join(", "),
       });
     }
@@ -383,13 +398,13 @@ const GuideDetail = () => {
     const shops = places.filter((p) => p.category === "pet_shop").slice(0, 4);
     if (shops.length > 0) {
       entries.push({
-        question: t("guide_detail.questions.pet_shop", { city }),
+        question: cityInText(t("guide_detail.questions.pet_shop", { city }), city),
         answer: shops.map((p) => p.name).join(", "),
       });
     }
 
     return entries;
-  }, [guide, places, t]);
+  }, [guide, places, t, facts]);
 
   const faqSchema = useMemo(() => {
     if (essentials.length === 0) return null;
@@ -425,14 +440,14 @@ const GuideDetail = () => {
   // À l'étranger, le pays suit la ville (« Saint Ludger, Canada ») : titre sans ambiguïté.
   const cityLabel = guidePlaceName(guide);
   const metaTitle = override ? override.metaTitle : hasCommercialPlaces
-    ? t("guide_detail.meta_title", { city: cityLabel })
-    : t("guide_detail.meta_title_nature", { city: cityLabel });
+    ? cityInText(t("guide_detail.meta_title", { city: cityLabel }), cityLabel)
+    : cityInText(t("guide_detail.meta_title_nature", { city: cityLabel }), cityLabel);
   const h1Title = override ? override.h1 : hasCommercialPlaces
-    ? t("guide_detail.title", { city: cityLabel })
-    : t("guide_detail.title_nature", { city: cityLabel });
+    ? cityInText(t("guide_detail.title", { city: cityLabel }), cityLabel)
+    : cityInText(t("guide_detail.title_nature", { city: cityLabel }), cityLabel);
   const metaDescription = override ? override.metaDescription : hasCommercialPlaces
-    ? t("guide_detail.meta_description", { city: cityLabel, ideal: guide.ideal_for })
-    : t("guide_detail.meta_description_nature", { city: cityLabel, ideal: guide.ideal_for });
+    ? cityInText(t("guide_detail.meta_description", { city: cityLabel, ideal: guide.ideal_for }), cityLabel)
+    : cityInText(t("guide_detail.meta_description_nature", { city: cityLabel, ideal: guide.ideal_for }), cityLabel);
 
   // Lot GUIDE2 : le titre garde son texte, la suite passe en sous-titre dans le même h1.
   const h1Cut = h1Title.indexOf(" : ");
@@ -442,6 +457,8 @@ const GuideDetail = () => {
   const updatedLabel = guide.places_sourced_at
     ? new Date(guide.places_sourced_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })
     : null;
+
+  const factsLabel = facts ? calendarDate(facts.readAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
 
   return (
     <>
@@ -481,7 +498,7 @@ const GuideDetail = () => {
                 </dl>
               )}
               <p className="text-[13px] text-muted-foreground">
-                {updatedLabel && <>Mis à jour le {updatedLabel} · </>}
+                {facts ? <>Règles lues le {factsLabel} · </> : updatedLabel && <>Mis à jour le {updatedLabel} · </>}
                 <span className="italic">{guide.ideal_for}</span>
               </p>
             </div>
@@ -494,6 +511,7 @@ const GuideDetail = () => {
             />
           </div>
         </header>
+        {facts && <GuideParks key={guide.slug} city={guide.city} facts={facts} />}
         {/* Lot perf 17 (04/11/2026) : tout ce qui dépend des lieux (adresses, carte,
             catégories, questions) arrive d'un seul bloc. Avant leur arrivée, une
             réserve de hauteur tient la place (CLS mobile 0,10 à 0,33). */}
@@ -561,7 +579,7 @@ const GuideDetail = () => {
                 </p>
               )}
               <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" data-testid="guide-places-rule">
-                {t("guide_detail.places_count", { count: places.length })}, les plus proches du centre de {guide.city}, issus d'OpenStreetMap
+                {t("guide_detail.places_count", { count: places.length })}, les plus proches du centre {cityOf(guide.city)}, issus d'OpenStreetMap
                 {updatedLabel ? ` et vérifiés le ${updatedLabel}` : ""}. Une adresse manque ?{" "}
                 <Link to="/contact" className="font-semibold text-primary underline underline-offset-4">Proposez-la</Link>
               </p>
@@ -576,10 +594,10 @@ const GuideDetail = () => {
                 const Icon = config.icon;
                 const catPlaces = filteredPlaces.filter((p) => p.category === cat);
                 // Titre sous forme de question reelle (extractible par les moteurs), repli sur le libelle de categorie si la cle manque.
-                const catLabel = t(`guide_detail.questions.${config.key}`, {
+                const catLabel = cityInText(t(`guide_detail.questions.${config.key}`, {
                   city: guide.city,
                   defaultValue: t(`guide_detail.categories.${config.key}`, cat),
-                });
+                }), guide.city);
 
                 return (
                   <section key={cat}>
@@ -592,8 +610,8 @@ const GuideDetail = () => {
                           </span>
                           <div className="min-w-0 flex-1">
                             <h4 className="text-[15px] font-semibold leading-snug text-foreground">{place.name}</h4>
-                            <p className="text-[13px] text-muted-foreground">{place.address}</p>
-                            <p className="mt-1 text-sm leading-snug text-foreground/80">{place.description}</p>
+                            <p className="text-[13px] text-muted-foreground">{cityInText(place.address, guide.city)}</p>
+                            <p className="mt-1 text-sm leading-snug text-foreground/80">{cityInText(place.description, guide.city)}</p>
                             {(place.dogs_welcome || place.leash_required !== null) && (
                               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                                 {place.dogs_welcome && (
@@ -640,6 +658,7 @@ const GuideDetail = () => {
         <div className="mt-10">
           {override && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
         </div>
+        {facts && <GuideSeason city={guide.city} facts={facts} today={parisTodayIso()} />}
 
         <div className="max-w-5xl mx-auto px-4 pb-16">
           {/* Lot CLE5b2a : les balades des membres autour de la ville, remontées par le lot GUIDE2. */}
@@ -657,7 +676,7 @@ const GuideDetail = () => {
           {essentials.length > 0 && (
             <section className="mt-14 border-t border-border pt-10" data-testid="guide-essentials">
               <h2 className="font-heading text-xl font-semibold text-foreground mb-2">
-                {t("guide_detail.essentials.title", { city: guide.city })}
+                {cityInText(t("guide_detail.essentials.title", { city: guide.city }), guide.city)}
               </h2>
               <dl className="m-0">
                 {essentials.map((entry) => (
@@ -696,7 +715,7 @@ const GuideDetail = () => {
               {hasCityPage && (
                 <p className="mt-4 text-sm">
                   <Link to={`/house-sitting/${guide.slug}`} className="text-primary underline underline-offset-4">
-                    Organiser une garde de maison et d'animaux à {guide.city}
+                    Organiser une garde de maison et d'animaux {cityAt(guide.city)}
                   </Link>
                 </p>
               )}
@@ -714,7 +733,7 @@ const GuideDetail = () => {
           {nearbyGuides.length > 0 && (
             <div className="mt-14 border-t border-border pt-10">
               <h2 className="font-heading text-xl font-semibold text-foreground mb-4">
-                {t("guide_detail.nearby_title_city", { city: guide.city })}
+                {cityInText(t("guide_detail.nearby_title_city", { city: guide.city }), guide.city)}
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {nearbyGuides.map((ng) => (
@@ -738,7 +757,7 @@ const GuideDetail = () => {
           {relatedArticles.length > 0 && (
             <div className="mt-14 border-t border-border pt-10">
               <h2 className="font-heading text-xl font-semibold text-foreground mb-4">
-                {t("guide_detail.related_title", { city: guide.city })}
+                {cityInText(t("guide_detail.related_title", { city: guide.city }), guide.city)}
               </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {relatedArticles.map((a: any) => (
@@ -766,13 +785,13 @@ const GuideDetail = () => {
           {hasCityPage && (
             <div className="mt-14 text-center border-t border-border pt-10">
               <p className="text-muted-foreground mb-4">
-                {t("guide_detail.cta_question", { city: guide.city })}
+                {cityInText(t("guide_detail.cta_question", { city: guide.city }), guide.city)}
               </p>
               <Link
                 to={`/house-sitting/${guide.slug}`}
                 className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
               >
-                {t("guide_detail.see_sits", { city: guide.city })}
+                {cityInText(t("guide_detail.see_sits", { city: guide.city }), guide.city)}
               </Link>
             </div>
           )}

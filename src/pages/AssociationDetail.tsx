@@ -19,21 +19,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Share2 } from "lucide-react";
-import { associationNeedChipLabel, associationPlaceLabel } from "@/lib/associationLabels";
+import { associationPlaceLabel } from "@/lib/associationLabels";
 import { isAssociationIndexable } from "@/lib/associationIndexability";
 import { associationLocalActions } from "@/lib/localUsefulActions";
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import {
-  associationInitials,
   associationNeedCtaLabel,
   associationNeedDetailLabel,
   associationNeedLabel,
   associationSpeciesLabel,
   associationTypeLabel,
-  isAnimalAssociationType,
 } from "@/lib/associationLabels";
 import { AssociationFaq } from "@/components/associations/AssociationFaq";
-import VolunteerCountByDepartment from "@/components/associations/VolunteerCountByDepartment";
+import AssociationExternalLink from "@/components/associations/AssociationExternalLink";
+import NearbyAssociations from "@/components/associations/NearbyAssociations";
+import { mainNeed, welcomesTime } from "@/lib/associationRhythm";
+import { departmentIn } from "@/lib/departmentGrammar";
 import { faqPageJsonLd, type AssociationFaqItem } from "@/lib/associationFaq";
 import { associationMedia } from "@/lib/associationMedia";
 import {
@@ -116,6 +117,25 @@ export const buildAssociationFaq = (
   return items;
 };
 
+const linkClass = "inline-flex min-h-11 items-center text-[17px] text-primary underline underline-offset-4";
+
+const ASK_TITLES: Record<string, string> = {
+  benevoles: "Elle accueille des bénévoles",
+  familles_accueil: "Elle cherche des familles d'accueil",
+  participants: "Elle vous attend en sortie",
+  dons: "Elle compte sur les dons",
+  materiel: "Elle cherche du matériel",
+  autre: "Elle a besoin de vous",
+};
+
+/** Où mène le bouton : la personne sait à qui elle s'adresse avant de cliquer. */
+export const linkPlace = (url: string, need: string): string => {
+  if (/jeveuxaider\.gouv\.fr/.test(url)) return "Sur JeVeuxAider.gouv.fr, la plateforme publique du bénévolat.";
+  if (need === "dons") return "Sur la page de l'association, directement auprès d'elle.";
+  if (/forms\.gle|docs\.google/.test(url)) return "Par le formulaire de l'association.";
+  return "Sur le site de l'association.";
+};
+
 const ShareMenu = ({
   onWhatsApp,
   onFacebook,
@@ -127,12 +147,12 @@ const ShareMenu = ({
 }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <Button variant="outline" className="w-full gap-2">
+      <Button variant="outline" className="min-h-11 w-full gap-2 rounded-full">
         <Share2 className="h-4 w-4" aria-hidden="true" />
-        Partager
+        Envoyer à quelqu'un
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" className="w-56">
+    <DropdownMenuContent align="start" className="w-56">
       <DropdownMenuItem asChild className="min-h-11">
         <a href={onWhatsApp} target="_blank" rel="noopener">
           WhatsApp
@@ -268,6 +288,28 @@ export default function AssociationDetail() {
     ],
   };
 
+  // Besoin mis en avant : le premier qui demande du temps, sinon le don.
+  const givesTime = welcomesTime(data);
+  const main = mainNeed(data);
+  const mainKey = String(main?.need ?? data.needs[0] ?? (data.donation_url ? "dons" : "autre"));
+  const askUrl = main?.url || (mainKey === "dons" ? data.donation_url : data.volunteer_url) || data.website_url;
+  const askText = main?.summary?.trim() || main?.detail?.trim() || data.tagline?.trim() || "";
+  // Un besoin déjà dit en entier dans l'encadré ne se répète pas dessous.
+  const shownNeeds = needsDetails.filter(
+    (n) =>
+      (n.tasks ?? []).length > 0 ||
+      (n.detail && n.detail.trim() !== askText) ||
+      localActions.some((a) => a.id === `association:${data.slug}:${n.localIndex}`),
+  );
+  const donationShown = mainKey === "dons" || [askUrl, ...shownNeeds.map((n) => n.url)].includes(data.donation_url);
+  const practicalLinks = [
+    { kind: "site", label: "Leur site", href: data.website_url },
+    { kind: "facebook", label: "Facebook", href: data.facebook_url },
+    { kind: "instagram", label: "Instagram", href: data.instagram_url },
+    { kind: "adoption", label: "Animaux à adopter", href: data.adoption_url },
+    { kind: "dons", label: "Faire un don", href: donationShown ? null : data.donation_url },
+  ].flatMap((l) => (l.href ? [{ ...l, href: l.href }] : []));
+
   const firstSourcePage = photos.find((p) => p.source_page_url)?.source_page_url ?? null;
 
   const shareText = `${data.name}, ${typeLabel.toLowerCase()} à ${data.city}`;
@@ -302,116 +344,132 @@ export default function AssociationDetail() {
           <span className="text-foreground">{data.name}</span>
         </nav>
 
-        {/* 1. En tête */}
-        <header className="mb-8 flex flex-col gap-6 rounded-3xl border border-border bg-card p-5 md:flex-row md:items-center md:p-8">
-          <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-border bg-white md:h-28 md:w-28">
-            {logoUrl && !logoFailed ? (
+        {/* 1. Qui, et ce qu'elle attend */}
+        <div className="mb-10 flex flex-col gap-7 md:flex-row md:items-start md:gap-14">
+          <header className="min-w-0 flex-1">
+            {logoUrl && !logoFailed && (
               <img
                 src={logoUrl}
                 alt={`Logo de ${data.name}`}
-                width={112}
-                height={112}
+                width={72}
+                height={72}
                 decoding="async"
                 onError={() => setLogoFailed(true)}
-                className="h-full w-full object-contain p-2"
+                className="mb-4 h-[72px] w-[72px] rounded-2xl bg-white object-contain p-1"
               />
-            ) : (
-              <span className="font-heading text-3xl font-bold text-pastel-sage-ink">
-                {associationInitials(data.name)}
-              </span>
             )}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="mb-3 flex flex-wrap gap-2">
-              <span className="rounded-full bg-pastel-sage px-3 py-1 text-[13px] font-medium text-pastel-sage-ink">
-                {typeLabel}
-              </span>
-              {data.siren && (
-                <a
-                  href={`https://annuaire-entreprises.data.gouv.fr/entreprise/${data.siren}`}
-                  target="_blank"
-                  rel="noopener"
-                  title={`SIREN ${formatSiren(data.siren)}`}
-                  className="rounded-full bg-muted px-3 py-1 text-[13px] text-muted-foreground hover:bg-muted/70"
-                >
-                  Association déclarée
-                </a>
-              )}
-              {data.photos_authorized && (
-                <span className="rounded-full bg-muted px-3 py-1 text-[13px] text-muted-foreground">
-                  Fiche validée par l'association
-                </span>
-              )}
-              {data.needs?.[0] && associationNeedChipLabel(data.needs[0]) && (
-                <span className="rounded-full bg-pastel-peach px-3 py-1 text-[13px] font-medium text-pastel-peach-ink">
-                  {associationNeedChipLabel(data.needs[0])}
-                </span>
-              )}
-            </div>
-            <h1 className="text-3xl md:text-4xl font-display font-bold leading-tight">{data.name}</h1>
+            <h1 className="font-heading text-[34px] font-bold leading-[1.1] md:text-5xl">{data.name}</h1>
             {data.tagline && (
-              <p className="mt-2 text-lg leading-relaxed text-muted-foreground">{data.tagline}</p>
+              <p className="mt-3 max-w-[48ch] text-lg leading-relaxed text-foreground/80">{data.tagline}</p>
             )}
-            <p className="mt-2 text-[15px] text-muted-foreground">
-              {associationPlaceLabel(data.city, data.departement_name)}
+            <p className="mt-3 text-[15px] text-muted-foreground">
+              {data.photos_authorized ? "Fiche validée par l'association" : "Fiche rédigée par Guardiens"}, vérifiée le{" "}
+              {longFrenchDate(data.verified_at)}.
             </p>
-          </div>
-          <div className="flex w-full flex-col gap-2.5 md:w-56">
-            {data.donation_url && (
-              <Button asChild className="min-h-11">
-                <a href={data.donation_url} target="_blank" rel="noopener">
-                  Faire un don
-                </a>
-              </Button>
-            )}
-            <ShareMenu
-              onWhatsApp={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${canonical}`)}`}
-              onFacebook={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}`}
-              onCopy={copyLink}
-            />
-          </div>
-        </header>
+          </header>
+          {askText && (
+            <section className="w-full rounded-3xl bg-pastel-sage p-6 md:max-w-[460px] md:flex-1" aria-labelledby="association-besoin">
+              <h2 id="association-besoin" className="font-heading text-2xl font-semibold leading-tight text-pastel-sage-ink md:text-[28px]">
+                {ASK_TITLES[mainKey] ?? ASK_TITLES.autre}
+              </h2>
+              <p className="mt-3 text-[17px] text-pastel-sage-ink">{askText}</p>
+              {askUrl && (
+                <>
+                  <Button asChild className="mt-4 min-h-[50px] w-full rounded-full text-[17px]">
+                    <AssociationExternalLink slug={data.slug} kind={mainKey} href={askUrl}>
+                      {associationNeedCtaLabel(mainKey)}
+                    </AssociationExternalLink>
+                  </Button>
+                  <p className="mt-3 text-[15px] text-pastel-sage-ink">{linkPlace(askUrl, mainKey)}</p>
+                </>
+              )}
+            </section>
+          )}
+        </div>
 
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-14">
           <div className="min-w-0 flex-1">
 
-        {/* 2. Chiffres clés */}
+        {/* 2. Ce que l'on y fait, besoin par besoin */}
+        {shownNeeds.length > 0 && (
+          <section className="mb-10">
+            <h2 className="font-heading text-2xl font-semibold leading-tight text-foreground md:text-[28px]">
+              {givesTime ? "Ce que vous pouvez y faire" : "Ce dont elle a besoin"}
+            </h2>
+            <div className="mt-2">
+              {shownNeeds.map((need) => (
+                <div
+                  key={`${need.need}-${need.localIndex}`}
+                  id={`besoin-${need.localIndex}`}
+                  className="scroll-mt-24 border-b border-border py-4"
+                >
+                  <h3 className="text-[17px] font-semibold text-foreground">
+                    {associationNeedDetailLabel(String(need.need))}
+                  </h3>
+                  {(need.tasks ?? []).length > 0 && (
+                    <ul className="mt-1 list-disc space-y-1 pl-5 text-[17px] text-foreground/80">
+                      {(need.tasks ?? []).map((task) => (
+                        <li key={task}>{task}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {need.detail && need.detail !== askText && (
+                    <p className="mt-1.5 text-[17px] leading-relaxed text-foreground/80">{need.detail}</p>
+                  )}
+                  {localActions.filter(a => a.id === `association:${data.slug}:${need.localIndex}`).map(action => (
+                    <div key={action.id} className="mt-3 rounded-lg bg-muted/40 p-3 text-[15px]">
+                      <p className="font-semibold">{action.title}</p>
+                      <p className="mt-1 text-muted-foreground">{action.city} · {/^\d{4}-\d{2}-\d{2}$/.test(action.when) ? formatDateRangeFr(action.when, null) : action.when} · {action.duration}</p>
+                    </div>
+                  ))}
+                  {need.url && need.url !== askUrl && (
+                    <AssociationExternalLink
+                      slug={data.slug}
+                      kind={String(need.need)}
+                      href={need.url}
+                      className={linkClass}
+                    >
+                      {associationNeedCtaLabel(String(need.need))}
+                    </AssociationExternalLink>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 3. Chiffres clés */}
         {keyFigures.length > 0 && (
-          <section className="mb-6 grid gap-3 sm:grid-cols-3">
+          <section className="mb-8 space-y-3 sm:flex sm:gap-8 sm:space-y-0" aria-label="Quelques chiffres">
             {keyFigures.map((figure, i) => (
-              <div
-                key={`${figure.label ?? "figure"}-${i}`}
-                className="rounded-xl border border-border bg-card p-4"
-              >
-                <p className="font-display text-2xl font-bold text-foreground">{figure.value}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
+              <p key={`${figure.label ?? "figure"}-${i}`} className="flex items-baseline gap-3 sm:block sm:flex-1">
+                <span className="shrink-0 font-heading text-2xl font-bold text-foreground">{figure.value}</span>
+                <span className="text-[15px] text-muted-foreground sm:mt-1 sm:block">
                   {figure.label}
                   {figure.year ? ` (${figure.year})` : ""}
-                </p>
-                {figure.source_url && (
-                  <a
-                    href={figure.source_url}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex min-h-11 items-center text-xs text-primary underline underline-offset-4"
-                  >
-                    source
-                  </a>
-                )}
-              </div>
+                  {figure.source_url && (
+                    <>
+                      {" "}
+                      <a href={figure.source_url} target="_blank" rel="noopener" className="py-2 text-primary underline underline-offset-4">
+                        source
+                      </a>
+                    </>
+                  )}
+                </span>
+              </p>
             ))}
           </section>
         )}
 
-        {/* 3. Galerie */}
+        {/* 4. Galerie */}
         {visiblePhotos.length > 0 && (
           <section className="mb-4">
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2">
               {photos.map((photo, i) =>
                 failedPhotos[i] ? null : (
                   <div
                     key={`${photo.url}-${i}`}
-                    className={`aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted ${i === 0 ? "sm:col-span-2" : ""}`}
+                    className={`aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted ${i === 0 ? "col-span-2" : ""}`}
                   >
                     <img
                       src={photo.url}
@@ -452,18 +510,18 @@ export default function AssociationDetail() {
           </section>
         )}
 
-        {/* 4. Leur histoire */}
+        {/* 5. Leur histoire */}
         <section className="mt-8">
-          <h2 className="font-heading text-xl font-semibold text-foreground">Leur histoire</h2>
-          <p className="mt-2 whitespace-pre-line leading-relaxed text-foreground">
+          <h2 className="font-heading text-2xl font-semibold leading-tight text-foreground">Leur histoire</h2>
+          <p className="mt-2 whitespace-pre-line text-[17px] leading-relaxed text-foreground">
             {data.description}
           </p>
         </section>
 
         {data.species.length > 0 && (
           <section className="mt-8">
-            <h2 className="font-heading text-xl font-semibold text-foreground">Animaux accueillis</h2>
-            <ul className="mt-2 list-disc pl-5 text-foreground">
+            <h2 className="font-heading text-2xl font-semibold leading-tight text-foreground">Animaux accueillis</h2>
+            <ul className="mt-2 list-disc pl-5 text-[17px] text-foreground">
               {data.species.map((s) => (
                 <li key={s}>{associationSpeciesLabel(s)}</li>
               ))}
@@ -471,63 +529,10 @@ export default function AssociationDetail() {
           </section>
         )}
 
-        {/* 5. Ce dont elle a besoin */}
-        {needsDetails.length > 0 ? (
-          <section className="mt-8">
-            <h2 className="font-heading text-xl font-semibold text-foreground">
-              Ce dont elle a besoin
-            </h2>
-            <div className="mt-3 space-y-3">
-              {needsDetails.map((need, i) => (
-                <div
-                  key={`${need.need}-${i}`}
-                  id={`besoin-${need.localIndex}`}
-                  className="scroll-mt-24 rounded-xl border border-border bg-card p-4"
-                >
-                  <p className="text-sm font-semibold text-foreground">
-                    {associationNeedDetailLabel(String(need.need))}
-                  </p>
-                  {need.detail && (
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {need.detail}
-                    </p>
-                  )}
-                  {localActions.filter(a => a.id === `association:${data.slug}:${need.localIndex}`).map(action => (
-                    <div key={action.id} className="mt-3 rounded-lg bg-muted/40 p-3 text-sm">
-                      <p className="font-semibold">{action.title}</p>
-                      <p className="mt-1 text-muted-foreground">{action.city} · {/^\d{4}-\d{2}-\d{2}$/.test(action.when) ? formatDateRangeFr(action.when, null) : action.when} · {action.duration}</p>
-                    </div>
-                  ))}
-                  {need.url && (
-                    <Button asChild size="sm" variant="outline" className="mt-3">
-                      <a href={need.url} target="_blank" rel="noopener">
-                        {associationNeedCtaLabel(String(need.need))}
-                      </a>
-                    </Button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : (
-          data.needs.length > 0 && (
-            <section className="mt-8">
-              <h2 className="font-heading text-xl font-semibold text-foreground">
-                Ce dont elle a besoin
-              </h2>
-              <ul className="mt-2 list-disc pl-5 text-foreground">
-                {data.needs.map((n) => (
-                  <li key={n}>{associationNeedLabel(n)}</li>
-                ))}
-              </ul>
-            </section>
-          )
-        )}
-
         {/* 6. Pour en savoir plus */}
         {press.length > 0 && (
           <section className="mt-8">
-            <h2 className="font-heading text-xl font-semibold text-foreground">Pour en savoir plus</h2>
+            <h2 className="font-heading text-2xl font-semibold leading-tight text-foreground">Pour en savoir plus</h2>
             <ul className="mt-3 space-y-3">
               {press.map((article, i) => (
                 <li key={`${article.url ?? article.title}-${i}`}>
@@ -540,7 +545,7 @@ export default function AssociationDetail() {
                       href={article.url}
                       target="_blank"
                       rel="noopener"
-                      className="text-sm text-primary underline underline-offset-4"
+                      className="text-[17px] text-primary underline underline-offset-4"
                     >
                       {article.title}
                     </a>
@@ -555,116 +560,61 @@ export default function AssociationDetail() {
 
           </div>
 
-          <aside className="w-full shrink-0 space-y-4 lg:sticky lg:top-24 lg:w-[340px]">
-            {/* 7. Infos pratiques */}
-            <section className="rounded-2xl border border-border bg-card p-5">
-              <h2 className="font-heading text-xl font-semibold text-foreground">Infos pratiques</h2>
-              <dl className="mt-3 space-y-3 text-[15px]">
-                <div>
-                  <dt className="text-xs text-muted-foreground">{data.address ? "Adresse" : "Où"}</dt>
-                  <dd className="mt-0.5 text-foreground">
-                    {data.address ? `${data.address}, ` : ""}
-                    {data.postal_code ? `${data.postal_code} ` : ""}
-                    {data.city}
-                    {associationPlaceLabel(data.city, data.departement_name) !== data.city
-                      ? `, ${data.departement_name}`
-                      : ""}
-                  </dd>
-                </div>
-                {(data.website_url || data.facebook_url || data.instagram_url) && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Liens</dt>
-                    <dd className="mt-0.5 flex flex-wrap gap-x-4">
-                      {data.website_url && (
-                        <a href={data.website_url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-primary underline">
-                          Site de l'association
-                        </a>
-                      )}
-                      {data.facebook_url && (
-                        <a href={data.facebook_url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-primary underline">
-                          Facebook
-                        </a>
-                      )}
-                      {data.instagram_url && (
-                        <a href={data.instagram_url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-primary underline">
-                          Instagram
-                        </a>
-                      )}
-                    </dd>
-                  </div>
-                )}
-                {data.siren && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">SIREN</dt>
-                    <dd className="mt-0.5 text-foreground">{formatSiren(data.siren)}</dd>
-                  </div>
-                )}
-              </dl>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Informations vérifiées le {longFrenchDate(data.verified_at)}.
-              </p>
-            </section>
-
-            {/* 8. Soutenir */}
-            {(data.donation_url || data.volunteer_url || data.adoption_url) && (
-              <section className="rounded-2xl border border-border bg-pastel-sage/60 p-5">
-                <h2 className="font-heading text-xl font-semibold text-pastel-sage-ink">
-                  Soutenir {data.name}
-                </h2>
-                <p className="mt-2 text-sm text-pastel-sage-ink">
-                  Le don se fait directement auprès de l'association, sur sa propre page.
-                </p>
-                <div className="mt-4 flex flex-col gap-2">
-                  {data.donation_url && (
-                    <Button asChild className="min-h-11">
-                      <a href={data.donation_url} target="_blank" rel="noopener">
-                        Faire un don
-                      </a>
-                    </Button>
-                  )}
-                  {data.volunteer_url && (
-                    <Button asChild variant="outline" className="min-h-11 bg-background">
-                      <a href={data.volunteer_url} target="_blank" rel="noopener">
-                        Devenir bénévole
-                      </a>
-                    </Button>
-                  )}
-                  {data.adoption_url && (
-                    <Button asChild variant="outline" className="min-h-11 bg-background">
-                      <a href={data.adoption_url} target="_blank" rel="noopener">
-                        Voir les animaux à adopter
-                      </a>
-                    </Button>
-                  )}
-                </div>
-              </section>
-            )}
-
-        {/* 8. Maillage gardiens */}
-        {data.departement_slug && (
-          <section className="rounded-2xl border border-border bg-pastel-honey/60 p-5">
-            <h2 className="font-heading text-xl font-semibold text-foreground">
-              {isAnimalAssociationType(data.association_type)
-                ? "Partir en laissant vos animaux entre de bonnes mains"
-                : "Partir l'esprit tranquille"}
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {isAnimalAssociationType(data.association_type)
-                ? "Bénévoles et familles d'accueil partent aussi en vacances. Sur Guardiens, un gardien du coin veille sur votre maison et vos animaux pendant votre absence."
-                : "Chantier, sortie ou week-end loin de chez vous : sur Guardiens, un gardien du coin veille sur votre maison et vos animaux pendant votre absence."}
+          <aside className="w-full shrink-0 lg:w-[340px]">
+            {/* 7. En pratique */}
+            <h2 className="font-heading text-2xl font-semibold leading-tight text-foreground md:text-[28px]">En pratique</h2>
+            <p className="mt-3 text-[17px] text-foreground">
+              {data.address ? `${data.address}, ` : ""}
+              {data.postal_code ? `${data.postal_code} ` : ""}
+              {associationPlaceLabel(data.city, data.departement_name)}
             </p>
-            <VolunteerCountByDepartment
-              departementCode={data.departement_code}
-              className="mt-3"
-            />
-            <Button asChild size="sm" className="mt-4">
-              <Link to={`/departement/${data.departement_slug}`}>
-                Trouver un gardien : {data.departement_name}
-              </Link>
-            </Button>
-          </section>
-        )}
+            <div className="mt-2 flex flex-wrap gap-x-5">
+              {practicalLinks.map((l) => (
+                <AssociationExternalLink key={l.kind} slug={data.slug} kind={l.kind} href={l.href} className={linkClass}>
+                  {l.label}
+                </AssociationExternalLink>
+              ))}
+              {data.siren && (
+                <a
+                  href={`https://annuaire-entreprises.data.gouv.fr/entreprise/${data.siren}`}
+                  target="_blank"
+                  rel="noopener"
+                  title={`SIREN ${formatSiren(data.siren)}`}
+                  className={linkClass}
+                >
+                  Association déclarée
+                </a>
+              )}
+            </div>
+            <div className="mt-3 max-w-[220px]">
+              <ShareMenu
+                onWhatsApp={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${canonical}`)}`}
+                onFacebook={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonical)}`}
+                onCopy={copyLink}
+              />
+            </div>
           </aside>
+        </div>
+
+        {/* 8. Suites : d'autres associations, et la garde */}
+        <div className="mt-12 grid gap-10 border-t border-border pt-8 md:grid-cols-[1.4fr_1fr] md:gap-14">
+          <NearbyAssociations association={data} />
+          <section>
+            <h2 className="font-heading text-2xl font-semibold leading-tight text-foreground">
+              {!givesTime ? "Vous aimez les animaux\u00a0?" : "Et chez vous, quand vous partez\u00a0?"}
+            </h2>
+            <p className="mt-2 max-w-[46ch] text-[17px] text-foreground/80">
+              {!givesTime
+                ? "Sur Guardiens, on garde aussi la maison et les animaux de quelqu'un pendant son absence."
+                : "Un gardien du coin peut veiller sur votre maison et vos animaux pendant votre absence."}
+            </p>
+            <Link
+              to={givesTime && data.departement_slug ? `/departement/${data.departement_slug}` : "/annonces"}
+              className={`${linkClass} font-semibold`}
+            >
+              {givesTime && data.departement_slug ? `Voir les gardiens ${departmentIn(data.departement_name)}` : "Voir les annonces de garde"}
+            </Link>
+          </section>
         </div>
 
         {/* 9. Questions fréquentes */}
@@ -672,8 +622,7 @@ export default function AssociationDetail() {
 
         {/* 10. Pied de fiche */}
         <p className="mt-8 text-xs text-muted-foreground">
-          Fiche rédigée par Guardiens à partir des informations publiées par l'association,
-          vérifiées le {longFrenchDate(data.verified_at)}. Une information à corriger :{" "}
+          Fiche rédigée à partir des informations publiées par l'association. Une information à corriger :{" "}
           <Link to="/contact" className="underline">
             écrivez-nous
           </Link>

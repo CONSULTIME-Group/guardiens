@@ -4,11 +4,9 @@ import {
   ASSOCIATION_NEEDS_VALUES,
   ASSOCIATION_THEMES,
   ASSOCIATION_TYPE_VALUES,
-  associationNeedChipLabel,
   associationNeedCtaLabel,
   associationThemeRank,
   associationTypeLabel,
-  isAnimalAssociationType,
 } from "@/lib/associationLabels";
 import { ASSOCIATIONS_FAQ } from "@/lib/associationFaq";
 
@@ -22,8 +20,8 @@ describe("ASSO-4 : thèmes et nouveaux types", () => {
     expect(ASSOCIATION_THEMES[0].key).toBe("animaux");
     expect(associationThemeRank("refuge")).toBe(0);
     expect(associationThemeRank("randonnee")).toBe(3);
-    expect(isAnimalAssociationType("sanctuaire")).toBe(true);
-    expect(isAnimalAssociationType("solidarite")).toBe(false);
+    expect(associationThemeRank("sanctuaire")).toBe(0);
+    expect(associationThemeRank("solidarite")).not.toBe(0);
   });
 
   it("chaque type porte un libellé propre, sans repli sur « Association »", () => {
@@ -37,8 +35,7 @@ describe("ASSO-4 : thèmes et nouveaux types", () => {
     for (const n of ASSOCIATION_NEEDS_VALUES) expect(migration).toContain(`'${n}'`);
   });
 
-  it("le besoin « participants » a sa puce et son bouton", () => {
-    expect(associationNeedChipLabel("participants")).not.toBe("");
+  it("le besoin « participants » a son bouton", () => {
     expect(associationNeedCtaLabel("participants")).toBe("Rejoindre une sortie");
   });
 

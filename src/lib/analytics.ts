@@ -15,9 +15,19 @@ export type EventType =
   | "sitter_profile_opened"
   // Lot FP1 : clic sur une fiche publique (target, facet, profile_role).
   | "public_profile_clicked"
+  // Lot ASSO-5a : lien vers une association, depuis sa fiche (slug, kind, host).
+  | "association_link_clicked"
+  | "fiche_question_clicked"
   // Lot SORT1 : sorties à places comptées.
   | "outings_list_viewed"
   | "outing_propose_clicked"
+  // Lot MEN1 : page Annonces.
+  | "listing_type_clicked"            // Coups de main ou Sorties depuis /annonces (type, city)
+  | "also_nearby_clicked"             // « Aussi près de chez vous » (kind, km)
+  // Lot PER2 : la rubrique des perrons.
+  | "perron_wish"                     // « Ça me dit » (activity, month, member)
+  | "perron_join_opened"              // « Ça me dit » sur un perron ouvert (perron, member)
+  | "perron_requested"                // mot envoyé (perron)
   | "publish_chooser_viewed"
   | "publish_chooser_clicked"
   // Lot PUB-R1 : base avant le passage du rond « Dispo » à « Publier ».
@@ -43,6 +53,7 @@ export type EventType =
   | "alma_bubble_opened"              // Lot ALM13 : bulle dépliée (idea)
   | "alma_bubble_clicked"             // Lot ALM13 : choix dans la bulle (choice)
   | "alma_agent_shown"                // Lot ALM6 : résultats et préparations de l'agent (results, tasks)
+  | "alma_advice_clicked"             // Lot CON1 : lien suivi depuis /conseils (topic, to)
   | "outing_form_opened"
   | "outing_form_abandoned"            // Lot SORT-CH1 : départ sans publication (last_field, mode)
   | "outing_submit_blocked"            // Lot SORT-CH1 : « Publier » refusé par la validation (fields)
@@ -600,6 +611,8 @@ export type EventType =
   | "sitter_gallery_upload_failed"               // Galerie gardien (SitterGallery)
   | "avatar_upload_failed"                       // Photo de profil : échec par étape (lot PHOTO5)
   | "avatar_file_selected"                       // Photo de profil : fichier reçu du sélecteur (lot PHOTO5)
+  | "avatar_crop_opened"                         // Photo de profil : cadrage ouvert (lot PHOTO7, new ou recrop)
+  | "avatar_saved"                               // Photo de profil : enregistrée (lot PHOTO7, surface)
   | "avatar_picker_opened"                       // Photo de profil : sélecteur ouvert (lot PHOTO5)
   | "experience_photo_upload_failed"             // Animaux gardés par le passé (StepExperience)
   | "pet_photo_upload_failed"                    // Photo animal (PetForm, OwnerStepAnimals)

@@ -1,9 +1,6 @@
-import { trackEvent } from "@/lib/analytics";
-import { useState, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Camera } from "lucide-react";
 import HintBubble from "./HintBubble";
 import PostalCodeCityFields from "./PostalCodeCityFields";
 import PlaceMismatchNotice from "./PlaceMismatchNotice";
@@ -11,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import GenerateBioButton from "@/components/ai/GenerateBioButton";
 import AlmaMotivationBubble from "@/components/ai/alma/AlmaMotivationBubble";
-import { avatarImageUrl } from "@/lib/storageImage";
+import ProfilePhoto from "@/components/photo/ProfilePhoto";
 
 
 interface Props {
@@ -21,51 +18,15 @@ interface Props {
 }
 
 const StepIdentity = ({ data, onChange, onUploadAvatar }: Props) => {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      await onUploadAvatar(file);
-    } finally {
-      input.value = "";
-      setUploading(false);
-    }
-  };
-
   const motivationLen = (data.motivation || "").length;
 
   return (
     <div className="space-y-6">
 
-      {/* Avatar */}
-      <div className="flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={() => { void trackEvent("avatar_picker_opened", { metadata: { surface: "profile_identity" } }); fileRef.current?.click(); }}
-          className="w-28 h-28 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden hover:border-primary transition-colors"
-        >
-          {data.avatar_url ? (
-            <img src={avatarImageUrl(data.avatar_url, 112)} alt="Avatar" className="w-full h-full object-cover" />
-          ) : (
-            <Camera className="w-8 h-8 text-muted-foreground" />
-          )}
-        </button>
-        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
-        <span className="text-sm text-muted-foreground">
-          {uploading
-            ? "Envoi en cours..."
-            : data.avatar_url
-              ? "Modifier votre photo de profil"
-              : "Ajouter une photo de profil"}
-        </span>
-        <HintBubble>
-          Les propriétaires regardent votre photo avant tout le reste : à profil équivalent, elle vous fait passer devant dans leur classement.
-        </HintBubble>
+      {/* Lot PHOTO7 : sur grand écran, la photo est dans la colonne de gauche, visible depuis toutes les rubriques. */}
+      <div className="lg:hidden">
+        <ProfilePhoto url={data.avatar_url} width={152} surface="sitter_profile" onSave={onUploadAvatar} />
+        <HintBubble>Les propriétaires aiment voir à qui ils confient leur maison.</HintBubble>
       </div>
 
       {/* Name fields */}

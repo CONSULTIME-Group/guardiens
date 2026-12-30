@@ -41,7 +41,7 @@ export const VolunteerCountByDepartment = ({ departementCode, className }: Props
 
   return (
     <p className={cn("text-sm text-muted-foreground font-body", className)}>
-      <span className="font-heading text-base font-semibold text-foreground">{n}</span>{" "}
+      <span className="font-heading text-base font-semibold">{n}</span>{" "}
       personnes se sont déclarées disponibles dans ce département pour donner un coup de main.
     </p>
   );

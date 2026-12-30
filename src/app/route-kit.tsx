@@ -240,10 +240,10 @@ export const MentionsLegales = lazy(() => import("@/pages/MentionsLegales"), "Me
 export const AdminSmallMissions = lazy(() => import("@/pages/admin/AdminSmallMissions"), "AdminSmallMissions");
 export const EntraideHub = lazy(() => import("@/pages/EntraideHub"), "EntraideHub");
 // Lot SORT1 : sorties à places comptées (rubrique « Entraide & sorties »).
-export const Sorties = lazy(() => import("@/pages/Sorties"), "Sorties");
+// Lot PER2 : rubrique, fiche d'une sortie, page d'une ville ou d'une activité.
+export const SortiesAiguillage = lazy(() => import("@/pages/SortiesAiguillage"), "SortiesAiguillage");
 export const SortieCreate = lazy(() => import("@/pages/SortieCreate"), "SortieCreate");
 export const Publier = lazy(() => import("@/pages/Publier"), "Publier");
-export const SortieDetail = lazy(() => import("@/pages/SortieDetail"), "SortieDetail");
 export const SortiesAlertes = lazy(() => import("@/pages/SortiesAlertes"), "SortiesAlertes");
 export const QuestionDetail = lazy(() => import("@/pages/QuestionDetail"), "QuestionDetail");
 export const QuestionsHub = lazy(() => import("@/pages/QuestionsHub"), "QuestionsHub");

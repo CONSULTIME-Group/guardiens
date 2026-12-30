@@ -4353,6 +4353,172 @@
           "sql": "SELECT string_agg(column_name, ',' ORDER BY ordinal_position) = 'id,city,country,departement_code,cover_photo_url,month' AS ok FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'public_past_sits'"
         }
       ]
+    },
+    {
+      "migration": "0288_fp2_fiche.sql",
+      "description": "Lot FP2 : la page d'une personne (choix des photos, présence récente, drapeau fiche_v2)",
+      "checks": [
+        {
+          "name": "choix des photos, non par défaut",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'notification_preferences' AND column_name = 'gallery_public' AND is_nullable = 'NO' AND column_default = 'false') AS ok"
+        },
+        {
+          "name": "photos servies selon le choix et la visibilité",
+          "sql": "SELECT position('np.gallery_public' IN pg_get_functiondef('public.public_sitter_gallery(uuid)'::regprocedure)) > 0 AND position('profile_visible_to_viewer' IN pg_get_functiondef('public.public_sitter_gallery(uuid)'::regprocedure)) > 0 AND has_function_privilege('anon','public.public_sitter_gallery(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "présence, un oui ou un non",
+          "sql": "SELECT pg_get_function_result('public.member_around_lately(uuid)'::regprocedure) = 'boolean' AND position('profile_visible_to_viewer' IN pg_get_functiondef('public.member_around_lately(uuid)'::regprocedure)) > 0 AND has_function_privilege('anon','public.member_around_lately(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "drapeau",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'fiche_v2') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0202_fp2_fiche.sql",
+      "description": "Lot FP2 : la page d'une personne (choix des photos, présence récente, drapeau fiche_v2)",
+      "checks": [
+        {
+          "name": "choix des photos, non par défaut",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'notification_preferences' AND column_name = 'gallery_public' AND is_nullable = 'NO' AND column_default = 'false') AS ok"
+        },
+        {
+          "name": "photos servies selon le choix et la visibilité",
+          "sql": "SELECT position('np.gallery_public' IN pg_get_functiondef('public.public_sitter_gallery(uuid)'::regprocedure)) > 0 AND position('profile_visible_to_viewer' IN pg_get_functiondef('public.public_sitter_gallery(uuid)'::regprocedure)) > 0 AND has_function_privilege('anon','public.public_sitter_gallery(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "présence, un oui ou un non",
+          "sql": "SELECT pg_get_function_result('public.member_around_lately(uuid)'::regprocedure) = 'boolean' AND position('profile_visible_to_viewer' IN pg_get_functiondef('public.member_around_lately(uuid)'::regprocedure)) > 0 AND has_function_privilege('anon','public.member_around_lately(uuid)','EXECUTE') AS ok"
+        },
+        {
+          "name": "drapeau",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'fiche_v2') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0289_con1_conseils.sql",
+      "description": "Lot CON1 : textes et saisons des conseils d'Alma",
+      "checks": [
+        {
+          "name": "conseils relus",
+          "sql": "SELECT NOT EXISTS (SELECT 1 FROM public.alma_cultural_facts WHERE (id = '739a4b50-aa49-41f5-bd98-0ee5940ecd3b' AND content LIKE '%40 km par jour%') OR (id = '262a2f75-74e4-4b0d-9868-3202b838da1f' AND active AND content LIKE '%nos données%') OR (id = 'fd0b6105-e7fb-4acb-8c2a-9d18554d812d' AND seasonal_start_month = 6) OR (id = '1e30a73e-bdf5-4b9a-ace2-f1f80d1c1113' AND content LIKE '%comptent double%')) AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0290_conf13_page_publique.sql",
+      "description": "Politique de confidentialité 13, ce que montre la page publique d'un membre",
+      "checks": [
+        {
+          "name": "politique_13_au_calendrier",
+          "sql": "SELECT count(*) = 1 AS ok FROM public.legal_document_versions WHERE document = 'privacy' AND version = '13' AND effective_on = DATE '2027-01-01' AND NOT requires_reaccept"
+        }
+      ]
+    },
+    {
+      "migration": "0203_conf13_page_publique.sql",
+      "description": "Politique de confidentialité 13, ce que montre la page publique d'un membre",
+      "checks": [
+        {
+          "name": "politique_13_au_calendrier",
+          "sql": "SELECT count(*) = 1 AS ok FROM public.legal_document_versions WHERE document = 'privacy' AND version = '13' AND effective_on = DATE '2027-01-01' AND NOT requires_reaccept"
+        }
+      ]
+    },
+    {
+      "migration": "0291_per2_sorties.sql",
+      "description": "Lot PER2 : la rubrique Sorties, ses pages de ville et d'activité (drapeau perrons éteint)",
+      "checks": [
+        {
+          "name": "page ouverte aux visiteurs, aides fermées",
+          "sql": "SELECT position('per2_sorties' IN pg_get_functiondef('public.perrons_page(text,text)'::regprocedure)) > 0 AND has_function_privilege('anon','public.perrons_page(text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perron_lived(public.perrons)','EXECUTE') AND NOT has_function_privilege('anon','public.perron_shown(public.perrons)','EXECUTE') AS ok"
+        },
+        {
+          "name": "ville de rattachement et plan du site",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'perrons' AND column_name = 'town_slug') AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_perrons_set_town') AND has_table_privilege('anon','public.public_perron_pages','SELECT') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0204_per2_sorties.sql",
+      "description": "Lot PER2 : la rubrique Sorties, ses pages de ville et d'activité (drapeau perrons éteint)",
+      "checks": [
+        {
+          "name": "page ouverte aux visiteurs, aides fermées",
+          "sql": "SELECT position('per2_sorties' IN pg_get_functiondef('public.perrons_page(text,text)'::regprocedure)) > 0 AND has_function_privilege('anon','public.perrons_page(text,text)','EXECUTE') AND NOT has_function_privilege('authenticated','public.perron_lived(public.perrons)','EXECUTE') AND NOT has_function_privilege('anon','public.perron_shown(public.perrons)','EXECUTE') AS ok"
+        },
+        {
+          "name": "ville de rattachement et plan du site",
+          "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'perrons' AND column_name = 'town_slug') AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_perrons_set_town') AND has_table_privilege('anon','public.public_perron_pages','SELECT') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0292_asso5b_prevenir.sql",
+      "description": "Lot ASSO-5b : causes, case email datée par la base, politique 14",
+      "checks": [
+        {
+          "name": "accord_date_par_la_base",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_volunteer_notify_consent') AND position('asso5b_prevenir' IN pg_get_functiondef('public.volunteer_notify_consent()'::regprocedure)) > 0 AND NOT EXISTS (SELECT 1 FROM public.volunteer_availability WHERE notify_email AND notify_consented_at IS NULL) AS ok"
+        },
+        {
+          "name": "politique_14_au_calendrier",
+          "sql": "SELECT count(*) = 1 AS ok FROM public.legal_document_versions WHERE document = 'privacy' AND version = '14' AND effective_on = DATE '2027-01-02' AND NOT requires_reaccept"
+        }
+      ]
+    },
+    {
+      "migration": "0205_asso5b_prevenir.sql",
+      "description": "Lot ASSO-5b : causes, case email datée par la base, politique 14",
+      "checks": [
+        {
+          "name": "accord_date_par_la_base",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_volunteer_notify_consent') AND position('asso5b_prevenir' IN pg_get_functiondef('public.volunteer_notify_consent()'::regprocedure)) > 0 AND NOT EXISTS (SELECT 1 FROM public.volunteer_availability WHERE notify_email AND notify_consented_at IS NULL) AS ok"
+        },
+        {
+          "name": "politique_14_au_calendrier",
+          "sql": "SELECT count(*) = 1 AS ok FROM public.legal_document_versions WHERE document = 'privacy' AND version = '14' AND effective_on = DATE '2027-01-02' AND NOT requires_reaccept"
+        }
+      ]
+    },
+    {
+      "migration": "0293_blk1_blocage.sql",
+      "description": "Lot BLK1 : le blocage tient en base (messages, candidatures, entraide, sorties, listes, fiches)",
+      "checks": [
+        {
+          "name": "gardes en place",
+          "sql": "SELECT count(*) = 5 AS ok FROM pg_trigger WHERE tgname IN ('ab_blk1_messages','ab_blk1_conversations','ab_blk1_applications','ab_blk1_responses','ab_blk1_invitations')"
+        },
+        {
+          "name": "listes et fiches filtrées",
+          "sql": "SELECT (SELECT count(*) = 3 FROM pg_views WHERE schemaname = 'public' AND viewname IN ('public_open_sits','public_small_missions','public_outings') AND position('member_hidden' IN definition) > 0) AND position('blk1_blocage' IN pg_get_functiondef('public.profile_visible_to_viewer(uuid,text)'::regprocedure)) > 0 AND position('blk1_blocage' IN pg_get_functiondef('public.outing_join(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "aides fermées, visiteurs servis",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.members_blocked(uuid,uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.block_member(uuid,boolean)','EXECUTE') AND has_function_privilege('anon','public.member_hidden(uuid)','EXECUTE') AND has_table_privilege('anon','public.public_open_sits','SELECT') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0206_blk1_blocage.sql",
+      "description": "Lot BLK1 : le blocage tient en base (messages, candidatures, entraide, sorties, listes, fiches)",
+      "checks": [
+        {
+          "name": "gardes en place",
+          "sql": "SELECT count(*) = 5 AS ok FROM pg_trigger WHERE tgname IN ('ab_blk1_messages','ab_blk1_conversations','ab_blk1_applications','ab_blk1_responses','ab_blk1_invitations')"
+        },
+        {
+          "name": "listes et fiches filtrées",
+          "sql": "SELECT (SELECT count(*) = 3 FROM pg_views WHERE schemaname = 'public' AND viewname IN ('public_open_sits','public_small_missions','public_outings') AND position('member_hidden' IN definition) > 0) AND position('blk1_blocage' IN pg_get_functiondef('public.profile_visible_to_viewer(uuid,text)'::regprocedure)) > 0 AND position('blk1_blocage' IN pg_get_functiondef('public.outing_join(uuid,text)'::regprocedure)) > 0 AS ok"
+        },
+        {
+          "name": "aides fermées, visiteurs servis",
+          "sql": "SELECT NOT has_function_privilege('authenticated','public.members_blocked(uuid,uuid)','EXECUTE') AND NOT has_function_privilege('anon','public.block_member(uuid,boolean)','EXECUTE') AND has_function_privilege('anon','public.member_hidden(uuid)','EXECUTE') AND has_table_privilege('anon','public.public_open_sits','SELECT') AS ok"
+        }
+      ]
     }
   ]
 }

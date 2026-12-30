@@ -202,7 +202,6 @@ export function bootListingsHtml(model: BootModel, texts: BootTexts, today: stri
     + `<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8">`
     + `<p role="presentation" class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-foreground tracking-tight max-w-3xl">${escapeHtml(texts.h1)}</p>`
     + `<nav aria-label="Liens annexes" class="hidden md:flex flex-wrap items-center gap-x-5 gap-y-1 text-sm shrink-0">`
-    + `<a href="/petites-missions" class="inline-flex items-center gap-1.5 text-primary font-semibold hover:underline underline-offset-4">${escapeHtml(texts.seeAlsoMissions)} <span aria-hidden="true">→</span></a>`
     + `<a href="/guides" class="text-muted-foreground hover:text-foreground transition-colors">${escapeHtml(texts.localGuides)}</a>`
     + `<a href="/tarifs" class="text-muted-foreground hover:text-foreground transition-colors">${escapeHtml(texts.pricing)}</a>`
     + intlDesktop

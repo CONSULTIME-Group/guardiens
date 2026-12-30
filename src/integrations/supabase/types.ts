@@ -7555,6 +7555,7 @@ export type Database = {
           email_reminders: boolean
           email_review_prompts: boolean
           email_sitter_suggestions: boolean
+          gallery_public: boolean
           id: string
           legal_notice_seen: string | null
           message_email_delay: string
@@ -7573,6 +7574,7 @@ export type Database = {
           email_reminders?: boolean
           email_review_prompts?: boolean
           email_sitter_suggestions?: boolean
+          gallery_public?: boolean
           id?: string
           legal_notice_seen?: string | null
           message_email_delay?: string
@@ -7590,6 +7592,7 @@ export type Database = {
           email_reminders?: boolean
           email_review_prompts?: boolean
           email_sitter_suggestions?: boolean
+          gallery_public?: boolean
           id?: string
           legal_notice_seen?: string | null
           message_email_delay?: string
@@ -9181,10 +9184,13 @@ export type Database = {
           scope: string
           slug: string
           status: string
+          town_slug: string | null
           updated_at: string
+          perron_lived: boolean | null
+          perron_shown: boolean | null
           perron_title: string | null
         }
-        ComputedFields: "perron_title"
+        ComputedFields: "perron_lived" | "perron_shown" | "perron_title"
         Insert: {
           activity: string
           activity_note?: string | null
@@ -9214,6 +9220,7 @@ export type Database = {
           scope?: string
           slug: string
           status?: string
+          town_slug?: string | null
           updated_at?: string
         }
         Update: {
@@ -9245,6 +9252,7 @@ export type Database = {
           scope?: string
           slug?: string
           status?: string
+          town_slug?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -12997,10 +13005,14 @@ export type Database = {
       volunteer_availability: {
         Row: {
           available: boolean
+          causes: string[] | null
           created_at: string
           current_association: string | null
           departments: string[]
           frequency: string | null
+          notify_consented_at: string | null
+          notify_email: boolean
+          notify_text_version: string | null
           skills: string[]
           structure_types: string[]
           updated_at: string
@@ -13009,10 +13021,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           available?: boolean
+          causes?: string[] | null
           created_at?: string
           current_association?: string | null
           departments?: string[]
           frequency?: string | null
+          notify_consented_at?: string | null
+          notify_email?: boolean
+          notify_text_version?: string | null
           skills?: string[]
           structure_types?: string[]
           updated_at?: string
@@ -13020,10 +13036,14 @@ export type Database = {
         }
         Update: {
           available?: boolean
+          causes?: string[] | null
           created_at?: string
           current_association?: string | null
           departments?: string[]
           frequency?: string | null
+          notify_consented_at?: string | null
+          notify_email?: boolean
+          notify_text_version?: string | null
           skills?: string[]
           structure_types?: string[]
           updated_at?: string
@@ -14694,6 +14714,14 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      public_perron_pages: {
+        Row: {
+          activity: string | null
+          town_slug: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       public_perrons: {
         Row: {
           activity: string | null
@@ -16061,6 +16089,10 @@ export type Database = {
         }
         Returns: string
       }
+      block_member: {
+        Args: { p_leave?: boolean; p_user: string }
+        Returns: Json
+      }
       calculate_affinity_score_pg: {
         Args: { owner_id: string; sitter_id: string }
         Returns: number
@@ -16993,6 +17025,7 @@ export type Database = {
         Returns: boolean
       }
       has_active_subscription: { Args: { p_user_id: string }; Returns: boolean }
+      has_any_application: { Args: { p_sit: string }; Returns: boolean }
       has_published_sit: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -17397,7 +17430,9 @@ export type Database = {
         Returns: number
       }
       mark_user_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
+      member_around_lately: { Args: { p_user_id: string }; Returns: boolean }
       member_can_be_highlighted: { Args: { p_user: string }; Returns: boolean }
+      member_hidden: { Args: { p_other: string }; Returns: boolean }
       member_opposes_highlight: { Args: { p_user: string }; Returns: boolean }
       member_survey_answer: {
         Args: {
@@ -17414,6 +17449,9 @@ export type Database = {
       }
       member_survey_context: { Args: { p_survey: string }; Returns: Json }
       member_survey_is_open: { Args: { p_survey: string }; Returns: boolean }
+      members_apart: { Args: { p_a: string; p_b: string }; Returns: boolean }
+      members_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean }
+      members_live_sit: { Args: { p_a: string; p_b: string }; Returns: string }
       members_sharing_taste: {
         Args: { p_km?: number; p_tastes: string[] }
         Returns: number
@@ -17542,6 +17580,15 @@ export type Database = {
         Returns: string
       }
       my_alma_bond_signals: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_blocked_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          blocked_id: string
+          first_name: string
+          id: string
+        }[]
+      }
       my_email_status: { Args: Record<PropertyKey, never>; Returns: Json }
       my_mission_meetup_tokens: {
         Args: { p_mission_id: string }
@@ -17741,6 +17788,15 @@ export type Database = {
         Returns: boolean
       }
       perron_leave: { Args: { p_perron: string }; Returns: Json }
+      perron_lived: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["perrons"]["Row"],
+            Database["public"]["Tables"]["perrons"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       perron_month_label: { Args: { p_month: string }; Returns: string }
       perron_notify: {
         Args: {
@@ -17756,6 +17812,13 @@ export type Database = {
       perron_open: {
         Args: { p_now: string; p_perron: string }
         Returns: undefined
+      }
+      perron_pages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activity: string
+          town_slug: string
+        }[]
       }
       perron_place: {
         Args: { p_label: string; p_scope: string }
@@ -17793,6 +17856,15 @@ export type Database = {
         Returns: Json
       }
       perron_seats: { Args: { p_perron: string }; Returns: number }
+      perron_shown: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["perrons"]["Row"],
+            Database["public"]["Tables"]["perrons"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       perron_sorry: {
         Args: { p_perron: string; p_stay?: boolean }
         Returns: Json
@@ -17806,12 +17878,20 @@ export type Database = {
         }
         Returns: string
       }
+      perron_town: {
+        Args: { p_label: string; p_lat: number; p_lng: number; p_scope: string }
+        Returns: string
+      }
       perron_try_elect: { Args: { p_perron: string }; Returns: undefined }
       perron_vote_captain: {
         Args: { p_choice?: string; p_me_ok?: boolean; p_perron: string }
         Returns: Json
       }
       perrons_open_to: { Args: { p_user: string }; Returns: boolean }
+      perrons_page: {
+        Args: { p_activity?: string; p_town?: string }
+        Returns: Json
+      }
       perrons_public: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -17905,6 +17985,14 @@ export type Database = {
           sit_start_date: string
           welcome_rating: number
           would_recommend: boolean
+        }[]
+      }
+      public_sitter_gallery: {
+        Args: { p_user_id: string }
+        Returns: {
+          caption: string
+          id: string
+          photo_url: string
         }[]
       }
       public_survey_answer: {
@@ -18408,6 +18496,7 @@ export type Database = {
         Args: { p_enabled: boolean; p_radius: string }
         Returns: Json
       }
+      shared_with_member: { Args: { p_user: string }; Returns: Json }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       signal_sit_publish_error: {

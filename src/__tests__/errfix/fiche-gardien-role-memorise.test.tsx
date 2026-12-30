@@ -64,6 +64,8 @@ const bundle = {
 function page() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   client.setQueryData(["public-sitter-profile-ssr", ID], bundle);
+  // Le serveur lit aussi l'interrupteur de la nouvelle page (lot FP2) avant de rendre.
+  client.setQueryData(["feature-flag", "fiche_v2"], { enabled: false, appliesSince: null });
   return (
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[`/gardiens/${ID}`]}>

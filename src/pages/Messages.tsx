@@ -1,3 +1,4 @@
+import { isMemberUnavailable, MEMBER_UNAVAILABLE_TEXT } from "@/lib/blocking";
 import LoadFailed from "@/components/shared/LoadFailed";
 import { saveQuietly } from "@/lib/checkedWrite";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -18,7 +19,7 @@ import { format, isToday, isYesterday, isSameDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams, Link, useNavigate, useParams, useLocation } from "@/lib/router-compat";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsBelow, useIsMobile } from "@/hooks/use-mobile";
 import HouseGuideBlock from "@/components/messages/HouseGuideBlock";
 import ConversationHeader from "@/components/messages/ConversationHeader";
 import MissionChooseBanner from "@/components/messages/MissionChooseBanner";
@@ -49,8 +50,9 @@ import { useHideBottomNav, useHideTopBar } from "@/components/layout/ChromeVisib
 import { avatarImageUrl } from "@/lib/storageImage";
 import { compressMessagePhotoFile } from "@/lib/compressImage";
 import { shouldPrefillDraft } from "@/lib/conversation";
+import { keepDraft, takeDraft } from "@/lib/messages/pendingDraft";
 import { isConversationVisibleInRole } from "@/lib/conversationVisibility";
-import { isConversationArchived, scrollThreadToEnd } from "@/lib/messagesInbox";
+import { isConversationArchived, isUnsentFromOther, scrollThreadToEnd } from "@/lib/messagesInbox";
 
 
 const MESSAGES_PAGE_SIZE = 50;
@@ -64,6 +66,7 @@ interface Conversation {
   updated_at: string;
   archived_by: string[];
   context_type: string | null;
+  last_message_at?: string | null;
   sit?: { title: string; status: string; property_id: string; start_date?: string | null; end_date?: string | null; city?: string | null } | null;
   small_mission?: { id: string; title?: string | null; city?: string | null; date_needed?: string | null } | null;
   other_user?: { id: string; first_name: string; avatar_url: string | null; identity_verified: boolean; pro_status?: string | null; city?: string | null; is_founder?: boolean; last_seen_at?: string | null; show_last_seen?: boolean } | null;
@@ -104,6 +107,9 @@ type ConvPill = "all" | "garde" | "mission" | "archived";
 const Messages = () => {
   const { user, activeRole, logout } = useAuth();
   const isMobile = useIsMobile();
+  // Lot MSG4 : sous 1 200 px, menu, liste et fil côte à côte poussaient le bouton
+  // d'envoi hors de l'écran. Un seul volet à la fois, comme au téléphone.
+  const onePane = useIsBelow(1200);
   const { toast } = useToast();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -375,7 +381,7 @@ const Messages = () => {
     activeConv,
     setActiveConv,
     loading,
-    isMobile,
+    isMobile: onePane,
     routeConvId: routeConvId ?? null,
     onUnavailable: (convId) => setUnavailableConvId(convId),
     enrichConv: (raw, otherProfile) => ({
@@ -399,13 +405,18 @@ const Messages = () => {
   // après le chargement des messages de la conversation visée (la remise à
   // zéro du champ au changement de conversation ne l'efface plus), et
   // seulement si la conversation est vierge (shouldPrefillDraft).
-  const pendingDraftRef = useRef<{ convId: string | null; text: string } | null>(null);
+  // Lot FP2b : gardé hors du composant (la page est remontée entre `?c=` et
+  // `/messages/:id`). `choisie=1` : la personne vient de toucher une question,
+  // son brouillon est posé même dans une conversation déjà entamée.
+  const routeConvIdRef = useRef(routeConvId);
+  routeConvIdRef.current = routeConvId;
   useEffect(() => {
     const draft = searchParams.get("draft");
     if (!draft) return;
-    pendingDraftRef.current = { convId: searchParams.get("c"), text: draft };
+    keepDraft({ convId: searchParams.get("c") ?? routeConvId ?? null, text: draft, chosen: searchParams.get("choisie") === "1" });
     const next = new URLSearchParams(searchParams);
     next.delete("draft");
+    next.delete("choisie");
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -462,11 +473,12 @@ const Messages = () => {
     setMessagesLoadedFor(convId);
     setHasMoreMessages((count || 0) > ordered.length);
 
-    const pending = pendingDraftRef.current;
-    if (pending && (!pending.convId || pending.convId === convId)) {
-      pendingDraftRef.current = null;
+    // Seule la page posée sur l'adresse finale prend le brouillon : celle qui
+    // va être remontée le poserait dans un champ sur le point de disparaître.
+    const pending = routeConvIdRef.current === convId ? takeDraft(convId) : null;
+    if (pending) {
       setNewMessage((current) =>
-        shouldPrefillDraft({ messages: ordered, currentInput: current }).shouldPrefill ? pending.text : current,
+        shouldPrefillDraft({ messages: ordered, currentInput: current, chosen: pending.chosen }).shouldPrefill ? pending.text : current,
       );
     }
 
@@ -652,7 +664,7 @@ const Messages = () => {
       toast({
         variant: "destructive",
         title: "Message non envoyé",
-        description: "Votre message a été conservé. Réessayez.",
+        description: isMemberUnavailable(error) ? MEMBER_UNAVAILABLE_TEXT : "Votre message a été conservé. Réessayez.",
       });
       setSending(false);
       return;
@@ -698,6 +710,7 @@ const Messages = () => {
 
   // ─── Filtering ───
   const filteredConversations = conversations.filter(conv => {
+    if (user && isUnsentFromOther(conv, user.id)) return false;
     // Lot MSG3 : archivée à la main, ou garde terminée ou annulée depuis plus
     // de 30 jours sans message ; un message non lu la garde dans la liste.
     const isArchived = isConversationArchived({
@@ -735,7 +748,7 @@ const Messages = () => {
     return matchName || matchSit;
   });
 
-  const showList = !activeConv || !isMobile;
+  const showList = !activeConv || !onePane;
   const lookList = isMobile && isLookOn();
   const lookWaiting = displayConversations.filter((c) => c.unread_count > 0).length;
   const showThread = !!activeConv;
@@ -764,10 +777,10 @@ const Messages = () => {
     return (
       <div className="flex h-screen overflow-hidden">
         <Head><meta name="robots" content="noindex, nofollow" /></Head>
-        <div className={`${isMobile ? "w-full" : "w-80 border-r border-border"} flex flex-col bg-card`}>
+        <div className={`${onePane ? "w-full" : "w-80 shrink-0 border-r border-border"} flex flex-col bg-card`}>
           <MessagesListSkeleton />
         </div>
-        {!isMobile && <div className="flex-1 bg-background" aria-hidden="true" />}
+        {!onePane && <div className="flex-1 bg-background" aria-hidden="true" />}
       </div>
     );
   }
@@ -966,7 +979,7 @@ const Messages = () => {
 
       {/* ═══ CONVERSATION LIST ═══ */}
       {showList && (
-        <div className={`${isMobile && activeConv ? "hidden" : ""} ${isMobile ? "w-full" : "w-80 border-r border-border"} flex flex-col bg-card`}>
+        <div className={`${onePane && activeConv ? "hidden" : ""} ${onePane ? "w-full" : "w-80 shrink-0 border-r border-border"} flex flex-col bg-card`}>
           <div className="sticky top-[var(--app-topbar-h,0px)] md:top-0 z-10 bg-card border-b border-border px-4 pt-3 pb-3 space-y-3">
             {lookList ? (
               <div className="flex flex-col gap-1" data-testid="messages-look-head">
@@ -1146,12 +1159,12 @@ const Messages = () => {
 
       {/* ═══ MESSAGE THREAD ═══ */}
       {showThread ? (
-        <div className={`${isMobile ? "w-full" : "flex-1"} flex flex-col bg-background relative`}>
+        <div className={`${onePane ? "w-full" : "flex-1"} min-w-0 flex flex-col bg-background relative`}>
           <ConversationHeader
             conv={activeConv}
             userId={user?.id}
             userRole={effectiveRole}
-            isMobile={isMobile}
+            isMobile={onePane}
             onBack={closeConv}
             onArchive={() => activeConv && handleArchive(activeConv)}
             onActionDone={() => { loadConversations(); if (activeConv) loadMessages(activeConv.id); }}
@@ -1192,7 +1205,7 @@ const Messages = () => {
           <div
             ref={messagesScrollRef}
             onScroll={handleMessagesScroll}
-            className="flex-1 overflow-y-auto space-y-0 pb-4 bg-background"
+            className="flex-1 overflow-y-auto space-y-0 pb-[calc(1rem+var(--alma-thread-gap,0px))] bg-background"
             role="log"
             aria-live="polite"
             aria-relevant="additions"
@@ -1434,7 +1447,7 @@ const Messages = () => {
             />
           )}
         </div>
-      ) : !isMobile ? (
+      ) : !onePane ? (
         /* Empty state desktop, gouache emptyMailbox conforme à la charte */
         <div className="flex-1 flex flex-col items-center justify-center h-full bg-background">
           {(() => {

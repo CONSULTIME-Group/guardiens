@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, activeRole: "sitter", refreshProfile: async () => {} }) }));
+
 import ProfileSidebar, { type SidebarSection } from "../ProfileSidebar";
 
 const baseSection = (overrides: Partial<SidebarSection> = {}): SidebarSection => ({
@@ -23,6 +25,7 @@ const renderSidebar = (section: SidebarSection) =>
         sections={[section]}
         activeSection={section.id}
         onSectionClick={() => {}}
+        onSavePhoto={async () => null}
         publicProfileUrl="/gardiens/123"
         role="sitter"
       />
