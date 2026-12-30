@@ -11,7 +11,8 @@ import { MapPin, Plus } from "lucide-react";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import NeighborDepartments from "@/components/seo/NeighborDepartments";
 import DepartmentAssociations from "@/components/associations/DepartmentAssociations";
-import DepartmentOpenSits, { pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
+import DepartmentOpenSits, { hasStarted, pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
+import DepartmentPastSits from "@/components/seo/DepartmentPastSits";
 import { OtherWaysList, otherWayTarget } from "@/components/city/CityOtherWays";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
@@ -172,7 +173,8 @@ const DepartmentPage = () => {
  const { data, error } = await supabase
 .from("city_guides" as any)
 .select("id, city, slug")
-.eq("department", page!.department)
+// Lot DEP7 : 61 guides portent le code (« 24 ») à la place du nom.
+.in("department", [page!.department, deptCode].filter(Boolean) as string[])
 .eq("published", true)
 .order("city");
  if (error) throw error;
@@ -281,7 +283,7 @@ const DepartmentPage = () => {
 
  <div className="min-h-screen bg-background">
  <PageBreadcrumb items={[
- { label: "Départements" },
+ { label: "Départements", href: "/departement" },
  { label: page.department },
  ]} />
 
@@ -307,7 +309,7 @@ const DepartmentPage = () => {
           <div>
             <h2 className="mb-2.5 text-[17px] font-semibold text-foreground md:text-lg">Vous venez pour autre chose ?</h2>
             <OtherWaysList
-              texts={departmentWayTexts(deptIn, neighborCodes.length > 0, openSits.length, around.helpers)}
+              texts={departmentWayTexts(deptIn, neighborCodes.length > 0, openSits.filter((s) => !hasStarted(s)).length, around.helpers)}
               target={(key) => (key === "garder" && !mainCity ? "/annonces" : otherWayTarget(key, mainCity ?? "", !!user))}
               onOpen={(way) => { void trackEvent("city_other_way_clicked", { source: "department_page", metadata: { department: page.slug, way }, transport: "beacon" }); }}
             />
@@ -345,6 +347,8 @@ const DepartmentPage = () => {
       </section>
 
       <DepartmentOpenSits sits={openSits} deptIn={deptIn} onlyHere={openSits.slice(0, 2).every((s) => s.departement_code === deptCode)} />
+
+      <DepartmentPastSits code={deptCode} neighborCodes={neighborCodes} deptIn={deptIn} />
 
       {(cityPages.length > 0 || guides.length > 0) && (
         <section className={SECTION} data-testid="department-places">
