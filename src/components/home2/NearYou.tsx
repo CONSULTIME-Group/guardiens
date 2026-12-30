@@ -69,7 +69,7 @@ export default function NearYou({ space }: { space: "owner" | "sitter" }) {
       <ul className="m-0 mt-1 list-none p-0 lg:mt-4 lg:grid lg:grid-cols-3 lg:gap-8">
         {rows.map((r) => (
           <li key={r.key} className="border-b border-border lg:border-0">
-            <Link to={r.to} onClick={(e) => { trackHome(space, r.key); if (r.alma) { e.preventDefault(); setPreparing(true); } }} data-testid={`home2-near-${r.key}`} className="flex items-center gap-3.5 py-3 text-foreground no-underline lg:items-start">
+            <Link to={r.to} onClick={(e) => { trackHome(space, r.key); if (r.alma && ideas?.[0] && !["coup_de_main", "maison"].includes(ideas[0].id)) { e.preventDefault(); void trackEvent("alma_idea_picked", { source: "alma_accueil", metadata: { idea: ideas[0].id } }); setPreparing(true); } }} data-testid={`home2-near-${r.key}`} className="flex items-center gap-3.5 py-3 text-foreground no-underline lg:items-start">
               {r.alma
                 ? <span className="flex h-[72px] w-[76px] shrink-0 items-center justify-center"><AlmaAvatar size={56} mood="gentle" aria-hidden={true} /></span>
                 : <img src={r.img} alt="" loading="lazy" decoding="async" className="h-[72px] w-[76px] shrink-0 object-contain" />}
@@ -82,7 +82,7 @@ export default function NearYou({ space }: { space: "owner" | "sitter" }) {
           </li>
         ))}
       </ul>
-      {preparing && ideas && user?.id && <div className="max-w-[560px]" data-testid="home2-alma-idea"><AlmaIdeaCard userId={user.id} ideas={ideas} /></div>}
+      {preparing && ideas && user?.id && <div className="max-w-[560px]" data-testid="home2-alma-idea"><AlmaIdeaCard userId={user.id} ideas={ideas} start="prepare" /></div>}
       <p className="m-0 mt-1 text-center lg:hidden"><Link to={PUBLISH_PATH} onClick={() => trackHome(space, "proposer")} className={LINK}>Proposer quelque chose</Link></p>
     </section>
   );
