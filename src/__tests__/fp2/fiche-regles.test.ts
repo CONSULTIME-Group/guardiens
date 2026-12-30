@@ -38,6 +38,12 @@ describe("FP2, la page d'une personne", () => {
     expect(s.some((x) => x.key === "libre")).toBe(false);
   });
 
+  it("un prénom absent ou très long ne casse aucune phrase", () => {
+    expect([R.isLongName("Martinemartine"), R.isLongName("Jean-Christophe"), R.isLongName("Géraldine")]).toEqual([true, true, false]);
+    expect(R.questionDraft(R.NO_NAME, { key: "autre", label: "" })).toBe("Bonjour,\n\n");
+    expect(R.questionDraft("Laura", { key: "libre", label: "Seriez-vous libre ?" })).toBe("Bonjour Laura,\n\nSeriez-vous libre ?\n\n");
+  });
+
   it("une seule place « En ce moment », la candidature d'abord", () => {
     expect(R.pickNow({ application: true, sit: true, outing: true })).toBe("application");
     expect(R.pickNow({ application: false, sit: true, outing: true })).toBe("sit");
@@ -50,7 +56,8 @@ describe("FP2, la page d'une personne", () => {
     expect(R.declaredMobility("min_stay_duration", "flexible")).toBe("");
     expect(R.declaredMobility("preferred_frequency", "flexible")).toBe("");
     const lie = read("src/components/fiche/FicheLiee.tsx");
-    expect(lie).toContain("publicRadiusKm(sp.geographic_radius)");
+    // Jérémie, 30/12/2026 : une garde ne se dit jamais en kilomètres.
+    expect(lie).not.toMatch(/geographic_radius|\bkm\b/);
     // Type et cadre du logement ont aussi une valeur d'office (maison, campagne) : jamais lus ici.
     expect(read("src/lib/fiche/lecture.ts")).toContain('db.from("properties").select("id")');
   });

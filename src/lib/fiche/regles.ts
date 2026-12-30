@@ -35,6 +35,12 @@ export function distinctTastes(items: ReadonlyArray<string>): string[] {
   });
 }
 
+/** Un mot de plus de neuf lettres : le titre passe en plus petit, pour ne jamais couper un prénom. */
+export const isLongName = (v: string): boolean => v.split(/[\s-]/).some((w) => w.length > 9);
+
+/** Le prénom manque à 460 inscriptions sur 2 188 (30/12/2026) : les phrases disent « ce membre ». */
+export const NO_NAME = "ce membre";
+
 /** Une dénomination de race ou d'espèce ne s'écrit pas en capitales dans une phrase. */
 export const lowerFirst = (v: string): string => (v ? v.charAt(0).toLowerCase() + v.slice(1) : v);
 
@@ -142,7 +148,7 @@ export function firstQuestions(o: {
 
 /** Le brouillon posé dans la messagerie. Rien ne part sans que le membre l'envoie. */
 export const questionDraft = (firstName: string, q: Question): string =>
-  q.key === "autre" ? `Bonjour ${firstName},\n\n` : `Bonjour ${firstName},\n\n${q.label}\n\n`;
+  `Bonjour${firstName && firstName !== NO_NAME ? ` ${firstName}` : ""},\n\n${q.key === "autre" ? "" : `${q.label}\n\n`}`;
 
 /* ── 4. En ce moment ───────────────────────────────────────────────── */
 

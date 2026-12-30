@@ -339,7 +339,8 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
 
 
 
-  const saveStep = useCallback(async (stepData: Partial<OwnerProfileData>): Promise<boolean> => {
+  /** `quiet` (lot PRF2) : la page du membre dit elle-même ce qui a changé, sans bulle en plus. Un échec se dit toujours. */
+  const saveStep = useCallback(async (stepData: Partial<OwnerProfileData>, opts?: { quiet?: boolean }): Promise<boolean> => {
     if (!user) return false;
     setSaving(true);
     const previousData = data;
@@ -443,7 +444,7 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
       await refreshCompletion();
       await refreshProfile();
 
-      toast({ title: "Sauvegardé", description: "Vos modifications ont été enregistrées." });
+      if (!opts?.quiet) toast({ title: "Sauvegardé", description: "Vos modifications ont été enregistrées." });
       return true;
     } catch (error) {
       const err = error as { message?: string; code?: string; details?: string; hint?: string };
@@ -535,8 +536,8 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
     if (user) clearViewerOwnerCache(user.id);
   }, [propertyId, user, toast]);
 
-  const updatePet = useCallback(async (pet: Pet) => {
-    if (!pet.id) return;
+  const updatePet = useCallback(async (pet: Pet): Promise<boolean> => {
+    if (!pet.id) return false;
     const payload = sanitizePet(pet);
     const { error } = await supabase.from("pets").update(payload as any).eq("id", pet.id);
     invalidateMyPets(user!.id!);
@@ -547,10 +548,11 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
         title: "Impossible de mettre à jour l'animal",
         description: error.message || "Veuillez réessayer.",
       });
-      return;
+      return false;
     }
     setPets(prev => prev.map(p => p.id === pet.id ? ({ ...pet, ...payload } as Pet) : p));
     if (user) clearViewerOwnerCache(user.id);
+    return true;
   }, [toast, user]);
 
   const removePet = useCallback(async (id: string) => {

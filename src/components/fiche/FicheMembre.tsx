@@ -27,7 +27,7 @@ import { reviewDateLabel } from "@/lib/sitterProfileFacts";
 import { storageImageUrl, avatarImageUrl } from "@/lib/storageImage";
 import type { AffinityResult } from "@/lib/affinityScore";
 import type { FicheHome, HomePhoto, ReceivedApplication } from "@/lib/fiche/lecture";
-import { MAP_FROM_STAMPS, exactDates, petLine, pickNow, sentenceUpper, stampAlt, stampForReview, type ContactPlan, type Question, type TogetherKey, type TogetherRow } from "@/lib/fiche/regles";
+import { MAP_FROM_STAMPS, NO_NAME, exactDates, isLongName, petLine, pickNow, sentenceUpper, stampAlt, stampForReview, type ContactPlan, type Question, type TogetherKey, type TogetherRow } from "@/lib/fiche/regles";
 import banc from "@/assets/aquarelles/arrivee-banc-360.webp";
 import bonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
 import chat from "@/assets/accueil/f-nourrir.webp";
@@ -287,7 +287,7 @@ function Rencontres({ p }: { p: FicheMembreProps }) {
         </ul>
       )}
       {p.stamps.length >= MAP_FROM_STAMPS && <div className="mt-5"><FranceStampsMap stamps={p.stamps} size={260} /></div>}
-      {p.since && <p className="mt-[18px] text-muted-foreground">{p.firstName} a rejoint Guardiens en {p.since}.</p>}
+      {p.since && <p className="mt-[18px] text-muted-foreground">{sentenceUpper(p.firstName)} a rejoint Guardiens en {p.since}.</p>}
     </Section>
   );
 }
@@ -366,7 +366,7 @@ export default function FicheMembre(p: FicheMembreProps) {
           <div className={`flex gap-[18px] lg:block ${wide ? "flex-col" : "items-start"}`}>
             <Portrait p={p} wide={wide} onRatio={onRatio} />
             <div className="min-w-0 flex-1 pt-0.5 lg:pt-6">
-              <h1 className="break-words font-heading text-[38px] font-semibold leading-[1.08] lg:text-[46px]">{p.firstName}</h1>
+              <h1 className={`break-words font-heading font-semibold leading-[1.08] ${isLongName(p.firstName) ? "text-[25px] lg:text-[34px]" : "text-[38px] lg:text-[46px]"}`}>{p.firstName === NO_NAME ? "Un membre de Guardiens" : p.firstName}</h1>
               {p.lives && <p className="mt-2 leading-snug lg:text-[18px]">{p.lives}</p>}
               <Proofs p={p} />
             </div>
@@ -384,8 +384,8 @@ export default function FicheMembre(p: FicheMembreProps) {
         <Now p={p} />
         <VousEt p={p} />
         {(p.bio.length > 0 || p.loves) && (
-          <Section label={`${p.firstName}, en quelques mots`} id="mots">
-            <H2>{p.firstName}, en quelques mots</H2>
+          <Section label={`${sentenceUpper(p.firstName)}, en quelques mots`} id="mots">
+            <H2>{sentenceUpper(p.firstName)}, en quelques mots</H2>
             {p.bio.length > 0 && <Words texts={p.bio} />}
             {p.loves && <p className="mt-[18px] text-muted-foreground">{p.loves}</p>}
           </Section>
@@ -397,7 +397,7 @@ export default function FicheMembre(p: FicheMembreProps) {
             <H2>Sa façon de garder</H2>
             {p.facts.length > 0 && <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-[22px]">{p.facts.map((f) => <div key={f.label}><dt className="text-[16px] text-muted-foreground">{f.label}</dt><dd className="font-medium leading-snug">{f.text}</dd></div>)}</dl>}
             {p.sitterPhotos.length > 0 && <div className={`${strip} mt-[18px] gap-2.5`} tabIndex={0} role="group" aria-label={`Photos de ${p.firstName}`}>{p.sitterPhotos.map((f, i) => <img key={f.id} src={storageImageUrl(f.photo_url, { width: 480, height: 540 })} alt={f.caption || `Photo ${i + 1} de ${p.firstName}`} loading="lazy" className="h-[230px] w-[200px] shrink-0 rounded object-cover lg:h-[250px] lg:w-[220px]" />)}</div>}
-            {p.lockedPhotos > 0 && <p className="mt-4 text-muted-foreground">{p.firstName} partage {p.lockedPhotos} photo{p.lockedPhotos > 1 ? "s" : ""} avec les membres. <Link to={p.signupTo} className="text-primary underline underline-offset-4">Créer un compte pour {p.lockedPhotos > 1 ? "les" : "la"} voir</Link></p>}
+            {p.lockedPhotos > 0 && <p className="mt-4 text-muted-foreground">{sentenceUpper(p.firstName)} partage {p.lockedPhotos} photo{p.lockedPhotos > 1 ? "s" : ""} avec les membres. <Link to={p.signupTo} className="text-primary underline underline-offset-4">Créer un compte pour {p.lockedPhotos > 1 ? "les" : "la"} voir</Link></p>}
           </Section>
         )}
         {p.together.length > 0 && !p.own && (
