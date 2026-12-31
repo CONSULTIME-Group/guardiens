@@ -88,7 +88,7 @@ Disallow: /unsubscribe
 Disallow: /test-accord
 Disallow: /auth/
 
-# Apercus de liens (reseaux et messageries) : memes regles, liens de campagne
+# Apercus de liens et controle des publicites ChatGPT : memes regles, liens de campagne
 # (utm_) explorables, sinon l'apercu d'un lien balise sort vide.
 User-agent: facebookexternalhit
 User-agent: Facebot
@@ -99,6 +99,7 @@ User-agent: Slackbot
 User-agent: TelegramBot
 User-agent: Discordbot
 User-agent: Pinterestbot
+User-agent: OAI-AdsBot
 Allow: /
 Disallow: /*?*sessionid=
 # Espace authentifie et endpoints systeme
