@@ -31,7 +31,7 @@ describe("SEO-OM, pages département d'outre-mer", () => {
   it("la page ville reprend le mot de son H1", () => {
     expect(pilotIntro("Nouméa", {}, "Nouvelle-Calédonie")).toMatch(/^Le gardiennage de maison à Nouméa, c'est/);
     expect(pilotFaq("Nouméa", {}, "Nouvelle-Calédonie").some((f) => /home sit/.test(f.q + f.a))).toBe(false);
-    expect(pilotIntro("Lyon", {}, "Rhône")).toMatch(/^Le home sitting à Lyon/);
+    expect(pilotIntro("Lyon", {}, "Rhône")).toMatch(/^Vous partez de Lyon \? Un gardien loge chez vous/);
   });
   it("Tahiti reste à la page ville : le titre du département nomme le territoire", () => {
     expect(DEPARTMENT_LOCAL["polynesie-francaise"].title).not.toContain("Tahiti");

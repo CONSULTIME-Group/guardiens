@@ -35,13 +35,13 @@ export function otherWayTarget(key: OtherWayKey, city: string, isMember: boolean
 }
 
 /** Les trois portes, partagées avec la page département (lot DEP1). */
-export function OtherWaysList({ texts, target, onOpen }: { texts: Record<OtherWayKey, string>; target: (key: OtherWayKey) => string; onOpen: (key: OtherWayKey) => void }) {
+export function OtherWaysList({ texts, target, onOpen, row = false }: { /** Côte à côte à l'ordinateur (page ville, lot VIL8). */ row?: boolean; texts: Record<OtherWayKey, string>; target: (key: OtherWayKey) => string; onOpen: (key: OtherWayKey) => void }) {
   const hydrated = useHydrated();
   const [dressing] = useState(() => currentDressing());
   return (
-    <ul className="border-b border-border">
+    <ul className={`border-b border-border ${row ? "md:grid md:grid-cols-3 md:gap-x-7 md:border-0" : ""}`}>
       {WAYS.map((way) => (
-        <li key={way.key} className="border-t border-border">
+        <li key={way.key} className={`border-t border-border ${row ? "md:border-0" : ""}`}>
           <Link
             to={target(way.key)}
             onClick={() => onOpen(way.key)}
@@ -63,6 +63,7 @@ export function OtherWaysList({ texts, target, onOpen }: { texts: Record<OtherWa
 function Ways({ slug, city, isMember, texts }: Props & { texts: Record<OtherWayKey, string> }) {
   return (
     <OtherWaysList
+      row
       texts={texts}
       target={(key) => otherWayTarget(key, city, isMember)}
       onOpen={(way) => { void trackEvent("city_other_way_clicked", { source: "city_page_v2", metadata: { city: slug, way }, transport: "beacon" }); }}
@@ -88,7 +89,7 @@ export default function CityOtherWays(props: Props) {
   const hydrated = useHydrated();
   return (
     <div data-testid="city-v2-other-ways">
-      <h2 className="mb-2.5 text-[17px] font-semibold text-foreground md:text-lg">Vous venez pour autre chose ?</h2>
+      <h2 className="mb-3 font-heading text-[26px] font-bold leading-tight text-foreground md:text-[32px]">Vous venez pour autre chose ?</h2>
       {hydrated ? <LiveWays {...props} /> : <Ways {...props} texts={otherWayTexts(null, { open: 0, nearestKm: null })} />}
     </div>
   );

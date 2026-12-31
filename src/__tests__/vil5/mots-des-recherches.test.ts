@@ -7,7 +7,7 @@ describe("VIL5", () => {
     const city = slug === "le-havre" ? "Le Havre" : slug[0].toUpperCase() + slug.slice(1);
     const v2 = resolveCityV2(slug, city, null);
     const questions = pilotFaq(city, v2).map((f) => f.q);
-    expect(pilotIntro(city, v2)).toContain("un gardien, ou home sitter, le temps d'une absence");
+    expect(pilotIntro(city, v2)).toContain("Un gardien loge chez vous et s'occupe de votre chien, de votre chat et de la maison.");
     expect(questions.filter((q) => q.startsWith("Comment trouver un home sitter"))).toHaveLength(1);
     expect(questions.filter((q) => q.includes("garde d'animaux à domicile"))).toHaveLength(1);
     expect(new Set(questions).size).toBe(questions.length);

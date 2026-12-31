@@ -44,7 +44,7 @@ describe("la grille d'une ville", () => {
     expect(rows).toHaveLength(6);
     expect(rows[0].id).toBe("r2");
     expect(rows.map((r: { nearby: boolean }) => r.nearby)).toEqual([false, true, true, true, true, true]);
-    expect(Object.keys(rows[0]).sort()).toEqual(["avatar_url", "city", "first_name", "id", "identity_verified", "nearby"]);
+    expect(Object.keys(rows[0]).sort()).toEqual(["avatar_url", "city", "facts", "first_name", "id", "identity_verified", "nearby"]);
     expect(text).not.toMatch(/latitude|postal|radius|completion/);
     expect(res.headers.get("x-lecture")).toBe("1");
   });

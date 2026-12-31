@@ -34,7 +34,8 @@ import { CITIES } from "@/data/cities";
 import { useCityStats } from "@/hooks/useCityStats";
 import { getCityContent, REVISED_CITY_SLUGS } from "@/data/cityContent";
 import { DB_CITY_REVISIONS } from "@/data/dbCityRevisions";
-import { isCityV2Active, pilotFaq, pilotIntro, resolveCityV2, trimCityEditorial, V2_REDUNDANT_SECTION } from "@/data/cityPilotV2";
+import { cityLocalLead, isCityV2Active, localPoints, pilotFaq, pilotIntro, resolveCityV2, trimCityEditorial } from "@/data/cityPilotV2";
+import { getCityLocalFacts } from "@/data/cityLocalFacts";
 import CityPilotV2Body from "@/components/city/CityPilotV2Body";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
 import CityPageMeta from "@/components/seo/CityPageMeta";
@@ -63,16 +64,12 @@ import { slugify } from "@/lib/normalize";
 import { pickCityArticles } from "@/data/cityLinks";
 import { useDepartmentPageExists } from "@/hooks/useDepartmentPageExists";
 
-/** Lot VIL2 : corps éditorial en base dans le gabarit v2 (intro restante, puis sections locales). */
-const CityV2Editorial = ({ introRest, markdown }: { introRest: string | null; markdown: string | null }) => {
-  if (!introRest && !markdown) return null;
-  return (
-    <article className="prose prose-lg prose-neutral max-w-none prose-headings:font-heading prose-headings:text-foreground prose-h2:text-3xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-xl prose-p:text-foreground/80 prose-li:text-foreground/80 prose-a:text-primary">
-      {introRest && <p>{introRest}</p>}
-      {markdown && <MarkdownBody>{markdown}</MarkdownBody>}
-    </article>
-  );
-};
+/** Corps éditorial (base ou contenu statique) sous « {ville}, pour votre gardien » : titres un niveau plus bas (lot VIL8). */
+const CityV2Editorial = ({ markdown }: { markdown: string }) => (
+  <article className="prose prose-lg prose-neutral max-w-none prose-headings:font-heading prose-headings:text-foreground prose-h3:text-xl prose-h3:md:text-2xl prose-h3:mt-8 prose-h3:mb-3 prose-h4:text-lg prose-p:text-foreground/80 prose-li:text-foreground/80 prose-a:text-primary">
+    <MarkdownBody>{markdown.replace(/^(#{2,3}) /gm, "#$1 ")}</MarkdownBody>
+  </article>
+);
 
 const CityPage = () => {
  const { slug } = useParams<{ slug: string }>();
@@ -328,9 +325,9 @@ const CityPage = () => {
  if (cityData && isCityV2Active(cityData.slug)) {
   const v2 = resolveCityV2(cityData.slug, cityData.name, null);
   const v2Faq = pilotFaq(cityData.name, v2);
-  const sections = (cityContent?.articleSections ?? []).filter(
-   (sec) => !V2_REDUNDANT_SECTION.test(sec.title.trim()),
-  );
+  const localFacts = getCityLocalFacts(cityData.slug);
+  const markdown = (cityContent?.articleSections ?? []).map((sec) => `## ${sec.title.trim()}\n\n${sec.content.trim()}`).join("\n\n");
+  const editorial = trimCityEditorial(markdown, { hideWalks: !!localFacts });
   const heroSrc = CITY_HERO_IMAGES[cityData.slug];
   return (
    <>
@@ -348,12 +345,13 @@ const CityPage = () => {
       longitude: cityData.coordinates.lng,
      }}
      intro={pilotIntro(cityData.name, v2)}
-     guide={v2.guide}
+     guide={localFacts ? null : v2.guide}
      faq={v2Faq}
      cover={heroSrc ? { src: heroSrc, alt: cityContent?.heroAlt || cityData.heroImageAlt || `Vue de ${cityData.name}` } : null}
-     editorial={
-      sections.length ? <CityArticleBody sections={sections} /> : null
-     }
+     localFacts={localFacts}
+     localLead={cityLocalLead(cityData.slug, null, cityData.department, !!localFacts)}
+     localPoints={localPoints(markdown)}
+     editorial={editorial ? <CityV2Editorial markdown={editorial} /> : null}
      departmentCode={cityData.departmentCode}
      departmentPage={departmentPageExists && departmentSlug ? { slug: departmentSlug, department: cityData.department } : null}
      cityGuide={cityGuide ?? null}
@@ -855,6 +853,9 @@ const CityPage = () => {
   const dbV2 = isCityV2Active(dbPage.slug)
     ? resolveCityV2(dbPage.slug, dbPage.city, dbInterpolated.intro)
     : null;
+  const dbLocalFacts = getCityLocalFacts(dbPage.slug);
+  // Un guide propre à la ville (Poitiers) remplace le corps en base ; des repères sourcés le précèdent.
+  const dbEditorial = dbV2 && !(dbV2.guide && !dbLocalFacts) ? trimCityEditorial(dbInterpolated.content, { hideWalks: !!dbLocalFacts }) : null;
   const dbFaqItems = dbV2 ? pilotFaq(dbPage.city, dbV2, dbPage.department) : dbRevision ? dbRevision.faq : [
     {
       q: `Comment trouver un gardien de maison à ${dbPage.city} ?`,
@@ -947,7 +948,10 @@ const CityPage = () => {
         <CityPilotV2Body
           page={dbPage}
           intro={pilotIntro(dbPage.city, dbV2, dbPage.department)}
-          guide={dbV2.guide}
+          guide={dbLocalFacts ? null : dbV2.guide}
+          localFacts={dbLocalFacts}
+          localLead={cityLocalLead(dbPage.slug, dbInterpolated.intro, dbPage.department, !!dbLocalFacts || !!dbV2.guide)}
+          localPoints={localPoints(dbInterpolated.content)}
           faq={dbFaqItems}
           cover={
             dbPage.cover_image_url
@@ -958,11 +962,7 @@ const CityPage = () => {
                 }
               : null
           }
-          editorial={
-            dbV2.guide ? null : (
-              <CityV2Editorial introRest={dbV2.introRest} markdown={trimCityEditorial(dbInterpolated.content)} />
-            )
-          }
+          editorial={dbEditorial ? <CityV2Editorial markdown={dbEditorial} /> : null}
           departmentCode={dbDepartmentCode ?? null}
           departmentPage={departmentPage ?? null}
           cityGuide={cityGuide ?? null}

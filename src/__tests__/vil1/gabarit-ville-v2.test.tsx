@@ -11,11 +11,13 @@ import {
   pilotProofLine,
 } from "@/data/cityPilotV2";
 import { PUBLISH_VIA_VALUES, readPublishVia } from "@/lib/formPrefill";
+import { cityOf } from "@/lib/cityGrammar";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 
 vi.mock("@/components/city/CitySittersGrid", () => ({
   default: (p: { variant?: string }) => <div data-testid="grid-mock" data-variant={p.variant} />,
 }));
+vi.mock("@/hooks/useCitySitters", () => ({ useCitySitters: () => ({ data: [] }) }));
 vi.mock("@/components/city/CityOtherWays", () => ({ default: () => <div data-testid="ways-mock" /> }));
 vi.mock("@/components/seo/NearbyCityLinks", () => ({ default: () => null }));
 vi.mock("@/components/seo/PageBreadcrumb", () => ({ default: () => <nav data-testid="breadcrumb" /> }));
@@ -64,8 +66,8 @@ describe("VIL1, contenus", () => {
     walk({ intro: pilotIntro(city, p), faq: pilotFaq(city, p), p });
     return { slug, p, city, text: strings.join("\n") };
   });
-  it("ouvre sur « home sitting »", () => {
-    for (const { p, city } of all) expect(pilotIntro(city, p).startsWith(`Le home sitting à ${city}`)).toBe(true);
+  it("ouvre sur le départ, puis sur ce que fait le gardien", () => {
+    for (const { p, city } of all) expect(pilotIntro(city, p).startsWith(`Vous partez ${cityOf(city)} ? Un gardien loge chez vous`)).toBe(true);
   });
   it("respecte la ponctuation et la doctrine", () => {
     for (const { text } of all) {
@@ -129,10 +131,10 @@ describe("VIL1, rendu du gabarit", () => {
     const { container } = renderPage();
     const hero = screen.getByTestId("city-v2-hero");
     expect(within(hero).getByRole("heading", { level: 1 })).toBeTruthy();
-    expect(screen.getByTestId("city-v2-intro").textContent).toMatch(/^Le home sitting à Poitiers/);
+    expect(screen.getByTestId("city-v2-intro").textContent).toMatch(/^Vous partez de Poitiers \?/);
     expect(screen.getByTestId("city-v2-proof").textContent).toBe("42 gardiens à proximité de Poitiers, dont 12 sur place");
     expect(screen.getByTestId("city-v2-publish").getAttribute("href")).toContain("via%3Dville");
-    const order = ["breadcrumb", "city-v2-hero", "city-v2-publish", "ways-mock", "grid-mock", "city-v2-steps", "city-v2-guide", "city-v2-links", "city-v2-faq"].map(
+    const order = ["breadcrumb", "city-v2-hero", "city-v2-publish", "grid-mock", "city-v2-steps", "city-v2-points", "city-v2-guide", "ways-mock", "city-v2-links", "city-v2-faq"].map(
       (id) => container.innerHTML.indexOf(`data-testid="${id}"`),
     );
     expect(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1]))).toBe(true);
@@ -163,7 +165,7 @@ describe("VIL1, rendu du gabarit", () => {
     expect(hrefs).toContain("/departement/vienne");
     expect(hrefs).not.toContain("/recherche-gardiens?ville=Poitiers");
     expect(hrefs).not.toContain("/gardien-urgence");
-    expect(hrefs).toContain("/actualites/prix-garde-animaux-maison");
+    expect(within(screen.getByTestId("city-v2-points")).getByRole("link", { name: "Combien coûte une garde d'animaux" }).getAttribute("href")).toBe("/actualites/prix-garde-animaux-maison");
     expect(hrefs).toContain("/actualites/house-sitting-cadre-juridique-france");
   });
 

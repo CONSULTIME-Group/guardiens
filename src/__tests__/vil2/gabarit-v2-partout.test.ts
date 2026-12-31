@@ -33,7 +33,7 @@ describe("VIL2, contenu par défaut", () => {
     const r = resolveCityV2("evreux", "Évreux", "Évreux, ville d'art et d'histoire traversée par l'Iton, offre un cadre de vie apprécié. Ses parcs invitent à la sérénité. C'est un lieu idéal.");
     expect(r.cityLine).toBe("Évreux, ville d'art et d'histoire traversée par l'Iton, offre un cadre de vie apprécié.");
     expect(r.introRest).toBe("Ses parcs invitent à la sérénité. C'est un lieu idéal.");
-    expect(pilotIntro("Évreux", r).startsWith("Le home sitting à Évreux, c'est confier")).toBe(true);
+    expect(pilotIntro("Évreux", r).startsWith("Vous partez d'Évreux ? ")).toBe(true);
   });
   it("tient sans intro en base", () => {
     const r = resolveCityV2("ville", "Ville", null);
