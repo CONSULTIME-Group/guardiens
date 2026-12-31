@@ -113,7 +113,7 @@ describe("sur le serveur", () => {
     expect(res?.headers.get("x-robots-tag")).toBe("noindex");
     const state = await s.relayVisitorRead(ask("etat", {}));
     const text = await state!.text();
-    expect(JSON.parse(text)).toEqual({ laissezPasser: true });
+    expect(JSON.parse(text)).toEqual({ laissezPasser: true, appelant: null });
     expect(text).not.toContain("secret");
     expect(await s.relayVisitorRead(new Request("https://guardiens.fr/annonces"))).toBeNull();
   });
