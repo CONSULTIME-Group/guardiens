@@ -337,6 +337,23 @@ export const MassEmailFiltersPanel = ({ audience, segment, setSegment, filters, 
                     Pratique pour exclure le propriétaire d'une annonce mise en avant.
                   </p>
                 </div>
+                <div>
+                  <Label htmlFor="only-ids" className="text-xs">
+                    Envoyer seulement à ces user IDs (un par ligne ou séparés par virgule)
+                  </Label>
+                  <textarea
+                    id="only-ids"
+                    className="mt-1 w-full min-h-[80px] rounded-md border border-input bg-background px-3 py-2 text-sm font-mono"
+                    value={(filters.only_user_ids || []).join("\n")}
+                    onChange={(e) => {
+                      const ids = e.target.value
+                        .split(/[\s,]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                      update({ only_user_ids: ids.length || filters.only_user_ids ? ids : undefined });
+                    }}
+                  />
+                </div>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
