@@ -15,6 +15,7 @@ import DepartmentOpenSits, { hasStarted, pickDepartmentSits } from "@/components
 import DepartmentPastSits from "@/components/seo/DepartmentPastSits";
 import DepartmentCorners from "@/components/seo/DepartmentCorners";
 import DepartmentVets from "@/components/seo/DepartmentVets";
+import DepartmentPrices from "@/components/seo/DepartmentPrices";
 import { OtherWaysList, otherWayTarget } from "@/components/city/CityOtherWays";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
@@ -357,6 +358,8 @@ const DepartmentPage = () => {
 
       <DepartmentCorners slug={page.slug} deptIn={deptIn} publishHref={publishHref} onPublish={() => onPublish("discover")} />
 
+      {local?.prices && <DepartmentPrices prices={local.prices} />}
+
       {local && <DepartmentVets local={local} deptIn={deptIn} />}
 
       {(cityPages.length > 0 || guides.length > 0) && (
@@ -391,7 +394,7 @@ const DepartmentPage = () => {
       <section className={SECTION} data-testid="department-faq">
         <h2 className={`${H2} mb-4`}>Questions fréquentes</h2>
         <div className="border-b border-border">
-          <Question q={`Combien coûte une garde ${deptIn} ?`} open>
+          <Question q={local?.prices ? "Guardiens est-il gratuit\u00a0?" : `Combien coûte une garde ${deptIn} ?`} open>
             <p>Guardiens est gratuit, pour les propriétaires comme pour les gardiens. Le gardien est logé chez vous, l'échange se fait en temps et en services.</p>
           </Question>
           {local?.faq.map((f) => <Question key={f.q} q={f.q.replace(/ ([:?])/g, "\u00a0$1")}><p>{f.a.replace(/ ([:;?!%])/g, "\u00a0$1")}</p></Question>)}
