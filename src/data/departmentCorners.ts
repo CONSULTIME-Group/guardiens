@@ -1193,7 +1193,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Au Marin, le marché ouvre chaque jour, de 8 h à 13 h.",
         write: ["Les plantes à arroser", "Le bateau ou l'annexe, s'il y en a", "La plage la plus proche"],
         example: "La villa est à Sainte-Luce, avec une petite piscine, un chien qui dort beaucoup et trente pots de fleurs. Dix minutes d'arrosage le soir. La plage de Gros Raisin est au bout du chemin.",
-        links: [{ label: "Confier l'arrosage de ses plantes en vacances", to: "/actualites/arroser-plantes-vacances-annecy" }],
+        links: [{ label: "Organiser l'arrosage pendant une absence", to: "/actualites/arroser-plantes-pendant-vacances-guide" }],
       },
     ],
     read: "31 décembre 2026",
@@ -1265,7 +1265,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "À la saison sèche, demandez au propriétaire s'il est permis de faire du feu.",
         write: ["Les chevaux, le bétail ou la basse-cour", "La distance au premier magasin", "Le 4x4 et les pistes"],
         example: "Nous tenons une petite propriété à La Foa : trois chevaux, deux chiens et un potager. Il faut aimer se lever tôt. Nouméa est à une heure et demie de route, la rivière est au bout du pré.",
-        links: [{ label: "Convenir des conditions avec son gardien", to: "/actualites/proprietaire-preparer-garde-maison" }],
+        links: [{ label: "Préparer la maison et les consignes", to: "/actualites/preparer-maison-avant-garde" }],
       },
       {
         id: "est", name: "La côte Est", image: caledonieEst, alt: "Deux mains tiennent une jeune plante en pot",
