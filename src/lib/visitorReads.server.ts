@@ -97,8 +97,7 @@ function shape(path: string, method: string): { kind: "count" | "keys" | "list";
   const q = new URLSearchParams(query);
   const keys = Math.min(Infinity, ...KEYED.flatMap((k) => q.getAll(k).map(listSize)));
   if (keys <= MAX_KEYS) return { kind: "keys", keys };
-  // Listes que des pages publiques montrent en entier : les coups de main, et le nombre de lieux des guides.
-  if (table === "public_helpers" || q.get("available_for_help") === "eq.true") return { kind: "list", keys: 0 };
+  // Seule liste lue en entier sans compte : le nombre de lieux des guides. Lot DATA4 : plus les coups de main.
   const columns = (q.get("select") ?? "*").replace(/\s/g, "").split(",");
   if (table === "city_guide_places" && columns.every((c) => GUIDE_COUNT.has(c))) return { kind: "list", keys: 0 };
   return null;
@@ -230,6 +229,12 @@ const SHOWN: Record<ShownKind, (ask: Record<string, unknown>) => Promise<unknown
   departement: (a) => {
     const name = text(a.departmentName);
     return name ? import("@/lib/departmentSitters").then((m) => m.readDepartmentSitters(name, texts(a.neighborCodes, 15))) : null;
+  },
+  // Lot DATA4 : sans lieu, les personnes de toute la France.
+  entraide: (a) => {
+    const [lat, lng] = [degrees(a.lat, 85), degrees(a.lng, 180)];
+    if ((lat === null || lng === null) && (a.lat != null || a.lng != null)) return null;
+    return import("@/lib/entraideHelpers").then((m) => m.readHelpersShown(lat === null || lng === null ? null : [Number(lat.toFixed(2)), Number(lng.toFixed(2))]));
   },
   secteur: (a) => {
     const [city, lat, lng] = [text(a.city), degrees(a.lat, 85), degrees(a.lng, 180)];

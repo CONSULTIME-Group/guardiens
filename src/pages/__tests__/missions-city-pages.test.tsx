@@ -23,6 +23,8 @@ const queryFor = (table: string) => {
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: (table: string) => queryFor(table) },
 }));
+// Lot DATA4 : liste entière d'un membre ; la vue sans compte est dans src/__tests__/data4.
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "moi" }, isAuthenticated: true }) }));
 vi.mock("@/components/layout/PublicHeader", () => ({ default: () => <header /> }));
 vi.mock("@/components/layout/PublicFooter", () => ({ default: () => <footer /> }));
 vi.mock("@/components/seo/PageBreadcrumb", () => ({ default: () => null }));
@@ -44,6 +46,7 @@ vi.mock("@/components/entraide/EntraideProofs", () => ({
 
 const nearbyProfiles = (citySlug: string, count: number) => Array.from({ length: count }, (_, index) => ({
   id: `profile-${index}`,
+  first_name: `Prenom${index}`,
   latitude_approx: MISSIONS_CITIES[citySlug].coordinates.lat,
   longitude_approx: MISSIONS_CITIES[citySlug].coordinates.lng,
 }));
@@ -69,7 +72,7 @@ describe("pages villes Entraide", () => {
   for (const citySlug of Object.keys(MISSIONS_CITIES)) {
     it(`rend le gabarit, la FAQ, le JSON-LD et la canonique de ${citySlug}`, async () => {
       const city = MISSIONS_CITIES[citySlug];
-      rows.public_profiles = nearbyProfiles(citySlug, 5);
+      rows.public_helpers = nearbyProfiles(citySlug, 5);
       renderCity(citySlug);
 
       expect(screen.getByRole("heading", { level: 1, name: city.h1 })).toBeInTheDocument();
@@ -86,7 +89,6 @@ describe("pages villes Entraide", () => {
   it("filtre besoins et personnes à trente kilomètres et masque un bloc de preuves vide", async () => {
     const city = MISSIONS_CITIES.lyon;
     proofVisible = false;
-    rows.public_profiles = nearbyProfiles("lyon", 4);
     rows.public_small_missions = [
       { id: "near", slug: "besoin-proche", title: "Besoin proche", city: "Lyon", date_needed: null, end_date: null, latitude: city.coordinates.lat, longitude: city.coordinates.lng },
       { id: "far", slug: "besoin-lointain", title: "Besoin lointain", city: "Paris", date_needed: null, end_date: null, latitude: 48.8566, longitude: 2.3522 },

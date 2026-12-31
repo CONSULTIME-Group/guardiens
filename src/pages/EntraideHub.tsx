@@ -1,7 +1,7 @@
 import { isPastDay } from "@/lib/calendarDate";
 import LoadFailed from "@/components/shared/LoadFailed";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,6 @@ import {
 } from "@/lib/entraideHubModel";
 import {
   HELPERS_FIRST_SHOWN,
-  ACTIVE_WINDOW_DAYS,
   activeHelpersLabel,
   helpersMore,
   farNeedsLabel,
@@ -53,6 +52,8 @@ import { toast } from "sonner";
 import { AIDE_HREF } from "@/lib/depEntraide";
 import { capitalizeFirstName } from "@/lib/displayName";
 import { sortHelpers } from "@/lib/helperDisplay";
+import { countActive, loadHelpersShown, nearHelpers, readHelpers } from "@/lib/entraideHelpers";
+import HelpersSignup from "@/components/entraide/HelpersSignup";
 import EntraideSortiesTabs from "@/components/outings/EntraideSortiesTabs";
 import { useOutingsEnabled } from "@/hooks/useOutingsEnabled";
 import { HUB_SHELL, HUB_TABS, HubArticles, HubBody, HubHeader, HubSettingsLine, HubStat, HubWhy } from "@/components/outings/HubHeader";
@@ -194,12 +195,11 @@ const EntraideHub = () => {
   const radiusKm = useMutualAidRadiusKm(!isAuthenticated ? false : profileLoaded ? profile?.available_for_help === true : null);
 
   // Lot SSR-B : lecture par useQuery (la meme pour tous les visiteurs), rendue par le serveur.
-  const { data: hubData, isPending: loading, isError: hubFailed, refetch: reloadHub } = useQuery({
+  const { data: hubData, isPending: needsPending, isError: hubFailed, refetch: reloadHub } = useQuery({
     queryKey: ["entraide-hub"],
-    queryFn: async (): Promise<{ needs: EntraideNeed[]; helpers: PublicHelper[] }> => {
-      const [needsResult, helpersResult, countsResult] = await Promise.all([
+    queryFn: async (): Promise<{ needs: EntraideNeed[] }> => {
+      const [needsResult, countsResult] = await Promise.all([
         supabase.from("public_small_missions").select("id, user_id, slug, title, description, city, category, date_needed, end_date, latitude, longitude, photos, sit_mode").eq("status", "open").eq("mission_type", "besoin").order("created_at", { ascending: false }),
-        supabase.from("public_helpers").select("id, first_name, avatar_url, city, latitude_approx, longitude_approx, helps_with, competences, last_active_on"),
         supabase.from("public_mission_response_counts").select("mission_id, response_count"),
       ]);
       if (needsResult.error) throw needsResult.error;
@@ -223,12 +223,13 @@ const EntraideHub = () => {
           const author = row.user_id ? authors.get(row.user_id) : undefined;
           return { ...row, response_count: responseCounts.get(row.id) || 0, author_avatar_url: author?.avatar_url ?? null, author_first_name: author?.first_name ?? null };
         }) as EntraideNeed[],
-        helpers: (helpersResult.data || []).flatMap((row) => row.id && row.first_name ? [{ ...row, id: row.id, first_name: row.first_name }] : []) as PublicHelper[],
       };
     },
   });
   const needs = hubData?.needs ?? EMPTY_NEEDS;
-  const helpers = hubData?.helpers ?? EMPTY_HELPERS;
+  // Lot DATA4 : toute la liste pour un membre ; sans compte, ce que la page affiche (plus bas, le lieu connu).
+  const { data: memberHelpers, isLoading: memberHelpersLoading } = useQuery({ queryKey: ["entraide-helpers"], queryFn: readHelpers, enabled: isAuthenticated });
+  const helpers = memberHelpers ?? EMPTY_HELPERS;
 
   // Membre connecté : origine et réponses déjà données, deux lectures.
   useEffect(() => {
@@ -258,6 +259,14 @@ const EntraideHub = () => {
     return null;
   }, [searchedOrigin, profile?.latitude, profile?.longitude]);
 
+  const { data: shown, isLoading: shownLoading } = useQuery({
+    queryKey: ["entraide-helpers-shown", origin?.[0] ?? null, origin?.[1] ?? null],
+    queryFn: () => loadHelpersShown(origin),
+    enabled: !isAuthenticated,
+    placeholderData: keepPreviousData,
+  });
+  const loading = needsPending || (isAuthenticated ? memberHelpersLoading : shownLoading);
+
   const originCity = capitalizeFirstName(searchedCity || profile?.city) || null;
 
   const needDistance = useCallback((need: EntraideNeed) => distanceFrom(origin, need.latitude, need.longitude), [origin]);
@@ -279,7 +288,10 @@ const EntraideHub = () => {
     },
     [helpers, origin, helperDistance, user?.id],
   );
-  const visibleHelpers = useMemo(() => sortedHelpers.slice(0, helpersShown), [sortedHelpers, helpersShown]);
+  const visibleHelpers = useMemo<(PublicHelper & { distance?: number | null })[]>(
+    () => (isAuthenticated ? sortedHelpers.slice(0, helpersShown) : shown?.helpers ?? EMPTY_HELPERS),
+    [isAuthenticated, sortedHelpers, helpersShown, shown],
+  );
 
   // Compteurs et écussons des personnes affichées, une requête groupée chacune.
   const visibleHelperIds = useMemo(() => visibleHelpers.map((helper) => helper.id).join(","), [visibleHelpers]);
@@ -326,19 +338,13 @@ const EntraideHub = () => {
   const originPending = isAuthenticated && !profileLoaded;
   const pageLoading = loading || originPending;
   const sectorQuiet = origin !== null && !pageLoading && nearNeeds.length === 0;
-  const nearHelpersCount = useMemo(
-    () => (origin ? sortedHelpers.filter((helper) => { const d = helperDistance(helper); return d !== null && d <= NEARBY_THRESHOLD_KM; }).length : sortedHelpers.length),
-    [sortedHelpers, origin, helperDistance],
-  );
+  const membersNear = useMemo(() => nearHelpers(sortedHelpers, origin), [sortedHelpers, origin]);
+  const nearHelpersCount = isAuthenticated ? membersNear.length : shown?.near ?? 0;
   // Lot ES1 (décision 5 du conseil du 16/11) : le chiffre affiché compte les personnes actives sur 30 jours.
-  const activeHelpersCount = useMemo(() => {
-    const since = Date.now() - ACTIVE_WINDOW_DAYS * 86_400_000;
-    const near = origin ? sortedHelpers.filter((helper) => { const d = helperDistance(helper); return d !== null && d <= NEARBY_THRESHOLD_KM; }) : sortedHelpers;
-    return near.filter((helper) => helper.last_active_on && Date.parse(`${helper.last_active_on.slice(0, 10)}T00:00:00Z`) >= since).length;
-  }, [sortedHelpers, origin, helperDistance]);
+  const activeHelpersCount = useMemo(() => (isAuthenticated ? countActive(membersNear) : shown?.active ?? 0), [isAuthenticated, membersNear, shown]);
   // « vous » quand la position est connue sans nom de ville.
   const placeCity = origin ? originCity || "vous" : null;
-  const helpersMoreAction = helpersMore(helpersShown, nearHelpersCount, sortedHelpers.length, HELPERS_PAGE_SIZE);
+  const helpersMoreAction = !isAuthenticated ? null : helpersMore(helpersShown, nearHelpersCount, sortedHelpers.length, HELPERS_PAGE_SIZE);
 
   // Lot E4 : retour d'inscription depuis « Écrire à X » (?contact=<id>).
   useEffect(() => {
@@ -468,6 +474,21 @@ const EntraideHub = () => {
     </div>
   );
 
+  const helpersAfter = helpersMoreAction ? (
+    <Button variant="outline" className="mt-5" onClick={() => setHelpersShown(helpersMoreAction.next)}>
+      {helpersMoreAction.label}
+    </Button>
+  ) : !isAuthenticated && shown ? (
+    <HelpersSignup
+      near={shown.near}
+      total={shown.total}
+      shownNear={shown.helpers.filter((h) => h.distance !== null && h.distance <= NEARBY_THRESHOLD_KM).length}
+      shown={shown.helpers.length}
+      city={placeCity}
+      back={originCity ? `/petites-missions?ville=${encodeURIComponent(originCity)}` : "/petites-missions"}
+    />
+  ) : null;
+
   const lookRow = (need: EntraideNeed): "help" | "detail" =>
     isAuthenticated && canApplyMissions && needState(need) === "default" ? "help" : "detail";
   const renderNeed = (need: EntraideNeed) => (
@@ -557,7 +578,7 @@ const EntraideHub = () => {
             {mapOpen && (
               <div className="mt-3">
                 <Suspense fallback={<div className="h-[360px] animate-pulse rounded-lg bg-muted" />}>
-                  <EntraideMap needs={sortedNeeds} helpers={sortedHelpers} focus={origin} />
+                  <EntraideMap needs={sortedNeeds} helpers={sortedHelpers} sectors={isAuthenticated ? undefined : shown?.sectors ?? []} focus={origin} />
                 </Suspense>
               </div>
             )}
@@ -649,18 +670,14 @@ const EntraideHub = () => {
                 <HelperCard
                   key={helper.id}
                   helper={helper}
-                  distance={helperDistance(helper)}
+                  distance={helper.distance ?? helperDistance(helper)}
                   showDistance={origin !== null}
                   counts={counts.get(helper.id) ?? null}
                   badgeRows={badges.get(helper.id) ?? []}
                 />
               ))}
             </div>
-            {helpersMoreAction && (
-              <Button variant="outline" className="mt-5" onClick={() => setHelpersShown(helpersMoreAction.next)}>
-                {helpersMoreAction.label}
-              </Button>
-            )}
+            {helpersAfter}
           </section>
               </LookFold>
               {!isAuthenticated && <LookFold id="comment" title="Comment ça se passe" sub="Vous demandez, quelqu'un répond"><EntraideHowItWorks /></LookFold>}
@@ -705,18 +722,14 @@ const EntraideHub = () => {
                 <HelperCard
                   key={helper.id}
                   helper={helper}
-                  distance={helperDistance(helper)}
+                  distance={helper.distance ?? helperDistance(helper)}
                   showDistance={origin !== null}
                   counts={counts.get(helper.id) ?? null}
                   badgeRows={badges.get(helper.id) ?? []}
                 />
               ))}
             </div>
-            {helpersMoreAction && (
-              <Button variant="outline" className="mt-5" onClick={() => setHelpersShown(helpersMoreAction.next)}>
-                {helpersMoreAction.label}
-              </Button>
-            )}
+            {helpersAfter}
           </section>
 
           <EntraideProofs origin={origin} />

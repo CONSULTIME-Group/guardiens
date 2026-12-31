@@ -12,7 +12,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { NeedCard, HelperCard, type EntraideNeed, type PublicHelper } from "@/components/entraide/EntraideCards";
 import EntraideProofs from "@/components/entraide/EntraideProofs";
 import { supabase } from "@/integrations/supabase/client";
-import { readPagesOneByOne } from "@/lib/sitterSearchEnrichment";
+import { loadHelpersShown, readHelpers, type HelperSector } from "@/lib/entraideHelpers";
+import HelpersSignup from "@/components/entraide/HelpersSignup";
+import { useAuth } from "@/contexts/AuthContext";
 import { haversineDistance } from "@/lib/geocode";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { MISSIONS_CITIES } from "@/data/missionsCityContent";
@@ -23,6 +25,7 @@ import { visibleToPublic } from "../../supabase/functions/_shared/missionSensiti
 /**
  * Lot SEO-E : douze personnes au plus dans le HTML servi (Lyon en servait 80),
  * la suite s'affiche au clic sur « Voir plus », côté client.
+ * Lot DATA4 : liste d'un membre. Sans compte, quatre personnes puis l'inscription.
  */
 export const CITY_HELPERS_PAGE_SIZE = 12;
 
@@ -41,12 +44,6 @@ const fetchCityIndexable = async (citySlug: string): Promise<boolean> => {
 
 const EntraideMap = lazy(() => import("@/components/entraide/EntraideMap"), "EntraideMap");
 
-interface AvailableProfile {
-  id: string;
-  latitude_approx: number | null;
-  longitude_approx: number | null;
-}
-
 const isInsideRadius = (
   center: { lat: number; lng: number },
   radiusKm: number,
@@ -54,24 +51,6 @@ const isInsideRadius = (
   longitude: number | null,
 ) => latitude !== null && longitude !== null
   && haversineDistance(center.lat, center.lng, latitude, longitude) <= radiusKm;
-
-const fetchAvailableProfiles = async (): Promise<AvailableProfile[]> => {
-  const rows: AvailableProfile[] = [];
-  const pageSize = 1000;
-  for (let from = 0; ; from += pageSize) {
-    const { data } = await (supabase as any)
-      .from("public_profiles")
-      .select("id, latitude_approx, longitude_approx")
-      .eq("available_for_help", true)
-      .not("latitude_approx", "is", null)
-      .not("longitude_approx", "is", null)
-      .range(from, from + pageSize - 1);
-    const page = (data || []) as AvailableProfile[];
-    rows.push(...page);
-    if (page.length < pageSize) break;
-  }
-  return rows;
-};
 
 export const cityAvailabilityLabel = (count: number, cityName: string) => count >= 5
   ? `${count} personnes disponibles autour de ${cityName}`
@@ -84,7 +63,9 @@ export interface MissionsCityPageProps {
 const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
   const c = MISSIONS_CITIES[citySlug];
   const [needs, setNeeds] = useState<EntraideNeed[]>([]);
-  const [helpers, setHelpers] = useState<PublicHelper[]>([]);
+  const { isAuthenticated } = useAuth();
+  const [helpers, setHelpers] = useState<(PublicHelper & { distance?: number | null })[]>([]);
+  const [sectors, setSectors] = useState<HelperSector[] | undefined>(undefined);
   const [availableCount, setAvailableCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [indexable, setIndexable] = useState(true);
@@ -99,11 +80,11 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
     if (!c) return;
     let active = true;
     const load = async () => {
-      const [cityIndexable, profiles, needsResult, helpersResult, countsResult] = await Promise.all([
+      const [cityIndexable, needsResult, visitor, members, countsResult] = await Promise.all([
         fetchCityIndexable(c.slug).catch(() => true),
-        fetchAvailableProfiles(),
         supabase.from("public_small_missions").select("id, slug, title, description, city, date_needed, end_date, latitude, longitude, photos, sit_mode").eq("status", "open").eq("mission_type", "besoin").order("created_at", { ascending: false }),
-        readPagesOneByOne((from, to) => supabase.from("public_helpers").select("id, first_name, avatar_url, city, latitude_approx, longitude_approx, helps_with, competences, last_active_on").order("id", { ascending: true }).range(from, to)),
+        isAuthenticated ? null : loadHelpersShown([c.coordinates.lat, c.coordinates.lng]).catch(() => null),
+        isAuthenticated ? readHelpers().catch(() => []) : [],
         supabase.from("public_mission_response_counts").select("mission_id, response_count"),
       ]);
       if (!active) return;
@@ -125,20 +106,23 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
         return aDistance - bDistance;
       });
 
-      const localHelpers = ((helpersResult.data || []) as any[])
-        .flatMap((row) => row.id && row.first_name ? [{ ...row, id: row.id, first_name: row.first_name }] : [])
-        .filter((row) => isInsideRadius(c.coordinates, c.radiusKm, row.latitude_approx, row.longitude_approx)) as PublicHelper[];
-      const sortedLocalHelpers = sortHelpers(localHelpers, (h) => haversineDistance(c.coordinates.lat, c.coordinates.lng, Number(h.latitude_approx), Number(h.longitude_approx)));
-
-      setAvailableCount(profiles.filter((profile) => isInsideRadius(c.coordinates, c.radiusKm, profile.latitude_approx, profile.longitude_approx)).length);
+      if (visitor) {
+        setAvailableCount(visitor.near);
+        setSectors(visitor.sectors);
+        setHelpers(visitor.helpers.filter((h) => h.distance !== null && h.distance <= c.radiusKm));
+      } else {
+        const localHelpers = members.filter((row) => isInsideRadius(c.coordinates, c.radiusKm, row.latitude_approx, row.longitude_approx));
+        setAvailableCount(localHelpers.length);
+        setSectors(undefined);
+        setHelpers(sortHelpers(localHelpers, (h) => haversineDistance(c.coordinates.lat, c.coordinates.lng, Number(h.latitude_approx), Number(h.longitude_approx))));
+      }
       setNeeds(localNeeds);
-      setHelpers(sortedLocalHelpers);
       setIndexable(cityIndexable);
       setLoading(false);
     };
     void load();
     return () => { active = false; };
-  }, [c]);
+  }, [c, isAuthenticated]);
 
   const origin = useMemo<[number, number] | null>(() => c ? [c.coordinates.lat, c.coordinates.lng] : null, [c]);
 
@@ -151,12 +135,15 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
   const helpersList = (
     <>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        {helpers.slice(0, helpersShown).map((helper) => <HelperCard key={helper.id} helper={helper} distance={distanceFromCity(helper.latitude_approx, helper.longitude_approx)} showDistance />)}
+        {helpers.slice(0, helpersShown).map((helper) => <HelperCard key={helper.id} helper={helper} distance={helper.distance ?? distanceFromCity(helper.latitude_approx, helper.longitude_approx)} showDistance />)}
       </div>
       {helpers.length > helpersShown && (
         <Button type="button" variant="outline" className="mt-5" onClick={() => setHelpersShown((n) => n + CITY_HELPERS_PAGE_SIZE)}>
           Voir plus
         </Button>
+      )}
+      {!isAuthenticated && (
+        <HelpersSignup near={availableCount} total={availableCount} shownNear={helpers.length} shown={helpers.length} city={c.cityName} back={`/petites-missions?ville=${encodeURIComponent(c.cityName)}`} />
       )}
     </>
   );
@@ -212,7 +199,7 @@ const MissionsCityPage = ({ citySlug }: MissionsCityPageProps) => {
                   {/* Lot SSR-G : la carte ne se rend pas sur le serveur (Leaflet), sa place y est tenue. */}
                   {!hydrated ? <div className="h-[360px] animate-pulse rounded-lg bg-muted sm:h-[520px]" /> : (
                   <Suspense fallback={<div className="h-[360px] animate-pulse rounded-lg bg-muted sm:h-[520px]" />}>
-                    <EntraideMap needs={needs} helpers={helpers} focus={origin} tab={view} />
+                    <EntraideMap needs={needs} helpers={helpers} sectors={sectors} focus={origin} tab={view} />
                   </Suspense>
                   )}
                 </div>
