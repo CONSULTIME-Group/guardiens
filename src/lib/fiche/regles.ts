@@ -267,7 +267,7 @@ export function nameSize(name: string): string {
  */
 export function reviewHeadline(comment: string | null | undefined, rating: number | null | undefined): string | null {
   if ((Number(rating) || 0) < 4) return null;
-  const sentences = clean(comment).split(/(?<=[.!?])\s+|\n+/).map(clean);
+  const sentences = (clean(comment).replace(/([.!?])\s+/g, "$1\n").split(/\n+/)).map(clean);
   return sentences.find((s) => /recommand/i.test(s) && s.length >= 12 && s.length <= 90 && !/(^|\s)(ne|pas|mais|sauf|hormis)\b|\bn['’]/i.test(s)) ?? null;
 }
 

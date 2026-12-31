@@ -62,6 +62,7 @@ describe("FP3, les photos se regardent dans l'album", () => {
 describe("FP3, les phrases de la fiche", () => {
   it("met en grand une recommandation nette, telle qu'écrite, sinon rien", () => {
     expect(R.reviewHeadline("Garde parfaite. Je recommande Eric sans réserve.", 5)).toBe("Je recommande Eric sans réserve.");
+    expect(R.reviewHeadline("Très bien !\nJe la recommande à 200% \nMerci encore", 5)).toBe("Je la recommande à 200%");
     expect(R.reviewHeadline("Je ne recommande pas cette personne.", 5)).toBeNull();
     expect(R.reviewHeadline("Je recommande Eric sans réserve.", 3)).toBeNull();
     expect(R.reviewHeadline("Super bien passé, merci.", 5)).toBeNull();
