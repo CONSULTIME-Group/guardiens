@@ -87,6 +87,9 @@ export function reworkRefusal(original: string, version: string): string | null 
   return null;
 }
 
+/** La fenêtre demande déjà les dates, qui vient et comment ; et Alma ne commente pas le mot. */
+const ALREADY_ASKED = /\b(disponib\w*|dispos?|libres?|dates?|periodes?|voitures?|trains?|vous (mentionnez|dites|ecrivez|parlez))\b|\bcombien (de personnes|serez)\b/;
+
 /** Une seule question, tirée d'un passage réel des attentes de l'annonce ; sinon rien. */
 export function groundedQuestion(question: unknown, quote: unknown, expectations: string): string | null {
   if (typeof question !== "string" || typeof quote !== "string") return null;
@@ -94,6 +97,7 @@ export function groundedQuestion(question: unknown, quote: unknown, expectations
   const source = quote.trim();
   if (q.length < 10 || q.length > 160 || !q.endsWith("?") || (q.match(/\?/g) ?? []).length > 1) return null;
   if (/https?:|www\.|@|\d{6,}/i.test(q)) return null;
+  if (ALREADY_ASKED.test(norm(q))) return null;
   const flat = (s: string) => words(s).join(" ");
   return flat(source).length >= 6 && flat(expectations).includes(flat(source)) ? q : null;
 }
