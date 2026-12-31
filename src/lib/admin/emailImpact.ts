@@ -178,6 +178,7 @@ const OTHERS: Record<string, [string, Goal]> = {
 const GROUP_KNOWN: Record<string, [string, Goal | null]> = {
   "enquete-premiers-membres": ["Enquête « Sept questions »", "survey"],
   "lancement-les-cles": ["Lancement des clés", null],
+  "voeux-2027": ["Vœux 2027, avec le film", "publish"],
   "lettre-membres-novembre": ["Lettre des fondateurs, novembre", null],
   "entraide-ligne-relance": ["Votre ligne d'entraide, relance", "visit"],
   "entraide-ligne-helps-with": ["Votre ligne d'entraide", "visit"],

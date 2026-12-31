@@ -45,6 +45,8 @@ export const FOUNDER_CAMPAIGN_TEMPLATES: readonly string[] = [
   "lancement-les-cles",
   // Lot ENQ2 : annonce de l'enquête des premiers membres, signée Elisa et Jérémie.
   "enquete-premiers-membres",
+  // Lot VOEUX1 : vœux 2027, signés Elisa et Jérémie.
+  "voeux-2027",
   // Lot REL2 : relance de brouillon signée Elisa et Jérémie, réponse lue par les fondateurs.
   "sit-draft-reminder",
   // Lot REL3 : J+3 et brouillon presque prêt, signés Elisa et Jérémie.

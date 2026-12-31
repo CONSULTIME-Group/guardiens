@@ -153,6 +153,8 @@ const PRODUCT: ReadonlyArray<string> = [
   'lancement-les-cles',
   // Annonce de l'enquête des premiers membres (lot ENQ2), une fois, sur accord de Jérémie
   'enquete-premiers-membres',
+  // Vœux 2027 avec le film (lot VOEUX1), une fois, sur accord de Jérémie
+  'voeux-2027',
   // Campagne saisonnière propriétaires (lot N3)
   'owner-noel-2026',
   // Email de Noël v3 (lot V1)
