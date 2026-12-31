@@ -203,9 +203,9 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
   const [allowed, setAllowed] = useState(false);
   const [format, setFormat] = useState<"16x9" | "9x16">("16x9");
   const [mounted, setMounted] = useState<Set<number>>(() => new Set());
-  // Lot HOME12 : la vidéo de la scène 1 n'entre qu'une fois une autre scène vue
-  // (sa photo prioritaire n'est pas sa première image, elle sauterait).
-  const [firstVideoOk, setFirstVideoOk] = useState(false);
+  // Lot HERO2 : la vidéo de la scène 1 joue dès l'arrivée. Sa photo prioritaire n'est pas
+  // tout à fait sa première image : elle se fond dessus une fois en lecture, sans saut.
+  const [openingLive, setOpeningLive] = useState(false);
   const refs = useRef(new Map<string, HTMLVideoElement>());
   const started = useRef<string | null>(null);
 
@@ -225,19 +225,15 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
   }, []);
 
   useEffect(() => {
-    if (state.active !== 0) setFirstVideoOk(true);
-  }, [state.active]);
-
-  useEffect(() => {
     if (!allowed || !state.ready) return;
     setMounted((current) => {
-      const wanted = [state.active, (state.active + 1) % HERO_SCENES.length].filter((i) => i !== 0 || firstVideoOk);
+      const wanted = [state.active, (state.active + 1) % HERO_SCENES.length];
       if (wanted.every((i) => current.has(i))) return current;
       const copy = new Set(current);
       wanted.forEach((i) => copy.add(i));
       return copy;
     });
-  }, [allowed, state.ready, state.active, firstVideoOk]);
+  }, [allowed, state.ready, state.active]);
 
   // Lot HOME12 : la vidéo affichée repart du début une seule fois par activation
   // (plus de retour à zéro quand la suivante se monte) ; la précédente continue
@@ -272,7 +268,7 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
       {HERO_SCENES.map((scene, index) => {
         if (!mounted.has(index)) return null;
         const layer = index === 0 && state.active === 0 && state.previous === 0
-          ? "hero-scene is-active is-first"
+          ? `hero-scene is-active is-opening${openingLive ? " is-live" : ""}`
           : sceneLayerClass(index, state.active, state.previous);
         // Sans affiche : la photo de la scène est déjà dessous (sa première image,
         // lot HOME12). Une affiche retéléchargeait une image et comptait comme
@@ -288,6 +284,7 @@ export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
             muted
             playsInline
             preload="auto"
+            onPlaying={index === 0 ? () => setOpeningLive(true) : undefined}
             aria-hidden="true"
             tabIndex={-1}
             data-testid={`hero-video-${scene.key}-${format}`}
@@ -332,6 +329,8 @@ export const HERO_SCENES_CSS = `
 .hero-scene.is-previous{z-index:1;opacity:1;transition:none}
 .hero-scene.is-active{z-index:2;opacity:1;transition:opacity 1.8s cubic-bezier(.45,0,.25,1)}
 .hero-scene.is-first{transition:none}
+.hero-scene.is-opening{opacity:0;transition:opacity 1.2s ease-out}
+.hero-scene.is-opening.is-live{opacity:1}
 .hero-photo-1{filter:sepia(.1) saturate(.92) contrast(1.04)}
 @media (prefers-reduced-motion:reduce){
 .hero-scene.is-active{transition:none}
