@@ -145,7 +145,7 @@ export default function DepartmentCorners({ slug, deptIn, publishHref, onPublish
       </div>
       <YearBand d={d} deptIn={deptIn} />
       <details className="mt-7 text-[15px] leading-relaxed text-muted-foreground">
-        <summary className="flex min-h-11 cursor-pointer items-center underline underline-offset-4">Nos sources, lues le 30 décembre 2026</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center underline underline-offset-4">Nos sources, lues le {d.read ?? "30 décembre 2026"}</summary>
         <p>
           {d.sources.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{s.label}</a></span>)}
           . Les règles peuvent changer, le panneau sur place fait foi.
