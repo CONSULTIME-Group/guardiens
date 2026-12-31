@@ -469,7 +469,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le marché de la vieille ville se tient le mardi, le vendredi et le dimanche matin.",
         write: ["L'étage, le code et l'ascenseur", "Où laisser la voiture", "Où sont les vélos"],
         example: "L'appartement est à dix minutes à pied du lac, avec un chat et beaucoup de plantes. La voiture dort au garage, les vélos sont à vous. Le mardi matin, allez au marché rue Sainte-Claire.",
-        links: [{ label: "Sortir avec un chien à Annecy", to: "/guides/annecy" }, { label: "Où promener son chien à Annecy, balade par balade", to: "/actualites/parcs-balades-chiens-annecy-guide" }, { label: "Organiser l'arrosage pendant une absence", to: "/actualites/arroser-plantes-pendant-vacances-guide" }, { label: "Home sitting à Annecy", to: "/house-sitting/annecy" }],
+        links: [{ label: "Sortir avec un chien à Annecy", to: "/guides/annecy" }, { label: "Organiser l'arrosage pendant une absence", to: "/actualites/arroser-plantes-pendant-vacances-guide" }, { label: "Home sitting à Annecy", to: "/house-sitting/annecy" }],
       },
       {
         id: "aravis", name: "Les Aravis", image: aravis, alt: "Un chalet de bois, une réserve de bûches et deux chiens",
@@ -494,7 +494,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Les marchés du matin : lundi à La Clusaz, mercredi au Grand-Bornand, samedi à Thônes.",
         write: ["Le chauffage et le bois", "L'accès, et la pelle à neige", "Qui appeler en cas de panne"],
         example: "Nous vivons au Grand-Bornand à l'année et nous partons la deuxième semaine de février. Le chalet a un poêle à granulés et un chat. S'il neige, dix minutes de pelle suffisent pour l'allée. Le bus pour les pistes passe en bas.",
-        links: [{ label: "Faire garder son chalet en hiver", to: "/actualites/house-sitting-hiver-montagne-savoie" }, { label: "Faire garder sa maison ou son chalet pendant les vacances", to: "/actualites/house-sitting-haute-savoie-annecy-megeve" }, { label: "Quelle température laisser dans une maison vide", to: "/actualites/maison-inoccupee-hiver-temperature-hors-gel" }],
+        links: [{ label: "Faire garder son chalet en hiver", to: "/actualites/house-sitting-hiver-montagne-savoie" }, { label: "Quelle température laisser dans une maison vide", to: "/actualites/maison-inoccupee-hiver-temperature-hors-gel" }],
       },
       {
         id: "montblanc", name: "Le pays du Mont-Blanc", image: montBlanc, alt: "Deux fauteuils et des plaids devant un feu de cheminée",
@@ -544,7 +544,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "À Thonon, un funiculaire relie le centre-ville au port des pêcheurs.",
         write: ["Le bateau ou les vélos, s'il y en a", "L'arrosage du jardin", "La route jusqu'à la station"],
         example: "La maison est à Sciez, à cinq minutes du lac, avec une chienne qui adore l'eau et un potager. Morzine est à une petite heure. L'été, arrosez le soir, puis descendez voir le coucher du soleil.",
-        links: [{ label: "Sortir avec un chien à Thonon-les-Bains", to: "/guides/thonon-les-bains" }, { label: "Faire garder son chien ou son chat en Haute-Savoie", to: "/actualites/garde-animaux-haute-savoie-guide" }],
+        links: [{ label: "Sortir avec un chien à Thonon-les-Bains", to: "/guides/thonon-les-bains" }, { label: "Faire garder son chien, les six solutions", to: "/actualites/garde-chien-faire-garder-son-chien" }],
       },
       {
         id: "genevois", name: "Le Genevois, l'Arve et le Giffre", image: genevois, alt: "Un chien court dans l'herbe, près d'un pommier",
@@ -650,7 +650,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Des bateaux partent du grand port d'Aix pour faire le tour du lac.",
         write: ["L'arrosage et la tondeuse", "Le bateau, le ponton ou les vélos", "L'heure de sortie du chien en été"],
         example: "La maison est à Tresserve, avec un vieux labrador et des tomates à arroser. Le lac est au bout du chemin. En juillet, sortez le chien avant neuf heures, il préfère la fraîcheur, et gardez la terrasse pour le soir.",
-        links: [{ label: "Sortir avec un chien à Aix-les-Bains", to: "/guides/aix-les-bains" }, { label: "Faire garder sa maison à Aix-les-Bains", to: "/actualites/house-sitting-aix-les-bains" }],
+        links: [{ label: "Sortir avec un chien à Aix-les-Bains", to: "/guides/aix-les-bains" }, { label: "Faire garder son chien en Savoie", to: "/actualites/garde-animaux-savoie-guide" }],
       },
       {
         id: "beaufortain", name: "Albertville, le Beaufortain et le Val d'Arly", image: beaufortain, alt: "Un chien de berger couché dans l'herbe d'un alpage",
@@ -725,7 +725,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Les cols de l'Iseran et du Galibier ferment l'hiver. Modane et Saint-Jean-de-Maurienne ont une gare.",
         write: ["L'eau à couper, et où", "La route, et le temps qu'il faut par neige", "Les commerces ouverts hors saison"],
         example: "La maison est à Aussois, avec une chienne qui connaît tous les sentiers. Hors saison, l'épicerie ouvre le matin seulement. Le robinet d'arrêt est à la cave, et tout est noté juste à côté.",
-        links: [{ label: "Faire garder ses animaux pendant les vacances d'hiver", to: "/actualites/garde-animaux-vacances-hiver" }, { label: "Confier sa maison ou son chalet, massif par massif", to: "/actualites/house-sitting-haute-savoie-annecy-megeve" }],
+        links: [{ label: "Faire garder ses animaux pendant les vacances d'hiver", to: "/actualites/garde-animaux-vacances-hiver" }, { label: "Confier son chalet en hiver, massif par massif", to: "/actualites/house-sitting-hiver-montagne-savoie" }],
       },
     ],
     station: "à Chambéry, à Bourg-Saint-Maurice et à Pralognan",
@@ -1076,7 +1076,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Les marchés sont mieux garnis en fin de semaine, surtout le vendredi et le samedi matin.",
         write: ["Les ventilateurs ou la climatisation", "Ce qui craint l'humidité", "Le chemin d'accès, et la rivière quand elle monte"],
         example: "Nous vivons à Petit-Bourg, au bord de la forêt, avec deux chattes et une chienne. Les grenouilles chantent toute la nuit, on s'y fait vite. La plage de Viard est à dix minutes.",
-        links: [{ label: "Préparer le départ, la liste avant de partir", to: "/actualites/checklist-partir-vacances-animaux" }],
+        links: [{ label: "Préparer le départ, la liste avant de partir", to: "/actualites/preparer-maison-avant-garde" }],
       },
       {
         id: "iles", name: "Marie-Galante, Les Saintes, La Désirade", image: marieGalante, alt: "Un phare sur une falaise, des voiliers au loin",

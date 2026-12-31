@@ -36,6 +36,7 @@ import { countLabel } from "@/lib/pluralizeFr";
 import DepartmentSitterLinks, { useDepartmentPublicSitters } from "@/components/seo/DepartmentSitterLinks";
 import { isDepartmentIndexable } from "@/lib/departmentIndexability";
 import { asciiSlug } from "@/lib/asciiSlug";
+import { DEPARTMENT_FAQ } from "@/data/departmentFaq";
 import village800 from "@/assets/aquarelles/village-frise-page-800.webp";
 import village1600 from "@/assets/aquarelles/village-frise-page-1600.webp";
 
@@ -397,7 +398,7 @@ const DepartmentPage = () => {
           <Question q={local?.prices ? "Guardiens est-il gratuit\u00a0?" : `Combien coûte une garde ${deptIn} ?`} open>
             <p>Guardiens est gratuit, pour les propriétaires comme pour les gardiens. Le gardien est logé chez vous, l'échange se fait en temps et en services.</p>
           </Question>
-          {local?.faq.map((f) => <Question key={f.q} q={f.q.replace(/ ([:?])/g, "\u00a0$1")}><p>{f.a.replace(/ ([:;?!%])/g, "\u00a0$1")}</p></Question>)}
+          {(local?.faq ?? DEPARTMENT_FAQ[page.slug])?.map((f) => <Question key={f.q} q={f.q.replace(/ ([:?])/g, "\u00a0$1")}><p>{f.a.replace(/ ([:;?!%])/g, "\u00a0$1")}</p></Question>)}
           <Question q="Ma commune est petite, puis-je publier ?">
             <p>Oui. Indiquez votre commune : votre annonce part par email aux gardiens du secteur, et ceux qui habitent plus loin peuvent aussi candidater.</p>
           </Question>

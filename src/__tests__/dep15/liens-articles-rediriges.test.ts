@@ -26,6 +26,8 @@ const REDIRIGES = new Set(`
   pet-sitting-venissieux petites-missions-entraide-guide premiers-pas-sur-guardiens preparer-maison-avant-vacances
   proprietaire-preparer-garde-maison que-faire-probleme-pendant-garde rediger-annonce-garde reseau-entraide-quartier-lyon-aura
   reseau-voisinage-quartier-lyon-aura s-absenter-avec-animal-guide-solutions-2026 securite-confiance-house-sitting siamois-guide-race
+  checklist-partir-vacances-animaux garde-animaux-domicile-chien-chat garde-animaux-haute-savoie-guide
+  house-sitting-aix-les-bains house-sitting-haute-savoie-annecy-megeve parcs-balades-chiens-annecy-guide
   temoignage-premiere-garde-auvergne veterinaire-urgence-annecy-haute-savoie veterinaire-urgence-grenoble-isere veterinaire-urgence-lyon-guide
 `.trim().split(/\s+/));
 

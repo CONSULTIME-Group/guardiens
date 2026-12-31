@@ -36,7 +36,9 @@ describe("GVIL1, contenu", () => {
     for (const s of NEW) {
       const o = GUIDE_OVERRIDES[s];
       expect(o.metaTitle.length, s).toBeLessThanOrEqual(60);
-      expect(o.h1.startsWith("Où promener son chien "), s).toBe(true);
+      // CAN1 : à Grenoble, « où promener son chien » est la recherche de l'article, le guide vise « que faire ».
+      const debut = s === "grenoble" ? "Que faire à Grenoble avec son chien" : "Où promener son chien ";
+      expect(o.h1.startsWith(debut), s).toBe(true);
       expect(o.keyPoints.length, s).toBeGreaterThanOrEqual(4);
       for (const row of guideFiche(o.keyPoints, null)) expect(row.label, s).not.toBe("À retenir");
     }
