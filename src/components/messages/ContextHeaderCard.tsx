@@ -2,7 +2,7 @@
  * Carte contextuelle au-dessus de chaque conversation.
  * Affichée après ConversationHeader. Affiche un rappel visuel + CTA selon contexte :
  *  - sit_application : récap annonce + bouton "Voir l'annonce"
- *  - sitter_inquiry  : badge "Demande de disponibilité" + CTA proprio "Créer mon annonce"
+ *  - sitter_inquiry  : le propriétaire propose ou crée son annonce ; le gardien lit l'annonce ouverte et postule (lot ECH2)
  *  - mission_help    : carte mission compacte (déjà gérée dans ConversationHeader)
  *  - owner_pitch     : alerte "Contact spontané"
  */
@@ -12,6 +12,7 @@ import { Sparkles, Compass, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import InviteToMySitButton from "@/components/sits/owner/InviteToMySitButton";
+import OwnerSitCard from "./OwnerSitCard";
 
 interface Props {
   contextType: string | null;
@@ -26,9 +27,10 @@ interface Props {
   otherFirstName?: string | null;
   otherCity?: string | null;
   otherUserId?: string | null;
+  viewerId?: string | null;
 }
 
-const ContextHeaderCard = ({ contextType, isOwner, otherFirstName, otherUserId }: Props) => {
+const ContextHeaderCard = ({ contextType, isOwner, otherFirstName, otherUserId, viewerId }: Props) => {
   const [ownerHasPublishedSit, setOwnerHasPublishedSit] = useState<number | null>(null);
   if (!contextType) return null;
 
@@ -41,41 +43,37 @@ const ContextHeaderCard = ({ contextType, isOwner, otherFirstName, otherUserId }
   const safeName = (otherFirstName ?? "").trim();
 
   if (contextType === "sitter_inquiry") {
+    if (!isOwner) return <OwnerSitCard ownerId={otherUserId ?? null} sitterId={viewerId ?? null} ownerFirstName={safeName} />;
     const sitterName = safeName || "ce gardien";
-    const ownerName = safeName || "ce propriétaire";
     return (
       <div className="px-3 py-2 md:px-4 md:py-3 bg-background border-b border-dashed border-border">
         <div className="flex justify-center">
           <p className="font-heading italic text-[12.5px] text-muted-foreground text-center max-w-[80%] leading-relaxed">
-            {isOwner
-              ? (ownerHasPublishedSit === null
-                  ? `Échangez avec ${sitterName} avant d'aller plus loin.`
-                  : ownerHasPublishedSit > 0
-                    ? `Vous avez une annonce publiée : proposez-la à ${sitterName}.`
-                    : `Pour aller plus loin avec ${sitterName}, publiez votre annonce.`)
-              : `${ownerName === "ce propriétaire" ? "Ce propriétaire" : ownerName} vous a contacté en amont d'une éventuelle annonce.`}
+            {ownerHasPublishedSit === null
+              ? `Échangez avec ${sitterName} avant d'aller plus loin.`
+              : ownerHasPublishedSit > 0
+                ? `Vous avez une annonce publiée : proposez-la à ${sitterName}.`
+                : `Pour aller plus loin avec ${sitterName}, publiez votre annonce.`}
           </p>
         </div>
-        {isOwner && (
-          <div className="mt-2 flex justify-center">
-            {otherUserId && ownerHasPublishedSit !== 0 && (
-              <InviteToMySitButton
-                sitter={{ id: otherUserId, first_name: safeName || null }}
-                label="Proposer mon annonce"
-                className="border-border text-foreground hover:bg-accent"
-                hideIfNoSits
-                onPublishedSitsResolved={(c) => setOwnerHasPublishedSit(c)}
-              />
-            )}
-            {(!otherUserId || ownerHasPublishedSit === 0) && (
-              <Button asChild size="sm" variant="outline" className="gap-1.5 h-8 border-border text-foreground hover:bg-accent">
-                <Link to="/sits/create">
-                  <Plus className="h-3.5 w-3.5" /> Créer mon annonce
-                </Link>
-              </Button>
-            )}
-          </div>
-        )}
+        <div className="mt-2 flex justify-center">
+          {otherUserId && ownerHasPublishedSit !== 0 && (
+            <InviteToMySitButton
+              sitter={{ id: otherUserId, first_name: safeName || null }}
+              label="Proposer mon annonce"
+              className="border-border text-foreground hover:bg-accent"
+              hideIfNoSits
+              onPublishedSitsResolved={(c) => setOwnerHasPublishedSit(c)}
+            />
+          )}
+          {(!otherUserId || ownerHasPublishedSit === 0) && (
+            <Button asChild size="sm" variant="outline" className="gap-1.5 h-8 border-border text-foreground hover:bg-accent">
+              <Link to="/sits/create">
+                <Plus className="h-3.5 w-3.5" /> Créer mon annonce
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
     );
   }
