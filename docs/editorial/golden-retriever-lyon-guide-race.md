@@ -1,6 +1,6 @@
 ---
 slug: "golden-retriever-lyon-guide-race"
-canonical_url: "https://guardiens.fr/actualites/golden-retriever-guide-race-complet"
+canonical_url: "https://guardiens.fr/races/dog-golden-retriever"
 title: "Golden Retriever à Lyon : préparer les habitudes pour sa garde"
 meta_title: "Golden Retriever à Lyon : préparer sa garde"
 meta_description: "Repas, sorties, repos et baignades : préparez les consignes de votre Golden à Lyon. Le guide actuel détaille les questions à convenir avec le gardien."
