@@ -136,6 +136,7 @@ describe("la page", () => {
   });
   it("un membre garde la recherche complète", () => {
     expect(readFileSync("src/routes/recherche-gardiens/index.tsx", "utf8")).toContain("<PublicShellRoute><SitterSearch /></PublicShellRoute>");
-    expect(readFileSync("src/app/route-kit.tsx", "utf8")).toContain('useShellMode() === "app" ? <SearchOwner /> : <VisitorSitterSearch />');
+    expect(readFileSync("src/pages/SitterSearch.tsx", "utf8")).toMatch(/useShellMode\(\) === "app" \? <Suspense[^>]*><SearchOwner \/><\/Suspense> : <VisitorSitterSearch \/>/);
+    for (const f of ["SearchOwner", "VisitorSitterSearch"]) expect(readFileSync(`src/components/search/${f}.tsx`, "utf8")).not.toMatch(/<main\b/);
   });
 });
