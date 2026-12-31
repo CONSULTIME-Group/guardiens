@@ -121,20 +121,27 @@ describe("page rendue", () => {
     expect(await screen.findByRole("link", { name: "Home sitting au Bugue" })).toHaveAttribute("href", "/house-sitting/le-bugue");
   });
   it("un texte propre au territoire est gardé", async () => {
-    db.page = { slug: "polynesie-francaise", department: "Polynésie française", h1_title: "House-sitting à Tahiti et en Polynésie française", intro_text: "La Polynésie compte cinq archipels." };
+    db.page = { slug: "guyane", department: "Guyane", h1_title: "House-sitting à Cayenne et en Guyane", intro_text: "La Guyane compte vingt-deux communes." };
     renderPage();
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("House-sitting à Tahiti et en Polynésie française");
-    expect(screen.getByText("La Polynésie compte cinq archipels.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("House-sitting à Cayenne et en Guyane");
+    expect(screen.getByText("La Guyane compte vingt-deux communes.")).toBeInTheDocument();
     expect(screen.queryByTestId("department-territory")).toBeNull();
   });
   it("lot DEP3 : deux phrases en haut, la suite plus bas, sans le village de Provence", async () => {
-    db.page = { slug: "polynesie-francaise", department: "Polynésie française", h1_title: "House-sitting à Tahiti et en Polynésie française", intro_text: "Phrase une : avec 279 000 habitants. Au fenua, phrase deux. Les vols font escale. Le veri existe." };
+    db.page = { slug: "guyane", department: "Guyane", h1_title: "House-sitting à Cayenne et en Guyane", intro_text: "Phrase une : avec 279 000 habitants. Au fenua, phrase deux. Les vols font escale. Le veri existe." };
     renderPage();
     const hero = await screen.findByTestId("department-hero");
     expect(hero).toHaveTextContent("Phrase une : avec 279 000 habitants. Au fenua, phrase deux.");
     expect(hero).not.toHaveTextContent("Les vols");
     expect(hero.querySelector('img[src*="village-frise"]')).toBeNull();
-    expect(screen.getByTestId("department-territory")).toHaveTextContent("Avant une garde en Polynésie françaiseLes vols font escale. Le veri existe.");
+    expect(screen.getByTestId("department-territory")).toHaveTextContent("Avant une garde en GuyaneLes vols font escale. Le veri existe.");
+  });
+  it("lot SEO-OM : titre local, texte du territoire gardé, vétérinaires à appeler", async () => {
+    db.page = { slug: "polynesie-francaise", department: "Polynésie française", h1_title: "House-sitting à Tahiti et en Polynésie française", intro_text: "Phrase une. Phrase deux. Les vols font escale." };
+    renderPage();
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Gardiennage de maison et d'animaux en Polynésie française");
+    expect(screen.getByTestId("department-territory")).toHaveTextContent("Phrase une. Phrase deux. Les vols font escale.");
+    expect(screen.getByRole("link", { name: "89 36 51 58" })).toHaveAttribute("href", "tel:+68989365158");
   });
   it("lot DEP4 : outre-mer sans le village de Provence", async () => {
     db.page = { ...db.page, slug: "guadeloupe", department: "Guadeloupe", h1_title: "Garde d'animaux et house sitting en Guadeloupe" };

@@ -932,7 +932,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Au Chaudron, à Saint-Denis, le marché forain se tient le mercredi et le dimanche matin.",
         write: ["Case ou appartement, et l'étage", "Le bus ou la voiture à disposition", "Le groupe électrogène ou la réserve d'eau, s'il y en a"],
         example: "Nous partons cinq semaines en métropole. La case est à Sainte-Clotilde, avec une cour, un manguier et deux chiens habitués aux visites. Le marché du Chaudron est à dix minutes, allez-y tôt.",
-        links: [{ label: "Sortir avec un chien à Saint-Denis de La Réunion", to: "/guides/saint-denis-reunion" }, { label: "Garde kaz : faire garder sa maison à La Réunion", to: "/actualites/garde-kaz-house-sitting-la-reunion" }, { label: "House-sitting à Saint-Denis de La Réunion", to: "/house-sitting/saint-denis-reunion" }],
+        links: [{ label: "Sortir avec un chien à Saint-Denis de La Réunion", to: "/guides/saint-denis-reunion" }, { label: "Garde kaz : faire garder sa maison à La Réunion", to: "/actualites/garde-kaz-house-sitting-la-reunion" }, { label: "Gardiennage de maison à Saint-Denis de La Réunion", to: "/house-sitting/saint-denis-reunion" }],
       },
       {
         id: "ouest", name: "La côte Ouest", image: reunionOuest, alt: "Un fauteuil en rotin sur une varangue, sous des plantes suspendues",
@@ -957,7 +957,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le marché de Saint-Paul occupe le front de mer le vendredi, puis le samedi matin.",
         write: ["La piscine, et qui s'en occupe", "L'arrosage du jardin", "La distance à la plage"],
         example: "La maison est à La Saline, à cinq minutes du lagon, avec une piscine, un potager et une chienne âgée. Un pisciniste passe chaque semaine. Le soir, elle aime marcher sur la plage, en laisse, après 18 h.",
-        links: [{ label: "House-sitting à Saint-Paul", to: "/house-sitting/saint-paul" }, { label: "Préparer une garde de maison à La Réunion", to: "/actualites/garde-kaz-house-sitting-la-reunion" }],
+        links: [{ label: "Gardiennage de maison à Saint-Paul", to: "/house-sitting/saint-paul" }, { label: "Préparer une garde de maison à La Réunion", to: "/actualites/garde-kaz-house-sitting-la-reunion" }],
       },
       {
         id: "sud", name: "Saint-Pierre et le Sud", image: reunionSud, alt: "Un chat noir assis au milieu de pots de fleurs rouges",
@@ -981,7 +981,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le grand marché de Saint-Pierre s'installe sur le front de mer le samedi matin.",
         write: ["L'altitude, et une couverture en plus", "L'état de la route d'accès", "Les fruits du jardin à cueillir"],
         example: "Nous habitons Le Tampon, à 600 mètres d'altitude, avec un chat, des poules et un jardin de letchis. Les soirées sont fraîches en juillet. Servez-vous dans le verger, il y en a pour tout le quartier.",
-        links: [{ label: "Où promener son chien à Saint-Pierre, La Réunion", to: "/guides/saint-pierre" }, { label: "House-sitting à Saint-Pierre", to: "/house-sitting/saint-pierre" }, { label: "House-sitting au Tampon", to: "/house-sitting/le-tampon" }, { label: "House-sitting à Saint-Louis", to: "/house-sitting/saint-louis" }],
+        links: [{ label: "Où promener son chien à Saint-Pierre, La Réunion", to: "/guides/saint-pierre" }, { label: "Gardiennage de maison à Saint-Pierre", to: "/house-sitting/saint-pierre" }, { label: "Gardiennage de maison au Tampon", to: "/house-sitting/le-tampon" }, { label: "Gardiennage de maison à Saint-Louis", to: "/house-sitting/saint-louis" }],
       },
       {
         id: "est", name: "L'Est et Salazie", image: reunionEst, alt: "Un chat caché dans une serre pleine de plantes en pot",
@@ -1005,7 +1005,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Les marchés du matin : jeudi à Bras-Panon, vendredi à Saint-André, samedi à Saint-Benoît.",
         write: ["Les pièces à aérer chaque jour", "Le linge, et où il sèche", "La route en cas de forte pluie"],
         example: "La case est à Bras-Panon, entre les champs de canne et la rivière, avec un vieux chien et un potager. Il pleut souvent, par averses. Le linge sèche sous la varangue et tout sent la terre mouillée.",
-        links: [{ label: "House-sitting à Saint-André", to: "/house-sitting/saint-andre" }],
+        links: [{ label: "Gardiennage de maison à Saint-André", to: "/house-sitting/saint-andre" }],
       },
     ],
     read: "31 décembre 2026",
@@ -1112,7 +1112,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
       { color: "terra", title: "62 jours à 32 °C et plus", text: "Presque tous entre juin et octobre. La sortie du chien se fait au lever du jour, et l'eau se change deux fois.", row: 2, bars: [["06-01", "10-31"]] },
     ],
     sources: [
-      { label: "Ville de Sainte-Anne, arrêté 2021/166 sur les plages", url: "https://www.ville-sainteanne.fr" },
+      { label: "Chiens interdits sur les plages de Sainte-Anne, RCI, octobre 2026", url: "https://rci.fm/guadeloupe/infos/Informations-pratiques/Sainte-Anne-des-parasites-detectes-sur-le-sable-des-plages-la-Ville" },
       { label: "Ville de Saint-François, pointe des Châteaux", url: "https://www.villesaintfrancois.fr/actualites/article/securite-a-la-pointe-des-chateaux-rappel-de-la-reglementation-sur-la-presence-d" },
       { label: "Décret du 3 juin 2009, cœur du parc national de la Guadeloupe", url: "https://aida.ineris.fr/reglementation/decret-ndeg-2009-614-030609-pris-ladaptation-delimitation-reglementation-parc" },
       { label: "Marchés de Guadeloupe", url: "https://www.aircaraibes.com/destinations/guadeloupe/explorer-marches" },
@@ -1145,7 +1145,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le grand marché couvert de Fort-de-France ouvre du lundi au samedi, dès 6 h.",
         write: ["Le stationnement", "Les heures à éviter sur la route", "L'interphone et le portail"],
         example: "L'appartement est à Schœlcher, au troisième étage, avec un chat et un grand balcon face à la mer des Caraïbes. La place de parking est numérotée. Pour Fort-de-France, partez après neuf heures.",
-        links: [{ label: "House-sitting à Fort-de-France", to: "/house-sitting/fort-de-france" }],
+        links: [{ label: "Home sitting à Fort-de-France", to: "/house-sitting/fort-de-france" }],
       },
       {
         id: "nord", name: "Le Nord et la montagne Pelée", image: martiniqueNord, alt: "Une porte blanche au bout d'un jardin d'hortensias",
@@ -1240,7 +1240,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le marché de Port-Moselle ouvre du mardi au dimanche, de 6 h à 11 h 30.",
         write: ["Le quartier, et la vue", "La voiture, presque indispensable", "La piscine et son entretien"],
         example: "La maison est à Tina, avec un golden retriever, une piscine et une terrasse à l'ombre. Nous rentrons en métropole de juin à août. Le dimanche, le chien connaît la promenade Vernier par cœur.",
-        links: [{ label: "Où promener son chien à Nouméa", to: "/guides/noumea" }, { label: "House-sitting à Nouméa", to: "/house-sitting/noumea" }, { label: "Prix et préparation d'une garde en Nouvelle-Calédonie", to: "/actualites/garde-maison-animaux-nouvelle-caledonie" }],
+        links: [{ label: "Où promener son chien à Nouméa", to: "/guides/noumea" }, { label: "Gardiennage de maison à Nouméa", to: "/house-sitting/noumea" }, { label: "Prix et préparation d'une garde en Nouvelle-Calédonie", to: "/actualites/garde-maison-animaux-nouvelle-caledonie" }],
       },
       {
         id: "ouest", name: "La côte Ouest et la brousse", image: caledonieOuest, alt: "Un chapeau, des bottes et des paniers dans une entrée",
@@ -1364,7 +1364,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le soir, les roulottes s'installent sur la place Vai'ete, face au port.",
         write: ["La servitude, et comment la trouver", "Le scooter ou la voiture", "Le chien du quartier qui passe dire bonjour"],
         example: "La maison est sur les hauteurs de Pirae, avec deux chats et une terrasse face à Moorea. La montée est raide, la voiture est à vous. Le dimanche, descendez au marché avant six heures.",
-        links: [{ label: "Où promener son chien à Papeete", to: "/guides/papeete" }, { label: "Sortir un chien à Pirae", to: "/guides/pirae" }, { label: "House-sitting à Tahiti", to: "/house-sitting/tahiti" }, { label: "House-sitting à Mahina", to: "/house-sitting/mahina" }],
+        links: [{ label: "Où promener son chien à Papeete", to: "/guides/papeete" }, { label: "Sortir un chien à Pirae", to: "/guides/pirae" }, { label: "Gardiennage de maison à Tahiti", to: "/house-sitting/tahiti" }, { label: "Gardiennage de maison à Mahina", to: "/house-sitting/mahina" }],
       },
       {
         id: "ouest", name: "Punaauia, Paea et la côte Ouest", image: tahitiOuest, alt: "Un chien couché sous un banc de jardin fleuri",
@@ -1389,7 +1389,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Côté montagne ou côté mer, et le point kilométrique : c'est ainsi que l'on donne une adresse.",
         write: ["Le PK, et de quel côté", "Le kayak ou le paddle", "Les heures de route pour Papeete"],
         example: "Nous habitons Punaauia, PK 15 côté mer, avec un chien pucé qui adore nager. Le kayak est à vous. Pour l'aéroport, partez à dix heures plutôt qu'à sept.",
-        links: [{ label: "Où promener son chien à Punaauia", to: "/guides/punaauia" }, { label: "House-sitting à Punaauia", to: "/house-sitting/punaauia" }, { label: "House-sitting à Paea", to: "/house-sitting/paea" }, { label: "House-sitting à Faa'a", to: "/house-sitting/faaa" }],
+        links: [{ label: "Où promener son chien à Punaauia", to: "/guides/punaauia" }, { label: "Gardiennage de maison à Punaauia", to: "/house-sitting/punaauia" }, { label: "Gardiennage de maison à Paea", to: "/house-sitting/paea" }, { label: "Gardiennage de maison à Faa'a", to: "/house-sitting/faaa" }],
       },
       {
         id: "presquile", name: "Taravao et la presqu'île", image: taravao, alt: "Un abri de jardin ouvert, avec ses outils bien rangés",
@@ -1413,12 +1413,12 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Il y a un vétérinaire à Taravao même, au marché : clinique vétérinaire de Taravao, 40 57 00 20.",
         write: ["La tonte et le jardin", "Le temps de route jusqu'à Papeete", "Les coupures de courant, s'il y en a"],
         example: "La maison est sur le plateau de Taravao, à 400 mètres d'altitude, avec un grand jardin et deux chiens. Il y fait plus frais. Pour les courses, tout est au carrefour, à dix minutes.",
-        links: [{ label: "Sortir un chien et trouver un vétérinaire à Taravao", to: "/guides/taravao" }, { label: "House-sitting à Taiarapu-Est", to: "/house-sitting/taiarapu-est" }],
+        links: [{ label: "Sortir un chien et trouver un vétérinaire à Taravao", to: "/guides/taravao" }, { label: "Gardiennage de maison à Taiarapu-Est", to: "/house-sitting/taiarapu-est" }],
       },
       {
         id: "moorea", name: "Moorea", image: moorea, alt: "Un cochon d'Inde dans sa cabane, entouré de fleurs blanches",
         near: { of: "de Moorea", lat: -17.53, lng: -149.83 },
-        intro: "Un bras de mer la sépare de Papeete, et beaucoup d'habitants font l'aller-retour. Des farés au bord du lagon, des jardins en fleurs, et des propriétaires qui partent plusieurs mois. Pour les autres archipels, l'annonce se publie de la même façon.",
+        intro: "Un bras de mer la sépare de Papeete, et beaucoup d'habitants font l'aller-retour. Des fares au bord du lagon, des jardins en fleurs, et 1 480 résidences secondaires au recensement de 2022, presque deux fois plus qu'en 2017. Pour les autres archipels, l'annonce se publie de la même façon.",
         dogTitle: "Où promener son chien à Moorea ?",
         dog: [
           ["Acceptés", "La plage de Tahiamanu et le belvédère d'Opunohu, selon Tahiti Tourisme. Gardez la laisse."],
@@ -1435,8 +1435,8 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
           ["Le mahi mahi", "Grillé, à la vanille ou au beurre citronné, dans les snacks du bord de route."],
         ],
         tip: "Le bateau relie Papeete plusieurs fois par jour. Dites au gardien lequel prendre avec une voiture.",
-        write: ["Le quai, et la traversée", "Le faré : ce qui se ferme, ce qui reste ouvert", "Les vélos"],
-        example: "Le faré est à Haapiti, face au lagon, avec une chatte et un jardin de tiaré. Nous partons d'avril à juin. Les vélos sont sous l'auvent, le magasin est à quinze minutes.",
+        write: ["Le quai, et la traversée", "Le fare : ce qui se ferme, ce qui reste ouvert", "Les vélos"],
+        example: "Le fare est à Haapiti, face au lagon, avec une chatte et un jardin de tiaré. Nous partons d'avril à juin. Les vélos sont sous l'auvent, le magasin est à quinze minutes.",
         links: [{ label: "Garder une maison et des animaux à Tahiti", to: "/actualites/garde-maison-animaux-tahiti" }],
       },
     ],

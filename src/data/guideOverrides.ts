@@ -917,14 +917,16 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     places: {},
   },
   "noumea": {
-    metaTitle: "Où promener son chien à Nouméa : espace canin et parcs",
-    metaDescription: "Espace canin clôturé du parc Georges-Brunelet, laisse dans les autres parcs, plages, Rivière Bleue fermée aux chiens : les règles à Nouméa, avec leurs sources.",
+    metaTitle: "Où promener son chien à Nouméa, et véto de garde",
+    metaDescription: "Espace canin clôturé du parc Georges-Brunelet, laisse dans les autres parcs, plages, Rivière Bleue fermée aux chiens, et le vétérinaire de garde à Nouméa.",
     h1: "Où promener son chien à Nouméa : espace canin, promenades et plages",
     intro: "À Nouméa, un chien peut courir sans laisse dans l'espace clôturé du parc Georges-Brunelet, à Receiving. Dans les autres parcs et sur les promenades du bord de mer, la laisse est la règle. Pour une journée en forêt, vérifiez d'abord : plusieurs parcs provinciaux refusent les animaux.",
     idealFor: "Utile à qui garde un chien à Nouméa pour la première fois, et au propriétaire qui écrit ses consignes avant un long départ.",
     leashRule: "Oui, dans les squares, les jardins, les promenades et sur les plages. Elle se retire dans l'espace canin du parc Georges-Brunelet.",
     leashRuleSource: "Ville de Nouméa, arrêté 2020/1941",
     sources: [
+      { label: "Garde de nuit et du dimanche, Vétodom (lu le 31 décembre 2026)", url: "https://vetodom.nc/" },
+      { label: "Urgences, clinique de Yahoué (lu le 31 décembre 2026)", url: "https://veterinaire-grand-noumea.nc/urgence-veterinaire-grand-noumea/" },
       { label: "Parcs et espaces verts municipaux, Ville de Nouméa (lu le 31 décembre 2026)", url: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
       { label: "Règlement du parc de la Rivière Bleue, province Sud (lu le 31 décembre 2026)", url: "https://www.province-sud.nc/decouvrir-et-visiter/pprb/reglementation/" },
       { label: "Règlement du parc des Grandes Fougères, province Sud (lu le 31 décembre 2026)", url: "https://www.province-sud.nc/decouvrir-et-visiter/ppgf/reglementation/" },
@@ -939,14 +941,16 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     places: {},
   },
   "papeete": {
-    metaTitle: "Où promener son chien à Papeete : Paofai et la Fautaua",
-    metaDescription: "Jardins de Paofai ouverts aux animaux, vallée de la Fautaua en laisse avec un ticket, vétérinaires de la ville : les adresses pour un chien à Papeete.",
+    metaTitle: "Où promener son chien à Papeete, et véto de garde",
+    metaDescription: "Jardins de Paofai ouverts aux animaux, vallée de la Fautaua en laisse avec un ticket, et le vétérinaire de garde la nuit et le week-end à Papeete.",
     h1: "Où promener son chien à Papeete : bord de mer, vallée et vétérinaires",
     intro: "Au bord du lagon, les jardins de Paofai acceptent les animaux : cinq hectares, tout près du centre. Pour marcher plus longtemps, la vallée de la Fautaua ouvre de 6 h à 17 h, avec un ticket, une autorisation signée et un chien tenu en laisse.",
     idealFor: "Pour un gardien qui s'installe en ville, et pour un propriétaire dont le chien sort plusieurs fois par jour.",
     leashRule: "Oui dans la vallée de la Fautaua. Aux jardins de Paofai, les animaux sont acceptés : gardez la laisse.",
     leashRuleSource: "Ville de Papeete et Tahiti Tourisme",
     sources: [
+      { label: "Horaires et garde des cabinets, Polynésie pratique (lu le 31 décembre 2026)", url: "https://polynesiepratique.com/fr/component/content/article?id=182%3Aliste-des-cabinets-et-cliniques-veterinaires" },
+      { label: "Urgences, clinique de Faa'a (lu le 31 décembre 2026)", url: "https://www.veterinaireauae.com/urgences" },
       { label: "Accès à la vallée de la Fautaua, Ville de Papeete (lu le 31 décembre 2026)", url: "https://www.papeete.pf/cms/wp-content/uploads/2026/08/autorisation-dacces-a-la-vallee-de-la-Fautaua-maj12082026.pdf" },
       { label: "Jardins de Paofai, Tahiti Tourisme (lu le 31 décembre 2026)", url: "https://www.tahititourisme.fr/patrimoine-culturel/jardins-de-paofai/" },
       { label: "Vétérinaires habilités, Polynésie française (lu le 31 décembre 2026)", url: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
@@ -970,6 +974,7 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     leashRule: "Oui, en permanence, au parc Aorai Tini Hau.",
     leashRuleSource: "Polynésie française, arrêté 13491 MEJ du 14 décembre 2018",
     sources: [
+      { label: "Cabinets vétérinaires, Polynésie pratique (lu le 31 décembre 2026)", url: "https://polynesiepratique.com/fr/component/content/article?id=182%3Aliste-des-cabinets-et-cliniques-veterinaires" },
       { label: "Parc Aorai Tini Hau, Polynésie française (lu le 31 décembre 2026)", url: "https://www.service-public.pf/spjp/parcs-et-jardins/parc-aorai-tini-hau/" },
       { label: "Règlement du parc, arrêté 13491 MEJ du 14 décembre 2018 (lu le 31 décembre 2026)", url: "https://www.service-public.pf/spjp/wp-content/uploads/sites/10/2021/11/Arrete-n%C2%B0-13491-MEJ-du-14_12_2018.pdf" },
       { label: "Vétérinaires habilités, Polynésie française (lu le 31 décembre 2026)", url: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
@@ -985,7 +990,7 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     places: {},
   },
   "punaauia": {
-    metaTitle: "Où promener son chien à Punaauia : parcs et plages",
+    metaTitle: "Chien à Punaauia : vétérinaires, parcs et plages",
     metaDescription: "Parc Vairai ouvert aux animaux, plages de Vaiava et de Mahana Park interdites, identification obligatoire : les règles pour un chien à Punaauia.",
     h1: "Où promener son chien à Punaauia : parc Vairai, plages et identification",
     intro: "Punaauia a écrit ses règles en 2021 : un chien sort tenu en laisse, ou à portée de voix s'il est dressé, et il doit être identifié. Le parc Vairai l'accueille tous les jours. Les plages aménagées de Vaiava et de Mahana Park le refusent.",
@@ -993,6 +998,8 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     leashRule: "Oui dans les lieux publics, ou à portée de voix si le chien est dressé.",
     leashRuleSource: "Commune de Punaauia, arrêté 345/2021",
     sources: [
+      { label: "Cabinets vétérinaires, Polynésie pratique (lu le 31 décembre 2026)", url: "https://polynesiepratique.com/fr/component/content/article?id=182%3Aliste-des-cabinets-et-cliniques-veterinaires" },
+      { label: "Urgences, clinique de Faa'a (lu le 31 décembre 2026)", url: "https://www.veterinaireauae.com/urgences" },
       { label: "Parc Vairai, Tahiti Tourisme (lu le 31 décembre 2026)", url: "https://www.tahititourisme.fr/patrimoine-culturel/parc-vairai/" },
       { label: "Arrêté 981 CM du 27 juin 2014, sites de Vaiava et de Mahana Park (lu le 31 décembre 2026)", url: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/06/Arre%CC%82te%CC%81-n%C2%B0-981-CM-du-27_06_2014.pdf" },
       { label: "Vétérinaires habilités, Polynésie française (lu le 31 décembre 2026)", url: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
@@ -1015,6 +1022,7 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     leashRule: "Aucune règle propre à Taravao n'a été trouvée en ligne. Gardez la laisse, et lisez le panneau de chaque site.",
     leashRuleSource: "",
     sources: [
+      { label: "Horaires des cabinets, Polynésie pratique (lu le 31 décembre 2026)", url: "https://polynesiepratique.com/fr/component/content/article?id=182%3Aliste-des-cabinets-et-cliniques-veterinaires" },
       { label: "Vétérinaires habilités, Polynésie française (lu le 31 décembre 2026)", url: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
       { label: "Règlement des jardins d'eau de Vaipahi, arrêté 1824 CM (lu le 31 décembre 2026)", url: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/07/Arr%C3%AAt%C3%A9-n%C2%B0-1824-CM-du-11_12_2013-1.pdf" },
       { label: "Arrêté 981 CM du 27 juin 2014, site d'Atioropaa (lu le 31 décembre 2026)", url: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/06/Arre%CC%82te%CC%81-n%C2%B0-981-CM-du-27_06_2014.pdf" },
@@ -1029,7 +1037,7 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     places: {},
   },
   "saint-pierre": {
-    metaTitle: "Où promener son chien à Saint-Pierre, La Réunion",
+    metaTitle: "Où promener son chien à Saint-Pierre (974), véto de garde",
     metaDescription: "Plages surveillées fermées aux chiens, sentiers en laisse, chaleur de décembre à avril, vétérinaires : les règles pour un chien à Saint-Pierre de La Réunion.",
     h1: "Où promener son chien à Saint-Pierre de La Réunion : plages, sentiers et hauts",
     intro: "Dans le Sud de l'île, le front de mer ne convient pas à tous les chiens : les zones de baignade surveillée de Saint-Pierre et les plages qui les touchent leur sont interdites, même tenus. Les sentiers restent ouverts, en laisse, et les hauts offrent un peu de fraîcheur.",
@@ -1037,6 +1045,7 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     leashRule: "Les zones de baignade surveillée et les plages attenantes sont fermées aux chiens, même en laisse. Sur les sentiers de l'île, la laisse est demandée.",
     leashRuleSource: "Ville de Saint-Pierre, arrêté sur le littoral de 2014, et Département de La Réunion",
     sources: [
+      { label: "Urgences So Veto, Saint-Louis (lu le 31 décembre 2026)", url: "https://www.soveto.re/service-urgence.php" },
       { label: "Conseils aux randonneurs, Département de La Réunion (lu le 31 décembre 2026)", url: "https://www.departement974.fr/sites/default/files/guide_conseils_aux_randonneurs.pdf" },
       { label: "Parcs et jardins, Ville de Saint-Pierre (lu le 31 décembre 2026)", url: "https://www.saintpierre.re/decouvrez-saint-pierre/le-cadre-de-vie/parcs-jardins-et-aires-de-jeux" },
       { label: "Clinique vétérinaire du Bon Port (lu le 31 décembre 2026)", url: "https://cliniquedubonport.fr/" },

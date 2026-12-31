@@ -14,6 +14,7 @@ import DepartmentAssociations from "@/components/associations/DepartmentAssociat
 import DepartmentOpenSits, { hasStarted, pickDepartmentSits } from "@/components/seo/DepartmentOpenSits";
 import DepartmentPastSits from "@/components/seo/DepartmentPastSits";
 import DepartmentCorners from "@/components/seo/DepartmentCorners";
+import DepartmentVets from "@/components/seo/DepartmentVets";
 import { OtherWaysList, otherWayTarget } from "@/components/city/CityOtherWays";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
@@ -21,6 +22,7 @@ import { useContentStats } from "@/hooks/useContentStats";
 import { useDepartmentSurroundings } from "@/hooks/useDepartmentSurroundings";
 import { useRecentPublishedSits } from "@/hooks/useRecentPublishedSits";
 import { DEPT_ADJACENCY } from "@/data/departmentAdjacency";
+import { DEPARTMENT_LOCAL } from "@/data/departmentLocal";
 import { PUBLISH_PROOF } from "@/data/publishProof";
 import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { trackEvent } from "@/lib/analytics";
@@ -256,18 +258,20 @@ const DepartmentPage = () => {
   // Texte modèle : titre et introduction tournés vers le propriétaire. Texte propre : gardé.
   const isTemplate = isTemplateDepartmentTitle(page.h1_title);
   const mainCity = isTemplate ? templateMainCity(page.intro_text) : null;
-  const h1Title = isTemplate ? `Garde de maison et d'animaux ${deptIn}` : rewriteDepartmentMention(page.h1_title, page.department);
-  const territory = isTemplate ? null : splitTerritoryIntro(introText);
-  const intro = territory ? territory.lead : departmentOwnerIntro(mainCity, page.department);
+  // Outre-mer : les mots cherchés sur place et une ouverture propre (src/data/departmentLocal.ts).
+  const local = DEPARTMENT_LOCAL[page.slug];
+  const h1Title = local ? local.title : isTemplate ? `Garde de maison et d'animaux ${deptIn}` : rewriteDepartmentMention(page.h1_title, page.department);
+  const territory = isTemplate ? null : local ? { lead: "", rest: introText ?? "" } : splitTerritoryIntro(introText);
+  const intro = local ? local.lead : territory ? territory.lead : departmentOwnerIntro(mainCity, page.department);
   const sittersLine = departmentSittersLine(deptIn, deptSitters.total, around.neighborSitters);
   const publishHref = ownerPublishHref(!user, "departement");
   const onPublish = (place: "hero" | "discover" | "final") => {
     void trackEvent("owner_publish_bar_clicked", { source: "department_page", metadata: { department: page.slug, place } });
   };
-  const metaTitle = page.meta_title
+  const metaTitle = local ? local.title : page.meta_title
     ? rewriteDepartmentMention(page.meta_title, page.department)
     : `Garde d'animaux et de maison ${deptIn}, house-sitting entre particuliers | Guardiens`;
-  const metaDescription = page.meta_description
+  const metaDescription = local ? local.metaDescription : page.meta_description
     ? rewriteDepartmentMention(page.meta_description, page.department)
     : `Trouvez un gardien pour vos animaux et votre maison ${deptIn}. Garde d'animaux, de maison et de jardin entre particuliers. Guardiens est gratuit.`;
 
@@ -353,6 +357,8 @@ const DepartmentPage = () => {
 
       <DepartmentCorners slug={page.slug} deptIn={deptIn} publishHref={publishHref} onPublish={() => onPublish("discover")} />
 
+      {local && <DepartmentVets local={local} deptIn={deptIn} />}
+
       {(cityPages.length > 0 || guides.length > 0) && (
         <section className={SECTION} data-testid="department-places">
           {cityPages.length > 0 && (
@@ -361,7 +367,7 @@ const DepartmentPage = () => {
               <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
                 {cityPages.map((city: any) => (
                   <li key={city.id}>
-                    <Link to={`/house-sitting/${city.slug}`} className={`inline-flex min-h-11 items-center ${TEXT_LINK}`}>Home sitting {cityAt(city.city)}</Link>
+                    <Link to={`/house-sitting/${city.slug}`} className={`inline-flex min-h-11 items-center ${TEXT_LINK}`}>{local?.cityTerm ?? "Home sitting"} {cityAt(city.city)}</Link>
                   </li>
                 ))}
               </ul>
@@ -388,6 +394,7 @@ const DepartmentPage = () => {
           <Question q={`Combien coûte une garde ${deptIn} ?`} open>
             <p>Guardiens est gratuit, pour les propriétaires comme pour les gardiens. Le gardien est logé chez vous, l'échange se fait en temps et en services.</p>
           </Question>
+          {local?.faq.map((f) => <Question key={f.q} q={f.q.replace(/ ([:?])/g, "\u00a0$1")}><p>{f.a.replace(/ ([:;?!%])/g, "\u00a0$1")}</p></Question>)}
           <Question q="Ma commune est petite, puis-je publier ?">
             <p>Oui. Indiquez votre commune : votre annonce part par email aux gardiens du secteur, et ceux qui habitent plus loin peuvent aussi candidater.</p>
           </Question>
