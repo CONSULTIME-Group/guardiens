@@ -77,16 +77,16 @@ const TINTS = [["#EFE6D8", "#7A5233"], ["#DCE8DD", "#2C6E4F"], ["#F1DDCF", "#9A4
 
 function Faces({ people, space }: { people: AroundPerson[]; space: "owner" | "sitter" }) {
   return (
-    <ul className="m-0 mt-4 flex list-none gap-3 p-0 lg:mt-5 lg:gap-3 xl:gap-6" data-testid="home2-faces">
+    <ul className="m-0 mt-4 flex list-none gap-3 p-0 lg:mt-5 lg:gap-4 2xl:gap-6" data-testid="home2-faces">
       {people.map((p, i) => {
         const name = capitalizeFirstName(p.first_name) || "Un membre";
         return (
-          <li key={p.id} className="min-w-0 max-w-[72px] flex-1 lg:max-w-none lg:flex-none">
+          <li key={p.id} className="min-w-0 max-w-[72px] flex-1 lg:max-w-[88px]">
             <Link to={`/gardiens/${p.id}`} onClick={() => trackHome(space, `autour_${i + 1}`)} className="flex flex-col items-center text-center text-foreground no-underline">
               {p.avatar_url
-                ? <img src={avatarImageUrl(p.avatar_url, 88)} alt="" loading="lazy" decoding="async" className="aspect-square w-full rounded-full object-cover lg:h-[76px] lg:w-[76px] xl:h-[88px] xl:w-[88px]" />
-                : <span aria-hidden="true" className="flex aspect-square w-full items-center justify-center rounded-full font-heading text-[26px] font-semibold lg:h-[76px] lg:w-[76px] xl:h-[88px] xl:w-[88px] lg:text-[32px]" style={{ background: TINTS[i % 5][0], color: TINTS[i % 5][1] }}>{name.charAt(0)}</span>}
-              <span className="mt-1.5 max-w-full truncate text-[16px] font-semibold leading-tight lg:max-w-[78px] xl:max-w-[104px]">{name}</span>
+                ? <img src={avatarImageUrl(p.avatar_url, 88)} alt="" loading="lazy" decoding="async" className="aspect-square w-full rounded-full object-cover" />
+                : <span aria-hidden="true" className="flex aspect-square w-full items-center justify-center rounded-full font-heading text-[26px] font-semibold lg:text-[32px]" style={{ background: TINTS[i % 5][0], color: TINTS[i % 5][1] }}>{name.charAt(0)}</span>}
+              <span className="mt-1.5 max-w-full truncate text-[16px] font-semibold leading-tight">{name}</span>
               <span className="text-[15px] text-foreground/75">{p.km}{"\u00a0"}km</span>
             </Link>
           </li>

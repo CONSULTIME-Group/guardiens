@@ -103,6 +103,14 @@ describe("propriétaire", () => {
   });
 });
 
+it("visages : jamais de largeur fixe à l'ordinateur, le menu de gauche prend 256 px", () => {
+  h.around = { city: "Annecy", members: 27, tastes: [], people: ["Nadia", "Rania", "Karim", "Paul", "Inès"].map((first_name, i) => ({ id: `p${i}`, first_name, avatar_url: null, km: 3 })) };
+  sitter();
+  const faces = screen.getByTestId("home2-faces");
+  expect(faces.querySelectorAll("li")).toHaveLength(5);
+  expect(faces.innerHTML).not.toMatch(/(lg|xl):(w-\[|flex-none)/);
+});
+
 it("textes du lot : aucun tiret long, aucun « voisin »", () => {
   for (const f of ["components/home2/WeeksPath.tsx", "components/home2/OutingStop.tsx", "lib/homeAround.ts", "lib/schoolHolidays.ts"]) expect(readFileSync(`src/${f}`, "utf8")).not.toMatch(/[—–]|voisin/i);
 });
