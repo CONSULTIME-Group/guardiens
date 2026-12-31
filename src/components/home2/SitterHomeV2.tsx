@@ -105,7 +105,8 @@ function SitStop({ sit, today, signal, rank }: { sit: AffinitySitCard; today: st
   const photo = sit.house_photo_url || sit.pet_photo_url;
   const affinity = affinityOf(sit);
   const until = sit.end_date ? `Jusqu'au ${(formatDateFr(sit.end_date) ?? "").replace(new RegExp(` ${today.slice(0, 4)}$| ${Number(today.slice(0, 4)) + 1}$`), "").replace(/ /g, NB)}` : "Dates à convenir";
-  const note = signal?.no_application ? "Personne n'a encore postulé" : capFirst([kmText(sit), affinity ? `affinité ${affinity}${NB}%` : null].filter(Boolean).join(", "));
+  // La distance se dit toujours : une garde sans candidat peut être loin.
+  const note = capFirst([kmText(sit), signal?.no_application ? "personne n'a encore postulé" : affinity ? `affinité ${affinity}${NB}%` : null].filter(Boolean).join(", "));
   return (
     <Stop testId="home2-sit" leaf={<Leaf date={sit.start_date?.slice(0, 10)} month={today} />} photo={photo} art={photo ? null : maison} title={sitTitle(sit)}
       sub={[until, petsLine(sit.pet_species)?.replace(/(\d) /g, `$1${NB}`)].filter(Boolean).join(". ") + "."} note={note || null} to={`/sits/${sit.id}`} onClick={() => trackHome("sitter", `garde_${rank}`)} />
@@ -180,7 +181,7 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
         </>
       ) : star ? (
         <Hero photo={star.house_photo_url || star.pet_photo_url} alt={`Photo de l'annonce, ${sitTitle(star)}`} desktop={p.desktop} eyebrow={p.firstName ? `Bonjour ${p.firstName}` : null} title={starTitle(star)}
-          lead={<>{[`${sitTitle(star)}, ${(shortRange(star.start_date, star.end_date, p.today) ?? "dates à convenir")}`, [petsLine(star.pet_species)?.replace(/(\d) /g, `$1${NB}`), affinityOf(star) ? `${affinityOf(star)}${NB}% d'affinité avec vous` : null].filter(Boolean).join(", ")].filter(Boolean).join(". ")}.</>}>
+          lead={<>{[`${sitTitle(star)}, ${(shortRange(star.start_date, star.end_date, p.today) ?? "dates à convenir")}`, [near(star) ? null : kmText(star), petsLine(star.pet_species)?.replace(/(\d) /g, `$1${NB}`), affinityOf(star) ? `${affinityOf(star)}${NB}% d'affinité avec vous` : null].filter(Boolean).join(", ")].map((t) => capFirst(t)).filter(Boolean).join(". ")}.</>}>
           {signals[star.id]?.no_application && <p className="m-0 mt-1.5 text-[16px] font-semibold text-primary">Personne n'a encore postulé.</p>}
           <div><BrushLink to={`/sits/${star.id}`} onClick={() => trackHome("sitter", "garde_tete")}>Découvrir la garde</BrushLink></div>
           {gesture}

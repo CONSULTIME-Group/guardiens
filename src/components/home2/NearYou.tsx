@@ -75,17 +75,18 @@ export function useNearRows(): { rows: NearRow[]; ideas: AlmaIdea[] | null } {
 
 const TINTS = [["#EFE6D8", "#7A5233"], ["#DCE8DD", "#2C6E4F"], ["#F1DDCF", "#9A4F2A"], ["#E5E3D2", "#66602F"], ["#E6DFE4", "#6B4A5E"]] as const;
 
+/** Sous 400 px, et à l'ordinateur étroit, quatre visages : les prénoms restent entiers. */
 function Faces({ people, space }: { people: AroundPerson[]; space: "owner" | "sitter" }) {
   return (
-    <ul className="m-0 mt-4 flex list-none gap-3 p-0 lg:mt-5 lg:gap-4 2xl:gap-6" data-testid="home2-faces">
+    <ul className="m-0 mt-4 flex list-none gap-2 p-0 lg:mt-5 xl:gap-4 2xl:gap-6" data-testid="home2-faces">
       {people.map((p, i) => {
         const name = capitalizeFirstName(p.first_name) || "Un membre";
         return (
-          <li key={p.id} className="min-w-0 max-w-[72px] flex-1 lg:max-w-[88px]">
+          <li key={p.id} className={cn("min-w-0 max-w-[88px] flex-1", i === 4 && "max-[399px]:hidden lg:max-xl:hidden")}>
             <Link to={`/gardiens/${p.id}`} onClick={() => trackHome(space, `autour_${i + 1}`)} className="flex flex-col items-center text-center text-foreground no-underline">
               {p.avatar_url
-                ? <img src={avatarImageUrl(p.avatar_url, 88)} alt="" loading="lazy" decoding="async" className="aspect-square w-full rounded-full object-cover" />
-                : <span aria-hidden="true" className="flex aspect-square w-full items-center justify-center rounded-full font-heading text-[26px] font-semibold lg:text-[32px]" style={{ background: TINTS[i % 5][0], color: TINTS[i % 5][1] }}>{name.charAt(0)}</span>}
+                ? <img src={avatarImageUrl(p.avatar_url, 88)} alt="" loading="lazy" decoding="async" className="aspect-square w-full max-w-[72px] rounded-full object-cover lg:max-w-none" />
+                : <span aria-hidden="true" className="flex aspect-square w-full max-w-[72px] items-center justify-center rounded-full font-heading text-[26px] font-semibold lg:max-w-none lg:text-[32px]" style={{ background: TINTS[i % 5][0], color: TINTS[i % 5][1] }}>{name.charAt(0)}</span>}
               <span className="mt-1.5 max-w-full truncate text-[16px] font-semibold leading-tight">{name}</span>
               <span className="text-[15px] text-foreground/75">{p.km}{"\u00a0"}km</span>
             </Link>
