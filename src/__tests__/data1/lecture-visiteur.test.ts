@@ -151,7 +151,9 @@ describe("sur le serveur", () => {
       "public_owner_profiles?select=*&user_id=eq.x",
     ]) expect(boundedRead(p, "GET"), p).toBe(true);
     expect(boundedRead("public_profiles?select=id&role=in.(sitter,both)", "HEAD")).toBe(true);
-    expect(boundedRead("rpc/search_sitter_pool", "POST")).toBe(true);
+    expect(boundedRead("rpc/search_sitter_country_counts", "POST")).toBe(true);
+    // Lot RCH14 : le vivier entier ne se lit plus sans compte.
+    for (const rpc of ["search_sitter_pool", "search_sitter_pool?limit=6", "search_sitter_pool_mobile"]) expect(boundedRead(`rpc/${rpc}`, "POST"), rpc).toBe(false);
     for (const p of ["public_profiles?select=*", "public_sitter_profiles?select=*", "owner_gallery?select=*", "city_guide_places?select=*", "public_owner_profiles?select=*",
       "public_profiles?select=*&latitude_approx=gte.-90&latitude_approx=lte.90&longitude_approx=gte.-180&longitude_approx=lte.180", "public_profiles?select=*&city=ilike.**", "public_profiles?select=*&id=not.is.null"]) {
       expect(boundedRead(p, "GET"), p).toBe(false);
