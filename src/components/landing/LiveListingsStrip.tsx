@@ -291,7 +291,8 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null 
   }, [origin, profileOrigin, sits]);
 
   const loading = sitsLoading || loadingMissions;
-  const openSits = sits.length < READ_LIMIT ? sits.length : null;
+  // Lot HOME18 : le lien mène aux annonces de France, le nombre aussi (même compte que le menu et /annonces).
+  const openSits = sits.length < READ_LIMIT ? sits.filter((s) => (s.country ?? "FR") === "FR").length : null;
 
   return (
     <section id="en-ce-moment" className="scroll-mt-24 bg-[#F3EADB] py-10 dark:bg-muted/40 md:py-20" aria-busy={loading} aria-labelledby="live-listings-title">

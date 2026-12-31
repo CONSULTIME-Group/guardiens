@@ -67,7 +67,8 @@ describe("la grille d'une ville", () => {
 describe("autour d'une ville", () => {
   it("rend des nombres, jamais les membres comptés", async () => {
     const text = await (await post("secteur", { city: "Lyon", lat: 45.76, lng: 4.83 })).text();
-    expect(JSON.parse(text)).toMatchObject({ members: 40, sitters: 30, helpers: 9 });
+    // Lot HOME18 : les gardiens se comptent aux fiches lues (50 dans cette base d'essai), comme /recherche-gardiens.
+    expect(JSON.parse(text)).toMatchObject({ members: 40, sitters: 50, helpers: 9 });
     expect(text).not.toMatch(/r1|v1|latitude/);
   });
 });
