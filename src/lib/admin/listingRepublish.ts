@@ -1,5 +1,5 @@
 /**
- * Lot ANN10 : annuler un retrait « propriétaire sans réponse ». Une annonce
+ * Lot ANN11 : annuler un retrait « propriétaire sans réponse ». Une annonce
  * retirée par son propriétaire ne se republie qu'avec son accord (décision de
  * Jérémie du 18/10/2026) : elle n'a pas ce geste.
  */

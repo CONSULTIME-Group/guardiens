@@ -135,7 +135,7 @@ const AdminListings = () => {
   const [deleteModal, setDeleteModal] = useState<string | null>(null);
   const [hideModal, setHideModal] = useState<string | null>(null);
   const [restoreModal, setRestoreModal] = useState<string | null>(null);
-  /** Lot ANN10 : annuler un retrait « propriétaire sans réponse ». */
+  /** Lot ANN11 : annuler un retrait « propriétaire sans réponse ». */
   const [republishTarget, setRepublishTarget] = useState<any | null>(null);
   // Lot ADM3 : publier à la place du propriétaire un brouillon complet.
   const [publishModal, setPublishModal] = useState<string | null>(null);

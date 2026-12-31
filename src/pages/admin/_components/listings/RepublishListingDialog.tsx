@@ -5,6 +5,7 @@ import { saveOrWarn } from "@/lib/checkedWrite";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { properName } from "@/lib/admin/gestures";
+import { parisToday } from "@/lib/admin/draftReadiness";
 import { longDay } from "@/lib/admin/listingWithdraw";
 import { republishBlockedByDates, republishListingUpdate } from "@/lib/admin/listingRepublish";
 
@@ -18,13 +19,13 @@ interface Props {
   onAskDates: (listing: any) => void;
 }
 
-/** Lot ANN10 : remettre en ligne une annonce retirée par l'équipe. */
+/** Lot ANN11 : remettre en ligne une annonce retirée par l'équipe. */
 export function RepublishListingDialog({ listing: l, applications, today, onClose, onDone, onAskDates }: Props) {
   const [busy, setBusy] = useState(false);
   if (!l) return null;
   const first = properName(l.owner?.first_name ?? "").split(" ")[0];
   const blocked = republishBlockedByDates(l, today);
-  const seen = l.owner?.last_seen_at ? longDay(String(l.owner.last_seen_at).slice(0, 10)) : null;
+  const seen = l.owner?.last_seen_at ? longDay(parisToday(new Date(l.owner.last_seen_at))) : null;
 
   const submit = async () => {
     setBusy(true);
@@ -35,7 +36,7 @@ export function RepublishListingDialog({ listing: l, applications, today, onClos
     if (!data?.length) { toast.error("L'annonce a changé entre-temps. La liste est rechargée."); onClose(); onDone(); return; }
     const { data: u } = await supabase.auth.getUser();
     if (u?.user?.id) {
-      await saveOrWarn(supabase.from("admin_action_logs").insert({ admin_id: u.user.id, action: "republish_listing", target_type: "sit", target_id: l.id } as any),
+      await saveOrWarn(supabase.from("admin_action_logs").insert({ admin_id: u.user.id, action: "restore_listing", target_type: "sit", target_id: l.id } as any),
         "journal-equipe", "Action faite, journal de l'équipe à compléter.");
     }
     toast.success("Annonce remise en ligne");
