@@ -12,7 +12,7 @@ type Season = Exclude<Dressing, null>;
 export const HERO_SEASON_SCENES: Record<Season, Record<HeroSceneKey, HeroSceneLook>> = {
   hiver: {
     garde: {
-      text: "Un membre s'installe chez vous pendant votre absence.",
+      text: "Un gardien habite chez vous pendant votre absence.",
       alt: "Sous la neige, au coucher du soleil, des amis boivent un café chaud sur la terrasse d'un mas en pierre, un golden retriever et un chat au premier plan.",
       sky: "#cba09f",
       framing: 1,

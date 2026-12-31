@@ -2009,7 +2009,7 @@ html[data-season="hiver"]:not(.dark) {
 /* Lot HERO3 (31/12/2026) : haut de l'accueil. Au téléphone, l'image 16:9 entière se pose au bas
    de la scène et son ciel se prolonge sous le texte ; la hauteur laisse la recherche de ville et
    le bouton dans le premier écran. À partir de 768 px, l'image couvre la scène. */
-.hero-stage { --h: clamp(400px, calc(100svh - 289px), 520px); --image: calc(var(--h) - 80px); position: relative; height: var(--h); overflow: hidden; background: rgb(29 22 19); color: white; }
+.hero-stage { --h: clamp(400px, calc(100svh - 289px), 520px); --image: calc(var(--h) - 80px); position: relative; isolation: isolate; height: var(--h); overflow: hidden; background: rgb(29 22 19); color: white; }
 .hero-scene { position: absolute; inset: 0; background: var(--sky); }
 .hero-scene.is-hidden { z-index: 0; opacity: 0; }
 .hero-scene.is-previous { z-index: 1; opacity: 1; }

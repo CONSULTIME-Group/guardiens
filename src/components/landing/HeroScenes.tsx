@@ -51,7 +51,7 @@ export const HERO_SCENES: readonly HeroScene[] = [
     key: "garde",
     label: "Garde",
     title: "Qui garde la maison et les animaux ?",
-    text: "Un membre s'installe chez vous pendant votre absence.",
+    text: "Un gardien habite chez vous pendant votre absence.",
     alt: "Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan.",
     sky: "#cea4a9",
     framing: 1,

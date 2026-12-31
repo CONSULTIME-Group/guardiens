@@ -77,7 +77,6 @@
     "hero": {
       "eyebrow": "Gardes · Coups de main · Urgences",
       "h1": "Garde de maison et d'animaux, entraide et sorties",
-      "title_main": "On se garde la maison, on se rend service.",
       "motto": "Tout commence par un échange, et finit par une rencontre.",
       "lede": "Quelqu'un pour garder votre maison et vos animaux quand vous partez. Quelqu'un pour un coup de main, une balade ou une partie de belote le reste de l'année. La rencontre se décide entre vous.",
       "cta_owner": "Publier mon annonce de garde",
@@ -96,7 +95,6 @@
       "cta_member_search": "Trouver une garde",
       "nearby_title": "Voyez qui est près de chez vous",
       "cta_signup": "M'inscrire gratuitement",
-      "subtitle": "Près de chez vous, il y a toujours quelqu'un.",
       "cta_visitor_owner": "Faire garder ma maison"
     },
     "toc": {
