@@ -142,3 +142,15 @@ describe("PHOTO10, la fonction d'analyse", () => {
     expect(fn).not.toContain("caption:");
   });
 });
+
+describe("PHOTO10, la politique de confidentialité", () => {
+  it("la version 16 dit que l'analyse nomme les photos, la version 15 garde son texte", async () => {
+    vi.useFakeTimers({ now: new Date("2027-01-04T10:00:00Z"), toFake: ["Date"] });
+    try {
+      const { default: Privacy } = await import("@/pages/Privacy");
+      const text = (url: string) => { const r = render(<MemoryRouter initialEntries={[url]}><Privacy /></MemoryRouter>); const t = r.container.textContent ?? ""; r.unmount(); return t; };
+      expect(text("/confidentialite")).toContain("analyse des photos (qualité et nom de ce qu'elles montrent)");
+      expect(text("/confidentialite?version=15")).toContain("analyse de la qualité des photos");
+    } finally { vi.useRealTimers(); }
+  });
+});

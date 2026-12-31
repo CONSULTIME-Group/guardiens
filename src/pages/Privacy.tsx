@@ -138,7 +138,7 @@ const Privacy = () => {
             <li>Signalements et blocages dans un groupe : intérêt légitime, la sécurité des membres</li>
             </>}
             <li>Modération et lutte contre la fraude : intérêt légitime (art. 6.1.f)</li>
-            <li>Assistance par Alma, aides à la rédaction, analyse de la qualité des photos : exécution du contrat</li>
+            <li>Assistance par Alma, aides à la rédaction, {v16 ? "analyse des photos (qualité et nom de ce qu'elles montrent)" : "analyse de la qualité des photos"} : exécution du contrat</li>
             {v10 && <>
             <li>Mise en avant de contenus déjà publics (avis, annonces) : intérêt légitime (art. 6.1.f), faire connaître la Plateforme par des expériences réelles, avec un droit d'opposition sans motif</li>
             <li>Photo reconnaissable, publicité nominative, presse, témoignage : consentement (art. 6.1.a)</li>
