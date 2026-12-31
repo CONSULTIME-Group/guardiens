@@ -4819,6 +4819,16 @@
           "sql": "SELECT count(*) = 1 AS ok FROM cron.job WHERE jobname = 'vacuum-pg-net-reponses' AND active AND schedule = '51 * * * *' AND command = 'VACUUM net._http_response'"
         }
       ]
+    },
+    {
+      "migration": "0216_vac2_nettoyage_reponses_pg_net.sql",
+      "description": "Copie de registre de 0305_vac2_nettoyage_reponses_pg_net.sql, mêmes contrôles",
+      "checks": [
+        {
+          "name": "tache_horaire",
+          "sql": "SELECT count(*) = 1 AS ok FROM cron.job WHERE jobname = 'vacuum-pg-net-reponses' AND active AND schedule = '51 * * * *' AND command = 'VACUUM net._http_response'"
+        }
+      ]
     }
   ]
 }
