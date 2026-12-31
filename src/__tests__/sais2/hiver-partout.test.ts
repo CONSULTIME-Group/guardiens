@@ -113,12 +113,16 @@ describe("l'hiver dès la première image", () => {
     expect(landing).toContain('srcSet={heroSeasonSrcSet(heroSeason, "garde").portrait}');
     expect(landing).toContain("data-testid={`hero-season-${heroSeason}-garde`}");
     expect(landing).toContain("min-h-[max(calc(100svh-77px-92px),570px)] md:min-h-[max(calc(100svh-77px-128px),640px)]");
+    const hero = read("src/components/landing/HeroScenes.tsx");
+    expect(hero).not.toContain("HeroSeasonLayers");
+    expect(hero).not.toContain("SEASON_REVEAL_MS");
   });
   it("les scènes vivent dans un dossier versionné, photo large présente", () => {
     // Lot HOME12 : v3, scènes refaites en jumeau de l'été ; v2 reste servi pour les onglets ouverts.
     expect(HERO_SEASON_DIR).toBe("/saison/hero/v3");
     // Lot HOME12b : les fichiers de SAIS1 et de SAIS2 (v2) sont retirés, seul v3 est servi.
     expect(existsSync(resolve(root, "public/saison/hero/v3/hiver-garde-1344.webp"))).toBe(true);
+    expect(existsSync(resolve(root, "public/saison/hero/v3/hiver-garde-16x9.mp4"))).toBe(true);
     expect(existsSync(resolve(root, "public/saison/hero/v2"))).toBe(false);
     expect(existsSync(resolve(root, "public/saison/hero/videos"))).toBe(false);
     expect(existsSync(resolve(root, "public/hero-scenes/videos"))).toBe(false);

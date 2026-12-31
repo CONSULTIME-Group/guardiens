@@ -18,6 +18,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 import { placeName } from "@/components/landing/HomeProximitySearch";
+import { cityRows } from "@/components/landing/CityAnswerSection";
 import { readCityAnswer } from "@/lib/cityAnswer";
 
 afterEach(() => { vi.unstubAllGlobals(); db.cards = []; db.error = null; });
@@ -40,6 +41,12 @@ describe("HOME18 · recette de l'accueil", () => {
     expect(await placeName("69005 Lyon")).toBe("Lyon");
     expect(await placeName("Annecy")).toBe("Annecy");
     expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("garde le code postal dans les liens : la commune seule peut avoir un homonyme", () => {
+    const answer = { city: "Saint-Denis", radius: 30, members: 20, sitters: 10, helpers: 5, owners: 5, interests: [] };
+    expect(cityRows(answer, "", "97400").map((r) => r.to).join(" ")).toContain("/recherche-gardiens?ville=97400");
+    expect(cityRows(answer, "")[0].to).toBe("/recherche-gardiens?ville=Saint-Denis");
   });
 
   it("garde la saisie si l'annuaire ne répond pas", async () => {

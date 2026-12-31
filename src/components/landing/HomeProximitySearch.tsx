@@ -26,7 +26,7 @@ export async function placeName(value: string): Promise<string> {
   }
 }
 
-export interface HomeOrigin { lat: number; lng: number; city?: string | null }
+export interface HomeOrigin { lat: number; lng: number; city?: string | null; /** Saisie d'origine quand elle porte un code postal. */ asked?: string }
 
 export function HomeProximitySearch({ label, onLocated }: { label: string; onLocated: (origin: HomeOrigin, answer: CityAnswer) => void }) {
   const [city, setCity] = useState("");
@@ -50,7 +50,7 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
       return;
     }
     const town = await placeName(value);
-    const origin = { lat: Number(geo.lat.toFixed(2)), lng: Number(geo.lng.toFixed(2)), city: town };
+    const origin = { lat: Number(geo.lat.toFixed(2)), lng: Number(geo.lng.toFixed(2)), city: town, asked: /\d{5}/.test(value) ? value : undefined };
     // Lot VILLE1 : la réponse complète s'affiche sous le hero (CityAnswerSection).
     const answer = await loadCityAnswer(cityTitleCase(town), origin.lat, origin.lng).catch(() => null);
     if (answer) onLocated(origin, answer);
@@ -59,9 +59,9 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
   };
 
   return (
-    <div className="mt-4 w-full md:mt-7 md:max-w-[460px]">
-      <form onSubmit={submit} className="flex flex-wrap gap-x-3 gap-y-1.5">
-        <label htmlFor="home-city" className="w-full font-heading text-[19px] font-bold text-white md:text-xl">{label}</label>
+    <div className="max-w-md">
+      <form onSubmit={submit} className="flex flex-wrap gap-2">
+        <label htmlFor="home-city" className="w-full font-body text-[15px] font-semibold text-white">{label}</label>
         <Input
           id="home-city"
           autoComplete="address-level2"
@@ -69,7 +69,7 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
           onChange={(event) => setCity(event.target.value)}
           placeholder="Votre ville"
           maxLength={100}
-          className="h-[52px] w-auto min-w-0 flex-1 rounded-[14px] border-white bg-white px-4 text-lg text-[#1C1A17] placeholder:text-[#5E584C]"
+          className="h-12 w-auto min-w-0 flex-1 border-primary-foreground/45 bg-background/90 text-base text-foreground placeholder:text-muted-foreground"
         />
         {/* Lot LIS5 : « Voir » au lavis de sauge peint, comme la maquette retenue du hero (allure « pinceau »). */}
         <Button type="submit" variant="secondary" size="sm" {...lavisProps()} data-look-hero-voir className="h-12 bg-secondary px-5 text-secondary-foreground disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-60" disabled={loading}>

@@ -94,10 +94,11 @@
       "cta_member_owner": "Publier une annonce",
       "cta_member_sitter": "Proposer un coup de main",
       "cta_member_search": "Trouver une garde",
-      "nearby_title": "Qui est autour de vous ?",
+      "nearby_title": "Qui est près de chez vous ?",
       "cta_signup": "Créer mon compte gratuitement",
-      "subtitle": "Garde de maison et d'animaux, coups de main, sorties et balades, entre particuliers.",
-      "cta_visitor_owner": "Faire garder ma maison"
+      "subtitle": "Près de chez vous, il y a toujours quelqu'un.",
+      "cta_visitor_owner": "Faire garder ma maison",
+      "cta_visitor_sitter": "Je veux garder, aider ou sortir"
     },
     "toc": {
       "aria": "Sommaire de la page",
