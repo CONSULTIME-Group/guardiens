@@ -27,7 +27,7 @@ import { reviewDateLabel } from "@/lib/sitterProfileFacts";
 import { storageImageUrl, avatarImageUrl } from "@/lib/storageImage";
 import type { AffinityResult } from "@/lib/affinityScore";
 import type { FicheHome, HomePhoto, ReceivedApplication } from "@/lib/fiche/lecture";
-import { MAP_FROM_STAMPS, NO_NAME, exactDates, isLongName, petLine, pickNow, sentenceUpper, stampAlt, stampForReview, type ContactPlan, type Question, type TogetherKey, type TogetherRow } from "@/lib/fiche/regles";
+import { MAP_FROM_STAMPS, NO_NAME, exactDates, isLongName, petLine, pickNow, sentenceUpper, sitHref, stampAlt, stampForReview, type ContactPlan, type Question, type TogetherKey, type TogetherRow } from "@/lib/fiche/regles";
 import banc from "@/assets/aquarelles/arrivee-banc-360.webp";
 import bonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
 import chat from "@/assets/accueil/f-nourrir.webp";
@@ -134,6 +134,7 @@ const writeLabel = (p: FicheMembreProps) => (p.firstName.length <= 12 ? `Écrire
 function WriteButton({ p, className = "" }: { p: FicheMembreProps; className?: string }) {
   if (p.plan.kind === "own") return null;
   if (p.application) return <Button asChild size="lg" className={className}><Link to={`/candidatures/${p.application.id}`}>Répondre à {p.firstName}</Link></Button>;
+  if (p.plan.kind === "sit" && p.home.sit) return <Button asChild size="lg" className={className}><Link to={sitHref(p.home.sit)}>Voir son annonce</Link></Button>;
   if (p.plan.kind === "signup") return <Button asChild size="lg" className={className}><Link to={p.signupTo}>{writeLabel(p)}</Link></Button>;
   return <Button type="button" size="lg" className={className} onClick={() => p.onWrite(null)}>{writeLabel(p)}</Button>;
 }
@@ -160,7 +161,7 @@ function Now({ p }: { p: FicheMembreProps }) {
   const when = sit
     ? sit.by_period ? publicSitPeriod(sit.start_date, sit.end_date) : exactDates(sit.start_date, sit.end_date)
     : outing ? new Date(outing.starts_at).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }) : null;
-  const href = sit ? `/annonces/${sit.slug || sit.id}` : `/sorties/${outing!.slug}`;
+  const href = sit ? sitHref(sit) : `/sorties/${outing!.slug}`;
   return (
     <section id="en-ce-moment" aria-label="En ce moment" className="mx-5 mt-8 overflow-hidden rounded-md bg-card shadow-[0_2px_14px_rgba(60,45,25,.12)] lg:mx-0 lg:mt-9 lg:grid lg:grid-cols-[340px_minmax(0,1fr)]" data-fiche-now={kind}>
       {image
@@ -408,7 +409,7 @@ export default function FicheMembre(p: FicheMembreProps) {
                 const inner = <><img src={TOGETHER_ART[r.key]} alt="" loading="lazy" className="h-[70px] w-[70px] shrink-0 object-contain lg:h-[84px] lg:w-[84px]" /><span className="min-w-0 flex-1"><span className="block font-heading text-[20px] font-semibold leading-tight">{r.title}</span><span className="mt-0.5 block text-[16px] text-muted-foreground">{r.text}</span></span></>;
                 const cls = "flex min-h-[78px] w-full items-center gap-4 py-3 text-left";
                 const chevron = <ChevronRight className="h-[22px] w-[22px] shrink-0 text-primary" aria-hidden="true" />;
-                if (r.key === "maison" && p.home.sit) return <li key={r.key}><Link to={`/annonces/${p.home.sit.slug || p.home.sit.id}`} className={cls}>{inner}{chevron}</Link></li>;
+                if (r.key === "maison" && p.home.sit) return <li key={r.key}><Link to={sitHref(p.home.sit)} className={cls}>{inner}{chevron}</Link></li>;
                 if (canWrite) return <li key={r.key}><a href="#ecrire" className={cls}>{inner}{chevron}</a></li>;
                 return <li key={r.key} className={cls}>{inner}</li>;
               })}
