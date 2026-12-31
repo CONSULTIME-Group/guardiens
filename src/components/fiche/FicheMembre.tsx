@@ -249,7 +249,7 @@ function Chez({ p, open }: { p: FicheMembreProps; open: OpenAlbum }) {
                 {a.photo_url
                   ? <button type="button" onClick={() => open(`animal-${a.id}`)} className={`${cell} w-full`}><img src={storageImageUrl(a.photo_url, { width: 300, height: 300 })} alt="" loading="lazy" width={300} height={300} className={`${size} object-cover`} />{text}</button>
                   : <div className={cell}><span className={`${size} grid place-items-center overflow-hidden bg-[hsl(var(--hero-paper))]`}>{drawn
-                    ? <img src={drawn} alt="" loading="lazy" width={256} height={256} className={a.species === "dog" ? "h-full w-full object-cover mix-blend-multiply" : "h-[74%] w-[82%] object-contain"} />
+                    ? <img src={drawn} alt="" loading="lazy" width={256} height={256} className={a.species === "dog" ? "h-full w-full illustration-blend object-cover" : "h-[74%] w-[82%] object-contain"} />
                     : <PawPrint className="h-9 w-9 text-secondary" aria-hidden="true" />}</span>{text}</div>}
               </li>
             );
