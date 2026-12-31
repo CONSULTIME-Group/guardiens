@@ -118,7 +118,6 @@ export const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"), "Forg
 export const ResetPassword = lazy(() => import("@/pages/ResetPassword"), "ResetPassword");
 export const Profile = lazy(() => import("@/pages/Profile"), "Profile");
 export const SearchPage = lazy(() => import("@/pages/SearchPage"), "SearchPage");
-export const SearchOwner = lazy(() => import("@/components/search/SearchOwner"), "SearchOwner");
 export const SitterSearch = lazy(() => import("@/pages/SitterSearch"), "SitterSearch");
 export const Messages = lazy(() => import("@/pages/Messages"), "Messages");
 export const Sits = lazy(() => import("@/pages/Sits"), "Sits");
