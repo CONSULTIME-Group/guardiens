@@ -633,6 +633,7 @@ const ConversationHeader = ({
         otherFirstName={conv.other_user?.first_name}
         otherCity={conv.other_user?.city ?? null}
         otherUserId={conv.other_user?.id ?? null}
+        viewerId={userId ?? null}
       />
 
       {/* Small mission contextual banners */}

@@ -469,7 +469,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le marché de la vieille ville se tient le mardi, le vendredi et le dimanche matin.",
         write: ["L'étage, le code et l'ascenseur", "Où laisser la voiture", "Où sont les vélos"],
         example: "L'appartement est à dix minutes à pied du lac, avec un chat et beaucoup de plantes. La voiture dort au garage, les vélos sont à vous. Le mardi matin, allez au marché rue Sainte-Claire.",
-        links: [{ label: "Sortir avec un chien à Annecy", to: "/guides/annecy" }, { label: "Où promener son chien à Annecy, balade par balade", to: "/actualites/parcs-balades-chiens-annecy-guide" }, { label: "Faire arroser ses plantes à Annecy", to: "/actualites/arroser-plantes-pendant-vacances-guide" }, { label: "Home sitting à Annecy", to: "/house-sitting/annecy" }],
+        links: [{ label: "Sortir avec un chien à Annecy", to: "/guides/annecy" }, { label: "Où promener son chien à Annecy, balade par balade", to: "/actualites/parcs-balades-chiens-annecy-guide" }, { label: "Organiser l'arrosage pendant une absence", to: "/actualites/arroser-plantes-pendant-vacances-guide" }, { label: "Home sitting à Annecy", to: "/house-sitting/annecy" }],
       },
       {
         id: "aravis", name: "Les Aravis", image: aravis, alt: "Un chalet de bois, une réserve de bûches et deux chiens",
