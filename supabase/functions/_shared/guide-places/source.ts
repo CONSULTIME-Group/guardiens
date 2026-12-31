@@ -1128,6 +1128,8 @@ export const CURATED_SLUGS = [
   "marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers",
   // Lot GVIL3 (30/12/2026).
   "grenoble", "reims", "saint-denis-reunion",
+  // Lot GVIL11 (31/12/2026), outre-mer.
+  "noumea", "papeete", "pirae", "punaauia", "taravao", "saint-pierre",
 ] as const;
 
 const KEPT_TAGS = [
