@@ -15,7 +15,7 @@ Ordre de priorité : la demande en cours de Jérémie, ce fichier, puis l'histor
 - Un lot = un périmètre, une branche, une demande de fusion, des tests. Jamais d'envoi direct sur `main`.
 - Fusionner seulement quand tous les contrôles sont verts. Un test rouge bloque la publication : on corrige la cause, on ne relève pas un plafond et on ne retire pas un test pour passer.
 - Attendent l'accord de Jérémie : fusion, publication, migration, envoi à des membres, suppression, modification de données réelles.
-- Une seule publication par jour, la nuit : chaque publication périme toutes les copies de pages et ralentit les visiteurs. Les lots fusionnés attendent la suivante. Exception : une panne, une fuite de données ou une urgence demandée par Jérémie.
+- Rythme des publications (Jérémie, 31/12/2026) : une correction part dès que ses contrôles sont verts, les gros lots sont regroupés en une ou deux mises en ligne par jour. Ne pas publier chaque petit lot séparément en pleine journée : chaque publication périme les copies de pages et ralentit les visiteurs un moment. Ce rythme ne remplace pas l'accord de Jérémie sur le lot. Le passage de nuit (3 h 40) publie ce qui reste.
 - Relire une page juste après une publication : avec l'en-tête `Cache-Control: no-cache`, sinon la première lecture peut rendre l'ancienne copie (Worker v14). Correction urgente : `scripts/retrait-copies.json`.
 - Une valeur qui change à chaque version (numéro, listes de fichiers) reste dans le fichier d'entrée : `src/app/buildStamp.ts` et `src/app/preloadLists.ts`.
 - Une refonte visuelle se montre en maquette avant d'être codée.
