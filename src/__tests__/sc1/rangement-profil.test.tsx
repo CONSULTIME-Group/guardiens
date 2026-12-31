@@ -119,11 +119,10 @@ describe("lot SC1 : libellés", () => {
     }
   });
 
-  it("permis et véhicule ne se posent plus en section Mobilité", () => {
-    const mobility = readFileSync("src/components/profile/StepMobility.tsx", "utf8");
-    expect(mobility.includes("lbl-has-vehicle")).toBe(false);
-    const sitter = readFileSync("src/components/profile/StepSitterProfile.tsx", "utf8");
-    expect(sitter.includes("<TripsQuestion")).toBe(true);
-    expect(sitter.includes("work_during_sit")).toBe(true);
+  it("trajets et présence se disent dans « Ma façon de garder »", () => {
+    const page = readFileSync("src/pages/Reponses.tsx", "utf8");
+    const facon = page.slice(page.indexOf("function Facon"), page.indexOf("function Confier"));
+    expect(facon).toContain('{ word: "transport" }');
+    expect(facon).toContain('{ word: "presence" }');
   });
 });

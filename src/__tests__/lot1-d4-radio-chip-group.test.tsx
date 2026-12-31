@@ -1,3 +1,4 @@
+import { WORDS } from "@/lib/maPage";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { readFileSync } from "fs";
@@ -42,21 +43,12 @@ describe("D4 : RadioChipGroup à choix unique", () => {
   });
 
   it("les six questions à réponse unique n'utilisent plus ChipSelect", () => {
-    const mobility = readFileSync("src/components/profile/StepMobility.tsx", "utf8");
     const experience = readFileSync("src/components/profile/StepExperience.tsx", "utf8");
-    const rules = readFileSync("src/components/owner-profile/OwnerStepRules.tsx", "utf8");
 
-    // StepMobility : vehicle_type, min_stay_duration, preferred_frequency, min_notice en radio.
-    const mobilityRadios = (mobility.match(/<RadioChipGroup/g) || []).length;
-    expect(mobilityRadios).toBeGreaterThanOrEqual(4);
-    expect(mobility).not.toContain("DURATION_VALUES");
-    expect(mobility).not.toContain("FREQUENCY_VALUES");
-    expect(mobility).not.toContain("NOTICE_VALUES");
+    // Durée, fréquence, préavis et nouvelles : une seule réponse à la fois (lot PRF4).
+    for (const k of ["duree", "frequence", "preavis", "nouvelles"] as const) expect(WORDS[k].multiple, k).toBeFalsy();
 
     // StepExperience : guard_experience en radio.
     expect(experience).toContain("RadioChipGroup");
-
-    // OwnerStepRules : news_frequency en radio.
-    expect(rules).toMatch(/RadioChipGroup[^]*news_frequency/);
   });
 });

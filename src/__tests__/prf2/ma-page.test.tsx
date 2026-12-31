@@ -15,10 +15,10 @@ import Profile from "@/pages/Profile";
 import Phrase, { type PhraseControl } from "@/components/ma-page/Phrase";
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
-import { UNSAID, WORDS, goesFar, helpsInPhrase, nowSteps, previousOf, starterBio, tasteWrites, tastesInPictures, toggleAnimal, wordView, type WordKey } from "@/lib/maPage";
+import { UNSAID, WORDS, goesFar, helpsInPhrase, nowSteps, previousOf, starterBio, tasteWrites, tastesInPictures, wordView, type WordKey } from "@/lib/maPage";
 
-const sitter = (o: Partial<SitterProfileData> = {}) => ({ animal_types: [], geographic_radius: null, travel_zones: null, min_stay_duration: "flexible", work_during_sit: "", has_license: null, has_vehicle: null, is_available: false, ...o }) as SitterProfileData;
-const owner = (o: Partial<OwnerProfileData> = {}) => ({ presence_expected: "", news_frequency: "", meeting_preference: [], ...o }) as OwnerProfileData;
+const sitter = (o: Partial<SitterProfileData> = {}) => ({ animal_types: [], geographic_radius: null, travel_zones: null, min_stay_duration: "flexible", work_during_sit: "", has_license: null, has_vehicle: null, is_available: false, preferred_frequency: "flexible", min_notice: "asap", preferred_environments: [], sitter_type: "", smoker: null, life_pace: "", lifestyle: [], languages: [], meeting_preference: [], prefer_visitors: null, farm_animals_ok: null, sensitivities: [], ...o }) as SitterProfileData;
+const owner = (o: Partial<OwnerProfileData> = {}) => ({ presence_expected: "", news_frequency: "", meeting_preference: [], preferred_sitter_types: [], home_ambiance: [], space_usage: [], visits_allowed: "", overnight_guest: "", smoker_accepted: "", experience_required: false, ...o }) as OwnerProfileData;
 const answers = (s = {}, o = {}, dream: string | null = null) => ({ sitter: sitter(s), owner: owner(o), dream });
 
 describe("PRF2 · éteinte pour les membres", () => {
@@ -38,9 +38,9 @@ describe("PRF2 · éteinte pour les membres", () => {
   });
   it("un lien vers une rubrique ouvre toujours son formulaire", async () => {
     flag.on = true;
-    open("/profile?section=mobilite");
+    open("/profile?section=identite");
     expect(await screen.findByText("formulaire gardien")).toBeTruthy();
-    open("/profile?focus=availability");
+    open("/profile?focus=bio");
     expect((await screen.findAllByText("formulaire gardien")).length).toBe(2);
     expect(screen.queryByText("ma page")).toBeNull();
   });
@@ -56,7 +56,7 @@ describe("PRF2 · les mots", () => {
   it("lit les réponses enregistrées en phrases", () => {
     const a = answers({ animal_types: ["Chiens", "Chats"], travel_zones: ["local", "region:FR-BRE"], has_vehicle: true }, {}, "region:FR-COR");
     expect(wordView("animaux", a).text).toBe("des chiens et des chats");
-    expect(wordView("lieux", a).text).toBe("près de chez moi et plus loin (Bretagne)");
+    expect(wordView("lieux", a).text).toBe("près de chez moi et en Bretagne");
     expect(wordView("transport", a).text).toBe("en voiture");
     expect(wordView("reve", a).text).toBe("en Corse");
   });
@@ -83,7 +83,7 @@ describe("PRF2 · les mots", () => {
     expect(wordView("dispo", answers()).text).toBe("Dire que je suis disponible");
     expect(wordView("dispo", answers({ is_available: true })).text).toBe("Disponible pour garder");
     const zones = ["region:FR-ARA", "region:FR-BRE", "region:FR-COR", "country:ES"];
-    expect(wordView("lieux", answers({ travel_zones: zones })).text).toMatch(/ et ailleurs\)$/);
+    expect(wordView("lieux", answers({ travel_zones: zones })).text).toMatch(/ et ailleurs$/);
     expect(wordView("attente", answers({}, { presence_expected: "absent" })).said).toBe(false);
     expect(helpsInPhrase("Le jardin, avec plaisir !")).toBe("le jardin, avec plaisir");
     expect(helpsInPhrase("SOS ordinateur.")).toBe("SOS ordinateur");
@@ -102,8 +102,8 @@ describe("PRF2 · les mots", () => {
     expect(previousOf(WORDS.transport.write(["own_vehicle"]), a)).toEqual({ side: "sitter", patch: { has_license: true, has_vehicle: false } });
   });
   it("« tous les animaux » se choisit seul", () => {
-    expect(toggleAnimal(["Chiens"], "Tous")).toEqual(["Tous"]);
-    expect(toggleAnimal(["Tous"], "Chats")).toEqual(["Chats"]);
+    expect(wordView("animaux", answers()).toggle(["Chiens"], "Tous")).toEqual(["Tous"]);
+    expect(wordView("animaux", answers()).toggle(["Tous"], "Chats")).toEqual(["Chats"]);
   });
 });
 

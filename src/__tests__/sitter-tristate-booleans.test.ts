@@ -7,6 +7,7 @@
  * Ce test échoue si une coercion `|| false`, un défaut `false` ou un Switch
  * réapparaît sur l'un des dix champs.
  */
+import { WORDS } from "@/lib/maPage";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
@@ -46,20 +47,16 @@ describe("booléens gardien tri-état", () => {
   });
 
   it("permis et véhicule passent par la question des trajets, qui garde le silence possible", () => {
-    // Lot SC1 (10/11/2026) : une question à trois réponses (OptionCards depuis
-    // le design pastel, second toucher = réponse effacée, src/lib/trips.ts),
-    // jamais un Switch.
-    const src = readFileSync("src/components/profile/StepSitterProfile.tsx", "utf8");
-    expect(src).toContain("<TripsQuestion");
-    expect(/(checked|onCheckedChange)=[^\n]*has_(vehicle|license)/.test(src)).toBe(false);
+    // Lot SC1 (10/11/2026) : une question à trois réponses, jamais un Switch. Sur le profil,
+    // le mot « transport » (lot PRF4) : retirer la réponse rend le silence.
+    expect(WORDS.transport.write([])).toEqual({ side: "sitter", patch: { has_license: null, has_vehicle: null } });
+    for (const k of ["tabac", "visite", "ferme"] as const) expect(Object.values(WORDS[k].write([]).patch)).toEqual([null]);
     expect(readFileSync("src/components/profile/TripsQuestion.tsx", "utf8")).toContain("OptionCards");
     expect(readFileSync("src/components/profile/OptionCards.tsx", "utf8")).toContain('onChange(selected ? "" : o.value)');
   });
 
   it("chaque formulaire pose la question via YesNoChips, jamais via un Switch", () => {
     const steps: Record<string, readonly string[]> = {
-      "src/components/profile/StepPreferences.tsx": ["strict_rules_ok", "prefer_visitors", "farm_animals_ok"],
-      "src/components/profile/StepSitterProfile.tsx": ["smoker"],
       "src/components/profile/StepExperience.tsx": [
         "demanding_breeds_ok",
         "indoor_cats_only",

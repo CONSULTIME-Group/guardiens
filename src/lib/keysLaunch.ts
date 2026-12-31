@@ -17,6 +17,19 @@ export interface KeysWelcomeData {
   identite: boolean;
 }
 
+/** Ouverture des clés à tous les membres (drapeau keys_enabled). */
+export const KEYS_LAUNCHED_AT = "2026-12-13T12:39:01Z";
+
+/**
+ * Lot ACC5 (31/12/2026, accord de Jérémie) : l'annonce « Nouveau sur
+ * Guardiens » s'adresse aux membres inscrits avant l'ouverture des clés.
+ * Pour un compte créé après, rien n'est nouveau. Date inconnue : on annonce.
+ */
+export function joinedAfterKeysLaunch(createdAt: string | null | undefined): boolean {
+  const t = Date.parse(createdAt ?? "");
+  return Number.isFinite(t) && t >= Date.parse(KEYS_LAUNCHED_AT);
+}
+
 /**
  * Lot LANC1 (13/12/2026, maquette « Lancement du 13/12 », « Ok go » de
  * Jérémie) : la feuille devient la fenêtre d'annonce, montrée une fois après

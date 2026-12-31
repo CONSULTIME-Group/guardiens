@@ -14,17 +14,14 @@ import * as path from "node:path";
 const read = (p: string) => fs.readFileSync(path.resolve(p), "utf8");
 
 describe("vehicle_type : champ mort retiré du produit (23/08/2026)", () => {
-  it("absent du formulaire mobilité (StepMobility)", () => {
-    const step = read("src/components/profile/StepMobility.tsx");
+  it("absent des réponses du gardien (lot PRF4)", () => {
+    const step = read("src/pages/Reponses.tsx") + read("src/lib/maPage.ts");
     expect(step).not.toContain("vehicle_type");
     expect(step).not.toContain("VEHICLE_OPTIONS");
     // Les entrées réellement scorées restent demandées, depuis le lot SC1
-    // (10/11/2026) par la question unique des trajets du bloc « Pendant la
-    // garde » (StepSitterProfile, TripsQuestion).
-    const sitter = read("src/components/profile/StepSitterProfile.tsx");
-    expect(sitter).toContain("<TripsQuestion");
-    expect(sitter).toContain("has_license");
-    expect(sitter).toContain("has_vehicle");
+    // (10/11/2026) par la question unique des trajets, devenue le mot « transport ».
+    expect(step).toContain('{ word: "transport" }');
+    expect(step).toContain("tripsColumns(");
   });
 
   it("absent de la fiche publique (ni sélectionné, ni affiché)", () => {

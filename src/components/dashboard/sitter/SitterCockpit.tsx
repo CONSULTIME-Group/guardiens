@@ -17,8 +17,8 @@ import { greetingForHour, type CockpitTodo } from "../owner/OwnerCockpit";
 const capitalize = (name: string) =>
   name ? name.charAt(0).toUpperCase() + name.slice(1).toLowerCase() : "";
 
-/** Réglage de disponibilité existant : section « profil » de /profile. */
-export const AVAILABILITY_SETTINGS_PATH = "/profile?section=profil";
+/** Réglage de disponibilité : le mot « disponible pour garder » de « Où et quand je garde ». */
+export const AVAILABILITY_SETTINGS_PATH = "/profile?focus=availability";
 
 export interface SitterCockpitLine {
   text: string;

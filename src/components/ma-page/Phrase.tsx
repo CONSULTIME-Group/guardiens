@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { UNSAID, toggleAnimal, type WordKey, type WordView } from "@/lib/maPage";
+import { UNSAID, type WordKey, type WordView } from "@/lib/maPage";
+import ZonesPrecises from "./ZonesPrecises";
 import oui from "@/assets/accueil/choix-oui.webp";
 
 export const LINK = "inline-flex min-h-11 items-center text-left font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
@@ -54,12 +55,14 @@ export function Choices({ c, k }: { c: PhraseControl; k: WordKey }) {
       <div className={cn("-ml-3 flex flex-col items-start", v.choices.length > 8 && "sm:grid sm:grid-cols-2 sm:justify-items-start")}>
         {v.choices.map((o) => {
           const on = (v.multiple ? draft : v.selected).includes(o.id);
-          return <Pick key={o.id} on={on} disabled={c.saving} onClick={() => (v.multiple ? setDraft(toggleAnimal(draft, o.id)) : on ? c.setOpen(null) : c.onPick(k, [o.id]))}>{o.label}</Pick>;
+          return <Pick key={o.id} on={on} disabled={c.saving} onClick={() => (v.multiple ? setDraft(v.toggle(draft, o.id)) : on ? c.setOpen(null) : c.onPick(k, [o.id]))}>{o.label}</Pick>;
         })}
+        {k === "lieux" && <ZonesPrecises zones={v.selected} saving={c.saving} onSave={(zones) => c.onPick(k, zones)} />}
       </div>
       {v.help && <p className="mt-1.5 text-[16px] text-muted-foreground">{v.help}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-x-6">
-        {v.multiple && <Button type="button" variant="outline" size="lg" disabled={c.saving || draft.length === 0} onClick={() => c.onPick(k, draft)}>C'est bon</Button>}
+        {v.multiple && <Button type="button" variant="outline" size="lg" disabled={c.saving || (draft.length === 0 && (v.keep || v.selected.length === 0))} onClick={() => c.onPick(k, draft)}>C'est bon</Button>}
+        {!v.multiple && !v.keep && v.said && <button type="button" className={LINK} disabled={c.saving} onClick={() => c.onPick(k, [])}>Retirer ma réponse</button>}
         <button type="button" className={LINK} onClick={() => c.setOpen(null)}>Fermer</button>
       </div>
     </div>

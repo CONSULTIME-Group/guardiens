@@ -7,13 +7,18 @@
  */
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
-import { travelZoneLabels } from "@/lib/travelZones";
+import { byDistance, zoneInPhrase } from "@/lib/lieuxEnPhrase";
+import { ENVIRONMENTS } from "@/lib/environments";
+import { LANGUAGE_OPTIONS, resolveAmbianceConflicts } from "@/lib/profileMatchingOptions";
 import { tripsAnswerOf, tripsColumns, type TripsAnswer } from "@/lib/trips";
 import { declaredMobility, distinctTastes, sentenceList } from "@/lib/fiche/regles";
 import { DREAM_PLACES } from "@/lib/welcome";
 import { TASTE_FAMILIES, TASTE_OUTINGS, TASTE_PARENT, type TasteFamilyKey } from "@/lib/tastes";
 
-export type WordKey = "dispo" | "animaux" | "lieux" | "duree" | "presence" | "transport" | "attente" | "nouvelles" | "avant" | "reve";
+export type WordKey = "dispo" | "animaux" | "lieux" | "duree" | "presence" | "transport" | "attente" | "nouvelles" | "avant" | "reve"
+  // Lot PRF4 : les réponses détaillées, dans les mêmes phrases.
+  | "frequence" | "preavis" | "environnements" | "type" | "tabac" | "rythme" | "habitudes" | "langues" | "arrivee" | "visite" | "ferme" | "eviter"
+  | "ideal" | "ambiance" | "habitue" | "espaces" | "amis" | "dormir" | "fumer";
 export type Side = "sitter" | "owner" | "welcome";
 type Answers = { sitter: SitterProfileData; owner: OwnerProfileData; dream: string | null };
 export type WordPatch =
@@ -27,12 +32,26 @@ interface WordRule {
   intro: string;
   help?: string;
   multiple?: boolean;
+  /** Une réponse que l'on change sans pouvoir la retirer. */
+  keep?: boolean;
+  /** Un choix qui vaut tous les autres (« Tous », « Sans préférence ») : il se choisit et se lit seul. */
+  alone?: string;
+  /** Ce que devient une liste quand on touche un choix. */
+  toggle?: (current: readonly string[], id: string) => string[];
+  /** Plusieurs réponses se lisent « un couple ou une famille » plutôt que « et ». */
+  either?: boolean;
   choices: readonly Choice[];
   read: (a: Answers) => string[];
   write: (ids: string[]) => WordPatch;
   /** Ce que la phrase dit, quand la réponse ne se résume pas aux choix. */
   text?: (a: Answers) => string;
 }
+
+const flip = (current: readonly string[], id: string) => (current.includes(id) ? current.filter((v) => v !== id) : [...current, id]);
+export const MAX_ENVIRONMENTS = 3;
+const ENVIRONMENT_WORDS: Record<string, string> = { ville: "la ville", campagne: "la campagne", montagne: "la montagne", lac: "les lacs", mer: "le bord de mer", vignes: "les vignes", foret: "la forêt" };
+const yesNo = (v: boolean | null | undefined) => (v === true ? ["oui"] : v === false ? ["non"] : []);
+const asBool = (v: string | undefined) => (v ? v === "oui" : null);
 
 const ANIMALS: readonly Choice[] = [
   { id: "Chiens", label: "des chiens" }, { id: "Chats", label: "des chats" }, { id: "Chevaux", label: "des chevaux" },
@@ -58,10 +77,13 @@ const widestZone = (zones: readonly string[] | null | undefined): string | null 
 
 /** Partir loin n'élargit pas les alertes (100 km, 200 km dans le récapitulatif) : la page le dit et mène au réglage. */
 export const goesFar = (zones: readonly string[] | null | undefined) => (zones ?? []).some((z) => z !== "local");
+/** La France entière fait partie de la réponse : l'alerte « partout en France » se propose. */
+export const goesAllOverFrance = (zones: readonly string[] | null | undefined) =>
+  (zones ?? []).some((z) => z === "country:FR" || z === "continent:EU" || z === "world");
 
 export const WORDS: Readonly<Record<WordKey, WordRule>> = {
   dispo: {
-    intro: "En ce moment, vous êtes",
+    intro: "En ce moment, vous êtes", keep: true,
     choices: [{ id: "oui", label: "Disponible pour garder" }, { id: "non", label: "Pas disponible en ce moment" }],
     read: (a) => [a.sitter.is_available ? "oui" : "non"],
     write: ([v]) => ({ side: "sitter", patch: { is_available: v === "oui" } }),
@@ -69,24 +91,24 @@ export const WORDS: Readonly<Record<WordKey, WordRule>> = {
     text: (a) => (a.sitter.is_available ? "Disponible pour garder" : "Dire que je suis disponible"),
   },
   animaux: {
-    intro: "Vous gardez", multiple: true, choices: ANIMALS,
+    intro: "Vous gardez", multiple: true, keep: true, alone: "Tous", choices: ANIMALS,
     read: (a) => a.sitter.animal_types,
     write: (ids) => ({ side: "sitter", patch: { animal_types: ids } }),
   },
   // Jérémie, 30/12/2026 : on part souvent bien plus loin que 50 km pour une garde. La page demande où, jamais combien de kilomètres.
   lieux: {
-    intro: "Vous iriez garder", help: "Les propriétaires de ces lieux pourront vous trouver. Les annonces que vous recevez se choisissent à part. Régions et pays précis : « Où et quand je peux garder », en bas de la page.",
+    intro: "Vous iriez garder", help: "Les propriétaires de ces lieux pourront vous trouver. Les annonces que vous recevez se choisissent à part.",
     choices: [{ id: "local", label: "près de chez moi" }, { id: "country:FR", label: "partout en France" }, { id: "continent:EU", label: "partout en Europe" }, { id: "world", label: "partout dans le monde" }],
-    read: (a) => { const w = widestZone(a.sitter.travel_zones); return w ? [w] : []; },
-    write: ([v]) => ({ side: "sitter", patch: { travel_zones: v ? [v] : null } }),
+    // Des régions ou des pays précis se lisent tels quels : ZonesPrecises les montre et les change.
+    read: (a) => { const w = widestZone(a.sitter.travel_zones); return w ? [w] : a.sitter.travel_zones ?? []; },
+    write: (ids) => ({ side: "sitter", patch: { travel_zones: ids.length ? ids : null } }),
     text: (a) => {
       const zones = a.sitter.travel_zones ?? [];
       const wide = widestZone(zones);
       if (wide) return WORDS.lieux.choices.find((c) => c.id === wide)!.label;
-      const far = travelZoneLabels(zones.filter((z) => z !== "local")).map((l) => l.replace(/^Région /, ""));
-      if (!far.length) return "";
-      const names = far.length > 3 ? `${far.slice(0, 3).join(", ")} et ailleurs` : sentenceList(far);
-      return zones.includes("local") ? `près de chez moi et plus loin (${names})` : `là où j'ai envie d'aller (${names})`;
+      const near = zones.includes("local") ? ["près de chez moi"] : [];
+      const far = zones.filter((z) => z !== "local").sort(byDistance).map(zoneInPhrase);
+      return sentenceList([...near, ...(far.length > 3 ? [...far.slice(0, 3), "ailleurs"] : far)]);
     },
   },
   duree: {
@@ -138,24 +160,126 @@ export const WORDS: Readonly<Record<WordKey, WordRule>> = {
     read: (a) => (a.dream ? [a.dream] : []),
     write: ([v]) => ({ side: "welcome", patch: { dream_place: v ?? null } }),
   },
+  frequence: {
+    intro: "Vous gardez", choices: [{ id: "occasional", label: "de temps en temps" }, { id: "regular", label: "régulièrement" }],
+    read: (a) => [declaredMobility("preferred_frequency", a.sitter.preferred_frequency)].filter(Boolean),
+    write: ([v]) => ({ side: "sitter", patch: { preferred_frequency: v ?? "flexible" } }),
+  },
+  preavis: {
+    intro: "Vous aimez être prévenu", choices: [{ id: "1_week", label: "une semaine" }, { id: "2_weeks", label: "deux semaines" }, { id: "1_month", label: "un mois" }],
+    // « asap » est écrit par la base à l'inscription : ce n'est pas une réponse.
+    read: (a) => [declaredMobility("min_notice", a.sitter.min_notice)].filter(Boolean),
+    write: ([v]) => ({ side: "sitter", patch: { min_notice: v ?? "asap" } }),
+  },
+  environnements: {
+    intro: "Vous aimez surtout", help: "Trois au plus. Une préférence, pour aider les propriétaires à vous choisir.", multiple: true,
+    choices: ENVIRONMENTS.map((e) => ({ id: e.label, label: ENVIRONMENT_WORDS[e.key] })),
+    toggle: (current, id) => { const next = flip(current, id); return next.length > MAX_ENVIRONMENTS ? [...current] : next; },
+    read: (a) => a.sitter.preferred_environments, write: (ids) => ({ side: "sitter", patch: { preferred_environments: ids } }),
+  },
+  type: {
+    intro: "Vous venez", choices: [{ id: "Solo", label: "en solo" }, { id: "Couple", label: "en couple" }, { id: "Famille", label: "en famille" }, { id: "Retraité", label: "avec tout le temps de la retraite" }],
+    read: (a) => [a.sitter.sitter_type].filter(Boolean), write: ([v]) => ({ side: "sitter", patch: { sitter_type: v ?? "" } }),
+  },
+  tabac: {
+    intro: "Côté tabac", choices: [{ id: "non", label: "je ne fume pas" }, { id: "oui", label: "je fume" }],
+    read: (a) => yesNo(a.sitter.smoker), write: ([v]) => ({ side: "sitter", patch: { smoker: asBool(v) } }),
+  },
+  rythme: {
+    intro: "Votre quotidien est", choices: [{ id: "calme", label: "calme" }, { id: "equilibre", label: "équilibré" }, { id: "actif", label: "bien rempli, souvent dehors" }],
+    read: (a) => [a.sitter.life_pace].filter(Boolean), write: ([v]) => ({ side: "sitter", patch: { life_pace: v ?? "" } }),
+  },
+  habitudes: {
+    intro: "Vous aimez", multiple: true,
+    choices: [
+      { id: "Sportif / grandes balades", label: "les grandes balades" }, { id: "Joueur", label: "jouer" }, { id: "Tranquille / casanier", label: "les soirées tranquilles" },
+      { id: "Lève-tôt", label: "me lever tôt" }, { id: "Couche-tard", label: "me coucher tard" },
+    ],
+    read: (a) => a.sitter.lifestyle, write: (ids) => ({ side: "sitter", patch: { lifestyle: ids } }),
+  },
+  langues: {
+    intro: "Vous parlez", multiple: true, choices: LANGUAGE_OPTIONS.map((l) => ({ id: l, label: l.toLowerCase() })),
+    read: (a) => a.sitter.languages, write: (ids) => ({ side: "sitter", patch: { languages: ids } }),
+  },
+  arrivee: {
+    intro: "Avant la garde, vous préférez", help: "Se rencontrer reste toujours facultatif.", multiple: true, either: true,
+    choices: [
+      { id: "Dîner/apéro avant", label: "partager un repas ou un verre" }, { id: "Visite la veille", label: "venir la veille" }, { id: "Passage le jour même", label: "passer le jour même" },
+      { id: "Visio avant", label: "faire un appel vidéo" }, { id: "Échange messagerie suffit", label: "échanger par messages" }, { id: "S'adapte au propriétaire", label: "m'adapter à vous" },
+    ],
+    read: (a) => a.sitter.meeting_preference, write: (ids) => ({ side: "sitter", patch: { meeting_preference: ids } }),
+  },
+  visite: {
+    intro: "Recevoir une visite pendant la garde", choices: [{ id: "oui", label: "ça compte pour moi" }, { id: "non", label: "je peux m'en passer" }],
+    read: (a) => yesNo(a.sitter.prefer_visitors), write: ([v]) => ({ side: "sitter", patch: { prefer_visitors: asBool(v) } }),
+  },
+  ferme: {
+    intro: "Beaucoup d'animaux, ou des animaux de ferme", choices: [{ id: "oui", label: "avec plaisir" }, { id: "non", label: "plutôt pas pour moi" }],
+    read: (a) => yesNo(a.sitter.farm_animals_ok), write: ([v]) => ({ side: "sitter", patch: { farm_animals_ok: asBool(v) } }),
+  },
+  eviter: {
+    intro: "Vous préférez éviter", help: "Ces annonces restent visibles, plus bas dans vos suggestions.", multiple: true,
+    choices: [
+      { id: "Allergie aux chats", label: "les chats, par allergie" }, { id: "Allergie aux chiens", label: "les chiens, par allergie" }, { id: "Pas de reptiles", label: "les reptiles" },
+      { id: "Pas de NAC", label: "les rongeurs et autres petits animaux" }, { id: "Pas de chevaux ou animaux de ferme", label: "les chevaux et les animaux de ferme" },
+      { id: "Pas plus de 2 animaux", label: "plus de deux animaux" }, { id: "Pas de très grands chiens", label: "les très grands chiens" },
+      { id: "Pas de chiens catégorisés", label: "les chiens catégorisés" }, { id: "Pas de garde sans jardin", label: "une maison sans jardin" },
+    ],
+    read: (a) => a.sitter.sensitivities, write: (ids) => ({ side: "sitter", patch: { sensitivities: ids } }),
+  },
+  ideal: {
+    intro: "Vous confieriez plutôt votre maison à", multiple: true, either: true, alone: "Sans préférence",
+    choices: [
+      { id: "Sans préférence", label: "toute personne de confiance" }, { id: "Couple", label: "un couple" }, { id: "Famille", label: "une famille" }, { id: "Retraité·e", label: "une personne à la retraite" },
+      { id: "Actif·ve solo", label: "quelqu'un qui vient en solo" }, { id: "Télétravailleur·euse", label: "quelqu'un en télétravail" }, { id: "Gardien·ne expérimenté·e", label: "quelqu'un qui a déjà beaucoup gardé" },
+      { id: "Débutant·e motivé·e", label: "quelqu'un qui débute avec envie" }, { id: "Étudiant·e", label: "quelqu'un qui étudie" }, { id: "Indépendant·e", label: "quelqu'un à son compte" },
+    ],
+    read: (a) => a.owner.preferred_sitter_types, write: (ids) => ({ side: "owner", patch: { preferred_sitter_types: ids } }),
+  },
+  ambiance: {
+    intro: "Chez vous, c'est", help: "« Sportif » ne va pas avec « calme » ni avec « un cocon » : le dernier choisi reste.", multiple: true,
+    choices: [
+      { id: "Calme et posé", label: "calme" }, { id: "Cocon casanier", label: "un cocon" }, { id: "Sportif outdoor", label: "sportif" }, { id: "Famille animée", label: "une famille animée" },
+      { id: "Invités fréquents", label: "souvent du monde" }, { id: "Campagne", label: "la campagne" }, { id: "Urbain", label: "la ville" }, { id: "Montagne", label: "la montagne" },
+      { id: "Bord de mer", label: "le bord de mer" }, { id: "Maison de vacances", label: "une maison de vacances" },
+    ],
+    toggle: (current, id) => resolveAmbianceConflicts(flip(current, id)).value,
+    read: (a) => a.owner.home_ambiance, write: (ids) => ({ side: "owner", patch: { home_ambiance: ids } }),
+  },
+  habitue: {
+    intro: "Avoir déjà gardé ce type d'animal", keep: true, choices: [{ id: "non", label: "un plus" }, { id: "oui", label: "nécessaire" }],
+    read: (a) => [a.owner.experience_required ? "oui" : "non"], write: ([v]) => ({ side: "owner", patch: { experience_required: v === "oui" } }),
+  },
+  espaces: {
+    intro: "Votre gardien peut profiter", multiple: true,
+    choices: [{ id: "Jardin", label: "du jardin" }, { id: "Cuisine complète", label: "de toute la cuisine" }, { id: "Piscine", label: "de la piscine" }, { id: "BBQ", label: "du barbecue" }, { id: "Buanderie", label: "de la buanderie" }],
+    read: (a) => a.owner.space_usage, write: (ids) => ({ side: "owner", patch: { space_usage: ids } }),
+  },
+  amis: {
+    intro: "Recevoir des amis", choices: [{ id: "Oui librement", label: "oui, librement" }, { id: "Oui ponctuellement", label: "oui, de temps en temps" }, { id: "Non", label: "plutôt non" }],
+    read: (a) => [a.owner.visits_allowed].filter(Boolean), write: ([v]) => ({ side: "owner", patch: { visits_allowed: v ?? "" } }),
+  },
+  dormir: {
+    intro: "Les laisser dormir", choices: [{ id: "Oui conjoint/ami", label: "oui, un proche" }, { id: "À discuter", label: "à voir ensemble" }, { id: "Non", label: "plutôt non" }],
+    read: (a) => [a.owner.overnight_guest].filter(Boolean), write: ([v]) => ({ side: "owner", patch: { overnight_guest: v ?? "" } }),
+  },
+  fumer: {
+    intro: "Fumer", choices: [{ id: "Oui dehors uniquement", label: "dehors" }, { id: "Non", label: "non" }],
+    read: (a) => [a.owner.smoker_accepted].filter(Boolean), write: ([v]) => ({ side: "owner", patch: { smoker_accepted: v ?? "" } }),
+  },
 };
 
 export const UNSAID = "à vous de dire";
 
-export interface WordView { key: WordKey; text: string; said: boolean; selected: string[]; choices: readonly Choice[]; intro: string; help?: string; multiple: boolean }
+export interface WordView { key: WordKey; text: string; said: boolean; selected: string[]; choices: readonly Choice[]; intro: string; help?: string; multiple: boolean; keep: boolean; toggle: (current: readonly string[], id: string) => string[] }
 
 export function wordView(key: WordKey, a: Answers): WordView {
   const w = WORDS[key];
   const selected = w.read(a);
-  const all = selected.includes("Tous") ? ["tous les animaux"] : w.choices.filter((c) => selected.includes(c.id)).map((c) => c.label);
-  const text = w.text ? w.text(a) : sentenceList(all);
-  return { key, text: text || UNSAID, said: !!text, selected, choices: w.choices, intro: w.intro, help: w.help, multiple: !!w.multiple };
-}
-
-/** « Tous » vaut toutes les espèces : il se choisit seul. */
-export function toggleAnimal(current: readonly string[], id: string): string[] {
-  if (current.includes(id)) return current.filter((v) => v !== id);
-  return id === "Tous" ? ["Tous"] : [...current.filter((v) => v !== "Tous"), id];
+  const all = w.choices.filter((c) => (w.alone && selected.includes(w.alone) ? c.id === w.alone : selected.includes(c.id))).map((c) => c.label);
+  const text = w.text ? w.text(a) : w.either && all.length > 1 ? `${all.slice(0, -1).join(", ")} ou ${all[all.length - 1]}` : sentenceList(all);
+  const toggle = w.toggle ?? ((current: readonly string[], id: string) => (w.alone && !current.includes(id) ? (id === w.alone ? [id] : flip(current.filter((v) => v !== w.alone), id)) : flip(current, id)));
+  return { key, text: text || UNSAID, said: !!text, selected, choices: w.choices, intro: w.intro, help: w.help, multiple: !!w.multiple, keep: !!w.keep, toggle };
 }
 
 /** Les valeurs d'avant, champ par champ, pour « Annuler ». */

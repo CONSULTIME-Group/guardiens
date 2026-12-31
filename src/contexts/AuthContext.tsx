@@ -265,6 +265,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             localStorage.setItem('guardiens_active_role', defaultRole);
           } catch {}
         }
+      } else if (profile.role !== "both" && activeRoleRef.current !== profile.role) {
+        // Lot ACC3 : le rôle change en cours de session (l'accueil enregistre « Garder une maison ») ;
+        // l'espace affiché suit, sinon un gardien arrive sur l'accueil propriétaire jusqu'au rechargement.
+        const only = profile.role as ActiveRole;
+        activeRoleRef.current = only;
+        setActiveRoleState(only);
+        try {
+          localStorage.setItem('guardiens_active_role', only);
+        } catch {}
       }
 
       checkFounderExpiry(data.id, data.is_founder).catch(() => {});

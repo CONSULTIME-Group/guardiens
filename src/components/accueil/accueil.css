@@ -100,3 +100,15 @@ html[data-season="hiver"] .acc-snow { background: url(/look/neige-sol.webp) top 
 }
 @media (max-width: 359px) { .acc-body, .acc-foot { padding-left: 18px; padding-right: 18px; } .acc-families { gap: 0 10px; } .acc-family img { display: none; } }
 .acc details summary::-webkit-details-marker { display: none; }
+
+/* Lot ACC4 : premier écran, la garde, la sortie et le coup de main côte à côte. */
+.acc-scenes-tel { display: grid; grid-template-columns: 74fr 100fr 118fr; gap: 10px; align-items: end; margin-top: 14px; }
+.acc-scenes-tel img { width: 100%; height: 92px; object-fit: contain; object-position: bottom; }
+@media (min-width: 1024px) {
+  .acc-scenes-tel { display: none; }
+  .acc-side.acc-scenes { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 18px 14px; align-items: end; }
+  .acc-scenes img { width: 100%; }
+  .acc-scenes img:nth-child(1) { height: 270px; }
+  .acc-scenes img:nth-child(2) { height: 178px; }
+  .acc-scenes img:nth-child(3) { grid-column: 1 / -1; height: 236px; }
+}

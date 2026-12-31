@@ -52,7 +52,7 @@ describe("lot SC2 : champs sans effet retirés du formulaire", () => {
   it("taille de chien, races exigeantes, chats d'intérieur, règles strictes, composition du foyer", () => {
     const forms = [
       "src/components/profile/StepExperience.tsx",
-      "src/components/profile/StepPreferences.tsx",
+      "src/lib/maPage.ts",
       "src/components/owner-profile/OwnerStepIdentity.tsx",
     ].map((f) => readFileSync(f, "utf8")).join("\n");
     for (const field of ["dog_sizes_accepted", "demanding_breeds_ok", "indoor_cats_only", "strict_rules_ok", "household_composition"]) {
@@ -61,8 +61,9 @@ describe("lot SC2 : champs sans effet retirés du formulaire", () => {
   });
 
   it("fumeur et visites restent posés", () => {
-    expect(readFileSync("src/components/profile/StepSitterProfile.tsx", "utf8")).toContain("smoker");
-    expect(readFileSync("src/components/profile/StepPreferences.tsx", "utf8")).toContain("prefer_visitors");
+    const page = readFileSync("src/pages/Reponses.tsx", "utf8");
+    expect(page).toContain('{ word: "tabac" }');
+    expect(page).toContain('{ word: "visite" }');
   });
 });
 

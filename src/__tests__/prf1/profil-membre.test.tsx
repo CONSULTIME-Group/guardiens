@@ -23,7 +23,7 @@ vi.mock("@/pages/OwnerProfile", () => ({ default: () => <p>espace propriétaire<
 
 import Profile from "@/pages/Profile";
 import FormerReferences from "@/components/profile/FormerReferences";
-import StepMobility from "@/components/profile/StepMobility";
+import { wordView } from "@/lib/maPage";
 import { OwnerProfileSummary } from "@/components/look/OwnerProfileSummary";
 import { asksForSitterSpace } from "@/lib/profileSpace";
 import { trackProfileSaved } from "@/lib/profileSaved";
@@ -100,10 +100,11 @@ describe("PRF1 · gardes passées", () => {
 describe("PRF1 · mobilité et mesure", () => {
   it("les valeurs écrites par la base ne passent pas pour un choix", () => {
     const data = { min_stay_duration: "flexible", preferred_frequency: "flexible", min_notice: "asap", geographic_radius: null, preferred_environments: [], travel_zones: [] };
-    render(<StepMobility data={data as never} onChange={vi.fn()} />);
-    const group = screen.getByRole("radiogroup", { name: "Durée minimum souhaitée" });
-    expect(group.querySelectorAll('[aria-checked="true"]').length).toBe(0);
-    expect(group.textContent).not.toMatch(/flexible/i);
+    for (const k of ["duree", "frequence", "preavis"] as const) {
+      const v = wordView(k, { sitter: data, owner: {}, dream: null } as never);
+      expect(v).toMatchObject({ said: false, selected: [] });
+      expect(v.choices.map((c) => c.id).join()).not.toMatch(/flexible|asap/);
+    }
   });
   it("compte les champs, jamais leur contenu", () => {
     trackProfileSaved("owner", "identity", { bio: "secret", city: "Lyon" });

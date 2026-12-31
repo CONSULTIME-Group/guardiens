@@ -12,8 +12,10 @@ const WINDOW_MS = 60_000;
 // découpé par TanStack (lazyRouteComponent) lit module[« component »] (ou
 // errorComponent, notFoundComponent, pendingComponent) sur l'import résolu à vide :
 // « Cannot read properties of undefined (reading 'component') ».
+// Lot ERR4 (30/12/2026) : fichier reçu vide ou d'une autre version (« does not provide an export
+// named », Chrome et Firefox ; « Importing binding name », Safari).
 const STALE_RE =
-  /dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|Unable to preload CSS|_result\.default|reading '(?:default|component|errorComponent|notFoundComponent|pendingComponent)'\)/i;
+  /(?:does not|doesn't) provide an export named|Importing binding name|dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|Unable to preload CSS|_result\.default|reading '(?:default|component|errorComponent|notFoundComponent|pendingComponent)'\)/i;
 
 export const isStaleChunkError = (error: unknown): boolean => {
   const message = error instanceof Error ? error.message : String(error ?? "");
