@@ -97,7 +97,7 @@ function SitterItem({ s, onPropose }: { s: NearbyOwnerSitter; onPropose?: () => 
   const affinity = useAffinityText(s.affinity_input, s.id);
   const name = capFirst((s.first_name ?? "").trim().split(/\s+/)[0] || "Un gardien");
   return (
-    <li className="flex items-center gap-3.5 border-b border-border py-3 lg:border-0 lg:py-0">
+    <li className="flex items-center gap-3.5 border-b border-border py-3 xl:border-0 xl:py-0">
       <Link to={`/gardiens/${s.id}`} onClick={() => trackHome("owner", "gardien")} className="flex min-w-0 flex-1 items-center gap-3.5 text-foreground no-underline">
         <Face src={s.avatar_url} name={name} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -183,7 +183,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
 
   // Sans goût ou sans commune, les sorties demandent d'abord ce qui manque ; sinon une ligne « autour de vous » suffit.
   const { idea, shown } = usePerronIdea();
-  const { data: profile } = useMyProfile(p.userId);
+  const { data: profile } = useMyProfile(p.preview ? undefined : p.userId);
   const zone = schoolZone(p.preview ? "74000" : (profile?.postal_code as string | null | undefined), p.preview ? null : (profile?.country as string | null | undefined));
   const holidays = zone ? nextHolidays(zone, p.today) : [];
   const hello = profile?.first_name ? `Bonjour ${capFirst(String(profile.first_name).trim().split(/\s+/)[0])}` : null;
@@ -256,7 +256,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             {p.nearby.length > 0 && (
               <section className="mt-10 lg:mt-14">
                 <h2 className={H2}>{p.nearby.length >= 3 ? "Proposez-la à trois gardiens" : "Proposez-la à un gardien"}</h2>
-                <ul className="m-0 mt-1 list-none p-0 lg:mt-6 lg:grid lg:grid-cols-3 lg:gap-10">
+                <ul className="m-0 mt-1 list-none p-0 xl:mt-6 xl:grid xl:grid-cols-3 xl:gap-10">
                   {p.nearby.slice(0, 3).map((s) => <SitterItem key={s.id} s={s} onPropose={() => { trackHome("owner", "proposer"); setInvite(s); }} />)}
                 </ul>
               </section>

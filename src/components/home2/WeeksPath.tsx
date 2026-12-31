@@ -44,9 +44,9 @@ export interface StopProps {
 export function Stop({ leaf, photo, art, title, sub, note, to, onClick, cta, children, testId }: StopProps) {
   const body = (
     <>
-      {photo ? <img src={getOptimizedImageUrl(photo, 480, 65)} alt="" loading="lazy" decoding="async" className="order-2 h-[84px] w-[104px] shrink-0 rounded-[12px] object-cover lg:order-none lg:h-[230px] lg:w-full lg:rounded-[18px]" />
+      {photo ? <img src={getOptimizedImageUrl(photo, 480, 65)} alt="" loading="lazy" decoding="async" className="order-2 h-[84px] w-[104px] shrink-0 rounded-[12px] object-cover max-[359px]:h-[60px] max-[359px]:w-[72px] lg:order-none lg:h-[230px] lg:w-full lg:rounded-[18px]" />
         : art ? (
-          <span aria-hidden="true" className="relative order-2 flex h-[92px] w-[104px] shrink-0 items-center justify-center lg:order-none lg:h-[230px] lg:w-full">
+          <span aria-hidden="true" className="relative order-2 flex h-[92px] w-[104px] shrink-0 items-center justify-center max-[359px]:hidden lg:order-none lg:h-[230px] lg:w-full">
             <img src={lavis} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-fill dark:opacity-20" />
             <img src={art} alt="" loading="lazy" className="relative h-[86%] max-w-[92%] object-contain" />
           </span>
@@ -61,7 +61,7 @@ export function Stop({ leaf, photo, art, title, sub, note, to, onClick, cta, chi
   );
   const row = "flex items-start gap-3 text-foreground no-underline lg:flex-col lg:items-stretch";
   return (
-    <li data-testid={testId} className="relative flex min-w-0 gap-4 pb-8 lg:flex-col lg:pb-0">
+    <li data-testid={testId} className="relative flex min-w-0 gap-4 pb-8 max-[359px]:gap-3 lg:flex-col lg:pb-0">
       {leaf}
       <div className="flex min-w-0 flex-1 flex-col">
         {to ? <Link to={to} onClick={onClick} className={row}>{body}</Link> : <div className={row}>{body}</div>}

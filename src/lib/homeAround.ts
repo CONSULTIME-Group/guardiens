@@ -33,11 +33,11 @@ export function tastesLine(a: MembersAround | null): string | null {
   return `On y aime ${join(known.map((t) => LIKES[t.activity][1]), " et ")}.`;
 }
 
-/** Côté propriétaire : ceux qui gardent des maisons, par leur prénom. */
+/** Côté propriétaire : ceux qui gardent des maisons, par leur prénom. Sans promettre leur venue : la plupart n'ont pas déclaré de disponibilité. */
 export function sittersLine(a: MembersAround | null): string | null {
   const names = (a?.people ?? []).slice(0, 3).map((p) => capitalizeFirstName(p.first_name)).filter(Boolean) as string[];
   if (!names.length) return null;
-  return names.length === 1 ? `${names[0]} garde des maisons et peut venir chez vous.` : `${join(names, " et ")} gardent des maisons et peuvent venir chez vous.`;
+  return names.length === 1 ? `${names[0]} propose de garder des maisons.` : `${join(names, " et ")} proposent de garder des maisons.`;
 }
 
 const day = (s: string | null | undefined): string => String(s ?? "").slice(0, 10);
