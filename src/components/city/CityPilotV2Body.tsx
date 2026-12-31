@@ -21,7 +21,7 @@ import { LEGAL_HOME_OWNER_ARTICLE_SLUG } from "@/components/articles/ArticleRend
 import { cityAt, cityOf } from "@/lib/cityGrammar";
 import { breedChipLabel, breedsForDepartment, type CityArticle } from "@/data/cityLinks";
 import { breedFicheHref } from "@/data/breedLinks";
-import { pilotProofLine, type PilotGuide } from "@/data/cityPilotV2";
+import { cityTermAbout, pilotProofLine, type PilotGuide } from "@/data/cityPilotV2";
 
 /**
  * Lot VIL1 (16/11/2026) : gabarit ville v2, maquette Claude Design
@@ -289,7 +289,7 @@ const CityPilotV2Body = ({ page, intro, guide, faq, editorial, cover, department
       {/* FAQ unique */}
       <section className="max-w-5xl mx-auto px-4 py-10 border-t border-border" data-testid="city-v2-faq">
         <h2 className="font-heading text-2xl font-bold text-foreground mb-6">
-          Questions fréquentes sur le home sitting {cityAt(page.city)}
+          Questions fréquentes sur {cityTermAbout(page.department)} {cityAt(page.city)}
         </h2>
         <Accordion type="single" collapsible className="w-full">
           {faq.map((f, i) => (

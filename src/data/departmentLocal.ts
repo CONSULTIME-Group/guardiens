@@ -1,11 +1,22 @@
 /**
  * Lot SEO-OM (31/12/2026) : ce que les gens cherchent vraiment outre-mer, et avec quels mots.
  * Relevé Search Console (6 mois) et suggestions Google par territoire : « gardiennage maison » partout,
- * « home sitting » aux Antilles, « garde kaz » à La Réunion (page département pour trouver un gardien, article pour les prix), « vétérinaire de garde » dans les cinq.
+ * « home sitting » aux Antilles, « garde kaz » à La Réunion, « vétérinaire de garde » dans les cinq.
+ * Une recherche par page (Jérémie, 31/12/2026) : « garde kaz » et « garde kaz 974 » appartiennent à l'article
+ * garde-kaz-house-sitting-la-reunion, la page département vise le gardiennage et la garde d'animaux. L'article calédonien
+ * est fusionné dans sa page département (301), d'où `prices`.
  * Tahiti appartient à la page ville, le territoire entier à la page département : une intention par adresse.
  * Prime sur les titres en base (seo_department_pages) pour ces cinq pages. Les numéros sont à relire chaque semestre.
  */
 export interface VetRow { place: string; name: string; phone: string; /** Format international, pour l'appel. */ tel: string; note: string }
+export interface PriceRow { solution: string; price: string; month: string; note: string }
+export interface DepartmentPrices {
+  title: string;
+  intro: string;
+  rows: PriceRow[];
+  note: string;
+  sources: { label: string; url: string }[];
+}
 export interface DepartmentLocal {
   /** Titre dans Google, 60 caractères au plus. */
   title: string;
@@ -16,6 +27,8 @@ export interface DepartmentLocal {
   lead: string;
   /** « Gardiennage de maison à Papeete » : le mot de la liste des villes. */
   cityTerm: string;
+  /** Prix relevés sur place, dans la monnaie locale. */
+  prices?: DepartmentPrices;
   vets: VetRow[];
   vetsNote: string;
   faq: { q: string; a: string }[];
@@ -67,6 +80,22 @@ export const DEPARTMENT_LOCAL: Record<string, DepartmentLocal> = {
     metaDescription: "Faire garder sa maison et ses animaux à Nouméa, en brousse ou dans les îles : des gardiens inscrits, le vétérinaire de garde, la quarantaine au retour.",
     lead: "Sur le Caillou, un voyage en métropole vide la maison pour des semaines. Avec Guardiens, une personne loge chez vous, de Nouméa à la brousse, et veille sur vos animaux, le jardin et la piscine.",
     cityTerm: "Gardiennage de maison",
+    prices: {
+      title: "Combien coûte une garde en Nouvelle-Calédonie ?",
+      intro: "Trois professionnels du Grand Nouméa publient leurs tarifs. Voici ce qu'ils donnent pour un mois d'absence.",
+      rows: [
+        { solution: "Un gardien loge chez vous", price: "Sans échange d'argent", month: "0 F CFP", note: "Avec Guardiens. La maison est habitée et les animaux restent chez eux. La nourriture et le vétérinaire restent à votre charge." },
+        { solution: "Une visite par jour à domicile", price: "2 500 F CFP la visite", month: "75 000 F CFP", note: "Pour un animal, dans le Grand Nouméa. 3 000 F CFP à partir de deux animaux." },
+        { solution: "La pension pour un chien", price: "2 100 à 2 600 F CFP par jour", month: "63 000 à 78 000 F CFP", note: "Le prix change selon la pension et la nourriture, comprise ou apportée." },
+        { solution: "La pension pour un chat", price: "1 200 à 1 400 F CFP par jour", month: "36 000 à 42 000 F CFP", note: "1 200 F CFP quand vous apportez la nourriture." },
+      ],
+      note: "Calcul sur 30 jours pour un seul animal, au tarif de longue durée. Demandez un devis pour vos dates.",
+      sources: [
+        { label: "Toutou et Grosminet, Dumbéa", url: "https://toutouetgrosminet.nc/tarif-pension-petit-chien-et-chat-a-partir-de-1200-cfp-par-jour/" },
+        { label: "Gîte animalier du Caillou, Païta", url: "https://giteanimalierducaillou.nc/tarifs/" },
+        { label: "Dog's House Family, Dumbéa", url: "https://beacons.ai/dogshousefamilync/nosservices" },
+      ],
+    },
     vets: [
       { place: "Nouméa et Grand Nouméa", name: "Clinique de l'Hippocampe", phone: "41 83 83", tel: NC("41 83 83"), note: "Le numéro à appeler la nuit et le dimanche." },
       { place: "Mont-Dore", name: "Clinique de Yahoué", phone: "79 65 70", tel: NC("79 65 70"), note: "Jour et nuit, tous les jours. Laissez un message, la clinique rappelle." },
@@ -77,6 +106,7 @@ export const DEPARTMENT_LOCAL: Record<string, DepartmentLocal> = {
     vetsNote: "Nous n'avons trouvé aucun cabinet sur la côte Est ni dans les îles Loyauté. Là-bas, convenez avec votre vétérinaire d'un conseil par téléphone avant de partir.",
     faq: [
       { q: "Quelle différence avec une conciergerie à Nouméa ?", a: CONCIERGE },
+      { q: "Que préciser dans mon annonce ?", a: "La commune ou la tribu, l'accès, et si une voiture est nécessaire pour les courses et le vétérinaire. Si vous prêtez la vôtre, demandez d'abord à votre assureur. Pour une maison sur une île, dites comment on y arrive et quelle marge prévoir." },
       { q: "Puis-je emmener mon chien en métropole et le ramener ?", a: "Un chien qui arrive de France passe dix jours à la quarantaine de Païta, sans visite, après un permis, un titrage de la rage et des prises de sang. Le titrage se fait plus de trois mois avant le vol. Pour des vacances, le faire garder à la maison lui évite tout cela." },
       { q: "Que fait le gardien en alerte cyclonique ?", a: "En alerte 1, le cyclone est attendu dans moins de 18 heures : il rentre, met les animaux à l'abri et ferme la maison. En alerte 2, moins de 6 heures, plus personne ne circule. Montrez-lui les volets, les lampes et la réserve d'eau à son arrivée." },
     ],
@@ -91,10 +121,10 @@ export const DEPARTMENT_LOCAL: Record<string, DepartmentLocal> = {
     ],
   },
   "la-reunion": {
-    title: "Garde kaz à La Réunion (974) : gardiennage de maison",
-    h1: "Garde kaz à La Réunion : faire garder sa maison et ses animaux",
-    metaDescription: "Garde kaz 974 : quelqu'un loge chez vous et garde la maison et les animaux. Des gardiens dans toute l'île, le vétérinaire de garde par secteur.",
-    lead: "À La Réunion, deux foyers sur trois vivent dans une maison (Insee, 2023). La garde kaz, sur Guardiens, c'est une personne qui loge chez vous pendant votre absence, dans les hauts ou sur la côte, et s'occupe du chien et du jardin.",
+    title: "Gardiennage de maison et d'animaux à La Réunion (974)",
+    h1: "Gardiennage de maison et d'animaux à La Réunion",
+    metaDescription: "Faire garder sa maison et ses animaux à La Réunion, des hauts à la côte : des gardiens inscrits dans toute l'île, le vétérinaire de garde par secteur.",
+    lead: "À La Réunion, deux foyers sur trois vivent dans une maison (Insee, 2023). Avec Guardiens, une personne loge chez vous pendant votre absence, dans les hauts ou sur la côte, et s'occupe du chien et du jardin.",
     cityTerm: "Garde kaz",
     vets: [
       { place: "Nord", name: "Clinique de la Montagne", phone: "02 62 23 95 68", tel: FR("02 62 23 95 68"), note: "Ses urgences sont confiées à Urgences Vet'Nord 974, qui publie le vétérinaire de garde." },

@@ -855,7 +855,7 @@ const CityPage = () => {
   const dbV2 = isCityV2Active(dbPage.slug)
     ? resolveCityV2(dbPage.slug, dbPage.city, dbInterpolated.intro)
     : null;
-  const dbFaqItems = dbV2 ? pilotFaq(dbPage.city, dbV2) : dbRevision ? dbRevision.faq : [
+  const dbFaqItems = dbV2 ? pilotFaq(dbPage.city, dbV2, dbPage.department) : dbRevision ? dbRevision.faq : [
     {
       q: `Comment trouver un gardien de maison à ${dbPage.city} ?`,
       a: `Sur Guardiens, vous publiez une annonce et les gardiens disponibles à ${dbPage.city} et ses environs postulent directement. La vérification d'identité est ouverte à tous les membres : la pièce envoyée est analysée automatiquement, les dossiers qui ne passent pas sont revus par l'équipe, et les profils validés affichent l'écusson « Identité vérifiée ». Regardez cet écusson sur les profils avant de choisir.`,
@@ -946,7 +946,7 @@ const CityPage = () => {
       {dbV2 ? (
         <CityPilotV2Body
           page={dbPage}
-          intro={pilotIntro(dbPage.city, dbV2)}
+          intro={pilotIntro(dbPage.city, dbV2, dbPage.department)}
           guide={dbV2.guide}
           faq={dbFaqItems}
           cover={
