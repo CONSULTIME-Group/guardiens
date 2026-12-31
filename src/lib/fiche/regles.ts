@@ -6,6 +6,7 @@
  * n'est jamais montrée comme une réponse du membre.
  */
 import { parisDate } from "@/lib/calendarDate";
+import { isHomePhoto, photoName } from "@/lib/homePhotoNames";
 import { stampRegionLabel } from "@/lib/keysMenagerie";
 
 export const FICHE_FLAG = "fiche_v2";
@@ -315,14 +316,12 @@ const THEIRS: Record<string, string> = { Sa: "Leur", sa: "leur", Ses: "Leurs", s
 export const agree = (firstName: string, text: string): string => (isCouple(firstName) ? text.replace(/(^|\s)(Sa|sa|Ses|ses|Lui) /g, (_m, gap: string, w: string) => `${gap}${THEIRS[w]} `) : text);
 export const pairName = (firstName: string): string => firstName.replace(PAIR, (m) => m.toLowerCase());
 
-/* 625 des 713 photos de foyer n'ont pas de légende (31/12/2026) et certaines montrent une personne :
-   on n'écrit « Sa maison » que si la première photo porte une légende. */
-export const homeNamed = (photos: AlbumPhoto[]): boolean => !!clean(photos[0]?.caption);
-
 /* L'album : la personne, ses animaux, sa maison, ses photos de garde. */
 export type AlbumGroup = "personne" | "animaux" | "maison" | "photos";
 export type AlbumSlide = { id: string; group: AlbumGroup; url: string | null; title: string; text: string };
-type AlbumPhoto = { id: string; photo_url: string; caption: string | null };
+type AlbumPhoto = { id: string; photo_url: string; caption: string | null; shows?: string | null };
+
+export const homeFirst = <T extends AlbumPhoto>(photos: T[]): T[] => [...photos.filter(isHomePhoto), ...photos.filter((f) => !isHomePhoto(f))];
 
 export function albumSlides(o: {
   firstName: string; avatarUrl: string | null;
@@ -333,10 +332,10 @@ export function albumSlides(o: {
   const seen = new Set<string>();
   const once = (url: string | null) => (!url || seen.has(url) ? false : !!seen.add(url));
   const out: AlbumSlide[] = [];
-  const home: AlbumGroup = homeNamed(o.homePhotos) ? "maison" : "photos";
   if (once(o.avatarUrl)) out.push({ id: "portrait", group: "personne", url: o.avatarUrl, title: name, text: "" });
   for (const a of o.pets) if (once(a.photo_url)) out.push({ id: `animal-${a.id}`, group: "animaux", url: a.photo_url, title: a.label, text: a.line });
-  for (const f of o.homePhotos) if (once(f.photo_url)) out.push({ id: `maison-${f.id}`, group: home, url: f.photo_url, title: clean(f.caption), text: "" });
+  // Lot PHOTO10 : la maison d'abord ; un portrait ou un paysage rejoint « Ses photos ».
+  for (const f of homeFirst(o.homePhotos)) if (once(f.photo_url)) out.push({ id: `maison-${f.id}`, group: isHomePhoto(f) ? "maison" : "photos", url: f.photo_url, title: f.shows === "personne" ? name : photoName(f), text: "" });
   for (const f of o.sitterPhotos) if (once(f.photo_url)) out.push({ id: `photo-${f.id}`, group: "photos", url: f.photo_url, title: clean(f.caption), text: "" });
   if (o.lockedPhotos > 0) {
     const n = o.lockedPhotos;

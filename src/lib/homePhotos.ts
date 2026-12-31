@@ -3,6 +3,7 @@
  * Règles pures dans supabase/functions/_shared/home-photo-insight.ts.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { roomOf, type PhotoRoom } from "../../supabase/functions/_shared/home-photo-rooms.ts";
 import {
   homePhotoGap,
   homePhotoTip,
@@ -25,6 +26,8 @@ export const HOME_PHOTO_ANALYSIS_TIMEOUT_MS = 20_000;
 export interface HomePhotoAnalysis {
   insight: HomePhotoInsight;
   tip: string | null;
+  /** Lot PHOTO10 : ce que l'analyse a reconnu, déjà écrit en base par la fonction. */
+  room: PhotoRoom | null;
 }
 
 /**
@@ -46,7 +49,7 @@ export async function analyzeHomePhoto(
     if (!res || res.error || !res.data) return null;
     const insight = toHomePhotoInsight(userId, { ...(res.data as Record<string, unknown>), url });
     if (!insight) return null;
-    return { insight, tip: homePhotoTip(insight) };
+    return { insight, tip: homePhotoTip(insight), room: roomOf(res.data as { room?: unknown; subject?: unknown }) };
   } catch {
     return null;
   }

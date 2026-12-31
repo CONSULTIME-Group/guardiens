@@ -46,12 +46,12 @@ const PUBLIC_FILES = [
   "src/components/seo/CitySchemaOrg.tsx",
   "src/components/seo/LocalExpertise.tsx",
   "src/components/search/SearchMapView.tsx",
-  "src/components/owner-profile/PhotoJourneyDialog.tsx",
+  "src/components/owner-profile/PhotoNom.tsx",
   "src/data/cities.ts",
   "src/data/cityContent.ts",
   "src/data/authors.ts",
   "src/lib/missionSitRedirect.ts",
-  "src/lib/photoJourney.ts",
+  "src/lib/homePhotoNames.ts",
   "public/llms.txt",
 ];
 
@@ -251,7 +251,7 @@ describe("Y3 · voix et vocabulaire", () => {
   });
 
   it("parcours photo au vouvoiement", () => {
-    for (const f of ["src/lib/photoJourney.ts", "src/components/owner-profile/PhotoJourneyDialog.tsx"]) {
+    for (const f of ["src/lib/homePhotoNames.ts", "src/components/owner-profile/OwnerGallery.tsx", "src/components/owner-profile/PhotoNom.tsx", "src/components/owner-profile/PhotoTips.tsx"]) {
       const src = stripComments(read(f));
       expect(src, f).not.toMatch(/\b(tu|toi)\b/i);
       expect(src, f).not.toMatch(/Réessaie\b|Recule\b|Ouvre les rideaux/);

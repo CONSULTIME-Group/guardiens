@@ -43,12 +43,6 @@ describe("L2, envoi : la Galerie d'abord, le logement ensuite", () => {
     expect(calls).toEqual(["upload", "insert:owner_gallery", "update:properties"]);
   });
 
-  it("depuis la gestion d'annonce (uploadOwnerPhoto) : même ordre", async () => {
-    const { uploadOwnerPhoto } = await import("@/lib/uploadOwnerPhoto");
-    await uploadOwnerPhoto({ userId: "u1", file: new File(["x"], "a.webp"), category: "home_life" as any });
-    expect(calls).toEqual(["upload", "insert:owner_gallery", "update:properties"]);
-  });
-
   it("depuis la Galerie : la photo crée sa ligne owner_gallery, jamais une écriture directe du logement", () => {
     const src = readFileSync("src/components/owner-profile/OwnerGallery.tsx", "utf8");
     expect(src).toContain('from("owner_gallery").insert(');

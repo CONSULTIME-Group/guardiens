@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { readOwnerSits, type OwnerSitRow } from "@/lib/ownerSitsRead";
 import { petNameLabel, type HomePet } from "@/lib/fiche/regles";
 
-export type HomePhoto = { id: string; photo_url: string; caption: string | null };
+export type HomePhoto = { id: string; photo_url: string; caption: string | null; shows?: string | null };
 export type NextOuting = { slug: string; title: string; starts_at: string; city: string | null; category: string | null };
 export type FicheHome = { pets: HomePet[]; photos: HomePhoto[]; sit: OwnerSitRow | null; sitCount: number; outing: NextOuting | null; closedSits: number; around: boolean | null };
 export type ReceivedApplication = { id: string; message: string | null; sitId: string; start: string | null; end: string | null; others: number };
@@ -19,7 +19,7 @@ export async function readFicheHome(id: string, now: Date = new Date()): Promise
   const db = supabase as any;
   const [props, gallery, sits, outings, closed, around] = await Promise.all([
     db.from("properties").select("id").eq("user_id", id),
-    db.from("owner_gallery").select("id, photo_url, caption, position, created_at").eq("user_id", id).order("position", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }).limit(12),
+    db.from("owner_gallery").select("id, photo_url, caption, shows, position, created_at").eq("user_id", id).order("position", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }).limit(12),
     readOwnerSits(id, 0, 0),
     db.from("public_outings").select("slug, title, starts_at, city, category").eq("organizer_id", id).eq("status", "open").gt("starts_at", now.toISOString()).order("starts_at", { ascending: true }).limit(1),
     db.from("public_closed_sits").select("id", { count: "exact", head: true }).eq("user_id", id).in("status", ["archived", "completed"]),
@@ -36,7 +36,7 @@ export async function readFicheHome(id: string, now: Date = new Date()): Promise
     pets = ((data ?? []) as HomePet[]).map((p) => ({ ...p, name: petNameLabel(p.name) }));
   }
   // Galerie du foyer seulement : les photos posées sur la maison restent, pour un visiteur, celles de l'annonce.
-  const photos = ((gallery?.data ?? []) as HomePhoto[]).filter((p) => p.photo_url).map(({ id: pid, photo_url, caption }) => ({ id: pid, photo_url, caption }));
+  const photos = ((gallery?.data ?? []) as HomePhoto[]).filter((p) => p.photo_url).map(({ id: pid, photo_url, caption, shows }) => ({ id: pid, photo_url, caption, shows }));
   return {
     pets, photos,
     sit: sits.data[0] ?? null,

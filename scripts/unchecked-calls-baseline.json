@@ -30,7 +30,6 @@
   "src/components/missions/ProjetOwnerResponses.tsx": 1,
   "src/components/onboarding/OnboardingModal.tsx": 1,
   "src/components/owner-profile/OwnerGallery.tsx": 2,
-  "src/components/owner-profile/PhotoJourneyDialog.tsx": 1,
   "src/components/profile/CompetenceAutocomplete.tsx": 1,
   "src/components/profile/CompleteProfileToApplyModal.tsx": 1,
   "src/components/profile/SitterGallery.tsx": 2,

@@ -5,7 +5,7 @@ export const HOME_PHOTO_PATH = "/owner-profile?section=gallery";
 export const HOME_PHOTO_ACTION = { label: "Ouvrir ma Galerie", path: HOME_PHOTO_PATH, reason: "galerie_logement" };
 export const HOME_PHOTO_ANSWER =
   "Les photos de votre logement se gèrent à un seul endroit : Mon profil propriétaire, rubrique Galerie. " +
-  "Vous pouvez y ajouter, remplacer ou supprimer chaque photo avec le bouton de suppression. " +
+  "Touchez une photo pour changer son nom, la mettre en premier ou l'enlever. " +
   "Si la photo supprimée servait de couverture à votre annonce, la photo suivante de la Galerie la remplace.";
 
 const norm = (s: string) =>

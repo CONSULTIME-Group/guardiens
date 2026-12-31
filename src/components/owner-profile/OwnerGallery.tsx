@@ -1,211 +1,107 @@
-import { analyzeHomePhoto } from "@/lib/homePhotos";
+/**
+ * Les photos du foyer (/owner-profile?section=gallery).
+ * Lot PHOTO10 (31/12/2026) : les photos d'abord, déjà nommées par l'analyse. Toucher une photo change son nom.
+ */
 import { useState, useRef, useEffect, useCallback } from "react";
+import { ArrowLeft, Pencil, Plus } from "lucide-react";
+import { DndContext, closestCenter, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { compressImageFile } from "@/lib/compressImage";
-import { storageImageUrl } from "@/lib/storageImage";
-import { getImageDimensions } from "@/lib/imageDimensions";
-import { backfillOwnerGalleryDimensions } from "@/lib/backfillGalleryDimensions";
 import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, ArrowLeft, Info, GripVertical, UploadCloud, Pencil, Check, X, Star } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { nextCoverAfterRemoval, publishedCoverWarning, propertyPhotoStoragePath } from "@/lib/galleryPhotoRemoval";
+import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import PhotoTipsAlert from "./PhotoTipsAlert";
-import PhotoJourneyDialog from "./PhotoJourneyDialog";
-import PhotoQualityChecker from "./PhotoQualityChecker";
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  rectSortingStrategy,
-  useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { HOVER_REVEAL } from "@/lib/hoverReveal";
-
-const CATEGORIES = [
-  { value: "home_life", label: "La vie à la maison" },
-  { value: "animals_life", label: "Vos animaux au quotidien" },
-  { value: "garden", label: "Le jardin / extérieur" },
-  { value: "neighborhood", label: "Le quartier" },
-  { value: "seasonal", label: "Au fil des saisons" },
-];
-
-const SEASONS = [
-  { value: "printemps", label: "Printemps" },
-  { value: "été", label: "Été" },
-  { value: "automne", label: "Automne" },
-  { value: "hiver", label: "Hiver" },
-];
+import { backfillOwnerGalleryDimensions } from "@/lib/backfillGalleryDimensions";
+import { saveOrWarn } from "@/lib/checkedWrite";
+import { compressImageFile } from "@/lib/compressImage";
+import { nextCoverAfterRemoval, publishedCoverWarning, propertyPhotoStoragePath } from "@/lib/galleryPhotoRemoval";
+import { FIRST_PHOTOS, GUEST_ROOM, photoName, showsBedroom, type PhotoChoice } from "@/lib/homePhotoNames";
+import { analyzeHomePhoto } from "@/lib/homePhotos";
+import { getImageDimensions } from "@/lib/imageDimensions";
+import { storageImageUrl } from "@/lib/storageImage";
+import { PHOTO_UNREADABLE_MESSAGE, PHOTO_UPLOAD_INTERRUPTED_MESSAGE, withImageType } from "@/lib/uploadOwnerGalleryPhoto";
+import PhotoNom from "./PhotoNom";
+import PhotoTips from "./PhotoTips";
 
 const MAX_PHOTOS = 30;
+const FRAME = "block w-full bg-card p-2 pb-1.5 text-left shadow-[0_2px_10px_rgba(60,45,25,.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 lg:p-2.5";
+const TURN = ["-rotate-[1.2deg]", "rotate-[.9deg]", "rotate-[.7deg]", "-rotate-1", "-rotate-[.8deg]"];
+const PICTURE = "block h-[150px] w-full object-cover sm:h-[190px] lg:h-[210px]";
+const NAME = "font-heading text-[18px] font-semibold leading-[1.2] lg:text-[20px]";
+const TEXT_LINK = "inline-flex min-h-11 items-center text-[17px] font-medium text-primary underline underline-offset-4";
 
 interface GalleryPhoto {
   id: string;
   photo_url: string;
-  caption: string;
-  category: string;
-  season: string | null;
+  caption: string | null;
+  shows?: string | null;
   position: number;
   created_at: string;
 }
 
-interface SortablePhotoProps {
-  photo: GalleryPhoto;
-  onDelete: (id: string) => void;
-  onEditCaption: (id: string, caption: string) => void;
-  onSetAsMain: (photo: GalleryPhoto) => void;
+function Tirage({ photo, index, naming, onOpen }: { photo: GalleryPhoto; index: number; naming: boolean; onOpen: () => void }) {
+  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: photo.id });
+  const name = photoName(photo);
+  return (
+    <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }} className="min-w-0">
+      <button type="button" {...listeners} onClick={onOpen} aria-label={name ? `${name}, changer le nom` : `Photo ${index + 1}, à nommer`} className={`${FRAME} ${TURN[index % 5]} select-none [-webkit-touch-callout:none]`}>
+        <img src={storageImageUrl(photo.photo_url, { width: 640, height: 480 })} alt="" loading={index < 4 ? undefined : "lazy"} width={640} height={480} draggable={false} className={PICTURE} />
+        <span className="flex min-h-11 items-center gap-2 px-1 pt-1.5">
+          <span className={`${NAME} min-w-0 flex-1 break-words ${name ? "text-foreground" : "text-[hsl(var(--accent-text,25_44%_39%))]"}`}>{name || (naming ? "Un instant" : "À nommer")}</span>
+          <Pencil className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
+        </span>
+      </button>
+    </li>
+  );
 }
 
-const SortablePhoto = ({ photo, onDelete, onEditCaption, onSetAsMain }: SortablePhotoProps) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: photo.id,
-  });
-  const [editing, setEditing] = useState(false);
-  const [draftCaption, setDraftCaption] = useState(photo.caption);
+const Place = ({ choice, turn, onClick, disabled }: { choice: PhotoChoice; turn: string; onClick: () => void; disabled: boolean }) => (
+  <li className="min-w-0">
+    <button type="button" onClick={onClick} disabled={disabled} className={`${FRAME} ${turn}`}>
+      <span className="grid h-[150px] place-items-center bg-[hsl(var(--hero-paper))] text-primary sm:h-[190px] lg:h-[210px]"><Plus className="h-9 w-9" aria-hidden="true" /></span>
+      <span className="block px-1 pb-1 pt-2"><span className={`${NAME} block`}>{choice.label}</span><span className="block text-[16px] text-muted-foreground">Ajouter la photo</span></span>
+    </button>
+  </li>
+);
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.4 : 1,
-  };
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className="group relative rounded-xl overflow-hidden aspect-square bg-muted"
-    >
-      <img src={storageImageUrl(photo.photo_url, { width: 306, height: 306 })} alt={photo.caption} className="w-full h-full object-cover" />
-
-      {/* Drag handle */}
-      <button
-        type="button"
-        {...attributes}
-        {...listeners}
-        className={`absolute top-2 left-2 p-1.5 rounded-md bg-black/60 text-white cursor-grab active:cursor-grabbing touch-none ${HOVER_REVEAL}`}
-        aria-label="Déplacer la photo"
-      >
-        <GripVertical className="h-3.5 w-3.5" />
-      </button>
-
-      {/* Actions (top-right) */}
-      <div className={`absolute top-2 right-2 flex gap-1 ${HOVER_REVEAL}`}>
-        <button
-          type="button"
-          onClick={() => onSetAsMain(photo)}
-          className="p-1.5 rounded-md bg-black/60 text-white hover:bg-primary"
-          aria-label="Définir comme photo principale"
-          title="Définir comme photo principale"
-        >
-          <Star className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(photo.id)}
-          className="p-1.5 rounded-md bg-black/60 text-white hover:bg-destructive"
-          aria-label="Supprimer la photo"
-          title="Supprimer"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
-      </div>
-
-      {/* Caption overlay */}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2">
-        {editing ? (
-          <div className="flex items-center gap-1">
-            <Input
-              value={draftCaption}
-              onChange={(e) => setDraftCaption(e.target.value)}
-              maxLength={200}
-              className="h-7 text-xs bg-background/90"
-              autoFocus
-            />
-            <button
-              type="button"
-              onClick={() => { onEditCaption(photo.id, draftCaption.trim()); setEditing(false); }}
-              className="p-1 rounded bg-primary text-primary-foreground"
-              aria-label="Valider"
-            >
-              <Check className="h-3 w-3" />
-            </button>
-            <button
-              type="button"
-              onClick={() => { setDraftCaption(photo.caption); setEditing(false); }}
-              className="p-1 rounded bg-background text-foreground"
-              aria-label="Annuler"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-end justify-between gap-2">
-            <p className="text-white text-xs line-clamp-2 flex-1">
-              {photo.caption || <span className="italic opacity-70">Sans légende</span>}
-            </p>
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className={`p-1 rounded bg-black/60 text-white ${HOVER_REVEAL}`}
-              aria-label="Modifier la légende"
-            >
-              <Pencil className="h-3 w-3" />
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-const OwnerGallery = () => {
+const OwnerGallery = ({ petNames = [] }: { petNames?: string[] }) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const fromSitId = searchParams.get("from")?.startsWith("sit:") ? searchParams.get("from")!.slice(4) : null;
   const fileRef = useRef<HTMLInputElement>(null);
+  /** La place vide touchée : la photo choisie prend son nom. */
+  const placeRef = useRef<PhotoChoice | null>(null);
 
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [uploading, setUploading] = useState(false);
-  const [isDraggingFile, setIsDraggingFile] = useState(false);
-  const [defaultCategory, setDefaultCategory] = useState<string>("home_life");
-  const [defaultSeason, setDefaultSeason] = useState<string>("");
-  const [journeyOpen, setJourneyOpen] = useState(false);
+  const [dropping, setDropping] = useState(false);
+  const [naming, setNaming] = useState<string[]>([]);
+  const [tips, setTips] = useState<Record<string, string>>({});
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 8 } }),
   );
 
   const loadPhotos = useCallback(async () => {
     if (!user) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("owner_gallery")
       .select("*")
       .eq("user_id", user.id)
       .order("position", { ascending: true })
       .order("created_at", { ascending: false });
-    setPhotos((data as GalleryPhoto[]) || []);
-    setLoading(false);
+    if (error) { setStatus((s) => (s === "ready" ? s : "failed")); return; }
+    setPhotos((data as unknown as GalleryPhoto[]) || []);
+    setStatus("ready");
   }, [user]);
 
   useEffect(() => { loadPhotos(); }, [loadPhotos]);
@@ -222,70 +118,73 @@ const OwnerGallery = () => {
     return () => { cancelled = true; };
   }, [user, loadPhotos]);
 
-  const uploadFiles = async (files: File[]) => {
+  /** L'analyse nomme la photo en base ; l'écran suit, sauf si le membre a choisi entre-temps. */
+  const nameNewPhoto = async (userId: string, photo: GalleryPhoto) => {
+    setNaming((l) => [...l, photo.id]);
+    const res = await analyzeHomePhoto(userId, photo.photo_url);
+    setNaming((l) => l.filter((x) => x !== photo.id));
+    if (!res) return;
+    if (res.tip) setTips((m) => ({ ...m, [photo.id]: res.tip! }));
+    setPhotos((prev) => prev.map((p) => (p.id === photo.id && !p.shows && !p.caption ? { ...p, shows: res.room } : p)));
+  };
+
+  const uploadFiles = async (files: File[], place: PhotoChoice | null) => {
     if (!user || files.length === 0) return;
     const remaining = MAX_PHOTOS - photos.length;
-    if (remaining <= 0) {
-      toast({ variant: "destructive", title: "Limite atteinte", description: `Maximum ${MAX_PHOTOS} photos.` });
-      return;
-    }
     const toUpload = files.slice(0, remaining);
     if (files.length > remaining) {
-      toast({ title: "Limite atteinte", description: `Seulement ${remaining} photo(s) ajoutée(s) sur ${files.length}.` });
+      toast({ title: `${MAX_PHOTOS} photos au maximum`, description: remaining > 0 ? `Les ${remaining} premières sont ajoutées.` : "Enlevez-en une pour en ajouter une autre." });
     }
-
     setUploading(true);
-    let successCount = 0;
-    let nextPosition = (photos[photos.length - 1]?.position ?? -1) + 1;
-
+    let position = Math.max(-1, ...photos.map((p) => p.position ?? 0)) + 1;
+    let added = 0;
     for (const f of toUpload) {
+      let compressed: File;
       try {
-        const compressed = await compressImageFile(f, 5, 1200);
+        compressed = await compressImageFile(withImageType(f), 5, 1200);
+      } catch {
+        toast({ variant: "destructive", title: "Photo illisible", description: PHOTO_UNREADABLE_MESSAGE });
+        continue;
+      }
+      try {
         const dims = await getImageDimensions(compressed);
         const ext = (compressed.name.split(".").pop() || "jpg").toLowerCase();
         const path = `${user.id}/owner-gallery/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
         const { error: uploadErr } = await supabase.storage.from("property-photos").upload(path, compressed);
         if (uploadErr) throw uploadErr;
         const { data: urlData } = supabase.storage.from("property-photos").getPublicUrl(path);
-        const { error: insertErr } = await supabase.from("owner_gallery").insert({
+        const { data: row, error: insertErr } = await supabase.from("owner_gallery").insert({
           user_id: user.id,
           photo_url: urlData.publicUrl,
-          caption: "",
-          category: defaultCategory as any,
-          season: defaultSeason || null,
-          position: nextPosition,
+          caption: place?.caption ?? "",
+          category: "home_life",
+          position,
           width: dims.width || null,
           height: dims.height || null,
-        } as any);
+          ...(place ? { shows: place.shows, seen_at: new Date().toISOString() } : {}),
+        } as never).select("*").single();
         if (insertErr) throw insertErr;
+        const photo = row as unknown as GalleryPhoto;
+        setPhotos((prev) => [...prev, photo]);
         // Lot PHOTO1 : ce que montre la photo, relevé en arrière-plan.
-        void analyzeHomePhoto(user.id, urlData.publicUrl);
-        nextPosition += 1;
-        successCount += 1;
-      } catch (err: any) {
-        toast({ variant: "destructive", title: "Erreur sur une photo", description: err?.message || "Upload impossible" });
+        void nameNewPhoto(user.id, photo);
+        position += 1;
+        added += 1;
+      } catch (e) {
+        console.error("[OwnerGallery] envoi", e);
+        toast({ variant: "destructive", title: "Photo non ajoutée", description: PHOTO_UPLOAD_INTERRUPTED_MESSAGE });
       }
     }
-
     setUploading(false);
-    if (successCount > 0) {
-      toast({ title: successCount === 1 ? "Photo ajoutée" : `${successCount} photos ajoutées` });
-      await loadPhotos();
-      window.dispatchEvent(new Event("owner-gallery:changed"));
-    }
+    if (added > 0) window.dispatchEvent(new Event("owner-gallery:changed"));
   };
 
-  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length > 0) uploadFiles(files);
-    if (fileRef.current) fileRef.current.value = "";
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDraggingFile(false);
-    const files = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/"));
-    if (files.length > 0) uploadFiles(files);
+  const choosePhotos = (place: PhotoChoice | null) => {
+    placeRef.current = place;
+    const input = fileRef.current;
+    if (!input) return;
+    input.multiple = !place;
+    input.click();
   };
 
   // Lot L2 : la base retire la photo du logement et remplace les couvertures
@@ -319,7 +218,7 @@ const OwnerGallery = () => {
     const { error } = await supabase.from("owner_gallery").delete().eq("id", id);
     if (error) {
       setPhotos(previous);
-      toast({ variant: "destructive", title: "Erreur", description: "Impossible de supprimer la photo." });
+      toast({ variant: "destructive", title: "Photo toujours là", description: "La suppression a échoué. Réessayez." });
       return;
     }
     const path = propertyPhotoStoragePath(target?.photo_url);
@@ -330,171 +229,112 @@ const OwnerGallery = () => {
         await supabase.storage.from("property-photos").remove([path]);
       }
     }
-    toast({ title: "Photo supprimée" });
+    toast({ title: "Photo enlevée" });
     window.dispatchEvent(new Event("owner-gallery:changed"));
   };
 
-  const handleEditCaption = async (id: string, caption: string) => {
+  /** Le choix du membre : seen_at rempli, l'analyse n'y revient plus. */
+  const rename = async (id: string, caption: string, shows?: string) => {
     const previous = photos;
-    setPhotos((prev) => prev.map((p) => (p.id === id ? { ...p, caption } : p)));
-    const { error } = await supabase.from("owner_gallery").update({ caption }).eq("id", id);
-    if (error) {
-      setPhotos(previous);
-      toast({ variant: "destructive", title: "Erreur", description: "Légende non sauvegardée." });
-    }
-  };
-
-  const handleSetAsMain = async (photo: GalleryPhoto) => {
-    if (!user) return;
-    const { error } = await supabase.from("profiles").update({ avatar_url: photo.photo_url }).eq("id", user.id);
-    if (error) {
-      toast({ variant: "destructive", title: "Erreur", description: "Impossible de définir cette photo comme principale." });
-      return;
-    }
-    toast({ title: "Photo principale mise à jour" });
-    window.dispatchEvent(new Event("profile:avatar-changed"));
-  };
-
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const oldIndex = photos.findIndex((p) => p.id === active.id);
-    const newIndex = photos.findIndex((p) => p.id === over.id);
-    if (oldIndex === -1 || newIndex === -1) return;
-
-    const previous = photos;
-    const reordered = arrayMove(photos, oldIndex, newIndex).map((p, i) => ({ ...p, position: i }));
-    setPhotos(reordered);
-
-    // Persist all positions
-    const updates = reordered.map((p) =>
-      supabase.from("owner_gallery").update({ position: p.position }).eq("id", p.id)
+    setOpenId(null);
+    setPhotos((prev) => prev.map((p) => (p.id === id ? { ...p, caption, ...(shows ? { shows } : {}) } : p)));
+    const ok = await saveOrWarn(
+      supabase.from("owner_gallery").update({ caption, ...(shows ? { shows } : {}), seen_at: new Date().toISOString() } as never).eq("id", id),
+      "photo-nom", "Le nom n'est pas enregistré. Réessayez.",
     );
-    const results = await Promise.all(updates);
-    const failed = results.find((r) => r.error);
-    if (failed) {
+    if (!ok) setPhotos(previous);
+  };
+
+  const saveOrder = async (ordered: GalleryPhoto[]) => {
+    const previous = photos;
+    const next = ordered.map((p, i) => ({ ...p, position: i }));
+    setPhotos(next);
+    const moved = next.filter((p) => previous.find((x) => x.id === p.id)?.position !== p.position);
+    const results = await Promise.all(moved.map((p) => supabase.from("owner_gallery").update({ position: p.position }).eq("id", p.id)));
+    if (results.some((r) => r.error)) {
       setPhotos(previous);
-      toast({ variant: "destructive", title: "Erreur", description: "Réordre non sauvegardé." });
+      toast({ variant: "destructive", title: "Ordre non enregistré", description: "Réessayez dans un instant." });
     }
   };
 
-  if (loading) return <div className="text-muted-foreground text-sm">Chargement...</div>;
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const from = photos.findIndex((p) => p.id === active.id);
+    const to = photos.findIndex((p) => p.id === over.id);
+    if (from !== -1 && to !== -1) void saveOrder(arrayMove(photos, from, to));
+  };
+
+  if (status === "loading") return <p className="text-muted-foreground">Vos photos arrivent.</p>;
+  if (status === "failed") return (
+    <div role="alert">
+      <p className="mb-3 text-[17px]">Vos photos n'ont pas pu être lues. Elles sont toujours là.</p>
+      <Button variant="outline" onClick={() => { setStatus("loading"); void loadPhotos(); }}>Réessayer</Button>
+    </div>
+  );
 
   const canAddMore = photos.length < MAX_PHOTOS;
+  const opened = photos.find((p) => p.id === openId) ?? null;
+  const waiting = photos.filter((p) => !photoName(p) && !naming.includes(p.id)).length;
+  const places = !canAddMore ? [] : photos.length === 0 ? FIRST_PHOTOS : photos.some(showsBedroom) ? [] : [GUEST_ROOM];
 
   return (
-    <div className="space-y-6">
-      {fromSitId && (
-        <Link
-          to={`/sits/${fromSitId}/edit`}
-          className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" /> Retour à l'édition de l'annonce
-        </Link>
-      )}
+    <div
+      data-photos-foyer
+      onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false); }}
+      onDrop={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault(); setDropping(false);
+        void uploadFiles(Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/")), null);
+      }}
+      className={dropping ? "rounded-xl outline-dashed outline-2 outline-offset-8 outline-primary" : ""}
+    >
+      {fromSitId && <Link to={`/sits/${fromSitId}/edit`} className={`${TEXT_LINK} mb-2 gap-2`}><ArrowLeft className="h-5 w-5" aria-hidden="true" />Retour à mon annonce</Link>}
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <div>
-          <h2 className="font-heading text-2xl font-bold">Ma galerie</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            {photos.length}/{MAX_PHOTOS} photos, Montrez aux gardiens ce qui rend votre maison unique
-          </p>
+          <h2 className="font-heading text-[36px] font-semibold leading-[1.08] lg:text-[46px]">Vos photos</h2>
+          <p className="mt-2 text-[18px] leading-snug text-muted-foreground">Un gardien découvre d'abord votre maison ici.</p>
         </div>
-        {canAddMore && user && (
-          <Button variant="outline" className="min-h-11" onClick={() => setJourneyOpen(true)}>
-            Parcours guidé, 5 photos
-          </Button>
-        )}
+        {canAddMore
+          ? <Button size="lg" disabled={uploading} onClick={() => choosePhotos(null)}>{uploading ? "Envoi en cours" : "Ajouter des photos"}</Button>
+          : <p className="text-[16px] text-muted-foreground">{MAX_PHOTOS} photos, votre album est complet.</p>}
       </div>
-
-      {user && (
-        <PhotoJourneyDialog
-          open={journeyOpen}
-          onOpenChange={setJourneyOpen}
-          userId={user.id}
-          startPosition={(photos[photos.length - 1]?.position ?? -1) + 1}
-          onPhotoAdded={loadPhotos}
-        />
-      )}
-
-      <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-3">
-        <Info className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-        <p className="text-xs text-muted-foreground">
-          Ces photos alimentent <strong>toutes vos annonces</strong>. Glissez-déposez pour les réordonner.
-          La photo de couverture de chaque annonce se choisit ensuite directement depuis l'écran de création
-          ou d'édition de l'annonce concernée. Toutes les modifications sont enregistrées automatiquement.
-        </p>
-      </div>
-
-      <PhotoTipsAlert />
+      <input
+        ref={fileRef} type="file" accept="image/*" multiple className="hidden" aria-label="Choisir des photos"
+        onChange={(e) => { const files = Array.from(e.target.files || []); e.target.value = ""; const place = placeRef.current; placeRef.current = null; void uploadFiles(files, place); }}
+      />
 
       {photos.length > 0 && (
-        <PhotoQualityChecker photos={photos.map((p) => p.photo_url)} />
+        <p aria-live="polite" className={`mt-5 text-[17px] leading-snug ${waiting > 0 ? "font-medium text-[hsl(var(--accent-text,25_44%_39%))]" : ""}`}>
+          {waiting > 0
+            ? waiting > 1 ? `${waiting} photos attendent leur nom. Touchez-les pour dire ce qu'elles montrent.` : "Une photo attend son nom. Touchez-la pour dire ce qu'elle montre."
+            : "Vos pièces sont reconnues automatiquement. Touchez un nom pour le changer."}
+        </p>
       )}
 
-      {/* Drop zone / Add button */}
-      {canAddMore && (
-        <div
-          onDragOver={(e) => { e.preventDefault(); setIsDraggingFile(true); }}
-          onDragLeave={() => setIsDraggingFile(false)}
-          onDrop={handleDrop}
-          className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-            isDraggingFile ? "border-primary bg-primary/5" : "border-border bg-muted/20 hover:bg-muted/40"
-          }`}
-        >
-          <UploadCloud className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-          <p className="text-sm font-medium text-foreground">
-            Glissez vos photos ici
-            <span className="text-muted-foreground font-normal"> ou </span>
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="text-primary hover:underline font-medium"
-              disabled={uploading}
-            >
-              parcourez vos fichiers
-            </button>
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            JPG, PNG ou WEBP, max 5 Mo par photo · plusieurs fichiers acceptés
-          </p>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={handleFileInput}
-          />
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={photos.map((p) => p.id)} strategy={rectSortingStrategy}>
+          <ul className="mt-5 grid grid-cols-2 gap-x-3.5 gap-y-5 sm:grid-cols-3 lg:gap-x-6 lg:gap-y-7">
+            {photos.map((p, i) => <Tirage key={p.id} photo={p} index={i} naming={naming.includes(p.id)} onOpen={() => setOpenId(p.id)} />)}
+            {places.map((c, i) => <Place key={c.label} choice={c} turn={TURN[(photos.length + i) % 5]} disabled={uploading} onClick={() => choosePhotos(c)} />)}
+          </ul>
+        </SortableContext>
+      </DndContext>
 
-          {/* Default classification for the next uploads */}
-          <div className="grid grid-cols-2 gap-3 mt-4 max-w-md mx-auto text-left">
-            <div className="space-y-1">
-              <Label className="text-xs">Catégorie par défaut</Label>
-              <Select value={defaultCategory} onValueChange={setDefaultCategory}>
-                <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Saison (optionnel)</Label>
-              <Select value={defaultSeason || "none"} onValueChange={(v) => setDefaultSeason(v === "none" ? "" : v)}>
-                <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Aucune</SelectItem>
-                  {SEASONS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+      <div className="mt-7 flex flex-wrap items-start gap-x-8">
+        <PhotoTips className={TEXT_LINK} />
+        {user && photos.length > 0 && <Link to={`/gardiens/${user.id}#chez`} className={TEXT_LINK}>Voir ma page publique</Link>}
+      </div>
+      {photos.length > 1 && <p className="mt-1 text-[16px] text-muted-foreground">Pour changer l'ordre, déplacez une photo : au téléphone, gardez le doigt dessus un instant.</p>}
 
-          {uploading && (
-            <p className="text-xs text-primary mt-3">Envoi en cours…</p>
-          )}
-        </div>
+      {opened && (
+        <PhotoNom
+          key={opened.id} photo={opened} tip={tips[opened.id]} petNames={petNames} first={photos[0]?.id === opened.id}
+          onChoose={(c) => void rename(opened.id, c.caption, c.shows)} onWords={(w) => void rename(opened.id, w)}
+          onFirst={() => { setOpenId(null); void saveOrder([opened, ...photos.filter((p) => p.id !== opened.id)]); }}
+          onRemove={() => { setOpenId(null); void handleDelete(opened.id); }} onClose={() => setOpenId(null)}
+        />
       )}
 
       <AlertDialog open={!!pendingDelete} onOpenChange={(o) => { if (!o) setPendingDelete(null); }}>
@@ -517,31 +357,6 @@ const OwnerGallery = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      {/* Grid sortable */}
-      {photos.length > 0 && (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={photos.map((p) => p.id)} strategy={rectSortingStrategy}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {photos.map((photo) => (
-                <SortablePhoto
-                  key={photo.id}
-                  photo={photo}
-                  onDelete={handleDelete}
-                  onEditCaption={handleEditCaption}
-                  onSetAsMain={handleSetAsMain}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-      )}
-
-      {!canAddMore && (
-        <div className="rounded-lg border border-border bg-muted/40 p-3 text-center text-xs text-muted-foreground">
-          Limite de {MAX_PHOTOS} photos atteinte. Supprimez-en pour en ajouter de nouvelles.
-        </div>
-      )}
     </div>
   );
 };

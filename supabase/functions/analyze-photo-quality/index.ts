@@ -9,6 +9,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { toHomePhotoInsight } from "../_shared/home-photo-insight.ts";
+import { PHOTO_ROOMS, ROOM_PROMPT, roomOf, type PhotoRoom } from "../_shared/home-photo-rooms.ts";
 import { isServiceRoleCall, withCronRunLog } from "../_shared/cron-run-log.ts";
 
 const corsHeaders = {
@@ -29,6 +30,8 @@ type Scored = {
   /** Lot PHOTO1 : ce que montre la photo. */
   subject?: string;
   shows_home?: boolean;
+  /** Lot PHOTO10 : le nom de la pièce ou du lieu. */
+  room?: string;
 };
 
 const systemPrompt = `Vous évaluez des photos de couverture d'annonces de garde de maison/animaux.
@@ -47,6 +50,8 @@ Bonus implicite : présence d'animal, lumière naturelle, atmosphère « comme �
 La qualité technique (netteté, exposition) ne départage qu'à pertinence éditoriale égale.
 
 Dites aussi ce que montre la photo (subject) : exterieur (façade, maison vue du dehors), interieur (une pièce du logement), jardin (jardin, terrasse, cour du logement), animal (un animal au premier plan), alentours (rue, village, paysage autour), autre. shows_home vaut vrai quand on voit le logement lui-même : sa façade, une de ses pièces, son jardin ou sa terrasse. Un animal photographié dans une pièce reconnaissable compte comme logement visible.
+
+${ROOM_PROMPT}
 
 Utilisez le vouvoiement, soyez concret, court, bienveillant.`;
 
@@ -106,8 +111,9 @@ async function analyzeOne(imageUrl: string, apiKey: string): Promise<Scored | nu
                 summary: { type: "string" },
                 subject: { type: "string", enum: ["exterieur", "interieur", "jardin", "animal", "alentours", "autre"] },
                 shows_home: { type: "boolean" },
+                room: { type: "string", enum: [...PHOTO_ROOMS] },
               },
-              required: ["score", "verdict", "issues", "suggestions", "summary", "subject", "shows_home"],
+              required: ["score", "verdict", "issues", "suggestions", "summary", "subject", "shows_home", "room"],
               additionalProperties: false,
             },
           },
@@ -134,6 +140,52 @@ async function analyzeOne(imageUrl: string, apiKey: string): Promise<Scored | nu
   }
 }
 
+// Lot PHOTO10 : le nom se pose une seule fois. Une photo déjà regardée, par
+// l'analyse ou par le membre (seen_at rempli), n'est jamais renommée.
+// deno-lint-ignore no-explicit-any
+async function nameHomePhoto(admin: any, userId: string, url: string, room: PhotoRoom | null): Promise<boolean> {
+  const { error } = await admin
+    .from("owner_gallery")
+    .update({ shows: room, seen_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("photo_url", url)
+    .is("seen_at", null);
+  if (error) console.warn("owner_gallery.shows non écrit", error.message);
+  return !error;
+}
+
+/**
+ * Lot PHOTO10 : nomme les photos que l'analyse n'a jamais vues, six par appel.
+ * Clé de service seule. Aucune tâche planifiée ne l'appelle.
+ */
+const NAMES_PER_RUN = 6;
+
+// deno-lint-ignore no-explicit-any
+async function nameHomePhotos(admin: any, apiKey: string): Promise<Response> {
+  const json = (payload: unknown, status = 200) =>
+    new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  const { data, error } = await admin.from("owner_gallery").select("user_id, photo_url").is("seen_at", null)
+    .order("created_at", { ascending: false }).limit(NAMES_PER_RUN);
+  if (error) return json({ error: `owner_gallery : ${error.message}` }, 500);
+  const rows = (data ?? []) as Array<{ user_id: string; photo_url: string }>;
+  let named = 0;
+  for (const row of rows) {
+    let r: Scored | null = null;
+    try {
+      r = await analyzeOne(row.photo_url, apiKey);
+    } catch (e) {
+      if (e instanceof Response && (e.status === 429 || e.status === 402)) {
+        return json({ error: e.status === 429 ? "AI_RATE_LIMITED" : "AI_OUT_OF_CREDITS", candidates: rows.length, named }, e.status);
+      }
+    }
+    if (r) await persistInsight(admin, row.user_id, r);
+    // Photo illisible : regardée quand même, sinon elle reviendrait à chaque passage.
+    else if (!(await nameHomePhoto(admin, row.user_id, row.photo_url, null))) return json({ error: "owner_gallery.shows non écrit", candidates: rows.length, named }, 500);
+    if (r) named += 1;
+  }
+  return json({ candidates: rows.length, named });
+}
+
 // Lot PHOTO1 : relevé enregistré pour une photo de la galerie du membre ; un
 // échec d'écriture laisse la réponse intacte (le rappel se fie au nombre).
 // deno-lint-ignore no-explicit-any
@@ -149,6 +201,7 @@ async function persistInsight(admin: any, userId: string, r: Scored): Promise<vo
       .limit(1);
     if (!owned || owned.length === 0) return;
     await admin.from("owner_gallery_insights").upsert(row, { onConflict: "photo_url" });
+    await nameHomePhoto(admin, userId, r.url, roomOf(r));
   } catch (e) {
     console.warn("owner_gallery_insights non écrit", e);
   }
@@ -211,7 +264,7 @@ Deno.serve(withCronRunLog("analyze-photo-quality", async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
 
-    if (body?.mode === "covers") {
+    if (body?.mode === "covers" || body?.mode === "names") {
       if (!isServiceRoleCall(req)) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -222,7 +275,7 @@ Deno.serve(withCronRunLog("analyze-photo-quality", async (req) => {
       const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
       if (!key || !url || !service) throw new Error("configuration absente");
       const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-      return await scoreHomeCovers(admin, key);
+      return body.mode === "names" ? await nameHomePhotos(admin, key) : await scoreHomeCovers(admin, key);
     }
     const single: string | undefined = body.imageUrl;
     const many: string[] | undefined = Array.isArray(body.imageUrls) ? body.imageUrls : undefined;
