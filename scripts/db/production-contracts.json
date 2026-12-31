@@ -4929,6 +4929,16 @@
           "sql": "SELECT count(*) = 1 AND bool_and(cmd = 'SELECT' AND qual LIKE '%has_role%admin%' AND roles = '{authenticated}') AS ok FROM pg_policies WHERE schemaname = 'public' AND tablename = 'owner_gallery_insights' AND policyname = 'photo12_notes_admin'"
         }
       ]
+    },
+    {
+      "migration": "0312_cron3_degrade_juste.sql",
+      "description": "Santé des tâches : « Dégradé » dit un problème présent, les appels refusés sont comptés à part",
+      "checks": [
+        {
+          "name": "degrade_juste",
+          "sql": "SELECT position('cron3_degrade_juste' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }

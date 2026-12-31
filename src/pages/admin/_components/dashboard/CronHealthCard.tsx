@@ -4,8 +4,9 @@
  * d'échecs 7 j proviennent de la même table de logs).
  *
  * Trois états calculés côté RPC :
- *  - ok : 0 échec sur 7 j et dernière exécution dans la fenêtre attendue
- *  - degraded : au moins 1 échec ou passage partiel sur 7 j
+ *  - ok : dernier passage réussi ou partiel, dans la fenêtre attendue
+ *  - degraded : dernier passage en échec, deux échecs en 24 h, ou passage
+ *    manqué pendant que des appels sont refusés (lot CRON3)
  *  - désactivé : toutes ses planifications cron.job inactives, hors liste (lot CRON1)
  *  - critical : aucune exécution dans la fenêtre attendue (2x la périodicité
  *    déclarée du cron, convention historique du contrôle de fraîcheur)
@@ -45,6 +46,8 @@ interface CronHealth {
   runs_7d: number;
   failed_7d: number;
   partial_7d?: number;
+  /** Lot CRON3 : appels sans clé valable, repoussés ; ce ne sont pas des passages. */
+  refused_7d?: number;
   failed_in_last_3: number;
   state: CronState;
 }
@@ -103,6 +106,7 @@ const CronRow = ({ r }: { r: CronHealth }) => (
         {" "}Statut : {r.last_status ? RUN_STATUS_FR[r.last_status] ?? adminLabel(r.last_status) : "inconnu"} ·
         {" "}Échecs 7 j : {r.failed_7d}/{r.runs_7d}
         {" "}· Partiels 7 j : {r.partial_7d ?? 0}/{r.runs_7d}
+        {r.refused_7d ? <>{" "}· Appels refusés 7 j : {r.refused_7d}</> : null}
       </p>
       {r.last_error ? (
         <details className="mt-1 text-xs">
@@ -117,7 +121,7 @@ const CronRow = ({ r }: { r: CronHealth }) => (
 /**
  * Lot A13 : ligne de synthèse, en tâches, lisible d'un coup d'oeil.
  * Lot CRON1 : une tâche critique est « à l'arrêt » (aucun passage dans la
- * fenêtre attendue), une tâche dégradée a eu des incidents sur 7 jours mais
+ * fenêtre attendue), une tâche dégradée a un problème présent mais
  * tourne ; les deux ne se disent plus « en échec ».
  */
 export function cronOneLine(rows: CronHealth[]): string {
@@ -132,7 +136,7 @@ export function cronOneLine(rows: CronHealth[]): string {
     parts.push(`${stopped.length} ${pluralize(stopped.length, "tâche à l'arrêt", "tâches à l'arrêt")} : ${stopped.map(name).join(", ")}`);
   }
   if (degraded.length) {
-    parts.push(`${degraded.length} ${pluralize(degraded.length, "tâche avec incidents sur 7 jours", "tâches avec incidents sur 7 jours")} : ${degraded.map(name).join(", ")}`);
+    parts.push(`${degraded.length} ${pluralize(degraded.length, "tâche à surveiller", "tâches à surveiller")} : ${degraded.map(name).join(", ")}`);
   }
   return `${parts.join(". ")}.`;
 }
