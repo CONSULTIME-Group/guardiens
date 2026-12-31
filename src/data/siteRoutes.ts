@@ -19,7 +19,7 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.jpg`;
  * la baseline tarifaire vit dans src/lib/pricing.ts (getPricingBaseline).
  */
 export const SITE_DESCRIPTION_LONG =
-  "Guardiens est un site français et gratuit où des particuliers se gardent la maison et les animaux, se donnent des coups de main et sortent ensemble. On y trouve aussi des chantiers participatifs, des associations à aider et des guides pour promener son chien, ville par ville. Alma, l'assistante du site, répond aux membres et les aide à préparer une annonce ou une sortie. Pour une garde, vous publiez vos dates, les gardiens à proximité vous écrivent et vous choisissez. Pour un coup de main, vous décrivez votre besoin et les membres proches répondent « Je peux ». Pour une sortie, vous proposez un jour et un lieu, ou vous dites ce qui vous tente et quel mois : à deux, un groupe se forme et choisit le jour.";
+  "Guardiens est un site français et gratuit où des particuliers se gardent la maison et les animaux, se donnent des coups de main et sortent ensemble. On y trouve aussi des chantiers participatifs, des associations à aider et des guides pour promener son chien, ville par ville. Alma, l'assistante du site, répond aux membres et les aide à préparer une annonce ou une sortie. Pour une garde, vous publiez vos dates, les gardiens à proximité vous écrivent et vous choisissez. Pour un coup de main, vous décrivez votre besoin et les membres proches répondent « Je peux ». Pour une sortie, vous proposez un jour et un lieu, ou vous dites ce qui vous tente et quel mois : à partir de deux, un groupe se forme et choisit le jour.";
 
 export interface SiteRoute {
  path: string;

@@ -55,6 +55,26 @@ export const stayTitle = (days: number) => {
   return text.charAt(0).toLocaleUpperCase("fr") + text.slice(1);
 };
 
+/** Lot HOME17 : l'échange le plus court passe en grand, les autres gardent l'ordre choisi en base. */
+export function bigPairFirst(pairs: readonly HomeReviewPair[]): HomeReviewPair[] {
+  const size = (p: HomeReviewPair) => p.owner_text.length + p.sitter_text.length;
+  const big = pairs.reduce((best, p) => (size(p) < size(best) ? p : best), pairs[0]);
+  return [big, ...pairs.filter((p) => p !== big)];
+}
+
+export interface HomeReviewScore { count: number; allFive: boolean }
+
+/** Les avis publiés, lus tels qu'un visiteur peut les lire. */
+export async function getHomeReviewScore(): Promise<HomeReviewScore | null> {
+  const { data, error } = await supabase.from("reviews").select("overall_rating").eq("published", true).eq("moderation_status", "valide").limit(1000);
+  if (error || !data) return null;
+  return { count: data.length, allFive: data.every((r) => Number(r.overall_rating) === 5) };
+}
+
+/** « 11 avis publiés, tous à 5 sur 5. » ; dès qu'une note est plus basse, le nombre seul. */
+export const reviewScoreLine = (score: HomeReviewScore | null): string | null =>
+  !score || score.count < 2 || score.count >= 1000 ? null : `${score.count} avis publiés${score.allFive ? ", tous à 5\u00a0sur\u00a05" : ""}.`;
+
 /** Titre et ligne de lieu : la durée en titre, ou le nom des animaux quand la garde est nominative. */
 export const pairHeading = (pair: HomeReviewPair) =>
   pair.title
@@ -65,5 +85,8 @@ export const pairHeading = (pair: HomeReviewPair) =>
 export const voiceSignature = (label: string, name?: string | null) =>
   name ? `${displayName(name)}, ${label.charAt(0).toLocaleLowerCase("fr")}${label.slice(1)}` : label;
 
-/** Un extrait pris en cours de phrase le dit. */
-export const shownExcerpt = (text: string) => (/^\p{Ll}/u.test(text) ? `(…) ${text}` : text);
+/** Un extrait pris en cours de phrase le dit, et finit par un point. */
+export const shownExcerpt = (text: string) => {
+  const closed = /[.!?…]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`;
+  return /^\p{Ll}/u.test(closed) ? `(…) ${closed}` : closed;
+};

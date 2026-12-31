@@ -7,8 +7,9 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { guidesText, homeActivities } from "@/components/landing/HomeActivities";
-import { AFFINITY_ROWS, AFFINITY_SCORE, CHOOSE_STEPS, HomeChoose } from "@/components/landing/HomeChoose";
-import { HOME_FACTS, HomeFacts } from "@/components/landing/HomeFacts";
+import { HomeFacts } from "@/components/landing/HomeFacts";
+import { HOME_OWNER_SIGNUP } from "@/components/landing/homeCta";
+import { SITE_DEFINITION } from "@/data/siteDefinition";
 import { NAV_DEFS } from "@/components/layout/PublicHeader";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -34,28 +35,18 @@ describe("HOME14 · usages", () => {
   });
 });
 
-describe("HOME14 · choisir", () => {
-  it("trois étapes et un exemple d'affinité honnête", () => {
-    expect(CHOOSE_STEPS.map((s) => s.title)).toEqual(["Vous publiez", "Les membres proches répondent", "Vous décidez"]);
-    expect(AFFINITY_ROWS.map((r) => r.criterion)).toEqual(["Animaux", "Rythme de vie", "Présence", "Distance"]);
-    expect(AFFINITY_ROWS.some((r) => r.level === "near")).toBe(true);
-    expect(AFFINITY_SCORE).toBeLessThan(100);
-    render(<HomeChoose />);
-    expect(screen.getByRole("img", { name: /88 pour cent/ })).toBeTruthy();
-  });
-});
-
 describe("HOME14 · histoire et faits", () => {
   it("l'histoire tient en un paragraphe signé", () => {
     expect(fr.landing.manifesto.text).toContain("37 maisons gardées en cinq ans");
     expect(fr.landing.manifesto.signature).toBe("Jérémie et Elisa");
   });
 
-  it("la définition puis trois faits, sans promesse de durée", () => {
-    expect(HOME_FACTS).toHaveLength(3);
-    expect(JSON.stringify(HOME_FACTS)).not.toMatch(/à vie|toujours gratuit|[—–]/);
+  it("la définition sans promesse de durée, puis le bouton des propriétaires (lot HOME17)", () => {
+    expect(SITE_DEFINITION).not.toMatch(/à vie|toujours gratuit|[—–]/);
     render(<MemoryRouter><HomeFacts /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "Guardiens en bref" })).toBeTruthy();
+    expect(screen.getByText(SITE_DEFINITION)).toBeTruthy();
+    expect(screen.getByRole("link").getAttribute("href")).toBe(HOME_OWNER_SIGNUP);
   });
 });
 

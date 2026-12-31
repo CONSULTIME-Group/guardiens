@@ -16,7 +16,7 @@ export const cityTitleCase = (city: string) =>
 
 export interface HomeOrigin { lat: number; lng: number; city?: string | null }
 
-export function HomeProximitySearch({ onLocated, tone = "dark" }: { onLocated: (origin: HomeOrigin, answer: CityAnswer) => void; tone?: "dark" | "light" }) {
+export function HomeProximitySearch({ label, onLocated }: { label: string; onLocated: (origin: HomeOrigin, answer: CityAnswer) => void }) {
   const [city, setCity] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -30,7 +30,7 @@ export function HomeProximitySearch({ onLocated, tone = "dark" }: { onLocated: (
     void trackEvent("home_city_submitted", { metadata: { city_length: value.length } });
     const geo = await geocodeCity(value, "France");
     if (!geo) {
-      setMessage("Précisez votre ville pour voir les membres disponibles autour de vous.");
+      setMessage("Cette ville ne se trouve pas. Vérifiez son nom, puis réessayez.");
       setLoading(false);
       return;
     }
@@ -38,27 +38,29 @@ export function HomeProximitySearch({ onLocated, tone = "dark" }: { onLocated: (
     // Lot VILLE1 : la réponse complète s'affiche sous le hero (CityAnswerSection).
     const answer = await loadCityAnswer(cityTitleCase(value), origin.lat, origin.lng).catch(() => null);
     if (answer) onLocated(origin, answer);
-    else setMessage("Les disponibilités de votre secteur seront bientôt visibles.");
+    else setMessage("La réponse n'a pas pu s'afficher. Réessayez dans un instant.");
     setLoading(false);
   };
 
   return (
-    <div className={tone === "light" ? "mt-1 w-full max-w-md" : "mt-2 max-w-md"}>
-      <form onSubmit={submit} className="flex gap-2" aria-label="Disponibilités autour de votre ville">
+    <div className="mt-4 w-full md:mt-7 md:max-w-[460px]">
+      <form onSubmit={submit} className="flex flex-wrap gap-x-3 gap-y-1.5">
+        <label htmlFor="home-city" className="w-full font-heading text-[19px] font-bold text-white md:text-xl">{label}</label>
         <Input
+          id="home-city"
+          autoComplete="address-level2"
           value={city}
           onChange={(event) => setCity(event.target.value)}
           placeholder="Votre ville"
-          aria-label="Votre ville"
           maxLength={100}
-          className={tone === "light" ? "h-12 border-border bg-card text-base text-foreground placeholder:text-muted-foreground" : "h-12 border-primary-foreground/45 bg-background/90 text-base text-foreground placeholder:text-muted-foreground"}
+          className="h-[52px] w-auto min-w-0 flex-1 rounded-[14px] border-white bg-white px-4 text-lg text-[#1C1A17] placeholder:text-[#5E584C]"
         />
         {/* Lot LIS5 : « Voir » au lavis de sauge peint, comme la maquette retenue du hero (allure « pinceau »). */}
         <Button type="submit" variant="secondary" size="sm" {...lavisProps()} data-look-hero-voir className="h-12 bg-secondary px-5 text-secondary-foreground disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-60" disabled={loading || city.trim().length < 2}>
           {loading ? "Recherche" : "Voir"}
         </Button>
       </form>
-      {message && <p className={tone === "light" ? "mt-2 text-sm text-foreground" : "mt-2 w-fit rounded-xl bg-black/55 px-3 py-2 text-sm text-primary-foreground"} aria-live="polite">{message}</p>}
+      {message && <p className="mt-2 w-fit rounded-xl bg-black/65 px-3 py-2 text-base text-white" role="status">{message}</p>}
     </div>
   );
 }

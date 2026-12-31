@@ -5,13 +5,11 @@
  */
 import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
-import { HERO_SCENES, sceneLayerClass } from "@/components/landing/HeroScenes";
+import { readFileSync } from "node:fs";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const fr = JSON.parse(read("src/i18n/locales/fr/common.json"));
 const landing = read("src/pages/Landing.tsx");
-const DASHES = /[–—]/;
 
 describe("HOME11 · hero", () => {
   it("porte les mots recherchés en H1 discret et garde le slogan en grand", () => {
@@ -24,29 +22,12 @@ describe("HOME11 · hero", () => {
     expect(hero).not.toContain("landing.hero.lede");
   });
 
-  it("montre quatre scènes, une par usage, avec une phrase courte", () => {
-    expect(HERO_SCENES.map((s) => s.key)).toEqual(["garde", "entraide", "sortie", "balade"]);
-    for (const scene of HERO_SCENES) {
-      expect(scene.phrase).toMatch(/^Pour .+\.$/);
-      expect(scene.phrase + scene.alt).not.toMatch(DASHES);
-      if (scene.key === "garde") continue;
-      for (const file of [`${scene.key}-960.webp`, `${scene.key}-1344.webp`, `${scene.key}-portrait-480.webp`, `${scene.key}-portrait-752.webp`]) {
-        expect(existsSync(`public/hero-scenes/${file}`), file).toBe(true);
-      }
-    }
-    expect(existsSync("public/hero-scenes/lavis-mask.png")).toBe(true);
-  });
-
-  it("garde la photo prioritaire de HOME1 en première scène, sans masque au premier affichage", () => {
+  it("garde la photo prioritaire de HOME1", () => {
     expect(landing).toContain('loading="eager"');
-    expect(landing).toContain('"hero-scene is-active is-first"');
-    expect(sceneLayerClass(1, 1, 0)).toBe("hero-scene is-active");
-    expect(sceneLayerClass(0, 1, 0)).toBe("hero-scene is-previous");
-    expect(sceneLayerClass(2, 1, 0)).toBe("hero-scene is-hidden");
   });
 
   it("affiche le compteur des inscrits, sans mention presse dans le hero (HOME13, pied de page seul)", () => {
-    expect(landing).toContain("membres inscrits, partout en France");
+    expect(landing).toContain("Gratuit, partout en France");
     expect(landing).not.toContain("PRESS_HIGHLIGHT_UNTIL");
     expect(landing).not.toContain("PRESS_ARTICLE_URL");
     expect(landing).not.toContain("LE_PROGRES_LOGO");
@@ -55,7 +36,7 @@ describe("HOME11 · hero", () => {
 
 describe("HOME11 · contenu", () => {
   it("parle des gens du coin avec retenue et sans tiret long", () => {
-    const files = ["HomeActivities", "HomeChoose", "HomeFacts", "HeroScenes", "LiveListingsStrip"].map((n) => read(`src/components/landing/${n}.tsx`));
+    const files = ["HomeActivities", "HomeChoose", "HomeFacts", "HomeGroups", "CityAnswerSection", "HomeReviewPairs", "LiveListingsStrip"].map((n) => read(`src/components/landing/${n}.tsx`));
     for (const src of files) {
       expect(src).not.toMatch(/gens du coin/i);
       expect(src).not.toMatch(/\bvoisin/i);

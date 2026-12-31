@@ -58,7 +58,8 @@ describe("E-09 · Guardiens est gratuit, sans durée", () => {
     expect(faq.a2.startsWith("Guardiens est gratuit.")).toBe(true);
     expect(faq.a7.startsWith("Guardiens est gratuit")).toBe(true);
     // Lot HOME11 (13/12/2026) : la FAQ quitte l'accueil, « Guardiens en bref » dit le prix.
-    expect(read("src/components/landing/HomeFacts.tsx")).toContain("Gratuit, pour tous les membres.");
+    expect(read("src/data/siteDefinition.ts")).toContain("site français et gratuit");
+    expect(read("src/pages/Landing.tsx")).toContain("Gratuit, partout en France");
   });
 
   for (const f of PUBLIC_FILES) {

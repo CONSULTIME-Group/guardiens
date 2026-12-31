@@ -8,10 +8,11 @@ import { haversineDistance } from "@/lib/geocode";
 import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 import type { HomeOrigin } from "@/components/landing/HomeProximitySearch";
 import RecentSitsItemListJsonLd from "@/components/seo/RecentSitsItemListJsonLd";
-import { homeListingPlace } from "@/lib/homeListingPlace";
-import { fetchUpcomingOutings } from "@/lib/outingsData";
+import { homeCityDisplay, homeListingPlace } from "@/lib/homeListingPlace";
+import { monthName } from "@/lib/perrons";
+import { parisTodayIso } from "@/lib/sitSearchRules";
 import { openSitsLabel } from "@/lib/openSitsLabel";
-import { HOME_H2, HOME_LINK, homeCtaTarget } from "@/components/landing/homeCta";
+import { HOME_H2, HOME_LINK } from "@/components/landing/homeCta";
 import { visibleToPublic } from "../../../supabase/functions/_shared/missionSensitivity.js";
 
 interface HomeListing {
@@ -149,25 +150,53 @@ export const composeHomeListings = (guards: HomeListing[], origin: HomeOrigin | 
   return [...ranked.filter(hasPhoto), ...ranked.filter((l) => !hasPhoto(l))].slice(0, SHOWCASE_SIZE);
 };
 
-/** « 5 coups de main attendent une réponse » ; aucun ouvert, une invitation. */
-export const needsLine = (count: number) =>
-  count <= 0 ? "demandez le premier près de chez vous"
-    : count === 1 ? "1 coup de main attend une réponse"
-      : `${count >= READ_LIMIT ? `plus de ${READ_LIMIT - 1}` : count} coups de main attendent une réponse`;
+/** Un coup de main montré sur l'accueil : son titre court, son lieu et son mois. */
+export interface HomeNeed { id: string; title: string; place: string; href: string }
 
-/** « 3 sorties à venir » ; aucune ouverte, une invitation. */
-export const outingsLine = (count: number) =>
-  count <= 0 ? "proposez la première près de chez vous" : count === 1 ? "1 sortie à venir" : `${count} sorties à venir`;
+export interface OpenNeed {
+  id: string | null;
+  slug: string | null;
+  title: string | null;
+  description: string | null;
+  city: string | null;
+  postal_code: string | null;
+  date_needed: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
 
-export interface HomeTotals { houses: number; animals: number; missions: number }
+const NEEDS_SHOWN = 3;
+const NEED_TITLE_MAX = 42;
 
-/** Les compteurs de la communauté, en une phrase ; un compteur vide se retire. */
-export const totalsParts = ({ houses, animals, missions }: HomeTotals) =>
-  [
-    { key: "houses", value: houses, label: houses > 1 ? "maisons gardées" : "maison gardée" },
-    { key: "animals", value: animals, label: animals > 1 ? "animaux accompagnés" : "animal accompagné" },
-    { key: "missions", value: missions, label: missions > 1 ? "coups de main publiés" : "coup de main publié" },
-  ].filter((part) => part.value > 0);
+/** Le geste demandé, sans la formule qui l'ouvre, coupé au dernier mot utile. */
+export function shortNeedTitle(title: string): string {
+  const act = cleanListingTitle(title)
+    .replace(/^(bonjour|bonsoir)[\s,!.]*/i, "")
+    .replace(/^(je )?(re)?cherche un coup de main pour /i, "")
+    .replace(/^j['’ ]\s?aimer\p{L}* /iu, "");
+  let text = act;
+  if (act.length > NEED_TITLE_MAX) {
+    const words = act.slice(0, NEED_TITLE_MAX + 1).split(" ").slice(0, -1);
+    while (words.length > 2 && words[words.length - 1].length <= 3) words.pop();
+    text = `${words.join(" ").replace(/[\s,;:.!?]+$/, "")}…`;
+  }
+  return text.charAt(0).toLocaleUpperCase("fr") + text.slice(1);
+}
+
+/** Trois coups de main que l'on peut encore donner : sans date, ou dont le premier jour n'est pas passé. */
+export function homeNeeds(rows: readonly OpenNeed[], origin: HomeOrigin | null, today: string): HomeNeed[] {
+  return rows
+    .filter((n) => n.id && n.title && (!n.date_needed || n.date_needed.slice(0, 10) >= today))
+    .map((n) => ({ n, km: distanceFrom(origin, n.latitude, n.longitude) }))
+    .sort((a, b) => (origin ? (a.km ?? Number.MAX_VALUE) - (b.km ?? Number.MAX_VALUE) : 0))
+    .slice(0, NEEDS_SHOWN)
+    .map(({ n, km }) => ({
+      id: n.id as string,
+      title: shortNeedTitle(n.title as string),
+      place: [homeCityDisplay(n.city), n.date_needed ? `en ${monthName(n.date_needed)}` : null, km !== null ? `${Math.round(km)} km` : null].filter(Boolean).join(", "),
+      href: `/petites-missions/${n.slug || n.id}`,
+    }));
+}
 
 /** Une garde publiée, dans la forme des cartes de la vitrine (accueil et page guide /house-sitting). */
 export const sitToHomeListing = (sit: RecentPublishedSit): HomeListing => ({
@@ -192,8 +221,9 @@ export const sitToHomeListing = (sit: RecentPublishedSit): HomeListing => ({
 });
 
 const NO_SITS: RecentPublishedSit[] = [];
-const PHOTO = "w-full rounded-2xl bg-muted object-cover aspect-[4/3] md:aspect-auto";
-const PHOTO_SIZE = ["md:h-[520px]", "md:h-[206px]"] as const;
+const NO_NEEDS: OpenNeed[] = [];
+const PHOTO = "h-[210px] w-full rounded-2xl bg-muted object-cover";
+const PHOTO_SIZE = ["md:h-[478px]", "md:h-[178px]"] as const;
 
 function ShowcaseCard({ listing, large }: { listing: HomeListing; large: boolean }) {
   const title = cleanListingTitle(listing.title) || FALLBACK_TITLE;
@@ -203,12 +233,12 @@ function ShowcaseCard({ listing, large }: { listing: HomeListing; large: boolean
   const photo = listing.photo;
   const size = large ? { width: 800, height: 612 } : { width: 480, height: 360 };
   return (
-    <Link to={listing.href} className="group flex flex-col rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
+    <Link to={listing.href} className="group flex w-[80%] shrink-0 snap-start flex-col rounded-2xl md:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
       {photo ? (
         <img
           src={storageImageUrl(photo, size) || photo}
           srcSet={storageImageSrcSet(photo, large ? [480, 800, 1200] : [480, 800], 75, 4 / 3)}
-          sizes={large ? "(min-width: 1152px) 670px, (min-width: 768px) 60vw, 100vw" : "(min-width: 1152px) 410px, (min-width: 768px) 38vw, 100vw"}
+          sizes={large ? "(min-width: 1152px) 670px, (min-width: 768px) 60vw, 80vw" : "(min-width: 1152px) 410px, (min-width: 768px) 38vw, 80vw"}
           alt={title}
           {...size}
           loading="lazy"
@@ -218,51 +248,41 @@ function ShowcaseCard({ listing, large }: { listing: HomeListing; large: boolean
       ) : (
         <span className={`block ${PHOTO} ${PHOTO_SIZE[large ? 0 : 1]}`} aria-hidden="true" />
       )}
-      <h3 className={`mt-2.5 line-clamp-2 font-heading font-bold leading-tight text-foreground group-hover:underline ${large ? "text-[22px] md:mt-3.5 md:text-[27px]" : "text-[21px]"}`}>{title}</h3>
+      <h3 className={`mt-2.5 line-clamp-2 font-heading font-bold leading-tight text-foreground group-hover:underline ${large ? "text-[22px] md:mt-3.5 md:text-[26px]" : "text-[22px] md:text-2xl"}`}>{title}</h3>
       <p className="mt-0.5 font-body text-base leading-normal text-foreground/80 md:truncate" data-testid="live-listing-place">{listing.place || listing.city}</p>
-      <p className="font-body text-base leading-normal text-muted-foreground">{meta}</p>
+      <p className="font-body text-base leading-normal text-foreground/75">{meta}</p>
     </Link>
   );
 }
 
 /**
- * Lot HOME14 (26/12/2026, maquette https://claude.ai/artifact/DLFFuT6H8igm4mZMmF6YsV) :
- * la vitrine passe juste sous le hero. Trois maisons, puis une ligne pour
- * l'entraide et les sorties, puis les compteurs de la communauté. Tous les
- * chiffres sont lus en base.
+ * Lot HOME14, refait par HOME17 (31/12/2026) : la vitrine passe juste sous le hero. Trois
+ * maisons à garder (à faire glisser au téléphone), puis trois vrais coups de main.
  *
  * `origin` : ville saisie par le visiteur, qui trie par proximité.
  * `profileOrigin` : ville du profil d'un membre connecté, qui sert seulement à
  * afficher la distance sans changer l'ordre de la vitrine nationale.
  */
-export default function LiveListingsStrip({ origin = null, profileOrigin = null, isAuthenticated = false, totals = null }: { origin?: HomeOrigin | null; profileOrigin?: HomeOrigin | null; isAuthenticated?: boolean; totals?: HomeTotals | null }) {
+export default function LiveListingsStrip({ origin = null, profileOrigin = null }: { origin?: HomeOrigin | null; profileOrigin?: HomeOrigin | null }) {
   const { data: sits = NO_SITS, isLoading: sitsLoading } = useRecentPublishedSits();
-  // Lot SSR-D (20/12/2026) : sorties et coups de main lus par useQuery, comme les gardes. Le
-  // serveur rend ainsi la vitrine et ses données structurées (ItemList) dans le HTML.
-  const { data: outings = null, isLoading: outingLoading } = useQuery({
-    queryKey: ["home-next-outing"],
-    staleTime: 5 * 60 * 1000,
-    // Les sorties où il reste une place ; une lecture en échec laisse l'invitation.
-    queryFn: async (): Promise<number> => {
-      const { data } = await Promise.resolve().then(fetchUpcomingOutings).catch(() => ({ data: [] as Awaited<ReturnType<typeof fetchUpcomingOutings>>["data"] }));
-      return data.filter((o) => o.capacity > o.taken).length;
-    },
-  });
-  const { data: needs = null, isLoading: loadingMissions } = useQuery({
+  // Lot SSR-D (20/12/2026) : coups de main lus par useQuery, comme les gardes. Le serveur
+  // rend ainsi la vitrine et ses données structurées (ItemList) dans le HTML.
+  const { data: openNeeds = NO_NEEDS, isLoading: loadingMissions } = useQuery({
     queryKey: ["home-open-needs"],
     staleTime: 5 * 60 * 1000,
-    queryFn: async (): Promise<number | null> => {
+    queryFn: async (): Promise<OpenNeed[]> => {
       const { data } = await supabase
         .from("public_small_missions")
-        .select("id, slug, title, description, city, postal_code")
+        .select("id, slug, title, description, city, postal_code, date_needed, latitude, longitude")
         .eq("status", "open")
         .eq("mission_type", "besoin")
         .order("created_at", { ascending: false })
         .limit(READ_LIMIT);
-      // Lot ES-S : l'accueil est public, un besoin qui dit une détresse personnelle n'y est pas compté.
-      return data ? data.filter((mission) => visibleToPublic(mission, false)).length : null;
+      // Lot ES-S : l'accueil est public, un besoin qui dit une détresse personnelle n'y est pas montré.
+      return (data ?? []).filter((mission) => visibleToPublic(mission, false));
     },
   });
+  const needs = useMemo(() => homeNeeds(openNeeds, origin, parisTodayIso()), [openNeeds, origin]);
 
   const listings = useMemo(() => {
     const reference = origin ?? profileOrigin;
@@ -270,16 +290,18 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
     return composeHomeListings(located, origin);
   }, [origin, profileOrigin, sits]);
 
-  const loading = sitsLoading || loadingMissions || outingLoading;
+  const loading = sitsLoading || loadingMissions;
   const openSits = sits.length < READ_LIMIT ? sits.length : null;
-  const parts = totals ? totalsParts(totals) : [];
 
   return (
-    <section id="en-ce-moment" className="scroll-mt-24 bg-background pt-10 md:pt-[52px]" aria-busy={loading} aria-labelledby="live-listings-title">
+    <section id="en-ce-moment" className="scroll-mt-24 bg-[#F3EADB] py-10 dark:bg-muted/40 md:py-20" aria-busy={loading} aria-labelledby="live-listings-title">
       {!loading && <RecentSitsItemListJsonLd listings={listings.map((l) => ({ href: l.href, title: cleanListingTitle(l.title) || FALLBACK_TITLE }))} name={liveListingsTitle(origin)} />}
       <div className="lp-wide">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-          <h2 id="live-listings-title" className={HOME_H2}>{liveListingsTitle(origin)}</h2>
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-1">
+          <div>
+            <h2 id="live-listings-title" className={HOME_H2}>{liveListingsTitle(origin)}</h2>
+            <p className="mt-3 hidden font-body text-lg text-foreground md:block">Des maisons à garder, des coups de main à donner.</p>
+          </div>
           <Link to="/annonces" className={`inline-flex min-h-11 items-center ${HOME_LINK}`}>{openSitsLabel(loading ? null : openSits)}</Link>
         </div>
         {loading ? (
@@ -298,35 +320,31 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null,
             )}
           </div>
         ) : <p className="mt-5 font-body text-[17px] text-muted-foreground">Les prochaines annonces apparaîtront ici dès leur publication.</p>}
-        <p className="mt-[30px] font-body text-[17px] leading-relaxed text-foreground md:text-lg" data-testid="home-aid-line">
-          Côté entraide,{" "}
-          <Link to={needs === 0 ? homeCtaTarget("/petites-missions/creer", isAuthenticated) : "/petites-missions"} className="font-semibold text-primary underline underline-offset-4">
-            {needs === null ? "voyez les coups de main" : needsLine(needs)}
-          </Link>. Côté sorties,{" "}
-          <Link to={outings ? "/sorties" : homeCtaTarget("/sorties/proposer", isAuthenticated)} className="font-semibold text-primary underline underline-offset-4">
-            {outingsLine(outings ?? 0)}
-          </Link>.
-        </p>
-        {parts.length > 0 && (
-          <p className="mt-[18px] border-y border-border py-4 font-body text-[17px] leading-relaxed text-foreground md:text-lg" data-testid="home-totals">
-            {parts.map((part, index) => (
-              <span key={part.key}>
-                {index > 0 && ", "}<strong className="font-semibold tabular-nums">{part.value.toLocaleString("fr-FR")}</strong> {part.label}
-              </span>
-            ))}.
-          </p>
+        {needs.length > 0 && (
+          <div className="mt-6 grid gap-x-11 gap-y-2.5 border-t border-[#D3C4A6] pt-[18px] dark:border-border md:mt-10 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-baseline md:pt-[26px]" data-testid="home-needs">
+            <h3 className="font-heading text-[22px] font-bold leading-tight text-foreground md:text-[26px]">Des coups de main</h3>
+            <ul className="md:grid md:grid-cols-3 md:gap-x-8">
+              {needs.map((need) => (
+                <li key={need.id} className="flex items-baseline justify-between gap-3 border-b border-[#D3C4A6] py-[9px] dark:border-border md:block md:border-0 md:py-0">
+                  <Link to={need.href} className="min-w-0 font-heading text-xl font-bold leading-snug text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{need.title}</Link>
+                  <span className="shrink-0 text-right font-body text-base text-foreground/75 md:block md:text-left">{need.place}</span>
+                </li>
+              ))}
+            </ul>
+            <Link to="/petites-missions" className={`inline-flex min-h-11 items-center ${HOME_LINK}`}>Voir les coups de main</Link>
+          </div>
         )}
       </div>
     </section>
   );
 }
 
-const GRID = "mt-[22px] grid gap-7 md:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)]";
-const SMALL_COLUMN = "grid content-start gap-7 md:gap-6";
+const GRID = "-mr-[22px] mt-5 flex snap-x scroll-pl-0 gap-3.5 overflow-x-auto pr-[22px] [scrollbar-width:none] sm:-mr-6 sm:pr-6 md:mr-0 md:mt-8 md:grid md:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] md:gap-8 md:overflow-visible md:pr-0";
+const SMALL_COLUMN = "contents md:grid md:content-start md:gap-7";
 
 function SkeletonCard({ large = false }: { large?: boolean }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex w-[80%] shrink-0 flex-col md:w-auto">
       <div className={`animate-pulse ${PHOTO} ${PHOTO_SIZE[large ? 0 : 1]}`} />
       <div className={`h-[27px] w-4/5 animate-pulse rounded bg-muted ${large ? "mt-2.5 md:mt-3.5 md:h-[34px]" : "mt-2.5"}`} />
       <div className="mt-1 h-[46px] w-1/2 animate-pulse rounded bg-muted" />

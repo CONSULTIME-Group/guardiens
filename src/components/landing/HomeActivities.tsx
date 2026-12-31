@@ -1,18 +1,16 @@
 /**
- * Lot HOME11, resserré par HOME14 (26/12/2026, maquette Claude Design
- * https://claude.ai/artifact/DLFFuT6H8igm4mZMmF6YsV, « Oui, go, vas-y » de
- * Jérémie) : les quatre usages en quatre colonnes, une phrase et un seul lien
- * chacun. Au téléphone, une ligne par usage avec sa petite aquarelle.
- * Lot HOME16 (30/12/2026, maquette https://claude.ai/artifact/FsSrXmx9gzxLn7sgvQ3D7D) : six
- * entrées, avec les associations et Alma, pour que toute la largeur du site se lise ici.
+ * Les six usages de Guardiens (lots HOME11, HOME14, HOME16), resserrés par HOME17
+ * (31/12/2026) : une phrase courte chacun. Au téléphone, le titre porte le lien.
  * Le nombre de guides est lu en base quand le bloc approche de l'écran (budget
  * de lectures de l'accueil, verrou src/__tests__/p3/).
  */
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
+import { useInView } from "@/hooks/useInView";
 import { trackEvent } from "@/lib/analytics";
-import { HOME_H2, HOME_LINK } from "@/components/landing/homeCta";
+import { HOME_H2, HOME_LINK, NEAR_SCREEN } from "@/components/landing/homeCta";
 import { currentDressing, seasonalArt, type SeasonVignette } from "@/lib/seasonDressing";
 import imgGarde from "@/assets/aquarelles/univers-gardes-320.webp";
 import imgEntraide from "@/assets/aquarelles/univers-entraide-320.webp";
@@ -31,13 +29,13 @@ export interface HomeActivity {
 
 /** « 150 guides de ville » ; sans chiffre lisible, la phrase s'en passe. */
 export const guidesText = (guides: number | null) =>
-  `Les parcs, les sentiers et les règles pour les chiens, dans ${guides && guides > 1 ? `${guides.toLocaleString("fr-FR")} guides de ville` : "nos guides de ville"}.`;
+  `Les parcs, les sentiers et les règles, dans ${guides && guides > 1 ? `${guides.toLocaleString("fr-FR")} guides de ville` : "nos guides de ville"}.`;
 
 export const homeActivities = (guides: number | null): readonly HomeActivity[] => [
   {
     key: "garde",
     title: "Faire garder sa maison",
-    text: "Un gardien habite chez vous et s'occupe de vos animaux pendant votre absence.",
+    text: "Un gardien habite chez vous et s'occupe de vos animaux.",
     image: imgGarde,
     link: { to: "/house-sitting", label: "Garde de maison pendant les vacances" },
   },
@@ -51,7 +49,7 @@ export const homeActivities = (guides: number | null): readonly HomeActivity[] =
   {
     key: "sorties",
     title: "Sortir à plusieurs",
-    text: "Une randonnée, une partie de cartes, un marché. Dites ce qui vous tente et quel mois : à deux, un groupe se forme et choisit le jour.",
+    text: "Dites ce qui vous tente : à partir de deux, un groupe se forme.",
     image: imgSorties,
     link: { to: "/sorties", label: "Voir les sorties" },
   },
@@ -65,64 +63,57 @@ export const homeActivities = (guides: number | null): readonly HomeActivity[] =
   {
     key: "temps",
     title: "Donner de son temps",
-    text: "Un refuge, un jardin partagé, un sentier à entretenir : une fois, ou chaque semaine.",
+    text: "Un refuge, un jardin partagé, un sentier à entretenir.",
     image: imgTemps,
     link: { to: "/associations", label: "Trouver une association" },
   },
   {
     key: "alma",
     title: "Alma vous accompagne",
-    text: "Elle répond à vos questions, prépare votre annonce ou votre sortie. Vous relisez, vous publiez.",
+    text: "Elle répond à vos questions et prépare votre annonce ou votre sortie.",
     image: imgAlma,
     link: { to: "/conseils", label: "Lire les conseils d'Alma" },
   },
 ];
-
-function useGuideCount(target: React.RefObject<HTMLElement | null>): number | null {
-  const [guides, setGuides] = useState<number | null>(null);
-  useEffect(() => {
-    const node = target.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
-    let active = true;
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      void Promise.resolve(supabase.from("city_guides").select("id", { count: "exact", head: true }).eq("published", true))
-        .then(({ count, error }) => { if (active && !error) setGuides(count ?? null); })
-        .catch(() => undefined);
-    }, { rootMargin: "300px 0px" });
-    observer.observe(node);
-    return () => { active = false; observer.disconnect(); };
-  }, [target]);
-  return guides;
-}
 
 /** Lot SAIS2 : pendant la saison, les quatre premiers usages ont leur vignette de saison. */
 const SEASON_VIGNETTE: Partial<Record<HomeActivity["key"], SeasonVignette>> = { garde: "gardes", entraide: "entraide", sorties: "sorties", balades: "balades" };
 
 export function HomeActivities() {
   const [dressing] = useState(() => currentDressing());
-  const sectionRef = useRef<HTMLElement>(null);
-  const activities = homeActivities(useGuideCount(sectionRef));
+  const { ref: sectionRef, inView: seen } = useInView<HTMLElement>(NEAR_SCREEN);
+  const { data: guides = null } = useQuery({
+    queryKey: ["home-guide-count"],
+    enabled: seen,
+    staleTime: 60 * 60 * 1000,
+    queryFn: async (): Promise<number | null> => {
+      const { count, error } = await supabase.from("city_guides").select("id", { count: "exact", head: true }).eq("published", true);
+      return error ? null : count ?? null;
+    },
+  });
+  const activities = homeActivities(guides);
   const artOf = (activity: HomeActivity) => {
     const vignette = SEASON_VIGNETTE[activity.key];
     return vignette ? seasonalArt(vignette, activity.image, dressing) : activity.image;
   };
+  const clicked = (activity: HomeActivity) => void trackEvent("home_family_clicked", { metadata: { family: activity.key, target: activity.link.to } });
   return (
-    <section ref={sectionRef} id="ce-que-vous-pouvez-faire" className="scroll-mt-24 bg-background pt-14 md:pt-[84px]" aria-labelledby="home-activities-title">
+    <section ref={sectionRef} id="ce-que-vous-pouvez-faire" className="scroll-mt-24 bg-background pb-9 pt-10 md:pb-[72px] md:pt-20" aria-labelledby="home-activities-title">
       <div className="lp-wide">
-        <h2 id="home-activities-title" className={HOME_H2}>Garde de maison, coups de main, sorties et balades</h2>
-        <ul className="mt-6 grid md:grid-cols-2 md:gap-x-10 md:gap-y-9 lg:grid-cols-3 lg:gap-x-12 lg:gap-y-11">
+        <h2 id="home-activities-title" className={HOME_H2}>Que peut-on faire sur Guardiens{"\u00a0"}?</h2>
+        <ul className="mt-6 grid gap-5 md:mt-11 md:grid-cols-3 md:gap-x-12 md:gap-y-[52px]">
           {activities.map((activity) => (
-            <li key={activity.key} className="grid grid-cols-[84px_minmax(0,1fr)] gap-[18px] border-t border-border py-[18px] md:flex md:flex-col md:gap-3.5 md:border-0 md:py-0" data-testid={`home-activity-${activity.key}`}>
-              <img src={artOf(activity)} alt="" aria-hidden="true" width={150} height={112} loading="lazy" decoding="async" className={`h-[84px] w-[84px] object-contain md:h-28 md:w-auto md:max-w-[170px] md:self-start ${activity.key === "alma" ? "rounded-full" : ""}`} />
+            <li key={activity.key} className="grid grid-cols-[112px_minmax(0,1fr)] items-start gap-[18px] md:flex md:flex-col md:gap-4" data-testid={`home-activity-${activity.key}`}>
+              <img src={artOf(activity)} alt="" aria-hidden="true" width={320} height={240} loading="lazy" decoding="async" className={activity.key === "alma" ? "h-[104px] w-[104px] rounded-full object-contain md:mt-10 md:h-[150px] md:w-[150px]" : "h-[116px] w-full object-contain md:h-[190px] md:object-left-bottom"} />
               <div className="min-w-0">
-                <h3 className="font-heading text-[21px] font-bold leading-tight text-foreground md:text-[23px]">{activity.title}</h3>
-                <p className="mt-2 font-body text-base leading-relaxed text-foreground md:text-[17px]">{activity.text}</p>
+                <h3 className="font-heading text-[21px] font-bold leading-tight text-foreground md:text-[26px]">
+                  <Link to={activity.link.to} onClick={() => clicked(activity)} className="inline-block py-1 text-primary underline decoration-1 underline-offset-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-foreground md:no-underline md:hover:underline">{activity.title}</Link>
+                </h3>
+                <p className="font-body text-[17px] leading-normal text-foreground md:text-lg">{activity.text}</p>
                 <Link
                   to={activity.link.to}
-                  onClick={() => void trackEvent("home_family_clicked", { metadata: { family: activity.key, target: activity.link.to } })}
-                  className={`mt-1 inline-flex min-h-11 items-center ${HOME_LINK}`}
+                  onClick={() => clicked(activity)}
+                  className={`mt-1 hidden min-h-11 items-center ${HOME_LINK} md:inline-flex`}
                 >
                   {activity.link.label}
                 </Link>
@@ -130,12 +121,6 @@ export function HomeActivities() {
             </li>
           ))}
         </ul>
-        <p className="border-t border-border pt-5 font-body text-base leading-loose text-muted-foreground md:mt-6 md:border-0 md:pt-0">
-          Et aussi :{" "}
-          <Link to="/departement" className="text-primary underline underline-offset-4">les gardiens de votre département</Link>,{" "}
-          <Link to="/questions" className="text-primary underline underline-offset-4">une question à poser</Link>,{" "}
-          <Link to="/projets" className="text-primary underline underline-offset-4">un chantier participatif</Link>.
-        </p>
       </div>
     </section>
   );

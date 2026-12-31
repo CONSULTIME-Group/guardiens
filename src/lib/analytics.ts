@@ -332,10 +332,9 @@ export type EventType =
   | "home_family_clicked"
   | "home_manifesto_clicked"
   | "home_reviews_swiped"              // Lot AVIS1 : avis de l'accueil glissés au téléphone
-  | "home_affinity_unfolded"           // Lot AFF1 : huit critères dépliés au téléphone
   | "home_click"
   | "home_city_answer_seen"            // Lot VILLE1 : réponse de la ville affichée (members, radius)
-  | "home_city_wish_picked"            // Lot VILLE1 : envie choisie (wish, members)
+  | "home_taste_picked"                // Lot HOME17 : goût touché dans « un groupe se forme » (taste)
   | "signup_visit_linked"
   | "cta_outing_clicked"              // Lot TAR1 : clic sur un bouton de la page tarifs (cta)
   // Admin refresh IA articles post-pivot -------------------------------------

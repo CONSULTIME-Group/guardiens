@@ -12,7 +12,7 @@ vi.mock("@/hooks/useRecentPublishedSits", () => ({ useRecentPublishedSits: () =>
 import CityOtherWays, { otherWayTarget } from "@/components/city/CityOtherWays";
 import { otherWayTexts, type CityAnswer } from "@/lib/cityAnswer";
 
-const lyon: CityAnswer = { city: "Lyon", radius: 30, members: 147, sitters: 128, helpers: 91, interests: [{ label: "la randonnée", count: 51 }, { label: "la cuisine", count: 49 }] };
+const lyon: CityAnswer = { city: "Lyon", radius: 30, members: 147, sitters: 128, helpers: 91, owners: 47, interests: [{ label: "la randonnée", count: 51 }, { label: "la cuisine", count: 49 }] };
 
 describe("VIL4 · textes", () => {
   it("dit les nombres quand ils sont lus", () => {
