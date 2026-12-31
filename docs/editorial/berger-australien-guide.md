@@ -1,6 +1,6 @@
 ---
 slug: "berger-australien-guide"
-canonical_url: "https://guardiens.fr/actualites/berger-australien-guide-race"
+canonical_url: "https://guardiens.fr/races/dog-berger-australien"
 title: "Berger Australien : premiers repères pour préparer sa garde"
 meta_title: "Berger Australien : premiers repères pour sa garde"
 meta_description: "Préparez les habitudes, la présence et les consignes de votre Berger Australien, puis consultez le guide actuel de garde pour organiser les détails."
