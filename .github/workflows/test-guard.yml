@@ -157,6 +157,8 @@ jobs:
         run: npm run test:sql:data1
       - name: "Lot ERR4 : robots déguisés en navigateur, page Erreurs"
         run: npm run test:sql:err4
+      - name: "Lot VAC2 : nettoyage horaire des réponses de pg_net"
+        run: npm run test:sql:vac2
       - name: "Lot CON1 : textes et saisons des conseils d'Alma"
         run: npm run test:sql:con1
       - name: "Lot GSIT1 : date de contenu des guides et alerte aux moteurs"
