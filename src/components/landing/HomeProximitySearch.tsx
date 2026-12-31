@@ -26,7 +26,7 @@ export async function placeName(value: string): Promise<string> {
   }
 }
 
-export interface HomeOrigin { lat: number; lng: number; city?: string | null }
+export interface HomeOrigin { lat: number; lng: number; city?: string | null; /** Saisie d'origine quand elle porte un code postal. */ asked?: string }
 
 export function HomeProximitySearch({ label, onLocated }: { label: string; onLocated: (origin: HomeOrigin, answer: CityAnswer) => void }) {
   const [city, setCity] = useState("");
@@ -50,7 +50,7 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
       return;
     }
     const town = await placeName(value);
-    const origin = { lat: Number(geo.lat.toFixed(2)), lng: Number(geo.lng.toFixed(2)), city: town };
+    const origin = { lat: Number(geo.lat.toFixed(2)), lng: Number(geo.lng.toFixed(2)), city: town, asked: /\d{5}/.test(value) ? value : undefined };
     // Lot VILLE1 : la réponse complète s'affiche sous le hero (CityAnswerSection).
     const answer = await loadCityAnswer(cityTitleCase(town), origin.lat, origin.lng).catch(() => null);
     if (answer) onLocated(origin, answer);

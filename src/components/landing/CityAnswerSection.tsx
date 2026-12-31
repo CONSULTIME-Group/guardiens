@@ -34,8 +34,9 @@ export function openSitsText(sits: readonly RecentPublishedSit[], lat: number, l
   return `Une annonce ouverte${city ? `, à ${homeCityDisplay(city)}` : ""}${when ? ` : ${when.charAt(0).toLocaleLowerCase("fr")}${when.slice(1)}` : ""}.`;
 }
 
-export function cityRows(a: CityAnswer, sitsText: string): CityRow[] {
-  const town = encodeURIComponent(a.city);
+export function cityRows(a: CityAnswer, sitsText: string, asked = a.city): CityRow[] {
+  // Lot HERO1 : un code postal cherché reste dans le lien (97400 : Saint-Denis de La Réunion, et non celui d'Île-de-France).
+  const town = encodeURIComponent(asked);
   const told = (n: number) => (a.members >= MIN_MEMBERS && n >= MIN_COUNT ? n : null);
   return [
     { key: "gardiens", count: told(a.sitters), title: "gardiens", text: "Pour votre maison et vos animaux quand vous partez.", to: `/recherche-gardiens?ville=${town}` },
@@ -48,7 +49,7 @@ const capital = (s: string) => s.charAt(0).toLocaleUpperCase("fr") + s.slice(1);
 const LINK = "underline decoration-1 underline-offset-[5px] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const NUMBER = "font-heading font-bold leading-none text-primary lining-nums";
 
-export default function CityAnswerSection({ answer, lat, lng, isMember }: { answer: CityAnswer; lat: number; lng: number; isMember: boolean }) {
+export default function CityAnswerSection({ answer, lat, lng, asked, isMember }: { answer: CityAnswer; lat: number; lng: number; asked?: string; isMember: boolean }) {
   const { data: sits = [] } = useRecentPublishedSits();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -61,7 +62,7 @@ export default function CityAnswerSection({ answer, lat, lng, isMember }: { answ
   }, [answer]);
 
   const headline = answerHeadline(answer);
-  const rows = cityRows(answer, openSitsText(sits, lat, lng, answer.radius));
+  const rows = cityRows(answer, openSitsText(sits, lat, lng, answer.radius), asked);
   const tastes = answer.members >= MIN_MEMBERS ? answer.interests.filter((i) => i.count >= MIN_TASTE) : [];
 
   return (

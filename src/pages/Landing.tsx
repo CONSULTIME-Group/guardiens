@@ -258,7 +258,7 @@ const Landing = () => {
       {/* Lot VILLE1 : la réponse de la ville, après une recherche seulement. */}
       {cityAnswer && homeOrigin && (
         <Suspense fallback={null}>
-          <CityAnswerSection answer={cityAnswer} lat={homeOrigin.lat} lng={homeOrigin.lng} isMember={isMember} />
+          <CityAnswerSection answer={cityAnswer} lat={homeOrigin.lat} lng={homeOrigin.lng} asked={homeOrigin.asked} isMember={isMember} />
         </Suspense>
       )}
 
