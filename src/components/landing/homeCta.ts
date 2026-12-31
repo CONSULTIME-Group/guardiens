@@ -4,6 +4,8 @@ export const homeCtaTarget = (path: string, isAuthenticated: boolean) =>
 
 /** Lot HOME14 : « Faire garder ma maison », le choix du rôle est déjà fait à l'inscription. */
 export const HOME_OWNER_SIGNUP = "/inscription?role=owner&redirect=%2Fsits%2Fcreate";
+/** « Je veux garder, aider ou sortir » (lien du hero). */
+export const HOME_SITTER_SIGNUP = "/inscription?role=sitter";
 
 /** Titres de section et liens de la home, une seule échelle. */
 export const HOME_H2 = "font-heading text-[31px] font-bold leading-[1.12] text-foreground text-balance md:text-[46px]";

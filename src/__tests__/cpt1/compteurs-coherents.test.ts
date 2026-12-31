@@ -25,10 +25,8 @@ describe("CPT1, compteurs cumulés", () => {
     expect(LLMS_TOTALS_LINE_RE.test(read("public/llms.txt"))).toBe(true);
   });
 
-  it("accueil et tableau de bord passent par le même calcul", () => {
-    for (const f of ["src/pages/Landing.tsx", "src/hooks/useCommunityPulse.ts"]) {
-      expect(read(f)).toContain("communityTotals(");
-    }
+  it("le tableau de bord passe par le calcul partagé, l'accueil ne refait pas le sien (lot HERO1)", () => {
+    expect(read("src/hooks/useCommunityPulse.ts")).toContain("communityTotals(");
     expect(read("src/pages/Landing.tsx")).not.toMatch(/FOUNDER_BASE_(MAISONS|ANIMAUX)\s*=/);
     expect(read("scripts/generate-sitemap.mjs")).toContain("llmsTotalsLine(communityTotals(");
   });

@@ -14,7 +14,8 @@ import {
   SEASON_DRESSING_LIVE,
   seasonalGardesArt,
 } from "@/lib/seasonDressing";
-import { HERO_SEASON_SCENES, heroSeasonPhoto } from "@/lib/heroSeasonScenes";
+import { HERO_SEASON_SCENES, heroSeasonPhoto, heroSeasonVideo } from "@/lib/heroSeasonScenes";
+import { HERO_SCENES } from "@/components/landing/HeroScenes";
 import { currentSeason } from "@/lib/seasonalBrand";
 
 const at = (iso: string) => new Date(iso);
@@ -89,17 +90,32 @@ describe("pose sur la page", () => {
 });
 
 describe("scènes de saison du hero", () => {
-  it("une scène, sa description et ses quatre photos (lot HOME17)", () => {
-    expect(HERO_SEASON_SCENES.hiver.garde.alt.length).toBeGreaterThan(40);
-    for (const format of ["portrait-480", "portrait-752", "960", "1344"] as const) {
-      const path = resolve(root, "public" + heroSeasonPhoto("hiver", "garde", format));
-      expect(existsSync(path), path).toBe(true);
-      expect(readFileSync(path).byteLength, path).toBeLessThan(130_000);
+  it("chaque scène a sa phrase, sa description, ses quatre photos et ses deux vidéos", () => {
+    for (const scene of HERO_SCENES) {
+      const season = HERO_SEASON_SCENES.hiver[scene.key];
+      expect(season.phrase).toMatch(/^Pour .+\.$/);
+      expect(season.alt.length).toBeGreaterThan(40);
+      for (const format of ["portrait-480", "portrait-752", "960", "1344"] as const) {
+        const path = resolve(root, "public" + heroSeasonPhoto("hiver", scene.key, format));
+        expect(existsSync(path), path).toBe(true);
+        expect(readFileSync(path).byteLength, path).toBeLessThan(130_000);
+      }
+      for (const format of ["16x9", "9x16"] as const) {
+        const path = resolve(root, "public" + heroSeasonVideo("hiver", scene.key, format));
+        expect(existsSync(path), path).toBe(true);
+        expect(readFileSync(path).byteLength, path).toBeLessThan(420_000);
+      }
     }
   });
   it("hors saison, la photo prioritaire reste celle de toujours (lot SAIS2 : en saison, voir src/__tests__/sais2/)", () => {
     const landing = readFileSync(resolve(root, "src/pages/Landing.tsx"), "utf8");
     expect(landing).toContain('src="/hero-paysage-1280.webp"');
+  });
+  it("les scènes 2 à 4 et les vidéos sont celles de la saison", () => {
+    const hero = readFileSync(resolve(root, "src/components/landing/HeroScenes.tsx"), "utf8");
+    // Lot HOME12 : la photo des scènes 2 à 4 est la première image de la vidéo de saison.
+    expect(hero).toContain("heroSeasonFrame(season, scene.key, format)");
+    expect(hero).toContain("heroSeasonVideo(season, scene.key, format)");
   });
 });
 
