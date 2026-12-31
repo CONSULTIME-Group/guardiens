@@ -97,9 +97,9 @@ describe("CRON1, santé des crons", () => {
     last_status: null, last_error: null, age_minutes: null, runs_7d: 1, failed_7d: 0, partial_7d: 0, failed_in_last_3: 0,
   });
 
-  it("distingue tâche à l'arrêt et incidents sur 7 jours", () => {
+  it("distingue tâche à l'arrêt et tâche à surveiller", () => {
     expect(cronOneLine([row("A", "critical"), row("B", "degraded"), row("C", "degraded"), row("D", "ok")] as never))
-      .toBe("1 tâche à l'arrêt : A. 2 tâches avec incidents sur 7 jours : B, C.");
+      .toBe("1 tâche à l'arrêt : A. 2 tâches à surveiller : B, C.");
     expect(cronOneLine([row("D", "ok")] as never)).toBe("1 tâche en bonne santé");
   });
 
