@@ -2,7 +2,8 @@
  * Lot PER3 (30/12/2026, maquettes https://claude.ai/artifact/RTWq8PfcRAumzvxupD4jHp, versions 16 et 17) :
  * règles et textes de l'écran du groupe. Sans lecture réseau (voir src/lib/perronRoomData.ts).
  */
-import { capital, count, monthName } from "@/lib/perrons";
+import { capital, count, isNamedActivity, monthName } from "@/lib/perrons";
+import { ofCity } from "@/lib/cityWords";
 import { capitalizeFirstName } from "@/lib/displayName";
 import type { OutingActivity } from "@/lib/outings";
 
@@ -166,11 +167,31 @@ export const roomRefusal = (reason: string | undefined): string => REFUSALS[reas
 /** Une photo arrive tard, un pas en arrière ne coûte rien : 12 secondes entre deux lectures. */
 export const ROOM_REFRESH_MS = 12_000;
 
+export interface AskIdea { state: "ask" | "outing"; activity: OutingActivity; category: string; month: string; city: string; others: number; perron: string | null; people: number }
 export type Idea =
-  | { state: "none" }
-  | { state: "ask"; activity: OutingActivity; category: string; month: string; city: string; others: number; perron: string | null; people: number }
+  /** Lot PER5 : `why` dit ce qui manque pour poser une question ; absent, il n'y a rien à montrer. */
+  | { state: "none"; why?: "tastes" | "place" | "done" }
+  | (AskIdea & { state: "ask" })
   /** Lot PER4 : une sortie déjà définie, avec ses places. */
-  | { state: "outing"; activity: OutingActivity; category: string; month: string; city: string; others: number; perron: string | null; people: number;
-      outing: { id: string; slug: string; title: string; starts_at: string; meeting: string; people: number; left: number } }
-  | { state: "waiting" | "room"; perron: string; slug: string; title: string; activity: OutingActivity; activity_note: string | null; month: string; status: "waiting" | "open" | "dated"; needs_me: boolean;
+  | (AskIdea & { state: "outing";
+      outing: { id: string; slug: string; title: string; starts_at: string; meeting: string; people: number; left: number } })
+  | { state: "waiting" | "room"; /** Lot PER5 : la question suivante, tant que l'envie attend. */ next?: AskIdea & { state: "ask" };
+      /** Lot PER5 : ce que le groupe attend du membre. */ turn?: "days" | "meeting" | null; perron: string; slug: string; title: string; activity: OutingActivity; activity_note: string | null; month: string; status: "waiting" | "open" | "dated"; needs_me: boolean;
       place_label: string; starts_at: string | null; meeting: string | null; people: Array<{ id: string; first_name: string | null; avatar_url: string | null }> };
+
+/** Le bloc des sorties a-t-il quelque chose à montrer sur le tableau de bord ? */
+export function ideaShows(idea: Idea | null): boolean {
+  if (!idea) return false;
+  if (idea.state === "none") return idea.why === "tastes" || idea.why === "place";
+  return idea.state === "waiting" || idea.state === "room" || isNamedActivity(idea.activity);
+}
+
+/** Qui d'autre serait tenté. Un nombre à partir de cinq personnes. */
+export function askLine(i: AskIdea): string {
+  if (i.perron) return i.people === 1 ? "Une personne en parle déjà, à 30\u00a0km de chez vous au plus." : `${count(i.people, "personne", "personnes")} en parlent déjà, à 30\u00a0km de chez vous au plus.`;
+  if (i.others === 0) return `Dites oui, et la prochaine personne tentée autour ${ofCity(i.city)} vous rejoint.`;
+  return `${i.others >= 5 ? count(i.others, "membre", "membres") : "D'autres membres"} autour ${ofCity(i.city)} aiment ça aussi.`;
+}
+
+/** Tous les goûts, sur la page du membre. */
+export const TASTES_PATH = "/profile?vue=gouts";
