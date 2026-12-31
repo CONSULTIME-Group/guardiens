@@ -85,12 +85,11 @@ describe("le nombre de fiches", () => {
     const p = "public_helpers?select=id,first_name&order=id.asc&offset=1000&limit=1000";
     expect(fittedRead(p, "GET")).toBe(p);
   });
-  it("la recherche de gardiens reçoit le début des présentations", async () => {
-    const s = await server({ rows: [{ user_id: "a", bio: "x".repeat(2000) }, { user_id: "b", bio: null }] });
+  it("la recherche de gardiens ne rend plus le vivier (lot RCH14, voir src/__tests__/rch14)", async () => {
+    const s = await server({ rows: [{ user_id: "a", bio: "x".repeat(2000) }] });
     const res = await s.read("rpc/search_sitter_pool?order=user_id.asc&offset=0&limit=1000", {}, "POST");
-    const rows = await res!.json();
-    expect(rows[0].bio).toHaveLength(400);
-    expect(rows[1]).toEqual({ user_id: "b", bio: null });
+    expect(res!.status).toBe(403);
+    expect(s.urls).toEqual([]);
   });
 });
 
