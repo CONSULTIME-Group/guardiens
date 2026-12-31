@@ -1527,6 +1527,13 @@
       "when": 1798700762620,
       "tag": "0217_post2_candidature",
       "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1798725352688,
+      "tag": "0218_photo10_noms",
+      "breakpoints": true
     }
   ]
 }

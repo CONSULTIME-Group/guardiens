@@ -8191,6 +8191,8 @@ export type Database = {
           photo_url: string
           position: number
           season: string | null
+          seen_at: string | null
+          shows: string | null
           user_id: string
           width: number | null
         }
@@ -8204,6 +8206,8 @@ export type Database = {
           photo_url: string
           position?: number
           season?: string | null
+          seen_at?: string | null
+          shows?: string | null
           user_id: string
           width?: number | null
         }
@@ -8216,6 +8220,8 @@ export type Database = {
           photo_url?: string
           position?: number
           season?: string | null
+          seen_at?: string | null
+          shows?: string | null
           user_id?: string
           width?: number | null
         }
