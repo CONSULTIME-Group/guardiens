@@ -8,9 +8,7 @@ import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import PostalCodeCityFields from "@/components/profile/PostalCodeCityFields";
 import MissionPhotoUpload from "@/components/missions/MissionPhotoUpload";
 import { geocodeCity } from "@/lib/geocode";
@@ -19,21 +17,20 @@ import { hasMoneyMention, sitLikeSignals } from "@/lib/missionContentGuards";
 import { sanitizeUserTitle } from "@/lib/sanitizeTitle";
 import { stripEmojis } from "@/lib/stripEmojis";
 import {
-  PROJET_NATURE_LABELS,
   PROJET_NATURE_VALUES,
-  PROJET_DURATION_LABELS,
-  HEBERGEMENT_LABELS,
-  PROJET_SAVOIR_FAIRE,
   PROJET_OFFRE_LABELS,
+  savoirFaireLabel,
 } from "@/lib/projets";
 import { trackEvent } from "@/lib/analytics";
 import { logger } from "@/lib/logger";
-import { ChevronLeft } from "lucide-react";
+import PublishShell, { AlmaSays, PB_LINK, PbCounter, PbField, pbChip } from "@/components/publier/PublishShell";
+import WorksitePoster from "@/components/publier/WorksitePoster";
+import { BEDS, composeWorksite, dayPlan, isShortWorksite, needsBed, WORKSITE_ALL_SKILLS, WORKSITE_DURATIONS, WORKSITE_KINDS } from "@/lib/worksiteStory";
 import { useMyProfile } from "@/lib/myProfile";
 import { projetNearbyCopy, useNearbyMembersCount } from "@/lib/nearbyMembers";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
-import { CHANTIERS_LABEL, PROJET_ENGAGEMENT_CHECK, PROJET_ENGAGEMENT_KEYS, PROJET_ENGAGEMENT_LINES, PROJET_INSURANCE_NOTE, placeFromProfile, projetFirstMissing } from "@/lib/depEntraide";
+import { PROJET_ENGAGEMENT_CHECK, PROJET_ENGAGEMENT_KEYS, PROJET_ENGAGEMENT_LINES, PROJET_INSURANCE_NOTE, placeFromProfile, projetFirstMissing } from "@/lib/depEntraide";
 
 /**
  * Longueurs minimales. Lot SORT-CH1 (14/12/2026) : description de 150 à 60
@@ -42,13 +39,9 @@ import { CHANTIERS_LABEL, PROJET_ENGAGEMENT_CHECK, PROJET_ENGAGEMENT_KEYS, PROJE
  * (isIndexableProjetMission) et la liste montre une aquarelle sans photo.
  */
 const MIN_TITLE_LEN = 10;
-const MIN_DESC_LEN = 60;
+// Lot PUBL3 : « Le matin, le soir » dit le chantier en deux lignes, 40 caractères libellés compris.
+const MIN_DESC_LEN = 40;
 const MAX_PHOTOS = 6;
-
-/** Durées retenues pour un projet, toutes acceptées côté base. */
-const PROJET_DURATIONS = ["day", "weekend", "few_days", "several", "week", "two_weeks", "month_plus"];
-
-const HEBERGEMENTS = ["chambre", "dortoir", "camping", "aucun"];
 
 const MONTH_NAMES = [
   "janvier", "février", "mars", "avril", "mai", "juin",
@@ -59,7 +52,12 @@ const MONTH_NAMES = [
 // deviennent quatre engagements d'un seul geste (PROJET_ENGAGEMENT_KEYS de src/lib/depEntraide.ts) ;
 // l'assurance devient une information (PROJET_INSURANCE_NOTE).
 
-const STEP_LABELS = ["Le chantier", "Le cadre", "Sur place"];
+/** Lot PUBL3 : quatre écrans, comme les autres dépôts. */
+const STEP_LABELS = ["L'idée", "Quand, combien", "L'accueil", "Relire"];
+const STEP_TITLES = ["On retrousse ses manches pour quoi ?", "Quand, et à combien ?", "Et eux, ils repartent avec quoi ?", "Votre affiche"];
+const LAST_STEP = 4;
+const FIELD = "h-[52px] bg-card text-[17px] md:text-[17px]";
+const longDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 /** Clés de champ suivies pour l'abandon, dans l'ordre du formulaire. */
 type ProjetField =
@@ -75,7 +73,10 @@ type ProjetField =
 function nextTwelveMonths(): Array<{ value: string; label: string }> {
   const now = new Date();
   const out: Array<{ value: string; label: string }> = [];
-  for (let i = 0; i < 12; i++) {
+  // Un mois qui finit dans la semaine ne se propose plus.
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const from = lastDay - now.getDate() < 7 ? 1 : 0;
+  for (let i = from; i < from + 12; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
     const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     out.push({ value, label: `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}` });
@@ -125,7 +126,10 @@ const CreateProjet = () => {
   const [searchParams] = useSearchParams();
   const prefill = useMemo(() => readFormPrefill(searchParams, { titleMax: 120, descriptionMax: 2000, categories: PROJET_NATURE_VALUES }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [title, setTitle] = useState(() => prefill.title);
-  const [description, setDescription] = useState(() => prefill.description);
+  const [before, setBefore] = useState("");
+  const [after, setAfter] = useState("");
+  const [words, setWords] = useState(() => prefill.description);
+  const [moreDurations, setMoreDurations] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
   const [nature, setNature] = useState(() => prefill.category ?? "");
 
@@ -134,19 +138,30 @@ const CreateProjet = () => {
   const [postalCode, setPostalCode] = useState("");
   const [months, setMonths] = useState<string[]>([]);
   const [fixedDate, setFixedDate] = useState("");
+  const [hasDate, setHasDate] = useState(false);
+  const [allMonths, setAllMonths] = useState(false);
+  const [placeEditing, setPlaceEditing] = useState(false);
   const [duration, setDuration] = useState("");
-  const [places, setPlaces] = useState("6");
+  const [places, setPlaces] = useState(6);
 
   // Étape 3
   const [attendus, setAttendus] = useState<string[]>([]);
   const [transmis, setTransmis] = useState<string[]>([]);
   const [hebergement, setHebergement] = useState("");
   const [repas, setRepas] = useState(false);
+  const [plan, setPlan] = useState(false);
+  const [basics, setBasics] = useState(false);
+  const [allSkills, setAllSkills] = useState(false);
   const [offre, setOffre] = useState<string[]>([]);
   const [apprentissage, setApprentissage] = useState("");
   const [declarations, setDeclarations] = useState<Record<string, string>>({});
 
   const monthOptions = useMemo(() => nextTwelveMonths(), []);
+  const kindOf = nature ? WORKSITE_KINDS[nature] : undefined;
+  // Une date arrêtée remplace les mois ; sans nuit sur place, aucun couchage à préciser.
+  const hostMonths = hasDate ? (fixedDate ? [fixedDate.slice(0, 7)] : []) : months;
+  const bed = needsBed(duration) ? hebergement : "aucun";
+  const description = composeWorksite({ before, after, words, day: hasDate && fixedDate ? longDay(fixedDate) : "", plan, meal: repas });
   // Lot DEP-E2 : quatre engagements cochés d'un seul geste ; l'assurance devient une information.
   const allDeclared = PROJET_ENGAGEMENT_KEYS.every((key) => Boolean(declarations[key]));
   const setEngaged = (checked: boolean) => {
@@ -165,7 +180,7 @@ const CreateProjet = () => {
 
   // Lot DEP-E2 : le bouton reste actif et mène au premier manque.
   const [missingLine, setMissingLine] = useState<string | null>(null);
-  const draftState = { title, description, nature, city, postalCode, months, duration, places, transmis, hebergement, engaged: allDeclared };
+  const draftState = { title, description, nature, city, postalCode, months: hostMonths, duration, places: String(places), transmis, hebergement: bed, engaged: allDeclared };
   const goToMissing = (forStep: number): boolean => {
     const miss = projetFirstMissing(forStep, draftState, { title: MIN_TITLE_LEN, description: MIN_DESC_LEN });
     if (!miss) { setMissingLine(null); return false; }
@@ -178,20 +193,6 @@ const CreateProjet = () => {
     }, 50);
     return true;
   };
-
-  const step1Ready =
-    title.trim().length >= MIN_TITLE_LEN &&
-    description.trim().length >= MIN_DESC_LEN &&
-    Boolean(nature);
-
-  const step2Ready =
-    city.trim().length > 0 &&
-    postalCode.trim().length > 0 &&
-    months.length > 0 &&
-    Boolean(duration) &&
-    Number(places) >= 1;
-
-  const step3Ready = Boolean(hebergement) && transmis.length >= 1 && allDeclared;
 
   // ─── Instrumentation, mêmes règles que le composeur d'entraide ───
   // Miroirs par ref : l'abandon lit l'état réel au moment du départ, jamais
@@ -248,39 +249,17 @@ const CreateProjet = () => {
       try { trackEvent("projet_composer_field_abandoned", { metadata: { field: "title", length: len } }); } catch { /* ignore */ }
     }
   };
-  const handleDescBlur = () => {
-    const len = description.trim().length;
-    if (len > 0 && len < MIN_DESC_LEN) {
-      try { trackEvent("projet_composer_field_abandoned", { metadata: { field: "description", length: len } }); } catch { /* ignore */ }
-    }
-  };
-
-  const goStep2 = () => {
-    if (goToMissing(1)) return;
+  const next = () => {
+    if (goToMissing(step)) return;
     setMissingLine(null);
-    setStep(2);
-    try { trackEvent("projet_composer_step1_completed"); } catch { /* ignore */ }
-  };
-  const goStep3 = () => {
-    if (goToMissing(2)) return;
-    setMissingLine(null);
-    setStep(3);
-    try { trackEvent("projet_composer_step2_completed"); } catch { /* ignore */ }
+    // Mêmes noms d'événements qu'avant PUBL3, une étape de plus.
+    try { trackEvent(step === 1 ? "projet_composer_step1_completed" : step === 2 ? "projet_composer_step2_completed" : "projet_composer_step3_completed"); } catch { /* ignore */ }
+    setStep(step + 1);
   };
 
   const toggleMonth = (value: string) => {
     touchField("months");
     setMonths((prev) => (prev.includes(value) ? prev.filter((m) => m !== value) : [...prev, value]));
-  };
-
-  const toggleDeclaration = (key: string, checked: boolean) => {
-    touchField("declarations");
-    setDeclarations((prev) => {
-      const next = { ...prev };
-      if (checked) next[key] = new Date().toISOString();
-      else delete next[key];
-      return next;
-    });
   };
 
   /** Cocher un savoir-faire attendu décoche « Rien », décocher revient à « Rien ». */
@@ -299,11 +278,11 @@ const CreateProjet = () => {
 
   const handleSubmit = async () => {
     if (!user || submitting) return;
-    if (!step1Ready || !step2Ready || !step3Ready) {
-      const miss = projetFirstMissing(3, draftState, { title: MIN_TITLE_LEN, description: MIN_DESC_LEN });
-      const missStep = miss ? (["projet-title", "projet-description", "projet-field-nature"].includes(miss.id) ? 1 : ["projet-field-place", "projet-field-months", "projet-field-duration", "projet-places"].includes(miss.id) ? 2 : 3) : 3;
-      if (missStep !== step) setStep(missStep);
-      goToMissing(3);
+    const miss = projetFirstMissing(LAST_STEP, draftState, { title: MIN_TITLE_LEN, description: MIN_DESC_LEN });
+    if (miss) {
+      // Un manque se corrige là où il se demande.
+      if (miss.step !== step) setStep(miss.step);
+      goToMissing(LAST_STEP);
       return;
     }
 
@@ -344,8 +323,8 @@ const CreateProjet = () => {
     let coords: { lat: number; lng: number } | null = null;
     try { coords = await geocodeCity(city.trim()); } catch { coords = null; }
 
-    const derived = projetDatesFromMonths(months);
-    const dateNeeded = fixedDate || derived.dateNeeded;
+    const derived = projetDatesFromMonths(hostMonths);
+    const dateNeeded = (hasDate && fixedDate) || derived.dateNeeded;
 
     const { data: inserted, error } = await supabase
       .from("small_missions")
@@ -361,14 +340,14 @@ const CreateProjet = () => {
         postal_code: postalCode.trim(),
         date_needed: dateNeeded,
         end_date: derived.endDate,
-        mois_accueil: [...months].sort(),
+        mois_accueil: [...hostMonths].sort(),
         duration_estimate: duration,
-        max_participants: Number(places),
+        max_participants: places,
         accepting_applications: true,
-        hebergement,
+        hebergement: bed,
         repas,
         offre,
-        savoir_faire_attendus: attendus,
+        savoir_faire_attendus: basics ? attendus : [],
         savoir_faire_transmis: transmis,
         ce_que_vous_apprendrez: stripEmojis(apprentissage),
         declarations,
@@ -404,7 +383,7 @@ const CreateProjet = () => {
           mission_type: "besoin",
           nature_projet: nature,
           nb_transmis: transmis.length,
-          nb_attendus: attendus.length,
+          nb_attendus: basics ? attendus.length : 0,
           has_free_text: apprentissage.trim().length > 0,
         },
       });
@@ -414,35 +393,33 @@ const CreateProjet = () => {
     navigate(row?.id ? `/projets/${row.slug || row.id}` : "/projets");
   };
 
-  /** Cases de savoir-faire, groupées par famille, lisibles sur un téléphone. */
-  const renderSavoirFaire = (
-    selected: string[],
-    onToggle: (key: string) => void,
-    idPrefix: string,
-  ) => (
-    <div className="space-y-4">
-      {PROJET_SAVOIR_FAIRE.map((group) => (
-        <div key={group.family} className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{group.family}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {group.items.map((item) => (
-              <label
-                key={item.key}
-                htmlFor={`${idPrefix}-${item.key}`}
-                className="flex items-center gap-3 rounded-xl border border-border px-3 py-2 text-sm min-h-[44px] cursor-pointer"
-              >
-                <Checkbox
-                  id={`${idPrefix}-${item.key}`}
-                  checked={selected.includes(item.key)}
-                  onCheckedChange={() => onToggle(item.key)}
-                />
-                <span>{item.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      ))}
+  const example = kindOf?.example;
+  const untouched = !title.trim() && !before.trim() && !after.trim();
+  const skillKeys = allSkills || !kindOf ? WORKSITE_ALL_SKILLS : [...new Set([...kindOf.skills, ...transmis, ...attendus])];
+  const skillChips = (selected: string[], onToggle: (key: string) => void) => (
+    <div className="flex flex-wrap gap-2">
+      {skillKeys.map((k) => <button key={k} type="button" aria-pressed={selected.includes(k)} className={pbChip(selected.includes(k))} onClick={() => { onToggle(k); setMissingLine(null); }}>{savoirFaireLabel(k)}</button>)}
     </div>
+  );
+  const moreSkills = !allSkills && skillKeys.length < WORKSITE_ALL_SKILLS.length && <button type="button" className={PB_LINK} onClick={() => setAllSkills(true)}>D'autres savoir-faire</button>;
+  const monthsShown = allMonths ? monthOptions : monthOptions.slice(0, 6);
+  const monthNames = monthOptions.filter((m) => months.includes(m.value)).map((m) => m.label.replace(/ \d{4}$/, "")).join(" ou ");
+  const asCoup = `/petites-missions/creer?${new URLSearchParams({ ...(title.trim() ? { titre: title.trim() } : {}), ...(words.trim() ? { description: words.trim() } : {}) })}`;
+  const paper = (
+    <WorksitePoster
+      title={title} art={kindOf?.art ?? null} before={before} after={after} city={city.trim()} places={places} plan={plan} meal={repas} step={step}
+      when={hasDate ? (fixedDate ? longDay(fixedDate) : "") : monthNames} duration={WORKSITE_DURATIONS.find((d) => d.value === duration)?.label ?? ""}
+      skills={transmis.map((k) => savoirFaireLabel(k) ?? "").filter(Boolean)}
+      offers={[repas ? "Le repas" : "", ...offre.map((o) => PROJET_OFFRE_LABELS[o] ?? ""), needsBed(duration) && hebergement && hebergement !== "aucun" ? BEDS.find((b) => b.value === hebergement)?.label ?? "" : ""].filter(Boolean)}
+    />
+  );
+  const actions = (
+    <>
+      {missingLine && <p className="m-0 text-[16px] font-semibold text-[hsl(var(--pastel-honey-ink))]" data-testid="projet-missing" role="status">{missingLine}</p>}
+      {step < LAST_STEP
+        ? <Button type="button" size="lg" className="h-[54px] text-lg" onClick={next}>Continuer</Button>
+        : <Button type="button" size="lg" className="h-[54px] text-lg" disabled={submitting} onClick={handleSubmit}>{submitting ? "Publication en cours" : "Publier mon chantier"}</Button>}
+    </>
   );
 
   return (
@@ -451,295 +428,142 @@ const CreateProjet = () => {
         title="Publier un chantier"
         description="Décrivez votre chantier, la période d'accueil et ce que vous transmettrez aux personnes qui viendront participer."
       />
-
-      <main id="main-content">
-        <div className="md:sticky md:top-0 z-30 bg-background/95 backdrop-blur border-b border-border px-4 py-3" data-testid="projet-header">
-          <div className="max-w-2xl mx-auto">
-            <h1 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-3">
-              Publier un chantier
-            </h1>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-muted-foreground">Étape {step} / 3</span>
-              <span className="text-xs text-muted-foreground">{STEP_LABELS[step - 1]}</span>
-            </div>
-            <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-              <div className="h-full bg-primary rounded-full transition-all duration-300" style={{ width: `${(step / 3) * 100}%` }} />
-            </div>
-          </div>
-        </div>
-
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6 pb-24">
-        <button
-          type="button"
-          onClick={() => (step === 1 ? navigate("/projets") : setStep(step - 1))}
-          className="flex items-center gap-1 min-h-[44px] text-sm text-foreground/60 hover:text-foreground transition-colors -ml-1"
-        >
-          <ChevronLeft className="h-4 w-4" />
-          {step === 1 ? CHANTIERS_LABEL : "Étape précédente"}
-        </button>
-
+      <PublishShell
+        mood="chantier" name="Votre chantier" stepKey={String(step)} step={{ at: step, of: LAST_STEP, label: STEP_LABELS[step - 1] }} title={STEP_TITLES[step - 1]}
+        back={{ label: step === 1 ? "Publier" : "Retour", onClick: () => { setMissingLine(null); if (step === 1) navigate("/publier"); else setStep(step - 1); } }}
+        paper={paper} peek={step < LAST_STEP ? { open: "Voir l'affiche", close: "Cacher l'affiche" } : undefined} actions={actions}
+      >
         {step === 1 && (
-          <section className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="projet-title">Le nom du chantier</Label>
-              <Input
-                id="projet-title"
-                value={title}
-                onFocus={() => touchField("title")}
-                onChange={(e) => { touchField("title"); setTitle(e.target.value); }}
-                onBlur={handleTitleBlur}
-                placeholder="Monter un mur en pierre sèche dans le jardin"
-              />
-              <p className="text-xs text-muted-foreground">{title.trim().length} caractères, {MIN_TITLE_LEN} au minimum.</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="projet-description">Ce qui se fera sur place</Label>
-              <Textarea
-                id="projet-description"
-                value={description}
-                onFocus={() => touchField("description")}
-                onChange={(e) => { touchField("description"); setDescription(e.target.value); }}
-                onBlur={handleDescBlur}
-                rows={8}
-                placeholder="Racontez le chantier, son état d'avancement, les gestes qui seront faits et l'ambiance sur place."
-              />
-              <p className="text-xs text-muted-foreground">{description.trim().length} caractères, {MIN_DESC_LEN} au minimum.</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Photos du lieu <span className="font-normal text-muted-foreground">(si vous voulez)</span></Label>
-              {user && (
-                <MissionPhotoUpload
-                  userId={user.id}
-                  photos={photos}
-                  onChange={(next: string[]) => { touchField("photos"); setPhotos(next); }}
-                  maxPhotos={MAX_PHOTOS}
-                />
-              )}
-              <p className="text-xs text-muted-foreground">Jusqu'à six photos. À défaut, une illustration peinte accompagne votre chantier.</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Le genre de chantier</Label>
-              <div id="projet-field-nature" className="flex flex-wrap gap-2" role="group" aria-label="Le genre de chantier">
-                {Object.entries(PROJET_NATURE_LABELS).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={nature === value}
-                    onClick={() => { touchField("nature"); setNature(value); setMissingLine(null); }}
-                    className={nature === value
-                      ? "inline-flex min-h-[44px] items-center rounded-full border border-primary bg-primary px-4 text-sm font-medium text-primary-foreground"
-                      : "inline-flex min-h-[44px] items-center rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground"}
-                  >
-                    {label}
+          <>
+            <PbField label="Le genre de chantier" id="projet-field-nature">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+                {PROJET_NATURE_VALUES.filter((v) => WORKSITE_KINDS[v]).map((v) => (
+                  <button key={v} type="button" aria-pressed={nature === v} className="pb-tile" onClick={() => { touchField("nature"); setNature(v); setMissingLine(null); }}>
+                    <img src={WORKSITE_KINDS[v].art} alt="" /><span>{WORKSITE_KINDS[v].label}</span>
                   </button>
                 ))}
               </div>
+            </PbField>
+            <PbField label="En une phrase">
+              <Input id="projet-title" aria-label="Le nom du chantier" value={title} maxLength={120} className={FIELD} placeholder={example?.title ?? "Monter un mur en pierre sèche"}
+                onFocus={() => touchField("title")} onChange={(e) => { touchField("title"); setTitle(e.target.value); }} onBlur={handleTitleBlur} />
+              {example && untouched && (
+                <button type="button" className={PB_LINK} onClick={() => { touchField("title"); setTitle(example.title); setBefore(example.before); setAfter(example.after); }}>Partir de « {example.title} »</button>
+              )}
+            </PbField>
+            <div className="grid gap-4 md:grid-cols-2">
+              <PbField label="Le matin"><Input id="projet-description" aria-label="Le matin" value={before} maxLength={120} className={FIELD} placeholder={example?.before ?? "un tas de pierres"} onFocus={() => touchField("description")} onChange={(e) => setBefore(e.target.value)} /></PbField>
+              <PbField label="Le soir"><Input aria-label="Le soir" value={after} maxLength={120} className={FIELD} placeholder={example?.after ?? "un mur, à peu près droit"} onFocus={() => touchField("description")} onChange={(e) => setAfter(e.target.value)} /></PbField>
             </div>
-
-            {nearbyCopy && (
-              <section aria-label="Qui verra votre chantier" data-testid="projet-nearby" className={`flex flex-col gap-2 rounded-2xl p-5 ${nearbyCopy.dense ? "bg-[hsl(var(--pastel-sage))] text-[hsl(var(--pastel-sage-ink))]" : "bg-[hsl(var(--pastel-honey))] text-[hsl(var(--pastel-honey-ink))]"}`}>
-                {nearbyCopy.figure && <p className="font-heading text-[30px] font-bold leading-tight">{nearbyCopy.figure}</p>}
-                <p className={nearbyCopy.figure ? "text-[15px] leading-relaxed" : "font-heading text-2xl font-bold leading-tight"}>{nearbyCopy.title}</p>
-                <p className="text-sm leading-relaxed">{nearbyCopy.body}</p>
-              </section>
-            )}
-
-            {missingLine && <p className="m-0 text-center text-sm font-semibold text-[hsl(var(--pastel-honey-ink))]" data-testid="projet-missing" role="status">{missingLine}</p>}
-            <Button type="button" className="w-full rounded-full" onClick={goStep2}>
-              Continuer
-            </Button>
-          </section>
+            <PbField label="Quelques mots de plus" hint={before.trim() && after.trim() ? "(facultatif)" : undefined}>
+              <Textarea aria-label="Quelques mots de plus" value={words} rows={3} maxLength={1500} className="bg-card text-[17px] md:text-[17px]" placeholder="Où vous en êtes, les gestes à faire, ce qui rend le lieu agréable." onFocus={() => touchField("description")} onChange={(e) => setWords(e.target.value)} />
+            </PbField>
+            <PbField label="Combien de temps ?" id="projet-field-duration">
+              <div className="flex flex-wrap gap-2">
+                {WORKSITE_DURATIONS.filter((d) => !d.more || moreDurations || d.value === duration).map((d) => <button key={d.value} type="button" aria-pressed={duration === d.value} className={pbChip(duration === d.value)} onClick={() => { touchField("duration"); setDuration(d.value); setMissingLine(null); }}>{d.label}</button>)}
+              </div>
+              {!moreDurations && <button type="button" className={PB_LINK} onClick={() => setMoreDurations(true)}>Une autre durée</button>}
+              {isShortWorksite(duration) && (
+                <p className="m-0 mt-3 text-[17px]" role="note"><b className="font-semibold">Une ou deux personnes suffiraient ?</b> Un coup de main est plus rapide à publier. <button type="button" className={PB_LINK} onClick={() => navigate(asCoup)}>En faire un coup de main</button></p>
+              )}
+            </PbField>
+            <PbField label="Photos du lieu" hint="(si vous voulez)">
+              {user && <MissionPhotoUpload userId={user.id} photos={photos} onChange={(list: string[]) => { touchField("photos"); setPhotos(list); }} maxPhotos={MAX_PHOTOS} />}
+            </PbField>
+          </>
         )}
 
         {step === 2 && (
-          <section className="space-y-5">
-            <div id="projet-field-place">
-            <PostalCodeCityFields
-              city={city}
-              postalCode={postalCode}
-              onChange={(partial: any) => {
-                touchField("city");
-                if (partial.city !== undefined) setCity(partial.city);
-                if (partial.postal_code !== undefined) setPostalCode(partial.postal_code);
-              }}
-              required
-              showRequiredMark={false}
-            />
-            </div>
-
-            <div id="projet-field-months" className="space-y-2">
-              <Label>Mois d'accueil</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {monthOptions.map((m) => (
-                  <label key={m.value} className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm min-h-[44px]">
-                    <Checkbox checked={months.includes(m.value)} onCheckedChange={() => toggleMonth(m.value)} />
-                    <span className="capitalize">{m.label}</span>
-                  </label>
-                ))}
+          <>
+            <PbField label={hasDate ? "Le jour" : "Les mois possibles"} id="projet-field-months">
+              {hasDate ? (
+                <Input type="date" aria-label="Le jour" min={isoDay(new Date())} value={fixedDate} className={`${FIELD} max-w-[260px]`} onChange={(e) => { touchField("fixed_date"); setFixedDate(e.target.value); setMissingLine(null); }} />
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {monthsShown.map((m) => <button key={m.value} type="button" aria-pressed={months.includes(m.value)} className={`${pbChip(months.includes(m.value))} first-letter:uppercase`} onClick={() => { toggleMonth(m.value); setMissingLine(null); }}>{m.label}</button>)}
+                </div>
+              )}
+              <div className="flex flex-wrap gap-x-6">
+                {!hasDate && !allMonths && <button type="button" className={PB_LINK} onClick={() => setAllMonths(true)}>Plus tard dans l'année</button>}
+                <button type="button" className={PB_LINK} onClick={() => { setHasDate(!hasDate); setMissingLine(null); }}>{hasDate ? "Proposer plutôt des mois" : "J'ai déjà une date"}</button>
               </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="projet-date">Date ferme, si vous en avez une</Label>
-              <Input
-                id="projet-date"
-                type="date"
-                value={fixedDate}
-                onFocus={() => touchField("fixed_date")}
-                onChange={(e) => { touchField("fixed_date"); setFixedDate(e.target.value); }}
-              />
-            </div>
-
-            <div id="projet-field-duration" className="space-y-2">
-              <Label>Durée du chantier</Label>
-              <Select value={duration} onValueChange={(v) => { touchField("duration"); setDuration(v); }}>
-                <SelectTrigger><SelectValue placeholder="Choisissez une durée" /></SelectTrigger>
-                <SelectContent>
-                  {PROJET_DURATIONS.map((value) => (
-                    <SelectItem key={value} value={value}>{PROJET_DURATION_LABELS[value]}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="projet-places">Nombre de personnes accueillies</Label>
-              <Input
-                id="projet-places"
-                type="number"
-                min={1}
-                max={30}
-                value={places}
-                onFocus={() => touchField("places")}
-                onChange={(e) => { touchField("places"); setPlaces(e.target.value); }}
-              />
-            </div>
-
-            {missingLine && <p className="m-0 text-center text-sm font-semibold text-[hsl(var(--pastel-honey-ink))]" data-testid="projet-missing" role="status">{missingLine}</p>}
-            <Button type="button" className="w-full rounded-full" onClick={goStep3}>
-              Continuer
-            </Button>
-          </section>
+            </PbField>
+            <div id="projet-places"><PbCounter label="Personnes à accueillir" value={places} min={1} max={30} onChange={(n) => { touchField("places"); setPlaces(n); }} /></div>
+            <PbField label="Où ?" id="projet-field-place">
+              {city.trim() && postalCode.trim() && !placeEditing ? (
+                <p className="m-0 flex min-h-[52px] items-center text-[18px]">{city}, {postalCode}<button type="button" onClick={() => setPlaceEditing(true)} className={`${PB_LINK} ml-4`}>Modifier</button></p>
+              ) : (
+                <PostalCodeCityFields
+                  city={city} postalCode={postalCode} required showRequiredMark={false} inputClassName={FIELD}
+                  onChange={(partial: { city?: string; postal_code?: string }) => {
+                    touchField("city"); setPlaceEditing(true);
+                    if (partial.city !== undefined) setCity(partial.city);
+                    if (partial.postal_code !== undefined) setPostalCode(partial.postal_code);
+                  }}
+                />
+              )}
+              <p className="m-0 text-[16px] text-foreground/75">Seule la commune s'affiche.</p>
+            </PbField>
+          </>
         )}
 
         {step === 3 && (
-          <section className="space-y-8">
-            <div className="space-y-3">
-              <Label>Ce qu'il faut savoir faire</Label>
-              <label
-                htmlFor="projet-attendus-rien"
-                className="flex items-center gap-3 rounded-xl border border-border px-3 py-3 text-sm min-h-[44px] cursor-pointer"
-              >
-                <Checkbox
-                  id="projet-attendus-rien"
-                  checked={attendus.length === 0}
-                  onCheckedChange={() => { touchField("savoir_faire_attendus"); setAttendus([]); }}
-                />
-                <span>Rien, tout s'apprend sur place</span>
-              </label>
-              {renderSavoirFaire(attendus, toggleAttendu, "projet-attendus")}
-            </div>
-
-            <div id="projet-field-transmis" className="space-y-3">
-              <Label>Ce que vous transmettez</Label>
-              <p className="text-xs text-muted-foreground">Choisissez au moins un savoir-faire.</p>
-              {renderSavoirFaire(transmis, toggleTransmis, "projet-transmis")}
-            </div>
-
-            <div className="space-y-3">
-              <Label>Ce que vous offrez</Label>
-              <div id="projet-field-hebergement" className="space-y-2">
-                {HEBERGEMENTS.map((value) => (
-                  <label
-                    key={value}
-                    className="flex items-center gap-3 rounded-xl border border-border px-3 py-2 text-sm min-h-[44px] cursor-pointer"
-                  >
-                    <input
-                      type="radio"
-                      name="projet-hebergement"
-                      value={value}
-                      checked={hebergement === value}
-                      onChange={() => { touchField("hebergement"); setHebergement(value); }}
-                      className="h-4 w-4 accent-primary"
-                    />
-                    <span>{HEBERGEMENT_LABELS[value]}</span>
-                  </label>
-                ))}
+          <>
+            <PbField label="Ce que vous transmettez" id="projet-field-transmis">{skillChips(transmis, toggleTransmis)}{moreSkills}</PbField>
+            <PbField label="Vous offrez" hint="(si vous voulez)">
+              <div className="flex flex-wrap gap-2">
+                <button type="button" aria-pressed={repas} className={pbChip(repas)} onClick={() => { touchField("repas"); setRepas(!repas); }}>Le repas</button>
+                {Object.entries(PROJET_OFFRE_LABELS).map(([v, label]) => <button key={v} type="button" aria-pressed={offre.includes(v)} className={pbChip(offre.includes(v))} onClick={() => toggleOffre(v)}>{label}</button>)}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <label
-                  htmlFor="projet-repas"
-                  className="flex items-center gap-3 rounded-xl border border-border px-3 py-2 text-sm min-h-[44px] cursor-pointer"
-                >
-                  <Checkbox
-                    id="projet-repas"
-                    checked={repas}
-                    onCheckedChange={(v) => { touchField("repas"); setRepas(v === true); }}
-                  />
-                  <span>Les repas sont partagés sur place</span>
-                </label>
-                {Object.entries(PROJET_OFFRE_LABELS).map(([value, label]) => (
-                  <label
-                    key={value}
-                    htmlFor={`projet-offre-${value}`}
-                    className="flex items-center gap-3 rounded-xl border border-border px-3 py-2 text-sm min-h-[44px] cursor-pointer"
-                  >
-                    <Checkbox
-                      id={`projet-offre-${value}`}
-                      checked={offre.includes(value)}
-                      onCheckedChange={() => toggleOffre(value)}
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
+            </PbField>
+            <AlmaSays>{repas ? "On vient pour le chantier. On reste pour la tablée." : ""}</AlmaSays>
+            {needsBed(duration) && (
+              <PbField label="Pour dormir" id="projet-field-hebergement">
+                <div className="flex flex-wrap gap-2">{BEDS.map((b) => <button key={b.value} type="button" aria-pressed={hebergement === b.value} className={pbChip(hebergement === b.value)} onClick={() => { touchField("hebergement"); setHebergement(b.value); setMissingLine(null); }}>{b.label}</button>)}</div>
+              </PbField>
+            )}
+            <PbField label="Il faut savoir">
+              <div className="flex flex-wrap gap-2">
+                <button type="button" aria-pressed={!basics} className={pbChip(!basics)} onClick={() => { touchField("savoir_faire_attendus"); setBasics(false); }}>Rien, tout s'apprend sur place</button>
+                <button type="button" aria-pressed={basics} className={pbChip(basics)} onClick={() => { touchField("savoir_faire_attendus"); setBasics(true); }}>Quelques bases</button>
               </div>
-            </div>
+              {basics && <div className="mt-3">{skillChips(attendus, toggleAttendu)}</div>}
+            </PbField>
+            <PbField label="Le déroulé de la journée" hint="(facultatif)">
+              <button type="button" aria-pressed={plan} className={`${pbChip(plan)} text-left`} onClick={() => setPlan(!plan)}>{dayPlan(repas)}</button>
+            </PbField>
+            <PbField label="Ce qu'on apprend, avec vos mots" hint="(facultatif)">
+              <Input id="projet-apprentissage" aria-label="Ce qu'on apprend, avec vos mots" value={apprentissage} maxLength={300} className={FIELD} placeholder="Choisir et poser la pierre" onFocus={() => touchField("free_text")} onChange={(e) => { touchField("free_text"); setApprentissage(e.target.value); }} />
+            </PbField>
+          </>
+        )}
 
-            <div className="space-y-2">
-              <Label htmlFor="projet-apprentissage">En quelques mots</Label>
-              <Textarea
-                id="projet-apprentissage"
-                value={apprentissage}
-                onFocus={() => touchField("free_text")}
-                onChange={(e) => { touchField("free_text"); setApprentissage(e.target.value); }}
-                rows={6}
-                placeholder="Ce que vous voulez ajouter sur l'ambiance, le rythme, ce que l'on apprend en faisant."
-              />
+        {step === LAST_STEP && (
+          <>
+            <div className="pb-inline">{paper}</div>
+            <div className="flex flex-wrap gap-x-6">
+              {STEP_LABELS.slice(0, 3).map((l, i) => <button key={l} type="button" className={PB_LINK} onClick={() => setStep(i + 1)}>{l}</button>)}
             </div>
-
-            <section id="projet-field-engagement" className="rounded-[1.5rem] border border-border bg-card p-5 space-y-3" data-testid="projet-engagement">
-              <h2 className="font-heading text-lg font-bold text-foreground">Votre engagement</h2>
-              <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-foreground/85">
-                {PROJET_ENGAGEMENT_LINES.map((line) => <li key={line}>{line}</li>)}
-              </ul>
-              <label className="flex min-h-[48px] items-center gap-3 rounded-xl bg-[hsl(var(--pastel-sage))] px-3 text-sm font-semibold text-[hsl(var(--pastel-sage-ink))] cursor-pointer">
+            {nearbyCopy && (
+              <section aria-label="Qui verra votre chantier" data-testid="projet-nearby" className="rounded-2xl bg-pastel-sage px-5 py-4 text-pastel-sage-ink">
+                {nearbyCopy.figure && <p className="m-0 font-heading text-[24px] font-semibold">{nearbyCopy.figure}</p>}
+                <p className="m-0 text-[17px]">{nearbyCopy.title}</p>
+                <p className="m-0 mt-1 text-[16px]">{nearbyCopy.body}</p>
+              </section>
+            )}
+            <section id="projet-field-engagement" className="flex flex-col gap-3" data-testid="projet-engagement">
+              <h2 className="m-0 font-heading text-[22px] font-semibold">Avant de publier</h2>
+              <ul className="m-0 list-disc space-y-1.5 pl-5 text-[17px] leading-relaxed">{PROJET_ENGAGEMENT_LINES.map((line) => <li key={line}>{line}</li>)}</ul>
+              <label className="flex min-h-[52px] cursor-pointer items-center gap-3 rounded-xl bg-pastel-sage px-4 text-[17px] font-semibold text-pastel-sage-ink">
                 <Checkbox checked={allDeclared} onCheckedChange={(v) => { setEngaged(v === true); setMissingLine(null); }} />
                 <span>{PROJET_ENGAGEMENT_CHECK}</span>
               </label>
             </section>
-
-            <p className="m-0 rounded-2xl bg-muted/60 px-4 py-3 text-sm leading-relaxed text-foreground/85" data-testid="projet-insurance-note">
-              {PROJET_INSURANCE_NOTE}
-            </p>
-
-            {missingLine && <p className="m-0 text-center text-sm font-semibold text-[hsl(var(--pastel-honey-ink))]" data-testid="projet-missing" role="status">{missingLine}</p>}
-            <Button
-              type="button"
-              className="w-full rounded-full py-6 font-bold"
-              disabled={submitting}
-              onClick={handleSubmit}
-            >
-              {submitting ? "Publication en cours" : "Publier mon chantier"}
-            </Button>
-          </section>
+            <p className="m-0 text-[16px] leading-relaxed text-foreground/75" data-testid="projet-insurance-note">{PROJET_INSURANCE_NOTE}</p>
+          </>
         )}
-      </div>
-    </main>
-  </>
+      </PublishShell>
+    </>
   );
 };
 

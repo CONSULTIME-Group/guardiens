@@ -11,6 +11,11 @@
  * répondait par un message d'erreur : cinq membres arrêtés du 13 au 22/12.
  */
 import { Suspense, useEffect, useMemo, useState } from "react";
+import PublishShell, { AlmaSays, PB_LINK, PbField, pbChip } from "@/components/publier/PublishShell";
+import WalkPage from "@/components/publier/WalkPage";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { composeWalkBody, EMPTY_MOMENTS, momentsReady, readWalkMoments, WALK_MOMENTS, type WalkMoments } from "@/lib/walkStory";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import PageMeta from "@/components/PageMeta";
@@ -28,7 +33,6 @@ import DogWalkCard from "@/components/walks/DogWalkCard";
 import { formatFirstName } from "@/lib/formatFirstName";
 import WalkGuidePicker from "@/components/walks/WalkGuidePicker";
 import { fetchWalkGuides, fetchWalkHome, guideForHome, type WalkGuide, type WalkHome } from "@/lib/walkGuide";
-import spotChien from "@/assets/missions/spot-chien-480.webp";
 import {
   MEMBER_WALK_BODY_MIN,
   MEMBER_WALK_NAME_MIN,
@@ -74,20 +78,14 @@ async function loadDogWalk(propertyId: string): Promise<DogWalkContext | null> {
 const WalkStartMap = lazy(() => import("@/components/walks/WalkStartMap"), "WalkStartMap");
 const PLACES_SHOWN = 5;
 
-function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={selected}
-      className={`min-h-12 rounded-full border px-4 text-left text-[15px] transition-colors ${
-        selected ? "border-primary bg-primary/10 font-semibold text-primary" : "border-border bg-card text-foreground hover:border-primary/50"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
+/** Lot PUBL3 : quatre écrans, un carnet. Chaque manque se corrige là où il se demande. */
+const STEPS: ReadonlyArray<{ label: string; title: string; asks: MemberWalkError[] }> = [
+  { label: "Le départ", title: "Votre chemin préféré part d'où ?", asks: ["start"] },
+  { label: "Le chemin", title: "C'est une balade comment ?", asks: ["duration", "distance", "shape"] },
+  { label: "Raconter", title: "Trois moments du chemin", asks: ["body"] },
+  { label: "Relire", title: "Une page de votre carnet", asks: ["name"] },
+];
+const FIELD = "h-[52px] bg-card text-[17px] md:text-[17px]";
 
 interface Context {
   city: string;
@@ -107,6 +105,10 @@ export default function ShareWalk() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState<MemberWalkDraft>(emptyMemberWalk);
   const [places, setPlaces] = useState<WalkStartPlace[]>([]);
+  const [step, setStep] = useState(1);
+  const [moments, setMoments] = useState<WalkMoments>(EMPTY_MOMENTS);
+  /** Balade écrite d'un seul tenant avant PUBL3 : elle se reprend d'un seul tenant. */
+  const [single, setSingle] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [otherPlace, setOtherPlace] = useState(false);
   const [center, setCenter] = useState<[number, number] | null>(null);
@@ -143,6 +145,9 @@ export default function ShareWalk() {
         if (!alive) return;
         if (!w) { setLoadError("Cette balade a déjà été relue."); return; }
         setDraft(draftFromMemberWalk(w));
+        const told = readWalkMoments(w.body);
+        setMoments(told);
+        setSingle(!told.pause);
         setCtx({ city: w.city, guideSlug: w.guide_slug, sitId: w.source_sit_id, walkId: w.id, reviewNote: w.status === "a_corriger" ? w.review_note : null });
         return;
       }
@@ -214,14 +219,30 @@ export default function ShareWalk() {
   const startPoint: [number, number] | null = draft.startLat != null && draft.startLng != null ? [draft.startLat, draft.startLng] : null;
   const set = (patch: Partial<MemberWalkDraft>) => { setDraft((d) => ({ ...d, ...patch })); setServerError(null); };
 
+  const tell = (key: keyof WalkMoments, value: string) => {
+    const nextMoments = { ...moments, [key]: value.replace(/\n+/g, " ") };
+    setMoments(nextMoments);
+    set({ body: single ? nextMoments.leave : composeWalkBody(nextMoments) });
+  };
+  /** Ce qui manque jusqu'à cet écran compris ; affiche l'écran du premier manque. */
+  const complete = (upTo: number): boolean => {
+    const all = memberWalkErrors(draft);
+    if (!momentsReady(moments, single) && !all.includes("body")) all.push("body");
+    const at = STEPS.findIndex((x, i) => i < upTo && x.asks.some((e) => all.includes(e)));
+    setErrors(at < 0 ? [] : all.filter((e) => STEPS[at].asks.includes(e)));
+    if (at < 0) return true;
+    if (at + 1 !== step) setStep(at + 1);
+    requestAnimationFrame(() => document.querySelector('[data-testid="publish-shell"] [role="alert"]')?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    return false;
+  };
+  const next = () => {
+    if (!complete(step)) return;
+    if (step === 1 && !draft.name.trim() && draft.startLabel.trim().length >= MEMBER_WALK_NAME_MIN) set({ name: draft.startLabel.trim() });
+    setStep(step + 1);
+  };
+
   const submit = async () => {
-    if (!ctx) return;
-    const found = memberWalkErrors(draft);
-    setErrors(found);
-    if (found.length > 0) {
-      requestAnimationFrame(() => document.querySelector('[data-testid="walk-share-form"] [aria-invalid="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" }));
-      return;
-    }
+    if (!ctx || !complete(STEPS.length)) return;
     setSaving(true);
     try {
       await saveMemberWalk(memberWalkPayload(draft, ctx.city, ctx.guideSlug), ctx.sitId, ctx.walkId);
@@ -271,221 +292,158 @@ export default function ShareWalk() {
   if (!ctx) return <div className="p-6 text-muted-foreground">Chargement…</div>;
   const city = formatCityLabel(ctx.city);
 
+  const facts = [draft.durationMin && walkDurationLabel(draft.durationMin), draft.distanceBand && WALK_DISTANCE_LABELS[draft.distanceBand], draft.shape && WALK_SHAPE_LABELS[draft.shape].toLowerCase()].filter((x): x is string => !!x);
+  const dogFacts = [draft.leash !== "inconnu" && WALK_LEASH_LABELS[draft.leash].toLowerCase(), draft.water && "de l'eau en route", draft.shade && "de l'ombre"].filter((x): x is string => !!x);
+  const page = <WalkPage name={draft.name} start={draft.startLabel} city={city} facts={facts} moments={moments} single={single} dog={dogFacts} />;
+
   if (sent) {
+    const outing = `/sorties/proposer?${new URLSearchParams({ titre: draft.name.trim().slice(0, 80), description: draft.body, categorie: "balades", lieu: "public" })}`;
     return (
-      <div className="mx-auto max-w-xl space-y-4 px-4 py-10" data-testid="walk-share-sent">
+      <PublishShell
+        mood="balade" name="Votre balade" stepKey="envoyee" title="Merci, votre balade est en relecture" back={{ label: "Retour", onClick: () => navigate(back) }} paper={page}
+        lead={<>L'équipe la relit, puis elle rejoint le guide {cityOf(city)}. Un message vous prévient dès sa mise en ligne.{keys.enabled && " +10 points une fois publiée."}</>}
+        actions={<><Button asChild size="lg" className="h-[54px] text-lg"><Link to={outing}>En faire une sortie</Link></Button><button type="button" className={PB_LINK} onClick={() => navigate(back)}>Plus tard</button></>}
+      >
         <PageMeta title="Balade envoyée" description="Votre balade est en relecture." noindex nofollow />
-        <h1 className="font-heading text-2xl font-semibold">Merci, votre balade est en relecture</h1>
-        <p className="text-[15px] leading-relaxed text-foreground">
-          L'équipe la relit, puis elle rejoint le guide {cityOf(city)}. Un message vous prévient dès sa mise en ligne.
-        </p>
-        {keys.enabled && <p className="text-sm font-semibold text-primary">+10 points une fois publiée.</p>}
-        <Button className="min-h-11" onClick={() => navigate(back)}>Continuer</Button>
-      </div>
+        <p className="m-0 text-[17px] leading-relaxed" data-testid="walk-share-sent"><b className="font-semibold">Et si vous la montriez en vrai ?</b><br />Le nom et les trois moments sont déjà remplis. Il reste à choisir un jour.</p>
+      </PublishShell>
     );
   }
 
+  const here = STEPS[step - 1];
+  const bodyLeft = Math.max(0, MEMBER_WALK_BODY_MIN - draft.body.trim().length);
   return (
-    <div className="mx-auto max-w-xl space-y-5 px-4 pb-12 pt-5" data-testid="walk-share-form">
+    <PublishShell
+      mood="balade" name="Votre balade" stepKey={String(step)} step={{ at: step, of: STEPS.length, label: here.label }} title={here.title} paper={page}
+      back={{ label: step === 1 && open ? "Publier" : "Retour", onClick: () => { setErrors([]); if (step > 1) setStep(step - 1); else navigate(open ? "/publier" : back); } }}
+      peek={step < STEPS.length ? { open: "Voir la page", close: "Cacher la page" } : undefined}
+      lead={step === 1 ? <>{ctx.sitId ? `Après votre garde à ${city}. ` : ""}Elle rejoint le guide {cityOf(city)} après une relecture de l'équipe.</> : undefined}
+      actions={
+        <>
+          {serverError && <p role="alert" className="m-0 text-[16px] font-medium text-destructive">{serverError}</p>}
+          {step < STEPS.length
+            ? <Button type="button" size="lg" className="h-[54px] text-lg" disabled={uploading} onClick={next} data-testid="walk-next">Continuer</Button>
+            : <Button type="button" size="lg" className="h-[54px] text-lg" onClick={submit} disabled={saving || uploading} data-testid="walk-submit">{saving ? "Envoi…" : "Envoyer ma balade"}</Button>}
+        </>
+      }
+    >
       <PageMeta title="Partager une balade" description="Partagez une balade avec les membres du coin." noindex nofollow />
-      <header className="flex items-center gap-3">
-        <div className="flex-1 space-y-2">
-          {ctx.sitId && <p className="text-sm font-semibold text-[#8A5D3B]">Après votre garde à {city}</p>}
-          <h1 className="font-heading text-[28px] font-semibold leading-tight">Une balade que vous aimez</h1>
-          <p className="text-base leading-relaxed text-foreground/80">Elle rejoint le guide {cityOf(city)} après une relecture de l'équipe.</p>
-        </div>
-        <img src={spotChien} alt="" className="h-24 w-24 shrink-0 object-contain" />
-      </header>
-      {open && (
-        <div className="flex items-center justify-between gap-3 border-y border-border text-base">
-          <span>Autour de <strong className="font-semibold">{city}</strong></span>
-          <button type="button" className="min-h-12 text-[15px] font-semibold text-primary" onClick={() => pickGuide(null)} data-testid="walk-change-city">Changer de ville</button>
-        </div>
-      )}
-
       {ctx.reviewNote && (
-        <div role="status" className="rounded-xl border border-[#E4D3BF] bg-[#F6EFE6] p-3 text-sm" data-testid="walk-review-note">
+        <div role="status" className="rounded-xl border border-[#E4D3BF] bg-[#F6EFE6] p-4 text-[17px] text-[#1f1d19]" data-testid="walk-review-note">
           <strong>Le mot de l'équipe :</strong> {ctx.reviewNote}
         </div>
       )}
 
-      <fieldset className="space-y-2" aria-invalid={errors.includes("start")}>
-        <legend className="mb-2 text-[17px] font-semibold">D'où part-elle ?</legend>
-        {startPoint && !otherPlace && (
-          <Suspense fallback={<div className="h-[170px] rounded-xl bg-muted" />}>
-            <WalkStartMap key={draft.startPlaceId ?? "lieu"} center={startPoint} point={startPoint} height={170} label={`Départ : ${draft.startLabel}`} />
-          </Suspense>
-        )}
-        <div className="flex flex-wrap gap-2">
-          {shown.map((p) => (
-            <Chip
-              key={p.id}
-              selected={draft.startPlaceId === p.id && !otherPlace}
-              onClick={() => { setOtherPlace(false); set({ startPlaceId: p.id, startLabel: p.name, startLat: p.latitude, startLng: p.longitude, ...(draft.name.trim() === "" || draft.name === draft.startLabel ? { name: p.name } : {}) }); }}
-            >
-              {p.name}
-            </Chip>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-x-6" data-testid="walk-place-links">
-          {places.length > PLACES_SHOWN && !showAll && (
-            <button type="button" className="min-h-11 text-sm font-semibold text-primary" onClick={() => setShowAll(true)}>
-              Voir tous les lieux
-            </button>
+      {step === 1 && (
+        <div className="flex flex-col gap-6" data-testid="walk-share-form">
+          {open && (
+            <p className="m-0 text-[17px]">Autour de <strong className="font-semibold">{city}</strong><button type="button" className={`${PB_LINK} ml-4`} onClick={() => pickGuide(null)} data-testid="walk-change-city">Changer de ville</button></p>
           )}
-          {places.length > 0 && (
-            <button
-              type="button"
-              className="min-h-11 text-sm font-semibold text-primary"
-              onClick={() => { setOtherPlace(true); set({ startPlaceId: null, startLabel: "", startLat: null, startLng: null }); }}
-              data-testid="walk-other-place"
-            >
-              Un autre lieu public
-            </button>
-          )}
-        </div>
-        {otherPlace && (
-          <div className="space-y-2">
-            <label className="flex flex-col gap-1 text-sm font-semibold">
-              Le nom du lieu
-              <input
-                type="text"
-                value={draft.startLabel}
-                maxLength={80}
-                onChange={(e) => set({ startLabel: e.target.value })}
-                placeholder="Parking, place, entrée d'un chemin"
-                className="min-h-12 rounded-xl border border-border bg-background px-3 text-base font-normal"
-              />
-            </label>
-            <p className="text-xs text-muted-foreground">
-              Touchez la carte pour placer le départ : un lieu public, à plus de 300 m {ctx.sitId ? "du logement gardé et " : ""}de chez vous.
-            </p>
-            {center && (
-              <Suspense fallback={<div className="h-[200px] rounded-xl bg-muted" />}>
-                <WalkStartMap
-                  center={center}
-                  point={draft.startLat != null && draft.startLng != null ? [draft.startLat, draft.startLng] : null}
-                  onPick={(lat, lng) => set({ startLat: lat, startLng: lng })}
-                  height={200}
-                />
-              </Suspense>
+          <PbField label="Le point de départ" error={errors.includes("start") ? "Choisissez le point de départ de la balade." : undefined}>
+            {startPoint && !otherPlace && (
+              <div className="mb-3">
+                <Suspense fallback={<div className="h-[200px] rounded-xl bg-muted" />}>
+                  <WalkStartMap key={draft.startPlaceId ?? "lieu"} center={startPoint} point={startPoint} height={200} label={`Départ : ${draft.startLabel}`} />
+                </Suspense>
+              </div>
             )}
-          </div>
-        )}
-        {errors.includes("start") && <p className="text-sm text-destructive">Choisissez le point de départ de la balade.</p>}
-      </fieldset>
-
-      <fieldset aria-invalid={errors.includes("duration")}>
-        <legend className="mb-2 text-[17px] font-semibold">Combien de temps ?</legend>
-        <div className="flex flex-wrap gap-2">
-          {WALK_DURATIONS.map((d) => (
-            <Chip key={d} selected={draft.durationMin === d} onClick={() => set({ durationMin: d })}>{walkDurationLabel(d)}</Chip>
-          ))}
-        </div>
-        {errors.includes("duration") && <p className="mt-1 text-sm text-destructive">Choisissez une durée.</p>}
-      </fieldset>
-
-      <fieldset aria-invalid={errors.includes("distance")}>
-        <legend className="mb-2 text-[17px] font-semibold">Quelle distance, à peu près ?</legend>
-        <div className="flex flex-wrap gap-2">
-          {WALK_DISTANCE_BANDS.map((b) => (
-            <Chip key={b} selected={draft.distanceBand === b} onClick={() => set({ distanceBand: draft.distanceBand === b ? null : b })}>{WALK_DISTANCE_LABELS[b]}</Chip>
-          ))}
-        </div>
-        {errors.includes("distance") && <p className="mt-1 text-sm text-destructive">Choisissez une distance.</p>}
-      </fieldset>
-
-      <fieldset aria-invalid={errors.includes("shape")}>
-        <legend className="mb-2 text-[17px] font-semibold">Quel parcours ?</legend>
-        <div className="flex flex-wrap gap-2">
-          {WALK_SHAPES.map((s) => (
-            <Chip key={s} selected={draft.shape === s} onClick={() => set({ shape: draft.shape === s ? null : s })}>{WALK_SHAPE_LABELS[s]}</Chip>
-          ))}
-        </div>
-        {errors.includes("shape") && <p className="mt-1 text-sm text-destructive">Choisissez boucle ou aller-retour.</p>}
-      </fieldset>
-
-      <label className="flex flex-col gap-2 text-[17px] font-semibold">
-        Pourquoi vous l'aimez
-        <textarea
-          rows={4}
-          value={draft.body}
-          maxLength={WALK_BODY_MAX}
-          onChange={(e) => set({ body: e.target.value })}
-          placeholder="Le chemin, la montée, le coin où le chien aime s'arrêter, les chaussures à prévoir."
-          className="rounded-xl border border-border bg-background px-3 py-2 text-base font-normal leading-relaxed"
-          aria-invalid={errors.includes("body")}
-          data-testid="walk-body"
-        />
-        <span className="text-xs font-normal text-muted-foreground">
-          {draft.body.trim().length} / {MEMBER_WALK_BODY_MIN} caractères et {walkWordCount(draft.body)} / {MEMBER_WALK_WORDS_MIN} mots au moins. Les numéros et les liens sont retirés à l'envoi.
-        </span>
-        {errors.includes("body") && <span className="text-sm font-normal text-destructive">Décrivez la balade en deux phrases au moins : {MEMBER_WALK_BODY_MIN} caractères et {MEMBER_WALK_WORDS_MIN} mots.</span>}
-      </label>
-
-      <label className="flex flex-col gap-2 text-[17px] font-semibold">
-        Son nom
-        <input
-          type="text"
-          value={draft.name}
-          maxLength={80}
-          onChange={(e) => set({ name: e.target.value })}
-          placeholder="Du Rosaire aux jardins de Fourvière"
-          className="min-h-12 rounded-xl border border-border bg-background px-3 text-base font-normal"
-          aria-invalid={errors.includes("name")}
-          data-testid="walk-name"
-        />
-        {errors.includes("name") && <span className="text-sm font-normal text-destructive">Donnez un nom à la balade, {MEMBER_WALK_NAME_MIN} caractères au moins.</span>}
-      </label>
-
-      <details className="border-y border-border" data-testid="walk-extras" open={!!ctx.walkId}>
-        <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 text-base font-semibold text-primary">
-          Laisse, point d'eau, photos
-          <span className="text-sm font-normal text-muted-foreground">si vous voulez</span>
-        </summary>
-        <div className="space-y-5 pb-4 pt-2">
-          <fieldset className="space-y-2">
-            <legend className="mb-2 text-sm font-semibold">Le chien</legend>
             <div className="flex flex-wrap gap-2">
-              {WALK_LEASHES.map((l) => (
-                <Chip key={l} selected={draft.leash === l} onClick={() => set({ leash: l })}>{WALK_LEASH_LABELS[l]}</Chip>
-              ))}
+              {shown.map((p) => {
+                const on = draft.startPlaceId === p.id && !otherPlace;
+                return (
+                  <button
+                    key={p.id} type="button" aria-pressed={on} className={`${pbChip(on)} text-left`}
+                    onClick={() => { setOtherPlace(false); setErrors([]); set({ startPlaceId: p.id, startLabel: p.name, startLat: p.latitude, startLng: p.longitude, ...(draft.name.trim() === "" || draft.name === draft.startLabel ? { name: p.name } : {}) }); }}
+                  >
+                    {p.name}
+                  </button>
+                );
+              })}
             </div>
-            <p className="text-xs text-muted-foreground">{WALK_FOREST_LEASH_NOTE} La fiche le rappelle d'elle-même.</p>
-            <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="checkbox" checked={draft.water} onChange={(e) => set({ water: e.target.checked })} className="h-5 w-5 accent-primary" />
-              Point d'eau sur le parcours
-            </label>
-            <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="checkbox" checked={draft.shade} onChange={(e) => set({ shade: e.target.checked })} className="h-5 w-5 accent-primary" />
-              De l'ombre une bonne partie du chemin
-            </label>
-          </fieldset>
-          {user?.id && (
-            <div className="space-y-1">
-              <p className="text-sm font-semibold">Une photo, si vous en avez ({MEMBER_WALK_PHOTOS_MAX} au plus)</p>
-              <MissionPhotoUpload
-                userId={user.id}
-                photos={draft.photos}
-                onChange={(photos) => set({ photos })}
-                onUploadingChange={setUploading}
-                maxPhotos={MEMBER_WALK_PHOTOS_MAX}
-              />
-              <p className="text-xs text-muted-foreground">La photo est réenregistrée à l'envoi, sa position GPS en est retirée.</p>
+            <div className="flex flex-wrap gap-x-6" data-testid="walk-place-links">
+              {places.length > PLACES_SHOWN && !showAll && <button type="button" className={PB_LINK} onClick={() => setShowAll(true)}>Voir tous les lieux</button>}
+              {places.length > 0 && !otherPlace && (
+                <button type="button" className={PB_LINK} onClick={() => { setOtherPlace(true); set({ startPlaceId: null, startLabel: "", startLat: null, startLng: null }); }} data-testid="walk-other-place">
+                  Un autre lieu public
+                </button>
+              )}
             </div>
-          )}
+            {otherPlace && (
+              <div className="mt-2 flex flex-col gap-3">
+                <Input aria-label="Le nom du lieu" value={draft.startLabel} maxLength={80} onChange={(e) => set({ startLabel: e.target.value })} placeholder="Parking, place, entrée d'un chemin" className={FIELD} />
+                <p className="m-0 text-[16px] text-foreground/75">
+                  Touchez la carte pour placer le départ : un lieu public, à plus de 300 m {ctx.sitId ? "du logement gardé et " : ""}de chez vous.
+                </p>
+                {center && (
+                  <Suspense fallback={<div className="h-[240px] rounded-xl bg-muted" />}>
+                    <WalkStartMap
+                      center={center}
+                      point={draft.startLat != null && draft.startLng != null ? [draft.startLat, draft.startLng] : null}
+                      onPick={(lat, lng) => set({ startLat: lat, startLng: lng })}
+                      height={240}
+                    />
+                  </Suspense>
+                )}
+              </div>
+            )}
+          </PbField>
         </div>
-      </details>
+      )}
 
-      {serverError && <p role="alert" className="text-sm text-destructive">{serverError}</p>}
+      {step === 2 && (
+        <>
+          <PbField label="La durée" hint="pauses comprises" error={errors.includes("duration") ? "Choisissez une durée." : undefined}>
+            <div className="flex flex-wrap gap-2">{WALK_DURATIONS.map((d) => <button key={d} type="button" aria-pressed={draft.durationMin === d} className={pbChip(draft.durationMin === d)} onClick={() => set({ durationMin: d })}>{walkDurationLabel(d)}</button>)}</div>
+          </PbField>
+          <PbField label="La distance, à peu près" error={errors.includes("distance") ? "Choisissez une distance." : undefined}>
+            <div className="flex flex-wrap gap-2">{WALK_DISTANCE_BANDS.map((b) => <button key={b} type="button" aria-pressed={draft.distanceBand === b} className={pbChip(draft.distanceBand === b)} onClick={() => set({ distanceBand: b })}>{WALK_DISTANCE_LABELS[b]}</button>)}</div>
+          </PbField>
+          <PbField label="Le parcours" error={errors.includes("shape") ? "Choisissez boucle ou aller-retour." : undefined}>
+            <div className="flex flex-wrap gap-2">{WALK_SHAPES.map((x) => <button key={x} type="button" aria-pressed={draft.shape === x} className={pbChip(draft.shape === x)} onClick={() => set({ shape: x })}>{WALK_SHAPE_LABELS[x]}</button>)}</div>
+          </PbField>
+          <AlmaSays>{draft.shape === "aller_retour" ? "Au retour, on voit tout ce qu'on avait raté." : ""}</AlmaSays>
+        </>
+      )}
 
-      <div className="space-y-2">
-        <Button type="button" className="min-h-11 w-full" onClick={submit} disabled={saving || uploading} data-testid="walk-submit">
-          {saving ? "Envoi…" : "Envoyer ma balade"}
-        </Button>
-        {keys.enabled && <p className="text-center text-sm text-primary">+10 points une fois publiée. Un message vous prévient dès sa mise en ligne.</p>}
-        <Button type="button" variant="ghost" className="min-h-11 w-full" onClick={() => navigate(back)}>Plus tard</Button>
-      </div>
-    </div>
+      {step === 3 && (
+        <>
+          {(single ? [{ key: "leave" as const, label: "Votre balade", hint: undefined, example: "" }] : WALK_MOMENTS).map((m) => (
+            <PbField key={m.key} label={m.label} hint={m.hint}>
+              <Textarea aria-label={m.label} value={moments[m.key]} rows={single ? 7 : 2} maxLength={single ? WALK_BODY_MAX : 180} onChange={(e) => tell(m.key, e.target.value)} placeholder={m.example} className="bg-card text-[17px] md:text-[17px]" data-testid={`walk-moment-${m.key}`} />
+            </PbField>
+          ))}
+          <p role={errors.includes("body") ? "alert" : undefined} className={`m-0 text-[16px] ${errors.includes("body") ? "font-medium text-destructive" : "text-foreground/75"}`} data-testid="walk-body-left">
+            {!momentsReady(moments, single) ? "Une phrase par moment suffit."
+              : bodyLeft > 0 ? `Encore ${bodyLeft} caractères : un détail que l'on ne voit pas sur une carte.`
+                : walkWordCount(draft.body) < MEMBER_WALK_WORDS_MIN ? `Encore quelques mots, ${MEMBER_WALK_WORDS_MIN} au moins.` : "C'est parfait. Les numéros et les liens sont retirés à l'envoi."}
+          </p>
+          <PbField label="Avec un chien" hint="(facultatif)">
+            <div className="flex flex-wrap gap-2">
+              {WALK_LEASHES.filter((l) => l !== "inconnu").map((l) => <button key={l} type="button" aria-pressed={draft.leash === l} className={pbChip(draft.leash === l)} onClick={() => set({ leash: draft.leash === l ? "inconnu" : l })}>{WALK_LEASH_LABELS[l]}</button>)}
+              <button type="button" aria-pressed={draft.water} className={pbChip(draft.water)} onClick={() => set({ water: !draft.water })}>De l'eau en route</button>
+              <button type="button" aria-pressed={draft.shade} className={pbChip(draft.shade)} onClick={() => set({ shade: !draft.shade })}>De l'ombre</button>
+            </div>
+            <p className="m-0 mt-2 text-[16px] text-foreground/75">{WALK_FOREST_LEASH_NOTE}</p>
+          </PbField>
+          {user?.id && (
+            <PbField label="Une photo du chemin" hint={`(si vous voulez, ${MEMBER_WALK_PHOTOS_MAX} au plus)`}>
+              <MissionPhotoUpload userId={user.id} photos={draft.photos} onChange={(photos) => set({ photos })} onUploadingChange={setUploading} maxPhotos={MEMBER_WALK_PHOTOS_MAX} />
+              <p className="m-0 mt-2 text-[16px] text-foreground/75">La photo est réenregistrée à l'envoi, sa position GPS en est retirée.</p>
+            </PbField>
+          )}
+        </>
+      )}
+
+      {step === STEPS.length && (
+        <>
+          <div className="pb-inline">{page}</div>
+          <PbField label="Son nom" error={errors.includes("name") ? `Donnez un nom à la balade, ${MEMBER_WALK_NAME_MIN} caractères au moins.` : undefined}>
+            <Input aria-label="Son nom" value={draft.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} placeholder="Du Rosaire aux jardins de Fourvière" className={FIELD} data-testid="walk-name" />
+          </PbField>
+          <div className="flex flex-wrap gap-x-6">{STEPS.slice(0, 3).map((x, i) => <button key={x.label} type="button" className={PB_LINK} onClick={() => setStep(i + 1)}>{x.label}</button>)}</div>
+          <p className="m-0 text-[17px]">L'équipe la relit avant de la mettre en ligne.{keys.enabled && " +10 points une fois publiée."}</p>
+        </>
+      )}
+    </PublishShell>
   );
 }

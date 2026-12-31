@@ -10,7 +10,7 @@ export const pbChip = (on: boolean) =>
     on ? "border-primary bg-primary/10 font-semibold text-primary" : "border-field bg-card font-medium text-foreground");
 
 interface ShellProps {
-  mood: "sortie" | "coup";
+  mood: "sortie" | "coup" | "balade" | "chantier";
   /** « Votre sortie » : le nom du parcours, en tête. */
   name: string;
   step?: { at: number; of: number; label: string };

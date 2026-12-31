@@ -58,8 +58,10 @@ describe("DEP-E2 · chantier", () => {
   };
   const mins = { title: 10, description: 60 };
   it("le premier manque est nommé, étape par étape", () => {
-    expect(projetFirstMissing(1, base, mins)).toEqual({ id: "projet-field-nature", label: "le genre de chantier" });
-    expect(projetFirstMissing(3, { ...base, nature: "jardin", engaged: false }, mins)).toEqual({ id: "projet-field-engagement", label: "votre engagement" });
+    expect(projetFirstMissing(1, base, mins)).toEqual({ id: "projet-field-nature", label: "le genre de chantier", step: 1 });
+    // Lot PUBL3 : quatre écrans, l'engagement se coche au dernier.
+    expect(projetFirstMissing(3, { ...base, nature: "jardin", engaged: false }, mins)).toBeNull();
+    expect(projetFirstMissing(4, { ...base, nature: "jardin", engaged: false }, mins)).toEqual({ id: "projet-field-engagement", label: "votre engagement", step: 4 });
     expect(projetFirstMissing(3, { ...base, nature: "jardin" }, mins)).toBeNull();
   });
   it("quatre engagements, l'assurance en information, boutons actifs", () => {
@@ -98,12 +100,12 @@ describe("textes", () => {
 });
 
 describe("DEP-E2b · recette du 17/12 à 390 px", () => {
-  it("chantier : barre du bas retirée, en-tête non collant au téléphone, libellés du chantier", () => {
+  it("chantier : barre du bas retirée, écrans communs aux dépôts", () => {
     const src = read("src/pages/CreateProjet.tsx");
     expect(src).toContain("useHideBottomNav(useIsMobile());");
-    expect(src).toContain('<div className="md:sticky md:top-0 z-30');
-    expect(src).toContain(">Le nom du chantier<");
-    expect(src).toContain(">Le genre de chantier<");
+    expect(src).toContain("<PublishShell");
+    expect(src).toContain('aria-label="Le nom du chantier"');
+    expect(src).toContain('label="Le genre de chantier"');
   });
   it("carte d'aide : la phrase d'information n'est pas répétée sous le bouton", () => {
     expect(read("src/components/entraide/HelpsWithLineForm.tsx")).toContain("{!aide && <p");
