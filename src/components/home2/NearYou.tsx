@@ -1,5 +1,5 @@
-/** Lot TDB2 : « Près de chez vous », trois portes au plus, des gestes réels d'abord. */
-import { useEffect, useState } from "react";
+/** Lot TDB2, refait par le lot TDB3 : les membres autour de soi, puis quelques portes, des gestes réels d'abord. */
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocalUsefulActions } from "@/hooks/useLocalUsefulActions";
@@ -18,7 +18,19 @@ import AlmaIdeaCard from "@/components/dashboard/story/AlmaIdeaCard";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { PUBLISH_PATH } from "@/lib/publishChoices";
-import { DESK_LINK, Heading, LINK, SOFT, trackHome } from "./parts";
+import { ofCity } from "@/lib/cityWords";
+import { capitalizeFirstName } from "@/lib/displayName";
+import { avatarImageUrl } from "@/lib/storageImage";
+import { useMembersAround } from "@/hooks/useMembersAround";
+import { useOutingGestures } from "@/hooks/useOutingGestures";
+import { aroundTitle, sittersLine, tastesLine, type AroundPerson } from "@/lib/homeAround";
+import { TASTES_PATH, askLine, roomLine, type Idea } from "@/lib/perronRoom";
+import { activityVerb, familyOf, isNamedActivity, monthName } from "@/lib/perrons";
+import type { HomeMode } from "@/lib/weekGesture";
+import { FAMILY_ART } from "@/components/perrons/PerronUI";
+import { isStop } from "./OutingStop";
+import { useGestureDoor } from "./WeekGestureBand";
+import { H2, LEAD, LINK, SOFT, WRAP, trackHome } from "./parts";
 import coup from "@/assets/aquarelles/coup-de-main-448.webp";
 import jeux from "@/assets/missions/spot-jeux-480.webp";
 
@@ -52,45 +64,126 @@ export function useNearRows(): { rows: NearRow[]; ideas: AlmaIdea[] | null } {
     const taken = o.taken > 0 ? ` ${capFirst(inLetters(o.taken))} ${o.taken > 1 ? "inscrits" : "personne inscrite"}.` : "";
     rows.push({ key: "sortie", img: jeux, title: o.title, sub: `${outingDateLabel(o.starts_at)}, ${kmLabel(near.km)}.${taken}`, cta: "Je viens", to: outingPath(o.slug) });
   } else if (open && !invited) {
-    rows.push({ key: "sortie_proposer", img: jeux, title: "Une belote, un repas, un jeu", sub: "Vous choisissez le jour et les places.", cta: "Proposer une sortie", to: "/sorties/proposer" });
+    rows.push({ key: "sortie_proposer", img: jeux, title: "Une belote, un repas, un jeu", sub: "Vous choisissez le jour et les places.", cta: "Proposer", to: "/sorties/proposer" });
   }
   rows.push(help
     ? { key: "aide", img: coup, title: help.title, sub: `${formatCityLabel(help.city)}, ${kmLabel(help.distanceKm)}.`, cta: "Je peux", to: help.href }
-    : { key: "aide_demander", img: coup, title: "Un coup de main", sub: "Jardin, courses, trajet : une phrase suffit.", cta: "Demander de l'aide", to: "/petites-missions/creer" });
-  rows.push({ key: "balade", img: "/cles/cartes/laisse_et_chemin.webp", title: "Votre balade préférée", sub: "Elle rejoint le guide de votre ville.", cta: "La partager", to: "/balades/partager" });
+    : { key: "aide_demander", img: coup, title: "Un coup de main", sub: "Jardin, courses, trajet.", cta: "Demander", to: "/petites-missions/creer" });
+  rows.push({ key: "balade", img: "/cles/cartes/laisse_et_chemin.webp", title: "Votre balade préférée", sub: profile?.city ? `Pour le guide ${ofCity(formatCityLabel(profile.city))}.` : "Pour le guide de votre ville.", cta: "Partager", to: "/balades/partager" });
   return { rows: withAlma(rows, ideas?.[0]), ideas };
 }
 
-export default function NearYou({ space }: { space: "owner" | "sitter" }) {
+const TINTS = [["#EFE6D8", "#7A5233"], ["#DCE8DD", "#2C6E4F"], ["#F1DDCF", "#9A4F2A"], ["#E5E3D2", "#66602F"], ["#E6DFE4", "#6B4A5E"]] as const;
+
+function Faces({ people, space }: { people: AroundPerson[]; space: "owner" | "sitter" }) {
+  return (
+    <ul className="m-0 mt-4 flex list-none gap-3 p-0 lg:mt-5 lg:gap-3 xl:gap-6" data-testid="home2-faces">
+      {people.map((p, i) => {
+        const name = capitalizeFirstName(p.first_name) || "Un membre";
+        return (
+          <li key={p.id} className="min-w-0 max-w-[72px] flex-1 lg:max-w-none lg:flex-none">
+            <Link to={`/gardiens/${p.id}`} onClick={() => trackHome(space, `autour_${i + 1}`)} className="flex flex-col items-center text-center text-foreground no-underline">
+              {p.avatar_url
+                ? <img src={avatarImageUrl(p.avatar_url, 88)} alt="" loading="lazy" decoding="async" className="aspect-square w-full rounded-full object-cover lg:h-[76px] lg:w-[76px] xl:h-[88px] xl:w-[88px]" />
+                : <span aria-hidden="true" className="flex aspect-square w-full items-center justify-center rounded-full font-heading text-[26px] font-semibold lg:h-[76px] lg:w-[76px] xl:h-[88px] xl:w-[88px] lg:text-[32px]" style={{ background: TINTS[i % 5][0], color: TINTS[i % 5][1] }}>{name.charAt(0)}</span>}
+              <span className="mt-1.5 max-w-full truncate text-[16px] font-semibold leading-tight lg:max-w-[78px] xl:max-w-[104px]">{name}</span>
+              <span className="text-[15px] text-foreground/75">{p.km}{"\u00a0"}km</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const ROW = "flex w-full items-center gap-3 border-t border-border py-3 text-left text-foreground no-underline";
+const CTA = "shrink-0 text-[16px] font-semibold text-primary underline underline-offset-4";
+const RowBody = ({ img, title, sub, cta }: { img: ReactNode; title: string; sub: string; cta: string }) => (
+  <>
+    {img}
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="text-[17px] font-semibold leading-tight">{title}</span>
+      <span className={SOFT}>{sub}</span>
+    </span>
+    <span className={CTA}>{cta}</span>
+  </>
+);
+const Pic = ({ src }: { src: string }) => <img src={src} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 object-contain" />;
+
+/** La sortie en une ligne, quand le chemin porte autre chose (propriétaire). */
+function OutingDoor({ idea, space }: { idea: Exclude<Idea, { state: "none" }>; space: "owner" | "sitter" }) {
+  const { busy, error, yes } = useOutingGestures(space);
+  const img = <Pic src={FAMILY_ART[familyOf(idea.activity).key]} />;
+  if (idea.state === "ask") {
+    return (
+      <li>
+        <button type="button" disabled={busy} aria-busy={busy || undefined} onClick={() => void yes(idea)} data-testid="home2-near-envie" className={ROW}>
+          <RowBody img={img} title={`${isNamedActivity(idea.activity) ? activityVerb(idea.activity) : ""} en ${monthName(idea.month)}`} sub={`${askLine(idea)} À partir de deux, le groupe se forme.`} cta="Ça me tente" />
+        </button>
+        {error && <p role="alert" className="m-0 pb-3 text-base text-destructive">{error}</p>}
+      </li>
+    );
+  }
+  const to = idea.state === "outing" ? outingPath(idea.outing.slug) : `/perron/${idea.slug}`;
+  const row = idea.state === "outing"
+    ? { title: idea.outing.title, sub: `${outingDateLabel(idea.outing.starts_at)}.`, cta: "Je viens" }
+    : idea.state === "waiting"
+      ? { title: idea.title, sub: `C'est noté pour ${monthName(idea.month)}. On vous prévient dès qu'une deuxième personne dit oui.`, cta: "Voir" }
+      : { title: idea.title, sub: roomLine(idea).text, cta: "Ouvrir" };
+  return <li><Link to={to} onClick={() => trackHome(space, "sortie_entrer")} data-testid="home2-near-envie" className={ROW}><RowBody img={img} {...row} /></Link></li>;
+}
+
+/** `outing` : la sortie n'est pas sur le chemin, elle prend une ligne ici. */
+export default function NearYou({ space, mode, outing = false }: { space: "owner" | "sitter"; mode: HomeMode; outing?: boolean }) {
   const { user } = useAuth();
-  const { rows, ideas } = useNearRows();
+  const { rows: all, ideas } = useNearRows();
+  const around = useMembersAround(space === "owner");
+  const door = useGestureDoor(mode);
+  const { idea } = usePerronIdea();
   // Lot ALM14 : l'idée d'Alma se prépare sur place, avec « Une autre idée » et « Plus tard ».
   const [preparing, setPreparing] = useState(false);
+  // Le geste de la semaine remplace la porte qui mène au même endroit.
+  const rows = all.filter((r) => !door || r.to.split("?")[0] !== door.to.split("?")[0]);
   const shown = rows.find((r) => r.alma)?.key;
   useEffect(() => {
     if (shown) void trackEvent("alma_idea_shown", { source: "alma_accueil", metadata: { idea: shown.replace("alma_", "") } });
   }, [shown]);
+  const lead = around?.members === 0
+    ? "Vous êtes parmi les premiers ici. Une balade partagée ou un coup de main donne envie aux suivants."
+    : (space === "owner" ? sittersLine(around) : null) ?? tastesLine(around);
+  const showOuting = outing && isStop(idea);
+  const tastes = space === "sitter" && rows.length + (door ? 1 : 0) < 3;
   return (
-    <section data-testid="home2-near">
-      <Heading side={<Link to={PUBLISH_PATH} onClick={() => trackHome(space, "proposer")} className={DESK_LINK}>Proposer quelque chose</Link>}>Près de chez vous</Heading>
-      <ul className={cn("m-0 mt-1 list-none p-0 lg:mt-4 lg:grid lg:gap-8", rows.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3")}>
-        {rows.map((r) => (
-          <li key={r.key} className="border-b border-border lg:border-0">
-            <Link to={r.to} onClick={(e) => { trackHome(space, r.key); if (r.alma && ideas?.[0] && !["coup_de_main", "maison"].includes(ideas[0].id)) { e.preventDefault(); void trackEvent("alma_idea_picked", { source: "alma_accueil", metadata: { idea: ideas[0].id } }); setPreparing(true); } }} data-testid={`home2-near-${r.key}`} className="flex items-center gap-3.5 py-3 text-foreground no-underline lg:items-start">
-              {r.alma
-                ? <span className="flex h-[72px] w-[76px] shrink-0 items-center justify-center"><AlmaAvatar size={56} mood="gentle" aria-hidden={true} /></span>
-                : <img src={r.img} alt="" loading="lazy" decoding="async" className="h-[72px] w-[76px] shrink-0 object-contain" />}
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="font-heading text-[18px] font-semibold leading-tight">{r.title}</span>
-                <span className={SOFT}>{r.sub}</span>
-                <span className="mt-0.5 text-[16px] font-semibold text-primary">{r.cta}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {preparing && ideas && user?.id && <div className="max-w-[560px]" data-testid="home2-alma-idea"><AlmaIdeaCard userId={user.id} ideas={ideas} start="prepare" /></div>}
-      <p className="m-0 mt-1 text-center lg:hidden"><Link to={PUBLISH_PATH} onClick={() => trackHome(space, "proposer")} className={LINK}>Proposer quelque chose</Link></p>
+    <section data-testid="home2-near" className={cn(WRAP, "mt-12 lg:mt-16")}>
+      <div className="lg:grid lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 className={H2}>{aroundTitle(around)}</h2>
+          {lead && <p className={LEAD}>{lead}</p>}
+          {!!around?.people.length && <Faces people={around.people} space={space} />}
+          <p className="m-0 mt-3 hidden lg:block"><MoreLink space={space} /></p>
+        </div>
+        <div>
+          <ul className="m-0 mt-6 list-none p-0 lg:mt-0">
+            {door && <li><Link to={door.to} onClick={() => door.onClick(space)} data-testid="home2-near-geste" className={ROW}><RowBody img={<Pic src={door.img} />} title={door.title} sub={door.sub} cta="J'y vais" /></Link></li>}
+            {showOuting && <OutingDoor idea={idea} space={space} />}
+            {rows.map((r) => (
+              <li key={r.key}>
+                <Link to={r.to} onClick={(e) => { trackHome(space, r.key); if (r.alma && ideas?.[0] && !["coup_de_main", "maison"].includes(ideas[0].id)) { e.preventDefault(); void trackEvent("alma_idea_picked", { source: "alma_accueil", metadata: { idea: ideas[0].id } }); setPreparing(true); } }} data-testid={`home2-near-${r.key}`} className={ROW}>
+                  <RowBody img={r.alma ? <span className="flex h-12 w-12 shrink-0 items-center justify-center"><AlmaAvatar size={40} mood="gentle" aria-hidden={true} /></span> : <Pic src={r.img} />} title={r.title} sub={r.sub} cta={r.alma ? "Voir" : r.cta} />
+                </Link>
+              </li>
+            ))}
+            {tastes && <li><Link to={TASTES_PATH} onClick={() => trackHome(space, "gouts")} data-testid="home2-near-gouts" className={ROW}><RowBody img={<Pic src={FAMILY_ART.cuisiner} />} title="Vos goûts" sub="Ils choisissent vos sorties." cta="Changer" /></Link></li>}
+          </ul>
+          {preparing && ideas && user?.id && <div className="max-w-[560px]" data-testid="home2-alma-idea"><AlmaIdeaCard userId={user.id} ideas={ideas} start="prepare" /></div>}
+          <p className="m-0 mt-1 text-center lg:hidden"><MoreLink space={space} /></p>
+        </div>
+      </div>
     </section>
   );
 }
+
+/** Côté propriétaire, la suite est la liste des gardiens ; côté gardien, proposer quelque chose. */
+const MoreLink = ({ space }: { space: "owner" | "sitter" }) => space === "owner"
+  ? <Link to="/search?role=sitter" onClick={() => trackHome(space, "gardiens")} className={LINK}>Voir les gardiens</Link>
+  : <Link to={PUBLISH_PATH} onClick={() => trackHome(space, "proposer")} className={LINK}>Proposer quelque chose</Link>;
