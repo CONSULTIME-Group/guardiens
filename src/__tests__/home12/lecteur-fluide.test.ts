@@ -51,9 +51,11 @@ describe("HOME12 · lecture", () => {
     expect(hero).toContain("video.loop = state.manual && index === state.active");
   });
 
-  it("pose la première image de la vidéo sous les scènes 2 à 4, et la vidéo de la scène 1 au deuxième tour", () => {
+  it("pose la première image de la vidéo sous les scènes 2 à 4, et la vidéo de la scène 1 dès l'arrivée, en fondu (lot HERO2)", () => {
     expect(hero).toContain("heroSceneFrame(scene.key, format)");
     expect(hero).toContain("heroSeasonFrame(season, scene.key, format)");
-    expect(hero).toContain("i !== 0 || firstVideoOk");
+    expect(hero).not.toContain("firstVideoOk");
+    expect(hero).toContain("onPlaying={index === 0");
+    expect(HERO_SCENES_CSS).toContain(".hero-scene.is-opening.is-live{opacity:1}");
   });
 });

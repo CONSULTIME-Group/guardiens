@@ -28,7 +28,7 @@ import { LookSnowGround } from "@/components/look/LookDecor";
 import { isLookOn } from "@/lib/lookPreview";
 import { HomeGroups } from "@/components/landing/HomeGroups";
 import { HomeChoose } from "@/components/landing/HomeChoose";
-import { HOME_OWNER_SIGNUP, HOME_SITTER_SIGNUP } from "@/components/landing/homeCta";
+import { HOME_SIGNUP } from "@/components/landing/homeCta";
 import { HomeFacts } from "@/components/landing/HomeFacts";
 
 import PublicHeader from "@/components/layout/PublicHeader";
@@ -211,8 +211,7 @@ const Landing = () => {
             </p>
             <p className="font-heading italic text-xl md:text-[26px] leading-snug text-white/95">{t("landing.hero.subtitle")}</p>
 
-            {/* Lot HOME14 : un seul bouton, pour l'annonce de garde (priorité produit), et un lien pour
-                celles et ceux qui veulent garder ou aider ; puis la recherche de ville. */}
+            {/* Lot HERO2 : pour un visiteur, un seul bouton, qui parle à tout le monde ; puis la recherche de ville. */}
             <div className="mt-7 flex flex-col gap-5 md:mt-9 md:flex-row md:items-end md:gap-8 animate-hero-fade-up animation-delay-900">
               <div className="flex flex-col items-center gap-1 md:flex-none md:items-start">
                 <Button
@@ -221,19 +220,20 @@ const Landing = () => {
                   className="h-14 w-full md:w-auto flex-none font-body text-lg font-semibold tracking-wide rounded-full px-8 sm:px-10 bg-primary text-primary-foreground hover:brightness-95 hover:scale-[1.03] transition-all duration-200 ring-2 ring-primary-foreground/10"
                 >
                   <Link
-                    to={isMember ? "/sits/create" : HOME_OWNER_SIGNUP}
-                    onClick={() => { void trackEvent(isMember ? "cta_proprio_clicked" : "cta_signup_clicked", { metadata: isMember ? { location: "hero" } : { location: "hero", role: "owner", variant: storedHomeVariant() } }); }}
+                    to={isMember ? "/sits/create" : HOME_SIGNUP}
+                    onClick={() => { void trackEvent(isMember ? "cta_proprio_clicked" : "cta_signup_clicked", { metadata: isMember ? { location: "hero" } : { location: "hero", variant: storedHomeVariant() } }); }}
                   >
-                    {isMember ? t("landing.hero.cta_owner") : t("landing.hero.cta_visitor_owner")}
+                    {isMember ? t("landing.hero.cta_owner") : t("landing.hero.cta_signup")}
                   </Link>
                 </Button>
-                <Link
-                  to={isMember ? "/annonces" : HOME_SITTER_SIGNUP}
-                  onClick={() => { if (!isMember) void trackEvent("cta_signup_clicked", { metadata: { location: "hero_link", role: "sitter", variant: storedHomeVariant() } }); }}
-                  className="inline-flex min-h-11 items-center font-body text-base md:text-[17px] font-semibold text-white underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                >
-                  {isMember ? t("landing.hero.cta_member_search") : t("landing.hero.cta_visitor_sitter")}
-                </Link>
+                {isMember && (
+                  <Link
+                    to="/annonces"
+                    className="inline-flex min-h-11 items-center font-body text-base md:text-[17px] font-semibold text-white underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                  >
+                    {t("landing.hero.cta_member_search")}
+                  </Link>
+                )}
               </div>
               <div className="min-w-0 md:max-w-[400px] md:flex-1">
                 <HomeProximitySearch label={t("landing.hero.nearby_title")} onLocated={(origin, answer) => { setHomeOrigin(origin); setCityAnswer(answer); }} />

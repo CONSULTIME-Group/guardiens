@@ -95,10 +95,9 @@
       "cta_member_sitter": "Proposer un coup de main",
       "cta_member_search": "Trouver une garde",
       "nearby_title": "Qui est près de chez vous ?",
-      "cta_signup": "Créer mon compte gratuitement",
+      "cta_signup": "M'inscrire gratuitement",
       "subtitle": "Près de chez vous, il y a toujours quelqu'un.",
-      "cta_visitor_owner": "Faire garder ma maison",
-      "cta_visitor_sitter": "Je veux garder, aider ou sortir"
+      "cta_visitor_owner": "Faire garder ma maison"
     },
     "toc": {
       "aria": "Sommaire de la page",
