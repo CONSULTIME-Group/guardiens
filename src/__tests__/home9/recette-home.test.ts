@@ -67,6 +67,6 @@ describe("HOME9 : manifeste, retour et liens", () => {
 
   it("les liens de la vitrine et des usages font 44 px de haut", () => {
     expect(read("src/components/landing/LiveListingsStrip.tsx")).toMatch(/to="\/annonces" className=\{`inline-flex min-h-11/);
-    expect(read("src/components/landing/HomeActivities.tsx")).toContain("inline-flex min-h-11 items-center ${HOME_LINK}");
+    expect(read("src/components/landing/HomeActivities.tsx")).toContain("min-h-11 items-center ${HOME_LINK} md:inline-flex");
   });
 });

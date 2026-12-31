@@ -14,15 +14,15 @@ import village1600 from "@/assets/aquarelles/village-frise-creme-1600.webp";
  */
 export function ManifesteSection() {
   const { t } = useTranslation();
-  const portrait = "h-[88px] w-[88px] rounded-full border-[3px] border-primary object-cover";
+  const portrait = "h-[104px] w-[104px] rounded-full border-[3px] border-primary object-cover";
   return (
-    <section id="notre-histoire" className="mt-14 scroll-mt-24 bg-primary text-primary-foreground md:mt-[84px]" aria-labelledby="manifeste-heading">
+    <section id="notre-histoire" className="scroll-mt-24 bg-primary text-primary-foreground" aria-labelledby="manifeste-heading">
       <div className="lp-wide pt-14 text-center md:pt-16">
         <div className="flex justify-center">
           <img src={elisa} alt={t("landing.manifesto.alt_elisa")} width={224} height={224} loading="lazy" decoding="async" className={portrait} />
-          <img src={jeremie} alt={t("landing.manifesto.alt_jeremie")} width={224} height={224} loading="lazy" decoding="async" className={`-ml-[18px] ${portrait}`} />
+          <img src={jeremie} alt={t("landing.manifesto.alt_jeremie")} width={224} height={224} loading="lazy" decoding="async" className={`-ml-5 ${portrait}`} />
         </div>
-        <h2 id="manifeste-heading" className="mt-5 font-heading text-[28px] font-bold leading-[1.14] md:text-[40px]">
+        <h2 id="manifeste-heading" className="mt-5 font-heading text-[28px] font-bold leading-[1.14] md:text-[46px]">
           <span className="block">{t("landing.manifesto.title_1")}</span>{" "}
           <span className="block">{t("landing.manifesto.title_2")}</span>
         </h2>

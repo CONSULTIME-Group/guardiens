@@ -82,9 +82,8 @@ describe("page des annonces", () => {
 });
 
 describe("accueil et données structurées", () => {
-  it("la vitrine lit sorties et coups de main par useQuery", () => {
+  it("la vitrine lit les coups de main par useQuery", () => {
     const src = read("src/components/landing/LiveListingsStrip.tsx");
-    expect(src).toContain('queryKey: ["home-next-outing"]');
     expect(src).toContain('queryKey: ["home-open-needs"]');
     expect(src).not.toContain("useEffect");
   });

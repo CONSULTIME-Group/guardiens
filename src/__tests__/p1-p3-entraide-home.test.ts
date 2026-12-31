@@ -6,7 +6,7 @@ import banner from "@/components/messages/MissionChooseBanner?raw";
 import messages from "@/pages/Messages?raw";
 import card from "@/components/missions/MissionResponseCard?raw";
 import registry from "../../supabase/functions/_shared/transactional-email-templates/registry.ts?raw";
-import final from "@/components/landing/FinalCtaSection?raw";
+import final from "@/components/landing/HomeFacts?raw";
 import { liveListingsTitle } from "@/components/landing/LiveListingsStrip";
 import { homeCtaTarget } from "@/components/landing/homeCta";
 
@@ -32,7 +32,7 @@ describe("P2", () => {
 });
 describe("P3", () => {
   it("cartes, bloc vert, visiteurs", () => {
-    expect(final).toContain('isAuthenticated ? "/sits/create" : "/inscription"');
+    expect(final).toContain('isMember ? "/sits/create" : HOME_OWNER_SIGNUP');
     expect(homeCtaTarget("/sits/create", false)).toBe("/inscription?redirect=%2Fsits%2Fcreate");
   });
 });

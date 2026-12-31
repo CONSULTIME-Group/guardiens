@@ -28,7 +28,7 @@ export function LivedItSection() {
     void trackEvent("home_reviews_swiped", { source: "landing" });
   };
   if (pairsLoading) return null;
-  if (pairs.length >= HOME_REVIEW_PAIRS_MIN) return <HomeReviewPairs pairs={pairs} onSwipe={onSwipe} />;
+  if (pairs.length >= HOME_REVIEW_PAIRS_MIN) return <HomeReviewPairs pairs={pairs} />;
   if (isLoading || isError || !hasEnoughHomeSocialProof(data)) return null;
   return (
     <section id="ils-lont-vecu" className="bg-muted/30 py-[52px] scroll-mt-24 md:py-20" aria-labelledby="lived-title">

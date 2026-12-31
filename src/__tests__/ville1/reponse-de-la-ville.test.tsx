@@ -1,6 +1,6 @@
-/** Lot VILLE1 (27/12/2026) : la recherche de ville de l'accueil répond, et le bouton suit l'envie choisie. */
+/** Lot VILLE1 (27/12/2026) : la recherche de ville de l'accueil répond, refaite par HOME17 (31/12/2026) : toute la communauté, puis rejoindre. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const db = vi.hoisted(() => ({ total: 147 as number | null, detail: { gardiens_count: 128, helpers_count: 91 } as unknown, people: [] as unknown[], interests: [] as unknown[] }));
@@ -18,12 +18,12 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 const track = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/analytics", () => ({ trackEvent: track }));
-vi.mock("@/hooks/useRecentPublishedSits", () => ({ useRecentPublishedSits: () => ({ data: [{ owner: { latitude: 45.86, longitude: 4.94 } }, { owner: null }] }) }));
+vi.mock("@/hooks/useRecentPublishedSits", () => ({ useRecentPublishedSits: () => ({ data: [{ city: "Chasselay", start_date: "2027-01-10", end_date: "2027-01-21", owner: { latitude: 45.86, longitude: 4.94 } }, { owner: null }] }) }));
 
-import CityAnswerSection, { wishTarget } from "@/components/landing/CityAnswerSection";
-import { answerHeadline, cityWishes, loadCityAnswer, topInterests, type CityAnswer } from "@/lib/cityAnswer";
+import CityAnswerSection, { cityRows, openSitsText } from "@/components/landing/CityAnswerSection";
+import { answerHeadline, loadCityAnswer, topInterests, type CityAnswer } from "@/lib/cityAnswer";
 
-const lyon: CityAnswer = { city: "Lyon", radius: 30, members: 147, sitters: 128, helpers: 91, interests: [{ label: "la randonnée", count: 51 }, { label: "la cuisine", count: 49 }] };
+const lyon: CityAnswer = { city: "Lyon", radius: 30, members: 147, sitters: 128, helpers: 91, owners: 47, interests: [{ label: "la randonnée", count: 51 }, { label: "la cuisine", count: 49 }, { label: "le vélo", count: 9 }] };
 const show = (answer = lyon, isMember = false) => render(<MemoryRouter><CityAnswerSection answer={answer} lat={45.76} lng={4.84} isMember={isMember} /></MemoryRouter>);
 
 describe("VILLE1 · ce que la ville raconte", () => {
@@ -39,11 +39,11 @@ describe("VILLE1 · ce que la ville raconte", () => {
 
   it("sous 5 membres, aucun nombre de personnes", () => {
     const few = { ...lyon, city: "Rodez", members: 3, sitters: 2, helpers: 2 };
-    const texts = [...Object.values(answerHeadline(few)), ...cityWishes(few, { open: 0, nearestKm: null }).flatMap((w) => [w.title, w.text])];
+    const texts = [...Object.values(answerHeadline(few)), ...cityRows(few, "").flatMap((r) => [String(r.count ?? ""), r.title, r.text])];
     expect(texts.join(" ")).not.toMatch(/\d/);
   });
 
-  it("garde les deux centres d'intérêt les plus partagés, propices à une sortie", () => {
+  it("garde les trois centres d'intérêt les plus partagés, propices à une sortie", () => {
     expect(topInterests([["Randonnée", "Voyage"], ["Randonnée", "Voyage", "Cuisine"], ["Cuisine"], ["Ski"], null])).toEqual([{ label: "la cuisine", count: 2 }, { label: "la randonnée", count: 2 }]);
   });
 
@@ -51,7 +51,7 @@ describe("VILLE1 · ce que la ville raconte", () => {
     db.total = 0; db.detail = { gardiens_count: 0, helpers_count: 0 };
     db.people = Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, role: i ? "sitter" : "owner", available_for_help: i < 2, latitude_approx: 44.8, longitude_approx: 2.57 }));
     const a = await loadCityAnswer("Rodez", 44.35, 2.57);
-    expect(a).toMatchObject({ radius: 100, members: 6, sitters: 5, helpers: 2 });
+    expect(a).toMatchObject({ radius: 100, members: 6, sitters: 5, helpers: 2, owners: 1 });
   });
 
   it("une lecture en échec ne passe jamais pour un secteur vide", async () => {
@@ -60,33 +60,30 @@ describe("VILLE1 · ce que la ville raconte", () => {
   });
 });
 
-describe("VILLE1 · le bouton suit l'envie", () => {
-  it("sans choix, rejoindre ; avec un choix, l'inscription vers le bon formulaire", () => {
+describe("HOME17 · toute la communauté", () => {
+  it("gardiens, propriétaires, coups de main, puis les goûts, et un seul bouton", () => {
     show();
-    const cta = () => screen.getByTestId("city-answer-cta");
-    expect(cta()).toHaveTextContent("Rejoindre les 147 membres");
-    expect(cta()).toHaveAttribute("href", "/inscription");
-    const outing = screen.getByRole("button", { name: /51 aiment la randonnée, 49 la cuisine/ });
-    fireEvent.click(outing);
-    expect(outing).toHaveAttribute("aria-pressed", "true");
-    expect(cta()).toHaveTextContent("Proposer une sortie");
-    expect(cta()).toHaveAttribute("href", "/inscription?redirect=%2Fsorties%2Fproposer");
-    fireEvent.click(outing);
-    expect(cta()).toHaveTextContent("Rejoindre les 147 membres");
+    const section = screen.getByTestId("city-answer");
+    expect(within(section).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["gardiens", "propriétaires", "prêts à donner un coup de main", "Ce qu'elles aiment le plus"]);
+    for (const n of ["128", "47", "91"]) expect(within(section).getByText(n)).toBeInTheDocument();
+    expect(section.textContent).toContain("Une annonce ouverte, à Chasselay : début janvier 2027, environ 2 semaines.");
+    expect(screen.getByTestId("city-answer-cta")).toHaveTextContent("Rejoindre les 147 membres");
+    expect(screen.getByTestId("city-answer-cta")).toHaveAttribute("href", "/inscription");
   });
 
-  it("lot VILLE2 : la garde la plus proche d'abord, le total dit comme un total", () => {
-    show();
-    expect(screen.getByRole("button", { name: /Une maison à garder à 14 km.*2 gardes ouvertes en tout/ })).toBeInTheDocument();
-    const line = (nearestKm: number | null, a = lyon) => cityWishes(a, { open: 19, nearestKm }).find((w) => w.key === "garder");
-    expect(line(0)).toMatchObject({ title: "Une maison à garder tout près", text: "19 gardes ouvertes en tout." });
-    for (const far of [31, 116, null]) expect(line(far)).toMatchObject({ title: "19 gardes ouvertes en tout", text: "En France et ailleurs." });
-    expect(line(85, { ...lyon, city: "Rodez", radius: 100 })?.title).toBe("Une maison à garder à 85 km");
+  it("un goût partagé par moins de dix personnes ne s'affiche pas, un membre n'a pas de bouton", () => {
+    show(lyon, true);
+    expect(within(screen.getByTestId("city-answer-tastes")).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.queryByText("le vélo")).toBeNull();
+    expect(screen.queryByTestId("city-answer-cta")).toBeNull();
   });
 
-  it("faire garder sa maison choisit le rôle propriétaire, un membre va droit au formulaire", () => {
-    expect(wishTarget("maison", "/sits/create", false)).toBe("/inscription?role=owner&redirect=%2Fsits%2Fcreate");
-    expect(wishTarget("maison", "/sits/create", true)).toBe("/sits/create");
-    expect(wishTarget("garder", "/annonces?ville=Lyon", false)).toBe("/annonces?ville=Lyon");
+  it("aucune annonce dans le rayon : la phrase ne parle pas d'annonce", () => {
+    expect(openSitsText([], 45.76, 4.84, 30)).not.toMatch(/annonce/);
+  });
+
+  it("aucun visage de membre dans la réponse", () => {
+    show();
+    for (const img of document.querySelectorAll("img")) expect(img.getAttribute("src")).toContain("univers-ensemble");
   });
 });
