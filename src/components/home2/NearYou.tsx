@@ -9,10 +9,13 @@ import { outingDateLabel, outingPath } from "@/lib/outings";
 import { formatCityLabel } from "@/lib/cityLabel";
 import { capFirst, inLetters, kmLabel } from "@/lib/homeV2";
 import { useMyProfile } from "@/lib/myProfile";
+import { usePerronIdea } from "@/hooks/usePerronIdea";
+import { OUTING_FORM_PATH } from "@/lib/outingPrefill";
 import { useAlmaIdea } from "@/hooks/useAlmaIdea";
 import type { AlmaIdea } from "@/lib/almaIdeas";
 import AlmaAvatar from "@/components/ai/alma/AlmaAvatar";
 import AlmaIdeaCard from "@/components/dashboard/story/AlmaIdeaCard";
+import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { PUBLISH_PATH } from "@/lib/publishChoices";
 import { DESK_LINK, Heading, LINK, SOFT, trackHome } from "./parts";
@@ -34,17 +37,21 @@ export function useNearRows(): { rows: NearRow[]; ideas: AlmaIdea[] | null } {
   const { user } = useAuth();
   const { near, open } = useNearOuting();
   const { data: profile } = useMyProfile(user?.id);
-  const ideas = useAlmaIdea({ userId: user?.id, city: formatCityLabel(profile?.city) || null, allowed: true });
+  // Lot PER5 : quand le bloc des sorties est là, « Près de chez vous » ne propose pas une autre sortie.
+  const perron = usePerronIdea();
+  const invited = perron.pending || perron.shown;
+  const all = useAlmaIdea({ userId: user?.id, city: formatCityLabel(profile?.city) || null, allowed: true });
+  const ideas = invited ? all?.filter((i) => !i.path.startsWith(OUTING_FORM_PATH)) ?? null : all;
   const { data: src } = useLocalUsefulActions(user?.id);
   const help = src?.point && user?.id
     ? selectLocalUsefulActions(src.actions, { point: src.point, skills: src.skills, interests: src.interests, radiusKm: readStoredLocalActionRadius(user.id) }).find((a) => a.kind !== "association")
     : undefined;
   const rows: NearRow[] = [];
-  if (near) {
+  if (near && !(perron.idea?.state === "outing" && perron.idea.outing.id === near.outing.id)) {
     const o = near.outing;
     const taken = o.taken > 0 ? ` ${capFirst(inLetters(o.taken))} ${o.taken > 1 ? "inscrits" : "personne inscrite"}.` : "";
     rows.push({ key: "sortie", img: jeux, title: o.title, sub: `${outingDateLabel(o.starts_at)}, ${kmLabel(near.km)}.${taken}`, cta: "Je viens", to: outingPath(o.slug) });
-  } else if (open) {
+  } else if (open && !invited) {
     rows.push({ key: "sortie_proposer", img: jeux, title: "Une belote, un repas, un jeu", sub: "Vous choisissez le jour et les places.", cta: "Proposer une sortie", to: "/sorties/proposer" });
   }
   rows.push(help
@@ -66,7 +73,7 @@ export default function NearYou({ space }: { space: "owner" | "sitter" }) {
   return (
     <section data-testid="home2-near">
       <Heading side={<Link to={PUBLISH_PATH} onClick={() => trackHome(space, "proposer")} className={DESK_LINK}>Proposer quelque chose</Link>}>Près de chez vous</Heading>
-      <ul className="m-0 mt-1 list-none p-0 lg:mt-4 lg:grid lg:grid-cols-3 lg:gap-8">
+      <ul className={cn("m-0 mt-1 list-none p-0 lg:mt-4 lg:grid lg:gap-8", rows.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3")}>
         {rows.map((r) => (
           <li key={r.key} className="border-b border-border lg:border-0">
             <Link to={r.to} onClick={(e) => { trackHome(space, r.key); if (r.alma && ideas?.[0] && !["coup_de_main", "maison"].includes(ideas[0].id)) { e.preventDefault(); void trackEvent("alma_idea_picked", { source: "alma_accueil", metadata: { idea: ideas[0].id } }); setPreparing(true); } }} data-testid={`home2-near-${r.key}`} className="flex items-center gap-3.5 py-3 text-foreground no-underline lg:items-start">
