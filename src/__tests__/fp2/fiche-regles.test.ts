@@ -17,6 +17,9 @@ describe("FP2, la page d'une personne", () => {
     expect(R.contactPlan({ ...base, own: true }).kind).toBe("own");
     expect(R.contactPlan({ ...base, signedIn: false }).kind).toBe("signup");
     expect(R.contactPlan({ ...base, openSitId: "s1" })).toEqual({ kind: "sit", sitId: "s1" });
+    // Lot ECH1 : un visiteur est mené à l'annonce, sauf vers un membre qui garde aussi.
+    expect(R.contactPlan({ ...base, signedIn: false, viewerRole: null, openSitId: "s1" }).kind).toBe("sit");
+    expect(R.contactPlan({ ...base, signedIn: false, viewerRole: null, sits: true, openSitId: "s1" }).kind).toBe("signup");
     expect(R.contactPlan({ ...base, helps: true }).kind).toBe("help");
     expect(R.contactPlan({ ...base, sits: true }).kind).toBe("become_owner");
     expect(R.contactPlan(base).kind).toBe("pitch");
@@ -27,13 +30,13 @@ describe("FP2, la page d'une personne", () => {
   it("ne propose aucune question qui ne pourrait pas partir", () => {
     expect(R.canAsk({ kind: "pitch" })).toBe(false);
     expect(R.canAsk({ kind: "become_owner" })).toBe(false);
-    expect(R.canAsk({ kind: "sit", sitId: "x" })).toBe(true);
+    expect(R.canAsk({ kind: "sit", sitId: "x" })).toBe(false);
   });
 
   it("tire les questions de ce que la personne a écrit, trois au plus", () => {
-    const q = R.firstQuestions({ firstName: "Muriel", petNames: ["Kily", "Zebulon"], sits: false, owns: true, city: "Mezos", openSitMonth: "mars", walks: false, experienced: false, readerIsSitter: false });
-    expect(q.map((x) => x.label)).toEqual(["Quelles sont les habitudes de Kily et Zebulon ?", "À quoi ressemble une journée chez vous ?", "Que faire autour de Mezos en mars ?", "J'ai une autre question"]);
-    const s = R.firstQuestions({ firstName: "Eric", petNames: [], sits: true, owns: false, city: "Nice", openSitMonth: null, walks: true, experienced: true, readerIsSitter: true });
+    const q = R.firstQuestions({ firstName: "Muriel", petNames: ["Kily", "Zebulon"], sits: false, owns: true, walks: false, experienced: false, readerIsSitter: false });
+    expect(q.map((x) => x.label)).toEqual(["Quelles sont les habitudes de Kily et Zebulon ?", "À quoi ressemble une journée chez vous ?", "J'ai une autre question"]);
+    const s = R.firstQuestions({ firstName: "Eric", petNames: [], sits: true, owns: false, walks: true, experienced: true, readerIsSitter: true });
     expect(s).toHaveLength(4);
     expect(s.some((x) => x.key === "libre")).toBe(false);
   });

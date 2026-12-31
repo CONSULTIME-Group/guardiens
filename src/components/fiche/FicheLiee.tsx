@@ -21,9 +21,8 @@ import { FREQUENCY_OPTIONS, MIN_STAY_DURATION_OPTIONS, NOTICE_OPTIONS, mobilityP
 import { guardExperienceLabel, homeFactLabel, listLabel, meetingPreferenceLabel, noticeDelayLabel, passionsOf, companionsLabel } from "@/lib/sitterProfileFacts";
 import { lifestylePublicLabel } from "@/lib/sitterProfileV2";
 import { travelZoneLabels } from "@/lib/travelZones";
-import { parisDate } from "@/lib/calendarDate";
 import { EMPTY_HOME, readFicheHome, readPublicSitterGallery, readReceivedApplication, type HomePhoto } from "@/lib/fiche/lecture";
-import { NO_NAME, TAB_ANCHORS, canAsk, contactPlan, declaredMobility, firstQuestions, isAroundLately, distinctTastes, livesLine, memberSinceLabel, presenceShort, questionDraft, sentenceUpper, signupHref, togetherRows, type Question } from "@/lib/fiche/regles";
+import { NO_NAME, TAB_ANCHORS, canAsk, contactPlan, declaredMobility, firstQuestions, isAroundLately, distinctTastes, livesLine, memberSinceLabel, presenceShort, questionDraft, sentenceUpper, signupHref, sitHref, togetherRows, type Question } from "@/lib/fiche/regles";
 import FicheMembre, { YourPage, type FicheReview } from "@/components/fiche/FicheMembre";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -156,11 +155,10 @@ export default function FicheLiee(given: FicheLieeProps) {
     { label: "Vient avec", text: companionsLabel(sp) },
   ].map((f) => ({ label: f.label, text: f.text ?? "" })).filter((f) => f.text) : [];
 
-  const month = home.sit?.start_date ? parisDate(home.sit.start_date).toLocaleDateString("fr-FR", { month: "long" }) : null;
   const questions = canAsk(plan)
     ? firstQuestions({
-        firstName: o.firstName, petNames, city: o.city, openSitMonth: month,
-        sits: sitting && plan.kind !== "sit", owns: !!op && home.sitCount + home.pets.length > 0,
+        firstName: o.firstName, petNames,
+        sits: sitting, owns: !!op && !home.sit && home.pets.length > 0,
         walks: /chien|balad|promen|randonn|march/i.test([...tastes, ...o.animals].join(" ")),
         experienced: o.completedSits > 0 || o.experiences.length > 0, readerIsSitter: role === "sitter",
       })
@@ -171,15 +169,14 @@ export default function FicheLiee(given: FicheLieeProps) {
   const signupTo = signupHref(o.id);
 
   const write = async (q: Question | null) => {
-    if (plan.kind === "own" || plan.kind === "signup") return;
+    if (plan.kind === "own" || plan.kind === "signup" || plan.kind === "sit" || !ready) return;
     if (plan.kind === "become_owner") return o.onBecomeOwner();
     if (plan.kind === "become_sitter") return o.onBecomeSitter();
     void trackEvent("fiche_question_clicked", { source: "public_profile", metadata: { profile: o.id, question: q?.key ?? "bouton", plan: plan.kind } });
     const { startConversation } = await import("@/lib/conversation");
     const { conversationId, error } = await startConversation({
       otherUserId: o.id,
-      context: plan.kind === "sit" ? "sit_application" : plan.kind === "help" ? "helper_inquiry" : plan.kind === "pitch" ? "owner_pitch" : "sitter_inquiry",
-      ...(plan.kind === "sit" ? { sitId: plan.sitId } : {}),
+      context: plan.kind === "help" ? "helper_inquiry" : plan.kind === "pitch" ? "owner_pitch" : "sitter_inquiry",
     });
     if (conversationId) {
       navigate(`/messages?c=${conversationId}${q ? `&draft=${encodeURIComponent(questionDraft(o.firstName, q))}&choisie=1` : ""}`);
@@ -221,6 +218,7 @@ export default function FicheLiee(given: FicheLieeProps) {
           {o.avatarUrl && <img src={avatarImageUrl(o.avatarUrl, 88)} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />}
           <span className="min-w-0 flex-1 truncate text-[18px] font-semibold">{sentenceUpper(o.firstName)}</span>
           {application ? <Link to={`/candidatures/${application.id}`} className={barCls}>{barLabel}</Link>
+            : plan.kind === "sit" && home.sit ? <Link to={sitHref(home.sit)} className={barCls}>Voir l'annonce</Link>
             : plan.kind === "signup" ? <Link to={signupTo} className={barCls}>{barLabel}</Link>
               : <button type="button" className={barCls} onClick={() => void write(null)}>{barLabel}</button>}
         </div>
