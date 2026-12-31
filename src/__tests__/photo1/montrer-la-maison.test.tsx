@@ -17,7 +17,7 @@ import {
   HOME_PHOTO_MIN_COUNT,
 } from "../../../supabase/functions/_shared/home-photo-insight.ts";
 import { publishedProfileBoosts } from "@/lib/publishedProfileBoosts";
-import { PUBLISH_PHOTO_PROMPT_BODY, PUBLISH_PHOTO_PROMPT_TIPS, publishPhotoPromptTitle } from "@/lib/publishPhotoPrompt";
+import { PUBLISH_PHOTO_PROMPT_TIPS } from "@/lib/publishPhotoPrompt";
 import CreateSitExpress, { type CreateSitExpressProps } from "@/components/sits/create/CreateSitExpress";
 
 const src = (p: string) => readFileSync(p, "utf8");
@@ -75,7 +75,6 @@ describe("PHOTO1, relevé et conseil", () => {
 
   it("textes sans tiret cadratin ni tournure négative", () => {
     const texts = [
-      PUBLISH_PHOTO_PROMPT_BODY,
       PUBLISH_PHOTO_PROMPT_TIPS,
       ...(["sombre", "flou", "désordre", "surexposée", "cadrage_serré"].map((k) => homePhotoTip({ shows_home: true, subject: "interieur", issues: [k] }) ?? "")),
       homePhotoTip({ shows_home: false, subject: "autre", issues: [] }) ?? "",
@@ -84,24 +83,6 @@ describe("PHOTO1, relevé et conseil", () => {
       expect(t).not.toMatch(/[–—]/);
       expect(t).not.toMatch(/\bne\b|\bn'|\bpas\b|\bjamais\b/i);
     }
-  });
-});
-
-describe("PHOTO1, rappel avant publication", () => {
-  it("titre selon ce qui manque", () => {
-    expect(publishPhotoPromptTitle(3, "no_home")).toBe("Montrez où votre gardien va vivre");
-    expect(publishPhotoPromptTitle(1, "few")).toBe("Votre annonce part avec une seule photo");
-  });
-
-  it("le parcours express n'est plus dispensé du rappel", () => {
-    const create = src("src/pages/CreateSit.tsx");
-    expect(create).not.toContain("!expressActiveRef.current && !photoPromptConfirmedRef.current");
-    expect(create).toContain("loadHomePhotoGap(user.id, propertyPhotoUrls(property?.photos))");
-  });
-
-  it("republication depuis l'annonce et depuis Mes annonces : même règle", () => {
-    expect(src("src/components/sits/views/OwnerSitView.tsx")).toContain("loadHomePhotoGap(currentUserId");
-    expect(src("src/pages/Sits.tsx")).toContain("loadHomePhotoGap(user.id, propertyPhotoUrls(photos))");
   });
 });
 

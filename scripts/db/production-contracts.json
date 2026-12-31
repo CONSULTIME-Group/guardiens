@@ -4879,6 +4879,16 @@
           "sql": "SELECT (SELECT count(*) = 2 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'owner_gallery' AND column_name IN ('shows', 'seen_at')) AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'owner_gallery_shows_known') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0310_photo11_dessin.sql",
+      "description": "Lot PHOTO11 : un dessin tient la place d'une couverture, la vraie photo le remplace",
+      "checks": [
+        {
+          "name": "dessin_remplace",
+          "sql": "SELECT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_cover_replaces_drawing' AND NOT tgisinternal) AND position('photo11_dessin' IN pg_get_functiondef('public.home_covers_to_score(integer)'::regprocedure)) > 0 AND NOT has_function_privilege('anon', 'public.cover_replaces_drawing()', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.cover_replaces_drawing()', 'EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }

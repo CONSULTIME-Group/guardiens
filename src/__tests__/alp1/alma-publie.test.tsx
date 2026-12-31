@@ -58,7 +58,7 @@ function Screen({ alma = extras(), start = "", end = "", photo = null as string 
   return (
     <CreateSitExpress
       period="plus_tard" readinessPercent={50} propertyType="apartment" city="Lyon" postalCode="69005" pets={[]}
-      photoUrl={url} uploading={false} onPhotoFile={() => setUrl("https://x/p.jpg")}
+      photoUrl={url} uploading={false} onPhotoFile={() => setUrl("https://x/p.jpg")} onDrawing={() => setUrl("https://guardiens.fr/couverture/dessin-maison.webp")}
       startDate={dates.start} endDate={dates.end} onDates={(s, e) => setDates({ start: s, end: e })} dateError={null}
       flexibleDates={false} onFlexibleDates={vi.fn()} title="Un appartement au calme" onTitle={vi.fn()}
       absenceReason="Nous partons en vacances." onAbsenceReason={vi.fn()} sitterExpectations="Une personne soigneuse." onSitterExpectations={vi.fn()}

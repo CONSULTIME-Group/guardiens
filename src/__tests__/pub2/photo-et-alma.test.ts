@@ -1,7 +1,7 @@
 // Lot PUB2 : photo ajoutée comptée tout de suite, photo illisible expliquée,
 // pastille d'Alma retirée du formulaire d'annonce.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { countPropertyPhotos, publishPhotoPromptTitle, withUploadedPhoto } from "@/lib/publishPhotoPrompt";
+import { countPropertyPhotos, withUploadedPhoto } from "@/lib/publishPhotoPrompt";
 import { isAlmaBubbleHiddenOn } from "@/lib/alma/bubbleVisibility";
 
 vi.mock("@/lib/compressImage", () => ({ compressImageFile: vi.fn() }));
@@ -20,7 +20,7 @@ describe("photo ajoutée depuis le formulaire", () => {
   it("un logement sans photo passe à une photo : le message ne dit plus « sans photo »", () => {
     const photos = withUploadedPhoto([], "https://x/a.webp");
     expect(countPropertyPhotos(photos)).toBe(1);
-    expect(publishPhotoPromptTitle(countPropertyPhotos(photos))).toBe("Votre annonce part avec une seule photo");
+    expect(countPropertyPhotos(photos)).toBe(1);
   });
 
   it("une même adresse n'est comptée qu'une fois, en fin de liste", () => {

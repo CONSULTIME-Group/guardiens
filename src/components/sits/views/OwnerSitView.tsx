@@ -78,14 +78,10 @@ import DraftChecklist from "@/components/sits/owner/DraftChecklist";
 import InviteSittersBlock from "@/components/sits/owner/InviteSittersBlock";
 import SentProposalsBlock from "@/components/sits/owner/SentProposalsBlock";
 import AnimalMentionDialog from "@/components/sits/owner/AnimalMentionDialog";
-import PublishPhotoPromptDialog from "@/components/sits/owner/PublishPhotoPromptDialog";
+import { useCoverGate } from "@/components/sits/cover/useCoverGate";
+import CoverNudge from "@/components/sits/cover/CoverNudge";
 import { loadHomePhotoGap, type HomePhotoGap } from "@/lib/homePhotos";
-import {
-  countPropertyPhotos,
-  shouldPromptPublishPhotos,
-  propertyPhotoUrls,
-  PUBLISH_PHOTO_PROMPT_HREF,
-} from "@/lib/publishPhotoPrompt";
+import { propertyPhotoUrls } from "@/lib/publishPhotoPrompt";
 
 import { shouldPromptAnimalMention } from "@/lib/sitAnimalMention";
 import { trackEvent } from "@/lib/analytics";
@@ -576,7 +572,7 @@ const OwnerSitView = ({
       ownerCity: owner?.city ?? null,
     }),
     { viaCreateForm: publishNeedsForm, resumeHref: `/sits/create?resume=${sit.id}` },
-  );
+  ).map((b) => (b.id === "photo" ? { ...b, advisory: true } : b)); // Sans photo, l'écran de couverture propose un dessin (lot PHOTO11).
   const canPublish = getBlockingBlockers(publishBlockers).length === 0;
 
 
@@ -653,9 +649,9 @@ const OwnerSitView = ({
    * republication. Signal uniquement, la publication n'est jamais bloquée.
    */
   const [animalMentionOpen, setAnimalMentionOpen] = useState(false);
-  const [photoPromptOpen, setPhotoPromptOpen] = useState(false);
-  const propertyPhotoCount = countPropertyPhotos((property as any)?.photos);
-  const [photoPromptGap, setPhotoPromptGap] = useState<HomePhotoGap | undefined>(undefined);
+  const coverGate = useCoverGate(currentUserId);
+  const coverPreview = { place: (sit as any).city || owner?.city || null, title: sit.title };
+  const coverChecking = useRef(false);
   // Lot PHOTO1 : sur l'annonce en ligne, « Montrez votre maison » tant que les
   // photos manquent. Une lecture seulement à partir de trois photos.
   const [publishedHomeGap, setPublishedHomeGap] = useState<HomePhotoGap | undefined>(undefined);
@@ -690,33 +686,21 @@ const OwnerSitView = ({
       setAnimalMentionOpen(true);
       return;
     }
-    // Recommandation de photos du logement, jamais bloquante
-    // (règle : src/lib/publishPhotoPrompt.ts).
-    // Lot PHOTO1 : trois photos sans le logement visible déclenchent aussi le rappel.
-    const gap = shouldPromptPublishPhotos(propertyPhotoCount)
-      ? (propertyPhotoCount === 0 ? "no_photo" : "few")
-      : currentUserId
-        ? await loadHomePhotoGap(currentUserId, propertyPhotoUrls((property as any)?.photos))
-        : "none";
-    if (gap !== "none") {
-      void trackEvent("sit_publish_photo_prompt_shown", {
-        source: "republish_owner_view",
-        metadata: { sit_id: sit.id, photo_count: propertyPhotoCount, gap },
-      });
-      setPhotoPromptGap(gap);
-      setPhotoPromptOpen(true);
-      return;
-    }
     void runPublish();
   };
 
 
   const runPublish = async () => {
-    if (!isDraft || publishing) return;
+    if (!isDraft || publishing || coverChecking.current) return;
+    // Lot PHOTO11 : une photo se refuse en couverture, l'annonce part toujours.
+    coverChecking.current = true;
+    const gate = await coverGate.ensure({ current: (sit as any).cover_photo_url ?? null, chosen: !!(sit as any).cover_photo_url, sitId: sit.id, source: "republish_owner_view", preview: coverPreview })
+      .finally(() => { coverChecking.current = false; });
+    if (gate === "annule") return;
     setPublishing(true);
     const { error } = await supabase
       .from("sits")
-      .update({ status: "published" as any })
+      .update({ status: "published" as any, cover_photo_url: gate.cover })
       .eq("id", sit.id)
       .eq("user_id", currentUserId);
     setPublishing(false);
@@ -728,7 +712,7 @@ const OwnerSitView = ({
       });
       return;
     }
-    setSit({ ...sit, status: "published" });
+    setSit({ ...sit, status: "published", cover_photo_url: gate.cover } as any);
     setJustPublished(true);
     // Lot MES1 : une publication depuis la fiche compte comme les autres.
     void trackEvent("sit_publish_succeeded", {
@@ -1270,7 +1254,7 @@ const OwnerSitView = ({
         // se passer, et l'aperçu de l'annonce.
         if (internalAppCount > 0) return <>{applicationsBlock}{immersiveBlock}{inviteBlock}</>;
         // Lot NOTIF1 : être prévenu des candidatures sur ce téléphone, juste après « Ce qui va se passer ».
-        if (sit.status === "published") return <>{inviteBlock}{applicationsBlock}<PublishedNextSteps key="next" /><PublishedProfileBoosts key="boosts" avatarUrl={owner?.avatar_url} bio={owner?.bio} petsCount={(pets ?? []).length} sitId={sit.id} homePhotoGap={publishedHomeGap} /><PushMomentOffer key="push" moment="sit_published" className="mb-8" />{immersiveBlock}</>;
+        if (sit.status === "published") return <><CoverNudge key="cover" userId={currentUserId} sitId={sit.id} cover={(sit as any).cover_photo_url ?? null} onCover={(url) => setSit({ ...sit, cover_photo_url: url } as any)} />{inviteBlock}{applicationsBlock}<PublishedNextSteps key="next" /><PublishedProfileBoosts key="boosts" avatarUrl={owner?.avatar_url} bio={owner?.bio} petsCount={(pets ?? []).length} sitId={sit.id} homePhotoGap={publishedHomeGap} /><PushMomentOffer key="push" moment="sit_published" className="mb-8" />{immersiveBlock}</>;
         return <>{immersiveBlock}{inviteBlock}{applicationsBlock}</>;
       })()}
 
@@ -1422,30 +1406,7 @@ const OwnerSitView = ({
         }}
       />
 
-      {/* Recommandation de photos du logement : « Publier ainsi » publie. */}
-      <PublishPhotoPromptDialog
-        open={photoPromptOpen}
-        onOpenChange={setPhotoPromptOpen}
-        photoCount={propertyPhotoCount}
-        gap={photoPromptGap}
-        onAddPhotos={() => {
-          setPhotoPromptOpen(false);
-          void trackEvent("sit_publish_photo_prompt_add_photos", {
-            source: "republish_owner_view",
-            metadata: { sit_id: sit.id, photo_count: propertyPhotoCount, decision: "add_photos" },
-          });
-          navigate(PUBLISH_PHOTO_PROMPT_HREF);
-        }}
-        onPublishAnyway={() => {
-          setPhotoPromptOpen(false);
-          void trackEvent("sit_publish_photo_prompt_publish_anyway", {
-            source: "republish_owner_view",
-            metadata: { sit_id: sit.id, photo_count: propertyPhotoCount, decision: "publish_anyway" },
-          });
-          void runPublish();
-        }}
-      />
-
+      {coverGate.dialog}
     </>
   );
 };

@@ -91,7 +91,7 @@ afterEach(() => { vi.useRealTimers(); });
 
 const props = (o: Partial<CreateSitExpressProps> = {}): CreateSitExpressProps => ({
   period: "noel", readinessPercent: 60, propertyType: "house", city: "Lyon", postalCode: "69001",
-  pets: [mila], photoUrl: null, uploading: false, onPhotoFile: vi.fn(),
+  pets: [mila], photoUrl: null, uploading: false, onPhotoFile: vi.fn(), onDrawing: vi.fn(),
   startDate: NOEL_DATE_PRESETS[0].start, endDate: NOEL_DATE_PRESETS[0].end, onDates: vi.fn(), dateError: null,
   flexibleDates: false, onFlexibleDates: vi.fn(), title: "t", onTitle: vi.fn(), absenceReason: "a", onAbsenceReason: vi.fn(),
   sitterExpectations: "s", onSitterExpectations: vi.fn(), blocking: [], publishing: false, onPublish: vi.fn(), onBack: vi.fn(),

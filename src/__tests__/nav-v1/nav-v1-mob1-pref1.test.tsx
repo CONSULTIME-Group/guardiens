@@ -113,7 +113,7 @@ describe("NAV-V1 · écran préalable, sortie vers les annonces de garde", () =>
   const base = {
     userId: "u", firstName: "Ana", postalCode: "69005", country: "FR", propertyId: null, petCount: 0,
     photos: [], photoDone: false, missingLabels: ["Votre logement"],
-    onIdentitySaved: () => {}, onPropertySaved: () => {}, onPetsChanged: () => {}, onPhotoUploaded: () => {},
+    onIdentitySaved: () => {}, onPropertySaved: () => {}, onPetsChanged: () => {}, onPhotoUploaded: () => {}, onDrawing: () => {},
     onContinue: () => {}, onQuit: () => {}, onSitterExit: () => {},
   };
 

@@ -63,7 +63,7 @@ describe("fiche lue dès le HTML (lot perf 5)", () => {
     const data = await (window as any).__GUARDIENS_SIT__.p;
     expect(calls[0].url).toBe("https://x.supabase.co/rest/v1/rpc/get_public_sit");
     expect(JSON.parse(calls[0].body!)).toEqual({ p_param: "garde-lyon" });
-    expect(calls.map((c) => c.url)).toContain("https://x.supabase.co/rest/v1/owner_gallery?select=photo_url,position,width,height&user_id=eq.o1&order=position.asc");
+    expect(calls.map((c) => c.url)).toContain("https://x.supabase.co/rest/v1/owner_gallery?select=photo_url,shows,position,width,height&user_id=eq.o1&order=position.asc");
     expect(calls.map((c) => c.url)).toContain("https://x.supabase.co/rest/v1/public_pets?select=*&property_id=eq.p1");
     expect(JSON.parse(calls.find((c) => c.url.endsWith("rpc/public_profile_reviews"))!.body!)).toEqual({ p_user_id: "o1" });
     expect(Object.keys(data).sort()).toEqual(["badges", "gallery", "houseGuide", "owner", "ownerProfile", "pets", "property", "reviews", "sit"]);

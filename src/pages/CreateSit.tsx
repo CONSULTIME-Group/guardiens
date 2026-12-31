@@ -102,15 +102,10 @@ import { isIdentityComplete, resolveSetupState } from "@/lib/setupState";
 import { ensureOwnerSpace, needsOwnerSpace } from "@/lib/ownerSpace";
 import PublishExitDialog from "@/components/sits/owner/PublishExitDialog";
 import AnimalMentionDialog from "@/components/sits/owner/AnimalMentionDialog";
-import PublishPhotoPromptDialog from "@/components/sits/owner/PublishPhotoPromptDialog";
-import { analyzeHomePhoto, loadHomePhotoGap, type HomePhotoGap } from "@/lib/homePhotos";
-import {
-  countPropertyPhotos,
-  expressHasPhoto,
-  shouldPromptPublishPhotos,
-  propertyPhotoUrls,
-  withUploadedPhoto,
-} from "@/lib/publishPhotoPrompt";
+import { useCoverGate } from "@/components/sits/cover/useCoverGate";
+import { COVER_DRAWING_URL, isCoverDrawing } from "@/lib/cover";
+import { analyzeHomePhoto } from "@/lib/homePhotos";
+import { withUploadedPhoto } from "@/lib/publishPhotoPrompt";
 
 import { shouldPromptAnimalMention } from "@/lib/sitAnimalMention";
 import { shouldOfferPublishExitChoice, type DraftHoldReason } from "@/lib/draftHoldReasons";
@@ -542,10 +537,7 @@ const CreateSit = () => {
   const [completionPanel, setCompletionPanel] = useState<"pets" | "photo" | null>(null);
   /** Lot PUB4 : les animaux s'ajoutent après un toucher sur « Publier », la publication reprend sur place. */
   const petsForPublishRef = useRef(false);
-  const [photoPromptOpen, setPhotoPromptOpen] = useState(false);
-  const [photoPromptGap, setPhotoPromptGap] = useState<HomePhotoGap | undefined>(undefined);
   const [expressPhotoTip, setExpressPhotoTip] = useState<string | null>(null);
-  const photoPromptConfirmedRef = useRef(false);
 
 
   // Analytics : les events d'étape sont émis plus bas, une fois le formulaire
@@ -1756,27 +1748,13 @@ const CreateSit = () => {
     void handlePublish();
   };
 
-  // Photos du logement : la recommandation ne retient personne, elle propose.
-  const propertyPhotoCount = countPropertyPhotos(property?.photos);
-
-  const handlePhotoPromptAddPhotos = () => {
-    setPhotoPromptOpen(false);
-    void trackEvent("sit_publish_photo_prompt_add_photos", {
-      source: "create_sit_page",
-      metadata: { sit_id: draftId, photo_count: propertyPhotoCount, decision: "add_photos" },
-    });
-    setPreviewOpen(false);
-    setCompletionPanel("photo");
-  };
-
-  const handlePhotoPromptPublishAnyway = () => {
-    photoPromptConfirmedRef.current = true;
-    setPhotoPromptOpen(false);
-    void trackEvent("sit_publish_photo_prompt_publish_anyway", {
-      source: "create_sit_page",
-      metadata: { sit_id: draftId, photo_count: propertyPhotoCount, decision: "publish_anyway" },
-    });
-    void handlePublish();
+  // Lot PHOTO11 : une photo se refuse en couverture, l'annonce part toujours (dessin en attendant).
+  const coverGate = useCoverGate(user?.id, (url) => registerUploadedPhoto(url));
+  const coverCheckRef = useRef(false);
+  const longDay = (iso: string) => calendarDate(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  const takeDrawing = () => {
+    setCoverPhotoUrl(COVER_DRAWING_URL);
+    void trackEvent("sit_cover_drawing", { source: "create_sit_page", metadata: { sit_id: draftId, step: "demande_photo" } });
   };
 
 
@@ -1788,6 +1766,8 @@ const CreateSit = () => {
   const registerUploadedPhoto = (url: string) => {
     setOwnerPhotos((prev) => (prev.includes(url) ? prev : [...prev, url]));
     setOwnerPlacePhotos((prev) => (prev.includes(url) ? prev : [...prev, url]));
+    // Une vraie photo prend la place du dessin.
+    setCoverPhotoUrl((prev) => (isCoverDrawing(prev) ? url : prev));
     setProperty((prev) => (prev ? { ...prev, photos: withUploadedPhoto(prev.photos, url) } : prev));
   };
 
@@ -2003,25 +1983,18 @@ const CreateSit = () => {
       setAnimalMentionOpen(true);
       return;
     }
-    // Recommandation de photos, jamais bloquante, sur toutes les façons de
-    // publier, express compris (lot PHOTO1) : moins de trois photos, ou trois
-    // photos dont aucune analysée ne montre le logement.
-    // Lot PHOTO3 : l'express qui porte déjà une photo publie directement.
-    const expressPhoto = coverPhotoUrl || ownerPhotos[0] || property?.photos?.[0] || null;
-    if (!photoPromptConfirmedRef.current && user && !expressHasPhoto(expressActiveRef.current, expressPhoto)) {
-      const gap = shouldPromptPublishPhotos(propertyPhotoCount)
-        ? (propertyPhotoCount === 0 ? "no_photo" : "few")
-        : await loadHomePhotoGap(user.id, propertyPhotoUrls(property?.photos));
-      if (gap !== "none") {
-        void trackEvent("sit_publish_photo_prompt_shown", {
-          source: "create_sit_page",
-          metadata: { sit_id: draftId, photo_count: propertyPhotoCount, gap, express: expressActiveRef.current },
-        });
-        setPhotoPromptGap(gap);
-        setPhotoPromptOpen(true);
-        return;
-      }
-    }
+    // Lot PHOTO11 : la couverture se choisit avant de publier, express compris. Chaque écran a une sortie qui publie.
+    if (coverCheckRef.current || publishingRef.current || publishedRef.current) return;
+    coverCheckRef.current = true;
+    // Le brouillon existe avant la question : rien ne se perd si le membre ferme, et l'équipe voit où il s'est arrêté.
+    const askedFor = draftId ?? (await saveDraft({ silent: true }).catch(() => null)) ?? null;
+    const cover = await coverGate.ensure({
+      current: coverPhotoUrl ?? smartCover ?? ownerPlacePhotos[0] ?? ownerPhotos[0] ?? property?.photos?.[0] ?? null,
+      chosen: !!coverPhotoUrl, sitId: askedFor, source: "create_sit_page",
+      preview: { place: sitCity || ownerCity || null, title, facts: startDate && endDate ? `Du ${longDay(startDate)} au ${longDay(endDate)}` : null },
+    }).finally(() => { coverCheckRef.current = false; });
+    if (cover === "annule") return;
+    if (cover.cover) setCoverPhotoUrl(cover.cover);
     if (publishingRef.current || publishedRef.current) return;
     publishingRef.current = true;
     setPublishing(true);
@@ -2066,16 +2039,7 @@ const CreateSit = () => {
 
       const expectations = specificExpectations;
 
-      // Filet de sécurité : si l'utilisateur n'a rien choisi et qu'aucun smart
-      // cover n'a été calculé (étape survolée), on tente une dernière analyse IA.
-      // Soft-fail garanti par pickSmartCover : ne bloque jamais la publication.
-      let resolvedCover = coverPhotoUrl ?? smartCover;
-      if (!resolvedCover && ownerPlacePhotos.length > 1) {
-        resolvedCover = await pickSmartCover(ownerPlacePhotos, ownerPlacePhotos[0] ?? null);
-      }
-      const finalCover = resolvedCover
-        ?? (ownerPhotos[0] || null)
-        ?? null;
+      const finalCover = cover.cover;
 
       const payload: any = {
         user_id: user.id,
@@ -2617,7 +2581,6 @@ const CreateSit = () => {
           <InlinePhotoUpload userId={user.id} nextPosition={ownerPhotos.length} onUploaded={url => {
             registerUploadedPhoto(url);
             if (!coverPhotoUrl) setCoverPhotoUrl(url);
-            photoPromptConfirmedRef.current = true;
           }} />
           {ownerPhotos.length > 0 && <div className="grid grid-cols-3 gap-2">{ownerPhotos.map(url => <img key={url} src={url} alt="Photo de votre galerie" className="aspect-[4/3] w-full rounded-lg object-cover" />)}</div>}
         </>}
@@ -2731,6 +2694,7 @@ const CreateSit = () => {
             }}
             onPhotoUploaded={registerUploadedPhoto}
             photoDone={hasPhoto}
+            onDrawing={takeDrawing}
             missingLabels={setupState.missingLabels}
             onContinue={handleSetupContinue}
             onBack={setupState.canGoBack ? handleSetupBack : undefined}
@@ -2770,7 +2734,8 @@ const CreateSit = () => {
           photoUrl={coverPhotoUrl || ownerPhotos[0] || property?.photos?.[0] || null}
           uploading={expressUploading}
           onPhotoFile={(f) => { void handleExpressPhoto(f); }}
-          photoTip={expressPhotoTip}
+          photoTip={isCoverDrawing(coverPhotoUrl) ? null : expressPhotoTip}
+          onDrawing={takeDrawing}
           startDate={startDate}
           endDate={endDate}
           onDates={(s, e, method) => {
@@ -2829,14 +2794,7 @@ const CreateSit = () => {
           onAddPets={handleAnimalMentionAddPets}
           onPublishAnyway={handleAnimalMentionPublishAnyway}
         />
-        <PublishPhotoPromptDialog
-          open={photoPromptOpen}
-          onOpenChange={setPhotoPromptOpen}
-          photoCount={propertyPhotoCount}
-          gap={photoPromptGap}
-          onAddPhotos={handlePhotoPromptAddPhotos}
-          onPublishAnyway={handlePhotoPromptPublishAnyway}
-        />
+        {coverGate.dialog}
       </>
     );
   }
@@ -3547,6 +3505,7 @@ const CreateSit = () => {
                       onUploaded={registerUploadedPhoto}
                     />
                   )}
+                  <button type="button" onClick={takeDrawing} className="mt-1 min-h-11 text-[16px] font-medium text-primary underline underline-offset-4">Publier avec un dessin en attendant</button>
                 </section>
               );
             }
@@ -3557,8 +3516,9 @@ const CreateSit = () => {
                     <ImageIcon className="h-5 w-5 text-primary" /> Photo de couverture
                   </h2>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Choisissez celle qui donne le plus envie. Une suggestion est déjà pré-sélectionnée, cliquez une autre photo pour changer.
+                    {isCoverDrawing(suggestedCover) ? "Un dessin tient la place de votre photo. Ajoutez la vôtre quand vous voulez." : "Choisissez la plus belle : c'est la première image que voient les gardiens."}
                   </p>
+                  {isCoverDrawing(suggestedCover) && <img src={COVER_DRAWING_URL} alt="Une personne arrive devant une maison, un chien l'attend" className="mt-3 aspect-[4/3] w-full max-w-[240px] rounded-lg object-cover" />}
                 </div>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                   {ownerPhotos.map((url, i) => {
@@ -3984,14 +3944,7 @@ const CreateSit = () => {
         onPublishAnyway={handleAnimalMentionPublishAnyway}
       />
 
-      <PublishPhotoPromptDialog
-        open={photoPromptOpen}
-        onOpenChange={setPhotoPromptOpen}
-        photoCount={propertyPhotoCount}
-        gap={photoPromptGap}
-        onAddPhotos={handlePhotoPromptAddPhotos}
-        onPublishAnyway={handlePhotoPromptPublishAnyway}
-      />
+      {coverGate.dialog}
 
 
       <AnnouncementPreviewDialog
