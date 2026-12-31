@@ -7,11 +7,11 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
-import { breaksLine, keepsOsmPlace, parkFilters, parkRouteUrl, seasonLines } from "@/lib/guideLocal";
+import { breaksLine, keepsOsmPlace, parkFilters, parkRouteUrl, seasonLines, vetsLine } from "@/lib/guideLocal";
 import { guideFiche } from "@/lib/guideFiche";
 import GuideParks from "@/components/guides/GuideParks";
 
-const NEW = ["marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers", "grenoble", "reims", "saint-denis-reunion"];
+const NEW = ["marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers", "grenoble", "reims", "saint-denis-reunion", "noumea", "papeete", "pirae", "punaauia", "taravao", "saint-pierre"];
 const FIXED = ["lyon", "villeurbanne", "saint-etienne", "toulon", "paris", "nantes", "rennes", "nice"];
 const ALL = [...NEW, ...FIXED];
 const words = (s: string) => {
@@ -29,7 +29,7 @@ describe("GVIL1, contenu", () => {
       for (const src of o.sources) expect(src.url, s).toMatch(/^https:\/\//);
       expect(CITY_FACTS[s].readAt, s).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(CITY_FACTS[s].faq.length, s).toBeGreaterThan(0);
-      expect(CITY_FACTS[s].vets, s).toBeGreaterThan(0);
+      expect(vetsLine(s, CITY_FACTS[s]), s).toBeTruthy();
     }
   });
   it("titres et descriptions tiennent dans Google, fiche de 4 à 5 lignes", () => {
@@ -113,8 +113,8 @@ describe("GVIL1, écran", () => {
   it("textes tirés des faits", () => {
     expect(parkFilters(CITY_FACTS.dijon.parks).map((f) => f.key)).toEqual(["libre", "laisse"]);
     expect(parkRouteUrl(CITY_FACTS.lille.parks[0], "Lille")).toContain("destination=Parc%20Barbusse");
-    expect(seasonLines(CITY_FACTS.marseille.season).title).toBe("L'été, sortez tôt");
-    expect(seasonLines(CITY_FACTS["le-havre"].season).advice).toBeNull();
+    expect(seasonLines(CITY_FACTS.marseille.season!).title).toBe("L'été, sortez tôt");
+    expect(seasonLines(CITY_FACTS["le-havre"].season!).advice).toBeNull();
     expect(breaksLine("Le Havre", "B", "2026-12-30")).toMatch(/^Au Havre, les vacances suivent la zone B\./);
     expect(breaksLine("Lyon", "A", "2027-06-01")).toBeNull();
   });

@@ -22,6 +22,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { requireCronCaller } from "../_shared/require-cron-caller.ts";
 import { withCronRunLog } from "../_shared/cron-run-log.ts";
+import { OUTBOUND_SEND_SPACING_MS, sendWithinRateLimit } from "../_shared/outbound-rate-limit.ts";
 
 /** Découpe une liste en lots : un `.in()` de plusieurs centaines de valeurs
  *  dépasse la longueur d'URL acceptée et échoue silencieusement. */
@@ -170,13 +171,21 @@ Deno.serve(withCronRunLog("nudge-sitter-gallery-photo", async (req) => {
       console.warn("[nudge-sitter-gallery-photo] fiche lookup failed", ficheErr);
     }
 
-    // Mode send.
+    // Mode send. Lot GAL1 : la plateforme refuse les appels au-delà d'une
+    // trentaine par minute. On attend le délai annoncé, puis on reprend. Ce
+    // qui ne tient pas dans le passage est reporté au suivant, sans échec.
+    const startedAtMs = Date.now();
     let sent = 0;
     let errors = 0;
+    let deferred = 0;
+    let lastSendAtMs = 0;
     const errorDetails: Array<Record<string, unknown>> = [];
 
-    for (const t of targets) {
-      try {
+    for (const [i, t] of targets.entries()) {
+      const spacing = OUTBOUND_SEND_SPACING_MS - (Date.now() - lastSendAtMs);
+      if (spacing > 0) await new Promise((r) => setTimeout(r, spacing));
+      const outcome = await sendWithinRateLimit(async () => {
+        lastSendAtMs = Date.now();
         const res = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
           method: "POST",
           headers: {
@@ -195,25 +204,29 @@ Deno.serve(withCronRunLog("nudge-sitter-gallery-photo", async (req) => {
             },
           }),
         });
-        if (res.ok) {
-          sent += 1;
-        } else {
-          errors += 1;
-          const txt = await res.text();
-          errorDetails.push({ email: t.email, status: res.status, body: txt.slice(0, 200) });
-        }
-      } catch (e) {
-        errors += 1;
-        errorDetails.push({ email: t.email, error: String(e) });
+        return { ok: res.ok, status: res.status, body: await res.text().catch(() => "") };
+      }, { startedAtMs });
+      if (outcome.kind === "rate_limited") {
+        deferred = targets.length - i;
+        break;
       }
-      await new Promise((r) => setTimeout(r, 50));
+      if (outcome.kind === "sent") {
+        sent += 1;
+      } else {
+        errors += 1;
+        errorDetails.push({ id: t.id, detail: outcome.detail });
+      }
     }
+    if (errors > 0) console.error("[nudge-sitter-gallery-photo] envois en échec", errorDetails.slice(0, 10));
 
     return new Response(JSON.stringify({
       mode: "send",
       total: targets.length,
       sent,
       errors,
+      deferred,
+      // Un passage incomplet se lit « partiel » dans la santé des tâches.
+      run_status: errors > 0 || deferred > 0 ? "partial" : "success",
       errorDetails: errorDetails.slice(0, 10),
     }), {
       status: 200,

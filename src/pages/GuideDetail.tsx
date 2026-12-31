@@ -130,7 +130,7 @@ const PlaceLinks = ({ place }: { place: GuidePlace }) => {
       )}
       {place.source_url && (
         <a href={place.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs text-muted-foreground hover:underline underline-offset-4">
-          {t("guide_detail.links.source_osm")}
+          {/openstreetmap/.test(place.source_url) ? t("guide_detail.links.source_osm") : "Source"}
         </a>
       )}
     </div>
@@ -196,9 +196,14 @@ const GuideDetailPage = () => {
   // des guides refondus. Guide refondu : conseils corrigés sur sa sélection.
   const places = useMemo(() => {
     const curated = override ? new Set(Object.keys(override.places)) : null;
-    return visibleGuidePlaces(rawPlaces, rawGuide, curated)
+    const added = (facts?.vetPlaces ?? []).map((v): GuidePlace => ({
+      id: `vet-${v.phone}`, city_guide_id: rawGuide!.id, category: "vet", name: v.name, address: v.address, latitude: null, longitude: null,
+      source_url: v.source, description: `Téléphone : ${v.phone}. Appelez avant de vous déplacer.`, dogs_welcome: false, leash_required: null, tips: null,
+    }));
+    const listed = visibleGuidePlaces(rawPlaces, rawGuide, curated)
       // La liste officielle fait foi : un parc OpenStreetMap dont la règle est inconnue ou contraire ne s'affiche plus.
       .filter((p) => !facts || !!override?.places[p.id] || keepsOsmPlace(p))
+      .filter((p) => !facts?.hidden?.includes(p.name))
       .map((p) => {
       const o = override?.places[p.id];
       const commercial = COMMERCIAL_CATEGORIES.has(p.category);
@@ -213,6 +218,8 @@ const GuideDetailPage = () => {
         leash_required: commercial ? null : o.leash_required ?? null,
       };
     });
+    const at = listed.findIndex((p) => p.category === "vet");
+    return at < 0 ? [...listed, ...added] : [...listed.slice(0, at), ...added, ...listed.slice(at)];
   }, [rawPlaces, rawGuide, override, facts]);
 
   // Le contenu principal (entête, intro, liste des lieux) doit être dans le DOM
@@ -379,7 +386,7 @@ const GuideDetailPage = () => {
     }
 
     const vets = places.filter((p) => p.category === "vet").slice(0, 4);
-    if (vets.length > 0) {
+    if (vets.length > 0 && !facts?.vetLine) {
       entries.push({
         question: cityInText(t("guide_detail.questions.vet", { city }), city),
         answer: vets.map((p) => `${p.name} (${p.address})`).join("; "),
@@ -396,7 +403,9 @@ const GuideDetailPage = () => {
 
     // Faits citables (lot GL4) : vétérinaire le plus proche, balades à moins de
     // 15 km, date de vérification, depuis les seuls lieux sourcés.
-    for (const f of guideFacts(city, places, guide.places_sourced_at)) entries.push(f);
+    // Avec une liste officielle de vétérinaires, cette réponse suffit.
+    const cited = facts?.vetLine ? places.filter((p) => p.category !== "vet") : places;
+    for (const f of guideFacts(city, cited, guide.places_sourced_at)) entries.push(f);
 
     const shops = places.filter((p) => p.category === "pet_shop").slice(0, 4);
     if (shops.length > 0) {
