@@ -12,7 +12,6 @@ export interface ArticleDepartment {
 
 const RHONE: ArticleDepartment = { slug: "rhone", name: "Rhône" };
 const SAVOIE: ArticleDepartment = { slug: "savoie", name: "Savoie" };
-const HAUTE_SAVOIE: ArticleDepartment = { slug: "haute-savoie", name: "Haute-Savoie" };
 
 export const LOCAL_ARTICLE_DEPARTMENTS: Record<string, ArticleDepartment> = {
   "garde-animaux-croix-rousse-lyon": RHONE,
@@ -24,12 +23,8 @@ export const LOCAL_ARTICLE_DEPARTMENTS: Record<string, ArticleDepartment> = {
   "parcs-chiens-lyon-guide-complet": RHONE,
   "pet-sitting-villeurbanne": RHONE,
   "garde-animaux-savoie-guide": SAVOIE,
-  "house-sitting-aix-les-bains": SAVOIE,
   "house-sitting-hiver-montagne-savoie": SAVOIE,
   "faire-garder-residence-secondaire-montagne": SAVOIE,
-  "garde-animaux-haute-savoie-guide": HAUTE_SAVOIE,
-  "house-sitting-haute-savoie-annecy-megeve": HAUTE_SAVOIE,
-  "parcs-balades-chiens-annecy-guide": HAUTE_SAVOIE,
   "parcs-balades-chiens-grenoble-guide": { slug: "isere", name: "Isère" },
   "garde-kaz-house-sitting-la-reunion": { slug: "la-reunion", name: "La Réunion" },
   "garde-maison-animaux-nouvelle-caledonie": { slug: "nouvelle-caledonie", name: "Nouvelle-Calédonie" },

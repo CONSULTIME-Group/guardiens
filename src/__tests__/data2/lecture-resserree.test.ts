@@ -85,7 +85,7 @@ describe("le nombre de fiches", () => {
   });
   it("les autres lectures gardent leur forme", async () => {
     const s = await server();
-    const p = "public_helpers?select=id,first_name&order=id.asc&offset=1000&limit=1000";
+    const p = "city_guide_places?select=id,city_guide_id&order=id.asc&offset=1000&limit=1000";
     await s.read(p);
     expect(s.urls).toEqual([p]);
   });
@@ -110,7 +110,7 @@ describe("le compteur par visiteur", () => {
   it("sépare les lectures larges des lectures courtes, sans écrire l'adresse", async () => {
     const s = await server();
     await s.read("public_profiles?select=id,bio&id=eq.1", address);
-    await s.read("public_helpers?select=id,first_name", address);
+    await s.read("city_guide_places?select=id,city_guide_id", address);
     await s.read("public_profiles?select=id&role=eq.sitter", address, "HEAD");
     expect(s.buckets.map((b) => b.p_bucket.replace(/[0-9a-f]{32}$/, "#"))).toEqual(["lecture_short_#", "lecture_large_#"]);
     expect(s.buckets.map((b) => b.p_limit)).toEqual([s.HOURLY.short, s.HOURLY.large]);
@@ -121,11 +121,11 @@ describe("le compteur par visiteur", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const over = await server({ quota: () => new Response("false") });
     expect(over.REFUSE_OVER_QUOTA).toBe(false);
-    expect((await over.read("public_helpers?select=id,first_name", address))?.status).toBe(200);
+    expect((await over.read("city_guide_places?select=id,city_guide_id", address))?.status).toBe(200);
     expect(warn).toHaveBeenCalledOnce();
     vi.resetModules();
     const down = await server({ quota: () => new Response("", { status: 500 }) });
-    expect((await down.read("public_helpers?select=id,first_name", address))?.status).toBe(200);
+    expect((await down.read("city_guide_places?select=id,city_guide_id", address))?.status).toBe(200);
   });
   it("l'état dit si le visiteur est reconnu, sans son adresse", async () => {
     const s = await server();

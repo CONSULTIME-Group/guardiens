@@ -83,8 +83,8 @@ export const ALL_RESSOURCES: Ressource[] = [
     format: "Word",
     pages: 2,
     univers: "garde-proprietaires",
-    articleSlug: "checklist-partir-vacances-animaux",
-    articleTitle: "Partir en vacances avec des animaux à garder",
+    articleSlug: "preparer-maison-avant-garde",
+    articleTitle: "Préparer sa maison avant une garde",
   },
   {
     file: "accord-de-garde-guardiens.docx",

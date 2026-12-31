@@ -22,6 +22,7 @@ const db = vi.hoisted(() => ({
   tables: {} as Record<string, any[]>,
   hold: null as null | Promise<void>,
   failing: [] as string[],
+  member: false,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
@@ -51,7 +52,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     },
   },
 }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, isAuthenticated: false }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => (db.member ? { user: { id: "moi" }, isAuthenticated: true } : { user: null, isAuthenticated: false }) }));
 vi.mock("@/hooks/useAccessLevel", () => ({ useAccessLevel: () => ({ canApplyMissions: false }) }));
 vi.mock("@/components/entraide/EntraideProofs", () => ({ default: () => null }));
 vi.mock("@/components/missions/MissionBadgesReceived", () => ({ default: () => null }));
@@ -77,6 +78,7 @@ beforeEach(() => {
   db.tables = {};
   db.hold = null;
   db.failing = [];
+  db.member = false;
   w.prerenderReady = undefined;
   w.prerenderMetaPending = undefined;
 });
@@ -125,8 +127,9 @@ describe("pages villes", () => {
     expect(robots()).toMatch(/^index/);
   });
 
-  it("douze personnes au plus dans le rendu initial, prénoms hors des titres, la suite au clic", async () => {
+  it("membre : douze personnes au plus dans le rendu initial, prénoms hors des titres, la suite au clic", async () => {
     db.tables.public_entraide_need_activity = [];
+    db.member = true;
     db.tables.public_helpers = Array.from({ length: 30 }, (_, i) => helper(i));
     renderCity();
     fireEvent.click(await screen.findByRole("tab", { name: "Autour de vous" }));
