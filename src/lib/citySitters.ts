@@ -28,7 +28,7 @@ export interface CitySittersAsk {
   cityLat?: number | null;
   cityLng?: number | null;
 }
-export interface CitySitter { id: string; first_name: string | null; avatar_url: string | null; city: string | null; identity_verified: boolean | null; nearby: boolean }
+export interface CitySitter { id: string; first_name: string | null; avatar_url: string | null; city: string | null; identity_verified: boolean | null; nearby: boolean; /** Animaux, puis un détail du profil. Vide si rien n'est rempli. */ facts: string[] }
 interface Row { id: string; first_name: string | null; avatar_url: string | null; city: string | null; postal_code: string | null; identity_verified: boolean | null; profile_completion: number | null }
 type Candidate = Row & NearbySitterCandidate;
 
@@ -45,8 +45,40 @@ export function compareSitters(a: Ranked, b: Ranked): number {
     || (a.km ?? 0) - (b.km ?? 0)
     || a.row.id.localeCompare(b.row.id);
 }
-const shown = (r: Row, nearby: boolean): CitySitter =>
-  ({ id: r.id, first_name: r.first_name, avatar_url: r.avatar_url, city: r.city, identity_verified: r.identity_verified, nearby });
+const shown = (r: Row, nearby: boolean, facts: string[]): CitySitter =>
+  ({ id: r.id, first_name: r.first_name, avatar_url: r.avatar_url, city: r.city, identity_verified: r.identity_verified, nearby, facts });
+
+/** Ce que la fiche publique dit déjà, en deux lignes au plus (lot VIL8). Une réponse vide ne montre rien. */
+export interface SitterDetails { animal_types: string[] | null; work_during_sit: string | null; guard_experience: string | null; has_vehicle: boolean | null; sitter_type: string | null }
+const ANIMALS = ["Chiens", "Chats", "Oiseaux", "NAC", "Chevaux", "Animaux de ferme"];
+const PRESENCE: Record<string, string> = {
+  full_remote: "En télétravail pendant la garde",
+  partial_remote: "En télétravail une partie de la journée",
+  on_site: "Sur place toute la journée",
+  out_daytime: "En activité la journée, là le soir et la nuit",
+};
+const EXPERIENCE: Record<string, string> = { "1-5 gardes": "Déclare 1 à 5 gardes", "5-20 gardes": "Déclare 5 à 20 gardes", "20+ gardes": "Déclare plus de 20 gardes" };
+const lowerWord = (a: string) => (a === "NAC" ? a : a.toLowerCase());
+export function sitterFacts(d: SitterDetails | undefined): string[] {
+  if (!d) return [];
+  const own = d.animal_types ?? [];
+  const kinds = ANIMALS.filter((a) => own.includes(a));
+  const animals = own.includes("Tous") || kinds.length === ANIMALS.length ? "Tous les animaux"
+    : kinds.length > 3 ? `${kinds[0]}, ${kinds.slice(1, 3).map(lowerWord).join(", ")} et d'autres animaux`
+      : kinds.map((a, i) => (i === 0 ? a : lowerWord(a))).join(", ").replace(/, ([^,]+)$/, " et $1");
+  const detail = PRESENCE[d.work_during_sit ?? ""]
+    ?? (d.sitter_type === "Retraité" ? "À la retraite" : null)
+    ?? EXPERIENCE[d.guard_experience ?? ""]
+    ?? (d.work_during_sit === "flexible" ? "S'adapte au rythme de la maison" : d.has_vehicle ? "Se déplace en voiture" : "");
+  return [animals, detail].filter(Boolean);
+}
+async function readDetails(ids: string[]): Promise<Map<string, SitterDetails>> {
+  if (ids.length === 0) return new Map();
+  const { data, error } = await supabase.from("public_sitter_profiles")
+    .select("user_id, animal_types, work_during_sit, guard_experience, has_vehicle, sitter_type").in("user_id", ids);
+  // Sans ces lignes, les cartes gardent la photo, le prénom et la commune.
+  return error ? new Map() : new Map((data ?? []).map((r) => [r.user_id as string, r as unknown as SitterDetails]));
+}
 
 async function readCandidates(lat: number, lng: number): Promise<Candidate[]> {
   const { data, error } = await supabase
@@ -91,7 +123,9 @@ export async function readCitySitters({ city, aggregateCities, departmentCode, c
     excludeIds: new Set(residents.map((r) => r.id)), limit: Infinity,
   }) : [];
   const ranked: Ranked[] = [...residents.map((row) => ({ row, km: null })), ...nearby.map((row) => ({ row, km: row.distance_km }))];
-  return ranked.sort(compareSitters).slice(0, GRID_SIZE).map(({ row, km }) => shown(row, km !== null));
+  const six = ranked.sort(compareSitters).slice(0, GRID_SIZE);
+  const details = await readDetails(six.map(({ row }) => row.id));
+  return six.map(({ row, km }) => shown(row, km !== null, sitterFacts(details.get(row.id))));
 }
 
 /** Dans une page : le relais du site choisit les six profils, les autres ne quittent pas la base. */

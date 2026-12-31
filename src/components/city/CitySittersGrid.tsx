@@ -1,13 +1,13 @@
 import { useSitterLinkRel } from "@/hooks/useSitterLinkRel";
 import { Link } from "@/lib/router-compat";
-import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import TrustHaloAvatar from "@/components/sitters/TrustHaloAvatar";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { sitterName } from "@/lib/departmentOwnerPage";
-import { loadCitySitters } from "@/lib/citySitters";
+import { useCitySitters } from "@/hooks/useCitySitters";
+import type { CitySitter } from "@/lib/citySitters";
 import { cityAt, cityOf } from "@/lib/cityGrammar";
 import { tidyCity } from "../../../supabase/functions/_shared/bro1-copy.ts";
 import { useAuth } from "@/contexts/AuthContext";
@@ -40,9 +40,10 @@ interface Props {
   cityLat?: number | null;
   cityLng?: number | null;
   /**
-   * Lot VIL1 (gabarit ville v2) : carte entière cliquable, aquarelle à la
-   * place de l'initiale quand le gardien n'a pas de photo, lien « Voir tous
-   * les gardiens » vers /recherche-gardiens?ville=.
+   * Lot VIL1 (gabarit ville v2) : aquarelle à la place de l'initiale quand
+   * le gardien n'a pas de photo, lien « Voir tous les gardiens » vers
+   * /recherche-gardiens?ville=. Lot VIL8 : grand portrait, commune, animaux
+   * et un détail du profil, sans cadre.
    */
   variant?: "legacy" | "v2";
 }
@@ -59,12 +60,7 @@ interface Props {
 const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, cityLat, cityLng, variant = "legacy" }: Props) => {
   const v2 = variant === "v2";
   const { user } = useAuth();
-  const { data: cards = [], isLoading } = useQuery({
-    queryKey: ["city-sitters-grid", city, departmentCode ?? "", (aggregateCities ?? []).join("|"), cityLat, cityLng],
-    queryFn: () => loadCitySitters({ city, aggregateCities, departmentCode, cityLat, cityLng }),
-    enabled: !!city,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: cards = [], isLoading } = useCitySitters({ city, aggregateCities, departmentCode, cityLat, cityLng });
 
   const linkRel = useSitterLinkRel(cards.map((s) => s.id));
 
@@ -73,7 +69,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
   if (isLoading) {
     return (
       <section
-        className="max-w-5xl mx-auto px-4 py-12 border-t border-border min-h-[560px] md:min-h-[420px]"
+        className={`max-w-5xl mx-auto px-4 py-12 border-t border-border ${v2 ? "min-h-[1000px] md:min-h-[540px]" : "min-h-[560px] md:min-h-[420px]"}`}
         aria-busy="true"
         data-testid="city-sitters-pending"
       />
@@ -104,7 +100,12 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
         </p>
       </div>
 
-      {hasAny && (
+      {hasAny && v2 && (
+        <ul className="mb-6 grid gap-x-8 gap-y-6 md:grid-cols-3 md:gap-y-9">
+          {cards.map((s) => <SitterPortrait key={s.id} sitter={s} city={city} linkRel={linkRel} />)}
+        </ul>
+      )}
+      {hasAny && !v2 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mb-8">
           {cards.map((s) => {
             const isNearby = s.nearby;
@@ -117,12 +118,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
               key={s.id}
               to={`/gardiens/${s.id}`}
               rel={linkRel(s.id)}
-              data-testid={v2 ? "city-sitter-card" : undefined}
-              className={
-                v2
-                  ? "group flex flex-col items-center text-center rounded-2xl border border-border bg-card p-3 min-h-11 hover:border-primary hover:shadow-sm transition"
-                  : "group flex flex-col items-center text-center"
-              }
+              className="group flex flex-col items-center text-center"
             >
               <TrustHaloAvatar
                 verified={s.identity_verified === true}
@@ -139,14 +135,6 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
                         : `${displayName} gardien ${cityAt(city)}`
                     }
                     className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                ) : v2 ? (
-                  <img
-                    src={aquarelleBonjour}
-                    alt=""
-                    data-testid="city-sitter-watercolor"
-                    className="w-full h-full object-cover bg-muted"
                     loading="lazy"
                   />
                 ) : (
@@ -174,7 +162,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
 
       {/* Lot VIL4 : sur le gabarit v2, un lien à la place du bandeau (ses deux boutons débordaient au téléphone). */}
       {v2 ? (
-        <p className="flex flex-col items-center gap-x-8 md:flex-row">
+        <p className="flex flex-col items-start gap-x-8 md:flex-row md:items-center">
           <Link
             to={hasAny ? `/recherche-gardiens?ville=${encodeURIComponent(city)}` : "/inscription?role=sitter"}
             className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
@@ -225,5 +213,38 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
     </section>
   );
 };
+
+/** Lot VIL8 : un gardien en portrait. Qui n'habite pas la commune le dit à côté de la sienne. */
+function SitterPortrait({ sitter: s, city, linkRel }: { sitter: CitySitter; city: string; linkRel: ReturnType<typeof useSitterLinkRel> }) {
+  const name = sitterName(s.first_name);
+  return (
+    <li>
+      <Link to={`/gardiens/${s.id}`} rel={linkRel(s.id)} data-testid="city-sitter-card" className="group flex items-center gap-[18px] md:items-start">
+        <img
+          src={s.avatar_url ? avatarImageUrl(s.avatar_url, 208) : aquarelleBonjour}
+          alt={s.avatar_url ? (s.nearby ? `${name}, gardien qui intervient ${cityAt(city)}` : `${name} gardien ${cityAt(city)}`) : ""}
+          data-testid={s.avatar_url ? undefined : "city-sitter-watercolor"}
+          width={104}
+          height={104}
+          loading="lazy"
+          decoding="async"
+          className="h-[104px] w-[104px] flex-none rounded-full bg-muted object-cover"
+        />
+        <span className="min-w-0 md:pt-1">
+          <span className="block font-heading text-[21px] font-bold leading-tight text-foreground group-hover:text-primary [overflow-wrap:anywhere]">{name}</span>
+          <span className="block text-[15px] leading-snug text-muted-foreground">
+            {tidyCity(s.city)}{s.nearby && `, intervient ${cityAt(city)}`}
+          </span>
+          {(s.facts ?? []).map((fact) => <span key={fact} className="mt-1 block text-base leading-snug text-foreground">{fact}</span>)}
+          {s.identity_verified === true && (
+            <span className="mt-1 flex items-center gap-1.5 text-base font-semibold leading-snug text-primary">
+              <ShieldCheck className="h-4 w-4 flex-none" aria-hidden="true" />Identité vérifiée
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
+  );
+}
 
 export default CitySittersGrid;

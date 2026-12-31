@@ -359,7 +359,7 @@ function sentences(text: string): string[] {
 
 export interface ResolvedCityV2 {
   cityLine: string;
-  /** Suite de l'intro en base, rendue en tête du corps éditorial. */
+  /** Suite de l'intro en base. */
   introRest: string | null;
   localFaq: { q: string; a: string }[];
   guide: PilotGuide | null;
@@ -395,12 +395,48 @@ const LOCAL_TERMS: Record<string, { the: string; about: string }> = {
 
 export const cityTermAbout = (department?: string | null) => LOCAL_TERMS[department ?? ""]?.about ?? "le home sitting";
 
-/** Ouverture commune du gabarit v2 : « home sitting » et « home sitter » dans la première phrase (lot VIL5). */
+/**
+ * Ouverture du gabarit (lot VIL8) : qui vient, pour quoi, sous quelle forme. Les mots « home sitter »
+ * et « home sitting » restent dans la FAQ (lot VIL5). Là où un mot local prime, la définition reste.
+ */
 export function pilotIntro(city: string, v2: { cityLine?: string }, department?: string | null): string {
-  const line = v2.cityLine ?? `Sur Guardiens, vous publiez votre garde ${cityAt(city)} et les gardiens proches de chez vous postulent.`;
   const term = LOCAL_TERMS[department ?? ""];
-  if (term) return `${term.the} ${cityAt(city)}, c'est confier sa maison et ses animaux à une personne qui loge sur place, le temps d'une absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
-  return `Le home sitting ${cityAt(city)}, c'est confier sa maison et ses animaux à un gardien, ou home sitter, le temps d'une absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
+  if (term) {
+    const line = v2.cityLine ?? `Sur Guardiens, vous publiez votre garde ${cityAt(city)} et les gardiens proches de chez vous postulent.`;
+    return `${term.the} ${cityAt(city)}, c'est confier sa maison et ses animaux à une personne qui loge sur place, le temps d'une absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
+  }
+  return `Vous partez ${cityOf(city)} ? Un gardien loge chez vous et s'occupe de votre chien, de votre chat et de la maison. Vos animaux gardent leurs habitudes. C'est un échange, sans paiement entre vous.`;
+}
+
+/**
+ * Texte d'entrée des repères locaux : la phrase propre à la ville, puis l'intro en base quand aucun
+ * fait sourcé ne la remplace. Là où l'ouverture porte déjà la phrase (mots locaux), elle n'est pas répétée.
+ */
+export function cityLocalLead(slug: string, dbIntro: string | null | undefined, department: string | null | undefined, hasFacts: boolean): string | null {
+  const own = CITY_PILOT_V2[slug]?.cityLine ?? null;
+  const inOpening = !!LOCAL_TERMS[department ?? ""];
+  const parts = own ? [inOpening ? null : own, hasFacts ? null : sentences(dbIntro ?? "").join(" ")]
+    : hasFacts ? [] : [sentences(dbIntro ?? "").slice(inOpening ? 1 : 0).join(" ")];
+  return parts.filter(Boolean).join(" ") || null;
+}
+
+/** Points à convenir avant une garde, sur toutes les villes (lot VIL8). */
+export const HOUSE_POINTS: { title: string; text: string }[] = [
+  { title: "Le temps de présence", text: "Combien d'heures votre animal peut rester seul, et si le gardien travaille dans la journée." },
+  { title: "Pour un chien", text: "Les heures de sortie, la promenade habituelle, ses réactions avec les autres chiens." },
+  { title: "Pour un chat", text: "Les repas, la litière, ses cachettes, et s'il sort ou non." },
+  { title: "Un traitement en cours", text: "Les horaires, les doses et le contact de votre vétérinaire." },
+  { title: "La maison", text: "Les clés et leur double, le stationnement, les plantes à arroser, ce qui se ferme le soir." },
+  { title: "Les frais", text: "Qui paie la nourriture, la litière ou une consultation, et comment se fait le remboursement." },
+];
+const LOCAL_POINT = /^- \*\*(Fortes chaleurs|Chaleur|Bord de mer|Hiver|Saison cyclonique|Saison des pluies|Arrivée du gardien|Épillets|Tram)\*\* : (.+)$/gm;
+/** Le point propre à la ville, repris de la section « Ce qu'il faut convenir » que les six points remplacent. */
+export function localPoints(markdown: string | null | undefined): { title: string; text: string }[] {
+  const section = (markdown ?? "").split(/^(?=## )/m).find((p) => /^## ce qu'il faut convenir/i.test(p)) ?? "";
+  return [...section.matchAll(LOCAL_POINT)].map(([, title, raw]) => {
+    const text = raw.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+    return { title, text: text.charAt(0).toUpperCase() + text.slice(1) };
+  });
 }
 
 /** FAQ du gabarit v2 : une seule liste, visible et JSON-LD. */
@@ -455,15 +491,19 @@ export function pilotFaq(
  * texte en base reste intact.
  */
 export const V2_REDUNDANT_SECTION =
-  /^(comment (fonctionne|ça se passe|se déroule)|le déroul|ce qui se passe concrètement|questions fréquentes|combien (ça coûte|de gardiens)|tarifs guardiens|budget et frais|notre histoire|le décompte|pour aller plus loin|en cas d'imprévu|qui sont les gardiens|propriétaires (à|dans|de))/i;
+  /^(comment (fonctionne|ça se passe|se déroule)|le déroul|ce qui se passe concrètement|questions fréquentes|combien (ça coûte|de gardiens)|tarifs guardiens|budget et frais|notre histoire|le décompte|pour aller plus loin|en cas d'imprévu|qui sont les gardiens|propriétaires (à|dans|de)|ce qu'il faut convenir avant de partir|garde à domicile, visites ou pension)/i;
 
-export function trimCityEditorial(markdown: string | null | undefined): string | null {
+/** Sections de promenade, remplacées par les repères sourcés quand la ville en a (lot VIL8). */
+export const V2_WALK_SECTION = /^(où promener|sorties avec un chien)/i;
+
+export function trimCityEditorial(markdown: string | null | undefined, { hideWalks = false } = {}): string | null {
   if (!markdown) return null;
   const parts = markdown.split(/^(?=## )/m);
   const kept = parts.filter((part) => {
     const m = part.match(/^## (.+)$/m);
     if (!m || !part.startsWith("## ")) return true;
-    return !V2_REDUNDANT_SECTION.test(m[1].trim());
+    const title = m[1].trim();
+    return !V2_REDUNDANT_SECTION.test(title) && !(hideWalks && V2_WALK_SECTION.test(title));
   });
   const out = kept.join("").trim();
   return out.length ? out : null;

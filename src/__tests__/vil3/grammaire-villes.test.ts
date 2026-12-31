@@ -25,7 +25,7 @@ describe("VIL3, prépositions devant un nom de ville", () => {
     expect(pilotProofLine("Le Mans", 0, 4)).toBe("4 gardiens à proximité du Mans");
     expect(pilotProofLine("Le Mans", 3, 0)).toBe("3 gardiens au Mans");
     const v2 = resolveCityV2("le-mans", "Le Mans", null);
-    expect(pilotIntro("Le Mans", v2).startsWith("Le home sitting au Mans, c'est")).toBe(true);
+    expect(pilotIntro("Le Mans", v2).startsWith("Vous partez du Mans ? ")).toBe(true);
     expect(pilotFaq("Le Mans", v2).map((f) => f.q)).toContain("Combien coûte Guardiens au Mans ?");
   });
 });

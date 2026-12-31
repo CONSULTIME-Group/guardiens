@@ -96,7 +96,8 @@ describe("plan du site", () => {
 describe("câblage", () => {
   it.each(["src/components/city/CitySittersGrid.tsx", "src/components/seo/DepartmentSitterLinks.tsx", "src/components/profile/sitter/SitterV2Sections.tsx"])("%s marque ses liens de fiche", (f) => {
     const src = readFileSync(resolve(process.cwd(), f), "utf8");
-    expect(src.match(/to=\{`\/gardiens\/\$\{s\.id\}`\}/g)).toHaveLength(1);
-    expect(src).toMatch(/to=\{`\/gardiens\/\$\{s\.id\}`\}\s+rel=\{linkRel\(s\.id\)\}/);
+    const links = src.match(/to=\{`\/gardiens\/\$\{s\.id\}`\}/g) ?? [];
+    expect(links.length).toBeGreaterThan(0);
+    expect(src.match(/to=\{`\/gardiens\/\$\{s\.id\}`\}\s+rel=\{linkRel\(s\.id\)\}/g)).toHaveLength(links.length);
   });
 });

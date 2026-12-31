@@ -10,6 +10,7 @@ describe("RCH15", () => {
     const src = readFileSync("src/components/city/CitySittersGrid.tsx", "utf8");
     expect(src).toContain('data-testid="city-sitters-pending"');
     expect(src).toContain("min-h-[560px] md:min-h-[420px]");
+    expect(src).toContain("min-h-[1000px] md:min-h-[540px]");
     expect(src).not.toContain("if (isLoading) return null;");
   });
   it("les photos de la liste des conversations se chargent à l'approche", () => {
