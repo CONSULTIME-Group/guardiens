@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   isSitterProfileIndexable,
+  isSitterProfileSubstantial,
+  SITTER_PROFILES_IN_SEARCH,
   MIN_SITTER_BIO_LENGTH,
 } from "@/lib/sitterProfileIndexability";
 
@@ -46,26 +48,35 @@ describe("règle d'indexabilité des fiches gardien : source unique", () => {
     expect(read("src/data/siteRoutes.ts")).not.toMatch(/privateDisallowPaths[\s\S]*?\/gardiens[\s\S]*?\]/);
   });
 
+  // Lot FIC1 (31/12/2026) : décision de Jérémie, aucune fiche dans Google.
+  it("aucune fiche n'est indexable, même la plus complète, dans les deux copies de la règle", () => {
+    const rich = { role: "sitter", bio: "a".repeat(300), identityVerified: true, galleryCount: 9 };
+    expect(SITTER_PROFILES_IN_SEARCH).toBe(false);
+    expect(isSitterProfileSubstantial(rich)).toBe(true);
+    for (const role of ["sitter", "both", "owner"]) expect(isSitterProfileIndexable({ ...rich, role })).toBe(false);
+    expect(read("supabase/functions/_shared/sitterProfileIndexability.js")).toBe(read("src/lib/sitterProfileIndexability.js"));
+  });
+
   it("la règle : bio substantielle ET signal de confiance", () => {
     expect(MIN_SITTER_BIO_LENGTH).toBe(80);
     const longBio = "a".repeat(80);
-    expect(isSitterProfileIndexable({ bio: longBio, identityVerified: true })).toBe(true);
-    expect(isSitterProfileIndexable({ bio: longBio, galleryCount: 1 })).toBe(true);
-    expect(isSitterProfileIndexable({ bio: longBio, galleryCount: 0 })).toBe(false);
-    expect(isSitterProfileIndexable({ bio: "a".repeat(79), identityVerified: true })).toBe(false);
-    expect(isSitterProfileIndexable({ motivation: longBio, identityVerified: true })).toBe(true);
-    expect(isSitterProfileIndexable({})).toBe(false);
+    expect(isSitterProfileSubstantial({ bio: longBio, identityVerified: true })).toBe(true);
+    expect(isSitterProfileSubstantial({ bio: longBio, galleryCount: 1 })).toBe(true);
+    expect(isSitterProfileSubstantial({ bio: longBio, galleryCount: 0 })).toBe(false);
+    expect(isSitterProfileSubstantial({ bio: "a".repeat(79), identityVerified: true })).toBe(false);
+    expect(isSitterProfileSubstantial({ motivation: longBio, identityVerified: true })).toBe(true);
+    expect(isSitterProfileSubstantial({})).toBe(false);
   });
 
   it("un role public proprietaire, absent ou inconnu reste noindex malgre une bio riche et la confiance", () => {
     const rich = { bio: "a".repeat(80), identityVerified: true };
     for (const role of ["owner", null, undefined, "inconnu"]) {
-      expect(isSitterProfileIndexable({ ...rich, role })).toBe(false);
+      expect(isSitterProfileSubstantial({ ...rich, role })).toBe(false);
     }
     for (const role of ["sitter", "both"]) {
-      expect(isSitterProfileIndexable({ ...rich, role })).toBe(true);
-      expect(isSitterProfileIndexable({ ...rich, role, bio: "a".repeat(79) })).toBe(false);
-      expect(isSitterProfileIndexable({ ...rich, role, identityVerified: false })).toBe(false);
+      expect(isSitterProfileSubstantial({ ...rich, role })).toBe(true);
+      expect(isSitterProfileSubstantial({ ...rich, role, bio: "a".repeat(79) })).toBe(false);
+      expect(isSitterProfileSubstantial({ ...rich, role, identityVerified: false })).toBe(false);
     }
   });
 
@@ -81,9 +92,9 @@ describe("règle d'indexabilité des fiches gardien : source unique", () => {
   it("mesure le texte visible apres masquage des contacts, meme au seuil", () => {
     const input = { role: "sitter", bio: "Une presentation avec lien " + "https://example.test/" + "x".repeat(60), identityVerified: true };
     expect(input.bio.length).toBeGreaterThan(80);
-    expect(isSitterProfileIndexable(input)).toBe(false);
-    expect(isSitterProfileIndexable({ role: "sitter", bio: " ".repeat(80), identityVerified: true })).toBe(false);
-    expect(isSitterProfileIndexable({ role: "sitter", bio: " ", motivation: "a".repeat(80), identityVerified: true })).toBe(true);
+    expect(isSitterProfileSubstantial(input)).toBe(false);
+    expect(isSitterProfileSubstantial({ role: "sitter", bio: " ".repeat(80), identityVerified: true })).toBe(false);
+    expect(isSitterProfileSubstantial({ role: "sitter", bio: " ", motivation: "a".repeat(80), identityVerified: true })).toBe(true);
   });
 
 });
