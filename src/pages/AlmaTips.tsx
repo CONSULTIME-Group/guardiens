@@ -10,6 +10,7 @@ import PageMeta from "@/components/PageMeta";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { parisDate } from "@/lib/calendarDate";
 import { trackEvent } from "@/lib/analytics";
 import { ADVICE_TOPICS, SEASON_ADVICE, seasonOf, type AdviceArt, type AdviceLink } from "@/data/almaAdvice";
@@ -35,6 +36,7 @@ const Art = ({ art, className, eager = false }: { art: AdviceArt; className: str
 
 export default function AlmaTips() {
   const { user } = useAuth();
+  useScrollToHash();
   // Le mois part avec la page rendue par le serveur : le navigateur affiche la même saison au premier rendu.
   const thisMonth = () => parisDate(new Date()).getMonth() + 1;
   const { data: month = thisMonth() } = useQuery({ queryKey: ["conseils-mois"], queryFn: thisMonth, staleTime: 60 * 60 * 1000 });
