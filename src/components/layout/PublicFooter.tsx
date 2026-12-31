@@ -266,7 +266,7 @@ const PublicFooter = React.forwardRef<HTMLElement, PublicFooterProps>(({ local }
         <FooterGroup band title="Balades avec son chien" links={guideLinks} more={{ to: "/guides", label: "Tous les guides de ville" }} onFollow={follow} />
         {/* Lot PIED1 : ordre légal, puis l'accès direct au classement et au signalement (CGU), cible 44 px. */}
         <nav aria-label="Informations légales" className="grid grid-cols-2 gap-x-3.5 border-t border-white/15 pt-2.5 font-body text-[15px] text-white/75 md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-5 xl:gap-x-3">
-          <span className="order-last col-span-2 pt-2.5 md:order-none md:pt-0">{t("footer.version", { year: new Date().getFullYear() })}</span>
+          <span suppressHydrationWarning className="order-last col-span-2 pt-2.5 md:order-none md:pt-0">{t("footer.version", { year: new Date().getFullYear() })}</span>
           <Link to="/mentions-legales" className={legalLink}>{t("footer.legal.legal_notice")}</Link>
           <Link to="/cgu" className={legalLink}>{t("footer.legal.cgu")}</Link>
           <Link to="/cgs" className={legalLink}>{t("footer.legal.cgs")}</Link>

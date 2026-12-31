@@ -146,6 +146,12 @@ describe("PHOTO11, l'admin dit si les photos arrêtent quelqu'un", () => {
   it("arrêté sur l'écran de couverture : le jour et la raison", () => {
     expect(draftPhotoVerdict({ ...base, others: 0, trace: { at: "2027-01-03T10:00:00Z", kind: "fermee", reason: "personne" } })).toEqual({ state: "bloque", text: "Arrêté par la photo le 3 janvier (elle montre une personne)" });
   });
+  it("une couverture que l'écran refusera : l'admin le sait avant le membre", () => {
+    const one = { ...base, cover: "a.jpg", photos: { total: 1, home: 1, unseen: 0, refused: ["a.jpg"] } };
+    expect(draftPhotoVerdict(one).text).toBe("1 photo, couverture trop faible : un dessin lui sera proposé pour publier");
+    expect(draftPhotoVerdict({ ...one, photos: { ...one.photos, total: 4 } }).text).toBe("4 photos, couverture trop faible : il devra en choisir une autre, déjà dans sa galerie");
+    expect(draftPhotoVerdict({ ...one, cover: "b.jpg", photos: { ...one.photos, total: 4 } }).text).toContain("ne bloquent rien");
+  });
   it("un dessin en attendant : rien ne retient le membre", () => {
     expect(draftPhotoVerdict({ ...base, cover: COVER_DRAWING_URL }).state).toBe("ok");
   });

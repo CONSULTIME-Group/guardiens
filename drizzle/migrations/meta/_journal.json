@@ -1541,6 +1541,13 @@
       "when": 1798732373766,
       "tag": "0219_photo11_dessin",
       "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1798739175682,
+      "tag": "0220_photo12_notes_admin",
+      "breakpoints": true
     }
   ]
 }
