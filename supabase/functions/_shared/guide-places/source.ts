@@ -149,7 +149,7 @@ export function buildOverpassQuery(categories: GuideCategory[], radiusM: number,
  * Déjection Canine » remontait comme espace pour chiens et des traboules
  * (itinéraires piétons urbains) comme balades avec un chien.
  */
-const EXCLUDED_NAME = /(d[ée]jection|canisette|sanisette|toilettes?\s+canines?|traboule)/i;
+const EXCLUDED_NAME = /(d[ée]jection|canisette|sanisette|toilettes?\s+canines?|traboule|monuments?\s+aux?\s+morts?)/i;
 
 /**
  * Noms sans valeur pour un lecteur : essai à blanc de Marrakech du 14/10/2026,
@@ -1224,7 +1224,7 @@ export function factualIntro(city: string, places: FactPlace[]): { intro: string
     // Trois tournures, choisies par le nom de la ville : le texte d'une ville ne change pas d'un passage à l'autre.
     const openings = [
       `${upperFirst(at)}, ${many ? "deux sorties" : "une sortie"} pour commencer avec un chien : ${list}.`,
-      `Pour promener un chien ${at}, repérez d'abord ${list}.`,
+      `Pour promener un chien ${at}, ${many ? "deux repères" : "un repère"} : ${list}.`,
       `${many ? "Vos premières balades" : "Votre première balade"} ${at} : ${list}.`,
     ];
     parts.push(openings[[...city].reduce((n, c) => n + c.charCodeAt(0), 0) % openings.length]);
@@ -1240,10 +1240,11 @@ export function factualIntro(city: string, places: FactPlace[]): { intro: string
     );
   }
   if (parts.length === 0) parts.push(`Ce guide réunit ${places.length > 1 ? `${places.length} lieux vérifiés` : "un lieu vérifié"} autour du centre.`);
+  // Le nom suit un deux-points : écrit sans article (« commencer par Promenade Sancert »), il casserait la phrase.
   const first = walks[0];
   return {
     intro: parts.join(" "),
-    ideal_for: first ? `À commencer par ${first.name}, ${inFrench(first.distance_km)}.` : `Les adresses utiles ${atCity(city)}, avec leur distance au centre.`,
+    ideal_for: first ? `Première balade : ${first.name}, ${inFrench(first.distance_km)}.` : `Les adresses utiles ${atCity(city)}, avec leur distance au centre.`,
   };
 }
 

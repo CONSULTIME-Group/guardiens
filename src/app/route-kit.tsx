@@ -429,7 +429,10 @@ export const RedirectDevenirHomeSitter = () => {
   );
 };
 
-export const PublicOnlyRoute = ({ children }: { children: React.ReactNode }) => {
+/** Lot ACC6 : `accueil` (page /inscription) fait passer un compte neuf par l'accueil avant sa destination. */
+const ApresInscription = lazy(() => import("@/components/accueil/ApresInscription"), "ApresInscription");
+
+export const PublicOnlyRoute = ({ children, accueil = false }: { children: React.ReactNode; accueil?: boolean }) => {
   const { isAuthenticated, user, loading, authTimeout } = useAuth();
   const location = useLocation();
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Chargement...</div>;
@@ -437,6 +440,7 @@ export const PublicOnlyRoute = ({ children }: { children: React.ReactNode }) => 
   if (isAuthenticated) {
     const requested = new URLSearchParams(location.search).get("redirect");
     const destination = sanitizeRedirect(requested) ?? "/dashboard";
+    if (accueil && user) return <Suspense fallback={null}><ApresInscription userId={user.id} destination={destination} /></Suspense>;
     return <Navigate to={destination} replace />;
   }
   return <>{children}</>;

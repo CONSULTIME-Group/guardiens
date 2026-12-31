@@ -3,6 +3,6 @@ import { PublicOnlyRoute, Register } from "@/app/route-kit";
 
 export const Route = createFileRoute("/inscription/")({
   component: () => (
-    <PublicOnlyRoute><Register /></PublicOnlyRoute>
+    <PublicOnlyRoute accueil><Register /></PublicOnlyRoute>
   ),
 });
