@@ -67,6 +67,7 @@ describe("idées et réponses", () => {
 describe("parcours", () => {
   it("quatre écrans, puis le mot part avec ses détails", async () => {
     open();
+    expect(document.querySelectorAll("main#main-content")).toHaveLength(1);
     press("Continuer");
     expect(step()).toBe("1");
     write("Votre besoin en une phrase", "Monter une étagère un peu têtue");

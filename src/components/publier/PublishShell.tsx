@@ -42,7 +42,7 @@ export default function PublishShell({ mood, name, step, stepKey, title, lead, b
         {peek && <button type="button" className="pb-peek" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{open ? peek.close : peek.open}</button>}
         <div className={cn("pb-paper-box", !open && "hidden lg:block")}>{paper}</div>
       </aside>
-      <div className="pb-main">
+      <main id="main-content" tabIndex={-1} className="pb-main">
         <div className="flex items-center justify-between gap-4">
           <button type="button" onClick={back.onClick} className="inline-flex min-h-11 items-center text-[16px] font-medium text-primary">← {back.label}</button>
           <span className="text-[16px] text-foreground/70">{name}</span>
@@ -61,7 +61,7 @@ export default function PublishShell({ mood, name, step, stepKey, title, lead, b
           {children}
         </div>
         {actions && <div className="pb-act">{actions}</div>}
-      </div>
+      </main>
     </div>
   );
 }

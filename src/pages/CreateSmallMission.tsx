@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import PostalCodeCityFields from "@/components/profile/PostalCodeCityFields";
 import { cn } from "@/lib/utils";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { detectContactDetails, contactDetailsMessage } from "@/lib/contactDetails";
@@ -738,7 +739,7 @@ const CreateSmallMission = () => {
     <NeedPaper
       title={title} words={words} lines={answers} art={picked ? NEED_ART[picked.art] : title.trim() ? NEED_ART[NEED_KINDS[kind].art] : null}
       when={[dayText, ...whenLines(when, moment)].filter(Boolean).join(". ")} duration={duration ? DURATIONS.find((d) => d.value === duration)?.label ?? "" : ""}
-      city={city.trim()} exchange={exchangeOffer} firstName={user?.firstName ?? ""} step={step}
+      city={city.trim()} exchange={exchangeOffer} firstName={formatFirstName(user?.firstName)} step={step}
     />
   );
 
