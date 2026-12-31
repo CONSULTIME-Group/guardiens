@@ -70,6 +70,29 @@ function useNarrowViewport(): boolean {
   return narrow;
 }
 
+/**
+ * Lot POST1 (31/12/2026) : une fenêtre ouverte rend le reste de la page inerte. Le bandeau, posé
+ * au-dessus, cachait « Envoyer ma candidature » au téléphone, et un appui sur « Tout refuser »
+ * envoyait la candidature. Il s'efface tant que la fenêtre est ouverte, puis revient : aucun choix
+ * n'est déduit, rien n'est chargé entre-temps.
+ */
+const OPEN_WINDOW = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]';
+
+function useWindowOpen(watching: boolean): boolean {
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (!watching || typeof MutationObserver === "undefined") return;
+    const { body } = document;
+    // `data-scroll-locked` est posé sur body par les fenêtres qui bloquent la page, et par elles seules.
+    const read = () => setCovered(body.hasAttribute("data-scroll-locked") && !!document.querySelector(OPEN_WINDOW));
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(body, { attributes: true, attributeFilter: ["data-scroll-locked"] });
+    return () => mo.disconnect();
+  }, [watching]);
+  return covered;
+}
+
 /** Trois boutons de même poids : 44 px, même contour, texte sur une ligne à 360 px. */
 const COMPACT_BUTTON = "h-11 w-full whitespace-nowrap rounded-full px-1 text-[13px] font-medium";
 
@@ -88,13 +111,14 @@ export function CookieConsentBanner() {
   const { pathname } = useLocation();
   const narrow = useNarrowViewport();
   const [unfolded, setUnfolded] = useState(false);
+  const covered = useWindowOpen(open) && !customizing;
   const folded = !customizing && !unfolded && shouldFoldBanner(pathname, narrow);
 
   useLayoutEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
     const el = bannerRef.current;
-    if (!open || !el) {
+    if (!open || covered || !el) {
       setBannerHeight(root, "0px");
       return;
     }
@@ -110,7 +134,7 @@ export function CookieConsentBanner() {
       window.removeEventListener("resize", apply);
       setBannerHeight(root, "0px");
     };
-  }, [open, customizing, folded]);
+  }, [open, customizing, folded, covered]);
 
   useEffect(() => {
     setOpen(shouldShowBanner());
@@ -126,7 +150,7 @@ export function CookieConsentBanner() {
     return () => window.removeEventListener("open-cookie-preferences", reopen);
   }, []);
 
-  if (!open) return null;
+  if (!open || covered) return null;
 
   const decide = (grantedAnalytics: boolean, grantedAds: boolean) => {
     setStoredConsent(grantedAnalytics ? "granted" : "denied", grantedAds ? "granted" : "denied");
