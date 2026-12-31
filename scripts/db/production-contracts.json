@@ -4919,6 +4919,16 @@
           "sql": "SELECT count(*) = 1 AND bool_and(cmd = 'SELECT' AND qual LIKE '%has_role%admin%' AND roles = '{authenticated}') AS ok FROM pg_policies WHERE schemaname = 'public' AND tablename = 'owner_gallery_insights' AND policyname = 'photo12_notes_admin'"
         }
       ]
+    },
+    {
+      "migration": "0220_photo12_notes_admin.sql",
+      "description": "Copie Lovable de 0311 (lot PHOTO12), identique",
+      "checks": [
+        {
+          "name": "lecture_admin",
+          "sql": "SELECT count(*) = 1 AND bool_and(cmd = 'SELECT' AND qual LIKE '%has_role%admin%' AND roles = '{authenticated}') AS ok FROM pg_policies WHERE schemaname = 'public' AND tablename = 'owner_gallery_insights' AND policyname = 'photo12_notes_admin'"
+        }
+      ]
     }
   ]
 }
