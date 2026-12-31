@@ -402,6 +402,7 @@ export type EventType =
   | "mission_composer_opened"                   // Ouverture de /petites-missions/creer (type: besoin|offre)
   | "mission_composer_step1_completed"          // Passage étape 1 vers étape 2 (titre saisi)
   | "mission_composer_step2_completed"          // Passage étape 2 vers étape 3 (détail complété)
+  | "mission_composer_step3_completed"          // Lot PUBL2 : jour et lieu donnés, relecture ouverte
   | "mission_composer_field_abandoned"          // Blur sans valeur suffisante sur un champ obligatoire (field)
   | "mission_composer_submitted"                // Submit form réussi (mission_id, category, mission_type)
   | "mission_composer_abandoned"                // Unmount avec step >= 1 sans submit (last_step, has_title)

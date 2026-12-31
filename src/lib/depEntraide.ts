@@ -13,44 +13,6 @@ import { formatCityLabel } from "@/lib/cityLabel";
 /** Description d'un besoin : deux lignes suffisent (60 caractères avant DEP-E1). */
 export const NEED_DESC_MIN = 30;
 
-/** Pastilles de l'étape 1 au téléphone : chacune écrit le début de la phrase. */
-export const NEED_CHIP_PREFIX: Record<string, string> = {
-  Jardin: "Un coup de main au jardin : ",
-  Courses: "Des courses à rapporter : ",
-  Trajet: "Un trajet à partager : ",
-  Animaux: "Un coup de main avec un animal : ",
-  Bricolage: "Un coup de main en bricolage : ",
-  Jeux: "Une partie de jeu : ",
-};
-
-const PREFIXES = Object.values(NEED_CHIP_PREFIX);
-
-/** Le début de phrase posé par une pastille, s'il ouvre le titre. */
-export function chipPrefixOf(title: string): string | null {
-  const t = title.trimStart();
-  return PREFIXES.find((p) => t.startsWith(p.trimEnd())) ?? null;
-}
-
-/** Ce que la personne a écrit elle-même, sans le début posé par la pastille. */
-export function ownTitleText(title: string): string {
-  const prefix = chipPrefixOf(title);
-  const t = title.trimStart();
-  return (prefix ? t.slice(prefix.trimEnd().length) : t).trim();
-}
-
-/**
- * Toucher une pastille : son début de phrase remplace celui d'une autre pastille (ou s'écrit
- * dans un champ vide) ; un texte écrit par la personne reste, le début est seulement posé devant.
- * La retirer enlève son début de phrase. Le texte de la personne n'est jamais effacé.
- */
-export function applyChipPrefix(title: string, chipLabel: string | null): string {
-  const own = ownTitleText(title);
-  if (!chipLabel) return own;
-  const prefix = NEED_CHIP_PREFIX[chipLabel];
-  if (!prefix) return title;
-  return own ? `${prefix}${own.charAt(0).toLowerCase()}${own.slice(1)}` : prefix;
-}
-
 /** Lieu repris du profil : une commune de France avec son code postal, sinon rien. */
 export function placeFromProfile(
   profile: { city?: string | null; postal_code?: string | null; country?: string | null } | null | undefined,
@@ -69,12 +31,6 @@ export function needAudienceTitle(count: number): string {
   if (count <= 0) return "Votre besoin reste visible";
   return count === 1 ? "1 personne prête à aider" : `${count} personnes prêtes à aider`;
 }
-
-/** Libellés des étapes, au téléphone et à l'ordinateur. */
-export const NEED_STEP_LABELS = ["Votre besoin", "Le détail", "Où et quand"] as const;
-export const NEED_STEP2_TITLE = "Quelques mots de plus";
-export const NEED_STEP2_LEAD = "Ce qu'il y a à faire, et à quel moment. Deux lignes suffisent.";
-export const NEED_DESC_OK = "C'est assez pour publier";
 
 /* ── DEP-E2 : chantiers ── */
 

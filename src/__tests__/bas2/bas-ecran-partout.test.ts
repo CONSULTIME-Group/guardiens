@@ -29,7 +29,6 @@ const BOTTOM_FIXED = [
   "src/pages/CreateSit.tsx",
   "src/pages/EditSit.tsx",
   "src/components/sits/create/CreateSitExpress.tsx",
-  "src/pages/CreateSmallMission.tsx",
   "src/pages/SmallMissionDetail.tsx",
   "src/pages/ApplicationDetail.tsx",
   "src/pages/SortieCreate.tsx",

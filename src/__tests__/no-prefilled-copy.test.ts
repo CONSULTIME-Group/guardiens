@@ -22,11 +22,8 @@ describe("entraide, aucun texte prêt à coller", () => {
     expect(exists("src/__tests__/mission-templates-money.test.ts")).toBe(false);
   });
 
-  it("missionCategoryCopy n'expose plus de phrases de contrepartie", () => {
-    const src = read("src/lib/missionCategoryCopy.ts");
-    expect(src).not.toContain("categoryExchangeSuggestions");
-    expect(src).not.toContain("Un coup de main en retour quand vous voulez");
-    expect(src).toContain("categoryExchangeHint");
+  it("les aides par catégorie, sans lecteur depuis PUBL2, ne reviennent pas", () => {
+    expect(exists("src/lib/missionCategoryCopy.ts")).toBe(false);
   });
 
   it("la modale de réponse n'a plus de messages types ni d'écriture par clic", () => {
