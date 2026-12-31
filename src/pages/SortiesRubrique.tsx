@@ -43,8 +43,8 @@ const SortiesRubrique = ({ town = null, activity = null, preview = false }: Prop
   const near = city ? nearTown(city) : "près de chez vous";
   const title = activity ? `${activityVerb(activity)} ${near}` : city ? `On sort ensemble ${near}` : "On sort ensemble, près de chez vous";
   const lead = activity
-    ? "À deux, le groupe se forme. Un capitaine, choisi par les autres, fixe le rendez-vous."
-    : "Une marche, une belote, un repas à plusieurs. À deux, le groupe se forme, et un capitaine fixe le rendez-vous.";
+    ? "À partir de deux, le groupe se forme. Un capitaine, choisi par les autres, fixe le rendez-vous."
+    : "Une marche, une belote, un repas à plusieurs. À partir de deux, le groupe se forme, et un capitaine fixe le rendez-vous.";
   const empty = page.perrons.length === 0 && page.outings.length === 0;
   const wish = readWish(params.get(WISH_PARAM));
   const nextWish = activity && wish?.activity !== activity ? null : wish;

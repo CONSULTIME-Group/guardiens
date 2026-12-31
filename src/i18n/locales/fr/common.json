@@ -94,11 +94,10 @@
       "cta_member_owner": "Publier une annonce",
       "cta_member_sitter": "Proposer un coup de main",
       "cta_member_search": "Trouver une garde",
-      "nearby_title": "Qui est près de chez vous ?",
+      "nearby_title": "Qui est autour de vous ?",
       "cta_signup": "Créer mon compte gratuitement",
-      "subtitle": "Près de chez vous, il y a toujours quelqu'un.",
-      "cta_visitor_owner": "Faire garder ma maison",
-      "cta_visitor_sitter": "Je veux garder, aider ou sortir"
+      "subtitle": "Garde de maison et d'animaux, coups de main, sorties et balades, entre particuliers.",
+      "cta_visitor_owner": "Faire garder ma maison"
     },
     "toc": {
       "aria": "Sommaire de la page",
@@ -231,10 +230,6 @@
       "a9": "Oui, dans les deux sens. Si vous vivez à l'étranger, publiez votre annonce pour faire veiller sur votre résidence en France pendant votre absence. Si vous partez à l'étranger, consultez les annonces internationales et trouvez un gardien de confiance sur place. {{listings}}",
       "a9_count_one": "{{count}} annonce internationale est en cours.",
       "a9_count_other": "{{count}} annonces internationales sont en cours."
-    },
-    "final": {
-      "title": "Venez voir qui est près de chez vous",
-      "lede": "Tout commence par une annonce ou une réponse."
     },
     "mid_cta": {
       "title": "Votre maison peut être la prochaine.",

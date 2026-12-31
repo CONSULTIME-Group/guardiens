@@ -22,14 +22,13 @@ describe("landing.hero, entraide près de chez soi", () => {
   );
 
   it("porte le titre, la devise et un seul bouton (lot HOME1)", () => {
-    // Lot HOME14 : « On se garde la maison, on se rend service. » en grand, l'ancien slogan en sous-titre.
+    // Lot HOME14 : « On se garde la maison, on se rend service. » en grand, lot HOME17 : les usages en sous-titre.
     expect(landing["hero.title_main"]).toBe("On se garde la maison, on se rend service.");
-    expect(landing["hero.subtitle"]).toBe("Près de chez vous, il y a toujours quelqu'un.");
+    expect(landing["hero.subtitle"]).toBe("Garde de maison et d'animaux, coups de main, sorties et balades, entre particuliers.");
     expect(landing["hero.cta_visitor_owner"]).toBe("Faire garder ma maison");
-    expect(landing["hero.cta_visitor_sitter"]).toBe("Je veux garder, aider ou sortir");
     expect(landing["hero.motto"]).toBe("Tout commence par un échange, et finit par une rencontre.");
     expect(landing["hero.cta_signup"]).toBe("Créer mon compte gratuitement");
-    expect(landing["hero.nearby_title"]).toBe("Qui est près de chez vous ?");
+    expect(landing["hero.nearby_title"]).toBe("Qui est autour de vous ?");
   });
 
   it("n'emploie aucun tiret cadratin ou demi-cadratin dans le hero", () => {

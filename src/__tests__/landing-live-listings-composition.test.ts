@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanListingTitle, composeHomeListings, needsLine, outingsLine, rankShowcaseGuards, showcaseScore, totalsParts } from "@/components/landing/LiveListingsStrip";
+import { cleanListingTitle, composeHomeListings, homeNeeds, rankShowcaseGuards, shortNeedTitle, showcaseScore, type OpenNeed } from "@/components/landing/LiveListingsStrip";
 
 type Listing = Parameters<typeof composeHomeListings>[0][number];
 
@@ -44,15 +44,18 @@ describe("composition des annonces de la home (lot HOME14 : trois maisons)", () 
     expect(composeHomeListings(guards, { lat: 45.75, lng: 4.85 }, NOW).map((l) => l.id)).toEqual(["proche", "moyen", "loin"]);
   });
 
-  it("dit les coups de main, les sorties et les compteurs sans jamais afficher zéro", () => {
-    expect(needsLine(5)).toBe("5 coups de main attendent une réponse");
-    expect(needsLine(1)).toBe("1 coup de main attend une réponse");
-    expect(needsLine(0)).toBe("demandez le premier près de chez vous");
-    expect(needsLine(40)).toBe("plus de 39 coups de main attendent une réponse");
-    expect(outingsLine(0)).toBe("proposez la première près de chez vous");
-    expect(outingsLine(1)).toBe("1 sortie à venir");
-    expect(outingsLine(3)).toBe("3 sorties à venir");
-    expect(totalsParts({ houses: 47, animals: 254, missions: 0 }).map((p) => `${p.value} ${p.label}`)).toEqual(["47 maisons gardées", "254 animaux accompagnés"]);
+  it("montre trois coups de main que l'on peut encore donner (lot HOME17)", () => {
+    const need = (id: string, date_needed: string | null, latitude = 44, longitude = 1): OpenNeed => ({ id, slug: null, title: `Aide ${id}`, description: null, city: "MOISSAC", postal_code: null, date_needed, latitude, longitude });
+    const rows = [need("passe", "2026-12-26"), need("mai", "2027-05-17"), need("libre", null), need("jour", "2026-12-31"), need("proche", null, 45.76, 4.86)];
+    expect(homeNeeds(rows, null, "2026-12-31").map((n) => n.id)).toEqual(["mai", "libre", "jour"]);
+    expect(homeNeeds(rows, null, "2026-12-31")[0]).toMatchObject({ place: "Moissac, en mai", href: "/petites-missions/mai" });
+    expect(homeNeeds(rows, { lat: 45.75, lng: 4.85 }, "2026-12-31")[0]).toMatchObject({ id: "proche", place: "Moissac, 1 km" });
+  });
+
+  it("raccourcit un titre de coup de main sans le réécrire", () => {
+    expect(shortNeedTitle("Passer nourrir mon chat")).toBe("Passer nourrir mon chat");
+    expect(shortNeedTitle("Cherche un coup de main pour rempoter deux monsteras avec les conseils pour qu’elles ne meurent pas")).toBe("Rempoter deux monsteras avec les conseils…");
+    expect(shortNeedTitle("Bonjour j aimerias apprendre a coudre a la main et a la machine")).toBe("Apprendre a coudre a la main…");
   });
 });
 

@@ -6,8 +6,8 @@ const jsonLdSource = readFileSync("src/components/landing/HomeJsonLd.tsx", "utf8
 
 describe("structure H1 de la home", () => {
   it("suit l'ordre éditorial validé", () => {
-    // Lot HOME14 (26/12/2026) : vitrine sous le hero, usages, choisir, avis, histoire, faits, appel final.
-    const names = ["LiveListingsStrip", "HomeActivities", "HomeChoose", "LivedItSection", "ManifesteSection", "HomeFacts", "FinalCtaSection"];
+    // Lot HOME17 (31/12/2026) : vitrine, usages, groupes, choisir, avis, histoire, en bref.
+    const names = ["LiveListingsStrip", "HomeActivities", "HomeGroups", "HomeChoose", "LivedItSection", "ManifesteSection", "HomeFacts"];
     const positions = names.map((name) => source.indexOf(`<${name}`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));

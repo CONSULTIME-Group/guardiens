@@ -1,86 +1,81 @@
 /**
- * Lot HOME14 (26/12/2026) : « Comment ça marche » et l'affinité ne font plus
- * qu'un bloc. À gauche les trois étapes, à droite un exemple d'affinité. Les
- * quatre critères montrés existent dans le moteur (product/affinite.md) ; un
- * critère seulement proche garde le score sous 100.
+ * Lot HOME17 (31/12/2026) : l'affinité racontée comme une rencontre. Chacun dit ce qu'il
+ * propose et ce qu'il cherche, dans les deux sens. Camille et Inès sont un exemple : leur
+ * score est celui du vrai moteur, recalculé par src/__tests__/home17/.
  */
-import { trackEvent } from "@/lib/analytics";
 import { HOME_H2 } from "@/components/landing/homeCta";
+import rencontre440 from "@/assets/aquarelles/accueil-rencontre-440.webp";
+import rencontre880 from "@/assets/aquarelles/accueil-rencontre-880.webp";
 
-export const CHOOSE_STEPS = [
-  { title: "Vous publiez", text: "Une garde, un coup de main ou une sortie." },
-  { title: "Les membres proches répondent", text: "Vous lisez leur profil et leurs avis." },
-  { title: "Vous décidez", text: "Le score d'affinité montre ce qui vous rapproche." },
+export const AFFINITY_SCORE = 90;
+
+export const AFFINITY_TALK = [
+  { from: "owner", says: "À la campagne, il faut une voiture.", answer: "J'ai la mienne." },
+  { from: "owner", says: "Mon chien prend un médicament.", answer: "Je sais en donner." },
+  { from: "sitter", says: "Je télétravaille, je serai là en journée.", answer: "C'est ce que je cherchais." },
+  { from: "sitter", says: "J'aime jardiner et marcher.", answer: "Moi aussi." },
 ] as const;
 
-export const AFFINITY_ROWS = [
-  { criterion: "Animaux", owner: "Un chien et deux chats", level: "ok", sitter: "Ont déjà gardé chiens et chats" },
-  { criterion: "Rythme de vie", owner: "Plutôt calme", level: "near", sitter: "Plutôt actif" },
-  { criterion: "Présence", owner: "Quelqu'un là dans la journée", level: "ok", sitter: "Présents la journée" },
-  { criterion: "Distance", owner: "Le plus près possible", level: "ok", sitter: "À 12 km" },
-] as const;
+const NAMES = { owner: "Camille", sitter: "Inès" } as const;
 
-/** Lot AFF1, repris ici : les quatre autres critères se déplient. */
-export const AFFINITY_MORE_ROWS = [
-  { criterion: "Profil souhaité", owner: "Un couple de retraités", level: "ok", sitter: "Couple de retraités" },
-  { criterion: "Voiture", owner: "Maison isolée, voiture utile", level: "ok", sitter: "Véhiculés" },
-  { criterion: "Tabac", owner: "Non-fumeur", level: "ok", sitter: "Non-fumeurs" },
-  { criterion: "Jardin", owner: "Un potager à arroser", level: "ok", sitter: "Aiment jardiner" },
-] as const;
-
-type AffinityRow = (typeof AFFINITY_ROWS)[number] | (typeof AFFINITY_MORE_ROWS)[number];
-
-function Row({ row }: { row: AffinityRow }) {
+function Line({ who, text, asks, side }: { who: string; text: string; asks: boolean; side: "left" | "right" }) {
   return (
-    <li className="flex justify-between gap-[18px] border-t border-border py-[11px] font-body text-base leading-snug text-foreground">
-      <span><span className="sr-only">{row.criterion} : </span>{row.owner}</span>
-      <span className={`text-right font-semibold ${row.level === "ok" ? "text-primary" : "text-[#8A4A24] dark:text-terra"}`}>
-        {row.sitter}<span className="sr-only">, {row.level === "ok" ? "correspond" : "proche"}</span>
-      </span>
-    </li>
+    <p className={`font-heading text-lg leading-snug md:row-start-1 md:text-[21px] ${asks ? "font-semibold text-foreground" : "mt-1 font-medium text-primary md:mt-0"} ${side === "left" ? "text-left md:col-start-1 md:text-right" : "text-right md:col-start-3 md:text-left"}`}>
+      <span className="sr-only">{who} : </span>«{"\u00a0"}{text}{"\u00a0"}»
+    </p>
   );
 }
 
-/** Score de l'exemple, affiché dans l'anneau. */
-export const AFFINITY_SCORE = 88;
-const RING = 2 * Math.PI * 48;
-
 export function HomeChoose() {
+  const columns = "md:grid-cols-[minmax(0,1fr)_330px_minmax(0,1fr)] md:gap-x-11";
   return (
-    <section id="vous-choisissez" className="scroll-mt-24 bg-background pt-14 md:pt-[84px]" aria-labelledby="home-choose-title">
-      <div className="lp-wide grid items-center gap-7 lg:grid-cols-2 lg:gap-[72px]">
-        <div>
-          <h2 id="home-choose-title" className={HOME_H2}>Vous choisissez qui vient chez vous</h2>
-          <ol className="mt-[22px] border-b border-border">
-            {CHOOSE_STEPS.map((step) => (
-              <li key={step.title} className="border-t border-border py-[15px]">
-                <h3 className="font-heading text-xl font-bold leading-snug text-foreground">{step.title}</h3>
-                <p className="font-body text-base leading-relaxed text-foreground md:text-[17px]">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="rounded-[20px] bg-card p-5 shadow-[0_10px_34px_rgba(70,55,30,.09)] sm:p-[30px]">
-          <div className="flex items-center gap-[22px]">
-            <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label={`Exemple d'affinité : ${AFFINITY_SCORE} pour cent`} className="flex-none">
-              <circle cx="56" cy="56" r="48" fill="none" className="stroke-border" strokeWidth="9" />
-              <circle cx="56" cy="56" r="48" fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(RING * AFFINITY_SCORE) / 100} ${RING}`} transform="rotate(-90 56 56)" />
-              <text x="56" y="65" textAnchor="middle" className="fill-foreground font-heading text-[27px] font-bold">{AFFINITY_SCORE} %</text>
-            </svg>
-            <p className="font-body text-base leading-relaxed text-foreground md:text-lg">
-              <span className="block font-heading text-[22px] font-bold leading-snug">Camille part dix jours.</span>
-              Annie et Gérard aiment garder.
-            </p>
+    <section id="vous-choisissez" className="scroll-mt-24 bg-[#E6EEE3] py-[50px] dark:bg-primary/10 md:py-[84px]" aria-labelledby="home-choose-title">
+      <div className="lp-wide">
+        <h2 id="home-choose-title" className={`${HOME_H2} md:mx-auto md:max-w-[820px] md:text-center`}>Vous choisissez qui vient chez vous, et chez qui vous allez</h2>
+        <p className="mt-3.5 font-body text-lg leading-relaxed text-foreground md:mx-auto md:max-w-[680px] md:text-center">Chacun dit dans son profil ce qu'il propose et ce qu'il cherche. Guardiens rapproche les réponses, des deux côtés.</p>
+        <div className={`mt-6 grid grid-cols-2 gap-x-4 md:mt-11 ${columns}`}>
+          <img
+            src={rencontre440}
+            srcSet={`${rencontre440} 440w, ${rencontre880} 880w`}
+            sizes="(min-width: 768px) 330px, 210px"
+            alt="Aquarelle : le propriétaire tend ses clés à la gardienne, le chien les regarde."
+            width={880}
+            height={1167}
+            loading="lazy"
+            decoding="async"
+            className="col-span-2 mx-auto h-auto w-[210px] -scale-x-100 md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1 md:w-full"
+          />
+          <div className="mt-2 md:col-start-1 md:row-start-1 md:mt-0 md:text-right">
+            <h3 className="font-heading text-[22px] font-bold leading-tight text-foreground md:text-[28px]">{NAMES.owner}</h3>
+            <p className="font-body text-lg text-foreground">part dix jours</p>
           </div>
-          <ul className="mt-5">
-            {AFFINITY_ROWS.map((row) => <Row key={row.criterion} row={row} />)}
-          </ul>
-          <details onToggle={(event) => { if (event.currentTarget.open) void trackEvent("home_affinity_unfolded", { source: "landing" }); }}>
-            <summary className="flex min-h-12 cursor-pointer items-center border-t border-border font-body text-base font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Voir les huit critères</summary>
-            <ul>{AFFINITY_MORE_ROWS.map((row) => <Row key={row.criterion} row={row} />)}</ul>
-            <p className="border-t border-border pt-3 font-body text-[15px] leading-relaxed text-muted-foreground">Chaque critère compte selon son importance pour la garde. Un critère laissé vide reste neutre.</p>
-          </details>
+          <div className="mt-2 text-right md:col-start-3 md:row-start-1 md:mt-0 md:text-left">
+            <h3 className="font-heading text-[22px] font-bold leading-tight text-foreground md:text-[28px]">{NAMES.sitter}</h3>
+            <p className="font-body text-lg text-foreground">cherche une garde</p>
+          </div>
+          <div className="col-span-2 mt-3.5 md:col-span-3 md:col-start-1 md:row-start-2 md:mt-6 md:grid md:content-start md:gap-[22px]" data-testid="home-affinity-talk">
+            {AFFINITY_TALK.map((turn) => {
+              const other = turn.from === "owner" ? "sitter" : "owner";
+              const side = (who: keyof typeof NAMES) => (who === "owner" ? "left" : "right");
+              return (
+                <div key={turn.says} className={`border-t border-[#BFD0BE] py-[13px] dark:border-border md:grid md:items-baseline md:border-0 md:py-0 ${columns}`}>
+                  <Line who={NAMES[turn.from]} text={turn.says} asks side={side(turn.from)} />
+                  <Line who={NAMES[other]} text={turn.answer} asks={false} side={side(other)} />
+                </div>
+              );
+            })}
+          </div>
         </div>
+        <div className="mt-2 flex items-start gap-4 border-t border-[#BFD0BE] pt-5 dark:border-border md:mt-10 md:items-center md:justify-center md:gap-[26px] md:border-0 md:pt-0">
+          <p className="whitespace-nowrap font-heading text-[44px] font-bold leading-none text-primary lining-nums md:text-[64px]">{AFFINITY_SCORE}{"\u00a0"}%</p>
+          <div className="font-body text-lg leading-relaxed text-foreground md:max-w-[640px]">
+            <p><strong className="font-semibold">d'affinité entre Camille et Inès.</strong> À discuter{"\u00a0"}: elle n'a pas encore gardé de chat.</p>
+            <p className="mt-2 md:mt-0">Le score est un repère. Vous regardez les avis et l'identité vérifiée, vous vous écrivez, puis vous décidez.</p>
+          </div>
+        </div>
+        <p className="mt-5 border-t border-[#A9BFAB] pt-[18px] font-body text-lg leading-relaxed text-foreground dark:border-border md:mx-auto md:mt-[30px] md:max-w-[760px] md:pt-6 md:text-center">
+          Couple de retraités ou solo en télétravail, avec ou sans voiture, rythme calme ou foyer animé{"\u00a0"}: plus votre profil est précis, plus le score est juste.
+        </p>
       </div>
     </section>
   );

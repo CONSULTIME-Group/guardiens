@@ -6,14 +6,14 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { cityTitleCase } from "@/components/landing/HomeProximitySearch";
-import { cityWishes } from "@/lib/cityAnswer";
+import { cityRows } from "@/components/landing/CityAnswerSection";
 
 const search = readFileSync("src/components/search/SearchSitter.tsx", "utf8");
 
 describe("suite de la recherche de ville", () => {
   it("lot VILLE1 : la réponse de la ville mène aux annonces de cette ville", () => {
-    const wishes = cityWishes({ city: "Lyon", radius: 30, members: 147, sitters: 128, helpers: 91, interests: [] }, { open: 22, nearestKm: 15 });
-    expect(wishes.find((w) => w.key === "garder")?.to).toBe("/annonces?ville=Lyon");
+    const rows = cityRows({ city: "Lyon", radius: 30, members: 147, sitters: 128, helpers: 91, owners: 47, interests: [] }, "");
+    expect(rows.find((r) => r.key === "proprietaires")?.to).toBe("/annonces?ville=Lyon");
   });
 
   it("lot RCH3 : aucune annonce terminée n'est rendue, les plus proches ouvertes restent", () => {
