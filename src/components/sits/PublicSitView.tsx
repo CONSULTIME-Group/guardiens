@@ -28,6 +28,7 @@ import { homeListingArea } from "@/lib/homeListingPlace";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import { clipOwnerTexts, petsShown, sitAsks } from "@/lib/fiche1";
+import SitAsksBlock from "@/components/sits/SitAsksBlock";
 import LookFold from "@/components/look/LookFold";
 import { envLabel as environmentLabel } from "@/lib/environments";
 import { queElide } from "@/lib/elision";
@@ -513,27 +514,7 @@ const PublicSitView = ({
                 </div>
               )}
 
-              {asks.length > 0 && (
-                <section className="flex flex-col gap-3 rounded-2xl bg-primary/5 p-5" data-testid="fiche1-asks">
-                  <h2 className={lookPhone ? "m-0 font-heading text-[20px] font-semibold text-foreground" : "m-0 font-heading text-2xl font-bold text-foreground"}>
-                    {`À voir avec ${ownerName}`}
-                  </h2>
-                  <p className="m-0 text-[16px] text-foreground/85">Posez-lui ces questions dans votre candidature :</p>
-                  <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[17px] leading-snug text-foreground">
-                    {asks.map((a) => (
-                      <li key={a.label} className="flex gap-2.5"><span aria-hidden="true" className="font-bold text-primary">·</span>{a.label}</li>
-                    ))}
-                  </ul>
-                  <button
-                    type="button"
-                    onClick={() => onApply?.({ questions: asks.map((a) => a.phrase) })}
-                    className="self-start min-h-[44px] text-[17px] font-semibold text-primary underline-offset-4 hover:underline"
-                    data-testid="fiche1-asks-add"
-                  >
-                    Postuler avec ces questions
-                  </button>
-                </section>
-              )}
+              {asks.length > 0 && <SitAsksBlock asks={asks} ownerName={ownerName} phone={lookPhone} onApply={onApply} />}
 
               {/* Le logement */}
               {property && fold("maison", "La maison en détail", "Description, environnement, équipements",

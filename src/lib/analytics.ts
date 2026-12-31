@@ -505,6 +505,11 @@ export type EventType =
   | "public_footer_clicked"                     // Lot PIED2 : lien du pied de page public (to, group, member)
   | "public_menu_opened"                        // Lot BARRE1 : ouverture du menu public au téléphone (from, member)
   | "look_menu_clicked"                         // Lot LIS3 : entrée du menu du téléphone (allure pinceau)
+  | "application_letter_opened"                 // Lot POST2 : fenêtre « le gardien écrit » ouverte (sit_id, phone, resumed)
+  | "application_letter_nudged"                 // Lot POST2 : envoi demandé sans un mot, invitation affichée
+  | "application_letter_sent"                   // Lot POST2 : candidature partie (note_length, answers, alma)
+  | "application_note_reworked"                 // Lot POST2 : relecture demandée à Alma (écrit par la fonction)
+  | "application_note_choice"                   // Lot POST2 : version gardée après relecture (choice : alma, mine)
   | "application_idea_added"                    // Lot LIS8 : phrase ajoutée au mot de candidature au téléphone
   // Alma Pass 2 Tour 3 : empty search + notif summary ---------------------
   | "alma_empty_search_bubble_seen"             // Bulle empty search affichée (restrictive_filter, radius, zone_mode)

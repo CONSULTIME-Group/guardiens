@@ -55,7 +55,7 @@ import SitDepartmentLink from "@/components/seo/SitDepartmentLink";
 import { DEPT_NAMES } from "@/lib/departments";
 import { buildSitTitle } from "@/lib/seoTitle";
 import { publicPeriodLabel } from "@/lib/sitPeriod";
-import { fiche1Active, fiche1UsesPublicSheet, hasFiche1KeepParam } from "@/lib/fiche1";
+import { fiche1Active, fiche1UsesPublicSheet, hasFiche1KeepParam, sitAsks } from "@/lib/fiche1";
 import { fetchMySitInvitation } from "@/lib/sitInvitation";
 import { useAccessLevel } from "@/hooks/useAccessLevel";
 
@@ -872,6 +872,7 @@ const PublicSitDetail = () => {
     }
   };
 
+  const petSpecies: string[] = pets.map((p: any) => p.species);
   const handleApply = (opts?: { questions?: string[] }) => {
     const questions = opts?.questions ?? [];
     try {
@@ -1030,6 +1031,13 @@ const PublicSitDetail = () => {
           endDate={formatDate(sit.end_date)}
           onSuccess={() => setHasApplied(true)}
           questions={applyQuestions}
+          petSpecies={petSpecies}
+          askOptions={sitAsks({
+            petSpecies,
+            hasRoutine: !!(sit.daily_routine ?? "").trim(),
+            hasHouseDescription: !!(property?.description ?? "").trim(),
+            houseWord: property ? (typeLabels[property.type] ?? null) : null,
+          })}
           /* Lot FICHE1c : comme l'ancienne fiche, le téléphone retourne au récit « Votre mot est chez {prénom} ». */
           returnToStory={!!fiche1Gate}
         />

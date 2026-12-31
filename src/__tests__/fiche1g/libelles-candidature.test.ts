@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 
 describe("FICHE1g : libellés de candidature", () => {
   it("le bouton des questions annonce une candidature", () => {
-    const src = read("src/components/sits/PublicSitView.tsx");
+    const src = read("src/components/sits/SitAsksBlock.tsx");
     expect(src).toContain("Postuler avec ces questions");
     expect(src).not.toContain("Les ajouter à ma candidature");
   });
