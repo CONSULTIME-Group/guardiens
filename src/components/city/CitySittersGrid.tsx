@@ -51,9 +51,8 @@ interface Props {
  * Affiche 3-6 gardiens du coin sur une page ville SEO.
  * RGPD : prénom + ville + avatar uniquement. Données déjà publiques sur /gardiens/:id.
  *
- * Complément de proximité (23/08/2026) : quand moins de 6 résidents, on
- * complète avec des gardiens dont le rayon déclaré couvre la commune, triés
- * par distance croissante, jamais plus que nécessaire pour atteindre 6. Ces
+ * Lot VIL7 (31/12/2026) : photos et profils remplis d'abord, gardiens de la
+ * commune puis de proximité (ordre dans src/lib/citySitters.ts). Ces dernières
  * cartes portent le marqueur « Intervient dans le secteur » : un gardien de
  * proximité n'est jamais présenté comme habitant la commune.
  */
@@ -83,13 +82,15 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
 
   const hasResidents = cards.some((s) => !s.nearby);
   const hasAny = cards.length > 0;
+  // Lot VIL7 : les deux publics se mêlent, le titre le dit.
+  const mixed = hasResidents && cards.some((s) => s.nearby);
 
   return (
     <section className="max-w-5xl mx-auto px-4 py-12 border-t border-border">
       <div className="mb-8">
         <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-2">
           {hasResidents
-            ? `Gardiens inscrits ${cityAt(city)}`
+            ? `Gardiens inscrits ${cityAt(city)}${mixed ? " et à proximité" : ""}`
             : hasAny
               ? `Gardiens qui interviennent ${cityAt(city)}`
               : `Soyez le premier gardien ${cityAt(city)}`}
