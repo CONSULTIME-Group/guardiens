@@ -47,6 +47,14 @@ describe("POST2, garde-fous de la relecture", () => {
     expect(groundedQuestion(null, null, attentes)).toBeNull();
   });
 
+  it("la question ne redemande pas ce que la fenêtre demande et ne commente pas le mot (essais du 31/12)", () => {
+    const attentes = "Nous partons en vacances du 8 au 21 août. Une personne de confiance pour notre chienne.";
+    const passage = "du 8 au 21 août";
+    expect(groundedQuestion("Êtes-vous disponible sur l'ensemble de ces dates ?", passage, attentes)).toBeNull();
+    expect(groundedQuestion("Seriez-vous là en août, alors que vous mentionnez l'hiver ?", passage, attentes)).toBeNull();
+    expect(groundedQuestion("Avez-vous déjà gardé des chiens ?", "notre chienne", attentes)).toBe("Avez-vous déjà gardé des chiens ?");
+  });
+
   it("la fonction exige un compte, une annonce ouverte et un mot, et compte ses appels avant le modèle", () => {
     const src = readFileSync("supabase/functions/rework-application-note/index.ts", "utf8");
     const order = ["note.length < NOTE_MIN", "auth.getUser()", "RATE_LIMIT_PER_HOUR) return", "letterSitRefusal(sit, userId)", ".insert({ user_id", "callLovableAI({", "reworkRefusal(note, version)"].map((x) => src.indexOf(x));
