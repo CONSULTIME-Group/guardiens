@@ -73,6 +73,26 @@ describe("FP3, les phrases de la fiche", () => {
     expect([R.keepVerb("Christophe et Laurence"), R.keepVerb("Juliette"), R.keepVerb("Pierre & Anne")]).toEqual(["gardent", "garde", "gardent"]);
   });
 
+  it("un compte tenu à deux s'accorde partout dans la page", () => {
+    const { container } = show({ firstName: "Christophe et Laurence", sits: true, questions: [{ key: "autre", label: "J'ai une autre question" }], home: { ...EMPTY_HOME, photos: [{ ...photo("h1"), caption: "Salon" }] } });
+    expect(screen.getByRole("link", { name: "Leur confier ma maison" })).toBeTruthy();
+    expect(screen.getByText("Leur maison")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/(^|\s|[a-z])(Sa|Ses|Lui) /);
+    expect(R.agree("Lou", "Sa maison à garder")).toBe("Sa maison à garder");
+  });
+
+  it("une photo sans légende ne s'appelle pas « Sa maison », ni dans la page ni dans l'album", () => {
+    const { unmount } = show({ home: { ...EMPTY_HOME, photos: [photo("h1")] } });
+    expect(screen.getByText("Sa photo")).toBeTruthy();
+    unmount();
+    show({ home: { ...EMPTY_HOME, photos: [photo("h1"), photo("h2")] } });
+    expect(screen.getByText("Ses photos")).toBeTruthy();
+    expect(screen.queryByText("Sa maison")).toBeNull();
+    const both = { firstName: "Lou", avatarUrl: null, pets: [], homePhotos: [photo("h1")], sitterPhotos: [photo("g1")], lockedPhotos: 0 };
+    expect(R.albumSlides(both).map((x) => [x.group, x.title])).toEqual([["photos", ""], ["photos", ""]]);
+    expect(R.albumSlides({ ...both, homePhotos: [{ ...photo("h1"), caption: "Salon" }] }).map((x) => x.group)).toEqual(["maison", "photos"]);
+  });
+
   it("une seule carte pour agir : garder si la personne garde, sinon faire connaissance", () => {
     const { unmount } = show({ sits: true, keeps: "les chats", questions: [{ key: "autre", label: "J'ai une autre question" }] });
     expect(screen.getByRole("link", { name: "Lui confier ma maison" })).toBeTruthy();
