@@ -106,6 +106,7 @@
     "test:sql:per3": "node scripts/test-per3-groupe.mjs",
     "test:sql:per4": "node scripts/test-per4-groupe.mjs",
     "test:sql:per5": "node scripts/test-per5-chemin.mjs",
+    "test:sql:photo10": "node scripts/test-photo10-noms.mjs",
     "test:sql:data1": "node scripts/test-data1-visiteur.mjs",
     "test:sql:err4": "node scripts/test-err4-robots.mjs",
     "test:sql:vac2": "node scripts/test-vac2-pg-net.mjs",

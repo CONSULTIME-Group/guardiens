@@ -25,10 +25,11 @@ import { getMemberAvatarUrl, getMemberPublicFirstName } from "@/lib/memberUtils"
 import { petAgeLabel, petSpeciesLabel } from "@/lib/petLabels";
 import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { reviewDateLabel } from "@/lib/sitterProfileFacts";
+import { isHomePhoto } from "@/lib/homePhotoNames";
 import { storageImageUrl, avatarImageUrl } from "@/lib/storageImage";
 import type { AffinityResult } from "@/lib/affinityScore";
 import type { FicheHome, HomePhoto, ReceivedApplication } from "@/lib/fiche/lecture";
-import { MAP_FROM_STAMPS, MAX_DRAWN_PETS, NO_NAME, PROPOSALS, agree, albumSlides, exactDates, homeNamed, lowerFirst, keepVerb, nameSize, petLine, pickNow, reviewHeadline, sentenceUpper, sitHref, stampAlt, stampForReview, type ContactPlan, type Highlight, type HomePet, type Question, type TogetherRow } from "@/lib/fiche/regles";
+import { MAP_FROM_STAMPS, MAX_DRAWN_PETS, NO_NAME, PROPOSALS, agree, albumSlides, exactDates, lowerFirst, keepVerb, nameSize, petLine, pickNow, reviewHeadline, sentenceUpper, sitHref, stampAlt, stampForReview, type ContactPlan, type Highlight, type HomePet, type Question, type TogetherRow } from "@/lib/fiche/regles";
 import boite from "@/assets/aquarelles/es-arrivee-email-256.webp";
 import bonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
 import chatDort from "@/assets/aquarelles/es-vide-chat-256.webp";
@@ -224,7 +225,9 @@ function VousEt({ p }: { p: FicheMembreProps }) {
 const petWords = (a: HomePet) => petLine(a, petSpeciesLabel(a.species), petAgeLabel(a.age));
 
 function Chez({ p, open }: { p: FicheMembreProps; open: OpenAlbum }) {
-  const { pets, photos } = p.home;
+  const { pets } = p.home;
+  const house = p.home.photos.filter(isHomePhoto);
+  const photos = house.length > 0 ? house : p.home.photos;
   if (pets.length === 0 && photos.length === 0) return null;
   const undrawn = pets.filter((a) => !a.photo_url).length > MAX_DRAWN_PETS;
   const shown = pets.filter((a) => a.photo_url || !undrawn);
@@ -260,8 +263,8 @@ function Chez({ p, open }: { p: FicheMembreProps; open: OpenAlbum }) {
                 <span aria-hidden="true" className={`relative block ${three ? "h-24 w-24" : "h-[118px] w-[118px]"} lg:aspect-square lg:h-auto lg:w-full lg:max-w-[136px]`}>
                   {photos.slice(0, 3).reverse().map((f, i, l) => <img key={f.id} src={storageImageUrl(f.photo_url, { width: 260, height: 260 })} alt="" loading="lazy" width={260} height={260} className={`absolute left-[7%] top-[3%] h-[88%] w-[86%] bg-card object-cover p-1.5 ${SOFT} ${["", "-rotate-[7deg]", "rotate-[9deg]"][l.length - 1 - i]}`} />)}
                 </span>
-                <span className={nameCls}>{agree(p.firstName, homeNamed(photos) ? "Sa maison" : photos.length > 1 ? "Ses photos" : "Sa photo")}</span>
-                <span className="mt-[3px] block text-[16px] font-medium text-primary underline underline-offset-4">{photos.length > 1 ? `${photos.length} photos` : homeNamed(photos) ? "1 photo" : "Agrandir"}</span>
+                <span className={nameCls}>{agree(p.firstName, house.length > 0 ? "Sa maison" : photos.length > 1 ? "Ses photos" : "Sa photo")}</span>
+                <span className="mt-[3px] block text-[16px] font-medium text-primary underline underline-offset-4">{photos.length > 1 ? `${photos.length} photos` : house.length > 0 ? "1 photo" : "Agrandir"}</span>
               </button>
             </li>
           )}

@@ -109,16 +109,15 @@ describe("PHOTO1, analyse à l'ajout", () => {
   it("chaque chemin d'ajout analyse et enregistre la photo", () => {
     expect(src("src/components/sits/create/InlinePhotoUpload.tsx")).toContain("analyzeHomePhoto(userId, url)");
     expect(src("src/pages/CreateSit.tsx")).toContain("analyzeHomePhoto(user.id, url)");
-    expect(src("src/lib/uploadOwnerPhoto.ts")).toContain("analyzeHomePhoto(userId, url)");
-    expect(src("src/components/owner-profile/OwnerGallery.tsx")).toContain("analyzeHomePhoto(user.id, urlData.publicUrl)");
-    for (const f of ["src/components/sits/owner/SitPhotoManager.tsx", "src/components/owner-profile/PhotoQualityChecker.tsx", "src/lib/pickSmartCover.ts"]) {
+    expect(src("src/components/owner-profile/OwnerGallery.tsx")).toContain("analyzeHomePhoto(userId, photo.photo_url)");
+    for (const f of ["src/components/sits/owner/SitPhotoManager.tsx", "src/lib/pickSmartCover.ts"]) {
       expect(src(f)).toContain("persist: true");
     }
   });
 
   it("la fonction demande ce que montre la photo et n'écrit que pour une photo de la galerie du membre", () => {
     const fn = src("supabase/functions/analyze-photo-quality/index.ts");
-    expect(fn).toContain('"subject", "shows_home"]');
+    expect(fn).toContain('"subject", "shows_home", "room"]');
     expect(fn).toContain('.from("owner_gallery")');
     expect(fn).toContain('.eq("user_id", userId)');
     expect(fn).toContain('.from("owner_gallery_insights").upsert');

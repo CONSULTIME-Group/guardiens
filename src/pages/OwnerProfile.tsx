@@ -489,7 +489,7 @@ const OwnerProfilePage = () => {
                 </>
               )}
 
-              {activeSection === "gallery" && <OwnerGallery />}
+              {activeSection === "gallery" && <OwnerGallery petNames={pets.map((p: any) => p?.name ?? "")} />}
 
               {/* Bouton « Suivant », auto-sauvegarde puis avance dans la liste. */}
               {nextSection && !lookPhone && (

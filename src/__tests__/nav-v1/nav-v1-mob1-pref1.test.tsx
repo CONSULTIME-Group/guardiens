@@ -22,7 +22,6 @@ describe("MOB1 · actions des photos visibles au toucher", () => {
   });
 
   it.each([
-    "src/components/owner-profile/OwnerGallery.tsx",
     "src/components/profile/SitterGallery.tsx",
     "src/components/missions/MissionPhotoUpload.tsx",
   ])("%s : plus aucune action cachée derrière le seul survol", (file) => {

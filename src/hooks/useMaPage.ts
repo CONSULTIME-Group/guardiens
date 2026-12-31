@@ -17,13 +17,13 @@ import { tastesOf, writeTastes } from "@/hooks/useMyTastes";
 import { WORDS, previousOf, type WordKey, type WordPatch } from "@/lib/maPage";
 
 export interface PageReview { id: string; sit_id: string | null; overall_rating: number | null; comment: string | null; created_at: string; sit_start_date?: string | null; sit_end_date?: string | null; reviewer?: unknown }
-export interface PagePhoto { id: string; photo_url: string; caption: string | null }
+export interface PagePhoto { id: string; photo_url: string; caption: string | null; shows?: string | null }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function readExtras(userId: string) {
   const db = supabase as any;
   const [house, sitting, reviews, welcome, profile] = await Promise.all([
-    db.from("owner_gallery").select("id, photo_url, caption, position, created_at").eq("user_id", userId).order("position", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }),
+    db.from("owner_gallery").select("id, photo_url, caption, shows, position, created_at").eq("user_id", userId).order("position", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }),
     db.from("sitter_gallery").select("id, photo_url, caption").eq("user_id", userId).order("created_at", { ascending: false }),
     db.rpc("public_profile_reviews", { p_user_id: userId }),
     db.from("member_welcome").select("*").eq("user_id", userId).maybeSingle(),
