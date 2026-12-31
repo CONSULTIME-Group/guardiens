@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
+import CityGroups from "@/components/city/CityGroups";
 import CityOtherWays from "@/components/city/CityOtherWays";
 import CitySittersGrid from "@/components/city/CitySittersGrid";
 import { useCitySitters } from "@/hooks/useCitySitters";
@@ -35,7 +36,7 @@ import arrivee900 from "@/assets/aquarelles/final-arrivee-900.webp";
  * Gabarit des pages ville. Lot VIL1 (16/11/2026), refondu par le lot VIL8 (31/12/2026, maquette
  * https://claude.ai/artifact/UMxGoKTTB3aqmAUC4nGyHd, « ok go » de Jérémie à 12 h 48). Ordre :
  * ouverture (H1, qui vient et pour quoi, visages, Faire garder ma maison), gardiens, déroulé,
- * points à convenir, repères locaux, coin et balades, autres envies (lot VIL4), liens, FAQ, appel final.
+ * points à convenir, repères locaux, coin et balades, autres envies (lot VIL4), groupes de sortie, liens, FAQ, appel final.
  */
 
 export interface CityPilotV2Page {
@@ -283,6 +284,10 @@ const CityPilotV2Body = ({ page, intro, guide, localFacts = null, localLead = nu
 
       <section className="max-w-5xl mx-auto border-t border-border px-4 py-11 md:py-14">
         <CityOtherWays slug={page.slug} city={page.city} lat={page.latitude ?? null} lng={page.longitude ?? null} isMember={!!user} />
+      </section>
+
+      <section className="max-w-5xl mx-auto border-t border-border px-4 py-11 md:py-14">
+        <CityGroups slug={page.slug} city={page.city} lat={page.latitude ?? null} lng={page.longitude ?? null} isMember={!!user} />
       </section>
 
       {/* Liens */}

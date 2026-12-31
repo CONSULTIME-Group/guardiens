@@ -40,9 +40,9 @@ describe("VIL4 · liens", () => {
     expect(otherWayTarget("aide", "Lyon", false)).toBe("/inscription?redirect=%2Fpetites-missions%2Fcreer");
     expect(otherWayTarget("sortie", "Lyon", true)).toBe("/sorties/proposer");
   });
-  it("trois liens, sans position la page reste lisible, et le choix se mesure", () => {
+  it("deux liens sur la page ville (la sortie a son bloc, lot VIL8), sans position la page reste lisible, et le choix se mesure", () => {
     render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><CityOtherWays slug="lyon" city="Lyon" lat={null} lng={null} isMember={false} /></MemoryRouter></QueryClientProvider>);
-    expect(screen.getAllByRole("link")).toHaveLength(3);
+    expect(screen.getAllByRole("link")).toHaveLength(2);
     fireEvent.click(screen.getByRole("link", { name: /Garder une maison.*2 maisons cherchent un gardien, en France et ailleurs/ }));
     expect(track).toHaveBeenCalledWith("city_other_way_clicked", expect.objectContaining({ metadata: { city: "lyon", way: "garder" } }));
   });

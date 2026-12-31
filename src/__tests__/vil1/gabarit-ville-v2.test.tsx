@@ -19,6 +19,7 @@ vi.mock("@/components/city/CitySittersGrid", () => ({
 }));
 vi.mock("@/hooks/useCitySitters", () => ({ useCitySitters: () => ({ data: [] }) }));
 vi.mock("@/components/city/CityOtherWays", () => ({ default: () => <div data-testid="ways-mock" /> }));
+vi.mock("@/components/city/CityGroups", () => ({ default: () => null }));
 vi.mock("@/components/seo/NearbyCityLinks", () => ({ default: () => null }));
 vi.mock("@/components/seo/PageBreadcrumb", () => ({ default: () => <nav data-testid="breadcrumb" /> }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));

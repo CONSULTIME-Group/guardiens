@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 vi.mock("@/components/city/CitySittersGrid", () => ({ default: () => null }));
 vi.mock("@/hooks/useCitySitters", () => ({ useCitySitters: () => ({ data: [] }) }));
 vi.mock("@/components/city/CityOtherWays", () => ({ default: () => null }));
+vi.mock("@/components/city/CityGroups", () => ({ default: () => null }));
 vi.mock("@/components/seo/NearbyCityLinks", () => ({ default: () => null }));
 vi.mock("@/components/seo/PageBreadcrumb", () => ({ default: () => null }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
