@@ -20,6 +20,8 @@ export interface CityPark {
   rule: string;
   /** Page officielle propre à ce parc, quand elle existe. */
   source?: string;
+  /** Règle qui vaut pour plusieurs lieux : aucun itinéraire. */
+  noRoute?: boolean;
 }
 
 export interface CityFacts {
@@ -27,10 +29,18 @@ export interface CityFacts {
   parksTitle: string;
   parksNote: string;
   parks: CityPark[];
-  vets: number;
-  season: { station: string; km: number; hotDays: number; july: number; august: number; frostDays: number; /** Mois des deux valeurs `july` et `august`, quand la saison chaude est ailleurs. */ months?: [string, string] };
-  /** Zone de vacances, R pour le calendrier de La Réunion. */
-  zone: "A" | "B" | "C" | "R";
+  /** Vétérinaires comptés par l'Insee, absents hors de son champ (Pacifique). */
+  vets?: number;
+  /** Adresses de vétérinaires vérifiées, à la place du nombre. */
+  vetLine?: string;
+  /** Absente quand aucune station n'est assez proche. */
+  season?: { station: string; km: number; hotDays: number; july: number; august: number; frostDays: number; /** Mois des deux valeurs `july` et `august`, quand la saison chaude est ailleurs. */ months?: [string, string]; /** Années de la moyenne, « de 1991 à 2020 » par défaut. */ period?: string };
+  /** Zone de vacances : R La Réunion, NC Nouvelle-Calédonie, PF Polynésie française. */
+  zone: "A" | "B" | "C" | "R" | "NC" | "PF";
+  /** Lieux OpenStreetMap mal classés ou fermés aux chiens, écartés par leur nom. */
+  hidden?: string[];
+  /** Vétérinaires d'une liste officielle, absents d'OpenStreetMap, montrés en premier. */
+  vetPlaces?: { name: string; address: string; phone: string; source: string }[];
   faq: { q: string; a: string }[];
 }
 
@@ -929,6 +939,130 @@ export const CITY_FACTS: Record<string, CityFacts> = {
     faq: [
       { q: "Le Jardin de l'État accepte-t-il les chiens ?", a: "Oui, dans les allées, avec une laisse de 1,50 m au plus. Les pelouses et la zone des jeux d'eau leur sont fermées, et le jardin ferme le lundi." },
       { q: "Peut-on randonner avec son chien à La Réunion ?", a: "Oui, en laisse sur les sentiers. Sur la Roche Écrite, la laisse protège le tuit-tuit, un oiseau qui vit seulement sur ce massif." },
+    ],
+  },
+  "noumea": {
+    readAt: "2026-12-31",
+    parksTitle: "Les lieux dont la règle est connue",
+    parksNote: "Pour les autres lieux, lisez le panneau d'entrée.",
+    parks: [
+      { name: "Parc Georges-Brunelet", area: "Receiving", status: "canin", rule: "Espace canin clôturé de 6 260 m², avec sacs et fontaine. En laisse dans le reste du parc", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Promenade Pierre-Vernier", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Ouen Toro", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Promenade Roger-Laroque", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Mangrove de Ouémo", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Canons de Ouémo", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Parc de Rivière-Salée", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Fort Tereka", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Parc urbain de Sainte-Marie", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Place des Cocotiers", area: "", status: "laisse", rule: "En laisse", source: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { name: "Parc de la Rivière Bleue", area: "Yaté, hors de Nouméa", status: "ferme", rule: "Animaux interdits", source: "https://www.province-sud.nc/decouvrir-et-visiter/pprb/reglementation/" },
+      { name: "Parc des Grandes Fougères", area: "Farino, hors de Nouméa", status: "ferme", rule: "Chiens interdits", source: "https://www.province-sud.nc/decouvrir-et-visiter/ppgf/reglementation/" },
+    ],
+    vetLine: "La clinique Kane et Bocquet est au 7 bis rue Édouard-Glasser, celle de l'Hippocampe au 253 rue Jacques-Iékawé, à Nouméa. Appelez avant de vous déplacer.",
+    season: { station: "Nouméa", km: 1, hotDays: 52.6, july: 11.1, august: 12.6, frostDays: 0, months: ["janvier", "février"] },
+    zone: "NC",
+    hidden: ["Poste de la Belle Vie 98895", "Chemin Piéton"],
+    faq: [
+      { q: "Où lâcher son chien à Nouméa ?", a: "Dans l'espace canin clôturé du parc Georges-Brunelet, à Receiving. Le parc ouvre à 6 h 30 et ferme à 18 h 30 d'avril à octobre, à 19 heures de novembre à mars." },
+      { q: "Peut-on emmener son chien à la Rivière Bleue ?", a: "Non. Le règlement du parc provincial de la Rivière Bleue, à Yaté, interdit les animaux." },
+    ],
+  },
+  "papeete": {
+    readAt: "2026-12-31",
+    parksTitle: "Les lieux dont la règle est connue",
+    parksNote: "Pour les autres lieux, lisez le panneau d'entrée.",
+    parks: [
+      { name: "Jardins de Paofai", area: "Front de mer", status: "laisse", rule: "Animaux acceptés. Gardez la laisse", source: "https://www.tahititourisme.fr/patrimoine-culturel/jardins-de-paofai/" },
+      { name: "Vallée de la Fautaua", area: "Sentier de la cascade", status: "laisse", rule: "En laisse, avec un ticket et une autorisation signée", source: "https://www.papeete.pf/cms/wp-content/uploads/2026/08/autorisation-dacces-a-la-vallee-de-la-Fautaua-maj12082026.pdf" },
+    ],
+    vetLine: "La clinique de Fariipiti est avenue du Chef-Vairaatoa (40 50 65 65), celle de Paofai au 55 rue des Poilus-Tahitiens (40 42 55 00). Le répondeur de Fariipiti donne la garde.",
+    season: { station: "Papeete 2", hotDays: 303, july: 27.4, august: 25.3, frostDays: 0, months: ["janvier", "février"], period: "de 1991 à 2005", km: 1 },
+    vetPlaces: [
+      { name: "Clinique vétérinaire de Fariipiti", address: "Avenue du Chef-Vairaatoa, Papeete", phone: "40 50 65 65", source: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
+      { name: "Clinique vétérinaire de Paofai", address: "55 rue des Poilus-Tahitiens, Papeete", phone: "40 42 55 00", source: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
+    ],
+    zone: "PF",
+    hidden: ["Chemin de croix", "Chemin du rosaire"],
+    faq: [
+      { q: "Les chiens sont-ils acceptés aux jardins de Paofai ?", a: "Oui, Tahiti Tourisme indique que les animaux y sont acceptés. Tenez le chien en laisse : le lieu reçoit des familles et des sportifs." },
+      { q: "Peut-on monter à la cascade de la Fautaua avec un chien ?", a: "Oui, en laisse. La Ville demande un ticket et une autorisation signée, et ferme l'accès quand il pleut." },
+    ],
+  },
+  "pirae": {
+    readAt: "2026-12-31",
+    parksTitle: "Les lieux dont la règle est connue",
+    parksNote: "Pour les autres lieux, lisez le panneau d'entrée.",
+    parks: [
+      { name: "Parc Aorai Tini Hau", area: "Bord de mer", status: "laisse", rule: "En laisse en permanence, sur les allées", source: "https://www.service-public.pf/spjp/parcs-et-jardins/parc-aorai-tini-hau/" },
+      { name: "Pelouses et aire de jeux du parc Aorai Tini Hau", area: "Bord de mer", status: "ferme", rule: "Fermées aux chiens, comme la zone de musculation", source: "https://www.service-public.pf/spjp/parcs-et-jardins/parc-aorai-tini-hau/" },
+    ],
+    vetLine: "Un vétérinaire reçoit à Hamuta, à Pirae (40 52 10 10). À Papeete, la clinique de Fariipiti répond au 40 50 65 65, et son répondeur donne la garde.",
+    season: { station: "Papeete 2", hotDays: 303, july: 27.4, august: 25.3, frostDays: 0, months: ["janvier", "février"], period: "de 1991 à 2005", km: 2 },
+    vetPlaces: [
+      { name: "Vétérinaire de Hamuta", address: "Hamuta, Pirae", phone: "40 52 10 10", source: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
+    ],
+    zone: "PF",
+    hidden: ["Chemin de croix", "Chemin du rosaire", "Sentier des apôtres", "Cimetière"],
+    faq: [
+      { q: "Le parc Aorai Tini Hau accepte-t-il les chiens ?", a: "Oui, tenus en laisse en permanence. Les pelouses, l'aire de jeux et la zone de musculation leur sont fermées, selon l'arrêté du 14 décembre 2018." },
+    ],
+  },
+  "punaauia": {
+    readAt: "2026-12-31",
+    parksTitle: "Les lieux dont la règle est connue",
+    parksNote: "Pour les autres lieux, lisez le panneau d'entrée.",
+    parks: [
+      { name: "Parc Vairai", area: "", status: "laisse", rule: "Animaux acceptés, tenus selon l'arrêté de la commune", source: "https://www.tahititourisme.fr/patrimoine-culturel/parc-vairai/" },
+      { name: "Plage de Vaiava", area: "", status: "ferme", rule: "Tous les animaux sont interdits", source: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/06/Arre%CC%82te%CC%81-n%C2%B0-981-CM-du-27_06_2014.pdf" },
+      { name: "Mahana Park", area: "", status: "ferme", rule: "Tous les animaux sont interdits", source: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/06/Arre%CC%82te%CC%81-n%C2%B0-981-CM-du-27_06_2014.pdf" },
+    ],
+    vetLine: "Trois cliniques reçoivent à Punaauia : Maeva (40 42 41 12), Miri, au centre du Lotus (40 53 10 20), et Tamanu (40 58 45 14). Appelez avant de prendre la route.",
+    season: { station: "Papeete 2", hotDays: 303, july: 27.4, august: 25.3, frostDays: 0, months: ["janvier", "février"], period: "de 1991 à 2005", km: 7 },
+    vetPlaces: [
+      { name: "Clinique vétérinaire Miri", address: "Centre du Lotus, Punaauia", phone: "40 53 10 20", source: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
+      { name: "Clinique vétérinaire Tamanu", address: "Punaauia", phone: "40 58 45 14", source: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
+    ],
+    zone: "PF",
+    hidden: ["Chemin Piéton", "Chemin piéton RT5 Aéroport - Pamatai"],
+    faq: [
+      { q: "Peut-on aller à la plage avec son chien à Punaauia ?", a: "Pas à Vaiava ni à Mahana Park, où tous les animaux sont interdits par l'arrêté du 27 juin 2014. Ailleurs, lisez le panneau et gardez la laisse." },
+      { q: "Mon chien doit-il être pucé à Punaauia ?", a: "Oui, l'arrêté de la commune demande un chien identifié, par puce ou tatouage." },
+    ],
+  },
+  "taravao": {
+    readAt: "2026-12-31",
+    parksTitle: "Les sites fermés aux chiens",
+    parksNote: "Deux sites publient une interdiction. Pour les autres, lisez le panneau d'entrée.",
+    parks: [
+      { name: "Jardins d'eau de Vaipahi", area: "Mataiea, PK 49", status: "ferme", rule: "Tous les animaux sont interdits", source: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/07/Arr%C3%AAt%C3%A9-n%C2%B0-1824-CM-du-11_12_2013-1.pdf" },
+      { name: "Atioropaa", area: "Hitia'a O Te Ra", status: "ferme", rule: "Tous les animaux sont interdits", source: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/06/Arre%CC%82te%CC%81-n%C2%B0-981-CM-du-27_06_2014.pdf" },
+    ],
+    vetLine: "La clinique vétérinaire de Taravao est au marché, au 40 57 00 20. Si elle ne répond pas, la clinique de Papara est au 40 57 61 34.",
+    vetPlaces: [
+      { name: "Clinique vétérinaire de Taravao", address: "Marché de Taravao", phone: "40 57 00 20", source: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
+    ],
+    zone: "PF",
+    hidden: ["Grande Boucle", "Petite Boucle", "Sentier Est", "Sentier de la Rivière", "L’AMOUR DE LA NATURE À CHEVAL"],
+    faq: [
+      { q: "Y a-t-il un vétérinaire à Taravao ?", a: "Oui, la clinique vétérinaire de Taravao, au marché, au 40 57 00 20. La clinique de Papara, à 22 km, répond au 40 57 61 34." },
+      { q: "Peut-on visiter les jardins de Vaipahi avec un chien ?", a: "Non, l'article 8 du règlement interdit tous les animaux. Prévoyez la visite sans lui." },
+    ],
+  },
+  "saint-pierre": {
+    readAt: "2026-12-31",
+    parksTitle: "Les lieux dont la règle est connue",
+    parksNote: "Pour les autres lieux, lisez le panneau d'entrée.",
+    parks: [
+      { name: "Sentiers de randonnée de l'île", area: "", status: "laisse", rule: "En laisse, partout à La Réunion", source: "https://www.departement974.fr/sites/default/files/guide_conseils_aux_randonneurs.pdf", noRoute: true },
+      { name: "Zones de baignade surveillée", area: "Littoral de Saint-Pierre", status: "ferme", rule: "Fermées aux chiens, même en laisse, avec les plages attenantes" },
+    ],
+    vetLine: "La clinique du Bon Port est au 20 avenue du Président-Mitterrand (0262 32 56 67), Vet Alliance Sud au 99 rue Augustin-Archambaud. Appelez avant de vous déplacer.",
+    season: { station: "Pierrefonds-Aéroport", km: 6, hotDays: 114, july: 26.6, august: 23, frostDays: 0, months: ["janvier", "février"], period: "de 1999 à 2020" },
+    zone: "R",
+    faq: [
+      { q: "Les chiens sont-ils autorisés sur la plage de Saint-Pierre ?", a: "Non dans les zones de baignade surveillée et sur les plages attenantes, même en laisse, selon l'arrêté municipal de 2014." },
+      { q: "Quand sortir un chien à Saint-Pierre en été austral ?", a: "Tôt le matin ou à la tombée du jour. À Pierrefonds, janvier compte en moyenne 27 jours à 30 degrés ou plus." },
     ],
   },
 };
