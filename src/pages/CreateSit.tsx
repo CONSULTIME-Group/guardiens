@@ -99,7 +99,7 @@ import {
 } from "@/lib/sitPublishRules";
 import { describeSitWriteError, sitWriteErrorNeedsSignal } from "@/lib/sitDbErrors";
 import { isIdentityComplete, resolveSetupState } from "@/lib/setupState";
-import { ensureOwnerSpace, needsOwnerSpace } from "@/lib/ownerSpace";
+import { ensureOwnerSpace, needsOwnerSpace, OWNER_SPACE_OPENED } from "@/lib/ownerSpace";
 import PublishExitDialog from "@/components/sits/owner/PublishExitDialog";
 import AnimalMentionDialog from "@/components/sits/owner/AnimalMentionDialog";
 import PublishPhotoPromptDialog from "@/components/sits/owner/PublishPhotoPromptDialog";
@@ -479,13 +479,15 @@ const CreateSit = () => {
     };
   }, []);
   // Lot X2 : un compte gardien qui enregistre une annonce reçoit l'espace propriétaire.
+  const { toast } = useToast();
   const ownerSpaceAskedRef = useRef(false);
   const grantOwnerSpace = () => {
     if (!user || ownerSpaceAskedRef.current || !needsOwnerSpace((user as { role?: string }).role)) return;
     ownerSpaceAskedRef.current = true;
-    void ensureOwnerSpace({ userId: user.id, role: (user as { role?: string }).role, refreshProfile, switchRole });
+    void ensureOwnerSpace({ userId: user.id, role: (user as { role?: string }).role, refreshProfile, switchRole })
+      // Lot ROLE1 : le membre apprend que son compte a désormais deux espaces.
+      .then((opened) => { if (opened) toast(OWNER_SPACE_OPENED); });
   };
-  const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
