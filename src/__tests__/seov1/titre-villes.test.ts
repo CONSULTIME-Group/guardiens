@@ -7,9 +7,11 @@ describe("SEO-V1, titres des pages villes", () => {
     expect(sql).toContain("'Garde de maison et d''animaux à ' || substring(meta_title from '^Home sitter à (.+?) : ')");
     expect(sql).toContain("WHERE meta_title LIKE 'Home sitter à % : %'");
   });
-  it("les titres de repli du code suivent le même gabarit", () => {
+  // CAN2 (31/12/2026) : 123 villes disent « maison, chien et chat », Grenoble reste témoin jusqu'au bilan du 28/01/2027.
+  it("les titres du code suivent le gabarit de leur groupe", () => {
     const src = readFileSync("src/components/seo/CityPageMeta.tsx", "utf8");
     expect(src).not.toContain("Home sitter à");
-    expect(src).toContain('lyon: "Garde de maison et d\'animaux à Lyon"');
+    for (const ville of ["Lyon", "Annecy", "Chambéry", "Caluire-et-Cuire"]) expect(src).toContain(`"Garde de maison, chien et chat à ${ville}"`);
+    expect(src).toContain('grenoble: "Garde de maison et d\'animaux à Grenoble"');
   });
 });
