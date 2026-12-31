@@ -321,7 +321,7 @@ export default function LiveListingsStrip({ origin = null, profileOrigin = null 
           </div>
         ) : <p className="mt-5 font-body text-[17px] text-muted-foreground">Les prochaines annonces apparaîtront ici dès leur publication.</p>}
         {needs.length > 0 && (
-          <div className="mt-6 grid gap-x-11 gap-y-2.5 border-t border-[#D3C4A6] pt-[18px] dark:border-border md:mt-10 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-baseline md:pt-[26px]" data-testid="home-needs">
+          <div className="mt-6 grid gap-x-11 gap-y-2.5 border-t border-[#D3C4A6] pt-[18px] dark:border-border md:mt-10 md:pt-[26px] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-baseline" data-testid="home-needs">
             <h3 className="font-heading text-[22px] font-bold leading-tight text-foreground md:text-[26px]">Des coups de main</h3>
             <ul className="md:grid md:grid-cols-3 md:gap-x-8">
               {needs.map((need) => (

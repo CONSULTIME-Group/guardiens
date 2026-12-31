@@ -24,7 +24,10 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const value = city.trim().slice(0, 100);
-    if (value.length < 2) return;
+    if (value.length < 2) {
+      setMessage("Écrivez le nom de votre ville.");
+      return;
+    }
     setLoading(true);
     setMessage("");
     void trackEvent("home_city_submitted", { metadata: { city_length: value.length } });
@@ -56,7 +59,7 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
           className="h-[52px] w-auto min-w-0 flex-1 rounded-[14px] border-white bg-white px-4 text-lg text-[#1C1A17] placeholder:text-[#5E584C]"
         />
         {/* Lot LIS5 : « Voir » au lavis de sauge peint, comme la maquette retenue du hero (allure « pinceau »). */}
-        <Button type="submit" variant="secondary" size="sm" {...lavisProps()} data-look-hero-voir className="h-12 bg-secondary px-5 text-secondary-foreground disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-60" disabled={loading || city.trim().length < 2}>
+        <Button type="submit" variant="secondary" size="sm" {...lavisProps()} data-look-hero-voir className="h-12 bg-secondary px-5 text-secondary-foreground disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-60" disabled={loading}>
           {loading ? "Recherche" : "Voir"}
         </Button>
       </form>
