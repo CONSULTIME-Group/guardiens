@@ -162,6 +162,7 @@ export function isScheduledCronCall(req: Request, options?: CronLogOptions): boo
  * rien dans cron_run_log. Seuls les appels avec la clé de service comptent
  * (les aperçus lancés depuis l'admin restent hors journal). Réponse 2xx sans
  * champ « error » : succès ; sinon échec, avec le message renvoyé.
+ * Lot GAL1 : une réponse qui porte run_status « partial » s'écrit partielle.
  */
 export function withCronRunLog(
   edgeName: string,
@@ -189,7 +190,7 @@ export function withCronRunLog(
     if (res.status >= 400 || bodyError) {
       await run.fail(bodyError ? String(bodyError) : `HTTP ${res.status}`, metrics);
     } else {
-      await run.finish("success", metrics);
+      await run.finish(metrics.run_status === "partial" ? "partial" : "success", metrics);
     }
     return res;
   };
