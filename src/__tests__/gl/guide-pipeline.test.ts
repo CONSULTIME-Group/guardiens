@@ -274,7 +274,7 @@ describe("GL4, rédaction vérifiée", () => {
     const f = factualIntro("Saint Ludger", [{ ...places[0], place_kind: "forest" }, places[1]]);
     expect(f.intro).toContain("Forêt de Saint-Ludger (à 2,0 km du centre)");
     expect(f.intro).toContain("le plus proche, Hôpital vétérinaire du Granit, est à 25 km du centre.");
-    expect(f.ideal_for).toBe("À commencer par Forêt de Saint-Ludger, à 2,0 km du centre.");
+    expect(f.ideal_for).toBe("Première balade : Forêt de Saint-Ludger, à 2,0 km du centre.");
     expect(f.intro + f.ideal_for).not.toMatch(/[–—]|\b(ne|pas|aucun|sans)\b/);
   });
 
@@ -294,6 +294,18 @@ describe("GL4, rédaction vérifiée", () => {
     expect(f.intro).toContain("Un espace aménagé pour les chiens se trouve à 1,4 km du centre.");
     expect(f.intro).toContain("Le vétérinaire le plus proche est au centre.");
     expect(f.intro).not.toMatch(/Square|Réserve|privé|charmante|douceur de vivre/);
+  });
+
+  it("GVIL12 : un nom de lieu suit toujours un deux-points, quelle que soit la ville", () => {
+    const walks = [
+      { category: "walk_trail", name: "Promenade Sancert", distance_km: 0.6, place_kind: "path" },
+      { category: "walk_trail", name: "Chemin des Vignes", distance_km: 0.9, place_kind: "path" },
+    ];
+    for (const city of ["Moissac", "Moissad", "Moissae"]) {
+      expect(factualIntro(city, walks).intro).toMatch(/ : Promenade Sancert \(/);
+      expect(factualIntro(city, walks.slice(0, 1)).intro).toMatch(/ : Promenade Sancert \(/);
+      expect(factualIntro(city, walks).ideal_for).toBe("Première balade : Promenade Sancert, à 600 m du centre.");
+    }
   });
 
   it("GVIL6 : sans promenade retenue, le texte reste juste", () => {
