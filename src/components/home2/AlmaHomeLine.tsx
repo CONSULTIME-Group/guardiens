@@ -48,19 +48,19 @@ export default function AlmaHomeLine({ moment, today, space, className, preview 
   return (
     <section aria-label="Alma" data-testid="alma-home-line" className={cn("flex items-start gap-4", wide ? "lg:items-center lg:gap-5" : "mt-6 max-w-[560px] gap-3", loading && "invisible", className)}>
       <img src={face} alt="" width={60} height={60} className="relative h-[60px] w-[60px] shrink-0 rounded-full" />
-      <div className={cn("min-w-0 flex-1", wide && "lg:grid lg:max-w-[860px] lg:grid-cols-[auto_minmax(280px,1fr)] lg:items-center lg:gap-x-6")}>
-        <p className={cn("m-0 text-foreground", own ? "font-heading text-[20px] font-semibold leading-tight lg:max-w-[420px] lg:text-[24px]" : "text-[17px] leading-snug", wide && "lg:self-end")}>{meet ? `Bonjour, moi c'est Alma. ${line}` : line}</p>
+      <div className={cn("min-w-0 flex-1", wide && "xl:grid xl:max-w-[860px] xl:grid-cols-[auto_minmax(280px,1fr)] xl:items-center xl:gap-x-6")}>
+        <p className={cn("m-0 text-foreground", own ? "font-heading text-[20px] font-semibold leading-tight lg:max-w-[420px] lg:text-[24px]" : "text-[17px] leading-snug", wide && "xl:self-end")}>{meet ? `Bonjour, moi c'est Alma. ${line}` : line}</p>
         <button
           type="button"
           aria-haspopup="dialog"
           aria-label={`Écrire à Alma. Exemple : ${example}`}
           onClick={(e) => { trackHome(space, `alma_${moment}`); openAlmaDock({ origin: "home", placeholder: example, trigger: e.currentTarget }); }}
-          className={cn("mt-2.5 flex min-h-[52px] w-full items-center justify-between gap-2 rounded-full border border-[#A89A85] bg-card pl-[18px] pr-4 text-left text-[16px] text-foreground/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", wide && "lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:min-h-[56px] lg:text-[17px]")}
+          className={cn("mt-2.5 flex min-h-[52px] w-full items-center justify-between gap-2 rounded-full border border-[#A89A85] bg-card pl-[18px] pr-4 text-left text-[16px] text-foreground/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", wide && "xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:min-h-[56px] xl:text-[17px]")}
         >
           <span className="min-w-0 truncate">{example}</span>
           <Mic className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         </button>
-        <p className={cn("m-0 mt-1.5 text-[14px] text-muted-foreground", wide && "lg:mt-0.5 lg:self-start")}>Alma, compagne IA de Guardiens</p>
+        <p className={cn("m-0 mt-1.5 text-[14px] text-muted-foreground", wide && "xl:mt-0.5 xl:self-start")}>Alma, compagne IA de Guardiens</p>
       </div>
     </section>
   );

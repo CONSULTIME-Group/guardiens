@@ -8,7 +8,7 @@ import { useKeysActions, useMyQuests } from "@/hooks/useKeysGrades";
 import { CARNET_PATH } from "@/lib/keysCarnet";
 import { celebrateKey, firstKey, reviewTitle, withConfirmedGesture, type HomeReview } from "@/lib/firstKey";
 import { formatFirstName } from "@/lib/formatFirstName";
-import { emblemSrc } from "@/lib/keysGrades";
+import { emblemSrc, nextGrade } from "@/lib/keysGrades";
 import { SERIES_TARGET, questWhy, weekdayDayMonth } from "@/lib/keysQuests";
 import { localTodayIso } from "@/lib/localDate";
 import { useMyProfile } from "@/lib/myProfile";
@@ -94,7 +94,9 @@ export default function WeekGestureBand({ mode, space, late, review = null, line
       ? `Geste de la semaine fait.${next ? ` Le prochain arrive ${next}.` : ""}`
       : k?.current === "ribbon" ? k.text
       : !open || !g.same ? null
-      : k ? `${SAME_VERB[mode] ?? g.quest.title} vous rapproche de votre nom sur la clé.` : p.text;
+      : k ? `${SAME_VERB[mode] ?? g.quest.title} vous rapproche de votre nom sur la clé.`
+      // Au dernier grade, il n'y a plus de chemin à dire : les points s'ajoutent.
+      : !nextGrade(grade) ? `${SAME_VERB[mode] ?? g.quest.title} les ajoute à vos ${grade.points.toLocaleString("fr-FR")}\u00a0points.` : p.text;
     if (!said) return null;
     const link = k?.current === "ribbon" && mode !== "profile" ? k.link : null;
     return (
