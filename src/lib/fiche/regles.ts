@@ -97,6 +97,8 @@ export function contactPlan(o: {
   if (!o.signedIn) return o.openSitId && !o.sits ? { kind: "sit", sitId: o.openSitId } : { kind: "signup" };
   if (o.viewerRole === "owner") {
     if (o.sits) return { kind: "sitter" };
+    // Même porte depuis l'espace propriétaire : l'annonce en ligne d'abord.
+    if (o.openSitId) return { kind: "sit", sitId: o.openSitId };
     if (o.helps) return { kind: "help" };
     return { kind: "become_sitter" };
   }
