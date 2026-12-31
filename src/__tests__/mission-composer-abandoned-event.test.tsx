@@ -9,6 +9,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+window.scrollTo = vi.fn() as never;
 const trackEventMock = vi.fn();
 
 vi.mock("@/lib/analytics", () => ({
@@ -67,13 +68,13 @@ describe("mission_composer_abandoned", () => {
   it("porte last_step 2 et has_title vrai quand on abandonne à l'étape 2 avec un titre", () => {
     const { unmount } = mount();
 
-    const input = screen.getByLabelText(/title_question_need/i) as HTMLInputElement;
+    const input = screen.getByLabelText("Votre besoin en une phrase") as HTMLTextAreaElement;
     fireEvent.change(input, { target: { value: "Tondre ma pelouse samedi" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
 
     // On est bien passé à l'étape 2 avant de démonter.
-    expect(screen.getByText("Étape 2 / 3")).toBeTruthy();
+    expect(screen.getByTestId("publish-shell").dataset.step).toBe("2");
 
     unmount();
 

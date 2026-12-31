@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatFirstName } from "@/lib/formatFirstName";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyProfile } from "@/lib/myProfile";
 import { useOutingsEnabled } from "@/hooks/useOutingsEnabled";
@@ -203,7 +204,7 @@ const SortieCreate = () => {
       <>
         <PageMeta title="Proposer une sortie" description="Proposez une sortie à places comptées près de chez vous." path="/sorties/proposer" noindex />
         {user && (
-          <OutingFlow userId={user.id} firstName={user.firstName ?? ""} draft={draft} missing={missing} serverErrors={errors} home={home}
+          <OutingFlow userId={user.id} firstName={formatFirstName(user.firstName)} draft={draft} missing={missing} serverErrors={errors} home={home}
             patch={(change) => { lastField.current = Object.keys(change)[0] ?? null; setDraft((d) => ({ ...d, ...change })); }}
             postalCode={profile?.postal_code ?? null} city={profile?.city ?? ""} groups={groups.enabled} keep={!ready} again={!!source} nearby={nearbyCopy} submitting={submitting}
             start={ready ? (source || searchParams.get("categorie") || guessCategory(searchParams.get("titre") ?? "") ? "rdv" : "quoi") : ideaCategory || !groups.enabled ? "quoi" : "depart"}

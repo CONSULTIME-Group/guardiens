@@ -99,11 +99,11 @@ describe("LIS6 · carte d'entraide", () => {
 describe("LIS6 · coup de main, étape 1", () => {
   it("une question, un champ, des sujets, Alma derrière un lien, sans barre d'étapes au-dessus", () => {
     const src = read("src/pages/CreateSmallMission.tsx");
-    expect(src).toContain('data-testid="need-step1-look"');
-    expect(src).toContain("LOOK_NEED_CHIPS.map");
+    // Lot PUBL2 : la même page au téléphone et à l'ordinateur, le sujet se lit dans la phrase.
+    expect(src).toContain('data-testid="need-ideas"');
     expect(src).toContain("{almaOpen ? (");
-    // Lot DEP-E1 : au téléphone, plus aucune barre collante ; l'avancement vit dans la page.
-    expect(src).toContain("canPublish) && !lookPhone && (");
-    expect(src).toContain("pickedCategory ?? inferMissionCategory(title, description)");
+    // Lot DEP-E1 : plus aucune barre collante en haut ; l'avancement vit dans la page.
+    expect(src).toContain("step={{ at: step, of: LAST_STEP");
+    expect(src).toContain("|| inferMissionCategory(title, description)");
   });
 });

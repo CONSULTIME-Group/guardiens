@@ -6,14 +6,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   AIDE_HREF,
-  NEED_CHIP_PREFIX,
   NEED_DESC_MIN,
   PROJET_ENGAGEMENT_KEYS,
   PROJET_ENGAGEMENT_LINES,
-  applyChipPrefix,
-  chipPrefixOf,
   needAudienceTitle,
-  ownTitleText,
   placeFromProfile,
   projetFirstMissing,
   type ProjetDraftState,
@@ -21,27 +17,6 @@ import {
 import { publishChoices } from "@/lib/publishChoices";
 
 const read = (p: string) => readFileSync(p, "utf8");
-
-describe("DEP-E1 · pastille de sujet", () => {
-  it("écrit le début de la phrase dans un champ vide", () => {
-    expect(applyChipPrefix("", "Jardin")).toBe(NEED_CHIP_PREFIX.Jardin);
-  });
-  it("remplace le début d'une autre pastille et garde le texte de la personne", () => {
-    const t = applyChipPrefix("Un coup de main au jardin : arroser mes tomates", "Courses");
-    expect(t).toBe("Des courses à rapporter : arroser mes tomates");
-  });
-  it("pose le début devant un texte déjà écrit", () => {
-    expect(applyChipPrefix("Arroser mes tomates", "Jardin")).toBe("Un coup de main au jardin : arroser mes tomates");
-  });
-  it("retirer la pastille enlève son début, jamais le texte", () => {
-    expect(applyChipPrefix("Un coup de main au jardin : arroser", null)).toBe("arroser");
-  });
-  it("le début ne compte pas dans la longueur du titre", () => {
-    expect(chipPrefixOf(NEED_CHIP_PREFIX.Jardin)).toBe(NEED_CHIP_PREFIX.Jardin);
-    expect(ownTitleText(NEED_CHIP_PREFIX.Jardin)).toBe("");
-    expect(ownTitleText("Un coup de main au jardin : arroser mes tomates")).toBe("arroser mes tomates");
-  });
-});
 
 describe("DEP-E1 · formulaire", () => {
   const src = read("src/pages/CreateSmallMission.tsx");
@@ -59,14 +34,11 @@ describe("DEP-E1 · formulaire", () => {
     expect(placeFromProfile({ city: "Lyon", postal_code: "", country: "FR" })).toBeNull();
   });
   it("au téléphone : barre du bas retirée, avancement dans la page, portée avant le bouton", () => {
-    expect(src).toContain("useHideBottomNav(lookPhone);");
-    expect(src).toContain("<LookStepper current={step} total={3} />");
+    expect(src).toContain("useHideBottomNav(true);");
+    expect(src).toContain("<PublishShell");
     expect(src).toContain('data-testid="need-audience"');
     expect(needAudienceTitle(12)).toBe("12 personnes prêtes à aider");
     expect(needAudienceTitle(1)).toBe("1 personne prête à aider");
-  });
-  it("le titre garde son point d'interrogation sur la même ligne", () => {
-    expect(src).toContain('"De quoi avez-vous besoin\\u00a0?"');
   });
 });
 
