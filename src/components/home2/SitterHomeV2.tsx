@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import type { AffinitySitCard } from "@/hooks/useSitterTopAffinitySits";
 import type { SitterPendingApplication } from "@/hooks/useSitterDashboardData";
+import { usePerronIdea } from "@/hooks/usePerronIdea";
 import { useSitSignals } from "@/hooks/useHomeV2Data";
 import { canShowAffinityPercent } from "@/lib/affinityDisplay";
 import { formatCityLabel } from "@/lib/cityLabel";
@@ -128,6 +129,9 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
   const mode = p.story ? "story" : p.pending ? "applied" : missing.length ? "profile" : free.length ? "opening" : "discover";
   const star = mode === "opening" ? free[0] : null;
   const others = (star ? free.slice(1) : free).slice(0, 4);
+  // Lot PER5 : un groupe qui attend une réponse passe devant les autres maisons.
+  const { waitsForMe } = usePerronIdea();
+  const invite = <Suspense fallback={null}><PerronInvite space="sitter" askPlace={!missing.some((g) => g.key === "ville")} /></Suspense>;
   const signals = useSitSignals([...(star ? [star.id] : []), ...others.map((s) => s.id)]);
   // En tête, le récit ou la candidature s'affichent avant la liste des gardes : sa place est gardée.
   const waiting = p.loading && others.length === 0 && (mode === "story" || mode === "applied");
@@ -192,6 +196,8 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
 
       {p.cards}
 
+      {waitsForMe && invite}
+
       {(others.length > 0 || waiting) && (
         <section className="mt-9 lg:mt-12" data-testid="home2-others" aria-busy={waiting || undefined}>
           <Heading side={<Link to="/search" onClick={() => trackHome("sitter", "toutes")} className={DESK_LINK}>{all}</Link>}>
@@ -208,7 +214,7 @@ export default function SitterHomeV2(p: SitterHomeV2Props) {
 
       {p.follow && <div className="mt-8 max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div>}
 
-      <Suspense fallback={null}><PerronInvite space="sitter" /></Suspense>
+      {!waitsForMe && invite}
 
       <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="sitter" /></div>
     </div>

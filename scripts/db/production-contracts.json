@@ -4829,6 +4829,16 @@
           "sql": "SELECT count(*) = 1 AS ok FROM cron.job WHERE jobname = 'vacuum-pg-net-reponses' AND active AND schedule = '51 * * * *' AND command = 'VACUUM net._http_response'"
         }
       ]
+    },
+    {
+      "migration": "0306_per5_chemin.sql",
+      "description": "Lot PER5 : perron_idea garde l'envie en attente et dit ce qui manque",
+      "checks": [
+        {
+          "name": "chemin_en_place",
+          "sql": "SELECT position('per5_chemin' IN pg_get_functiondef('public.perron_idea()'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.perron_idea()','EXECUTE') AND NOT has_function_privilege('anon','public.perron_idea()','EXECUTE') AS ok"
+        }
+      ]
     }
   ]
 }

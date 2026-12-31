@@ -13,8 +13,8 @@ import { hydrateReviewers } from "@/lib/hydrateReviewers";
 import { sortReviewsNewestFirst } from "@/lib/reviewDates";
 import { readAnswers, saveAnswers } from "@/lib/welcomeData";
 import { trackProfileSaved } from "@/lib/profileSaved";
-import { distinctTastes } from "@/lib/fiche/regles";
-import { WORDS, previousOf, tasteWrites, type WordKey, type WordPatch } from "@/lib/maPage";
+import { tastesOf, writeTastes } from "@/hooks/useMyTastes";
+import { WORDS, previousOf, type WordKey, type WordPatch } from "@/lib/maPage";
 
 export interface PageReview { id: string; sit_id: string | null; overall_rating: number | null; comment: string | null; created_at: string; sit_start_date?: string | null; sit_end_date?: string | null; reviewer?: unknown }
 export interface PagePhoto { id: string; photo_url: string; caption: string | null }
@@ -102,14 +102,8 @@ export function useMaPage() {
     return ok;
   });
 
-  const tastes = distinctTastes([...sitter.data.interests, ...owner.data.interests].filter((t) => t && t !== "Autre"));
-  const saveTastes = (next: string[]) => busy(async () => {
-    const w = tasteWrites({ sitter: sitter.data.interests, owner: owner.data.interests, shown: tastes, next, guards, hosts });
-    const s = w.sitter ? await sitter.saveStep({ interests: w.sitter }, { quiet: true }) : true;
-    const o = w.owner ? await owner.saveStep({ interests: w.owner }, { quiet: true }) : true;
-    if (s && o && (w.sitter || w.owner)) trackProfileSaved(guards ? "sitter" : "owner", "page:gouts", { interests: next });
-    return s && o;
-  });
+  const tastes = tastesOf({ sitter, owner });
+  const saveTastes = (next: string[]) => busy(() => writeTastes({ sitter, owner, role: user?.role }, next, "page:gouts"));
 
   const setHeroIndex = useCallback((heroIndex: number | null) => {
     client.setQueryData(["ma-page", user?.id], (old: typeof extras.data) => (old ? { ...old, heroIndex } : old));
