@@ -19,7 +19,8 @@ import { Input } from "@/components/ui/input";
 import { ALL_RESSOURCES } from "@/data/ressources";
 import { rankShowcaseGuards, sitToHomeListing } from "@/components/landing/LiveListingsStrip";
 import { useRecentPublishedSits } from "@/hooks/useRecentPublishedSits";
-import { applyOpenPublicSitFilter, PUBLIC_OPEN_SITS, publicSitPeriod } from "@/lib/publicOpenSits";
+import { countOpenSits } from "@/lib/onlineNow";
+import { publicSitPeriod } from "@/lib/publicOpenSits";
 import { fetchSitterCountryCounts } from "@/lib/sitterSearch";
 import { ownerPublishHref, profileSignupHref } from "@/lib/almaVisitorSearch";
 import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
@@ -84,14 +85,7 @@ const HouseSittingHub = () => {
   const { data: openSits = null } = useQuery({
     queryKey: ["house-sitting-hub-open-sits"],
     staleTime: FIVE_MINUTES,
-    queryFn: async () => {
-      const { count, error } = await applyOpenPublicSitFilter(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        supabase.from(PUBLIC_OPEN_SITS as any).select("id", { count: "exact", head: true }) as any,
-      );
-      if (error) throw error;
-      return (count as number | null) ?? null;
-    },
+    queryFn: countOpenSits,
   });
 
   const { data: sits = [], isLoading: sitsLoading } = useRecentPublishedSits();
