@@ -98,7 +98,7 @@ export const SIT_PREFETCH_SPEC = {
   property: { table: "properties", select: "*", by: "id", from: "property_id", query: "limit=1" },
   reviews: { rpc: "public_profile_reviews", arg: "p_user_id", from: "user_id" },
   badges: { table: "public_badge_attributions", select: "badge_id", by: "user_id", from: "user_id", query: "" },
-  gallery: { table: "owner_gallery", select: "photo_url, position, width, height", by: "user_id", from: "user_id", query: "order=position.asc" },
+  gallery: { table: "owner_gallery", select: "photo_url, shows, position, width, height", by: "user_id", from: "user_id", query: "order=position.asc" },
   pets: { table: "public_pets", select: "*", by: "property_id", from: "property_id", query: "" },
   ownerProfile: { table: "public_owner_profiles", select: "presence_expected, welcome_notes, environments, preferred_sitter_types, home_ambiance, languages, interests, life_pace", by: "user_id", from: "user_id", query: "limit=2" },
   houseGuide: { table: "house_guides", select: "id", by: "property_id", from: "property_id", query: "limit=2" },

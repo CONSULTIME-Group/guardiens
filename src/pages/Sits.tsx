@@ -59,18 +59,11 @@ import {
 } from "@/lib/sitPublishRules";
 import { describeSitWriteError, sitWriteErrorNeedsSignal } from "@/lib/sitDbErrors";
 import { trackEvent } from "@/lib/analytics";
-import PublishPhotoPromptDialog from "@/components/sits/owner/PublishPhotoPromptDialog";
-import { loadHomePhotoGap, type HomePhotoGap } from "@/lib/homePhotos";
+import { useCoverGate } from "@/components/sits/cover/useCoverGate";
 import { readVisiblePets } from "@/lib/visiblePets";
 import { isSitReviewable } from "@/lib/reviewEligibility";
 import RemoveSitDialog from "@/components/sits/owner/RemoveSitDialog";
 import { canShowRemoveSit, isDeletedByOwner } from "@/lib/removeSit";
-import {
-  countPropertyPhotos,
-  shouldPromptPublishPhotos,
-  propertyPhotoUrls,
-  PUBLISH_PHOTO_PROMPT_HREF,
-} from "@/lib/publishPhotoPrompt";
 import { calendarDate } from "@/lib/calendarDate";
 
 
@@ -209,9 +202,7 @@ const Sits = () => {
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [archiveConfirm, setArchiveConfirm] = useState<string | null>(null);
   const [republishDialog, setRepublishDialog] = useState<{ id: string; title?: string | null } | null>(null);
-  const [photoPrompt, setPhotoPrompt] = useState<
-    { sitId: string; photoCount: number; gap: HomePhotoGap } | null
-  >(null);
+  const coverGate = useCoverGate(user?.id);
 
   const [searchQuery, setSearchQuery] = useState("");
   // Lot LIS7 : au téléphone avec l'allure, une liste vide n'affiche ni recherche ni tri.
@@ -541,7 +532,7 @@ const Sits = () => {
    * la base n'est pas appelée, les éléments manquants sont nommés et le chemin
    * de correction est proposé, comme la checklist de la fiche annonce.
    */
-  const handleRepublish = async (sitId: string, opts?: { skipPhotoPrompt?: boolean }) => {
+  const handleRepublish = async (sitId: string) => {
     const sit = sits.find((s) => s.id === sitId);
     if (!sit) return;
 
@@ -565,7 +556,7 @@ const Sits = () => {
         }),
         { viaCreateForm: needsForm, resumeHref, pastDatesAction: adaptHref },
       ),
-    );
+    ).filter((b) => b.id !== "photo"); // Sans photo, l'écran de couverture propose un dessin (lot PHOTO11).
 
     if (blockers.length > 0) {
       const labels = blockers.slice(0, 3).map((b) => b.label).join(" ; ");
@@ -586,37 +577,12 @@ const Sits = () => {
 
     }
 
-    // Recommandation de photos du logement, jamais bloquante
-    // (règle : src/lib/publishPhotoPrompt.ts).
-    if (!opts?.skipPhotoPrompt) {
-      const propertyId = (sit as any).property_id ?? (sit as any).properties?.id ?? null;
-      let photos: unknown = (sit as any).properties?.photos ?? null;
-      if (propertyId) {
-        const { data: prop } = await supabase
-          .from("properties")
-          .select("photos")
-          .eq("id", propertyId)
-          .maybeSingle();
-        if (prop) photos = (prop as any).photos;
-      }
-      const photoCount = countPropertyPhotos(photos);
-      // Lot PHOTO1 : trois photos sans le logement visible déclenchent aussi le rappel.
-      const gap: HomePhotoGap = shouldPromptPublishPhotos(photoCount)
-        ? (photoCount === 0 ? "no_photo" : "few")
-        : user?.id
-          ? await loadHomePhotoGap(user.id, propertyPhotoUrls(photos))
-          : "none";
-      if (gap !== "none") {
-        void trackEvent("sit_publish_photo_prompt_shown", {
-          source: "sits_list_republish",
-          metadata: { sit_id: sitId, photo_count: photoCount, gap },
-        });
-        setPhotoPrompt({ sitId, photoCount, gap });
-        return;
-      }
-    }
-
-
+    // Lot PHOTO11 : une photo se refuse en couverture, l'annonce part toujours.
+    const gate = await coverGate.ensure({
+      current: (sit as any).cover_photo_url ?? null, chosen: !!(sit as any).cover_photo_url, sitId, source: "sits_list_republish",
+      preview: { place: (sit as any).city || (sit as any).ownerCity || null, title: (sit as any).title },
+    });
+    if (gate === "annule") return;
 
     try {
       // On lit les lignes réellement modifiées : en vue gardien, le filtre sur
@@ -624,6 +590,7 @@ const Sits = () => {
       // pourtant une republication réussie.
       const { data, error } = await supabase.from("sits").update({
         status: "published" as any,
+        cover_photo_url: gate.cover,
         cancellation_reason: null,
         cancelled_at: null,
         cancelled_by: null,
@@ -1277,40 +1244,7 @@ const Sits = () => {
 
 
 
-      {/* Recommandation de photos avant republication, jamais bloquante. */}
-      <PublishPhotoPromptDialog
-        open={!!photoPrompt}
-        onOpenChange={(open) => { if (!open) setPhotoPrompt(null); }}
-        photoCount={photoPrompt?.photoCount ?? 0}
-        gap={photoPrompt?.gap}
-        onAddPhotos={() => {
-          const current = photoPrompt;
-          setPhotoPrompt(null);
-          void trackEvent("sit_publish_photo_prompt_add_photos", {
-            source: "sits_list_republish",
-            metadata: {
-              sit_id: current?.sitId ?? null,
-              photo_count: current?.photoCount ?? 0,
-              decision: "add_photos",
-            },
-          });
-          navigate(PUBLISH_PHOTO_PROMPT_HREF);
-        }}
-        onPublishAnyway={() => {
-          const current = photoPrompt;
-          setPhotoPrompt(null);
-          if (!current) return;
-          void trackEvent("sit_publish_photo_prompt_publish_anyway", {
-            source: "sits_list_republish",
-            metadata: {
-              sit_id: current.sitId,
-              photo_count: current.photoCount,
-              decision: "publish_anyway",
-            },
-          });
-          void handleRepublish(current.sitId, { skipPhotoPrompt: true });
-        }}
-      />
+      {coverGate.dialog}
 
       {/* Confirm dialogs */}
 

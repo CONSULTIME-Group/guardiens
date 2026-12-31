@@ -290,9 +290,11 @@ export type EventType =
   | "sit_animal_mention_add_pets"      // Signal animaux : choix d'ajouter les animaux (sit_id)
   | "sit_animal_mention_publish_anyway" // Signal animaux : publication maintenue sans animal (sit_id)
   // Recommandation de photos du logement au moment de publier ----------------
-  | "sit_publish_photo_prompt_shown"        // Recommandation affichée (sit_id, photo_count)
-  | "sit_publish_photo_prompt_add_photos"   // Choix d'ajouter des photos (decision: add_photos)
-  | "sit_publish_photo_prompt_publish_anyway" // Publication maintenue (decision: publish_anyway)
+  | "sit_cover_refused"                     // Lot PHOTO11 : couverture refusée (sit_id, step, reason, score, photo_count)
+  | "sit_cover_drawing"                     // Publie avec un dessin en attendant (sit_id)
+  | "sit_cover_chosen"                      // Couverture gardée ou changée avant publication (sit_id, changed)
+  | "sit_cover_closed"                      // Écran de couverture fermé sans publier (sit_id, step)
+  | "sit_cover_improved"                    // Couverture changée sur une annonce en ligne (sit_id)
 
   // Hygiène ré-audit : events émis en prod, désormais typés -------------------
   | "signup_terms_checked"             // CGU cochées (metadata.step: 1 | 2)

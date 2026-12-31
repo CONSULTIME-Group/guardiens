@@ -67,6 +67,7 @@ import { properName } from "@/lib/admin/gestures";
 import { useListingReach } from "@/hooks/useListingReach";
 import { ListingsBoard, type BoardRow } from "./_components/listings/ListingsBoard";
 import { DraftsBoard } from "./_components/listings/DraftsBoard";
+import { loadDraftPhotos } from "@/lib/admin/draftPhotos";
 import { NotifyCandidatesDialog, type NotifyTarget } from "./_components/listings/NotifyCandidatesDialog";
 import { WithdrawListingDialog, type WithdrawTarget } from "./_components/listings/WithdrawListingDialog";
 import { canWithdrawListing, resentWithdrawDrafts } from "@/lib/admin/listingWithdraw";
@@ -264,6 +265,15 @@ const AdminListings = () => {
     loadDraftFollowups(supabase, listings.filter(l => l.status === "draft" && !l.published_at))
       .then(rows => { if (!cancelled) setDraftFollowups(rows); })
       .catch(() => { if (!cancelled) setDraftFollowupError(true); });
+    return () => { cancelled = true; };
+  }, [listings]);
+  const [draftPhotos, setDraftPhotos] = useState<Awaited<ReturnType<typeof loadDraftPhotos>> | "erreur" | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setDraftPhotos(null);
+    loadDraftPhotos(supabase, listings.filter((l: any) => l.status === "draft"))
+      .then((r) => { if (!cancelled) setDraftPhotos(r); })
+      .catch((e) => { console.error("[admin] photos des brouillons non lues", e); if (!cancelled) setDraftPhotos("erreur"); });
     return () => { cancelled = true; };
   }, [listings]);
   const today = parisToday();
@@ -1302,6 +1312,7 @@ const AdminListings = () => {
           contexts={draftCtx!}
           followups={draftFollowups}
           followupError={draftFollowupError}
+          photoInfo={draftPhotos}
           today={today}
           cityOf={cityName}
           renderCover={(l) => coverThumb(l, "board")}

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 // Utilisée pour le partage externe (Facebook, LinkedIn, WhatsApp, lien direct).
 // Les meta og:* sont injectées impérativement par PageMeta ; les caches sociaux liront index.html
 // après prerender (Prerender.io / Cloudflare Worker, TODO infra).
+import { inListing } from "@/lib/cover";
 import { calendarDate, daysBetween, daysFromToday, isPastDay } from "@/lib/calendarDate";
 import { Suspense, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "@/i18n/react";
@@ -249,7 +250,7 @@ async function loadSitBundle(
     // porte les dates de la garde et écarte les avis d'annulation (lot Z).
     supabase.rpc("public_profile_reviews", { p_user_id: sitData.user_id }),
     supabase.from("public_badge_attributions").select("badge_id").eq("user_id", sitData.user_id),
-    supabase.from("owner_gallery").select("photo_url, position, width, height").eq("user_id", sitData.user_id).order("position", { ascending: true }),
+    supabase.from("owner_gallery").select("photo_url, shows, position, width, height").eq("user_id", sitData.user_id).order("position", { ascending: true }),
       ]),
     petsLoad(),
     ownerProfileLoad(),
@@ -262,7 +263,7 @@ async function loadSitBundle(
   if (!stillWanted()) return bundle;
   const ownerData = ownerRes.data?.[0] ?? null;
   const propertyData = propRes.data?.[0] ?? null;
-  const galleryRows = (galleryRes.data || []) as any[];
+  const galleryRows = ((galleryRes.data || []) as any[]).filter((g) => inListing(g, (sitData as any).cover_photo_url));
   const galleryUrls = galleryRows.map((g) => g.photo_url).filter(Boolean);
   // Photos « qualité indexation » : largeur connue ≥ 800px
   const galleryHiQualityCount = galleryRows.filter((g) => (g.width || 0) >= 800 && (g.height || 0) >= 600).length;

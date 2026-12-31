@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { DraftFollowup } from "@/lib/admin/draftFollowup";
 import { draftReadiness, type OwnerDraftContext } from "@/lib/admin/draftReadiness";
+import { draftPhotoVerdict, type CoverTrace, type OwnerPhotos } from "@/lib/admin/draftPhotos";
 import { chipOf, datesLabel, shortDay } from "@/lib/admin/listingBoard";
 import { daysUntil } from "@/lib/admin/listingUrgency";
 import { ownerAbsentDays } from "@/lib/admin/ownerAbsence";
@@ -14,6 +15,8 @@ interface Props {
   contexts: Map<string, OwnerDraftContext>;
   followups: Map<string, DraftFollowup> | null;
   followupError: boolean;
+  /** Lot PHOTO11 : null tant que les photos ne sont pas lues, "erreur" si la lecture échoue. */
+  photoInfo: { photos: Map<string, OwnerPhotos>; traces: Map<string, CoverTrace> } | "erreur" | null;
   today: string;
   cityOf: (l: any) => string;
   renderCover: (l: any) => ReactNode;
@@ -29,14 +32,26 @@ const MISSING: Record<string, string> = {
   photo: "une photo", city: "la commune", property: "le logement",
 };
 
-export const DraftsBoard = ({ drafts, contexts, followups, followupError, today, cityOf, renderCover, renderMenu, onWrite, onPublish, onRead }: Props) => {
+export const DraftsBoard = ({ drafts, contexts, followups, followupError, photoInfo, today, cityOf, renderCover, renderMenu, onWrite, onPublish, onRead }: Props) => {
   const [all, setAll] = useState(false);
   const rows = drafts.map((l) => {
     const r = draftReadiness(l, contexts.get(l.user_id), today);
     const missing = r.blocked === "no_city" ? [MISSING.city] : r.missing.map((m) => MISSING[m.id] ?? m.label);
-    return { l, r, missing, days: l.start_date ? daysUntil(l.start_date) : null };
+    const photo = photoInfo && photoInfo !== "erreur" ? draftPhotoVerdict({
+      photos: photoInfo.photos.get(l.user_id), cover: l.cover_photo_url, trace: photoInfo.traces.get(l.id),
+      missesPhoto: !contexts.get(l.user_id)?.hasPhoto && !l.cover_photo_url,
+      others: r.blocked ? 1 : r.missing.filter((m) => m.id !== "photo").length,
+    }) : null;
+    return { l, r, missing, photo, days: l.start_date ? daysUntil(l.start_date) : null };
   }).sort((a, b) => (a.days ?? 99_999) - (b.days ?? 99_999));
   type Row = (typeof rows)[number];
+  const live = rows.filter((x) => x.r.blocked !== "past");
+  const stopped = live.filter((x) => x.photo?.state === "bloque");
+  const lacking = live.filter((x) => x.photo?.state === "manque").length;
+  const free = live.filter((x) => x.photo?.state === "ok").length;
+  const photoLine = (x: Row) => x.photo
+    ? <p className={x.photo.state === "bloque" ? "font-medium text-destructive" : "text-muted-foreground"} data-testid="draft-photo">{x.photo.text}</p>
+    : <p className="text-muted-foreground">{photoInfo === "erreur" ? "Photos : lecture indisponible" : "Lecture des photos…"}</p>;
   const ready = rows.filter((x) => x.r.ready);
   const past = rows.filter((x) => x.r.blocked === "past").reverse();
   const todo = rows.filter((x) => !x.r.ready && x.r.blocked !== "past");
@@ -72,7 +87,8 @@ export const DraftsBoard = ({ drafts, contexts, followups, followupError, today,
           {x.l.start_date && <p className="text-sm text-muted-foreground">{datesLabel(x.l.start_date, x.l.end_date)}</p>}
         </div>
         <div className="text-sm">
-          {x.missing.length > 0 && <p className="text-foreground">Il manque : {x.missing.join(", ")}</p>}
+          {x.missing.length > 0 && !(x.missing.length === 1 && x.missing[0] === MISSING.photo && x.photo) && <p className="text-foreground">Il manque : {x.missing.join(", ")}</p>}
+          {photoLine(x)}
           <p className="text-muted-foreground">{relance(x.l)}</p>
         </div>
         <div className="flex items-center gap-1.5 md:justify-end">{write(x)}{renderMenu(x.l)}</div>
@@ -82,6 +98,12 @@ export const DraftsBoard = ({ drafts, contexts, followups, followupError, today,
 
   return (
     <div className="space-y-8" data-testid="drafts-board">
+      {photoInfo && photoInfo !== "erreur" && live.length > 0 && (
+        <p className="text-[17px] text-foreground" data-testid="drafts-photo-summary">
+          <strong className={stopped.length > 0 ? "font-semibold text-destructive" : "font-semibold"}>{stopped.length === 0 ? "Personne n'est arrêté par les photos seules." : stopped.length === 1 ? "1 personne est arrêtée par la photo seule." : `${stopped.length} personnes sont arrêtées par la photo seule.`}</strong>
+          {" "}{lacking} sans photo, avec d'autres choses à compléter. {free} où les photos ne bloquent rien. Départs passés non comptés.
+        </p>
+      )}
       {ready.length > 0 && (
         <section className="space-y-3" data-testid="drafts-ready">
           <h2 className="font-heading text-2xl font-bold text-foreground">{ready.length > 1 ? "Prêts" : "Prêt"} à publier · {ready.length}</h2>
@@ -93,6 +115,7 @@ export const DraftsBoard = ({ drafts, contexts, followups, followupError, today,
                   <p className="font-semibold text-foreground">{cityOf(x.l)}</p>
                   <p className="text-sm text-muted-foreground">{owner(x.l)}</p>
                   <p className="text-sm text-muted-foreground">{datesLabel(x.l.start_date, x.l.end_date)} · {relance(x.l)}</p>
+                  <div className="text-sm">{photoLine(x)}</div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Button variant="outline" className="min-h-11 rounded-full" onClick={() => onRead(x.l)}>Relire l'annonce</Button>
