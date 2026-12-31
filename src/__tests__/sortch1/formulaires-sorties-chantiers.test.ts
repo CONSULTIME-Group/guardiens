@@ -87,10 +87,10 @@ describe("SORT-CH1 : formulaires", () => {
     expect(sortie).toContain("!editing && nearby !== null");
   });
 
-  it("chantier : 60 caractères, photo facultative, bloc des membres proches, origine Alma mesurée", () => {
-    expect(projet).toContain("const MIN_DESC_LEN = 60;");
+  it("chantier : 40 caractères (60 avant PUBL3), photo facultative, bloc des membres proches, origine Alma mesurée", () => {
+    expect(projet).toContain("const MIN_DESC_LEN = 40;");
     expect(projet).not.toMatch(/photos\.length >= 1/);
-    expect(projet).toContain("Photos du lieu <span className=\"font-normal text-muted-foreground\">(si vous voulez)</span>");
+    expect(projet).toContain('label="Photos du lieu" hint="(si vous voulez)"');
     expect(projet).toContain('data-testid="projet-nearby"');
     expect(projet).toContain("prefilled: Boolean(prefill.title)");
   });
