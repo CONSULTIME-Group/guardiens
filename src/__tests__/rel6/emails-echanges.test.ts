@@ -108,12 +108,11 @@ describe("REL6, objets et textes", () => {
     ]) expect(all, gone).not.toContain(gone);
     expect(all).not.toMatch(/[—–]/);
   });
-  it("l'avis garde les étoiles cliquables, le mot de Jérémie et une ligne pour l'avis Google", () => {
+  it("l'avis garde les étoiles cliquables, le mot de Jérémie, sans avis Google (TRU1)", () => {
     const src = read(`${T}/review-reminder.tsx`);
     expect(src).toContain("note=${n}");
     expect(src).toContain('<JeremieSignature role="Cofondateur de Guardiens, avec Elisa" />');
-    expect(src).toContain("GOOGLE_REVIEW_URL");
-    expect(src.indexOf("<JeremieSignature")).toBeLessThan(src.indexOf("{REVIEW_GOOGLE}"));
+    expect(src).not.toMatch(/g\.page|avis Google/i);
   });
 });
 
