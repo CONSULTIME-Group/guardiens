@@ -27,6 +27,6 @@ describe("INV3, déclin d'une invitation par Alma", () => {
   });
 
   it("version d'Alma montée", () => {
-    expect(readFileSync("supabase/functions/_shared/alma-version.ts", "utf8")).toContain('"2026-12-30.alm17"');
+    expect(readFileSync("supabase/functions/_shared/alma-version.ts", "utf8")).toContain('"2026-12-31.photo11"');
   });
 });
