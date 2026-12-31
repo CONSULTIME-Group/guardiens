@@ -4939,6 +4939,16 @@
           "sql": "SELECT position('cron3_degrade_juste' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0221_cron3_degrade_juste.sql",
+      "description": "Copie Lovable de 0312 (lot CRON3), identique",
+      "checks": [
+        {
+          "name": "degrade_juste",
+          "sql": "SELECT position('cron3_degrade_juste' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) > 0 AS ok"
+        }
+      ]
     }
   ]
 }
