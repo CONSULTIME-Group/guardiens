@@ -5,6 +5,13 @@ import { readFileSync } from "node:fs";
 import { readRobotsConfig } from "../../../scripts/robots-lib.mjs";
 import { readStaticCitySlugs } from "../../../scripts/lib/sitemapCore.mjs";
 
+// Lot FIC1 : le site écarte toutes les fiches. `fiches.ouvertes` rejoue la règle de fond, prête pour une réouverture.
+const fiches = vi.hoisted(() => ({ ouvertes: false }));
+vi.mock("../../../supabase/functions/_shared/sitterProfileIndexability.js", async (load) => {
+  const real = await load<typeof import("../../../supabase/functions/_shared/sitterProfileIndexability.js")>();
+  return { ...real, isSitterProfileIndexable: (i: never) => (fiches.ouvertes ? real.isSitterProfileSubstantial(i) : real.isSitterProfileIndexable(i)) };
+});
+
 const config = { version: 1, siteUrl: "https://guardiens.fr", staticPages: [{ loc: "/", indexable: true, changefreq: "daily", priority: "1.0" }], cityLandingPages: ["lyon"] };
 const empty = () => Object.fromEntries(["articles", "seoCity", "guides", "depts", "breeds", "profiles", "sits", "entraideMissions", "projetMissions", "associations", "entraideCities"].map(k => [k, []]));
 const xml = () => createSitemapDocument(config, empty()).xml;
@@ -54,10 +61,14 @@ describe("sitemap actuel sans nouvelle publication", () => {
   it("ecarte role proprietaire et texte masque, puis suit la perte de confiance", async () => {
     const tables = { public_profiles: [{ id: "owner", role: "owner", bio: "a".repeat(100), identity_verified: true }, { id: "sitter", role: "sitter", bio: "a".repeat(80), identity_verified: true }, { id: "contact", role: "sitter", bio: "Bonjour https://example.test/" + "a".repeat(100), identity_verified: true }] };
     const today = new Date("2026-10-03T12:00:00Z");
-    const locs = createSitemapDocument(config, await collector(tables, today), today).locs;
+    const read = async () => createSitemapDocument(config, await collector(tables, today), today).locs;
+    expect((await read()).filter((l: string) => l.startsWith("/gardiens/"))).toEqual([]);
+    fiches.ouvertes = true;
+    const locs = await read();
     expect(locs).toContain("/gardiens/sitter"); expect(locs).not.toContain("/gardiens/owner"); expect(locs).not.toContain("/gardiens/contact");
     tables.public_profiles[1].identity_verified = false;
     expect(createSitemapDocument(config, await collector(tables, today), today).locs).not.toContain("/gardiens/sitter");
+    fiches.ouvertes = false;
   });
   it("partage les routes compilees et annonce le endpoint public dans robots", () => {
     const inventory = JSON.parse(readFileSync("public/sitemap-routes.json", "utf8"));
