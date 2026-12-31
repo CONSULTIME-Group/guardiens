@@ -7,9 +7,9 @@ const base = { own: false, signedIn: true, viewerRole: "sitter" as const, sits: 
 
 describe("FP2, la page d'une personne", () => {
   it("dit où et avec qui la personne vit", () => {
-    expect(R.livesLine("Longvic", "Côte-d'Or", ["Vaïana", "Blossom", "Georges"])).toBe("Vit à Longvic, Côte-d'Or, avec Vaïana, Blossom et Georges");
+    expect(R.livesLine("Longvic", "Côte-d'Or", ["Vaïana", "Blossom", "Georges"])).toBe("Vit à Longvic, Côte-d'Or, avec\u00a0Vaïana, Blossom et Georges");
     expect(R.livesLine("Paris", "Paris", [])).toBe("Vit à Paris");
-    expect(R.livesLine("Nice", null, ["A", "B", "C", "D"])).toBe("Vit à Nice, avec A, B et 2 autres animaux");
+    expect(R.livesLine("Nice", null, ["A", "B", "C", "D"])).toBe("Vit à Nice, avec\u00a0A, B et 2 autres animaux");
     expect(R.livesLine(null, null, [])).toBe("");
   });
 
@@ -105,6 +105,6 @@ describe("FP2, la page d'une personne", () => {
   });
 
   it("aucun tiret long dans les textes", () => {
-    for (const f of ["src/components/fiche/FicheMembre.tsx", "src/components/fiche/FicheLiee.tsx", "src/components/fiche/GalleryPublicChoice.tsx", "src/lib/fiche/regles.ts"]) expect(read(f)).not.toMatch(/[\u2013\u2014]/);
+    for (const f of ["src/components/fiche/FicheMembre.tsx", "src/components/fiche/FicheLiee.tsx", "src/components/fiche/FicheAlbum.tsx", "src/components/fiche/FicheEcrire.tsx", "src/components/fiche/GalleryPublicChoice.tsx", "src/lib/fiche/regles.ts"]) expect(read(f)).not.toMatch(/[\u2013\u2014]/);
   });
 });

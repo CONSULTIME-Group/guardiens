@@ -20,6 +20,7 @@ export type EventType =
   // Lot ASSO-5a : lien vers une association, depuis sa fiche (slug, kind, host).
   | "association_link_clicked"
   | "fiche_question_clicked"
+  | "fiche_album_opened"
   // Lot SORT1 : sorties à places comptées.
   | "outings_list_viewed"
   | "outing_propose_clicked"

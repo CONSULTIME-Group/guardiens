@@ -1787,6 +1787,22 @@
     mask-composite: intersect;
   }
 
+  /* Lot FP3 : au téléphone, l'aquarelle se fond sous le portrait. */
+  .fiche-hero-art-mobile {
+    mix-blend-mode: multiply;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 8%, black 60%, transparent 98%);
+    mask-image: linear-gradient(to bottom, transparent, black 8%, black 60%, transparent 98%);
+  }
+
+  /* Lot FP3 : à l'ordinateur, l'aquarelle s'efface sous le prénom. */
+  .fiche-hero-art {
+    mix-blend-mode: multiply;
+    -webkit-mask-image: linear-gradient(to right, transparent 16%, black 46%, black 96%, transparent), linear-gradient(to bottom, transparent, black 10%, black 92%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 16%, black 46%, black 96%, transparent), linear-gradient(to bottom, transparent, black 10%, black 92%, transparent);
+    mask-composite: intersect;
+  }
+
   @media (max-width: 639px) {
     .profile-notebook { --spiral-w: 24px; }
   }

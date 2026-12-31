@@ -51,8 +51,8 @@ export function livesLine(place: string | null, department: string | null, petNa
   const where = [clean(place), clean(department)].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
   const names = petNames.map(clean).filter(Boolean);
   const company = names.length === 0 ? "" : names.length <= 3 ? sentenceList(names) : `${names.slice(0, 2).join(", ")} et ${names.length - 2} autres animaux`;
-  if (!where) return company ? `Vit avec ${company}` : "";
-  return `Vit à ${where}${company ? `, avec ${company}` : ""}`;
+  if (!where) return company ? `Vit avec\u00a0${company}` : "";
+  return `Vit à ${where}${company ? `, avec\u00a0${company}` : ""}`;
 }
 
 export function memberSinceLabel(iso: string | null | undefined): string | null {
@@ -215,15 +215,6 @@ export const sentenceUpper = (v: string): string => (v ? v.charAt(0).toUpperCase
 
 /* ── 7. Sa façon de garder ─────────────────────────────────────────── */
 
-const PRESENCE: Record<string, string> = {
-  full_remote: "En télétravail, présence toute la journée",
-  partial_remote: "En télétravail une partie de la journée",
-  on_site: "Présence toute la journée",
-  out_daytime: "En activité la journée, présence le soir et la nuit",
-  flexible: "S'adapte à votre rythme",
-};
-export const presenceShort = (v: string | null | undefined): string => PRESENCE[clean(v)] ?? "";
-
 /** Réponses que la base écrit seule à la création du profil : elles ne prouvent rien. */
 const WRITTEN_BY_THE_BASE: Record<"min_notice" | "min_stay_duration" | "preferred_frequency", string> = {
   min_notice: "asap",
@@ -257,4 +248,109 @@ export const TAB_ANCHORS: Record<string, string> = { gardien: "sa-facon-de-garde
 export function signupHref(id: string, question?: string | null): string {
   const back = `/gardiens/${id}${question ? `?question=${question}` : ""}`;
   return `/inscription?redirect=${encodeURIComponent(back)}`;
+}
+
+/* ── Lot FP3 (31/12/2026) : l'album et la composition ──────────────── */
+
+/** Taille du prénom à l'ordinateur, posé à côté du tirage : le plus long mot tient toujours sur une ligne. */
+export function nameSize(name: string): string {
+  const n = Math.max(...name.split(/[\s-]/).map((w) => w.length));
+  if (name.length > 13) return "lg:text-[42px]";
+  return n <= 6 ? "lg:text-[84px]" : n <= 7 ? "lg:text-[74px]" : n <= 9 ? "lg:text-[58px]" : "lg:text-[42px]";
+}
+
+/**
+ * La phrase d'un avis mise en grand : celle où la personne recommande, courte et sans réserve.
+ * Sans elle, rien : l'avis s'affiche alors depuis son début. Le texte n'est jamais modifié.
+ */
+export function reviewHeadline(comment: string | null | undefined, rating: number | null | undefined): string | null {
+  if ((Number(rating) || 0) < 4) return null;
+  const sentences = clean(comment).split(/(?<=[.!?])\s+|\n+/).map(clean);
+  return sentences.find((s) => /recommand/i.test(s) && s.length >= 12 && s.length <= 90 && !/(^|\s)(ne|pas|mais|sauf|hormis)\b|\bn['’]/i.test(s)) ?? null;
+}
+
+export type Highlight = { key: "animaux" | "presence" | "savoir"; art: "chien" | "chat" | "fauteuil" | "sac"; title: string; text: string };
+
+const PRESENCE_TITLE: Record<string, [string, string]> = {
+  full_remote: ["Là toute la journée", "En télétravail"],
+  partial_remote: ["Là une partie de la journée", "En télétravail"],
+  on_site: ["Là toute la journée", ""],
+  out_daytime: ["Là le soir et la nuit", "En activité la journée"],
+  flexible: ["S'adapte à votre rythme", ""],
+};
+
+const animalWord = (a: string): string => (/^nac$/i.test(a.trim()) ? "NAC" : lowerFirst(a.trim()));
+
+/** « les chiens, les chats et les NAC », ou « tous les animaux ». */
+export function animalsSentence(animals: string[]): string {
+  const l = animals.map(clean).filter(Boolean);
+  if (l.length === 0) return "";
+  return l.some((a) => /^tous/i.test(a)) ? "tous les animaux" : sentenceList(l.map((a) => `les ${animalWord(a)}`));
+}
+
+/** Trois réponses du gardien dites en images. Une réponse absente ne laisse aucun vide. */
+export function guardHighlights(o: { animals: string[]; experience: string; presence: string | null | undefined; lifestyle: string; skills: string[] }): Highlight[] {
+  const out: Highlight[] = [];
+  const animals = o.animals.map(clean).filter(Boolean);
+  const all = animals.some((a) => /^tous/i.test(a));
+  if (animals.length > 0) {
+    out.push({ key: "animaux", art: all || animals.some((a) => /chien/i.test(a)) ? "chien" : "chat", title: all ? "Tous les animaux" : sentenceUpper(sentenceList(animals.map(animalWord))), text: o.experience });
+  }
+  const [title, detail] = PRESENCE_TITLE[clean(o.presence)] ?? ["", ""];
+  const life = clean(o.lifestyle);
+  if (title) out.push({ key: "presence", art: "fauteuil", title, text: [detail, life && detail ? lowerFirst(life) : life].filter(Boolean).join(", ") });
+  else if (life) out.push({ key: "presence", art: "fauteuil", title: "Au quotidien", text: life });
+  const skills = o.skills.map(clean).filter(Boolean).slice(0, 6);
+  if (skills.length > 0) out.push({ key: "savoir", art: "sac", title: "À l'aise avec", text: sentenceUpper(skills.map((s, i) => (i === 0 ? s : lowerFirst(s))).join(", ")) });
+  return out;
+}
+
+/* Un compte tenu à deux (« Christophe et Laurence ») se conjugue au pluriel. */
+const PAIR = /\s(et|&)\s/i;
+export const isCouple = (firstName: string): boolean => PAIR.test(firstName);
+export const keepVerb = (firstName: string): string => (isCouple(firstName) ? "gardent" : "garde");
+export const pairName = (firstName: string): string => firstName.replace(PAIR, (m) => m.toLowerCase());
+
+/* L'album : la personne, ses animaux, sa maison, ses photos de garde. */
+export type AlbumGroup = "personne" | "animaux" | "maison" | "photos";
+export type AlbumSlide = { id: string; group: AlbumGroup; url: string | null; title: string; text: string };
+type AlbumPhoto = { id: string; photo_url: string; caption: string | null };
+
+export function albumSlides(o: {
+  firstName: string; avatarUrl: string | null;
+  pets: Array<HomePet & { line: string; label: string }>;
+  homePhotos: AlbumPhoto[]; sitterPhotos: AlbumPhoto[]; lockedPhotos: number;
+}): AlbumSlide[] {
+  const name = sentenceUpper(o.firstName);
+  const seen = new Set<string>();
+  const once = (url: string | null) => (!url || seen.has(url) ? false : !!seen.add(url));
+  const out: AlbumSlide[] = [];
+  if (once(o.avatarUrl)) out.push({ id: "portrait", group: "personne", url: o.avatarUrl, title: name, text: "" });
+  for (const a of o.pets) if (once(a.photo_url)) out.push({ id: `animal-${a.id}`, group: "animaux", url: a.photo_url, title: a.label, text: a.line });
+  for (const f of o.homePhotos) if (once(f.photo_url)) out.push({ id: `maison-${f.id}`, group: "maison", url: f.photo_url, title: clean(f.caption) || `Chez ${o.firstName}`, text: "" });
+  for (const f of o.sitterPhotos) if (once(f.photo_url)) out.push({ id: `photo-${f.id}`, group: "photos", url: f.photo_url, title: clean(f.caption), text: "" });
+  if (o.lockedPhotos > 0) {
+    const n = o.lockedPhotos;
+    out.push({ id: "reserve", group: "photos", url: null, title: n > 1 ? `${n} autres photos de ${o.firstName}` : `Une autre photo de ${o.firstName}`, text: `${name} ${n > 1 ? "les" : "la"} ${isCouple(o.firstName) ? "partagent" : "partage"} avec les membres de Guardiens.` });
+  }
+  return out;
+}
+
+export const ALBUM_TABS: Record<Exclude<AlbumGroup, "personne">, string> = { animaux: "Ses animaux", maison: "Sa maison", photos: "Ses photos" };
+
+/** Trois animaux sans photo ou plus se lisent en liste : la même aquarelle répétée ne dit rien. */
+export const MAX_DRAWN_PETS = 2;
+
+/* Ce que l'on propose à la personne : chaque ligne ouvre un message prêt à relire. */
+export const PROPOSALS: Record<Exclude<TogetherKey, "maison">, Question & { title: string }> = {
+  confier: { key: "libre", label: "Seriez-vous libre pour ma maison ?", title: "Lui confier ma maison" },
+  aide: { key: "aide", label: "Pourriez-vous me donner un coup de main ?", title: "Demander un coup de main" },
+  moment: { key: "moment", label: "Est-ce que partager un moment vous dirait ?", title: "Partager un moment" },
+};
+
+/** La question choisie avant l'inscription passe en tête, même si elle vient d'une proposition. */
+export function withChosen(questions: Question[], key: string | null): Question[] {
+  if (!key || questions.length === 0) return questions;
+  const q = questions.find((x) => x.key === key) ?? Object.values(PROPOSALS).find((x) => x.key === key);
+  return q ? [q, ...questions.filter((x) => x.key !== q.key)] : questions;
 }
