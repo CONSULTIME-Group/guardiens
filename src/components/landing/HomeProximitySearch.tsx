@@ -59,9 +59,9 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
   };
 
   return (
-    <div className="max-w-md">
-      <form onSubmit={submit} className="flex flex-wrap gap-2">
-        <label htmlFor="home-city" className="w-full font-body text-[15px] font-semibold text-white">{label}</label>
+    <div className="w-full md:w-auto">
+      <form onSubmit={submit} className="flex flex-wrap items-center gap-x-4 gap-y-2 md:justify-end">
+        <label htmlFor="home-city" className="w-full font-body text-[17px] font-semibold text-foreground max-[350px]:mb-2 md:w-auto md:text-[19px]">{label}</label>
         <Input
           id="home-city"
           autoComplete="address-level2"
@@ -69,14 +69,14 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
           onChange={(event) => setCity(event.target.value)}
           placeholder="Votre ville"
           maxLength={100}
-          className="h-12 w-auto min-w-0 flex-1 border-primary-foreground/45 bg-background/90 text-base text-foreground placeholder:text-muted-foreground"
+          className="h-12 w-auto min-w-0 flex-1 rounded-xl border-foreground/50 bg-card text-base text-foreground placeholder:text-muted-foreground md:w-[240px] md:flex-none md:text-base"
         />
         {/* Lot LIS5 : « Voir » au lavis de sauge peint, comme la maquette retenue du hero (allure « pinceau »). */}
         <Button type="submit" variant="secondary" size="sm" {...lavisProps()} data-look-hero-voir className="h-12 bg-secondary px-5 text-secondary-foreground disabled:bg-secondary disabled:text-secondary-foreground disabled:opacity-60" disabled={loading}>
           {loading ? "Recherche" : "Voir"}
         </Button>
       </form>
-      {message && <p className="mt-2 w-fit rounded-xl bg-black/65 px-3 py-2 text-base text-white" role="status">{message}</p>}
+      {message && <p className="mt-2 text-base text-foreground md:text-right" role="status">{message}</p>}
     </div>
   );
 }

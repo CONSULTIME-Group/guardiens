@@ -8,8 +8,7 @@
  *
  * La saison entre par les scènes du hero de l'accueil (photos et vidéos de
  * saison, src/lib/heroSeasonScenes.ts). Lot SAIS2 : l'hiver est là dès la
- * première image (le script de saison d'index.html pose data-season, précharge
- * la photo d'hiver et peint #boot-hero avec elle ; il reprend à l'identique le
+ * première image (le script de saison de la racine pose data-season ; il reprend à l'identique le
  * calendrier et l'aperçu de ce module, verrou src/__tests__/sais2/). S'y
  * ajoutent la neige et la congère du hero, les quatre vignettes d'hiver, la
  * carte de vœux, les fonds givrés, et dans l'espace membre les gouaches

@@ -2006,6 +2006,74 @@ html[data-season="hiver"]:not(.dark) {
   --input: 204 18% 87%;
 }
 
+/* Lot HERO3 (31/12/2026) : haut de l'accueil. Au téléphone, l'image 16:9 entière se pose au bas
+   de la scène et son ciel se prolonge sous le texte ; la hauteur laisse la recherche de ville et
+   le bouton dans le premier écran. À partir de 768 px, l'image couvre la scène. */
+.hero-stage { --h: clamp(400px, calc(100svh - 289px), 520px); --image: calc(var(--h) - 80px); position: relative; height: var(--h); overflow: hidden; background: rgb(29 22 19); color: white; }
+.hero-scene { position: absolute; inset: 0; background: var(--sky); }
+.hero-scene.is-hidden { z-index: 0; opacity: 0; }
+.hero-scene.is-previous { z-index: 1; opacity: 1; }
+.hero-scene.is-active { z-index: 2; opacity: 1; transition: opacity 1.8s cubic-bezier(.45, 0, .25, 1); }
+.hero-scene.is-first { transition: none; }
+.hero-media { position: absolute; bottom: 0; left: calc((100% - var(--image) * 16 / 9) * var(--framing)); height: var(--image); aspect-ratio: 16 / 9; -webkit-mask-image: linear-gradient(transparent, black 90px); mask-image: linear-gradient(transparent, black 90px); }
+.hero-media > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.hero-media > video { opacity: 0; transition: opacity 1.2s ease-in-out; }
+.hero-media > video.is-live { opacity: 1; }
+.hero-veil { position: absolute; inset: 0; z-index: 3; background: linear-gradient(rgb(20 12 8 / .66), rgb(20 12 8 / .6) 130px, rgb(20 12 8 / .36) 190px, transparent 250px), linear-gradient(transparent calc(100% - 130px), rgb(20 12 8 / .72) calc(100% - 40px)); }
+.hero-stage.is-paused .hero-flake { animation-play-state: paused; }
+.hero-inside { position: relative; z-index: 6; display: flex; height: 100%; flex-direction: column; padding: 18px 22px 36px; }
+.hero-kicker { margin-bottom: 10px; font-size: 15px; line-height: 1.35; }
+.hero-texts { display: grid; }
+.hero-texts > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+.hero-texts > .is-active { visibility: visible; opacity: 1; transform: none; transition: opacity .6s .45s, transform .6s .45s, visibility 0s .4s; }
+.hero-title { font-size: clamp(31px, 9.5vw, 40px); line-height: 1.07; }
+.hero-text { margin-top: 10px; max-width: 34ch; font-size: 18px; line-height: 1.36; }
+.hero-tabs { display: flex; gap: 8px; margin-top: auto; text-shadow: 0 1px 3px rgb(0 0 0 / .66); }
+.hero-tab { position: relative; flex: 1; min-width: 0; min-height: 44px; border-top: 3px solid rgb(255 255 255 / .47); padding-top: 6px; text-align: left; font-size: 15px; font-weight: 500; }
+.hero-tab[aria-pressed="true"] { font-weight: 700; }
+.hero-tab-bar { position: absolute; top: -3px; left: 0; width: 100%; height: 3px; background: white; transform-origin: left; }
+.hero-tab-bar.is-running { animation: heroTabBar var(--scene-ms) linear both; }
+@keyframes heroTabBar { from { transform: scaleX(0); } }
+.hero-pause { display: grid; flex: 0 0 44px; height: 44px; place-items: center; }
+.hero-tabs button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+/* Au-dessus de la scène : la neige peinte du bouton « Voir » dépasse sur elle. */
+.hero-below { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; padding: 18px 22px 22px; }
+html[data-season="hiver"] .hero-below { padding-top: 4px; }
+@media (max-width: 350px) {
+  .hero-tabs { gap: 5px; }
+  .hero-tab { font-size: 14px; }
+  .hero-pause { flex-basis: 30px; }
+}
+@media (min-width: 768px) {
+  .hero-stage { --h: clamp(520px, calc(100svh - 203px), 760px); }
+  .hero-scene { background: var(--ground, rgb(29 22 19)); }
+  .hero-media { top: 50%; bottom: auto; left: var(--shift, 0); width: 100%; height: auto; min-height: 100%; transform: translateY(-50%); -webkit-mask-image: none; mask-image: none; }
+  .hero-scene.is-shifted .hero-media { -webkit-mask-image: linear-gradient(90deg, transparent, black 24%); mask-image: linear-gradient(90deg, transparent, black 24%); }
+  .hero-veil { background: linear-gradient(90deg, rgb(20 12 8 / .76), rgb(20 12 8 / .64) 32%, rgb(20 12 8 / .4) 48%, transparent 68%), linear-gradient(transparent 74%, rgb(20 12 8 / .5)); }
+  .hero-inside { max-width: 1248px; margin: 0 auto; justify-content: flex-end; padding: 0 24px 84px; }
+  .hero-kicker { margin-bottom: 16px; font-size: 18px; }
+  .hero-texts { max-width: 640px; }
+  .hero-title { font-size: clamp(50px, 4.6vw, 68px); line-height: 1.04; }
+  .hero-text { margin-top: 16px; max-width: 42ch; font-size: 22px; }
+  .hero-tabs { gap: 12px; margin-top: clamp(28px, 6vh, 60px); max-width: 600px; }
+  .hero-tab { padding-top: 9px; font-size: 17px; }
+  .hero-below { max-width: 1248px; margin: 0 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 40px; padding: 14px 24px 28px; }
+  html[data-season="hiver"] .hero-below { padding-top: 14px; }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+  .hero-stage { --h: clamp(440px, calc(100svh - 189px), 580px); }
+  .hero-inside { padding-bottom: 78px; }
+  .hero-kicker { margin-bottom: 10px; }
+  .hero-title { font-size: 52px; }
+  .hero-text { margin-top: 12px; }
+  .hero-tabs { margin-top: 18px; }
+  html[data-season="hiver"] .hero-below { padding-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene.is-active, .hero-texts > div, .hero-texts > .is-active { transition: none; }
+  .hero-pause { display: none; }
+}
+
 /* Lot SAIS2 : neige qui tombe (src/components/season/HeroSnow.tsx). Transform
    seule, aucune mise en page recalculée ; retirée en mouvement réduit. */
 .hero-flake {

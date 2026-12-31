@@ -6,7 +6,7 @@ import { HOME_SIGNUP } from "@/components/landing/homeCta";
 // hero est « M'inscrire gratuitement », sans rôle choisi d'avance ni second lien.
 describe("hero de la home : un seul bouton, pour tout le monde", () => {
   const source = readFileSync("src/pages/Landing.tsx", "utf8");
-  const hero = source.slice(source.indexOf("SECTION 1, HERO"), source.indexOf("EN CE MOMENT"));
+  const hero = source.slice(source.indexOf("const heroCta"), source.indexOf("EN CE MOMENT"));
 
   it("mène un visiteur à l'inscription, un membre à son annonce", () => {
     expect(hero.match(/<Button/g)?.length).toBe(1);

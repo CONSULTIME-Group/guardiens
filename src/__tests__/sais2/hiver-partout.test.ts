@@ -19,7 +19,7 @@ import {
   seasonalCockpitArt,
 } from "@/lib/seasonDressing";
 import { DRESSING_PREVIEW_KEY } from "@/lib/seasonPreview";
-import { HERO_SEASON_DIR, heroSeasonSrcSet } from "@/lib/heroSeasonScenes";
+import { HERO_SEASON_DIR } from "@/lib/heroSeasonScenes";
 import { seasonalStoryArt, STORY_ART } from "@/components/dashboard/story/storyArt";
 import { HERO_SNOWFLAKES } from "@/components/season/HeroSnow";
 
@@ -86,42 +86,15 @@ describe("l'hiver dès la première image", () => {
     expect(runIndexSeason("2027-01-15T12:00:00+01:00", "", "off").season).toBeNull();
     expect(runIndexSeason("2027-06-01T12:00:00+02:00", "?saison=noel").season).toBeNull();
   });
-  it("en hiver, seule la photo d'hiver est préchargée, avec les sources du vrai hero", () => {
-    const { links } = runIndexSeason("2027-01-15T12:00:00+01:00");
-    const set = heroSeasonSrcSet("hiver", "garde");
-    expect(links.map((l) => l.imagesrcset)).toEqual([set.portrait, set.paysage]);
-    expect(links.every((l) => l.rel === "preload" && l.as === "image" && l.fetchpriority === "high")).toBe(true);
-    expect(links[1].href).toBe(set.src);
-  });
-  it("hors saison, la photo de toujours ; hors accueil, aucun préchargement", () => {
-    const summer = runIndexSeason("2027-06-01T12:00:00+02:00").links;
-    expect(summer.map((l) => l.href)).toEqual(["/hero-portrait-750.avif", "/hero-paysage-960.avif"]);
-    expect(runIndexSeason("2027-01-15T12:00:00+01:00", "", null, "/annonces").links).toEqual([]);
+  it("la saison se pose aussi hors de l'accueil, sans rien précharger (lot HERO3 : la photo est dans le HTML du serveur)", () => {
     expect(runIndexSeason("2027-01-15T12:00:00+01:00", "", null, "/annonces").season).toBe("hiver");
-  });
-  it("index.html ne précharge plus rien en dur, et #boot-hero reçoit sa photo par le script", () => {
+    expect(runIndexSeason("2027-01-15T12:00:00+01:00").links).toEqual([]);
     expect(index).not.toMatch(/<link rel="preload" as="image"/);
-    const markup = index.slice(index.indexOf('<div id="boot-hero"'), index.indexOf("</div>\n    <script>", index.indexOf('<div id="boot-hero"')));
-    expect(markup).not.toContain("<picture>");
-    const set = heroSeasonSrcSet("hiver", "garde");
-    expect(index).toContain(`srcset="${set.portrait}"`);
-    expect(index).toContain(`srcset="${set.paysage}"`);
-    expect(index).toContain('html[data-season="hiver"] #boot-hero img{object-position:bottom}');
-  });
-  it("Landing charge la photo de saison en priorité, hauteur du hero inchangée", () => {
-    const landing = read("src/pages/Landing.tsx");
-    expect(landing).toContain('srcSet={heroSeasonSrcSet(heroSeason, "garde").portrait}');
-    expect(landing).toContain("data-testid={`hero-season-${heroSeason}-garde`}");
-    expect(landing).toContain("min-h-[max(calc(100svh-77px-92px),570px)] md:min-h-[max(calc(100svh-77px-128px),640px)]");
-    const hero = read("src/components/landing/HeroScenes.tsx");
-    expect(hero).not.toContain("HeroSeasonLayers");
-    expect(hero).not.toContain("SEASON_REVEAL_MS");
   });
   it("les scènes vivent dans un dossier versionné, photo large présente", () => {
     // Lot HOME12 : v3, scènes refaites en jumeau de l'été ; v2 reste servi pour les onglets ouverts.
     expect(HERO_SEASON_DIR).toBe("/saison/hero/v3");
     // Lot HOME12b : les fichiers de SAIS1 et de SAIS2 (v2) sont retirés, seul v3 est servi.
-    expect(existsSync(resolve(root, "public/saison/hero/v3/hiver-garde-1344.webp"))).toBe(true);
     expect(existsSync(resolve(root, "public/saison/hero/v3/hiver-garde-16x9.mp4"))).toBe(true);
     expect(existsSync(resolve(root, "public/saison/hero/v2"))).toBe(false);
     expect(existsSync(resolve(root, "public/saison/hero/videos"))).toBe(false);
@@ -154,7 +127,7 @@ describe("neige et congère du hero", () => {
     const landing = read("src/pages/Landing.tsx");
     expect(landing).toContain("{heroSeason && <HeroSnow />}");
     // Lot LIS1 : avec l'allure « pinceau », le sol de neige peint remplace la congère, toujours en saison seulement.
-    expect(landing).toContain("{heroSeason && (isLookOn() ? <LookSnowGround /> : <HeroSnowdrift season={heroSeason} />)}");
+    expect(landing).toMatch(/\{heroSeason && \(isLookOn\(\) \? <LookSnowGround [^>]*\/> : <HeroSnowdrift season=\{heroSeason\} \/>\)\}/);
   });
   it("plus de neige : pied de page public et gouache de la carte « Cet hiver »", () => {
     const footer = read("src/components/layout/PublicFooter.tsx");
