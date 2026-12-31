@@ -28,7 +28,7 @@ import { reviewDateLabel } from "@/lib/sitterProfileFacts";
 import { storageImageUrl, avatarImageUrl } from "@/lib/storageImage";
 import type { AffinityResult } from "@/lib/affinityScore";
 import type { FicheHome, HomePhoto, ReceivedApplication } from "@/lib/fiche/lecture";
-import { MAP_FROM_STAMPS, MAX_DRAWN_PETS, NO_NAME, PROPOSALS, albumSlides, exactDates, lowerFirst, keepVerb, nameSize, petLine, pickNow, reviewHeadline, sentenceUpper, sitHref, stampAlt, stampForReview, type ContactPlan, type Highlight, type HomePet, type Question, type TogetherRow } from "@/lib/fiche/regles";
+import { MAP_FROM_STAMPS, MAX_DRAWN_PETS, NO_NAME, PROPOSALS, agree, albumSlides, exactDates, homeNamed, lowerFirst, keepVerb, nameSize, petLine, pickNow, reviewHeadline, sentenceUpper, sitHref, stampAlt, stampForReview, type ContactPlan, type Highlight, type HomePet, type Question, type TogetherRow } from "@/lib/fiche/regles";
 import boite from "@/assets/aquarelles/es-arrivee-email-256.webp";
 import bonjour from "@/assets/aquarelles/arrivee-bonjour-360.webp";
 import chatDort from "@/assets/aquarelles/es-vide-chat-256.webp";
@@ -141,7 +141,7 @@ function Proofs({ p }: { p: FicheMembreProps }) {
   return <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 lg:justify-start lg:gap-x-6 lg:text-[17px] text-[16px]" aria-label="Ce qui est vérifié">{rows.map((r) => <li key={r.key} className="flex items-center gap-2">{r.icon}<span className={r.icon ? "" : "text-muted-foreground"}>{r.text}</span></li>)}</ul>;
 }
 
-const writeLabel = (p: FicheMembreProps) => (p.firstName.length <= 12 ? `Écrire à ${p.firstName}` : "Lui écrire");
+const writeLabel = (p: FicheMembreProps) => (p.firstName.length <= 12 ? `Écrire à ${p.firstName}` : agree(p.firstName, "Lui écrire"));
 /** La personne reçoit un message prêt : par la messagerie, ou après l'inscription pour un visiteur. */
 const canPropose = (p: FicheMembreProps) => p.around && p.questions.length > 0 && p.plan.kind !== "own";
 
@@ -165,9 +165,9 @@ function Agir({ p }: { p: FicheMembreProps }) {
     over = "Sa candidature"; title = `Pour votre maison${dates ? `, ${dates}` : ""}`;
     main = <Button asChild size="lg"><Link to={`/candidatures/${p.application.id}`}>Répondre à {p.firstName}</Link></Button>;
   } else if (sit) {
-    over = "Sa maison à garder"; title = sit.title || `La maison de ${p.firstName}`;
+    over = agree(p.firstName, "Sa maison à garder"); title = sit.title || `La maison de ${p.firstName}`;
     text = (sit.by_period ? publicSitPeriod(sit.start_date, sit.end_date) : exactDates(sit.start_date, sit.end_date)) ?? "";
-    main = <Button asChild size="lg"><Link to={sitHref(sit)}>Voir sa garde</Link></Button>;
+    main = <Button asChild size="lg"><Link to={sitHref(sit)}>{agree(p.firstName, "Voir sa garde")}</Link></Button>;
   } else if (outing) {
     over = "Sa prochaine sortie"; title = outing.title;
     text = new Date(outing.starts_at).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
@@ -176,7 +176,7 @@ function Agir({ p }: { p: FicheMembreProps }) {
     title = entrust ? "Vous partez bientôt\u00a0?" : "Faites connaissance";
     text = !entrust ? "" : p.keeps ? `${sentenceUpper(p.firstName)} ${keepVerb(p.firstName)} ${p.keeps}.` : `Proposez à ${p.firstName} de garder chez vous.`;
     const to = entrust ? p.onAsk(PROPOSALS.confier) : p.plan.kind === "signup" ? p.signupTo : null;
-    const name = entrust ? PROPOSALS.confier.title : writeLabel(p);
+    const name = entrust ? agree(p.firstName, PROPOSALS.confier.title) : writeLabel(p);
     main = to
       ? <Button asChild size="lg"><Link to={to}>{name}</Link></Button>
       : <Button type="button" size="lg" onClick={() => p.onWrite(entrust ? PROPOSALS.confier : null)}>{name}</Button>;
@@ -198,8 +198,8 @@ function Agir({ p }: { p: FicheMembreProps }) {
       {p.proposeSit}
       {propose && !p.application && (
         <ul className="mt-2 hidden lg:block" id="avec-ordinateur">
-          <li><button type="button" className={row} onClick={p.onOpenWrite}>Lui poser une question{chevron}</button></li>
-          {more.map((r) => { const q = PROPOSALS[r.key as Exclude<typeof r.key, "maison">]; return <li key={r.key}><Act p={p} q={q} className={row}>{q.title}{chevron}</Act></li>; })}
+          <li><button type="button" className={row} onClick={p.onOpenWrite}>{agree(p.firstName, "Lui poser une question")}{chevron}</button></li>
+          {more.map((r) => { const q = PROPOSALS[r.key as Exclude<typeof r.key, "maison">]; return <li key={r.key}><Act p={p} q={q} className={row}>{agree(p.firstName, q.title)}{chevron}</Act></li>; })}
         </ul>
       )}
       {!p.around && !p.own && !sit && <p className="mt-2 text-[16px] text-muted-foreground">La dernière visite de {p.firstName} date de plus de deux mois. Votre message l'attendra dans sa messagerie.</p>}
@@ -260,8 +260,8 @@ function Chez({ p, open }: { p: FicheMembreProps; open: OpenAlbum }) {
                 <span aria-hidden="true" className={`relative block ${three ? "h-24 w-24" : "h-[118px] w-[118px]"} lg:aspect-square lg:h-auto lg:w-full lg:max-w-[136px]`}>
                   {photos.slice(0, 3).reverse().map((f, i, l) => <img key={f.id} src={storageImageUrl(f.photo_url, { width: 260, height: 260 })} alt="" loading="lazy" width={260} height={260} className={`absolute left-[7%] top-[3%] h-[88%] w-[86%] bg-card object-cover p-1.5 ${SOFT} ${["", "-rotate-[7deg]", "rotate-[9deg]"][l.length - 1 - i]}`} />)}
                 </span>
-                <span className={nameCls}>Sa maison</span>
-                <span className="mt-[3px] block text-[16px] font-medium text-primary underline underline-offset-4">{photos.length > 1 ? `${photos.length} photos` : "1 photo"}</span>
+                <span className={nameCls}>{agree(p.firstName, homeNamed(photos) ? "Sa maison" : photos.length > 1 ? "Ses photos" : "Sa photo")}</span>
+                <span className="mt-[3px] block text-[16px] font-medium text-primary underline underline-offset-4">{photos.length > 1 ? `${photos.length} photos` : homeNamed(photos) ? "1 photo" : "Agrandir"}</span>
               </button>
             </li>
           )}
@@ -294,7 +294,7 @@ function Garde({ p, open }: { p: FicheMembreProps; open: OpenAlbum }) {
       )}
       {(p.sitterPhotos.length > 0 || p.lockedPhotos > 0) && (
         <button type="button" onClick={() => open(p.sitterPhotos.length > 0 ? `photo-${p.sitterPhotos[0].id}` : "reserve")} className={`${textLink} mt-4`}>
-          {(p.sitterPhotos.length || p.lockedPhotos) > 1 ? `Voir ses ${p.sitterPhotos.length || p.lockedPhotos} photos` : "Voir sa photo"}
+          {agree(p.firstName, (p.sitterPhotos.length || p.lockedPhotos) > 1 ? `Voir ses ${p.sitterPhotos.length || p.lockedPhotos} photos` : "Voir sa photo")}
         </button>
       )}
       {p.highlights.length === 0 ? list : p.facts.length > 0 && (
@@ -346,14 +346,14 @@ function Rencontres({ p }: { p: FicheMembreProps }) {
   });
   const left = groupStamps(p.stamps.filter((s) => !used.has(s.commune)));
   return (
-    <Section id="rencontres" label="Ses rencontres">
+    <Section id="rencontres" label={agree(p.firstName, "Ses rencontres")}>
       <span id="avis" aria-hidden="true" /><span id="confiance" aria-hidden="true" />
-      <h2 className={cards.length > 0 ? "sr-only" : "font-heading text-[27px] font-semibold leading-[1.16] lg:text-[34px]"}>Ses rencontres</h2>
+      <h2 className={cards.length > 0 ? "sr-only" : "font-heading text-[27px] font-semibold leading-[1.16] lg:text-[34px]"}>{agree(p.firstName, "Ses rencontres")}</h2>
       <div className="grid gap-10">{cards.map(({ r, stamp }, i) => <Avis key={r.id} r={r} stamp={stamp} first={i === 0} />)}</div>
       {p.reviews.length > 3 && <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className={`${textLink} mt-3`}>{all ? "Voir moins" : `Voir les ${p.reviews.length - 3} autres avis`}</button>}
       {p.experiences.length > 0 && (
         <div className="mt-6">
-          <h3 className="font-heading text-[21px] font-semibold">Ses gardes vérifiées avant Guardiens</h3>
+          <h3 className="font-heading text-[21px] font-semibold">{agree(p.firstName, "Ses gardes vérifiées avant Guardiens")}</h3>
           <ul className="mt-2 divide-y divide-border">
             {p.experiences.map((e) => (
               <li key={e.id} className="py-3">
@@ -365,7 +365,7 @@ function Rencontres({ p }: { p: FicheMembreProps }) {
         </div>
       )}
       {left.length > 0 && (
-        <ul className="mt-5 flex flex-wrap gap-4" aria-label="Ses timbres">
+        <ul className="mt-5 flex flex-wrap gap-4" aria-label={agree(p.firstName, "Ses timbres")}>
           {left.map((g) => <li key={g.region} className="flex items-center gap-2.5">{stampImage(g.region) && <img src={stampImage(g.region)!} alt={stampAlt(g.region)} loading="lazy" width={400} height={400} className="h-16 w-16 object-contain" />}<span>{g.communes.join(", ")}</span></li>)}
         </ul>
       )}
