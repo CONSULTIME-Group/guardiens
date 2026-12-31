@@ -8,7 +8,7 @@
 import type { SitterProfileData } from "@/hooks/useSitterProfile";
 import type { OwnerProfileData } from "@/hooks/useOwnerProfile";
 import { byDistance, zoneInPhrase } from "@/lib/lieuxEnPhrase";
-import { ENVIRONMENTS } from "@/lib/environments";
+import { ENVIRONMENTS, ENV_PLACE_PHRASES } from "@/lib/environments";
 import { LANGUAGE_OPTIONS, resolveAmbianceConflicts } from "@/lib/profileMatchingOptions";
 import { tripsAnswerOf, tripsColumns, type TripsAnswer } from "@/lib/trips";
 import { declaredMobility, distinctTastes, sentenceList } from "@/lib/fiche/regles";
@@ -18,7 +18,9 @@ import { TASTE_FAMILIES, TASTE_OUTINGS, TASTE_PARENT, type TasteFamilyKey } from
 export type WordKey = "dispo" | "animaux" | "lieux" | "duree" | "presence" | "transport" | "attente" | "nouvelles" | "avant" | "reve"
   // Lot PRF4 : les réponses détaillées, dans les mêmes phrases.
   | "frequence" | "preavis" | "environnements" | "type" | "tabac" | "rythme" | "habitudes" | "langues" | "arrivee" | "visite" | "ferme" | "eviter"
-  | "ideal" | "ambiance" | "habitue" | "espaces" | "amis" | "dormir" | "fumer";
+  | "ideal" | "ambiance" | "habitue" | "espaces" | "amis" | "dormir" | "fumer"
+  // Lot PRF5 : la maison.
+  | "logement" | "cadre" | "pieces" | "chambres" | "equipements" | "voiture" | "fauteuil";
 export type Side = "sitter" | "owner" | "welcome";
 type Answers = { sitter: SitterProfileData; owner: OwnerProfileData; dream: string | null };
 export type WordPatch =
@@ -26,7 +28,7 @@ export type WordPatch =
   | { side: "owner"; patch: Partial<OwnerProfileData> }
   | { side: "welcome"; patch: { dream_place: string | null } };
 
-interface Choice { id: string; label: string }
+export interface Choice { id: string; label: string }
 interface WordRule {
   /** Dit au-dessus des choix. */
   intro: string;
@@ -38,6 +40,8 @@ interface WordRule {
   alone?: string;
   /** Ce que devient une liste quand on touche un choix. */
   toggle?: (current: readonly string[], id: string) => string[];
+  /** Beaucoup de choix courts : ils se suivent au lieu de s'empiler. */
+  flow?: boolean;
   /** Plusieurs réponses se lisent « un couple ou une famille » plutôt que « et ». */
   either?: boolean;
   choices: readonly Choice[];
@@ -50,6 +54,11 @@ interface WordRule {
 const flip = (current: readonly string[], id: string) => (current.includes(id) ? current.filter((v) => v !== id) : [...current, id]);
 export const MAX_ENVIRONMENTS = 3;
 const ENVIRONMENT_WORDS: Record<string, string> = { ville: "la ville", campagne: "la campagne", montagne: "la montagne", lac: "les lacs", mer: "le bord de mer", vignes: "les vignes", foret: "la forêt" };
+/** Trois paysages au plus : un quatrième ne remplace rien. */
+const upToThree = (current: readonly string[], id: string) => { const next = flip(current, id); return next.length > MAX_ENVIRONMENTS ? [...current] : next; };
+/** 0 en base : jamais répondu. 6 : plus de cinq. */
+const counts = (one: string, many: string): readonly Choice[] => ["une", "deux", "trois", "quatre", "cinq", "plus de cinq"].map((n, i) => ({ id: String(i + 1), label: `${n} ${i ? many : one}` }));
+const countRead = (n: number | null | undefined) => (n && n > 0 ? [String(Math.min(n, 6))] : []);
 const yesNo = (v: boolean | null | undefined) => (v === true ? ["oui"] : v === false ? ["non"] : []);
 const asBool = (v: string | undefined) => (v ? v === "oui" : null);
 
@@ -174,7 +183,7 @@ export const WORDS: Readonly<Record<WordKey, WordRule>> = {
   environnements: {
     intro: "Vous aimez surtout", help: "Trois au plus. Une préférence, pour aider les propriétaires à vous choisir.", multiple: true,
     choices: ENVIRONMENTS.map((e) => ({ id: e.label, label: ENVIRONMENT_WORDS[e.key] })),
-    toggle: (current, id) => { const next = flip(current, id); return next.length > MAX_ENVIRONMENTS ? [...current] : next; },
+    toggle: upToThree,
     read: (a) => a.sitter.preferred_environments, write: (ids) => ({ side: "sitter", patch: { preferred_environments: ids } }),
   },
   type: {
@@ -267,11 +276,44 @@ export const WORDS: Readonly<Record<WordKey, WordRule>> = {
     intro: "Fumer", choices: [{ id: "Oui dehors uniquement", label: "dehors" }, { id: "Non", label: "non" }],
     read: (a) => [a.owner.smoker_accepted].filter(Boolean), write: ([v]) => ({ side: "owner", patch: { smoker_accepted: v ?? "" } }),
   },
+  logement: {
+    intro: "Chez vous, c'est", keep: true,
+    choices: [{ id: "house", label: "une maison" }, { id: "apartment", label: "un appartement" }, { id: "farm", label: "une ferme" }, { id: "chalet", label: "un chalet" }, { id: "other", label: "un lieu pas comme les autres" }],
+    read: (a) => [a.owner.property_type].filter(Boolean), write: ([v]) => ({ side: "owner", patch: { property_type: v } }),
+  },
+  // L'ancien champ unique du logement (« countryside », écrit par la base) n'est ni lu, ni recopié, ni effacé ici.
+  cadre: {
+    intro: "Votre logement est", help: "Trois au plus.", multiple: true, toggle: upToThree,
+    choices: ENVIRONMENTS.map((e) => ({ id: e.key, label: ENV_PLACE_PHRASES[e.key] })),
+    read: (a) => a.owner.environments, write: (ids) => ({ side: "owner", patch: { environments: ids } }),
+  },
+  pieces: { intro: "Il y a", choices: counts("pièce", "pièces"), read: (a) => countRead(a.owner.rooms_count), write: ([v]) => ({ side: "owner", patch: { rooms_count: Number(v ?? 0) } }) },
+  chambres: { intro: "Il y a", choices: counts("chambre", "chambres"), read: (a) => countRead(a.owner.bedrooms_count), write: ([v]) => ({ side: "owner", patch: { bedrooms_count: Number(v ?? 0) } }) },
+  equipements: {
+    intro: "Chez vous, il y a", help: "Tout ce qui s'applique.", multiple: true, flow: true,
+    choices: [
+      { id: "Jardin", label: "un jardin" }, { id: "Terrasse", label: "une terrasse" }, { id: "Piscine", label: "une piscine" }, { id: "BBQ", label: "un barbecue" },
+      { id: "Cheminée", label: "une cheminée" }, { id: "WiFi", label: "le wifi" }, { id: "TV", label: "une télévision" }, { id: "Lave-vaisselle", label: "un lave-vaisselle" },
+      { id: "Congélateur", label: "un congélateur" }, { id: "Buanderie", label: "une buanderie" }, { id: "Parking", label: "une place de parking" }, { id: "Équipement sport", label: "de quoi faire du sport" },
+    ],
+    read: (a) => a.owner.equipments, write: (ids) => ({ side: "owner", patch: { equipments: ids } }),
+  },
+  // Lot SC4 : un « non » n'est une réponse que s'il est daté.
+  voiture: {
+    intro: "Pour la garde, une voiture est", choices: [{ id: "oui", label: "nécessaire" }, { id: "non", label: "facultative, tout se fait à pied, à vélo ou en transports" }],
+    read: (a) => (a.owner.car_required ? ["oui"] : a.owner.car_required_answered_at ? ["non"] : []),
+    write: ([v]) => ({ side: "owner", patch: { car_required: v === "oui", car_required_answered_at: v ? new Date().toISOString() : null } }),
+  },
+  // La base ne connaît que « oui » : sans réponse, la page n'affirme jamais que c'est impossible.
+  fauteuil: {
+    intro: "En fauteuil roulant, on y circule", help: "Si ce n'est pas le cas, laissez sans réponse.", choices: [{ id: "oui", label: "facilement" }],
+    read: (a) => (a.owner.accessible ? ["oui"] : []), write: ([v]) => ({ side: "owner", patch: { accessible: v === "oui" } }),
+  },
 };
 
 export const UNSAID = "à vous de dire";
 
-export interface WordView { key: WordKey; text: string; said: boolean; selected: string[]; choices: readonly Choice[]; intro: string; help?: string; multiple: boolean; keep: boolean; toggle: (current: readonly string[], id: string) => string[] }
+export interface WordView { text: string; said: boolean; selected: string[]; choices: readonly Choice[]; intro: string; help?: string; multiple: boolean; keep: boolean; flow?: boolean; toggle: (current: readonly string[], id: string) => string[] }
 
 export function wordView(key: WordKey, a: Answers): WordView {
   const w = WORDS[key];
@@ -279,7 +321,7 @@ export function wordView(key: WordKey, a: Answers): WordView {
   const all = w.choices.filter((c) => (w.alone && selected.includes(w.alone) ? c.id === w.alone : selected.includes(c.id))).map((c) => c.label);
   const text = w.text ? w.text(a) : w.either && all.length > 1 ? `${all.slice(0, -1).join(", ")} ou ${all[all.length - 1]}` : sentenceList(all);
   const toggle = w.toggle ?? ((current: readonly string[], id: string) => (w.alone && !current.includes(id) ? (id === w.alone ? [id] : flip(current.filter((v) => v !== w.alone), id)) : flip(current, id)));
-  return { key, text: text || UNSAID, said: !!text, selected, choices: w.choices, intro: w.intro, help: w.help, multiple: !!w.multiple, keep: !!w.keep, toggle };
+  return { text: text || UNSAID, said: !!text, selected, choices: w.choices, intro: w.intro, help: w.help, multiple: !!w.multiple, keep: !!w.keep, flow: w.flow, toggle };
 }
 
 /** Les valeurs d'avant, champ par champ, pour « Annuler ». */

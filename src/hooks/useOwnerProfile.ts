@@ -496,10 +496,11 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
     };
   };
 
-  const addPet = useCallback(async (pet: Pet) => {
+  /** Rend l'identifiant de l'animal ajouté, ou null si rien n'a été gardé. */
+  const addPet = useCallback(async (pet: Pet): Promise<string | null> => {
     if (!user) {
       toast({ variant: "destructive", title: "Non connecté", description: "Veuillez vous reconnecter." });
-      return;
+      return null;
     }
     let currentPropId = propertyId;
     if (!currentPropId) {
@@ -509,7 +510,7 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
       if (propError || !newProp) {
         logger.error("Failed to create property before pet insert", { error: String(propError) });
         toast({ variant: "destructive", title: "Erreur", description: "Impossible de créer votre logement. Réessayez." });
-        return;
+        return null;
       }
       currentPropId = newProp.id;
       setPropertyId(newProp.id);
@@ -530,10 +531,11 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
         title: "Impossible d'ajouter l'animal",
         description: error?.message || "Veuillez réessayer dans un instant.",
       });
-      return;
+      return null;
     }
     setPets(prev => [...prev, { ...pet, ...sanitizePet(pet), id: created.id, property_id: currentPropId! } as Pet]);
     if (user) clearViewerOwnerCache(user.id);
+    return created.id as string;
   }, [propertyId, user, toast]);
 
   const updatePet = useCallback(async (pet: Pet): Promise<boolean> => {
@@ -555,7 +557,7 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
     return true;
   }, [toast, user]);
 
-  const removePet = useCallback(async (id: string) => {
+  const removePet = useCallback(async (id: string): Promise<boolean> => {
     const { error } = await supabase.from("pets").delete().eq("id", id);
     invalidateMyPets(user!.id!);
     if (error) {
@@ -565,10 +567,11 @@ export function useOwnerProfile({ recentCopy = false }: { recentCopy?: boolean }
         title: "Impossible de supprimer l'animal",
         description: error.message || "Veuillez réessayer.",
       });
-      return;
+      return false;
     }
     setPets(prev => prev.filter(p => p.id !== id));
     if (user) clearViewerOwnerCache(user.id);
+    return true;
   }, [toast, user]);
 
 

@@ -41,7 +41,7 @@ export const CARE_CHOICES: Array<{ value: Care; label: string }> = [
 ];
 export const MEAL_CHOICES = ["Le matin", "Matin et soir", "Trois fois", "À volonté"] as const;
 export const TASK_CHOICES = ["Arroser les plantes", "Relever le courrier", "Sortir les poubelles", "Ouvrir les volets", "Le potager"] as const;
-/** Libellés de equipments déjà utilisés par le profil propriétaire (OwnerStepHousing). */
+/** Libellés de equipments déjà utilisés par le profil propriétaire (maPage.ts, « equipements »). */
 export const PLACE_EQUIPMENTS = ["Jardin", "Terrasse", "Piscine", "Cheminée", "WiFi", "Parking"] as const;
 /** Valeurs de owner_profiles.handover_preference déjà en base (66 profils au 16/12). */
 export const HANDOVER_CHOICES = [

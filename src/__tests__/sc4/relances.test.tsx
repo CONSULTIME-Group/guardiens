@@ -3,6 +3,7 @@
  * relances vers la question des trajets, question « voiture nécessaire » au
  * propriétaire, cloche ciblée.
  */
+import { WORDS } from "@/lib/maPage";
 import { answersTarget } from "@/lib/reponses";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -65,9 +66,10 @@ describe("lot SC4 : voiture nécessaire, côté propriétaire", () => {
   });
 
   it("le formulaire Logement pose deux réponses datées, sans interrupteur", () => {
-    const housing = readFileSync("src/components/owner-profile/OwnerStepHousing.tsx", "utf8");
-    expect(housing).toContain("CAR_CARDS");
-    expect(housing).not.toMatch(/checked=\{data\.car_required\}/);
+    // Lot PRF5 : la question est un mot à toucher, et un « non » jamais daté reste sans réponse.
+    const read = (car_required: boolean, car_required_answered_at: string | null) => WORDS.voiture.read({ owner: { car_required, car_required_answered_at } } as never);
+    expect([read(true, null), read(false, "2026-11-10T10:00:00Z"), read(false, null)]).toEqual([["oui"], ["non"], []]);
+    expect(WORDS.voiture.write(["non"]).patch).toEqual({ car_required: false, car_required_answered_at: expect.any(String) });
     const hook = readFileSync("src/hooks/useOwnerProfile.ts", "utf8");
     expect(hook).toContain('if ("car_required_answered_at" in stepData)');
   });
