@@ -24,6 +24,12 @@ import { sanitizeBioForPublic } from "./bio-text.js";
  * désindexation.
  */
 
+/**
+ * Lot FIC1 (31/12/2026, accord de Jérémie) : aucune fiche gardien dans Google. Elle reste
+ * lisible sans compte, par lien. Avant de la rouvrir, relire docs/decisions/2026-12.md.
+ */
+export const SITTER_PROFILES_IN_SEARCH = false;
+
 /** Longueur minimale du texte libre (bio, à défaut motivation). */
 export const MIN_SITTER_BIO_LENGTH = 80;
 
@@ -47,12 +53,21 @@ export function hasSitterTrustSignal(input) {
 }
 
 /**
- * Règle complète : bio substantielle ET signal de confiance.
+ * Fiche substantielle : bio substantielle ET signal de confiance.
  * Les lectures publiques passent aussi le role, comme le filtre du sitemap.
  * @param {{ role?: string | null, bio?: string | null, motivation?: string | null, identityVerified?: boolean | null, galleryCount?: number | null }} input
  * @returns {boolean}
  */
-export function isSitterProfileIndexable(input) {
+export function isSitterProfileSubstantial(input) {
   if (input && "role" in input && input.role !== "sitter" && input.role !== "both") return false;
   return hasSubstantialSitterBio(input) && hasSitterTrustSignal(input);
+}
+
+/**
+ * Règle lue par la fiche, le plan du site, les liens et la file de réindexation.
+ * @param {{ role?: string | null, bio?: string | null, motivation?: string | null, identityVerified?: boolean | null, galleryCount?: number | null }} input
+ * @returns {boolean}
+ */
+export function isSitterProfileIndexable(input) {
+  return SITTER_PROFILES_IN_SEARCH && isSitterProfileSubstantial(input);
 }

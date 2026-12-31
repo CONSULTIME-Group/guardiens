@@ -38,6 +38,13 @@ vi.mock("@/components/layout/PublicHeader", () => ({ default: () => null }));
 vi.mock("@/components/layout/PublicFooter", () => ({ default: () => null }));
 import PublicSitterProfile from "@/pages/PublicSitterProfile";
 
+// Lot FIC1 : le site écarte toutes les fiches. `fiches.ouvertes` rejoue la règle de fond, prête pour une réouverture.
+const fiches = vi.hoisted(() => ({ ouvertes: false }));
+vi.mock("@/lib/sitterProfileIndexability", async (load) => {
+  const real = await load<typeof import("@/lib/sitterProfileIndexability")>();
+  return { ...real, isSitterProfileIndexable: (i: never) => (fiches.ouvertes ? real.isSitterProfileSubstantial(i) : real.isSitterProfileIndexable(i)) };
+});
+
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
 const ok = (data: any = null): Result => ({ data, error: null });
@@ -75,7 +82,7 @@ beforeEach(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
-afterEach(() => { cleanup(); expect(fixture.writes).toEqual([]); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { fiches.ouvertes = false; cleanup(); expect(fixture.writes).toEqual([]); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("public profile HTTP and loading", () => {
   it.each(["not-a-uuid", "undefined", "null"])("declares malformed id %s as 404 before its primary lookup", async (id) => {
@@ -85,7 +92,15 @@ describe("public profile HTTP and loading", () => {
     expect(fixture.calls).not.toContain("public_profiles");
     expect(fixture.calls).not.toContain("gallery_photo_count");
   });
+  it("met en noindex la fiche la plus complète, encore lisible (lot FIC1)", async () => {
+    fixture.read = async (table) => table === "public_profiles" ? ok({ ...profile, role: "sitter" }) : table === "gallery_photo_count" ? ok(0) : ok();
+    mount();
+    await waitFor(() => expect(window.prerenderReady).toBe(true));
+    expect(meta("robots")).toBe("noindex, follow");
+    expect(meta("prerender-status-code")).toBeNull();
+  });
   it.each(["sitter", "both", "owner"])("renders a loaded %s profile with the shared role policy", async (role) => {
+    fiches.ouvertes = true;
     fixture.read = async (table) => table === "public_profiles" ? ok({ ...profile, role }) : table === "gallery_photo_count" ? ok(0) : ok();
     mount();
     await waitFor(() => expect(window.prerenderReady).toBe(true));
