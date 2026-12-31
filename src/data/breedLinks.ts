@@ -69,7 +69,7 @@ const EXTRA_ARTICLE_FICHES: Record<string, readonly BreedRef[]> = {
   ],
   // Lot MAI1 (23/12/2026) : relecture des 101 articles indexables. L'article
   // de la Croix-Rousse parle du jardin des Chartreux, pas du chat : retiré.
-  "garde-animaux-domicile-chien-chat": [
+  "preparer-maison-avant-garde": [
     { species: "nac", breed: "lapin" },
     { species: "farm_animal", breed: "poule pondeuse" },
   ],
@@ -93,18 +93,18 @@ export const SPECIES_ARTICLES: Record<string, readonly ArticleRef[]> = {
     { slug: "vacances-longues-garde-animal-2-semaines", title: "Faire garder ses animaux pendant les vacances : deux semaines ou plus" },
   ],
   horse: [
-    { slug: "garde-animaux-domicile-chien-chat", title: "Garde d’animaux à domicile : visites, séjour et préparation" },
-    { slug: "checklist-partir-vacances-animaux", title: "Checklist avant les vacances : vos animaux sont gardés à domicile" },
+    { slug: "choisir-gardien-bons-criteres", title: "Choisir un gardien de maison : les critères à vérifier" },
+    { slug: "preparer-maison-avant-garde", title: "Préparer sa maison avant une garde : checklist et consignes" },
   ],
   farm_animal: [
-    { slug: "garde-animaux-domicile-chien-chat", title: "Garde d’animaux à domicile : visites, séjour et préparation" },
-    { slug: "checklist-partir-vacances-animaux", title: "Checklist avant les vacances : vos animaux sont gardés à domicile" },
+    { slug: "choisir-gardien-bons-criteres", title: "Choisir un gardien de maison : les critères à vérifier" },
+    { slug: "preparer-maison-avant-garde", title: "Préparer sa maison avant une garde : checklist et consignes" },
   ],
 };
 
 const DEFAULT_SPECIES_ARTICLES: readonly ArticleRef[] = [
-  { slug: "garde-animaux-domicile-chien-chat", title: "Garde d’animaux à domicile : visites, séjour et préparation" },
-  { slug: "checklist-partir-vacances-animaux", title: "Checklist avant les vacances : vos animaux sont gardés à domicile" },
+  { slug: "choisir-gardien-bons-criteres", title: "Choisir un gardien de maison : les critères à vérifier" },
+  { slug: "preparer-maison-avant-garde", title: "Préparer sa maison avant une garde : checklist et consignes" },
 ];
 
 const key = (species: string, breed: string) => `${species}|${breed.trim().toLowerCase()}`;

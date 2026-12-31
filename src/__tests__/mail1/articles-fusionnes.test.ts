@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OWNER_STAGE_ARTICLES } from "@/lib/ownerArticleStages";
 import { SPECIES_ARTICLES } from "@/data/breedLinks";
+import { LOCAL_ARTICLE_DEPARTMENTS } from "@/lib/articleDepartment";
 import { getCityContent } from "@/data/cityContent";
 
 /** Lot MAIL1 : neuf articles fusionnés le 29/12/2026, et deux plus anciens encore cités par le tableau de bord. */
@@ -18,16 +19,23 @@ const FUSIONNES = [
   "bien-etre-animal-pendant-absence",
   "securite-confiance-house-sitting",
   "house-sitting-vs-pension-comparatif",
+  // Lot CAN1, 31/12/2026.
+  "garde-animaux-haute-savoie-guide",
+  "house-sitting-haute-savoie-annecy-megeve",
+  "parcs-balades-chiens-annecy-guide",
+  "garde-animaux-domicile-chien-chat",
+  "checklist-partir-vacances-animaux",
+  "house-sitting-aix-les-bains",
 ];
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("MAIL1 : le code pointe vers les articles d'arrivée", () => {
-  it.each(["src/pages/EmergencySitter.tsx", "src/components/articles/ArticleRenderer.tsx", "src/data/cityContent.ts"])(
+  it.each(["src/pages/EmergencySitter.tsx", "src/components/articles/ArticleRenderer.tsx", "src/data/cityContent.ts", "src/data/departmentCorners.ts", "src/data/ressources.ts"])(
     "%s ne lie aucun article fusionné",
     (p) => {
       const source = read(p);
-      expect(FUSIONNES.filter((s) => source.includes(`/actualites/${s}"`) || source.includes(`/actualites/${s})`))).toEqual([]);
+      expect(FUSIONNES.filter((s) => source.includes(`/actualites/${s}"`) || source.includes(`/actualites/${s})`) || source.includes(`articleSlug: "${s}"`))).toEqual([]);
     },
   );
 
@@ -38,6 +46,7 @@ describe("MAIL1 : le code pointe vers les articles d'arrivée", () => {
     }
     const especes = Object.values(SPECIES_ARTICLES).flat().map((a) => a.slug);
     expect(especes.filter((s) => FUSIONNES.includes(s))).toEqual([]);
+    expect(FUSIONNES.filter((s) => s in LOCAL_ARTICLE_DEPARTMENTS)).toEqual([]);
   });
 
   it("les pages Lyon et Grenoble reprennent les passages utiles et sourcés", () => {
