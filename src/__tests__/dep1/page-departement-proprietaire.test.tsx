@@ -139,7 +139,7 @@ describe("page rendue", () => {
   it("lot SEO-OM : titre local, texte du territoire gardé, vétérinaires à appeler", async () => {
     db.page = { slug: "polynesie-francaise", department: "Polynésie française", h1_title: "House-sitting à Tahiti et en Polynésie française", intro_text: "Phrase une. Phrase deux. Les vols font escale." };
     renderPage();
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Gardiennage de maison et d'animaux en Polynésie française");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Gardiennage de maison en Polynésie française : faire garder son fare et ses animaux");
     expect(screen.getByTestId("department-territory")).toHaveTextContent("Phrase une. Phrase deux. Les vols font escale.");
     expect(screen.getByRole("link", { name: "89 36 51 58" })).toHaveAttribute("href", "tel:+68989365158");
   });

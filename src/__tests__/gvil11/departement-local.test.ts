@@ -11,7 +11,7 @@ describe("SEO-OM, pages département d'outre-mer", () => {
   it.each(Object.entries(DEPARTMENT_LOCAL))("%s : titres, numéros et charte", (slug, d) => {
     expect(DEPARTMENT_CORNERS[slug]).toBeDefined();
     expect(d.title.length).toBeLessThanOrEqual(60);
-    expect(d.title).toMatch(/^Gardiennage de maison/);
+    expect(d.title).toMatch(slug === "la-reunion" ? /^Garde kaz/ : /^Gardiennage de maison/);
     expect(d.metaDescription.length).toBeLessThanOrEqual(160);
     for (const v of d.vets) expect(v.tel, v.name).toMatch(PREFIX[slug]);
     expect(new Set(d.vets.map((v) => v.phone)).size).toBe(d.vets.length);

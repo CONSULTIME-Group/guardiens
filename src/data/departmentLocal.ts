@@ -1,14 +1,16 @@
 /**
  * Lot SEO-OM (31/12/2026) : ce que les gens cherchent vraiment outre-mer, et avec quels mots.
  * Relevé Search Console (6 mois) et suggestions Google par territoire : « gardiennage maison » partout,
- * « home sitting » aux Antilles, « garde kaz » à La Réunion (servi par l'article), « vétérinaire de garde » dans les cinq.
+ * « home sitting » aux Antilles, « garde kaz » à La Réunion (page département pour trouver un gardien, article pour les prix), « vétérinaire de garde » dans les cinq.
  * Tahiti appartient à la page ville, le territoire entier à la page département : une intention par adresse.
  * Prime sur les titres en base (seo_department_pages) pour ces cinq pages. Les numéros sont à relire chaque semestre.
  */
 export interface VetRow { place: string; name: string; phone: string; /** Format international, pour l'appel. */ tel: string; note: string }
 export interface DepartmentLocal {
-  /** Titre et H1, 60 caractères au plus. */
+  /** Titre dans Google, 60 caractères au plus. */
   title: string;
+  /** H1, quand il dit plus que le titre. */
+  h1?: string;
   metaDescription: string;
   /** Ouverture de la page, à la place du texte en base. */
   lead: string;
@@ -30,7 +32,8 @@ const CONCIERGE = "Une conciergerie passe à la maison, relève le courrier et f
 
 export const DEPARTMENT_LOCAL: Record<string, DepartmentLocal> = {
   "polynesie-francaise": {
-    title: "Gardiennage de maison et d'animaux en Polynésie française",
+    title: "Gardiennage de maison et de fare en Polynésie française",
+    h1: "Gardiennage de maison en Polynésie française : faire garder son fare et ses animaux",
     metaDescription: "Faire garder son fare et ses animaux à Tahiti, à Moorea et dans les îles : des gardiens inscrits, les vétérinaires de garde, le retour d'un chien au fenua.",
     lead: "Au fenua, partir veut souvent dire partir plusieurs semaines. Avec Guardiens, une personne loge dans votre fare, à Tahiti, à Moorea ou dans les îles, et s'occupe de vos animaux et du jardin.",
     cityTerm: "Gardiennage de maison",
@@ -88,10 +91,11 @@ export const DEPARTMENT_LOCAL: Record<string, DepartmentLocal> = {
     ],
   },
   "la-reunion": {
-    title: "Gardiennage de maison et d'animaux à La Réunion (974)",
-    metaDescription: "Faire garder sa kaz et ses animaux à La Réunion : des gardiens inscrits dans toute l'île, le vétérinaire de garde par secteur, les plages et les chiens.",
-    lead: "À La Réunion, deux foyers sur trois vivent dans une maison (Insee, 2023). Quand vous partez, une personne loge chez vous, dans les hauts ou sur la côte, et garde la kaz, le chien et le jardin.",
-    cityTerm: "Gardiennage de maison",
+    title: "Garde kaz à La Réunion (974) : gardiennage de maison",
+    h1: "Garde kaz à La Réunion : faire garder sa maison et ses animaux",
+    metaDescription: "Garde kaz 974 : quelqu'un loge chez vous et garde la maison et les animaux. Des gardiens dans toute l'île, le vétérinaire de garde par secteur.",
+    lead: "À La Réunion, deux foyers sur trois vivent dans une maison (Insee, 2023). La garde kaz, sur Guardiens, c'est une personne qui loge chez vous pendant votre absence, dans les hauts ou sur la côte, et s'occupe du chien et du jardin.",
+    cityTerm: "Garde kaz",
     vets: [
       { place: "Nord", name: "Clinique de la Montagne", phone: "02 62 23 95 68", tel: FR("02 62 23 95 68"), note: "Ses urgences sont confiées à Urgences Vet'Nord 974, qui publie le vétérinaire de garde." },
       { place: "Ouest", name: "Clinique du Front de Mer, Saint-Paul", phone: "02 62 45 57 14", tel: FR("02 62 45 57 14"), note: "Ouverte jour et nuit, tous les jours." },
@@ -101,7 +105,7 @@ export const DEPARTMENT_LOCAL: Record<string, DepartmentLocal> = {
     ],
     vetsNote: "Appelez toujours avant de prendre la route : la clinique de garde change selon le jour.",
     faq: [
-      { q: "Garde kaz, gardiennage, home sitting : est-ce la même chose ?", a: "Sur l'île, on dit surtout garde kaz. Sur Guardiens, c'est quelqu'un qui dort chez vous et s'occupe des animaux, sans argent entre vous. Une conciergerie, elle, passe à la maison et facture ses visites." },
+      { q: "Garde kaz, gardiennage, home sitting : est-ce la même chose ?", a: "Sur l'île, on dit garde kaz. Sur Guardiens, c'est quelqu'un qui dort chez vous et s'occupe des animaux, sans argent entre vous. Une conciergerie, elle, passe à la maison et facture ses visites." },
       { q: "Quelles plages acceptent les chiens à La Réunion ?", a: "Dans l'Ouest, entre la ravine Trois-Bassins et le cap La Houssaye, le chien en laisse est admis de 18 h à 8 h. À Saint-Pierre, les zones de baignade surveillée et les plages attenantes lui sont fermées, même en laisse. Ailleurs, lisez le panneau." },
       { q: "Que fait le gardien en alerte cyclonique ?", a: "Il rentre les animaux dès l'alerte orange, qui annonce un danger dans les 24 heures. En alerte rouge, déclarée environ trois heures avant, il reste enfermé. Montrez-lui les volets, les lampes et la réserve d'eau à son arrivée." },
     ],

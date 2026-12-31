@@ -932,7 +932,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Au Chaudron, à Saint-Denis, le marché forain se tient le mercredi et le dimanche matin.",
         write: ["Case ou appartement, et l'étage", "Le bus ou la voiture à disposition", "Le groupe électrogène ou la réserve d'eau, s'il y en a"],
         example: "Nous partons cinq semaines en métropole. La case est à Sainte-Clotilde, avec une cour, un manguier et deux chiens habitués aux visites. Le marché du Chaudron est à dix minutes, allez-y tôt.",
-        links: [{ label: "Sortir avec un chien à Saint-Denis de La Réunion", to: "/guides/saint-denis-reunion" }, { label: "Garde kaz : faire garder sa maison à La Réunion", to: "/actualites/garde-kaz-house-sitting-la-reunion" }, { label: "Gardiennage de maison à Saint-Denis de La Réunion", to: "/house-sitting/saint-denis-reunion" }],
+        links: [{ label: "Sortir avec un chien à Saint-Denis de La Réunion", to: "/guides/saint-denis-reunion" }, { label: "Garde kaz : solutions et prix", to: "/actualites/garde-kaz-house-sitting-la-reunion" }, { label: "Garde kaz à Saint-Denis de La Réunion", to: "/house-sitting/saint-denis-reunion" }],
       },
       {
         id: "ouest", name: "La côte Ouest", image: reunionOuest, alt: "Un fauteuil en rotin sur une varangue, sous des plantes suspendues",
@@ -957,7 +957,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le marché de Saint-Paul occupe le front de mer le vendredi, puis le samedi matin.",
         write: ["La piscine, et qui s'en occupe", "L'arrosage du jardin", "La distance à la plage"],
         example: "La maison est à La Saline, à cinq minutes du lagon, avec une piscine, un potager et une chienne âgée. Un pisciniste passe chaque semaine. Le soir, elle aime marcher sur la plage, en laisse, après 18 h.",
-        links: [{ label: "Gardiennage de maison à Saint-Paul", to: "/house-sitting/saint-paul" }, { label: "Préparer une garde de maison à La Réunion", to: "/actualites/garde-kaz-house-sitting-la-reunion" }],
+        links: [{ label: "Garde kaz à Saint-Paul", to: "/house-sitting/saint-paul" }, { label: "Préparer une garde de maison à La Réunion", to: "/actualites/garde-kaz-house-sitting-la-reunion" }],
       },
       {
         id: "sud", name: "Saint-Pierre et le Sud", image: reunionSud, alt: "Un chat noir assis au milieu de pots de fleurs rouges",
@@ -981,7 +981,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Le grand marché de Saint-Pierre s'installe sur le front de mer le samedi matin.",
         write: ["L'altitude, et une couverture en plus", "L'état de la route d'accès", "Les fruits du jardin à cueillir"],
         example: "Nous habitons Le Tampon, à 600 mètres d'altitude, avec un chat, des poules et un jardin de letchis. Les soirées sont fraîches en juillet. Servez-vous dans le verger, il y en a pour tout le quartier.",
-        links: [{ label: "Où promener son chien à Saint-Pierre, La Réunion", to: "/guides/saint-pierre" }, { label: "Gardiennage de maison à Saint-Pierre", to: "/house-sitting/saint-pierre" }, { label: "Gardiennage de maison au Tampon", to: "/house-sitting/le-tampon" }, { label: "Gardiennage de maison à Saint-Louis", to: "/house-sitting/saint-louis" }],
+        links: [{ label: "Où promener son chien à Saint-Pierre, La Réunion", to: "/guides/saint-pierre" }, { label: "Garde kaz à Saint-Pierre", to: "/house-sitting/saint-pierre" }, { label: "Garde kaz au Tampon", to: "/house-sitting/le-tampon" }, { label: "Garde kaz à Saint-Louis", to: "/house-sitting/saint-louis" }],
       },
       {
         id: "est", name: "L'Est et Salazie", image: reunionEst, alt: "Un chat caché dans une serre pleine de plantes en pot",
@@ -1005,7 +1005,7 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
         tip: "Les marchés du matin : jeudi à Bras-Panon, vendredi à Saint-André, samedi à Saint-Benoît.",
         write: ["Les pièces à aérer chaque jour", "Le linge, et où il sèche", "La route en cas de forte pluie"],
         example: "La case est à Bras-Panon, entre les champs de canne et la rivière, avec un vieux chien et un potager. Il pleut souvent, par averses. Le linge sèche sous la varangue et tout sent la terre mouillée.",
-        links: [{ label: "Gardiennage de maison à Saint-André", to: "/house-sitting/saint-andre" }],
+        links: [{ label: "Garde kaz à Saint-André", to: "/house-sitting/saint-andre" }],
       },
     ],
     read: "31 décembre 2026",

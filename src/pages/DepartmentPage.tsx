@@ -260,7 +260,7 @@ const DepartmentPage = () => {
   const mainCity = isTemplate ? templateMainCity(page.intro_text) : null;
   // Outre-mer : les mots cherchés sur place et une ouverture propre (src/data/departmentLocal.ts).
   const local = DEPARTMENT_LOCAL[page.slug];
-  const h1Title = local ? local.title : isTemplate ? `Garde de maison et d'animaux ${deptIn}` : rewriteDepartmentMention(page.h1_title, page.department);
+  const h1Title = local ? local.h1 ?? local.title : isTemplate ? `Garde de maison et d'animaux ${deptIn}` : rewriteDepartmentMention(page.h1_title, page.department);
   const territory = isTemplate ? null : local ? { lead: "", rest: introText ?? "" } : splitTerritoryIntro(introText);
   const intro = local ? local.lead : territory ? territory.lead : departmentOwnerIntro(mainCity, page.department);
   const sittersLine = departmentSittersLine(deptIn, deptSitters.total, around.neighborSitters);
@@ -294,7 +294,7 @@ const DepartmentPage = () => {
 
       {/* Haut de page : le propriétaire d'abord, les autres envies à côté */}
       <section className="max-w-5xl mx-auto px-4 pt-4 pb-8" data-testid="department-hero">
-        <h1 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-4">{h1Title}</h1>
+        <h1 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-4">{h1Title.replace(/ :/g, "\u00a0:")}</h1>
         <div className="grid gap-x-16 gap-y-8 md:grid-cols-2 md:items-start">
           <div>
             <p className="text-lg text-foreground/80 leading-relaxed mb-5">{intro}</p>
