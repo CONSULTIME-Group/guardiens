@@ -13,6 +13,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createSitemapDocument } from "../supabase/functions/sitemap/live.js";
 import { collectSitemapData } from "../supabase/functions/_shared/sitemap-data.js";
 import { communityTotals, llmsTotalsLine, LLMS_TOTALS_LINE_RE } from "../supabase/functions/_shared/community-totals.js";
+import { SITTER_PROFILES_IN_SEARCH } from "../supabase/functions/_shared/sitterProfileIndexability.js";
 import { entraideCitiesLlmsBlock, LLMS_ENTRAIDE_CITIES_RE } from "../supabase/functions/_shared/entraideCityIndexability.js";
 import fs from "fs";
 import path from "path";
@@ -69,6 +70,8 @@ async function readAll(source, table, columns, key, build) {
 let liveIds = null;
 async function liveSitterIds() {
   if (liveIds) return liveIds;
+  // Lot FIC1 : aucune fiche gardien au plan du site, la liste vide est voulue.
+  if (!SITTER_PROFILES_IN_SEARCH) return (liveIds = []);
   const res = await fetch(`${SUPABASE_URL}/functions/v1/sitemap`, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`plan du site en ligne illisible (${res.status})`);
   liveIds = [...new Set([...(await res.text()).matchAll(/\/gardiens\/([0-9a-f-]{36})</g)].map((m) => m[1]))];
