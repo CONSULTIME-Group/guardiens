@@ -39,7 +39,7 @@ import { isLlmRefusal } from "@/lib/detectLlmRefusal";
 import { moderateContent, describeRetainedText, RETENTION_TITLE } from "@/lib/moderation";
 import { publicFirstName } from "@/lib/displayName";
 import { asksSentence } from "@/lib/fiche1";
-import { applicationOpening, clearStoredAlmaLetter, readStoredAlmaLetter, storeAlmaLetter } from "@/lib/applicationOpening";
+import { applicationOpening, clearStoredAlmaLetter, readStoredAlmaLetter, readWrittenDraft, storeAlmaLetter, storeWrittenDraft } from "@/lib/applicationOpening";
 import AffinityBadge from "@/components/matching/AffinityBadge";
 import PhotoPrint from "@/components/photo/PhotoPrint";
 import { useMemberPhoto } from "@/components/photo/useMemberPhoto";
@@ -47,6 +47,7 @@ import LookFold from "@/components/look/LookFold";
 import { queElide } from "@/lib/elision";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { afterSheet, useCloseOnBack } from "@/lib/sheetBackClose";
 import { applicationIdeas } from "@/lib/applicationIdeas";
 import { formatFirstName } from "@/lib/formatFirstName";
 import TripsPrompt from "@/components/sits/TripsPrompt";
@@ -110,16 +111,21 @@ const ApplicationModal = ({
   // brouillon » : 5 cas du 10/11 au 10/12/2026).
   const [storedAlmaLetter] = useState(() => readStoredAlmaLetter(sitId));
 
-  const [message, setMessage] = useState(storedAlmaLetter ?? autoMessage);
+  // Lot POST1 : le mot déjà écrit pour cette annonce passe avant le reste.
+  const [writtenDraft] = useState(() => readWrittenDraft(sitId));
+  const [message, setMessage] = useState(writtenDraft ?? storedAlmaLetter ?? autoMessage);
   /**
    * Lot CAND2 : vrai dès que le texte ne vient plus du gabarit (saisie,
    * brouillon d'Alma, message d'une candidature reprise). Tant qu'il est
    * faux, le texte suit le gabarit complété (prénom, présentation).
    */
-  const touchedRef = useRef(storedAlmaLetter !== null);
+  const touchedRef = useRef(storedAlmaLetter !== null || writtenDraft !== null);
   useEffect(() => {
     if (!touchedRef.current) setMessage(autoMessage);
   }, [autoMessage]);
+  useEffect(() => {
+    if (touchedRef.current) storeWrittenDraft(sitId, message);
+  }, [message, sitId]);
   // Lot REC3 : le message de la candidature annulée est repris à l'ouverture.
   useEffect(() => {
     if (!open || !reapply || !user) return;
@@ -133,7 +139,7 @@ const ApplicationModal = ({
       .maybeSingle()
       .then(({ data }) => {
         const previous = (data as { message?: string | null } | null)?.message;
-        if (!cancelled && previous && previous.trim()) {
+        if (!cancelled && previous && previous.trim() && !touchedRef.current) {
           touchedRef.current = true;
           setMessage(previous);
         }
@@ -169,6 +175,8 @@ const ApplicationModal = ({
   useEffect(() => {
     if (open) setClosedNotice(null);
   }, [open, sitId]);
+  // Lot POST1 : « Retour » du téléphone referme la fenêtre, l'annonce reste à l'écran.
+  useCloseOnBack(open && lookPhone && !closedNotice, () => onOpenChange(false));
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   /**
    * Verrou synchrone anti double soumission. L'état `sending` n'est posé
@@ -471,6 +479,7 @@ const ApplicationModal = ({
     } catch {}
     // Lot CAND2 : le brouillon d'Alma de cette annonce est parti.
     clearStoredAlmaLetter(sitId);
+    storeWrittenDraft(sitId, "");
     // Lot ALMA2 : mesure commune « agir avec Alma ».
     if (almaUsed) trackCowrite("sent", "candidature", { sit_id: sitId, edited: cowriteEdited(almaDraftText, message) });
     try {
@@ -546,7 +555,7 @@ const ApplicationModal = ({
     }
     onOpenChange(false);
     onSuccess();
-    if (storyTarget) navigate(storyTarget);
+    if (storyTarget) afterSheet(() => navigate(storyTarget));
   };
 
   /**
