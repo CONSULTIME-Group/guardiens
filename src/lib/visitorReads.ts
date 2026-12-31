@@ -58,8 +58,8 @@ export function installVisitorReads(host: FetchHost, base: string, publicKey: st
   };
 }
 
-/** Lot DATA3 : ce qu'une page montre d'un lieu, choisi par le relais. */
-export type ShownKind = "ville" | "departement" | "secteur";
+/** Lots DATA3 et DATA4 : ce qu'une page montre, choisi par le relais. */
+export type ShownKind = "ville" | "departement" | "secteur" | "entraide";
 
 /** Dans le navigateur, le relais rend le résultat affiché. Au rendu serveur, ou sans relais, lecture directe. */
 export async function readShown<T>(kind: ShownKind, ask: Record<string, unknown>, direct: () => Promise<T>): Promise<T> {

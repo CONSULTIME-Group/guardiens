@@ -141,8 +141,7 @@ describe("sur le serveur", () => {
     const ids = Array.from({ length: 150 }, (_, i) => `id${i}`).join(",");
     for (const p of [
       `public_profiles?select=id,first_name&id=in.(${ids})`, `public_sitter_profiles?select=interests&user_id=in.(${ids})`,
-      "public_profiles?select=id&available_for_help=eq.true", "public_profiles?select=id,bio&available_for_help=eq.true&skill_categories=not.eq.{}",
-      "public_helpers?select=id,first_name", "public_pets?select=*&property_id=eq.x", "owner_gallery?select=photo_url&user_id=eq.x",
+      "public_helpers?select=helps_with&id=eq.x", "public_pets?select=*&property_id=eq.x", "owner_gallery?select=photo_url&user_id=eq.x",
       "city_guide_places?select=*&city_guide_id=eq.x", "city_guide_places?select=city_guide_id,source_url&order=id&offset=0&limit=1000",
       "public_owner_profiles?select=*&user_id=eq.x",
     ]) expect(boundedRead(p, "GET"), p).toBe(true);
