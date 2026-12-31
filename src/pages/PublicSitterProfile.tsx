@@ -1792,7 +1792,6 @@ export default function PublicSitterProfile() {
             nearby={nearbySitters} nearbyLabel={city ? aroundCity(city) : "du même département"}
             nearbyMore={geoInfo.deptSlug && geoInfo.deptName ? { href: `/departement/${geoInfo.deptSlug}`, label: `Voir les gardiens du département (${geoInfo.deptName})` } : null}
             heroCtaVisible={heroCtaVisible}
-            onOpenPhoto={() => hasAvatar && setLightboxIdx(0)}
             onOpenHeroPicker={() => setHeroPickerOpen(true)}
             onBecomeOwner={() => setActivateProprioIntent({ recipientId: id, recipientFirstName: firstName, conversationContext: "sitter_inquiry" })}
             onBecomeSitter={() => setActivateGardienOpen(true)}
