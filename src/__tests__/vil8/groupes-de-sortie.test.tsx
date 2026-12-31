@@ -11,7 +11,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import CityGroups, { groupTarget, GROUP_STEPS, GROUP_TASTES, sharedTastes } from "@/components/city/CityGroups";
 import type { CityAnswer } from "@/lib/cityAnswer";
 
-const rennes: CityAnswer = { city: "Rennes", radius: 30, members: 22, sitters: 18, helpers: 12, interests: [{ label: "la randonnée", count: 7 }, { label: "la cuisine", count: 6 }, { label: "la musique", count: 6 }] };
+const rennes: CityAnswer = { city: "Rennes", radius: 30, members: 22, sitters: 18, helpers: 12, owners: 6, interests: [{ label: "la randonnée", count: 7 }, { label: "la cuisine", count: 6 }, { label: "la musique", count: 6 }] };
 
 describe("VIL8 · goûts partagés", () => {
   it("dit les nombres, avec les seuls goûts qui ouvrent un groupe", () => {
