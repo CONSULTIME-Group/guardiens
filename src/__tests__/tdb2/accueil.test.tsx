@@ -16,6 +16,7 @@ vi.mock("@/hooks/useHomeV2Data", () => ({ useSitSignals: () => signals.value, us
 vi.mock("@/hooks/useLocalUsefulActions", () => ({ useLocalUsefulActions: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useViewerOwnerForAffinity", () => ({ useViewerOwnerForAffinity: () => ({ owner: null, loading: false }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", role: "owner" }, activeRole: "owner" }) }));
+vi.mock("@/hooks/usePerronIdea", () => ({ usePerronIdea: () => ({ idea: null, shown: false, pending: false, waitsForMe: false }) }));
 vi.mock("@/hooks/useAlmaIdea", () => ({ useAlmaIdea: () => null }));
 vi.mock("@/lib/myProfile", () => ({ useMyProfile: () => ({ data: null }), fetchMyProfile: async () => ({ data: null }), patchMyProfileCache: () => undefined }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));

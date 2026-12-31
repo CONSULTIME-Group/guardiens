@@ -8,6 +8,7 @@ import type { AppRow, SitRow, SitterInfo } from "@/components/dashboard/owner/ty
 import type { NearbyOwnerSitter } from "@/hooks/useNearbyOwnerSitters";
 import { useViewerOwnerForAffinity } from "@/hooks/useViewerOwnerForAffinity";
 import { useAffinityWithShadow } from "@/hooks/useAffinityWithShadow";
+import { usePerronIdea } from "@/hooks/usePerronIdea";
 import { useSitSignals } from "@/hooks/useHomeV2Data";
 import { canShowAffinityPercent } from "@/lib/affinityDisplay";
 import { formatCityLabel } from "@/lib/cityLabel";
@@ -176,6 +177,11 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
     else setLater(true);
   };
 
+  // Lot PER5 : un groupe qui attend une réponse remonte, sauf quand des candidats attendent.
+  const { waitsForMe } = usePerronIdea();
+  const raised = waitsForMe && (mode === "online" || mode === "start");
+  const outing = <Suspense fallback={null}><PerronInvite space="owner" /></Suspense>;
+
   const onlineDays = p.activeSit?.published_at ? Math.max(0, Math.round((Date.parse(p.today) - Date.parse(p.activeSit.published_at.slice(0, 10))) / 86_400_000)) : null;
   const members = signal?.members ?? 0;
 
@@ -250,6 +256,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="online" />
           <WeekGestureBand mode="online" space="owner" review={p.review} />
           {p.cards}
+          {raised && outing}
           <section className="mt-9 lg:border-t lg:border-border lg:pt-8">
             <Heading>Votre annonce</Heading>
             <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
@@ -299,6 +306,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
           <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment={p.draftId ? "draft" : "start"} />
           <WeekGestureBand mode="start" space="owner" review={p.review} />
           {p.cards}
+          {raised && outing}
           {p.nearby.length > 0 && (
             <section className="mt-8 lg:mt-12">
               <Heading>Ils peuvent venir chez vous</Heading>
@@ -312,7 +320,7 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
 
       {p.follow && <div className="mt-8 max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div>}
 
-      {mode !== "candidates" && <Suspense fallback={null}><PerronInvite space="owner" /></Suspense>}
+      {mode !== "candidates" && !raised && outing}
 
       {mode !== "candidates" && <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="owner" /></div>}
 

@@ -14,6 +14,7 @@ const EmailAddressCard = lazy(() => import("@/components/dashboard/shared/EmailA
 const VisibilityNoticeCard = lazy(() => import("@/components/dashboard/shared/VisibilityNoticeCard"), "VisibilityNoticeCard");
 const LegalUpdateCard = lazy(() => import("@/components/dashboard/shared/LegalUpdateCard"), "LegalUpdateCard");
 import DashboardSkeleton from "@/components/skeletons/DashboardSkeleton";
+import { usePerronsEnabled } from "@/hooks/usePerronsEnabled";
 import { useFirstSpace } from "@/hooks/useFirstSpace";
 import { DashboardErrorBoundary } from "@/components/dashboard/DashboardErrorBoundary";
 import { trackEvent } from "@/lib/analytics";
@@ -23,6 +24,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 const Dashboard = () => {
   const { activeRole, user } = useAuth();
+  // Lot PER5 : lu avec les drapeaux de la coquille, sinon le bloc des sorties en fait une lecture de plus.
+  usePerronsEnabled();
   // Lot TDB1 : un compte « les deux » s'ouvre sur le côté le plus pressé.
   const spaceReady = useFirstSpace();
   const { toast } = useToast();
