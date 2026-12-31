@@ -4,6 +4,7 @@
  * 1. Le rendu des pages (donc ce que lit Google) ajoute l'en-tête x-guardiens-pass à ses propres lectures.
  * 2. /api/lecture relaie les lectures d'un visiteur dans le navigateur, si elles ont la forme de celles du site :
  *    une personne, un lieu, un département, un rayon, un comptage. La liste entière est refusée.
+ *    Lot DATA2 : un lieu rend au plus 400 fiches, et les lectures se comptent par visiteur.
  * Le laissez-passer est lu en base avec la clé de service, gardé en mémoire et jamais envoyé au navigateur.
  */
 import { guardedPath, LONG_READ, VISITOR_READ_PATH } from "@/lib/visitorReads";
@@ -74,34 +75,120 @@ export function installServerPass(host: { fetch: typeof fetch } = globalThis): v
 }
 
 const KEYED = ["id", "user_id", "property_id", "city_guide_id"];
-const LIGHT = new Set(["id", "user_id", "city_guide_id", "source_url", "role", "latitude_approx", "longitude_approx"]);
-const MAX_KEYS = 400;
+/** Colonnes qui ne décrivent personne : une position approchée, un rôle, un rayon. */
+const LIGHT = new Set(["id", "user_id", "city_guide_id", "source_url", "role", "available_for_help", "latitude_approx", "longitude_approx", "geographic_radius"]);
+/** Lot DATA2 : le site lit par paquets de 150 (AGENTS.md), et 400 rayons d'un coup pour la grille d'une ville. */
+const MAX_KEYS = 150;
+const MAX_LIGHT_KEYS = 400;
 const MAX_DEPARTMENTS = 15;
-const MAX_SPAN = 6;
+/** La grille d'une ville lit 5 degrés sur 7. */
+const MAX_LAT_SPAN = 5;
+const MAX_LNG_SPAN = 7;
+/** Fiches rendues pour un lieu, sans page suivante. */
+const MAX_ROWS = 400;
+const MAX_LIGHT_ROWS = 1000;
+/** Une carte de recherche cite 120 caractères de la présentation. */
+const BIO_KEPT = 400;
 
 const listSize = (value: string) => (value.startsWith("in.(") ? value.split(",").length : value.startsWith("eq.") ? 1 : Infinity);
+const placeName = (value: string) => /^(?:eq|ilike)\..*\p{L}{2}/u.test(value);
+/** « (city.ilike."*Lyon*",city.ilike."*Bron*") » : chaque branche nomme une ville, sinon la liste entière passe par l'autre. */
+const CITY_BRANCH = String.raw`city\.(?:eq|ilike)\.(?:"(?:[^"\\]|\\.)*"|[^,()"]*)`;
+const ONLY_CITIES = new RegExp(`^\\(${CITY_BRANCH}(?:,${CITY_BRANCH})*\\)$`);
+const onlyCities = (value: string) =>
+  ONLY_CITIES.test(value) && (value.match(new RegExp(CITY_BRANCH, "g")) ?? []).every((branch) => placeName(branch.slice("city.".length)));
 
-/** Vrai pour une lecture bornée, de la forme de celles du site. La liste entière des membres n'en fait pas partie. */
-export function boundedRead(path: string, method: string): boolean {
+/** Lecture bornée : une personne ou un paquet nommé, un lieu, une liste publique, ou refusée (null). */
+function shape(path: string, method: string): { kind: "count" | "keys" | "place" | "list"; light: boolean; keys: number } | null {
   const [table, query = ""] = path.split("?");
-  if (table.startsWith("rpc/")) return method === "POST" || method === "GET";
-  if (method === "HEAD") return true;
-  if (method !== "GET") return false;
-  if (table === "public_helpers") return true;
+  if (table.startsWith("rpc/")) return method === "POST" || method === "GET" ? { kind: "list", light: false, keys: 0 } : null;
+  if (method === "HEAD") return { kind: "count", light: true, keys: 0 };
+  if (method !== "GET") return null;
   const q = new URLSearchParams(query);
-  if (KEYED.some((k) => q.getAll(k).some((v) => listSize(v) <= MAX_KEYS))) return true;
-  if (q.getAll("departement_code").some((v) => listSize(v) <= MAX_DEPARTMENTS)) return true;
-  if (q.getAll("city").some((v) => /^(?:eq|ilike)\..*\p{L}{2}/u.test(v))) return true;
-  if (q.getAll("or").some((v) => /city\.(?:eq|ilike)\./.test(v))) return true;
+  const light = (q.get("select") ?? "*").replace(/\s/g, "").split(",").every((c) => LIGHT.has(c));
+  const keys = Math.min(Infinity, ...KEYED.flatMap((k) => q.getAll(k).map(listSize)));
+  if (keys <= (light ? MAX_LIGHT_KEYS : MAX_KEYS)) return { kind: "keys", light, keys };
   const span = (column: string) => {
     const at = (op: string) => q.getAll(column).filter((v) => v.startsWith(`${op}.`)).map((v) => Number(v.slice(op.length + 1))).find(Number.isFinite);
     const [low, high] = [at("gte"), at("lte")];
     return low === undefined || high === undefined ? Infinity : high - low;
   };
-  if (span("latitude_approx") <= MAX_SPAN && span("longitude_approx") <= MAX_SPAN * 2) return true;
-  if (q.get("available_for_help") === "eq.true") return true;
-  const columns = (q.get("select") ?? "*").replace(/\s/g, "").split(",");
-  return columns.every((c) => LIGHT.has(c));
+  // La marge couvre l'arrondi des décimales (45,76 + 2,5 - (45,76 - 2,5)).
+  const near = span("latitude_approx") <= MAX_LAT_SPAN + 0.01 && span("longitude_approx") <= MAX_LNG_SPAN + 0.01;
+  if (near || q.getAll("departement_code").some((v) => listSize(v) <= MAX_DEPARTMENTS) || q.getAll("city").some(placeName) || q.getAll("or").some(onlyCities)) {
+    return { kind: "place", light, keys: 0 };
+  }
+  // Listes que des pages publiques montrent en entier : les coups de main, et le nombre de lieux des guides.
+  if (table === "public_helpers" || q.get("available_for_help") === "eq.true") return { kind: "list", light, keys: 0 };
+  if (table === "city_guide_places" && light) return { kind: "list", light, keys: 0 };
+  return null;
+}
+
+/** Vrai pour une lecture de la forme de celles du site. La liste entière des membres, même réduite aux identifiants, n'en fait pas partie. */
+export const boundedRead = (path: string, method: string): boolean => shape(path, method) !== null;
+
+/** Un lieu rend au plus 400 fiches (1 000 positions), sans page suivante. Les autres lectures gardent leur forme. */
+export function fittedRead(path: string, method: string): string {
+  const s = shape(path, method);
+  if (!s || s.kind !== "place") return path;
+  const max = s.light ? MAX_LIGHT_ROWS : MAX_ROWS;
+  const [table, query = ""] = path.split("?");
+  const kept = query.split("&").filter((part) => part && !/^(?:limit|offset)=/i.test(part));
+  const asked = Number(new URLSearchParams(query).get("limit") ?? max);
+  return `${table}?${[...kept, `limit=${Number.isInteger(asked) && asked >= 0 ? Math.min(asked, max) : max}`].join("&")}`;
+}
+
+/** La recherche de gardiens montre le début d'une présentation, la fiche la montre en entier. */
+export function shortBios(rows: unknown): unknown {
+  if (!Array.isArray(rows)) return rows;
+  return rows.map((r) => (r && typeof r.bio === "string" && r.bio.length > BIO_KEPT ? { ...r, bio: r.bio.slice(0, BIO_KEPT) } : r));
+}
+
+/** Lectures par visiteur et par heure : larges (un lieu, une liste, plus de dix fiches) et courtes. */
+export const HOURLY = { large: 240, short: 1200 } as const;
+/**
+ * Mesure seule pour commencer : un dépassement s'écrit dans le journal du serveur, la lecture est rendue.
+ * Passer à true après avoir constaté sur /api/lecture/etat que deux connexions différentes ont deux « appelant » différents.
+ * Sinon tous les visiteurs partageraient un même compteur et la recherche se couperait pour tout le monde.
+ */
+export const REFUSE_OVER_QUOTA: boolean = false;
+
+const RELAY_ADDRESS = /^(?:2a06:98c0:|10\.|127\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.|::1$|f[cd][0-9a-f]{2}:|fe80:)/i;
+/**
+ * Adresse du visiteur derrière le Worker Cloudflare. Un robot écrit ce qu'il veut au début de x-forwarded-for ;
+ * chaque relais ajoute à la fin l'adresse qu'il a vue. On lit donc depuis la fin, en sautant nos relais.
+ */
+export function visitorAddress(headers: Headers): string | null {
+  const chain = (headers.get("x-forwarded-for") ?? "").split(",").map((v) => v.trim()).filter(Boolean).reverse();
+  const seen = [...chain, headers.get("cf-connecting-ip")?.trim() ?? ""].find((v) => /^[0-9a-f.:]{3,45}$/i.test(v) && !RELAY_ADDRESS.test(v));
+  return seen ?? null;
+}
+
+/** Empreinte propre à l'heure : l'adresse n'est écrite nulle part, et deux heures ne se rapprochent pas. */
+async function visitorMark(address: string, secret: string): Promise<string> {
+  const hour = new Date().toISOString().slice(0, 13);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`lecture:${secret}:${hour}:${address}`));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+
+/** Vrai si le visiteur a dépassé sa limite. Un compteur en panne ou une adresse inconnue laisse passer. */
+async function overQuota(request: Request, path: string, method: string): Promise<boolean> {
+  const s = shape(path, method);
+  const key = env()["SUPABASE_SERVICE_ROLE_KEY"];
+  const address = visitorAddress(request.headers);
+  if (!s || s.kind === "count" || !key || !address) return false;
+  const size = s.kind === "keys" && s.keys <= 10 ? "short" : "large";
+  try {
+    const headers: Record<string, string> = { apikey: key, "content-type": "application/json" };
+    if (!key.startsWith("sb_")) headers.authorization = `Bearer ${key}`;
+    const res = await send(`${baseUrl()}/rest/v1/rpc/geocode_quota_take`, {
+      method: "POST", headers, signal: AbortSignal.timeout(2_000),
+      body: JSON.stringify({ p_bucket: `lecture_${size}_${await visitorMark(address, key)}`, p_limit: HOURLY[size] }),
+    });
+    return res.ok && (await res.json()) === false;
+  } catch {
+    return false;
+  }
 }
 
 /** La demande vient d'une page du site : le navigateur le dit lui-même (sec-fetch-site), à défaut l'adresse d'origine. */
@@ -127,7 +214,11 @@ export async function relayVisitorRead(request: Request): Promise<Response | nul
   if (!url.pathname.startsWith(`${VISITOR_READ_PATH}/`)) return null;
   const rest = url.pathname.slice(VISITOR_READ_PATH.length + 1);
   // Contrôle avant de fermer la porte : le serveur connaît-il le laissez-passer ? La valeur n'est jamais dite.
-  if (rest === "etat") return reply(200, { laissezPasser: (await visitorPass()) !== null });
+  // « appelant » : début d'une empreinte de l'heure, pour vérifier que deux connexions sont bien distinguées.
+  if (rest === "etat") {
+    const address = visitorAddress(request.headers);
+    return reply(200, { laissezPasser: (await visitorPass()) !== null, appelant: address ? (await visitorMark(address, "etat")).slice(0, 8) : null });
+  }
 
   const long = rest === LONG_READ && request.method === "POST";
   const method = long ? "GET" : request.method;
@@ -140,17 +231,25 @@ export async function relayVisitorRead(request: Request): Promise<Response | nul
   if (!boundedRead(path, method)) return reply(403, { code: "42501", message: "Précisez un lieu ou une personne" });
 
   const headers = new Headers({ apikey: publicKey(), authorization: `Bearer ${publicKey()}` });
-  for (const name of ["accept", "accept-profile", "content-profile", "content-type", "prefer", "range", "range-unit"]) {
+  for (const name of ["accept", "accept-profile", "content-profile", "content-type", "prefer"]) {
     const value = request.headers.get(name);
     if (value && !(long && name === "content-type")) headers.set(name, value);
   }
   try {
-    const res = await readWithPass(target, { method, headers, body: long ? undefined : body, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const [res, over] = await Promise.all([
+      readWithPass(`${baseUrl()}/rest/v1/${fittedRead(path, method)}`, { method, headers, body: long ? undefined : body, signal: AbortSignal.timeout(TIMEOUT_MS) }),
+      overQuota(request, path, method),
+    ]);
+    if (over) {
+      console.warn("Lecture d'un visiteur : limite de l'heure dépassée");
+      if (REFUSE_OVER_QUOTA) return reply(429, { code: "54000", message: "Trop de lectures en une heure" });
+    }
     const out = new Headers({ "cache-control": "no-store", "x-robots-tag": "noindex", "x-lecture": "1" });
     for (const name of ["content-type", "content-range", "preference-applied"]) {
       const value = res.headers.get(name);
       if (value) out.set(name, value);
     }
+    if (res.ok && path.startsWith("rpc/search_sitter_pool")) return new Response(JSON.stringify(shortBios(await res.json())), { status: res.status, headers: out });
     return new Response(request.method === "HEAD" ? null : await res.arrayBuffer(), { status: res.status, headers: out });
   } catch (error) {
     console.error("Lecture d'un visiteur : base injoignable", error);
