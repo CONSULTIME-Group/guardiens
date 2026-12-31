@@ -21,13 +21,19 @@ vi.mock("@/integrations/supabase/client", () => {
 import SortieCreate from "@/pages/SortieCreate";
 
 describe("ALM11 : une sortie préparée avant l'inscription", () => {
-  it.each(prepWhat("sortie").map((o) => o.key))("%s : titre et texte sont dans le formulaire", async (key) => {
+  it("ouvre sur le rendez-vous, l'invitation porte déjà le titre (lot PUBL1)", async () => {
+    const answers = { what: ["balade"], when: "weekend", city: "Annecy" };
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[prepDestination("sortie", answers)]}><SortieCreate /></MemoryRouter></QueryClientProvider>);
+    await waitFor(() => expect(screen.getByTestId("publish-shell").dataset.step).toBe("rdv"));
+    expect(screen.getByTestId("invitation").textContent).toContain(prepText("sortie", answers).title);
+  });
+
+  it.each(prepWhat("sortie").map((o) => o.key))("%s : titre et texte sont dans la relecture", async (key) => {
     const answers = { what: [key], when: "weekend", city: "Annecy" };
-    const { container, unmount } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[prepDestination("sortie", answers)]}><SortieCreate /></MemoryRouter></QueryClientProvider>);
+    const { container, unmount } = render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[`${prepDestination("sortie", answers)}&etape=relire`]}><SortieCreate /></MemoryRouter></QueryClientProvider>);
     const shown = prepText("sortie", answers);
     await waitFor(() => expect((container.querySelector("#outing-title") as HTMLInputElement).value).toBe(shown.title));
     expect((container.querySelector("#outing-description") as HTMLTextAreaElement).value).toBe(shown.text);
-    expect(screen.getAllByRole("button", { pressed: true }).length).toBeGreaterThan(0);
     unmount();
   });
 });

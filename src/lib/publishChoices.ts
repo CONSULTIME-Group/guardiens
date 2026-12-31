@@ -11,6 +11,8 @@
  * choix, et la garde passe en tête dans les deux espaces (priorité produit : les gardes d'abord).
  * Le coup de main dit « Demander » seulement : une offre d'aide vit sur la carte d'entraide (DEP-E3).
  */
+import { joinFr } from "@/lib/sitExpress";
+
 export type PublishKind = "garde" | "coup_de_main" | "sortie" | "chantier";
 
 export interface PublishChoice {
@@ -93,6 +95,21 @@ const BALADE: PublishChoiceV2 = {
 export function publishChoicesV2(outingsOpen: boolean, sitterOnly = false): PublishChoiceV2[] {
   return publishChoices("owner", outingsOpen, sitterOnly).flatMap((c): PublishChoiceV2[] => (c.kind === "chantier" ? [BALADE, c] : [c]));
 }
+
+/** Lot PUBL1 : chaque porte parle déjà de sa voix ; la garde appelle les animaux par leur nom quand le profil le connaît. */
+export function publishVoice(kind: PublishChoiceV2["kind"], o: { pets: string[]; sitterOnly: boolean }): string {
+  switch (kind) {
+    case "garde":
+      if (o.sitterOnly) return "Vous partez aussi ? Quelqu'un garde la maison pendant que vous gardez ailleurs.";
+      if (o.pets.length === 0) return "Vous partez. La maison reste, et quelqu'un veille sur elle.";
+      return `Vous partez. ${joinFr(o.pets.slice(0, 3))} ${o.pets.length > 1 ? "préfèrent" : "préfère"} rester.`;
+    case "coup_de_main": return "À deux, un meuble se monte. Seul, il se négocie.";
+    case "sortie": return "Vous avez l'idée. Il manque du monde autour.";
+    case "balade": return "Votre chemin préféré, celui que l'on donne à ses amis.";
+    case "chantier": return "Une journée, dix bras de plus, une grande tablée.";
+  }
+}
+export const PUBLISH_EXAMPLES = ["Faire garder mon chien chez quelqu'un", "J'ai besoin d'une ponceuse", "Jouer à la belote"] as const;
 
 /** Lot PUB-R2 : l'interrupteur de disponibilité en tête de /publier, côté gardien. */
 export const AVAILABILITY_COPY = {

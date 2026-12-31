@@ -64,7 +64,7 @@ export function outingNearbyCopy(count: number, city: string, radiusKm: number):
     dense: false,
     figure: null,
     title: "Votre sortie peut lancer le mouvement",
-    body: `${people}Dès la publication, vous recevez son lien : envoyez-le à vos proches et voisins, ils prennent leur place gratuitement.`,
+    body: `${people}Dès la publication, vous recevez son lien : envoyez-le à vos proches, ils prennent leur place gratuitement.`,
     footer: "Vous recevez son lien à partager",
   };
 }
@@ -84,7 +84,7 @@ export function projetNearbyCopy(count: number): NearbyCopy {
     dense: false,
     figure: null,
     title: "Votre chantier peut lancer le mouvement",
-    body: "Guardiens démarre près de chez vous. Dès la publication, vous recevez le lien de votre chantier : envoyez-le à vos proches et voisins, ils créent un compte gratuit pour venir participer.",
+    body: "Guardiens démarre près de chez vous. Dès la publication, vous recevez le lien de votre chantier : envoyez-le à vos proches, ils créent un compte gratuit pour venir participer.",
     footer: "",
   };
 }

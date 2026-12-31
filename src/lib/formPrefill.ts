@@ -44,8 +44,9 @@ export function readFormPrefill(params: URLSearchParams, limits: FormPrefillLimi
 // Lot VIL1 : « ville » (bouton « Publier ma garde » des pages villes du pilote v2).
 // Lot ALM11 : « accueil » (préparé avec Alma sur /commencer).
 // Lot GFMT1 : « guide » (bloc propriétaire des guides de ville refondus).
+// Lot PUBL1 : « publier » (phrase libre de /publier).
 // Lot DEP1 : « departement » (bouton « Faire garder ma maison » des pages département).
-export const PUBLISH_VIA_VALUES = ["alma", "recherche_gardiens", "annonces", "ville", "guide", "accueil", "departement"] as const;
+export const PUBLISH_VIA_VALUES = ["alma", "recherche_gardiens", "annonces", "ville", "guide", "accueil", "departement", "publier"] as const;
 export type PublishVia = (typeof PUBLISH_VIA_VALUES)[number];
 
 /**

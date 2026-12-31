@@ -90,7 +90,7 @@ const Publier = () => {
   }, [space, homeV2]);
 
   if (homeV2) {
-    return <PublierV2 space={space} outingsOpen={outings.enabled} sitterOnly={sitterOnly} availability={space === "sitter" && user?.id ? <AvailabilityToggle userId={user.id} /> : undefined} />;
+    return <PublierV2 userId={user?.id} space={space} outingsOpen={outings.enabled} sitterOnly={sitterOnly} availability={space === "sitter" && user?.id ? <AvailabilityToggle userId={user.id} /> : undefined} />;
   }
 
   return (

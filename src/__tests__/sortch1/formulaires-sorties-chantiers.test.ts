@@ -76,9 +76,11 @@ describe("SORT-CH1 : formulaires", () => {
     expect(sortie).toContain("OUTING_HOUR_CHIPS.map");
     expect(sortie).toContain("Un autre jour");
     expect(sortie).toContain("Une autre heure");
-    expect(sortie).toContain('data-testid="outing-nearby"');
+    // Lot PUBL1 : le bloc se lit sur l'invitation relue.
+    expect(read("src/components/publier/OutingFlow.tsx")).toContain('data-testid="outing-nearby"');
     expect(sortie).toContain('trackEvent("outing_form_abandoned"');
     expect(sortie).toContain('trackEvent("outing_submit_blocked"');
+    expect(read("src/components/publier/OutingFlow.tsx")).toContain('trackEvent("outing_submit_blocked"');
     expect(sortie).toContain('trackEvent("outing_publish_failed"');
     expect(sortie).toContain("published.current = true");
     // le bloc ne s'affiche pas en modification

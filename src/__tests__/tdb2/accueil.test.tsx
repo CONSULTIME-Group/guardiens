@@ -2,6 +2,7 @@
  * Lot TDB2 (26/12/2026, maquettes https://claude.ai/artifact/NoRKuazWXsYPSPLjywDEBu, « oui » de Jérémie) :
  * nouvel accueil membre, fermé pour tous jusqu'à son accord, points dits une seule fois par écran.
  */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -154,12 +155,14 @@ describe("accueil propriétaire", () => {
 });
 
 describe("Publier", () => {
-  it("cinq lignes, points en toutes lettres", () => {
-    render(<MemoryRouter><PublierV2 space="owner" outingsOpen sitterOnly={false} /></MemoryRouter>);
+  it("trois portes et deux autres, points en toutes lettres", () => {
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><PublierV2 space="owner" outingsOpen sitterOnly={false} /></MemoryRouter></QueryClientProvider>);
     const li = screen.getByTestId("publish-choices").querySelectorAll("li");
-    expect(li).toHaveLength(5);
+    expect(li).toHaveLength(3);
     expect(li[0].textContent).toContain("+40");
-    expect(li[3].querySelector("a")!.getAttribute("href")).toBe("/balades/partager");
+    const others = screen.getByTestId("publish-others").querySelectorAll("li");
+    expect(others).toHaveLength(2);
+    expect(others[0].querySelector("a")!.getAttribute("href")).toBe("/balades/partager");
   });
   it("textes du lot : aucun tiret long, aucun « voisin »", () => {
     for (const f of ["home2/SitterHomeV2", "home2/OwnerHomeV2", "home2/NearYou", "home2/PublierV2", "home2/TimeSheet", "home2/WeekGestureBand", "home2/parts"]) {
