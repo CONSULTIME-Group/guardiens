@@ -1485,8 +1485,6 @@
     "tooltip_nothing": "Aucune modification à sauvegarder",
     "tooltip_blocked": "Sauvegarde impossible",
     "tooltip_motivation": "Motivation trop courte ({{count}}/50 caractères)",
-    "mobility_toast_title": "Mobilité complétée",
-    "mobility_toast_desc": "Vos préférences de mobilité sont enregistrées.",
     "owner_sections": {
       "identity": {
         "label": "Identité",
@@ -1531,8 +1529,8 @@
         "subtitle": "Ce que vous acceptez"
       },
       "mobility": {
-        "label": "Mobilité & Rayon",
-        "subtitle": "Votre rayon"
+        "label": "Où et quand",
+        "subtitle": "Vos lieux, vos durées"
       },
       "gallery": {
         "label": "Galerie",

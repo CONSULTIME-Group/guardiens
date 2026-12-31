@@ -16,9 +16,11 @@ import PostalCodeCityFields from "@/components/profile/PostalCodeCityFields";
 import { HeroPickerModal } from "@/components/profile/HeroPickerModal";
 import PhotoPrint from "@/components/photo/PhotoPrint";
 import { useMemberPhoto } from "@/components/photo/useMemberPhoto";
-import Phrase, { Choices, Done, LINK, Word, type PhraseControl } from "@/components/ma-page/Phrase";
+import Phrase, { Choices, Done, LINK, Word } from "@/components/ma-page/Phrase";
+import { usePhrases } from "@/components/ma-page/usePhrases";
 import { BioWriter, FirstWords, HelpWriter, Writer } from "@/components/ma-page/Textes";
 import Tirage, { Strip } from "@/components/ma-page/Tirage";
+import AlerteFrance from "@/components/ma-page/AlerteFrance";
 import Gouts from "@/components/ma-page/Gouts";
 import { tasteArt } from "@/components/ma-page/art";
 import { useMaPage } from "@/hooks/useMaPage";
@@ -27,7 +29,7 @@ import { usePublicStamps } from "@/hooks/useKeysRewards";
 import type { Pet } from "@/hooks/useOwnerProfile";
 import { getSitterHeroSources } from "@/lib/heroBank";
 import { ALERT_SETTINGS_PATH, useMutualAidRadiusKm } from "@/components/entraide/MutualAidRadiusLine";
-import { UNSAID, goesFar, helpsInPhrase, nowSteps, outingOf, tastesInPictures, wordView, type NowKind, type WordKey, type WordPatch } from "@/lib/maPage";
+import { UNSAID, goesAllOverFrance, goesFar, helpsInPhrase, nowSteps, outingOf, tastesInPictures, type NowKind } from "@/lib/maPage";
 import { membersSharing } from "@/lib/welcomeData";
 import { firstOutingTaste, nextOutingSunday, tasteLabel, tasteOutingUrl } from "@/lib/tastes";
 import { petAgeLabel, petSpeciesLabel } from "@/lib/petLabels";
@@ -79,24 +81,11 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
   const photoUrl = me.avatar_url || null;
 
   /* ── Changer un mot ─────────────────────────────────────────────── */
-  const [open, setOpen] = useState<WordKey | null>(null);
-  const [done, setDone] = useState<{ word: WordKey; back: WordPatch } | null>(null);
+  const control = usePhrases(p);
+  const { open, done } = control;
   const [writing, setWriting] = useState<"bio" | "aide" | "ville" | null>(null);
   const [kept, setKept] = useState<"bio" | "aide" | "ville" | "animal" | null>(null);
   const [petId, setPetId] = useState<string | null>(null);
-  const control: PhraseControl = {
-    view: (k) => wordView(k, p.answers),
-    open, done: done?.word ?? null, saving: p.saving,
-    setOpen: (k) => { setOpen(k); setDone(null); },
-    onPick: async (k, ids) => {
-      const back = await p.saveWord(k, ids);
-      if (!back) return;
-      setOpen(null);
-      setDone({ word: k, back });
-      document.getElementById(`mot-${k}`)?.focus({ preventScroll: true });
-    },
-    onUndo: async () => { if (done && await p.undo(done.back)) setDone(null); },
-  };
   const write = (what: typeof writing) => { setKept(null); setWriting(what); };
 
   /* ── Photo, illustration ────────────────────────────────────────── */
@@ -197,7 +186,7 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
         </div>
         <div className="px-5 lg:px-7">
           {open === "dispo" && <Choices c={control} k="dispo" />}
-          {open !== "dispo" && done?.word === "dispo" && <Done onUndo={control.onUndo} saving={p.saving} />}
+          {open !== "dispo" && done === "dispo" && <Done onUndo={control.onUndo} saving={p.saving} />}
           {writing === "ville" && <CityWriter p={p} onClose={(ok) => { write(null); if (ok) setKept("ville"); }} />}
           {kept === "ville" && <Done />}
           <Link to={publicUrl} className={cn(LINK, "mt-2 lg:hidden")}>Voir comme un visiteur</Link>
@@ -269,7 +258,7 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
           <section aria-label="Quand vous gardez" className="mt-11 lg:mt-14">
             <div className="mb-3"><H2>Quand vous gardez</H2></div>
             <Phrase c={control} parts={["Je garde ", { word: "animaux" }, ". Je pars volontiers ", { word: "lieux" }, ", pour ", { word: "duree" }, " ou plus. Sur place, je suis là ", { word: "presence" }, ". Je viens ", { word: "transport" }, "."]} />
-            {goesFar(me.travel_zones) && <p className="mt-2">Pour recevoir aussi les annonces lointaines : <Link to={ALERT_SETTINGS_PATH} className={LINK}>choisir mes alertes</Link></p>}
+            {goesFar(me.travel_zones) && <AlerteFrance offer={goesAllOverFrance(me.travel_zones)} />}
             {extras.sittingPhotos.length > 0 && <div className="mt-5"><Strip label="Vos photos de gardes">{extras.sittingPhotos.slice(0, SHOWN_PHOTOS).map((f, i) => <Tirage key={f.id} index={i} title={f.caption?.trim() || "En garde"} photo={f.photo_url} to="/profile?section=galerie" />)}</Strip></div>}
             {extras.sittingPhotos.length > SHOWN_PHOTOS && <Link to="/profile?section=galerie" className={LINK}>Voir mes {extras.sittingPhotos.length} photos</Link>}
             {extras.sittingPhotos.length === 0 && <Link to="/profile?section=galerie" className={LINK}>Ajouter une photo de vous avec un animal</Link>}
@@ -324,8 +313,8 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
             <summary className="flex min-h-11 cursor-pointer items-center font-medium text-primary underline underline-offset-4">Toutes mes réponses, en détail</summary>
             <ul className="pb-2">
               <Detail to={p.guards ? "/profile?section=identite" : "/owner-profile?section=identity"}>Mon nom et ma présentation</Detail>
-              {p.guards && <><Detail to="/profile?section=profil">Mon rythme, mes langues, ma façon de garder</Detail><Detail to="/profile?section=experience">Mon expérience des animaux</Detail><Detail to="/profile?section=mobilite">Où et quand je peux garder</Detail></>}
-              {p.hosts && <><Detail to="/owner-profile?section=housing">Mon logement</Detail><Detail to="/owner-profile?section=animals">Mes animaux, leurs habitudes et leurs soins</Detail><Detail to="/owner-profile?section=rules">Ce que j'attends et les règles de la maison</Detail><Detail to="/owner-profile?section=communication">L'accueil et les nouvelles</Detail></>}
+              {p.guards && <><Detail to="/profile?section=profil">Ma façon de garder, mon rythme, mes langues</Detail><Detail to="/profile?section=experience">Mon expérience des animaux</Detail><Detail to="/profile?section=mobilite">Où et quand je garde</Detail></>}
+              {p.hosts && <><Detail to="/owner-profile?section=housing">Mon logement</Detail><Detail to="/owner-profile?section=animals">Mes animaux, leurs habitudes et leurs soins</Detail><Detail to="/owner-profile?section=rules">Quand je confie ma maison</Detail><Detail to="/owner-profile?section=communication">L'accueil et les nouvelles</Detail></>}
             </ul>
           </details>
         </section>

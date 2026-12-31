@@ -72,7 +72,7 @@ import { MIN_COMPLETION_TO_APPLY } from "@/hooks/useAccessLevel";
 /** Seuil de candidature, aligné sur useAccessLevel (source de vérité). */
 const APPLY_THRESHOLD = MIN_COMPLETION_TO_APPLY;
 
-/** Même liste que StepSitterProfile, gardée synchrone à la main. */
+/** Même liste que `presence` dans src/lib/maPage.ts, gardée synchrone à la main. */
 const LIFESTYLE_OPTIONS = [
   "Sportif / grandes balades",
   "Joueur",

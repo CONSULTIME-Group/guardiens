@@ -1,10 +1,10 @@
+import { WORDS } from "@/lib/maPage";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   INTEREST_OPTIONS,
   LANGUAGE_OPTIONS,
   SENSITIVITIES_OPTIONS,
-  SENSITIVITY_LABELS,
   PRESENCE_EXPECTED_OPTIONS,
   presenceExpectedLabel,
   OTHER_PASSIONS_MAX,
@@ -42,10 +42,7 @@ describe("lot SC5 : listes", () => {
 
 describe("lot SC5 : Je préfère éviter", () => {
   it("chaque limite a un libellé affirmatif, valeurs enregistrées inchangées", () => {
-    for (const v of SENSITIVITIES_OPTIONS) {
-      expect(SENSITIVITY_LABELS[v], v).toBeTruthy();
-      expect(SENSITIVITY_LABELS[v].startsWith("Pas "), v).toBe(false);
-    }
+    for (const c of WORDS.eviter.choices) expect(c.label, c.id).not.toMatch(/^pas /i);
     expect(SENSITIVITIES_OPTIONS).toContain("Pas de reptiles");
   });
 
@@ -55,10 +52,9 @@ describe("lot SC5 : Je préfère éviter", () => {
     }
   });
 
-  it("le formulaire titre « Je préfère éviter » et passe les libellés", () => {
-    const src = readFileSync("src/components/profile/StepPreferences.tsx", "utf8");
-    expect(src).toContain("Je préfère éviter");
-    expect(src).toContain("labels={SENSITIVITY_LABELS}");
+  it("« Je préfère éviter » se dit en une phrase, avec toutes les valeurs enregistrées", () => {
+    expect(readFileSync("src/pages/Reponses.tsx", "utf8")).toContain("Je préfère éviter ");
+    expect(WORDS.eviter.choices.map((c) => c.id)).toEqual(SENSITIVITIES_OPTIONS);
   });
 });
 

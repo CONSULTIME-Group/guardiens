@@ -40,9 +40,9 @@ export function summarySub(id: string, missing: string[], ctx: { petNames: strin
 /** Lot LIS16 (14/12/2026) : le profil gardien reçoit le même sommaire au téléphone. */
 export const SITTER_PROFILE_SECTION_TITLES: Record<string, string> = {
   identity: "Vous",
-  sitter: "Pendant la garde",
+  sitter: "Votre façon de garder",
   experience: "Les animaux que vous gardez",
-  mobility: "Jusqu'où vous allez",
+  mobility: "Où et quand vous gardez",
   gallery: "Vos gardes en photos",
   experiences: "Vos expériences ailleurs",
   skills: "Vos savoir-faire",
@@ -52,7 +52,7 @@ const SITTER_SECTION_SUBS: Record<string, string> = {
   identity: "Photo, prénom, présentation",
   sitter: "Votre rythme, vos préférences",
   experience: "Espèces, expérience, animaux déjà gardés",
-  mobility: "Votre distance, vos zones, vos durées",
+  mobility: "Vos lieux, vos durées, vos envies",
   experiences: "Gardes faites hors de Guardiens",
   skills: "Coups de main, soins particuliers, formations",
 };

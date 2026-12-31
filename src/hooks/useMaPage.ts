@@ -95,6 +95,13 @@ export function useMaPage() {
     return ok;
   });
 
+  /** Un texte libre d'une des deux fiches (qui m'accompagne, précisions pour le gardien). */
+  const saveText = (p: Exclude<WordPatch, { side: "welcome" }>) => busy(async () => {
+    const ok = await write(p);
+    if (ok) trackProfileSaved(p.side, "page:texte", p.patch);
+    return ok;
+  });
+
   const tastes = distinctTastes([...sitter.data.interests, ...owner.data.interests].filter((t) => t && t !== "Autre"));
   const saveTastes = (next: string[]) => busy(async () => {
     const w = tasteWrites({ sitter: sitter.data.interests, owner: owner.data.interests, shown: tastes, next, guards, hosts });
@@ -115,7 +122,7 @@ export function useMaPage() {
     ready: shown.current,
     failed: !shown.current && (!!sitter.loadError || !!owner.loadError || extras.isError),
     retry: () => { void sitter.reload(); void owner.reload(); void extras.refetch(); },
-    saveWord, undo, saveAbout, saveTastes, setHeroIndex,
+    saveWord, undo, saveAbout, saveText, saveTastes, setHeroIndex,
     uploadAvatar: (file: File) => sitter.uploadAvatar(file, guards ? "sitter_profile" : "owner_profile"),
   };
 }

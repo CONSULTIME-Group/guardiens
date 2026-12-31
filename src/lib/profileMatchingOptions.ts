@@ -165,23 +165,6 @@ export const SENSITIVITIES_OPTIONS = [
 ];
 
 /**
- * Libellés affichés de « Mes limites » (lot SC5), sous le titre « Je préfère
- * éviter » : seul l'affichage change, les valeurs enregistrées et le calcul
- * d'affinité restent les mêmes.
- */
-export const SENSITIVITY_LABELS: Record<string, string> = {
-  "Allergie aux chats": "Allergie aux chats",
-  "Allergie aux chiens": "Allergie aux chiens",
-  "Pas de reptiles": "Reptiles",
-  "Pas de NAC": "NAC",
-  "Pas de chevaux ou animaux de ferme": "Chevaux ou animaux de ferme",
-  "Pas plus de 2 animaux": "Plus de 2 animaux",
-  "Pas de très grands chiens": "Très grands chiens",
-  "Pas de chiens catégorisés": "Chiens catégorisés",
-  "Pas de garde sans jardin": "Une maison sans jardin",
-};
-
-/**
  * Profil de gardien idéal vu côté propriétaire (multi).
  * Liste enrichie pour mieux nourrir le matching (présence, expérience, situation de vie).
  * Stockée dans `owner_profiles.preferred_sitter_types`.

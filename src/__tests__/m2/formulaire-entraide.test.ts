@@ -3,6 +3,7 @@
  * Constat (base, 14 jours) : 43 sorties sans titre ; 16 depuis la barre basse
  * d'un gardien, 14 juste après l'inscription par une intention périmée.
  */
+import { answersTarget } from "@/lib/reponses";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { bottomNavFab, isFabHidden, SITTER_AVAILABILITY_PATH } from "@/lib/bottomNavFab";
@@ -29,10 +30,8 @@ describe("M2, bouton central de la barre basse", () => {
   });
   it("le profil gardien ouvre l'interrupteur « Je suis disponible »", () => {
     expect(SITTER_AVAILABILITY_PATH).toBe("/profile?focus=availability");
-    const src = readFileSync("src/pages/SitterProfile.tsx", "utf8");
-    expect(src).toContain('focus === "availability"');
-    expect(src).toContain('document.getElementById("is-available-switch")');
-    expect(readFileSync("src/components/profile/StepSitterProfile.tsx", "utf8")).toContain('id="is-available-switch"');
+    // Lot PRF4 : l'interrupteur est devenu le mot « disponible pour garder ».
+    expect(answersTarget(new URLSearchParams("focus=availability"), true)).toEqual({ view: "garder", word: "dispo" });
   });
 });
 

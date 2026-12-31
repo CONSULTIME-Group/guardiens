@@ -47,7 +47,7 @@ export async function loadAlertZones(): Promise<AlertZoneData | null> {
 
 export type SaveAlertOutcome = { ok: true; id: string } | { ok: false; full: boolean };
 
-export async function saveAlertZone(userId: string, choice: AlertZoneChoice, data: AlertZoneData): Promise<SaveAlertOutcome> {
+export async function saveAlertZone(userId: string, choice: AlertZoneChoice, data: AlertZoneData, source = "alma_conversation"): Promise<SaveAlertOutcome> {
   try {
     const { data: id, error } = await supabase.rpc("create_alert_preference", alertZoneRpcArgs(choice.kind, data) as never);
     if (error || !id) return { ok: false, full: /Maximum/i.test(error?.message ?? "") };
@@ -56,7 +56,7 @@ export async function saveAlertZone(userId: string, choice: AlertZoneChoice, dat
       "recap-annonces",
       "Alerte créée. Le récapitulatif par email reste à activer dans vos paramètres.",
     );
-    void trackEvent("sitter_alert_subscribed", { source: "alma_conversation", metadata: { type: choice.kind, open_count: choice.count } });
+    void trackEvent("sitter_alert_subscribed", { source, metadata: { type: choice.kind, open_count: choice.count } });
     return { ok: true, id: String(id) };
   } catch {
     return { ok: false, full: false };
