@@ -19,6 +19,7 @@ import { useMemberPhoto } from "@/components/photo/useMemberPhoto";
 import Phrase, { Choices, Done, LINK, Word } from "@/components/ma-page/Phrase";
 import { usePhrases } from "@/components/ma-page/usePhrases";
 import { BioWriter, FirstWords, HelpWriter, Writer } from "@/components/ma-page/Textes";
+import PhotosMaison, { SHOWN_PHOTOS } from "@/components/ma-page/PhotosMaison";
 import Tirage, { Strip } from "@/components/ma-page/Tirage";
 import AlerteFrance from "@/components/ma-page/AlerteFrance";
 import Gouts from "@/components/ma-page/Gouts";
@@ -69,8 +70,6 @@ export default function MaPage({ preview = false }: { preview?: boolean }) {
   return <Page p={p} extras={p.extras} userId={p.user.id!} preview={preview} onTastes={() => setView("gouts")} />;
 }
 
-/** Au-delà, un lien : certains foyers ont trente photos. */
-const SHOWN_PHOTOS = 8;
 type MaPageData = ReturnType<typeof useMaPage>;
 
 function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras: NonNullable<MaPageData["extras"]>; userId: string; preview: boolean; onTastes: () => void }) {
@@ -241,10 +240,7 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
               return <Tirage key={a.id} index={i} title={name} line={[a.name ? petSpeciesLabel(a.species) : null, petAgeLabel(a.age)].filter(Boolean).join(", ")} photo={a.photo_url} art={nourrir} open={petId === a.id} onClick={() => { setKept(null); setPetId(petId === a.id ? null : a.id!); }} />;
             })}
             {p.pets.length === 0 && <Tirage index={0} title="Vos animaux" action="Les présenter" art={nourrir} to="/owner-profile?section=animals" />}
-            {extras.housePhotos.slice(0, SHOWN_PHOTOS).map((f, i) => <Tirage key={f.id} index={p.pets.length + i} title={f.caption?.trim() || "Chez vous"} alt={f.caption?.trim() || `Chez vous, photo ${i + 1}`} photo={f.photo_url} to="/owner-profile?section=gallery" />)}
-            {extras.housePhotos.length === 0
-              ? <Tirage index={1} title="Votre maison" action="Ajouter une photo" art={gardes} to="/owner-profile?section=gallery" />
-              : extras.housePhotos.length < 3 && <Tirage index={2} title={extras.housePhotos.some((f) => /chambre/i.test(f.caption ?? "")) ? "Une autre pièce" : "La chambre du gardien"} action="Ajouter une photo" to="/owner-profile?section=gallery" />}
+            <PhotosMaison photos={extras.housePhotos} start={p.pets.length} />
           </Strip>
           {extras.housePhotos.length > SHOWN_PHOTOS && <Link to="/owner-profile?section=gallery" className={LINK}>Voir mes {extras.housePhotos.length} photos</Link>}
           {pet && <PetWriter pet={pet} p={p} onClose={(ok) => { setPetId(null); if (ok) setKept("animal"); }} />}
@@ -341,7 +337,7 @@ function PetWriter({ pet, p, onClose }: { pet: Pet; p: MaPageData; onClose: (sav
       <Writer label={`${name}, en une phrase`} value={pet.character} max={200} rows={3} saving={busy} placeholder="Câlin le matin, joueur le soir, et toujours partant pour une balade."
         onSave={async (character) => { setBusy(true); try { saved.current = await p.updatePet({ ...pet, character }); return saved.current; } finally { setBusy(false); } }}
         onClose={() => onClose(saved.current)} />
-      <Link to="/owner-profile?section=animals" className={LINK}>Sa photo, ses habitudes, ses soins</Link>
+      <Link to={`/owner-profile?section=animals&animal=${pet.id}`} className={LINK}>Sa photo, ses habitudes, ses soins</Link>
     </div>
   );
 }

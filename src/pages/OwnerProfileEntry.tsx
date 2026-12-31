@@ -13,8 +13,8 @@ export default function OwnerProfileEntry() {
   const [params] = useSearchParams();
   const page = useMaPageFlag(params);
   const wantsForm = ["section", "focus", "from"].some((k) => params.has(k));
-  // Lot PRF4 : « Attentes » est devenue une page de phrases, à la même adresse.
-  const answers = params.get("section") === "rules" ? answersTarget(params, false) : null;
+  // Lots PRF4 et PRF5 : attentes, logement et animaux sont des pages de phrases, aux mêmes adresses.
+  const answers = answersTarget(params, false);
   if (answers) return <Suspense fallback={<ProfileSkeleton />}><Reponses target={answers} /></Suspense>;
   if (!wantsForm && page.loading) return <ProfileSkeleton />;
   if (!wantsForm && page.on) return <Navigate to={page.preview ? "/profile?apercu=page" : "/profile"} replace />;

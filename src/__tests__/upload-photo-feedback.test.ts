@@ -54,7 +54,7 @@ describe("upload photo : télémétrie d'échec par parcours", () => {
     ["src/components/pets/PetForm.tsx", "pet_photo_upload_failed"],
     ["src/pages/Messages.tsx", "message_photo_upload_failed"],
     ["src/components/missions/MissionPhotoUpload.tsx", "mission_photo_upload_failed"],
-    ["src/components/owner-profile/OwnerStepAnimals.tsx", "pet_photo_upload_failed"],
+    ["src/components/ma-page/usePetPhoto.ts", "pet_photo_upload_failed"],
     ["src/pages/ArticleEditor.tsx", "article_cover_upload_failed"],
   ];
 
@@ -145,8 +145,6 @@ describe("densité 2x sur les pages publiques", () => {
     expect(fs.readFileSync("src/components/sits/views/tabs/SitHero.tsx", "utf8"))
       .toContain("width: 1200, height: 1200, resize: \"contain\"");
     expect(fs.readFileSync("src/components/messages/MessageBubble.tsx", "utf8"))
-      .toContain("width: 1200, height: 1200, resize: \"contain\"");
-    expect(fs.readFileSync("src/components/owner-profile/OwnerStepAnimals.tsx", "utf8"))
       .toContain("width: 1200, height: 1200, resize: \"contain\"");
   });
 });
