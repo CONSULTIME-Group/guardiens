@@ -6,8 +6,6 @@ import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import OwnerStepIdentity from "@/components/owner-profile/OwnerStepIdentity";
-import OwnerStepHousing from "@/components/owner-profile/OwnerStepHousing";
-import OwnerStepAnimals from "@/components/owner-profile/OwnerStepAnimals";
 import OwnerStepCommunication from "@/components/owner-profile/OwnerStepCommunication";
 import OwnerGallery from "@/components/owner-profile/OwnerGallery";
 
@@ -88,7 +86,7 @@ const OwnerProfilePage = () => {
   );
   const {
     data, pets, loading, saving, completion, lastSyncedAt,
-    saveStep, addPet, updatePet, removePet, uploadPhoto,
+    saveStep, uploadPhoto,
     loadError, reload, emailVerified, hasFirstActivity,
   } = useOwnerProfile();
 
@@ -169,16 +167,6 @@ const OwnerProfilePage = () => {
     setSaveError(false);
   }, []);
 
-  // Permet aux composants enfants (ex. OwnerStepHousing) de demander un changement de section.
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (typeof detail === "string") setActiveSection(detail);
-    };
-    window.addEventListener("owner-profile:goto-section", handler);
-    return () => window.removeEventListener("owner-profile:goto-section", handler);
-  }, []);
-
   useEffect(() => {
     if (!draftKey || loading || draftHydratedRef.current) return;
     draftHydratedRef.current = true;
@@ -242,7 +230,7 @@ const OwnerProfilePage = () => {
     return true;
   }, [activeSection, draftKey, localData, saveStep]);
 
-  // Lot PRF4 : « Attentes » s'ouvre en phrases à toucher (Reponses.tsx). Ce qui était en cours s'enregistre avant.
+  // Lots PRF4 et PRF5 : attentes, logement et animaux s'ouvrent en phrases à toucher (Reponses.tsx). Ce qui était en cours s'enregistre avant.
   useEffect(() => {
     if (!isAnswersSection(activeSection)) return;
     void handleSave().then(() => setSearchParams({ section: activeSection }));
@@ -477,8 +465,6 @@ const OwnerProfilePage = () => {
             {lookPhone && <ProfileSectionHeader id={activeSection} onBack={() => void backToSummary()} />}
             <div id="profile-section-content" className="bg-card rounded-2xl border border-border p-5 md:p-8 scroll-mt-24">
               {activeSection === "identity" && <OwnerStepIdentity data={mergedData} onChange={handleChange} onUploadPhoto={handleUploadPhoto} />}
-              {activeSection === "housing" && <OwnerStepHousing data={mergedData} onChange={handleChange} onUploadPhoto={uploadPhoto} />}
-              {activeSection === "animals" && <OwnerStepAnimals pets={pets} onAddPet={addPet} onUpdatePet={updatePet} onRemovePet={removePet} />}
               {activeSection === "communication" && (
                 <div className="space-y-8">
                   <OwnerStepCommunication data={mergedData} onChange={handleChange} />

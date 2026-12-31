@@ -33,18 +33,20 @@ export function Word({ id, text, said, open, onToggle, after = "" }: { id?: stri
   );
 }
 
-export interface PhraseControl {
-  view: (k: WordKey) => WordView;
-  open: WordKey | null;
-  setOpen: (k: WordKey | null) => void;
-  done: WordKey | null;
+export interface PhraseControl<K extends string = WordKey> {
+  view: (k: K) => WordView;
+  open: K | null;
+  setOpen: (k: K | null) => void;
+  done: K | null;
   saving: boolean;
-  onPick: (k: WordKey, ids: string[]) => void;
+  onPick: (k: K, ids: string[]) => void;
   onUndo: () => void;
+  /** Un mot qui s'écrit au lieu de se choisir (une race, un âge). */
+  field?: (k: K) => ReactNode;
 }
 
 /** Les choix s'ouvrent sous la phrase. Un seul choix s'enregistre au toucher ; plusieurs, avec « C'est bon ». */
-export function Choices({ c, k }: { c: PhraseControl; k: WordKey }) {
+export function Choices<K extends string>({ c, k }: { c: PhraseControl<K>; k: K }) {
   const v = c.view(k);
   const [draft, setDraft] = useState(v.selected);
   const box = useRef<HTMLDivElement>(null);
@@ -52,7 +54,7 @@ export function Choices({ c, k }: { c: PhraseControl; k: WordKey }) {
   return (
     <div ref={box} role="group" aria-label={v.intro} className="mt-3.5 scroll-mb-28 border-t border-border pt-4 font-body" data-ma-page-choix={k}>
       <p className="mb-1 text-muted-foreground">{v.intro}</p>
-      <div className={cn("-ml-3 flex flex-col items-start", v.choices.length > 8 && "sm:grid sm:grid-cols-2 sm:justify-items-start")}>
+      <div className={cn("-ml-3 flex items-start", v.flow ? "flex-wrap" : "flex-col", !v.flow && v.choices.length > 8 && "sm:grid sm:grid-cols-2 sm:justify-items-start")}>
         {v.choices.map((o) => {
           const on = (v.multiple ? draft : v.selected).includes(o.id);
           return <Pick key={o.id} on={on} disabled={c.saving} onClick={() => (v.multiple ? setDraft(v.toggle(draft, o.id)) : on ? c.setOpen(null) : c.onPick(k, [o.id]))}>{o.label}</Pick>;
@@ -79,8 +81,8 @@ export function Done({ onUndo, saving }: { onUndo?: () => void; saving?: boolean
 }
 
 /** Une phrase à toucher : du texte et des mots, dans l'ordre où ils se lisent. */
-export default function Phrase({ parts, c, className }: { parts: ReadonlyArray<string | { word: WordKey }>; c: PhraseControl; className?: string }) {
-  const words = parts.filter((p): p is { word: WordKey } => typeof p !== "string").map((p) => p.word);
+export default function Phrase<K extends string = WordKey>({ parts, c, className }: { parts: ReadonlyArray<string | { word: K }>; c: PhraseControl<K>; className?: string }) {
+  const words = parts.filter((p): p is { word: K } => typeof p !== "string").map((p) => p.word);
   const openHere = c.open && words.includes(c.open) ? c.open : null;
   return (
     <div className={className}>
@@ -93,7 +95,7 @@ export default function Phrase({ parts, c, className }: { parts: ReadonlyArray<s
           return <Word key={i} id={`mot-${p.word}`} text={v.said ? v.text : UNSAID} said={v.said} after={after} open={openHere === p.word} onToggle={() => c.setOpen(openHere === p.word ? null : p.word)} />;
         })}
       </p>
-      {openHere && <Choices key={openHere} c={c} k={openHere} />}
+      {openHere && (c.field?.(openHere) ?? <Choices key={openHere} c={c} k={openHere} />)}
       {!openHere && c.done && words.includes(c.done) && <Done onUndo={c.onUndo} saving={c.saving} />}
     </div>
   );
