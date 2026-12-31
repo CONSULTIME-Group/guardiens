@@ -11,6 +11,13 @@ import { supabase } from "@/integrations/supabase/client";
 
 type Role = "owner" | "sitter" | "both" | string | null | undefined;
 
+/** Lot ROLE1 (31/12/2026) : dit au membre ce qui change, au moment où son compte passe à « les deux ». */
+export const OWNER_SPACE_OPENED = {
+  title: "Votre espace propriétaire est ouvert",
+  description: "Votre profil de gardien reste en place.",
+  duration: 8000,
+} as const;
+
 export function needsOwnerSpace(role: Role): boolean {
   return role === "sitter";
 }

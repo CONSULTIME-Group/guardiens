@@ -72,6 +72,8 @@ describe("X2, espace propriétaire pour un gardien qui enregistre une annonce", 
   it("câblé au premier brouillon et à la publication", () => {
     const src = readFileSync("src/pages/CreateSit.tsx", "utf8");
     expect(src.match(/grantOwnerSpace\(\);/g)?.length).toBe(2);
-    expect(src).toContain('import { ensureOwnerSpace, needsOwnerSpace } from "@/lib/ownerSpace";');
+    expect(src).toContain('import { ensureOwnerSpace, needsOwnerSpace, OWNER_SPACE_OPENED } from "@/lib/ownerSpace";');
+    // Lot ROLE1 : le message ne part que si la bascule a réussi.
+    expect(src).toContain("if (opened) toast(OWNER_SPACE_OPENED)");
   });
 });
