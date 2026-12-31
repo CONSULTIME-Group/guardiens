@@ -289,6 +289,30 @@ const CAMPAIGN_PRESETS: CampaignPreset[] = [
     utmContent: "envie",
   },
   {
+    // Lot VOEUX2 (01/01/2027) : vœux, film et invitation Trustpilot, pour les
+    // membres qui ont déjà vécu une garde ou un coup de main. La liste est
+    // collée dans « Exclusions » au lancement ; vide, personne ne reçoit rien.
+    key: "voeux_2027_avis",
+    label: "Vœux 2027 et avis Trustpilot (liste à coller)",
+    segment: "tous",
+    filters: {
+      comptes_actifs: true,
+      exclude_suspended: true,
+      exclude_admins: true,
+      respect_product_optout: true,
+      only_user_ids: [],
+      template_name: "voeux-2027-avis",
+    },
+    subject: "Merci, et un film pour vous souhaiter une belle année",
+    body: "Gabarit dédié voeux-2027-avis : vœux d'Elisa et Jérémie, film sur YouTube, invitation à raconter son expérience sur Trustpilot, trois scènes à vivre.",
+    ctaEnabled: true,
+    ctaLabel: "Raconter mon expérience",
+    ctaUrl: "https://fr.trustpilot.com/evaluate/guardiens.fr",
+    utmEnabled: false,
+    utmCampaign: "voeux_2027_avis",
+    utmContent: "avis",
+  },
+  {
     // Lot ENQ2 (22/12/2026) : annonce de la grande enquête des premiers
     // membres, envoi unique sur accord de Jérémie. Membres actifs vus depuis
     // 90 jours, enquête pas encore commencée ; nombre de membres lu au lancement.

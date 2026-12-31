@@ -49,6 +49,7 @@ export const FOUNDER_CAMPAIGN_TEMPLATES: readonly string[] = [
   "voeux-2027",
   // Lot TRU1 : avis Trustpilot après une activité, signé Elisa et Jérémie.
   "invitation-trustpilot",
+  "voeux-2027-avis",
   // Lot REL2 : relance de brouillon signée Elisa et Jérémie, réponse lue par les fondateurs.
   "sit-draft-reminder",
   // Lot REL3 : J+3 et brouillon presque prêt, signés Elisa et Jérémie.

@@ -40,6 +40,8 @@ export interface MassEmailFilters {
 
   // Exclusions explicites, ex: ne pas envoyer au propriétaire d'une annonce mise en avant
   exclude_user_ids?: string[];
+  /** Lot VOEUX2 : seulement ces membres. Liste vide : personne. */
+  only_user_ids?: string[];
 
   // Entraide (lot « deux emails Entraide »)
   comptes_actifs?: boolean;          // account_status = 'active'
@@ -172,6 +174,7 @@ export function countActiveFilters(f: MassEmailFilters): number {
   if (f.no_mission_ever) n++;
   if (f.respect_product_optout) n++;
   if (f.exclude_user_ids && f.exclude_user_ids.length > 0) n++;
+  if (f.only_user_ids) n++;
   if (f.comptes_actifs) n++;
   if (f.available_for_help) n++;
   if (f.helps_with_empty) n++;
