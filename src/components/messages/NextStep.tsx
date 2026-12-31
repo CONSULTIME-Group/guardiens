@@ -6,7 +6,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import { trackCowrite, type CowriteMoment } from "@/lib/alma/cowrite";
-import { SHEET_HISTORY_KEY } from "@/lib/sheetBackClose";
+import { afterSheet } from "@/lib/sheetBackClose";
 import { stepLabel, type NextStep as Step } from "@/lib/messages/nextStep";
 
 const NextStepPanel = lazy(() => import("@/components/messages/NextStepPanel"));
@@ -23,19 +23,6 @@ export interface NextStepProps {
   /** Rend vrai quand le message est parti. */
   onSend: (text: string, prepared: string) => Promise<boolean>;
   onCall: () => void;
-}
-
-/**
- * Au téléphone, une feuille qui se ferme retire son entrée d'historique : ouvrir la suivante
- * trop tôt la refermait aussitôt (`useCloseOnBack`). On attend ce retour, 400 ms au plus.
- */
-function afterSheet(run: () => void) {
-  const state = window.history.state as Record<string, unknown> | null;
-  if (!state?.[SHEET_HISTORY_KEY]) { run(); return; }
-  let done = false;
-  const go = () => { if (done) return; done = true; window.removeEventListener("popstate", go); window.setTimeout(run, 0); };
-  window.addEventListener("popstate", go);
-  window.setTimeout(go, 400);
 }
 
 export default function NextStep(props: NextStepProps) {

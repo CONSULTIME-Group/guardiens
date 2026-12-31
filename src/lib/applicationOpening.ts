@@ -86,3 +86,27 @@ export function clearStoredAlmaLetter(sitId: string): void {
     /* rien */
   }
 }
+
+/**
+ * Lot POST1 : le mot écrit par le gardien, gardé pour l'annonce le temps de la session. Avant,
+ * quitter l'annonce en cours d'écriture l'effaçait.
+ */
+const WRITTEN_KEY = (sitId: string) => `guardiens_application_draft:${sitId}`;
+
+export function readWrittenDraft(sitId: string): string | null {
+  try {
+    const value = sessionStorage.getItem(WRITTEN_KEY(sitId));
+    return value && value.trim() ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function storeWrittenDraft(sitId: string, text: string): void {
+  try {
+    if (text.trim()) sessionStorage.setItem(WRITTEN_KEY(sitId), text);
+    else sessionStorage.removeItem(WRITTEN_KEY(sitId));
+  } catch {
+    /* stockage indisponible : le mot reste dans la fenêtre */
+  }
+}
