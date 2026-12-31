@@ -1,0 +1,84 @@
+// Test SQL du lot TRU1 (01/01/2027) : qui reçoit la demande d'avis Trustpilot.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+const sql = readFileSync('scripts/db/a-appliquer/tru1.sql', 'utf8');
+assert.equal(sql, readFileSync('drizzle/migrations/0313_tru1_avis_trustpilot.sql', 'utf8'), 'les deux exemplaires sont identiques');
+
+const db = new PGlite();
+await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA cron;
+  CREATE TABLE cron.job(jobname text, schedule text, command text);
+  CREATE FUNCTION cron.schedule(a text, b text, c text) RETURNS void LANGUAGE sql AS $$ INSERT INTO cron.job VALUES (a, b, c) $$;
+  CREATE FUNCTION cron.unschedule(a text) RETURNS void LANGUAGE sql AS $$ DELETE FROM cron.job WHERE jobname = a $$;
+  CREATE TABLE feature_flags(key text PRIMARY KEY, enabled boolean, description text);
+  CREATE TABLE profiles(id uuid PRIMARY KEY, email text, first_name text, account_status text DEFAULT 'active', suspended_at timestamptz);
+  CREATE TABLE user_roles(user_id uuid, role text);
+  CREATE TABLE email_preferences(user_id uuid, product_emails boolean);
+  CREATE TABLE suppressed_emails(email text);
+  CREATE TABLE email_send_log(template_name text, recipient_email text, status text, created_at timestamptz);
+  CREATE TABLE sits(id uuid, user_id uuid, status text, end_date date);
+  CREATE TABLE applications(sit_id uuid, sitter_id uuid, status text);
+  CREATE TABLE sit_end_checks(sit_id uuid, user_id uuid, answer text);
+  CREATE TABLE reviews(sit_id uuid, review_type text, overall_rating int);
+  CREATE TABLE small_missions(id uuid, user_id uuid, status text, close_reason text, closed_at timestamptz);
+  CREATE TABLE small_mission_responses(mission_id uuid, responder_id uuid, status text);
+  CREATE TABLE mission_feedbacks(mission_id uuid, positive boolean);
+  CREATE TABLE outings(id uuid, organizer_id uuid, status text, starts_at timestamptz, cancelled_at timestamptz, hidden_at timestamptz);
+  CREATE TABLE outing_attendees(outing_id uuid, user_id uuid, status text);`);
+await db.exec(sql);
+await db.exec(sql);
+assert.equal((await db.query('SELECT count(*)::int n FROM cron.job')).rows[0].n, 1, 'rejouable, une seule tâche');
+assert.equal((await db.query("SELECT enabled FROM feature_flags WHERE key = 'avis_trustpilot'")).rows[0].enabled, false, 'éteint à la livraison');
+for (const role of ['anon', 'authenticated']) {
+  assert.equal((await db.query(`SELECT has_function_privilege('${role}', 'public.trustpilot_invitation_candidates(timestamptz)', 'EXECUTE') p`)).rows[0].p, false);
+}
+
+const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const NOW = '2027-02-10T09:23:00Z';
+const [A, B, C] = [1, 2, 3];
+const TABLES = 'profiles,user_roles,email_preferences,suppressed_emails,email_send_log,sits,applications,sit_end_checks,reviews,small_missions,small_mission_responses,mission_feedbacks,outings,outing_attendees';
+const who = async (...steps) => {
+  await db.exec(`TRUNCATE ${TABLES}`);
+  for (const n of [A, B, C]) await db.exec(`INSERT INTO profiles(id, email, first_name) VALUES ('${id(n)}', ' M${n}@Exemple.fr ', 'M${n}')`);
+  for (const s of steps) await db.exec(s);
+  return (await db.query('SELECT * FROM trustpilot_invitation_candidates($1)', [NOW])).rows.map((r) => `${r.first_name}:${r.kind}`).sort();
+};
+const garde = (n, end = '2027-02-08', status = 'completed') => `INSERT INTO sits VALUES ('${id(n)}', '${id(A)}', '${status}', '${end}'); INSERT INTO applications VALUES ('${id(n)}', '${id(B)}', 'accepted'), ('${id(n)}', '${id(C)}', 'declined')`;
+const avis = (n, note) => `INSERT INTO reviews VALUES ('${id(n)}', 'garde', ${note})`;
+const check = (n, answer) => `INSERT INTO sit_end_checks VALUES ('${id(n)}', '${id(A)}', '${answer}')`;
+const coup = (reason, closed = '2027-02-09T03:00:00Z') => `INSERT INTO small_missions VALUES ('${id(20)}', '${id(A)}', 'completed', ${reason ? `'${reason}'` : 'NULL'}, '${closed}'); INSERT INTO small_mission_responses VALUES ('${id(20)}', '${id(B)}', 'accepted'), ('${id(20)}', '${id(C)}', 'declined')`;
+const retour = (positive) => `INSERT INTO mission_feedbacks VALUES ('${id(20)}', ${positive})`;
+const sortie = (status = 'open', starts = '2027-02-09T13:00:00Z') => `INSERT INTO outings VALUES ('${id(30)}', '${id(A)}', '${status}', '${starts}', NULL, NULL)`;
+const inscrit = (n, status) => `INSERT INTO outing_attendees VALUES ('${id(30)}', '${id(n)}', '${status}')`;
+const GARDE = ['M1:garde', 'M2:garde'], COUP = ['M1:coup-de-main', 'M2:coup-de-main'];
+
+assert.deepEqual(await who(garde(10)), [], 'garde close par sa date, sans preuve : rien');
+assert.deepEqual(await who(garde(10), check(10, 'happened')), GARDE, 'garde confirmée : les deux, pas le refusé');
+assert.deepEqual(await who(garde(10), avis(10, 5)), GARDE);
+assert.deepEqual(await who(garde(10), avis(10, 1)), GARDE, 'une mauvaise note reçoit la même demande');
+assert.deepEqual(await who(garde(10), avis(10, 5), check(10, 'cancelled')), [], 'annulation signalée : rien');
+assert.deepEqual(await who(garde(10, '2027-02-08', 'cancelled'), avis(10, 5)), []);
+assert.deepEqual(await who(garde(10, '2027-02-10'), avis(10, 5)), [], 'jamais le jour même');
+assert.deepEqual(await who(garde(10, '2027-01-02'), avis(10, 5)), [], 'plus de trente jours');
+assert.deepEqual(await who(coup('auto_completed_after_date')), [], 'coup de main clos tout seul : rien');
+assert.deepEqual(await who(coup('meetup_confirmed')), COUP);
+assert.deepEqual(await who(coup('auto_completed_after_date'), retour(false)), COUP, 'un retour négatif reçoit la même demande');
+assert.deepEqual(await who(coup('meetup_not_happened'), retour(false)), [], 'rencontre démentie : rien');
+assert.deepEqual(await who(sortie()), [], 'sortie sans inscrit : rien');
+assert.deepEqual(await who(sortie(), inscrit(B, 'left')), [], 'inscrit parti : rien');
+assert.deepEqual(await who(sortie(), inscrit(B, 'going'), inscrit(C, 'left')), ['M1:sortie', 'M2:sortie']);
+assert.deepEqual(await who(sortie('cancelled'), inscrit(B, 'going')), []);
+assert.deepEqual(await who(sortie('open', '2027-02-11T13:00:00Z'), inscrit(B, 'going')), []);
+assert.deepEqual(await who(garde(10, '2027-02-01'), avis(10, 5), sortie(), inscrit(B, 'going')), ['M1:sortie', 'M2:sortie'], 'plusieurs activités : un seul email, la plus récente');
+const base = [garde(10), avis(10, 5)];
+const log = (tpl, status, at) => `INSERT INTO email_send_log VALUES ('${tpl}', 'm1@exemple.fr', '${status}', '${at}')`;
+assert.deepEqual(await who(...base, log('voeux-2027-avis', 'sent', '2027-01-01T07:30:00Z')), ['M2:garde'], "l'email du 1er janvier compte");
+assert.deepEqual(await who(...base, log('invitation-trustpilot', 'deferred', '2027-02-09T09:00:00Z')), ['M2:garde']);
+assert.deepEqual(await who(...base, log('invitation-trustpilot', 'sent', '2026-08-01T09:00:00Z')), GARDE, 'plus de six mois');
+assert.deepEqual(await who(...base, log('invitation-trustpilot', 'failed', '2027-02-09T09:00:00Z')), GARDE, 'un échec se retente');
+assert.deepEqual(await who(...base, `INSERT INTO user_roles VALUES ('${id(A)}', 'admin')`), ['M2:garde']);
+assert.deepEqual(await who(...base, `INSERT INTO email_preferences VALUES ('${id(A)}', false)`), ['M2:garde']);
+assert.deepEqual(await who(...base, `INSERT INTO suppressed_emails VALUES ('m1@exemple.fr')`), ['M2:garde']);
+assert.deepEqual(await who(...base, `UPDATE profiles SET account_status = 'deleted' WHERE id = '${id(A)}'`), ['M2:garde']);
+assert.deepEqual(await who(...base, `UPDATE profiles SET suspended_at = now() WHERE id = '${id(A)}'`), ['M2:garde']);
+console.log('TRU1 : tests SQL passés');

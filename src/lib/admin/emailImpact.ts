@@ -96,6 +96,7 @@ const OTHERS: Record<string, [string, Goal]> = {
   "accord-signed-by-sitter": ["Accord de garde signé", "visit"],
   "review-reminder": ["Avis après la garde", "visit"],
   "review-received": ["Avis reçu, à votre tour", "visit"],
+  "invitation-trustpilot": ["Avis Trustpilot, après une activité", "inform"],
   "outing-alert": ["Nouvelle sortie", "visit"],
   "founder-personal-notice": ["Note personnelle du fondateur", "inform"],
   "dispute-resolved": ["Contestation d'avis réglée", "inform"],

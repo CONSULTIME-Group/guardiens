@@ -4949,6 +4949,16 @@
           "sql": "SELECT position('cron3_degrade_juste' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0313_tru1_avis_trustpilot.sql",
+      "description": "Lot TRU1 : demande d'avis Trustpilot après une activité qui a eu lieu",
+      "checks": [
+        {
+          "name": "audience_fermee_et_tache",
+          "sql": "SELECT position('tru1_avis_trustpilot' IN pg_get_functiondef('public.trustpilot_invitation_candidates(timestamptz)'::regprocedure)) > 0 AND NOT has_function_privilege('anon', 'public.trustpilot_invitation_candidates(timestamptz)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.trustpilot_invitation_candidates(timestamptz)', 'EXECUTE') AND EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'avis_trustpilot') AS ok"
+        }
+      ]
     }
   ]
 }
