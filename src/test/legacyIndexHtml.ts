@@ -1,5 +1,5 @@
 import { Route as RootRoute } from "@/routes/__root";
-import { BOOT_HERO_SCRIPT, NOSCRIPT_HTML } from "@/app/head-inline";
+import { NOSCRIPT_HTML } from "@/app/head-inline";
 
 /**
  * Lot SSR (20/12/2026) : `index.html` a disparu avec la migration, la tête du document est
@@ -31,6 +31,6 @@ export function legacyIndexHtml(): string {
   for (const l of head.links ?? []) lines.push(`<link ${attrs(l)} />`);
   for (const s of head.styles ?? []) lines.push(`<style${attrs(s, ["children"]) ? " " + attrs(s, ["children"]) : ""}>${String(s.children ?? "")}</style>`);
   for (const s of head.scripts ?? []) lines.push(`<script${attrs(s, ["children"]) ? " " + attrs(s, ["children"]) : ""}>${String(s.children ?? "")}</script>`);
-  cache = `<!doctype html>\n<html lang="fr" translate="no">\n<head>\n${lines.join("\n")}\n</head>\n<body>\n    <div id="root"></div>\n    <div id="boot-hero" aria-hidden="true"><div></div></div>\n    <script>${BOOT_HERO_SCRIPT}</script>\n    <noscript>${NOSCRIPT_HTML}</noscript>\n</body>\n</html>\n`;
+  cache = `<!doctype html>\n<html lang="fr" translate="no">\n<head>\n${lines.join("\n")}\n</head>\n<body>\n    <div id="root"></div>\n    <noscript>${NOSCRIPT_HTML}</noscript>\n</body>\n</html>\n`;
   return cache;
 }
