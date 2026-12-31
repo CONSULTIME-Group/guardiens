@@ -14,7 +14,7 @@ import { canShowAffinityPercent } from "@/lib/affinityDisplay";
 import { formatCityLabel } from "@/lib/cityLabel";
 import { finishUrl, type DeparturePeriod } from "@/lib/ownerDeparture";
 import type { RepublishSource } from "@/lib/ownerRepublish";
-import { capFirst, inLetters, kmLabel, petsLine, shortRange, waitingSince } from "@/lib/homeV2";
+import { capFirst, inLetters, kmLabel, keepDates, petsLine, shortRange, waitingSince } from "@/lib/homeV2";
 import { haversineDistance } from "@/utils/geo";
 import { petNamesLine } from "@/lib/lookDashboard";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,14 @@ import AlmaHomeLine from "./AlmaHomeLine";
 import NearYou from "./NearYou";
 import type { HomeReview } from "@/lib/firstKey";
 import WeekGestureBand from "./WeekGestureBand";
-import { BrushLink, DoorRow, EYEBROW, Face, Heading, HousePhoto, LINK, SOFT, trackHome } from "./parts";
+import WeeksPath, { Leaf, Stop } from "./WeeksPath";
+import { isStop } from "./OutingStop";
+import { BrushLink, DoorRow, Face, H2, Heading, Hero, LINK, SOFT, Village, WRAP, trackHome } from "./parts";
+import { FAMILY_ART } from "@/components/perrons/PerronUI";
+import { useMyProfile } from "@/lib/myProfile";
+import { HOLIDAY_LABEL, holidayPeriod, holidayUrl, nextHolidays, schoolZone, zoneLabel } from "@/lib/schoolHolidays";
+import { formatDateFr } from "@/lib/formatDateRangeFr";
+import valise from "@/assets/sorties/valise-200.webp";
 import type { TimeTarget } from "./TimeSheet";
 
 const PerronInvite = lazy(() => import("@/components/perrons/PerronInvite"));
@@ -30,12 +37,13 @@ const TimeSheet = lazy(() => import("./TimeSheet"));
 const InviteSitterDialog = lazy(() => import("@/components/sits/owner/InviteSitterDialog"));
 const RepublishAlmaDialog = lazy(() => import("@/components/ai/alma/RepublishAlmaDialog").then((m) => ({ default: m.RepublishAlmaDialog })));
 
-export const HOME_PERIODS: ReadonlyArray<{ period: DeparturePeriod; label: string }> = [
-  { period: "hiver", label: "Hiver" },
-  { period: "printemps", label: "Printemps" },
-  { period: "ete", label: "Été" },
-  { period: "plus_tard", label: "Plus tard" },
+/** Hors calendrier scolaire (Corse, outre-mer, étranger) : les saisons, sans jour. */
+export const HOME_PERIODS: ReadonlyArray<{ period: DeparturePeriod; label: string; month: string }> = [
+  { period: "hiver", label: "Cet hiver", month: "2027-02" },
+  { period: "printemps", label: "Au printemps", month: "2027-04" },
+  { period: "ete", label: "Cet été", month: "2027-07" },
 ];
+const HOLIDAY_ART: Readonly<Record<string, string>> = { hiver: valise, printemps: FAMILY_ART.jardiner, ete: FAMILY_ART.souffler, toussaint: FAMILY_ART.marcher, noel: FAMILY_ART.cuisiner };
 
 const sitsLabel = (n: number | null | undefined) => (n && n > 0 ? `${n} garde${n > 1 ? "s" : ""}` : "première garde");
 
@@ -60,7 +68,7 @@ export function buildCandidates(apps: AppRow[], profiles: Record<string, SitterI
 
 const candidateHref = (c: HomeCandidate) => `/sits/${c.app.sit_id}#candidatures`;
 
-function CandidateItem({ c, today, first }: { c: HomeCandidate; today: string; first: boolean }) {
+function CandidateItem({ c, today, alone }: { c: HomeCandidate; today: string; /** Le bouton de tête mène déjà à cette candidature. */ alone?: boolean }) {
   const affinity = useAffinityText(c.affinity, c.app.sitter_id);
   const facts = [kmLabel(c.km), sitsLabel(c.info?.completed_sits_count), affinity].filter(Boolean).join(", ");
   const words = (c.app.message ?? "").replace(/\s+/g, " ").trim();
@@ -77,9 +85,9 @@ function CandidateItem({ c, today, first }: { c: HomeCandidate; today: string; f
           </span>
         </span>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground lg:hidden" aria-hidden="true" />
-        {words && <span className="hidden text-[17px] leading-relaxed lg:line-clamp-3 lg:min-h-[84px]">« {words} »</span>}
+        {words && <span className={cn("hidden text-[17px] leading-relaxed lg:line-clamp-3", !alone && "lg:min-h-[84px]")}>« {words} »</span>}
         <span className={cn(SOFT, "hidden border-t border-border pt-3 lg:block")}>{capFirst(facts)}</span>
-        <span className={cn("mt-auto hidden min-h-[52px] items-center justify-center rounded-full border-[1.5px] border-primary px-6 text-[17px] font-semibold lg:flex", first ? "bg-primary text-primary-foreground" : "text-primary")}>Lire sa candidature</span>
+        {!alone && <span className="mt-auto hidden min-h-[52px] items-center justify-center rounded-full border-[1.5px] border-primary px-6 text-[17px] font-semibold text-primary lg:flex">Lire sa candidature</span>}
       </Link>
     </li>
   );
@@ -153,10 +161,6 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
   const mode = p.candidates.length ? "candidates" : p.story ? "story" : p.activeSit ? "online" : "start";
   const signal = useSitSignals(mode === "online" && p.activeSit ? [p.activeSit.id] : [])[p.activeSit?.id ?? ""];
   const where = p.city ? `Votre maison à ${p.city}` : "Votre maison";
-  const h1 = "m-0 mt-1.5 text-balance font-heading text-[29px] font-semibold leading-[1.2] lg:text-[44px] lg:leading-[1.12]";
-  const lead = "m-0 mt-1.5 text-[17px] leading-relaxed text-foreground/75 lg:text-[19px]";
-  const photo = (h: string) => p.photo ? <HousePhoto src={p.photo} alt={where} desktop={p.desktop} className={cn("-mx-4 sm:-mx-5 lg:mx-0", h)} /> : null;
-
   const n = p.candidates.length;
   const unanswered = p.candidates.filter(isUnanswered);
   const u = unanswered.length;
@@ -165,164 +169,151 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
   const paused = sitIds.length === 1 && !!p.pausedSitIds?.includes(sitIds[0]);
   const targets: TimeTarget[] = unanswered.map((c) => ({ sitId: c.app.sit_id, sitterId: c.app.sitter_id, name: c.name }));
 
-  const pick = async (period: DeparturePeriod) => {
+  const pick = async (period: DeparturePeriod, url = finishUrl(period)) => {
     trackHome("owner", `periode_${period}`);
     // Le brouillon s'ouvre tout de suite, la période s'enregistre pendant ce temps.
     if (period !== "plus_tard") {
       void p.onPick(period);
-      navigate(finishUrl(period));
+      navigate(url);
       return;
     }
-    if ((await p.onPick(period)) === false) toast.error("Votre réponse n'est pas partie. Touchez « Plus tard » à nouveau dans un instant.");
+    if ((await p.onPick(period)) === false) toast.error("Votre réponse n'est pas partie. Touchez « Je verrai plus tard » à nouveau dans un instant.");
     else setLater(true);
   };
 
-  // Lot PER5 : un groupe qui attend une réponse remonte, sauf quand des candidats attendent.
-  const { waitsForMe } = usePerronIdea();
-  const raised = waitsForMe && (mode === "online" || mode === "start");
-  const outing = <Suspense fallback={null}><PerronInvite space="owner" /></Suspense>;
+  // Sans goût ou sans commune, les sorties demandent d'abord ce qui manque ; sinon une ligne « autour de vous » suffit.
+  const { idea, shown } = usePerronIdea();
+  const { data: profile } = useMyProfile(p.userId);
+  const zone = schoolZone(p.preview ? "74000" : (profile?.postal_code as string | null | undefined), p.preview ? null : (profile?.country as string | null | undefined));
+  const holidays = zone ? nextHolidays(zone, p.today) : [];
+  const hello = profile?.first_name ? `Bonjour ${capFirst(String(profile.first_name).trim().split(/\s+/)[0])}` : null;
 
   const onlineDays = p.activeSit?.published_at ? Math.max(0, Math.round((Date.parse(p.today) - Date.parse(p.activeSit.published_at.slice(0, 10))) / 86_400_000)) : null;
   const members = signal?.members ?? 0;
 
+  const gesture = <WeekGestureBand line part={mode === "story" ? undefined : "line"} mode={mode} space="owner" review={p.review} late={mode === "candidates" && u > 0 && Date.now() - Date.parse(unanswered[0].app.created_at) > 72 * 3_600_000} />;
+  const keyBlock = <WeekGestureBand part="block" mode={mode} space="owner" review={p.review} />;
+  const mine = [petNamesLine(p.petNames), petsLine(p.petSpecies)].filter(Boolean).join(", ");
+
   return (
-    <div className="mx-auto w-full max-w-[1136px] overflow-hidden px-4 pb-28 sm:px-5 lg:px-8 lg:pb-16 lg:pt-6" data-testid="owner-home-v2" data-mode={mode}>
-      {p.notices && <div className="space-y-3 pt-3 empty:hidden">{p.notices}</div>}
+    <div className="w-full overflow-hidden pb-28 lg:pb-0" data-testid="owner-home-v2" data-mode={mode}>
+      {p.notices && <div className={cn(WRAP, "space-y-3 pt-3 empty:hidden")}>{p.notices}</div>}
 
       {mode === "candidates" && (
         <>
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
-            <div className="lg:order-2">{photo("h-[176px]")}</div>
-            <div className="mt-1 flex flex-col">
-              <p className={cn("m-0", EYEBROW)}>{[where, oneSit ? shortRange(oneSit.start_date, oneSit.end_date, p.today) : null].filter(Boolean).join(", ")}</p>
-              <h1 className={h1}>{u === 1 ? `${unanswered[0].name} attend votre réponse.` : u > 1 ? `${capFirst(inLetters(u))} personnes attendent votre réponse.` : n === 1 ? `Vous échangez avec ${p.candidates[0].name}.` : `Vous échangez avec ${inLetters(n)} gardiens.`}</h1>
+          <Hero photo={p.photo} alt={where} desktop={p.desktop} eyebrow={[where, oneSit ? shortRange(oneSit.start_date, oneSit.end_date, p.today) : null].filter(Boolean).join(", ")}
+            title={u === 1 ? `${unanswered[0].name} attend votre réponse.` : u > 1 ? `${capFirst(inLetters(u))} personnes attendent votre réponse.` : n === 1 ? `Vous échangez avec ${p.candidates[0].name}.` : `Vous échangez avec ${inLetters(n)} gardiens.`}>
+            <div><BrushLink to={candidateHref(p.candidates[0])} onClick={() => trackHome("owner", "lire")}>{`Lire la candidature de ${p.candidates[0].name}`}</BrushLink></div>
+            {u > 0 && gesture}
+          </Hero>
+          <div className={WRAP}>
+            {u > 0 && keyBlock}
+            <div className={cn(n === 1 && "lg:grid lg:grid-cols-2 lg:items-center lg:gap-16")}>
+            <ul className={cn("m-0 mt-6 list-none p-0 lg:mt-10 lg:grid lg:gap-12", n === 2 ? "lg:grid-cols-2" : n > 2 && "lg:grid-cols-3")}>
+              {p.candidates.slice(0, 3).map((c) => <CandidateItem key={c.app.id} c={c} today={p.today} alone={n === 1} />)}
+            </ul>
+            {n > 3 && <Link to={sitIds.length === 1 ? candidateHref(p.candidates[0]) : "/sits"} className={cn(LINK, "mt-1")}>Voir les {n} candidatures</Link>}
+            <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="candidates" />
             </div>
+            {p.cards}
+            <section className="mt-10 lg:mt-14">
+              <Heading>Pas encore décidé ?</Heading>
+              <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
+                {u > 0 && <DoorRow testId="home2-time" title="J'ai besoin de temps" sub={`${u === 1 ? `Un mot à ${unanswered[0].name}` : u === 2 ? "Un mot aux deux" : `Un mot aux ${inLetters(u)}`}, à relire avant envoi`} onClick={() => { trackHome("owner", "temps"); setTimeMounted(true); setTimeOpen(true); }} />}
+                {paused
+                  ? <DoorRow testId="home2-relaunch" title="Remettre mon annonce en ligne" sub="Elle est en pause : vérifiez vos dates, puis publiez" to={`/sits/${sitIds[0]}`} onClick={() => trackHome("owner", "remettre_en_ligne")} />
+                  : <DoorRow testId="home2-found" title="J'ai déjà trouvé quelqu'un" sub={n === 1 ? `On ferme l'annonce et on prévient ${p.candidates[0].name}` : "On ferme l'annonce et on les prévient"} to={sitIds.length === 1 ? `/sits/${sitIds[0]}#depublier` : "/sits"} onClick={() => trackHome("owner", "trouve")} />}
+                <DoorRow title="Mes dates ont changé" sub="Modifier mon annonce" to={sitIds.length === 1 ? `/sits/${sitIds[0]}/edit` : "/sits"} onClick={() => trackHome("owner", "dates")} />
+              </div>
+            </section>
           </div>
-          <ul className="m-0 mt-2 list-none p-0 lg:mt-8 lg:grid lg:grid-cols-3 lg:gap-12">
-            {p.candidates.slice(0, 3).map((c, i) => <CandidateItem key={c.app.id} c={c} today={p.today} first={i === 0} />)}
-          </ul>
-          {n > 3 && <Link to={sitIds.length === 1 ? candidateHref(p.candidates[0]) : "/sits"} className={cn(LINK, "mt-1")}>Voir les {n} candidatures</Link>}
-          <div className="lg:hidden"><BrushLink to={candidateHref(p.candidates[0])} onClick={() => trackHome("owner", "lire")}>{`Lire la candidature de ${p.candidates[0].name}`}</BrushLink></div>
-          <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="candidates" />
-          {u > 0 && <WeekGestureBand mode="candidates" space="owner" review={p.review} late={Date.now() - Date.parse(unanswered[0].app.created_at) > 72 * 3_600_000} />}
-          {p.cards}
-          <section className="mt-9 lg:mt-12">
-            <Heading>Pas encore décidé ?</Heading>
-            <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
-              {u > 0 && <DoorRow testId="home2-time" title="J'ai besoin de temps" sub={`${u === 1 ? `Un mot à ${unanswered[0].name}` : u === 2 ? "Un mot aux deux" : `Un mot aux ${inLetters(u)}`}, à relire avant envoi`} onClick={() => { trackHome("owner", "temps"); setTimeMounted(true); setTimeOpen(true); }} />}
-              {paused
-                ? <DoorRow testId="home2-relaunch" title="Remettre mon annonce en ligne" sub="Elle est en pause : vérifiez vos dates, puis publiez" to={`/sits/${sitIds[0]}`} onClick={() => trackHome("owner", "remettre_en_ligne")} />
-                : <DoorRow testId="home2-found" title="J'ai déjà trouvé quelqu'un" sub="On ferme l'annonce et on les prévient" to={sitIds.length === 1 ? `/sits/${sitIds[0]}#depublier` : "/sits"} onClick={() => trackHome("owner", "trouve")} />}
-              <DoorRow title="Mes dates ont changé" sub="Modifier mon annonce" to={sitIds.length === 1 ? `/sits/${sitIds[0]}/edit` : "/sits"} onClick={() => trackHome("owner", "dates")} />
-            </div>
-          </section>
         </>
       )}
 
-      {mode === "story" && <><div className="pt-3">{p.story}</div><AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="guard" /><WeekGestureBand mode="story" space="owner" review={p.review} />{p.cards}</>}
+      {mode === "story" && <div className={WRAP}><div className="pt-3">{p.story}</div>{gesture}<AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="guard" />{p.cards}</div>}
 
       {mode === "online" && p.activeSit && (
         <>
-          <div className={cn(p.photo && "lg:grid lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)] lg:items-center lg:gap-[52px]")}>
-            {photo("h-[206px] lg:h-[330px]")}
-            <div className="mt-1 flex flex-col">
-              <p className={cn("m-0", EYEBROW)}>{onlineDays === null ? "En ligne, partout en France" : onlineDays === 0 ? "En ligne depuis aujourd'hui, partout en France" : `En ligne depuis ${onlineDays} jour${onlineDays > 1 ? "s" : ""}, partout en France`}</p>
-              <h1 className={h1}>{members > 1 ? `${members} membres ont vu votre maison${p.city ? ` à ${p.city}` : ""}.` : `${where} est en ligne.`}</h1>
-              <p className={lead}>{[capFirst(shortRange(p.activeSit.start_date, p.activeSit.end_date, p.today) ?? ""), "Les candidatures arrivent ici et dans vos messages."].filter(Boolean).join(". ")}</p>
-              {signal && (signal.views_7d > 0 || (signal.notified ?? 0) > 0) && (
-                <dl className="m-0 mt-4 grid grid-cols-2 gap-4 border-y border-border py-3" data-testid="home2-stats">
-                  {[{ n: signal.views_7d, t: signal.views_7d > 1 ? "vues cette semaine" : "vue cette semaine" }, { n: signal.notified ?? 0, t: (signal.notified ?? 0) > 1 ? "gardiens prévenus par email" : "gardien prévenu par email" }].filter((x) => x.n > 0).map((x) => (
-                    <div key={x.t} className="flex flex-col-reverse justify-end">
-                      <dt className="text-[15px] leading-snug text-foreground/75">{x.t}</dt>
-                      <dd className="m-0 font-heading text-[28px] font-semibold leading-tight text-primary">{x.n.toLocaleString("fr-FR")}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              <div className="hidden lg:block"><BrushLink to="/search?role=sitter" onClick={() => trackHome("owner", "chercher")}>Chercher un gardien</BrushLink></div>
-            </div>
-          </div>
-          {p.nearby.length > 0 && (
-            <section className="mt-8 lg:mt-12">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                <h2 className="m-0 font-heading text-[22px] font-semibold leading-tight lg:text-[26px]">{p.nearby.length >= 3 ? "Proposez-la à trois gardiens" : "Proposez-la à un gardien"}</h2>
+          <Hero photo={p.photo} alt={where} desktop={p.desktop}
+            eyebrow={onlineDays === null ? "En ligne, partout en France" : onlineDays === 0 ? "En ligne depuis aujourd'hui, partout en France" : `En ligne depuis ${onlineDays} jour${onlineDays > 1 ? "s" : ""}, partout en France`}
+            title={members > 1 ? `${members} membres ont vu votre maison${p.city ? ` à ${p.city}` : ""}.` : `${where} est en ligne.`}
+            lead={[capFirst(shortRange(p.activeSit.start_date, p.activeSit.end_date, p.today) ?? ""), "Les candidatures arrivent ici et dans vos messages."].filter(Boolean).join(". ")}>
+            {signal && (signal.views_7d > 0 || (signal.notified ?? 0) > 0) && (
+              <dl className="m-0 mt-4 grid max-w-[420px] grid-cols-2 gap-4" data-testid="home2-stats">
+                {[{ n: signal.views_7d, t: signal.views_7d > 1 ? "vues cette semaine" : "vue cette semaine" }, { n: signal.notified ?? 0, t: (signal.notified ?? 0) > 1 ? "gardiens prévenus par email" : "gardien prévenu par email" }].filter((x) => x.n > 0).map((x) => (
+                  <div key={x.t} className="flex flex-col-reverse justify-end">
+                    <dt className="text-[15px] leading-snug text-foreground/75">{x.t}</dt>
+                    <dd className="m-0 font-heading text-[28px] font-semibold leading-tight text-primary">{x.n.toLocaleString("fr-FR")}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div><BrushLink to="/search?role=sitter" onClick={() => trackHome("owner", "chercher")}>Chercher un gardien</BrushLink></div>
+            {gesture}
+          </Hero>
+          <div className={WRAP}>
+            {keyBlock}
+            {p.nearby.length > 0 && (
+              <section className="mt-10 lg:mt-14">
+                <h2 className={H2}>{p.nearby.length >= 3 ? "Proposez-la à trois gardiens" : "Proposez-la à un gardien"}</h2>
+                <ul className="m-0 mt-1 list-none p-0 lg:mt-6 lg:grid lg:grid-cols-3 lg:gap-10">
+                  {p.nearby.slice(0, 3).map((s) => <SitterItem key={s.id} s={s} onPropose={() => { trackHome("owner", "proposer"); setInvite(s); }} />)}
+                </ul>
+              </section>
+            )}
+            <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="online" />
+            {p.cards}
+            <section className="mt-10 lg:mt-14">
+              <Heading>Votre annonce</Heading>
+              <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
+                {p.photoCount < 3 && <DoorRow title="Ajouter des photos" sub={p.photoCount === 0 ? "Ajoutez la première" : p.photoCount === 1 ? "Une seule pour le moment" : "Deux pour le moment"} to={`/sits/${p.activeSit.id}/edit`} />}
+                <DoorRow title="Modifier mon annonce" sub="Dates, consignes, animaux" to={`/sits/${p.activeSit.id}/edit`} />
+                <DoorRow title="Voir et partager mon annonce" sub="À vos proches, sur vos réseaux" to={`/sits/${p.activeSit.id}`} />
               </div>
-              <ul className="m-0 mt-1 list-none p-0 lg:mt-5 lg:grid lg:grid-cols-3 lg:gap-10">
-                {p.nearby.slice(0, 3).map((s) => <SitterItem key={s.id} s={s} onPropose={() => { trackHome("owner", "proposer"); setInvite(s); }} />)}
-              </ul>
             </section>
-          )}
-          <div className="lg:hidden"><BrushLink to="/search?role=sitter" onClick={() => trackHome("owner", "chercher")}>Chercher un gardien</BrushLink></div>
-          <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="online" />
-          <WeekGestureBand mode="online" space="owner" review={p.review} />
-          {p.cards}
-          {raised && outing}
-          <section className="mt-9 lg:border-t lg:border-border lg:pt-8">
-            <Heading>Votre annonce</Heading>
-            <div className="lg:mt-2 lg:grid lg:grid-cols-3 lg:gap-12">
-              {p.photoCount < 3 && <DoorRow title="Ajouter des photos" sub={p.photoCount === 0 ? "Ajoutez la première" : p.photoCount === 1 ? "Une seule pour le moment" : "Deux pour le moment"} to={`/sits/${p.activeSit.id}/edit`} />}
-              <DoorRow title="Modifier mon annonce" sub="Dates, consignes, animaux" to={`/sits/${p.activeSit.id}/edit`} />
-              <DoorRow title="Voir et partager mon annonce" sub="À vos proches, sur vos réseaux" to={`/sits/${p.activeSit.id}`} />
-            </div>
-          </section>
+          </div>
         </>
       )}
 
       {mode === "start" && (
         <>
-          <div className={cn(p.photo && "lg:grid lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)] lg:items-center lg:gap-[52px]")}>
-            {photo("h-[190px] lg:h-[330px]")}
-            <div className="relative mt-1 flex flex-col">
-              {!p.photo && <img src="/saison/vides/hiver-depart-384.webp" alt="" className="pointer-events-none absolute -top-1 right-0 h-[136px] w-[118px] object-contain lg:h-[220px] lg:w-[220px]" />}
-              <div className={cn(!p.photo && "min-h-[136px] pr-[120px] pt-6 lg:pr-[260px]")}>
-                {(p.photo || p.draftId) && <p className={cn("m-0", EYEBROW)}>{p.draftId ? "Votre annonce est déjà commencée" : p.republish ? "Votre annonce est prête à resservir" : "Votre maison est prête"}</p>}
-                <h1 className={h1}>{p.photo || p.draftId ? where : "Quand partez-vous ?"}</h1>
-                {(p.photo || p.draftId) && (
-                  <p className={lead}>{[[petNamesLine(p.petNames), petsLine(p.petSpecies)].filter(Boolean).join(", "), p.draftId ? "Votre brouillon vous attend" : "Il manque vos dates"].filter(Boolean).join(". ")}.</p>
-                )}
-              </div>
-              {p.draftId ? (
-                <BrushLink to={`/sits/create?draftId=${p.draftId}`} onClick={() => trackHome("owner", "brouillon")}>Reprendre mon annonce</BrushLink>
-              ) : (
-                <>
-                  {p.photo && <h2 className="m-0 mt-4 font-heading text-[20px] font-semibold">Quand partez-vous ?</h2>}
-                  {later ? (
-                    <p role="status" className="m-0 mt-2 text-[17px]">C'est noté. Votre maison reste prête ici.</p>
-                  ) : (
-                    <>
-                      <div role="group" aria-label="Quand partez-vous ?" data-testid="home2-periods" className="mt-2 flex max-w-[480px] gap-2">
-                        {HOME_PERIODS.map((b) => (
-                          <button key={b.period} type="button" disabled={p.busy} onClick={() => void pick(b.period)} className="min-h-[52px] flex-auto rounded-[14px] border-[1.5px] border-primary bg-card px-1.5 text-[16px] font-semibold text-primary disabled:opacity-60">{b.label}</button>
-                        ))}
-                      </div>
-                      <p className={cn("m-0 mt-2", SOFT)}>Un brouillon s'ouvre, vous seul le publiez.</p>
-                    </>
-                  )}
-                  {p.republish && <button type="button" onClick={() => { trackHome("owner", "republier"); setRepublishOpen(true); }} aria-haspopup="dialog" className={cn(LINK, "self-start text-left")}>Reprendre ma dernière annonce avec de nouvelles dates</button>}
-                </>
-              )}
-            </div>
-          </div>
-          <AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment={p.draftId ? "draft" : "start"} />
-          <WeekGestureBand mode="start" space="owner" review={p.review} />
-          {p.cards}
-          {raised && outing}
-          {p.nearby.length > 0 && (
-            <section className="mt-8 lg:mt-12">
-              <Heading>Ils peuvent venir chez vous</Heading>
-              <p className={cn("m-0 mt-1", SOFT)}>Les plus proches d'abord. Plus d'une candidature sur deux vient de plus de 100 km.</p>
-              <ul className="m-0 list-none p-0 lg:mt-5 lg:grid lg:grid-cols-3 lg:gap-10">{p.nearby.slice(0, 3).map((s) => <SitterItem key={s.id} s={s} />)}</ul>
-              <p className="m-0 mt-1 text-center lg:text-left"><Link to="/search?role=sitter" onClick={() => trackHome("owner", "gardiens")} className={LINK}>Voir les gardiens</Link></p>
-            </section>
+          <Hero photo={p.photo} alt={where} desktop={p.desktop} eyebrow={p.draftId ? "Votre annonce est déjà commencée" : hello}
+            title={p.draftId ? `${where} vous attend.` : <>Quand <span className="whitespace-nowrap">partez-vous{"\u00a0"}?</span></>}
+            lead={p.draftId ? `${mine ? `${mine}. ` : ""}Il ne reste qu'à finir votre brouillon.` : p.photo ? `${mine ? `${mine}. ` : ""}Votre maison est prête, il ne manque que vos dates.` : "Quelques mots et vos dates, on prépare l'annonce avec vous."}>
+            {p.draftId
+              ? <div><BrushLink to={`/sits/create?draftId=${p.draftId}`} onClick={() => trackHome("owner", "brouillon")}>Reprendre mon annonce</BrushLink></div>
+              : <div><BrushLink to="/sits/create" onClick={() => trackHome("owner", "choisir_dates")}>Choisir mes dates</BrushLink></div>}
+            {!p.draftId && p.republish && <button type="button" onClick={() => { trackHome("owner", "republier"); setRepublishOpen(true); }} aria-haspopup="dialog" className={cn(LINK, "mt-1 self-start text-left")}>Reprendre ma dernière annonce avec de nouvelles dates</button>}
+            {gesture}
+          </Hero>
+          <div className={cn(WRAP, "empty:hidden")}>{keyBlock}</div>
+          {p.cards && <div className={cn(WRAP, "empty:hidden")}>{p.cards}</div>}
+          {p.draftId ? <div className={WRAP}><AlmaHomeLine preview={p.preview} space="owner" today={p.today} moment="draft" /></div> : (
+            <WeeksPath title="Vos prochains départs" count={holidays.length || 3} intro="Un brouillon s'ouvre, vous seul le publiez."
+              alma={<AlmaHomeLine wide line={`Un week-end, un autre moment\u00a0?`} preview={p.preview} space="owner" today={p.today} moment="start" />}>
+              {holidays.length > 0 ? holidays.map((x) => {
+                const period = holidayPeriod(x.key);
+                const range = x.end ? shortRange(x.start, x.end, p.today) : null;
+                return (
+                  <Stop key={x.start} testId="home2-holiday" leaf={<Leaf date={x.start} />} art={HOLIDAY_ART[x.key]} title={HOLIDAY_LABEL[x.key]} sub={`${zoneLabel(zone!)}, ${keepDates(range ?? `à partir du ${(formatDateFr(x.start) ?? "").replace(/ \d{4}$/, "")}`)}.`} cta={<button type="button" disabled={p.busy} onClick={() => { if (period) void pick(period, holidayUrl(x)); else { trackHome("owner", "periode_toussaint"); navigate(holidayUrl(x)); } }} className={cn(LINK, "self-start text-left disabled:opacity-60")}>{x.end ? "Je pars à ces dates" : "Je pars cet été"}</button>} />
+                );
+              }) : HOME_PERIODS.map((b) => (
+                <Stop key={b.period} testId="home2-period" leaf={<Leaf month={b.month} />} art={HOLIDAY_ART[b.period]} title={b.label} cta={<button type="button" disabled={p.busy} onClick={() => void pick(b.period)} className={cn(LINK, "self-start text-left disabled:opacity-60")}>Je pars à cette saison</button>} />
+              ))}
+            </WeeksPath>
           )}
+          {!p.draftId && <div className={cn(WRAP, "mt-2")}>{later
+            ? <p role="status" className="m-0 text-[17px]">C'est noté. Votre maison reste prête ici.</p>
+            : <button type="button" disabled={p.busy} onClick={() => void pick("plus_tard")} className="min-h-[44px] text-[16px] font-semibold text-foreground/75 underline underline-offset-4 disabled:opacity-60">Je verrai plus tard</button>}</div>}
         </>
       )}
 
-      {p.follow && <div className="mt-8 max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div>}
+      {p.follow && <div className={cn(WRAP, "mt-10")}><div className="max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div></div>}
 
-      {mode !== "candidates" && !raised && outing}
+      {mode !== "candidates" && shown && !isStop(idea) && <div className={WRAP}><Suspense fallback={null}><PerronInvite space="owner" /></Suspense></div>}
 
-      {mode !== "candidates" && <div className="mt-8 lg:mt-10 lg:border-t lg:border-border lg:pt-8"><NearYou space="owner" /></div>}
+      {mode !== "candidates" && <NearYou space="owner" mode={mode} outing />}
+      <Village />
 
       <Suspense fallback={null}>
         {timeMounted && <TimeSheet open={timeOpen} onOpenChange={setTimeOpen} targets={targets} userId={p.userId} today={p.today} onSent={p.onAnswered} />}

@@ -17,6 +17,7 @@ vi.mock("@/hooks/useLocalUsefulActions", () => ({ useLocalUsefulActions: () => (
 vi.mock("@/hooks/useViewerOwnerForAffinity", () => ({ useViewerOwnerForAffinity: () => ({ owner: null, loading: false }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", role: "owner" }, activeRole: "owner" }) }));
 vi.mock("@/hooks/usePerronIdea", () => ({ usePerronIdea: () => ({ idea: null, shown: false, pending: false, waitsForMe: false }) }));
+vi.mock("@/hooks/useMembersAround", () => ({ useMembersAround: () => null }));
 vi.mock("@/hooks/useAlmaIdea", () => ({ useAlmaIdea: () => null }));
 vi.mock("@/lib/myProfile", () => ({ useMyProfile: () => ({ data: null }), fetchMyProfile: async () => ({ data: null }), patchMyProfileCache: () => undefined }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
@@ -95,16 +96,16 @@ describe("accueil gardien", () => {
   it("une maison en tête, les autres dessous, aucune étiquette de points", () => {
     signals.value = { s1: { sit_id: "s1", views_7d: 3, members: 31, no_application: false, notified: null } };
     sitter();
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Chez Laurence, à Chasselay");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Une maison vous attend à 15\u00a0km.");
     expect(screen.getByTestId("home2-cta").getAttribute("href")).toBe("/sits/s1");
-    expect(screen.getByText("Déjà vue par 31 membres")).toBeTruthy();
-    expect(screen.getByTestId("home2-others").textContent).toContain("Chez Venta, à Aix");
+    expect(screen.getByTestId("home2-hero").textContent).toContain("Chez Laurence, à Chasselay, du 9 au 20 janvier");
+    expect(screen.getByTestId("home2-weeks").textContent).toContain("Chez Venta, à Aix");
     expect(screen.queryByTestId("home2-points")).toBeNull();
   });
   it("une garde déjà demandée quitte la liste, la candidature lue passe en tête", () => {
     sitter({ appliedSitIds: ["s1"], pending: { sitId: "s1", ownerFirstName: "Claire", created_at: "2026-12-21T09:00:00Z", viewed_at: "2026-12-22T09:00:00Z" } });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Claire a lu votre candidature.");
-    expect(screen.getByTestId("home2-others").textContent).not.toContain("Laurence");
+    expect(screen.getByTestId("home2-weeks").textContent).not.toContain("Laurence");
   });
   it("profil à compléter : ce qui manque, dans l'ordre", () => {
     sitter({ gaps: profileGaps({ hasAvatar: false, hasBio: false, hasPostalCode: true }) });
@@ -119,7 +120,8 @@ describe("accueil propriétaire", () => {
     expect(c.map((x) => x.name)).toEqual(["Nadia", "Karim"]);
     owner({ candidates: c });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Deux personnes attendent votre réponse.");
-    expect(screen.getAllByTestId("week-gesture")).toHaveLength(1);
+    expect(screen.queryAllByTestId("week-gesture").length).toBeLessThanOrEqual(1);
+    expect(screen.getAllByTestId("home2-candidate")).toHaveLength(2);
     expect(screen.getByTestId("home2-cta").textContent).toBe("Lire la candidature de Nadia");
     expect(screen.getByTestId("home2-found").getAttribute("href")).toBe("/sits/s1#depublier");
   });
@@ -136,18 +138,18 @@ describe("accueil propriétaire", () => {
     expect(screen.getByText("En ligne depuis 3 jours, partout en France")).toBeTruthy();
     expect(screen.getByTestId("home2-stats").textContent).toContain("48");
   });
-  it("sans annonce : quatre moments, le choix est enregistré", () => {
+  it("sans annonce : des départs proposés, le choix est enregistré", () => {
     const onPick = vi.fn();
     owner({ onPick });
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Quand partez-vous ?");
-    fireEvent.click(screen.getByText("Plus tard"));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Quand partez-vous\u00a0?");
+    fireEvent.click(screen.getByText("Je verrai plus tard"));
     expect(onPick).toHaveBeenCalledWith("plus_tard");
   });
   it("brouillon : on le reprend, aucun second brouillon proposé", () => {
     owner({ draftId: "d1", republish: { id: "s0", title: "Avant", city: null } });
     expect(screen.getByText("Votre annonce est déjà commencée")).toBeTruthy();
     expect(screen.getByTestId("home2-cta").getAttribute("href")).toBe("/sits/create?draftId=d1");
-    expect(screen.queryByTestId("home2-periods")).toBeNull();
+    expect(screen.queryByTestId("home2-weeks")).toBeNull();
   });
 });
 

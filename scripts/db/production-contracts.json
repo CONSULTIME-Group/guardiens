@@ -4861,6 +4861,16 @@
       ]
     },
     {
+      "migration": "0308_tdb3_autour.sql",
+      "description": "Lot TDB3 : home_members_around, les membres à 30 km pour le tableau de bord, en lecture seule",
+      "checks": [
+        {
+          "name": "autour_en_place",
+          "sql": "SELECT position('tdb3_autour' IN pg_get_functiondef('public.home_members_around(boolean)'::regprocedure)) > 0 AND has_function_privilege('authenticated','public.home_members_around(boolean)','EXECUTE') AND NOT has_function_privilege('anon','public.home_members_around(boolean)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0309_photo10_noms.sql",
       "description": "Lot PHOTO10 : nom de ce que montre chaque photo du foyer",
       "checks": [

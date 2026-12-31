@@ -157,6 +157,8 @@ jobs:
         run: npm run test:sql:per5
       - name: "Lot PHOTO10 : le nom de ce que montre une photo (Postgres local)"
         run: npm run test:sql:photo10
+      - name: Les membres autour de soi sur le tableau de bord, lot TDB3 (Postgres local)
+        run: npm run test:sql:tdb3
       - name: "Lot DATA1 : les listes de membres se lisent par le site"
         run: npm run test:sql:data1
       - name: "Lot ERR4 : robots déguisés en navigateur, page Erreurs"

@@ -37,7 +37,7 @@ vi.mock("@/lib/homePhotos", () => ({ analyzeHomePhoto: async () => (h.room ? { i
 const row = (id: string, shows: string | null, caption = "", position = 0) => ({ id, user_id: "moi", photo_url: `https://x/${id}.jpg`, caption, shows, position, created_at: "2026-12-01" });
 const open = async () => {
   const { default: OwnerGallery } = await import("@/components/owner-profile/OwnerGallery");
-  return render(<MemoryRouter><OwnerGallery petNames={["Kily"]} /></MemoryRouter>);
+  return render(<MemoryRouter><OwnerGallery petNames={["Rio"]} /></MemoryRouter>);
 };
 
 describe("PHOTO10, le nom d'une photo", () => {
@@ -62,8 +62,8 @@ describe("PHOTO10, le nom d'une photo", () => {
   it("la consigne, la base et les choix parlent des mêmes noms", () => {
     const sql = readFileSync("drizzle/migrations/0309_photo10_noms.sql", "utf8");
     for (const r of PHOTO_ROOMS) { expect(ROOM_PROMPT).toContain(r); expect(sql).toContain(`'${r}'`); }
-    const labels = photoChoices(["Kily", "Kily", " "]).flatMap((g) => g.choices.map((c) => c.label));
-    expect(labels.filter((l) => l === "Kily")).toHaveLength(1);
+    const labels = photoChoices(["Rio", "Rio", " "]).flatMap((g) => g.choices.map((c) => c.label));
+    expect(labels.filter((l) => l === "Rio")).toHaveLength(1);
     expect(labels).toContain("Chambre du gardien");
   });
 
@@ -90,11 +90,11 @@ describe("PHOTO10, l'écran des photos", () => {
   it("un geste enregistre le nom et le met à l'abri de l'analyse", async () => {
     await open();
     fireEvent.click(await screen.findByRole("button", { name: "Photo 2, à nommer" }));
-    fireEvent.click(within(await screen.findByRole("dialog", { name: /Que montre cette photo/ })).getByRole("button", { name: "Kily" }));
+    fireEvent.click(within(await screen.findByRole("dialog", { name: /Que montre cette photo/ })).getByRole("button", { name: "Rio" }));
     await waitFor(() => expect(h.updates).toHaveLength(1));
-    expect(h.updates[0]).toMatchObject({ id: "b", caption: "Kily", shows: "animal", seen_at: expect.any(String) });
+    expect(h.updates[0]).toMatchObject({ id: "b", caption: "Rio", shows: "animal", seen_at: expect.any(String) });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: "Kily, changer le nom" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Rio, changer le nom" })).toBeTruthy();
   });
 
   it("une écriture refusée rend l'ancien nom", async () => {

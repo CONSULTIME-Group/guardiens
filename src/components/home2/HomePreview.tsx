@@ -7,7 +7,9 @@ import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { PREVIEW_ID, PREVIEW_PHOTOS, SCENES, plusDays, previewSignals, previewSits, sceneData, sceneOf, type SceneKey } from "@/lib/homePreviewScenes";
+import { PREVIEW_ID, PREVIEW_PHOTOS, SCENES, plusDays, previewAround, previewIdea, previewSignals, previewSits, sceneData, sceneOf, type SceneKey } from "@/lib/homePreviewScenes";
+import { membersAroundKey } from "@/hooks/useMembersAround";
+import { perronIdeaKey } from "@/hooks/usePerronIdea";
 import SitterHomeV2, { profileGaps } from "./SitterHomeV2";
 import OwnerHomeV2, { type OwnerHomeV2Props } from "./OwnerHomeV2";
 
@@ -52,10 +54,12 @@ function Scene({ scene, desktop, today }: { scene: SceneKey; desktop: boolean; t
     const put = (key: unknown[], value: unknown) => c.setQueryData(key, value, { updatedAt: Date.now() + 20 * 86_400_000 });
     put(["keys-my-grade", id], data.grade);
     put(["keys-my-quests", id], data.quests);
-    put(["my-profile", id], { data: data.profile, error: null });
+    put(["my-profile", id], { data: { ...data.profile, first_name: "Camille" }, error: null });
     const signals = Object.fromEntries(previewSignals.map((s) => [s.sit_id, s]));
     const sits = previewSits(today).map((s) => s.id);
-    for (const ids of [sits, sits.slice(1), [PREVIEW_ID]]) put(["home-sit-signals", [...ids].sort().join(",")], signals);
+    for (const ids of [sits, sits.slice(1), sits.slice(0, 2), sits.slice(2), [PREVIEW_ID]]) put(["home-sit-signals", [...ids].sort().join(",")], signals);
+    put([...perronIdeaKey(id)], previewIdea(today));
+    for (const sitters of [true, false]) put([...membersAroundKey(id, sitters)], previewAround);
     try { localStorage.removeItem(`guardiens_key2_seen:${id}`); } catch { /* stockage indisponible */ }
     return c;
   }, [app, data, id, today]);
@@ -65,7 +69,7 @@ function Scene({ scene, desktop, today }: { scene: SceneKey; desktop: boolean; t
     <QueryClientProvider client={client}>
       <div onClickCapture={guardPreviewClick} data-testid="home-preview-scene" data-scene={scene}>
         {space === "sitter" ? (
-          <SitterHomeV2 preview firstName="Camille" desktop={desktop} today={today} loading={false} sits={previewSits(today)} appliedSitIds={[]} openCount={24}
+          <SitterHomeV2 preview firstName="Camille" desktop={desktop} today={today} loading={false} sits={previewSits(today, scene === "loin")} appliedSitIds={[]} openCount={24}
             pending={scene === "postule" ? { sitId: PREVIEW_ID, ownerFirstName: "Claire", created_at: plusDays(today, -5), viewed_at: plusDays(today, -4), city: "Mirepoix", start_date: plusDays(today, 22), end_date: plusDays(today, 37), photo: PREVIEW_PHOTOS.lac } : null}
             gaps={profileGaps(scene === "profil" ? { hasAvatar: false, hasBio: false, hasPostalCode: true } : { hasAvatar: true, hasBio: true, hasPostalCode: true })} review={data.review} />
         ) : (

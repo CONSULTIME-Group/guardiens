@@ -25,6 +25,29 @@ const SAME_LINE: Partial<Record<HomeMode, string>> = {
   start: "Publier vos dates",
 };
 
+/** Lot TDB3 : le geste de l'écran, dit en une ligne sous le bouton. */
+const SAME_VERB: Partial<Record<HomeMode, string>> = {
+  opening: "Postuler",
+  profile: "Compléter votre profil",
+  candidates: "Répondre",
+  online: "Proposer votre garde",
+  start: "Publier vos dates",
+};
+
+/** Le geste de la semaine quand l'écran ne le porte pas déjà : une porte de plus dans « autour de vous ». */
+export function useGestureDoor(mode: HomeMode): { title: string; sub: string; cta: string; to: string; img: string; onClick: (space: "owner" | "sitter") => void } | null {
+  const { enabled, grade } = useCarnet();
+  const { quests } = useMyQuests();
+  const actions = useKeysActions(enabled);
+  if (!enabled || !grade) return null;
+  const g = pickWeekGesture(quests, grade, mode, actions);
+  if (!g || g.done || g.same || !g.href) return null;
+  return {
+    title: g.quest.title, sub: `Votre geste de la semaine, +${g.gain}\u00a0points.`, cta: g.quest.cta_label, to: g.href, img: emblemSrc(Math.max(1, Math.min(6, grade.level || 1)), 96),
+    onClick: (space) => { void trackEvent("keys_quest_clicked", { source: "/dashboard", metadata: { code: g.quest.code, rank: g.quest.rank, role: space, version: 3 } }); },
+  };
+}
+
 /** Quatre semaines, quatre clés : la série se voit d'un coup d'œil. */
 function Weeks({ n }: { n: number }) {
   const shown = Math.min(SERIES_TARGET, n);
@@ -42,7 +65,7 @@ function Weeks({ n }: { n: number }) {
   );
 }
 
-export default function WeekGestureBand({ mode, space, late, review = null }: { mode: HomeMode; space: "owner" | "sitter"; /** Candidat en attente depuis plus de 72 h. */ late?: boolean; /** Garde finie, avis du membre encore attendu. */ review?: HomeReview | null }) {
+export default function WeekGestureBand({ mode, space, late, review = null, line = false, part }: { /** Sous une photo : la ligne dans la colonne du texte, le bloc de la clé sous la photo, sur toute la largeur. */ part?: "line" | "block"; mode: HomeMode; /** Lot TDB3 : une ligne sous le bouton. La clé complète et l'avis attendu gardent leur bloc. */ line?: boolean; space: "owner" | "sitter"; /** Candidat en attente depuis plus de 72 h. */ late?: boolean; /** Garde finie, avis du membre encore attendu. */ review?: HomeReview | null }) {
   const { enabled, grade } = useCarnet();
   const { quests } = useMyQuests();
   const actions = useKeysActions(enabled);
@@ -59,11 +82,30 @@ export default function WeekGestureBand({ mode, space, late, review = null }: { 
   const trackKey = (target: string) => trackHome(space, target);
 
   if (user?.id && celebrateKey(level, user.id, localTodayIso())) {
-    return <KeyCompleteBand firstName={formatFirstName(user.firstName) || null} profileHref={`/gardiens/${user.id}`} shown={grade.show_grade !== false} />;
+    return part === "line" ? null : <KeyCompleteBand firstName={formatFirstName(user.firstName) || null} profileHref={`/gardiens/${user.id}`} shown={grade.show_grade !== false} />;
   }
   const k = firstKey(grade, profile, space, review);
   if (k && review) {
-    return <FirstKeyBand k={k} eyebrow={grade.points >= 50 ? "Vos deux avis, et la clé est à vous" : "Votre garde est finie"} title={reviewTitle(review, space)} onLink={() => trackKey("cle_avis")} />;
+    return part === "line" ? null : <FirstKeyBand k={k} eyebrow={grade.points >= 50 ? "Vos deux avis, et la clé est à vous" : "Votre garde est finie"} title={reviewTitle(review, space)} onLink={() => trackKey("cle_avis")} />;
+  }
+  if (part === "block") return null;
+  if (line) {
+    const said = g?.done
+      ? `Geste de la semaine fait.${next ? ` Le prochain arrive ${next}.` : ""}`
+      : k?.current === "ribbon" ? k.text
+      : !open || !g.same ? null
+      : k ? `${SAME_VERB[mode] ?? g.quest.title} vous rapproche de votre nom sur la clé.` : p.text;
+    if (!said) return null;
+    const link = k?.current === "ribbon" && mode !== "profile" ? k.link : null;
+    return (
+      <div data-testid="week-gesture" data-line="true" data-first-key={k?.current} data-done={g?.done ? "true" : "false"} className="mt-4 flex items-center gap-3 text-[16px] leading-snug text-foreground/80">
+        <Link to={CARNET_PATH} aria-label="Centre de récompenses" className="shrink-0"><img src={emblemSrc(level, 96)} alt="" width={44} height={44} className="h-11 w-11 -rotate-6 object-contain" /></Link>
+        <p className="m-0 text-pretty lg:max-w-[380px] lg:text-balance">
+          {open && g.same && <><b className="whitespace-nowrap font-semibold text-[#7A5A1E]">+{g.gain}{"\u00a0"}points.</b> </>}{said}
+          {link && <> <Link to={link.to} onClick={() => trackKey("cle_ruban")} className="inline-flex min-h-[32px] items-center font-semibold text-primary underline underline-offset-4">{link.label}</Link></>}
+        </p>
+      </div>
+    );
   }
   if (k) {
     // Profil à compléter : le bouton de l'écran y mène déjà.

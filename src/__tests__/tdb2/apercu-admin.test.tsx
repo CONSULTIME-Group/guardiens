@@ -59,7 +59,7 @@ describe("situations", () => {
     expect(screen.queryByText("vrai accueil")).toBeNull();
     expect(screen.getByTestId(space === "owner" ? "owner-home-v2" : "sitter-home-v2")).toBeTruthy();
     if (key === "cle") expect(screen.getByTestId("key-complete")).toBeTruthy();
-    else if (key !== "echange") expect(screen.getByTestId("week-gesture").getAttribute("data-first-key")).toBe(key === "profil" || key === "ruban" ? "ribbon" : "name");
+    else if (!["echange", "postule", "loin"].includes(key)) expect(screen.getByTestId("week-gesture").getAttribute("data-first-key")).toBe(key === "profil" || key === "ruban" ? "ribbon" : "name");
     expect(h.calls).toEqual([]);
   });
   it("aucun tiret long, aucun « voisin » dans les exemples", () => {
