@@ -74,7 +74,7 @@ export function isAroundLately(lastSeenAt: string | null | undefined, now: Date 
 export type ContactPlan =
   | { kind: "own" }
   | { kind: "signup" }
-  /** Question sur son annonce en ligne : la conversation est rattachée à l'annonce. */
+  /** Lot ECH1 : une annonce est en ligne, l'échange passe par la candidature. La page mène à l'annonce, elle n'ouvre aucun message. */
   | { kind: "sit"; sitId: string }
   | { kind: "sitter" }
   | { kind: "help" }
@@ -94,7 +94,7 @@ export function contactPlan(o: {
   openSitId: string | null;
 }): ContactPlan {
   if (o.own) return { kind: "own" };
-  if (!o.signedIn) return { kind: "signup" };
+  if (!o.signedIn) return o.openSitId && !o.sits ? { kind: "sit", sitId: o.openSitId } : { kind: "signup" };
   if (o.viewerRole === "owner") {
     if (o.sits) return { kind: "sitter" };
     if (o.helps) return { kind: "help" };
@@ -106,8 +106,11 @@ export function contactPlan(o: {
   return { kind: "pitch" };
 }
 
+/** L'annonce en ligne, seule porte pour écrire à qui en a une. */
+export const sitHref = (sit: { slug?: string | null; id: string }): string => `/annonces/${sit.slug || sit.id}`;
+
 /** Une question ne s'affiche que si elle peut partir. */
-export const canAsk = (plan: ContactPlan): boolean => plan.kind === "signup" || plan.kind === "sit" || plan.kind === "sitter" || plan.kind === "help";
+export const canAsk = (plan: ContactPlan): boolean => plan.kind === "signup" || plan.kind === "sitter" || plan.kind === "help";
 
 /* ── 3. Première question ──────────────────────────────────────────── */
 
@@ -119,8 +122,6 @@ export function firstQuestions(o: {
   petNames: string[];
   sits: boolean;
   owns: boolean;
-  city: string | null;
-  openSitMonth: string | null;
   reviewPet?: string | null;
   walks: boolean;
   experienced: boolean;
@@ -132,8 +133,7 @@ export function firstQuestions(o: {
   if (o.owns && names.length > 0) {
     out.push({ key: "habitudes", label: names.length > 3 ? "Quelles sont les habitudes de vos animaux ?" : `Quelles sont les habitudes de ${sentenceList(names)} ?` });
   }
-  if (o.owns && (names.length > 0 || o.openSitMonth)) out.push({ key: "journee", label: "À quoi ressemble une journée chez vous ?" });
-  if (o.owns && o.openSitMonth && o.city) out.push({ key: "autour", label: `Que faire autour de ${o.city} en ${o.openSitMonth} ?` });
+  if (o.owns && names.length > 0) out.push({ key: "journee", label: "À quoi ressemble une journée chez vous ?" });
   if (o.sits) {
     if (o.walks) out.push({ key: "balades", label: "Quelles balades aimez-vous faire avec un chien ?" });
     out.push(o.experienced
