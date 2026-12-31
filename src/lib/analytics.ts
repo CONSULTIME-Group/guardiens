@@ -619,7 +619,7 @@ export type EventType =
   | "avatar_saved"                               // Photo de profil : enregistrée (lot PHOTO7, surface)
   | "avatar_picker_opened"                       // Photo de profil : sélecteur ouvert (lot PHOTO5)
   | "experience_photo_upload_failed"             // Animaux gardés par le passé (StepExperience)
-  | "pet_photo_upload_failed"                    // Photo animal (PetForm, OwnerStepAnimals)
+  | "pet_photo_upload_failed"                    // Photo animal (PetForm, usePetPhoto)
   | "message_photo_upload_failed"                // Photo envoyée en messagerie (Messages)
   | "message_thread_unavailable"                 // Lot LIEN1 : fil rattaché à un autre compte, ouvert par un lien (Messages)
   | "mission_photo_upload_failed"                // Photo de petite mission (MissionPhotoUpload)

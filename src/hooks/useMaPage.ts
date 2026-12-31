@@ -117,7 +117,7 @@ export function useMaPage() {
 
   return {
     user, guards, hosts, answers, tastes, saving,
-    pets: owner.pets, updatePet: owner.updatePet,
+    pets: owner.pets, updatePet: owner.updatePet, addPet: owner.addPet, removePet: owner.removePet,
     extras: extras.data ?? null,
     ready: shown.current,
     failed: !shown.current && (!!sitter.loadError || !!owner.loadError || extras.isError),

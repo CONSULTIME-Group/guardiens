@@ -6,6 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { petAgeLabel, petAloneLabel, petWalkLabel, petActivityLabel } from "@/lib/petLabels";
+import { petWordView } from "@/lib/animauxEnPhrases";
 import { ALONE_ROWS, GUARDIENS } from "@/lib/observatoire";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -28,10 +29,11 @@ describe("ANI1 · animaux non renseignés", () => {
   });
 
   it("le formulaire du profil ne présélectionne rien", () => {
-    const form = read("src/components/owner-profile/OwnerStepAnimals.tsx");
+    const form = read("src/components/ma-page/Animaux.tsx");
     expect(form).toMatch(/alone_duration: null, walk_duration: null/);
     expect(form).toMatch(/activity_level: null/);
-    expect(form.match(/placeholder="Non précisé"/g)?.length).toBe(3);
+    const blank = { species: "dog", name: "Moka", breed: "", age: null, alone_duration: null, walk_duration: null, activity_level: null } as never;
+    for (const k of ["race", "age", "balade", "allure", "seul"] as const) expect(petWordView(k, blank).said, k).toBe(false);
   });
 
   it("l'enregistrement garde le vide", () => {

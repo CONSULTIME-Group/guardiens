@@ -18,7 +18,7 @@ export const CAR_OPTIONS = [
   { value: "no", label: "Tout est accessible à pied, à vélo ou en transports" },
 ];
 
-export const CAR_CARDS = [
+const CAR_CARDS = [
   { ...CAR_OPTIONS[0], icon: Car },
   { ...CAR_OPTIONS[1], icon: Footprints },
 ];
