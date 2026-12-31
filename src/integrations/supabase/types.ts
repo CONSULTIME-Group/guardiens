@@ -17343,6 +17343,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      home_members_around: { Args: { p_sitters?: boolean }; Returns: Json }
       home_members_nearby: {
         Args: { p_lat: number; p_lng: number }
         Returns: number
