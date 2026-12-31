@@ -6,7 +6,7 @@ export const VOEUX_TEMPLATE = 'voeux-2027'
 const UTM = 'utm_source=email&utm_medium=email&utm_campaign=voeux_2027'
 
 /** Adresse YouTube du film. Vide tant que le film n'est pas en ligne : le test voeux1 bloque la fusion. */
-export const VOEUX_FILM_URL: string = ''
+export const VOEUX_FILM_URL: string = 'https://youtu.be/6Ex7KECCMMA'
 export const VOEUX_CTA_URL = `https://guardiens.fr/publier?${UTM}&utm_content=proposer`
 export const VOEUX_SURVEY_URL = `https://guardiens.fr/dashboard?${UTM}&utm_content=enquete`
 
