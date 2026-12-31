@@ -70,6 +70,8 @@ import { DraftsBoard } from "./_components/listings/DraftsBoard";
 import { NotifyCandidatesDialog, type NotifyTarget } from "./_components/listings/NotifyCandidatesDialog";
 import { WithdrawListingDialog, type WithdrawTarget } from "./_components/listings/WithdrawListingDialog";
 import { canWithdrawListing, resentWithdrawDrafts } from "@/lib/admin/listingWithdraw";
+import { canRepublishListing } from "@/lib/admin/listingRepublish";
+import { RepublishListingDialog } from "./_components/listings/RepublishListingDialog";
 import { fetchMemberMail, mailProblem, type MemberMail } from "@/lib/admin/memberMail";
 import { MailProblemBadge } from "@/components/admin/MemberMailNotice";
 import { isTeamWithdrawn } from "@/lib/unpublishReason";
@@ -133,6 +135,8 @@ const AdminListings = () => {
   const [deleteModal, setDeleteModal] = useState<string | null>(null);
   const [hideModal, setHideModal] = useState<string | null>(null);
   const [restoreModal, setRestoreModal] = useState<string | null>(null);
+  /** Lot ANN10 : annuler un retrait « propriétaire sans réponse ». */
+  const [republishTarget, setRepublishTarget] = useState<any | null>(null);
   // Lot ADM3 : publier à la place du propriétaire un brouillon complet.
   const [publishModal, setPublishModal] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
@@ -853,6 +857,11 @@ const AdminListings = () => {
             <Send className="h-4 w-4 mr-1" /> Publier à sa place
           </Button>
         )}
+        {canRepublishListing(listing) && (
+          <Button size="sm" className={big} onClick={() => setRepublishTarget(listing)} data-testid="row-republish">
+            <Sparkles className="h-4 w-4 mr-1" /> Remettre en ligne
+          </Button>
+        )}
         {datesGap && (
           <Button size="sm" className={big} disabled={!listing.user_id} onClick={() => writeOwnerDates(listing)} data-testid="row-ask-dates">
             <CalendarClock className="h-4 w-4 mr-1" /> Demander les bonnes dates
@@ -960,6 +969,11 @@ const AdminListings = () => {
             <PauseCircle className="h-4 w-4 mr-2 shrink-0" />
             <span>Retirer, propriétaire sans réponse<span className="block text-xs text-muted-foreground">Candidatures conservées</span></span>
           </DropdownMenuItem>
+        </>)}
+        {canRepublishListing(listing) && (<>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="text-xs text-muted-foreground">Annonce retirée</DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => setRepublishTarget(listing)} data-testid="menu-republish"><Sparkles className="h-4 w-4 mr-2" /> Remettre en ligne</DropdownMenuItem>
         </>)}
         {(isAdminHidden || canHideListing(listing.status) || canDeleteListing(listing.status)) && (<>
           <DropdownMenuSeparator />
@@ -1725,6 +1739,15 @@ const AdminListings = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RepublishListingDialog
+        listing={republishTarget}
+        applications={republishTarget ? stats[republishTarget.id]?.applications ?? null : null}
+        today={today}
+        onClose={() => setRepublishTarget(null)}
+        onDone={refreshAfterAction}
+        onAskDates={(l) => { setRepublishTarget(null); writeOwner(l); }}
+      />
 
       {/* Delete confirmation */}
       <Dialog open={!!deleteModal} onOpenChange={(o) => !o && setDeleteModal(null)}>
