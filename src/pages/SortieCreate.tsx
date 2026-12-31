@@ -1,12 +1,11 @@
 import { thankForPoints } from "@/lib/keysThanks";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "@/lib/router-compat";
 import PageMeta from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyProfile } from "@/lib/myProfile";
@@ -43,6 +42,10 @@ import { toast } from "sonner";
 import { useHideBottomNav } from "@/components/layout/ChromeVisibility";
 import { formatCityLabel } from "@/lib/cityLabel";
 import OutingPlaceField from "@/components/outings/OutingPlaceField";
+import OutingFlow, { forgetOuting, type OutingStep } from "@/components/publier/OutingFlow";
+import { usePerronsEnabled } from "@/hooks/usePerronsEnabled";
+import { guessCategory } from "@/lib/outingStory";
+import { OUTING_IDEAS } from "@/lib/publishIdeas";
 import { useOutingReach } from "@/hooks/useOutingReach";
 import { OUTING_HOUR_CHIPS, outingNearbyCopy, weekendChips } from "@/lib/nearbyMembers";
 
@@ -52,7 +55,10 @@ const chip = (on: boolean) =>
 const FieldError = ({ id, message }: { id: string; message?: string }) =>
   message ? <p id={id} role="alert" className="text-sm font-medium text-destructive">{message}</p> : null;
 
-/** Lot SORT1 : « Proposer une sortie ». */
+/**
+ * Lot SORT1 : « Proposer une sortie ». Lot PUBL1 : une sortie neuve ou reproposée se prépare une question à la fois
+ * (OutingFlow). « Modifier » garde le formulaire d'une page. Lecture, enregistrement et mesure restent ici.
+ */
 const SortieCreate = () => {
   const { enabled, loading: gateLoading } = useOutingsEnabled();
   const { user } = useAuth();
@@ -82,6 +88,9 @@ const SortieCreate = () => {
   const lastField = useRef<string | null>(null);
   const published = useRef(false);
   const abandonSent = useRef(false);
+  const groups = usePerronsEnabled();
+  const stepRef = useRef<OutingStep | null>(null);
+  const onStep = useCallback((s: OutingStep) => { stepRef.current = s; }, []);
 
   useEffect(() => {
     if (!sourceSlug || !user?.id) return;
@@ -104,11 +113,13 @@ const SortieCreate = () => {
   }, [profile]);
 
   // Lots ALM6 et ALM11 : sortie préparée par Alma (membre, ou visiteur sur /commencer), relue ici avant publication.
+  // Lot PUBL1 : la phrase libre de /publier (« publier ») arrive par la même porte.
   const via = readPublishVia(searchParams);
+  const prepared = via === "alma" || via === "accueil" || via === "publier";
   useEffect(() => {
-    if (sourceSlug || (via !== "alma" && via !== "accueil")) return;
+    if (sourceSlug || !prepared) return;
     const ready = readOutingPrefill(searchParams);
-    setDraft((d) => ({ ...d, ...ready, reserved: Math.min(d.reserved, (ready.capacity ?? d.capacity) - 1) }));
+    setDraft((d) => ({ ...d, ...ready, category: ready.category ?? (d.category || guessCategory(ready.title ?? "")), reserved: Math.min(d.reserved, (ready.capacity ?? d.capacity) - 1) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -133,7 +144,7 @@ const SortieCreate = () => {
       try {
         trackEvent("outing_form_abandoned", {
           transport: viaBeacon ? "beacon" : undefined,
-          metadata: { last_field: lastField.current, mode: editSlug ? "edit" : sourceSlug ? "repropose" : "new" },
+          metadata: { last_field: lastField.current, step: stepRef.current, mode: editSlug ? "edit" : sourceSlug ? "repropose" : "new" },
         });
       } catch { /* ignore */ }
     };
@@ -142,7 +153,7 @@ const SortieCreate = () => {
     return () => { window.removeEventListener("pagehide", onPageHide); emit(false); };
   }, [enabled, editSlug, sourceSlug]);
 
-  if (gateLoading) return <div className="mx-auto max-w-2xl p-5"><Skeleton className="h-12 w-full rounded-2xl" /></div>;
+  if (gateLoading || groups.loading) return <div className="mx-auto max-w-2xl p-5"><Skeleton className="h-12 w-full rounded-2xl" /></div>;
   if (!enabled) return <Navigate to="/petites-missions" replace />;
   if (sourceState === "refused") return <Navigate to="/sorties" replace />;
   if (sourceState === "loading") return <div className="mx-auto max-w-2xl p-5" aria-busy="true"><Skeleton className="h-12 w-full rounded-2xl" /></div>;
@@ -159,14 +170,54 @@ const SortieCreate = () => {
   const nearbyCopy = !editing && nearby !== null ? outingNearbyCopy(nearby.members, draft.placeKind === "public" ? formatCityLabel(draft.city) || profileCity : profileCity, nearby.radiusKm) : null;
   const openSeats = Math.max(1, draft.capacity - draft.reserved);
 
+  /** Tout ce qui manque, message compris. Lot SORT15 : un nom de lieu sans point ni commune laisse les membres chercher. */
+  const missing = (d: OutingDraft) => {
+    const found = outingDraftErrors(d);
+    if (d.placeKind === "public" && !found.placeLabel && d.placeLat === null && !d.city.trim()) found.placeLabel = "Choisissez un lieu dans la liste, ou touchez la carte.";
+    return found;
+  };
+
+  const publish = async (ready: OutingDraft) => {
+    if (submitting || !user) return;
+    setErrors({});
+    setSubmitting(true);
+    const { slug, error, hint } = await createOuting(outingInsertFromDraft(ready, user.id));
+    setSubmitting(false);
+    if (!slug) {
+      if (hint === "child_care_in_outing") toast.error(OUTING_COPY.childCare);
+      else if (error?.includes("OUTING_DATE_PAST")) toast.error("Choisissez un jour à venir.");
+      else toast.error("L'enregistrement a échoué. Vérifiez votre connexion et réessayez.");
+      trackEvent("outing_publish_failed", { metadata: { hint: hint ?? null, error: (error ?? "").slice(0, 200) } });
+      return;
+    }
+    published.current = true;
+    forgetOuting(user.id);
+    trackEvent("outing_published", { metadata: { category: ready.category, place_kind: ready.placeKind, capacity: ready.capacity, free: ready.free, reproposed: !!source, ...(via ? { via } : {}) } });
+    void thankForPoints(user.id);
+    navigate(`${outingPath(slug)}?publiee=1`);
+  };
+
+  if (!editing) {
+    const ready = !!source || (prepared && !!searchParams.get("titre"));
+    return (
+      <>
+        <PageMeta title="Proposer une sortie" description="Proposez une sortie à places comptées près de chez vous." path="/sorties/proposer" noindex />
+        {user && (
+          <OutingFlow userId={user.id} firstName={user.firstName ?? ""} draft={draft} missing={missing} serverErrors={errors} home={home}
+            patch={(change) => { lastField.current = Object.keys(change)[0] ?? null; setDraft((d) => ({ ...d, ...change })); }}
+            postalCode={profile?.postal_code ?? null} city={profile?.city ?? ""} groups={groups.enabled} keep={!ready} again={!!source} nearby={nearbyCopy} submitting={submitting}
+            start={ready ? (source || searchParams.get("categorie") || guessCategory(searchParams.get("titre") ?? "") ? "rdv" : "quoi") : ideaCategory || !groups.enabled ? "quoi" : "depart"}
+            mood={ready ? null : OUTING_IDEAS.find((i) => i.category === ideaCategory)?.mood ?? null}
+            onPublish={(d) => void publish(d)} onStep={onStep} onWished={() => { published.current = true; }} />
+        )}
+      </>
+    );
+  }
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting || !user) return;
-    const found = outingDraftErrors(draft);
-    // Lot SORT15 : un nom de lieu sans point ni commune laisse les membres chercher.
-    if (draft.placeKind === "public" && !found.placeLabel && draft.placeLat === null && !draft.city.trim()) {
-      found.placeLabel = "Choisissez un lieu dans la liste, ou touchez la carte.";
-    }
+    const found = missing(draft);
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
@@ -174,48 +225,32 @@ const SortieCreate = () => {
       document.getElementById(`outing-${first}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (editing && source) {
-      if (draft.capacity < minCapacityForEdit(source, draft.reserved)) {
-        setErrors({ capacity: OUTING_COPY.capacityFloor });
-        document.getElementById("outing-capacity")?.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-      setSubmitting(true);
-      const result = await updateOuting(source.id, outingUpdateFromDraft(draft));
-      setSubmitting(false);
-      if (!result.ok) {
-        if (result.error?.includes("OUTING_CAPACITY_BELOW_ATTENDEES")) setErrors({ capacity: OUTING_COPY.capacityFloor });
-        else toast.error("L'enregistrement a échoué. Vérifiez votre connexion et réessayez.");
-        return;
-      }
-      published.current = true;
-      trackEvent("outing_updated", { metadata: { outing: source.id } });
-      navigate(`${outingPath(source.slug)}?modifiee=1`);
+    if (!source) return;
+    if (draft.capacity < minCapacityForEdit(source, draft.reserved)) {
+      setErrors({ capacity: OUTING_COPY.capacityFloor });
+      document.getElementById("outing-capacity")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     setSubmitting(true);
-    const { slug, error, hint } = await createOuting(outingInsertFromDraft(draft, user.id));
+    const result = await updateOuting(source.id, outingUpdateFromDraft(draft));
     setSubmitting(false);
-    if (!slug) {
-      if (hint === "child_care_in_outing") setErrors({ title: "La garde d'enfants a sa place ailleurs que sur Guardiens. Décrivez un moment partagé entre adultes." });
-      else if (error?.includes("OUTING_DATE_PAST")) setErrors({ date: "Choisissez un jour à venir." });
+    if (!result.ok) {
+      if (result.error?.includes("OUTING_CAPACITY_BELOW_ATTENDEES")) setErrors({ capacity: OUTING_COPY.capacityFloor });
       else toast.error("L'enregistrement a échoué. Vérifiez votre connexion et réessayez.");
-      trackEvent("outing_publish_failed", { metadata: { hint: hint ?? null, error: (error ?? "").slice(0, 200) } });
       return;
     }
     published.current = true;
-    trackEvent("outing_published", { metadata: { category: draft.category, place_kind: draft.placeKind, capacity: draft.capacity, free: draft.free, reproposed: !!source, ...(via ? { via } : {}) } });
-    void thankForPoints(user.id);
-    navigate(`${outingPath(slug)}?publiee=1`);
+    trackEvent("outing_updated", { metadata: { outing: source.id } });
+    navigate(`${outingPath(source.slug)}?modifiee=1`);
   };
 
   return (
     <form onSubmit={submit} noValidate className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 pb-28 pt-4">
-      <PageMeta title="Proposer une sortie" description="Proposez une sortie à places comptées près de chez vous." path="/sorties/proposer" noindex />
-      <Link to={source ? outingPath(source.slug) : "/sorties"} className="inline-flex min-h-11 items-center self-start text-[15px] font-medium no-underline">{source ? "← Ma sortie" : "← Sorties"}</Link>
+      <PageMeta title={OUTING_COPY.editTitle} description={OUTING_COPY.editIntro} path="/sorties/proposer" noindex />
+      <Link to={outingPath(source!.slug)} className="inline-flex min-h-11 items-center self-start text-[15px] font-medium no-underline">← Ma sortie</Link>
       <div className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] font-bold leading-tight">{editing ? OUTING_COPY.editTitle : OUTING_COPY.propose}</h1>
-        <p className="text-[15px] leading-relaxed text-muted-foreground">{editing ? OUTING_COPY.editIntro : source ? OUTING_COPY.reproposeIntro : OUTING_COPY.formIntro}</p>
+        <h1 className="font-heading text-[28px] font-bold leading-tight">{OUTING_COPY.editTitle}</h1>
+        <p className="text-[15px] leading-relaxed text-muted-foreground">{OUTING_COPY.editIntro}</p>
       </div>
 
       <fieldset id="outing-category" className="flex flex-col gap-2.5">
@@ -390,37 +425,12 @@ const SortieCreate = () => {
         <FieldError id="outing-fee-error" message={errors.fee} />
       </fieldset>
 
-      <div className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4">
-        <p className="text-sm leading-relaxed">{OUTING_COPY.rules}</p>
-        {!editing && (
-        <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed">
-          <Checkbox checked={draft.agendaConsent} onCheckedChange={(v) => set("agendaConsent", v === true)} className="mt-0.5 h-6 w-6" />
-          <span>{OUTING_COPY.agenda}</span>
-        </label>
-        )}
-      </div>
-
-      {nearbyCopy && (nearbyCopy.dense ? (
-        <section aria-label="Qui recevra votre sortie" data-testid="outing-nearby" className="flex flex-col gap-2 rounded-2xl bg-[hsl(var(--pastel-sage))] p-5 text-[hsl(var(--pastel-sage-ink))]">
-          <p className="font-heading text-[30px] font-bold leading-tight">{nearbyCopy.figure}</p>
-          <p className="text-[15px] leading-relaxed">{nearbyCopy.title}</p>
-          <p className="text-sm leading-relaxed">{nearbyCopy.body}</p>
-        </section>
-      ) : (
-        <section aria-label="Qui recevra votre sortie" data-testid="outing-nearby" className="flex flex-col gap-2 rounded-2xl bg-[hsl(var(--pastel-honey))] p-5 text-[hsl(var(--pastel-honey-ink))]">
-          <p className="font-heading text-2xl font-bold leading-tight">{nearbyCopy.title}</p>
-          <p className="text-[15px] leading-relaxed">{nearbyCopy.body}</p>
-          {draft.placeKind !== "online" && (
-            <button type="button" onClick={() => set("placeKind", "online")} className="inline-flex min-h-11 items-center self-start text-[15px] font-semibold underline underline-offset-4">Ou la proposer en ligne</button>
-          )}
-        </section>
-      ))}
+      <p className="rounded-2xl bg-accent/30 p-4 text-sm leading-relaxed">{OUTING_COPY.rules}</p>
 
       <div className="fixed inset-x-0 bottom-[var(--cookie-banner-h,0px)] z-30 border-t border-border bg-card px-5 py-3">
         <Button type="submit" size="lg" disabled={submitting} className="mx-auto flex h-[52px] w-full max-w-2xl rounded-2xl text-base">
-          {submitting ? "Enregistrement…" : editing ? "Enregistrer" : "Publier ma sortie"}
+          {submitting ? "Enregistrement…" : "Enregistrer"}
         </Button>
-        {nearbyCopy && <p className="mx-auto mt-1.5 max-w-2xl text-center text-[13px] text-muted-foreground" data-testid="outing-nearby-footer">{nearbyCopy.footer}</p>}
       </div>
     </form>
   );
