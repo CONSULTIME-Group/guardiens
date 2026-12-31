@@ -1732,10 +1732,10 @@ const SearchSitter = ({ mode = "internal", onShownListChange, seedCardsHtml, nea
   });
  const memberIds = items.map((m: any) => m.id);
  if (memberIds.length > 0) {
-   const { data: sitterProfiles, error: sitterProfilesError } = await supabase
+   const { data: sitterProfiles, error: sitterProfilesError } = await fetchInChunks<any>(memberIds, (chunk, from, to) => supabase
      .from("public_sitter_profiles")
      .select("user_id, competences")
-     .in("user_id", memberIds);
+     .in("user_id", chunk).order("user_id", { ascending: true }).range(from, to) as any);
    if (sitterProfilesError) {
      console.error("[SearchSitter] Erreur chargement profils gardiens (membres):", sitterProfilesError);
      setSearchError("Impossible de charger les compétences des membres.");

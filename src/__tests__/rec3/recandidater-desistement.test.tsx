@@ -44,7 +44,7 @@ describe("REC3, candidature close", () => {
     expect(view.indexOf(") : applicationClosed ? (")).toBeLessThan(view.indexOf(") : hasApplied ? ("));
     expect(view).toContain("reapply={canReapply}");
     const modal = read("src/components/sits/ApplicationModal.tsx");
-    expect(modal).toContain('"reapply_to_sit", { p_sit_id: sitId, p_message: message.trim() }');
+    expect(modal).toContain('"reapply_to_sit", { p_sit_id: sitId, p_message: outgoing.trim() }');
   });
 });
 

@@ -33,6 +33,24 @@ import vezere from "@/assets/corners/vezere.webp";
 import sarlat from "@/assets/corners/sarlat.webp";
 import bergerac from "@/assets/corners/bergerac.webp";
 import camargue from "@/assets/corners/camargue.webp";
+import reunionNord from "@/assets/corners/reunion-nord.webp";
+import reunionEst from "@/assets/corners/reunion-est.webp";
+import reunionOuest from "@/assets/corners/reunion-ouest.webp";
+import reunionSud from "@/assets/corners/reunion-sud.webp";
+import grandeTerre from "@/assets/corners/grande-terre.webp";
+import basseTerre from "@/assets/corners/basse-terre.webp";
+import marieGalante from "@/assets/corners/marie-galante.webp";
+import martiniqueCentre from "@/assets/corners/martinique-centre.webp";
+import martiniqueNord from "@/assets/corners/martinique-nord.webp";
+import martiniqueSud from "@/assets/corners/martinique-sud.webp";
+import noumea from "@/assets/corners/noumea.webp";
+import caledonieOuest from "@/assets/corners/caledonie-ouest.webp";
+import caledonieEst from "@/assets/corners/caledonie-est.webp";
+import loyaute from "@/assets/corners/loyaute.webp";
+import papeete from "@/assets/corners/papeete.webp";
+import tahitiOuest from "@/assets/corners/tahiti-ouest.webp";
+import taravao from "@/assets/corners/taravao.webp";
+import moorea from "@/assets/corners/moorea.webp";
 
 export interface Corner {
   /** Le même nom que la zone de la carte (src/data/departmentMaps.ts). */
@@ -60,7 +78,7 @@ export interface Corner {
 }
 export interface YearItem { color: "gold" | "blue" | "terra"; title: string; text: string; row: number; /** Début et fin, MM-JJ. */ bars: [string, string][] }
 export interface Holiday { from: string; to: string; text: string }
-export interface DepartmentCorners { corners: Corner[]; station: string; holidays: Holiday[]; year: YearItem[]; sources: { label: string; url: string }[] }
+export interface DepartmentCorners { corners: Corner[]; /** Date de lecture des sources, « 30 décembre 2026 » par défaut. */ read?: string; station: string; holidays: Holiday[]; year: YearItem[]; sources: { label: string; url: string }[] }
 
 const VACANCES = { label: "Calendrier scolaire, Éducation nationale", url: "https://www.education.gouv.fr/calendrier-scolaire-100148" };
 const METEO = (station: string) => ({ label: `Météo-France, moyennes 1991-2020, ${station}`, url: "https://meteo.data.gouv.fr" });
@@ -888,6 +906,562 @@ export const DEPARTMENT_CORNERS: Record<string, DepartmentCorners> = {
       { label: "Restrictions d'eau en Dordogne, juin 2026", url: "https://info.fr/dordogne-restrictions-eau-26-cours-d-eau-20/" },
       { label: "Météo-France, moyennes 1991-2020 à Bergerac, 2004-2020 à Coulounieix", url: "https://meteo.data.gouv.fr" },
       VACANCES,
+    ],
+  },
+  "la-reunion": {
+    corners: [
+      {
+        id: "nord", name: "Saint-Denis et le Nord", image: reunionNord, alt: "Un chien endormi sous une varangue pleine de fougères",
+        near: { of: "de Saint-Denis", lat: -20.879, lng: 55.448 },
+        intro: "Des appartements en ville, des cases avec jardin dans les hauts, puis Sainte-Marie et La Possession. Beaucoup de familles partent plusieurs semaines d'un coup, le temps d'un voyage en métropole.",
+        dogTitle: "Où promener son chien à Saint-Denis de La Réunion ?",
+        dog: [
+          ["En laisse", "À [Saint-Denis](/guides/saint-denis-reunion), le Jardin de l'État, dans les allées, avec une laisse de 1,50 m au plus. Les sentiers de la Roche Écrite."],
+          ["Fermé", "Le parc de la Trinité, et les pelouses du Jardin de l'État."],
+        ],
+        see: [
+          ["La rue de Paris", "Les grandes cases créoles de Saint-Denis, leurs lambrequins et leurs jardins."],
+          ["Le cirque de Mafate", "Aucune route n'y mène. On y entre à pied, notamment par la rivière des Galets."],
+          ["Le Barachois", "La promenade du front de mer, à la fraîche, quand la ville rentre du travail."],
+        ],
+        table: [
+          ["Le rougail saucisses", "Des saucisses fumées, de la tomate, du piment, avec du riz et des grains."],
+          ["Les samoussas", "De petits triangles croustillants, à acheter chauds et à manger tout de suite."],
+          ["Le bonbon piment", "Un beignet salé de pois du Cap, relevé, que l'on glisse aussi dans le pain."],
+        ],
+        tip: "Au Chaudron, à Saint-Denis, le marché forain se tient le mercredi et le dimanche matin.",
+        write: ["Case ou appartement, et l'étage", "Le bus ou la voiture à disposition", "Le groupe électrogène ou la réserve d'eau, s'il y en a"],
+        example: "Nous partons cinq semaines en métropole. La case est à Sainte-Clotilde, avec une cour, un manguier et deux chiens habitués aux visites. Le marché du Chaudron est à dix minutes, allez-y tôt.",
+        links: [{ label: "Sortir avec un chien à Saint-Denis de La Réunion", to: "/guides/saint-denis-reunion" }, { label: "Garde kaz : solutions et prix", to: "/actualites/garde-kaz-house-sitting-la-reunion" }, { label: "Garde kaz à Saint-Denis de La Réunion", to: "/house-sitting/saint-denis-reunion" }],
+      },
+      {
+        id: "ouest", name: "La côte Ouest", image: reunionOuest, alt: "Un fauteuil en rotin sur une varangue, sous des plantes suspendues",
+        near: { of: "de Saint-Paul", lat: -21.01, lng: 55.27 },
+        intro: "Saint-Paul, Saint-Gilles, Trois-Bassins, Saint-Leu : le côté sec de l'île, ses villas avec piscine et ses cases dans les hauts. Un jardin y demande de l'eau presque toute l'année.",
+        dogTitle: "Où promener son chien dans l'Ouest de La Réunion ?",
+        dog: [
+          ["En laisse", "Les plages entre la ravine Trois-Bassins et le cap La Houssaye, de 18 h à 8 h seulement."],
+          ["Fermé", "Ces mêmes plages de 8 h à 18 h."],
+          ["Sur le sable", "Le lagon est une réserve marine : lisez le panneau avant de laisser un chien approcher de l'eau."],
+        ],
+        see: [
+          ["Le Maïdo", "Un balcon au-dessus de Mafate. On y monte avant le lever du jour, avant les nuages."],
+          ["Le lagon de l'Ermitage", "Une eau calme derrière la barrière de corail, sous les filaos."],
+          ["Le front de mer de Saint-Leu", "Les surfeurs, les parapentes qui se posent, et l'heure du coucher du soleil."],
+        ],
+        table: [
+          ["L'ananas Victoria", "Petit, très parfumé, vendu épluché sur les marchés et au bord des routes."],
+          ["Le rhum arrangé", "Des fruits, des épices, et la patience du maître de maison."],
+          ["Le cari poisson", "Curcuma, thym, combava, et le poisson pêché du matin."],
+        ],
+        tip: "Le marché de Saint-Paul occupe le front de mer le vendredi, puis le samedi matin.",
+        write: ["La piscine, et qui s'en occupe", "L'arrosage du jardin", "La distance à la plage"],
+        example: "La maison est à La Saline, à cinq minutes du lagon, avec une piscine, un potager et une chienne âgée. Un pisciniste passe chaque semaine. Le soir, elle aime marcher sur la plage, en laisse, après 18 h.",
+        links: [{ label: "Garde kaz à Saint-Paul", to: "/house-sitting/saint-paul" }, { label: "Préparer une garde de maison à La Réunion", to: "/actualites/garde-kaz-house-sitting-la-reunion" }],
+      },
+      {
+        id: "sud", name: "Saint-Pierre et le Sud", image: reunionSud, alt: "Un chat noir assis au milieu de pots de fleurs rouges",
+        near: { of: "de Saint-Pierre", lat: -21.342, lng: 55.478 },
+        intro: "Saint-Pierre et son port, Le Tampon plus haut, puis Saint-Joseph et le Sud sauvage. En une demi-heure de route, on passe d'une case au bord de l'eau à une maison où l'on allume un feu.",
+        dogTitle: "Où promener son chien dans le Sud de La Réunion ?",
+        dog: [
+          ["En laisse", "Les sentiers, partout dans l'île. Pour la ville, lisez notre guide de [Saint-Pierre](/guides/saint-pierre)."],
+          ["Fermé", "À Saint-Pierre, les zones de baignade surveillée et les plages attenantes, même en laisse."],
+        ],
+        see: [
+          ["Le piton de la Fournaise", "La route monte par Bourg-Murat, traverse un paysage de scories et s'arrête face au volcan."],
+          ["Cilaos", "Un village au fond d'un cirque, au bout d'une route aux centaines de virages."],
+          ["Le cap Méchant", "À Saint-Philippe, des falaises de lave noire, des vacoas et l'océan qui tape."],
+        ],
+        table: [
+          ["Les lentilles de Cilaos", "Petites, fines, cultivées en terrasses dans le cirque."],
+          ["Le curcuma de la Plaine-des-Grègues", "Ici, on l'appelle safran péi. Il colore presque tous les caris."],
+          ["Le vacoa", "À Saint-Philippe, on tresse ses feuilles et on cuisine son fruit, le pimpin."],
+        ],
+        tip: "Le grand marché de Saint-Pierre s'installe sur le front de mer le samedi matin.",
+        write: ["L'altitude, et une couverture en plus", "L'état de la route d'accès", "Les fruits du jardin à cueillir"],
+        example: "Nous habitons Le Tampon, à 600 mètres d'altitude, avec un chat, des poules et un jardin de letchis. Les soirées sont fraîches en juillet. Servez-vous dans le verger, il y en a pour tout le quartier.",
+        links: [{ label: "Où promener son chien à Saint-Pierre, La Réunion", to: "/guides/saint-pierre" }, { label: "Garde kaz à Saint-Pierre", to: "/house-sitting/saint-pierre" }, { label: "Garde kaz au Tampon", to: "/house-sitting/le-tampon" }, { label: "Garde kaz à Saint-Louis", to: "/house-sitting/saint-louis" }],
+      },
+      {
+        id: "est", name: "L'Est et Salazie", image: reunionEst, alt: "Un chat caché dans une serre pleine de plantes en pot",
+        near: { of: "de Saint-André", lat: -20.963, lng: 55.65 },
+        intro: "Saint-André, Bras-Panon, Saint-Benoît, puis la Plaine-des-Palmistes et Salazie. C'est le côté vert de l'île : le jardin pousse seul, la maison a surtout besoin d'être aérée.",
+        dogTitle: "Où promener son chien dans l'Est de La Réunion ?",
+        dog: [
+          ["En laisse", "À Saint-André, le parc du Colosse et les allées des espaces verts signalés."],
+          ["Fermé", "Les aires de jeux du parc du Colosse, même en laisse. Les chiens de 1re catégorie n'entrent pas dans le parc."],
+        ],
+        see: [
+          ["Le Voile de la Mariée", "À Salazie, des filets d'eau qui descendent le rempart, visibles depuis la route."],
+          ["Notre-Dame-des-Laves", "À Sainte-Rose, en 1977, la coulée s'est arrêtée autour de l'église."],
+          ["Hell-Bourg", "Des cases créoles colorées, des jardins, et la montagne tout autour."],
+        ],
+        table: [
+          ["La vanille de Bras-Panon", "Des gousses fécondées à la main, une fleur après l'autre."],
+          ["Le chouchou de Salazie", "En gratin, en daube ou en gâteau. Les treilles couvrent les pentes du cirque."],
+          ["Le palmiste", "Un cœur de palmier frais, en salade, que l'on trouve aussi à la Plaine-des-Palmistes."],
+        ],
+        tip: "Les marchés du matin : jeudi à Bras-Panon, vendredi à Saint-André, samedi à Saint-Benoît.",
+        write: ["Les pièces à aérer chaque jour", "Le linge, et où il sèche", "La route en cas de forte pluie"],
+        example: "La case est à Bras-Panon, entre les champs de canne et la rivière, avec un vieux chien et un potager. Il pleut souvent, par averses. Le linge sèche sous la varangue et tout sent la terre mouillée.",
+        links: [{ label: "Garde kaz à Saint-André", to: "/house-sitting/saint-andre" }],
+      },
+    ],
+    read: "31 décembre 2026",
+    station: "à Saint-Pierre et à Saint-Denis",
+    holidays: [{ from: "2027-03-16", to: "2027-03-30", text: "16 au 30 mars" }, { from: "2027-05-05", to: "2027-05-19", text: "5 au 19 mai" }],
+    year: [
+      { color: "gold", title: "Le 20 décembre", text: "La fête de l'abolition de l'esclavage, jour férié dans l'île. Concerts et défilés, dans presque toutes les communes.", row: 0, bars: [["12-18", "12-21"]] },
+      { color: "blue", title: "Saison cyclonique, de novembre à avril", text: "Laissez l'emplacement des volets, des lampes et de la réserve d'eau, et le numéro d'un proche dans l'île.", row: 1, bars: [["01-01", "04-30"], ["11-01", "12-31"]] },
+      { color: "terra", title: "114 jours à 30 °C et plus", text: "À Saint-Pierre, contre 75 à Saint-Denis, surtout de décembre à avril. À la Plaine des Cafres, aucun : le chien y marche à toute heure.", row: 2, bars: [["01-01", "04-20"], ["11-25", "12-31"]] },
+    ],
+    sources: [
+      { label: "Jardin de l'État, règlement intérieur 2026", url: "https://www.departement974.fr/actualite/reglement-interieur-jardin-de-letat-2026" },
+      { label: "Département de La Réunion, conseils aux randonneurs", url: "https://www.departement974.fr/sites/default/files/guide_conseils_aux_randonneurs.pdf" },
+      { label: "Ville de Saint-Denis, parc de la Trinité", url: "https://www.saintdenis.re/Dionycite-Actu-Seniors-en-Action-Chiens-interdits-au-parc-de-la-Trinite" },
+      { label: "Office de tourisme de l'Ouest, les plages", url: "https://www.ouest-lareunion.com/sur-la-cote/les-plages" },
+      { label: "Ville de Saint-André, parc du Colosse", url: "https://www.saint-andre.re/wp-content/uploads/2022/07/AR-Affaire-20-Annexe-1-Ra%CC%88glement-intC%CC%A7rieur-Parc-du-Colosse.pdf" },
+      { label: "Marchés forains de La Réunion", url: "https://allonslareunion.fr/marches-forains-de-la-reunion-jours-horaires-et-conseils-mise-a-jour-2025/" },
+      { label: "Préfecture de La Réunion, saison cyclonique", url: "https://www.reunion.gouv.fr/Actions-de-l-Etat/Crise/La-saison-cyclonique-a-La-Reunion" },
+      METEO("Pierrefonds, Gillot et Plaine des Cafres"),
+      { label: "Académie de La Réunion, calendrier scolaire", url: "https://www.ac-reunion.fr/le-calendrier-scolaire" },
+    ],
+  },
+  "guadeloupe": {
+    corners: [
+      {
+        id: "grandeterre", name: "La Grande-Terre", image: grandeTerre, alt: "Un chat allongé dans un fauteuil vert, entre deux plantes",
+        near: { of: "de Pointe-à-Pitre", lat: 16.241, lng: -61.533 },
+        intro: "Pointe-à-Pitre, Le Gosier, Sainte-Anne, Saint-François, Le Moule. Des villas près des plages, des maisons de famille dans les Grands Fonds, et une terre plus sèche que de l'autre côté du pont.",
+        dogTitle: "Où promener son chien en Grande-Terre ?",
+        dog: [
+          ["Fermé", "Toutes les plages de Sainte-Anne. La pointe des Châteaux, à Saint-François, même en laisse."],
+          ["À vérifier", "Les plages du Gosier, du Moule, de Port-Louis et d'Anse-Bertrand : nous n'avons pas trouvé de règle publiée, le panneau fait foi."],
+        ],
+        see: [
+          ["La pointe de la Grande Vigie", "Des falaises blanches, à l'extrême nord. Par temps clair, on distingue d'autres îles."],
+          ["Le Mémorial ACTe", "À Pointe-à-Pitre, l'histoire de l'esclavage racontée face à la rade."],
+          ["Le marché aux épices", "La halle Saint-Antoine, à Pointe-à-Pitre, avec sa vanille et ses punchs."],
+        ],
+        table: [
+          ["Le bokit", "Un pain frit, garni de poulet, de morue ou de lambi, à manger au camion."],
+          ["Le sorbet coco", "Tourné à la main, au bord de la plage, dans une sorbetière en bois."],
+          ["Le court-bouillon de poisson", "Tomate, citron vert, piment, et le poisson rouge du jour."],
+        ],
+        tip: "À Sainte-Anne, un marché du soir s'installe le jeudi près de la plage.",
+        write: ["La citerne, et comment elle fonctionne", "Le jardin et l'arrosage", "La voiture prêtée ou non"],
+        example: "La maison est dans les hauteurs du Gosier, avec une terrasse, un chat et un jardin de fleurs. Il y a parfois des coupures d'eau : la citerne prend le relais, tout est expliqué dans le cahier.",
+        links: [{ label: "Prix d'une garde d'animaux et de maison", to: "/actualites/prix-garde-animaux-maison" }],
+      },
+      {
+        id: "basseterre", name: "La Basse-Terre", image: basseTerre, alt: "Un chat siamois assis sur des livres, entre des orchidées",
+        near: { of: "de Basse-Terre", lat: 16.0, lng: -61.73 },
+        intro: "Baie-Mahault et ses lotissements, Petit-Bourg, Deshaies, Bouillante, jusqu'à la ville de Basse-Terre. La montagne, les rivières et la forêt : ici, tout pousse, et la maison doit respirer.",
+        dogTitle: "Où promener son chien en Basse-Terre ?",
+        dog: [
+          ["Fermé", "Le cœur du parc national, même en laisse : la Soufrière, les chutes du Carbet, le Grand Étang, la cascade aux Écrevisses, la route de la Traversée et les îlets Pigeon."],
+          ["À vérifier", "Les plages de Deshaies, de Sainte-Rose et de Bouillante. Demandez à la mairie, ou lisez le panneau."],
+        ],
+        see: [
+          ["La Soufrière", "Le volcan, à 1 467 mètres. L'accès au sommet dépend d'un arrêté : renseignez-vous le jour même."],
+          ["Le jardin botanique de Deshaies", "Une propriété fleurie sur les hauteurs, avec des aras et des flamants."],
+          ["Malendure", "Une plage de sable sombre, face aux îlets Pigeon et à la réserve Cousteau."],
+        ],
+        table: [
+          ["Les ouassous", "De grosses écrevisses de rivière, en sauce ou grillées."],
+          ["Le café de la Côte-sous-le-Vent", "Cultivé à l'ombre, sur les pentes de Vieux-Habitants et de Saint-Claude."],
+          ["La banane", "À Capesterre-Belle-Eau, les bananeraies descendent jusqu'à la mer."],
+        ],
+        tip: "Les marchés sont mieux garnis en fin de semaine, surtout le vendredi et le samedi matin.",
+        write: ["Les ventilateurs ou la climatisation", "Ce qui craint l'humidité", "Le chemin d'accès, et la rivière quand elle monte"],
+        example: "Nous vivons à Petit-Bourg, au bord de la forêt, avec deux chattes et une chienne. Les grenouilles chantent toute la nuit, on s'y fait vite. La plage de Viard est à dix minutes.",
+        links: [{ label: "Préparer le départ, la liste avant de partir", to: "/actualites/checklist-partir-vacances-animaux" }],
+      },
+      {
+        id: "iles", name: "Marie-Galante, Les Saintes, La Désirade", image: marieGalante, alt: "Un phare sur une falaise, des voiliers au loin",
+        near: { of: "de Grand-Bourg", lat: 15.883, lng: -61.316 },
+        intro: "On y arrive en bateau, et le gardien aussi. Des maisons de famille, souvent fermées une partie de l'année, dans des bourgs où tout le monde se connaît.",
+        dogTitle: "Où promener son chien à Marie-Galante et dans les îles ?",
+        dog: [
+          ["À vérifier", "Nous n'avons trouvé aucune règle publiée pour les plages de ces îles. La mairie répond au téléphone, le panneau fait foi."],
+          ["En bateau", "Chaque compagnie a ses conditions pour les animaux. Lisez-les avant de réserver la traversée du gardien."],
+        ],
+        see: [
+          ["Le moulin de Bézard", "À Marie-Galante, un moulin à vent restauré, au milieu des cannes."],
+          ["Le fort Napoléon", "À Terre-de-Haut, un fort du XIXe siècle au-dessus de la baie des Saintes."],
+          ["La réserve géologique de La Désirade", "Des roches volcaniques rares, au pied d'un plateau battu par le vent."],
+        ],
+        table: [
+          ["Le tourment d'amour", "La tartelette des Saintes, à la coco, vendue tiède à l'arrivée du bateau."],
+          ["Le bébélé", "Le plat de Marie-Galante : tripes, fruit à pain, bananes vertes et petites boules de farine."],
+          ["Le sirop de batterie", "Un sirop de canne épais et brun, produit à Marie-Galante."],
+        ],
+        tip: "Réservez la traversée avant d'arrêter vos dates : les bateaux sont pleins au moment des fêtes.",
+        write: ["Le bateau, et ses horaires", "Où faire les courses", "Le téléphone et Internet"],
+        example: "La maison de ma mère est à Saint-Louis de Marie-Galante, à deux rues de la plage. Il faut ouvrir, arroser et nourrir trois chats du jardin. Le bateau part de Pointe-à-Pitre, je vous attends au port.",
+        links: [{ label: "Sécuriser une maison pendant une longue absence", to: "/actualites/securiser-maison-absence-prolongee" }],
+      },
+    ],
+    read: "31 décembre 2026",
+    station: "au Raizet, près de Pointe-à-Pitre",
+    holidays: [{ from: "2027-02-06", to: "2027-02-22", text: "6 au 22 février" }, { from: "2027-03-25", to: "2027-04-12", text: "25 mars au 12 avril" }],
+    year: [
+      { color: "gold", title: "Le carnaval, jusqu'au 9 février", text: "Des défilés chaque dimanche depuis janvier, puis les jours gras. Un chien craintif reste au calme, loin des tambours.", row: 1, bars: [["01-03", "02-10"]] },
+      { color: "blue", title: "Saison cyclonique, de juin à novembre", text: "Écrivez où sont les contrevents, les lampes et l'eau, et qui appeler dans l'île si une vigilance tombe.", row: 1, bars: [["06-01", "11-30"]] },
+      { color: "terra", title: "62 jours à 32 °C et plus", text: "Presque tous entre juin et octobre. La sortie du chien se fait au lever du jour, et l'eau se change deux fois.", row: 2, bars: [["06-01", "10-31"]] },
+    ],
+    sources: [
+      { label: "Chiens interdits sur les plages de Sainte-Anne, RCI, octobre 2026", url: "https://rci.fm/guadeloupe/infos/Informations-pratiques/Sainte-Anne-des-parasites-detectes-sur-le-sable-des-plages-la-Ville" },
+      { label: "Ville de Saint-François, pointe des Châteaux", url: "https://www.villesaintfrancois.fr/actualites/article/securite-a-la-pointe-des-chateaux-rappel-de-la-reglementation-sur-la-presence-d" },
+      { label: "Décret du 3 juin 2009, cœur du parc national de la Guadeloupe", url: "https://aida.ineris.fr/reglementation/decret-ndeg-2009-614-030609-pris-ladaptation-delimitation-reglementation-parc" },
+      { label: "Marchés de Guadeloupe", url: "https://www.aircaraibes.com/destinations/guadeloupe/explorer-marches" },
+      { label: "Que faire en Guadeloupe, île par île", url: "https://www.voyagesantillais.com/destinations/guadeloupe/que-faire/" },
+      METEO("Le Raizet"),
+      { label: "Académie de Guadeloupe, vacances scolaires", url: "https://www.ac-guadeloupe.fr/calendriers/calendrier_vacances_scolaires" },
+    ],
+  },
+  "martinique": {
+    corners: [
+      {
+        id: "centre", name: "Fort-de-France et le centre", image: martiniqueCentre, alt: "Un chat tricolore derrière une fenêtre, des oiseaux dehors",
+        near: { of: "de Fort-de-France", lat: 14.604, lng: -61.067 },
+        intro: "Fort-de-France, Schœlcher, Le Lamentin, Saint-Joseph. Des appartements avec vue sur la baie et des villas sur les mornes. La circulation compte : dites à quelle heure on rentre sans bouchons.",
+        dogTitle: "Où promener son chien à Fort-de-France ?",
+        dog: [
+          ["À vérifier", "Nous n'avons pas trouvé de règle publiée pour les parcs de Fort-de-France, de Schœlcher et du Lamentin. Le panneau d'entrée fait foi."],
+          ["Partout", "La loi demande de garder son chien à portée de voix et à moins de cent mètres. En ville, gardez la laisse."],
+        ],
+        see: [
+          ["Le jardin de Balata", "Sur la route de la Trace, une collection de fleurs et des ponts suspendus dans les arbres."],
+          ["La bibliothèque Schœlcher", "Une façade de fer et de couleurs, montée à Paris puis rebâtie face à la Savane."],
+          ["La baie en vedette", "Quelques minutes de bateau suffisent pour rejoindre Les Trois-Îlets."],
+        ],
+        table: [
+          ["Les accras de morue", "Croustillants, servis brûlants, à toute heure et surtout avant le repas."],
+          ["Le féroce d'avocat", "Avocat, morue, farine de manioc et piment. Le nom dit vrai."],
+          ["Le jus de prune de Cythère", "Acidulé, bien frais, au comptoir du marché couvert."],
+        ],
+        tip: "Le grand marché couvert de Fort-de-France ouvre du lundi au samedi, dès 6 h.",
+        write: ["Le stationnement", "Les heures à éviter sur la route", "L'interphone et le portail"],
+        example: "L'appartement est à Schœlcher, au troisième étage, avec un chat et un grand balcon face à la mer des Caraïbes. La place de parking est numérotée. Pour Fort-de-France, partez après neuf heures.",
+        links: [{ label: "Home sitting à Fort-de-France", to: "/house-sitting/fort-de-france" }],
+      },
+      {
+        id: "nord", name: "Le Nord et la montagne Pelée", image: martiniqueNord, alt: "Une porte blanche au bout d'un jardin d'hortensias",
+        near: { of: "de La Trinité", lat: 14.738, lng: -60.963 },
+        intro: "Saint-Pierre, Le Carbet, Le Morne-Rouge, puis Sainte-Marie et La Trinité sur l'Atlantique. Des maisons dans la verdure, loin des hôtels, où le jardin donne plus que l'on ne peut manger.",
+        dogTitle: "Où promener son chien dans le Nord de la Martinique ?",
+        dog: [
+          ["Fermé", "La réserve naturelle de la Caravelle, à La Trinité, même en laisse."],
+          ["À vérifier", "Les sentiers de la montagne Pelée et les plages du Carbet et de Sainte-Marie : lisez le panneau du départ."],
+        ],
+        see: [
+          ["Les ruines de Saint-Pierre", "Le théâtre et le cachot, restés après l'éruption du 8 mai 1902."],
+          ["La trace des Jésuites", "Quatre kilomètres et demi dans la forêt des Pitons du Carbet, souvent boueux."],
+          ["Le château Dubuc", "Les restes d'une habitation, au bout de la presqu'île de la Caravelle."],
+        ],
+        table: [
+          ["Le rhum agricole", "Distillé à partir du jus de canne frais, sous une AOC propre à la Martinique."],
+          ["L'ananas du Nord", "Il pousse sur les terres volcaniques, au pied de la Pelée."],
+          ["Le blaff", "Un poisson poché minute, au citron vert et au bois d'Inde."],
+        ],
+        tip: "À Saint-Pierre, le marché de la place Bertin ouvre du lundi au samedi, le matin.",
+        write: ["Le bourg le plus proche, et ses commerces", "Le jardin créole à entretenir", "Le réseau de téléphone"],
+        example: "La maison est au Morne-Rouge, face à la Pelée quand les nuages le veulent bien. Un chien, quatre poules et un jardin plein d'hibiscus. Prévoyez un pull le soir et de bonnes chaussures.",
+        links: [{ label: "Le jardin pendant une absence", to: "/actualites/entretenir-jardin-pendant-absence" }],
+      },
+      {
+        id: "sud", name: "Le Sud et ses plages", image: martiniqueSud, alt: "Une main arrose des pots de fleurs bleus et rouges",
+        near: { of: "du Marin", lat: 14.469, lng: -60.872 },
+        intro: "Les Trois-Îlets, Le Diamant, Sainte-Luce, Le Marin, Sainte-Anne, et Le François de l'autre côté. Des villas à flanc de morne, des bateaux au mouillage, et des plantes qui réclament de l'eau au carême.",
+        dogTitle: "Où promener son chien dans le Sud de la Martinique ?",
+        dog: [
+          ["À vérifier", "Chaque commune décide pour ses plages. Nous n'avons pas trouvé d'arrêté publié pour les Salines, le Diamant ou les Trois-Îlets."],
+          ["Tortues", "Entre mars et octobre, des tortues viennent pondre sur le sable. Le soir, gardez le chien en laisse, loin du haut de plage."],
+        ],
+        see: [
+          ["Le rocher du Diamant", "Un piton posé dans la mer, à voir depuis la longue plage du bourg."],
+          ["La plage des Salines", "À Sainte-Anne, du sable clair, des cocotiers et de l'ombre le matin."],
+          ["Le mémorial de l'Anse Cafard", "Quinze silhouettes blanches tournées vers le large, au Diamant."],
+        ],
+        table: [
+          ["Le pain au beurre et le chocolat", "Le petit déjeuner des grandes occasions, avec un chocolat épais et épicé."],
+          ["Le lambi", "En fricassée ou en brochettes, dans les restaurants du bord de l'eau."],
+          ["La fricassée de chatrou", "Du poulpe mijoté, avec du riz et des haricots rouges."],
+        ],
+        tip: "Au Marin, le marché ouvre chaque jour, de 8 h à 13 h.",
+        write: ["Les plantes à arroser", "Le bateau ou l'annexe, s'il y en a", "La plage la plus proche"],
+        example: "La villa est à Sainte-Luce, avec une petite piscine, un chien qui dort beaucoup et trente pots de fleurs. Dix minutes d'arrosage le soir. La plage de Gros Raisin est au bout du chemin.",
+        links: [{ label: "Confier l'arrosage de ses plantes en vacances", to: "/actualites/arroser-plantes-vacances-annecy" }],
+      },
+    ],
+    read: "31 décembre 2026",
+    station: "au Lamentin",
+    holidays: [{ from: "2027-02-06", to: "2027-02-22", text: "6 au 22 février" }, { from: "2027-04-20", to: "2027-05-03", text: "20 avril au 3 mai" }],
+    year: [
+      { color: "gold", title: "Le mercredi des Cendres, 10 février", text: "On brûle Vaval, le roi du carnaval, en noir et blanc. Les routes de Fort-de-France se ferment l'après-midi.", row: 1, bars: [["02-07", "02-11"]] },
+      { color: "blue", title: "Saison cyclonique, de juin à novembre", text: "Un proche dans l'île, les volets et la réserve d'eau : trois lignes dans le cahier suffisent, écrites avant le départ.", row: 1, bars: [["06-01", "11-30"]] },
+      { color: "terra", title: "43 jours à 32 °C et plus", text: "Et de la pluie plus d'un jour sur deux. Le gardien aère le matin, puis sort le chien entre deux averses.", row: 2, bars: [["06-01", "10-31"]] },
+    ],
+    sources: [
+      { label: "Décret du 2 décembre 2025, réserve de la Caravelle", url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052982893" },
+      { label: "Code rural, article L211-23 sur la divagation", url: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006583072" },
+      { label: "ONF, trace des Jésuites", url: "https://www.onf.fr/vivre-la-foret/activites-et-loisirs-en-foret/+/1735::trace-des-jesuites.html" },
+      { label: "Routard, grand marché de Fort-de-France", url: "https://www.routard.com/fr/guide/ameriques/martinique/fort-de-france/grand-marche-marche-couvert" },
+      { label: "Tortues de Martinique, saison de ponte", url: "https://www.aircaraibes.com/destinations/martinique/voir-tortues" },
+      { label: "Marchés de Martinique", url: "https://generationvoyage.fr/marches-locaux-martinique/" },
+      METEO("Le Lamentin"),
+      { label: "Académie de Martinique, calendrier scolaire", url: "https://www.ac-martinique.fr/le-calendrier-scolaire-121727" },
+    ],
+  },
+  "nouvelle-caledonie": {
+    corners: [
+      {
+        id: "noumea", name: "Nouméa et le Grand Sud", image: noumea, alt: "Une terrasse calme, un chat endormi sur une chaise longue",
+        near: { of: "de Nouméa", lat: -22.275, lng: 166.442 },
+        intro: "Nouméa, Dumbéa, Païta, Mont-Dore, puis Yaté et la terre rouge. Des appartements dans les quartiers sud, des villas avec jardin, et des familles qui rentrent en métropole pour un mois ou deux.",
+        dogTitle: "Où promener son chien autour de Nouméa ?",
+        dog: [
+          ["Sans laisse", "À [Nouméa](/guides/noumea), l'espace canin clôturé du parc Georges-Brunelet, à Receiving."],
+          ["En laisse", "Tous les autres parcs et promenades de la Ville. À Dumbéa, la rive gauche du parc provincial."],
+          ["Fermé", "Le parc de la Rivière Bleue, à Yaté, et la rive droite du parc provincial de Dumbéa."],
+        ],
+        see: [
+          ["Le centre culturel Tjibaou", "De hautes cases de bois signées Renzo Piano, entre lagon et mangrove."],
+          ["Le phare Amédée", "Un phare blanc sur son îlot, à voir le temps d'une journée en bateau."],
+          ["La Rivière Bleue", "La forêt noyée et le cagou, un oiseau qui court et ne vole presque pas."],
+        ],
+        table: [
+          ["La crevette bleue", "Élevée au bord du lagon, fine, à manger crue ou à peine saisie."],
+          ["Le poisson du lagon", "Au marché de Port-Moselle, sorti du bateau quelques heures plus tôt."],
+          ["Les achards", "Des légumes confits dans le vinaigre et les épices, sur presque toutes les tables."],
+        ],
+        tip: "Le marché de Port-Moselle ouvre du mardi au dimanche, de 6 h à 11 h 30.",
+        write: ["Le quartier, et la vue", "La voiture, presque indispensable", "La piscine et son entretien"],
+        example: "La maison est à Tina, avec un golden retriever, une piscine et une terrasse à l'ombre. Nous rentrons en métropole de juin à août. Le dimanche, le chien connaît la promenade Vernier par cœur.",
+        links: [{ label: "Où promener son chien à Nouméa", to: "/guides/noumea" }, { label: "Gardiennage de maison à Nouméa", to: "/house-sitting/noumea" }, { label: "Prix et préparation d'une garde en Nouvelle-Calédonie", to: "/actualites/garde-maison-animaux-nouvelle-caledonie" }],
+      },
+      {
+        id: "ouest", name: "La côte Ouest et la brousse", image: caledonieOuest, alt: "Un chapeau, des bottes et des paniers dans une entrée",
+        near: { of: "de Bourail", lat: -21.567, lng: 165.499 },
+        intro: "Boulouparis, La Foa, Bourail, Koné, Koumac : la brousse, ses stations d'élevage et ses maisons à véranda. Le premier commerce peut être loin, et garder une maison, c'est souvent garder des bêtes.",
+        dogTitle: "Où promener son chien à Bourail et en brousse ?",
+        dog: [
+          ["En laisse", "À Poé, aux abords de la plage, sans descendre sur le sable."],
+          ["Fermé", "La plage de Poé, dans la réserve marine, et celle de la Roche Percée. Le parc des Grandes Fougères, à Farino."],
+          ["Tortues", "De novembre à février, elles pondent à la Roche Percée : aucun chien n'y est admis."],
+        ],
+        see: [
+          ["Le Cœur de Voh", "Une clairière en forme de cœur, dans la mangrove, à voir du ciel."],
+          ["Le fort Teremba", "À Moindou, un ancien site du bagne, restauré par des passionnés."],
+          ["La Roche Percée", "À Bourail, une arche, une plage de surf, et les tortues au large."],
+        ],
+        table: [
+          ["Le cerf", "Le plat des broussards, en brochettes, en saucisson ou en carry."],
+          ["Le crabe de palétuvier", "Pêché à la main dans la mangrove. La pêche ferme en décembre et en janvier."],
+          ["Le ver de bancoule", "À Farino, une fête lui est consacrée. Il se goûte cru, ou grillé."],
+        ],
+        tip: "À la saison sèche, demandez au propriétaire s'il est permis de faire du feu.",
+        write: ["Les chevaux, le bétail ou la basse-cour", "La distance au premier magasin", "Le 4x4 et les pistes"],
+        example: "Nous tenons une petite propriété à La Foa : trois chevaux, deux chiens et un potager. Il faut aimer se lever tôt. Nouméa est à une heure et demie de route, la rivière est au bout du pré.",
+        links: [{ label: "Convenir des conditions avec son gardien", to: "/actualites/proprietaire-preparer-garde-maison" }],
+      },
+      {
+        id: "est", name: "La côte Est", image: caledonieEst, alt: "Deux mains tiennent une jeune plante en pot",
+        near: { of: "de Poindimié", lat: -20.94, lng: 165.33 },
+        intro: "Thio, Canala, Houaïlou, Poindimié, Hienghène. Une route étroite entre la montagne et la mer, des tribus, des jardins de taros. Ici, on se présente avant de se promener.",
+        dogTitle: "Où promener son chien sur la côte Est ?",
+        dog: [
+          ["En tribu", "Les plages, les cascades et les sentiers sont souvent sur des terres coutumières. On demande, et on garde le chien en laisse."],
+          ["À vérifier", "Nous n'avons pas trouvé de règle publiée par les communes. La mairie ou le point d'information renseigne."],
+        ],
+        see: [
+          ["La Poule de Hienghène", "Un rocher de calcaire noir dans la baie, avec les falaises de Lindéralique."],
+          ["Le bac de la Ouaième", "On traverse l'embouchure sur un bac, voiture comprise, au pied du mont Panié."],
+          ["L'îlot Tibarama", "Face à Poindimié, du sable, des palmes et du corail."],
+        ],
+        table: [
+          ["Le bougna", "Igname, taro, poulet ou poisson, lait de coco, cuits à l'étouffée dans des feuilles."],
+          ["Le taro", "Cultivé en terrasses irriguées, il nourrit les familles et les fêtes."],
+          ["Le letchi de Houaïlou", "Une fête lui est dédiée en fin d'année, quand les arbres rougissent."],
+        ],
+        tip: "Pour entrer en tribu, on fait la coutume : un petit geste, un tissu ou un billet, et quelques mots.",
+        write: ["Les personnes à saluer en arrivant", "Le jardin vivrier", "Les cours d'eau à passer quand il pleut"],
+        example: "La maison est à Poindimié, à deux pas de la plage de Tiéti, avec une chienne et un grand jardin. Ma cousine habite à côté, elle vous présentera. Le soir, on entend seulement la mer.",
+        links: [{ label: "Faire garder sa maison en Nouvelle-Calédonie", to: "/actualites/garde-maison-animaux-nouvelle-caledonie" }],
+      },
+      {
+        id: "iles", name: "L'île des Pins et les Loyauté", image: loyaute, alt: "Deux perruches vertes entre des plantes en pot",
+        near: { of: "de Wé, à Lifou", lat: -20.917, lng: 167.264 },
+        intro: "L'île des Pins, Lifou, Maré, Ouvéa. Peu de maisons à garder, et souvent pour longtemps. Le gardien vient de Nouméa en avion ou en bateau : le trajet se règle en premier.",
+        dogTitle: "Où promener son chien dans les îles calédoniennes ?",
+        dog: [
+          ["En tribu", "Les plages relèvent de la coutume. On demande la permission pour soi, et pour le chien."],
+          ["À vérifier", "Nous n'avons trouvé aucune règle publiée pour ces îles. Demandez aussi à la compagnie si l'animal peut voyager."],
+        ],
+        see: [
+          ["La piscine naturelle d'Oro", "À l'île des Pins, une eau claire entourée de pins colonnaires."],
+          ["Les falaises de Jokin", "À Lifou, quarante mètres au-dessus de l'eau, au coucher du soleil."],
+          ["Le pont de Mouli", "À Ouvéa, entre le sable blanc et le passage des raies."],
+        ],
+        table: [
+          ["La vanille de Lifou", "Arrivée sur l'île vers 1860. On visite la vanilleraie avant d'acheter."],
+          ["La langouste", "À l'île des Pins, grillée sur un îlot, les pieds dans le sable."],
+          ["Le miel des Loyauté", "Un miel de forêt et de fleurs, à rapporter dans la valise."],
+        ],
+        tip: "Les vols vers les îles ont été coupés plusieurs mois en 2026, puis ont repris. Vérifiez la liaison avant de fixer vos dates.",
+        write: ["L'avion ou le bateau, et la marge à prévoir", "L'eau et l'électricité", "Qui présente le gardien à la chefferie"],
+        example: "Notre maison est à Vao, à l'île des Pins, avec un chat et quelques poules. Nous partons deux mois. Prenez de quoi lire : le bourg est calme, et la plage de Kuto est à vélo.",
+        links: [{ label: "Préparer une garde de maison sur le Caillou", to: "/actualites/garde-maison-animaux-nouvelle-caledonie" }],
+      },
+    ],
+    read: "31 décembre 2026",
+    station: "à Nouméa",
+    holidays: [{ from: "2027-04-03", to: "2027-04-18", text: "3 au 18 avril" }, { from: "2027-06-05", to: "2027-06-20", text: "5 au 20 juin" }],
+    year: [
+      { color: "gold", title: "Mi-août, la foire de Bourail", text: "Rodéo, bétail et brousse en fête. La route de Bourail se charge, et les maisons du coin se vident.", row: 0, bars: [["08-12", "08-17"]] },
+      { color: "blue", title: "Saison cyclonique, de novembre à avril", text: "Pré-alerte, alerte 1, alerte 2, sauvegarde : notez les gestes de la maison à chaque niveau, et la radio à écouter.", row: 1, bars: [["01-01", "04-30"], ["11-01", "12-31"]] },
+      { color: "terra", title: "53 jours à 30 °C et plus", text: "Surtout de décembre à mars. De juin à août, la même terrasse demande un pull : précisez-le au gardien.", row: 2, bars: [["01-01", "03-31"], ["12-01", "12-31"]] },
+    ],
+    sources: [
+      { label: "Ville de Nouméa, parcs et espaces verts", url: "https://www.noumea.nc/noumea-dynamique/parcs-jardins/parcs-espaces-verts-municipaux" },
+      { label: "Ville de Nouméa, marché de la Moselle", url: "https://www.noumea.nc/noumea-pratique/services-population/marche-moselle" },
+      { label: "Foire de Bourail", url: "https://www.newcaledonia.travel/destination/west-coast/bourail-fair/" },
+      { label: "Ville de Dumbéa, parc provincial", url: "https://www.ville-dumbea.nc/sites/default/files/2025-12/569%20AM%20REGLEMENATION%20ACCES%20ANIMAUX%20AU%20PARC%20PROVINCIAL%20publie%20le%20311225.pdf" },
+      { label: "Province Sud, Rivière Bleue", url: "https://www.province-sud.nc/decouvrir-et-visiter/pprb/reglementation/" },
+      { label: "Province Sud, Grandes Fougères", url: "https://www.province-sud.nc/decouvrir-et-visiter/ppgf/reglementation/" },
+      { label: "Nouvelle-Calédonie Tourisme, côte Ouest", url: "https://www.nouvellecaledonie.travel/destination/cote-ouest/top-des-experiences-de-la-cote-ouest/" },
+      { label: "Nouvelle-Calédonie Tourisme, Poindimié", url: "https://www.nouvellecaledonie.travel/destination/cote-est/guide-poindimie/" },
+      { label: "Nouvelle-Calédonie Tourisme, les îles", url: "https://www.nouvellecaledonie.travel/destination/les-iles/top-des-experiences-dans-les-iles/" },
+      { label: "Nouvelle-Calédonie Tourisme, produits locaux", url: "https://www.nouvellecaledonie.travel/activites/gastronomie-locale/produits-locaux/" },
+      { label: "Les Nouvelles calédoniennes, reprise des vols vers Maré", url: "https://www.lnc.nc/article/apres-neuf-mois-de-blocage-air-caledonie-va-reprendre-ses-vols-vers-mare" },
+      { label: "Météo-France, moyennes 1991-2020, Nouméa", url: "https://donneespubliques.meteofrance.fr/FichesClim/FICHECLIM_98818001.pdf" },
+      { label: "Direction de l'enseignement de la Nouvelle-Calédonie, calendrier 2027", url: "https://denc.gouv.nc/calendrier-scolaire" },
+    ],
+  },
+  "polynesie-francaise": {
+    corners: [
+      {
+        id: "papeete", name: "Papeete, Pirae et la côte Est", image: papeete, alt: "Deux fauteuils et un petit déjeuner, un chiot sous la table",
+        near: { of: "de Papeete", lat: -17.537, lng: -149.566 },
+        intro: "Papeete, Pirae, Arue, Mahina. Des appartements près du port et des maisons sur les hauteurs, avec vue sur Moorea. On part surtout en juillet et en août, et souvent pour longtemps.",
+        dogTitle: "Où promener son chien à Papeete ?",
+        dog: [
+          ["En laisse", "À [Papeete](/guides/papeete), les jardins de Paofai, qui acceptent les animaux, et la vallée de la Fautaua, avec un ticket et une autorisation. À [Pirae](/guides/pirae), le parc Aorai Tini Hau."],
+          ["Fermé", "Au parc Aorai Tini Hau, les pelouses, l'aire de jeux et la zone de musculation."],
+        ],
+        see: [
+          ["Le marché de Papeete", "Le dimanche, il s'éveille dès quatre heures. Fleurs, poissons, paniers tressés."],
+          ["La pointe Vénus", "À Mahina, un phare, du sable noir et le souvenir du capitaine Cook."],
+          ["La maison de James Norman Hall", "À Arue, le bureau et les livres de l'auteur des Révoltés du Bounty."],
+        ],
+        table: [
+          ["Le poisson cru au lait de coco", "Thon, citron vert, concombre. Il se mange à midi, ou au réveil."],
+          ["Les firi firi", "Des beignets torsadés du dimanche matin, à tremper dans le café."],
+          ["Le pua'a roti", "Le cochon rôti à la chinoise, vendu au poids, à partager en famille."],
+        ],
+        tip: "Le soir, les roulottes s'installent sur la place Vai'ete, face au port.",
+        write: ["La servitude, et comment la trouver", "Le scooter ou la voiture", "Le chien du quartier qui passe dire bonjour"],
+        example: "La maison est sur les hauteurs de Pirae, avec deux chats et une terrasse face à Moorea. La montée est raide, la voiture est à vous. Le dimanche, descendez au marché avant six heures.",
+        links: [{ label: "Où promener son chien à Papeete", to: "/guides/papeete" }, { label: "Sortir un chien à Pirae", to: "/guides/pirae" }, { label: "Gardiennage de maison à Tahiti", to: "/house-sitting/tahiti" }, { label: "Gardiennage de maison à Mahina", to: "/house-sitting/mahina" }],
+      },
+      {
+        id: "ouest", name: "Punaauia, Paea et la côte Ouest", image: tahitiOuest, alt: "Un chien couché sous un banc de jardin fleuri",
+        near: { of: "de Punaauia", lat: -17.593, lng: -149.606 },
+        intro: "Faa'a et l'aéroport, Punaauia, Paea, Papara. Des maisons au bord du lagon, d'autres dans les lotissements des hauteurs. Les bouchons du matin et du soir règlent la journée.",
+        dogTitle: "Où promener son chien à Punaauia et sur la côte Ouest ?",
+        dog: [
+          ["En laisse", "À [Punaauia](/guides/punaauia), les lieux publics, parc Vairai compris. À Paea, une laisse courte est obligatoire."],
+          ["Fermé", "Les plages aménagées de Vaiava, de Mahana Park et de Rohotu, même pour un chien tenu."],
+          ["Identifié", "Une puce ou un tatouage est exigé dans les deux communes."],
+        ],
+        see: [
+          ["Le musée de Tahiti et des îles", "À Punaauia, l'histoire des archipels, au bord de l'eau."],
+          ["Le marae Arahurahu", "À Paea, un lieu de cérémonie restauré, au pied de la montagne."],
+          ["Les grottes de Maraa", "De la fraîcheur, des fougères et des bassins, au bord de la route."],
+        ],
+        table: [
+          ["Le ma'a Tahiti", "Le repas du four enterré : cochon, uru, taro, bananes et lait de coco."],
+          ["Le uru", "Le fruit de l'arbre à pain, cuit sur la braise jusqu'à ce que la peau noircisse."],
+          ["Le po'e", "Une pâte de fruits douce, à la banane ou à la papaye, nappée de coco."],
+        ],
+        tip: "Côté montagne ou côté mer, et le point kilométrique : c'est ainsi que l'on donne une adresse.",
+        write: ["Le PK, et de quel côté", "Le kayak ou le paddle", "Les heures de route pour Papeete"],
+        example: "Nous habitons Punaauia, PK 15 côté mer, avec un chien pucé qui adore nager. Le kayak est à vous. Pour l'aéroport, partez à dix heures plutôt qu'à sept.",
+        links: [{ label: "Où promener son chien à Punaauia", to: "/guides/punaauia" }, { label: "Gardiennage de maison à Punaauia", to: "/house-sitting/punaauia" }, { label: "Gardiennage de maison à Paea", to: "/house-sitting/paea" }, { label: "Gardiennage de maison à Faa'a", to: "/house-sitting/faaa" }],
+      },
+      {
+        id: "presquile", name: "Taravao et la presqu'île", image: taravao, alt: "Un abri de jardin ouvert, avec ses outils bien rangés",
+        near: { of: "de Taravao", lat: -17.726, lng: -149.313 },
+        intro: "Taravao, Tautira, Vairao, Teahupo'o, et la côte Est jusqu'à Hitia'a. De grands jardins, des prairies en altitude, et de la pluie qui tombe plus souvent qu'à Papeete.",
+        dogTitle: "Où promener son chien à Taravao et sur la presqu'île ?",
+        dog: [
+          ["Fermé", "Les jardins d'eau de Vaipahi, à Mataiea, et le site d'Atioropaa, à Hitia'a, même en laisse."],
+          ["À vérifier", "Le belvédère, les plages et les sentiers de la presqu'île : aucune règle publiée trouvée. Voir notre guide de [Taravao](/guides/taravao)."],
+        ],
+        see: [
+          ["Teahupo'o", "Le bout de la route, et l'une des vagues les plus connues du monde."],
+          ["Le belvédère de Taravao", "Un plateau de prairies et de vaches, avec la vue sur les deux côtes."],
+          ["La plage de Tautira", "Du sable noir, des pirogues, et la fin de la route au nord."],
+        ],
+        table: [
+          ["Les chevrettes", "Des crevettes de rivière, au curry ou au lait de coco."],
+          ["Le poulet fafa", "Du poulet mijoté avec les feuilles du taro et du lait de coco."],
+          ["Le mape", "La châtaigne de Tahiti, bouillie, vendue en sachet au bord de la route."],
+        ],
+        tip: "Il y a un vétérinaire à Taravao même, au marché : clinique vétérinaire de Taravao, 40 57 00 20.",
+        write: ["La tonte et le jardin", "Le temps de route jusqu'à Papeete", "Les coupures de courant, s'il y en a"],
+        example: "La maison est sur le plateau de Taravao, à 400 mètres d'altitude, avec un grand jardin et deux chiens. Il y fait plus frais. Pour les courses, tout est au carrefour, à dix minutes.",
+        links: [{ label: "Sortir un chien et trouver un vétérinaire à Taravao", to: "/guides/taravao" }, { label: "Gardiennage de maison à Taiarapu-Est", to: "/house-sitting/taiarapu-est" }],
+      },
+      {
+        id: "moorea", name: "Moorea", image: moorea, alt: "Un cochon d'Inde dans sa cabane, entouré de fleurs blanches",
+        near: { of: "de Moorea", lat: -17.53, lng: -149.83 },
+        intro: "Un bras de mer la sépare de Papeete, et beaucoup d'habitants font l'aller-retour. Des fares au bord du lagon, des jardins en fleurs, et 1 480 résidences secondaires au recensement de 2022, presque deux fois plus qu'en 2017. Pour les autres archipels, l'annonce se publie de la même façon.",
+        dogTitle: "Où promener son chien à Moorea ?",
+        dog: [
+          ["Acceptés", "La plage de Tahiamanu et le belvédère d'Opunohu, selon Tahiti Tourisme. Gardez la laisse."],
+          ["À vérifier", "La plage publique de Temae : nous n'avons pas trouvé la règle, le panneau fait foi."],
+        ],
+        see: [
+          ["Le belvédère d'Opunohu", "Deux baies, le mont Rotui au milieu, et les champs en contrebas."],
+          ["La baie de Cook", "Une eau sombre entre des pics, à longer à vélo le matin."],
+          ["La route des ananas", "Une piste entre les plantations, jusqu'au lycée agricole."],
+        ],
+        table: [
+          ["L'ananas de Moorea", "Petit, sucré, cultivé au cœur du cratère."],
+          ["Les glaces du lycée agricole", "Aux fruits de l'île, avec les confitures et les jus faits sur place."],
+          ["Le mahi mahi", "Grillé, à la vanille ou au beurre citronné, dans les snacks du bord de route."],
+        ],
+        tip: "Le bateau relie Papeete plusieurs fois par jour. Dites au gardien lequel prendre avec une voiture.",
+        write: ["Le quai, et la traversée", "Le fare : ce qui se ferme, ce qui reste ouvert", "Les vélos"],
+        example: "Le fare est à Haapiti, face au lagon, avec une chatte et un jardin de tiaré. Nous partons d'avril à juin. Les vélos sont sous l'auvent, le magasin est à quinze minutes.",
+        links: [{ label: "Garder une maison et des animaux à Tahiti", to: "/actualites/garde-maison-animaux-tahiti" }],
+      },
+    ],
+    read: "31 décembre 2026",
+    station: "à Papeete",
+    holidays: [{ from: "2027-02-13", to: "2027-02-21", text: "13 au 21 février" }, { from: "2027-03-27", to: "2027-04-11", text: "27 mars au 11 avril" }, { from: "2027-05-15", to: "2027-05-23", text: "15 au 23 mai" }],
+    year: [
+      { color: "gold", title: "Juillet, le Heiva", text: "Chants, danses et courses de pirogues à Papeete, au début des grandes vacances. Les billets d'avion partent vite.", row: 0, bars: [["07-01", "07-31"]] },
+      { color: "blue", title: "Pluies et cyclones, de novembre à avril", text: "Les mois de décembre à février reçoivent plus de 300 mm chacun. Montrez au gardien les gouttières et les volets.", row: 1, bars: [["01-01", "04-30"], ["11-01", "12-31"]] },
+      { color: "terra", title: "30 °C, presque chaque jour", text: "À Papeete, 303 jours par an atteignaient 30 °C de 1991 à 2005. Le chien sort tôt, puis après 17 heures.", row: 2, bars: [["01-01", "12-31"]] },
+    ],
+    sources: [
+      { label: "Tahiti Tourisme, jardins de Paofai", url: "https://www.tahititourisme.fr/patrimoine-culturel/jardins-de-paofai/" },
+      { label: "Ville de Papeete, vallée de la Fautaua", url: "https://www.papeete.pf/cms/wp-content/uploads/2026/08/autorisation-dacces-a-la-vallee-de-la-Fautaua-maj12082026.pdf" },
+      { label: "Parc Aorai Tini Hau, à Pirae", url: "https://www.service-public.pf/spjp/parcs-et-jardins/parc-aorai-tini-hau/" },
+      { label: "Tahiti Tourisme, parc Vairai", url: "https://www.tahititourisme.fr/patrimoine-culturel/parc-vairai/" },
+      { label: "Tahiti Tourisme, plage de Tahiamanu", url: "https://www.tahititourisme.fr/patrimoine-naturel/plage-de-tahiamanu/" },
+      { label: "Tahiti Tourisme, belvédère d'Opunohu", url: "https://tahititourisme.pf/offres/belvedere-dopunohu-moorea-fr-3294996/" },
+      { label: "Tahiti Tourisme, marché de Papeete", url: "https://www.tahititourisme.fr/service/marche-de-papeete/" },
+      { label: "Arrêté 981 CM du 27 juin 2014, sites de Vaiava, Mahana Park, Rohotu et Atioropaa", url: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/06/Arre%CC%82te%CC%81-n%C2%B0-981-CM-du-27_06_2014.pdf" },
+      { label: "Règlement des jardins d'eau de Vaipahi, 11 décembre 2013", url: "https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2018/07/Arr%C3%AAt%C3%A9-n%C2%B0-1824-CM-du-11_12_2013-1.pdf" },
+      { label: "Vétérinaires habilités, Polynésie française", url: "https://www.service-public.pf/biosecurite/wp-content/uploads/sites/43/2024/05/2022-10-03-maj-Annexe-I.pdf" },
+      { label: "Services de l'État, saison cyclonique", url: "https://www.polynesie-francaise.gouv.fr/Publications/Saison-cyclonique" },
+      { label: "Météo-France, station Papeete 2", url: "https://donneespubliques.meteofrance.fr/FichesClim/FICHECLIM_98735002.pdf" },
+      { label: "Calendrier scolaire polynésien", url: "https://eps.education.pf/calendrier-scolaire/cal-scolaire/" },
     ],
   },
 };

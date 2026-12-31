@@ -29,8 +29,8 @@ describe("GVIL3", () => {
   it("Paris : 48 espaces canins et deux bois", () => expect(by("paris", "canin")).toBe(50));
   it("La Réunion a sa saison chaude et son calendrier", () => {
     const f = CITY_FACTS["saint-denis-reunion"];
-    expect(seasonLines(f.season).figures).toContain("dont 18 en janvier et 19 en février");
-    expect(seasonLines(CITY_FACTS.nice.season).figures).toContain("en juillet");
+    expect(seasonLines(f.season!).figures).toContain("dont 18 en janvier et 19 en février");
+    expect(seasonLines(CITY_FACTS.nice.season!).figures).toContain("en juillet");
     expect(breaksLine("Saint-Denis", f.zone, "2026-12-30")).toBe("À Saint-Denis, les vacances suivent le calendrier de La Réunion. Du 16 au 30 mars, puis du 5 au 19 mai.");
   });
 });

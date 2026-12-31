@@ -1,16 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@/lib/router-compat";
-import { supabase } from "@/integrations/supabase/client";
 import { useSitterLinkRel } from "@/hooks/useSitterLinkRel";
 import { cityOf } from "@/lib/cityGrammar";
 import { sitterName } from "@/lib/departmentOwnerPage";
-import { animalsLabel, pickDepartmentSitters, type DepartmentSitter } from "@/lib/departmentSitterPick";
+import { loadDepartmentSitters, type DepartmentSitterCard } from "@/lib/departmentSitters";
 import { DEPT_NAMES } from "@/lib/departments";
-
-export interface DepartmentSitterCard extends DepartmentSitter {
-  /** « Chiens, chats », vide si le gardien n'a rien déclaré. */
-  animals?: string;
-}
 
 export interface DepartmentPublicSitters {
   sitters: DepartmentSitterCard[];
@@ -21,10 +15,6 @@ export interface DepartmentPublicSitters {
   /** Lecture en échec : distinct d'un total réel de zéro. */
   isError: boolean;
 }
-
-const COLUMNS = "id, first_name, departement_code, identity_verified";
-const READ = 60;
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * Gardiens montrés sur une page département, lus dans les vues publiques
@@ -39,43 +29,7 @@ export function useDepartmentPublicSitters(departmentName: string | null | undef
     enabled: !!departmentName,
     staleTime: 5 * 60 * 1000,
     retry: 1,
-    queryFn: async () => {
-      const { data: dept, error: deptError } = await supabase
-        .from("departements")
-        .select("code")
-        .eq("nom", departmentName!)
-        .maybeSingle();
-      const code = (dept?.code as string | undefined) ?? null;
-      if (deptError) throw deptError;
-      if (!code) return { sitters: [] as DepartmentSitterCard[], total: 0 };
-      const read = () => supabase.from("public_profiles").select(COLUMNS, { count: "exact" }).in("role", ["sitter", "both"]);
-      const [own, near] = await Promise.all([
-        read().eq("departement_code", code)
-          .order("identity_verified", { ascending: false, nullsFirst: false })
-          .order("completed_sits_count", { ascending: false, nullsFirst: false })
-          .order("profile_completion", { ascending: false, nullsFirst: false })
-          .order("id", { ascending: true })
-          .limit(READ),
-        neighborCodes.length > 0
-          ? read().in("departement_code", neighborCodes)
-            .order("identity_verified", { ascending: false, nullsFirst: false })
-            .order("completed_sits_count", { ascending: false, nullsFirst: false })
-            .order("profile_completion", { ascending: false, nullsFirst: false })
-            .order("id", { ascending: true })
-            .limit(READ)
-          : null,
-      ]);
-      if (own.error) throw own.error;
-      const ownRows = (own.data ?? []) as DepartmentSitter[];
-      const nearRows = (near && !near.error ? near.data ?? [] : []) as DepartmentSitter[];
-      const ids = [...ownRows, ...nearRows].map((s) => s.id);
-      const types = ids.length > 0
-        ? await supabase.from("public_sitter_profiles").select("user_id, animal_types").in("user_id", ids)
-        : { data: [], error: null };
-      const animals = types.error ? null : new Map((types.data ?? []).map((r) => [r.user_id as string, animalsLabel(r.animal_types as string[] | null)]));
-      const sitters = pickDepartmentSitters(ownRows, nearRows, animals, Math.floor(Date.now() / WEEK_MS));
-      return { sitters: sitters.map((s): DepartmentSitterCard => ({ ...s, animals: animals?.get(s.id) ?? "" })), total: own.count ?? 0 };
-    },
+    queryFn: () => loadDepartmentSitters(departmentName!, neighborCodes),
   });
   return {
     sitters: data?.sitters ?? [],

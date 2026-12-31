@@ -25,6 +25,8 @@ describe("FP2, la page d'une personne", () => {
     expect(R.contactPlan(base).kind).toBe("pitch");
     expect(R.contactPlan({ ...base, viewerRole: "owner", sits: true }).kind).toBe("sitter");
     expect(R.contactPlan({ ...base, viewerRole: "owner" }).kind).toBe("become_sitter");
+    // Lot ECH1, suite : même porte pour un membre resté dans son espace propriétaire.
+    expect(R.contactPlan({ ...base, viewerRole: "owner", helps: true, openSitId: "s1" }).kind).toBe("sit");
   });
 
   it("ne propose aucune question qui ne pourrait pas partir", () => {
