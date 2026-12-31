@@ -5,7 +5,7 @@
  * qui présente le laissez-passer à la base. Un membre connecté lit la base en direct, comme avant. Aucune page ne change.
  */
 export const VISITOR_READ_PATH = "/api/lecture";
-/** Une adresse très longue (400 gardiens autour d'une ville) part dans le corps : le relais lui ajoute ses propres en-têtes. */
+/** Une adresse très longue (un paquet de 150 identifiants) part dans le corps : le relais lui ajoute ses propres en-têtes. */
 export const LONG_READ = "longue";
 const LONG_FROM = 4_000;
 export const VISITOR_TABLES = [
@@ -56,4 +56,19 @@ export function installVisitorReads(host: FetchHost, base: string, publicKey: st
     }
     return direct(input, init);
   };
+}
+
+/** Lot DATA3 : ce qu'une page montre d'un lieu, choisi par le relais. */
+export type ShownKind = "ville" | "departement" | "secteur";
+
+/** Dans le navigateur, le relais rend le résultat affiché. Au rendu serveur, ou sans relais, lecture directe. */
+export async function readShown<T>(kind: ShownKind, ask: Record<string, unknown>, direct: () => Promise<T>): Promise<T> {
+  if (typeof window === "undefined" || !(window as unknown as FetchHost).__visitorReads) return direct();
+  const res = await fetch(`${VISITOR_READ_PATH}/${kind}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ask), credentials: "omit",
+  }).catch(() => null);
+  // Seule une réponse signée du relais compte, comme plus haut.
+  if (!res?.headers.has("x-lecture")) return direct();
+  if (!res.ok) throw new Error(`Lecture ${kind} : ${res.status}`);
+  return (await res.json()) as T;
 }

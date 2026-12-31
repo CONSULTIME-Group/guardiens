@@ -4,7 +4,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
-import { askedPoint, chooseSitters, nearbyRows, sitterLine, type SitterRow } from "@/lib/visitorSitters";
+import { askedPoint, chooseSitters, sitterLine, sittersAround, type SitterRow } from "@/lib/visitorSitters";
 
 vi.mock("@/components/PageMeta", () => ({ default: () => null }));
 vi.mock("@/lib/geocode", async (load) => ({ ...(await load<typeof import("@/lib/geocode")>()), geocodeCity: vi.fn(async (c: string) => (c === "Nulle-Part" ? null : { lat: 45.76, lng: 4.83 })) }));
@@ -37,9 +37,25 @@ describe("le choix des six", () => {
     expect(sitterLine(null)).toBeNull();
     expect(chooseSitters([row("a", { city: "LYON" })], LYON, "2026-12-31")[0].city).toBe("Lyon");
   });
-  it("50 km au plus, un point lisible", () => {
-    expect(nearbyRows([row("ici"), row("ailleurs", { latitude_approx: 47 }), row("sans", { latitude_approx: null })], LYON).map((r) => r.user_id)).toEqual(["ici"]);
-    expect(askedPoint(new URLSearchParams("lat=45.764&lng=4.835"))).toEqual({ lat: 45.75, lng: 4.85 });
+  it("30 km comme la recherche d'un membre, 50 km quand six places ne se remplissent pas", () => {
+    const at = (id: string, lat: number | null) => row(id, { latitude_approx: lat });
+    const far = at("a-45-km", 46.16);
+    const few = sittersAround([at("ici", 45.76), far, at("ailleurs", 47), at("sans", null)], LYON, "2026-12-31");
+    expect(few).toMatchObject({ total: 2 });
+    expect(few.sitters.map((s) => s.id)).toEqual(["ici", "a-45-km"]);
+    expect(sittersAround([...many(9), far], LYON, "2026-12-31").total).toBe(9);
+  });
+  it("le nombre suit le point demandé, le choix ne bouge pas quand on déplace le centre d'un kilomètre", () => {
+    const around = (lat: number, lng: number) => sittersAround(many(40), { lat, lng }, "2026-12-31").sitters.map((s) => s.id);
+    expect(around(45.76, 4.83)).toEqual(around(45.77, 4.84));
+  });
+  it("un prénom saisi en minuscules prend sa majuscule", () => {
+    const name = (first_name: string) => chooseSitters([row("a", { first_name })], LYON, "2026-12-31")[0].firstName;
+    expect(name("jeremie")).toBe("Jeremie");
+    expect(name("marie-victoria-frédérique")).toBe("Marie-Victoria-Frédérique");
+  });
+  it("un point lisible, au centième de degré", () => {
+    expect(askedPoint(new URLSearchParams("lat=45.764&lng=4.835"))).toEqual({ lat: 45.76, lng: 4.84 });
     expect(askedPoint(new URLSearchParams())).toBeNull();
     for (const q of ["lat=45", "lat=abc&lng=4", "lat=95&lng=4", "lat=&lng="]) expect(askedPoint(new URLSearchParams(q)), q).toBe("invalid");
   });
