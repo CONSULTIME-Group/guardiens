@@ -4829,6 +4829,26 @@
           "sql": "SELECT count(*) = 1 AS ok FROM cron.job WHERE jobname = 'vacuum-pg-net-reponses' AND active AND schedule = '51 * * * *' AND command = 'VACUUM net._http_response'"
         }
       ]
+    },
+    {
+      "migration": "0306_post2_candidature.sql",
+      "description": "Lot POST2 : interrupteur de la candidature écrite par le gardien, créé éteint",
+      "checks": [
+        {
+          "name": "interrupteur",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'candidature_ecrite') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0217_post2_candidature.sql",
+      "description": "Copie de registre de 0306_post2_candidature.sql, mêmes contrôles",
+      "checks": [
+        {
+          "name": "interrupteur",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'candidature_ecrite') AS ok"
+        }
+      ]
     }
   ]
 }

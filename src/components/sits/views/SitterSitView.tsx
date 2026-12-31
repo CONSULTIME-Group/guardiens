@@ -74,6 +74,8 @@ import { useSitDerived } from "./useSitDerived";
 import ReviewsTab from "./tabs/ReviewsTab";
 import SitImmersiveHero from "./SitImmersiveHero";
 import SitImmersiveBody from "./SitImmersiveBody";
+import { sitAsks } from "@/lib/fiche1";
+import { TYPE_LABELS } from "@/components/sits/shared/sitConstants";
 import { SitCarNeed } from "@/components/sits/TripsPrompt";
 import SitterAffinitySection from "./SitterAffinitySection";
 import LookFold from "@/components/look/LookFold";
@@ -1026,6 +1028,13 @@ const SitterSitView = ({
         city={owner?.city || ""}
         startDate={formatDate(sit.start_date)}
         endDate={formatDate(sit.end_date)}
+        petSpecies={pets.map((p: any) => p.species)}
+        askOptions={sitAsks({
+          petSpecies: pets.map((p: any) => p.species),
+          hasRoutine: !!((sit as any).daily_routine ?? "").trim(),
+          hasHouseDescription: !!(property?.description ?? "").trim(),
+          houseWord: TYPE_LABELS[property?.type] ?? null,
+        })}
         onSuccess={() => {
           setHasApplied(true);
           setMyApplicationStatus("pending");
