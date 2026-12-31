@@ -7,10 +7,10 @@ import "./publier.css";
 export const PB_LINK = "inline-flex min-h-11 items-center text-[17px] font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 export const pbChip = (on: boolean) =>
   cn("min-h-[46px] rounded-full border-[1.5px] px-4 py-2 text-[17px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-    on ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-card font-medium text-foreground");
+    on ? "border-primary bg-primary/10 font-semibold text-primary" : "border-field bg-card font-medium text-foreground");
 
 interface ShellProps {
-  mood: "sortie";
+  mood: "sortie" | "coup";
   /** « Votre sortie » : le nom du parcours, en tête. */
   name: string;
   step?: { at: number; of: number; label: string };

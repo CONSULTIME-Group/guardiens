@@ -148,7 +148,7 @@ describe("trois rayons, 14 px, contraste des champs", () => {
     expect(contrast("37 22% 89%", "40 33% 97%")).toBeLessThan(1.3);
     expect(read("src/styles.css")).toContain("--color-field: hsl(var(--field-border));");
     expect(read("src/components/entraide/CanHelpDialog.tsx")).toContain("border-field");
-    expect(read("src/pages/CreateSmallMission.tsx")).toContain("border-field bg-card");
+    expect(read("src/components/publier/PublishShell.tsx")).toContain("border-field bg-card");
   });
 
   it("aucune couleur codée en dur ni tiret dans les fichiers du lot", () => {
