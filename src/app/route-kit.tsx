@@ -119,6 +119,9 @@ export const ResetPassword = lazy(() => import("@/pages/ResetPassword"), "ResetP
 export const Profile = lazy(() => import("@/pages/Profile"), "Profile");
 export const SearchPage = lazy(() => import("@/pages/SearchPage"), "SearchPage");
 export const SearchOwner = lazy(() => import("@/components/search/SearchOwner"), "SearchOwner");
+const VisitorSitterSearch = lazy(() => import("@/components/search/VisitorSitterSearch"), "VisitorSitterSearch");
+/** Lot RCH14 : la recherche complète est réservée aux membres, un visiteur voit six profils. */
+export const SitterSearch = () => (useShellMode() === "app" ? <SearchOwner /> : <VisitorSitterSearch />);
 export const Messages = lazy(() => import("@/pages/Messages"), "Messages");
 export const Sits = lazy(() => import("@/pages/Sits"), "Sits");
 export const CreateSit = lazy(() => import("@/pages/CreateSit"), "CreateSit");

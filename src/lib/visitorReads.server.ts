@@ -5,9 +5,11 @@
  * 2. /api/lecture relaie les lectures d'un visiteur dans le navigateur, si elles ont la forme de celles du site :
  *    une personne, un lieu, un département, un rayon, un comptage. La liste entière est refusée.
  *    Lot DATA2 : un lieu rend au plus 400 fiches, et les lectures se comptent par visiteur.
+ *    Lot RCH14 : la recherche de gardiens rend six profils et un nombre, choisis ici (/api/lecture/proches).
  * Le laissez-passer est lu en base avec la clé de service, gardé en mémoire et jamais envoyé au navigateur.
  */
 import { guardedPath, LONG_READ, VISITOR_READ_PATH } from "@/lib/visitorReads";
+import { askedPoint, chooseSitters, nearbyBox, nearbyRows, type SitterRow, type VisitorSitters } from "@/lib/visitorSitters";
 
 export const PASS_HEADER = "x-guardiens-pass";
 const PASS_TTL_MS = 10 * 60_000;
@@ -87,8 +89,6 @@ const MAX_LNG_SPAN = 7;
 /** Fiches rendues pour un lieu, sans page suivante. */
 const MAX_ROWS = 400;
 const MAX_LIGHT_ROWS = 1000;
-/** Une carte de recherche cite 120 caractères de la présentation. */
-const BIO_KEPT = 400;
 
 const listSize = (value: string) => (value.startsWith("in.(") ? value.split(",").length : value.startsWith("eq.") ? 1 : Infinity);
 const placeName = (value: string) => /^(?:eq|ilike)\..*\p{L}{2}/u.test(value);
@@ -101,6 +101,8 @@ const onlyCities = (value: string) =>
 /** Lecture bornée : une personne ou un paquet nommé, un lieu, une liste publique, ou refusée (null). */
 function shape(path: string, method: string): { kind: "count" | "keys" | "place" | "list"; light: boolean; keys: number } | null {
   const [table, query = ""] = path.split("?");
+  // Lot RCH14 : le vivier entier ne se lit plus sans compte.
+  if (table.startsWith("rpc/search_sitter_pool")) return null;
   if (table.startsWith("rpc/")) return method === "POST" || method === "GET" ? { kind: "list", light: false, keys: 0 } : null;
   if (method === "HEAD") return { kind: "count", light: true, keys: 0 };
   if (method !== "GET") return null;
@@ -136,12 +138,6 @@ export function fittedRead(path: string, method: string): string {
   const kept = query.split("&").filter((part) => part && !/^(?:limit|offset)=/i.test(part));
   const asked = Number(new URLSearchParams(query).get("limit") ?? max);
   return `${table}?${[...kept, `limit=${Number.isInteger(asked) && asked >= 0 ? Math.min(asked, max) : max}`].join("&")}`;
-}
-
-/** La recherche de gardiens montre le début d'une présentation, la fiche la montre en entier. */
-export function shortBios(rows: unknown): unknown {
-  if (!Array.isArray(rows)) return rows;
-  return rows.map((r) => (r && typeof r.bio === "string" && r.bio.length > BIO_KEPT ? { ...r, bio: r.bio.slice(0, BIO_KEPT) } : r));
 }
 
 /** Lectures par visiteur et par heure : larges (un lieu, une liste, plus de dix fiches) et courtes. */
@@ -208,6 +204,49 @@ const reply = (status: number, body: unknown) =>
     status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex", "x-lecture": "1" },
   });
 
+const SITTER_COLUMNS = "user_id,first_name,avatar_url,city,bio,identity_verified,latitude_approx,longitude_approx";
+const NEARBY_TTL_MS = 10 * 60_000;
+const NEARBY_KEPT = 200;
+const nearbyKept = new Map<string, { value: VisitorSitters; until: number }>();
+
+/** Six gardiens et un nombre, autour d'un point ou en France. Null si la base ne répond pas. */
+async function visitorSitters(point: { lat: number; lng: number } | null): Promise<VisitorSitters | null> {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+  const key = `${day}|${point ? `${point.lat},${point.lng}` : "FR"}`;
+  const known = nearbyKept.get(key);
+  if (known && known.until > Date.now()) return known.value;
+  const call = async (rpc: string, body: unknown) => {
+    const res = await readWithPass(`${baseUrl()}/rest/v1/rpc/${rpc}`, {
+      method: "POST", headers: { apikey: publicKey(), authorization: `Bearer ${publicKey()}`, "content-type": "application/json" },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`${rpc.split("?")[0]} ${res.status}`);
+    return res.json();
+  };
+  try {
+    const pool = (country: string | null, filter: string) =>
+      call(`search_sitter_pool?select=${SITTER_COLUMNS}&${filter}&limit=1000`, { p_country: country }) as Promise<SitterRow[]>;
+    let value: VisitorSitters;
+    if (point) {
+      const rows = nearbyRows(await pool(null, nearbyBox(point)), point);
+      value = { total: rows.length, sitters: chooseSitters(rows, point, day) };
+    } else {
+      const [rows, counts] = await Promise.all([
+        pool("FR", "avatar_url=not.is.null&identity_verified=is.true"),
+        call("search_sitter_country_counts", {}) as Promise<{ country: string; sitters: number }[]>,
+      ]);
+      const sitters = chooseSitters(rows, null, day);
+      value = { total: Math.max(sitters.length, counts.find((c) => c.country === "FR")?.sitters ?? 0), sitters };
+    }
+    if (nearbyKept.size >= NEARBY_KEPT) nearbyKept.clear();
+    nearbyKept.set(key, { value, until: Date.now() + NEARBY_TTL_MS });
+    return value;
+  } catch (error) {
+    console.error("Gardiens à proximité : base injoignable", error);
+    return null;
+  }
+}
+
 /** Réponse de /api/lecture, ou null quand l'adresse ne le concerne pas. */
 export async function relayVisitorRead(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
@@ -218,6 +257,14 @@ export async function relayVisitorRead(request: Request): Promise<Response | nul
   if (rest === "etat") {
     const address = visitorAddress(request.headers);
     return reply(200, { laissezPasser: (await visitorPass()) !== null, appelant: address ? (await visitorMark(address, "etat")).slice(0, 8) : null });
+  }
+
+  if (rest === "proches") {
+    if (!fromTheSite(request)) return reply(403, { message: "Cette liste se lit sur guardiens.fr" });
+    const point = askedPoint(url.searchParams);
+    if (point === "invalid") return reply(400, { message: "Lieu inconnu" });
+    const found = await visitorSitters(point);
+    return found ? reply(200, found) : reply(502, { message: "Lecture impossible" });
   }
 
   const long = rest === LONG_READ && request.method === "POST";
@@ -249,7 +296,6 @@ export async function relayVisitorRead(request: Request): Promise<Response | nul
       const value = res.headers.get(name);
       if (value) out.set(name, value);
     }
-    if (res.ok && path.startsWith("rpc/search_sitter_pool")) return new Response(JSON.stringify(shortBios(await res.json())), { status: res.status, headers: out });
     return new Response(request.method === "HEAD" ? null : await res.arrayBuffer(), { status: res.status, headers: out });
   } catch (error) {
     console.error("Lecture d'un visiteur : base injoignable", error);
