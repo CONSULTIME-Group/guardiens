@@ -39,6 +39,7 @@ import PageMeta from "@/components/PageMeta";
 import PublicHeader from "@/components/layout/PublicHeader";
 import PublicFooter from "@/components/layout/PublicFooter";
 import PageBreadcrumb from "@/components/seo/PageBreadcrumb";
+import { pairName } from "@/lib/fiche/regles";
 import BadgeRow from "@/components/badges/BadgeRow";
 import MissionBadgesReceived from "@/components/missions/MissionBadgesReceived";
 import HelpCounts from "@/components/entraide/HelpCounts";
@@ -1716,7 +1717,7 @@ export default function PublicSitterProfile() {
                 ...(geoInfo.citySlug ? { href: `/house-sitting/${geoInfo.citySlug}` } : {}),
               }]
             : []),
-          { label: firstName },
+          { label: pairName(firstName) },
           ]}
         />
     </div>

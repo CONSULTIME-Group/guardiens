@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Lock, X } from "lucide-react";
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { storageImageUrl, avatarImageUrl } from "@/lib/storageImage";
-import { ALBUM_TABS, sentenceUpper, type AlbumGroup, type AlbumSlide } from "@/lib/fiche/regles";
+import { ALBUM_TABS, agree, sentenceUpper, type AlbumGroup, type AlbumSlide } from "@/lib/fiche/regles";
 import lettre from "@/assets/aquarelles/es-vide-lettre-256.webp";
 
 const big = (url: string) => storageImageUrl(url, { width: 1280, height: 1280, resize: "contain" });
@@ -43,7 +43,7 @@ export default function FicheAlbum({ firstName, slides, at, onAt, signupTo, open
 
   if (!s) return null;
   const groups = [...new Set(slides.map((x) => x.group))];
-  const label = (g: AlbumGroup) => (g === "personne" ? sentenceUpper(firstName) : ALBUM_TABS[g]);
+  const label = (g: AlbumGroup) => (g === "personne" ? sentenceUpper(firstName) : agree(firstName, ALBUM_TABS[g]));
 
   return (
     <DialogPrimitive.Root open={at !== null} onOpenChange={(o) => { if (!o) onAt(null); }}>
