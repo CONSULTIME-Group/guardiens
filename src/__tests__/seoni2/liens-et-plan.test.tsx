@@ -20,6 +20,13 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { readIndexableSitterIds } from "@/hooks/useSitterLinkRel";
 import DepartmentSitterLinks from "@/components/seo/DepartmentSitterLinks";
 
+// Lot FIC1 : le site écarte toutes les fiches. `fiches.ouvertes` rejoue la règle de fond, prête pour une réouverture.
+const fiches = vi.hoisted(() => ({ ouvertes: false }));
+vi.mock("@/lib/sitterProfileIndexability.js", async (load) => {
+  const real = await load<typeof import("@/lib/sitterProfileIndexability.js")>();
+  return { ...real, isSitterProfileIndexable: (i: never) => (fiches.ouvertes ? real.isSitterProfileSubstantial(i) : real.isSitterProfileIndexable(i)) };
+});
+
 describe("écrans noindex à paramètre", () => {
   it.each(["/inscription?redirect=%2Fgardiens%2F1", "/login?redirect=/x", "/recherche-gardiens?ville=Lyon", "/balades/partager?ville=valence", "/inscription/?role=owner#haut"])("%s n'est pas suivi", (to) => {
     expect(isUncrawledTarget(to)).toBe(true);
@@ -50,7 +57,10 @@ describe("fiches gardien", () => {
   });
 
   it("suit la même règle que la fiche et le plan du site", async () => {
+    expect(await readIndexableSitterIds(["a", "b", "c"])).toEqual([]);
+    fiches.ouvertes = true;
     expect(await readIndexableSitterIds(["a", "b", "c"])).toEqual(["a", "c"]);
+    fiches.ouvertes = false;
   });
   it.each(["public_profiles", "public_sitter_profiles", "public_sitter_gallery_counts"])("une panne de %s ne marque aucun lien", async (t) => {
     db.fail = t;
