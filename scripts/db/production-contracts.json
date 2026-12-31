@@ -4801,6 +4801,16 @@
       ]
     },
     {
+      "migration": "0215_err4_robots_deguises.sql",
+      "description": "Copie de registre de 0304_err4_robots_deguises.sql, mêmes contrôles",
+      "checks": [
+        {
+          "name": "robots_deguises",
+          "sql": "SELECT position('err4_robots_deguises' IN pg_get_functiondef('public.error_audience_of(uuid,text,text,text,text,jsonb)'::regprocedure)) > 0 AND NOT has_function_privilege('anon','public.error_audience_of(uuid,text,text,text,text,jsonb)','EXECUTE') AS ok"
+        }
+      ]
+    },
+    {
       "migration": "0305_vac2_nettoyage_reponses_pg_net.sql",
       "description": "Lot VAC2 : VACUUM horaire de net._http_response, que l'autovacuum ne voit pas",
       "checks": [
