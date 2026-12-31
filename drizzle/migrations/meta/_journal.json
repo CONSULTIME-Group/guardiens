@@ -1534,6 +1534,13 @@
       "when": 1798725352688,
       "tag": "0218_photo10_noms",
       "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1798732373766,
+      "tag": "0219_photo11_dessin",
+      "breakpoints": true
     }
   ]
 }
