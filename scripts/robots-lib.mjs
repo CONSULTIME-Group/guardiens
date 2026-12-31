@@ -88,6 +88,12 @@ export const LINK_PREVIEW_BOTS = [
   "facebookexternalhit", "Facebot", "Twitterbot", "LinkedInBot", "WhatsApp",
   "Slackbot", "TelegramBot", "Discordbot", "Pinterestbot",
 ];
+
+// Robot d'OpenAI qui contrôle la page d'arrivée d'une publicité ChatGPT
+// (31/12/2026). Il lit l'adresse exacte de l'annonce, utm_ compris : le groupe *
+// la lui refusait, et OpenAI écarte une annonce dont il ne peut lire la page.
+// AdsBot-Google n'est pas concerné : il ignore le groupe *.
+export const AD_REVIEW_BOTS = ["OAI-AdsBot"];
 export const PREVIEW_DISALLOW = TRACKING_DISALLOW.filter((p) => !p.includes("utm_"));
 
 export function buildRobotsTxt({ siteUrl, privatePaths, sitemapUrl }) {
@@ -128,9 +134,10 @@ export function buildRobotsTxt({ siteUrl, privatePaths, sitemapUrl }) {
     "# Espace authentifie et endpoints systeme",
     ...privatePaths.map((p) => `Disallow: ${p}`),
     "",
-    "# Apercus de liens (reseaux et messageries) : memes regles, liens de campagne",
+    "# Apercus de liens et controle des publicites ChatGPT : memes regles, liens de campagne",
     "# (utm_) explorables, sinon l'apercu d'un lien balise sort vide.",
     ...LINK_PREVIEW_BOTS.map((ua) => `User-agent: ${ua}`),
+    ...AD_REVIEW_BOTS.map((ua) => `User-agent: ${ua}`),
     "Allow: /",
     ...PREVIEW_DISALLOW.map((p) => `Disallow: ${p}`),
     "# Espace authentifie et endpoints systeme",

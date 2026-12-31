@@ -54,6 +54,13 @@ describe("robots.txt, interprétation par groupe le plus spécifique", () => {
     },
   );
 
+  it("OAI-AdsBot : page d'arrivée d'une publicité explorable, chemins privés bloqués", () => {
+    const ua = "OAI-AdsBot/1.0";
+    expect(isAllowed(robots, ua, "/inscription?role=owner&redirect=%2Fsits%2Fcreate&utm_source=chatgpt&utm_medium=cpc")).toBe(true);
+    expect(isAllowed(robots, ua, "/tarifs?sessionid=1")).toBe(false);
+    for (const p of PRIVATE) expect(isAllowed(robots, ua, p), p).toBe(false);
+  });
+
   it("ByteSpider et cohere-ai bloqués partout", () => {
     for (const ua of ["ByteSpider", "cohere-ai"]) {
       expect(isAllowed(robots, ua, "/")).toBe(false);
