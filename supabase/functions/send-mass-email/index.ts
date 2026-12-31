@@ -66,6 +66,8 @@ interface MassEmailFilters {
   no_mission_ever?: boolean;
   respect_product_optout?: boolean;
   exclude_user_ids?: string[];
+  /** Lot VOEUX2 : seulement ces membres. Une liste vide n'envoie à personne. */
+  only_user_ids?: string[];
   // Entraide (lot « deux emails Entraide »)
   comptes_actifs?: boolean;
   available_for_help?: boolean;
@@ -701,6 +703,13 @@ async function fetchTargetedProfiles(
     result = result.filter((p) => !excluded.has(p.id));
   }
 
+
+  // Lot VOEUX2 : liste précise de membres. Les autres filtres s'appliquent aussi
+  // (désinscrits, suspendus, admins). Liste vide ou illisible : personne.
+  if (filters.only_user_ids !== undefined) {
+    const only = new Set(Array.isArray(filters.only_user_ids) ? filters.only_user_ids : []);
+    result = result.filter((p) => only.has(p.id));
+  }
 
   // Anciens publiants (lot N7) : déjà publié, rien de publié à venir.
   if (filters.past_published_no_upcoming) {

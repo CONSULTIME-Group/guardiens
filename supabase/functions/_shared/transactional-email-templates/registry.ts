@@ -123,6 +123,7 @@ import { template as lettreMembresNovembre } from './lettre-membres-novembre.tsx
 import { template as lancementLesCles } from './lancement-les-cles.tsx'
 import { template as enquetePremiersMembres } from './enquete-premiers-membres.tsx'
 import { template as voeux2027 } from './voeux-2027.tsx'
+import { template as voeux2027Avis } from './voeux-2027-avis.tsx'
 import { template as ownerNoel2026 } from './owner-noel-2026.tsx'
 import { template as ownerNoelV3Pret } from './owner-noel-v3-pret.tsx'
 import { template as ownerNoelV3Photo } from './owner-noel-v3-photo.tsx'
@@ -265,6 +266,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'lancement-les-cles': lancementLesCles,
   'enquete-premiers-membres': enquetePremiersMembres,
   'voeux-2027': voeux2027,
+  'voeux-2027-avis': voeux2027Avis,
   'owner-noel-2026': ownerNoel2026,
   'owner-noel-v3-pret': ownerNoelV3Pret,
   'owner-noel-v3-photo': ownerNoelV3Photo,

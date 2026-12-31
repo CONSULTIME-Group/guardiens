@@ -133,7 +133,7 @@ export function pausedText(p: EmailsOverview["paused"], now = new Date()): { tit
   return { title: `${p.length} diffusion${s(p.length)} arrêtée${s(p.length)}${when}`, detail: p.length > 1 ? "Classées, elles ne partiront plus. Ce qui est déjà parti reste compté." : "Classée, elle ne partira plus. Ce qui est déjà parti reste compté." };
 }
 
-const BIG: Record<string, string> = { "enquete-premiers-membres": "Enquête des premiers membres", "lancement-les-cles": "Centre de récompenses", "lettre-membres-novembre": "Lettre des fondateurs", "voeux-2027": "Vœux 2027" };
+const BIG: Record<string, string> = { "enquete-premiers-membres": "Enquête des premiers membres", "lancement-les-cles": "Centre de récompenses", "lettre-membres-novembre": "Lettre des fondateurs", "voeux-2027": "Vœux 2027", "voeux-2027-avis": "Vœux 2027 et avis Trustpilot" };
 export function bigLine(b: BigSend, surveyDone: number, now = new Date()): { title: string; detail: string } {
   const more = b.template === "enquete-premiers-membres" && surveyDone > 0 ? ` ${fr(surveyDone)} enquête${s(surveyDone)} terminée${s(surveyDone)} à ce jour.` : "";
   return { title: `${(b.template && BIG[b.template]) || b.subject}, ${day(b.at, now)}`, detail: `${fr(b.sent)} envoyé${s(b.sent)}, ${fr(b.clicked)} cliqué${s(b.clicked)}.${more}` };

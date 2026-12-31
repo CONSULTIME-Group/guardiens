@@ -16,7 +16,42 @@ import {
 // Lot VOEUX1 (31/12/2026) : vœux 2027 à tous les membres, avec le film.
 interface Props { firstName?: string }
 
-const letter = { ...relanceText, textAlign: 'left' as const, lineHeight: '1.6', margin: '0 0 16px' }
+export const letter = { ...relanceText, textAlign: 'left' as const, lineHeight: '1.6', margin: '0 0 16px' }
+
+/** Le film, puis les trois scènes : partagés avec voeux-2027-avis (lot VOEUX2). */
+export const VoeuxFilm = () => (
+  <Section style={{ margin: '4px 0 20px', textAlign: 'center' as const }}>
+    <Link href={VOEUX_FILM_URL} style={{ textDecoration: 'none' }}>
+      <Img
+        src="https://guardiens.fr/email/voeux-2027-film.jpg"
+        width="516"
+        alt="Le film : un petit chien blanc au bout d'une grande tablée, dans la rue d'un village, le soir"
+        style={{ display: 'block', width: '100%', maxWidth: '516px', height: 'auto', border: 0, borderRadius: '16px' }}
+      />
+    </Link>
+    <Text style={{ ...relanceSmall, margin: '10px 0 0' }}><Link href={VOEUX_FILM_URL} style={relanceLink}>{VOEUX_FILM_LINK}</Link></Text>
+  </Section>
+)
+
+export const VoeuxScenes = ({ title }: { title: string }) => (
+  <Section style={{ margin: '26px 0 10px' }}>
+    <BrushTitle>{title}</BrushTitle>
+    {VOEUX_SCENES.map((s) => (
+      <Row key={s.img} style={{ margin: '0 0 22px' }}>
+        <Column className="em-stack" style={{ width: '46%', verticalAlign: 'middle', paddingRight: '18px' }}>
+          <Link href={s.url} style={{ textDecoration: 'none' }}>
+            <Img src={`https://guardiens.fr/email/${s.img}`} width="230" alt={s.alt} style={{ display: 'block', width: '100%', height: 'auto', border: 0, borderRadius: '14px' }} />
+          </Link>
+        </Column>
+        <Column className="em-stack" style={{ width: '54%', verticalAlign: 'middle' }}>
+          <Text style={{ fontFamily: RELANCE_SERIF, fontSize: '20px', fontWeight: 600, color: RELANCE_INK, margin: 0, lineHeight: '1.25' }}>{s.title}</Text>
+          <Text style={{ fontFamily: RELANCE_SANS, fontSize: '16px', color: RELANCE_SOFT, margin: '4px 0 6px', lineHeight: '1.5' }}>{s.line}</Text>
+          <Link href={s.url} style={{ ...relanceLink, fontFamily: RELANCE_SANS, fontSize: '16px' }}>{s.link}</Link>
+        </Column>
+      </Row>
+    ))}
+  </Section>
+)
 
 const Voeux2027Email = ({ firstName }: Props) => (
   <Html lang="fr" dir="ltr">
@@ -27,36 +62,10 @@ const Voeux2027Email = ({ firstName }: Props) => (
         <BrandHeader />
         <Text style={relanceEyebrow}>Meilleurs vœux</Text>
         <Heading style={relanceH1}>{VOEUX_TITLE}</Heading>
-        <Section style={{ margin: '4px 0 20px', textAlign: 'center' as const }}>
-          <Link href={VOEUX_FILM_URL} style={{ textDecoration: 'none' }}>
-            <Img
-              src="https://guardiens.fr/email/voeux-2027-film.jpg"
-              width="516"
-              alt="Le film : un petit chien blanc au bout d'une grande tablée, dans la rue d'un village, le soir"
-              style={{ display: 'block', width: '100%', maxWidth: '516px', height: 'auto', border: 0, borderRadius: '16px' }}
-            />
-          </Link>
-          <Text style={{ ...relanceSmall, margin: '10px 0 0' }}><Link href={VOEUX_FILM_URL} style={relanceLink}>{VOEUX_FILM_LINK}</Link></Text>
-        </Section>
+        <VoeuxFilm />
         <Text style={letter}>{voeuxHello(firstName)}</Text>
         {VOEUX_LETTER.map((p) => <Text key={p} style={letter}>{p}</Text>)}
-        <Section style={{ margin: '26px 0 10px' }}>
-          <BrushTitle>{VOEUX_SCENES_TITLE}</BrushTitle>
-          {VOEUX_SCENES.map((s) => (
-            <Row key={s.img} style={{ margin: '0 0 22px' }}>
-              <Column className="em-stack" style={{ width: '46%', verticalAlign: 'middle', paddingRight: '18px' }}>
-                <Link href={s.url} style={{ textDecoration: 'none' }}>
-                  <Img src={`https://guardiens.fr/email/${s.img}`} width="230" alt={s.alt} style={{ display: 'block', width: '100%', height: 'auto', border: 0, borderRadius: '14px' }} />
-                </Link>
-              </Column>
-              <Column className="em-stack" style={{ width: '54%', verticalAlign: 'middle' }}>
-                <Text style={{ fontFamily: RELANCE_SERIF, fontSize: '20px', fontWeight: 600, color: RELANCE_INK, margin: 0, lineHeight: '1.25' }}>{s.title}</Text>
-                <Text style={{ fontFamily: RELANCE_SANS, fontSize: '16px', color: RELANCE_SOFT, margin: '4px 0 6px', lineHeight: '1.5' }}>{s.line}</Text>
-                <Link href={s.url} style={{ ...relanceLink, fontFamily: RELANCE_SANS, fontSize: '16px' }}>{s.link}</Link>
-              </Column>
-            </Row>
-          ))}
-        </Section>
+        <VoeuxScenes title={VOEUX_SCENES_TITLE} />
         <Text style={{ ...relanceText, fontFamily: RELANCE_SERIF, fontSize: '21px', color: RELANCE_INK, lineHeight: '1.35' }}>{VOEUX_ASK}</Text>
         <PaintedButton href={VOEUX_CTA_URL}>{VOEUX_CTA}</PaintedButton>
         <Hr style={relanceRule} />

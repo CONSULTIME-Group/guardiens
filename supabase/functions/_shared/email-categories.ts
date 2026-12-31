@@ -155,6 +155,8 @@ const PRODUCT: ReadonlyArray<string> = [
   'enquete-premiers-membres',
   // Vœux 2027 avec le film (lot VOEUX1), une fois, sur accord de Jérémie
   'voeux-2027',
+  // Vœux 2027 et invitation Trustpilot, membres ayant vécu un échange (lot VOEUX2)
+  'voeux-2027-avis',
   // Campagne saisonnière propriétaires (lot N3)
   'owner-noel-2026',
   // Email de Noël v3 (lot V1)
