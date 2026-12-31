@@ -20,12 +20,13 @@ interface Props {
 
 // Lot SEO-V1 (15/11/2026) : gabarit « Garde de maison et d'animaux à {ville} », comme en base
 // (drizzle/migrations/0173_seo_villes_titre.sql) ; « home sitter » revient à l'article définition.
+// Lot CAN2 (31/12/2026) : « maison, chien et chat » dans 123 villes, Grenoble reste témoin jusqu'au 28/01/2027.
 const META_TITLE_OVERRIDES: Record<string, string> = {
-  lyon: "Garde de maison et d'animaux à Lyon",
-  annecy: "Garde de maison et d'animaux à Annecy",
+  lyon: "Garde de maison, chien et chat à Lyon",
+  annecy: "Garde de maison, chien et chat à Annecy",
   grenoble: "Garde de maison et d'animaux à Grenoble",
-  chambery: "Garde de maison et d'animaux à Chambéry",
-  "caluire-et-cuire": "Garde de maison et d'animaux à Caluire-et-Cuire",
+  chambery: "Garde de maison, chien et chat à Chambéry",
+  "caluire-et-cuire": "Garde de maison, chien et chat à Caluire-et-Cuire",
 };
 const CityPageMeta = ({ city, noindex = false, metaTitle, ready }: Props) => {
   const title =
