@@ -101,7 +101,7 @@ describe("POST2, la fenêtre", () => {
     expect(h.invoke).toHaveBeenCalledWith("rework-application-note", { body: { sit_id: "s1", text: MOT } });
     expect(box().value).toBe(MOT);
     expect(screen.getByTestId("letter-version").textContent).toBe(RELU);
-    expect(screen.getByTestId("letter-question").textContent).toBe("Alma vous demande : Serez-vous là en soirée ?");
+    expect(screen.getByTestId("letter-question").textContent).toBe("Alma vous demande : Serez-vous là en soirée\u00a0?");
     await tap("Prendre cette version");
     expect(box().value).toBe(RELU);
     await tap("Revenir à la mienne");

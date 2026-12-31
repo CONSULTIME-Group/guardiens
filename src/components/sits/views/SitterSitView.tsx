@@ -313,6 +313,7 @@ const SitterSitView = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sit.id, sit.status, currentUserId, isChosenSitter]);
 
+  const petSpecies: string[] = pets.map((p: any) => p.species);
   // Dérivés partagés (avgRating + formatDate + badges de matching).
   const { avgRating, formatDate, matchingBadges: badges } = useSitDerived({
     reviews,
@@ -1028,9 +1029,9 @@ const SitterSitView = ({
         city={owner?.city || ""}
         startDate={formatDate(sit.start_date)}
         endDate={formatDate(sit.end_date)}
-        petSpecies={pets.map((p: any) => p.species)}
+        petSpecies={petSpecies}
         askOptions={sitAsks({
-          petSpecies: pets.map((p: any) => p.species),
+          petSpecies,
           hasRoutine: !!((sit as any).daily_routine ?? "").trim(),
           hasHouseDescription: !!(property?.description ?? "").trim(),
           houseWord: TYPE_LABELS[property?.type] ?? null,

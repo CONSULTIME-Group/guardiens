@@ -124,7 +124,7 @@ export default function WrittenLetter({
         return;
       }
       const res = (data ?? {}) as { version?: string | null; question?: string | null; reason?: string };
-      setQuestion(res.question ?? null);
+      setQuestion(res.question?.replace(/\s\?$/, "\u00a0?") ?? null);
       setReview(res.version ? { state: "ready", version: res.version } : { state: res.reason === "correct" ? "correct" : "none" });
     } catch {
       setReview({ state: "failed" });

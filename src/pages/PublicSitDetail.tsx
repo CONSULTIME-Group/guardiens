@@ -872,6 +872,7 @@ const PublicSitDetail = () => {
     }
   };
 
+  const petSpecies: string[] = pets.map((p: any) => p.species);
   const handleApply = (opts?: { questions?: string[] }) => {
     const questions = opts?.questions ?? [];
     try {
@@ -1030,9 +1031,9 @@ const PublicSitDetail = () => {
           endDate={formatDate(sit.end_date)}
           onSuccess={() => setHasApplied(true)}
           questions={applyQuestions}
-          petSpecies={pets.map((p: any) => p.species)}
+          petSpecies={petSpecies}
           askOptions={sitAsks({
-            petSpecies: pets.map((p: any) => p.species),
+            petSpecies,
             hasRoutine: !!(sit.daily_routine ?? "").trim(),
             hasHouseDescription: !!(property?.description ?? "").trim(),
             houseWord: property ? (typeLabels[property.type] ?? null) : null,
