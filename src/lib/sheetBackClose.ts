@@ -53,3 +53,16 @@ export function useCloseOnBack(enabled: boolean, close: () => void, rearm = 0): 
     };
   }, [enabled, rearm]);
 }
+
+/**
+ * Au téléphone, une feuille qui se ferme retire son entrée d'historique : ouvrir la suivante
+ * trop tôt la refermait aussitôt (`useCloseOnBack`). On attend ce retour, 400 ms au plus.
+ */
+export function afterSheet(run: () => void) {
+  const state = window.history.state as Record<string, unknown> | null;
+  if (!state?.[SHEET_HISTORY_KEY]) { run(); return; }
+  let done = false;
+  const go = () => { if (done) return; done = true; window.removeEventListener("popstate", go); window.setTimeout(run, 0); };
+  window.addEventListener("popstate", go);
+  window.setTimeout(go, 400);
+}
