@@ -19,6 +19,7 @@ const queryFor = (table: string) => {
     eq: chain,
     in: chain,
     order: chain,
+    range: chain,
     update: chain,
     maybeSingle: () => Promise.resolve({ data: list()[0] ?? null, error: null }),
     single: () => Promise.resolve({ data: list()[0] ?? null, error: null }),

@@ -80,9 +80,11 @@ describe("E3, brouillon dans la messagerie", () => {
 
 describe("E3, branchements", () => {
   it("la page Entraide et les pages villes lisent les nouvelles colonnes et trient avec sortHelpers", () => {
+    // Lot DATA4 : une seule lecture, partagée par les deux pages.
+    expect(readFileSync("src/lib/entraideHelpers.ts", "utf8")).toContain("helps_with, competences, last_active_on");
     for (const path of ["src/pages/EntraideHub.tsx", "src/pages/MissionsCityPage.tsx"]) {
       const src = readFileSync(path, "utf8");
-      expect(src).toContain("helps_with, competences, last_active_on");
+      expect(src).toContain("readHelpers");
       expect(src).toContain("sortHelpers(");
     }
   });
