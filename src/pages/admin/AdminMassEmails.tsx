@@ -266,6 +266,29 @@ Elisa et Jérémie`;
 
 const CAMPAIGN_PRESETS: CampaignPreset[] = [
   {
+    // Lot VOEUX1 (31/12/2026) : vœux 2027 avec le film, envoi unique sur
+    // accord de Jérémie, tous les comptes actifs. Le film doit être en ligne
+    // sur YouTube avant (VOEUX_FILM_URL).
+    key: "voeux_2027",
+    label: "Vœux 2027, avec le film",
+    segment: "tous",
+    filters: {
+      comptes_actifs: true,
+      exclude_suspended: true,
+      exclude_admins: true,
+      respect_product_optout: true,
+      template_name: "voeux-2027",
+    },
+    subject: "Un film pour vous souhaiter une belle année",
+    body: "Gabarit dédié voeux-2027 : vœux d'Elisa et Jérémie, film sur YouTube, trois scènes à vivre, bouton vers les envies de sortie, enquête jusqu'au 10 janvier.",
+    ctaEnabled: true,
+    ctaLabel: "Dire ce qui me fait envie",
+    ctaUrl: "https://guardiens.fr/sorties/proposer?etape=envie&utm_source=email&utm_medium=email&utm_campaign=voeux_2027&utm_content=envie",
+    utmEnabled: false,
+    utmCampaign: "voeux_2027",
+    utmContent: "envie",
+  },
+  {
     // Lot ENQ2 (22/12/2026) : annonce de la grande enquête des premiers
     // membres, envoi unique sur accord de Jérémie. Membres actifs vus depuis
     // 90 jours, enquête pas encore commencée ; nombre de membres lu au lancement.
