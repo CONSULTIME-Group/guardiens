@@ -85,14 +85,18 @@ async function readNeighbours(lat: number, lng: number, km: number): Promise<Nei
   return ((data ?? []) as Neighbour[]).filter((p) => haversineDistance(lat, lng, p.latitude_approx, p.longitude_approx) <= km);
 }
 
-async function readInterests(ids: string[]): Promise<CityAnswer["interests"]> {
+/** Lot HOME18 : les fiches de gardien du secteur, comme /recherche-gardiens les compte. `sitters` est null sans réponse complète. */
+async function readSitterCards(ids: string[]): Promise<{ sitters: number | null; interests: CityAnswer["interests"] }> {
   const packs: string[][] = [];
   for (let i = 0; i < ids.length; i += 150) packs.push(ids.slice(i, i + 150));
   const reads = await Promise.all(packs.map((pack) =>
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).from("public_sitter_profiles").select("interests").in("user_id", pack)));
-  return topInterests(reads.flatMap((r) => ((r.error ? [] : r.data) ?? []) as { interests: string[] | null }[]).map((r) => (Array.isArray(r.interests) ? r.interests : null)));
+  const rows = reads.flatMap((r) => ((r.error ? [] : r.data) ?? []) as { interests: string[] | null }[]);
+  return { sitters: reads.some((r) => r.error) ? null : rows.length || null, interests: topInterests(rows.map((r) => (Array.isArray(r.interests) ? r.interests : null))) };
 }
+
+const NO_CARDS = { sitters: null, interests: [] };
 
 /** Lot DATA3 : dans une page, le relais compte et ne rend que les nombres, jamais les membres. */
 export const loadCityAnswer = (city: string, lat: number, lng: number): Promise<CityAnswer | null> =>
@@ -110,14 +114,18 @@ export async function readCityAnswer(city: string, lat: number, lng: number): Pr
   const owners = ownersOf(near);
   const members = typeof total.data === "number" ? total.data : row ? Math.max(sitters, helpers) : null;
   if (members === null) return null;
-  if (members >= MIN_MEMBERS) return { city, radius: NEAR_KM, members, sitters, helpers, owners, interests: await readInterests(near.map((p) => p.id)).catch(() => []) };
+  if (members >= MIN_MEMBERS) {
+    const cards = await readSitterCards(near.map((p) => p.id)).catch(() => NO_CARDS);
+    return { city, radius: NEAR_KM, members, sitters: near.length > 0 ? cards.sitters ?? sitters : sitters, helpers, owners, interests: cards.interests };
+  }
   const wide = await readNeighbours(lat, lng, WIDE_KM).catch(() => []);
   if (wide.length < MIN_MEMBERS) return { city, radius: NEAR_KM, members, sitters, helpers, owners, interests: [] };
+  const cards = await readSitterCards(wide.map((p) => p.id)).catch(() => NO_CARDS);
   return {
     city, radius: WIDE_KM, members: wide.length,
-    sitters: wide.filter((p) => p.role === "sitter" || p.role === "both").length,
+    sitters: cards.sitters ?? wide.filter((p) => p.role === "sitter" || p.role === "both").length,
     helpers: wide.filter((p) => p.available_for_help).length,
     owners: ownersOf(wide),
-    interests: await readInterests(wide.map((p) => p.id)).catch(() => []),
+    interests: cards.interests,
   };
 }

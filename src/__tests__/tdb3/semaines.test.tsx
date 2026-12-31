@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-const h = vi.hoisted(() => ({ idea: null as any, around: null as any, profile: null as any }));
+const h = vi.hoisted(() => ({ idea: null as any, around: null as any, profile: null as any, signals: {} as any, asked: [] as any[] }));
 vi.mock("@/hooks/useKeysGrades", () => ({ useKeysEnabled: () => ({ enabled: false }), useKeysActions: () => [], useMyGrade: () => ({ grade: null }), useMyQuests: () => ({ quests: null }) }));
-vi.mock("@/hooks/useHomeV2Data", () => ({ useSitSignals: () => ({}), useNearOuting: () => ({ open: true, near: null }) }));
+vi.mock("@/hooks/useHomeV2Data", () => ({ useSitSignals: () => h.signals, useNearOuting: () => ({ open: true, near: null }) }));
 vi.mock("@/hooks/useLocalUsefulActions", () => ({ useLocalUsefulActions: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useViewerOwnerForAffinity", () => ({ useViewerOwnerForAffinity: () => ({ owner: null, loading: false }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", role: "both" }, activeRole: "owner" }) }));
@@ -13,7 +13,7 @@ vi.mock("@/hooks/usePerronIdea", () => ({ usePerronIdea: () => ({ idea: h.idea, 
 vi.mock("@/hooks/useOutingGestures", () => ({ useOutingGestures: () => ({ busy: false, error: null, yes: vi.fn(), decline: vi.fn(), otherDay: vi.fn() }) }));
 vi.mock("@/hooks/useMembersAround", () => ({ useMembersAround: () => h.around }));
 vi.mock("@/hooks/useAlmaIdea", () => ({ useAlmaIdea: () => null }));
-vi.mock("@/lib/myProfile", () => ({ useMyProfile: () => ({ data: h.profile }), fetchMyProfile: async () => ({ data: null }), patchMyProfileCache: () => undefined }));
+vi.mock("@/lib/myProfile", () => ({ useMyProfile: (id: any) => { h.asked.push(id); return { data: h.profile }; }, fetchMyProfile: async () => ({ data: null }), patchMyProfileCache: () => undefined }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import OwnerHomeV2 from "@/components/home2/OwnerHomeV2";
@@ -28,7 +28,7 @@ const sit = (id: string, start: string, end: string, km: number | null = 15) => 
 const sitter = (p: any = {}) => render(<MemoryRouter><SitterHomeV2 firstName="Camille" desktop today={TODAY} loading={false} sits={[]} appliedSitIds={[]} openCount={24} pending={null} gaps={[]} {...p} /></MemoryRouter>);
 const Where = () => <output data-testid="ici">{useLocation().pathname + useLocation().search}</output>;
 const owner = (p: any = {}) => render(<MemoryRouter><OwnerHomeV2 userId="u1" desktop today={TODAY} city="Annecy" me={null} photo={null} photoCount={0} petNames={[]} petSpecies={[]} candidates={[]} activeSit={null} draftId={null} republish={null} nearby={[]} onPick={() => {}} {...p} /><Where /></MemoryRouter>);
-beforeEach(() => { h.idea = null; h.around = null; h.profile = null; });
+beforeEach(() => { h.idea = null; h.around = null; h.profile = null; h.signals = {}; h.asked = []; });
 
 describe("vacances scolaires", () => {
   it("chaque département de métropole a une seule zone, le reste n'en a pas", () => {
@@ -54,7 +54,7 @@ describe("membres autour", () => {
     expect(aroundTitle(a(27))).toBe("27 membres autour d'Annecy"); expect(aroundTitle(a(4))).toBe("Autour d'Annecy"); expect(aroundTitle(null)).toBe("Près de chez vous");
     expect(tastesLine(a(27, [{ activity: "randonnee", n: 8 }, { activity: "jardinage", n: 6 }]))).toBe("Huit aiment marcher, six jardinent.");
     expect(tastesLine(a(4, [{ activity: "randonnee", n: 3 }, { activity: "lecture", n: 2 }]))).toBe("On y aime marcher et lire.");
-    expect(sittersLine(a(4, [], [{ first_name: "nadia" }]))).toBe("Nadia garde des maisons et peut venir chez vous.");
+    expect(sittersLine(a(4, [], [{ first_name: "nadia" }]))).toBe("Nadia propose de garder des maisons.");
   });
   it("le chemin suit les dates et saute celles d'une candidature", () => {
     const c = { start_date: "2027-01-10", end_date: "2027-01-20" };
@@ -84,6 +84,22 @@ describe("gardien", () => {
     h.idea = { ...ask, others: 3 };
     sitter({ sits: [sit("Loin", "2027-01-14", "2027-01-25", 420)] });
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Une maison vous attend à Chasselay.");
+  });
+});
+
+describe("recette du 31/12", () => {
+  it("une garde sans candidat dit aussi sa distance", () => {
+    h.signals = { Mathieu: { no_application: true } };
+    sitter({ sits: [sit("Laurence", "2027-01-09", "2027-01-20"), sit("Mathieu", "2027-01-25", "2027-02-07", 177)] });
+    expect(screen.getByTestId("home2-weeks").textContent).toContain(`À 177${NB}km, personne n'a encore postulé`);
+  });
+  it("en tête, une maison à plus de 60 km dit sa distance", () => {
+    sitter({ sits: [sit("Loin", "2027-01-14", "2027-01-25", 116)] });
+    expect(screen.getByTestId("sitter-home-v2").textContent).toContain(`À 116${NB}km, 1${NB}chien`);
+  });
+  it("l'aperçu admin ne lit aucun profil d'exemple en base", () => {
+    owner({ userId: "apercu", preview: true });
+    expect(h.asked).not.toContain("apercu");
   });
 });
 

@@ -14,6 +14,18 @@ export const cityTitleCase = (city: string) =>
     .replace(/([\s-])(En|De|Du|Des|La|Le|Les|Sur|Sous|Lès|Au|Aux|Et)(?=[\s-])/g, (_m, sep: string, word: string) => sep + word.toLocaleLowerCase("fr"))
     .replace(/([\s-])([DL])(?=['’])/g, (_m, sep: string, letter: string) => sep + letter.toLowerCase());
 
+/** Lot HOME18 : « 69005 » s'affiche « Lyon », « 69005 Lyon » aussi. Sans réponse, la saisie reste telle quelle. */
+export async function placeName(value: string): Promise<string> {
+  const named = value.replace(/(^|\s)\d{5}(?=\s|$)/g, " ").trim();
+  if (named || !/^\d{5}$/.test(value)) return named || value;
+  try {
+    const towns = await (await fetch(`https://geo.api.gouv.fr/communes?codePostal=${value}&fields=nom,population`, { signal: AbortSignal.timeout(2500) })).json() as { nom: string; population?: number }[];
+    return [...towns].sort((a, b) => (b.population ?? 0) - (a.population ?? 0))[0]?.nom ?? value;
+  } catch {
+    return value;
+  }
+}
+
 export interface HomeOrigin { lat: number; lng: number; city?: string | null }
 
 export function HomeProximitySearch({ label, onLocated }: { label: string; onLocated: (origin: HomeOrigin, answer: CityAnswer) => void }) {
@@ -37,9 +49,10 @@ export function HomeProximitySearch({ label, onLocated }: { label: string; onLoc
       setLoading(false);
       return;
     }
-    const origin = { lat: Number(geo.lat.toFixed(2)), lng: Number(geo.lng.toFixed(2)), city: value };
+    const town = await placeName(value);
+    const origin = { lat: Number(geo.lat.toFixed(2)), lng: Number(geo.lng.toFixed(2)), city: town };
     // Lot VILLE1 : la réponse complète s'affiche sous le hero (CityAnswerSection).
-    const answer = await loadCityAnswer(cityTitleCase(value), origin.lat, origin.lng).catch(() => null);
+    const answer = await loadCityAnswer(cityTitleCase(town), origin.lat, origin.lng).catch(() => null);
     if (answer) onLocated(origin, answer);
     else setMessage("La réponse n'a pas pu s'afficher. Réessayez dans un instant.");
     setLoading(false);
