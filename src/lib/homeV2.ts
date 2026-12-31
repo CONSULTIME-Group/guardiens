@@ -25,6 +25,9 @@ export function shortRange(start: string | null | undefined, end: string | null 
   return range.replace(new RegExp(` ${e.y}$`), "").replace(/ \d{4} au /, " au ");
 }
 
+/** Le jour et son mois ne se séparent jamais en fin de ligne. */
+export const keepDates = (s: string): string => s.replace(/(\d|1er) (?=[a-zà-ü])(?!au )/g, "$1\u00a0");
+
 /** « 2 chiens, 1 chat », espèces regroupées dans l'ordre de l'annonce. */
 export function petsLine(species: readonly string[]): string | null {
   const count = new Map<string, number>();

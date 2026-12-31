@@ -4,66 +4,34 @@
  * sans commune, le bloc demande ce qui manque. Éteint avec le drapeau « perrons ».
  */
 import { lazy, Suspense, useState, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
-import { perronIdeaKey, usePerronIdea } from "@/hooks/usePerronIdea";
+import { useOutingGestures } from "@/hooks/useOutingGestures";
+import { usePerronIdea } from "@/hooks/usePerronIdea";
 import { Button } from "@/components/ui/button";
-import { Link, useNavigate } from "@/lib/router-compat";
+import { Link } from "@/lib/router-compat";
 import { EYEBROW, SOFT, trackHome } from "@/components/home2/parts";
 import { FAMILY_ART, LINK } from "@/components/perrons/PerronUI";
 import PerronPath from "@/components/perrons/PerronPath";
-import { joinGroup, sayOtherDay, sayYes } from "@/lib/perronsData";
-import { declineIdea } from "@/lib/perronRoomData";
-import { TASTES_PATH, askLine, nameOf, type AskIdea, type Idea } from "@/lib/perronRoom";
-import { activityVerb, count, familyOf, isNamedActivity, monthName, refusalText } from "@/lib/perrons";
+import { TASTES_PATH, askLine, roomLine, type Idea } from "@/lib/perronRoom";
+import { activityVerb, count, familyOf, isNamedActivity, monthName } from "@/lib/perrons";
 import { useMyProfile } from "@/lib/myProfile";
 import { parisDate } from "@/lib/calendarDate";
-import type { OutingCategory } from "@/lib/outings";
 import { outingDateLabel, outingPath } from "@/lib/outings";
 import { cn } from "@/lib/utils";
 import lavis from "@/assets/sorties/lavis-240.webp";
 
 const PerronTastes = lazy(() => import("@/components/perrons/PerronTastes"));
 
-type Answer = { ok: boolean; reason?: string; state?: string; slug?: string };
-
 export default function PerronInvite({ space, askPlace = true }: { space: "owner" | "sitter"; /** Faux quand le haut de l'écran demande déjà la ville. */ askPlace?: boolean }) {
   const { user } = useAuth();
   const { idea: read, shown } = usePerronIdea();
   const { data: profile } = useMyProfile(user?.id);
-  const client = useQueryClient();
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [another, setAnother] = useState(false);
+  const { busy, error, yes, decline, otherDay, reload } = useOutingGestures(space, () => setAnother(false));
   if (!read || !shown) return null;
   // « Une autre idée » : l'envie en attente cède la place à la question suivante.
   const idea: Idea = another && read.state === "waiting" && read.next ? read.next : read;
   if (idea.state === "none" && idea.why === "place" && !askPlace) return null;
-
-  const reload = () => client.invalidateQueries({ queryKey: perronIdeaKey(user?.id) });
-  const act = async (go: () => Promise<Answer>, after?: (r: Answer) => void) => {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    const r = await go();
-    setBusy(false);
-    if (!r.ok) { setError(refusalText(r.reason)); return; }
-    after?.(r);
-    await reload();
-    setAnother(false);
-  };
-  const yes = (i: AskIdea) => {
-    trackHome(space, "sortie_oui");
-    const enter = (r: Answer) => { if ((r.state === "opened" || r.state === "joined") && r.slug) navigate(`/perron/${r.slug}`); };
-    if (i.perron) return act(() => joinGroup(i.perron!), enter);
-    return act(() => sayYes({ category: i.category as OutingCategory, activity: i.activity, month: i.month }) as Promise<Answer>, enter);
-  };
-  const decline = (i: AskIdea) => { trackHome(space, "sortie_non"); return act(() => declineIdea(i.activity, i.month)); };
-  const otherDay = (i: AskIdea) => {
-    trackHome(space, "sortie_autre_jour");
-    return act(() => sayOtherDay({ category: i.category as OutingCategory, activity: i.activity, month: i.month }), (r) => { if (r.slug && r.state !== "waiting") navigate(`/perron/${r.slug}`); });
-  };
 
   const me = { first_name: (profile?.first_name as string | null | undefined) ?? user?.firstName ?? null, avatar_url: (profile?.avatar_url as string | null | undefined) ?? null };
   let eyebrow: string;
@@ -121,10 +89,8 @@ export default function PerronInvite({ space, askPlace = true }: { space: "owner
     const dated = idea.status === "dated" && !!idea.starts_at;
     eyebrow = idea.title;
     title = dated ? outingDateLabel(idea.starts_at!) : `Vous êtes ${count(idea.people.length + 1, "", "").trim().toLowerCase()} à vouloir y aller.`;
-    text = dated ? `Rendez-vous : ${idea.meeting}.` : idea.turn === "meeting" ? "À vous de fixer le rendez-vous."
-      : idea.turn === "days" ? (idea.people.length === 1 ? `Dites à ${nameOf(idea.people[0])} quels jours vous vont.` : "Dites aux autres quels jours vous vont.")
-        : idea.needs_me ? "Le groupe attend votre réponse." : "Vos jours sont donnés, le groupe choisit.";
-    const open = dated ? "Voir le rendez-vous" : idea.turn === "meeting" ? "Fixer le rendez-vous" : idea.turn === "days" ? "Choisir mes jours" : idea.needs_me ? "Entrer et répondre" : "Voir le groupe";
+    const { text: line, open } = roomLine(idea);
+    text = line;
     path = <PerronPath done={dated ? 3 : 2} me={me} others={idea.people} day={dated ? parisDate(idea.starts_at!).getDate() : null} />;
     gestures = <Button asChild size="lg" className="min-w-[160px] text-lg"><Link to={`/perron/${idea.slug}`} onClick={() => trackHome(space, "sortie_entrer")}>{open}</Link></Button>;
   }

@@ -193,5 +193,13 @@ export function askLine(i: AskIdea): string {
   return `${i.others >= 5 ? count(i.others, "membre", "membres") : "D'autres membres"} autour ${ofCity(i.city)} aiment ça aussi.`;
 }
 
+/** Où en est mon groupe, et le geste qui l'ouvre. */
+export function roomLine(i: Extract<Idea, { state: "waiting" | "room" }>): { text: string; open: string } {
+  if (i.status === "dated" && i.starts_at) return { text: `Rendez-vous : ${i.meeting}.`, open: "Voir le rendez-vous" };
+  if (i.turn === "meeting") return { text: "À vous de fixer le rendez-vous.", open: "Fixer le rendez-vous" };
+  if (i.turn === "days") return { text: i.people.length === 1 ? `Dites à ${nameOf(i.people[0])} quels jours vous vont.` : "Dites aux autres quels jours vous vont.", open: "Choisir mes jours" };
+  return i.needs_me ? { text: "Le groupe attend votre réponse.", open: "Entrer et répondre" } : { text: "Vos jours sont donnés, le groupe choisit.", open: "Voir le groupe" };
+}
+
 /** Tous les goûts, sur la page du membre. */
 export const TASTES_PATH = "/profile?vue=gouts";

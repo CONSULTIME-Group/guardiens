@@ -10,6 +10,7 @@ vi.mock("@/hooks/useLocalUsefulActions", () => ({ useLocalUsefulActions: () => (
 vi.mock("@/hooks/useViewerOwnerForAffinity", () => ({ useViewerOwnerForAffinity: () => ({ owner: null, loading: false }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", role: "owner" }, activeRole: "owner" }) }));
 vi.mock("@/hooks/usePerronIdea", () => ({ usePerronIdea: () => ({ idea: null, shown: false, pending: false, waitsForMe: false }) }));
+vi.mock("@/hooks/useMembersAround", () => ({ useMembersAround: () => null }));
 vi.mock("@/hooks/useAlmaIdea", () => ({ useAlmaIdea: () => null }));
 vi.mock("@/lib/myProfile", () => ({ useMyProfile: () => ({ data: null }), fetchMyProfile: async () => ({ data: null }), patchMyProfileCache: () => undefined }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }));
@@ -32,15 +33,15 @@ it("annonce en pause", () => {
 });
 it("brouillon ouvert sans attendre le serveur", () => {
   show({ onPick: () => new Promise(() => {}) });
-  fireEvent.click(screen.getByText("Printemps"));
+  fireEvent.click(screen.getAllByText("Je pars à cette saison")[0]);
   expect(screen.getByText("brouillon ouvert")).toBeTruthy();
 });
 it("plus tard : échec dit, succès dit", async () => {
   const onPick = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   show({ onPick });
-  await act(async () => { fireEvent.click(screen.getByText("Plus tard")); });
+  await act(async () => { fireEvent.click(screen.getByText("Je verrai plus tard")); });
   expect(t.error).toHaveBeenCalled(); expect(screen.queryByRole("status")).toBeNull();
-  await act(async () => { fireEvent.click(screen.getByText("Plus tard")); });
+  await act(async () => { fireEvent.click(screen.getByText("Je verrai plus tard")); });
   expect(screen.getByRole("status").textContent).toContain("C'est noté");
 });
 it("texte retouché : la date suit, les mots restent ; libellé après envoi", async () => {
@@ -59,7 +60,7 @@ it("clé : les deux avis, élision", () => {
 it("accueil gardien : la place des gardes est gardée pendant la lecture", () => {
   const p: any = { desktop: false, today: "2026-12-26", loading: true, sits: [], appliedSitIds: [], openCount: 0, pending: { sitId: "m", ownerFirstName: "Claire", created_at: "2026-12-21", viewed_at: null, city: "Mirepoix", start_date: "2027-01-17", end_date: "2027-02-01", photo: null }, gaps: [] };
   const { rerender } = render(<MemoryRouter><SitterHomeV2 {...p} /></MemoryRouter>);
-  expect(screen.getByTestId("home2-others").getAttribute("aria-busy")).toBe("true");
+  expect(screen.getByTestId("home2-weeks").getAttribute("aria-busy")).toBe("true");
   rerender(<MemoryRouter><SitterHomeV2 {...p} loading={false} /></MemoryRouter>);
-  expect(screen.queryByTestId("home2-others")).toBeNull();
+  expect(screen.queryByTestId("home2-weeks")).toBeNull();
 });

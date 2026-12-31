@@ -106,20 +106,20 @@ describe("PER5, ce qui manque se demande sur place", () => {
 describe("PER5, une seule proposition de sortie à l'écran", () => {
   it("le bloc des sorties est là : ni « Proposer une sortie » ni sortie soufflée par Alma", async () => {
     idea = ask;
-    show(<NearYou space="sitter" />);
+    show(<NearYou space="sitter" mode="opening" />);
     expect(await screen.findByTestId("home2-near-alma_coup_de_main")).toBeInTheDocument();
     expect(screen.queryByTestId("home2-near-sortie_proposer")).toBeNull();
     expect(screen.queryByTestId("home2-near-alma_jeu")).toBeNull();
   });
   it("rien à proposer : l'écran reste comme avant", async () => {
     idea = { state: "none" } satisfies Idea;
-    show(<NearYou space="sitter" />);
+    show(<NearYou space="sitter" mode="opening" />);
     expect(await screen.findByTestId("home2-near-alma_jeu")).toBeInTheDocument();
   });
   it("la sortie déjà proposée au-dessus ne revient pas dessous", async () => {
     near.value = { open: true, near: { km: 3, outing: { id: "o", slug: "o", title: "Rando", taken: 2, starts_at: "2099-01-09T08:30:00Z" } } };
     idea = { ...ask, state: "outing", outing: { id: "o", slug: "o", title: "Rando", starts_at: "2099-01-09T08:30:00Z", meeting: "Gare", people: 2, left: 4 } };
-    show(<NearYou space="sitter" />);
+    show(<NearYou space="sitter" mode="opening" />);
     await waitFor(() => expect(screen.queryByTestId("home2-near-sortie")).toBeNull());
   });
 });

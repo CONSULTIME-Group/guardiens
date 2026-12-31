@@ -1,5 +1,7 @@
 /** Lot TDB2e : situations d'exemple de l'aperçu admin. Personnes inventées, aucune donnée de membre. */
 import type { AffinitySitCard } from "@/hooks/useSitterTopAffinitySits";
+import type { MembersAround } from "@/lib/homeAround";
+import type { Idea } from "@/lib/perronRoom";
 import type { HomeReview } from "@/lib/firstKey";
 import type { MyGrade } from "@/lib/keysGrades";
 import type { MemberQuest, MyQuests } from "@/lib/keysQuests";
@@ -9,12 +11,13 @@ export const PREVIEW_ID = "apercu";
 const DAY = 86_400_000;
 export const plusDays = (today: string, n: number) => new Date(Date.parse(`${today}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 
-export type SceneKey = "profil" | "ruban" | "garde" | "geste_fait" | "postule" | "avis" | "cle" | "dates" | "candidats" | "echange" | "en_ligne" | "avis_proprio";
+export type SceneKey = "profil" | "ruban" | "garde" | "geste_fait" | "loin" | "postule" | "avis" | "cle" | "dates" | "candidats" | "echange" | "en_ligne" | "avis_proprio";
 export const SCENES: ReadonlyArray<{ key: SceneKey; space: "sitter" | "owner"; label: string }> = [
   { key: "profil", space: "sitter", label: "Nouveau membre, profil à compléter" },
   { key: "ruban", space: "sitter", label: "Le ruban à gagner" },
   { key: "garde", space: "sitter", label: "Ruban obtenu, première garde à trouver" },
   { key: "geste_fait", space: "sitter", label: "Geste de la semaine fait" },
+  { key: "loin", space: "sitter", label: "Aucune garde à moins de 150 km" },
   { key: "postule", space: "sitter", label: "Candidature envoyée et lue" },
   { key: "avis", space: "sitter", label: "Garde finie, avis attendu" },
   { key: "cle", space: "sitter", label: "La clé est complète" },
@@ -60,9 +63,20 @@ export function sceneData(key: SceneKey, today: string): SceneData {
 
 export const PREVIEW_PHOTOS = { jardin: "/images/landing/annonce-maison-jardin.webp", lac: "/images/landing/annonce-maison-lac.webp", chalet: "/saison/hiver-chalet.webp" } as const;
 
-export function previewSits(today: string): AffinitySitCard[] {
+/** Sorties et membres autour, pour toutes les situations. */
+export const previewIdea = (today: string): Idea => ({ state: "ask", activity: "randonnee", category: "balades", month: `${plusDays(today, 20).slice(0, 7)}-01`, city: "Annecy", others: 8, perron: null, people: 0 });
+export const previewAround: MembersAround = {
+  city: "Annecy", members: 27, tastes: [{ activity: "randonnee", n: 8 }, { activity: "jardinage", n: 6 }, { activity: "cuisine", n: 5 }],
+  people: [["Nadia", 12], ["Rania", 14], ["Karim", 17], ["Paul", 6], ["Inès", 21]].map(([first_name, km], i) => ({ id: `apercu-g${i}`, first_name, km, avatar_url: null })) as MembersAround["people"],
+};
+
+export function previewSits(today: string, far = false): AffinitySitCard[] {
   const one = (id: string, owner: string, city: string, from: number, len: number, km: number, species: string[], score: number, photo: string) =>
     ({ id, title: null, city, owner_first_name: owner, start_date: plusDays(today, from), end_date: plusDays(today, from + len), distance_km: km, pet_species: species, house_photo_url: photo, pet_photo_url: null, environments: [], affinity: { score, scoreReliable: true, total: 6, comparedCriteria: 6, comparedCount: 6 } }) as unknown as AffinitySitCard;
+  if (far) return [
+    one("apercu-1", "Claire", "Mirepoix", 22, 15, 480, ["cat"], 88, PREVIEW_PHOTOS.lac),
+    one("apercu-2", "Hugo", "Quimper", 45, 15, 850, ["dog"], 81, PREVIEW_PHOTOS.jardin),
+  ];
   return [
     one("apercu-1", "Laurence", "Chasselay", 14, 11, 15, ["dog"], 82, PREVIEW_PHOTOS.jardin),
     one("apercu-2", "Sophie", "Talloires", 30, 9, 13, ["dog", "cat", "cat"], 78, PREVIEW_PHOTOS.lac),
