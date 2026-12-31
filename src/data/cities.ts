@@ -31,7 +31,7 @@ export const CITIES: CityData[] = [
  "gardien de maison Annecy",
  "home sitter Annecy",
  ],
- h1: "Home sitting à Annecy : faire garder sa maison et ses animaux",
+ h1: "Garde de maison, de chien et de chat à Annecy : un gardien chez vous",
  metaDescription:
     "Home sitting à Annecy : un home sitter loge chez vous et veille sur votre maison et vos animaux. Règles chiens et lac, gardiens à proximité, inscription gratuite.",
  riskProfile: [
@@ -62,7 +62,7 @@ export const CITIES: CityData[] = [
   "house-sitting Lyon",
   "garde chien Lyon",
   ],
-  h1: "Home sitting à Lyon : faire garder son chien, son chat et son logement",
+  h1: "Garde de maison, de chien et de chat à Lyon : un gardien chez vous",
   metaDescription:
     "Home sitting à Lyon : un home sitter loge chez vous et veille sur votre chien, votre chat et votre logement. Gardiens à proximité, inscription gratuite.",
  riskProfile: [
@@ -118,7 +118,7 @@ export const CITIES: CityData[] = [
  "pet sitting nord Lyon",
  "gardien maison Caluire",
  ],
- h1: "Home sitting à Caluire-et-Cuire : votre gardien de confiance",
+ h1: "Garde de maison, de chien et de chat à Caluire-et-Cuire : un gardien chez vous",
  metaDescription:
     "Home sitting à Caluire-et-Cuire : un home sitter loge chez vous et veille sur votre maison et vos animaux. Gardiens à proximité, inscription gratuite.",
  riskProfile: [
@@ -147,7 +147,7 @@ export const CITIES: CityData[] = [
  "home sitter Chambéry",
  "home sitting Chambéry",
  ],
- h1: "Home sitting à Chambéry : partez l'esprit léger",
+ h1: "Garde de maison, de chien et de chat à Chambéry : un gardien chez vous",
  metaDescription:
     "Home sitting à Chambéry : un home sitter loge chez vous et veille sur votre maison et vos animaux en Savoie. Gardiens à proximité, inscription gratuite.",
  riskProfile: [
