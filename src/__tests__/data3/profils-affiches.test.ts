@@ -16,8 +16,8 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { from, rpc: async (fn: string) => ({ data: fn === "home_members_nearby" ? 40 : [{ gardiens_count: 30, helpers_count: 9 }], error: null }) } };
 });
 
-const profile = (id: string, city: string, photo = true) => ({
-  id, first_name: id, avatar_url: photo ? `https://x.test/${id}.webp` : null, city, postal_code: city === "Lyon" ? "69003" : "38200", identity_verified: true, latitude_approx: 45.6, longitude_approx: 4.9,
+const profile = (id: string, city: string, photo = true, profile_completion = 80) => ({
+  id, first_name: id, avatar_url: photo ? `https://x.test/${id}.webp` : null, city, postal_code: city === "Lyon" ? "69003" : "38200", identity_verified: true, profile_completion, latitude_approx: 45.6, longitude_approx: 4.9,
 });
 
 beforeEach(() => {
@@ -37,15 +37,15 @@ async function post(kind: string, body: unknown, site = "same-origin", method = 
 }
 
 describe("la grille d'une ville", () => {
-  it("six fiches : résidents d'abord, photos en tête, sans position ni code postal", async () => {
+  it("six fiches : photos et profils remplis en tête, sans position ni code postal", async () => {
     const res = await post("ville", LYON);
     const text = await res.text();
     const rows = JSON.parse(text);
     expect(rows).toHaveLength(6);
-    expect(rows.slice(0, 2).map((r: { id: string }) => r.id)).toEqual(["r2", "r1"]);
-    expect(rows.map((r: { nearby: boolean }) => r.nearby)).toEqual([false, false, true, true, true, true]);
+    expect(rows[0].id).toBe("r2");
+    expect(rows.map((r: { nearby: boolean }) => r.nearby)).toEqual([false, true, true, true, true, true]);
     expect(Object.keys(rows[0]).sort()).toEqual(["avatar_url", "city", "first_name", "id", "identity_verified", "nearby"]);
-    expect(text).not.toMatch(/latitude|postal|radius/);
+    expect(text).not.toMatch(/latitude|postal|radius|completion/);
     expect(res.headers.get("x-lecture")).toBe("1");
   });
   it("le rendu serveur garde les mêmes six fiches dans la page", async () => {
