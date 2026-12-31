@@ -21,14 +21,9 @@ describe("landing.hero, entraide près de chez soi", () => {
     (JSON.parse(fs.readFileSync(COMMON_PATH, "utf8")) as any).landing
   );
 
-  it("porte le titre, la devise et un seul bouton (lot HOME1)", () => {
-    // Lot HOME14 : « On se garde la maison, on se rend service. » en grand, l'ancien slogan en sous-titre.
-    expect(landing["hero.title_main"]).toBe("On se garde la maison, on se rend service.");
-    expect(landing["hero.subtitle"]).toBe("Près de chez vous, il y a toujours quelqu'un.");
-    expect(landing["hero.cta_visitor_owner"]).toBe("Faire garder ma maison");
-    expect(landing["hero.motto"]).toBe("Tout commence par un échange, et finit par une rencontre.");
+  it("porte le bouton et la recherche de ville (lot HERO3, titres dans HeroScenes.tsx)", () => {
     expect(landing["hero.cta_signup"]).toBe("M'inscrire gratuitement");
-    expect(landing["hero.nearby_title"]).toBe("Qui est près de chez vous ?");
+    expect(landing["hero.nearby_title"]).toBe("Voyez qui est près de chez vous");
   });
 
   it("n'emploie aucun tiret cadratin ou demi-cadratin dans le hero", () => {

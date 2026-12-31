@@ -43,8 +43,6 @@ import {
   useAffinityThresholdsBootstrap,
 } from "@/app/route-kit";
 import {
-  BOOT_HERO_SCRIPT,
-  BOOT_HERO_STYLE,
   MEMBER_BOOT_SCRIPT,
   MEMBER_BOOT_STYLE,
   BOOTSTRAP_CANONICAL_SCRIPT,
@@ -54,7 +52,7 @@ import {
   OG_URL,
   PRERENDER_READY_SCRIPT,
   PREVIEW_NOINDEX_SCRIPT,
-  SEASON_HERO_PRELOAD_SCRIPT,
+  SEASON_SCRIPT,
   SITE_DESCRIPTION,
   SITE_TITLE,
 } from "@/app/head-inline";
@@ -204,7 +202,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "dns-prefetch", href: SUPABASE_ORIGIN },
       ...pageLinks(pageHead),
     ],
-    styles: [{ children: BOOT_HERO_STYLE }, { children: MEMBER_BOOT_STYLE }],
+    styles: [{ children: MEMBER_BOOT_STYLE }],
     scripts: [
       // Lot SSR-B : membre sur une page rendue pour un visiteur, page masquee jusqu'a l'hydratation.
       { children: MEMBER_BOOT_SCRIPT },
@@ -214,8 +212,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { children: PREVIEW_NOINDEX_SCRIPT },
       // Canonique de demarrage, remplacee par PageMeta au montage.
       { children: BOOTSTRAP_CANONICAL_SCRIPT },
-      // Lot SAIS2 : saison posee sur <html> et prechargement du hero de l'accueil.
-      { children: SEASON_HERO_PRELOAD_SCRIPT },
+      // Lot SAIS2 : saison posee sur <html> avant le premier affichage.
+      { children: SEASON_SCRIPT },
       // Lot SSR-B : donnees structurees de la page, ecrites par le serveur.
       ...pageJsonLd(pageHead).map((children) => ({ type: "application/ld+json", children })),
     ],
@@ -235,9 +233,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <div id="root">{children}</div>
-        {/* Lot P5 : fond du hero de l'accueil peint avant React, retire par son script ou par Landing. */}
-        <div id="boot-hero" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "<div></div>" }} />
-        <script dangerouslySetInnerHTML={{ __html: BOOT_HERO_SCRIPT }} />
         <noscript dangerouslySetInnerHTML={{ __html: NOSCRIPT_HTML }} />
         <Scripts />
       </body>

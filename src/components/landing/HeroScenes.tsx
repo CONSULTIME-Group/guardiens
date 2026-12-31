@@ -1,32 +1,22 @@
 /**
- * Lot HOME11 (13/12/2026, audit claude/lots/audit-home-12-decembre-2026.md,
- * maquette Claude Design « Home Guardiens : avant et après », « ok go fusionne
- * publie tout » de Jérémie) : le hero montre quatre scènes, une par usage du
- * site (garde, entraide, sorties, balades), qui se relaient toutes les 5 s par
- * un lavis d'aquarelle. La première scène reste la photo du lot HOME1, chargée
- * en priorité (élément principal de l'écran, #boot-hero d'index.html aligné) ;
- * les trois autres ne se montent qu'après le premier affichage et ne pèsent
- * donc pas sur le chargement. Mouvement réduit demandé : aucune rotation, les
- * onglets restent utilisables, le lavis devient un fondu immédiat.
+ * Haut de l'accueil public. Lot HERO3 (31/12/2026, maquette « Qui ? »
+ * https://claude.ai/artifact/3vwWBBtkimBoaU55RFNvZ5, « ok je valide ca me va » de Jérémie) :
+ * quatre scènes, une par usage, chacune avec sa vidéo, son titre et sa phrase.
  *
- * Lot HOME11b (13/12/2026, devis Higgsfield validé, « Ok go ») : chaque scène
- * a sa vidéo lente de 5 s (Seedance 2.5, 720p, muette), une en 16:9 pour
- * l'ordinateur et une en 9:16 pour le téléphone, posée au-dessus de sa photo
- * qui sert d'affiche. Une vidéo ne se charge que pour la scène affichée et la
- * suivante, jamais en mouvement réduit ni en mode économie de données.
+ *  - Les quatre titres sont dans le HTML du serveur ; le H1 de la page reste fixe.
+ *  - Une scène dure 8 s, le temps de lire. Le clip ralenti en dure 5,9 : une seconde
+ *    copie de la même vidéo prend le relais en fondu, sans image figée.
+ *  - Vidéos 16:9 partout : au téléphone, les verticales coupaient les personnages. La couleur du ciel
+ *    prolonge l'image sous le texte.
+ *  - La photo de chaque scène est la première image de sa vidéo. Celle de la scène 1 est
+ *    l'image prioritaire de la page, les autres se montent après le premier affichage.
+ *  - La rotation s'arrête au choix d'un onglet, hors de l'écran et en mouvement réduit ;
+ *    le bouton pause arrête tout. Ni mouvement réduit ni économie de données : pas de vidéo.
  *
- * Lot HOME12 (13/12/2026, démonstration avant / après
- * https://claude.ai/artifact/YU4T7R4ghbTJ3NXHcYsATi, « fondu doux » choisi par
- * Jérémie) : lecture fluide. Fondu de 1,8 s à la place du lavis de 2,6 s ; la
- * vidéo qui sort continue de jouer pendant le fondu ; vitesse 0,85 gardée ;
- * scène de 5,1 s, calée sur le clip ralenti pour que le fondu parte pendant ses
- * dernières images ; les photos des scènes 2 à 4 sont la première image de leur
- * vidéo (aucun saut au démarrage) ; la couleur est intégrée aux fichiers (plus
- * de filtre calculé sur la vidéo) ; la vidéo de la scène 1 n'entre qu'au
- * deuxième tour (sa photo prioritaire n'est pas sa première image) ; boucle
- * après le choix d'un onglet.
+ * Styles : bloc « Lot HERO3 » de src/styles.css.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Pause, Play } from "lucide-react";
 import { currentDressing, type Dressing } from "@/lib/seasonDressing";
 import { HERO_SEASON_SCENES, heroSeasonFrame, heroSeasonVideo } from "@/lib/heroSeasonScenes";
 
@@ -38,63 +28,81 @@ export function useHeroSeason(): Dressing {
 
 export type HeroSceneKey = "garde" | "entraide" | "sortie" | "balade";
 
-export interface HeroScene {
+/** Ce qui change avec la saison. */
+export interface HeroSceneLook {
+  text: string;
+  alt: string;
+  /** Couleur du ciel de la vidéo : elle prolonge l'image sous le texte, au téléphone. */
+  sky: string;
+  /** Cadrage horizontal au téléphone, de 0 (gauche) à 1 (droite). */
+  framing: number;
+  /** Ordinateur : image poussée à droite, sur cette couleur, quand son sujet passerait sous le texte. */
+  shift?: { x: string; ground: string };
+}
+
+export interface HeroScene extends HeroSceneLook {
   key: HeroSceneKey;
   label: string;
-  phrase: string;
-  alt: string;
+  title: string;
 }
 
 export const HERO_SCENES: readonly HeroScene[] = [
   {
     key: "garde",
     label: "Garde",
-    phrase: "Pour garder la maison et le chat.",
+    title: "Qui garde la maison et les animaux ?",
+    text: "Un gardien habite chez vous pendant votre absence.",
     alt: "Au coucher du soleil, des amis partagent un repas en terrasse devant un mas en pierre, un golden retriever et un chat au premier plan.",
+    sky: "#cea4a9",
+    framing: 1,
   },
   {
     key: "entraide",
     label: "Entraide",
-    phrase: "Pour arroser les tomates.",
+    title: "Qui vient donner un coup de main ?",
+    text: "Arroser les tomates, jardiner, faire les courses.",
     alt: "Au potager, au soleil couchant, une femme tend un panier de légumes à un homme qui tient un arrosoir.",
+    sky: "#917b62",
+    framing: 1,
   },
   {
     key: "sortie",
     label: "Sorties",
-    phrase: "Pour une partie de cartes.",
+    title: "Qui est partant pour une belote ?",
+    text: "Lancez une sortie, ou rejoignez celle d'un autre.",
     alt: "À la tombée du jour, quatre personnes jouent aux cartes sous une tonnelle éclairée, un chien couché près de la table.",
+    sky: "#565656",
+    framing: 0.9,
   },
   {
     key: "balade",
     label: "Balades",
-    phrase: "Pour une balade avec le chien.",
+    title: "Qui vient marcher dimanche ?",
+    text: "Avec ou sans chien, près de chez vous.",
     alt: "Deux personnes marchent sur un chemin entre les vignes avec leurs deux chiens.",
+    sky: "#7f6340",
+    framing: 1,
   },
 ] as const;
 
-/** Lot HOME12 : vidéos des scènes, couleur intégrée : public/hero-scenes/v3/{scène}-16x9.mp4 et -9x16.mp4. */
+/** Lot HOME12 : vidéos des scènes, couleur intégrée. La photo est leur première image. */
 export const HERO_SCENES_VIDEO_DIR = "/hero-scenes/v3";
-export const heroSceneVideo = (key: HeroSceneKey, format: "16x9" | "9x16") => `${HERO_SCENES_VIDEO_DIR}/${key}-${format}.mp4`;
-/** Première image de la vidéo, même cadrage : photo des scènes 2 à 4, aucun saut quand la vidéo démarre. */
-export const heroSceneFrame = (key: HeroSceneKey, format: "16x9" | "9x16") => `${HERO_SCENES_VIDEO_DIR}/${key}-${format}.webp`;
+export const heroSceneVideo = (key: HeroSceneKey) => `${HERO_SCENES_VIDEO_DIR}/${key}-16x9.mp4`;
+export const heroSceneFrame = (key: HeroSceneKey) => `${HERO_SCENES_VIDEO_DIR}/${key}-16x9.webp`;
 
-/** Affiches des vidéos : la photo de la scène, au même cadrage. */
-export function heroScenePoster(key: HeroSceneKey, format: "16x9" | "9x16"): string {
-  if (key === "garde") return format === "16x9" ? "/hero-paysage-1280.webp" : "/hero-portrait-750.webp";
-  return format === "16x9" ? `/hero-scenes/${key}-1344.webp` : `/hero-scenes/${key}-portrait-752.webp`;
+/** Une scène telle qu'elle se montre pendant la saison en cours. */
+export function sceneFor(scene: HeroScene, season: Dressing) {
+  return season
+    ? { ...scene, ...HERO_SEASON_SCENES[season][scene.key], frame: heroSeasonFrame(season, scene.key), video: heroSeasonVideo(season, scene.key) }
+    : { ...scene, frame: heroSceneFrame(scene.key), video: heroSceneVideo(scene.key) };
 }
 
-/** Vidéos permises : ni mouvement réduit, ni économie de données. */
-export function heroVideosAllowed(): boolean {
-  if (typeof window === "undefined" || prefersReducedMotion()) return false;
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  return connection?.saveData !== true;
-}
-
-/** Durée d'une scène, en millisecondes : clip de 5,04 s lu à 0,85 (5,93 s), le fondu part 0,8 s avant sa fin. */
-export const HERO_SCENE_MS = 5100;
+/** Durée d'une scène : titre et phrase se lisent sans se presser. */
+export const HERO_SCENE_MS = 8000;
 /** Vitesse de lecture des vidéos (lente, validée par Jérémie). */
 export const HERO_VIDEO_RATE = 0.85;
+/** Instant du clip (5,04 s) où l'autre copie prend le relais, le temps du fondu de 1,2 s (deux images de marge). */
+export const HERO_RELAY_AT = 3.85;
 /** Délai avant de monter les scènes 2 à 4 : après le premier affichage. */
 const SECONDARY_SCENES_DELAY_MS = 1200;
 
@@ -104,22 +112,36 @@ function prefersReducedMotion(): boolean {
     && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Vidéos permises : ni mouvement réduit, ni économie de données. */
+export function heroVideosAllowed(): boolean {
+  if (typeof window === "undefined" || prefersReducedMotion()) return false;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return connection?.saveData !== true;
+}
+
 export interface HeroScenesState {
   active: number;
   previous: number;
   /** Les scènes 2 à 4 sont montées. */
   ready: boolean;
-  /** Un onglet a été choisi : la rotation s'arrête et la vidéo tourne en boucle. */
-  manual: boolean;
+  /** Le visiteur a tout mis en pause. */
+  paused: boolean;
+  /** Le hero est à l'écran, dans un onglet affiché. */
+  visible: boolean;
+  /** Les scènes se relaient. */
+  running: boolean;
+  stageRef: RefObject<HTMLDivElement | null>;
   select: (index: number) => void;
+  togglePause: () => void;
 }
 
-/** Rotation des scènes : arrêtée au premier choix d'un onglet, et onglet caché. */
 export function useHeroScenes(): HeroScenesState {
-  const [active, setActive] = useState(0);
-  const [previous, setPrevious] = useState(0);
+  const [[active, previous], setScene] = useState<readonly [number, number]>([0, 0]);
   const [ready, setReady] = useState(false);
   const [manual, setManual] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), SECONDARY_SCENES_DELAY_MS);
@@ -127,212 +149,186 @@ export function useHeroScenes(): HeroScenesState {
   }, []);
 
   useEffect(() => {
-    if (!ready || manual || prefersReducedMotion()) return;
-    const timer = window.setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      setActive((current) => {
-        setPrevious(current);
-        return (current + 1) % HERO_SCENES.length;
-      });
-    }, HERO_SCENE_MS);
-    return () => window.clearInterval(timer);
-  }, [ready, manual]);
+    let onScreen = true;
+    const update = () => setVisible(onScreen && !document.hidden);
+    document.addEventListener("visibilitychange", update);
+    const observer = typeof IntersectionObserver === "function" && stageRef.current
+      ? new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; update(); })
+      : null;
+    if (stageRef.current) observer?.observe(stageRef.current);
+    return () => { document.removeEventListener("visibilitychange", update); observer?.disconnect(); };
+  }, []);
+
+  const running = ready && visible && !manual && !paused && !prefersReducedMotion();
+  const show = useCallback((index: number) => setScene((now) => (now[0] === index ? now : [index, now[0]])), []);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => show((active + 1) % HERO_SCENES.length), HERO_SCENE_MS);
+    return () => window.clearTimeout(timer);
+  }, [running, active, show]);
 
   const select = useCallback((index: number) => {
     setManual(true);
+    setPaused(false);
     setReady(true);
-    setActive((current) => {
-      if (current !== index) setPrevious(current);
-      return index;
-    });
-  }, []);
+    show(index);
+  }, [show]);
 
-  return { active, previous, ready, manual, select };
+  /** Reprendre relance aussi la rotation, arrêtée par le choix d'un onglet. */
+  const togglePause = useCallback(() => {
+    if (paused) setManual(false);
+    setPaused(!paused);
+  }, [paused]);
+
+  return { active, previous, ready, paused, visible, running, stageRef, select, togglePause };
 }
 
 /** Classe d'une couche selon son rôle : visible, précédente (dessous), cachée. */
 export function sceneLayerClass(index: number, active: number, previous: number): string {
-  if (index === active) return "hero-scene is-active";
+  if (index === active) return active === previous ? "hero-scene is-active is-first" : "hero-scene is-active";
   if (index === previous) return "hero-scene is-previous";
   return "hero-scene is-hidden";
 }
 
-/**
- * Couches des scènes 2 à 4 (la scène 1 est la photo prioritaire de Landing).
- * Lot SAIS2 : pendant une saison, ce sont les photos de la saison ; la scène 1
- * de saison est elle-même la photo prioritaire, l'hiver est là dès la première image.
- */
-export function HeroSecondaryScenes({ state }: { state: HeroScenesState }) {
-  const season = useHeroSeason();
-  if (!state.ready) return null;
+/** Les deux copies de la vidéo d'une scène, posées sur sa photo. */
+function SceneVideo({ src, sceneKey, active, playing }: { src: string; sceneKey: HeroSceneKey; active: boolean; playing: boolean }) {
+  const first = useRef<HTMLVideoElement>(null);
+  const second = useRef<HTMLVideoElement>(null);
+  /** La copie visible, et si la première a commencé (elle se fond alors sur la photo). */
+  const [live, setLive] = useState(false);
+  const [relayed, setRelayed] = useState(false);
+
+  // Une scène qui revient repart du début, une seule fois par passage.
+  useEffect(() => {
+    if (!active) return;
+    setRelayed(false);
+    try { if (first.current) first.current.currentTime = 0; } catch { /* vidéo pas encore lisible */ }
+  }, [active]);
+
+  useEffect(() => {
+    const videos = [first.current, second.current];
+    const play = (video: HTMLVideoElement) => {
+      try {
+        video.playbackRate = HERO_VIDEO_RATE;
+        const started = video.play() as Promise<void> | undefined;
+        started?.catch?.(() => undefined);
+      } catch { /* lecteur absent : la photo reste affichée */ }
+    };
+    const stop = () => videos.forEach((video) => { try { video?.pause(); } catch { /* idem */ } });
+    const current = videos[relayed ? 1 : 0];
+    const next = videos[relayed ? 0 : 1];
+    if (!playing || !current || !next) { stop(); return; }
+    play(current);
+    const relay = () => {
+      if (current.currentTime < HERO_RELAY_AT) return;
+      try { next.currentTime = 0; } catch { /* idem */ }
+      play(next);
+      setRelayed(!relayed);
+    };
+    current.addEventListener("timeupdate", relay);
+    return () => current.removeEventListener("timeupdate", relay);
+  }, [playing, relayed]);
+
+  const common = { src, muted: true, playsInline: true, tabIndex: -1, "aria-hidden": true } as const;
   return (
     <>
-      {HERO_SCENES.slice(1).map((scene, offset) => {
-        const index = offset + 1;
-        // Lot HOME12 : la photo est la première image de la vidéo, au même cadrage.
-        const frame = (format: "16x9" | "9x16") => (season ? heroSeasonFrame(season, scene.key, format) : heroSceneFrame(scene.key, format));
-        const alt = season ? HERO_SEASON_SCENES[season][scene.key].alt : scene.alt;
-        return (
-          <picture key={season ? `${season}-${scene.key}` : scene.key}>
-            <source media="(max-width: 767px)" type="image/webp" srcSet={frame("9x16")} />
-            <source type="image/webp" srcSet={frame("16x9")} />
-            <img
-              src={frame("16x9")}
-              alt={index === state.active ? alt : ""}
-              aria-hidden={index === state.active ? undefined : true}
-              width={1280}
-              height={720}
-              loading="lazy"
-              decoding="async"
-              data-testid={season ? `hero-season-${season}-${scene.key}` : `hero-scene-${scene.key}`}
-              className={`${sceneLayerClass(index, state.active, state.previous)} absolute inset-0 h-full w-full object-cover object-bottom md:object-center`}
-            />
-          </picture>
-        );
-      })}
+      <video {...common} ref={first} preload="auto" onPlaying={() => setLive(true)} data-testid={`hero-video-${sceneKey}`} className={live ? "is-live" : undefined} />
+      {/* La seconde copie lit le même fichier, déjà en cache quand la première joue. */}
+      <video {...common} ref={second} src={live ? src : undefined} preload="auto" className={relayed ? "is-live" : undefined} />
     </>
   );
 }
 
-/**
- * Vidéos des scènes, au-dessus des photos (même classe de couche, donc même
- * lavis). Montées pour la scène affichée et la suivante, au fil de la rotation ;
- * la vidéo de la scène affichée repart du début, les autres sont en pause.
- */
-export function HeroSceneVideos({ state }: { state: HeroScenesState }) {
+/** Les scènes : photo puis vidéo. Vidéo montée pour la scène affichée et la suivante, au fil de la rotation. */
+export function HeroSceneLayers({ state }: { state: HeroScenesState }) {
+  const season = useHeroSeason();
   const [allowed, setAllowed] = useState(false);
-  const [format, setFormat] = useState<"16x9" | "9x16">("16x9");
-  const [mounted, setMounted] = useState<Set<number>>(() => new Set());
-  // Lot HERO2 : la vidéo de la scène 1 joue dès l'arrivée. Sa photo prioritaire n'est pas
-  // tout à fait sa première image : elle se fond dessus une fois en lecture, sans saut.
-  const [openingLive, setOpeningLive] = useState(false);
-  const refs = useRef(new Map<string, HTMLVideoElement>());
-  const started = useRef<string | null>(null);
+  const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set());
+  const { active, previous, ready, paused, visible } = state;
 
   useEffect(() => { setAllowed(heroVideosAllowed()); }, []);
-  // Lot SAIS1 : pendant une saison, les vidéos sont celles de la saison.
-  const season = useHeroSeason();
-
-  // Lot HOME11c : un seul format, celui de l'écran. Les deux formats se
-  // téléchargeaient (et la vidéo cachée tournait), soit le double de données.
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const query = window.matchMedia("(min-width: 768px)");
-    const apply = () => setFormat(query.matches ? "16x9" : "9x16");
-    apply();
-    query.addEventListener?.("change", apply);
-    return () => query.removeEventListener?.("change", apply);
-  }, []);
+    if (allowed && ready) setMounted((current) => new Set([...current, active, (active + 1) % HERO_SCENES.length]));
+  }, [allowed, ready, active]);
 
+  // La vidéo qui sort joue encore le temps du fondu de 1,8 s, puis s'arrête.
+  const [leaving, setLeaving] = useState<number | null>(null);
   useEffect(() => {
-    if (!allowed || !state.ready) return;
-    setMounted((current) => {
-      const wanted = [state.active, (state.active + 1) % HERO_SCENES.length];
-      if (wanted.every((i) => current.has(i))) return current;
-      const copy = new Set(current);
-      wanted.forEach((i) => copy.add(i));
-      return copy;
-    });
-  }, [allowed, state.ready, state.active]);
+    if (active === previous) return;
+    setLeaving(previous);
+    const timer = window.setTimeout(() => setLeaving(null), 1900);
+    return () => window.clearTimeout(timer);
+  }, [active, previous]);
 
-  // Lot HOME12 : la vidéo affichée repart du début une seule fois par activation
-  // (plus de retour à zéro quand la suivante se monte) ; la précédente continue
-  // pendant le fondu ; les autres sont en pause.
-  useEffect(() => {
-    refs.current.forEach((video, id) => {
-      const index = Number(id.split(":")[0]);
-      try {
-        video.defaultPlaybackRate = HERO_VIDEO_RATE;
-        video.playbackRate = HERO_VIDEO_RATE;
-        video.loop = state.manual && index === state.active;
-        if (index === state.active) {
-          const key = `${state.active}:${format}`;
-          if (started.current !== key) {
-            started.current = key;
-            video.currentTime = 0;
-          }
-          const playing = video.play() as Promise<void> | undefined;
-          if (playing && typeof playing.catch === "function") playing.catch(() => undefined);
-        } else if (index !== state.previous) {
-          video.pause();
-        }
-      } catch {
-        // Vidéo pas encore lisible, ou lecteur absent : la photo reste affichée.
-      }
-    });
-  }, [state.active, state.previous, state.manual, mounted, format]);
-
-  if (!allowed || !state.ready) return null;
   return (
     <>
-      {HERO_SCENES.map((scene, index) => {
-        if (!mounted.has(index)) return null;
-        const layer = index === 0 && state.active === 0 && state.previous === 0
-          ? `hero-scene is-active is-opening${openingLive ? " is-live" : ""}`
-          : sceneLayerClass(index, state.active, state.previous);
-        // Sans affiche : la photo de la scène est déjà dessous (sa première image,
-        // lot HOME12). Une affiche retéléchargeait une image et comptait comme
-        // plus grand affichage (LCP).
+      {HERO_SCENES.map((base, index) => {
+        if (index > 0 && !ready) return null;
+        const scene = sceneFor(base, season);
+        const shown = index === active;
+        const style = {
+          "--sky": scene.sky,
+          "--framing": scene.framing,
+          ...(scene.shift ? { "--shift": scene.shift.x, "--ground": scene.shift.ground } : {}),
+        } as CSSProperties;
         return (
-          <video
-            key={`${scene.key}-${format}`}
-            ref={(node) => {
-              const id = `${index}:${format}`;
-              if (node) refs.current.set(id, node); else refs.current.delete(id);
-            }}
-            src={season ? heroSeasonVideo(season, scene.key, format) : heroSceneVideo(scene.key, format)}
-            muted
-            playsInline
-            preload="auto"
-            onPlaying={index === 0 ? () => setOpeningLive(true) : undefined}
-            aria-hidden="true"
-            tabIndex={-1}
-            data-testid={`hero-video-${scene.key}-${format}`}
-            className={`${layer} absolute inset-0 h-full w-full object-cover ${format === "16x9" ? "object-center" : "object-bottom"}`}
-          />
+          <div key={scene.key} className={`${sceneLayerClass(index, active, previous)}${scene.shift ? " is-shifted" : ""}`} style={style}>
+            <div className="hero-media">
+              <img
+                src={scene.frame}
+                alt={shown ? scene.alt : ""}
+                aria-hidden={shown ? undefined : true}
+                width={1280}
+                height={720}
+                decoding="async"
+                {...(index === 0 ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
+                data-testid={`hero-photo-${scene.key}`}
+              />
+              {mounted.has(index) && (
+                <SceneVideo src={scene.video} sceneKey={scene.key} active={shown} playing={visible && !paused && (shown || index === leaving)} />
+              )}
+            </div>
+          </div>
         );
       })}
     </>
   );
 }
 
-/** Onglets des scènes, au bas du hero. */
-export function HeroSceneTabs({ state }: { state: HeroScenesState }) {
+/** Titre et phrase de chaque scène, tous dans la page ; la place du plus long est réservée. */
+export function HeroSceneTexts({ active }: { active: number }) {
   const season = useHeroSeason();
   return (
-    <div className="mt-8 flex gap-2.5 md:mt-10 md:max-w-[760px]" role="group" aria-label="Scènes du site">
-      {HERO_SCENES.map((scene, index) => (
-        <button
-          key={scene.key}
-          type="button"
-          aria-pressed={index === state.active}
-          onClick={() => state.select(index)}
-          className={`min-h-11 flex-1 border-t-[3px] bg-transparent pt-3 text-left font-body text-sm md:text-[15px] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${index === state.active ? "border-white font-bold" : "border-white/35 font-medium opacity-80"}`}
-        >
-          {scene.label}
-          {/* Lot HOME14 : la phrase fixe du hero remplace celle des scènes, qui reste dite aux lecteurs d'écran. */}
-          <span className="sr-only"> : {season ? HERO_SEASON_SCENES[season][scene.key].phrase : scene.phrase}</span>
-        </button>
-      ))}
+    <div className="hero-texts">
+      {HERO_SCENES.map((base, index) => {
+        const scene = sceneFor(base, season);
+        return (
+          <div key={scene.key} className={index === active ? "is-active" : undefined} aria-hidden={index === active ? undefined : true}>
+            <p className="hero-title font-heading font-bold text-balance">{scene.title}</p>
+            <p className="hero-text font-body text-balance">{scene.text}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-/**
- * Styles des couches. Lot HOME12 : fondu de 1,8 s (opacité seule, calculée par
- * la carte graphique) à la place du masque d'aquarelle animé, et plus aucun
- * filtre de couleur sur les vidéos (intégré aux fichiers). La photo prioritaire
- * de la scène 1 garde le filtre (hero-photo-1), sans zoom.
- */
-export const HERO_SCENES_CSS = `
-.hero-scene.is-hidden{z-index:0;opacity:0;transition:none}
-.hero-scene.is-previous{z-index:1;opacity:1;transition:none}
-.hero-scene.is-active{z-index:2;opacity:1;transition:opacity 1.8s cubic-bezier(.45,0,.25,1)}
-.hero-scene.is-first{transition:none}
-.hero-scene.is-opening{opacity:0;transition:opacity 1.2s ease-out}
-.hero-scene.is-opening.is-live{opacity:1}
-.hero-photo-1{filter:sepia(.1) saturate(.92) contrast(1.04)}
-@media (prefers-reduced-motion:reduce){
-.hero-scene.is-active{transition:none}
+/** Onglets des scènes et bouton pause, au bas du hero. */
+export function HeroSceneTabs({ state }: { state: HeroScenesState }) {
+  const { active, running, paused, select, togglePause } = state;
+  const Icon = paused ? Play : Pause;
+  return (
+    <div className="hero-tabs font-body" role="group" aria-label="Choisir une scène" style={{ "--scene-ms": `${HERO_SCENE_MS}ms` } as CSSProperties}>
+      {HERO_SCENES.map((scene, index) => (
+        <button key={scene.key} type="button" aria-pressed={index === active} onClick={() => select(index)} className="hero-tab">
+          {index === active && <span aria-hidden="true" className={running ? "hero-tab-bar is-running" : "hero-tab-bar"} />}
+          {scene.label}
+        </button>
+      ))}
+      <button type="button" onClick={togglePause} aria-label={paused ? "Relancer les vidéos" : "Mettre les vidéos en pause"} className="hero-pause">
+        <Icon aria-hidden="true" className="h-5 w-5" fill="currentColor" strokeWidth={1} />
+      </button>
+    </div>
+  );
 }
-`;

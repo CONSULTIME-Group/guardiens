@@ -5,44 +5,18 @@
  */
 import { legacyIndexHtml } from "@/test/legacyIndexHtml";
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
-import { HERO_SCENES, sceneLayerClass } from "@/components/landing/HeroScenes";
+import { readFileSync } from "node:fs";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const fr = JSON.parse(read("src/i18n/locales/fr/common.json"));
 const landing = read("src/pages/Landing.tsx");
-const DASHES = /[–—]/;
 
 describe("HOME11 · hero", () => {
-  it("porte les mots recherchés en H1 discret et garde le slogan en grand", () => {
+  it("porte les mots recherchés dans un H1 fixe et unique", () => {
     expect(fr.landing.hero.h1).toBe("Garde de maison et d'animaux, entraide et sorties");
     const hero = landing.slice(landing.indexOf("SECTION 1, HERO"), landing.indexOf("EN CE MOMENT"));
     expect(hero).toMatch(/<h1[^>]*>\s*\{t\("landing\.hero\.h1"\)\}/);
-    expect(hero).toContain('t("landing.hero.title_main")');
-    expect(hero.match(/<h1/g)?.length).toBe(1);
-    // Aucune phrase de description longue dans le hero.
-    expect(hero).not.toContain("landing.hero.lede");
-  });
-
-  it("montre quatre scènes, une par usage, avec une phrase courte", () => {
-    expect(HERO_SCENES.map((s) => s.key)).toEqual(["garde", "entraide", "sortie", "balade"]);
-    for (const scene of HERO_SCENES) {
-      expect(scene.phrase).toMatch(/^Pour .+\.$/);
-      expect(scene.phrase + scene.alt).not.toMatch(DASHES);
-      if (scene.key === "garde") continue;
-      for (const file of [`${scene.key}-960.webp`, `${scene.key}-1344.webp`, `${scene.key}-portrait-480.webp`, `${scene.key}-portrait-752.webp`]) {
-        expect(existsSync(`public/hero-scenes/${file}`), file).toBe(true);
-      }
-    }
-    expect(existsSync("public/hero-scenes/lavis-mask.png")).toBe(true);
-  });
-
-  it("garde la photo prioritaire de HOME1 en première scène, sans masque au premier affichage", () => {
-    expect(landing).toContain('loading="eager"');
-    expect(landing).toContain('"hero-scene is-active is-first"');
-    expect(sceneLayerClass(1, 1, 0)).toBe("hero-scene is-active");
-    expect(sceneLayerClass(0, 1, 0)).toBe("hero-scene is-previous");
-    expect(sceneLayerClass(2, 1, 0)).toBe("hero-scene is-hidden");
+    expect(landing.match(/<h1/g)?.length).toBe(1);
   });
 
   it("affiche le compteur des inscrits, sans mention presse dans le hero (HOME13, pied de page seul)", () => {

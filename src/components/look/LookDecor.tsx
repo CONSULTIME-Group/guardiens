@@ -9,12 +9,12 @@ import { LOOK_ART } from "@/lib/lookPreview";
  * Sol de neige du bas du hero : les bosses de neige sont peintes au-dessus d'un
  * aplat à la couleur exacte du fond de page (#FAF8F5), la page sort de la photo.
  */
-export function LookSnowGround() {
+export function LookSnowGround({ className = "h-[72px] md:h-[84px]" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
       data-testid="look-snow-ground"
-      className="pointer-events-none absolute inset-x-0 -bottom-[1px] z-[5] h-[72px] select-none bg-no-repeat dark:hidden md:h-[84px]"
+      className={`pointer-events-none absolute inset-x-0 -bottom-[1px] z-[5] select-none bg-no-repeat dark:hidden ${className}`}
       style={{ backgroundImage: `url(${LOOK_ART.neigeSol})`, backgroundSize: "100% 100%", backgroundPosition: "center bottom" }}
     />
   );
