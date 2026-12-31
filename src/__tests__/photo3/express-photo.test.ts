@@ -16,6 +16,6 @@ describe("PHOTO3, publication express", () => {
     const src = readFileSync("src/pages/CreateSit.tsx", "utf8");
     expect(src).toContain("const expressPhoto = coverPhotoUrl || ownerPhotos[0] || property?.photos?.[0] || null;");
     expect(src).toContain("!expressHasPhoto(expressActiveRef.current, expressPhoto)");
-    expect(src).toContain("photoUrl={coverPhotoUrl || ownerPhotos[0] || property?.photos?.[0] || null}");
+    expect(src).toContain("photoUrl: coverPhotoUrl || ownerPhotos[0] || property?.photos?.[0] || null,");
   });
 });
