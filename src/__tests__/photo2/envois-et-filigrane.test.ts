@@ -36,7 +36,7 @@ describe("PHOTO2, motif d'un échec d'envoi", () => {
     expect(uploadFailureMetadata(file, "upload", { message: "Payload too large" })).toEqual({ ext: "jpg", size_kb: 2, stage: "upload", reason: "Payload too large" });
   });
   it("les quatre points d'envoi passent par le motif", () => {
-    for (const f of ["src/components/profile/StepExperience.tsx", "src/components/pets/PetForm.tsx", "src/components/owner-profile/OwnerStepAnimals.tsx", "src/lib/compressImage.ts"]) {
+    for (const f of ["src/components/profile/StepExperience.tsx", "src/components/pets/PetForm.tsx", "src/components/ma-page/usePetPhoto.ts", "src/lib/compressImage.ts"]) {
       expect(read(f)).toContain("uploadFailureMetadata(file,");
     }
   });
