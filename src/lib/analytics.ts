@@ -48,6 +48,8 @@ export type EventType =
   | "alma_publish_step"               // Lot ALP1 : Alma accompagne la publication (step)
   | "alma_publish_later"              // Lot ALP1 : retour choisi (about, days)
   | "alma_publish_solution"           // Lot ALP1 : « J'ai trouvé une solution »
+  | "garde_step"                      // Lot PUBL4 : écran de la garde affiché (step)
+  | "garde_facon"                     // Lot PUBL4 : passage ou accueil choisi, vers le coup de main (facon, from)
   | "visitor_prep_step"               // Lot ALM11 : /commencer, écran affiché (step, kind)
   | "visitor_prep_door"               // Lot ALM11 : envie choisie (door)
   | "visitor_prep_kept"               // Lot ALM11 : préparation gardée, vers l'inscription (kind)

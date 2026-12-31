@@ -4,6 +4,7 @@ import { previousPath } from "@/lib/navHistory";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { inferMissionCategory } from "@/lib/missionCategories";
+import { readHandoff } from "@/lib/gardeStory";
 import { readFormPrefill, readPublishVia } from "@/lib/formPrefill";
 import { isStartedRequest } from "@/lib/arrivalDoors";
 import { useTranslation } from "@/i18n/react";
@@ -148,17 +149,19 @@ const CreateSmallMission = () => {
   // Déclarée après title et description, voir plus bas.
   const [photoUploading, setPhotoUploading] = useState(false);
   // Lot J2-A : titre et description préremplis par Alma, relus avant publication.
-  const prefill = useMemo(() => readFormPrefill(searchParams, { titleMax: MAX_TITLE_LEN, descriptionMax: MAX_DESCRIPTION_PREFILL }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Lot PUBL4 : départ commencé côté garde, où la personne préfère un passage ou un accueil. Ses réponses suivent.
+  const absence = useMemo(() => readHandoff(searchParams), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const prefill = useMemo(() => absence ? { title: absence.title.slice(0, MAX_TITLE_LEN), description: absence.words } : readFormPrefill(searchParams, { titleMax: MAX_TITLE_LEN, descriptionMax: MAX_DESCRIPTION_PREFILL }), []); // eslint-disable-line react-hooks/exhaustive-deps
   // Lot A3 : besoin ouvert depuis Alma (?via=alma), repris à la publication.
   const publishVia = useMemo(() => readPublishVia(searchParams), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [title, setTitle] = useState(() => prefill.title);
   const [titleTouched, setTitleTouched] = useState(false);
   // Lot PUBL2 : la description réunit les mots de la personne et les réponses touchées.
   const [words, setWords] = useState(() => prefill.description);
-  const [pickedKind, setPickedKind] = useState<NeedKind | null>(null);
+  const [pickedKind, setPickedKind] = useState<NeedKind | null>(absence?.animal ? "animal" : null);
   const kind = useMemo(() => pickedKind ?? guessNeedKind(title), [pickedKind, title]);
-  const [details, setDetails] = useState<Record<string, string>>({});
-  const [when, setWhen] = useState<NeedWhen>("");
+  const [details, setDetails] = useState<Record<string, string>>(absence?.mode === "at_helper" ? { ani: "L'accueillir chez vous" } : {});
+  const [when, setWhen] = useState<NeedWhen>(absence?.start ? "jour" : "");
   const [moment, setMoment] = useState("");
   const answers = useMemo(() => detailLines(kind, details), [kind, details]);
   const description = useMemo(() => composeNeedText(words, [...answers, ...whenLines(when, moment)]), [words, answers, when, moment]);
@@ -169,7 +172,7 @@ const CreateSmallMission = () => {
   const [descTouched, setDescTouched] = useState(false);
   // Lot ARR1 : demande déjà écrite depuis le parcours d'arrivée, ouverte à l'étape 2, besoin et détail relus ensemble.
   const started = useMemo(() => isStartedRequest(searchParams, prefill.title, prefill.description, { title: MIN_TITLE_LEN, description: MIN_DESC_LEN }), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [step, setStep] = useState(started ? 2 : 1);
+  const [step, setStep] = useState(started || absence ? 2 : 1);
   // Lot E18 (décision de Jérémie du 25/10/2026) : ligne facultative
   // « En retour, je propose », suggestions à toucher et texte libre, stockée
   // dans small_missions.exchange_offer. Vide : la fiche affiche la ligne
@@ -198,8 +201,8 @@ const CreateSmallMission = () => {
   }, [myProfile]);
   /** Lot E10 : centre de la commune choisie par le code postal. */
   const [placeCoords, setPlaceCoords] = useState<Coords | null>(null);
-  const [dateNeeded, setDateNeeded] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [dateNeeded, setDateNeeded] = useState(absence?.start ?? "");
+  const [endDate, setEndDate] = useState(absence?.end ?? "");
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [endCalendarOpen, setEndCalendarOpen] = useState(false);
   const [duration, setDuration] = useState("");
@@ -376,6 +379,7 @@ const CreateSmallMission = () => {
     [kind, missionType, multiDaySit, titleCategory, sitLike],
   );
   const [sitMode, setSitMode] = useState<MissionSitMode | null>(() => {
+    if (absence) return absence.mode;
     const mode = started ? searchParams.get("deroulement") : null;
     return isMissionSitMode(mode) ? mode : null;
   });

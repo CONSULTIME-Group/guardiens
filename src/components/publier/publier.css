@@ -4,6 +4,7 @@
 .pb[data-mood="coup"] { --pb-scene: radial-gradient(#8a5a2a33 1.3px, #0000 1.8px) 0 0/14px 14px, radial-gradient(#fff5 1.2px, #0000 1.8px) 5px 8px/18px 18px, #d9b48a; }
 .pb[data-mood="balade"] { --pb-scene: repeating-radial-gradient(ellipse at 20% 110%, #0000 0 30px, #3d5b4a24 30px 32px), #cfdccb; }
 .pb[data-mood="chantier"] { --pb-scene: repeating-linear-gradient(90deg, #7a5a1e22 0 2px, #0000 2px 92px), #cfae7c; }
+.pb[data-mood="garde"] { --pb-scene: repeating-linear-gradient(0deg, #2c6d4f1f 0 26px, #0000 26px 52px), repeating-linear-gradient(90deg, #2c6d4f1f 0 26px, #0000 26px 52px), #f3f5ee; }
 .pb-side { background: var(--pb-scene); padding: 8px 16px; }
 .pb-peek { width: 100%; min-height: 46px; border-radius: 99px; background: #fffdf9; color: #1f1d19; font-weight: 600; font-size: 16px; box-shadow: 0 1px 6px #0002; }
 .pb-paper-box { max-width: 440px; margin-inline: auto; padding: 18px 0 14px; }
@@ -65,6 +66,26 @@
 .pb-aff .pb-big { font-weight: 600; color: #6b3a12; }
 .pb-aff .pb-day { font: 600 19px/1.4 "Playfair Display", Georgia, serif; }
 .pb-aff .pb-todo { color: #5c4616; }
+/* La garde : le mot laissé sur la table de la cuisine. */
+.pb-let { background: #fffdf6; color: #1f1d19; padding: 26px 24px 24px; display: grid; gap: 11px; font-size: 17px; line-height: 1.5; border-radius: 3px; box-shadow: 0 10px 30px #3a33222e; transform: rotate(-.6deg); overflow-wrap: anywhere; }
+.pb-let > img { height: 120px; object-fit: contain; justify-self: start; }
+.pb-let > .pb-pola { width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; border: 8px solid #fff; box-shadow: 0 3px 12px #0003; transform: rotate(1deg); }
+.pb-let h2 { font: 600 24px/1.2 "Playfair Display", Georgia, serif; color: inherit; margin: 0; text-wrap: balance; }
+.pb-let p { margin: 0; }
+.pb-let .pb-date { color: #1f5239; font-weight: 600; }
+.pb-let .pb-todo { color: #57524a; }
+.pb-let ul { margin: 4px 0 0; padding-left: 20px; list-style: disc; }
+.pb-let .pb-sig { font: 600 21px/1.3 "Playfair Display", Georgia, serif; color: #1f5239; justify-self: end; text-align: right; }
+.pb-let textarea { display: block; width: calc(100% + 12px); margin: 0 -6px; padding: 4px 6px; font: inherit; color: inherit; background: #0000; border: 0; border-bottom: 1.5px dashed #a89c86; border-radius: 4px; resize: none; overflow: hidden; field-sizing: content; }
+.pb-let textarea:focus { outline: 2px solid #2c6d4f; background: #fff; }
+.pb-count { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid hsl(var(--border)); }
+.pb-count > img { width: 62px; height: 54px; object-fit: contain; }
+.pb-traits { display: grid; gap: 8px; }
+.pb-traits button { min-height: 48px; padding: 11px 16px; border-radius: 14px; border: 1.5px solid hsl(var(--border)); background: hsl(var(--card)); font-size: 17px; font-weight: 500; text-align: left; }
+.pb-traits [aria-pressed="true"] { border-color: hsl(var(--primary)); background: hsl(var(--pastel-sage)); color: hsl(var(--pastel-sage-ink)); }
+.pb-shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.pb-shots button { aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; }
+.pb-shots [aria-pressed="true"] { outline: 4px solid hsl(var(--primary)); outline-offset: 2px; }
 /* Le choix de départ. */
 .pb-doors { display: grid; border-top: 1px solid hsl(var(--border)); }
 .pb-door { display: grid; grid-template-columns: 108px 1fr; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid hsl(var(--border)); }
@@ -88,6 +109,8 @@
   .pb-tiles .pb-idea img { width: 88px; }
   .pb-moods { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
   .pb-inline { display: none; }
+  .pb-traits { grid-template-columns: 1fr 1fr; }
+  .pb-shots { grid-template-columns: repeat(3, 1fr); }
   .pb-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; border: 0; }
   .pb-door { grid-template-columns: 1fr; align-content: start; gap: 12px; padding: 14px; border: 0; border-radius: 24px; }
   .pb-door:hover { background: hsl(var(--pastel-honey) / .6); }

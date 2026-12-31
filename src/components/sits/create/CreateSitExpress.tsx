@@ -56,7 +56,7 @@ export interface CreateSitExpressProps {
   stepsHref: string;
   onSwitchToSteps: () => void;
   /** Verdict de modération sous chaque champ texte (même rendu que le formulaire classique). */
-  moderationNotice?: (key: "title" | "absenceReason" | "sitterExpectations") => ReactNode;
+  moderationNotice?: (key: "title" | "absenceReason" | "sitterExpectations" | "ownerMessage") => ReactNode;
   /** Annonce publiée à venir : bandeau et lien vers elle. */
   publishedSitId?: string | null;
   /** Lot ALP1 : présent, Alma accompagne la publication. */

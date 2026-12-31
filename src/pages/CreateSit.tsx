@@ -45,9 +45,13 @@ import DogWalkCard from "@/components/walks/DogWalkCard";
 import InlineHousingTypeChoice from "@/components/sits/create/InlineHousingTypeChoice";
 import InlineProfilePlaceBlock from "@/components/sits/create/InlineProfilePlaceBlock";
 import { invalidateMyOnboardingStatus } from "@/lib/myProfile";
-import { HOUSING_NOTICE_TEXT, entryMissing, firstNameFromAccount, isFirstNameUsable, step0EntryErrors, type HousingNotice } from "@/lib/sitCreateEntry";
-import CreateSitExpress from "@/components/sits/create/CreateSitExpress";
+import { buildInlineHousingInsert, HOUSING_NOTICE_TEXT, entryMissing, firstNameFromAccount, isFirstNameUsable, step0EntryErrors, type HousingNotice } from "@/lib/sitCreateEntry";
+import CreateSitExpress, { type CreateSitExpressProps } from "@/components/sits/create/CreateSitExpress";
+import type { AlmaPublishExtras } from "@/components/sits/create/AlmaPublish";
 import { useAlmaPublishOn } from "@/hooks/useAlmaPublishOn";
+import GardePublish, { type GardePublishProps } from "@/components/sits/create/GardePublish";
+import { useGardeMotOn } from "@/hooks/useGardeMotOn";
+import { absenceNeed, followFacts, gardeTexts, HANDOFF_PATH, leaveHandoff } from "@/lib/gardeStory";
 import { readSitPrep } from "@/lib/visitorPrep";
 import { almaResumes, type AlmaReturnAbout } from "@/lib/almaPublish";
 import SitCreateWelcome from "@/components/sits/create/SitCreateWelcome";
@@ -150,6 +154,8 @@ interface PropertySummary {
 
 
 interface PetSummary {
+  id?: string;
+  character?: string | null;
   name: string;
   species: string;
   breed: string | null;
@@ -497,6 +503,8 @@ const CreateSit = () => {
   const expressActiveRef = useRef(false);
   // Lot ALP1 : Alma accompagne la publication, une question à la fois.
   const almaPublish = useAlmaPublishOn();
+  // Lot PUBL4 : la garde, un mot laissé sur la table. Éteint, rien ne change.
+  const garde = useGardeMotOn();
   const [pastDates, setPastDates] = useState<{ start: string; end: string } | null>(null);
   /** Brouillon repris : décidé une fois, au premier affichage (null : pas encore). */
   const almaResumeRef = useRef<boolean | null>(null);
@@ -1291,7 +1299,7 @@ const CreateSit = () => {
         });
         const { data: petsData } = await supabase.from("pets").select("*").eq("property_id", p.id);
         setPets(petsData?.map(a => ({
-          name: a.name, species: a.species, breed: a.breed,
+          id: a.id, character: a.character, name: a.name, species: a.species, breed: a.breed,
           photo_url: a.photo_url, walk_duration: a.walk_duration,
           alone_duration: a.alone_duration, medication: a.medication, activity_level: a.activity_level,
         })) || []);
@@ -2447,13 +2455,16 @@ const CreateSit = () => {
   // ── Parcours express (lot N5) ──────────────────────────────────────────
   // Lot ALP1 : un brouillon repris auquel il ne manque que des dates ou une photo,
   // ou déjà prêt (ALP1c), s'ouvre avec Alma. La décision tient toute la visite, même une fois complété.
-  if (almaResumeRef.current === null && !loading && !almaPublish.loading && !showSetup && property && draftIdParam && draftId === draftIdParam) {
-    almaResumeRef.current = almaPublish.on && !fromSitId && !republishMode && almaResumes(getBlockingBlockers(publishBlockers));
+  if (almaResumeRef.current === null && !loading && !almaPublish.loading && !garde.loading && !showSetup && property && draftIdParam && draftId === draftIdParam) {
+    almaResumeRef.current = (almaPublish.on || garde.on) && !fromSitId && !republishMode && almaResumes(getBlockingBlockers(publishBlockers));
   }
   const expressActive = isExpressActive({
-    requested: expressParams.express || (almaResumeRef.current === true && searchParams.get("express") !== "0"), hasProperty: !!property, showSetup, loading,
+    requested: expressParams.express || (almaResumeRef.current === true && searchParams.get("express") !== "0"),
+    // Lot PUBL4 : le logement se demande dans le parcours, avec les animaux.
+    hasProperty: !!property || garde.on, showSetup, loading: loading || garde.loading,
   });
-  const almaActive = expressActive && almaPublish.on;
+  const gardeActive = expressActive && garde.on;
+  const almaActive = expressActive && (almaPublish.on || garde.on);
   // Dates passées retirées : Alma le dit dans sa question, les autres écrans dans un message.
   const pastDatesToldRef = useRef(false);
   useEffect(() => {
@@ -2486,6 +2497,26 @@ const CreateSit = () => {
     void saveDraft({ silent: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [property]);
+  const handlePlaceSaved = (place: { city: string; postalCode: string; country: string }) => {
+    if (!user) return;
+    setOwnerCity(place.city);
+    setProfilePostalCode(place.postalCode);
+    setProfileCountry(place.country);
+    if (place.country !== "FR") setSitCountry((prev) => (prev === "FR" ? place.country : prev));
+    void invalidateMyOnboardingStatus(user.id);
+    void trackEvent("sits_create_inline_identity_saved", { source: "/sits/create", metadata: { fields: ["city"] } });
+    // Coordonnées relues après le géocodage du profil.
+    setTimeout(() => {
+      void supabase.from("profiles").select("latitude, longitude").eq("id", user.id).maybeSingle().then(({ data }) => {
+        if (!data) return;
+        setOwnerHasCoords(typeof (data as any).latitude === "number" && typeof (data as any).longitude === "number");
+      });
+    }, 4000);
+  };
+  /** La commune reste corrigeable tant que la page est ouverte. */
+  const ownerCityAtOpen = useRef<boolean | null>(null);
+  if (!loading && ownerCityAtOpen.current === null) ownerCityAtOpen.current = !!ownerCity.trim();
+  const gardeFacts = { housing: property?.type ?? null, city: ownerCity, pets };
   const [expressUploading, setExpressUploading] = useState(false);
   const expressPrefilledRef = useRef(false);
   const expressTextEditedRef = useRef(false);
@@ -2501,7 +2532,7 @@ const CreateSit = () => {
     // brouillon repris garde ce que le propriétaire a déjà écrit.
     const merged = mergeExpressTexts(
       { title, absenceReason, sitterExpectations },
-      readSitPrep(searchParams) ?? proposeExpressTexts({ period: expressParams.period, pets, city: ownerCity, seed: draftId ?? user?.id ?? null }),
+      readSitPrep(searchParams) ?? (garde.on ? gardeTexts(gardeFacts) : null) ?? proposeExpressTexts({ period: expressParams.period, pets, city: ownerCity, seed: draftId ?? user?.id ?? null }),
       MIN_SUB_DESCRIPTION,
     );
     setTitle(merged.title);
@@ -2521,6 +2552,65 @@ const CreateSit = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expressActive]);
+  // Lot PUBL4 : tant que le membre n'a pas touché une phrase, elle suit ses réponses (animaux, logement, commune).
+  const gardeKey = JSON.stringify(gardeTexts(gardeFacts));
+  const gardeTextsRef = useRef(gardeKey);
+  useEffect(() => {
+    const before = gardeTextsRef.current;
+    gardeTextsRef.current = gardeKey;
+    if (!gardeActive || before === gardeKey) return;
+    const now = followFacts({ title, absenceReason, sitterExpectations }, JSON.parse(before), JSON.parse(gardeKey));
+    setTitle(now.title);
+    setAbsenceReason(now.absenceReason);
+    setSitterExpectations(now.sitterExpectations);
+    setSpecificExpectations(joinExpectations(now.absenceReason, now.sitterExpectations));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gardeKey, gardeActive]);
+  const saveGardeHome: GardePublishProps["onHome"] = async ({ housing, firstName, pets: added }) => {
+    if (!user) return false;
+    try {
+      if (firstName) {
+        const { error } = await supabase.from("profiles").update({ first_name: firstName }).eq("id", user.id);
+        if (error) throw error;
+        setProfileFirstName(firstName);
+      }
+      let homeId = property?.id ?? null;
+      if (!homeId && housing) {
+        const { data, error } = await supabase.from("properties").insert(buildInlineHousingInsert(user.id, housing) as never)
+          .select("id, type, environment, rooms_count, bedrooms_count").single();
+        if (error) throw error;
+        const saved = data as InlineHousingResult;
+        homeId = saved.id;
+        saveAfterHousingRef.current = true;
+        setProperty({ ...saved, equipments: [], photos: [], description: null });
+        void trackEvent("sits_create_inline_housing_saved", { source: "/sits/create", metadata: { type: saved.type } });
+      }
+      if (added.length > 0 && homeId) {
+        const { data, error } = await supabase.from("pets").insert(added.map((a) => ({ ...a, property_id: homeId })) as never).select("*");
+        if (error) throw error;
+        setPets((prev) => [...prev, ...((data ?? []) as unknown as PetSummary[])]);
+        void getAppQueryClient()?.invalidateQueries({ queryKey: ["pets-editor", homeId] });
+        void getAppQueryClient()?.invalidateQueries({ queryKey: ["my-pets"] });
+      }
+      void invalidateMyOnboardingStatus(user.id);
+      return true;
+    } catch (e) {
+      console.error("[CreateSit] garde home save failed", e);
+      return false;
+    }
+  };
+  const saveGardePortraits: GardePublishProps["onPortraits"] = async (list) => {
+    for (const { id, ...change } of list) {
+      const { data, error } = await supabase.from("pets").update(change).eq("id", id).select("id");
+      if (error || !data?.length) {
+        console.error("[CreateSit] portrait save failed", error);
+        return false;
+      }
+      setPets((prev) => prev.map((x) => (x.id === id ? { ...x, ...change } : x)));
+    }
+    void getAppQueryClient()?.invalidateQueries({ queryKey: ["pets-editor", property?.id] });
+    return true;
+  };
   const markExpressTextEdited = () => {
     if (expressTextEditedRef.current) return;
     expressTextEditedRef.current = true;
@@ -2596,7 +2686,7 @@ const CreateSit = () => {
     </Dialog>
   );
 
-  if (loading || liveChoice === "checking" || almaPublish.loading) {
+  if (loading || liveChoice === "checking" || almaPublish.loading || garde.loading) {
     return <div className="p-6 md:p-10 max-w-3xl mx-auto text-muted-foreground">Chargement...</div>;
   }
 
@@ -2722,73 +2812,106 @@ const CreateSit = () => {
       draftStartDates: [startDate || null],
     });
     const screenRefused = (["title", "absenceReason", "sitterExpectations"] as const).some((k) => moderationVerdicts[k]?.status === "block");
-    const elsewhere = (["dailyRoutine", "ownerMessage", "flexibleNotes"] as const).find((k) => moderationVerdicts[k]?.status === "block");
+    const elsewhere = (["dailyRoutine", "ownerMessage", "flexibleNotes"] as const).find((k) => !(gardeActive && k === "ownerMessage") && moderationVerdicts[k]?.status === "block");
+    const screen: Omit<CreateSitExpressProps, "alma"> = {
+      period: expressParams.period,
+      readinessPercent: expressReadiness.percent,
+      propertyType: property?.type ?? null,
+      city: ownerCity,
+      postalCode: profilePostalCode,
+      pets: pets,
+      photoUrl: coverPhotoUrl || ownerPhotos[0] || property?.photos?.[0] || null,
+      uploading: expressUploading,
+      onPhotoFile: (f) => { void handleExpressPhoto(f); },
+      photoTip: isCoverDrawing(coverPhotoUrl) ? null : expressPhotoTip,
+      onDrawing: takeDrawing,
+      startDate: startDate,
+      endDate: endDate,
+      onDates: (s, e, method) => {
+        setStartDate(s);
+        setEndDate(e);
+        // Un seul événement, quand les deux dates sont valides.
+        const valid = !!s && !!e && s >= today && e > s;
+        if (valid && !expressDatesTrackedRef.current) {
+          expressDatesTrackedRef.current = true;
+          void trackEvent("sits_express_dates_picked", { source: "/sits/create", metadata: { period: expressParams.period, method } });
+        }
+      },
+      dateError: dateError || null,
+      flexibleDates: flexibleDates,
+      onFlexibleDates: setFlexibleDates,
+      title: title,
+      onTitle: (v) => { setTitle(v); markExpressTextEdited(); },
+      absenceReason: absenceReason,
+      onAbsenceReason: (v) => { updateAbsenceReason(v); markExpressTextEdited(); },
+      sitterExpectations: sitterExpectations,
+      onSitterExpectations: (v) => { updateSitterExpectations(v); markExpressTextEdited(); },
+      blocking: getBlockingBlockers(publishBlockers),
+      publishing: publishing,
+      onPublish: () => { void handlePublish(); },
+      onBack: () => { markExit("save_and_exit"); void saveDraft({ silent: true }).finally(() => navigate("/dashboard")); },
+      stepsHref: expressStepsHref,
+      onSwitchToSteps: () => {
+        void trackEvent("sits_express_switch_to_steps", {
+          source: "/sits/create",
+          metadata: { period: expressParams.period, sit_id: draftId },
+        });
+        void saveDraft({ silent: true }).finally(() => navigate(expressStepsHref));
+      },
+      moderationNotice: (key) => <FieldModerationNotice fieldKey={key} />,
+      publishedSitId: upcomingPublishedSitId,
+    };
+    const almaExtras: AlmaPublishExtras = {
+      pastDates,
+      overlapSitId: overlappingLiveSit?.id ?? null,
+      onComplete: () => {
+        const missing = getBlockingBlockers(publishBlockers).find((b) => !/^(date|photo$|title|desc-)/.test(b.id));
+        const target = missing ?? (elsewhere ? { id: `moderation:${elsewhere}`, label: MODERATED_FIELDS[elsewhere].label, anchor: MODERATED_FIELDS[elsewhere].anchor } : null);
+        void saveDraft({ silent: true }).finally(() => { navigate(expressStepsHref); if (target) goToBlocker(target); });
+      },
+      onAddPets: () => { petsForPublishRef.current = false; setCompletionPanel("pets"); },
+      textRefused: screenRefused,
+      refusedElsewhere: elsewhere ? MODERATED_FIELDS[elsewhere].label.toLowerCase() : null,
+      onReturn: saveAlmaReply,
+      onSolution: async () => (await saveAlmaReply("solution")).ok,
+      onLeave: () => { markExit("save_and_exit"); navigate("/dashboard"); },
+    };
     return (
       <>
         <Head><meta name="robots" content="noindex, nofollow" /></Head>
-        <CreateSitExpress
-          period={expressParams.period}
-          readinessPercent={expressReadiness.percent}
-          propertyType={property?.type ?? null}
-          city={ownerCity}
-          postalCode={profilePostalCode}
-          pets={pets}
-          photoUrl={coverPhotoUrl || ownerPhotos[0] || property?.photos?.[0] || null}
-          uploading={expressUploading}
-          onPhotoFile={(f) => { void handleExpressPhoto(f); }}
-          photoTip={isCoverDrawing(coverPhotoUrl) ? null : expressPhotoTip}
-          onDrawing={takeDrawing}
-          startDate={startDate}
-          endDate={endDate}
-          onDates={(s, e, method) => {
-            setStartDate(s);
-            setEndDate(e);
-            // Un seul événement, quand les deux dates sont valides.
-            const valid = !!s && !!e && s >= today && e > s;
-            if (valid && !expressDatesTrackedRef.current) {
-              expressDatesTrackedRef.current = true;
-              void trackEvent("sits_express_dates_picked", { source: "/sits/create", metadata: { period: expressParams.period, method } });
-            }
-          }}
-          dateError={dateError || null}
-          flexibleDates={flexibleDates}
-          onFlexibleDates={setFlexibleDates}
-          title={title}
-          onTitle={(v) => { setTitle(v); markExpressTextEdited(); }}
-          absenceReason={absenceReason}
-          onAbsenceReason={(v) => { updateAbsenceReason(v); markExpressTextEdited(); }}
-          sitterExpectations={sitterExpectations}
-          onSitterExpectations={(v) => { updateSitterExpectations(v); markExpressTextEdited(); }}
-          blocking={getBlockingBlockers(publishBlockers)}
-          publishing={publishing}
-          onPublish={() => { void handlePublish(); }}
-          onBack={() => { markExit("save_and_exit"); void saveDraft({ silent: true }).finally(() => navigate("/dashboard")); }}
-          stepsHref={expressStepsHref}
-          onSwitchToSteps={() => {
-            void trackEvent("sits_express_switch_to_steps", {
-              source: "/sits/create",
-              metadata: { period: expressParams.period, sit_id: draftId },
-            });
-            void saveDraft({ silent: true }).finally(() => navigate(expressStepsHref));
-          }}
-          moderationNotice={(key) => <FieldModerationNotice fieldKey={key} />}
-          publishedSitId={upcomingPublishedSitId}
-          alma={almaActive ? {
-            pastDates,
-            overlapSitId: overlappingLiveSit?.id ?? null,
-            onComplete: () => {
-              const missing = getBlockingBlockers(publishBlockers).find((b) => !/^(date|photo$|title|desc-)/.test(b.id));
-              const target = missing ?? (elsewhere ? { id: `moderation:${elsewhere}`, label: MODERATED_FIELDS[elsewhere].label, anchor: MODERATED_FIELDS[elsewhere].anchor } : null);
-              void saveDraft({ silent: true }).finally(() => { navigate(expressStepsHref); if (target) goToBlocker(target); });
-            },
-            onAddPets: () => { petsForPublishRef.current = false; setCompletionPanel("pets"); },
-            textRefused: screenRefused,
-            refusedElsewhere: elsewhere ? MODERATED_FIELDS[elsewhere].label.toLowerCase() : null,
-            onReturn: saveAlmaReply,
-            onSolution: async () => (await saveAlmaReply("solution")).ok,
-            onLeave: () => { markExit("save_and_exit"); navigate("/dashboard"); },
-          } : null}
-        />
+        {gardeActive ? (
+          <GardePublish
+            {...screen}
+            {...almaExtras}
+            gardePets={pets}
+            firstName={profileFirstName}
+            country={profileCountry}
+            hasProperty={!!property}
+            resumed={almaResumeRef.current === true}
+            photos={[...new Set([coverPhotoUrl, ...ownerPhotos, ...(property?.photos ?? [])].filter((u): u is string => !!u && !isCoverDrawing(u)))]}
+            onPickPhoto={setCoverPhotoUrl}
+            place={ownerMessage}
+            onPlace={(v) => { setOwnerMessage(v); clearFieldVerdict("ownerMessage"); }}
+            cityField={!ownerCityAtOpen.current && user ? (
+              <InlineProfilePlaceBlock
+                userId={user.id}
+                initialPostalCode={profilePostalCode}
+                initialCountry={profileCountry}
+                onSaved={handlePlaceSaved}
+              />
+            ) : null}
+            onHome={saveGardeHome}
+            onPortraits={saveGardePortraits}
+            onNeed={(facon, from) => {
+              void trackEvent("garde_facon", { source: "/sits/create", metadata: { facon, from } });
+              leaveHandoff(absenceNeed(facon, pets, startDate, endDate));
+              markExit("save_and_exit");
+              // Sans brouillon, rien n'est créé : le départ se poursuit dans l'entraide.
+              if (draftId) void saveDraft({ silent: true }).finally(() => navigate(HANDOFF_PATH));
+              else navigate(HANDOFF_PATH);
+            }}
+          />
+        ) : <CreateSitExpress {...screen} alma={almaActive ? almaExtras : null} />}
         {completionDialog}
         <AnimalMentionDialog
           open={animalMentionOpen}
@@ -3025,21 +3148,7 @@ const CreateSit = () => {
               initialPostalCode={profilePostalCode}
               initialCountry={profileCountry}
               invalid={!!touched.city}
-              onSaved={(place) => {
-                setOwnerCity(place.city);
-                setProfilePostalCode(place.postalCode);
-                setProfileCountry(place.country);
-                if (place.country !== "FR") setSitCountry((prev) => (prev === "FR" ? place.country : prev));
-                void invalidateMyOnboardingStatus(user.id);
-                void trackEvent("sits_create_inline_identity_saved", { source: "/sits/create", metadata: { fields: ["city"] } });
-                // Coordonnées relues après le géocodage du profil.
-                setTimeout(() => {
-                  void supabase.from("profiles").select("latitude, longitude").eq("id", user.id).maybeSingle().then(({ data }) => {
-                    if (!data) return;
-                    setOwnerHasCoords(typeof (data as any).latitude === "number" && typeof (data as any).longitude === "number");
-                  });
-                }, 4000);
-              }}
+              onSaved={handlePlaceSaved}
             />
           )}
 
