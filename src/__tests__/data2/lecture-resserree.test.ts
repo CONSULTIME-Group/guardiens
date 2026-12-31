@@ -47,43 +47,47 @@ describe("ce qui est refusé", () => {
       "public_profiles?select=*&or=(city.ilike.*Lyon*,and(id.not.is.null))",
       "public_profiles?select=*&or=(city.ilike.\"*Lyon*\",city.ilike.\"*\")",
       "public_profiles?select=nom:first_name",
+      // Lot DATA3 : un lieu ne se lit plus en fiches, même petit.
+      `public_profiles?select=id,first_name&${box(1, 1)}&limit=24`,
+      `public_profiles?select=id,latitude_approx,longitude_approx&${box(0.2, 0.2)}`,
+      "public_profiles?select=id,first_name&city=ilike.*Lyon*&limit=24",
+      "public_profiles?select=id,first_name&departement_code=eq.69&limit=60",
     ]) expect(boundedRead(p, "GET"), p.slice(0, 90)).toBe(false);
   });
 });
 
 describe("ce que lisent les pages", () => {
-  it("la grille d'une ville : 400 gardiens autour, puis leurs rayons", async () => {
+  it("la grille d'une ville : ses 400 candidats ne partent plus, un paquet de 150 oui", async () => {
     const { boundedRead } = await server();
     for (const [lat, lng] of [[45.76, 4.83], [48.8566, 2.3522], [43.2965, 5.3698], [47.4784, -0.5632]]) {
       const p = `public_profiles?select=id,first_name&latitude_approx=gte.${lat - 2.5}&latitude_approx=lte.${lat + 2.5}&longitude_approx=gte.${lng - 3.5}&longitude_approx=lte.${lng + 3.5}&limit=400`;
-      expect(boundedRead(p, "GET"), p).toBe(true);
+      expect(boundedRead(p, "GET"), p).toBe(false);
     }
-    expect(boundedRead(`public_sitter_profiles?select=user_id,geographic_radius&user_id=in.(${ids(400)})&geographic_radius=gt.0`, "GET")).toBe(true);
+    expect(boundedRead(`public_sitter_profiles?select=user_id,geographic_radius&user_id=in.(${ids(400)})&geographic_radius=gt.0`, "GET")).toBe(false);
     expect(boundedRead(`public_profiles?select=id,bio&id=in.(${ids(150)})`, "GET")).toBe(true);
   });
-  it("une ville citée entre guillemets, avec une virgule ou une apostrophe", async () => {
+  it("une liste de villes, même citée entre guillemets, ne se lit plus en fiches", async () => {
     const { boundedRead } = await server();
-    expect(boundedRead(`public_profiles?select=id,first_name&or=(city.ilike."%25Lyon%25",city.ilike."%25L'Isle-d'Abeau%25")`, "GET")).toBe(true);
+    expect(boundedRead(`public_profiles?select=id,first_name&or=(city.ilike."%25Lyon%25",city.ilike."%25L'Isle-d'Abeau%25")`, "GET")).toBe(false);
     const { buildCityIlikeOrFilter } = await import("@/lib/cityProximity");
     const q = new URLSearchParams({ select: "id,first_name", or: `(${buildCityIlikeOrFilter(["Lyon", "Saint-Étienne", "L'Isle-d'Abeau", "Le Puy, centre"])})` });
-    expect(boundedRead(`public_profiles?${q}`, "GET")).toBe(true);
+    expect(boundedRead(`public_profiles?${q}`, "GET")).toBe(false);
   });
 });
 
 describe("le nombre de fiches", () => {
-  it("un lieu rend 400 fiches au plus, sans page suivante", async () => {
+  it("une lecture par lieu est refusée avant la base", async () => {
     const s = await server();
-    await s.read("public_profiles?select=id,first_name&departement_code=eq.69&limit=5000&offset=400");
-    await s.read("public_profiles?select=id,first_name&city=ilike.*Lyon*&limit=24");
-    await s.read(`public_profiles?select=id,role,latitude_approx,longitude_approx&${box(1, 1)}&limit=1000`);
-    expect(s.urls[0]).toBe("public_profiles?select=id,first_name&departement_code=eq.69&limit=400");
-    expect(s.urls[1]).toContain("limit=24");
-    expect(s.urls[2]).toContain("limit=1000");
+    expect((await s.read("public_profiles?select=id,first_name&departement_code=eq.69&limit=5000&offset=400"))!.status).toBe(403);
+    expect((await s.read("public_profiles?select=id,first_name&city=ilike.*Lyon*&limit=24"))!.status).toBe(403);
+    expect((await s.read(`public_profiles?select=id,role,latitude_approx,longitude_approx&${box(1, 1)}&limit=1000`))!.status).toBe(403);
+    expect(s.urls).toEqual([]);
   });
   it("les autres lectures gardent leur forme", async () => {
-    const { fittedRead } = await server();
+    const s = await server();
     const p = "public_helpers?select=id,first_name&order=id.asc&offset=1000&limit=1000";
-    expect(fittedRead(p, "GET")).toBe(p);
+    await s.read(p);
+    expect(s.urls).toEqual([p]);
   });
   it("la recherche de gardiens ne rend plus le vivier (lot RCH14, voir src/__tests__/rch14)", async () => {
     const s = await server({ rows: [{ user_id: "a", bio: "x".repeat(2000) }] });
@@ -106,7 +110,7 @@ describe("le compteur par visiteur", () => {
   it("sépare les lectures larges des lectures courtes, sans écrire l'adresse", async () => {
     const s = await server();
     await s.read("public_profiles?select=id,bio&id=eq.1", address);
-    await s.read("public_profiles?select=id,bio&departement_code=eq.69", address);
+    await s.read("public_helpers?select=id,first_name", address);
     await s.read("public_profiles?select=id&role=eq.sitter", address, "HEAD");
     expect(s.buckets.map((b) => b.p_bucket.replace(/[0-9a-f]{32}$/, "#"))).toEqual(["lecture_short_#", "lecture_large_#"]);
     expect(s.buckets.map((b) => b.p_limit)).toEqual([s.HOURLY.short, s.HOURLY.large]);

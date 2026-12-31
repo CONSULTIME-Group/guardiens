@@ -1,15 +1,13 @@
 import { useSitterLinkRel } from "@/hooks/useSitterLinkRel";
 import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import TrustHaloAvatar from "@/components/sitters/TrustHaloAvatar";
 import { avatarImageUrl } from "@/lib/storageImage";
-import { postalMatchesDepartment } from "@/lib/postalDepartment";
 import { sitterName } from "@/lib/departmentOwnerPage";
-import { pickNearbySitters, buildCityIlikeOrFilter } from "@/lib/cityProximity";
+import { loadCitySitters } from "@/lib/citySitters";
 import { cityAt, cityOf } from "@/lib/cityGrammar";
 import { tidyCity } from "../../../supabase/functions/_shared/bro1-copy.ts";
 import { useAuth } from "@/contexts/AuthContext";
@@ -49,28 +47,6 @@ interface Props {
   variant?: "legacy" | "v2";
 }
 
-interface SitterRow {
-  id: string;
-  first_name: string | null;
-  avatar_url: string | null;
-  city: string | null;
-  postal_code: string | null;
-  identity_verified: boolean | null;
-}
-
-interface NearbyRow extends SitterRow {
-  latitude_approx: number | null;
-  longitude_approx: number | null;
-  geographic_radius: number | null;
-}
-
-const GRID_SIZE = 6;
-
-// Boîte englobante large (~250 km) : le rayon déclaré maximal observé est
-// 200 km, la distance exacte est recalculée ensuite par pickNearbySitters.
-const LAT_DELTA = 2.5;
-const LNG_DELTA = 3.5;
-
 /**
  * Affiche 3-6 gardiens du coin sur une page ville SEO.
  * RGPD : prénom + ville + avatar uniquement. Données déjà publiques sur /gardiens/:id.
@@ -84,116 +60,14 @@ const LNG_DELTA = 3.5;
 const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, cityLat, cityLng, variant = "legacy" }: Props) => {
   const v2 = variant === "v2";
   const { user } = useAuth();
-  // Communes réellement recherchées : la liste agrégée si elle est fournie
-  // et non vide, sinon le seul libellé de la page.
-  const residentCities = (aggregateCities ?? []).map((c) => c.trim()).filter(Boolean);
-  const orFilter = residentCities.length ? buildCityIlikeOrFilter(residentCities) : null;
-
-  const { data: sitters, isLoading } = useQuery({
-    queryKey: ["city-sitters-grid", city, departmentCode ?? "", residentCities.join("|")],
-    queryFn: async () => {
-      let query = supabase
-        .from("public_profiles")
-        .select("id, first_name, avatar_url, city, postal_code, role, identity_verified")
-        .in("role", ["sitter", "both"]);
-      // Page agrégée : n'importe quelle commune de la liste. Page simple :
-      // la chaîne ville de la page, comme historiquement.
-      query = orFilter ? query.or(orFilter) : query.ilike("city", `%${city}%`);
-      const { data, error } = await query
-        .not("first_name", "is", null)
-        // Les profils sans photo restent éligibles : le compteur de la
-        // page les inclut et la carte affiche alors l'initiale du prénom.
-        // Le tri serveur fait passer les photos d'abord, la qualité
-        // visuelle est préservée là où le réseau est dense.
-        .order("avatar_url", { nullsFirst: false })
-        .limit(24);
-      if (error) return [] as SitterRow[];
-      return (data || []) as SitterRow[];
-    },
+  const { data: cards = [], isLoading } = useQuery({
+    queryKey: ["city-sitters-grid", city, departmentCode ?? "", (aggregateCities ?? []).join("|"), cityLat, cityLng],
+    queryFn: () => loadCitySitters({ city, aggregateCities, departmentCode, cityLat, cityLng }),
     enabled: !!city,
     staleTime: 5 * 60 * 1000,
   });
 
-  const hasCoords =
-    typeof cityLat === "number" && typeof cityLng === "number";
-
-  // Candidats de proximité : profils publics géocodés dans la boîte
-  // englobante, enrichis du rayon déclaré (public_sitter_profiles).
-  const { data: nearbyCandidates = [] } = useQuery({
-    // residentCities dans la clé : l'exclusion des résidents du complément
-    // dépend de la liste agrégée, le cache ne doit pas la traverser.
-    queryKey: ["city-nearby-sitters", city, cityLat, cityLng, departmentCode ?? "", residentCities.join("|")],
-    enabled: !!city && hasCoords,
-    staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const { data: profs, error } = await supabase
-        .from("public_profiles")
-        .select(
-          "id, first_name, avatar_url, city, postal_code, role, identity_verified, latitude_approx, longitude_approx"
-        )
-        .in("role", ["sitter", "both"])
-        .not("first_name", "is", null)
-        .not("latitude_approx", "is", null)
-        .not("longitude_approx", "is", null)
-        .gte("latitude_approx", (cityLat as number) - LAT_DELTA)
-        .lte("latitude_approx", (cityLat as number) + LAT_DELTA)
-        .gte("longitude_approx", (cityLng as number) - LNG_DELTA)
-        .lte("longitude_approx", (cityLng as number) + LNG_DELTA)
-        // Même règle que les résidents : photo d'abord, sans exclusion.
-        .order("avatar_url", { nullsFirst: false })
-        .limit(400);
-      if (error || !profs?.length) return [] as NearbyRow[];
-
-      const ids = profs.map((p) => p.id as string);
-      const { data: radii } = await supabase
-        .from("public_sitter_profiles")
-        .select("user_id, geographic_radius")
-        .in("user_id", ids)
-        .gt("geographic_radius", 0);
-      const radiusById = new Map<string, number>(
-        (radii ?? []).map((r) => [r.user_id as string, r.geographic_radius as number])
-      );
-
-      return profs.map((p) => ({
-        ...(p as unknown as SitterRow),
-        latitude_approx: p.latitude_approx as number | null,
-        longitude_approx: p.longitude_approx as number | null,
-        geographic_radius: radiusById.get(p.id as string) ?? null,
-      })) as NearbyRow[];
-    },
-  });
-
-  // Filtre départemental sur le code postal : élimine les homonymes hors
-  // département (Saint-Denis du 93 vs Saint-Denis de La Réunion).
-  // Photo d'abord, tri stable : la découpe à GRID_SIZE ne doit pas
-  // écarter un profil avec photo au profit d'un profil sans photo.
-  const residents = (sitters ?? [])
-    .filter((s) => postalMatchesDepartment(s.postal_code, departmentCode))
-    .sort((a, b) => Number(Boolean(b.avatar_url)) - Number(Boolean(a.avatar_url)))
-    .slice(0, GRID_SIZE);
-
-  const residentIds = new Set(residents.map((r) => r.id));
-  // Même règle photo d'abord à l'affichage. La sélection par distance de
-  // pickNearbySitters est inchangée, le tri stable conserve l'ordre de
-  // distance à l'intérieur de chaque groupe.
-  const nearby = hasCoords
-    ? pickNearbySitters(nearbyCandidates, {
-        city,
-        aggregateCities: residentCities.length ? residentCities : null,
-        departmentCode,
-        cityLat: cityLat as number,
-        cityLng: cityLng as number,
-        excludeIds: residentIds,
-        limit: GRID_SIZE - residents.length,
-      }).sort((a, b) => Number(Boolean(b.avatar_url)) - Number(Boolean(a.avatar_url)))
-    : [];
-
-  const cards: Array<{ row: SitterRow; nearby: boolean }> = [
-    ...residents.map((row) => ({ row, nearby: false })),
-    ...nearby.map((row) => ({ row, nearby: true })),
-  ];
-
-  const linkRel = useSitterLinkRel(cards.map(({ row }) => row.id));
+  const linkRel = useSitterLinkRel(cards.map((s) => s.id));
 
   // Lot RCH15 : la place de la grille est tenue pendant la lecture, la suite
   // de la page ne descend plus à son arrivée (CLS 0,11 relevé le 13/12/2026).
@@ -207,7 +81,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
     );
   }
 
-  const hasResidents = residents.length > 0;
+  const hasResidents = cards.some((s) => !s.nearby);
   const hasAny = cards.length > 0;
 
   return (
@@ -216,14 +90,14 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
         <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-2">
           {hasResidents
             ? `Gardiens inscrits ${cityAt(city)}`
-            : nearby.length > 0
+            : hasAny
               ? `Gardiens qui interviennent ${cityAt(city)}`
               : `Soyez le premier gardien ${cityAt(city)}`}
         </h2>
         <p className="text-muted-foreground">
           {hasResidents
             ? "Profils publics. L'écusson « Identité vérifiée » apparaît sur les profils dont la pièce d'identité a été validée."
-            : nearby.length > 0
+            : hasAny
               ? `Leur rayon d'intervention couvre ${city}.`
               : "Le réseau se construit. Rejoignez les premiers gardiens, Guardiens est gratuit."}
         </p>
@@ -231,7 +105,8 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
 
       {hasAny && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mb-8">
-          {cards.map(({ row: s, nearby: isNearby }) => {
+          {cards.map((s) => {
+            const isNearby = s.nearby;
             // RGPD : certains membres saisissent leur nom complet dans le
             // Les prénoms composés restent entiers. Un nom de famille est
             // retiré uniquement quand sa forme permet de le distinguer.
@@ -320,7 +195,7 @@ const CitySittersGrid = ({ city, citySlug, aggregateCities, departmentCode, city
             <p className="text-sm text-foreground">
               {hasResidents
                 ? `Échangez avec un gardien ${cityOf(city)}.`
-                : nearby.length > 0
+                : hasAny
                   ? `Échangez avec un gardien qui intervient ${cityAt(city)}.`
                   : `Devenez gardien ${cityAt(city)} et accédez aux annonces près de chez vous.`}
             </p>
