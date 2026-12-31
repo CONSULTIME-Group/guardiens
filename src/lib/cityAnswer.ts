@@ -10,6 +10,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { haversineDistance } from "@/lib/geocode";
+import { readShown } from "@/lib/visitorReads";
 import { ofCity } from "../../supabase/functions/_shared/bro1-copy.ts";
 
 export const NEAR_KM = 30;
@@ -112,8 +113,12 @@ async function readInterests(ids: string[]): Promise<CityAnswer["interests"]> {
   return topInterests(reads.flatMap((r) => ((r.error ? [] : r.data) ?? []) as { interests: string[] | null }[]).map((r) => (Array.isArray(r.interests) ? r.interests : null)));
 }
 
+/** Lot DATA3 : dans une page, le relais compte et ne rend que les nombres, jamais les membres. */
+export const loadCityAnswer = (city: string, lat: number, lng: number): Promise<CityAnswer | null> =>
+  readShown("secteur", { city, lat, lng }, () => readCityAnswer(city, lat, lng));
+
 /** Null quand le nombre de membres ne se lit pas : jamais une panne affichée comme un secteur vide. */
-export async function loadCityAnswer(city: string, lat: number, lng: number): Promise<CityAnswer | null> {
+export async function readCityAnswer(city: string, lat: number, lng: number): Promise<CityAnswer | null> {
   const rpc: Rpc = (fn, params) => (supabase as unknown as { rpc: Rpc }).rpc(fn, params);
   const args = { p_lat: lat, p_lng: lng };
   const [total, detail, near] = await Promise.all([rpc("home_members_nearby", args), rpc("home_proximity_counts", args), readNeighbours(lat, lng, NEAR_KM).catch(() => [])]);

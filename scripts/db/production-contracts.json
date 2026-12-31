@@ -4831,7 +4831,27 @@
       ]
     },
     {
-      "migration": "0306_per5_chemin.sql",
+      "migration": "0306_post2_candidature.sql",
+      "description": "Lot POST2 : interrupteur de la candidature écrite par le gardien, créé éteint",
+      "checks": [
+        {
+          "name": "interrupteur",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'candidature_ecrite') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0217_post2_candidature.sql",
+      "description": "Copie de registre de 0306_post2_candidature.sql, mêmes contrôles",
+      "checks": [
+        {
+          "name": "interrupteur",
+          "sql": "SELECT EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'candidature_ecrite') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0307_per5_chemin.sql",
       "description": "Lot PER5 : perron_idea garde l'envie en attente et dit ce qui manque",
       "checks": [
         {

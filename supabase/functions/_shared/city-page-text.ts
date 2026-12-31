@@ -67,6 +67,8 @@ const COLD = new Set("73 74 38 05 04 63 43 15 19 87 23 25 90 68 67 88 57 54 55 0
 export function cityPageText({ commune, housing, near }: { commune: Commune; housing: Housing | null; near: readonly Near[] }) {
   const city = commune.nom, at = inCity(city), of = ofTheCity(city), dept = commune.departement?.code ?? "";
   const pc = (n: number) => `${Math.round(n)} %`;
+  // Outre-mer, une maison se ferme avant un cyclone, elle ne se chauffe pas.
+  const overseas = /^9[78]/.test(dept), heat = overseas ? "volets" : "chauffage";
   const parts: string[] = [];
   if (housing) {
     const src = `([Insee, recensement 2023](https://www.insee.fr/fr/statistiques/2011101?geo=COM-${commune.code}))`;
@@ -75,9 +77,9 @@ export function cityPageText({ commune, housing, near }: { commune: Commune; hou
     const lead = housing.flats >= 70
       ? `${flat} En appartement, l'essentiel tient à l'accès : interphone, badge, étage, ascenseur, stationnement, règles de la copropriété. Ajoutez le trajet de promenade habituel de votre chien, avec l'endroit où il fait ses besoins.`
       : housing.houses >= 55
-        ? `${At}, ${pc(housing.houses)} des logements sont des maisons et ${pc(housing.flats)} des appartements ${src}. Une maison ajoute des tâches à la garde : portail, alarme, chauffage, arrosage, parfois une piscine. Décrivez-les dès l'annonce, avec le temps qu'elles demandent, et dites si votre animal sort seul au jardin.`
-        : `${flat} Dites dès la première ligne de l'annonce lequel vous confiez : en appartement, le gardien a besoin de l'étage, du badge et du stationnement ; en maison, du portail, du jardin, de l'arrosage et du chauffage.`;
-    const second = housing.second >= 10 ? `\n\n${pc(housing.second)} des logements sont des résidences secondaires ou occasionnelles, selon la même source. Une garde peut porter sur l'une d'elles : indiquez ce qu'il faut ouvrir, aérer, chauffer ou couper.` : "";
+        ? `${At}, ${pc(housing.houses)} des logements sont des maisons et ${pc(housing.flats)} des appartements ${src}. Une maison ajoute des tâches à la garde : portail, alarme, ${heat}, arrosage, parfois une piscine. Décrivez-les dès l'annonce, avec le temps qu'elles demandent, et dites si votre animal sort seul au jardin.`
+        : `${flat} Dites dès la première ligne de l'annonce lequel vous confiez : en appartement, le gardien a besoin de l'étage, du badge et du stationnement ; en maison, du portail, du jardin, de l'arrosage et ${overseas ? "des volets" : "du chauffage"}.`;
+    const second = housing.second >= 10 ? `\n\n${pc(housing.second)} des logements sont des résidences secondaires ou occasionnelles, selon la même source. Une garde peut porter sur l'une d'elles : indiquez ce qu'il faut ouvrir, aérer${overseas ? "" : ", chauffer"} ou couper.` : "";
     parts.push(`## Appartement ou maison : ce qu'un gardien a besoin de savoir ${at}\n\n${lead}${second}`);
   }
   if (near.length >= 2) {

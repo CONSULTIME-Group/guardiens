@@ -3,13 +3,15 @@
  *
  * 1. Le rendu des pages (donc ce que lit Google) ajoute l'en-tête x-guardiens-pass à ses propres lectures.
  * 2. /api/lecture relaie les lectures d'un visiteur dans le navigateur, si elles ont la forme de celles du site :
- *    une personne, un lieu, un département, un rayon, un comptage. La liste entière est refusée.
- *    Lot DATA2 : un lieu rend au plus 400 fiches, et les lectures se comptent par visiteur.
+ *    une personne, un paquet nommé, un comptage. La liste entière est refusée.
+ *    Lot DATA2 : les lectures se comptent par visiteur.
+ *    Lot DATA3 : un lieu ne se lit plus en fiches. Pages ville et département, recherche de l'accueil :
+ *    le relais choisit et ne rend que ce qui s'affiche (SHOWN).
  *    Lot RCH14 : la recherche de gardiens rend six profils et un nombre, choisis ici (/api/lecture/proches).
  * Le laissez-passer est lu en base avec la clé de service, gardé en mémoire et jamais envoyé au navigateur.
  */
-import { guardedPath, LONG_READ, VISITOR_READ_PATH } from "@/lib/visitorReads";
-import { askedPoint, chooseSitters, nearbyBox, nearbyRows, type SitterRow, type VisitorSitters } from "@/lib/visitorSitters";
+import { guardedPath, LONG_READ, VISITOR_READ_PATH, type ShownKind } from "@/lib/visitorReads";
+import { askedPoint, chooseSitters, nearbyBox, sittersAround, type SitterRow, type VisitorSitters } from "@/lib/visitorSitters";
 
 export const PASS_HEADER = "x-guardiens-pass";
 const PASS_TTL_MS = 10 * 60_000;
@@ -77,70 +79,34 @@ export function installServerPass(host: { fetch: typeof fetch } = globalThis): v
 }
 
 const KEYED = ["id", "user_id", "property_id", "city_guide_id"];
-/** Colonnes qui ne décrivent personne : une position approchée, un rôle, un rayon. */
-const LIGHT = new Set(["id", "user_id", "city_guide_id", "source_url", "role", "available_for_help", "latitude_approx", "longitude_approx", "geographic_radius"]);
-/** Lot DATA2 : le site lit par paquets de 150 (AGENTS.md), et 400 rayons d'un coup pour la grille d'une ville. */
+/** Le site lit par paquets de 150 (AGENTS.md). */
 const MAX_KEYS = 150;
-const MAX_LIGHT_KEYS = 400;
-const MAX_DEPARTMENTS = 15;
-/** La grille d'une ville lit 5 degrés sur 7. */
-const MAX_LAT_SPAN = 5;
-const MAX_LNG_SPAN = 7;
-/** Fiches rendues pour un lieu, sans page suivante. */
-const MAX_ROWS = 400;
-const MAX_LIGHT_ROWS = 1000;
+/** Colonnes lues pour compter les lieux des guides. */
+const GUIDE_COUNT = new Set(["id", "city_guide_id", "source_url"]);
 
 const listSize = (value: string) => (value.startsWith("in.(") ? value.split(",").length : value.startsWith("eq.") ? 1 : Infinity);
-const placeName = (value: string) => /^(?:eq|ilike)\..*\p{L}{2}/u.test(value);
-/** « (city.ilike."*Lyon*",city.ilike."*Bron*") » : chaque branche nomme une ville, sinon la liste entière passe par l'autre. */
-const CITY_BRANCH = String.raw`city\.(?:eq|ilike)\.(?:"(?:[^"\\]|\\.)*"|[^,()"]*)`;
-const ONLY_CITIES = new RegExp(`^\\(${CITY_BRANCH}(?:,${CITY_BRANCH})*\\)$`);
-const onlyCities = (value: string) =>
-  ONLY_CITIES.test(value) && (value.match(new RegExp(CITY_BRANCH, "g")) ?? []).every((branch) => placeName(branch.slice("city.".length)));
 
-/** Lecture bornée : une personne ou un paquet nommé, un lieu, une liste publique, ou refusée (null). */
-function shape(path: string, method: string): { kind: "count" | "keys" | "place" | "list"; light: boolean; keys: number } | null {
+/** Lecture bornée : une personne ou un paquet nommé, un comptage, une liste publique, ou refusée (null). */
+function shape(path: string, method: string): { kind: "count" | "keys" | "list"; keys: number } | null {
   const [table, query = ""] = path.split("?");
   // Lot RCH14 : le vivier entier ne se lit plus sans compte.
   if (table.startsWith("rpc/search_sitter_pool")) return null;
-  if (table.startsWith("rpc/")) return method === "POST" || method === "GET" ? { kind: "list", light: false, keys: 0 } : null;
-  if (method === "HEAD") return { kind: "count", light: true, keys: 0 };
+  if (table.startsWith("rpc/")) return method === "POST" || method === "GET" ? { kind: "list", keys: 0 } : null;
+  if (method === "HEAD") return { kind: "count", keys: 0 };
   if (method !== "GET") return null;
   const q = new URLSearchParams(query);
-  const light = (q.get("select") ?? "*").replace(/\s/g, "").split(",").every((c) => LIGHT.has(c));
   const keys = Math.min(Infinity, ...KEYED.flatMap((k) => q.getAll(k).map(listSize)));
-  if (keys <= (light ? MAX_LIGHT_KEYS : MAX_KEYS)) return { kind: "keys", light, keys };
-  const span = (column: string) => {
-    const at = (op: string) => q.getAll(column).filter((v) => v.startsWith(`${op}.`)).map((v) => Number(v.slice(op.length + 1))).find(Number.isFinite);
-    const [low, high] = [at("gte"), at("lte")];
-    return low === undefined || high === undefined ? Infinity : high - low;
-  };
-  // La marge couvre l'arrondi des décimales (45,76 + 2,5 - (45,76 - 2,5)).
-  const near = span("latitude_approx") <= MAX_LAT_SPAN + 0.01 && span("longitude_approx") <= MAX_LNG_SPAN + 0.01;
-  if (near || q.getAll("departement_code").some((v) => listSize(v) <= MAX_DEPARTMENTS) || q.getAll("city").some(placeName) || q.getAll("or").some(onlyCities)) {
-    return { kind: "place", light, keys: 0 };
-  }
-  // Listes que des pages publiques montrent en entier : les coups de main, et le nombre de lieux des guides.
-  if (table === "public_helpers" || q.get("available_for_help") === "eq.true") return { kind: "list", light, keys: 0 };
-  if (table === "city_guide_places" && light) return { kind: "list", light, keys: 0 };
+  if (keys <= MAX_KEYS) return { kind: "keys", keys };
+  // Seule liste lue en entier sans compte : le nombre de lieux des guides. Lot DATA4 : plus les coups de main.
+  const columns = (q.get("select") ?? "*").replace(/\s/g, "").split(",");
+  if (table === "city_guide_places" && columns.every((c) => GUIDE_COUNT.has(c))) return { kind: "list", keys: 0 };
   return null;
 }
 
 /** Vrai pour une lecture de la forme de celles du site. La liste entière des membres, même réduite aux identifiants, n'en fait pas partie. */
 export const boundedRead = (path: string, method: string): boolean => shape(path, method) !== null;
 
-/** Un lieu rend au plus 400 fiches (1 000 positions), sans page suivante. Les autres lectures gardent leur forme. */
-export function fittedRead(path: string, method: string): string {
-  const s = shape(path, method);
-  if (!s || s.kind !== "place") return path;
-  const max = s.light ? MAX_LIGHT_ROWS : MAX_ROWS;
-  const [table, query = ""] = path.split("?");
-  const kept = query.split("&").filter((part) => part && !/^(?:limit|offset)=/i.test(part));
-  const asked = Number(new URLSearchParams(query).get("limit") ?? max);
-  return `${table}?${[...kept, `limit=${Number.isInteger(asked) && asked >= 0 ? Math.min(asked, max) : max}`].join("&")}`;
-}
-
-/** Lectures par visiteur et par heure : larges (un lieu, une liste, plus de dix fiches) et courtes. */
+/** Lectures par visiteur et par heure : larges (une liste, plus de dix fiches) et courtes. */
 export const HOURLY = { large: 240, short: 1200 } as const;
 /**
  * Mesure seule pour commencer : un dépassement s'écrit dans le journal du serveur, la lecture est rendue.
@@ -228,8 +194,7 @@ async function visitorSitters(point: { lat: number; lng: number } | null): Promi
       call(`search_sitter_pool?select=${SITTER_COLUMNS}&${filter}&limit=1000`, { p_country: country }) as Promise<SitterRow[]>;
     let value: VisitorSitters;
     if (point) {
-      const rows = nearbyRows(await pool(null, nearbyBox(point)), point);
-      value = { total: rows.length, sitters: chooseSitters(rows, point, day) };
+      value = sittersAround(await pool(null, nearbyBox(point)), point, day);
     } else {
       const [rows, counts] = await Promise.all([
         pool("FR", "avatar_url=not.is.null&identity_verified=is.true"),
@@ -244,6 +209,54 @@ async function visitorSitters(point: { lat: number; lng: number } | null): Promi
   } catch (error) {
     console.error("Gardiens à proximité : base injoignable", error);
     return null;
+  }
+}
+
+const text = (v: unknown, max = 100): string => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const texts = (v: unknown, count: number): string[] => (Array.isArray(v) ? v.slice(0, count).map((t) => text(t)).filter(Boolean) : []);
+const degrees = (v: unknown, max: number): number | null => (typeof v === "number" && Math.abs(v) <= max ? v : null);
+
+/** Lot DATA3 : ce que la page affiche d'un lieu. Null quand la demande ne nomme aucun lieu. */
+const SHOWN: Record<ShownKind, (ask: Record<string, unknown>) => Promise<unknown> | null> = {
+  ville: (a) => {
+    const city = text(a.city);
+    if (city.length < 2) return null;
+    return import("@/lib/citySitters").then((m) => m.readCitySitters({
+      city, aggregateCities: texts(a.aggregateCities, 100), departmentCode: text(a.departmentCode, 3) || null,
+      cityLat: degrees(a.cityLat, 90), cityLng: degrees(a.cityLng, 180),
+    }));
+  },
+  departement: (a) => {
+    const name = text(a.departmentName);
+    return name ? import("@/lib/departmentSitters").then((m) => m.readDepartmentSitters(name, texts(a.neighborCodes, 15))) : null;
+  },
+  // Lot DATA4 : sans lieu, les personnes de toute la France.
+  entraide: (a) => {
+    const [lat, lng] = [degrees(a.lat, 85), degrees(a.lng, 180)];
+    if ((lat === null || lng === null) && (a.lat != null || a.lng != null)) return null;
+    return import("@/lib/entraideHelpers").then((m) => m.readHelpersShown(lat === null || lng === null ? null : [Number(lat.toFixed(2)), Number(lng.toFixed(2))]));
+  },
+  secteur: (a) => {
+    const [city, lat, lng] = [text(a.city), degrees(a.lat, 85), degrees(a.lng, 180)];
+    if (!city || lat === null || lng === null) return null;
+    return import("@/lib/cityAnswer").then((m) => m.readCityAnswer(city, Number(lat.toFixed(2)), Number(lng.toFixed(2))));
+  },
+};
+
+async function shownRead(request: Request, kind: ShownKind): Promise<Response> {
+  if (!fromTheSite(request)) return reply(403, { message: "Cette liste se lit sur guardiens.fr" });
+  if (request.method !== "POST") return reply(405, { message: "Lecture inconnue" });
+  const body = await request.text();
+  if (body.length > 20_000) return reply(413, { message: "Demande trop longue" });
+  let ask: unknown = null;
+  try { ask = JSON.parse(body); } catch { /* demande illisible : refusée plus bas */ }
+  const found = ask && typeof ask === "object" ? SHOWN[kind](ask as Record<string, unknown>) : null;
+  if (!found) return reply(400, { message: "Lieu inconnu" });
+  try {
+    return reply(200, await found);
+  } catch (error) {
+    console.error(`Lecture ${kind} : base injoignable`, error);
+    return reply(502, { message: "Lecture impossible" });
   }
 }
 
@@ -267,6 +280,8 @@ export async function relayVisitorRead(request: Request): Promise<Response | nul
     return found ? reply(200, found) : reply(502, { message: "Lecture impossible" });
   }
 
+  if (Object.hasOwn(SHOWN, rest)) return shownRead(request, rest as ShownKind);
+
   const long = rest === LONG_READ && request.method === "POST";
   const method = long ? "GET" : request.method;
   const body = request.method === "POST" ? await request.text() : undefined;
@@ -275,7 +290,7 @@ export async function relayVisitorRead(request: Request): Promise<Response | nul
   const path = guardedPath(target, baseUrl());
   if (!path) return reply(404, { message: "Lecture inconnue" });
   if (!fromTheSite(request)) return reply(403, { code: "42501", message: "Cette liste se lit sur guardiens.fr" });
-  if (!boundedRead(path, method)) return reply(403, { code: "42501", message: "Précisez un lieu ou une personne" });
+  if (!boundedRead(path, method)) return reply(403, { code: "42501", message: "Précisez une personne" });
 
   const headers = new Headers({ apikey: publicKey(), authorization: `Bearer ${publicKey()}` });
   for (const name of ["accept", "accept-profile", "content-profile", "content-type", "prefer"]) {
@@ -284,7 +299,7 @@ export async function relayVisitorRead(request: Request): Promise<Response | nul
   }
   try {
     const [res, over] = await Promise.all([
-      readWithPass(`${baseUrl()}/rest/v1/${fittedRead(path, method)}`, { method, headers, body: long ? undefined : body, signal: AbortSignal.timeout(TIMEOUT_MS) }),
+      readWithPass(`${baseUrl()}/rest/v1/${path}`, { method, headers, body: long ? undefined : body, signal: AbortSignal.timeout(TIMEOUT_MS) }),
       overQuota(request, path, method),
     ]);
     if (over) {

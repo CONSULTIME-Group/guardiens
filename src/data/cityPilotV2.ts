@@ -386,9 +386,20 @@ export function resolveCityV2(slug: string, city: string, dbIntro?: string | nul
   };
 }
 
+/** Le mot cherché sur place, le même que dans le H1 de la page (SEO-OM, 31/12/2026). Ailleurs : « home sitting ». */
+const LOCAL_TERMS: Record<string, { the: string; about: string }> = {
+  "Nouvelle-Calédonie": { the: "Le gardiennage de maison", about: "le gardiennage de maison" },
+  "Polynésie française": { the: "Le gardiennage de maison", about: "le gardiennage de maison" },
+  "La Réunion": { the: "La garde kaz", about: "la garde kaz" },
+};
+
+export const cityTermAbout = (department?: string | null) => LOCAL_TERMS[department ?? ""]?.about ?? "le home sitting";
+
 /** Ouverture commune du gabarit v2 : « home sitting » et « home sitter » dans la première phrase (lot VIL5). */
-export function pilotIntro(city: string, v2: { cityLine?: string }): string {
+export function pilotIntro(city: string, v2: { cityLine?: string }, department?: string | null): string {
   const line = v2.cityLine ?? `Sur Guardiens, vous publiez votre garde ${cityAt(city)} et les gardiens proches de chez vous postulent.`;
+  const term = LOCAL_TERMS[department ?? ""];
+  if (term) return `${term.the} ${cityAt(city)}, c'est confier sa maison et ses animaux à une personne qui loge sur place, le temps d'une absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
   return `Le home sitting ${cityAt(city)}, c'est confier sa maison et ses animaux à un gardien, ou home sitter, le temps d'une absence. Vos animaux gardent leurs habitudes, votre maison reste habitée. ${line}`;
 }
 
@@ -396,6 +407,7 @@ export function pilotIntro(city: string, v2: { cityLine?: string }): string {
 export function pilotFaq(
   city: string,
   v2: { walkAnswer?: string; localFaq?: { q: string; a: string }[] },
+  department?: string | null,
 ): { q: string; a: string }[] {
   const local =
     v2.localFaq && v2.localFaq.length
@@ -413,7 +425,10 @@ export function pilotFaq(
       a: "Guardiens est gratuit. Les frais liés à la garde, nourriture des animaux ou soins par exemple, se règlent entre vous sur justificatifs.",
     },
     // Lot VIL5 : les mots tapés dans Google (« home sitter », « garde d'animaux »), sur toutes les villes.
-    {
+    LOCAL_TERMS[department ?? ""] ? {
+      q: `Comment trouver un gardien de maison ${cityAt(city)} ?`,
+      a: "Publiez votre garde : l'annonce part par email aux gardiens proches de chez vous. Lisez leurs profils et leurs avis, puis échangez par la messagerie avant de choisir.",
+    } : {
       q: `Comment trouver un home sitter ${cityAt(city)} ?`,
       a: "Publiez votre garde : l'annonce part par email aux gardiens proches de chez vous, que l'on appelle aussi home sitters. Lisez leurs profils et leurs avis, puis échangez par la messagerie avant de choisir.",
     },

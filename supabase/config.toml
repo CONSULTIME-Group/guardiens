@@ -71,6 +71,8 @@ project_id = "erhccyqevdyevpyctsjj"
     verify_jwt = true
   [functions.draft-application-letter]
     verify_jwt = true
+  [functions.rework-application-note]
+    verify_jwt = true
   [functions.explain-affinity-score]
     verify_jwt = true
   [functions.draft-review]

@@ -14,11 +14,11 @@ import ProfileSkeleton from "@/components/profile/ProfileSkeleton";
 import LoadFailed from "@/components/shared/LoadFailed";
 import PostalCodeCityFields from "@/components/profile/PostalCodeCityFields";
 import { HeroPickerModal } from "@/components/profile/HeroPickerModal";
-import PhotoPrint from "@/components/photo/PhotoPrint";
 import { useMemberPhoto } from "@/components/photo/useMemberPhoto";
 import Phrase, { Choices, Done, LINK, Word } from "@/components/ma-page/Phrase";
 import { usePhrases } from "@/components/ma-page/usePhrases";
 import { BioWriter, FirstWords, HelpWriter, Writer } from "@/components/ma-page/Textes";
+import MaPhoto from "@/components/ma-page/MaPhoto";
 import PhotosMaison, { SHOWN_PHOTOS } from "@/components/ma-page/PhotosMaison";
 import Tirage, { Strip } from "@/components/ma-page/Tirage";
 import AlerteFrance from "@/components/ma-page/AlerteFrance";
@@ -163,13 +163,7 @@ function Page({ p, extras, userId, preview, onTastes }: { p: MaPageData; extras:
           <button type="button" onClick={() => setHeroOpen(true)} aria-label="Changer l'illustration" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-card/85 text-primary shadow-sm"><Pencil className="h-[19px] w-[19px]" aria-hidden="true" /></button>
         </div>
         <div className="flex items-start gap-[18px] px-5 pt-3.5 lg:gap-8 lg:px-7 lg:pt-0">
-          <div className="shrink-0 text-center lg:relative lg:-mt-24">
-            <button type="button" onClick={photo.pick} disabled={photo.preparing} aria-label={photoUrl ? "Changer ma photo" : "Ajouter ma photo"} className="flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4">
-              <span className="block lg:hidden"><PhotoPrint url={photoUrl} width={118} /></span>
-              <span className="hidden lg:block"><PhotoPrint url={photoUrl} width={196} /></span>
-              <span className="mt-1.5 inline-flex min-h-8 items-center text-[16px] font-medium text-primary underline underline-offset-4">{photoUrl ? "Changer" : "Ma photo"}</span>
-            </button>
-          </div>
+          <MaPhoto url={photoUrl} preparing={photo.preparing} onPick={photo.pick} onRecrop={(url) => void photo.recrop(url)} />
           <div className="min-w-0 flex-1 pt-1 lg:pt-5">
             <h1 className={cn("break-words font-heading font-semibold leading-[1.08]", longName ? "text-[25px] lg:text-[34px]" : "text-[36px] lg:text-[46px]")}>{firstName || "Votre page"}</h1>
             {!firstName && <p><Link to={p.guards ? "/profile?section=identite" : "/owner-profile?section=identity"} className={LINK}>Dire mon prénom</Link></p>}

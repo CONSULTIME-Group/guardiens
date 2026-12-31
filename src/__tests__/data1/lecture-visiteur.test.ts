@@ -140,18 +140,20 @@ describe("sur le serveur", () => {
     const { boundedRead } = await server();
     const ids = Array.from({ length: 150 }, (_, i) => `id${i}`).join(",");
     for (const p of [
-      "public_profiles?select=id,first_name&role=in.(sitter,both)&city=ilike.*Lyon*&limit=24",
-      "public_profiles?select=id,first_name&or=(city.ilike.*Lyon*,city.ilike.*Bron*)",
-      "public_profiles?select=id,first_name&latitude_approx=gte.45.1&latitude_approx=lte.46.2&longitude_approx=gte.4.1&longitude_approx=lte.5.6&limit=400",
-      "public_profiles?select=id,bio&departement_code=eq.69", "public_profiles?select=id,bio&departement_code=in.(01,38,42,71)",
       `public_profiles?select=id,first_name&id=in.(${ids})`, `public_sitter_profiles?select=interests&user_id=in.(${ids})`,
-      "public_profiles?select=id&available_for_help=eq.true", "public_profiles?select=id,bio&available_for_help=eq.true&skill_categories=not.eq.{}",
-      "public_helpers?select=id,first_name", "public_pets?select=*&property_id=eq.x", "owner_gallery?select=photo_url&user_id=eq.x",
+      "public_helpers?select=helps_with&id=eq.x", "public_pets?select=*&property_id=eq.x", "owner_gallery?select=photo_url&user_id=eq.x",
       "city_guide_places?select=*&city_guide_id=eq.x", "city_guide_places?select=city_guide_id,source_url&order=id&offset=0&limit=1000",
       "public_owner_profiles?select=*&user_id=eq.x",
     ]) expect(boundedRead(p, "GET"), p).toBe(true);
     expect(boundedRead("public_profiles?select=id&role=in.(sitter,both)", "HEAD")).toBe(true);
     expect(boundedRead("rpc/search_sitter_country_counts", "POST")).toBe(true);
+    // Lot DATA3 : les pages d'un lieu reçoivent leur résultat (/api/lecture/ville, departement, secteur), jamais les fiches.
+    for (const p of [
+      "public_profiles?select=id,first_name&role=in.(sitter,both)&city=ilike.*Lyon*&limit=24",
+      "public_profiles?select=id,first_name&or=(city.ilike.*Lyon*,city.ilike.*Bron*)",
+      "public_profiles?select=id,first_name&latitude_approx=gte.45.1&latitude_approx=lte.46.2&longitude_approx=gte.4.1&longitude_approx=lte.5.6&limit=400",
+      "public_profiles?select=id,bio&departement_code=eq.69", "public_profiles?select=id,bio&departement_code=in.(01,38,42,71)",
+    ]) expect(boundedRead(p, "GET"), p).toBe(false);
     // Lot RCH14 : le vivier entier ne se lit plus sans compte.
     for (const rpc of ["search_sitter_pool", "search_sitter_pool?limit=6", "search_sitter_pool_mobile"]) expect(boundedRead(`rpc/${rpc}`, "POST"), rpc).toBe(false);
     for (const p of ["public_profiles?select=*", "public_sitter_profiles?select=*", "owner_gallery?select=*", "city_guide_places?select=*", "public_owner_profiles?select=*",

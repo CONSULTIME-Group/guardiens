@@ -48,8 +48,8 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     title: "Préparer la maison et les habitudes.",
     slugs: [
       "preparer-maison-avant-garde",
-      "garde-animaux-domicile-chien-chat",
-      "checklist-partir-vacances-animaux",
+      "commodat-garde-guardiens",
+      "gerer-imprevu-pendant-garde",
     ],
   },
   ongoing: {
@@ -83,7 +83,7 @@ export const OWNER_STAGE_ARTICLES: Record<OwnerPriorityAction["variant"], OwnerS
     eyebrow: "Vos animaux",
     title: "Bien décrire ceux dont on va s'occuper.",
     slugs: [
-      "garde-animaux-domicile-chien-chat",
+      "garde-chien-faire-garder-son-chien",
       "gerer-animaux-difficiles-garde",
       "preparer-maison-avant-garde",
     ],

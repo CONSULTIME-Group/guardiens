@@ -492,14 +492,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/malinois-guide-race-complet",
+    "href": "/races/dog-berger-belge-malinois",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/malinois-guide-race-complet",
+    "href": "/races/dog-berger-belge-malinois",
     "role": "ressource"
   }
 },
@@ -657,14 +657,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/golden-retriever-guide-race-complet",
+    "href": "/races/dog-golden-retriever",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/golden-retriever-guide-race-complet",
+    "href": "/races/dog-golden-retriever",
     "role": "ressource"
   }
 },
@@ -807,14 +807,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/border-collie-guide-race-complet",
+    "href": "/races/dog-border-collie",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/border-collie-guide-race-complet",
+    "href": "/races/dog-border-collie",
     "role": "ressource"
   }
 },
@@ -822,14 +822,14 @@ const CTA_PAR_SLUG: Record<string, CtaCopy> = {
   "midText": "Retrouver les repères détaillés",
   "midPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/berger-australien-guide-race",
+    "href": "/races/dog-berger-australien",
     "role": "ressource"
   },
   "endHeading": "Poursuivre avec le guide actuel",
   "endText": "Retrouvez les préparatifs, les questions utiles et les conditions à convenir dans le guide consacré à ce besoin.",
   "endPrimary": {
     "label": "Lire le guide actuel",
-    "href": "/actualites/berger-australien-guide-race",
+    "href": "/races/dog-berger-australien",
     "role": "ressource"
   }
 },

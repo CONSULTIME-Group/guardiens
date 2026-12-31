@@ -38,7 +38,9 @@ import { detectRestrictionInText } from "@/lib/detectRestriction";
 import { isLlmRefusal } from "@/lib/detectLlmRefusal";
 import { moderateContent, describeRetainedText, RETENTION_TITLE } from "@/lib/moderation";
 import { publicFirstName } from "@/lib/displayName";
-import { asksSentence } from "@/lib/fiche1";
+import { asksSentence, type SitAsk } from "@/lib/fiche1";
+import { answeredCount, answerSentences, composeLetter, EMPTY_ANSWERS, noteFromLetter, readLetterDraft, sitWindow, storeLetterDraft, useWrittenLetter, type LetterContext } from "@/lib/writtenLetter";
+import WrittenLetter from "@/components/sits/WrittenLetter";
 import { applicationOpening, clearStoredAlmaLetter, readStoredAlmaLetter, readWrittenDraft, storeAlmaLetter, storeWrittenDraft } from "@/lib/applicationOpening";
 import AffinityBadge from "@/components/matching/AffinityBadge";
 import PhotoPrint from "@/components/photo/PhotoPrint";
@@ -85,12 +87,15 @@ interface ApplicationModalProps {
    * ajoutées au mot prérempli en une phrase tant que le texte n'est pas touché.
    */
   questions?: string[];
+  /** Lot POST2 : ce que l'annonce ne dit pas encore, proposé en questions à toucher. */
+  askOptions?: SitAsk[];
+  petSpecies?: (string | null | undefined)[];
 }
 
 const ApplicationModal = ({
   open, onOpenChange, sitId, ownerId, ownerFirstName,
   petNames, city, startDate, endDate, onSuccess, hideIdentityHint = false, returnToStory = false, reapply = false,
-  questions,
+  questions, askOptions = [], petSpecies = [],
 }: ApplicationModalProps) => {
   const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
@@ -123,9 +128,22 @@ const ApplicationModal = ({
   useEffect(() => {
     if (!touchedRef.current) setMessage(autoMessage);
   }, [autoMessage]);
+  // Lot POST2 : le gardien écrit, derrière l'interrupteur candidature_ecrite. Un texte commencé dans
+  // l'ancienne fenêtre y reste : l'écran ne change pas sous les doigts.
+  const letterFlag = useWrittenLetter();
+  const [oldTextKept, setOldTextKept] = useState(storedAlmaLetter !== null || writtenDraft !== null);
+  const letterOn = letterFlag.on && !oldTextKept;
+  const [letterDraft] = useState(() => readLetterDraft(sitId));
+  const [note, setNote] = useState(letterDraft.note);
+  const [answers, setAnswers] = useState(letterDraft.answers);
+  const [almaVersion, setAlmaVersion] = useState<string | null>(null);
+  const [nudged, setNudged] = useState(false);
   useEffect(() => {
-    if (touchedRef.current) storeWrittenDraft(sitId, message);
-  }, [message, sitId]);
+    if (letterOn) storeLetterDraft(sitId, note, answers);
+  }, [letterOn, sitId, note, answers]);
+  useEffect(() => {
+    if (touchedRef.current && !letterOn) storeWrittenDraft(sitId, message);
+  }, [message, sitId, letterOn]);
   // Lot REC3 : le message de la candidature annulée est repris à l'ouverture.
   useEffect(() => {
     if (!open || !reapply || !user) return;
@@ -142,6 +160,7 @@ const ApplicationModal = ({
         if (!cancelled && previous && previous.trim() && !touchedRef.current) {
           touchedRef.current = true;
           setMessage(previous);
+          setNote((cur) => cur || noteFromLetter(previous));
         }
       });
     return () => { cancelled = true; };
@@ -191,6 +210,21 @@ const ApplicationModal = ({
     childrenMismatch: boolean;
     ownAnimalsLabel: string;
   } | null>(null);
+  const letterContext: LetterContext = {
+    window: sitWindow(startDate, endDate),
+    sitterCity: introFacts.sitterCity,
+    sitCity: city,
+    askOptions,
+    companions: companionWarning
+      ? [
+          companionWarning.petsMismatch ? `mes animaux${companionWarning.ownAnimalsLabel ? ` (${companionWarning.ownAnimalsLabel})` : ""}` : "",
+          companionWarning.childrenMismatch ? "mes enfants" : "",
+        ].filter(Boolean).join(" et ")
+      : null,
+  };
+  const letterSentences = answerSentences(answers, letterContext);
+  /** Le texte qui part : celui de l'ancienne fenêtre, ou le mot du gardien et ses réponses. */
+  const outgoing = letterOn ? composeLetter(formatFirstName(publicFirstName(ownerFirstName)), note, letterSentences) : message;
   const prefillAppliedRef = useRef(false);
   const [affinity, setAffinity] = useState<AffinityResult | null>(null);
   /** Lot SC3 : voiture requise et réponse du gardien, pour la question des trajets. */
@@ -355,21 +389,27 @@ const ApplicationModal = ({
 
   // Alma Pass 1 : impression de la bulle lettre candidature (1×/ouverture)
   useEffect(() => {
-    if (open && !almaSeenRef.current) {
+    if (open && !letterFlag.loading && !almaSeenRef.current) {
       almaSeenRef.current = true;
-      void trackEvent("alma_application_bubble_seen", { metadata: { sit_id: sitId } });
-      trackCowrite("shown", "candidature", { sit_id: sitId });
+      if (letterOn) {
+        void trackEvent("application_letter_opened", { metadata: { sit_id: sitId, phone: lookPhone, resumed: !!note.trim() || answeredCount(answers) > 0 } });
+      } else {
+        void trackEvent("alma_application_bubble_seen", { metadata: { sit_id: sitId } });
+        trackCowrite("shown", "candidature", { sit_id: sitId });
+      }
     }
     if (!open) {
       almaSeenRef.current = false;
       prefillAppliedRef.current = false;
       setCompanionWarning(null);
+      setNudged(false);
     }
-  }, [open, sitId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule mesure par ouverture
+  }, [open, sitId, letterFlag.loading]);
 
 
   const doSendInner = async (viaUneditedDraft = false) => {
-    if (!user || !message.trim()) return;
+    if (!user || !outgoing.trim()) return;
 
     // Garde-fou anti-refus IA : ne jamais envoyer un message qui ressemble à
     // une réponse d'échec du générateur (ex : "Je suis désolée, mais je ne
@@ -377,7 +417,7 @@ const ApplicationModal = ({
     // Import statique (lot ERRFIX du 30/11) : après une publication, un import
     // dynamique d'un fichier retiré se résolvait à vide et levait « Cannot
     // destructure property 'isLlmRefusal' ».
-    if (isLlmRefusal(message)) {
+    if (isLlmRefusal(outgoing)) {
       toast({
         title: "Message à retravailler",
         description: "Le brouillon ressemble à une réponse d'assistant IA en échec. Récrivez quelques phrases personnelles avant d'envoyer.",
@@ -389,7 +429,7 @@ const ApplicationModal = ({
     // Modération pré-envoi (content_type "message" : les coordonnées sont autorisées,
     // seule une proposition de paiement direct est interceptée).
     {
-      const verdict = await moderateContent("message", message.trim());
+      const verdict = await moderateContent("message", outgoing.trim());
       if (verdict.status === "block") {
         // Lot J2c : décision automatique, règle en cause, examen humain sur demande.
         toast({
@@ -425,7 +465,7 @@ const ApplicationModal = ({
     // Lot REC3 : une candidature annulée est remplacée par reapply_to_sit, qui
     // repasse par toutes les règles d'une nouvelle candidature.
     const { data: created, error } = reapply
-      ? await (supabase.rpc as any)("reapply_to_sit", { p_sit_id: sitId, p_message: message.trim() }).then(
+      ? await (supabase.rpc as any)("reapply_to_sit", { p_sit_id: sitId, p_message: outgoing.trim() }).then(
           (r: { data: string | null; error: any }) => ({ data: r.data ? { id: r.data } : null, error: r.error }),
         )
       : await supabase
@@ -433,7 +473,7 @@ const ApplicationModal = ({
           .insert({
             sit_id: sitId,
             sitter_id: user.id,
-            message: message.trim(),
+            message: outgoing.trim(),
             status: "pending",
           })
           .select("id")
@@ -480,6 +520,13 @@ const ApplicationModal = ({
     // Lot CAND2 : le brouillon d'Alma de cette annonce est parti.
     clearStoredAlmaLetter(sitId);
     storeWrittenDraft(sitId, "");
+    if (letterOn) {
+      storeLetterDraft(sitId, "", EMPTY_ANSWERS);
+      void trackEvent("application_letter_sent", {
+        metadata: { sit_id: sitId, phone: lookPhone, note_length: note.trim().length, answers: answeredCount(answers), alma: almaVersion !== null },
+      });
+      if (almaVersion) trackCowrite("sent", "candidature", { sit_id: sitId, mode: "relecture", edited: cowriteEdited(almaVersion, note) });
+    }
     // Lot ALMA2 : mesure commune « agir avec Alma ».
     if (almaUsed) trackCowrite("sent", "candidature", { sit_id: sitId, edited: cowriteEdited(almaDraftText, message) });
     try {
@@ -488,7 +535,7 @@ const ApplicationModal = ({
         metadata: {
           source: "modal",
           used_alma_draft: almaUsed,
-          message_length: message.trim().length,
+          message_length: outgoing.trim().length,
           sit_id: sitId,
         },
       });
@@ -539,7 +586,7 @@ const ApplicationModal = ({
     // Le mot est aussi dans la candidature : le propriétaire le lit même si la messagerie échoue.
     if (!convErr && convId) {
       await saveQuietly(supabase.from("messages").insert({
-        conversation_id: convId as string, sender_id: user.id, content: message.trim(),
+        conversation_id: convId as string, sender_id: user.id, content: outgoing.trim(),
       }), "mot-de-candidature");
     }
 
@@ -574,7 +621,18 @@ const ApplicationModal = ({
   };
 
   const handleSend = () => {
-    if (!user || !message.trim() || sending || sendingRef.current) return;
+    if (!user || !outgoing.trim() || sending || sendingRef.current) return;
+    if (letterOn) {
+      // Sans un mot, une invitation d'abord ; un second appui envoie.
+      if (!note.trim() && !nudged) {
+        setNudged(true);
+        void trackEvent("application_letter_nudged", { metadata: { sit_id: sitId, answers: answeredCount(answers) } });
+        window.setTimeout(() => document.querySelector('[data-testid="letter-nudge"]')?.scrollIntoView?.({ block: "center" }), 0);
+        return;
+      }
+      void doSend(false);
+      return;
+    }
     const trimmed = message.trim();
     if (almaDraftText && trimmed === almaDraftText.trim()) {
       setUnpersonalizedConfirmOpen(true);
@@ -614,6 +672,7 @@ const ApplicationModal = ({
                           const draft = (data as any)?.draft as string;
                           if (!draft) throw new Error("Aucun brouillon reçu");
                           touchedRef.current = true;
+                          setOldTextKept(true);
                           setMessage(draft);
                           setAlmaDraftText(draft);
                           storeAlmaLetter(sitId, draft);
@@ -634,6 +693,7 @@ const ApplicationModal = ({
   const ownerName = formatFirstName(publicFirstName(ownerFirstName)) || "le propriétaire";
   const addIdea = (text: string) => {
     touchedRef.current = true;
+    setOldTextKept(true);
     setMessage((m) => `${m.replace(/\s+$/, "")}\n\n${text}`);
     void trackEvent("application_idea_added", { metadata: { sit_id: sitId } });
     window.setTimeout(() => {
@@ -645,6 +705,71 @@ const ApplicationModal = ({
   // Lot CON1 : conseil d'Alma à un gardien encore sans avis, une fois son brouillon proposé, pris ou écarté.
   const question = dayQuestion(petNames);
   const showFirstTip = !!sitterInfo && sitterInfo.reviewCount === 0 && (lookPhone || almaDismissed) && !message.includes(question);
+
+  const companionNotice = companionWarning && (
+          <Alert className="mt-1 border-warning/40 bg-warning/10 text-foreground">
+            <AlertTriangle className="h-4 w-4 text-warning" />
+            <AlertDescription className="text-sm">
+              {companionWarning.text}
+            </AlertDescription>
+          </Alert>
+        );
+  const reminders = (
+    <>
+        {(sitterInfo?.profile?.pro_status === "declared" || sitterInfo?.profile?.pro_status === "verified") && (
+          <div className="mt-2 rounded-xl border border-border bg-accent/40 p-4">
+            <p className="text-sm text-foreground">
+              Votre statut professionnel sera visible par le propriétaire. Une garde sur Guardiens se fait sans échange d'argent, la maison contre la présence, et vos prestations rémunérées se traitent en dehors de la plateforme.
+            </p>
+          </div>
+        )}
+
+        {/* Lot PHOTO7 : rappel facultatif, l'envoi reste possible sans photo. */}
+        {p && !p.avatar_url && (
+          <div className="flex items-center gap-4 rounded-2xl bg-[hsl(var(--hero-paper))] p-4" data-testid="application-photo-reminder">
+            <PhotoPrint width={42} />
+            <div className="min-w-0">
+              <p className="m-0 text-[16px] leading-snug">{ownerName} aimera voir à qui sa maison est confiée. C'est facultatif.</p>
+              <button type="button" onClick={photo.pick} disabled={photo.preparing} className="inline-flex min-h-[44px] items-center text-[16px] font-semibold text-primary underline underline-offset-4 disabled:opacity-50">Ajouter ma photo</button>
+            </div>
+          </div>
+        )}
+    </>
+  );
+
+  if (letterOn) {
+    return (
+        <WrittenLetter
+          open={open}
+          onOpenChange={onOpenChange}
+          phone={lookPhone}
+          sitId={sitId}
+          owner={formatFirstName(publicFirstName(ownerFirstName))}
+          petNames={petNames}
+          petSpecies={petSpecies}
+          context={letterContext}
+          note={note}
+          onNote={setNote}
+          answers={answers}
+          onAnswers={setAnswers}
+          onAlmaTaken={setAlmaVersion}
+          nudged={nudged}
+          sending={sending}
+          onSend={handleSend}
+          above={companionNotice}
+          underNote={shouldWarnPricing(note, sitterInfo?.profile?.pro_status) && <PricingAuthorWarning />}
+          below={<>
+            {reminders}
+            {identityRecommended && !hideIdentityHint && (
+              <Link to="/settings?section=security&src=application_modal" className="flex min-h-[44px] items-center text-[16px] text-foreground underline underline-offset-4">
+                Vérifier mon identité rassure les propriétaires
+              </Link>
+            )}
+            {photo.node}
+          </>}
+        />
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -696,15 +821,7 @@ const ApplicationModal = ({
           />
         )}
 
-        {companionWarning && (
-          <Alert className="mt-1 border-warning/40 bg-warning/10 text-foreground">
-            <AlertTriangle className="h-4 w-4 text-warning" />
-            <AlertDescription className="text-sm">
-              {companionWarning.text}
-            </AlertDescription>
-          </Alert>
-        )}
-
+        {companionNotice}
 
         {identityRecommended && !hideIdentityHint && lookPhone && (
           <Link to="/settings?section=security&src=application_modal" className="order-last flex min-h-[48px] items-center gap-2 text-[16px] text-foreground underline underline-offset-4" data-testid="application-look-identity">
@@ -774,6 +891,7 @@ const ApplicationModal = ({
               value={message}
               onChange={(e) => {
                 touchedRef.current = true;
+                setOldTextKept(true);
                 setMessage(e.target.value);
               }}
               rows={lookPhone ? 9 : 10}
@@ -887,24 +1005,7 @@ const ApplicationModal = ({
           )}
         </div>
 
-        {(sitterInfo?.profile?.pro_status === "declared" || sitterInfo?.profile?.pro_status === "verified") && (
-          <div className="mt-2 rounded-xl border border-border bg-accent/40 p-4">
-            <p className="text-sm text-foreground">
-              Votre statut professionnel sera visible par le propriétaire. Une garde sur Guardiens se fait sans échange d'argent, la maison contre la présence, et vos prestations rémunérées se traitent en dehors de la plateforme.
-            </p>
-          </div>
-        )}
-
-        {/* Lot PHOTO7 : rappel facultatif, l'envoi reste possible sans photo. */}
-        {p && !p.avatar_url && (
-          <div className="flex items-center gap-4 rounded-2xl bg-[hsl(var(--hero-paper))] p-4" data-testid="application-photo-reminder">
-            <PhotoPrint width={42} />
-            <div className="min-w-0">
-              <p className="m-0 text-[16px] leading-snug">{ownerName} aimera voir à qui sa maison est confiée. C'est facultatif.</p>
-              <button type="button" onClick={photo.pick} disabled={photo.preparing} className="inline-flex min-h-[44px] items-center text-[16px] font-semibold text-primary underline underline-offset-4 disabled:opacity-50">Ajouter ma photo</button>
-            </div>
-          </div>
-        )}
+        {reminders}
         {photo.node}
 
         {lookPhone ? (

@@ -456,6 +456,10 @@ describe("GL, diagnostic Overpass", () => {
 });
 
 describe("GL, qualité des lieux (essai Lyon du 13/10/2026)", () => {
+  it("GVIL12 : écarte un monument aux morts tracé comme un parc", () => {
+    for (const name of ["Monument au morts", "Monument aux Morts"]) expect(categorize({ type: "way", id: 1, tags: { leisure: "park", name } } as any)).toBeNull();
+  });
+
   it("écarte les espaces de déjection et les traboules", () => {
     expect(categorize(el(1, { leisure: "dog_park", name: "Espace de Déjection Canine" }, 0, 0))).toBeNull();
     expect(categorize(el(2, { route: "foot", name: "Traboule du Gouverneur" }, 0, 0))).toBeNull();

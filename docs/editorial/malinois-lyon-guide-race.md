@@ -1,6 +1,6 @@
 ---
 slug: "malinois-lyon-guide-race"
-canonical_url: "https://guardiens.fr/actualites/malinois-guide-race-complet"
+canonical_url: "https://guardiens.fr/races/dog-berger-belge-malinois"
 title: "Garder un Malinois à Lyon : les conditions à préparer"
 meta_title: "Malinois à Lyon : préparer une garde adaptée au chien"
 meta_description: "Préparez routines, réactions et sorties d’un Malinois à Lyon sans quota de sport ni compétence supposée. Retrouvez le guide actuel avant de choisir une garde."

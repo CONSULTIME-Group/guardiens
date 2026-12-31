@@ -120,8 +120,9 @@ describe("FICHE1 · branchements", () => {
   it("la fiche publique : texte du propriétaire en entier pour un membre, questions, réassurance aux visiteurs", () => {
     const src = read("src/components/sits/PublicSitView.tsx");
     expect(src).toContain('data-testid="fiche1-owner-text"');
-    expect(src).toContain('data-testid="fiche1-asks"');
-    expect(src).toContain("onApply?.({ questions: asks.map((a) => a.phrase) })");
+    expect(src).toContain("<SitAsksBlock asks={asks}");
+    expect(read("src/components/sits/SitAsksBlock.tsx")).toContain('data-testid="fiche1-asks"');
+    expect(read("src/components/sits/SitAsksBlock.tsx")).toContain("onApply?.({ questions: asks.map((a) => a.phrase) })");
     expect(src).toContain("{lookExpectationsFold && !memberFull && (");
     expect(src).toContain('className={lookPhone || isAuthenticated ? "hidden"');
     expect(src).not.toContain("onClick={onApply}");

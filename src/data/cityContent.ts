@@ -126,7 +126,7 @@ Aucun délai de réponse n'est garanti : le nombre de candidatures dépend de vo
 - Un arrêté municipal de 2025 autorise la promenade sans laisse sur quelques sites précis (dont une portion de la promenade du Thiou), **sauf du 15 avril au 30 juin**, période où la laisse est obligatoire partout dans les espaces naturels ([arrêté CN-2025-281](https://www.annecy.fr/fileadmin/mediatheque_annecy/Actes_administratifs/Arretes-municipaux/2025/2025_juillet/CN_2025_281.pdf)).
 - Certains parcs ferment leurs portes aux animaux : le règlement du parc du Haras les interdit, même tenus en laisse, sauf chiens guides ([arrêté CN-2026-564](https://www.annecy.fr/api/fileadmin/mediatheque_annecy/Ma_ville/Grands_projets/CN_2026_564.pdf)).
 
-Les panneaux à l'entrée de chaque lieu restent la référence. Le [guide des sorties avec un chien à Annecy](/guides/annecy) rassemble les lieux et les règles vérifiées, et l'article [parcs et balades avec un chien à Annecy](/actualites/parcs-balades-chiens-annecy-guide) donne d'autres idées.`,
+Les panneaux à l'entrée de chaque lieu restent la référence. Le [guide des sorties avec un chien à Annecy](/guides/annecy) rassemble les lieux et les règles vérifiées.`,
  },
  {
  id: "chez-vous",

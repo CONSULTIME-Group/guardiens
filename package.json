@@ -109,6 +109,7 @@
     "test:sql:data1": "node scripts/test-data1-visiteur.mjs",
     "test:sql:err4": "node scripts/test-err4-robots.mjs",
     "test:sql:vac2": "node scripts/test-vac2-pg-net.mjs",
+    "test:sql:post2": "node scripts/test-post2-candidature.mjs",
     "test:sql:vid1": "node scripts/test-vid1-appels-video.mjs",
     "format": "prettier --write ."
   },

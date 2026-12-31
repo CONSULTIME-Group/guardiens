@@ -10,7 +10,7 @@ const socle = per4.slice(per4.indexOf("const { PGlite }"), per4.indexOf('passed.
 const AsyncFunction = (async () => {}).constructor;
 const db = await new AsyncFunction('assert', 'read', 'root0', 'load', `${socle.replace("await import(process.env.PGLITE_MODULE || '@electric-sql/pglite')", 'await load()')}\nreturn db;`)(
   assert, read, root, () => import(process.env.PGLITE_MODULE || '@electric-sql/pglite'));
-const mig = read('drizzle/migrations/0306_per5_chemin.sql');
+const mig = read('drizzle/migrations/0307_per5_chemin.sql');
 assert.equal(mig, read('scripts/db/a-appliquer/per5.sql'), 'les deux copies de la migration diffèrent');
 await db.exec(mig); await db.exec(mig);
 
@@ -52,5 +52,5 @@ for (const u of [INES, LOIC]) { i = await idea(u); assert.deepEqual([i.state, i.
 await db.query('UPDATE public.perrons SET offered_id = $1 WHERE id = $2', [LOIC, i.perron]); assert.equal((await idea(LOIC)).turn, 'meeting'); assert.equal((await idea(INES)).turn, 'days');
 // 5. Drapeau éteint : rien, et aucune raison donnée.
 await db.exec(`UPDATE public.feature_flags SET enabled = false WHERE key = 'perrons'`); assert.deepEqual(await idea(NADIA), { state: 'none' });
-for (const c of JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((x) => x.migration === '0306_per5_chemin.sql').checks) assert.equal((await one(c.sql)).ok, true, c.name);
+for (const c of JSON.parse(read('scripts/db/production-contracts.json')).contracts.find((x) => x.migration === '0307_per5_chemin.sql').checks) assert.equal((await one(c.sql)).ok, true, c.name);
 console.log('ok  PER5 : raisons, envie gardée, groupe devant, droits et contrat');

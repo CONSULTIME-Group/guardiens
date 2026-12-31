@@ -150,7 +150,7 @@ describe("VIL1, rendu du gabarit", () => {
     expect(within(faqSection).getAllByTestId("city-v2-faq-plus")).toHaveLength(faq.length);
     for (const f of faq) expect(within(faqSection).getByText(f.q)).toBeTruthy();
     const cityPage = readFileSync("src/pages/CityPage.tsx", "utf8");
-    expect(cityPage).toMatch(/dbV2 \? pilotFaq\(dbPage\.city, dbV2\)/);
+    expect(cityPage).toMatch(/dbV2 \? pilotFaq\(dbPage\.city, dbV2, dbPage\.department\)/);
     expect(cityPage).toMatch(/mainEntity: dbFaqItems\.map/);
     expect(cityPage).toMatch(/faq=\{dbFaqItems\}/);
   });

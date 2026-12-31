@@ -1,6 +1,6 @@
 ---
 slug: "border-collie-lyon-guide-race"
-canonical_url: "https://guardiens.fr/actualites/border-collie-guide-race-complet"
+canonical_url: "https://guardiens.fr/races/dog-border-collie"
 title: "Border Collie à Lyon : préparer les conditions de sa garde"
 meta_title: "Border Collie à Lyon : préparer une garde adaptée"
 meta_description: "Sorties, réactions et repos : préparez la garde de votre Border Collie à Lyon et retrouvez le guide actuel, avec des activités et des accès adaptés."

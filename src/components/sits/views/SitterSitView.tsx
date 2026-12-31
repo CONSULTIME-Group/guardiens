@@ -74,6 +74,8 @@ import { useSitDerived } from "./useSitDerived";
 import ReviewsTab from "./tabs/ReviewsTab";
 import SitImmersiveHero from "./SitImmersiveHero";
 import SitImmersiveBody from "./SitImmersiveBody";
+import { sitAsks } from "@/lib/fiche1";
+import { TYPE_LABELS } from "@/components/sits/shared/sitConstants";
 import { SitCarNeed } from "@/components/sits/TripsPrompt";
 import SitterAffinitySection from "./SitterAffinitySection";
 import LookFold from "@/components/look/LookFold";
@@ -311,6 +313,7 @@ const SitterSitView = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sit.id, sit.status, currentUserId, isChosenSitter]);
 
+  const petSpecies: string[] = pets.map((p: any) => p.species);
   // Dérivés partagés (avgRating + formatDate + badges de matching).
   const { avgRating, formatDate, matchingBadges: badges } = useSitDerived({
     reviews,
@@ -1026,6 +1029,13 @@ const SitterSitView = ({
         city={owner?.city || ""}
         startDate={formatDate(sit.start_date)}
         endDate={formatDate(sit.end_date)}
+        petSpecies={petSpecies}
+        askOptions={sitAsks({
+          petSpecies,
+          hasRoutine: !!((sit as any).daily_routine ?? "").trim(),
+          hasHouseDescription: !!(property?.description ?? "").trim(),
+          houseWord: TYPE_LABELS[property?.type] ?? null,
+        })}
         onSuccess={() => {
           setHasApplied(true);
           setMyApplicationStatus("pending");
