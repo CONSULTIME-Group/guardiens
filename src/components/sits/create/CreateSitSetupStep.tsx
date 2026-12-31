@@ -28,6 +28,8 @@ export interface SetupStepProps {
   onPropertySaved: (property: InlineHousingResult) => void;
   onPetsChanged: (pets: any[]) => void;
   onPhotoUploaded: (url: string) => void;
+  /** Lot PHOTO11 : continuer avec un dessin, la photo viendra plus tard. */
+  onDrawing: () => void;
   onContinue: () => void;
   /** Présent seulement quand l'écran a été ouvert volontairement. */
   onBack?: () => void;
@@ -77,7 +79,7 @@ const Block = ({
  */
 const CreateSitSetupStep = ({
   userId, firstName, postalCode, country, propertyId, petCount, photos, photoDone, missingLabels,
-  onIdentitySaved, onPropertySaved, onPetsChanged, onPhotoUploaded, onContinue, onBack, onQuit,
+  onIdentitySaved, onPropertySaved, onPetsChanged, onPhotoUploaded, onDrawing, onContinue, onBack, onQuit,
   memberRole, onSitterExit,
 }: SetupStepProps) => {
   const sitterOnly = memberRole === "sitter";
@@ -178,7 +180,7 @@ const CreateSitSetupStep = ({
           </div>
         ) : photoDone ? (
           <p className="text-sm text-muted-foreground">
-            Vous avez déjà une photo pour votre annonce. Vous pouvez en ajouter d'autres si vous le souhaitez.
+            Votre annonce a déjà son image. Ajoutez vos photos quand vous voulez.
           </p>
         ) : (
           <p className="text-sm text-muted-foreground mb-3">
@@ -192,6 +194,7 @@ const CreateSitSetupStep = ({
             label={photoDone ? "Ajouter une autre photo" : "Ajouter une photo"}
             onUploaded={onPhotoUploaded}
           />
+          {!photoDone && <button type="button" onClick={onDrawing} className="mt-1 min-h-11 text-left text-[16px] font-medium text-primary underline underline-offset-4">Continuer avec un dessin en attendant</button>}
         </div>
       </Block>
 

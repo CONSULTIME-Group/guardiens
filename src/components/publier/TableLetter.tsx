@@ -1,6 +1,7 @@
 /** Lot PUBL4 : l'annonce de garde telle qu'elle sera lue, un mot laissé sur la table de la cuisine. */
 import { useLayoutEffect, useRef } from "react";
 import arrivee from "@/assets/aquarelles/univers-gardes-320.webp";
+import { isCoverDrawing } from "@/lib/cover";
 import { petsPhrase, type GardePet } from "@/lib/gardeStory";
 import { MAX_TITLE_LENGTH } from "@/lib/sitPublishRules";
 
@@ -34,7 +35,7 @@ export default function TableLetter({ title, absenceReason, sitterExpectations, 
   const signature = petsPhrase([{ name: firstName }, ...pets]);
   return (
     <article className="pb-let" data-testid="table-letter">
-      {photoUrl ? <img className="pb-pola" src={photoUrl} alt="La photo de votre annonce" /> : <img src={arrivee} alt="" />}
+      {photoUrl ? <img className="pb-pola" src={photoUrl} alt={isCoverDrawing(photoUrl) ? "Un dessin, en attendant votre photo" : "La photo de votre annonce"} /> : <img src={arrivee} alt="" />}
       <h2>{onEdit ? <Line label="Titre" value={title} max={MAX_TITLE_LENGTH} onChange={(v) => onEdit("title", v.replace(/\n/g, " "))} /> : title.trim() || "Votre annonce"}</h2>
       <p className={dates ? "pb-date" : "pb-todo"}>{dates ? `${dates}${flexible ? ", à un jour près" : ""}` : "Vos dates viendront ici"}</p>
       <p>Bonjour,</p>

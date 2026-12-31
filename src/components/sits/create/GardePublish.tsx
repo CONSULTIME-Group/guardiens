@@ -14,6 +14,7 @@ import { shortNoticeTip } from "@/lib/almaMoments";
 import { missesDates, missesPhoto, parisToday, pickDay, returnChoices, returnDay, type AlmaReturnAbout } from "@/lib/almaPublish";
 import { trackEvent } from "@/lib/analytics";
 import { daysBetween } from "@/lib/calendarDate";
+import { isCoverDrawing } from "@/lib/cover";
 import { formatDateRangeFr } from "@/lib/formatDateRangeFr";
 import {
   CARE_CHOICES, composeCharacter, FACON_REMARK, followFacts, GARDE_LABEL, gardePlan, gardeTexts, nightsRemark, OTHER_SPECIES, PET_TILES, petsPhrase, petsPlural,
@@ -116,6 +117,9 @@ export default function GardePublish(p: GardePublishProps) {
   const holidays = zone ? nextHolidays(zone, today) : [];
   const noDates = missesDates(p.blocking);
   const noPhoto = missesPhoto(p.blocking);
+  /** Lot PHOTO11 : un dessin tient la place de la photo, l'annonce part quand même. */
+  const drawn = isCoverDrawing(p.photoUrl);
+  const ownPhoto = !!p.photoUrl && !drawn;
 
   /* Le portrait en cours de saisie se lit déjà dans le mot. */
   const portraitOf = (x: GardePet): Portrait => portraits[x.id ?? ""] ?? readCharacter(x.character, x);
@@ -331,20 +335,21 @@ export default function GardePublish(p: GardePublishProps) {
         <button key={u} type="button" aria-pressed={p.photoUrl === u} aria-label={`Photo ${i + 1}`} onClick={() => p.onPickPhoto(u)}><img src={u} alt="" className="h-full w-full object-cover" /></button>
       ))}</div>}
       <div className="flex flex-col gap-2 sm:flex-row lg:hidden">
-        <Button type="button" variant={p.photoUrl ? "outline" : "default"} className="h-[54px] rounded-full px-6 text-[17px]" disabled={p.uploading} onClick={() => cameraRef.current?.click()}>{p.uploading ? "Envoi en cours…" : "Prendre une photo"}</Button>
+        <Button type="button" variant={ownPhoto ? "outline" : "default"} className="h-[54px] rounded-full px-6 text-[17px]" disabled={p.uploading} onClick={() => cameraRef.current?.click()}>{p.uploading ? "Envoi en cours…" : "Prendre une photo"}</Button>
         <Button type="button" variant="outline" className="h-[54px] rounded-full px-6 text-[17px]" disabled={p.uploading} onClick={() => galleryRef.current?.click()}>Choisir dans ma galerie</Button>
       </div>
       <div className="hidden lg:block">
-        <Button type="button" variant={p.photoUrl ? "outline" : "default"} className="h-[54px] rounded-full px-6 text-[17px]" disabled={p.uploading} onClick={() => galleryRef.current?.click()}>{p.uploading ? "Envoi en cours…" : p.photoUrl ? "Ajouter une photo" : "Choisir une photo"}</Button>
+        <Button type="button" variant={ownPhoto ? "outline" : "default"} className="h-[54px] rounded-full px-6 text-[17px]" disabled={p.uploading} onClick={() => galleryRef.current?.click()}>{p.uploading ? "Envoi en cours…" : ownPhoto ? "Ajouter une photo" : "Choisir une photo"}</Button>
         {!p.photoUrl && <p className="m-0 mt-3 text-[16px] text-foreground/75">Vos photos sont dans votre téléphone ? Gardez votre brouillon : il vous y attend, dans vos annonces.</p>}
       </div>
+      {drawn && <p role="status" className="m-0 text-[17px]" data-testid="garde-drawing">Un dessin tient la place de votre photo. La vôtre le remplacera dès que vous l'ajoutez.</p>}
       {p.photoTip && <p role="status" className="m-0 text-[16px] text-foreground/75">{p.photoTip}</p>}
-      {p.photoUrl && <PbField label="Ce qu'on y fait" hint="Une phrase suffit">
+      {ownPhoto && <PbField label="Ce qu'on y fait" hint="Une phrase suffit">
         {!p.place.trim() && <div className="mb-3 flex flex-wrap gap-2">{PLACE_LINES.map((l) => <button key={l.label} type="button" className={pbChip(false)} onClick={() => p.onPlace(l.line)}>{l.label}</button>)}</div>}
         <textarea className={FIELD} rows={2} maxLength={PLACE_MAX} aria-label="Ce qu'on y fait" value={p.place} placeholder="Touchez un endroit pour commencer, ou écrivez" onChange={(e) => p.onPlace(e.target.value)} />
       </PbField>}
     </>;
-    actions = <>{main("Continuer", () => next(), !p.photoUrl || p.uploading)}{!p.photoUrl && !detour && <button type="button" className={PB_LINK} onClick={() => next()}>Je l'ajoute plus tard</button>}</>;
+    actions = <>{main("Continuer", () => next(), !p.photoUrl || p.uploading)}{!p.photoUrl && <button type="button" className={PB_LINK} disabled={p.uploading} onClick={() => { p.onDrawing(); next(); }}>Continuer avec un dessin en attendant</button>}{!p.photoUrl && !detour && <button type="button" className={PB_LINK} onClick={() => next()}>Je l'ajoute plus tard</button>}</>;
   }
 
   if (step === "relire") {

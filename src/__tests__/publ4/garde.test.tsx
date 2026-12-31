@@ -1,4 +1,5 @@
 /** Lot PUBL4 : la garde montée en entier dans /sits/create, base simulée. */
+import { COVER_DRAWING_URL } from "@/lib/cover";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -150,6 +151,23 @@ describe("PUBL4 : /sits/create", () => {
     press("Je l'ajoute plus tard");
     await h1("Tout est prêt, il manque une photo");
     expect((screen.getAllByLabelText("Titre")[0] as HTMLTextAreaElement).value).toBe("Garde de la maison, à Lyon");
+  });
+  it("sans photo : un dessin en attendant, et l'annonce part", async () => {
+    h.draft = draft({ start_date: "2027-02-13", end_date: "2027-02-21" });
+    open("resume=d1&focus=photo");
+    await h1("Votre endroit préféré");
+    press("Continuer avec un dessin en attendant");
+    await h1("Le mot que vous laissez sur la table");
+    expect(screen.getAllByAltText("Un dessin, en attendant votre photo").length).toBeGreaterThan(0);
+    press("La photo");
+    await h1("Votre endroit préféré");
+    expect(screen.getByTestId("garde-drawing")).toBeTruthy();
+    expect(screen.queryByLabelText("Ce qu'on y fait")).toBeNull();
+    press("Continuer");
+    await h1("Le mot que vous laissez sur la table");
+    press("Publier");
+    await waitFor(() => expect(h.writes.some((w) => w.status === "published")).toBe(true), { timeout: 5000 });
+    expect(h.writes.find((w) => w.status === "published")).toMatchObject({ cover_photo_url: COVER_DRAWING_URL });
   });
   it("un passage plutôt qu'une garde : les réponses suivent, sans brouillon ni nom dans l'adresse", async () => {
     h.pets = [{ id: "a1", name: "Moka", species: "cat", character: "Doux." }];

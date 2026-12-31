@@ -20,6 +20,7 @@ import {
   type ExpressPet,
 } from "@/lib/sitExpress";
 import type { DeparturePeriod } from "@/lib/ownerDeparture";
+import { isCoverDrawing } from "@/lib/cover";
 
 export interface CreateSitExpressProps {
   period: DeparturePeriod;
@@ -33,6 +34,8 @@ export interface CreateSitExpressProps {
   onPhotoFile: (file: File) => void;
   /** Lot PHOTO1 : conseil tiré de l'analyse de la photo ajoutée. */
   photoTip?: string | null;
+  /** Lot PHOTO11 : publier avec un dessin en attendant sa photo. */
+  onDrawing: () => void;
   startDate: string;
   endDate: string;
   onDates: (start: string, end: string, method: "preset" | "autres") => void;
@@ -169,7 +172,7 @@ const ExpressScreen = (p: CreateSitExpressProps) => {
                 <span className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-primary/15 text-primary">
                   <Check className="h-[14px] w-[14px]" aria-hidden="true" />
                 </span>
-                Photo ajoutée
+                {isCoverDrawing(p.photoUrl) ? "Un dessin, en attendant votre photo" : "Photo ajoutée"}
               </span>
             </div>
           ) : null}
@@ -189,6 +192,7 @@ const ExpressScreen = (p: CreateSitExpressProps) => {
                 </Button>
               </div>
               <p className="mt-3 text-[14px] text-muted-foreground">La maison vue de l'extérieur, la pièce de vie ou la chambre, prise en journée.</p>
+              <button type="button" onClick={p.onDrawing} className="mt-1 min-h-11 text-left text-[16px] font-medium text-primary underline underline-offset-4">Publier avec un dessin en attendant</button>
             </div>
           )}
         </Card>

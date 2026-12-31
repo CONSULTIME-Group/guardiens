@@ -8,6 +8,7 @@
  *
  * Le détail des comportements vit dans les sous-vues.
  */
+import { inListing } from "@/lib/cover";
 import LoadFailed from "@/components/shared/LoadFailed";
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link, Navigate, useSearchParams, useLocation } from "@/lib/router-compat";
@@ -211,7 +212,7 @@ const SitDetail = () => {
         // Galerie propriétaire = source de vérité unique pour les photos.
         supabase
           .from("owner_gallery")
-          .select("id, photo_url, position, category")
+          .select("id, photo_url, shows, position, category")
           .eq("user_id", sitData.user_id)
           .order("position", { ascending: true }),
         // Animaux complets (propriétaire, admin, gardien accepté) ; repli sur
@@ -293,7 +294,8 @@ const SitDetail = () => {
       // Fallback géo : si aucune photo (owner_gallery + property.photos vides),
       // on injecte une photo d'ambiance par ville/pays (ex: Marrakech) pour
       // ne pas afficher une fiche détail vide. Symétrique au LiveListingsStrip.
-      const galleryUrls = (galleryRes.data || []).map((g: any) => g.photo_url).filter(Boolean);
+      const shownPhotos = (galleryRes.data || []).filter((g: any) => sitData.user_id === user?.id || inListing(g, sitData.cover_photo_url));
+      const galleryUrls = shownPhotos.map((g: any) => g.photo_url).filter(Boolean);
       const existingPhotos = (propertyData as any)?.photos || [];
       const mergedPhotos = galleryUrls.length > 0 ? galleryUrls : existingPhotos;
       const sitCityRaw = (sitData as any)?.city || null;
@@ -341,7 +343,7 @@ const SitDetail = () => {
         });
       }
       setReviews(reviewRows);
-      setOwnerGallery((galleryRes.data || []).map((g: any) => ({ id: g.id, photo_url: g.photo_url })));
+      setOwnerGallery(shownPhotos.map((g: any) => ({ id: g.id, photo_url: g.photo_url })));
 
       if (effectiveOwner?.city) {
         // Le pays de l'annonce borne le géocodage : sans lui, la ville d'un

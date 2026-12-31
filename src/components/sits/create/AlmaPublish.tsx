@@ -213,7 +213,10 @@ export default function AlmaPublish(p: CreateSitExpressProps & AlmaPublishExtras
                 <Button type="button" className={cn(MAIN_BTN, "hidden md:inline-flex")} disabled={p.uploading} onClick={() => galleryRef.current?.click()}>{p.uploading ? "Envoi en cours…" : "Choisir une photo"}</Button>
                 {changing
                   ? <button type="button" className={LINK} disabled={p.uploading} onClick={() => setStep("relire")}>Garder cette photo</button>
-                  : <button type="button" className={LINK} onClick={() => later("photo")}>Je l'ajoute plus tard</button>}
+                  : <>
+                      <button type="button" className={LINK} disabled={p.uploading} onClick={() => { waitingPhoto.current = true; p.onDrawing(); }}>Continuer avec un dessin en attendant</button>
+                      <button type="button" className={LINK} onClick={() => later("photo")}>Je l'ajoute plus tard</button>
+                    </>}
               </div>
             </>
           )}
