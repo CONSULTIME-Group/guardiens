@@ -23,7 +23,7 @@ export const VOEUX_SCENES_TITLE = 'Ce que vous pouvez vivre'
 export const VOEUX_SCENES = [
   {
     img: 'voeux-2027-garde.jpg', alt: 'Une main tend des clés devant une maison en pierre, les propriétaires partent en voyage',
-    title: 'Partir, la maison entre de bonnes mains', line: 'Un gardien s’installe chez vous et veille sur vos animaux. Votre annonce s’écrit maintenant une question à la fois.',
+    title: 'Partir, la maison entre de bonnes mains', line: 'Un gardien veille sur votre maison et vos animaux. Votre annonce s’écrit maintenant une question à la fois.',
     link: 'Préparer une garde', url: `https://guardiens.fr/sits/create?${UTM}&utm_content=garde`,
   },
   {
