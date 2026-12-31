@@ -20,6 +20,9 @@ vi.mock("https://esm.sh/@supabase/supabase-js@2.49.1", () => ({
 // Le contrôle d'accès a ses propres tests ; ici l'appel est admis.
 vi.mock("../../../supabase/functions/_shared/require-cron-caller.ts", () => ({ requireCronCaller: async () => null }));
 
+// Chemin en variable : le contrôle des types du site ne lit pas les fonctions Deno.
+const EDGE_FUNCTION: string = "../../../supabase/functions/nudge-sitter-gallery-photo/index.ts";
+
 const LIMIT = 30;
 let handler: (req: Request) => Promise<Response>;
 let calls: number[];
@@ -59,7 +62,7 @@ beforeEach(async () => {
     env: { get: (k: string) => (k === "SUPABASE_URL" ? "https://base.test" : "cle") },
     serve: (h: typeof handler) => { handler = h; },
   });
-  await import("../../../supabase/functions/nudge-sitter-gallery-photo/index.ts");
+  await import(/* @vite-ignore */ EDGE_FUNCTION);
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
