@@ -11,6 +11,7 @@ import { useParams, Link } from "@/lib/router-compat";
 import NotFound from "@/pages/NotFound";
 import { useTranslation } from "@/i18n/react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useScrollToHash } from "@/hooks/useScrollToHash";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -455,6 +456,7 @@ export default function ArticleDetail() {
  const { slug } = useParams<{ slug: string }>();
  const { t } = useTranslation();
  const { user, isAuthenticated } = useAuth();
+ useScrollToHash();
   // Lot SSR-B : lectures par useQuery, pour que le serveur rende l'article complet (le rendu
   // serveur execute les lectures useQuery, pas les effets). Deux lectures, comme avant :
   // l'article s'affiche des qu'il est lu, le maillage et la ville suivent.
