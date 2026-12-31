@@ -13,8 +13,8 @@ describe("VOEUX1, email de vœux", () => {
     expect(copy.VOEUX_FILM_URL).toMatch(/^https:\/\/youtu\.be\/[\w-]{11}$/);
   });
   it("l'objet porte le prénom", () => {
-    expect(copy.voeuxSubject({ firstName: "Camille" })).toBe("Camille, très belle année 2027 (et un film pour vous)");
-    expect(copy.voeuxSubject({})).toBe("Très belle année 2027 (et un film pour vous)");
+    expect(copy.voeuxSubject({ firstName: "Camille" })).toBe("Camille, un film pour vous souhaiter une belle année");
+    expect(copy.voeuxSubject({})).toBe("Un film pour vous souhaiter une belle année");
   });
   it("règles d'écriture", () => {
     expect(TEXT).not.toMatch(/[—–]/);
@@ -22,12 +22,16 @@ describe("VOEUX1, email de vœux", () => {
     expect(copy.VOEUX_THANKS).toContain("Guardiens est gratuit");
   });
   it("l'échange de maisons reste une question posée, pas un service annoncé", () => {
-    expect(copy.VOEUX_NEWS.map((n) => n.title + n.line).join(" ")).not.toMatch(/échange de maison/i);
+    expect(copy.VOEUX_SCENES.map((n) => n.title + n.line).join(" ")).not.toMatch(/échange de maison/i);
     expect(copy.VOEUX_EXCHANGE).toContain("Nous y réfléchissons");
   });
   it("une seule action peinte, image servie par le site", () => {
     expect(TEXT.match(/<PaintedButton /g)).toHaveLength(1);
-    expect(statSync("public/email/voeux-2027-film.jpg").size).toBeLessThan(120_000);
+    for (const img of ["voeux-2027-film.jpg", ...copy.VOEUX_SCENES.map((s) => s.img)]) expect(statSync(`public/email/${img}`).size).toBeLessThan(120_000);
+  });
+  it("le bouton pose la même question que la page qu'il ouvre", () => {
+    expect(copy.VOEUX_CTA_URL).toContain("/sorties/proposer?etape=envie&");
+    expect(read("src/components/publier/OutingFlow.tsx")).toContain('title="De quoi avez-vous envie ?"');
   });
   it("registre, catégorie, expéditeur et ciblage", () => {
     expect(read(`${F}/transactional-email-templates/registry.ts`)).toContain("'voeux-2027': voeux2027,");

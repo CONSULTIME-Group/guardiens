@@ -1,12 +1,12 @@
 import * as React from 'npm:react@18.3.1'
-import { Body, Container, Heading, Html, Img, Link, Preview, Section, Text, Hr } from 'npm:@react-email/components@0.0.22'
+import { Body, Column, Container, Heading, Html, Img, Link, Preview, Row, Section, Text, Hr } from 'npm:@react-email/components@0.0.22'
 import { BrandedHead } from './_branded-head.tsx'
 import { BrandHeader } from './_brand-header.tsx'
 import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
 import {
-  VOEUX_ASK, VOEUX_CTA, VOEUX_CTA_URL, VOEUX_EXCHANGE, VOEUX_EXCHANGE_LINK, VOEUX_FILM_INTRO, VOEUX_FILM_LINK, VOEUX_FILM_URL,
-  VOEUX_NEWS, VOEUX_NEWS_TITLE, VOEUX_PREVIEW, VOEUX_SURVEY_URL, VOEUX_THANKS, VOEUX_TITLE, VOEUX_WHY, VOEUX_WISH, voeuxHello, voeuxSubject,
+  VOEUX_ALSO, VOEUX_ASK, VOEUX_CTA, VOEUX_CTA_URL, VOEUX_EXCHANGE, VOEUX_EXCHANGE_LINK, VOEUX_FILM_LINK, VOEUX_FILM_URL, VOEUX_LETTER,
+  VOEUX_PREVIEW, VOEUX_SCENES, VOEUX_SCENES_TITLE, VOEUX_SURVEY_URL, VOEUX_THANKS, VOEUX_TITLE, voeuxHello, voeuxSubject,
 } from '../voeux-2027-copy.ts'
 import {
   BrushTitle, FoundersSignature, PaintedButton, RELANCE_INK, RELANCE_SANS, RELANCE_SERIF, RELANCE_SOFT,
@@ -27,9 +27,6 @@ const Voeux2027Email = ({ firstName }: Props) => (
         <BrandHeader />
         <Text style={relanceEyebrow}>Meilleurs vœux</Text>
         <Heading style={relanceH1}>{VOEUX_TITLE}</Heading>
-        <Text style={letter}>{voeuxHello(firstName)}</Text>
-        <Text style={letter}>{VOEUX_WISH}</Text>
-        <Text style={letter}>{VOEUX_FILM_INTRO}</Text>
         <Section style={{ margin: '4px 0 20px', textAlign: 'center' as const }}>
           <Link href={VOEUX_FILM_URL} style={{ textDecoration: 'none' }}>
             <Img
@@ -41,19 +38,29 @@ const Voeux2027Email = ({ firstName }: Props) => (
           </Link>
           <Text style={{ ...relanceSmall, margin: '10px 0 0' }}><Link href={VOEUX_FILM_URL} style={relanceLink}>{VOEUX_FILM_LINK}</Link></Text>
         </Section>
-        <Text style={letter}>{VOEUX_WHY}</Text>
-        <Section style={{ margin: '24px 0 18px' }}>
-          <BrushTitle>{VOEUX_NEWS_TITLE}</BrushTitle>
-          {VOEUX_NEWS.map((n) => (
-            <Section key={n.title} style={{ borderTop: '1px solid #EDE7DE', padding: '12px 0' }}>
-              <Text style={{ fontFamily: RELANCE_SANS, fontSize: '17px', fontWeight: 600, color: RELANCE_INK, margin: 0, lineHeight: '1.3' }}>{n.title}</Text>
-              <Text style={{ fontFamily: RELANCE_SANS, fontSize: '16px', color: RELANCE_SOFT, margin: '2px 0 0', lineHeight: '1.45' }}>{n.line}</Text>
-            </Section>
+        <Text style={letter}>{voeuxHello(firstName)}</Text>
+        {VOEUX_LETTER.map((p) => <Text key={p} style={letter}>{p}</Text>)}
+        <Section style={{ margin: '26px 0 10px' }}>
+          <BrushTitle>{VOEUX_SCENES_TITLE}</BrushTitle>
+          {VOEUX_SCENES.map((s) => (
+            <Row key={s.img} style={{ margin: '0 0 22px' }}>
+              <Column className="em-stack" style={{ width: '46%', verticalAlign: 'middle', paddingRight: '18px' }}>
+                <Link href={s.url} style={{ textDecoration: 'none' }}>
+                  <Img src={`https://guardiens.fr/email/${s.img}`} width="230" alt={s.alt} style={{ display: 'block', width: '100%', height: 'auto', border: 0, borderRadius: '14px' }} />
+                </Link>
+              </Column>
+              <Column className="em-stack" style={{ width: '54%', verticalAlign: 'middle' }}>
+                <Text style={{ fontFamily: RELANCE_SERIF, fontSize: '20px', fontWeight: 600, color: RELANCE_INK, margin: 0, lineHeight: '1.25' }}>{s.title}</Text>
+                <Text style={{ fontFamily: RELANCE_SANS, fontSize: '16px', color: RELANCE_SOFT, margin: '4px 0 6px', lineHeight: '1.5' }}>{s.line}</Text>
+                <Link href={s.url} style={{ ...relanceLink, fontFamily: RELANCE_SANS, fontSize: '16px' }}>{s.link}</Link>
+              </Column>
+            </Row>
           ))}
         </Section>
         <Text style={{ ...relanceText, fontFamily: RELANCE_SERIF, fontSize: '21px', color: RELANCE_INK, lineHeight: '1.35' }}>{VOEUX_ASK}</Text>
         <PaintedButton href={VOEUX_CTA_URL}>{VOEUX_CTA}</PaintedButton>
         <Hr style={relanceRule} />
+        <Text style={relanceSmall}>{VOEUX_ALSO}</Text>
         <Text style={relanceSmall}>{VOEUX_EXCHANGE}{' '}<Link href={VOEUX_SURVEY_URL} style={relanceLink}>{VOEUX_EXCHANGE_LINK}</Link>.</Text>
         <Text style={relanceSmall}>{VOEUX_THANKS}</Text>
         <FoundersSignature />
