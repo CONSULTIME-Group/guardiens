@@ -61,16 +61,26 @@ describe("la page sans ville", () => {
   it("ouvre le formulaire sur la commune du membre et envoie dans son guide", async () => {
     show();
     fireEvent.click(await screen.findByRole("button", { name: "Chemin du Rosaire" }));
-    expect((screen.getByTestId("walk-name") as HTMLInputElement).value).toBe("Chemin du Rosaire");
-    fireEvent.click(screen.getByTestId("walk-submit"));
-    expect(saved).not.toHaveBeenCalled();
+    // Lot PUBL3 : quatre écrans, chaque manque se corrige sur le sien.
+    fireEvent.click(screen.getByTestId("walk-next"));
+    fireEvent.click(screen.getByTestId("walk-next"));
+    expect(screen.getByText("Choisissez une durée.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "1 h" }));
     fireEvent.click(screen.getByRole("button", { name: "2 à 4 km" }));
     fireEvent.click(screen.getByRole("button", { name: "Boucle" }));
-    fireEvent.change(screen.getByTestId("walk-body"), { target: { value: "Le chemin monte doucement entre les arbres, avec une belle vue sur la ville. Les bancs du haut valent la pause, et le chien aime renifler les murets en redescendant vers les quais." } });
+    fireEvent.click(screen.getByTestId("walk-next"));
+    fireEvent.change(screen.getByTestId("walk-moment-leave"), { target: { value: "Le chemin monte doucement entre les arbres, avec une belle vue sur la ville" } });
+    fireEvent.change(screen.getByTestId("walk-moment-pause"), { target: { value: "Les bancs du haut valent la pause" } });
+    fireEvent.click(screen.getByTestId("walk-next"));
+    expect(screen.queryByTestId("walk-name")).toBeNull();
+    fireEvent.change(screen.getByTestId("walk-moment-back"), { target: { value: "Vers les quais, et le chien renifle tous les murets." } });
+    fireEvent.click(screen.getByTestId("walk-next"));
+    expect((screen.getByTestId("walk-name") as HTMLInputElement).value).toBe("Chemin du Rosaire");
+    expect(saved).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId("walk-submit"));
     await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
     expect(saved.mock.calls[0][0]).toMatchObject({ city: "Lyon", guide_slug: "lyon", start_label: "Chemin du Rosaire" });
+    expect(saved.mock.calls[0][0].body).toBe("On part : Le chemin monte doucement entre les arbres, avec une belle vue sur la ville. On s'arrête : Les bancs du haut valent la pause. On rentre : Vers les quais, et le chien renifle tous les murets.");
     expect(await screen.findByTestId("walk-share-sent")).toBeTruthy();
   });
 

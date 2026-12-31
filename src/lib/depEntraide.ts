@@ -81,19 +81,19 @@ export function projetFirstMissing(
   step: number,
   d: ProjetDraftState,
   mins: { title: number; description: number },
-): { id: string; label: string } | null {
+): { id: string; label: string; step: number } | null {
   const checks: Array<[number, boolean, string, string]> = [
     [1, d.title.trim().length < mins.title, "projet-title", "le nom du chantier"],
-    [1, d.description.trim().length < mins.description, "projet-description", "ce qui se fera sur place"],
+    [1, d.description.trim().length < mins.description, "projet-description", "le matin et le soir, ou quelques mots"],
     [1, !d.nature, "projet-field-nature", "le genre de chantier"],
+    [1, !d.duration, "projet-field-duration", "la durée"],
     [2, !d.city.trim() || !d.postalCode.trim(), "projet-field-place", "la commune"],
     [2, d.months.length === 0, "projet-field-months", "le mois d'accueil"],
-    [2, !d.duration, "projet-field-duration", "la durée"],
     [2, !(Number(d.places) >= 1), "projet-places", "le nombre de personnes"],
     [3, d.transmis.length === 0, "projet-field-transmis", "ce que vous transmettez"],
     [3, !d.hebergement, "projet-field-hebergement", "le couchage"],
-    [3, !d.engaged, "projet-field-engagement", "votre engagement"],
+    [4, !d.engaged, "projet-field-engagement", "votre engagement"],
   ];
   const hit = checks.find(([s, missing]) => s <= step && missing);
-  return hit ? { id: hit[2], label: hit[3] } : null;
+  return hit ? { id: hit[2], label: hit[3], step: hit[0] } : null;
 }
