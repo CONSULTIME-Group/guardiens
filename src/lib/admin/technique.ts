@@ -38,6 +38,7 @@ export const SETTING_GROUPS: { title: string; settings: Setting[] }[] = [
       { key: "keys_enabled", label: "Les clés", text: "Grades, quêtes et récompenses des membres.", off: "Les points, les grades et les récompenses disparaissent du site. Le compte continue." },
       { key: "alma_visiteurs", label: "Alma accueille les visiteurs", text: "Sa bulle en bas de l'accueil, montrée à un visiteur sur deux, et la page « Commencer ».", off: "La bulle disparaît de l'accueil, la page « Commencer » mène à l'inscription ordinaire." },
       { key: "alma_publie", label: "Alma aide à publier", text: "Dates, photo, relecture : elle pose une question à la fois, et revient le jour choisi par le membre.", off: "Le membre garde le formulaire à remplir d'un coup. Les rappels de brouillon continuent." },
+      { key: "garde_mot", label: "Nouveaux écrans de la garde", text: "Publier une garde comme un mot laissé sur la table : la façon, les dates, qui reste, le portrait, la photo.", off: "Le membre retrouve l'annonce préparée par Alma, ou le formulaire en étapes." },
       { key: "alma_danger_ia", label: "Alma comprend le danger", text: "Elle reconnaît un message grave à son sens, donne le bon numéro et vous prévient par email.", off: "Alma ne repère plus que des mots prévus d'avance : un message grave écrit autrement peut lui échapper." },
     ],
   },
