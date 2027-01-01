@@ -119,8 +119,8 @@ describe("OBS1 · les chiffres", () => {
     const text = flat(container.textContent);
     expect(text).toContain("site récent, ouvert le 13 mai 2026");
     expect(text).toContain("nouveaux inscrits par semaine");
-    expect(GUARDIENS.signups.perWeek).toBe(Math.round(GUARDIENS.signups.total / 32.86));
-    expect(text).not.toMatch(/114 annonces|302 candidatures|badge|écusson|abonnement|modèle économique|campagne/i);
+    expect(GUARDIENS.signups.perWeek).toBe(Math.round(GUARDIENS.signups.total / 33.29));
+    expect(text).not.toMatch(/109 annonces|263 candidatures|badge|écusson|abonnement|modèle économique|campagne/i);
   });
 
   it("les parts se calculent sur leur effectif", () => {
@@ -128,6 +128,16 @@ describe("OBS1 · les chiffres", () => {
     expect(DURATION_ROWS.reduce((n, r) => n + r.value, 0)).toBe(100);
     expect(absenceCost({ nights: 10, dogs: 0, cats: 0 })).toEqual({ visits: 0, boarding: 0 });
     expect(absenceCost({ nights: Number.NaN, dogs: 1, cats: 0 })).toEqual({ visits: 0, boarding: 0 });
+  });
+
+  it("OBS2 · les gardes sont celles de métropole, et une part de propriétaires compte des propriétaires", () => {
+    const { container } = show();
+    const text = flat(container.textContent);
+    expect(text).toContain("Les gardes décrites ici se trouvent en France métropolitaine");
+    const { dogOwners, alone } = GUARDIENS;
+    expect(dogOwners.total).toBeLessThanOrEqual(alone.dogs.total);
+    expect(text).toContain(`${dogOwners.twoHours} propriétaires de chiens sur ${dogOwners.total}`);
+    for (const l of LANDMARKS.filter((x) => x.source === SOURCES.ifop)) expect(l.topic).toContain("parmi ceux qui partent");
   });
 
   it("chaque ligne du tableau porte sa source, et le fichier publié est à jour", () => {
