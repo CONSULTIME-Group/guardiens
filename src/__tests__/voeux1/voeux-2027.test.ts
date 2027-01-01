@@ -2,6 +2,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as copy from "../../../supabase/functions/_shared/voeux-2027-copy";
+import { VOEUX_AVIS_URL } from "../../../supabase/functions/_shared/voeux-2027-avis-copy";
 import { FOUNDER_SENDER_NAME, transactionalSender } from "../../../supabase/functions/_shared/sender-address";
 
 const F = "supabase/functions/_shared";
@@ -43,9 +44,13 @@ describe("VOEUX1, email de vœux", () => {
     expect(TEXT.match(/<PaintedButton /g)).toHaveLength(1);
     for (const img of ["voeux-2027-film.jpg", ...copy.VOEUX_SCENES.map((s) => s.img)]) expect(statSync(`public/email/${img}`).size).toBeLessThan(120_000);
   });
-  it("le bouton pose la même question que la page qu'il ouvre", () => {
-    expect(copy.VOEUX_CTA_URL).toContain("/sorties/proposer?etape=envie&");
-    expect(read("src/components/publier/OutingFlow.tsx")).toContain('title="De quoi avez-vous envie ?"');
+  it("VOEUX3 : le bouton ouvre une page visible sans connexion", () => {
+    expect(copy.VOEUX_CTA_URL).toContain("https://guardiens.fr/recherche?utm_source=email");
+    expect(read("src/routes/recherche/index.tsx")).toContain("<PublicShellRoute>");
+  });
+  it("VOEUX3 : les clics vers le film et vers Trustpilot sont comptés", () => {
+    const wrap = read(`${F}/email-link-wrap.ts`);
+    for (const url of [copy.VOEUX_FILM_URL, VOEUX_AVIS_URL]) expect(wrap).toContain(`'${url}'`);
   });
   it("registre, catégorie, expéditeur et ciblage", () => {
     expect(read(`${F}/transactional-email-templates/registry.ts`)).toContain("'voeux-2027': voeux2027,");

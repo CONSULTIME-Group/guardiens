@@ -4,6 +4,9 @@ import { useSearchParams } from '@/lib/router-compat'
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const FALLBACK = 'https://guardiens.fr'
 
+// Lot VOEUX3 : adresses extérieures exactes, une par une, jamais un domaine entier (pas de redirection ouverte).
+const TRACKED_EXTERNAL = new Set(['https://youtu.be/6Ex7KECCMMA', 'https://fr.trustpilot.com/evaluate/guardiens.fr'])
+
 function decodeBase64Url(b64: string): string | null {
   try {
     const normalized = b64.replace(/-/g, '+').replace(/_/g, '/')
@@ -20,7 +23,7 @@ function safeTarget(raw: string | null): string {
     const u = new URL(raw)
     const allowed = new Set(['guardiens.fr', 'www.guardiens.fr', 'guardiens.lovable.app'])
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return FALLBACK
-    if (!allowed.has(u.hostname)) return FALLBACK
+    if (!allowed.has(u.hostname) && !TRACKED_EXTERNAL.has(u.toString())) return FALLBACK
     return u.toString()
   } catch {
     return FALLBACK

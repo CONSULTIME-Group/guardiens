@@ -280,13 +280,13 @@ const CAMPAIGN_PRESETS: CampaignPreset[] = [
       template_name: "voeux-2027",
     },
     subject: "Un film pour vous souhaiter une belle année",
-    body: "Gabarit dédié voeux-2027 : vœux d'Elisa et Jérémie, film sur YouTube, trois scènes à vivre, bouton vers les envies de sortie, enquête jusqu'au 10 janvier.",
+    body: "Gabarit dédié voeux-2027 : vœux d'Elisa et Jérémie, film sur YouTube, trois scènes à vivre, bouton vers la recherche près de chez soi, enquête jusqu'au 10 janvier.",
     ctaEnabled: true,
-    ctaLabel: "Dire ce qui me fait envie",
-    ctaUrl: "https://guardiens.fr/sorties/proposer?etape=envie&utm_source=email&utm_medium=email&utm_campaign=voeux_2027&utm_content=envie",
+    ctaLabel: "Voir près de chez moi",
+    ctaUrl: "https://guardiens.fr/recherche?utm_source=email&utm_medium=email&utm_campaign=voeux_2027&utm_content=bouton",
     utmEnabled: false,
     utmCampaign: "voeux_2027",
-    utmContent: "envie",
+    utmContent: "bouton",
   },
   {
     // Lot VOEUX3 (01/01/2027) : les mêmes vœux avec l'invitation Trustpilot, pour
@@ -305,11 +305,11 @@ const CAMPAIGN_PRESETS: CampaignPreset[] = [
     subject: "Un film pour vous souhaiter une belle année",
     body: "Gabarit dédié voeux-2027-actifs : le même email que les vœux à tous, avec l'invitation Trustpilot sous le bouton.",
     ctaEnabled: true,
-    ctaLabel: "Dire ce qui me fait envie",
-    ctaUrl: "https://guardiens.fr/sorties/proposer?etape=envie&utm_source=email&utm_medium=email&utm_campaign=voeux_2027&utm_content=envie",
+    ctaLabel: "Voir près de chez moi",
+    ctaUrl: "https://guardiens.fr/recherche?utm_source=email&utm_medium=email&utm_campaign=voeux_2027&utm_content=bouton",
     utmEnabled: false,
     utmCampaign: "voeux_2027",
-    utmContent: "envie",
+    utmContent: "bouton",
   },
   {
     // Lot VOEUX2 (01/01/2027) : vœux, film et invitation Trustpilot, pour les
