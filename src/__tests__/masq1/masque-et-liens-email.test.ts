@@ -74,7 +74,15 @@ describe("page /go des emails", () => {
     );
   });
 
+  it.each(["https://youtu.be/6Ex7KECCMMA", "https://fr.trustpilot.com/evaluate/guardiens.fr"])("VOEUX3 : le clic vers %s est noté, puis l'adresse s'ouvre", async (url) => {
+    const { to, send } = await click(`?mid=m1&u=${b64(url)}`);
+    expect(to).toEqual([url]);
+    expect(send).toHaveBeenCalledTimes(1);
+    for (const f of ["supabase/functions/_shared/email-link-wrap.ts", "src/pages/EmailClickRedirect.tsx"]) expect(readFileSync(f, "utf8")).toContain(`'${url}'`);
+  });
+
   it.each([
+    ["autre vidéo YouTube", b64("https://youtu.be/autre")],
     ["autre site", b64("https://exemple.test/vol")],
     ["script", b64("javascript:alert(1)")],
     ["domaine ressemblant", b64("https://guardiens.fr.exemple.test/")],

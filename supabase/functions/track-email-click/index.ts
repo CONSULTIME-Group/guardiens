@@ -1,6 +1,7 @@
 // Public endpoint: logs a "click" event then 302-redirects to the target URL.
 // Only redirects to whitelisted hosts (guardiens.fr + Lovable preview).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4'
+import { TRACKED_EXTERNAL } from '../_shared/email-link-wrap.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -33,7 +34,7 @@ function safeRedirectUrl(raw: string | null): string {
   if (!raw) return FALLBACK_URL
   try {
     const u = new URL(raw)
-    if (!ALLOWED_HOSTS.has(u.hostname)) return FALLBACK_URL
+    if (!ALLOWED_HOSTS.has(u.hostname) && !TRACKED_EXTERNAL.has(u.toString())) return FALLBACK_URL
     return u.toString()
   } catch {
     return FALLBACK_URL

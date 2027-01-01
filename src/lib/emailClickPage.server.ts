@@ -11,10 +11,13 @@
 const TRACK_URL =
   "https://erhccyqevdyevpyctsjj.supabase.co/functions/v1/track-email-click";
 
+// Lot VOEUX3 : adresses extérieures exactes, une par une, jamais un domaine entier (pas de redirection ouverte).
+const EXTERNAL = ["https://youtu.be/6Ex7KECCMMA", "https://fr.trustpilot.com/evaluate/guardiens.fr"];
+
 const SCRIPT = `(function(){
 var home="https://guardiens.fr",target=home,q=new URLSearchParams(location.search),mid=q.get("mid")||"",u=q.get("u");
 try{if(u){var n=u.replace(/-/g,"+").replace(/_/g,"/"),x=new URL(atob(n+"=".repeat((4-n.length%4)%4)));
-if((x.protocol==="https:"||x.protocol==="http:")&&["guardiens.fr","www.guardiens.fr","guardiens.lovable.app"].indexOf(x.hostname)>-1)target=x.toString()}}catch(e){}
+if((x.protocol==="https:"||x.protocol==="http:")&&["guardiens.fr","www.guardiens.fr","guardiens.lovable.app"].indexOf(x.hostname)>-1||(x.protocol==="https:"&&${JSON.stringify(EXTERNAL)}.indexOf(x.toString())>-1))target=x.toString()}}catch(e){}
 try{if(mid&&u)fetch("${TRACK_URL}?mid="+encodeURIComponent(mid)+"&u="+encodeURIComponent(u),{mode:"no-cors",keepalive:true}).catch(function(){})}catch(e){}
 location.replace(target)})();`;
 
