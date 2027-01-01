@@ -136,10 +136,11 @@ describe("lot GR1, pop-up avis Google", () => {
     expect(track).toHaveBeenCalledWith("google_review_popup_dismissed", { metadata: { reminder: false } });
   });
 
-  it("branchement : monté dans AppLayout, Alma s'efface devant le pop-up, bouton de remerciement mesuré, migration présente", () => {
+  it("branchement : monté dans AppLayout, Alma s'efface devant le pop-up, fin de garde sans avis Google, migration présente", () => {
     expect(read("src/components/layout/AppLayout.tsx")).toContain("<GoogleReviewPopup paused={!!showOnboarding || surveyActive || almaOpen} />");
     expect(read("src/components/ai/alma/wiring/AlmaGoogleReviewWhisper.tsx")).toContain('from("google_review_prompts")');
-    expect(read("src/pages/LeaveReview.tsx")).toContain('source: "review_thanks"');
+    // TRU1 : la fin de garde demande un avis Trustpilot, plus un avis Google.
+    expect(read("src/pages/LeaveReview.tsx")).not.toMatch(/avis Google|GOOGLE_REVIEW_URL/);
     const mig = read("supabase/migrations/20261129190500_gr1_google_review_prompts.sql");
     expect(mig).toContain("ENABLE ROW LEVEL SECURITY");
     expect(mig).toContain("auth.uid() = user_id");

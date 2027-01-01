@@ -96,7 +96,6 @@ export const REVIEW_THANKS_END = 'Guardiens est encore jeune, et l’utiliser au
 export const REVIEW_ASK = 'Si quelque chose vous a plu, vous a gêné ou vous a manqué pendant cette garde, répondez simplement à cet email. Trois lignes suffisent, je lis tout.'
 export const REVIEW_ASK_SHORT = 'Un dernier mot : si quelque chose vous a plu ou vous a gêné pendant cette garde, répondez simplement à cet email, je lis tout.'
 export const REVIEW_LAST = 'C’est notre dernier rappel. Votre avis reste possible depuis la garde.'
-export const REVIEW_GOOGLE = 'Guardiens vous plaît ? Un avis Google nous aide à nous faire connaître :'
 
 const MONTHS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
 function ymd(iso: unknown): { m: number; d: number } | null {

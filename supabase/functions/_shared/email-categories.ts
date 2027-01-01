@@ -176,6 +176,8 @@ const PRODUCT: ReadonlyArray<string> = [
   'mission-nudge-feedback-helper',
   // Avis / parrainage
   'review-reminder',
+  // Avis Trustpilot après une activité qui a eu lieu (lot TRU1)
+  'invitation-trustpilot',
   'referral-boost-monthly',
   'dormant-sitter-nudge',
   'affinity-onboarding-nudge',
