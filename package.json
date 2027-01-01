@@ -114,6 +114,7 @@
     "test:sql:vac2": "node scripts/test-vac2-pg-net.mjs",
     "test:sql:tru1": "node scripts/test-tru1-trustpilot.mjs",
     "test:sql:cron3": "node scripts/test-cron3-sante.mjs",
+    "test:sql:idx1": "node scripts/test-idx1-signalements.mjs",
     "test:sql:post2": "node scripts/test-post2-candidature.mjs",
     "test:sql:vid1": "node scripts/test-vid1-appels-video.mjs",
     "format": "prettier --write ."

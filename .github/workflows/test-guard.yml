@@ -166,7 +166,7 @@ jobs:
       - name: "Lot ERR4 : robots déguisés en navigateur, page Erreurs"
         run: npm run test:sql:err4
       - name: "Lot VAC2 : nettoyage horaire des réponses de pg_net"
-        run: npm run test:sql:vac2 && npm run test:sql:cron3 && npm run test:sql:tru1
+        run: npm run test:sql:vac2 && npm run test:sql:cron3 && npm run test:sql:idx1 && npm run test:sql:tru1
       - name: "Lot POST2 : interrupteur de la candidature écrite"
         run: npm run test:sql:post2
       - name: "Lot CON1 : textes et saisons des conseils d'Alma"

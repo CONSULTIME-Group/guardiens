@@ -39,6 +39,8 @@ export interface CityFacts {
   zone: "A" | "B" | "C" | "R" | "NC" | "PF";
   /** Lieux OpenStreetMap mal classés ou fermés aux chiens, écartés par leur nom. */
   hidden?: string[];
+  /** Points OpenStreetMap au nom générique ou mal écrit : nom officiel, par nom d'origine. */
+  renamed?: Record<string, { name: string; description?: string }>;
   /** Vétérinaires d'une liste officielle, absents d'OpenStreetMap, montrés en premier. */
   vetPlaces?: { name: string; address: string; phone: string; source: string }[];
   faq: { q: string; a: string }[];
@@ -127,7 +129,7 @@ export const CITY_FACTS: Record<string, CityFacts> = {
   },
   "toulouse": {
     readAt: "2026-12-30",
-    parksTitle: "Les parcs et espaces canins",
+    parksTitle: "Les 43 espaces canins, et les jardins en laisse",
     parksNote: "Espaces canins de 40 m² et plus. Surfaces mesurées sur le plan de la métropole.",
     parks: [
       { name: "Parc de Bourrassol", area: "Impasse Pouvillon", status: "canin", rule: "Espace canin d'environ 920 m²" },
@@ -382,6 +384,43 @@ export const CITY_FACTS: Record<string, CityFacts> = {
       { q: "Quel est le plus grand parc à chiens d'Angers ?", a: "Celui du parc Saint-Serge, 3 000 m². La Baumette en offre 2 000, sur la plaine de jeux Couffon." },
       { q: "Où lâcher un petit chien à Angers ?", a: "Au parc Balzac, dans l'enclos de 200 m² réservé aux petits chiens, ou au square de l'Arboretum." },
       { q: "Peut-on lâcher son chien au parc Balzac ?", a: "Oui, dans les deux enclos, avec un accès par la rue des Basses-Fouassières. Ailleurs, la laisse protège les oiseaux qui nichent dans les prairies." },
+    ],
+  },
+  "annecy": {
+    readAt: "2027-01-01",
+    parksTitle: "Où aller, selon la règle",
+    parksNote: "Règles de la Ville, des réserves naturelles et des offices de tourisme. Pour un parc absent de la liste, gardez la laisse et lisez le panneau d'entrée.",
+    parks: [
+      { name: "Caniparc du Colovry", area: "Avenue du Petit-Port, Annecy-le-Vieux", status: "libre", rule: "Sans laisse, 1 700 m², face à la plage d'Albigny", source: "https://www.annecy.fr/quotidien/environnement/vivre-en-ville-avec-les-animaux" },
+      { name: "Caniparc du Val Vert", area: "Parc du Val Vert, Seynod", status: "libre", rule: "Sans laisse, en haut du parc. Prévu par la Ville pour le printemps 2026, relevé depuis sur OpenStreetMap", source: "https://jeparticipe.annecy.fr/project/budget-participatif-2/collect/proposez-vos-projets/proposals/creation-dun-caniparc-a-seynod" },
+      { name: "Chemins de la forêt communale", area: "Semnoz et mont Veyrier, sur la commune d'Annecy", status: "libre", rule: "Sans laisse sur les routes, chemins et sentiers, du 1er juillet au 14 avril. En laisse dès que vous les quittez, et près du parc animalier", source: "https://www.annecy.fr/fileadmin/mediatheque_annecy/Actes_administratifs/Arretes-municipaux/2025/2025_juillet/CN_2025_281.pdf", noRoute: true },
+      { name: "Prairie de Sainte-Catherine", area: "À côté du parking de Sainte-Catherine, au pied du Semnoz", status: "libre", rule: "Sans laisse sur 2 200 m², du 1er juillet au 14 avril", source: "https://www.annecy.fr/fileadmin/mediatheque_annecy/Actes_administratifs/Arretes-municipaux/2025/2025_juillet/CN_2025_281.pdf", noRoute: true },
+      { name: "Parcours des Glaisins", area: "Annecy-le-Vieux", status: "libre", rule: "Sans laisse sur 3 500 m² du parcours sportif, du 1er juillet au 14 avril", source: "https://www.annecy.fr/fileadmin/mediatheque_annecy/Actes_administratifs/Arretes-municipaux/2025/2025_juillet/CN_2025_281.pdf", noRoute: true },
+      { name: "Promenade du Thiou, près de la voie rapide", area: "À l'écart de la vieille ville", status: "libre", rule: "Sans laisse sur 5 300 m², en deux parties de chaque côté de la voie rapide, du 1er juillet au 14 avril", source: "https://www.annecy.fr/fileadmin/mediatheque_annecy/Actes_administratifs/Arretes-municipaux/2025/2025_juillet/CN_2025_281.pdf", noRoute: true },
+      { name: "Prairie Fier et Erbe", area: "Au bord du Fier", status: "libre", rule: "Sans laisse sur 1 350 m², du 1er juillet au 14 avril", source: "https://www.annecy.fr/fileadmin/mediatheque_annecy/Actes_administratifs/Arretes-municipaux/2025/2025_juillet/CN_2025_281.pdf", noRoute: true },
+      { name: "Quais, Pâquier et Jardins de l'Europe", area: "Rives du lac", status: "laisse", rule: "En laisse toute l'année, à 3 mètres au moins des oiseaux. Espaces fleuris et plantés, aires de jeux : fermés aux chiens", source: "https://www.annecy.fr/api/fileadmin/mediatheque_annecy/Mon_quotidien/Tranquilit%C3%A9_et_s%C3%A9curit%C3%A9/Arr%C3%AAt%C3%A9_municipal_rives_du_lac.pdf", noRoute: true },
+      { name: "Boucle des Puisots", area: "Départ de l'office de tourisme d'Annecy", status: "laisse", rule: "11 km, 3 h 45, 519 m de montée. L'office de tourisme demande la laisse en balade", source: "https://www.lac-annecy.com/itineraire-de-randonnee-pedestre/annecy-les-puisots-annecy/", noRoute: true },
+      { name: "Roc de Chère", area: "Parking du Bouverat, Menthon-Saint-Bernard", status: "laisse", rule: "Boucle de 5,7 km, 2 h. Laisse obligatoire du 15 avril au 30 juin, conseillée le reste de l'année", source: "https://rando.nature-haute-savoie.fr/trek/1034-Roc-de-Chere-%3A-une-foret-pleine-de-vie" },
+      { name: "Plage de Glière", area: "Doussard, au bout du lac", status: "laisse", rule: "Baignade permise avec son chien. Parking payant de mai à septembre, lisez le panneau sur place", source: "https://www.sources-lac-annecy.com/decouvrir/la-destination/doussard/plages/" },
+      { name: "Plages d'Annecy", area: "Albigny, Impérial, Marquisats", status: "ferme", rule: "Fermées aux chiens, même en laisse", source: "https://www.annecy.fr/api/fileadmin/mediatheque_annecy/Mon_quotidien/Tranquilit%C3%A9_et_s%C3%A9curit%C3%A9/Arr%C3%AAt%C3%A9_municipal_rives_du_lac.pdf" },
+      { name: "Parc du Haras", area: "Centre-ville", status: "ferme", rule: "Fermé aux animaux, même en laisse, sauf chiens guides", source: "https://www.annecy.fr/api/fileadmin/mediatheque_annecy/Ma_ville/Grands_projets/CN_2026_564.pdf" },
+      { name: "Réserve naturelle du Bout du Lac", area: "Doussard", status: "ferme", rule: "Fermée aux chiens, même en laisse", source: "https://rando.nature-haute-savoie.fr/trek/1037-La-reserve-naturelle-du-Bout-du-Lac-d-Annecy" },
+      { name: "Douss'plage", area: "Doussard", status: "ferme", rule: "Fermée aux chiens", source: "https://www.sources-lac-annecy.com/decouvrir/la-destination/doussard/plages/" },
+    ],
+    vets: 35,
+    season: { station: "Meythet", km: 4, hotDays: 17.4, july: 6.9, august: 6.9, frostDays: 74.4, period: "de 1992 à 2020" },
+    zone: "A",
+    // Point OpenStreetMap sans nom propre, absent des pages de la Ville.
+    hidden: ["Espace canin"],
+    renamed: {
+      "Caniparc": { name: "Caniparc du Colovry", description: "Avenue du Petit-Port, face à la plage d'Albigny. 1 700 m² sans laisse." },
+      "Promenade Sainte-Therèse du Quebec": { name: "Promenade Sainte-Thérèse du Québec" },
+    },
+    faq: [
+      { q: "Un chien peut-il se baigner dans le lac d'Annecy ?", a: "Pas sur les rives de la ville : l'arrêté municipal interdit la baignade des animaux et leur ferme les plages. À Doussard, au bout du lac, la plage de Glière accepte les chiens. L'office de tourisme cite aussi deux rivières, le Fier et le Chéran." },
+      { q: "Où lâcher son chien à Annecy ?", a: "Toute l'année au caniparc du Colovry, avenue du Petit-Port. Du 1er juillet au 14 avril, aussi sur quatre prairies et sur les chemins de la forêt communale, avec un chien qui revient à l'appel." },
+      { q: "Peut-on emmener son chien au Semnoz ?", a: "Oui. Sur la commune d'Annecy, il peut suivre les chemins sans laisse du 1er juillet au 14 avril. Plus haut, d'autres communes ont leurs règles et plus de 500 bêtes montent en alpage dès juin : gardez-le en laisse près des troupeaux." },
+      { q: "Les bateaux du lac d'Annecy acceptent-ils les chiens ?", a: "Oui, tenus en laisse, selon l'office de tourisme pour la Compagnie des Bateaux." },
     ],
   },
   "lyon": {

@@ -73,6 +73,7 @@ assert.deepEqual(await who(garde(10, '2027-02-01'), avis(10, 5), sortie(), inscr
 const base = [garde(10), avis(10, 5)];
 const log = (tpl, status, at) => `INSERT INTO email_send_log VALUES ('${tpl}', 'm1@exemple.fr', '${status}', '${at}')`;
 assert.deepEqual(await who(...base, log('voeux-2027-avis', 'sent', '2027-01-01T07:30:00Z')), ['M2:garde'], "l'email du 1er janvier compte");
+assert.deepEqual(await who(...base, log('voeux-2027-actifs', 'deferred', '2027-01-01T10:00:00Z')), ['M2:garde'], "celui des membres actifs aussi");
 assert.deepEqual(await who(...base, log('invitation-trustpilot', 'deferred', '2027-02-09T09:00:00Z')), ['M2:garde']);
 assert.deepEqual(await who(...base, log('invitation-trustpilot', 'sent', '2026-08-01T09:00:00Z')), GARDE, 'plus de six mois');
 assert.deepEqual(await who(...base, log('invitation-trustpilot', 'failed', '2027-02-09T09:00:00Z')), GARDE, 'un échec se retente');

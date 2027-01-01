@@ -6,7 +6,7 @@
  * Les chiffres viennent de `src/lib/observatoire.ts`, une édition datée. Seules les gardes
  * ouvertes sont lues en direct : une lecture en échec retire le bloc.
  */
-import { type FormEvent, type ReactNode, useId, useMemo, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,7 +23,7 @@ import { storageImageSrcSet, storageImageUrl } from "@/lib/storageImage";
 import { trackCtaClick } from "@/lib/analytics";
 import { deptSlug } from "@/lib/deptLookup";
 import {
-  absenceCost, ALONE_ROWS, ANIMAL_ROWS, CITY_PRICES, DISTANCE_ROWS, MONTHS, TOP_DEPARTMENTS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
+  absenceCost, BAROMETER, BAROMETER_DATE, BAROMETER_LABEL, BAROMETER_TITLE, FAR_SHARE, monthlyTable, OFFICIAL, ONLY_RELATIVES, ALONE_ROWS, ANIMAL_ROWS, CITY_PRICES, DISTANCE_ROWS, MONTHS, TOP_DEPARTMENTS, DEPARTMENTS, DURATION_ROWS, EDITION_LABEL, euros, GUARDIENS, LANDMARK_GROUPS, LANDMARKS, nb,
   OBS_CITATION, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE, observatoireJsonLd, pct, percent, QUESTIONS, SOURCES, STUDIES,
   WHO_KEEPS, type ObsSource, type Study,
 } from "@/lib/observatoire";
@@ -41,6 +41,7 @@ const ACTION = `inline-flex min-h-11 items-center ${LINK}`;
 const TWO = "grid items-start gap-9 md:grid-cols-2 md:gap-16";
 const JSON_LD = observatoireJsonLd();
 const CITIES = hubCities([]);
+const MONTHLY = monthlyTable();
 
 const SourceName = ({ source }: { source: ObsSource }) =>
   source.url ? (
@@ -131,8 +132,19 @@ const Stepper = ({ label, less, more, value, min, max, onChange }: {
 const PhoneFold = ({ title, children }: { title: string; children: ReactNode }) => {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  // Un lien vers la section (« #citer ») ouvre aussi le pli.
+  useEffect(() => {
+    const openIfTargeted = () => {
+      const section = root.current?.closest("section[id]");
+      if (section && window.location.hash === `#${section.id}`) setOpen(true);
+    };
+    openIfTargeted();
+    window.addEventListener("hashchange", openIfTargeted);
+    return () => window.removeEventListener("hashchange", openIfTargeted);
+  }, []);
   return (
-    <div className="border-t border-border md:border-0">
+    <div ref={root} className="border-t border-border md:border-0">
       <div className="relative flex min-h-14 items-center justify-between gap-3 md:min-h-0">
         <h2 className="font-heading text-[22px] font-bold leading-snug text-balance md:text-[34px]">{nb(title)}</h2>
         <button
@@ -221,13 +233,47 @@ const Observatoire = () => {
           />
         </section>
 
-        <section className={SECTION} data-testid="obs-besoin">
-          <div className="grid gap-6 md:grid-cols-3 md:gap-7">
-            <Figure value="1 sur 4" warm large>Près d'un quart des possesseurs de chiens et de chats ont déjà reporté une urgence personnelle ou professionnelle, ou y ont renoncé, faute de garde.</Figure>
-            <Figure value={pct(68)} warm large>craignent que leur animal se sente abandonné s'ils devaient s'absenter soudainement.</Figure>
-            <Figure value={pct(60)} large>se disent prêts à devenir famille d'accueil pour aider un autre possesseur en difficulté.</Figure>
+        <section className={SECTION} data-testid="obs-barometre" id="barometre">
+          <p className="mb-3 font-semibold text-[#8a5d3b]">{BAROMETER_LABEL}</p>
+          <h2 className="max-w-[900px] font-heading text-[30px] font-bold leading-[1.14] text-balance md:text-[44px]">26 millions de chiens et de chats, et nos absences</h2>
+          <p className={LEAD}>{nb("Ce que disent les chiffres publics et les études de 2024 à 2026, puis ce que montrent les données de Guardiens.")}</p>
+          <div className="mt-8 md:mt-11">
+            {OFFICIAL.map(({ theme, figures }) => (
+              <div key={theme} className="border-t border-border py-7 md:py-9 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
+                <h3 className={H3}>{theme}</h3>
+                <div className="mt-5 grid gap-6 md:grid-cols-3 md:gap-9 lg:mt-0">
+                  {figures.map(({ value, text, source }) => (
+                    <div key={value}>
+                      <p className="whitespace-nowrap font-heading text-[36px] font-bold leading-none text-[#8a5d3b] md:text-[29px] lg:text-[30px] xl:text-[35px]">{nb(value)}</p>
+                      <p className="mt-2">{nb(text)}<span className={`mt-1 block ${NOTE}`}><SourceName source={source} /></span></p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-          <p className={`mt-6 ${NOTE}`}><SourceName source={SOURCES.opinionway} />.</p>
+          <div className="border-t border-border pt-9 md:pt-12">
+            <p className="mb-3 font-semibold text-primary">Sur Guardiens</p>
+            <h3 className="max-w-[900px] font-heading text-[28px] font-bold leading-[1.14] text-balance md:text-[40px]">{BAROMETER_TITLE.replace("100 km", "100\u00a0km")}</h3>
+            <div className="mt-8 grid items-center gap-7 md:mt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-16">
+              <div>
+                <p className="font-heading text-[88px] font-bold leading-[0.9] text-primary md:text-[136px]">{pct(FAR_SHARE)}</p>
+                <p className="mt-4 max-w-[400px] md:text-[19px]">des candidatures viennent de plus de 100{"\u00a0"}km. Une sur deux vient de plus de {BAROMETER.distances.medianKm}{"\u00a0"}km. Durée médiane d'une garde demandée : {BAROMETER.medianNights} nuits.</p>
+              </div>
+              <div>
+                <h4 className={H3}>De la maison du gardien à la vôtre</h4>
+                <Bars rows={DISTANCE_ROWS} wide />
+              </div>
+            </div>
+            <p className={`mt-8 max-w-[820px] ${NOTE}`}>
+              Distances relevées au {BAROMETER_DATE} : candidatures de {BAROMETER.distances.sitters} gardiens, à vol d'oiseau, en France métropolitaine. Le site a ouvert le 13 mai
+              2026 : les annonces sont encore rares dans certains départements, ce qui peut allonger les distances.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
+              <a href={OBS_CSV} download onClick={() => trackCtaClick("barometre_tableau", "observatoire")} className={ACTION}>Télécharger les chiffres</a>
+              <a href="#citer" onClick={() => trackCtaClick("barometre_citer", "observatoire")} className={ACTION}>Citer le baromètre</a>
+            </div>
+          </div>
         </section>
 
         <section className={SECTION} data-testid="obs-population">
@@ -441,17 +487,29 @@ const Observatoire = () => {
               <Bars rows={ANIMAL_ROWS} wide />
             </div>
           </div>
-          <div className={`mt-10 ${TWO}`}>
-            <div>
-              <h3 className={H3}>D'où viennent les gardiens</h3>
-              <p className="mt-3">
-                Certains gardent tout près de chez eux, d'autres traversent la France pour découvrir une région. Une candidature sur deux vient de plus de {GUARDIENS.distances.medianKm} km.
-              </p>
+          {MONTHLY.dates.length > 1 && (
+            <div className="mt-12 overflow-x-auto" data-testid="obs-releves">
+              <table className="w-full border-collapse text-left">
+                <caption className={`mb-1.5 text-left ${H3}`}>Relevé après relevé</caption>
+                <thead>
+                  <tr className="border-b border-border">
+                    <th scope="col" className="sr-only">Indicateur</th>
+                    {MONTHLY.dates.map((d) => <th key={d} scope="col" className="min-w-[112px] py-3 pl-4 text-right font-semibold">{d}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {MONTHLY.rows.map(({ label, values }) => (
+                    <tr key={label} className="border-b border-border">
+                      <th scope="row" className="min-w-[150px] py-3 font-normal">{nb(label)}</th>
+                      {values.map((v, i) => <td key={MONTHLY.dates[i]} className="whitespace-nowrap py-3 pl-4 text-right font-semibold">{nb(v)}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <Bars rows={DISTANCE_ROWS} wide />
-          </div>
+          )}
           <p className={`mt-6 ${NOTE}`}>
-            Guardiens est un site récent, ouvert le 13 mai 2026. Données relevées jusqu'au {EDITION_LABEL}, durées et délais médians, distances à vol d'oiseau. Le délai
+            Guardiens est un site récent, ouvert le 13 mai 2026. Données relevées jusqu'au {EDITION_LABEL}, durées et délais médians. Les gardes décrites ici se trouvent en France métropolitaine. Le délai
             de la première candidature porte sur les annonces qui en ont reçu une. Ces chiffres se précisent à chaque édition.
           </p>
         </section>
@@ -529,7 +587,7 @@ const Observatoire = () => {
                 </p>
               </PhoneFold>
             </section>
-            <section className="border-b border-border md:border-0" data-testid="obs-citer">
+            <section id="citer" className="scroll-mt-20 border-b border-border md:border-0" data-testid="obs-citer">
               <PhoneFold title="Citer l'Observatoire">
                 <p className="md:mt-3.5">Journalistes, vétérinaires, associations : les données Guardiens sont à reprendre librement, avec un lien vers cette page.</p>
                 <p className="mt-4 border-y border-border py-4 font-heading text-lg italic">{OBS_CITATION}</p>

@@ -11,7 +11,7 @@
 --                   la liste. Le site ne demande pas si une sortie a eu lieu.
 -- La note et le sens d'un retour ne sont jamais lus : Trustpilot interdit de
 -- choisir les personnes satisfaites.
--- Une invitation par personne tous les six mois, email du 01/01/2027 compris.
+-- Une invitation par personne tous les six mois, emails du 01/01/2027 compris.
 --
 -- SQL idempotent, rejouable. Interrupteur éteint : rien ne part avant qu'on
 -- l'allume.
@@ -75,7 +75,7 @@ AS $fn$
      AND NOT EXISTS (SELECT 1 FROM public.suppressed_emails z WHERE lower(z.email) = lower(btrim(p.email)))
      AND NOT EXISTS (
        SELECT 1 FROM public.email_send_log l
-        WHERE l.template_name IN ('invitation-trustpilot', 'voeux-2027-avis')
+        WHERE l.template_name IN ('invitation-trustpilot', 'voeux-2027-avis', 'voeux-2027-actifs')
           AND lower(l.recipient_email) = lower(btrim(p.email))
           AND l.status IN ('sent', 'pending', 'deferred')
           AND l.created_at > p_now - interval '6 months')

@@ -1,4 +1,17 @@
 ﻿Thème;Indicateur;Valeur;Source;Adresse
+Baromètre 2027, les animaux;de chiens et de chats vivent en France : 16,6 millions de chats et 9,6 millions de chiens.;26,2 millions;Facco-Odoxa, 2025-2026;https://www.lepointveterinaire.fr/actualites/actualites-professionnelles/possession-suivi-veterinaire-alimentation-que-dit-le-barometre-facco-odoxa-2026.html
+Baromètre 2027, les animaux;animaux ont été déclarés perdus en 2025, en hausse de 10 %. Près de huit sur dix sont des chats.;90 081;I-CAD, fichier national d'identification, 2025;https://www.i-cad.fr/articles/vacances-d-ete-les-demarches-a-suivre-pour-prevenir-la-perte-de-votre-animal-de-compagnie
+Baromètre 2027, les animaux;animaux ont été recueillis par la SPA en juillet et août 2026, un cinquième de plus qu'en 2025.;9 508;SPA, bilan de l'été 2026;https://www.la-spa.fr/la-societe-protectrice-des-animaux/nos-publications/les-actualites-de-la-spa/bilan-ete-2026/
+Baromètre 2027, nos absences;de voyages personnels en 2025, soit cinq nuits en moyenne.;201,5 millions;Insee, 2025, 15 ans ou plus;https://www.insee.fr/fr/statistiques/6436858
+Baromètre 2027, nos absences;de nuits pour les voyages terminés en août, plus de quatre fois novembre.;212 millions;Insee, 2025;https://www.insee.fr/fr/statistiques/6436866
+Baromètre 2027, nos absences;de séjours à l'hôpital en hospitalisation complète : l'absence que personne ne choisit.;10,8 millions;Drees, 2024, dernier total publié;https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse-documents-de-reference/panoramas-de-la-drees/260520-Etablissements-de-sant%C3%A9-en-2024
+Baromètre 2027, la maison vide;cambriolages de logements en 2025, en baisse de 3 %.;211 600;Ministère de l'Intérieur (SSMSI), 2025;https://statistiques.interieur.gouv.fr/ssmsi/publications/insecurite-et-delinquance-en-2025-bilan-statistique-et-atlas-departemental
+Baromètre 2027, la maison vide;des Français s'inquiètent pour leur domicile quand ils partent longtemps.;56 %;Odoxa pour Verisure et Le Figaro, juin 2026;https://www.odoxa.fr/sondage/6-francais-sur-10-sont-inquiets-pour-la-securite-de-leur-domicile-pendant-leurs-vacances/
+Baromètre 2027, la maison vide;de maison vide : au-delà, la plupart des contrats suspendent la garantie vol.;60 ou 90 jours;France Assureurs, juillet 2025;https://www.franceassureurs.fr/lassurance-protege-finance-et-emploie/lassurance-protege/lassurance-en-pratique-pour-les-particuliers/sejour-etranger-assurances-et-assistance/
+Baromètre 2027, trouver quelqu'un;des maîtres de chats qui partent en vacances comptent partir sans leur animal. Pour les chiens, 36 %.;72 %;Ifop pour 30 Millions d'Amis, mars 2026;https://www.ifopgroup.com/article/les-francais-les-vacances-et-leurs-animaux/
+Baromètre 2027, trouver quelqu'un;des propriétaires n'envisagent que la famille ou les amis pour garder leur animal.;46 %;Ipsos bva pour Santévet, février 2026;https://savoir-animal.fr/vacances-ete-46-des-proprietaires-ne-confient-leur-animal-qua-leurs-proches/
+Baromètre 2027, trouver quelqu'un;Près d'un quart des maîtres ont déjà reporté une urgence, ou y ont renoncé, faute de garde.;1 sur 4;OpinionWay pour Purina, août 2026;
+Baromètre 2027, Guardiens;Candidatures venues de plus de 100 km;61 %;Données Guardiens au 1er janvier 2027, candidatures de 153 gardiens en métropole;https://guardiens.fr/observatoire-garde-animaux
 Population;Français qui ont un chat;39 %;Facco-Odoxa, baromètre 2025-2026;https://www.facco.fr/qui-possede-un-chien-ou-un-chat-en-france/
 Population;Français qui ont un chien;28 %;Facco-Odoxa, baromètre 2025-2026;https://www.facco.fr/qui-possede-un-chien-ou-un-chat-en-france/
 Population, chiens identifiés;Nord;373 569;I-CAD, baromètre 2026, animaux identifiés;https://www.santevet.com/articles/barometre-2026-de-lidentification-des-chiens-et-des-chats-en-france
@@ -16,34 +29,35 @@ Besoin de garde;Prêts à devenir famille d'accueil;60 %;OpinionWay pour Purina,
 À qui confier son animal;Pension;18 %;Ipsos bva pour Santévet, 17 au 20 février 2026, propriétaires de chiens ou de chats dans un échantillon de 2 000 Français;https://savoir-animal.fr/vacances-ete-46-des-proprietaires-ne-confient-leur-animal-qua-leurs-proches/
 À qui confier son animal;Pet-sitter;15 %;Ipsos bva pour Santévet, 17 au 20 février 2026, propriétaires de chiens ou de chats dans un échantillon de 2 000 Français;https://savoir-animal.fr/vacances-ete-46-des-proprietaires-ne-confient-leur-animal-qua-leurs-proches/
 À qui confier son animal;Famille ou amis seulement;46 %;Ipsos bva pour Santévet, 17 au 20 février 2026, propriétaires de chiens ou de chats dans un échantillon de 2 000 Français;https://savoir-animal.fr/vacances-ete-46-des-proprietaires-ne-confient-leur-animal-qua-leurs-proches/
-Temps seul au maximum, chats;Toute la journée;65 %;Données Guardiens au 29 décembre 2026, 80 chats;https://guardiens.fr/observatoire-garde-animaux
-Temps seul au maximum, chiens;Toute la journée;16 %;Données Guardiens au 29 décembre 2026, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
-Temps seul au maximum, chats;Six heures;31 %;Données Guardiens au 29 décembre 2026, 80 chats;https://guardiens.fr/observatoire-garde-animaux
-Temps seul au maximum, chiens;Six heures;36 %;Données Guardiens au 29 décembre 2026, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
-Temps seul au maximum, chats;Deux heures;4 %;Données Guardiens au 29 décembre 2026, 80 chats;https://guardiens.fr/observatoire-garde-animaux
-Temps seul au maximum, chiens;Deux heures;38 %;Données Guardiens au 29 décembre 2026, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
-Temps seul au maximum, chats;Jamais seul;0 %;Données Guardiens au 29 décembre 2026, 80 chats;https://guardiens.fr/observatoire-garde-animaux
-Temps seul au maximum, chiens;Jamais seul;10 %;Données Guardiens au 29 décembre 2026, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
-Foyers;Au moins deux animaux;55 %;Données Guardiens au 29 décembre 2026, 191 foyers;https://guardiens.fr/observatoire-garde-animaux
-Foyers;Chien et chat ensemble;26 %;Données Guardiens au 29 décembre 2026, 191 foyers;https://guardiens.fr/observatoire-garde-animaux
+Temps seul au maximum, chats;Toute la journée;63 %;Données Guardiens au 1er janvier 2027, 82 chats;https://guardiens.fr/observatoire-garde-animaux
+Temps seul au maximum, chiens;Toute la journée;16 %;Données Guardiens au 1er janvier 2027, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
+Temps seul au maximum, chats;Six heures;33 %;Données Guardiens au 1er janvier 2027, 82 chats;https://guardiens.fr/observatoire-garde-animaux
+Temps seul au maximum, chiens;Six heures;36 %;Données Guardiens au 1er janvier 2027, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
+Temps seul au maximum, chats;Deux heures;4 %;Données Guardiens au 1er janvier 2027, 82 chats;https://guardiens.fr/observatoire-garde-animaux
+Temps seul au maximum, chiens;Deux heures;38 %;Données Guardiens au 1er janvier 2027, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
+Temps seul au maximum, chats;Jamais seul;0 %;Données Guardiens au 1er janvier 2027, 82 chats;https://guardiens.fr/observatoire-garde-animaux
+Temps seul au maximum, chiens;Jamais seul;10 %;Données Guardiens au 1er janvier 2027, 73 chiens;https://guardiens.fr/observatoire-garde-animaux
+Foyers;Au moins deux animaux;55 %;Données Guardiens au 1er janvier 2027, 195 foyers;https://guardiens.fr/observatoire-garde-animaux
+Foyers;Chien et chat ensemble;26 %;Données Guardiens au 1er janvier 2027, 195 foyers;https://guardiens.fr/observatoire-garde-animaux
 Prix médian;Nuit en pension, chien;22 €;annuaire national de pensions, tarifs publics relevés en 2026;
 Prix médian;Nuit en pension, chat;15 €;annuaire national de pensions, tarifs publics relevés en 2026;
 Prix médian;Visite à domicile;17 €;annuaire national de pensions, tarifs publics relevés en 2026;
-Gardes;Publication avant le départ (médiane);31 jours;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
-Gardes;Durée médiane;11 nuits;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
-Gardes;Publiées plus de deux mois avant le départ;24 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
-Animaux à garder;Chien, sans chat;34 %;Données Guardiens au 29 décembre 2026, 107 annonces avec animaux;https://guardiens.fr/observatoire-garde-animaux
-Animaux à garder;Chat, sans chien;33 %;Données Guardiens au 29 décembre 2026, 107 annonces avec animaux;https://guardiens.fr/observatoire-garde-animaux
-Animaux à garder;Chien et chat;32 %;Données Guardiens au 29 décembre 2026, 107 annonces avec animaux;https://guardiens.fr/observatoire-garde-animaux
-Animaux à garder;Au moins deux animaux;64 %;Données Guardiens au 29 décembre 2026, 107 annonces avec animaux;https://guardiens.fr/observatoire-garde-animaux
-Gardes;Départ un vendredi, un samedi ou un dimanche;54 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
-Distance entre le gardien et la garde;Moins de 30 km;18 %;Données Guardiens au 29 décembre 2026, 278 candidatures;https://guardiens.fr/observatoire-garde-animaux
-Distance entre le gardien et la garde;30 à 100 km;20 %;Données Guardiens au 29 décembre 2026, 278 candidatures;https://guardiens.fr/observatoire-garde-animaux
-Distance entre le gardien et la garde;100 à 300 km;32 %;Données Guardiens au 29 décembre 2026, 278 candidatures;https://guardiens.fr/observatoire-garde-animaux
-Distance entre le gardien et la garde;Plus de 300 km;30 %;Données Guardiens au 29 décembre 2026, 278 candidatures;https://guardiens.fr/observatoire-garde-animaux
-Distance entre le gardien et la garde;Médiane;167 km;Données Guardiens au 29 décembre 2026, 278 candidatures;https://guardiens.fr/observatoire-garde-animaux
-Foyers;Chats de 10 ans ou plus;28 %;Données Guardiens au 29 décembre 2026, 166 chats;https://guardiens.fr/observatoire-garde-animaux
-Foyers;Chiens de 10 ans ou plus;24 %;Données Guardiens au 29 décembre 2026, 160 chiens;https://guardiens.fr/observatoire-garde-animaux
+Gardes;Publication avant le départ (médiane);31 jours;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
+Gardes;Durée médiane;10 nuits;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
+Gardes;Publiées plus de deux mois avant le départ;25 %;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
+Animaux à garder;Chien, sans chat;32 %;Données Guardiens au 1er janvier 2027, 103 annonces avec animaux, en métropole;https://guardiens.fr/observatoire-garde-animaux
+Animaux à garder;Chat, sans chien;34 %;Données Guardiens au 1er janvier 2027, 103 annonces avec animaux, en métropole;https://guardiens.fr/observatoire-garde-animaux
+Animaux à garder;Chien et chat;32 %;Données Guardiens au 1er janvier 2027, 103 annonces avec animaux, en métropole;https://guardiens.fr/observatoire-garde-animaux
+Animaux à garder;Au moins deux animaux;62 %;Données Guardiens au 1er janvier 2027, 103 annonces avec animaux, en métropole;https://guardiens.fr/observatoire-garde-animaux
+Gardes;Départ un vendredi, un samedi ou un dimanche;53 %;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
+Distance entre le gardien et la garde;Moins de 30 km;18 %;Données Guardiens au 1er janvier 2027, 263 candidatures en métropole;https://guardiens.fr/observatoire-garde-animaux
+Distance entre le gardien et la garde;30 à 100 km;21 %;Données Guardiens au 1er janvier 2027, 263 candidatures en métropole;https://guardiens.fr/observatoire-garde-animaux
+Distance entre le gardien et la garde;100 à 300 km;35 %;Données Guardiens au 1er janvier 2027, 263 candidatures en métropole;https://guardiens.fr/observatoire-garde-animaux
+Distance entre le gardien et la garde;Plus de 300 km;26 %;Données Guardiens au 1er janvier 2027, 263 candidatures en métropole;https://guardiens.fr/observatoire-garde-animaux
+Distance entre le gardien et la garde;Plus de 100 km;61 %;Données Guardiens au 1er janvier 2027, 263 candidatures de 153 gardiens, en métropole;https://guardiens.fr/observatoire-garde-animaux
+Distance entre le gardien et la garde;Médiane;155 km;Données Guardiens au 1er janvier 2027, 263 candidatures en métropole;https://guardiens.fr/observatoire-garde-animaux
+Foyers;Chats de 10 ans ou plus;29 %;Données Guardiens au 1er janvier 2027, 178 chats;https://guardiens.fr/observatoire-garde-animaux
+Foyers;Chiens de 10 ans ou plus;24 %;Données Guardiens au 1er janvier 2027, 162 chiens;https://guardiens.fr/observatoire-garde-animaux
 Prix d'une nuit, chien gardé chez son propriétaire;Paris, Nice;25 €;tarifs publiés par une plateforme de garde payante, novembre 2026;
 Prix d'une nuit, chien gardé chez son propriétaire;Strasbourg;23 €;tarifs publiés par une plateforme de garde payante, novembre 2026;
 Prix d'une nuit, chien gardé chez son propriétaire;Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Montpellier, Rennes;20 €;tarifs publiés par une plateforme de garde payante, novembre 2026;
@@ -59,19 +73,19 @@ Nuits d'absence par mois, 2025;Septembre;92,9 millions;Insee, voyages personnels
 Nuits d'absence par mois, 2025;Octobre;69,1 millions;Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus;https://www.insee.fr/fr/statistiques/6436866
 Nuits d'absence par mois, 2025;Novembre;47 millions;Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus;https://www.insee.fr/fr/statistiques/6436866
 Nuits d'absence par mois, 2025;Décembre;68,8 millions;Insee, voyages personnels terminés dans le mois, 2025, 15 ans ou plus;https://www.insee.fr/fr/statistiques/6436866
-Communauté;Nouveaux inscrits par semaine, en moyenne depuis l'ouverture;51;Données Guardiens au 29 décembre 2026, site ouvert le 13 mai 2026;https://guardiens.fr/observatoire-garde-animaux
-Durée des gardes;3 nuits ou moins;16 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
-Durée des gardes;4 à 7 nuits;18 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
-Durée des gardes;8 à 14 nuits;31 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
-Durée des gardes;15 à 30 nuits;21 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
-Durée des gardes;Plus de 30 nuits;14 %;Données Guardiens au 29 décembre 2026, 114 annonces;https://guardiens.fr/observatoire-garde-animaux
+Communauté;Nouveaux inscrits par semaine, en moyenne depuis l'ouverture;51;Données Guardiens au 1er janvier 2027, site ouvert le 13 mai 2026;https://guardiens.fr/observatoire-garde-animaux
+Durée des gardes;3 nuits ou moins;17 %;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
+Durée des gardes;4 à 7 nuits;21 %;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
+Durée des gardes;8 à 14 nuits;30 %;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
+Durée des gardes;15 à 30 nuits;20 %;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
+Durée des gardes;Plus de 30 nuits;12 %;Données Guardiens au 1er janvier 2027, 109 annonces en métropole;https://guardiens.fr/observatoire-garde-animaux
 Repères nationaux, les animaux;Animaux en France;16,6 millions de chats, 9,6 millions de chiens;Facco-Odoxa, baromètre 2025-2026;https://www.lepointveterinaire.fr/actualites/actualites-professionnelles/possession-suivi-veterinaire-alimentation-que-dit-le-barometre-facco-odoxa-2026.html
 Repères nationaux, les animaux;Avoir un chien;36 % des ruraux, 22 % dans l'agglomération parisienne, 13 % des personnes seules;Facco-Odoxa, baromètre 2025-2026;https://www.facco.fr/qui-possede-un-chien-ou-un-chat-en-france/
 Repères nationaux, les animaux;Renoncer à un animal à cause des départs;46 % des retraités sans chien, 39 % des retraités sans chat;Facco-Odoxa, mai 2024 à février 2025, retraités sans chien ou sans chat;https://www.depecheveterinaire.com/toujours-plus-de-chats-et-moins-de-chiens_679750843B6CA96A.html
-Repères nationaux, les animaux;Partir en vacances sans son animal;72 % des maîtres de chats, 36 % des maîtres de chiens;Ifop pour la Fondation 30 Millions d'Amis, 10 au 12 mars 2026, 1 069 possesseurs d'animaux;https://www.ifopgroup.com/article/les-francais-les-vacances-et-leurs-animaux/
-Repères nationaux, les animaux;Choisir sa destination selon son animal;63 % des maîtres de chiens, 34 % des maîtres de chats;Ifop pour la Fondation 30 Millions d'Amis, 10 au 12 mars 2026, 1 069 possesseurs d'animaux;https://www.ifopgroup.com/article/les-francais-les-vacances-et-leurs-animaux/
+Repères nationaux, les animaux;Partir en vacances sans son animal, parmi ceux qui partent;72 % des maîtres de chats, 36 % des maîtres de chiens;Ifop pour la Fondation 30 Millions d'Amis, 10 au 12 mars 2026, maîtres qui partent en vacances, sur 1 069 possesseurs d'animaux;https://www.ifopgroup.com/article/les-francais-les-vacances-et-leurs-animaux/
+Repères nationaux, les animaux;Choisir sa destination selon son animal, parmi ceux qui partent;63 % des maîtres de chiens, 34 % des maîtres de chats;Ifop pour la Fondation 30 Millions d'Amis, 10 au 12 mars 2026, maîtres qui partent en vacances, sur 1 069 possesseurs d'animaux;https://www.ifopgroup.com/article/les-francais-les-vacances-et-leurs-animaux/
 Repères nationaux, les animaux;Animaux déclarés perdus;90 081, soit près de 250 par jour;I-CAD, 2025;https://www.i-cad.fr/articles/vacances-d-ete-les-demarches-a-suivre-pour-prevenir-la-perte-de-votre-animal-de-compagnie
-Repères nationaux, les animaux;Animaux recueillis l'été;9 508, en hausse de 20,8 %;SPA, juillet et août 2026;https://savoir-animal.fr/bilan-ete-2026-la-spa-recueille-nombre-record-animaux-refuges-frolent-la-rupture/
+Repères nationaux, les animaux;Animaux recueillis l'été;9 508, en hausse de 20,8 %;SPA, juillet et août 2026;https://www.la-spa.fr/la-societe-protectrice-des-animaux/nos-publications/les-actualites-de-la-spa/bilan-ete-2026/
 Repères nationaux, les absences;Partir l'été;76 % des Français prévoyaient de partir, 1,9 semaine en moyenne;Ipsos bva pour Europ Assistance, 27 février au 7 avril 2026, 1 000 Français;https://www.ipsos.com/fr-fr/vacances-dete-2026-les-francais-privilegient-lhexagone-face-aux-crises-mondiales-et-linflation
 Repères nationaux, les absences;Voyages personnels;201,5 millions, environ 5 nuits chacun;Insee, 2025;https://www.insee.fr/fr/statistiques/6436858
 Repères nationaux, les absences;Séjours à l'hôpital;10,8 millions d'au moins une nuit;Drees, 2024;https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse-documents-de-reference/panoramas-de-la-drees/260520-Etablissements-de-sant%C3%A9-en-2024

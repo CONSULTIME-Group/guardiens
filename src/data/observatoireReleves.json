@@ -1,0 +1,19 @@
+[
+  {
+    "date": "2027-01-01",
+    "alone": {
+      "cats": { "total": 82, "allDay": 52, "six": 27, "two": 3, "never": 0 },
+      "dogs": { "total": 73, "allDay": 12, "six": 26, "two": 28, "never": 7 }
+    },
+    "dogOwners": { "total": 50, "twoHours": 26 },
+    "homes": { "total": 195, "several": 108, "dogAndCat": 50 },
+    "seniors": { "cats": { "old": 52, "total": 178 }, "dogs": { "old": 39, "total": 162 } },
+    "distances": { "total": 263, "sitters": 153, "medianKm": 155, "under30": 48, "to100": 55, "to300": 91, "over300": 69 },
+    "signups": { "total": 1712, "perWeek": 51 },
+    "sits": {
+      "total": 109, "daysBefore": 31, "medianNights": 10, "firstApplicationHours": 19, "early": 27, "weekend": 58,
+      "animals": { "total": 103, "dogs": 33, "cats": 35, "both": 33, "several": 64 },
+      "durations": [18, 23, 33, 22, 13]
+    }
+  }
+]

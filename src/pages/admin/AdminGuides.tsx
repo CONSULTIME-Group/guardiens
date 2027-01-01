@@ -41,7 +41,7 @@ const AdminGuides = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Ajouter un guide</DialogTitle>
-            <DialogDescription>Les lieux viennent d'OpenStreetMap. Le guide paraît tout seul une fois ses lieux trouvés.</DialogDescription>
+            <DialogDescription>Les lieux viennent d'OpenStreetMap. Le guide est relu le lendemain matin, puis mis en ligne.</DialogDescription>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (city.trim() && !busy) void create(); }}>
             <label className="grid gap-1.5 text-base">Commune<Input value={city} onChange={(e) => setCity(e.target.value)} className="h-12 text-base" /></label>

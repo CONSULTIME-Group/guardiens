@@ -23,7 +23,7 @@ import { useKeysEnabled } from "@/hooks/useKeysGrades";
 import { guideFiche, guideSubtitle } from "@/lib/guideFiche";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Suspense, useState, useMemo, useEffect } from "react";
+import { Fragment, Suspense, useState, useMemo, useEffect } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { GUIDE_OVERRIDES, COMMERCIAL_CATEGORIES, COMMERCIAL_DESCRIPTION } from "@/data/guideOverrides";
 import { visibleGuidePlaces, directionsUrl, googlePlaceUrl } from "@/lib/guidePlaces";
@@ -33,6 +33,9 @@ import GuideOwnerBlock from "@/components/guides/GuideOwnerBlock";
 import GuideParks from "@/components/guides/GuideParks";
 import GuideSeason from "@/components/guides/GuideSeason";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
+import { CITY_OUTINGS } from "@/data/cityGuideOutings";
+import GuideOwnerBand from "@/components/guides/GuideOwnerBand";
+import { OutingsCredits, OutingsHeader, OutingsList, OutingsParks, OutingsPractical, OutingsSeason } from "@/components/guides/GuideOutings";
 import { cityAt, cityInText, cityOf } from "@/lib/cityGrammar";
 import { keepsOsmPlace } from "@/lib/guideLocal";
 import { GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
@@ -162,6 +165,8 @@ const GuideDetailPage = () => {
   const override = rawGuide ? GUIDE_OVERRIDES[rawGuide.slug] : undefined;
   // Lot GVIL1 : parcs, saison et questions de la ville, sur sources officielles.
   const facts = rawGuide ? CITY_FACTS[rawGuide.slug] : undefined;
+  // Lot GVIL14 : ville bâtie autour de vraies sorties, à la place des parcs, des adresses et de la saison.
+  const outings = rawGuide ? CITY_OUTINGS[rawGuide.slug] : undefined;
   const guide = useMemo(
     () =>
       rawGuide && override
@@ -204,6 +209,7 @@ const GuideDetailPage = () => {
       // La liste officielle fait foi : un parc OpenStreetMap dont la règle est inconnue ou contraire ne s'affiche plus.
       .filter((p) => !facts || !!override?.places[p.id] || keepsOsmPlace(p))
       .filter((p) => !facts?.hidden?.includes(p.name))
+      .map((p) => ({ ...p, ...facts?.renamed?.[p.name] }))
       .map((p) => {
       const o = override?.places[p.id];
       const commercial = COMMERCIAL_CATEGORIES.has(p.category);
@@ -232,7 +238,8 @@ const GuideDetailPage = () => {
   const { enabled: keysOpen } = useKeysEnabled();
   // Un seul « Partager une balade » : celui du coin quand il en porte un
   // (invitation d'un coin calme, ou saison drapeau ouvert).
-  const coinHasShare = !guideCoin.isPending && (!coinShown(guideCoin.data) || keysOpen);
+  // Lot GVIL14 : une ville bâtie autour de sorties ne montre pas d'invitation vide, sa seule action peinte est celle du propriétaire.
+  const coinHasShare = !!outings || (!guideCoin.isPending && (!coinShown(guideCoin.data) || keysOpen));
   const contentReady = !guideLoading && (!guide ? true : placesLoaded && !walksPending(guide.slug, guideWalks) && !coinPending(guide.slug, guideCoin));
 
   useEffect(() => {
@@ -266,11 +273,22 @@ const GuideDetailPage = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("articles")
-        .select("slug, title, excerpt")
+        .select("slug, title, excerpt, noindex")
         .eq("published", true)
         .or(`city.ilike.%${guide!.city}%,tags.cs.{${guide!.city.toLowerCase()}}`)
-        .limit(3);
-      return (data || []) as any[];
+        .limit(facts ? 40 : 3);
+      const rows = (data || []) as any[];
+      // Lot GVIL13 : un article fusionné reste publié en base et ramènerait ici par redirection.
+      // Même règle que CityPage, noindex compris. Gabarit des grandes villes seulement : les guides témoins ne bougent pas avant le 18/01/2027.
+      if (!facts || rows.length === 0) return rows;
+      const { data: redirected, error } = await supabase
+        .from("redirects")
+        .select("slug_from")
+        .eq("scope", "article")
+        .in("slug_from", rows.map((a) => a.slug));
+      if (error) throw error;
+      const moved = new Set((redirected || []).map((r) => r.slug_from));
+      return rows.filter((a) => !a.noindex && !moved.has(a.slug)).slice(0, 3);
     },
     enabled: !!guide?.city,
   });
@@ -299,9 +317,18 @@ const GuideDetailPage = () => {
   const placesSchema = useMemo(() => {
     // guide vaut undefined pendant le chargement : les lieux peuvent arriver
     // avant la fiche guide, dereférencer guide.city ici ferait tomber la page.
-    if (!guide || places.length === 0) return null;
+    if (!guide || (places.length === 0 && !outings)) return null;
     // Page (lot GL4) : date de vérification et lieu décrit, la liste des lieux en entité principale.
-    const list = {
+    const list = outings ? {
+      "@type": "ItemList",
+      name: override?.h1 ?? `Sorties avec son chien ${cityAt(guide.city)}`,
+      numberOfItems: outings.outings.length,
+      itemListElement: outings.outings.map((o, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: { "@type": "Place", name: o.title, description: `${o.facts}. ${o.rule ?? `${o.hint}.`}` },
+      })),
+    } : {
       "@type": "ItemList",
       name: `Lieux utiles pour garder un chien ${cityAt(guide.city)}`,
       numberOfItems: places.length,
@@ -353,7 +380,7 @@ const GuideDetailPage = () => {
     };
   // Dependances en acces optionnel : guide vaut undefined pendant le chargement,
   // dereferencer guide.city ici ferait tomber le composant avant le garde NotFound.
-  }, [places, guide, facts]);
+  }, [places, guide, facts, outings, override]);
 
   // Bloc « L'essentiel » : chaque entree n'existe que si ses donnees existent.
   // Cette liste unique alimente a la fois l'affichage et le JSON-LD FAQPage,
@@ -372,6 +399,8 @@ const GuideDetailPage = () => {
         source: guide.leash_rule_source || undefined,
       });
     }
+    // Lot GVIL14 : les sorties, les lieux fermés et les vétérinaires sont déjà écrits dans la page.
+    if (outings) return entries;
 
     const walkPlaces = places.filter((p) => ["dog_park", "general_park", "walk_trail"].includes(p.category));
     if (walkPlaces.length > 0) {
@@ -416,7 +445,7 @@ const GuideDetailPage = () => {
     }
 
     return entries;
-  }, [guide, places, t, facts]);
+  }, [guide, places, t, facts, outings]);
 
   const faqSchema = useMemo(() => {
     if (essentials.length === 0) return null;
@@ -471,7 +500,7 @@ const GuideDetailPage = () => {
     ? new Date(guide.places_sourced_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })
     : null;
 
-  const factsLabel = facts ? calendarDate(facts.readAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
+  const factsLabel = facts ? calendarDate(facts.readAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ") : null;
 
   return (
     <>
@@ -485,13 +514,20 @@ const GuideDetailPage = () => {
 
 
       <div className="min-h-screen bg-background">
-        <PageBreadcrumb items={[
+        <PageBreadcrumb wide={!!outings} items={[
           { label: t("guide_detail.breadcrumb"), href: "/guides" },
           { label: guide.city },
         ]} />
 
-        {/* Lot GUIDE2 (12/12/2026, maquette « Guide de ville v4 ») : en-tête sans photo,
-            réponse en tête, fiche des règles, puis les adresses. */}
+        {outings ? (
+          <>
+            <OutingsHeader title={h1Main} lead={guide.intro} hero={outings.hero} />
+            {outings.season && <OutingsSeason season={outings.season} today={parisTodayIso()} />}
+            <OutingsList key={guide.slug} outings={outings.outings} />
+          </>
+        ) : (
+        /* Lot GUIDE2 (12/12/2026, maquette « Guide de ville v4 ») : en-tête sans photo,
+            réponse en tête, fiche des règles, puis les adresses. */
         <header className="max-w-5xl mx-auto px-4 pt-4 pb-2 md:pt-8" data-testid="guide-header">
           <div className="grid items-end gap-6 md:grid-cols-[1.35fr_1fr] md:gap-12">
             <div className="flex min-w-0 flex-col gap-4">
@@ -524,7 +560,8 @@ const GuideDetailPage = () => {
             />
           </div>
         </header>
-        {facts && <GuideParks key={guide.slug} city={guide.city} facts={facts} />}
+        )}
+        {facts && !outings && <GuideParks key={guide.slug} city={guide.city} facts={facts} />}
         {/* Lot perf 17 (04/11/2026) : tout ce qui dépend des lieux (adresses, carte,
             catégories, questions) arrive d'un seul bloc. Avant leur arrivée, une
             réserve de hauteur tient la place (CLS mobile 0,10 à 0,33). */}
@@ -540,6 +577,8 @@ const GuideDetailPage = () => {
         ) : (
         <>
         {/* Les adresses : filtre par catégorie, carte, liste. */}
+        {!outings && (
+        <>
         <section className="max-w-5xl mx-auto px-4 pt-8 md:pt-12" aria-labelledby="guide-adresses" data-testid="guide-places">
           <h2 id="guide-adresses" className="font-heading text-[25px] font-semibold text-foreground md:text-[32px]">Les adresses</h2>
           {allCategories.length > 1 && (
@@ -667,18 +706,28 @@ const GuideDetailPage = () => {
           </div>
         </div>
 
+        </>
+        )}
+
         {/* Lots GFMT1 et GVIL7 : bloc propriétaire sur tous les guides, juste après les adresses. Témoins de mesure exceptés. */}
+        {outings ? (
+          <>
+            <GuideOwnerBand slug={guide.slug} city={guide.city} lat={guide.latitude} lng={guide.longitude} data={outings} />
+            <OutingsPractical data={outings} />
+          </>
+        ) : (
         <div className="mt-10">
           {!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
         </div>
-        {facts && <GuideSeason city={guide.city} facts={facts} today={parisTodayIso()} />}
+        )}
+        {facts && !outings && <GuideSeason city={guide.city} facts={facts} today={parisTodayIso()} />}
 
-        <div className="max-w-5xl mx-auto px-4 pb-16">
+        <div className={outings ? "mx-auto max-w-[1180px] px-5 pb-16" : "max-w-5xl mx-auto px-4 pb-16"}>
           {/* Lot CLE5b2a : les balades des membres autour de la ville, remontées par le lot GUIDE2. */}
           <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={coinHasShare} />
 
           {/* Lot CLE6 : la vie du coin (chiffres à 15 km, saison). */}
-          {!guideCoin.isPending && (
+          {!guideCoin.isPending && (!outings || coinShown(guideCoin.data)) && (
             <div className="mt-14" data-testid="guide-coin">
               <CoinCarnet stats={guideCoin.data} guideSlug={guide.slug} city={guide.city} variant="guide" />
             </div>
@@ -687,15 +736,15 @@ const GuideDetailPage = () => {
           {/* Questions et réponses construites uniquement depuis les données en base.
               Chaque entrée disparaît si ses données manquent, le bloc entier aussi. */}
           {essentials.length > 0 && (
-            <section className="mt-14 border-t border-border pt-10" data-testid="guide-essentials">
-              <h2 className="font-heading text-xl font-semibold text-foreground mb-2">
-                {cityInText(t("guide_detail.essentials.title", { city: guide.city }), guide.city)}
+            <section className={outings ? "mt-14" : "mt-14 border-t border-border pt-10"} data-testid="guide-essentials">
+              <h2 className={outings ? "mb-3 font-heading text-[30px] font-bold leading-[1.1] text-foreground" : "font-heading text-xl font-semibold text-foreground mb-2"}>
+                {outings ? "On nous demande aussi" : cityInText(t("guide_detail.essentials.title", { city: guide.city }), guide.city)}
               </h2>
               <dl className="m-0">
                 {essentials.map((entry) => (
                   <details key={entry.question} className="group border-b border-[#E6D9C4]">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2">
-                      <dt className="text-[15.5px] font-semibold text-foreground">{entry.question}</dt>
+                      <dt className={`${outings ? "text-[17px]" : "text-[15.5px]"} font-semibold text-foreground`}>{entry.question.replace(/ \?$/, "\u00a0?")}</dt>
                       <ArrowRight className="h-4 w-4 shrink-0 rotate-90 text-muted-foreground transition-transform group-open:-rotate-90" aria-hidden="true" />
                     </summary>
                     <dd className="m-0 pb-3 text-foreground/80">
@@ -712,7 +761,38 @@ const GuideDetailPage = () => {
             </section>
           )}
 
-          {override && (
+          {/* Lot GVIL14 : sources repliées, puis les liens de la page en lignes de texte. */}
+          {outings && override && (
+            <>
+              {outings.parksList && facts && <OutingsParks facts={facts} />}
+              <details className="group border-b border-[#E6D9C4]" data-testid="guide-sources-folded">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-[17px] font-semibold text-foreground">
+                  D'où viennent ces règles&nbsp;?
+                  <ArrowRight className="h-4 w-4 shrink-0 rotate-90 text-muted-foreground transition-transform group-open:-rotate-90" aria-hidden="true" />
+                </summary>
+                <p className="text-foreground/80">Des pages et textes ci-dessous{factsLabel && `, relus le ${factsLabel}`}. Sur place, le panneau fait foi.</p>
+                <ul className="mb-4 mt-2 space-y-1 text-[15px]">
+                  {override.sources.map((src) => (
+                    <li key={src.url}><a href={src.url} target="_blank" rel="noopener noreferrer" className="break-words text-primary underline underline-offset-4">{src.label}</a></li>
+                  ))}
+                </ul>
+              </details>
+              <div className="mt-10 space-y-2 text-[16px] leading-[1.9] text-foreground" data-testid="guide-links">
+                {nearbyGuides.length > 0 && (
+                  <p>Guides à proximité : {nearbyGuides.slice(0, 4).map((ng, i) => <Fragment key={ng.id}>{i > 0 && ", "}<Link to={`/guides/${ng.slug}`} className="text-primary underline underline-offset-4">{ng.city}</Link></Fragment>)}.</p>
+                )}
+                {relatedArticles.length > 0 && (
+                  <p>À lire aussi : {relatedArticles.map((a: any, i: number) => <Fragment key={a.slug}>{i > 0 && ", "}<Link to={`/actualites/${a.slug}`} className="text-primary underline underline-offset-4">{a.title}</Link></Fragment>)}.</p>
+                )}
+                {(hasCityPage || (guideDepartment && hasDepartmentPage)) && (
+                  <p>Faire garder sa maison : {hasCityPage && <Link to={`/house-sitting/${guide.slug}`} className="text-primary underline underline-offset-4">{cityAt(guide.city)}</Link>}{hasCityPage && guideDepartment && hasDepartmentPage && ", "}{guideDepartment && hasDepartmentPage && <Link to={`/departement/${slugify(guideDepartment)}`} className="text-primary underline underline-offset-4">{departmentIn(guideDepartment)}</Link>}.</p>
+                )}
+              </div>
+              <OutingsCredits data={outings} />
+            </>
+          )}
+
+          {override && !outings && (
             <section className="mt-10" data-testid="guide-sources">
               <h2 className="font-heading text-xl font-semibold text-foreground mb-3">Règles et sources</h2>
               <p className="text-sm text-foreground/80">
@@ -743,7 +823,7 @@ const GuideDetailPage = () => {
           )}
 
           {/* Nearby guides */}
-          {nearbyGuides.length > 0 && (
+          {nearbyGuides.length > 0 && !outings && (
             <div className="mt-14 border-t border-border pt-10">
               <h2 className="font-heading text-xl font-semibold text-foreground mb-4">
                 {cityInText(t("guide_detail.nearby_title_city", { city: guide.city }), guide.city)}
@@ -767,7 +847,7 @@ const GuideDetailPage = () => {
           )}
 
           {/* Related articles */}
-          {relatedArticles.length > 0 && (
+          {relatedArticles.length > 0 && !outings && (
             <div className="mt-14 border-t border-border pt-10">
               <h2 className="font-heading text-xl font-semibold text-foreground mb-4">
                 {cityInText(t("guide_detail.related_title", { city: guide.city }), guide.city)}
@@ -792,10 +872,10 @@ const GuideDetailPage = () => {
             </div>
           )}
 
-          <HouseSittingGuideInsert className="mt-14" />
+          {!outings && <HouseSittingGuideInsert className="mt-14" />}
 
           {/* CTA : masqué si la page ville n'existe pas (évite un lien vers un 404) */}
-          {hasCityPage && (
+          {hasCityPage && !outings && (
             <div className="mt-14 text-center border-t border-border pt-10">
               <p className="text-muted-foreground mb-4">
                 {cityInText(t("guide_detail.cta_question", { city: guide.city }), guide.city)}

@@ -63,7 +63,7 @@ export function useContentActions() {
       body: { city: input.city.trim(), postal_code: input.postalCode?.trim() || undefined, country: input.country, latitude: input.latitude ?? undefined, longitude: input.longitude ?? undefined },
     });
     if (error) { toast.error(await functionError(error, "Le guide n'a pas pu être créé.")); return false; }
-    toast.success(`Guide de ${data?.city ?? input.city} lancé : il paraît tout seul dès que ses lieux sont trouvés.`);
+    toast.success(`Guide de ${data?.city ?? input.city} lancé : il attend la relecture du matin avant d'être en ligne.`);
     await refresh();
     return true;
   };
