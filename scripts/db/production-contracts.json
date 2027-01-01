@@ -4979,6 +4979,16 @@
           "sql": "SELECT position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_sits()'::regprocedure)) > 0 AND position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_seo_city_pages()'::regprocedure)) > 0 AND (SELECT count(*) = 1 AND bool_and(cardinality(tgattr::int2[]) = 0) FROM pg_trigger WHERE tgname = 'trg_indexnow_seo_city_pages') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0223_tru1_avis_trustpilot.sql",
+      "description": "Copie Lovable de 0313 (lot TRU1), identique",
+      "checks": [
+        {
+          "name": "audience_fermee",
+          "sql": "SELECT position('tru1_avis_trustpilot' IN pg_get_functiondef('public.trustpilot_invitation_candidates(timestamptz)'::regprocedure)) > 0 AND NOT has_function_privilege('anon', 'public.trustpilot_invitation_candidates(timestamptz)', 'EXECUTE') AND NOT has_function_privilege('authenticated', 'public.trustpilot_invitation_candidates(timestamptz)', 'EXECUTE') AND EXISTS (SELECT 1 FROM public.feature_flags WHERE key = 'avis_trustpilot') AS ok"
+        }
+      ]
     }
   ]
 }
