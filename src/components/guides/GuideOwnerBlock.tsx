@@ -63,7 +63,7 @@ const GuideOwnerBlock = ({ slug, city, wideTitle }: Props) => {
           <div className="pt-14 md:pb-14">
             <h2 id="guide-owner-title" className="max-w-[14em] font-heading text-[28px] font-bold leading-[1.12] [text-wrap:balance] md:text-[40px]">{wideTitle}</h2>
             <p className="mt-3 max-w-[34em] text-[17px] leading-relaxed">
-              Un gardien s'installe chez vous, et votre chien garde son panier, ses chemins et ses habitudes. Publiez vos dates, les gardiens à proximité vous écrivent et vous choisissez. Guardiens est gratuit.
+              Un gardien habite chez vous, et votre chien garde son panier, ses chemins et ses habitudes. Publiez vos dates, les gardiens à proximité vous écrivent et vous choisissez. Guardiens est gratuit.
             </p>
             <Link
               to={href}
