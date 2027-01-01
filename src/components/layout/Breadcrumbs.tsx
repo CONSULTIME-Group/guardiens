@@ -48,7 +48,8 @@ const HIDDEN_ROUTES = ["/", "/login", "/inscription"];
 /** Pages qui portent leur propre fil d'Ariane, avec des libellés lisibles. */
 // Lot MSG1 : la conversation porte son propre retour ; « Messages › Détail »
 // prenait 32 px au-dessus d'un écran plein cadre.
-const HIDDEN_PATTERNS = [/^\/guides\/[^/]+\/balades\/[^/]+\/?$/, MESSAGES_FULL_HEIGHT_RE];
+// Lot RCH17 : « Recherche › Annonces » renvoyait un propriétaire vers les gardiens.
+const HIDDEN_PATTERNS = [/^\/search\/annonces\/?$/, /^\/guides\/[^/]+\/balades\/[^/]+\/?$/, MESSAGES_FULL_HEIGHT_RE];
 
 const Breadcrumbs = () => {
   const location = useLocation();

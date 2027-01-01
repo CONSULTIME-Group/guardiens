@@ -150,6 +150,7 @@ import { Route as ProsSlugIndexRouteImport } from './routes/pros/$slug/index'
 import { Route as QuestionsIdIndexRouteImport } from './routes/questions/$id/index'
 import { Route as QuestionsNouvelleIndexRouteImport } from './routes/questions/nouvelle/index'
 import { Route as RacesSlugIndexRouteImport } from './routes/races/$slug/index'
+import { Route as SearchAnnoncesIndexRouteImport } from './routes/search/annonces/index'
 import { Route as SortiesSlugIndexRouteImport } from './routes/sorties/$slug/index'
 import { Route as SortiesAlertesIndexRouteImport } from './routes/sorties/alertes/index'
 import { Route as SortiesProposerIndexRouteImport } from './routes/sorties/proposer/index'
@@ -957,6 +958,11 @@ const RacesSlugIndexRoute = RacesSlugIndexRouteImport.update({
   path: '/races/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SearchAnnoncesIndexRoute = SearchAnnoncesIndexRouteImport.update({
+  id: '/search/annonces/',
+  path: '/search/annonces/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SortiesSlugIndexRoute = SortiesSlugIndexRouteImport.update({
   id: '/sorties/$slug/',
   path: '/sorties/$slug/',
@@ -1533,6 +1539,7 @@ export interface FileRoutesByFullPath {
   '/questions/$id/': typeof QuestionsIdIndexRoute
   '/questions/nouvelle/': typeof QuestionsNouvelleIndexRoute
   '/races/$slug/': typeof RacesSlugIndexRoute
+  '/search/annonces/': typeof SearchAnnoncesIndexRoute
   '/sorties/$slug/': typeof SortiesSlugIndexRoute
   '/sorties/alertes/': typeof SortiesAlertesIndexRoute
   '/sorties/proposer/': typeof SortiesProposerIndexRoute
@@ -1753,6 +1760,7 @@ export interface FileRoutesByTo {
   '/questions/$id': typeof QuestionsIdIndexRoute
   '/questions/nouvelle': typeof QuestionsNouvelleIndexRoute
   '/races/$slug': typeof RacesSlugIndexRoute
+  '/search/annonces': typeof SearchAnnoncesIndexRoute
   '/sorties/$slug': typeof SortiesSlugIndexRoute
   '/sorties/alertes': typeof SortiesAlertesIndexRoute
   '/sorties/proposer': typeof SortiesProposerIndexRoute
@@ -1976,6 +1984,7 @@ export interface FileRoutesById {
   '/questions/$id/': typeof QuestionsIdIndexRoute
   '/questions/nouvelle/': typeof QuestionsNouvelleIndexRoute
   '/races/$slug/': typeof RacesSlugIndexRoute
+  '/search/annonces/': typeof SearchAnnoncesIndexRoute
   '/sorties/$slug/': typeof SortiesSlugIndexRoute
   '/sorties/alertes/': typeof SortiesAlertesIndexRoute
   '/sorties/proposer/': typeof SortiesProposerIndexRoute
@@ -2198,6 +2207,7 @@ export interface FileRouteTypes {
     | '/questions/$id/'
     | '/questions/nouvelle/'
     | '/races/$slug/'
+    | '/search/annonces/'
     | '/sorties/$slug/'
     | '/sorties/alertes/'
     | '/sorties/proposer/'
@@ -2418,6 +2428,7 @@ export interface FileRouteTypes {
     | '/questions/$id'
     | '/questions/nouvelle'
     | '/races/$slug'
+    | '/search/annonces'
     | '/sorties/$slug'
     | '/sorties/alertes'
     | '/sorties/proposer'
@@ -2640,6 +2651,7 @@ export interface FileRouteTypes {
     | '/questions/$id/'
     | '/questions/nouvelle/'
     | '/races/$slug/'
+    | '/search/annonces/'
     | '/sorties/$slug/'
     | '/sorties/alertes/'
     | '/sorties/proposer/'
@@ -2850,6 +2862,7 @@ export interface RootRouteChildren {
   QuestionsIdIndexRoute: typeof QuestionsIdIndexRoute
   QuestionsNouvelleIndexRoute: typeof QuestionsNouvelleIndexRoute
   RacesSlugIndexRoute: typeof RacesSlugIndexRoute
+  SearchAnnoncesIndexRoute: typeof SearchAnnoncesIndexRoute
   SortiesSlugIndexRoute: typeof SortiesSlugIndexRoute
   SortiesAlertesIndexRoute: typeof SortiesAlertesIndexRoute
   SortiesProposerIndexRoute: typeof SortiesProposerIndexRoute
@@ -3858,6 +3871,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RacesSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/search/annonces/': {
+      id: '/search/annonces/'
+      path: '/search/annonces'
+      fullPath: '/search/annonces/'
+      preLoaderRoute: typeof SearchAnnoncesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sorties/$slug/': {
       id: '/sorties/$slug/'
       path: '/sorties/$slug'
@@ -4716,6 +4736,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuestionsIdIndexRoute: QuestionsIdIndexRoute,
   QuestionsNouvelleIndexRoute: QuestionsNouvelleIndexRoute,
   RacesSlugIndexRoute: RacesSlugIndexRoute,
+  SearchAnnoncesIndexRoute: SearchAnnoncesIndexRoute,
   SortiesSlugIndexRoute: SortiesSlugIndexRoute,
   SortiesAlertesIndexRoute: SortiesAlertesIndexRoute,
   SortiesProposerIndexRoute: SortiesProposerIndexRoute,

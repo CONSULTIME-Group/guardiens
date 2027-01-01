@@ -21,6 +21,7 @@ export const BackButton = ({ inline = false }: BackButtonProps) => {
     "/messages",
     "/sits",
     "/search",
+    "/search/annonces",
     "/recherche-gardiens",
     "/petites-missions",
   ];

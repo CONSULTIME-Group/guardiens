@@ -43,8 +43,8 @@ beforeEach(() => {
 describe("NAV1, ordre et contenu", () => {
   it("le gardien et le propriétaire ont chacun leurs liens, dans l'ordre d'usage", () => {
     const labels = (r: "owner" | "sitter") => buildSidebar(r, { outingsOpen: true, rewardsOpen: true }).main.map((e) => e.label);
-    expect(labels("sitter")).toEqual(["Accueil", "Annonces", "Mes candidatures", "Messages", "Entraide et sorties", "Centre de récompenses"]);
-    expect(labels("owner")).toEqual(["Accueil", "Mes annonces", "Trouver un gardien", "Messages", "Entraide et sorties", "Centre de récompenses"]);
+    expect(labels("sitter")).toEqual(["Accueil", "Annonces", "Mes candidatures", "Trouver un gardien", "Messages", "Entraide et sorties", "Centre de récompenses"]);
+    expect(labels("owner")).toEqual(["Accueil", "Mes annonces", "Trouver un gardien", "Trouver une garde", "Messages", "Entraide et sorties", "Centre de récompenses"]);
     expect(buildSidebar("owner").main.some((e) => e.to === "/recompenses")).toBe(false);
   });
 
@@ -56,7 +56,7 @@ describe("NAV1, ordre et contenu", () => {
 });
 
 describe("NAV1, rendu", () => {
-  it.each([["/sorties", "Entraide et sorties"], ["/questions", "Entraide et sorties"], ["/petites-missions/creer", "Entraide et sorties"], ["/sits/abc", "Annonces"], ["/mes-candidatures", "Mes candidatures"]])(
+  it.each([["/sorties", "Entraide et sorties"], ["/questions", "Entraide et sorties"], ["/petites-missions/creer", "Entraide et sorties"], ["/sits/abc", "Annonces"], ["/mes-candidatures", "Mes candidatures"], ["/recherche-gardiens", "Trouver un gardien"]])(
     "%s allume « %s »", (path, label) => {
       show(path);
       expect(current()).toBe(label);

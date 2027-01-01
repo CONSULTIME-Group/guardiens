@@ -88,7 +88,7 @@ let searchPreloadScheduled = false;
 
 /** La recherche est-elle déjà la page affichée ? (rien à précharger alors) */
 export function isSearchPath(pathname: string): boolean {
-  return pathname === "/search" || pathname === "/recherche";
+  return pathname === "/search" || pathname === "/search/annonces" || pathname === "/recherche";
 }
 
 /**

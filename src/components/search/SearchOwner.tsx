@@ -515,6 +515,12 @@ const SearchOwner = () => {
       navigate(`/inscription?redirect=${encodeURIComponent(`/gardiens/${sitterId}`)}`);
       return;
     }
+    // Lot RCH17 : depuis l'espace gardien, la fiche décide comment écrire (coup de main, ou espace
+    // propriétaire à ouvrir) ; un clic sur la carte ne change pas d'espace à sa place.
+    if (!isOwnerMode) {
+      navigate(`/gardiens/${sitterId}`);
+      return;
+    }
     if (sitterId === user.id) {
       toast.error("Vous ne pouvez pas vous contacter vous-même");
       return;
@@ -1823,6 +1829,7 @@ const SearchOwner = () => {
                   <p className={lookPhone ? "text-[16px] leading-snug text-foreground" : "text-[13px] text-muted-foreground mt-1 leading-snug"}>
                     {myOpenSit
                       ? `Votre garde${formatSitPeriod(myOpenSit.start_date, myOpenSit.end_date) ? ` du ${formatSitPeriod(myOpenSit.start_date, myOpenSit.end_date)}` : ""} est en ligne. Invitez les gardiens qui vous plaisent.`
+                      : user && !isOwnerMode ? "Vous partez à votre tour ? Publiez vos dates, les gardiens proches de chez vous sont prévenus."
                       : city ? "Votre annonce part par email aux gardiens proches de chez vous." : "Vous partez ? Publiez vos dates, les gardiens proches de chez vous sont prévenus."}
                   </p>
                 </div>
@@ -1970,6 +1977,7 @@ const SearchOwner = () => {
                 sitters={mapPins}
                 viewport={mapViewport}
                 onContact={handleContact}
+                opensProfile={!!user && !isOwnerMode}
                 contactingId={contactingId}
               />
             </Suspense>

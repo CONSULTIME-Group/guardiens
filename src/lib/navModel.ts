@@ -11,6 +11,8 @@ import {
   HeartHandshake,
   Hammer,
   KeyRound,
+  UserSearch,
+  MapPinHouse as House,
   type LucideIcon,
 } from "lucide-react";
 
@@ -58,6 +60,16 @@ export const entraideNavLabel = (outingsOpen: boolean): string => (outingsOpen ?
 /** Lot CLE9 : entrée « Mes récompenses » de Mon espace, drapeau keys_enabled ouvert (ou admin). */
 export const REWARDS_NAV_LABEL = "Centre de récompenses";
 
+/**
+ * Lot RCH17 (01/01/2027) : un gardien cherche aussi un gardien, sans changer d'espace.
+ * /search lui montre les annonces, la recherche de gardiens a son adresse propre.
+ */
+export const FIND_SITTER_LABEL = "Trouver un gardien";
+export const FIND_SITTER_PATH = "/recherche-gardiens";
+/** L'autre sens : un propriétaire lit les annonces de garde, sans changer d'espace. */
+export const FIND_SIT_LABEL = "Trouver une garde";
+export const FIND_SIT_PATH = "/search/annonces";
+
 export const buildNavGroups = (role: NavRole, sitterSearchLocked: boolean, outingsOpen = false, rewardsOpen = false): NavGroup[] => [
   {
     id: "espace",
@@ -84,6 +96,9 @@ export const buildNavGroups = (role: NavRole, sitterSearchLocked: boolean, outin
           ? { premiumLock: "la recherche d'annonces" }
           : {}),
       },
+      role === "sitter"
+        ? { to: FIND_SITTER_PATH, icon: UserSearch, label: FIND_SITTER_LABEL }
+        : { to: FIND_SIT_PATH, icon: House, label: FIND_SIT_LABEL },
       { to: "/associations", icon: HeartHandshake, label: "Associations" },
       { to: "/projets", icon: Hammer, label: "Chantiers", beta: true },
     ],

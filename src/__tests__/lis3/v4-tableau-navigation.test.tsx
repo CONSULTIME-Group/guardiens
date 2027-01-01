@@ -109,9 +109,9 @@ describe("LIS3 · carte d'accueil peinte sur la page (piste B)", () => {
 });
 
 describe("LIS3 · navigation à deux étages", () => {
-  it("menu : 6 entrées au plus, ni Accueil, ni Messages, ni recherche", () => {
+  it("menu : 7 entrées au plus, ni Accueil, ni Messages, ni recherche", () => {
     const m = buildLookMenu({ role: "owner", userId: "u1", outingsOpen: true, rewardsOpen: true, isAdmin: false });
-    expect(m.map((e) => e.label)).toEqual(["Mes annonces", "Entraide et sorties", "Centre de récompenses", "Mon profil", "À lire", "Associations et projets"]);
+    expect(m.map((e) => e.label)).toEqual(["Mes annonces", "Trouver une garde", "Entraide et sorties", "Centre de récompenses", "Mon profil", "À lire", "Associations et projets"]);
     const all = JSON.stringify(m);
     expect(all).not.toContain('"/messages"');
     expect(all).not.toContain('"/dashboard"');
@@ -123,6 +123,7 @@ describe("LIS3 · navigation à deux étages", () => {
   it("gardien : candidatures, accès, sans récompenses quand le jeu est fermé", () => {
     const m = buildLookMenu({ role: "sitter", userId: "u1", outingsOpen: false, rewardsOpen: false, isAdmin: true });
     expect(m[0].label).toBe("Mes candidatures");
+    expect(m[1]).toMatchObject({ label: "Trouver un gardien", to: "/recherche-gardiens" }); // lot RCH17
     expect(m.map((e) => e.key)).not.toContain("recompenses");
     const kids = m.find((e) => e.key === "profil")!.children!.map((c) => c.label);
     expect(kids).toContain("Mon accès");

@@ -13,14 +13,14 @@ describe("modèle de navigation de l'espace connecté", () => {
     expect(groups.map((g) => g.label)).toEqual(["Mon espace", "Trouver", "Apprendre"]);
   });
 
-  it("porte exactement 11 entrées au total", () => {
-    expect(flattenNavGroups(buildNavGroups("owner", false))).toHaveLength(11);
-    expect(flattenNavGroups(buildNavGroups("sitter", false))).toHaveLength(11);
+  it("porte exactement 12 entrées au total (lot RCH17)", () => {
+    expect(flattenNavGroups(buildNavGroups("owner", false))).toHaveLength(12);
+    expect(flattenNavGroups(buildNavGroups("sitter", false))).toHaveLength(12);
   });
 
   it("place Projets dans le groupe Trouver, avec la pastille Bêta", () => {
     const trouver = buildNavGroups("owner", false).find((g) => g.id === "trouver");
-    expect(trouver?.entries.map((e) => e.to)).toEqual(["/search", "/associations", "/projets"]);
+    expect(trouver?.entries.map((e) => e.to)).toEqual(["/search", "/search/annonces", "/associations", "/projets"]);
     expect(trouver?.entries.find((e) => e.to === "/projets")?.beta).toBe(true);
   });
 
