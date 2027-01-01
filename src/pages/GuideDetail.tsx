@@ -238,7 +238,8 @@ const GuideDetailPage = () => {
   const { enabled: keysOpen } = useKeysEnabled();
   // Un seul « Partager une balade » : celui du coin quand il en porte un
   // (invitation d'un coin calme, ou saison drapeau ouvert).
-  const coinHasShare = !guideCoin.isPending && (!coinShown(guideCoin.data) || keysOpen);
+  // Lot GVIL14 : une ville bâtie autour de sorties ne montre pas d'invitation vide, sa seule action peinte est celle du propriétaire.
+  const coinHasShare = !!outings || (!guideCoin.isPending && (!coinShown(guideCoin.data) || keysOpen));
   const contentReady = !guideLoading && (!guide ? true : placesLoaded && !walksPending(guide.slug, guideWalks) && !coinPending(guide.slug, guideCoin));
 
   useEffect(() => {
@@ -723,7 +724,7 @@ const GuideDetailPage = () => {
 
         <div className={outings ? "mx-auto max-w-[1180px] px-5 pb-16" : "max-w-5xl mx-auto px-4 pb-16"}>
           {/* Lot CLE5b2a : les balades des membres autour de la ville, remontées par le lot GUIDE2. */}
-          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={!!outings || coinHasShare} />
+          <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={coinHasShare} />
 
           {/* Lot CLE6 : la vie du coin (chiffres à 15 km, saison). */}
           {!guideCoin.isPending && (!outings || coinShown(guideCoin.data)) && (
