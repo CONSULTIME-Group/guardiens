@@ -7,8 +7,8 @@
  * Pour une nouvelle édition : changer EDITION, les chiffres, puis `node scripts/observatoire-csv.mjs`.
  * Règles : une source et une période par chiffre, l'effectif de chaque étude, aucune estimation.
  */
-export const EDITION = "2026-12-29";
-export const EDITION_LABEL = "29 décembre 2026";
+export const EDITION = "2027-01-01";
+export const EDITION_LABEL = "1er janvier 2027";
 export const OBS_PATH = "/observatoire-garde-animaux";
 export const OBS_URL = `https://guardiens.fr${OBS_PATH}`;
 export const OBS_CSV = "/donnees/observatoire-garde-animaux-guardiens.csv";
@@ -31,7 +31,7 @@ export const SOURCES = {
     url: "https://savoir-animal.fr/vacances-ete-46-des-proprietaires-ne-confient-leur-animal-qua-leurs-proches/",
   },
   ifop: {
-    label: "Ifop pour la Fondation 30 Millions d'Amis, 10 au 12 mars 2026, 1 069 possesseurs d'animaux",
+    label: "Ifop pour la Fondation 30 Millions d'Amis, 10 au 12 mars 2026, maîtres qui partent en vacances, sur 1 069 possesseurs d'animaux",
     url: "https://www.ifopgroup.com/article/les-francais-les-vacances-et-leurs-animaux/",
   },
   /** Acteurs de la garde : décrits sans être nommés (Jérémie, 29/12/2026). Références complètes dans le document de cadrage. */
@@ -78,36 +78,41 @@ export const SOURCES = {
   },
 } satisfies Record<string, ObsSource>;
 
-/** Données Guardiens relevées à la date de l'édition, comptes de l'équipe exclus. */
+/**
+ * Données Guardiens relevées à la date de l'édition, comptes de l'équipe exclus.
+ * `distances` et `sits` : annonces situées en France métropolitaine seulement (lot OBS2).
+ */
 export const GUARDIENS = {
   alone: {
-    cats: { total: 80, allDay: 52, six: 25, two: 3, never: 0 },
+    cats: { total: 82, allDay: 52, six: 27, two: 3, never: 0 },
     dogs: { total: 73, allDay: 12, six: 26, two: 28, never: 7 },
   },
-  homes: { total: 191, several: 105, dogAndCat: 49 },
+  /** Propriétaires de chiens ayant répondu, dont ceux qui ont un chien à deux heures ou moins. */
+  dogOwners: { total: 50, twoHours: 26 },
+  homes: { total: 195, several: 108, dogAndCat: 50 },
   /** Animaux dont l'âge est renseigné. */
-  seniors: { cats: { old: 47, total: 166 }, dogs: { old: 38, total: 160 } },
+  seniors: { cats: { old: 52, total: 178 }, dogs: { old: 39, total: 162 } },
   /** Distance à vol d'oiseau entre le gardien et la garde, candidatures positionnées. */
-  distances: { total: 278, medianKm: 167, under30: 50, to100: 56, to300: 89, over300: 83 },
-  /** Comptes créés du 13/05 au 28/12/2026, hors équipe, sur 32,9 semaines. */
-  signups: { total: 1690, perWeek: 51 },
+  distances: { total: 263, medianKm: 155, under30: 48, to100: 55, to300: 91, over300: 69 },
+  /** Comptes créés du 13/05 au 31/12/2026, hors équipe, sur 33,3 semaines. */
+  signups: { total: 1712, perWeek: 51 },
   sits: {
-    total: 114,
+    total: 109,
     daysBefore: 31,
-    medianNights: 11,
-    firstApplicationHours: 22,
+    medianNights: 10,
+    firstApplicationHours: 19,
     /** Annonces parues plus de 60 jours avant le départ. */
     early: 27,
     /** Départs un vendredi, un samedi ou un dimanche. */
-    weekend: 62,
+    weekend: 58,
     /** Animaux à garder, sur les annonces dont le logement a au moins un animal décrit. */
-    animals: { total: 107, dogs: 36, cats: 35, both: 34, several: 68 },
+    animals: { total: 103, dogs: 33, cats: 35, both: 33, several: 64 },
     durations: [
       ["3 nuits ou moins", 18],
-      ["4 à 7 nuits", 21],
-      ["8 à 14 nuits", 35],
-      ["15 à 30 nuits", 24],
-      ["Plus de 30 nuits", 16],
+      ["4 à 7 nuits", 23],
+      ["8 à 14 nuits", 33],
+      ["15 à 30 nuits", 22],
+      ["Plus de 30 nuits", 13],
     ] as [string, number][],
   },
 } as const;
@@ -198,8 +203,8 @@ export const LANDMARKS: Landmark[] = [
   { group: "Les animaux", topic: "Animaux en France", value: "16,6 millions de chats, 9,6 millions de chiens", source: SOURCES.facco },
   { group: "Les animaux", topic: "Avoir un chien", value: "36 % des ruraux, 22 % dans l'agglomération parisienne, 13 % des personnes seules", source: SOURCES.foyers },
   { group: "Les animaux", topic: "Renoncer à un animal à cause des départs", value: "46 % des retraités sans chien, 39 % des retraités sans chat", source: SOURCES.retraites },
-  { group: "Les animaux", topic: "Partir en vacances sans son animal", value: "72 % des maîtres de chats, 36 % des maîtres de chiens", source: SOURCES.ifop },
-  { group: "Les animaux", topic: "Choisir sa destination selon son animal", value: "63 % des maîtres de chiens, 34 % des maîtres de chats", source: SOURCES.ifop },
+  { group: "Les animaux", topic: "Partir en vacances sans son animal, parmi ceux qui partent", value: "72 % des maîtres de chats, 36 % des maîtres de chiens", source: SOURCES.ifop },
+  { group: "Les animaux", topic: "Choisir sa destination selon son animal, parmi ceux qui partent", value: "63 % des maîtres de chiens, 34 % des maîtres de chats", source: SOURCES.ifop },
   { group: "Les animaux", topic: "Animaux déclarés perdus", value: "90 081, soit près de 250 par jour", source: SOURCES.icad },
   { group: "Les animaux", topic: "Animaux recueillis l'été", value: "9 508, en hausse de 20,8 %", source: SOURCES.spa },
   { group: "Les absences", topic: "Partir l'été", value: "76 % des Français prévoyaient de partir, 1,9 semaine en moyenne", source: SOURCES.ete },
@@ -247,7 +252,7 @@ export function absenceCost(input: { nights: number; dogs: number; cats: number 
 }
 
 const { cats, dogs } = GUARDIENS.alone;
-const dogsTwoHours = percent(dogs.two + dogs.never, dogs.total);
+const { dogOwners } = GUARDIENS;
 
 /** Les questions affichées sur la page et, mot pour mot, dans les données structurées. */
 export const QUESTIONS = {
@@ -261,7 +266,7 @@ export const QUESTIONS = {
   },
   alone: {
     q: "Combien de temps un chat ou un chien peut-il rester seul ?",
-    a: `Environ quatre heures pour un chien et douze heures pour un chat adulte, selon les associations britanniques RSPCA et Cats Protection. Sur Guardiens, ${dogsTwoHours} % des propriétaires de chiens fixent la limite à deux heures ou moins.`,
+    a: `Environ quatre heures pour un chien et douze heures pour un chat adulte, selon les associations britanniques RSPCA et Cats Protection. Sur Guardiens, ${dogOwners.twoHours} propriétaires de chiens sur ${dogOwners.total} ont un chien qui ne reste pas seul plus de deux heures.`,
   },
   home: {
     q: "Vaut-il mieux faire garder son animal chez lui ?",
@@ -277,7 +282,7 @@ export const QUESTIONS = {
   },
   course: {
     q: "Comment se passe une garde en France ?",
-    a: `Les propriétaires publient leur annonce ${GUARDIENS.sits.daysBefore} jours avant le départ, et la moitié des gardes durent ${GUARDIENS.sits.medianNights} nuits ou plus. Près d'une annonce sur quatre paraît plus de deux mois avant.`,
+    a: `Les propriétaires publient leur annonce ${GUARDIENS.sits.daysBefore} jours avant le départ, et la moitié des gardes durent ${GUARDIENS.sits.medianNights} nuits ou plus. Une annonce sur quatre paraît plus de deux mois avant.`,
   },
 } as const;
 
@@ -329,20 +334,20 @@ export function observatoireRows(): string[][] {
     ["Prix médian", "Nuit en pension, chien", `${PRICES.dogNight} €`, ...src(SOURCES.prix)],
     ["Prix médian", "Nuit en pension, chat", `${PRICES.catNight} €`, ...src(SOURCES.prix)],
     ["Prix médian", "Visite à domicile", `${PRICES.visit} €`, ...src(SOURCES.prix)],
-    ["Gardes", "Publication avant le départ (médiane)", `${sits.daysBefore} jours`, g(`${sits.total} annonces`), OBS_URL],
-    ["Gardes", "Durée médiane", `${sits.medianNights} nuits`, g(`${sits.total} annonces`), OBS_URL],
-    ["Gardes", "Publiées plus de deux mois avant le départ", `${percent(sits.early, sits.total)} %`, g(`${sits.total} annonces`), OBS_URL],
-    ...ANIMAL_ROWS.map((r) => ["Animaux à garder", r.label, `${r.value} %`, g(`${animals.total} annonces avec animaux`), OBS_URL]),
-    ["Animaux à garder", "Au moins deux animaux", `${percent(animals.several, animals.total)} %`, g(`${animals.total} annonces avec animaux`), OBS_URL],
-    ["Gardes", "Départ un vendredi, un samedi ou un dimanche", `${percent(sits.weekend, sits.total)} %`, g(`${sits.total} annonces`), OBS_URL],
-    ...DISTANCE_ROWS.map((r) => ["Distance entre le gardien et la garde", r.label, `${r.value} %`, g(`${distances.total} candidatures`), OBS_URL]),
-    ["Distance entre le gardien et la garde", "Médiane", `${distances.medianKm} km`, g(`${distances.total} candidatures`), OBS_URL],
+    ["Gardes", "Publication avant le départ (médiane)", `${sits.daysBefore} jours`, g(`${sits.total} annonces en métropole`), OBS_URL],
+    ["Gardes", "Durée médiane", `${sits.medianNights} nuits`, g(`${sits.total} annonces en métropole`), OBS_URL],
+    ["Gardes", "Publiées plus de deux mois avant le départ", `${percent(sits.early, sits.total)} %`, g(`${sits.total} annonces en métropole`), OBS_URL],
+    ...ANIMAL_ROWS.map((r) => ["Animaux à garder", r.label, `${r.value} %`, g(`${animals.total} annonces avec animaux, en métropole`), OBS_URL]),
+    ["Animaux à garder", "Au moins deux animaux", `${percent(animals.several, animals.total)} %`, g(`${animals.total} annonces avec animaux, en métropole`), OBS_URL],
+    ["Gardes", "Départ un vendredi, un samedi ou un dimanche", `${percent(sits.weekend, sits.total)} %`, g(`${sits.total} annonces en métropole`), OBS_URL],
+    ...DISTANCE_ROWS.map((r) => ["Distance entre le gardien et la garde", r.label, `${r.value} %`, g(`${distances.total} candidatures en métropole`), OBS_URL]),
+    ["Distance entre le gardien et la garde", "Médiane", `${distances.medianKm} km`, g(`${distances.total} candidatures en métropole`), OBS_URL],
     ["Foyers", "Chats de 10 ans ou plus", `${percent(seniors.cats.old, seniors.cats.total)} %`, g(`${seniors.cats.total} chats`), OBS_URL],
     ["Foyers", "Chiens de 10 ans ou plus", `${percent(seniors.dogs.old, seniors.dogs.total)} %`, g(`${seniors.dogs.total} chiens`), OBS_URL],
     ...CITY_PRICES.map(([city, price]) => ["Prix d'une nuit, chien gardé chez son propriétaire", city, `${price} €`, ...src(SOURCES.villes)]),
     ...MONTHS.map(([month, , nights]) => ["Nuits d'absence par mois, 2025", month, `${nights.toLocaleString("fr-FR")} millions`, ...src(SOURCES.saison)]),
     ["Communauté", "Nouveaux inscrits par semaine, en moyenne depuis l'ouverture", String(signups.perWeek), g("site ouvert le 13 mai 2026"), OBS_URL],
-    ...DURATION_ROWS.map((r) => ["Durée des gardes", r.label, `${r.value} %`, g(`${sits.total} annonces`), OBS_URL]),
+    ...DURATION_ROWS.map((r) => ["Durée des gardes", r.label, `${r.value} %`, g(`${sits.total} annonces en métropole`), OBS_URL]),
     ...LANDMARKS.map((l) => [`Repères nationaux, ${l.group.toLowerCase()}`, l.topic, l.value, ...src(l.source)]),
     ...Object.values(STUDIES).flat().map((s) => ["Études scientifiques", s.finding, "", s.authors, s.url]),
   ];
