@@ -59,10 +59,10 @@ const C = { tips: COMMERCIAL_TIP };
 
 export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
   lyon: {
-    metaTitle: "Que faire à Lyon avec son chien : parcs, aires canines, règles",
-    metaDescription: "Tête d'Or, Gerland et Blandan en laisse, les autres parcs selon leur panneau, espaces canins et TCL : les règles pour sortir avec un chien à Lyon.",
-    h1: "Que faire à Lyon avec son chien : parcs, aires canines et règles",
-    intro: "À Lyon, le parc de la Tête d'Or, le parc de Gerland et le parc Blandan accueillent votre chien en laisse, 1 mètre au plus à la Tête d'Or. Ailleurs, lisez le panneau d'entrée : la Ville écrit que la plupart de ses parcs et jardins sont en principe fermés aux chiens. Pour courir, des espaces canins l'attendent, dont celui du Clos Layat, 800 m² dans le 8e.",
+    metaTitle: "Que faire à Lyon avec son chien : cinq sorties, les règles",
+    metaDescription: "Cinq sorties avec son chien à Lyon et dans les monts d'Or : départ, durée, règle de laisse. Où il court, où il n'entre pas, le ticket TCL.",
+    h1: "Que faire à Lyon avec son chien",
+    intro: "Cinq sorties, du parc canin de Fourvière aux sentiers des monts d'Or.",
     idealFor: "Utile pour un gardien qui découvre Lyon ou un propriétaire qui prépare les consignes de sortie de son chien.",
     leashRule: "Oui en ville, y compris sur les berges du Rhône et dans les parcs qui accueillent les chiens. Le chien court sans laisse dans les espaces canins.",
     leashRuleSource: "Ville de Lyon et ONLYLYON Tourisme",
@@ -74,6 +74,12 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
       { label: "Lyon avec un chien, ONLYLYON Tourisme", url: "https://www.visiterlyon.com/lyon-pratique/bons-plans/lyon-avec-un-chien" },
       { label: "Les berges du Rhône, ONLYLYON Tourisme", url: "https://www.visiterlyon.com/sortir/parcs-jardins-et-lieux-de-balade/les-berges-du-rhone" },
       { label: "Le parc de la Tête d'Or, Ville de Lyon", url: "https://www.lyon.fr/sortir-et-decouvrir/profiter-de-la-nature-en-ville/le-parc-de-la-tete-dor" },
+      { label: "Le parc canin de la Visitation à Fourvière, Le Bonbon (5 octobre 2026)", url: "https://www.lebonbon.fr/lyon/good-news/immense-parc-chiens-3000-m%C2%B2-vue-lyon-fourviere/" },
+      { label: "Tour du parc de la Tête d'Or, 3,6 km, fiche Decathlon Outdoor (lue le 1er janvier 2027)", url: "https://www.decathlon-outdoor.com/fr-fr/explore/france/parc-de-la-tete-d-or-et-ses-allees-magiques-5fb3b14388937" },
+      { label: "Cinq randonnées dans les monts d'Or, ONLYLYON Tourisme (lu le 1er janvier 2027)", url: "https://www.visiterlyon.com/decouvrir/la-metropole/5-randonnees-dans-les-monts-d-or" },
+      { label: "Ruisseau du Ribes, carte de randonnée, Grand Lyon", url: "https://www.grandlyon.com/fileadmin/user_upload/media/pdf/environnement/rando/carte-rando-1/marcy_rando_ruisseau-ribes.pdf" },
+      { label: "Plan du domaine de Lacroix-Laval, Grand Lyon", url: "https://www.grandlyon.com/fileadmin/user_upload/media/pdf/environnement/parcs/2020_domainelacroixlaval_plan.pdf" },
+      { label: "Mont Thou et mont Cindre, carte de randonnée, Grand Lyon", url: "https://www.grandlyon.com/fileadmin/user_upload/media/pdf/environnement/rando/carte-rando-2/saint-cyr_rando_mont-thou-mont-cindre.pdf" },
     ],
     keyPoints: [
       "Parcs ouverts en laisse : Tête d'Or (1 mètre au plus), Gerland et Blandan. Pour les autres, le panneau d'entrée donne la règle.",
@@ -540,16 +546,21 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
   // Lot GFMT2 (12/12/2026) : trois grandes villes au format sourcé, groupe à part de GFMT1.
   // Marseille attend la lecture de sa source officielle (pages marseille.fr en JavaScript).
   paris: {
-    metaTitle: "Où promener son chien à Paris : jardins, parcs à chiens, règles",
-    metaDescription: "165 espaces verts ouverts aux chiens en laisse, 45 espaces canins sans laisse, espaces de liberté des bois : les règles à Paris, sourcées.",
-    h1: "Où promener son chien à Paris : jardins, parcs à chiens et règles",
-    intro: "À Paris, votre chien entre en laisse dans 165 espaces verts, où il circule dans les allées. Pour courir sans laisse, la Ville compte 45 espaces canins et des espaces de liberté dans les bois de Boulogne et de Vincennes. Monceau, Pasdeloup et Bercy lui sont ouverts depuis décembre 2025.",
+    metaTitle: "Où promener son chien à Paris : cinq sorties, les règles",
+    metaDescription: "Cinq sorties avec son chien à Paris, de l'espace canin de quartier au tour des lacs de Vincennes : départ, durée, laisse, et les lieux fermés.",
+    h1: "Où promener son chien à Paris",
+    intro: "Cinq sorties, du jardin de quartier aux grands bois.",
     idealFor: "Utile pour un gardien qui découvre Paris ou un propriétaire qui prépare les consignes de sortie de son chien.",
     leashRule: "Oui dans l'espace public et dans les espaces verts ouverts aux chiens, allées seulement. Sans laisse : les 45 espaces canins et les espaces de liberté des bois de Boulogne et de Vincennes.",
     leashRuleSource: "Ville de Paris",
     sources: [
       { label: "Les chiens à Paris, Ville de Paris (page mise à jour le 2 septembre 2026)", url: "https://www.paris.fr/pages/les-chiens-a-paris-33527" },
       { label: "Carte des espaces canins, Ville de Paris (lu le 30 décembre 2026)", url: "https://experience.arcgis.com/experience/b97f6ff57f3c4d8b99db4b60c49461df" },
+      { label: "Règlement des bois de Boulogne et de Vincennes, Ville de Paris (2024)", url: "https://cdn.paris.fr/paris/2024/02/01/reglement_bois-nzcF.pdf" },
+      { label: "La Coulée verte René-Dumont, Ville de Paris (lu le 1er janvier 2027)", url: "https://www.paris.fr/pages/la-coulee-verte-rene-dumont-l-endroit-ideal-pour-une-rando-urbaine-36101" },
+      { label: "Un tour au bois de Boulogne, fiche Visorando (lue le 1er janvier 2027)", url: "https://www.visorando.com/randonnee-un-tour-au-bois-de-boulogne/" },
+      { label: "Lacs et ruisseaux au bois de Vincennes, fiche Visorando (lue le 1er janvier 2027)", url: "https://www.visorando.com/randonnee-lacs-et-ruisseaux-au-bois-de-vincennes/" },
+      { label: "Urgences de l'hôpital des animaux de compagnie, École vétérinaire d'Alfort (lu le 1er janvier 2027)", url: "https://www.vet-alfort.fr" },
     ],
     keyPoints: [
       "En métro et RER : petits chiens gratuits dans un sac, grands chiens en laisse et muselés.",
@@ -652,10 +663,10 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
 
   // Lot GVIL1 (30/12/2026) : Marseille et huit grandes villes, au gabarit avec parcs (cityGuideFacts.ts).
   "marseille": {
-    metaTitle: "Où promener son chien à Marseille : 65 parcs, leurs règles",
-    metaDescription: "44 parcs de Marseille ouverts aux chiens, 21 fermés, 9 où le chien court sans laisse : la règle de chacun, avec les plages, les calanques et la RTM.",
-    h1: "Où promener son chien à Marseille : 44 parcs ouverts, 21 fermés, la règle de chacun",
-    intro: "La Ville de Marseille ouvre 44 parcs aux chiens. Dans 9 d'entre eux, votre chien court sans laisse sur tout ou partie du site, et 8 autres mènent à un espace canin. Le parc Borély et le parc du 26e centenaire leur sont fermés.",
+    metaTitle: "Où promener son chien à Marseille : cinq sorties, les règles",
+    metaDescription: "Cinq sorties avec son chien à Marseille, du parc Pastré au Frioul et aux Calanques : départ, durée, règle de laisse, et les lieux fermés.",
+    h1: "Où promener son chien à Marseille",
+    intro: "Cinq sorties, entre les pins, les îles et les Calanques.",
     idealFor: "Utile pour un gardien qui découvre Marseille ou un propriétaire qui prépare les consignes de sortie de son chien.",
     leashRule: "Oui dans les rues et dans les parcs ouverts aux chiens. Sans laisse : 9 parcs, sur tout ou partie du site, et les espaces canins.",
     leashRuleSource: "Ville de Marseille",
@@ -665,6 +676,10 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
       { label: "Règlementation des plages, Ville de Marseille (lu le 30 décembre 2026)", url: "https://www.marseille.fr/index.php/mer/preservation-du-littoral/reglementation-des-plages" },
       { label: "Balades et randonnées, Parc national des Calanques (lu le 30 décembre 2026)", url: "https://www.calanques-parcnational.fr/fr/balades-et-randonnees-dans-les-calanques-de-marseille-cassis-la-ciotat" },
       { label: "Visiter Marseille avec un chien, Office de tourisme (lu le 30 décembre 2026)", url: "https://www.marseille-tourisme.com/organisez-votre-sejour/visiter-marseille-avec-un-chien/" },
+      { label: "Pomègues, sentier du Frioul, Office de tourisme (lu le 1er janvier 2027)", url: "https://www.marseille-tourisme.com/decouvrez-marseille/calanques-plages-et-nature/randonnees/randonnee-au-frioul-sur-lile-de-pomegues-marseille-7eme-fr-3617685/" },
+      { label: "Bateau Frioul If, animaux acceptés, Office de tourisme (lu le 1er janvier 2027)", url: "https://www.marseille-tourisme.com/offres/rtm-le-bateau-frioul-if-marseille-1er-fr-3381842/" },
+      { label: "De la Madrague de Montredon à Callelongue, fiche Visorando (lue le 1er janvier 2027)", url: "https://www.visorando.com/randonnee-de-la-madrague-de-montredon-a-la-calanqu/" },
+      { label: "Pastré, sommet de Marseilleveyre et Samena, Office de tourisme (lu le 1er janvier 2027)", url: "https://www.marseille-tourisme.com/decouvrez-marseille/calanques-plages-et-nature/randonnees/randonnee-campagne-pastre-sommet-de-marseilleveyre-et-samena-marseille-8eme-fr-3503540/" },
     ],
     keyPoints: [
       "Dans les calanques : chien en laisse, sur les sentiers balisés. De juin à septembre, l'accès dépend du risque de feu du jour.",
@@ -676,10 +691,10 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
   },
 
   "toulouse": {
-    metaTitle: "Où promener son chien à Toulouse : parcs, laisse, métro",
-    metaDescription: "43 espaces canins de Toulouse avec leur adresse et leur surface, les jardins et promenades en laisse, les règles du métro et l'amende.",
-    h1: "Où promener son chien à Toulouse : 43 espaces canins, leurs adresses et leurs surfaces",
-    intro: "Toulouse recense 50 espaces canins, de quelques mètres carrés à plus de 900. Les deux plus grands, le parc de Bourrassol et le Jardin en Mouvement, datent de décembre 2025. En laisse, votre chien se promène aussi au Jardin Royal, à la Prairie des Filtres et au bord de la Garonne.",
+    metaTitle: "Où promener son chien à Toulouse : cinq sorties, les règles",
+    metaDescription: "Cinq sorties avec son chien à Toulouse, de la Prairie des Filtres à la forêt de Bouconne : départ, durée, règle de laisse, et les lieux fermés.",
+    h1: "Où promener son chien à Toulouse",
+    intro: "Cinq sorties, au bord de la Garonne, sur les coteaux et en forêt.",
     idealFor: "Utile pour un gardien qui découvre Toulouse ou un propriétaire qui prépare les consignes de sortie de son chien.",
     leashRule: "Oui en ville, sous peine d'amende. Le chien court sans laisse dans les espaces canins clos.",
     leashRuleSource: "Toulouse Métropole",
@@ -687,6 +702,11 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
       { label: "Caniparcs, données ouvertes de Toulouse Métropole, à jour du 27 décembre 2026 (lu le 30 décembre 2026)", url: "https://data.toulouse-metropole.fr/explore/dataset/caniparcs/" },
       { label: "Les animaux de compagnie, Toulouse Métropole (lu le 30 décembre 2026)", url: "https://metropole.toulouse.fr/mon-environnement/nature-et-climat/animal-dans-la-ville/les-animaux-de-compagnie" },
       { label: "Visiter Toulouse avec son chien, Toulouse Tourisme (lu le 30 décembre 2026)", url: "https://www.toulouse-tourisme.com/preparer-son-sejour/visiter-toulouse-avec-son-chien/" },
+      { label: "Boucle de Pech David, Toulouse Métropole (lu le 1er janvier 2027)", url: "https://metropole.toulouse.fr/balades-nature/boucle-de-pech-david" },
+      { label: "Balade sur les hauts de Pech David, fiche Decathlon Outdoor (lue le 1er janvier 2027)", url: "https://www.decathlon-outdoor.com/fr-fr/explore/france/balade-sur-les-hauts-de-pech-david-679a26f0311f7" },
+      { label: "Base de loisirs de la Ramée, Toulouse Métropole", url: "https://metropole.toulouse.fr/annuaire/la-ramee" },
+      { label: "Garonne et canal de Brienne, fiche Visorando (lue le 1er janvier 2027)", url: "https://www.visorando.com/en/walk-balade-toulousaine-au-bord-de-l-eau/" },
+      { label: "Circuit du chien dans la forêt de Bouconne, fiche Visorando (lue le 1er janvier 2027)", url: "https://www.visorando.com/randonnee-circuit-du-chien-dans-la-foret-domaniale/" },
     ],
     keyPoints: [
       "En métro, tram et bus : seuls les petits chiens voyagent, portés dans les bras ou dans un sac.",

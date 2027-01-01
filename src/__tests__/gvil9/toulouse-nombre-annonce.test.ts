@@ -8,7 +8,8 @@ it("Toulouse annonce autant d'espaces canins que la page en montre", () => {
   const listed = CITY_FACTS.toulouse.parks
     .filter((p) => p.status === "canin")
     .reduce((n, p) => n + (several[p.rule.split(" ")[0]] ?? 1), 0);
-  const { h1, metaDescription } = GUIDE_OVERRIDES.toulouse;
-  expect(h1).toContain(`${listed} espaces canins`);
-  expect(metaDescription).toContain(`${listed} espaces canins`);
+  // Lot GVIL15 : le nombre est passé du titre de la page au titre de la liste. Ailleurs, aucun autre total.
+  expect(CITY_FACTS.toulouse.parksTitle).toContain(`${listed} espaces canins`);
+  const { h1, metaDescription, intro } = GUIDE_OVERRIDES.toulouse;
+  for (const [, n] of `${h1} ${metaDescription} ${intro}`.matchAll(/(\d+) espaces canins/g)) expect(Number(n)).toBe(listed);
 });

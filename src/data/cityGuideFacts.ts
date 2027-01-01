@@ -129,7 +129,7 @@ export const CITY_FACTS: Record<string, CityFacts> = {
   },
   "toulouse": {
     readAt: "2026-12-30",
-    parksTitle: "Les parcs et espaces canins",
+    parksTitle: "Les 43 espaces canins, et les jardins en laisse",
     parksNote: "Espaces canins de 40 m² et plus. Surfaces mesurées sur le plan de la métropole.",
     parks: [
       { name: "Parc de Bourrassol", area: "Impasse Pouvillon", status: "canin", rule: "Espace canin d'environ 920 m²" },
