@@ -1198,7 +1198,7 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
     metaTitle: "Où promener son chien à Nîmes : cinq sorties",
     metaDescription: "Cinq sorties avec votre chien autour de Nîmes : Fontaine, Pont du Gard, Espeisses, Clos Gaillard, gorges du Gardon. Durées, départs et règles.",
     h1: "Où promener son chien à Nîmes",
-    intro: "Des bassins romains, des cabanes de pierre et le Gardon au fond de ses gorges. Gardez les longues marches pour les mois frais.",
+    intro: "De grands bassins, des cabanes de pierre et le Gardon au fond de ses gorges. Gardez les longues marches pour les mois frais.",
     idealFor: "Utile pour un gardien qui découvre Nîmes ou un propriétaire qui prépare les consignes de sortie de son chien.",
     leashRule: "Oui, dans tous les espaces verts et naturels de la Ville, et dans la réserve des gorges du Gardon.",
     leashRuleSource: "Ville de Nîmes",
