@@ -21,6 +21,7 @@ import {
   buildNavGroups,
   flattenNavGroups,
   entryBadge,
+  FIND_SIT_PATH,
   sheetBadge,
   type NavBadgeValues,
 } from "@/lib/navModel";
@@ -151,7 +152,7 @@ export const BottomNav = () => {
   };
 
   const renderTab = (item: { to: string; icon: typeof Home; label: string; badge?: number }) => {
-    const isActive = path === item.to || path.startsWith(item.to + "/");
+    const isActive = path === item.to || (path.startsWith(item.to + "/") && path !== FIND_SIT_PATH);
     const isGated = isSitterLocked && item.to === "/search";
 
     const inner = (

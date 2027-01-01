@@ -658,6 +658,7 @@ export const ALMA_SITE_KNOWLEDGE: AlmaKnowledgeEntry[] = [
  */
 export const ALMA_KNOWLEDGE_EXCLUDED_ROUTES: string[] = [
   "/", // accueil, Alma y est déjà
+  "/search/annonces", // lot RCH17 : même liste que /search côté gardien, décrite par recherche_gardes
   "/publier", // lot SORT9 : écran de choix, sans contenu propre
   "/balades/partager", // lot CLE5b2a : formulaire ouvert depuis un guide ou après une garde, décrit avec les balades
   "/sits/:id/raconter", // lot DEP4 : écran qui suit la publication, ouvert seulement par le formulaire d'annonce

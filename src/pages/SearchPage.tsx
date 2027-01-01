@@ -23,11 +23,12 @@ const TITLE = "Annonces de garde d'animaux à domicile en France · Guardiens";
 const DESCRIPTION =
   "Découvrez toutes les annonces de garde de chats, chiens et NAC à domicile, partout en France. Consultation libre, Guardiens est gratuit.";
 
-const SearchPage = () => {
+/** `listings` (lot RCH17) : /search/annonces montre les annonces aussi depuis l'espace propriétaire. */
+const SearchPage = ({ listings = false }: { listings?: boolean }) => {
   const { user, activeRole } = useAuth();
 
   // Anonymous visitors and sitter role: show sitter search (browse listings).
-  const showSitterView = !user || activeRole === "sitter";
+  const showSitterView = listings || !user || activeRole === "sitter";
 
   // Pass 5, compagnon culturel : fait ambiance sur la recherche.
   useAlmaCulturalFact({ surface: "search", context: { role: activeRole } });

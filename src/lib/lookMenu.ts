@@ -1,4 +1,4 @@
-import type { NavBadgeKey, NavBadgeValues } from "@/lib/navModel";
+import { FIND_SIT_LABEL, FIND_SIT_PATH, FIND_SITTER_LABEL, FIND_SITTER_PATH, type NavBadgeKey, type NavBadgeValues } from "@/lib/navModel";
 
 /**
  * Lot LIS3 (13/12/2026, maquettes « v4 · Une carte, une action, et la navigation à deux étages »
@@ -7,7 +7,7 @@ import type { NavBadgeKey, NavBadgeValues } from "@/lib/navModel";
  * Navigation à deux étages, au téléphone, derrière l'allure « pinceau » (isLookOn) :
  * - en haut, le logo et la cloche ;
  * - en bas, Accueil, Gardiens (propriétaire) ou Annonces (gardien), Publier, Messages, Menu ;
- * - le menu porte le seul choix du rôle et 6 entrées au plus, les autres liens regroupés dessous.
+ * - le menu porte le seul choix du rôle et 7 entrées au plus (RCH17 ajoute « Trouver un gardien » ou « Trouver une garde »), les autres liens regroupés dessous.
  * Accueil, Messages et la recherche vivent dans la barre du bas, plus jamais dans le menu.
  */
 
@@ -22,7 +22,7 @@ export interface LookMenuLink {
 }
 
 export interface LookMenuEntry {
-  key: "annonces" | "entraide" | "recompenses" | "profil" | "lire" | "assos";
+  key: "annonces" | "gardiens" | "gardes" | "entraide" | "recompenses" | "profil" | "lire" | "assos";
   label: string;
   sub: string;
   to?: string;
@@ -46,6 +46,9 @@ export function buildLookMenu({ role, userId, outingsOpen, rewardsOpen, isAdmin 
     owner
       ? { key: "annonces", label: "Mes annonces", sub: "Brouillons, annonces en ligne, gardes passées", to: "/sits", badgeKey: "sits" }
       : { key: "annonces", label: "Mes candidatures", sub: "Candidatures envoyées et gardes à venir", to: "/mes-candidatures", badgeKey: "sits" },
+    owner
+      ? { key: "gardes", label: FIND_SIT_LABEL, sub: "Les annonces de garde, à proximité ou partout en France", to: FIND_SIT_PATH }
+      : { key: "gardiens", label: FIND_SITTER_LABEL, sub: "Les gardiens, à proximité ou partout en France", to: FIND_SITTER_PATH },
     {
       key: "entraide",
       label: outingsOpen ? "Entraide et sorties" : "Entraide",

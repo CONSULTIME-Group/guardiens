@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@/lib/router-compat";
-import { BookOpen, Calendar, ChevronDown, ChevronRight, Handshake, KeyRound, User, Users } from "lucide-react";
+import { BookOpen, Calendar, ChevronDown, ChevronRight, Handshake, KeyRound, MapPinHouse, User, UserSearch, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useCarnet } from "@/components/keys/Carnet";
@@ -12,11 +12,13 @@ import { entryBadge, type NavBadgeValues } from "@/lib/navModel";
 
 /**
  * Lot LIS3 : contenu du menu du téléphone avec l'allure « pinceau » (maquette « Navigation après · menu ouvert »).
- * Le seul choix du rôle, puis 6 entrées au plus ; « Mon profil », « À lire » et « Associations et projets »
+ * Le seul choix du rôle, puis 7 entrées au plus ; « Mon profil », « À lire » et « Associations et projets »
  * se déplient sur leurs liens. Pied : « Donner mon avis » et « Accueil du site ».
  */
 const ICONS: Record<LookMenuEntry["key"], typeof Calendar> = {
   annonces: Calendar,
+  gardiens: UserSearch,
+  gardes: MapPinHouse,
   entraide: Handshake,
   recompenses: KeyRound,
   profil: User,

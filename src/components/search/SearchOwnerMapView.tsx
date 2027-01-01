@@ -30,6 +30,8 @@ interface Props {
   viewport: MapViewport;
   onContact: (sitterId: string) => void;
   contactingId: string | null;
+  /** Lot RCH17 : espace gardien, le bouton ouvre la fiche. */
+  opensProfile?: boolean;
 }
 
 const createPinIcon = (active: boolean, avatar?: string | null) => {
@@ -59,7 +61,7 @@ const Centerer = ({ viewport }: { viewport: MapViewport }) => {
   return null;
 };
 
-const SearchOwnerMapView = ({ sitters, viewport, onContact, contactingId }: Props) => {
+const SearchOwnerMapView = ({ sitters, viewport, onContact, contactingId, opensProfile = false }: Props) => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
 
@@ -146,7 +148,7 @@ const SearchOwnerMapView = ({ sitters, viewport, onContact, contactingId }: Prop
               disabled={contactingId === active.user_id}
               className="w-full mt-2 bg-primary text-primary-foreground text-xs font-medium rounded-lg py-1.5 hover:opacity-90 transition-opacity disabled:opacity-60"
             >
-              {contactingId === active.user_id ? "..." : `Contacter ${active.firstName}`}
+              {contactingId === active.user_id ? "..." : opensProfile ? "Voir le profil" : `Contacter ${active.firstName}`}
             </button>
           </div>
         </div>
