@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { COVER_DRAWING_URL, almaSays, betterCover, coverProblem, coverStep, inListing, type CoverPhoto } from "@/lib/cover";
+import { COVER_DRAWING_URL, almaSays, betterCover, coverProblem, coverStep, inListing, listingPhotos, type CoverPhoto } from "@/lib/cover";
 import { draftPhotoVerdict } from "@/lib/admin/draftPhotos";
 import { canPublishSit } from "@/lib/sitPublishRules";
 
@@ -61,6 +61,24 @@ describe("PHOTO11, la règle", () => {
   });
   it("portraits et tickets restent hors des photos d'une annonce, sa couverture y reste", () => {
     expect([inListing(p("a", "personne", 1)), inListing(p("a", "personne", 1), url("a")), inListing(p("a", "salle_de_bain", 30)), inListing(p("a", null, null))]).toEqual([false, true, true, true]);
+  });
+});
+
+describe("PHOTO13, la page de l'annonce", () => {
+  const visage = p("a", "personne", 15), salon = p("b", "salon", 80);
+  it("montre le dessin, et le portrait ne revient pas par les photos du logement", () => {
+    expect(listingPhotos([visage], [url("a")], COVER_DRAWING_URL)).toEqual([COVER_DRAWING_URL]);
+    expect(listingPhotos([visage], [url("a")], null)).toEqual([]);
+    expect(listingPhotos([visage, salon], [url("a")], COVER_DRAWING_URL)).toEqual([COVER_DRAWING_URL, url("b")]);
+  });
+  it("sans dessin, rien ne change : galerie, couverture choisie, puis photos du logement", () => {
+    expect(listingPhotos([visage, salon], [], url("b"))).toEqual([url("b")]);
+    expect(listingPhotos([visage], [], url("a"))).toEqual([url("a")]);
+    expect(listingPhotos([], [url("z")], null)).toEqual([url("z")]);
+    expect(listingPhotos([visage], [], COVER_DRAWING_URL, true)).toEqual([COVER_DRAWING_URL, url("a")]);
+  });
+  it("les deux pages d'annonce passent par cette règle", () => {
+    for (const f of ["src/pages/PublicSitDetail.tsx", "src/pages/SitDetail.tsx"]) expect(readFileSync(f, "utf8")).toMatch(/listingPhotos\(/);
   });
 });
 

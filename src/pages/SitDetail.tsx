@@ -8,7 +8,7 @@
  *
  * Le détail des comportements vit dans les sous-vues.
  */
-import { inListing } from "@/lib/cover";
+import { inListing, listingPhotos } from "@/lib/cover";
 import LoadFailed from "@/components/shared/LoadFailed";
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link, Navigate, useSearchParams, useLocation } from "@/lib/router-compat";
@@ -294,10 +294,9 @@ const SitDetail = () => {
       // Fallback géo : si aucune photo (owner_gallery + property.photos vides),
       // on injecte une photo d'ambiance par ville/pays (ex: Marrakech) pour
       // ne pas afficher une fiche détail vide. Symétrique au LiveListingsStrip.
+      // Lot PHOTO13 : le dessin en premier, et aucune photo écartée ne revient par le logement.
       const shownPhotos = (galleryRes.data || []).filter((g: any) => sitData.user_id === user?.id || inListing(g, sitData.cover_photo_url));
-      const galleryUrls = shownPhotos.map((g: any) => g.photo_url).filter(Boolean);
-      const existingPhotos = (propertyData as any)?.photos || [];
-      const mergedPhotos = galleryUrls.length > 0 ? galleryUrls : existingPhotos;
+      const mergedPhotos = listingPhotos((galleryRes.data || []) as any[], (propertyData as any)?.photos, sitData.cover_photo_url, sitData.user_id === user?.id);
       const sitCityRaw = (sitData as any)?.city || null;
       const sitCountryRaw = (sitData as any)?.country || null;
       const fallbackPhoto = mergedPhotos.length === 0 && !propertyData?.cover_photo_url
@@ -306,7 +305,7 @@ const SitDetail = () => {
       const enrichedProperty = propertyData
         ? {
             ...propertyData,
-            photos: mergedPhotos.length > 0 ? mergedPhotos : (fallbackPhoto ? [fallbackPhoto] : existingPhotos),
+            photos: mergedPhotos.length > 0 ? mergedPhotos : (fallbackPhoto ? [fallbackPhoto] : []),
             cover_photo_url: propertyData.cover_photo_url || fallbackPhoto || null,
           }
         : propertyData;
