@@ -6,7 +6,7 @@
  * Tous les hooks d'un composant sont appelés avant son premier retour (erreur React 310 du 10/12).
  */
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown } from "lucide-react";
 import LoadFailed from "@/components/shared/LoadFailed";
 import { Button } from "@/components/ui/button";
@@ -15,16 +15,17 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { useKeysActions, useMyGrade, useMyQuests } from "@/hooks/useKeysGrades";
 import { useRewardsSits } from "@/hooks/useRewardsSits";
 import { supabase } from "@/integrations/supabase/client";
-import { openGoogleReview } from "@/lib/alma/googleReview";
 import { trackEvent } from "@/lib/analytics";
 import { firstKey } from "@/lib/firstKey";
 import { formatFirstName } from "@/lib/formatFirstName";
 import {
-  CARNET_LABEL, CARNET_PATH, COIN_ACTION, GOOGLE_LINE, GOOGLE_LINE_DONE_KEY, GRADE_RULE, TEAM_PREVIEW_NOTE,
+  CARNET_LABEL, CARNET_PATH, COIN_ACTION, GRADE_RULE, TEAM_PREVIEW_NOTE, TRUSTPILOT_LINE, TRUSTPILOT_LINE_DONE_KEY,
   coinBonusLine, gradeCriteria, gradeRankLine, gradeTrack, mergeBareme, type KeysActionRow,
 } from "@/lib/keysCarnet";
 import { GRADES_PAGE_PATH, emblemSrc, gradeDef, gradeTitle, type GradeRule, type MyGrade } from "@/lib/keysGrades";
 import { useMyProfile } from "@/lib/myProfile";
+import { isActiveMember } from "@/lib/trustpilotInvite";
+import { openTrustpilotReview } from "@/lib/trustpilotLinks";
 import { firstKeyTitle, rewardsStep, type RewardsStep, type Space } from "@/lib/rewardsStep";
 import { Link } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
@@ -309,32 +310,25 @@ export function PointsGuide() {
 }
 
 /**
- * Lot CLE12 : l'avis Google, un geste libre hors du jeu (aucun point, décision du 08/12/2026). La phrase
- * se range après le clic, et le pop-up d'invitation est noté comme fait pour ce membre.
+ * Lots CLE12 et TRU4 : l'avis Trustpilot, un geste libre hors du jeu (aucun point). Montré aux membres
+ * actifs seulement, jamais à l'équipe ; la phrase se range après le clic.
  */
-export function GoogleReviewLine() {
+export function TrustpilotLine() {
   const { user } = useAuth();
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    try { setShown(window.localStorage.getItem(GOOGLE_LINE_DONE_KEY) !== "1"); } catch { setShown(true); }
-  }, []);
+  const team = useAdmin();
+  const [done, setDone] = useState(() => { try { return window.localStorage.getItem(TRUSTPILOT_LINE_DONE_KEY) === "1"; } catch { return false; } });
+  const { data: active } = useQuery({ queryKey: ["member-active", user?.id], queryFn: () => isActiveMember(user?.id as string), enabled: !!user?.id && !done && !team.loading && !team.isAdmin, staleTime: Infinity, retry: false });
+  const shown = !done && active === true;
   const click = () => {
-    trackEvent("keys_google_review_clicked", { source: CARNET_PATH });
-    try { window.localStorage.setItem(GOOGLE_LINE_DONE_KEY, "1"); } catch { /* stockage fermé : la phrase reste */ }
-    if (user?.id) {
-      void supabase
-        .from("google_review_prompts" as never)
-        .upsert({ user_id: user.id, action: "review", acted_at: new Date().toISOString() } as never, { onConflict: "user_id" })
-        .then(() => undefined, () => undefined);
-    }
-    openGoogleReview("rewards");
-    setShown(false);
+    try { window.localStorage.setItem(TRUSTPILOT_LINE_DONE_KEY, "1"); } catch { /* stockage fermé : la phrase reste */ }
+    openTrustpilotReview("rewards", user?.id);
+    setDone(true);
   };
   if (!shown) return null;
   return (
-    <p className={cn("m-0 text-[16px] leading-relaxed", SOFT)} data-testid="google-line">
-      {GOOGLE_LINE.text}{" "}
-      <button type="button" onClick={click} className="-my-2.5 min-h-11 font-semibold text-primary underline underline-offset-4" data-testid="google-line-cta">{GOOGLE_LINE.cta}</button>
+    <p className={cn("m-0 text-[16px] leading-relaxed", SOFT)} data-testid="trustpilot-line">
+      {TRUSTPILOT_LINE.text}{" "}
+      <button type="button" onClick={click} className="-my-2.5 min-h-11 font-semibold text-primary underline underline-offset-4" data-testid="trustpilot-line-cta">{TRUSTPILOT_LINE.cta}</button>
     </p>
   );
 }

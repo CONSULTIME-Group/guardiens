@@ -13,7 +13,7 @@ import { useMyCoin } from "@/hooks/useKeysCoin";
 import KeysTour, { startKeysTour } from "@/components/keys/KeysTour";
 import { useMyMenagerie, useMyRewards, useRewardsSettings, type RewardCard, type RewardStamp } from "@/hooks/useKeysRewards";
 import { SeasonStampsSection } from "@/components/keys/KeysCoinCard";
-import { CoinDetails, GoogleReviewLine, LINK, PointsGuide, RewardRow, RewardsTop, SectionTitle, SixKeys, useSpace } from "@/components/keys/Rewards";
+import { CoinDetails, LINK, PointsGuide, RewardRow, RewardsTop, SectionTitle, SixKeys, TrustpilotLine, useSpace } from "@/components/keys/Rewards";
 import { CARNET_LABEL, coinChallengeTitle } from "@/lib/keysCarnet";
 import { nearCards } from "@/lib/rewardsStep";
 import { TOUR_RELAUNCH } from "@/lib/keysTour";
@@ -306,7 +306,7 @@ export default function Recompenses() {
               </button>
             </li>
           </ul>
-          <GoogleReviewLine />
+          <TrustpilotLine />
         </div>
       )}
       {/* Lot LANC1 : visite guidée d'Alma (?visite=1 ou « Revoir la visite »). */}

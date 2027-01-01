@@ -4,7 +4,8 @@ import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { avatarImageUrl } from "@/lib/storageImage";
 import { notificationTone } from "@/lib/notificationKinds";
-import { isAllowedExternalLink, openGoogleReview } from "@/lib/alma/googleReview";
+import { useAuth } from "@/contexts/AuthContext";
+import { isAllowedExternalLink, openTrustpilotReview, withReviewNotice } from "@/lib/trustpilotLinks";
 
 export interface NotificationData {
   id: string;
@@ -32,7 +33,9 @@ interface Props {
   onDelete: (id: string) => void;
 }
 
-export const NotificationItem = ({ notification: n, onMarkRead, onDelete }: Props) => {
+export const NotificationItem = ({ notification, onMarkRead, onDelete }: Props) => {
+  const { user } = useAuth();
+  const n = withReviewNotice(notification);
   const tone = notificationTone(n.type);
   const displayTitle = n.title;
   const displayBody = n.body;
@@ -117,7 +120,7 @@ export const NotificationItem = ({ notification: n, onMarkRead, onDelete }: Prop
     </div>
   );
 
-  // Lot ALMA3 : lien externe de la liste fermée (avis Google), nouvel onglet.
+  // Lot ALMA3 : lien externe de la liste fermée (avis Trustpilot), nouvel onglet.
   if (isAllowedExternalLink(displayLink)) {
     return (
       <a
@@ -126,7 +129,7 @@ export const NotificationItem = ({ notification: n, onMarkRead, onDelete }: Prop
         rel="noopener noreferrer"
         onClick={(e) => {
           e.preventDefault();
-          openGoogleReview("notification_page");
+          openTrustpilotReview("notification_page", user?.id);
           handleOpen();
         }}
         className="block"
