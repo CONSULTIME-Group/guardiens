@@ -31,6 +31,7 @@ export const EMAIL_ART = {
   arrivee: { w: 280, h: 276, alt: 'Aquarelle : une personne arrive avec son sac devant une maison, un chien sur le seuil' },
   promenade: { w: 184, h: 280, alt: 'Aquarelle : une personne promène un chien en laisse' },
   chaises: { w: 280, h: 168, alt: 'Aquarelle : deux chaises de jardin autour d’une table, deux tasses, un chien endormi dessous' },
+  'envie-coup': { w: 216, h: 176, alt: 'Aquarelle : deux personnes dans un potager, l’une tend à l’autre un panier de légumes' },
 } as const
 export type EmailArtKey = keyof typeof EMAIL_ART
 

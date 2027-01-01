@@ -122,6 +122,7 @@ import { template as entraideLigneRelance } from './entraide-ligne-relance.tsx'
 import { template as lettreMembresNovembre } from './lettre-membres-novembre.tsx'
 import { template as lancementLesCles } from './lancement-les-cles.tsx'
 import { template as enquetePremiersMembres } from './enquete-premiers-membres.tsx'
+import { template as invitationTrustpilot } from './invitation-trustpilot.tsx'
 import { template as voeux2027 } from './voeux-2027.tsx'
 import { template as voeux2027Actifs } from './voeux-2027-actifs.tsx'
 import { template as voeux2027Avis } from './voeux-2027-avis.tsx'
@@ -266,6 +267,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'lettre-membres-novembre': lettreMembresNovembre,
   'lancement-les-cles': lancementLesCles,
   'enquete-premiers-membres': enquetePremiersMembres,
+  'invitation-trustpilot': invitationTrustpilot,
   'voeux-2027': voeux2027,
   'voeux-2027-actifs': voeux2027Actifs,
   'voeux-2027-avis': voeux2027Avis,

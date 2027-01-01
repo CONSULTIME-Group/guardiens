@@ -23,7 +23,6 @@ import AlmaReviewDraftBubble from "@/components/ai/alma/AlmaReviewDraftBubble";
 import { trackEvent } from "@/lib/analytics";
 import Head from "@/components/seo/Head";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { GOOGLE_REVIEW_URL } from "@/lib/constants";
 import { avatarImageUrl } from "@/lib/storageImage";
 import {
   isSitReviewable,
@@ -433,25 +432,6 @@ const LeaveReview = () => {
           </DialogHeader>
           {/* Lot CLE11 : balade en fin de garde, quand la garde comptait un chien. */}
           {!isOwnerReview && sitId && <WalkAfterSit sitId={sitId} />}
-          <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-3">
-            <p className="text-sm text-foreground">
-              Vous avez apprécié votre expérience Guardiens ? Un avis Google nous aide à nous faire connaître et à
-              soutenir la communauté.
-            </p>
-            <Button asChild variant="outline" className="w-full">
-              <a
-                href={GOOGLE_REVIEW_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => { void trackEvent("google_review_link_clicked", { metadata: { source: "review_thanks" } }); }}
-              >
-                Laisser un avis Google
-              </a>
-            </Button>
-            <p className="text-[11px] text-muted-foreground">
-              Facultatif, sans incidence sur votre avis Guardiens.
-            </p>
-          </div>
           <DialogFooter>
             <Button variant="ghost" onClick={closeThanksAndLeave}>Fermer</Button>
           </DialogFooter>

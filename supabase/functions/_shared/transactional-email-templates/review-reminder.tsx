@@ -7,17 +7,16 @@ import type { TemplateEntry } from './registry.ts'
 import { cleanName, helloLine } from '../rel4-copy.ts'
 
 import {
-  REVIEW_ASK, REVIEW_ASK_SHORT, REVIEW_GOOGLE, REVIEW_LAST, REVIEW_STARS, REVIEW_THANKS_END, REVIEW_THANKS_OWNER, REVIEW_THANKS_SITTER, reviewAfter,
+  REVIEW_ASK, REVIEW_ASK_SHORT, REVIEW_LAST, REVIEW_STARS, REVIEW_THANKS_END, REVIEW_THANKS_OWNER, REVIEW_THANKS_SITTER, reviewAfter,
 } from '../rel6-copy.ts'
 import {
   JeremieSignature, PaintedButton, PersonCard,
-  relanceContainer, relanceEyebrow, relanceH1, relanceLink, relanceMain, relanceRule, relanceSmall, relanceText,
+  relanceContainer, relanceEyebrow, relanceH1, relanceMain, relanceRule, relanceSmall, relanceText,
 } from './_relance-parts.tsx'
 
 // Lot REL6 (22/12/2026) : avis après la garde (J+1, J+5, J+10, J+20). La
 // personne à noter en tête, les étoiles cliquables, puis le mot de Jérémie.
 const SITE_URL = 'https://guardiens.fr'
-const GOOGLE_REVIEW_URL = 'https://g.page/r/CcG68dHWYoHIEAE/review'
 
 interface Props {
   firstName?: string
@@ -75,9 +74,6 @@ const ReviewReminderEmail = ({ firstName, sitTitle, revieweeName, sitId, isOwner
             <Text style={letter}>{REVIEW_ASK_SHORT}</Text>
           )}
           <JeremieSignature role="Cofondateur de Guardiens, avec Elisa" />
-          <Text style={{ ...relanceSmall, fontSize: '14px', margin: '18px 0 0' }}>
-            {REVIEW_GOOGLE} <Link href={GOOGLE_REVIEW_URL} style={relanceLink}>laisser un avis Google</Link>
-          </Text>
           <LegalFooter
             purpose="la bonne marche du service d'avis"
             basis="6.1.f"
