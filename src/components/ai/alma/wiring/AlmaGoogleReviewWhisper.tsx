@@ -58,7 +58,7 @@ export function AlmaGoogleReviewWhisper() {
         invited = !error && !!data && data.length > 0;
       }
       if (cancelled || !invited || queuedRef.current) return;
-      // Lot GR1 : le pop-up « avis Google » vu, Alma ne redemande pas.
+      // Une demande d'avis déjà vue (ancien pop-up Google, lot GR1, ou Trustpilot, lot TRU3) : Alma ne redemande pas.
       const { data: popupSeen } = await supabase
         .from("google_review_prompts")
         .select("user_id")

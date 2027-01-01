@@ -1,6 +1,6 @@
 /** Lot TDB2, refait par le lot TDB3 : les membres autour de soi, puis quelques portes, des gestes réels d'abord. */
-import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "@/lib/router-compat";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocalUsefulActions } from "@/hooks/useLocalUsefulActions";
 import { readStoredLocalActionRadius, selectLocalUsefulActions } from "@/lib/localUsefulActions";
@@ -30,9 +30,13 @@ import type { HomeMode } from "@/lib/weekGesture";
 import { FAMILY_ART } from "@/components/perrons/PerronUI";
 import { isStop } from "./OutingStop";
 import { useGestureDoor } from "./WeekGestureBand";
+import { TRUSTPILOT_PREVIEW_PARAM } from "@/lib/trustpilotInvite";
 import { H2, LEAD, LINK, SOFT, WRAP, trackHome } from "./parts";
 import coup from "@/assets/aquarelles/coup-de-main-448.webp";
 import jeux from "@/assets/missions/spot-jeux-480.webp";
+
+// Lot TRU3 : la ligne Trustpilot et son message, chargés après la page.
+const TrustpilotInvite = lazy(() => import("./TrustpilotInvite"));
 
 export interface NearRow { key: string; img: string; alma?: boolean; title: string; sub: string; cta: string; to: string }
 
@@ -141,6 +145,8 @@ export default function NearYou({ space, mode, outing = false }: { space: "owner
   const around = useMembersAround(space === "owner");
   const door = useGestureDoor(mode);
   const { idea } = usePerronIdea();
+  const [params] = useSearchParams();
+  const preview = params.get(TRUSTPILOT_PREVIEW_PARAM) === "1";
   // Lot ALM14 : l'idée d'Alma se prépare sur place, avec « Une autre idée » et « Plus tard ».
   const [preparing, setPreparing] = useState(false);
   // Le geste de la semaine remplace la porte qui mène au même endroit.
@@ -175,6 +181,7 @@ export default function NearYou({ space, mode, outing = false }: { space: "owner
               </li>
             ))}
             {tastes && <li><Link to={TASTES_PATH} onClick={() => trackHome(space, "gouts")} data-testid="home2-near-gouts" className={ROW}><RowBody img={<Pic src={FAMILY_ART.cuisiner} />} title="Vos goûts" sub="Ils choisissent vos sorties." cta="Changer" /></Link></li>}
+            <Suspense fallback={null}><TrustpilotInvite preview={preview} rowClass={ROW} ctaClass={CTA} /></Suspense>
           </ul>
           {preparing && ideas && user?.id && <div className="max-w-[560px]" data-testid="home2-alma-idea"><AlmaIdeaCard userId={user.id} ideas={ideas} start="prepare" /></div>}
           <p className="m-0 mt-1 text-center lg:hidden"><MoreLink space={space} /></p>

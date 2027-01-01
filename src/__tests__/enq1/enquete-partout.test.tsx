@@ -14,7 +14,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 import MemberSurvey from "@/components/survey/MemberSurvey";
-import { SURVEY_DONE_KEY, SURVEY_LATER_KEY, surveyHoldsGoogle } from "@/lib/surveyRules";
+import { SURVEY_DONE_KEY, SURVEY_LATER_KEY, surveySettled } from "@/lib/surveyRules";
 
 const context = (over = {}) => ({ data: { open: true, role: "sitter", rank: 3, total: 2102, answers: {}, completed_at: null, ...over }, error: null });
 const show = (path: string, onActiveChange = vi.fn()) => {
@@ -70,12 +70,12 @@ describe("ENQ1c, ouverture", () => {
     expect(screen.getByTestId("survey-welcome")).toBeInTheDocument();
   });
 
-  it("se range avec « Plus tard » et retient l'invitation Google", async () => {
+  it("se range avec « Plus tard » pour toute la connexion", async () => {
     show("/search");
     await wait(1600);
     fireEvent.click(screen.getByTestId("survey-later"));
     expect(window.sessionStorage.getItem(SURVEY_LATER_KEY)).toBe("1");
-    expect(surveyHoldsGoogle("/search")).toBe(true);
+    expect(surveySettled()).toBe(true);
     cleanup();
     rpc.mockClear();
     show("/dashboard");
@@ -83,13 +83,13 @@ describe("ENQ1c, ouverture", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it("ne revient plus une fois terminée et libère l'invitation Google", async () => {
+  it("ne revient plus une fois terminée", async () => {
     rpc.mockResolvedValue(context({ completed_at: "2026-12-22T09:22:04Z" }));
     const active = show("/search");
     await wait(1600);
     expect(screen.queryByTestId("survey-welcome")).toBeNull();
     expect(window.sessionStorage.getItem(SURVEY_DONE_KEY)).toBe("1");
     expect(active).toHaveBeenLastCalledWith(false);
-    expect(surveyHoldsGoogle("/search")).toBe(false);
+    expect(surveySettled()).toBe(true);
   });
 });

@@ -22,7 +22,6 @@ import { useChromeVisibility } from "./ChromeVisibility";
 import AppTopBar from "./AppTopBar";
 // Lot P1 : chargés après l'affichage, jamais au premier écran.
 const InstallAppWelcome = lazy(() => import("@/components/settings/InstallAppWelcome"));
-const GoogleReviewPopup = lazy(() => import("@/components/reviews/GoogleReviewPopup"));
 // Lot LANC1 : fenêtre d'annonce du centre de récompenses, une fois après la connexion.
 const KeysWelcome = lazy(() => import("@/components/keys/KeysWelcome"));
 // Lot ENQ1c : l'enquête est montée à la racine (MemberSurveyMount), ce relais ordonne les fenêtres.
@@ -171,7 +170,6 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
         <Suspense fallback={null}>
           <AlmaDock />
           <AlmaGoogleReviewWhisper />
-          <GoogleReviewPopup paused={!!showOnboarding || surveyActive || almaOpen} />
           <KeysWelcome paused={!!showOnboarding || surveyActive || almaOpen} />
         </Suspense>
       )}
