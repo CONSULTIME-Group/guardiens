@@ -451,7 +451,7 @@ const Observatoire = () => {
             <Bars rows={DISTANCE_ROWS} wide />
           </div>
           <p className={`mt-6 ${NOTE}`}>
-            Guardiens est un site récent, ouvert le 13 mai 2026. Données relevées jusqu'au {EDITION_LABEL}, durées et délais médians, distances à vol d'oiseau. Le délai
+            Guardiens est un site récent, ouvert le 13 mai 2026. Données relevées jusqu'au {EDITION_LABEL}, durées et délais médians, distances à vol d'oiseau. Les gardes décrites ici se trouvent en France métropolitaine. Le délai
             de la première candidature porte sur les annonces qui en ont reçu une. Ces chiffres se précisent à chaque édition.
           </p>
         </section>

@@ -106,8 +106,8 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
   annecy: {
     metaTitle: "Où promener son chien à Annecy : cinq sorties, les règles",
     metaDescription: "Cinq sorties avec son chien autour du lac d'Annecy, avec le départ, la durée et la règle de laisse. Où il peut courir, nager, et les lieux fermés.",
-    h1: "Où promener son chien à Annecy : cinq sorties, de la pause au caniparc à la demi-journée en forêt",
-    intro: "Au bord du lac, votre chien marche en laisse. Pour courir, il a le caniparc du Colovry et, une bonne partie de l'année, les chemins de la forêt communale, au pied du Semnoz. Pour nager, il faut aller au bout du lac.",
+    h1: "Où promener son chien à Annecy",
+    intro: "Cinq sorties, de la pause de vingt minutes à la demi-journée en forêt.",
     idealFor: "Utile pour un gardien qui découvre Annecy ou un propriétaire qui prépare les consignes de sortie de son chien.",
     leashRule: "Oui en ville et sur les rives du lac, toute l'année. Dans les espaces naturels de la commune, la laisse, de 2 mètres au plus, est obligatoire hors des chemins ; du 15 avril au 30 juin, elle l'est partout, chemins compris. Le chien court sans laisse au caniparc du Colovry.",
     leashRuleSource: "Ville d'Annecy, arrêtés CN-2025-281 et CN-2024-1562",

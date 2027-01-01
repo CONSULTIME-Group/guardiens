@@ -1,181 +1,145 @@
-import type { CityOutings, LeashSeason, OutingsMap, Outing } from "@/data/cityGuideOutings";
-import { leashEverywhere, outingAnchor, outingRouteUrl, seasonBands, telHref, todayPercent } from "@/lib/guideOutings";
+import { Fragment, useId, useRef, useState, type CSSProperties } from "react";
+import type { CityOutings, LeashSeason, Outing } from "@/data/cityGuideOutings";
+import { isSnowSeason, leashEverywhere, outingRouteUrl, telHref } from "@/lib/guideOutings";
 import { useHydrated } from "@/lib/ssr/sink";
+import meadowDog from "@/assets/aquarelles/es-vide-promenade-384.webp";
 
 /**
- * Lot GVIL14 : guide de ville autour de vraies sorties (maquette validée le
- * 01/01/2027). En-tête, calendrier de la laisse, carte et sorties, lieux
- * fermés, pratique et vétérinaires. Tout le texte est dans la page dès le
- * serveur ; seul le jour courant arrive après la reprise du navigateur.
+ * Lot GVIL14 : guide de ville autour de vraies sorties (troisième maquette,
+ * validée le 01/01/2027). Photo d'ouverture, règle du moment, sorties choisies
+ * par temps disponible, lieux fermés et pratique. Tout le texte est dans la
+ * page dès le serveur ; seul le jour courant arrive avec le navigateur.
  */
-const WRAP = "mx-auto max-w-[1180px] px-5";
-const H2 = "font-heading text-[28px] font-bold leading-[1.12] text-foreground [text-wrap:balance] md:text-[40px]";
+export const GUIDE_WRAP = "mx-auto max-w-[1180px] px-5";
+const H2 = "font-heading text-[30px] font-bold leading-[1.1] text-foreground [text-wrap:balance] md:text-[40px]";
 const FOCUS = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-primary";
 
-export const OutingsHeader = ({ title, subtitle, intro, data }: { title: string; subtitle: string | null; intro: string; data: CityOutings }) => (
-  <header className="overflow-x-clip" data-testid="guide-header">
+export const OutingsHeader = ({ title, lead, hero }: { title: string; lead: string; hero: CityOutings["hero"] }) => (
+  <header className="relative overflow-hidden text-white" data-testid="guide-header">
     <picture>
-      <source media="(max-width: 767px)" srcSet={data.hero.mobile} width={800} height={695} />
-      <img src={data.hero.src} alt={data.hero.alt} width={1536} height={695} loading="eager" fetchPriority="high" decoding="async" className="block h-[44vh] max-h-[520px] min-h-[260px] w-full object-cover object-[60%_35%] md:h-[56vh]" />
+      <source media="(max-width: 767px)" srcSet={hero.mobile} width={881} height={643} />
+      <img src={hero.src} alt={hero.alt} width={1536} height={643} loading="eager" fetchPriority="high" decoding="async" style={{ objectPosition: hero.position }} className="block h-[min(70vh,560px)] w-full object-cover md:h-[clamp(400px,62vh,580px)]" />
     </picture>
-    <div className={WRAP}>
-      <div className="relative -mx-5 -mt-11 rounded-t-[26px] bg-background px-5 pt-7 md:mx-0 md:-mt-[90px] md:max-w-[760px] md:rounded-none md:rounded-tr-[28px] md:pl-0 md:pr-11 md:pt-9 md:before:absolute md:before:inset-y-0 md:before:right-full md:before:w-screen md:before:bg-background md:before:content-['']">
-        <h1 className="font-heading text-[36px] font-bold leading-[1.08] text-foreground [text-wrap:balance] md:text-[56px]">
-          {title}
-          {subtitle && <span className="mt-2.5 block text-[19px] font-normal italic leading-snug text-[#8A5D3B] md:text-[24px]">{subtitle}</span>}
-        </h1>
-        <p className="mt-4 max-w-[38em] text-[17.5px] leading-relaxed text-foreground md:text-[19px]">{intro}</p>
-        <nav aria-label="Choisir une sortie" className="mt-6 flex flex-wrap gap-2 md:gap-2.5">
-          {data.chips.map((c, i) => (
-            <a key={c.target} href={`#${outingAnchor(c.target)}`} className={`inline-flex min-h-[46px] items-center rounded-full border-[1.5px] border-primary px-4 text-[15.5px] font-semibold no-underline md:px-5 md:text-base ${i === 0 ? "bg-primary text-primary-foreground" : "text-primary hover:bg-primary/5"} ${FOCUS}`}>
-              {c.label}
-            </a>
-          ))}
-        </nav>
+    <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(14,22,12,.88),rgba(14,22,12,.6)_42%,rgba(14,22,12,0)_68%)] md:bg-[linear-gradient(90deg,rgba(14,22,12,.82),rgba(14,22,12,.55)_38%,rgba(14,22,12,0)_62%)]" />
+    <div className="absolute inset-x-0 bottom-0 pb-[26px] md:pb-11">
+      <div className={GUIDE_WRAP}>
+        <h1 className="max-w-[8.5em] font-heading text-[42px] font-bold leading-[1.08] text-white [text-shadow:0_1px_14px_rgba(0,0,0,.35)] [text-wrap:balance] md:text-[clamp(44px,5.2vw,68px)]">{title}</h1>
+        <p className="mt-2.5 max-w-[27em] text-[18px] leading-[1.45] [text-wrap:balance] md:mt-4 md:text-[20px]">{lead}</p>
       </div>
     </div>
   </header>
 );
 
-const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-
 export const OutingsSeason = ({ season, today }: { season: LeashSeason; today: string }) => {
   const hydrated = useHydrated();
-  const [free, leash, rest] = seasonBands(season);
-  const now = hydrated ? (leashEverywhere(season, today) ? "laisse" : "libre") : null;
-  const at = todayPercent(today);
+  const now = !hydrated ? season.always : leashEverywhere(season, today) ? season.leash : season.free;
   return (
-    <section className="mt-10 bg-[#F1EADF] py-10 md:mt-14" data-testid="guide-leash-season">
-      <div className={WRAP}>
-        <h2 className="font-heading text-[25px] font-bold leading-[1.12] text-foreground [text-wrap:balance] md:text-[36px]">
-          {now === "laisse" ? season.leashNow : now === "libre" ? season.freeNow : season.title}
-        </h2>
-        <p className="mt-2.5 max-w-[42em] text-[17px] leading-relaxed text-[#5D574C]">
-          {now === "laisse" ? season.leashNowText : now === "libre" ? season.freeNowText : season.text}
-        </p>
-        <div className="relative mt-16" aria-hidden="true">
-          <div className="flex h-[34px] overflow-hidden rounded-full">
-            <i style={{ width: `${free}%` }} className="block bg-[#2C6D50]" />
-            <i style={{ width: `${leash}%` }} className="block bg-[#C98B55]" />
-            <i style={{ width: `${rest}%` }} className="block bg-[#2C6D50]" />
-          </div>
-          {hydrated && (
-            <div className="absolute -top-[26px] h-16 w-0.5 bg-foreground" style={{ left: `${Math.min(99.6, Math.max(0.4, at))}%` }}>
-              <span className={`absolute bottom-full whitespace-nowrap text-[14px] font-semibold text-foreground ${at > 75 ? "right-0" : "left-0"}`}>Aujourd'hui</span>
-            </div>
-          )}
-          <div className="mt-2 flex text-[13px] text-[#5D574C] md:text-[14px]">
-            {MONTHS.map((m, i) => <span key={i} className="flex-1 text-center">{m}</span>)}
-          </div>
-        </div>
-        <ul className="m-0 mt-4 flex list-none flex-wrap gap-x-7 gap-y-2 p-0 text-[15.5px]">
-          {[["#2C6D50", season.freeKey], ["#C98B55", season.leashKey]].map(([color, text]) => (
-            <li key={text} className="flex gap-2.5"><span aria-hidden="true" className="mt-[5px] h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: color }} />{text}</li>
-          ))}
-        </ul>
+    <section className={`${GUIDE_WRAP} grid grid-cols-[1fr_92px] items-center gap-3.5 pt-[22px] md:grid-cols-[150px_1fr] md:gap-7 md:pt-7`} data-testid="guide-leash-season">
+      <div className="order-2 h-[92px] w-[92px] md:order-none md:h-[150px] md:w-[150px]" aria-hidden="true">
+        {hydrated && <img src={isSnowSeason(today) ? "/saison/hiver-balade.webp" : meadowDog} alt="" width={150} height={150} className="h-full w-full object-contain" />}
+      </div>
+      <div>
+        <h2 className="font-heading text-[22px] font-bold leading-[1.2] text-foreground md:text-[25px]">{now.title}</h2>
+        <p className="mt-1 max-w-[41em] text-[17px] leading-relaxed md:text-[19px]">{now.text}</p>
       </div>
     </section>
   );
 };
 
-const Cross = ({ x, y }: { x: number; y: number }) => (
-  <path d={`M${x - 13} ${y - 13}l26 26m0-26l-26 26`} stroke="#B4472F" strokeWidth={8} strokeLinecap="round" />
+const Panel = ({ outing: o }: { outing: Outing }) => (
+  <>
+    <figure className="m-0">
+      <img src={o.photo.src} alt={o.photo.alt} width={960} height={540} loading="lazy" decoding="async" style={{ objectPosition: o.photo.position }} className="block aspect-video h-auto w-full rounded-[18px] bg-[#F1EADF] object-cover" />
+      <figcaption className="mt-2 text-[14px] text-[#5D574C]">{o.photo.caption}</figcaption>
+    </figure>
+    <p className="mt-4 text-[18px] font-semibold">{o.facts}</p>
+    <p className="mt-2 max-w-[36em] text-[17px] leading-relaxed">{o.text}</p>
+    {o.rule && <p className="mt-2.5 max-w-[36em] text-[17px] leading-relaxed text-[#5D574C]">{o.rule}</p>}
+    <a href={outingRouteUrl(o)} target="_blank" rel="noopener noreferrer" aria-label={`Itinéraire vers ${o.goal} : ${o.title}`} className={`mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full border-[1.5px] border-primary px-6 text-[17px] font-semibold text-primary no-underline transition-colors hover:bg-primary hover:text-primary-foreground md:w-auto ${FOCUS}`}>
+      Itinéraire vers {o.goal}
+    </a>
+  </>
 );
 
-const DrawnMap = ({ map, outings }: { map: OutingsMap; outings: Outing[] }) => (
-  <svg viewBox={map.viewBox} role="img" aria-label={map.label} className="mt-3.5 block h-auto w-full font-body">
-    {map.woods.map((d) => <path key={d} d={d} fill="#DDE6D2" />)}
-    {map.water.map((p) => <polygon key={p.slice(0, 20)} points={p} fill="#CFE3E1" stroke="#7FAFB0" strokeWidth={4} strokeLinejoin="round" />)}
-    {map.names.map((n) => <text key={n.text} x={n.x} y={n.y} fill="#4B463C" className={n.strong ? "text-[42px] font-semibold" : "text-[38px] md:text-[34px]"}>{n.text}</text>)}
-    {map.closed.map(([x, y]) => <Cross key={`${x}-${y}`} x={x} y={y} />)}
-    {outings.map((o, i) => o.at && (
-      <a key={o.title} href={`#${outingAnchor(i + 1)}`} aria-label={`Sortie ${i + 1} : ${o.title}`}>
-        <circle cx={o.at[0]} cy={o.at[1]} r={70} fill="transparent" />
-        <circle cx={o.at[0]} cy={o.at[1]} r={38} fill="#2C6D50" stroke="#FAF8F5" strokeWidth={7} />
-        <text x={o.at[0]} y={o.at[1] + 14} textAnchor="middle" fill="#fff" className="text-[40px] font-semibold">{i + 1}</text>
-      </a>
-    ))}
-  </svg>
-);
+/**
+ * Téléphone : chaque sortie se déplie sous sa ligne, et se replie. Ordinateur :
+ * la liste reste à gauche, la sortie choisie à droite. Les panneaux fermés
+ * restent dans la page, leur photo ne se charge qu'à l'ouverture.
+ */
+export const OutingsList = ({ outings }: { outings: Outing[] }) => {
+  const [open, setOpen] = useState<number | null>(0);
+  const rows = useRef<(HTMLHeadingElement | null)[]>([]);
+  const id = useId();
+  const pick = (i: number) => {
+    const phone = window.matchMedia?.("(max-width: 767px)").matches ?? false;
+    const next = phone && open === i ? null : i;
+    setOpen(next);
+    // Le panneau d'avant se referme au-dessus : sans ce rappel, la ligne touchée sort de l'écran.
+    if (phone && next !== null) requestAnimationFrame(() => rows.current[i]?.scrollIntoView({ block: "start" }));
+  };
+  return (
+    <section className={`${GUIDE_WRAP} pb-[52px] pt-9 md:pb-9 md:pt-[46px]`} data-testid="guide-outings">
+      <h2 className={H2}>Vous avez combien de temps&nbsp;?</h2>
+      <div
+        className="mt-[18px] md:mt-[26px] md:grid md:min-h-[632px] md:grid-cols-[41fr_53fr] md:gap-x-[6%] md:[grid-template-rows:var(--rows)]"
+        style={{ "--rows": `repeat(${outings.length},auto) 1fr` } as CSSProperties}
+      >
+        {outings.map((o, i) => {
+          const on = open === i;
+          return (
+            <Fragment key={o.title}>
+              <h3 ref={(el) => { rows.current[i] = el; }} style={{ gridRow: i + 1 }} className={`m-0 scroll-mt-20 border-t border-[#DDD2C0] font-body md:col-start-1 ${i === outings.length - 1 ? (on ? "md:border-b" : "border-b") : ""}`}>
+                <button
+                  type="button"
+                  id={`${id}-b${i}`}
+                  aria-expanded={on}
+                  aria-controls={`${id}-p${i}`}
+                  onClick={() => pick(i)}
+                  className={`relative grid w-full grid-cols-[86px_1fr] items-baseline gap-x-3.5 gap-y-1 pb-[17px] pr-[26px] pt-4 text-left md:grid-cols-[104px_1fr] md:pb-5 md:pt-[19px] ${FOCUS}`}
+                >
+                  <span className="font-heading text-[20px] font-normal italic leading-[1.1] text-[#8A5D3B] md:text-[23px]">{o.time}</span>
+                  <span className={`font-heading text-[21px] font-bold leading-[1.15] md:text-[23px] ${on ? "text-primary" : "text-foreground"}`}>{o.title}</span>
+                  <span className="col-start-2 text-[16px] font-normal leading-snug text-[#5D574C]">{o.hint}</span>
+                  <span aria-hidden="true" className={`absolute right-1 h-[9px] w-[9px] rotate-45 border-primary ${on ? "top-[30px] border-l-2 border-t-2 md:top-1/2 md:-translate-y-1/2 md:border-l-0 md:border-r-2" : "top-[26px] border-b-2 border-r-2 md:hidden"}`} />
+                </button>
+              </h3>
+              <div id={`${id}-p${i}`} role="region" aria-labelledby={`${id}-b${i}`} className={`${on ? "block" : "hidden"} pb-[26px] md:col-start-2 md:row-[1/-1] md:pb-0`} data-testid="guide-outing">
+                <Panel outing={o} />
+              </div>
+            </Fragment>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
 
-const OutingItem = ({ outing: o, rank }: { outing: Outing; rank: number }) => (
-  <article id={outingAnchor(rank)} className="mb-11 scroll-mt-6 border-b border-[#E3D9C9] pb-9 last:mb-0 last:border-0 last:pb-0">
-    {o.photo && (
-      <figure className="m-0">
-        <img src={o.photo.src} alt={o.photo.alt} width={960} height={540} loading="lazy" decoding="async" className="block aspect-video h-auto w-full rounded-[20px] object-cover" />
-        <figcaption className="mt-1.5 text-[13.5px] text-[#5D574C]">{o.photo.caption}</figcaption>
-      </figure>
-    )}
-    <p className={`font-heading text-[19px] italic text-[#8A5D3B] ${o.photo ? "mt-5" : ""}`}>{o.when}</p>
-    <h3 className="mt-0.5 flex items-baseline gap-3 font-heading text-[25px] font-bold leading-tight text-foreground md:text-[28px]">
-      <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 -translate-y-[3px] items-center justify-center rounded-full bg-[#2C6D50] font-body text-base font-semibold text-white">{rank}</span>
-      <span className="[text-wrap:balance]">{o.title}</span>
-    </h3>
-    <p className="mt-2.5 text-[17px] font-semibold leading-normal text-foreground">{o.facts}</p>
-    <p className="mt-2.5 text-[17px] leading-relaxed text-foreground">{o.text}</p>
-    <p className={`mt-3 border-l-[3px] pl-4 text-[17px] leading-relaxed text-foreground ${o.tone === "libre" ? "border-[#2C6D50]" : "border-[#C07A45]"}`}>{o.rule}</p>
-    <a href={outingRouteUrl(o)} target="_blank" rel="noopener noreferrer" aria-label={`Y aller : ${o.title}`} className={`mt-2.5 inline-flex min-h-11 items-center text-[17px] font-semibold text-primary underline underline-offset-4 ${FOCUS}`}>Y aller</a>
-  </article>
-);
-
-export const OutingsList = ({ data }: { data: CityOutings }) => (
-  <section className={`${WRAP} mt-[52px] grid items-start gap-9 md:mt-[72px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16`} data-testid="guide-outings">
-    <div className="md:sticky md:top-5">
-      <h2 className={H2}>{data.listTitle}</h2>
-      <p className="mt-2 text-[17px] leading-relaxed text-[#5D574C]">{data.listNote}</p>
-      {data.map && <DrawnMap map={data.map} outings={data.outings} />}
-    </div>
-    <div className="min-w-0">{data.outings.map((o, i) => <OutingItem key={o.title} outing={o} rank={i + 1} />)}</div>
+const Facts = ({ title, rows, testId }: { title: string; rows: { title: string; text: string; phone?: string }[]; testId: string }) => (
+  <section data-testid={testId}>
+    <h2 className="font-heading text-[30px] font-bold leading-[1.1] text-foreground">{title}</h2>
+    <dl className="m-0 mt-2.5">
+      {rows.map((r) => (
+        <div key={r.title} className="border-t border-[#DDD2C0] py-[13px] text-[17px] leading-relaxed">
+          <dt className="font-semibold text-foreground">{r.title}</dt>
+          <dd className="m-0 text-[#5D574C]">
+            {r.text}
+            {r.phone && <> <a href={telHref(r.phone)} className={`inline-block whitespace-nowrap py-1.5 font-semibold text-primary underline underline-offset-4 ${FOCUS}`}>{r.phone}</a></>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   </section>
 );
 
 export const OutingsPractical = ({ data }: { data: CityOutings }) => (
-  <div className={WRAP}>
-    {data.closed.length > 0 && (
-      <section className="mt-[52px] grid gap-x-16 gap-y-3 md:mt-[72px] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" data-testid="guide-closed">
-        <h2 className={H2}>Là où il ne peut pas entrer</h2>
-        <ul className="m-0 list-none p-0">
-          {data.closed.map((c) => (
-            <li key={c.name} className="grid gap-x-5 border-b border-[#E3D9C9] py-3 text-[17px] leading-relaxed md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-              <h3 className="font-body text-[17px] font-semibold text-foreground">{c.name}</h3>
-              <p>{c.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-    <section className="mt-[52px] grid items-start gap-9 md:mt-[72px] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16" data-testid="guide-practical">
-      <div>
-        <h2 className={H2}>Avant de sortir</h2>
-        <div className="mt-5 grid gap-x-10 gap-y-6 md:grid-cols-2">
-          {data.practical.map((p) => (
-            <div key={p.title}>
-              <h3 className="font-heading text-[21px] font-semibold text-foreground">{p.title}</h3>
-              <p className="mt-1 text-[17px] leading-relaxed">{p.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      {data.vets.length > 0 && (
-        <aside className="rounded-3xl bg-[#F1EADF] p-7" aria-labelledby="guide-vets" data-testid="guide-vets">
-          <h2 id="guide-vets" className="font-heading text-[28px] font-bold leading-tight text-foreground">Un vétérinaire, vite</h2>
-          <ul className="m-0 mt-3 list-none p-0">
-            {data.vets.map((v) => (
-              <li key={v.phone} className="border-t border-[#DCCFBA] py-3">
-                <p className="text-[17px]">{v.name}</p>
-                <p className="text-[15px] text-[#5D574C]">{v.address}</p>
-                <a href={telHref(v.phone)} className={`inline-flex min-h-11 items-center text-[17px] font-semibold text-primary underline underline-offset-4 ${FOCUS}`}>{v.phone}</a>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
-    </section>
+  <div className={`${GUIDE_WRAP} grid gap-10 pt-12 md:grid-cols-2 md:gap-[72px] md:pt-[72px]`}>
+    <Facts title="Il n'entre pas" rows={data.closed.map((c) => ({ title: c.name, text: c.text }))} testId="guide-closed" />
+    <Facts title="Bon à savoir" rows={data.practical} testId="guide-practical" />
   </div>
 );
 
 export const OutingsCredits = ({ data }: { data: CityOutings }) => (
-  <p className="mt-10 text-[13.5px] leading-relaxed text-[#5D574C]" data-testid="guide-credits">
+  <p className="mt-2 text-[14px] leading-relaxed text-[#5D574C]" data-testid="guide-credits">
     {data.credits.map((c) => (
       <span key={c.text}>{c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{c.text}</a> : c.text} </span>
     ))}

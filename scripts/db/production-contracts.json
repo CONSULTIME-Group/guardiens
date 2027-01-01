@@ -4949,6 +4949,26 @@
           "sql": "SELECT position('cron3_degrade_juste' IN pg_get_functiondef('public.admin_cron_health()'::regprocedure)) > 0 AS ok"
         }
       ]
+    },
+    {
+      "migration": "0314_idx1_signalements_justes.sql",
+      "description": "Lot IDX1 : une garde se signale à son adresse publique, une page ville quand son contenu change",
+      "checks": [
+        {
+          "name": "signalements_justes",
+          "sql": "SELECT position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_sits()'::regprocedure)) > 0 AND position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_seo_city_pages()'::regprocedure)) > 0 AND (SELECT count(*) = 1 AND bool_and(cardinality(tgattr::int2[]) = 0) FROM pg_trigger WHERE tgname = 'trg_indexnow_seo_city_pages') AS ok"
+        }
+      ]
+    },
+    {
+      "migration": "0222_idx1_signalements_justes.sql",
+      "description": "Copie Lovable de 0314 (lot IDX1), identique",
+      "checks": [
+        {
+          "name": "signalements_justes",
+          "sql": "SELECT position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_sits()'::regprocedure)) > 0 AND position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_seo_city_pages()'::regprocedure)) > 0 AND (SELECT count(*) = 1 AND bool_and(cardinality(tgattr::int2[]) = 0) FROM pg_trigger WHERE tgname = 'trg_indexnow_seo_city_pages') AS ok"
+        }
+      ]
     }
   ]
 }
