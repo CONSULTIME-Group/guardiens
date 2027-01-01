@@ -16,7 +16,7 @@ export const VOEUX_TITLE = 'Et si 2027 commençait par une porte qui s’ouvre ?
 export const VOEUX_FILM_LINK = 'Regarder le film (moins de 2 minutes)'
 export const VOEUX_LETTER = [
   'Nous vous souhaitons une très belle année 2027. Du temps pour ce que vous aimez, et du monde avec qui le partager.',
-  'Guardiens a ouvert en mai. Depuis l’été, il couvre toute la France. S’il avance, c’est grâce à vous : vous confiez vos clés, vous veillez sur des animaux, vous donnez un coup de main.',
+  'Guardiens a ouvert en mai. Depuis l’été, il couvre toute la France. S’il avance, c’est grâce à ses membres : ils confient leurs clés, veillent sur des animaux, donnent un coup de main.',
   'Pour cette année, nous voulons donner à chacun la chance de se rassembler, de vivre de nouvelles expériences et de faire ce qu’il aime. La garde de maison et d’animaux reste le cœur de Guardiens. Le reste, c’est vous qui l’inventez.',
 ] as const
 export const VOEUX_SCENES_TITLE = 'Ce que vous pouvez vivre'
@@ -40,7 +40,7 @@ export const VOEUX_SCENES = [
 export const VOEUX_ASK = 'Et vous, de quoi avez-vous envie cette année ?'
 export const VOEUX_CTA = 'Dire ce qui me fait envie'
 export const VOEUX_ALSO = 'Votre tableau de bord et votre profil ont aussi fait peau neuve. Vous les découvrirez à votre prochaine visite.'
-export const VOEUX_EXCHANGE = 'L’échange de maisons vous tente ? Nous y réfléchissons, et votre avis compte :'
+export const VOEUX_EXCHANGE = 'L’échange de maisons vous tente ? Nous y réfléchissons :'
 export const VOEUX_EXCHANGE_LINK = 'répondez à notre enquête, jusqu’au 10 janvier'
 // Lot VOEUX3 (01/01/2027) : Trustpilot sous le bouton. Même texte pour tous, sans contrepartie ni tri par satisfaction.
 export const VOEUX_TRUSTPILOT_TITLE = 'Que pensez-vous de Guardiens ?'
