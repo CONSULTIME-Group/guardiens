@@ -8,7 +8,7 @@ const serviceKey = "fixture-service-secret";
 const forgedJwt = `eyJhbGciOiJIUzI1NiJ9.${Buffer.from('{"role":"service_role"}').toString("base64url")}.invalid`;
 const campaignId = "11111111-1111-4111-8111-111111111111";
 
-function harness(options: { admin?: boolean; stalled?: boolean; selectError?: boolean; updateError?: boolean } = {}) {
+function harness(options: { admin?: boolean; stalled?: boolean; alive?: boolean; selectError?: boolean; updateError?: boolean } = {}) {
   let handler!: (req: Request) => Promise<Response>;
   const writes: Array<{ values: unknown; filters: unknown[] }> = [];
   const getUser = vi.fn(async (token: string) => ({
@@ -19,6 +19,7 @@ function harness(options: { admin?: boolean; stalled?: boolean; selectError?: bo
   const from = vi.fn((table: string) => {
     expect(table).toBe("mass_emails");
     let values: unknown;
+    let alive = false;
     const filters: unknown[] = [];
     const chain: Record<string, any> = {
       select: vi.fn(() => chain),
@@ -26,12 +27,15 @@ function harness(options: { admin?: boolean; stalled?: boolean; selectError?: bo
       eq: vi.fn((...args: unknown[]) => { filters.push(["eq", ...args]); return chain; }),
       in: vi.fn((...args: unknown[]) => { filters.push(["in", ...args]); return chain; }),
       or: vi.fn(() => chain),
+      neq: vi.fn(() => chain),
+      gte: vi.fn(() => { alive = true; return chain; }),
+      limit: vi.fn(() => chain),
       then: (callback: (result: unknown) => unknown) => {
         if (values) writes.push({ values, filters });
         const error = values
           ? (options.updateError ? { message: "fixture update error" } : null)
           : (options.selectError ? { message: "fixture read error" } : null);
-        return Promise.resolve({ data: values ? null : (options.stalled ? [{ id: campaignId }] : []), error }).then(callback);
+        return Promise.resolve({ data: values ? null : ((alive ? options.alive : options.stalled) ? [{ id: campaignId }] : []), error }).then(callback);
       },
     };
     return chain;
@@ -96,6 +100,13 @@ describe("mass-email-watchdog authorization", () => {
     expect(h.writes).toEqual([{ values: { status: "paused" }, filters: [["in", "id", [campaignId]], ["eq", "status", "sending"]] }]);
     if (kind === "service") expect(h.getUser).not.toHaveBeenCalled();
     expect(h.fetch).not.toHaveBeenCalled();
+  });
+
+  it("FILE1 : ne met pas en pause une campagne qui attend pendant qu'une autre avance", async () => {
+    const h = harness({ stalled: true, alive: true });
+    const response = await h.invoke({ authorization: `Bearer ${serviceKey}` });
+    expect(await response.json()).toEqual({ paused: 0, waiting: 1 });
+    expect(h.writes).toEqual([]);
   });
 
   it("preserves the no-candidate result without writes", async () => {
