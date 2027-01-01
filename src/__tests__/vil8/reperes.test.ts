@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { getCityLocalFacts, LOCAL_FACT_SLUGS } from "@/data/cityLocalFacts";
 
-/** Annecy : sa page ville fait partie du test des titres, on n'y ajoute rien avant le bilan du 28/01/2027 (GVIL13). */
-const EN_ATTENTE = ["annecy"];
+/** Annecy, Aix-en-Provence et Clermont-Ferrand (GVIL19) : leur page ville fait partie du test des titres, on n'y ajoute rien avant le bilan du 28/01/2027 (GVIL13). */
+const EN_ATTENTE = ["annecy", "aix-en-provence", "clermont-ferrand"];
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ");
 /** Suites de mots en majuscule qui nomment un lieu : « Parc du Thabor », « Jardin en Mouvement ». */
 const PLACES = /(?:Parc|Jardins?|Square|Forêt|Quai|Prairies?|Lac|Caniplage|Anse|Sentier|Coulée|Bois|Île|Plage|Mahana)(?: (?:de la|de l'|des|du|de|en|d'|verte|naturel urbain|public|floral|botanique|suspendus|extraordinaire|villa|plage|douaniers|clos))*(?: ?(?:[A-ZÀ-ÖØ-Þ0-9][\p{L}\p{N}'-]*|(?<=')[A-ZÀ-Þ]?\p{L}+))*/gu;
