@@ -35,7 +35,7 @@ import GuideSeason from "@/components/guides/GuideSeason";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { CITY_OUTINGS } from "@/data/cityGuideOutings";
 import GuideOwnerBand from "@/components/guides/GuideOwnerBand";
-import { OutingsCredits, OutingsHeader, OutingsList, OutingsPractical, OutingsSeason } from "@/components/guides/GuideOutings";
+import { OutingsCredits, OutingsHeader, OutingsList, OutingsParks, OutingsPractical, OutingsSeason } from "@/components/guides/GuideOutings";
 import { cityAt, cityInText, cityOf } from "@/lib/cityGrammar";
 import { keepsOsmPlace } from "@/lib/guideLocal";
 import { GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
@@ -764,6 +764,7 @@ const GuideDetailPage = () => {
           {/* Lot GVIL14 : sources repliées, puis les liens de la page en lignes de texte. */}
           {outings && override && (
             <>
+              {outings.parksList && facts && <OutingsParks facts={facts} />}
               <details className="group border-b border-[#E6D9C4]" data-testid="guide-sources-folded">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-[17px] font-semibold text-foreground">
                   D'où viennent ces règles&nbsp;?

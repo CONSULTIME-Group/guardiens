@@ -33,8 +33,10 @@ const GuideOwnerBand = ({ slug, city, lat, lng, data }: Props) => {
   };
 
   return (
-    <section className="grid bg-[#1D4D38] text-[#FBF8F1] md:grid-cols-[1fr_1.02fr]" data-testid="guide-owner-block" aria-labelledby="guide-owner-title">
-      <div className="px-5 pb-10 pt-11 md:py-16 md:pl-[max(20px,calc((100vw_-_1180px)/2_+_20px))] md:pr-14">
+    <section className="bg-[#1D4D38] text-[#FBF8F1] [container-type:inline-size]" data-testid="guide-owner-block" aria-labelledby="guide-owner-title">
+      {/* Mesuré sur la bande, pas sur l'écran : connecté, le menu de gauche en prend une part. */}
+      <div className="grid md:grid-cols-[1fr_1.02fr]">
+      <div className="px-5 pb-10 pt-11 md:py-16 md:pl-[max(20px,calc((100cqw_-_1180px)/2_+_20px))] md:pr-14">
         <h2 id="guide-owner-title" className="max-w-[10em] font-heading text-[30px] font-bold leading-[1.1] md:text-[40px]">
           Vous partez&nbsp;?<br />Il garde ses balades.
         </h2>
@@ -68,6 +70,7 @@ const GuideOwnerBand = ({ slug, city, lat, lng, data }: Props) => {
       </div>
       <div className="relative order-first min-h-[250px] md:order-none">
         <img src={data.ownerPhoto.src} alt={data.ownerPhoto.alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[45%_60%]" />
+      </div>
       </div>
     </section>
   );
