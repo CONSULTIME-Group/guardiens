@@ -433,10 +433,13 @@ export const RedirectDevenirHomeSitter = () => {
 const ApresInscription = lazy(() => import("@/components/accueil/ApresInscription"), "ApresInscription");
 
 export const PublicOnlyRoute = ({ children, accueil = false }: { children: React.ReactNode; accueil?: boolean }) => {
-  const { isAuthenticated, user, loading, authTimeout } = useAuth();
+  const { isAuthenticated, user, loading, authTimeout, profileError } = useAuth();
   const location = useLocation();
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Chargement...</div>;
   if (authTimeout && !user) return <AuthTimeout />;
+  // Lot ACC7 : email confirmé dans un autre onglet, la session arrive avant le profil. L'écran reste en place
+  // le temps de le lire ; profil illisible, la personne entre quand même.
+  if (accueil && isAuthenticated && !user && !profileError) return <>{children}</>;
   if (isAuthenticated) {
     const requested = new URLSearchParams(location.search).get("redirect");
     const destination = sanitizeRedirect(requested) ?? "/dashboard";
