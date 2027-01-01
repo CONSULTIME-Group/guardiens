@@ -17,6 +17,11 @@ export const GUIDE_WRAP = "mx-auto max-w-[1180px] px-5";
 const H2 = "font-heading text-[30px] font-bold leading-[1.1] text-foreground [text-wrap:balance] md:text-[40px]";
 const FOCUS = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-primary";
 
+/** « Aix-en-Provence » ne se coupe pas au trait d'union. Au téléphone, la coupure reste permise. */
+const UnbrokenNames = ({ text }: { text: string }) => (
+  <>{text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="md:whitespace-nowrap">{part}</span> : part))}</>
+);
+
 export const OutingsHeader = ({ title, lead, hero }: { title: string; lead: string; hero: CityOutings["hero"] }) => (
   <header className="relative overflow-hidden text-white" data-testid="guide-header">
     <picture>
@@ -26,7 +31,7 @@ export const OutingsHeader = ({ title, lead, hero }: { title: string; lead: stri
     <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(14,22,12,.88),rgba(14,22,12,.6)_42%,rgba(14,22,12,0)_68%)] md:bg-[linear-gradient(90deg,rgba(14,22,12,.82),rgba(14,22,12,.55)_38%,rgba(14,22,12,0)_62%)]" />
     <div className="absolute inset-x-0 bottom-0 pb-[26px] md:pb-11">
       <div className={GUIDE_WRAP}>
-        <h1 className="max-w-[8.5em] font-heading text-[42px] font-bold leading-[1.08] text-white [text-shadow:0_1px_14px_rgba(0,0,0,.35)] [text-wrap:balance] md:text-[clamp(44px,5.2vw,68px)]">{title}</h1>
+        <h1 className="max-w-[8.5em] font-heading text-[42px] font-bold leading-[1.08] text-white [text-shadow:0_1px_14px_rgba(0,0,0,.35)] [text-wrap:balance] md:text-[clamp(44px,5.2vw,68px)]"><UnbrokenNames text={title} /></h1>
         <p className="mt-2.5 max-w-[27em] text-[18px] leading-[1.45] [text-wrap:balance] md:mt-4 md:text-[20px]">{lead}</p>
       </div>
     </div>
