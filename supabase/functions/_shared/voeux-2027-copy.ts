@@ -42,6 +42,10 @@ export const VOEUX_CTA = 'Dire ce qui me fait envie'
 export const VOEUX_ALSO = 'Votre tableau de bord et votre profil ont aussi fait peau neuve. Vous les découvrirez à votre prochaine visite.'
 export const VOEUX_EXCHANGE = 'L’échange de maisons vous tente ? Nous y réfléchissons, et votre avis compte :'
 export const VOEUX_EXCHANGE_LINK = 'répondez à notre enquête, jusqu’au 10 janvier'
+// Lot VOEUX3 (01/01/2027) : Trustpilot sous le bouton. Même texte pour tous, sans contrepartie ni tri par satisfaction.
+export const VOEUX_TRUSTPILOT_TITLE = 'Que pensez-vous de Guardiens ?'
+export const VOEUX_TRUSTPILOT = 'Nous venons d’ouvrir notre page sur Trustpilot, un site d’avis indépendant. Si vous avez déjà utilisé Guardiens, dites-y ce qui vous plaît, et ce qui pourrait être mieux. Deux ou trois phrases suffisent.'
+export const VOEUX_TRUSTPILOT_LINK = 'Donner mon avis sur Trustpilot'
 export const VOEUX_THANKS = 'Guardiens est gratuit, et il existe grâce à vous. Merci d’être là.'
 
 export function voeuxSubject(d: Record<string, any>): string {

@@ -6,8 +6,10 @@ import { LegalFooter } from './_legal-footer.tsx'
 import type { TemplateEntry } from './registry.ts'
 import {
   VOEUX_ALSO, VOEUX_ASK, VOEUX_CTA, VOEUX_CTA_URL, VOEUX_EXCHANGE, VOEUX_EXCHANGE_LINK, VOEUX_FILM_LINK, VOEUX_FILM_URL, VOEUX_LETTER,
-  VOEUX_PREVIEW, VOEUX_SCENES, VOEUX_SCENES_TITLE, VOEUX_SURVEY_URL, VOEUX_THANKS, VOEUX_TITLE, voeuxHello, voeuxSubject,
+  VOEUX_PREVIEW, VOEUX_SCENES, VOEUX_SCENES_TITLE, VOEUX_SURVEY_URL, VOEUX_THANKS, VOEUX_TITLE,
+  VOEUX_TRUSTPILOT, VOEUX_TRUSTPILOT_LINK, VOEUX_TRUSTPILOT_TITLE, voeuxHello, voeuxSubject,
 } from '../voeux-2027-copy.ts'
+import { VOEUX_AVIS_URL } from '../voeux-2027-avis-copy.ts'
 import {
   BrushTitle, FoundersSignature, PaintedButton, RELANCE_INK, RELANCE_SANS, RELANCE_SERIF, RELANCE_SOFT,
   relanceContainer, relanceEyebrow, relanceH1, relanceLink, relanceMain, relanceRule, relanceSmall, relanceText,
@@ -68,6 +70,9 @@ const Voeux2027Email = ({ firstName }: Props) => (
         <VoeuxScenes title={VOEUX_SCENES_TITLE} />
         <Text style={{ ...relanceText, fontFamily: RELANCE_SERIF, fontSize: '21px', color: RELANCE_INK, lineHeight: '1.35' }}>{VOEUX_ASK}</Text>
         <PaintedButton href={VOEUX_CTA_URL}>{VOEUX_CTA}</PaintedButton>
+        <Text style={{ ...relanceText, fontFamily: RELANCE_SERIF, fontSize: '21px', color: RELANCE_INK, lineHeight: '1.35', margin: '30px 0 6px' }}>{VOEUX_TRUSTPILOT_TITLE}</Text>
+        <Text style={{ ...relanceText, margin: '0 0 6px' }}>{VOEUX_TRUSTPILOT}</Text>
+        <Text style={{ ...relanceText, margin: '0 0 20px' }}><Link href={VOEUX_AVIS_URL} style={relanceLink}>{VOEUX_TRUSTPILOT_LINK}</Link></Text>
         <Hr style={relanceRule} />
         <Text style={relanceSmall}>{VOEUX_ALSO}</Text>
         <Text style={relanceSmall}>{VOEUX_EXCHANGE}{' '}<Link href={VOEUX_SURVEY_URL} style={relanceLink}>{VOEUX_EXCHANGE_LINK}</Link>.</Text>

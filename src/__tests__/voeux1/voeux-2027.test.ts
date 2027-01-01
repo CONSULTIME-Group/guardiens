@@ -25,6 +25,14 @@ describe("VOEUX1, email de vœux", () => {
     expect(copy.VOEUX_SCENES.map((n) => n.title + n.line).join(" ")).not.toMatch(/échange de maison/i);
     expect(copy.VOEUX_EXCHANGE).toContain("Nous y réfléchissons");
   });
+  it("VOEUX3 : Trustpilot suit le bouton, même texte pour tous, sans contrepartie ni tri", () => {
+    const mail = read(`${F}/transactional-email-templates/voeux-2027.tsx`);
+    expect(mail.indexOf("{VOEUX_TRUSTPILOT}")).toBeGreaterThan(mail.indexOf("<PaintedButton "));
+    expect(mail.indexOf("{VOEUX_TRUSTPILOT}")).toBeLessThan(mail.indexOf("<Hr "));
+    expect(mail).toContain("href={VOEUX_AVIS_URL}");
+    expect(copy.VOEUX_TRUSTPILOT).toContain("ce qui pourrait être mieux");
+    expect(copy.VOEUX_TRUSTPILOT + copy.VOEUX_TRUSTPILOT_TITLE).not.toMatch(/étoile|clé|récompense|offert|cadeau/i);
+  });
   it("une seule action peinte, image servie par le site", () => {
     expect(TEXT.match(/<PaintedButton /g)).toHaveLength(1);
     for (const img of ["voeux-2027-film.jpg", ...copy.VOEUX_SCENES.map((s) => s.img)]) expect(statSync(`public/email/${img}`).size).toBeLessThan(120_000);
