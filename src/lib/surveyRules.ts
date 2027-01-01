@@ -49,13 +49,3 @@ export function writeSurveyFlag(key: string): void {
 export function surveySettled(): boolean {
   return readFlag(SURVEY_LATER_KEY) || readFlag(SURVEY_DONE_KEY);
 }
-
-/**
- * L'invitation Google passe après l'enquête, qui se termine par une demande
- * d'avis Trustpilot : elle attend sur les pages calmes de l'enquête et pendant la
- * connexion où le membre vient de la ranger.
- */
-export function surveyHoldsGoogle(pathname: string, search = ""): boolean {
-  if (!surveyIsOpen() || readFlag(SURVEY_DONE_KEY)) return false;
-  return readFlag(SURVEY_LATER_KEY) || !surveyRoute(pathname, search);
-}

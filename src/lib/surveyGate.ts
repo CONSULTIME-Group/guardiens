@@ -4,7 +4,7 @@
  * Ce petit relais leur dit qui passe en premier.
  * - onboarding : AppLayout montre la modale d'arrivée, l'enquête attend ;
  * - active : l'enquête décide si elle s'ouvre, ou elle est ouverte, les
- *   fenêtres d'avis Google et du jeu attendent.
+ *   fenêtres d'avis Trustpilot et du jeu attendent.
  */
 import { useSyncExternalStore } from "react";
 

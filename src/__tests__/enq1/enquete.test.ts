@@ -132,7 +132,7 @@ describe("ENQ1, ouverture", () => {
     expect(read("src/routes/__root.tsx")).toContain("<MemberSurveyMount />");
     expect(layout).not.toContain("<MemberSurvey");
     expect(layout).toContain("const { active: surveyActive } = useSurveyGate();");
-    expect(layout).toContain("<GoogleReviewPopup paused={!!showOnboarding || surveyActive || almaOpen} />");
+    expect(layout).not.toContain("GoogleReviewPopup");
     expect(layout).toContain("<KeysWelcome paused={!!showOnboarding || surveyActive || almaOpen} />");
   });
 
@@ -141,7 +141,7 @@ describe("ENQ1, ouverture", () => {
     expect(read("src/components/survey/MemberSurvey.tsx")).not.toMatch(/setStoredConsent/);
   });
 
-  it("range l'invitation Google du site quand le membre ouvre l'avis depuis l'enquête", () => {
+  it("range l'invitation de l'accueil quand le membre ouvre l'avis depuis l'enquête", () => {
     const view = read("src/components/survey/MemberSurvey.tsx");
     expect(view).toContain('.from("google_review_prompts" as never)');
     expect(view).toContain("window.open(TRUSTPILOT_REVIEW_URL");
