@@ -16,6 +16,9 @@ const unescapeHtml = (s: string) =>
 const b64url = (s: string) =>
   btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 
+// Lot VOEUX3 : adresses extérieures exactes, une par une, jamais un domaine entier (pas de redirection ouverte).
+export const TRACKED_EXTERNAL = new Set(['https://youtu.be/6Ex7KECCMMA', 'https://fr.trustpilot.com/evaluate/guardiens.fr'])
+
 export function wrapEmailLink(
   href: string,
   messageId: string,
@@ -24,7 +27,7 @@ export function wrapEmailLink(
   try {
     const u = new URL(unescapeHtml(href))
     const allowed = new Set(['guardiens.fr', 'www.guardiens.fr', 'guardiens.lovable.app'])
-    if (!allowed.has(u.hostname)) return href
+    if (!allowed.has(u.hostname) && !TRACKED_EXTERNAL.has(u.toString())) return href
     if (u.pathname.startsWith('/unsubscribe') || u.pathname.startsWith('/email-preferences')) return href
     if (u.pathname.startsWith('/go')) return href
     return `${siteUrl}/go?mid=${messageId}&u=${b64url(u.toString())}`

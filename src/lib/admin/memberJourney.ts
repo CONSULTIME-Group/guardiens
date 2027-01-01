@@ -246,6 +246,6 @@ const TEMPLATE_WORDS: Record<string, string> = {
   "sitter-daily-digest": "Annonces du jour", "nearby-sit-alert": "Alerte annonce proche", "nearby-daily-digest": "Annonces proches", "alert-digest": "Récapitulatif d'alertes",
   "mutual-aid-weekly-digest": "Entraide de la semaine", "mission-help-needed": "Besoin d'un coup de main", "new-message": "Nouveau message", "unread-messages-reminder": "Messages à lire",
   "new-application": "Nouvelle candidature", "first-application-received": "Première candidature", "identity-verified": "Identité vérifiée", "sit-draft-reminder": "Relance du brouillon",
-  "lancement-les-cles": "Lancement des clés", "lettre-membres-novembre": "Lettre aux membres", "enquete-premiers-membres": "Enquête des premiers membres", "voeux-2027": "Vœux 2027", "voeux-2027-avis": "Vœux 2027 et avis Trustpilot", "discover-entraide": "Découverte de l'entraide",
+  "lancement-les-cles": "Lancement des clés", "lettre-membres-novembre": "Lettre aux membres", "enquete-premiers-membres": "Enquête des premiers membres", "voeux-2027": "Vœux 2027", "voeux-2027-actifs": "Vœux 2027, membres actifs", "voeux-2027-avis": "Vœux 2027 et avis Trustpilot", "discover-entraide": "Découverte de l'entraide",
 };
 export const templateWords = (t: string) => TEMPLATE_WORDS[t] ?? "Email du site";
