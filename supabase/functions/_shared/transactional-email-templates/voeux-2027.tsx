@@ -16,7 +16,7 @@ import {
 } from './_relance-parts.tsx'
 
 // Lot VOEUX1 (31/12/2026) : vœux 2027 à tous les membres, avec le film.
-interface Props { firstName?: string }
+interface Props { firstName?: string; trustpilot?: boolean }
 
 export const letter = { ...relanceText, textAlign: 'left' as const, lineHeight: '1.6', margin: '0 0 16px' }
 
@@ -55,7 +55,7 @@ export const VoeuxScenes = ({ title }: { title: string }) => (
   </Section>
 )
 
-const Voeux2027Email = ({ firstName }: Props) => (
+export const Voeux2027Email = ({ firstName, trustpilot }: Props) => (
   <Html lang="fr" dir="ltr">
     <BrandedHead />
     <Preview>{VOEUX_PREVIEW}</Preview>
@@ -70,9 +70,13 @@ const Voeux2027Email = ({ firstName }: Props) => (
         <VoeuxScenes title={VOEUX_SCENES_TITLE} />
         <Text style={{ ...relanceText, fontFamily: RELANCE_SERIF, fontSize: '21px', color: RELANCE_INK, lineHeight: '1.35' }}>{VOEUX_ASK}</Text>
         <PaintedButton href={VOEUX_CTA_URL}>{VOEUX_CTA}</PaintedButton>
-        <Text style={{ ...relanceText, fontFamily: RELANCE_SERIF, fontSize: '21px', color: RELANCE_INK, lineHeight: '1.35', margin: '30px 0 6px' }}>{VOEUX_TRUSTPILOT_TITLE}</Text>
-        <Text style={{ ...relanceText, margin: '0 0 6px' }}>{VOEUX_TRUSTPILOT}</Text>
-        <Text style={{ ...relanceText, margin: '0 0 20px' }}><Link href={VOEUX_AVIS_URL} style={relanceLink}>{VOEUX_TRUSTPILOT_LINK}</Link></Text>
+        {trustpilot === true && (
+          <Section>
+            <Text style={{ ...relanceText, fontFamily: RELANCE_SERIF, fontSize: '21px', color: RELANCE_INK, lineHeight: '1.35', margin: '30px 0 6px' }}>{VOEUX_TRUSTPILOT_TITLE}</Text>
+            <Text style={{ ...relanceText, margin: '0 0 6px' }}>{VOEUX_TRUSTPILOT}</Text>
+            <Text style={{ ...relanceText, margin: '0 0 20px' }}><Link href={VOEUX_AVIS_URL} style={relanceLink}>{VOEUX_TRUSTPILOT_LINK}</Link></Text>
+          </Section>
+        )}
         <Hr style={relanceRule} />
         <Text style={relanceSmall}>{VOEUX_EXCHANGE}{' '}<Link href={VOEUX_SURVEY_URL} style={relanceLink}>{VOEUX_EXCHANGE_LINK}</Link>.</Text>
         <Text style={relanceSmall}>{VOEUX_THANKS}</Text>

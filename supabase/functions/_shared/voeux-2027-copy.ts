@@ -42,9 +42,11 @@ export const VOEUX_CTA = 'Dire ce qui me fait envie'
 export const VOEUX_ALSO = 'Votre tableau de bord et votre profil ont aussi fait peau neuve. Vous les découvrirez à votre prochaine visite.'
 export const VOEUX_EXCHANGE = 'L’échange de maisons vous tente ? Nous y réfléchissons :'
 export const VOEUX_EXCHANGE_LINK = 'répondez à notre enquête, jusqu’au 10 janvier'
-// Lot VOEUX3 (01/01/2027) : Trustpilot sous le bouton. Même texte pour tous, sans contrepartie ni tri par satisfaction.
+/** Même email avec l'invitation Trustpilot, pour les membres actifs (lot VOEUX3). */
+export const VOEUX_ACTIFS_TEMPLATE = 'voeux-2027-actifs'
+// Lot VOEUX3 : sans contrepartie ni tri par satisfaction, même texte pour tous ceux qui le reçoivent.
 export const VOEUX_TRUSTPILOT_TITLE = 'Que pensez-vous de Guardiens ?'
-export const VOEUX_TRUSTPILOT = 'Nous venons d’ouvrir notre page sur Trustpilot, un site d’avis indépendant. Si vous avez déjà utilisé Guardiens, dites-y ce qui vous plaît, et ce qui pourrait être mieux. Deux ou trois phrases suffisent.'
+export const VOEUX_TRUSTPILOT = 'Vous faites partie des membres qui font vivre le site. Nous venons d’ouvrir notre page sur Trustpilot, un site d’avis indépendant : dites-y ce qui vous plaît, et ce qui pourrait être mieux. Votre avis aide d’autres personnes à nous découvrir, et la communauté à grandir.'
 export const VOEUX_TRUSTPILOT_LINK = 'Donner mon avis sur Trustpilot'
 export const VOEUX_THANKS = 'Guardiens est gratuit, et il existe grâce à vous. Merci d’être là.'
 

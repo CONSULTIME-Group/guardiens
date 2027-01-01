@@ -289,6 +289,29 @@ const CAMPAIGN_PRESETS: CampaignPreset[] = [
     utmContent: "envie",
   },
   {
+    // Lot VOEUX3 (01/01/2027) : les mêmes vœux avec l'invitation Trustpilot, pour
+    // les membres actifs. Liste collée au lancement ; vide, personne ne reçoit rien.
+    key: "voeux_2027_actifs",
+    label: "Vœux 2027, membres actifs, avec Trustpilot (liste à coller)",
+    segment: "tous",
+    filters: {
+      comptes_actifs: true,
+      exclude_suspended: true,
+      exclude_admins: true,
+      respect_product_optout: true,
+      only_user_ids: [],
+      template_name: "voeux-2027-actifs",
+    },
+    subject: "Un film pour vous souhaiter une belle année",
+    body: "Gabarit dédié voeux-2027-actifs : le même email que les vœux à tous, avec l'invitation Trustpilot sous le bouton.",
+    ctaEnabled: true,
+    ctaLabel: "Dire ce qui me fait envie",
+    ctaUrl: "https://guardiens.fr/sorties/proposer?etape=envie&utm_source=email&utm_medium=email&utm_campaign=voeux_2027&utm_content=envie",
+    utmEnabled: false,
+    utmCampaign: "voeux_2027",
+    utmContent: "envie",
+  },
+  {
     // Lot VOEUX2 (01/01/2027) : vœux, film et invitation Trustpilot, pour les
     // membres qui ont déjà vécu une garde ou un coup de main. La liste est
     // collée dans « Exclusions » au lancement ; vide, personne ne reçoit rien.

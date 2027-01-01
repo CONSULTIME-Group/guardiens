@@ -25,13 +25,19 @@ describe("VOEUX1, email de vœux", () => {
     expect(copy.VOEUX_SCENES.map((n) => n.title + n.line).join(" ")).not.toMatch(/échange de maison/i);
     expect(copy.VOEUX_EXCHANGE).toContain("Nous y réfléchissons");
   });
-  it("VOEUX3 : Trustpilot suit le bouton, même texte pour tous, sans contrepartie ni tri", () => {
+  it("VOEUX3 : Trustpilot aux seuls membres actifs, sans contrepartie ni tri, liste obligatoire", () => {
     const mail = read(`${F}/transactional-email-templates/voeux-2027.tsx`);
-    expect(mail.indexOf("{VOEUX_TRUSTPILOT}")).toBeGreaterThan(mail.indexOf("<PaintedButton "));
-    expect(mail.indexOf("{VOEUX_TRUSTPILOT}")).toBeLessThan(mail.indexOf("<Hr "));
+    expect(mail).toContain("{trustpilot === true && (");
+    expect(mail.indexOf("{VOEUX_TRUSTPILOT}")).toBeGreaterThan(mail.indexOf("{trustpilot === true && ("));
     expect(mail).toContain("href={VOEUX_AVIS_URL}");
     expect(copy.VOEUX_TRUSTPILOT).toContain("ce qui pourrait être mieux");
     expect(copy.VOEUX_TRUSTPILOT + copy.VOEUX_TRUSTPILOT_TITLE).not.toMatch(/étoile|clé|récompense|offert|cadeau/i);
+    expect(read(`${F}/transactional-email-templates/registry.ts`)).toContain("'voeux-2027-actifs': voeux2027Actifs,");
+    expect(read(`${F}/email-categories.ts`)).toContain("'voeux-2027-actifs',");
+    expect(transactionalSender("voeux-2027-actifs", "Guardiens", "guardiens.fr").from).toContain(FOUNDER_SENDER_NAME);
+    const admin = read("src/pages/admin/AdminMassEmails.tsx");
+    const block = admin.slice(admin.indexOf('key: "voeux_2027_actifs"'), admin.indexOf('key: "voeux_2027_avis"'));
+    for (const l of ["only_user_ids: []", "respect_product_optout: true", 'template_name: "voeux-2027-actifs"']) expect(block).toContain(l);
   });
   it("une seule action peinte, image servie par le site", () => {
     expect(TEXT.match(/<PaintedButton /g)).toHaveLength(1);
