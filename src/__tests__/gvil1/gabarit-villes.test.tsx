@@ -11,7 +11,7 @@ import { breaksLine, keepsOsmPlace, parkFilters, parkRouteUrl, seasonLines, vets
 import { guideFiche } from "@/lib/guideFiche";
 import GuideParks from "@/components/guides/GuideParks";
 
-const NEW = ["marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers", "grenoble", "reims", "saint-denis-reunion", "noumea", "papeete", "pirae", "punaauia", "taravao", "saint-pierre", "annecy", "aix-en-provence", "clermont-ferrand"];
+const NEW = ["marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers", "grenoble", "reims", "saint-denis-reunion", "noumea", "papeete", "pirae", "punaauia", "taravao", "saint-pierre", "annecy", "aix-en-provence", "clermont-ferrand", "nimes", "le-mans", "brest", "tours", "saint-denis", "amiens", "limoges"];
 const FIXED = ["lyon", "villeurbanne", "saint-etienne", "toulon", "paris", "nantes", "rennes", "nice"];
 const ALL = [...NEW, ...FIXED];
 const words = (s: string) => {
