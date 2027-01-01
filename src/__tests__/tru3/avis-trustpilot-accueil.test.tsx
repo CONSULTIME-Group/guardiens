@@ -71,7 +71,7 @@ describe("TRU3, à l'écran", () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
     window.scrollTo = vi.fn() as never;
-    Object.assign(db, { rows: { applications: [{ id: "a" }] }, writes: [], claimed: 1, fail: "", admin: false });
+    Object.assign(db, { rows: { profiles: [{ id: "me", messages: [{ id: "m" }] }] }, writes: [], claimed: 1, fail: "", admin: false });
   });
   afterEach(() => { window.sessionStorage.clear(); cleanup(); vi.useRealTimers(); });
 
@@ -106,13 +106,19 @@ describe("TRU3, à l'écran", () => {
     await wait(10);
     expect(db.writes.at(-1)?.value).toEqual({ user_id: "me", action: "later" });
   });
+  it("enquête terminée depuis moins de 15 jours : rien", async () => {
+    db.rows.member_survey_runs = [{ completed_at: "2027-01-09T10:00:00Z" }];
+    show();
+    await wait(2700);
+    expect(screen.queryByTestId("home2-near-trustpilot")).toBeNull();
+  });
   it("membre sans activité, ou lecture en échec : rien", async () => {
-    db.rows = {};
+    db.rows = { profiles: [{ id: "me", sits: [], messages: [] }] };
     show();
     await wait(2700);
     expect(screen.queryByTestId("home2-near-trustpilot")).toBeNull();
     cleanup();
-    db.rows = { applications: [{ id: "a" }] }; db.fail = "google_review_prompts";
+    db.rows = { profiles: [{ id: "me", sits: [{ id: "s" }] }] }; db.fail = "google_review_prompts";
     show();
     await wait(2700);
     expect(screen.queryByTestId("home2-near-trustpilot")).toBeNull();

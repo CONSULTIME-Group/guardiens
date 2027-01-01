@@ -47,36 +47,40 @@ export function inviteState(row: PromptRow | null, surveyDoneAt: string | null, 
   return { row: now - shown < TRUSTPILOT_GAP_MS, message: null };
 }
 
-/** A publié une annonce ou un coup de main, postulé, répondu ou écrit à un membre. */
+/**
+ * A publié une annonce ou un coup de main, postulé, répondu ou écrit à un membre.
+ * Une seule requête, une ligne au plus par table (budget de lectures de l'accueil, lots P1b et P3).
+ */
 async function isActiveMember(userId: string): Promise<boolean> {
-  const checks = [
-    () => supabase.from("applications").select("id").eq("sitter_id", userId).limit(1),
-    () => supabase.from("sits").select("id").eq("user_id", userId).neq("status", "draft").limit(1),
-    () => supabase.from("small_missions").select("id").eq("user_id", userId).limit(1),
-    () => supabase.from("small_mission_responses").select("id").eq("responder_id", userId).limit(1),
-    () => supabase.from("messages").select("id").eq("sender_id", userId).limit(1),
-  ];
-  for (const check of checks) {
-    const { data, error } = await check();
-    if (error) throw error;
-    if (data?.length) return true;
-  }
-  return false;
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, applications!applications_sitter_id_fkey(id), sits!sits_user_id_fkey(id), small_missions!small_missions_user_id_fkey(id), small_mission_responses!small_mission_responses_responder_id_fkey(id), messages!messages_sender_id_fkey(id)")
+    .eq("id", userId)
+    .neq("sits.status", "draft")
+    .limit(1, { referencedTable: "applications" })
+    .limit(1, { referencedTable: "sits" })
+    .limit(1, { referencedTable: "small_missions" })
+    .limit(1, { referencedTable: "small_mission_responses" })
+    .limit(1, { referencedTable: "messages" })
+    .maybeSingle();
+  if (error) throw error;
+  return [data?.applications, data?.sits, data?.small_missions, data?.small_mission_responses, data?.messages].some((l) => !!l?.length);
 }
 
 export interface Invite extends InviteState { shownAt: string | null }
 
+/** Lectures en cascade : la plupart des membres s'arrêtent à la première. */
 export async function readInvite(userId: string): Promise<Invite> {
-  const [prompt, runs] = await Promise.all([
-    supabase.from("google_review_prompts").select("action, shown_at, acted_at").eq("user_id", userId).maybeSingle(),
-    supabase.from("member_survey_runs").select("completed_at").eq("user_id", userId).not("completed_at", "is", null).order("completed_at", { ascending: false }).limit(1),
-  ]);
+  const off: Invite = { ...INVITE_OFF, shownAt: null };
+  if (!(await isActiveMember(userId))) return off;
+  const prompt = await supabase.from("google_review_prompts").select("action, shown_at, acted_at").eq("user_id", userId).maybeSingle();
   if (prompt.error) throw prompt.error;
+  const shownAt = prompt.data?.shown_at ?? null;
+  const state = inviteState(prompt.data, null);
+  if (state.message !== "first") return { ...state, shownAt };
+  const runs = await supabase.from("member_survey_runs").select("completed_at").eq("user_id", userId).not("completed_at", "is", null).order("completed_at", { ascending: false }).limit(1);
   if (runs.error) throw runs.error;
-  const done = runs.data?.[0]?.completed_at ?? null;
-  const state = inviteState(prompt.data, done);
-  if (!state.row || !(await isActiveMember(userId))) return { ...INVITE_OFF, shownAt: null };
-  return { ...state, shownAt: prompt.data?.shown_at ?? null };
+  return { ...inviteState(prompt.data, runs.data?.[0]?.completed_at ?? null), shownAt };
 }
 
 /** Réserve l'affichage avant d'ouvrir : un autre appareil ne peut pas l'ouvrir aussi. */
