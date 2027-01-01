@@ -18944,6 +18944,16 @@ export type Database = {
         Args: { _path: string; _source: string }
         Returns: undefined
       }
+      trustpilot_invitation_candidates: {
+        Args: { p_now?: string }
+        Returns: {
+          activity_id: string
+          email: string
+          first_name: string
+          kind: string
+          user_id: string
+        }[]
+      }
       try_acquire_worker_lock: {
         Args: { p_lock_key: string; p_owner?: string; p_ttl_seconds?: number }
         Returns: boolean

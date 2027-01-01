@@ -1562,6 +1562,13 @@
       "when": 1798764217758,
       "tag": "0222_idx1_signalements_justes",
       "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1798805602240,
+      "tag": "0223_tru1_avis_trustpilot",
+      "breakpoints": true
     }
   ]
 }
