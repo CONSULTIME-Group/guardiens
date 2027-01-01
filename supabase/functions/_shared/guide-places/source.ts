@@ -1132,6 +1132,10 @@ export const CURATED_SLUGS = [
   "noumea", "papeete", "pirae", "punaauia", "taravao", "saint-pierre",
   // Lot GVIL19 (01/01/2027).
   "aix-en-provence",
+  // Lot GVIL20 (01/01/2027).
+  "nimes", "le-mans", "brest", "tours",
+  // Lot GVIL21 (01/01/2027).
+  "saint-denis", "amiens", "limoges",
 ] as const;
 
 const KEPT_TAGS = [
