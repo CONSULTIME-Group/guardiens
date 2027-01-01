@@ -13,7 +13,7 @@ import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { safeUUID } from "@/lib/uuid";
 import { markAllNotificationsRead, markNotificationRead } from "@/lib/notificationsRead";
-import { isAllowedExternalLink, openGoogleReview } from "@/lib/alma/googleReview";
+import { isAllowedExternalLink, openTrustpilotReview, withReviewNotice } from "@/lib/trustpilotLinks";
 
 interface Notification {
   id: string;
@@ -167,7 +167,7 @@ const NotificationBell = ({ onUnreadChange }: NotificationBellProps = {}) => {
               <p className="text-xs text-muted-foreground/80 mt-1">Vous serez prévenu·e dès qu'il se passera quelque chose.</p>
             </div>
           ) : (
-            notifications.map((n) => {
+            notifications.map(withReviewNotice).map((n) => {
               const inner = (
                 <div
                   className={`px-4 py-3 border-b border-border/50 hover:bg-accent/50 transition-colors ${
@@ -205,7 +205,7 @@ const NotificationBell = ({ onUnreadChange }: NotificationBellProps = {}) => {
                 setUnreadCount((prev) => Math.max(0, prev - 1));
               };
 
-              // Lot ALMA3 : lien externe de la liste fermée (avis Google), nouvel onglet.
+              // Lot ALMA3 : lien externe de la liste fermée (avis Trustpilot), nouvel onglet.
               if (isAllowedExternalLink(n.link)) {
                 return (
                   <a
@@ -215,7 +215,7 @@ const NotificationBell = ({ onUnreadChange }: NotificationBellProps = {}) => {
                     rel="noopener noreferrer"
                     onClick={(e) => {
                       e.preventDefault();
-                      openGoogleReview("notification_bell");
+                      openTrustpilotReview("notification_bell", user?.id);
                       void handleClick();
                     }}
                     className="block"

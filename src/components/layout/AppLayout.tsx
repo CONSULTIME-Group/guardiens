@@ -7,7 +7,6 @@ const AlmaDock = lazy(() =>
   import("@/components/ai/alma/AlmaDock").then((m) => ({ default: m.AlmaDock })),
 );
 import { AlmaProvider } from "@/contexts/AlmaContext";
-import { AlmaGoogleReviewWhisper } from "@/components/ai/alma/wiring/AlmaGoogleReviewWhisper";
 import { useAlmaPanelOpen } from "@/lib/alma/dock-events";
 import { useAuth } from "@/contexts/AuthContext";
 import { useArrivalV2Account } from "@/hooks/useArrivalV2Account";
@@ -169,7 +168,6 @@ export const AppLayout = ({ children }: { children?: ReactNode }) => {
       {idleReady && (
         <Suspense fallback={null}>
           <AlmaDock />
-          <AlmaGoogleReviewWhisper />
           <KeysWelcome paused={!!showOnboarding || surveyActive || almaOpen} />
         </Suspense>
       )}

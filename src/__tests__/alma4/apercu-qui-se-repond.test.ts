@@ -50,7 +50,6 @@ describe("ALMA4 · puce de réponse sous l'aperçu", () => {
     expect(replyChipForWhisper({ type: "usage_nudge", surface: "search", metadata: { fact_id: FACT } })).toBeNull();
     expect(replyChipForWhisper({ type: "cultural_fact", surface: "search", metadata: {} })).toBeNull();
     expect(replyChipForWhisper({ type: "cultural_fact", surface: "search", metadata: { fact_id: "abc", fact_type: "animal_humor" } })).toBeNull();
-    expect(replyChipForWhisper({ type: "community_google_review", surface: "dashboard", metadata: { fact_id: FACT, fact_type: "animal_humor" } })).toBeNull();
     expect(replyChipForWhisper(null)).toBeNull();
   });
 });

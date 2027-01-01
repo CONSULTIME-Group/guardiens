@@ -6,7 +6,6 @@
   "src/components/admin/messages/ConversationThreadPanel.tsx": 1,
   "src/components/admin/seo/IndexNowHistory.tsx": 1,
   "src/components/ai/alma/AlmaDock.tsx": 2,
-  "src/components/ai/alma/wiring/AlmaGoogleReviewWhisper.tsx": 1,
   "src/components/associations/VolunteerCountByDepartment.tsx": 1,
   "src/components/auth/DuplicateAccountGuard.tsx": 1,
   "src/components/badges/AwardBadgeButton.tsx": 2,
