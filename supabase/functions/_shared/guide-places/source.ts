@@ -1134,6 +1134,8 @@ export const CURATED_SLUGS = [
   "aix-en-provence",
   // Lot GVIL20 (01/01/2027).
   "nimes", "le-mans", "brest", "tours",
+  // Lot GVIL21 (01/01/2027).
+  "saint-denis", "amiens", "limoges",
 ] as const;
 
 const KEPT_TAGS = [
