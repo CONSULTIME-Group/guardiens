@@ -214,7 +214,7 @@ export const CITY_FACTS: Record<string, CityFacts> = {
       { name: "Réserve du Lez", area: "", status: "laisse", rule: "En laisse" },
       { name: "Rives du Lez", area: "", status: "laisse", rule: "En laisse" },
       { name: "Lac du Crès", area: "Le Crès", status: "laisse", rule: "En laisse sur le sentier, baignade fermée aux chiens" },
-      { name: "Domaine de Restinclières", area: "Prades-le-Lez", status: "laisse", rule: "240 hectares où les chiens sont acceptés, même détachés" },
+      { name: "Domaine de Restinclières", area: "Prades-le-Lez", status: "laisse", rule: "En laisse sur les 240 hectares, un troupeau y pâture" },
       { name: "Jardin des Plantes", area: "", status: "ferme", rule: "Fermé aux chiens" },
       { name: "Zoo de Montpellier", area: "", status: "ferme", rule: "Fermé aux chiens" },
     ],
