@@ -13,6 +13,7 @@
 -- choisir les personnes satisfaites.
 -- Une invitation par personne tous les six mois, emails du 01/01/2027 compris.
 --
+-- Aucune tâche planifiée ici : send-avis-j20, chaque matin, lance l'envoi.
 -- SQL idempotent, rejouable. Interrupteur éteint : rien ne part avant qu'on
 -- l'allume.
 
@@ -90,18 +91,3 @@ GRANT EXECUTE ON FUNCTION public.trustpilot_invitation_candidates(timestamptz) T
 INSERT INTO public.feature_flags(key, enabled, description)
 VALUES ('avis_trustpilot', false, 'Demande d''avis Trustpilot après une garde, un coup de main ou une sortie (lot TRU1)')
 ON CONFLICT (key) DO NOTHING;
-
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'send-invitation-trustpilot') THEN
-    PERFORM cron.unschedule('send-invitation-trustpilot');
-  END IF;
-  PERFORM cron.schedule('send-invitation-trustpilot', '23 9 * * *', $cmd$
-SELECT net.http_post(
-  url := 'https://erhccyqevdyevpyctsjj.supabase.co/functions/v1/send-invitation-trustpilot',
-  headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'supabase_service_role_key' LIMIT 1)),
-  body := '{}'::jsonb,
-  timeout_milliseconds := 120000
-);
-$cmd$);
-END $$;

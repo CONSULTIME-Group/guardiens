@@ -6,10 +6,7 @@ const sql = readFileSync('scripts/db/a-appliquer/tru1.sql', 'utf8');
 assert.equal(sql, readFileSync('drizzle/migrations/0313_tru1_avis_trustpilot.sql', 'utf8'), 'les deux exemplaires sont identiques');
 
 const db = new PGlite();
-await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA cron;
-  CREATE TABLE cron.job(jobname text, schedule text, command text);
-  CREATE FUNCTION cron.schedule(a text, b text, c text) RETURNS void LANGUAGE sql AS $$ INSERT INTO cron.job VALUES (a, b, c) $$;
-  CREATE FUNCTION cron.unschedule(a text) RETURNS void LANGUAGE sql AS $$ DELETE FROM cron.job WHERE jobname = a $$;
+await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
   CREATE TABLE feature_flags(key text PRIMARY KEY, enabled boolean, description text);
   CREATE TABLE profiles(id uuid PRIMARY KEY, email text, first_name text, account_status text DEFAULT 'active', suspended_at timestamptz);
   CREATE TABLE user_roles(user_id uuid, role text);
@@ -27,7 +24,7 @@ await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_
   CREATE TABLE outing_attendees(outing_id uuid, user_id uuid, status text);`);
 await db.exec(sql);
 await db.exec(sql);
-assert.equal((await db.query('SELECT count(*)::int n FROM cron.job')).rows[0].n, 1, 'rejouable, une seule tâche');
+assert.doesNotMatch(sql, /vault\.|cron\./, 'ni coffre ni tâche planifiée dans la migration');
 assert.equal((await db.query("SELECT enabled FROM feature_flags WHERE key = 'avis_trustpilot'")).rows[0].enabled, false, 'éteint à la livraison');
 for (const role of ['anon', 'authenticated']) {
   assert.equal((await db.query(`SELECT has_function_privilege('${role}', 'public.trustpilot_invitation_candidates(timestamptz)', 'EXECUTE') p`)).rows[0].p, false);

@@ -17,6 +17,22 @@ export interface ReviewFollowupConfig {
   dayOffset: number;
   flagColumn: "review_j10_sent" | "review_j20_sent";
   stage: "j10" | "j20";
+  /** Fonction lancée une fois les relances finies (lot TRU1). Son échec ne touche pas aux relances. */
+  nextFunction?: string;
+}
+
+async function launchNext(name: string, url: string, key: string) {
+  try {
+    const res = await fetch(`${url}/functions/v1/${name}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: "{}",
+    });
+    if (!res.ok) console.error(`[review-followup] ${name}`, res.status);
+    await res.body?.cancel();
+  } catch (e) {
+    console.error(`[review-followup] ${name}`, e instanceof Error ? e.message : String(e));
+  }
 }
 
 export function serveReviewFollowup(config: ReviewFollowupConfig) {
@@ -202,6 +218,8 @@ export function serveReviewFollowup(config: ReviewFollowupConfig) {
         errors: errors.length,
         error_samples: errors.slice(0, 5),
       });
+
+      if (config.nextFunction) await launchNext(config.nextFunction, supabaseUrl, supabaseKey);
 
       return new Response(JSON.stringify({ sent: count, skipped, errors: errors.length }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
