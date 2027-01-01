@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdminOrServiceRole } from "../_shared/require-admin.ts";
 import { isPlausibleBreedInput, invalidBreedMessage } from "../_shared/breeds/breedInputFilter.ts";
+import { pickWikiImage, wikiTitleCandidates } from "../_shared/breeds/breedWikiImage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -46,45 +47,33 @@ const newTrace = (): ImageTrace => ({
   detail: "",
 });
 
-/** Étape 1 du pipeline image : trouver un candidat Wikimedia. */
+/** Étape 1 du pipeline image : trouver un candidat Wikimedia, sur une page qui parle bien de l'animal (lot RACE10). */
 const findWikiImage = async (
+  species: string,
   breed: string,
   trace: ImageTrace,
 ): Promise<{ url: string; credit: string } | null> => {
-  const cap = (s: string) =>
-    s.split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-  // Lot OUT4 : les titres français gardent leurs petits mots en minuscules et leurs noms propres en capitales
-  // (« Griffon bleu de Gascogne »), et une race homonyme porte « (chien) » (« Samoyède (chien) »).
-  const last = breed.replace(/(\S+)$/, (w) => w.charAt(0).toUpperCase() + w.slice(1));
-  const small = cap(breed).replace(/ (De|Du|Des|La|Le|Les|Et|D'|L')(?=\s|$)/g, (w) => w.toLowerCase());
-  const queries = [...new Set([cap(breed), breed, small, last, `${breed} (chien)`, `${breed} (chat)`, breed.replace(/é/g, "e").replace(/è/g, "e")])];
-  for (const q of queries) {
-    try {
-      // Miniature 1200px (déjà redimensionnée par Wikimedia) en priorité,
-      // l'originale en repli : moins de poids à stocker.
-      const wikiUrl = `https://fr.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=original|thumbnail&titles=${encodeURIComponent(q)}&redirects=1&pithumbsize=1200`;
-      const wr = await fetch(wikiUrl, { headers: WIKI_HEADERS });
-      trace.wiki_status = wr.status;
-      if (!wr.ok) {
-        // Réponse non JSON (429/403) : on trace code + extrait, on ne
-        // parse pas à l'aveugle.
-        const body = (await wr.text()).slice(0, 120);
-        console.error(`[image] wiki search HTTP ${wr.status} for "${q}": ${body}`);
-        continue;
+  // Un seul appel pour tous les titres : Wikimedia limite le nombre d'appels.
+  const titles = wikiTitleCandidates(species, breed);
+  try {
+    // Miniature 1200px (déjà redimensionnée par Wikimedia) en priorité, l'originale en repli.
+    const wikiUrl = `https://fr.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages|description|categories&piprop=name|original|thumbnail&pithumbsize=1200&clshow=!hidden&cllimit=max&redirects=1&titles=${encodeURIComponent(titles.join("|"))}`;
+    const wr = await fetch(wikiUrl, { headers: WIKI_HEADERS });
+    trace.wiki_status = wr.status;
+    if (!wr.ok) {
+      // Réponse non JSON (429/403) : on trace code + extrait, on ne parse pas à l'aveugle.
+      const body = (await wr.text()).slice(0, 120);
+      console.error(`[image] wiki search HTTP ${wr.status} for "${breed}": ${body}`);
+    } else {
+      const found = pickWikiImage(species, titles, await wr.json());
+      if (found) {
+        trace.candidate = found.url;
+        return { url: found.url, credit: `Wikipédia, ${found.title}` };
       }
-      const wj: any = await wr.json();
-      const pages = wj?.query?.pages || {};
-      for (const p of Object.values<any>(pages)) {
-        const src = p?.thumbnail?.source ?? p?.original?.source;
-        if (src && /\.(jpg|jpeg|png|webp)/i.test(src)) {
-          trace.candidate = src;
-          return { url: src, credit: `Wikipédia, ${p.title}` };
-        }
-      }
-      console.log(`[image] wiki search "${q}": page trouvée mais sans image exploitable`);
-    } catch (e) {
-      console.error(`[image] wiki search failed for "${q}"`, e);
+      console.log(`[image] wiki search "${breed}": aucune page de cette espèce avec une photo`);
     }
+  } catch (e) {
+    console.error(`[image] wiki search failed for "${breed}"`, e);
   }
   if (!trace.detail) {
     trace.detail = trace.wiki_status && trace.wiki_status !== 200
@@ -162,7 +151,7 @@ const resolveAndStoreImage = async (
   if (candidateUrl) {
     trace.candidate = candidateUrl;
   } else {
-    const found = await findWikiImage(args.breed, trace);
+    const found = await findWikiImage(args.species, args.breed, trace);
     if (found) {
       candidateUrl = found.url;
       credit = found.credit;

@@ -40,7 +40,7 @@ export const DEPARTMENT_BREEDS: Readonly<Record<string, readonly BreedRef[]>> = 
   "73": [{ species: "cat", breed: "persan" }],
   "74": [{ species: "dog", breed: "berger de l'atlas" }],
   "78": [{ species: "cat", breed: "européen" }, { species: "dog", breed: "berger roumain" }],
-  "82": [{ species: "dog", breed: "pinsher" }, { species: "dog", breed: "chihuahua" }, { species: "dog", breed: "labrador retriever" }, { species: "dog", breed: "ratier" }],
+  "82": [{ species: "dog", breed: "pinscher" }, { species: "dog", breed: "chihuahua" }, { species: "dog", breed: "labrador retriever" }, { species: "dog", breed: "ratier" }],
   "83": [{ species: "cat", breed: "européen" }, { species: "cat", breed: "écaille de tortue" }, { species: "dog", breed: "beauceron" }, { species: "dog", breed: "teckel" }, { species: "dog", breed: "yorkshire terrier" }],
   "84": [{ species: "dog", breed: "berger allemand" }],
   "85": [{ species: "dog", breed: "berger allemand" }],

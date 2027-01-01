@@ -100,7 +100,11 @@ const BreedPage = () => {
       if (error) throw error;
       const rows = (data ?? []) as BreedProfile[];
       const match = rows.find((b) => slugify(b.breed) === breedSlug);
-      if (!match) return { breed: null, siblings: [], redirectTo: null };
+      if (!match) {
+        // Lot RACE10 : fiche renommée, l'ancienne adresse n'a plus de ligne en base.
+        const renamed = liveMergedBreedTarget(prefix!, breedSlug, rows);
+        return { breed: null, siblings: [], redirectTo: renamed ? `/races/${prefix}-${slugify(renamed)}` : null };
+      }
       // Doublon fusionné (« jack russel », « gris du gabon ») : l'URL
       // historique redirige vers la fiche conservée, jamais de 404.
       const target = liveMergedBreedTarget(match.species, match.breed, rows);
