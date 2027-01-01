@@ -144,7 +144,9 @@ describe("ENQ1, ouverture", () => {
   it("range l'invitation Google du site quand le membre ouvre l'avis depuis l'enquête", () => {
     const view = read("src/components/survey/MemberSurvey.tsx");
     expect(view).toContain('.from("google_review_prompts" as never)');
-    expect(view).toContain('openGoogleReview("survey")');
+    expect(view).toContain("window.open(TRUSTPILOT_REVIEW_URL");
+    expect(view).not.toMatch(/openGoogleReview|avis Google/);
+    expect(read("src/lib/memberSurvey.ts")).toContain('reviewCta: "Laisser un avis Trustpilot"');
   });
 });
 
