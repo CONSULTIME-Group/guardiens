@@ -19,6 +19,7 @@ import { haversineDistance } from "@/utils/geo";
 import { petNamesLine } from "@/lib/lookDashboard";
 import { cn } from "@/lib/utils";
 import AlmaHomeLine from "./AlmaHomeLine";
+import InsurancePill from "./InsurancePill";
 import NearYou from "./NearYou";
 import type { HomeReview } from "@/lib/firstKey";
 import WeekGestureBand from "./WeekGestureBand";
@@ -307,6 +308,8 @@ export default function OwnerHomeV2(p: OwnerHomeV2Props) {
             : <button type="button" disabled={p.busy} onClick={() => void pick("plus_tard")} className="min-h-[44px] text-[16px] font-semibold text-foreground/75 underline underline-offset-4 disabled:opacity-60">Je verrai plus tard</button>}</div>}
         </>
       )}
+
+      <InsurancePill />
 
       {p.follow && <div className={cn(WRAP, "mt-10")}><div className="max-w-[720px] space-y-6 empty:hidden" data-testid="home2-follow">{p.follow}</div></div>}
 
