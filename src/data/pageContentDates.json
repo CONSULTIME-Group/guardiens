@@ -5,11 +5,12 @@
     "/observatoire-garde-animaux": "2027-01-01"
   },
   "guides": {
+    "aix-en-provence": "2027-01-01",
     "angers": "2027-01-01",
     "annecy": "2027-01-01",
     "bordeaux": "2027-01-01",
     "chambery": "2026-12-13",
-    "clermont-ferrand": "2026-12-12",
+    "clermont-ferrand": "2027-01-01",
     "colmar": "2026-12-12",
     "dijon": "2027-01-01",
     "grenoble": "2027-01-01",
