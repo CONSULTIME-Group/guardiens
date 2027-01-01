@@ -15,7 +15,9 @@ import OwnerHomeV2, { type OwnerHomeV2Props } from "./OwnerHomeV2";
 
 /** Boutons laissés libres : ouvrir « J'ai besoin de temps », choisir un jour, fermer. Tout le reste est retenu. */
 export function previewAllows(button: HTMLElement): boolean {
-  if (button.dataset.testid === "home2-time") return true;
+  if (button.dataset.testid === "home2-time" || button.dataset.testid === "home2-insurance") return true;
+  // Lot ASSUR2 : le panneau de l'assurance copie un texte, il n'écrit rien.
+  if (button.closest('[data-testid="insurance-sheet"]')) return true;
   if (!button.closest('[data-testid="time-sheet"]')) return false;
   return button.hasAttribute("aria-pressed") || /^(fermer|close)$/i.test((button.textContent ?? "").trim());
 }
