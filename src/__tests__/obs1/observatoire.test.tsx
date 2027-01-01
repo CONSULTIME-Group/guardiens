@@ -20,9 +20,10 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn(), trackCtaClick: vi.fn() }));
+import releves from "@/data/observatoireReleves.json";
 import Observatoire from "@/pages/Observatoire";
 import {
-  absenceCost, DEPARTMENTS, DISTANCE_ROWS, MONTHS, DURATION_ROWS, GUARDIENS, LANDMARKS, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE,
+  absenceCost, BAROMETER, BAROMETER_TITLE, dayLabel, EDITION, FAR_SHARE, monthlyTable, OFFICIAL, DEPARTMENTS, DISTANCE_ROWS, MONTHS, DURATION_ROWS, GUARDIENS, LANDMARKS, OBS_CSV, OBS_DESCRIPTION, OBS_H1, OBS_PATH, OBS_TITLE,
   observatoireCsv, observatoireJsonLd, observatoireRows, QUESTIONS, STUDIES, SOURCES,
 } from "@/lib/observatoire";
 
@@ -46,6 +47,44 @@ describe("OBS1 · la page", () => {
       expect(text).toContain(flat(x.name));
       expect(text).toContain(flat(x.acceptedAnswer.text));
     }
+  });
+
+  it("BARO1 · le baromètre ouvre la page, sa part se calcule, et « Citer » ouvre la citation au téléphone", async () => {
+    const { container } = show();
+    const block = screen.getByTestId("obs-barometre");
+    expect(flat(block.textContent)).toContain(BAROMETER_TITLE);
+    expect(FAR_SHARE).toBe(61);
+    expect(flat(block.textContent)).toContain("61 %des candidatures viennent de plus de 100 km");
+    expect(block.compareDocumentPosition(screen.getByTestId("obs-population")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const toggle = () => within(container.querySelector("#citer") as HTMLElement).getByRole("button", { name: "Citer l'Observatoire" });
+    expect(toggle().getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(within(block).getByRole("link", { name: "Citer le baromètre" }));
+    await waitFor(() => expect(toggle().getAttribute("aria-expanded")).toBe("true"));
+    window.location.hash = "";
+  });
+
+  it("BARO1 · chaque chiffre officiel a sa source, et le tableau des relevés ne compte ni annonces ni candidatures", () => {
+    const { container } = show();
+    const block = screen.getByTestId("obs-barometre");
+    expect(OFFICIAL.flatMap((t) => t.figures)).toHaveLength(12);
+    for (const f of OFFICIAL.flatMap((t) => t.figures)) {
+      expect(flat(block.textContent)).toContain(flat(f.text));
+      if (f.source.url) expect(block.querySelector(`a[href="${f.source.url}"]`), f.value).toBeTruthy();
+    }
+    const two = monthlyTable([GUARDIENS, { ...GUARDIENS, date: "2027-02-01", signups: { total: 2000, perWeek: 53 } }]);
+    expect(two.dates).toEqual(["1er février 2027", dayLabel(GUARDIENS.date)]);
+    expect(two.rows[0].values).toEqual(["53", String(GUARDIENS.signups.perWeek)]);
+    expect(JSON.stringify(two)).not.toMatch(new RegExp(`"(${GUARDIENS.sits.total}|${GUARDIENS.distances.total})\\b`));
+    expect(!!container.querySelector('[data-testid="obs-releves"]')).toBe(monthlyTable().dates.length > 1);
+  });
+
+  it("BARO1 · les relevés se suivent, et le baromètre garde les chiffres de son jour", () => {
+    const dates = releves.map((x) => x.date);
+    expect(dates).toEqual([...new Set(dates)].sort());
+    expect(EDITION).toBe(dates[dates.length - 1]);
+    const day = releves.find((x) => x.date === BAROMETER.date);
+    expect(day?.distances).toEqual(BAROMETER.distances);
+    expect(day?.sits.medianNights).toBe(BAROMETER.medianNights);
   });
 
   it("met la science en face des données, avec un lien vers chaque étude", () => {
@@ -119,12 +158,12 @@ describe("OBS1 · les chiffres", () => {
     const text = flat(container.textContent);
     expect(text).toContain("site récent, ouvert le 13 mai 2026");
     expect(text).toContain("nouveaux inscrits par semaine");
-    expect(GUARDIENS.signups.perWeek).toBe(Math.round(GUARDIENS.signups.total / 33.29));
+    expect(GUARDIENS.signups.perWeek).toBe(Math.round(GUARDIENS.signups.total / ((Date.parse(EDITION) - Date.parse("2026-05-13")) / 604_800_000)));
     expect(text).not.toMatch(/109 annonces|263 candidatures|badge|écusson|abonnement|modèle économique|campagne/i);
   });
 
   it("les parts se calculent sur leur effectif", () => {
-    expect(GUARDIENS.sits.durations.reduce((n, [, v]) => n + v, 0)).toBe(GUARDIENS.sits.total);
+    expect(GUARDIENS.sits.durations.reduce((n, v) => n + v, 0)).toBe(GUARDIENS.sits.total);
     expect(DURATION_ROWS.reduce((n, r) => n + r.value, 0)).toBe(100);
     expect(absenceCost({ nights: 10, dogs: 0, cats: 0 })).toEqual({ visits: 0, boarding: 0 });
     expect(absenceCost({ nights: Number.NaN, dogs: 1, cats: 0 })).toEqual({ visits: 0, boarding: 0 });
