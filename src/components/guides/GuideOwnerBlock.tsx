@@ -6,6 +6,7 @@ import { ownerPublishHref } from "@/lib/almaVisitorSearch";
 import { trackEvent } from "@/lib/analytics";
 import { cityAt } from "@/lib/cityGrammar";
 import { guideOwnerTitle } from "@/lib/guideOwner";
+import dog from "@/assets/aquarelles/es-vide-promenade-384.webp";
 
 /**
  * Lot GFMT1 (07/12/2026) : bloc propriétaire des guides de ville refondus,
@@ -23,9 +24,11 @@ type SeoCounts = { sitter_count: number | null; nearby_sitter_count: number | nu
 interface Props {
   slug: string;
   city: string;
+  /** Lot GVIL14 : titre propre à la ville, en bande pleine largeur avec l'aquarelle. */
+  wideTitle?: string;
 }
 
-const GuideOwnerBlock = ({ slug, city }: Props) => {
+const GuideOwnerBlock = ({ slug, city, wideTitle }: Props) => {
   const { user } = useAuth();
   const { data: counts } = useQuery<SeoCounts | null>({
     queryKey: ["guide-owner-counts", slug],
@@ -52,6 +55,30 @@ const GuideOwnerBlock = ({ slug, city }: Props) => {
       /* mesure facultative */
     }
   };
+
+  if (wideTitle) {
+    return (
+      <section className="mt-[52px] bg-[#1D4D38] text-[#FBF8F1] md:mt-[72px]" data-testid="guide-owner-block" aria-labelledby="guide-owner-title">
+        <div className="mx-auto grid max-w-[1180px] items-end px-5 md:grid-cols-[minmax(0,1fr)_300px] md:gap-10">
+          <div className="pt-14 md:pb-14">
+            <h2 id="guide-owner-title" className="max-w-[14em] font-heading text-[28px] font-bold leading-[1.12] [text-wrap:balance] md:text-[40px]">{wideTitle}</h2>
+            <p className="mt-3 max-w-[34em] text-[17px] leading-relaxed">
+              Un gardien s'installe chez vous, et votre chien garde son panier, ses chemins et ses habitudes. Publiez vos dates, les gardiens à proximité vous écrivent et vous choisissez. Guardiens est gratuit.
+            </p>
+            <Link
+              to={href}
+              onClick={onPublish}
+              data-testid="guide-owner-publish"
+              className="mt-5 inline-flex min-h-[50px] items-center justify-center rounded-full bg-[#FBF8F1] px-6 text-[17px] font-semibold text-[#1D4D38] transition-colors hover:bg-white"
+            >
+              Publier une annonce {cityAt(city)}
+            </Link>
+          </div>
+          <img src={dog} alt="" width={384} height={384} loading="lazy" decoding="async" className="mx-auto mt-9 block h-auto w-[230px] rounded-t-full bg-background px-6 pt-8 md:mt-10 md:w-full md:px-8 md:pt-10" />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

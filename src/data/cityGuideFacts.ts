@@ -418,7 +418,7 @@ export const CITY_FACTS: Record<string, CityFacts> = {
     },
     faq: [
       { q: "Un chien peut-il se baigner dans le lac d'Annecy ?", a: "Pas sur les rives de la ville : l'arrêté municipal interdit la baignade des animaux et leur ferme les plages. À Doussard, au bout du lac, la plage de Glière accepte les chiens. L'office de tourisme cite aussi deux rivières, le Fier et le Chéran." },
-      { q: "Où lâcher son chien à Annecy ?", a: "Toute l'année au caniparc du Colovry, avenue du Petit-Port, et à celui du Val Vert, à Seynod. Du 1er juillet au 14 avril, aussi sur quatre prairies et sur les chemins de la forêt communale, avec un chien qui revient à l'appel." },
+      { q: "Où lâcher son chien à Annecy ?", a: "Toute l'année au caniparc du Colovry, avenue du Petit-Port. Du 1er juillet au 14 avril, aussi sur quatre prairies et sur les chemins de la forêt communale, avec un chien qui revient à l'appel." },
       { q: "Peut-on emmener son chien au Semnoz ?", a: "Oui. Sur la commune d'Annecy, il peut suivre les chemins sans laisse du 1er juillet au 14 avril. Plus haut, d'autres communes ont leurs règles et plus de 500 bêtes montent en alpage dès juin : gardez-le en laisse près des troupeaux." },
       { q: "Les bateaux du lac d'Annecy acceptent-ils les chiens ?", a: "Oui, tenus en laisse, selon l'office de tourisme pour la Compagnie des Bateaux." },
     ],

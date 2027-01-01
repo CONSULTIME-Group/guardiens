@@ -38,7 +38,7 @@ export const GuideRequestLines = ({ guides }: { guides: GuideRequest[] }) => {
     <>
       {guides.map((g) => (
         <DecisionLine key={g.id} title={guideTitle(g)}
-          text={g.creating ? "Guide lancé. Il paraît tout seul dès que ses lieux sont trouvés."
+          text={g.creating ? "Guide lancé. Une fois ses lieux trouvés, il attend la relecture du matin avant d'être en ligne."
             : `${g.sits === 1 ? "Une annonce en ligne." : `${g.sits} annonces en ligne.`} Les guides français se créent seuls, l'étranger attend votre accord.`}>
           {!g.creating && (
             <>

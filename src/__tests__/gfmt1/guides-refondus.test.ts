@@ -54,6 +54,6 @@ describe("GFMT1, guides refondus", () => {
 
   it("le bloc est sur tous les guides, sauf les dix témoins (lot GVIL7)", () => {
     const page = readFileSync("src/pages/GuideDetail.tsx", "utf8");
-    expect(page).toContain("{!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}");
+    expect(page).toContain("{!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} wideTitle={outings?.ownerTitle} />}");
   });
 });

@@ -33,6 +33,8 @@ import GuideOwnerBlock from "@/components/guides/GuideOwnerBlock";
 import GuideParks from "@/components/guides/GuideParks";
 import GuideSeason from "@/components/guides/GuideSeason";
 import { CITY_FACTS } from "@/data/cityGuideFacts";
+import { CITY_OUTINGS } from "@/data/cityGuideOutings";
+import { OutingsCredits, OutingsHeader, OutingsList, OutingsPractical, OutingsSeason } from "@/components/guides/GuideOutings";
 import { cityAt, cityInText, cityOf } from "@/lib/cityGrammar";
 import { keepsOsmPlace } from "@/lib/guideLocal";
 import { GUIDE_WITNESSES, guideMetaDescription } from "@/lib/guideMeta";
@@ -162,6 +164,8 @@ const GuideDetailPage = () => {
   const override = rawGuide ? GUIDE_OVERRIDES[rawGuide.slug] : undefined;
   // Lot GVIL1 : parcs, saison et questions de la ville, sur sources officielles.
   const facts = rawGuide ? CITY_FACTS[rawGuide.slug] : undefined;
+  // Lot GVIL14 : ville bâtie autour de vraies sorties, à la place des parcs, des adresses et de la saison.
+  const outings = rawGuide ? CITY_OUTINGS[rawGuide.slug] : undefined;
   const guide = useMemo(
     () =>
       rawGuide && override
@@ -311,9 +315,18 @@ const GuideDetailPage = () => {
   const placesSchema = useMemo(() => {
     // guide vaut undefined pendant le chargement : les lieux peuvent arriver
     // avant la fiche guide, dereférencer guide.city ici ferait tomber la page.
-    if (!guide || places.length === 0) return null;
+    if (!guide || (places.length === 0 && !outings)) return null;
     // Page (lot GL4) : date de vérification et lieu décrit, la liste des lieux en entité principale.
-    const list = {
+    const list = outings ? {
+      "@type": "ItemList",
+      name: outings.listTitle,
+      numberOfItems: outings.outings.length,
+      itemListElement: outings.outings.map((o, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: { "@type": "Place", name: o.title, description: `${o.facts}. ${o.rule}` },
+      })),
+    } : {
       "@type": "ItemList",
       name: `Lieux utiles pour garder un chien ${cityAt(guide.city)}`,
       numberOfItems: places.length,
@@ -365,7 +378,7 @@ const GuideDetailPage = () => {
     };
   // Dependances en acces optionnel : guide vaut undefined pendant le chargement,
   // dereferencer guide.city ici ferait tomber le composant avant le garde NotFound.
-  }, [places, guide, facts]);
+  }, [places, guide, facts, outings]);
 
   // Bloc « L'essentiel » : chaque entree n'existe que si ses donnees existent.
   // Cette liste unique alimente a la fois l'affichage et le JSON-LD FAQPage,
@@ -384,6 +397,8 @@ const GuideDetailPage = () => {
         source: guide.leash_rule_source || undefined,
       });
     }
+    // Lot GVIL14 : les sorties, les lieux fermés et les vétérinaires sont déjà écrits dans la page.
+    if (outings) return entries;
 
     const walkPlaces = places.filter((p) => ["dog_park", "general_park", "walk_trail"].includes(p.category));
     if (walkPlaces.length > 0) {
@@ -428,7 +443,7 @@ const GuideDetailPage = () => {
     }
 
     return entries;
-  }, [guide, places, t, facts]);
+  }, [guide, places, t, facts, outings]);
 
   const faqSchema = useMemo(() => {
     if (essentials.length === 0) return null;
@@ -497,13 +512,20 @@ const GuideDetailPage = () => {
 
 
       <div className="min-h-screen bg-background">
-        <PageBreadcrumb items={[
+        <PageBreadcrumb wide={!!outings} items={[
           { label: t("guide_detail.breadcrumb"), href: "/guides" },
           { label: guide.city },
         ]} />
 
-        {/* Lot GUIDE2 (12/12/2026, maquette « Guide de ville v4 ») : en-tête sans photo,
-            réponse en tête, fiche des règles, puis les adresses. */}
+        {outings ? (
+          <>
+            <OutingsHeader title={h1Main} subtitle={h1Rest} intro={guide.intro} data={outings} />
+            {outings.season && <OutingsSeason season={outings.season} today={parisTodayIso()} />}
+            <OutingsList data={outings} />
+          </>
+        ) : (
+        /* Lot GUIDE2 (12/12/2026, maquette « Guide de ville v4 ») : en-tête sans photo,
+            réponse en tête, fiche des règles, puis les adresses. */
         <header className="max-w-5xl mx-auto px-4 pt-4 pb-2 md:pt-8" data-testid="guide-header">
           <div className="grid items-end gap-6 md:grid-cols-[1.35fr_1fr] md:gap-12">
             <div className="flex min-w-0 flex-col gap-4">
@@ -536,7 +558,8 @@ const GuideDetailPage = () => {
             />
           </div>
         </header>
-        {facts && <GuideParks key={guide.slug} city={guide.city} facts={facts} />}
+        )}
+        {facts && !outings && <GuideParks key={guide.slug} city={guide.city} facts={facts} />}
         {/* Lot perf 17 (04/11/2026) : tout ce qui dépend des lieux (adresses, carte,
             catégories, questions) arrive d'un seul bloc. Avant leur arrivée, une
             réserve de hauteur tient la place (CLS mobile 0,10 à 0,33). */}
@@ -552,6 +575,8 @@ const GuideDetailPage = () => {
         ) : (
         <>
         {/* Les adresses : filtre par catégorie, carte, liste. */}
+        {!outings && (
+        <>
         <section className="max-w-5xl mx-auto px-4 pt-8 md:pt-12" aria-labelledby="guide-adresses" data-testid="guide-places">
           <h2 id="guide-adresses" className="font-heading text-[25px] font-semibold text-foreground md:text-[32px]">Les adresses</h2>
           {allCategories.length > 1 && (
@@ -679,13 +704,17 @@ const GuideDetailPage = () => {
           </div>
         </div>
 
-        {/* Lots GFMT1 et GVIL7 : bloc propriétaire sur tous les guides, juste après les adresses. Témoins de mesure exceptés. */}
-        <div className="mt-10">
-          {!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} />}
-        </div>
-        {facts && <GuideSeason city={guide.city} facts={facts} today={parisTodayIso()} />}
+        </>
+        )}
 
-        <div className="max-w-5xl mx-auto px-4 pb-16">
+        {/* Lots GFMT1 et GVIL7 : bloc propriétaire sur tous les guides, juste après les adresses. Témoins de mesure exceptés. */}
+        <div className={outings ? "" : "mt-10"}>
+          {!isWitness && <GuideOwnerBlock slug={guide.slug} city={guide.city} wideTitle={outings?.ownerTitle} />}
+        </div>
+        {outings && <OutingsPractical data={outings} />}
+        {facts && !outings && <GuideSeason city={guide.city} facts={facts} today={parisTodayIso()} />}
+
+        <div className={outings ? "mx-auto max-w-[1180px] px-5 pb-16" : "max-w-5xl mx-auto px-4 pb-16"}>
           {/* Lot CLE5b2a : les balades des membres autour de la ville, remontées par le lot GUIDE2. */}
           <GuideWalksBlock guideSlug={guide.slug} city={guide.city} hideInvite={coinHasShare} />
 
@@ -700,14 +729,14 @@ const GuideDetailPage = () => {
               Chaque entrée disparaît si ses données manquent, le bloc entier aussi. */}
           {essentials.length > 0 && (
             <section className="mt-14 border-t border-border pt-10" data-testid="guide-essentials">
-              <h2 className="font-heading text-xl font-semibold text-foreground mb-2">
-                {cityInText(t("guide_detail.essentials.title", { city: guide.city }), guide.city)}
+              <h2 className={outings ? "mb-3 font-heading text-[28px] font-bold text-foreground md:text-[40px]" : "font-heading text-xl font-semibold text-foreground mb-2"}>
+                {outings ? "On nous demande aussi" : cityInText(t("guide_detail.essentials.title", { city: guide.city }), guide.city)}
               </h2>
               <dl className="m-0">
                 {essentials.map((entry) => (
                   <details key={entry.question} className="group border-b border-[#E6D9C4]">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2">
-                      <dt className="text-[15.5px] font-semibold text-foreground">{entry.question}</dt>
+                      <dt className={`${outings ? "text-[17px]" : "text-[15.5px]"} font-semibold text-foreground`}>{entry.question.replace(/ \?$/, "\u00a0?")}</dt>
                       <ArrowRight className="h-4 w-4 shrink-0 rotate-90 text-muted-foreground transition-transform group-open:-rotate-90" aria-hidden="true" />
                     </summary>
                     <dd className="m-0 pb-3 text-foreground/80">
@@ -804,10 +833,11 @@ const GuideDetailPage = () => {
             </div>
           )}
 
-          <HouseSittingGuideInsert className="mt-14" />
+          {outings && <OutingsCredits data={outings} />}
+          {!outings && <HouseSittingGuideInsert className="mt-14" />}
 
           {/* CTA : masqué si la page ville n'existe pas (évite un lien vers un 404) */}
-          {hasCityPage && (
+          {hasCityPage && !outings && (
             <div className="mt-14 text-center border-t border-border pt-10">
               <p className="text-muted-foreground mb-4">
                 {cityInText(t("guide_detail.cta_question", { city: guide.city }), guide.city)}

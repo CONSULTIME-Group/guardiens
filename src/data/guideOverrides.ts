@@ -104,18 +104,17 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
   },
   // Lot GVIL13 (01/01/2027) : passé au gabarit des grandes villes, arrêtés de la Ville relus.
   annecy: {
-    metaTitle: "Où promener son chien à Annecy : lac, parcs, règles",
-    metaDescription: "Deux caniparcs, quatre prairies et les chemins de forêt sans laisse hors printemps, plages du lac fermées aux chiens : les règles d'Annecy, sourcées.",
-    h1: "Où promener son chien à Annecy : lac, forêt, caniparcs et règles locales",
-    intro: "Au bord du lac d'Annecy, votre chien marche en laisse sur les quais ; les plages de la ville et la baignade lui sont interdites. Pour courir, il a le caniparc du Colovry, 1 700 m² face à la plage d'Albigny, et celui du Val Vert, à Seynod. Du 1er juillet au 14 avril, il peut aussi aller sans laisse sur quatre prairies et sur les chemins de la forêt communale.",
+    metaTitle: "Où promener son chien à Annecy : cinq sorties, les règles",
+    metaDescription: "Cinq sorties avec son chien autour du lac d'Annecy, avec le départ, la durée et la règle de laisse. Où il peut courir, nager, et les lieux fermés.",
+    h1: "Où promener son chien à Annecy : cinq sorties, de la pause au caniparc à la demi-journée en forêt",
+    intro: "Au bord du lac, votre chien marche en laisse. Pour courir, il a le caniparc du Colovry et, une bonne partie de l'année, les chemins de la forêt communale, au pied du Semnoz. Pour nager, il faut aller au bout du lac.",
     idealFor: "Utile pour un gardien qui découvre Annecy ou un propriétaire qui prépare les consignes de sortie de son chien.",
-    leashRule: "Oui en ville et sur les rives du lac, toute l'année. Dans les espaces naturels de la commune, la laisse, de 2 mètres au plus, est obligatoire hors des chemins ; du 15 avril au 30 juin, elle l'est partout, chemins compris. Le chien court sans laisse dans les caniparcs.",
+    leashRule: "Oui en ville et sur les rives du lac, toute l'année. Dans les espaces naturels de la commune, la laisse, de 2 mètres au plus, est obligatoire hors des chemins ; du 15 avril au 30 juin, elle l'est partout, chemins compris. Le chien court sans laisse au caniparc du Colovry.",
     leashRuleSource: "Ville d'Annecy, arrêtés CN-2025-281 et CN-2024-1562",
     sources: [
       { label: "Arrêté CN-2025-281 sur les espaces naturels, article 8 et cartes, Ville d'Annecy (lu le 1er janvier 2027)", url: "https://www.annecy.fr/fileadmin/mediatheque_annecy/Actes_administratifs/Arretes-municipaux/2025/2025_juillet/CN_2025_281.pdf" },
       { label: "Arrêté CN-2024-1562 sur les rives du lac, article 12, Ville d'Annecy (lu le 1er janvier 2027)", url: "https://www.annecy.fr/api/fileadmin/mediatheque_annecy/Mon_quotidien/Tranquilit%C3%A9_et_s%C3%A9curit%C3%A9/Arr%C3%AAt%C3%A9_municipal_rives_du_lac.pdf" },
       { label: "Vivre en ville avec les animaux, Ville d'Annecy (page du 5 août 2024)", url: "https://www.annecy.fr/quotidien/environnement/vivre-en-ville-avec-les-animaux" },
-      { label: "Caniparc de Seynod, suivi du budget participatif, Ville d'Annecy (point du 26 novembre 2025)", url: "https://jeparticipe.annecy.fr/project/budget-participatif-2/collect/proposez-vos-projets/proposals/creation-dun-caniparc-a-seynod" },
       { label: "Règlement du parc du Haras CN-2026-564, Ville d'Annecy", url: "https://www.annecy.fr/api/fileadmin/mediatheque_annecy/Ma_ville/Grands_projets/CN_2026_564.pdf" },
       { label: "Troupeaux du Semnoz, dossier des écogardes, Grand Annecy", url: "https://www.grandannecy.fr/fileadmin/mediatheque/kiosque/Espace_presse/DP_ecogardes_Semnoz.pdf" },
       { label: "Règlement des bus et cars Sibra (juillet 2026)", url: "https://www.sibra.fr/app/uploads/2026/07/Reglement_BUS_CARS_CGV_01072026_3.pdf" },
@@ -123,6 +122,9 @@ export const GUIDE_OVERRIDES: Record<string, GuideOverride> = {
       { label: "Dépliant du Roc de Chère, Conservatoire d'espaces naturels", url: "https://www.cen-haute-savoie.org/wp-content/uploads/2025/11/depliant-roc-de-chere.pdf" },
       { label: "Réserve naturelle du Bout du Lac (lu le 17 octobre 2026)", url: "https://rando.nature-haute-savoie.fr/trek/1037-La-reserve-naturelle-du-Bout-du-Lac-d-Annecy" },
       { label: "Plages de Doussard, office des Sources du lac d'Annecy", url: "https://www.sources-lac-annecy.com/decouvrir/la-destination/doussard/plages/" },
+      { label: "Roc de Chère, boucle de 5,7 km, Conservatoire d'espaces naturels de Haute-Savoie (lu le 1er janvier 2027)", url: "https://rando.nature-haute-savoie.fr/trek/1034-Roc-de-Chere-%3A-une-foret-pleine-de-vie" },
+      { label: "Promenade du Thiou, fiche de randonnée Visorando (lue le 1er janvier 2027)", url: "https://www.visorando.com/randonnee-promenade-du-thiou/" },
+      { label: "Vallon de Sainte-Catherine par Vovray, fiche Altitude Rando (mise à jour le 6 octobre 2026)", url: "https://www.altituderando.com/Le-vallon-de-Sainte-Catherine-par-Vovray" },
     ],
     keyPoints: [
       "Au printemps : du 15 avril au 30 juin, laisse partout, chemins de forêt compris, le temps des naissances et des nids.",
