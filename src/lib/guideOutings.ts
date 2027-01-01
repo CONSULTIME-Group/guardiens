@@ -18,8 +18,11 @@ export const isSnowSeason = (iso: string) => ["12", "01", "02"].includes(iso.sli
 export const outingRouteUrl = (o: Pick<Outing, "to">) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.to)}`;
 
-/** « 04 50 23 36 95 » en lien d'appel. */
-export const telHref = (phone: string) => `tel:+33${phone.replace(/\D/g, "").slice(1)}`;
+/** « 04 50 23 36 95 » en lien d'appel. Les numéros de La Réunion ont leur propre indicatif. */
+export const telHref = (phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+  return `tel:+${/^0(26|69)[23]/.test(digits) ? "262" : "33"}${digits.slice(1)}`;
+};
 
 /** Gardiens montrés sous les sorties : une photo, et des chiens parmi les animaux déclarés. */
 export const dogSitters = (sitters: CitySitter[]) =>

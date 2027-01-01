@@ -89,6 +89,8 @@ describe("GVIL14, écran", () => {
   it("itinéraire et appel", () => {
     expect(outingRouteUrl({ to: "Plage de Glière, Doussard" })).toContain("destination=Plage%20de%20Gli%C3%A8re%2C%20Doussard");
     expect(telHref("04 50 23 36 95")).toBe("tel:+33450233695");
+    expect(telHref("06 92 88 27 28")).toBe("tel:+262692882728");
+    expect(telHref("02 62 72 22 29")).toBe("tel:+262262722229");
   });
   it("la page ne garde qu'une seule action peinte", () => {
     const page = readFileSync("src/pages/GuideDetail.tsx", "utf8");
