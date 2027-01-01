@@ -1108,4 +1108,48 @@ export const CITY_FACTS: Record<string, CityFacts> = {
       { q: "Quand sortir un chien à Saint-Pierre en été austral ?", a: "Tôt le matin ou à la tombée du jour. À Pierrefonds, janvier compte en moyenne 27 jours à 30 degrés ou plus." },
     ],
   },
+  "aix-en-provence": {
+    readAt: "2027-01-01",
+    parksTitle: "Les parcs dont la règle est connue",
+    parksNote: "Partout ailleurs en ville, le chien reste en laisse : c'est l'arrêté municipal de 2023.",
+    parks: [
+      { name: "Parc canin Gauffredy", area: "Rue Célony", status: "libre", rule: "Deux enclos, petits et grands chiens. Chiens catégorisés refusés", source: "https://www.ici.fr/infos/societe/c-est-une-premiere-l-ouverture-d-un-parc-canin-en-plein-centre-d-aix-en-provence-6122405" },
+      { name: "Promenade de la Torse", area: "Route de Cézanne", status: "laisse", rule: "En laisse, 8 hectares le long du ruisseau", source: "https://www.aixenprovencetourism.com/fr/fiche/promenade-de-la-torse-5538559" },
+      { name: "Parc Jourdan", area: "Au sud du centre", status: "laisse", rule: "En laisse", source: "https://www.aixenprovencetourism.com/nature/parcs-jardins/" },
+      { name: "Jardin du pavillon de Vendôme", area: "Rue Célony", status: "laisse", rule: "En laisse", source: "https://www.aixenprovencetourism.com/nature/parcs-jardins/" },
+      { name: "Parc Saint-Mitre", area: "À l'ouest du centre", status: "ferme", rule: "Animaux interdits", source: "https://www.aixenprovencetourism.com/fr/fiche/parc-saint-mitre-5538689/" },
+    ],
+    vets: 42,
+    season: { station: "Aix-en-Provence", km: 2, hotDays: 55.2, july: 21.2, august: 19.7, frostDays: 43.2 },
+    zone: "B",
+    hidden: ["Chemin piéton"],
+    faq: [
+      { q: "Où lâcher son chien à Aix-en-Provence ?", a: "Au parc canin Gauffredy, rue Célony. Il a deux enclos, un pour les petits chiens et un pour les grands, avec des bancs et une fontaine. Les chiens de 1re et de 2e catégorie n'y entrent pas." },
+      { q: "Peut-on aller à la Sainte-Victoire avec son chien ?", a: "Oui, en laisse, avec la boucle des lacs de Bimont et Zola ou la pinède du Tholonet. Du 1er juin au 30 septembre, l'accès aux massifs dépend d'une carte publiée la veille vers 18 h : en rouge, c'est interdit." },
+      { q: "Un chien peut-il se baigner au lac de Bimont ?", a: "Non. La baignade et l'accès à la rive sont interdits à tous. Emportez de l'eau, la balade a peu d'ombre." },
+    ],
+  },
+  "clermont-ferrand": {
+    readAt: "2027-01-01",
+    parksTitle: "Les lieux dont la règle est connue",
+    parksNote: "Pour un parc absent de la liste, gardez la laisse et lisez le panneau d'entrée.",
+    parks: [
+      { name: "Jardin Lecoq", area: "Boulevard François-Mitterrand", status: "laisse", rule: "En laisse. Ouvert dès 6 h 45", source: "https://www.clermontauvergnevolcans.com/fiches/jardin-lecoq/" },
+      { name: "Parc de Montjuzet", area: "Au nord du centre", status: "canin", rule: "En laisse dans les allées, zones sans laisse signalées par des panneaux verts", source: "https://www.clermontauvergnevolcans.com/fiches/parc-montjuzet/" },
+      { name: "Puys de Lassolas et de la Vache", area: "Chaîne des Puys", status: "laisse", rule: "En laisse. Boucle de 4,5 km, 2 h, 277 m de montée", source: "https://www.clermontauvergnevolcans.com/fiches/le-puy-de-lassolas/" },
+      { name: "Puy de Pariou", area: "Chaîne des Puys", status: "laisse", rule: "En laisse sur tout le site", source: "https://www.clermontauvergnevolcans.com/fiches/puy-de-pariou-volcan-de-la-chaine-des-puys-faille-de-limagne-unesco/" },
+      { name: "Plage du lac d'Aydat", area: "Aydat", status: "ferme", rule: "Animaux interdits sur la plage et ses abords", source: "https://www.clermontauvergnevolcans.com/lac-aydat/" },
+      { name: "Puy de Combegrasse", area: "Chaîne des Puys", status: "ferme", rule: "Chiens interdits, même en laisse", source: "https://www.clermontauvergnevolcans.com/volcan-auvergne/" },
+    ],
+    vets: 14,
+    season: { station: "Clermont-Ferrand", km: 5, hotDays: 22.3, july: 7.6, august: 8.3, frostDays: 55.7 },
+    zone: "A",
+    // Points OpenStreetMap sans nom propre, absents des pages de la Ville.
+    hidden: ["cani chien", "Espace canin"],
+    faq: [
+      { q: "Peut-on monter au puy de Dôme avec son chien ?", a: "Oui, à pied et en laisse, par la boucle du col de Ceyssat et le chemin des Muletiers. Le Panoramique des Dômes le prend aussi, en laisse, pour 5,50 €." },
+      { q: "Le tour du lac d'Aydat est-il ouvert aux chiens ?", a: "Oui, en laisse : 5,8 km, environ 1 h 30. La plage et ses abords leur sont interdits." },
+      { q: "Où lâcher son chien à Clermont-Ferrand ?", a: "Au parc de Montjuzet, dans les zones signalées par des panneaux verts. Elles n'ont pas de clôture : lâchez-le seulement s'il revient à l'appel." },
+    ],
+  },
 };
