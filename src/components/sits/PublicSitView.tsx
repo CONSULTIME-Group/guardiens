@@ -29,6 +29,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { isLookOn, pinceauProps } from "@/lib/lookPreview";
 import { clipOwnerTexts, petsShown, sitAsks } from "@/lib/fiche1";
 import SitAsksBlock from "@/components/sits/SitAsksBlock";
+import SitFooterReassurance from "@/components/sits/views/SitFooterReassurance";
 import LookFold from "@/components/look/LookFold";
 import { envLabel as environmentLabel } from "@/lib/environments";
 import { queElide } from "@/lib/elision";
@@ -978,6 +979,9 @@ const PublicSitView = ({
             </div>
           </aside>
         </div>
+
+        {/* Lot ASSUR3 : au téléphone, un membre connecté garde la fiche courte (LIS8). */}
+        {(!isAuthenticated || !lookPhone) && <SitFooterReassurance />}
 
         {!isAuthenticated && !lookPhone && (
           <section className="mt-12 md:mt-28 bg-primary text-primary-foreground rounded-[2.5rem] p-7 md:p-14 shadow-2xl shadow-primary/20">
