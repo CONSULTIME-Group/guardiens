@@ -4959,6 +4959,16 @@
           "sql": "SELECT position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_sits()'::regprocedure)) > 0 AND position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_seo_city_pages()'::regprocedure)) > 0 AND (SELECT count(*) = 1 AND bool_and(cardinality(tgattr::int2[]) = 0) FROM pg_trigger WHERE tgname = 'trg_indexnow_seo_city_pages') AS ok"
         }
       ]
+    },
+    {
+      "migration": "0222_idx1_signalements_justes.sql",
+      "description": "Copie Lovable de 0314 (lot IDX1), identique",
+      "checks": [
+        {
+          "name": "signalements_justes",
+          "sql": "SELECT position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_sits()'::regprocedure)) > 0 AND position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_seo_city_pages()'::regprocedure)) > 0 AND (SELECT count(*) = 1 AND bool_and(cardinality(tgattr::int2[]) = 0) FROM pg_trigger WHERE tgname = 'trg_indexnow_seo_city_pages') AS ok"
+        }
+      ]
     }
   ]
 }
