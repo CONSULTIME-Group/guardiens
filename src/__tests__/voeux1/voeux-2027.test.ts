@@ -24,15 +24,15 @@ describe("VOEUX1, email de vœux", () => {
   });
   it("l'échange de maisons reste une question posée, pas un service annoncé", () => {
     expect(copy.VOEUX_SCENES.map((n) => n.title + n.line).join(" ")).not.toMatch(/échange de maison/i);
-    expect(copy.VOEUX_EXCHANGE).toContain("Nous y réfléchissons");
+    expect(copy.VOEUX_DEMANDE_ENQUETE.text).toContain("nous y réfléchissons");
   });
-  it("VOEUX3 : Trustpilot aux seuls membres actifs, sans contrepartie ni tri, liste obligatoire", () => {
+  it("VOEUX3 : une seule demande par email, Trustpilot aux actifs, l'enquête aux autres", () => {
     const mail = read(`${F}/transactional-email-templates/voeux-2027.tsx`);
-    expect(mail).toContain("{trustpilot === true && (");
-    expect(mail.indexOf("{VOEUX_TRUSTPILOT}")).toBeGreaterThan(mail.indexOf("{trustpilot === true && ("));
-    expect(mail).toContain("href={VOEUX_AVIS_URL}");
-    expect(copy.VOEUX_TRUSTPILOT).toContain("ce qui pourrait être mieux");
-    expect(copy.VOEUX_TRUSTPILOT + copy.VOEUX_TRUSTPILOT_TITLE).not.toMatch(/étoile|clé|récompense|offert|cadeau/i);
+    expect(mail).toContain("trustpilot === true ? VOEUX_DEMANDE_TRUSTPILOT : VOEUX_DEMANDE_ENQUETE");
+    expect(mail.match(/<Demande /g)).toHaveLength(1);
+    expect(copy.VOEUX_DEMANDE_TRUSTPILOT.text).toContain("ce qui pourrait être mieux");
+    expect(JSON.stringify(copy.VOEUX_DEMANDE_TRUSTPILOT)).not.toMatch(/étoile|\bclés?\b|récompense|offert|cadeau/i);
+    expect(copy.VOEUX_SURVEY_URL).toContain("https://guardiens.fr/enquete?");
     expect(read(`${F}/transactional-email-templates/registry.ts`)).toContain("'voeux-2027-actifs': voeux2027Actifs,");
     expect(read(`${F}/email-categories.ts`)).toContain("'voeux-2027-actifs',");
     expect(transactionalSender("voeux-2027-actifs", "Guardiens", "guardiens.fr").from).toContain(FOUNDER_SENDER_NAME);
@@ -42,14 +42,15 @@ describe("VOEUX1, email de vœux", () => {
   });
   it("une seule action peinte, image servie par le site", () => {
     expect(TEXT.match(/<PaintedButton /g)).toHaveLength(1);
-    for (const img of ["voeux-2027-film.jpg", ...copy.VOEUX_SCENES.map((s) => s.img)]) expect(statSync(`public/email/${img}`).size).toBeLessThan(120_000);
+    for (const img of ["voeux-2027-film.jpg", ...copy.VOEUX_SCENES.map((s) => s.img), ...copy.VOEUX_TRIO.map((t) => t.img)]) expect(statSync(`public/email/${img}`).size).toBeLessThan(120_000);
   });
-  it("VOEUX3 : le bouton ouvre une page visible sans connexion", () => {
+  it("VOEUX3 : le lien du site ouvre une page visible sans connexion", () => {
     expect(copy.VOEUX_CTA_URL).toContain("https://guardiens.fr/recherche?utm_source=email");
     expect(read("src/routes/recherche/index.tsx")).toContain("<PublicShellRoute>");
   });
   it("VOEUX3 : les clics vers le film et vers Trustpilot sont comptés", () => {
     const wrap = read(`${F}/email-link-wrap.ts`);
+    expect(copy.VOEUX_DEMANDE_TRUSTPILOT.url).toBe(VOEUX_AVIS_URL);
     for (const url of [copy.VOEUX_FILM_URL, VOEUX_AVIS_URL]) expect(wrap).toContain(`'${url}'`);
   });
   it("registre, catégorie, expéditeur et ciblage", () => {

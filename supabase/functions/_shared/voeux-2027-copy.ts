@@ -9,7 +9,8 @@ const UTM = 'utm_source=email&utm_medium=email&utm_campaign=voeux_2027'
 export const VOEUX_FILM_URL: string = 'https://youtu.be/6Ex7KECCMMA'
 /** Lot VOEUX3 : page ouverte sans connexion, qui suit le rôle du membre (gardes ou gardiens près de chez lui). */
 export const VOEUX_CTA_URL = `https://guardiens.fr/recherche?${UTM}&utm_content=bouton`
-export const VOEUX_SURVEY_URL = `https://guardiens.fr/dashboard?${UTM}&utm_content=enquete`
+/** Page ouverte sans connexion ; un membre connecté est conduit vers son enquête. */
+export const VOEUX_SURVEY_URL = `https://guardiens.fr/enquete?${UTM}&utm_content=enquete`
 
 export const VOEUX_PREVIEW = 'Un dimanche devant un écran, un chien qui attrape le téléphone, et une porte qui s’ouvre.'
 export const VOEUX_TITLE = 'Et si 2027 commençait par une porte qui s’ouvre ?'
@@ -37,17 +38,28 @@ export const VOEUX_SCENES = [
     link: 'Voir les sorties', url: `https://guardiens.fr/sorties?${UTM}&utm_content=sorties`,
   },
 ] as const
-export const VOEUX_ASK = 'Et près de chez vous, que se passe-t-il ?'
-export const VOEUX_CTA = 'Voir près de chez moi'
 export const VOEUX_ALSO = 'Votre tableau de bord et votre profil ont aussi fait peau neuve. Vous les découvrirez à votre prochaine visite.'
-export const VOEUX_EXCHANGE = 'L’échange de maisons vous tente ? Nous y réfléchissons :'
-export const VOEUX_EXCHANGE_LINK = 'répondez à notre enquête, jusqu’au 10 janvier'
 /** Même email avec l'invitation Trustpilot, pour les membres actifs (lot VOEUX3). */
 export const VOEUX_ACTIFS_TEMPLATE = 'voeux-2027-actifs'
-// Lot VOEUX3 : sans contrepartie ni tri par satisfaction, même texte pour tous ceux qui le reçoivent.
-export const VOEUX_TRUSTPILOT_TITLE = 'Que pensez-vous de Guardiens ?'
-export const VOEUX_TRUSTPILOT = 'Vous faites partie des membres qui font vivre le site. Nous venons d’ouvrir notre page sur Trustpilot, un site d’avis indépendant : dites-y ce qui vous plaît, et ce qui pourrait être mieux. Votre avis aide d’autres personnes à nous découvrir, et la communauté à grandir.'
-export const VOEUX_TRUSTPILOT_LINK = 'Donner mon avis sur Trustpilot'
+// Lot VOEUX3 : trois images sans lien, puis un seul lien. Une seule demande par email : l'enquête, ou Trustpilot pour les membres actifs.
+export const VOEUX_TRIO = [
+  { img: 'voeux-2027-carre-garde.jpg', alt: 'Une main tend des clés devant une maison en pierre', line: 'Partir l’esprit tranquille' },
+  { img: 'voeux-2027-carre-coup-de-main.jpg', alt: 'Dans un potager, une femme offre un panier de légumes', line: 'Donner un coup de main' },
+  { img: 'voeux-2027-carre-sortie.jpg', alt: 'En montagne, un petit groupe de marcheurs fait signe d’approcher', line: 'Sortir à plusieurs' },
+] as const
+export const VOEUX_FILM_BUTTON = 'Regarder le film'
+export const VOEUX_CTA = 'Voir ce qui se passe près de chez moi'
+export const VOEUX_DEMANDE_ENQUETE = {
+  title: 'Et si vous choisissiez la suite ?',
+  text: 'Sept questions, quelques clics, jusqu’au 10 janvier. L’échange de maisons, par exemple : nous y réfléchissons, et votre avis compte.',
+  link: 'Répondre à l’enquête', url: VOEUX_SURVEY_URL,
+} as const
+/** Même texte pour tous ceux qui le reçoivent, sans contrepartie ni tri par satisfaction. */
+export const VOEUX_DEMANDE_TRUSTPILOT = {
+  title: 'Une petite demande',
+  text: 'Vous faites partie des membres qui font vivre Guardiens. Nous venons d’ouvrir notre page sur Trustpilot, un site d’avis indépendant. Dites-y ce qui vous plaît, et ce qui pourrait être mieux : votre avis aide la communauté à grandir.',
+  link: 'Donner mon avis', url: 'https://fr.trustpilot.com/evaluate/guardiens.fr',
+} as const
 export const VOEUX_THANKS = 'Guardiens est gratuit, et il existe grâce à vous. Merci d’être là.'
 
 export function voeuxSubject(d: Record<string, any>): string {
