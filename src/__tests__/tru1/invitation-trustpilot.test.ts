@@ -40,6 +40,11 @@ describe("TRU1, invitation Trustpilot", () => {
     expect(fn.indexOf('"avis_trustpilot"')).toBeLessThan(fn.indexOf('rpc("trustpilot_invitation_candidates")'));
     expect(fn).toContain("sendWithinRateLimit(");
   });
+  it("lancée chaque matin par send-avis-j20, après le bilan des relances", () => {
+    expect(read("supabase/functions/send-avis-j20/index.ts")).toContain('nextFunction: "send-invitation-trustpilot"');
+    const shared = read(`${F}/review-followup.ts`);
+    expect(shared.indexOf("await launchNext(config.nextFunction")).toBeGreaterThan(shared.indexOf("await run.finish("));
+  });
   it("contrat de production et test SQL déclarés", () => {
     expect(read("scripts/db/production-contracts.json")).toContain("0313_tru1_avis_trustpilot.sql");
     expect(read(".github/workflows/test-guard.yml")).toContain("test:sql:tru1");

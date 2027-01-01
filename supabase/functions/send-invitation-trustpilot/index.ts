@@ -1,7 +1,7 @@
 /**
  * send-invitation-trustpilot (lot TRU1, 01/01/2027)
  *
- * Passage quotidien. Après une garde, un coup de main ou une sortie qui a eu
+ * Passage quotidien, lancé par send-avis-j20 à la fin de ses relances. Après une garde, un coup de main ou une sortie qui a eu
  * lieu, chaque participant reçoit une demande d'avis Trustpilot.
  * L'audience vient de public.trustpilot_invitation_candidates : preuve que
  * l'activité a eu lieu, un email par personne tous les six mois, équipe,
