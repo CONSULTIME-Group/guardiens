@@ -204,6 +204,7 @@ const GuideDetailPage = () => {
       // La liste officielle fait foi : un parc OpenStreetMap dont la règle est inconnue ou contraire ne s'affiche plus.
       .filter((p) => !facts || !!override?.places[p.id] || keepsOsmPlace(p))
       .filter((p) => !facts?.hidden?.includes(p.name))
+      .map((p) => ({ ...p, ...facts?.renamed?.[p.name] }))
       .map((p) => {
       const o = override?.places[p.id];
       const commercial = COMMERCIAL_CATEGORIES.has(p.category);
@@ -266,11 +267,22 @@ const GuideDetailPage = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("articles")
-        .select("slug, title, excerpt")
+        .select("slug, title, excerpt, noindex")
         .eq("published", true)
         .or(`city.ilike.%${guide!.city}%,tags.cs.{${guide!.city.toLowerCase()}}`)
-        .limit(3);
-      return (data || []) as any[];
+        .limit(facts ? 40 : 3);
+      const rows = (data || []) as any[];
+      // Lot GVIL13 : un article fusionné reste publié en base et ramènerait ici par redirection.
+      // Même règle que CityPage, noindex compris. Gabarit des grandes villes seulement : les guides témoins ne bougent pas avant le 18/01/2027.
+      if (!facts || rows.length === 0) return rows;
+      const { data: redirected, error } = await supabase
+        .from("redirects")
+        .select("slug_from")
+        .eq("scope", "article")
+        .in("slug_from", rows.map((a) => a.slug));
+      if (error) throw error;
+      const moved = new Set((redirected || []).map((r) => r.slug_from));
+      return rows.filter((a) => !a.noindex && !moved.has(a.slug)).slice(0, 3);
     },
     enabled: !!guide?.city,
   });
@@ -471,7 +483,7 @@ const GuideDetailPage = () => {
     ? new Date(guide.places_sourced_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })
     : null;
 
-  const factsLabel = facts ? calendarDate(facts.readAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
+  const factsLabel = facts ? calendarDate(facts.readAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ") : null;
 
   return (
     <>
