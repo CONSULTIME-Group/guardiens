@@ -51,8 +51,8 @@ export function surveySettled(): boolean {
 }
 
 /**
- * L'invitation Google passe après l'enquête, qui se termine par la même
- * demande : elle attend sur les pages calmes de l'enquête et pendant la
+ * L'invitation Google passe après l'enquête, qui se termine par une demande
+ * d'avis Trustpilot : elle attend sur les pages calmes de l'enquête et pendant la
  * connexion où le membre vient de la ranger.
  */
 export function surveyHoldsGoogle(pathname: string, search = ""): boolean {

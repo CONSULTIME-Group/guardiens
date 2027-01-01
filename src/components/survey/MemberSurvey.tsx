@@ -13,7 +13,7 @@ import { useLocation } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
-import { openGoogleReview } from "@/lib/alma/googleReview";
+import { TRUSTPILOT_REVIEW_URL } from "@/lib/constants";
 import { isReturningMember } from "@/lib/googleReviewPopup";
 import { formatFirstName } from "@/lib/formatFirstName";
 import { pinceauProps } from "@/lib/lookPreview";
@@ -263,8 +263,9 @@ export default function MemberSurvey({ paused = false, onActiveChange }: { pause
     goTo(firstUnanswered(questions, answers), questions);
   };
 
-  const openGoogle = () => {
-    void trackEvent("member_survey_google_clicked", { metadata: { source: "merci" } });
+  const openReview = () => {
+    void trackEvent("member_survey_trustpilot_clicked", { metadata: { source: "merci" } });
+    // L'avis donné ici range aussi l'invitation Google du site : une seule demande.
     if (userId) {
       const now = new Date().toISOString();
       void supabase
@@ -272,7 +273,7 @@ export default function MemberSurvey({ paused = false, onActiveChange }: { pause
         .upsert({ user_id: userId, action: "review", acted_at: now } as never, { onConflict: "user_id" })
         .then(() => undefined, () => undefined);
     }
-    openGoogleReview("survey");
+    window.open(TRUSTPILOT_REVIEW_URL, "_blank", "noopener,noreferrer");
   };
 
   const sendWord = async () => {
@@ -451,11 +452,11 @@ export default function MemberSurvey({ paused = false, onActiveChange }: { pause
               <DialogDescription className="text-center text-[16px] leading-[1.45] text-[#453F38] md:text-left md:text-[18px]">
                 {SURVEY_COPY.badgeLead} <strong className="font-semibold text-foreground">{SURVEY_COPY.badgeName}</strong>. {SURVEY_COPY.badgeTail}
               </DialogDescription>
-              <div className="flex flex-col gap-2 rounded-[20px] border border-[#E9E2D8] bg-white px-[18px] pb-4 pt-3.5" data-testid="survey-google">
-                <p className="font-heading text-[21px] italic leading-tight text-[#8A5D3B] md:text-[24px]">{SURVEY_COPY.googleTitle}</p>
-                <p className="text-[16px] leading-[1.45] text-[#453F38]">{SURVEY_COPY.googleBody}</p>
-                <Button type="button" size="lg" onClick={openGoogle} className="w-full md:w-[320px]" data-testid="survey-google-cta" {...pinceauProps(SURVEY_COPY.googleCta)}>
-                  {SURVEY_COPY.googleCta}
+              <div className="flex flex-col gap-2 rounded-[20px] border border-[#E9E2D8] bg-white px-[18px] pb-4 pt-3.5" data-testid="survey-review">
+                <p className="font-heading text-[21px] italic leading-tight text-[#8A5D3B] md:text-[24px]">{SURVEY_COPY.reviewTitle}</p>
+                <p className="text-[16px] leading-[1.45] text-[#453F38]">{SURVEY_COPY.reviewBody}</p>
+                <Button type="button" size="lg" onClick={openReview} className="w-full md:w-[320px]" data-testid="survey-review-cta" {...pinceauProps(SURVEY_COPY.reviewCta)}>
+                  {SURVEY_COPY.reviewCta}
                 </Button>
               </div>
               <button

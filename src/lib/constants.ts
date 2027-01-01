@@ -19,3 +19,6 @@ export const isInGracePeriod = () => new Date() < GRACE_END;
 // Lien affiché sans filtrage à TOUS les utilisateurs après une garde terminée
 // (contrainte politique Google, pas de review gating).
 export const GOOGLE_REVIEW_URL = "https://g.page/r/CcG68dHWYoHIEAE/review";
+
+// ── Avis Trustpilot (lot TRU2) : même demande à tous, sans tri ni contrepartie.
+export const TRUSTPILOT_REVIEW_URL = "https://fr.trustpilot.com/evaluate/guardiens.fr";

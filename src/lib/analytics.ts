@@ -476,7 +476,7 @@ export type EventType =
   | "member_survey_answered"
   | "member_survey_later"
   | "member_survey_completed"
-  | "member_survey_google_clicked"
+  | "member_survey_trustpilot_clicked"         // Lot TRU2 : avis Trustpilot depuis le mot de fin
   // Lot ENQ4 : formulaire public de l'enquête (/enquete).
   | "public_survey_shown"
   | "public_survey_started"
