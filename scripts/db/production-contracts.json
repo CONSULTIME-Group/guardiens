@@ -4956,7 +4956,7 @@
       "checks": [
         {
           "name": "signalements_justes",
-          "sql": "SELECT position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_sits()'::regprocedure)) > 0 AND position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_seo_city_pages()'::regprocedure)) > 0 AND (SELECT count(*) = 1 AND bool_and(pg_get_triggerdef(oid) NOT LIKE '%UPDATE OF%') FROM pg_trigger WHERE tgname = 'trg_indexnow_seo_city_pages') AS ok"
+          "sql": "SELECT position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_sits()'::regprocedure)) > 0 AND position('idx1_signalements_justes' IN pg_get_functiondef('public.trg_indexnow_seo_city_pages()'::regprocedure)) > 0 AND (SELECT count(*) = 1 AND bool_and(cardinality(tgattr::int2[]) = 0) FROM pg_trigger WHERE tgname = 'trg_indexnow_seo_city_pages') AS ok"
         }
       ]
     }
