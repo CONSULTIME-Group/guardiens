@@ -121,6 +121,13 @@ const BREED_ALIASES: Record<string, Record<string, string>> = {
     // Inactif tant que cette fiche n'existe pas (aucun lien affiché).
     loulou: "loulou de poméranie",
     "spitz-nain": "loulou de poméranie",
+    // Lot RACE10 : fiches créées avec la faute du membre, renommées le 01/01/2027.
+    pinsher: "pinscher",
+    pincher: "pinscher",
+    pitbul: "pitbull",
+    "pit-bull": "pitbull",
+    "berger-des-abbruzze": "berger des abruzzes",
+    "bouvien-d-appenzell": "bouvier d'appenzell",
   },
   bird: {
     // « Gris du Gabon » seul : le nom courant du perroquet gris du gabon.

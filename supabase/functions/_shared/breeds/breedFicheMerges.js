@@ -29,7 +29,16 @@ export const BREED_FICHE_MERGES = {
   // « malinois » (fiche sans image) absorbé par « berger belge malinois »
   // (fiche complète, 23 310 caractères, image présente). L'URL
   // /races/dog-malinois redirige (décision du 21/08/2026).
-  dog: { "jack-russel": "jack russell", malinois: "berger belge malinois" },
+  // Lot RACE10 : quatre noms mal écrits, corrigés le 01/01/2027. L'ancienne
+  // adresse redirige vers le nom juste.
+  dog: {
+    "jack-russel": "jack russell",
+    malinois: "berger belge malinois",
+    pinsher: "pinscher",
+    pitbul: "pitbull",
+    "berger-des-abbruzzes": "berger des abruzzes",
+    "bouvien-d-appenzell": "bouvier d'appenzell",
+  },
 };
 
 /** slugify() minimal, aligné sur src/lib/normalize.ts. Recopié ici car ce
