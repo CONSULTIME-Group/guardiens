@@ -1,5 +1,8 @@
 import { Fragment, useId, useRef, useState, type CSSProperties } from "react";
+import { ArrowRight } from "lucide-react";
 import type { CityOutings, LeashSeason, Outing } from "@/data/cityGuideOutings";
+import type { CityFacts } from "@/data/cityGuideFacts";
+import { parkFilters } from "@/lib/guideLocal";
 import { isSnowSeason, leashEverywhere, outingRouteUrl, telHref } from "@/lib/guideOutings";
 import { useHydrated } from "@/lib/ssr/sink";
 import meadowDog from "@/assets/aquarelles/es-vide-promenade-384.webp";
@@ -136,6 +139,29 @@ export const OutingsPractical = ({ data }: { data: CityOutings }) => (
     <Facts title="Il n'entre pas" rows={data.closed.map((c) => ({ title: c.name, text: c.text }))} testId="guide-closed" />
     <Facts title="Bon à savoir" rows={data.practical} testId="guide-practical" />
   </div>
+);
+
+/** Lot GVIL15 : la liste complète des parcs, pour les villes où elle est longue. Repliée, toujours dans la page. */
+export const OutingsParks = ({ facts }: { facts: CityFacts }) => (
+  <details className="group border-b border-[#E6D9C4]" data-testid="guide-parks-folded">
+    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-[17px] font-semibold text-foreground">
+      {facts.parksTitle}
+      <ArrowRight className="h-4 w-4 shrink-0 rotate-90 text-muted-foreground transition-transform group-open:-rotate-90" aria-hidden="true" />
+    </summary>
+    <p className="text-foreground/80">{facts.parksNote}</p>
+    {parkFilters(facts.parks).map((f) => (
+      <div key={f.key} className="mt-5">
+        <h3 className="font-heading text-[21px] font-bold text-foreground">{f.label}</h3>
+        <ul className="m-0 mt-1 list-none p-0 pb-3 md:columns-2 md:gap-x-[72px]">
+          {facts.parks.filter((p) => p.status === f.key).map((p) => (
+            <li key={`${p.name}-${p.area}`} className="break-inside-avoid py-1.5 text-[16px] leading-snug text-[#5D574C]">
+              <strong className="font-semibold text-foreground">{p.name}</strong>{p.area && `, ${p.area}`}. {p.rule}.
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </details>
 );
 
 export const OutingsCredits = ({ data }: { data: CityOutings }) => (
