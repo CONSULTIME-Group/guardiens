@@ -6,7 +6,7 @@ import { CITY_FACTS } from "@/data/cityGuideFacts";
 import { GUIDE_OVERRIDES } from "@/data/guideOverrides";
 import { GUIDE_WITNESSES } from "@/lib/guideMeta";
 import { dogSitters, dogSittersLine, isSnowSeason, leashEverywhere, outingRouteUrl, telHref } from "@/lib/guideOutings";
-import { OutingsList, OutingsSeason } from "@/components/guides/GuideOutings";
+import { OutingsList, OutingsParks, OutingsSeason } from "@/components/guides/GuideOutings";
 import type { CitySitter } from "@/lib/citySitters";
 
 // Lot GVIL14 (01/01/2027) : guides de ville autour de vraies sorties, troisième maquette d'Annecy validée par Jérémie.
@@ -79,6 +79,12 @@ describe("GVIL14, écran", () => {
     expect(dogSittersLine(dogSitters(list), "Annecy")).toBe("Ces deux gardiens accueillent les chiens, à Annecy et à proximité.");
     expect(dogSittersLine([{ nearby: true }], "Annecy")).toBe("Ce gardien accueille les chiens et intervient à Annecy.");
     expect(dogSittersLine([], "Annecy")).toBe("");
+  });
+  it("la liste complète des parcs reste dans la page, repliée", () => {
+    const { container } = render(<OutingsParks facts={CITY_FACTS.marseille} />);
+    expect(container.querySelector("details")!.open).toBe(false);
+    expect(container.querySelectorAll("li")).toHaveLength(CITY_FACTS.marseille.parks.length);
+    for (const slug of ["lyon", "marseille", "toulouse", "paris"]) expect(CITY_OUTINGS[slug].parksList, slug).toBe(true);
   });
   it("itinéraire et appel", () => {
     expect(outingRouteUrl({ to: "Plage de Glière, Doussard" })).toContain("destination=Plage%20de%20Gli%C3%A8re%2C%20Doussard");
