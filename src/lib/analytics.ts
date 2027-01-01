@@ -256,7 +256,6 @@ export type EventType =
   | "keys_first_gesture_clicked"      // Lot CLE12 : premier geste confirmé proposé au grade 1 (key)
   | "keys_next_step_clicked"          // Lot CLE16 : prochain pas du centre de récompenses (key, week, second)
   | "keys_rewards_row_opened"         // Lot CLE16 : ligne ouverte sur le centre de récompenses (row)
-  | "keys_google_review_clicked"      // Lot CLE12 : ligne « avis Google » du centre de récompenses
   | "keys_quest_clicked"              // Lot CLE3 : bouton d'une quête de la semaine (code, rank, role)
   | "question_posted"                 // Lot QDC1 : question publiée depuis /questions (question_id, category, with_details)
   | "answer_posted"                   // Lot QDC1 : réponse publiée depuis /questions (question_id, is_first_answer)
@@ -563,7 +562,6 @@ export type EventType =
   | "alma_cowrite_shown"                        // Lot ALMA2 : aide « Écrire avec Alma » à l'écran (moment)
   | "alma_cowrite_used"                         // Lot ALMA2 : brouillon d'Alma inséré (moment)
   | "alma_cowrite_sent"                         // Lot ALMA2 : texte écrit avec Alma envoyé ou publié (moment, edited)
-  | "google_review_link_clicked"                // Lot ALMA3 : lien vers le formulaire d'avis Google (source)
   | "trustpilot_invite_shown"                   // Lot TRU3 : message Trustpilot de l'accueil affiché (reminder)
   | "trustpilot_invite_clicked"                 // Lot TRU3 : lien Trustpilot ouvert depuis l'accueil (source)
   | "trustpilot_invite_later"                   // Lot TRU3 : « Plus tard » dans le message de l'accueil (reminder)

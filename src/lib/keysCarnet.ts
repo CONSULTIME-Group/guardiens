@@ -230,9 +230,9 @@ export function coinBonusLine(c: { season_start: string; season_target: number; 
 }
 
 
-/** L'avis Google reste hors du jeu (décision du 08/12/2026) : un geste libre, dit en une phrase. */
-export const GOOGLE_LINE = { text: "Guardiens est gratuit. Un avis Google aide la communauté à grandir.", cta: "Laisser un avis Google" };
-export const GOOGLE_LINE_DONE_KEY = "guardiens_keys_google_line_done";
+/** L'avis Trustpilot reste hors du jeu (décision du 08/12/2026, lot TRU4) : Trustpilot interdit toute contrepartie. */
+export const TRUSTPILOT_LINE = { text: "Guardiens est gratuit, et votre avis nous aide beaucoup. Ce geste ne rapporte aucun point.", cta: "Laisser un avis Trustpilot" };
+export const TRUSTPILOT_LINE_DONE_KEY = "guardiens_keys_trustpilot_line_done";
 
 export const COIN_ACTION = { label: "Faire un geste pour le défi", href: "/publier" };
 

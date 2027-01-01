@@ -162,11 +162,16 @@ describe("CLE16 : les six clés, les cartes, les lignes", () => {
     await open();
     expect(screen.getByTestId("carnet-bareme")).toBeTruthy();
   });
-  it("l'avis Google : une phrase, rangée après le clic", async () => {
-    vi.spyOn(window, "open").mockReturnValue(null);
+  it("l'avis Trustpilot : une phrase pour les membres actifs, rangée après le clic", async () => {
+    const tab = vi.spyOn(window, "open").mockReturnValue(null);
     await open();
-    fireEvent.click(screen.getByTestId("google-line-cta"));
-    expect(screen.queryByTestId("google-line")).toBeNull();
+    expect(screen.queryByTestId("trustpilot-line")).toBeNull();
+    cleanup();
+    st.tables.profiles = { ...(st.tables.profiles as object), sits: [{ id: "s" }] };
+    await open();
+    fireEvent.click(await screen.findByTestId("trustpilot-line-cta"));
+    expect(tab).toHaveBeenCalledWith("https://fr.trustpilot.com/evaluate/guardiens.fr", "_blank", "noopener,noreferrer");
+    expect(screen.queryByTestId("trustpilot-line")).toBeNull();
   });
   it("« De vraies récompenses arrivent » a quitté la page", async () => {
     await open();

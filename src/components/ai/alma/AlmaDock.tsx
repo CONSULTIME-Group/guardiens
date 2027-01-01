@@ -170,7 +170,6 @@ import { surfaceFromPath } from "@/lib/alma/surfaces";
 import { factSeenPayload, firstDisplayOf, isHumorFact } from "@/lib/alma/factDisplay";
 import { markHumorShown } from "@/lib/alma/factSurfaces";
 import { whisperPanelMessage } from "@/lib/alma/whisper-triggers";
-import { markGoogleReviewInviteRead } from "@/lib/alma/googleReview";
 
 /**
  * Retour visible de la dictée : écoute en cours, transcription en cours,
@@ -821,12 +820,6 @@ function AlmaDockInner() {
           onIntroSeen={onIntroSeen}
           onStarterClick={onStarterClick}
           onStartersShown={onStartersShown}
-          onExternalLinkFollowed={() => {
-            if (whisper?.type !== "community_google_review") return;
-            handleAction(() => {
-              if (userId) void markGoogleReviewInviteRead(userId);
-            }, "google_review");
-          }}
           onSeen={onComposerSeen}
           onFocus={onComposerFocused}
           onTyped={onComposerTyped}

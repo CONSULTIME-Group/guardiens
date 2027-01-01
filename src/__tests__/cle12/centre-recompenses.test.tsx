@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   BAREME_FAMILIES,
-  GOOGLE_LINE,
   GRADE_RULE,
+  TRUSTPILOT_LINE,
   coinBonusLine,
   nextGradeLine,
 } from "@/lib/keysCarnet";
@@ -46,10 +46,10 @@ describe("CLE12 : l'objectif du grade 1 suit la règle réelle", () => {
 describe("CLE12 : page", () => {
   const r = read("src/components/keys/Rewards.tsx");
 
-  it("l'avis Google reste hors points", () => {
-    expect(GOOGLE_LINE.text).toBe("Guardiens est gratuit. Un avis Google aide la communauté à grandir.");
-    expect(BAREME_FAMILIES.flatMap((f) => f.rows).some((x) => /google/i.test(x.label))).toBe(false);
-    expect(r).toContain('openGoogleReview("rewards")');
+  it("l'avis Trustpilot reste hors points", () => {
+    expect(TRUSTPILOT_LINE.text).toBe("Guardiens est gratuit, et votre avis nous aide beaucoup. Ce geste ne rapporte aucun point.");
+    expect(BAREME_FAMILIES.flatMap((f) => f.rows).some((x) => /google|trustpilot/i.test(x.label))).toBe(false);
+    expect(r).toContain('openTrustpilotReview("rewards", user?.id)');
   });
 
 

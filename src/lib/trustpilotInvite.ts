@@ -51,7 +51,7 @@ export function inviteState(row: PromptRow | null, surveyDoneAt: string | null, 
  * A publié une annonce ou un coup de main, postulé, répondu ou écrit à un membre.
  * Une seule requête, une ligne au plus par table (budget de lectures de l'accueil, lots P1b et P3).
  */
-async function isActiveMember(userId: string): Promise<boolean> {
+export async function isActiveMember(userId: string): Promise<boolean> {
   const { data, error } = await supabase
     .from("profiles")
     .select("id, applications!applications_sitter_id_fkey(id), sits!sits_user_id_fkey(id), small_missions!small_missions_user_id_fkey(id), small_mission_responses!small_mission_responses_responder_id_fkey(id), messages!messages_sender_id_fkey(id)")
