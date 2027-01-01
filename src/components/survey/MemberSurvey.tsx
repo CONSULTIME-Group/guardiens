@@ -14,7 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { TRUSTPILOT_REVIEW_URL } from "@/lib/constants";
-import { isReturningMember } from "@/lib/googleReviewPopup";
+import { isReturningMember } from "@/lib/returningMember";
 import { formatFirstName } from "@/lib/formatFirstName";
 import { pinceauProps } from "@/lib/lookPreview";
 import { Button } from "@/components/ui/button";
@@ -265,7 +265,7 @@ export default function MemberSurvey({ paused = false, onActiveChange }: { pause
 
   const openReview = () => {
     void trackEvent("member_survey_trustpilot_clicked", { metadata: { source: "merci" } });
-    // L'avis donné ici range aussi l'invitation Google du site : une seule demande.
+    // L'avis donné ici range aussi l'invitation de l'accueil (lot TRU3) : une seule demande.
     if (userId) {
       const now = new Date().toISOString();
       void supabase
