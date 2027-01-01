@@ -117,3 +117,19 @@ export async function lookAgain(userId: string, p: CoverPhoto, timeoutMs = 9_000
 /** Portraits, tickets et hors sujet restent hors de la galerie d'une annonce ; sa couverture y reste toujours. */
 export const inListing = (p: { photo_url?: string | null; shows?: string | null }, cover?: string | null): boolean =>
   p.photo_url === cover || (p.shows !== "personne" && p.shows !== "autre");
+
+/**
+ * Lot PHOTO13 : les photos de la page d'une annonce. Le dessin choisi en couverture s'y montre en premier.
+ * Les photos du logement ne servent qu'à défaut de galerie, et jamais pour ramener une photo écartée.
+ */
+export function listingPhotos(
+  gallery: ReadonlyArray<{ photo_url?: string | null; shows?: string | null }>,
+  propertyPhotos: readonly string[] | null | undefined,
+  cover?: string | null,
+  isOwner = false,
+): string[] {
+  const shown = gallery.filter((g) => isOwner || inListing(g, cover)).map((g) => g.photo_url).filter((u): u is string => !!u);
+  const known = new Set(gallery.map((g) => g.photo_url));
+  const photos = shown.length > 0 ? shown : (propertyPhotos ?? []).filter((u) => !known.has(u));
+  return cover && isCoverDrawing(cover) ? [cover, ...photos] : photos;
+}
