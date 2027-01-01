@@ -103,6 +103,20 @@ describe("GL3, page d'un guide sourcé", () => {
   });
 });
 
+describe("GVIL13, articles liés d'une grande ville", () => {
+  it("écarte les articles fusionnés et ceux en noindex", async () => {
+    const a = (slug: string, noindex = false) => ({ slug, title: `Titre ${slug}`, excerpt: "", noindex });
+    tables = {
+      city_guides: { ...GUIDE, slug: "annecy", city: "Annecy", country: "FR" }, city_guide_places: [],
+      articles: [a("fusionne"), a("garde"), a("cache", true)], redirects: [{ slug_from: "fusionne" }],
+    };
+    renderGuide();
+    await screen.findByText("Titre garde");
+    expect(screen.queryByText("Titre fusionne")).toBeNull();
+    expect(screen.queryByText("Titre cache")).toBeNull();
+  });
+});
+
 describe("GL3, rattrapage sans page vide", () => {
   it("un guide français pas encore sourcé garde son affichage", () => {
     const out = visibleGuidePlaces(PLACES as any, { places_sourced_at: null, country: "FR" });

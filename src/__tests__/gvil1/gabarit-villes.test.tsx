@@ -11,7 +11,7 @@ import { breaksLine, keepsOsmPlace, parkFilters, parkRouteUrl, seasonLines, vets
 import { guideFiche } from "@/lib/guideFiche";
 import GuideParks from "@/components/guides/GuideParks";
 
-const NEW = ["marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers", "grenoble", "reims", "saint-denis-reunion", "noumea", "papeete", "pirae", "punaauia", "taravao", "saint-pierre"];
+const NEW = ["marseille", "toulouse", "montpellier", "strasbourg", "bordeaux", "lille", "le-havre", "dijon", "angers", "grenoble", "reims", "saint-denis-reunion", "noumea", "papeete", "pirae", "punaauia", "taravao", "saint-pierre", "annecy"];
 const FIXED = ["lyon", "villeurbanne", "saint-etienne", "toulon", "paris", "nantes", "rennes", "nice"];
 const ALL = [...NEW, ...FIXED];
 const words = (s: string) => {
@@ -88,8 +88,8 @@ describe("GVIL1, contenu", () => {
 describe("GVIL1, écran", () => {
   it("la page monte les parcs et la saison, et écarte les parcs sans règle connue", () => {
     const page = readFileSync("src/pages/GuideDetail.tsx", "utf8");
-    expect(page).toContain("{facts && <GuideParks");
-    expect(page).toContain("{facts && <GuideSeason");
+    expect(page).toContain("{facts && !outings && <GuideParks");
+    expect(page).toContain("{facts && !outings && <GuideSeason");
     expect(page).toContain("!facts || !!override?.places[p.id] || keepsOsmPlace(p)");
   });
   it("le filtre montre une règle à la fois, tous les parcs restent dans la page", () => {
