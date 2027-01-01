@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 // Utilisée pour le partage externe (Facebook, LinkedIn, WhatsApp, lien direct).
 // Les meta og:* sont injectées impérativement par PageMeta ; les caches sociaux liront index.html
 // après prerender (Prerender.io / Cloudflare Worker, TODO infra).
-import { inListing } from "@/lib/cover";
+import { inListing, listingPhotos } from "@/lib/cover";
 import { calendarDate, daysBetween, daysFromToday, isPastDay } from "@/lib/calendarDate";
 import { Suspense, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "@/i18n/react";
@@ -268,7 +268,7 @@ async function loadSitBundle(
   // Photos « qualité indexation » : largeur connue ≥ 800px
   const galleryHiQualityCount = galleryRows.filter((g) => (g.width || 0) >= 800 && (g.height || 0) >= 600).length;
   const enrichedProperty = propertyData
-    ? { ...propertyData, photos: galleryUrls.length > 0 ? galleryUrls : (propertyData as any).photos, _hiQualityCount: galleryHiQualityCount }
+    ? { ...propertyData, photos: listingPhotos((galleryRes.data || []) as any[], (propertyData as any).photos, (sitData as any).cover_photo_url), _hiQualityCount: galleryHiQualityCount }
     : propertyData;
 
   if (!ownerData) {
