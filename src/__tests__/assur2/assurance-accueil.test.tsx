@@ -66,4 +66,9 @@ describe("ASSUR2, bas d'annonce et textes", () => {
     expect(INSURANCE_POINTS[0].text).toContain("en principe");
     expect(INSURANCE_POINTS[1].text).toContain("souvent");
   });
+  it("page publique d'une annonce : le bloc pour tout visiteur, et sur ordinateur pour un membre connecté", () => {
+    const src = readFileSync("src/components/sits/PublicSitView.tsx", "utf8");
+    expect(src).toContain("{(!isAuthenticated || !lookPhone) && <SitFooterReassurance />}");
+    expect(src.match(/<SitFooterReassurance \/>/g)).toHaveLength(1);
+  });
 });
